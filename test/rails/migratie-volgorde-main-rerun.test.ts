@@ -11,10 +11,10 @@ import { volgordeHernoemingen } from '../../scripts/kit/migratie-volgorde.mjs';
 // Fixture repos with git, no mocks; the shape follows migratie-volgorde.test.ts and check-migrations-volgorde.test.ts.
 const BASIS = '20261009000000_baseline.sql';
 const NOTES = '20261010120000_notes.sql';
-const TUSSEN = '20261009120000_tussen.sql';
+const TUSSEN = '20261009120000_between.sql';
 const LATER = '20261011000000_later.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
-const GATES_TEMPLATE = '{ "onderhoud": { "repository": "voorbeeld/template" } }\n';
+const GATES_TEMPLATE = '{ "onderhoud": { "repository": "example/template" } }\n';
 
 const dirs: string[] = [];
 
@@ -36,11 +36,11 @@ function inhoud(naam: string): string {
 function commitMigratie(root: string, naam: string): void {
   writeFileSync(path.join(root, 'db/migrations', naam), inhoud(naam));
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', `voeg ${naam} toe`);
+  git(root, 'commit', '-q', '-m', `add ${naam}`);
 }
 
 function leegeCommit(root: string): void {
-  git(root, 'commit', '-q', '--allow-empty', '-m', 'leeg');
+  git(root, 'commit', '-q', '--allow-empty', '-m', 'empty');
 }
 
 // Template repo (gates.json with onderhoud.repository) on `main` with the existing migrations in one first commit.
@@ -71,11 +71,11 @@ function naarTweedeCommit(root: string): void {
   git(root, 'checkout', '-q', '--detach', 'main~1');
 }
 
-test('leerpunt #809: volgordeHernoemingen geeft bij een rerun (HEAD ouder dan base) dezelfde hernoeming als bij base == HEAD', () => {
+test('lesson #809: volgordeHernoemingen gives the same rename on a rerun (HEAD older than base) as with base == HEAD', () => {
   const referentieRoot = mainMetOudereMigratie();
   naarTweedeCommit(referentieRoot);
-  git(referentieRoot, 'update-ref', 'refs/heads/basis-gelijk', 'HEAD');
-  const verwacht = volgordeHernoemingen(referentieRoot, 'basis-gelijk');
+  git(referentieRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');
+  const verwacht = volgordeHernoemingen(referentieRoot, 'base-equal');
   expect(verwacht).toHaveLength(1);
 
   const rerunRoot = mainMetOudereMigratie();
@@ -84,11 +84,11 @@ test('leerpunt #809: volgordeHernoemingen geeft bij een rerun (HEAD ouder dan ba
   expect(volgordeHernoemingen(rerunRoot, 'main')).toStrictEqual(verwacht);
 });
 
-test('leerpunt #809: migratieFouten geeft bij een rerun (HEAD ouder dan base) dezelfde volgordefout als bij base == HEAD', () => {
+test('lesson #809: migratieFouten gives the same order error on a rerun (HEAD older than base) as with base == HEAD', () => {
   const referentieRoot = mainMetOudereMigratie();
   naarTweedeCommit(referentieRoot);
-  git(referentieRoot, 'update-ref', 'refs/heads/basis-gelijk', 'HEAD');
-  const verwacht = migratieFouten(referentieRoot, 'basis-gelijk', TEMPLATE_REF);
+  git(referentieRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');
+  const verwacht = migratieFouten(referentieRoot, 'base-equal', TEMPLATE_REF);
   expect(verwacht).toHaveLength(1);
   expect(verwacht[0]).toContain('renaming is no longer possible on main');
 
@@ -98,25 +98,25 @@ test('leerpunt #809: migratieFouten geeft bij een rerun (HEAD ouder dan base) de
   expect(migratieFouten(rerunRoot, 'main', TEMPLATE_REF)).toStrictEqual(verwacht);
 });
 
-test('leerpunt #809: een PR-branch met een latere migratie, terwijl main verder is, geeft geen hernoeming en geen fout', () => {
+test('lesson #809: a PR branch with a later migration, while main has moved ahead, gives no rename and no error', () => {
   const root = repo();
-  git(root, 'switch', '-q', '-c', 'werk');
+  git(root, 'switch', '-q', '-c', 'work');
   commitMigratie(root, LATER);
   git(root, 'switch', '-q', 'main');
   leegeCommit(root);
-  git(root, 'switch', '-q', 'werk');
+  git(root, 'switch', '-q', 'work');
 
   expect(volgordeHernoemingen(root, 'main')).toStrictEqual([]);
   expect(migratieFouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
 });
 
-test('leerpunt #809: een PR-branch met een eigen oudere migratie, terwijl main verder is, geeft de PR-melding, niet de main-melding', () => {
+test('lesson #809: a PR branch with its own older migration, while main has moved ahead, gives the PR message, not the main message', () => {
   const root = repo();
-  git(root, 'switch', '-q', '-c', 'werk');
+  git(root, 'switch', '-q', '-c', 'work');
   commitMigratie(root, TUSSEN);
   git(root, 'switch', '-q', 'main');
   leegeCommit(root);
-  git(root, 'switch', '-q', 'werk');
+  git(root, 'switch', '-q', 'work');
 
   const fouten = migratieFouten(root, 'main', TEMPLATE_REF);
 
@@ -128,21 +128,21 @@ test('leerpunt #809: een PR-branch met een eigen oudere migratie, terwijl main v
 
 // Owner decision 2026-11-24 (spec template-update, AC-8): a branch without its own commits that is only behind main
 // counts as main and gets the same verdict as main about that commit.
-test('template-update/AC-8: leerpunt #809: een branch zonder eigen commits achter main krijgt het oordeel van main over die commit', () => {
+test('template-update/AC-8: lesson #809: a branch without its own commits behind main gets the verdict of main about that commit', () => {
   const referentieRoot = mainMetOudereMigratie();
   naarTweedeCommit(referentieRoot);
-  git(referentieRoot, 'update-ref', 'refs/heads/basis-gelijk', 'HEAD');
-  const verwacht = migratieFouten(referentieRoot, 'basis-gelijk', TEMPLATE_REF);
+  git(referentieRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');
+  const verwacht = migratieFouten(referentieRoot, 'base-equal', TEMPLATE_REF);
   expect(verwacht).toHaveLength(1);
 
   const root = mainMetOudereMigratie();
-  git(root, 'switch', '-q', '-c', 'achter', 'main~1');
+  git(root, 'switch', '-q', '-c', 'behind', 'main~1');
 
   expect(migratieFouten(root, 'main', TEMPLATE_REF)).toStrictEqual(verwacht);
   expect(volgordeHernoemingen(root, 'main')).toHaveLength(1);
 });
 
-test('template-update/AC-8: leerpunt #809: een eerste commit zonder ouder blijft groen als de base verder staat', () => {
+test('template-update/AC-8: lesson #809: a first commit without a parent stays green when the base is ahead', () => {
   const root = repo();
   leegeCommit(root);
   git(root, 'checkout', '-q', '--detach', 'main~1');

@@ -4,14 +4,14 @@ import { expect, test } from 'vitest';
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
 // meting-kerncijfers/AC-2: findings from the review (without a branch, subagents versus ordinary commands).
-const BRANCH = 'feat/kern';
+const BRANCH = 'feat/core';
 
 function schrijf(f: Fixture, regels: Record<string, unknown>[]) {
   const lijnen = regels.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'hoofdsessie', ...r }));
   writeFileSync(path.join(f.opslag, 'sessie.jsonl'), lijnen.join('\n') + '\n');
 }
 
-test('meting-kerncijfers/AC-2: --pr-tabel zonder --branch geeft een foutmelding en exit 1, geen gh-aanroep', () => {
+test('meting-kerncijfers/AC-2: --pr-tabel without --branch gives an error message and exit 1, no gh call', () => {
   const f = fixture();
   schrijf(f, [{ e: 'Stop', t: '2026-10-15T10:00:00.000Z' }]);
   for (const args of [['--pr-tabel'], ['--pr-tabel', '--branch'], ['--pr-tabel', '--branch', '']]) {
@@ -22,7 +22,7 @@ test('meting-kerncijfers/AC-2: --pr-tabel zonder --branch geeft een foutmelding 
   }
 });
 
-test('meting-kerncijfers/AC-2: alleen een Agent- of Task-aanroep is geen weigering, een Bash- of Read-sleutel agent wel', () => {
+test('meting-kerncijfers/AC-2: an Agent or Task call alone is no refusal; a Bash or Read with key agent is', () => {
   const f = fixture();
   branch(f, BRANCH);
   schrijf(f, [

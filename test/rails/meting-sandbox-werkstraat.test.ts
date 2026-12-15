@@ -19,15 +19,15 @@ afterEach(() => {
 });
 
 function fixture() {
-  const root = mkdtempSync(path.join(tmpdir(), 'meting-sandbox-werkstraat-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'metrics-sandbox-workflow-'));
   dirs.push(root);
   const primary = path.join(root, 'primary');
   const worktree = path.join(root, 'worktree');
   const gitdir = path.join(primary, '.git/worktrees/na');
   mkdirSync(gitdir, { recursive: true });
   mkdirSync(worktree);
-  writeFileSync(path.join(primary, '.git/HEAD'), 'ref: refs/heads/claude/sandbox-voor\n');
-  writeFileSync(path.join(gitdir, 'HEAD'), 'ref: refs/heads/claude/sandbox-na\n');
+  writeFileSync(path.join(primary, '.git/HEAD'), 'ref: refs/heads/claude/sandbox-before\n');
+  writeFileSync(path.join(gitdir, 'HEAD'), 'ref: refs/heads/claude/sandbox-after\n');
   writeFileSync(path.join(gitdir, 'commondir'), '../..\n');
   writeFileSync(path.join(worktree, '.git'), `gitdir: ${gitdir}\n`);
   return { primary, worktree };
@@ -37,7 +37,7 @@ function schrijf(context: Context, event: Record<string, unknown>) {
   const payload = { cwd: context.cwd, session_id: context.sessie, permission_mode: 'acceptEdits', ...event };
   const entry = regel(payload, context.tijd);
   const file = bestand(payload, {});
-  if (entry === null || file === null) throw new Error('Meetfixture moet een geldige meetregel opleveren');
+  if (entry === null || file === null) throw new Error('Metrics fixture must yield a valid metrics line');
   mkdirSync(path.dirname(file), { recursive: true });
   appendFileSync(file, `${JSON.stringify(entry)}\n`);
 }
@@ -60,7 +60,7 @@ function overzicht(cwd: string, args: string[]) {
     // No real gh or network: a missing CLI must keep yielding unknown CI.
     env: envWith(process.env, {
       METING_DIR: '',
-      METING_GH: path.join(cwd, 'gh-ontbreekt'),
+      METING_GH: path.join(cwd, 'gh-missing'),
       METING_GH_TIMEOUT_MS: undefined,
     }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
@@ -69,7 +69,7 @@ function overzicht(cwd: string, args: string[]) {
   return result.stdout;
 }
 
-test('gedeelde worktree-opslag houdt voor/na en hergebruikte tool-ID’s gescheiden, zonder ontbrekend bewijs te vergoelijken', () => {
+test('shared worktree storage keeps before/after and reused tool IDs apart, without excusing missing evidence', () => {
   const f = fixture();
   const voor = { cwd: f.primary, sessie: 'voor', tijd: new Date('2026-10-29T09:00:00Z') };
   const na = { cwd: f.worktree, sessie: 'na', tijd: new Date('2026-10-29T10:00:00Z') };
@@ -79,12 +79,12 @@ test('gedeelde worktree-opslag houdt voor/na en hergebruikte tool-ID’s geschei
     command: 'pnpm format:check',
     events: ['PreToolUse', 'PermissionRequest', 'PermissionDenied'],
   });
-  bash(voor, { id: 'commit', command: 'git commit -m "test: voor"', events: ['PreToolUse'] });
+  bash(voor, { id: 'commit', command: 'git commit -m "test: before"', events: ['PreToolUse'] });
   bash(voor, { id: 'push', command: 'git push --dry-run origin HEAD', events: ['PreToolUse', 'PostToolUse'] });
   schrijf(voor, { hook_event_name: 'Stop' });
   for (const [id, command] of [
     ['check', 'pnpm format:check'],
-    ['commit', 'git commit -m "test: na"'],
+    ['commit', 'git commit -m "test: after"'],
     ['push', 'git push origin HEAD'],
   ])
     bash(na, { id: id ?? '', command: command ?? '', events: ['PreToolUse', 'PostToolUse'] });
@@ -102,7 +102,7 @@ test('gedeelde worktree-opslag houdt voor/na en hergebruikte tool-ID’s geschei
         pushes: 0,
         ciRondes: 'onbekend',
         beurten: 1,
-        branches: { 'claude/sandbox-voor': { prompts: 1, weigeringen: 2, pushes: 0, ciRondes: 'onbekend' } },
+        branches: { 'claude/sandbox-before': { prompts: 1, weigeringen: 2, pushes: 0, ciRondes: 'onbekend' } },
       },
       na: {
         prompts: 0,
@@ -111,13 +111,13 @@ test('gedeelde worktree-opslag houdt voor/na en hergebruikte tool-ID’s geschei
         pushes: 1,
         ciRondes: 'onbekend',
         beurten: 1,
-        branches: { 'claude/sandbox-na': { prompts: 0, weigeringen: 0, pushes: 1, ciRondes: 'onbekend' } },
+        branches: { 'claude/sandbox-after': { prompts: 0, weigeringen: 0, pushes: 1, ciRondes: 'onbekend' } },
       },
     },
   });
-  const ontbreekt: unknown = JSON.parse(overzicht(f.primary, ['--json', '--sessie', 'ontbreekt']));
+  const ontbreekt: unknown = JSON.parse(overzicht(f.primary, ['--json', '--sessie', 'missing']));
   expect(ontbreekt).toEqual({ sessies: {} });
-  const tekst = overzicht(f.primary, ['--sessie', 'ontbreekt']);
+  const tekst = overzicht(f.primary, ['--sessie', 'missing']);
   expect(tekst).toContain('No measurements');
   expect(tekst).not.toMatch(/prompts 0|pushes 0|ci-rondes 0/);
 });

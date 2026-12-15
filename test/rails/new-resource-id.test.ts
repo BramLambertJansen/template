@@ -66,38 +66,38 @@ afterAll(() => {
 
 const geldig = '3f2c1a9e-8b7d-4c6e-9f1a-2b3c4d5e6f70';
 
-describe('padparameter :id van het gegenereerde contract (resource-generator/AC-1)', () => {
-  test('resource-generator/AC-1: het contract exporteert notitiesUpdateInput en notitiesDeleteContract.input', () => {
+describe('path parameter :id of the generated contract (resource-generator/AC-1)', () => {
+  test('resource-generator/AC-1: the contract exports notitiesUpdateInput and notitiesDeleteContract.input', () => {
     expect(contract).toBeDefined();
   });
 
-  test('resource-generator/AC-1: notitiesUpdateInput weigert abc en een pad-achtige waarde, de UUID als basis slaagt', () => {
+  test('resource-generator/AC-1: notitiesUpdateInput refuses abc and a path-like value, the UUID as base passes', () => {
     expectNegativeTable({
       base: { id: geldig },
       check: (invoer) => contract?.notitiesUpdateInput.safeParse(invoer).success === true,
       cases: [
         { name: 'id is abc', change: () => ({ id: 'abc' }) },
-        { name: 'id is een pad-achtige waarde', change: () => ({ id: '..%2F..%2Fx' }) },
+        { name: 'id is a path-like value', change: () => ({ id: '..%2F..%2Fx' }) },
       ],
     });
   });
 
-  test('resource-generator/AC-1: de input van notitiesDeleteContract weigert abc en een pad-achtige waarde, de UUID als basis slaagt', () => {
+  test('resource-generator/AC-1: the input of notitiesDeleteContract refuses abc and a path-like value, the UUID as base passes', () => {
     expectNegativeTable({
       base: { id: geldig },
       check: (invoer) => contract?.notitiesDeleteContract.input.safeParse(invoer).success === true,
       cases: [
         { name: 'id is abc', change: () => ({ id: 'abc' }) },
-        { name: 'id is een pad-achtige waarde', change: () => ({ id: '..%2F..%2Fx' }) },
+        { name: 'id is a path-like value', change: () => ({ id: '..%2F..%2Fx' }) },
       ],
     });
   });
 
-  test('resource-generator/AC-1: een geldige UUID slaagt bij notitiesUpdateInput', () => {
+  test('resource-generator/AC-1: a valid UUID passes for notitiesUpdateInput', () => {
     expect(contract?.notitiesUpdateInput.safeParse({ id: geldig }).success).toBe(true);
   });
 
-  test('resource-generator/AC-1: een geldige UUID slaagt bij de input van notitiesDeleteContract', () => {
+  test('resource-generator/AC-1: a valid UUID passes for the input of notitiesDeleteContract', () => {
     expect(contract?.notitiesDeleteContract.input.safeParse({ id: geldig }).success).toBe(true);
   });
 });

@@ -204,12 +204,21 @@ function headFindings(
 
 /** Check b: kept entries that must stay but are gone, and entries with a class outside the set. */
 function staleFindings(root: string, judge: Judge, kept: readonly Kept[]): string[] {
+  // Each file is parsed once: the unit texts are cached per file.
+  const texts = new Map<string, Set<string>>();
+  const unitTexts = (file: string): Set<string> => {
+    const cached = texts.get(file);
+    if (cached !== undefined) return cached;
+    const full = path.join(root, file);
+    const units = existsSync(full) ? partUnits(judge, file, readFileSync(full, 'utf8')) : [];
+    const set = new Set(units.map((unit) => unit.text));
+    texts.set(file, set);
+    return set;
+  };
   return kept.flatMap((entry) => {
     if (!judge.config.classes.includes(entry.class)) return [`${entry.file}: class ${entry.class} outside the set`];
     if (!MUST_STAY.includes(entry.class)) return [];
-    const full = path.join(root, entry.file);
-    const units = existsSync(full) ? partUnits(judge, entry.file, readFileSync(full, 'utf8')) : [];
-    return units.some((unit) => unit.text === entry.text)
+    return unitTexts(entry.file).has(entry.text)
       ? []
       : [`${entry.file}: kept ${entry.class} entry gone: ${entry.text}`];
   });

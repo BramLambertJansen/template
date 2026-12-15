@@ -18,7 +18,7 @@ const WOORD = new RegExp(NAAM, 'i');
 const VORMEN = {
   recognizes: [`${NAAM}-bevindingen`, `${NAAM}Bevindingen`, `"${NAAM}":`, `${NAAM.toUpperCase()}_LOGIN`],
 } as const;
-const BRANCH = 'feat/kern';
+const BRANCH = 'feat/core';
 const root = process.cwd();
 const dirs: string[] = [];
 afterEach(() => {
@@ -33,7 +33,7 @@ function tijdelijk(prefix: string): string {
 
 /** Fake gh that on every call writes `uitvoer` (a JavaScript expression over `a`, the arguments) and logs the call. */
 function nepGh(uitvoer: string): { gh: string; log: string } {
-  const dir = tijdelijk('meting-zonder-gh-');
+  const dir = tijdelijk('metrics-without-gh-');
   const log = path.join(dir, 'log');
   const gh = path.join(dir, 'gh');
   const body = `const a = process.argv.slice(2); require('node:fs').appendFileSync(${JSON.stringify(log)}, a.join(' ') + '\\n');
@@ -63,9 +63,9 @@ function prTabel(extra: string[]) {
   return result.stdout;
 }
 
-describe('meting zonder externe review: --pr-tabel', () => {
+describe('meting without external review: --pr-tabel', () => {
   // CHANGED (spec agents-leveren, PR-1): the table got the rows per role (AC-4); hence seven instead of five.
-  test('de tabel heeft precies de zeven overige kerncijfers en geen rij voor de externe reviewdienst', () => {
+  test('the table has exactly the seven other key metrics and no row for the external review service', () => {
     const uit = prTabel([]);
     expectAbsent(uit, WOORD, VORMEN);
     expect(uit).toBe(
@@ -84,7 +84,7 @@ describe('meting zonder externe review: --pr-tabel', () => {
     );
   });
 
-  test('--json heeft onder prTabel precies de zeven overige velden', () => {
+  test('--json has exactly the seven other fields under prTabel', () => {
     const data: unknown = JSON.parse(prTabel(['--json']));
     expect(veld(data, 'prTabel')).toStrictEqual({
       leespad: 'see pnpm leespad',
@@ -97,7 +97,7 @@ describe('meting zonder externe review: --pr-tabel', () => {
     });
   });
 
-  test('--help noemt de externe reviewdienst niet en nog wel de overige maten', () => {
+  test('--help does not name the external review service but still names the other measures', () => {
     const result = cli(fixture(), ['--help']);
     expect(result.status).toBe(0);
     expectAbsent(result.stdout, WOORD, VORMEN);
@@ -113,13 +113,13 @@ const prs = Array.from({ length: 20 }, (_x, i) => ({
   reviewrondes: i < 10 ? 3 : 1,
 }));
 
-describe('meting zonder externe review: de trend als functie', () => {
-  test('meting-trend.mjs exporteert niets meer voor de externe reviewdienst', () => {
+describe('meting without external review: the trend as a function', () => {
+  test('meting-trend.mjs no longer exports anything for the external review service', () => {
     expect(Object.keys(trendModule).filter((naam) => WOORD.test(naam))).toStrictEqual([]);
     expect(Object.keys(trendModule).sort()).toStrictEqual(['echteStap', 'prsUitGh', 'trend', 'trendTekst']);
   });
 
-  test('trend() geeft precies de maten ciRood en reviewrondes, elk met een eigen melding', () => {
+  test('trend() gives exactly the measures ciRood and reviewrondes, each with its own notice', () => {
     const uit = trendModule.trend(prs);
     expect(uit.maten).toStrictEqual({
       ciRood: { laatste: 2, vorige: 0, steeg: true },
@@ -130,7 +130,7 @@ describe('meting zonder externe review: de trend als functie', () => {
     expect(uit.meldingen[1]).toMatch(/^let op: reviewrondes rose/);
   });
 
-  test('trendTekst() heeft een regel per overige maat en geen regel voor de externe reviewdienst', () => {
+  test('trendTekst() has a line per other measure and no line for the external review service', () => {
     const tekst = trendModule.trendTekst(trendModule.trend(prs));
     expectAbsent(tekst, WOORD, VORMEN);
     expect(tekst.split('\n').slice(0, 3)).toStrictEqual([
@@ -141,7 +141,7 @@ describe('meting zonder externe review: de trend als functie', () => {
   });
 });
 
-describe('meting zonder externe review: pnpm meting --trend als proces', { timeout: 60_000 }, () => {
+describe('meting without external review: pnpm meting --trend as a process', { timeout: 60_000 }, () => {
   function trendCli(extra: string[]) {
     const lijst = Array.from({ length: 20 }, (_x, i) => ({
       number: 500 - i,
@@ -157,7 +157,7 @@ describe('meting zonder externe review: pnpm meting --trend als proces', { timeo
       cwd: root,
       env: envWith(process.env, {
         METING_GH: gh,
-        METING_DIR: tijdelijk('meting-zonder-dir-'),
+        METING_DIR: tijdelijk('metrics-without-dir-'),
         METING_GH_TIMEOUT_MS: undefined,
       }), // GEWIJZIGD (english-conversion-expand/AC-44)
       encoding: 'utf8',
@@ -169,7 +169,7 @@ describe('meting zonder externe review: pnpm meting --trend als proces', { timeo
     };
   }
 
-  test('de uitvoer noemt CI-rood en reviewrondes, niet de externe reviewdienst', () => {
+  test('the output names CI-rood and reviewrondes, not the external review service', () => {
     const { stdout } = trendCli([]);
     expectAbsent(stdout, WOORD, VORMEN);
     expect(stdout).toMatch(/^CI-rood: last ten 2, ten before 0$/m);
@@ -177,7 +177,7 @@ describe('meting zonder externe review: pnpm meting --trend als proces', { timeo
     expect(stdout).toMatch(/^let op: CI-rood rose/m);
   });
 
-  test('--json heeft onder trend.maten precies ciRood en reviewrondes', () => {
+  test('--json has exactly ciRood and reviewrondes under trend.maten', () => {
     const data: unknown = JSON.parse(trendCli(['--json']).stdout);
     const maten = veld(data, 'trend', 'maten');
     expect(typeof maten === 'object' && maten !== null ? Object.keys(maten) : []).toStrictEqual([
@@ -186,7 +186,7 @@ describe('meting zonder externe review: pnpm meting --trend als proces', { timeo
     ]);
   });
 
-  test('gh wordt niet meer naar reviewreacties gevraagd: één PR-lijst en een run list per PR', () => {
+  test('gh is no longer asked for review comments: one PR list and a run list per PR', () => {
     const { aanroepen } = trendCli([]);
     expect(aanroepen.filter((a) => a.includes('/comments'))).toStrictEqual([]);
     expect(aanroepen.filter((a) => a.startsWith('api '))).toHaveLength(1);

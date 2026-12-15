@@ -13,7 +13,7 @@ function verwachtHelp(stdout: string) {
   expect(stdout).toMatch(/empty[^\n]*(?:no evidence|does not prove)[^\n]*mode/i);
 }
 
-test('directe CLI --help legt de telbetekenis en alle bestaande opties uit', () => {
+test('direct CLI --help explains the counting meaning and all existing options', () => {
   const f = fixture();
 
   const result = cli(f, ['--help']);
@@ -28,7 +28,7 @@ test.each([
   ['--help'],
   ['--json', '--help', '--sessie', 'sessie', '--branch', 'feat/een'],
   ['--sessie', 'sessie', '--branch', 'feat/een', '--help', '--json'],
-])('help heeft voorrang op filters en JSON: %j', (...args) => {
+])('help takes precedence over filters and JSON: %j', (...args) => {
   const f = fixture();
   stuur(f, { hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'pnpm lint' } });
   const voor = log(f);
@@ -42,7 +42,7 @@ test.each([
   geenGh(f);
 });
 
-test('help leest geen jsonl: een jsonl-map zou bij lezen EISDIR veroorzaken', () => {
+test('help reads no jsonl: a jsonl directory would cause EISDIR when read', () => {
   const f = fixture();
   mkdirSync(path.join(f.opslag, 'onleesbaar.jsonl'));
 
@@ -54,10 +54,10 @@ test('help leest geen jsonl: een jsonl-map zou bij lezen EISDIR veroorzaken', ()
   geenGh(f);
 });
 
-test('help werkt ook als de opslagmap door een gewoon bestand wordt geblokkeerd', () => {
+test('help also works when the storage directory is blocked by a plain file', () => {
   const f = fixture();
-  const blok = path.join(f.dir, 'geen-map');
-  writeFileSync(blok, 'ongeldige opslagmap');
+  const blok = path.join(f.dir, 'no-dir');
+  writeFileSync(blok, 'invalid storage directory');
 
   const result = cli(f, ['--help', '--branch', 'feat/een'], path.join(blok, 'sub'));
 

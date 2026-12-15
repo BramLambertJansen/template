@@ -59,7 +59,7 @@ function sectie(tekst: string, kop: string): string {
 
 const sjabloon = readFileSync('docs/specs/_template.md', 'utf8');
 
-describe('koppen (a)', () => {
+describe('headings (a)', () => {
   test('"Copy the shape of" is in the generated spec', async () => {
     expect(koppen(await gegenereerd())).toContain('Copy the shape of');
   });
@@ -81,7 +81,7 @@ describe('koppen (a)', () => {
   });
 });
 
-describe('open vragen (b)', () => {
+describe('the open questions (b)', () => {
   test('an OV-1 line in the format of _template.md', async () => {
     const open = sectie(await gegenereerd(), 'Open questions');
     expect(open).toMatch(/^- \*\*OV-1 ⚠ open\*\* — \S/m);

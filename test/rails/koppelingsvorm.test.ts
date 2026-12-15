@@ -43,111 +43,111 @@ function errorsFor(root: string, names: readonly string[]): string[] {
   return koppelingsvormFouten({ items: koppelingsmappen(root), names });
 }
 
-describe('koppelingsvorm/AC-1: een map in de vaste vorm', () => {
-  test('koppelingsvorm/AC-1: alle vijf onderdelen, een fixture en describeContract met de naam geven []', () => {
+describe('koppelingsvorm/AC-1: a directory in the fixed shape', () => {
+  test('koppelingsvorm/AC-1: all five parts, a fixture and describeContract with the name give []', () => {
     const root = appRoot();
-    goodMap(root, 'proefpartner');
+    goodMap(root, 'samplepartner');
 
-    expect(errorsFor(root, ['proefpartner'])).toStrictEqual([]);
+    expect(errorsFor(root, ['samplepartner'])).toStrictEqual([]);
   });
 
-  test.each(PARTS)('koppelingsvorm/AC-1: zonder %s precies één fout die map en onderdeel noemt', (part) => {
+  test.each(PARTS)('koppelingsvorm/AC-1: without %s exactly one error that names directory and part', (part) => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     rmSync(path.join(dir, part), { recursive: true });
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('proefpartner');
+    expect(errors[0]).toContain('samplepartner');
     expect(errors[0]).toContain(part);
   });
 });
 
-describe('koppelingsvorm/AC-2: afwijkingen in register en inhoud', () => {
-  test('koppelingsvorm/AC-2: een map die niet in names staat', () => {
+describe('koppelingsvorm/AC-2: deviations in registry and content', () => {
+  test('koppelingsvorm/AC-2: a directory that is not in names', () => {
     const root = appRoot();
-    goodMap(root, 'proefpartner');
+    goodMap(root, 'samplepartner');
 
     const errors = errorsFor(root, []);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('proefpartner');
+    expect(errors[0]).toContain('samplepartner');
   });
 
-  test('koppelingsvorm/AC-2: een naam in names zonder map', () => {
+  test('koppelingsvorm/AC-2: a name in names without a directory', () => {
     const root = appRoot();
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('proefpartner');
+    expect(errors[0]).toContain('samplepartner');
   });
 
-  test('koppelingsvorm/AC-2: een los bestand naast index.ts', () => {
+  test('koppelingsvorm/AC-2: a loose file beside index.ts', () => {
     const root = appRoot();
-    goodMap(root, 'proefpartner');
+    goodMap(root, 'samplepartner');
     writeFileSync(path.join(root, 'src/api/integrations/helper.ts'), 'export const helper = 1;\n');
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('helper.ts');
   });
 
-  test('koppelingsvorm/AC-2: een extra bestand in een map', () => {
+  test('koppelingsvorm/AC-2: an extra file in a directory', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     writeFileSync(path.join(dir, 'helper.ts'), 'export const helper = 1;\n');
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('proefpartner');
+    expect(errors[0]).toContain('samplepartner');
     expect(errors[0]).toContain('helper.ts');
   });
 
-  test('koppelingsvorm/AC-2: een lege fixtures/', () => {
+  test('koppelingsvorm/AC-2: an empty fixtures/', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     rmSync(path.join(dir, 'fixtures/item.json'));
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('fixtures');
   });
 
   test.each([
-    ['zonder describeContract(', "export const contract = { name: 'proefpartner' };\n"],
-    ['zonder de mapnaam als letterlijke tekst', 'describeContract({ name: NAAM }, []); // proefpartner\n'],
-    ['met een andere naam als letterlijke tekst', "describeContract({ name: 'proefpartner-twee' }, []);\n"],
+    ['without describeContract(', "export const contract = { name: 'samplepartner' };\n"],
+    ['without the directory name as literal text', 'describeContract({ name: NAAM }, []); // samplepartner\n'],
+    ['with another name as literal text', "describeContract({ name: 'samplepartner-two' }, []);\n"],
   ])('koppelingsvorm/AC-2: contract.test.ts %s', (_label, text) => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     writeFileSync(path.join(dir, 'contract.test.ts'), text);
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('contract.test.ts');
   });
 
-  test('koppelingsvorm/AC-2: de naam met dubbele aanhalingstekens telt als letterlijke tekst', () => {
+  test('koppelingsvorm/AC-2: the name in double quotes counts as literal text', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
-    writeFileSync(path.join(dir, 'contract.test.ts'), 'describeContract({ name: "proefpartner" }, []);\n');
+    const dir = goodMap(root, 'samplepartner');
+    writeFileSync(path.join(dir, 'contract.test.ts'), 'describeContract({ name: "samplepartner" }, []);\n');
 
-    expect(errorsFor(root, ['proefpartner'])).toStrictEqual([]);
+    expect(errorsFor(root, ['samplepartner'])).toStrictEqual([]);
   });
 
-  test('koppelingsvorm/AC-2: op de repo zelf geeft de check []', () => {
+  test('koppelingsvorm/AC-2: on the repo itself the check gives []', () => {
     expect(koppelingsvormFouten({ items: koppelingsmappen(repo), names: integrations.names })).toStrictEqual([]);
   });
 });
 
-describe('koppelingsvorm/AC-3: naam, soort en symlinks', () => {
-  test('koppelingsvorm/AC-3: een map Proef_Partner (buiten het patroon)', () => {
+describe('koppelingsvorm/AC-3: name, kind and symlinks', () => {
+  test('koppelingsvorm/AC-3: a directory Proef_Partner (outside the pattern)', () => {
     const root = appRoot();
     goodMap(root, 'Proef_Partner');
 
@@ -157,93 +157,93 @@ describe('koppelingsvorm/AC-3: naam, soort en symlinks', () => {
     expect(errors[0]).toContain('Proef_Partner');
   });
 
-  test('koppelingsvorm/AC-3: een map port.ts in plaats van een bestand', () => {
+  test('koppelingsvorm/AC-3: a directory port.ts instead of a file', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     rmSync(path.join(dir, 'port.ts'));
     mkdirSync(path.join(dir, 'port.ts'));
     writeFileSync(path.join(dir, 'port.ts/index.ts'), 'export {};\n');
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('port.ts');
   });
 
-  test('koppelingsvorm/AC-3: een bestand fixtures in plaats van een map', () => {
+  test('koppelingsvorm/AC-3: a file fixtures instead of a directory', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     rmSync(path.join(dir, 'fixtures'), { recursive: true });
     writeFileSync(path.join(dir, 'fixtures'), '{}\n');
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('fixtures');
   });
 
-  test('koppelingsvorm/AC-3: een symlink als onderdeel', () => {
+  test('koppelingsvorm/AC-3: a symlink as a part', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
-    const elsewhere = path.join(root, 'elders.ts');
+    const dir = goodMap(root, 'samplepartner');
+    const elsewhere = path.join(root, 'elsewhere.ts');
     writeFileSync(elsewhere, 'export interface Port { readonly item: (id: string) => Promise<string> }\n');
     rmSync(path.join(dir, 'port.ts'));
     symlinkSync(elsewhere, path.join(dir, 'port.ts'));
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors.some((error) => error.includes('port.ts'))).toBe(true);
   });
 
-  test('koppelingsvorm/AC-3: een symlink in fixtures/', () => {
+  test('koppelingsvorm/AC-3: a symlink in fixtures/', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
-    const elsewhere = path.join(root, 'elders.json');
+    const dir = goodMap(root, 'samplepartner');
+    const elsewhere = path.join(root, 'elsewhere.json');
     writeFileSync(elsewhere, '{}\n');
     symlinkSync(elsewhere, path.join(dir, 'fixtures/gelinkt.json'));
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors.some((error) => error.includes('gelinkt.json'))).toBe(true);
   });
 });
 
-describe('koppelingsvorm/AC-4: verborgen namen, submappen en een app zonder koppelingen', () => {
-  test('koppelingsvorm/AC-4: fixtures/ met alleen .gitkeep geeft "fixtures zonder bestand"', () => {
+describe('koppelingsvorm/AC-4: hidden names, subdirectories and an app without integrations', () => {
+  test('koppelingsvorm/AC-4: fixtures/ with only .gitkeep gives "fixtures without a file"', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     rmSync(path.join(dir, 'fixtures/item.json'));
     writeFileSync(path.join(dir, 'fixtures/.gitkeep'), '');
 
-    const errors = errorsFor(root, ['proefpartner']);
+    const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('fixtures without a file');
   });
 
-  test('koppelingsvorm/AC-4: fixtures/ met alleen een bestand in een submap geeft []', () => {
+  test('koppelingsvorm/AC-4: fixtures/ with only a file in a subdirectory gives []', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     rmSync(path.join(dir, 'fixtures/item.json'));
     mkdirSync(path.join(dir, 'fixtures/items'));
     writeFileSync(path.join(dir, 'fixtures/items/i-1.json'), '{ "id": "i-1" }\n');
 
-    expect(errorsFor(root, ['proefpartner'])).toStrictEqual([]);
+    expect(errorsFor(root, ['samplepartner'])).toStrictEqual([]);
   });
 
-  test('koppelingsvorm/AC-4: een .DS_Store naast de vijf onderdelen en naast index.ts geeft []', () => {
+  test('koppelingsvorm/AC-4: a .DS_Store beside the five parts and beside index.ts gives []', () => {
     const root = appRoot();
-    const dir = goodMap(root, 'proefpartner');
+    const dir = goodMap(root, 'samplepartner');
     writeFileSync(path.join(dir, '.DS_Store'), '');
     writeFileSync(path.join(root, 'src/api/integrations/.DS_Store'), '');
 
-    expect(errorsFor(root, ['proefpartner'])).toStrictEqual([]);
+    expect(errorsFor(root, ['samplepartner'])).toStrictEqual([]);
   });
 
-  test('koppelingsvorm/AC-4: zonder src/api/integrations geeft de check [] zonder uitzondering', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'koppelingsvorm-leeg-'));
+  test('koppelingsvorm/AC-4: without src/api/integrations the check gives [] without an exception', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'koppelingsvorm-empty-'));
 
     expect(koppelingsmappen(root)).toStrictEqual([]);
     expect(koppelingsvormFouten({ items: koppelingsmappen(root), names: [] })).toStrictEqual([]);

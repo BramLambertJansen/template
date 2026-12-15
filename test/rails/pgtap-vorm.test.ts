@@ -41,18 +41,18 @@ function alsOvertreding(item: unknown): Overtreding {
     typeof item.message === 'string'
   )
     return { key: item.key, message: item.message };
-  throw new Error(`geen { key, message }: ${JSON.stringify(item)}`);
+  throw new Error(`not a { key, message }: ${JSON.stringify(item)}`);
 }
 
 async function overtredingen(root: string): Promise<Overtreding[]> {
   const geladen: unknown = await import(/* @vite-ignore */ MODULE).catch(() => undefined);
-  expect(geladen, 'scripts/kit/check-policies.mjs bestaat').toBeTypeOf('object');
+  expect(geladen, 'scripts/kit/check-policies.mjs exists').toBeTypeOf('object');
   const functie: unknown =
     typeof geladen === 'object' && geladen !== null ? Reflect.get(geladen, 'pgTapVormViolations') : undefined;
-  expect(functie, 'check-policies.mjs exporteert pgTapVormViolations').toBeTypeOf('function');
+  expect(functie, 'check-policies.mjs exports pgTapVormViolations').toBeTypeOf('function');
   if (typeof functie !== 'function') return [];
   const lijst: unknown = await Reflect.apply(functie, undefined, [root]);
-  expect(Array.isArray(lijst), 'pgTapVormViolations geeft een lijst').toBe(true);
+  expect(Array.isArray(lijst), 'pgTapVormViolations returns a list').toBe(true);
   return Array.isArray(lijst) ? lijst.map(alsOvertreding) : [];
 }
 
@@ -103,46 +103,46 @@ const VERWACHT: Record<string, string | null> = {
 
 const sleutels = (naam: string, reden: string | null) => (reden === null ? [] : [`db/tests/${naam}: ${reden}`]);
 
-test.each(Object.entries(VERWACHT))('proza-checks/AC-10 %s geeft precies de reden %s', async (naam, reden) => {
+test.each(Object.entries(VERWACHT))('proza-checks/AC-10 %s gives exactly the reason %s', async (naam, reden) => {
   const gevonden = await overtredingen(rootMet([naam]));
 
   expect(gevonden.map(({ key }) => key)).toStrictEqual(sleutels(naam, reden));
 });
 
-test('proza-checks/AC-10 de melding is letterlijk die van de spec', async () => {
+test("proza-checks/AC-10 the message is verbatim the spec's", async () => {
   const gevonden = await overtredingen(rootMet(['search-path-anders.sql']));
 
   expect(gevonden.map(({ message }) => message)).toStrictEqual([MELDING]);
 });
 
-test('proza-checks/AC-10 elke fixture heeft een verwachting (een nieuwe fixture zonder test valt op)', () => {
+test('proza-checks/AC-10 every fixture has an expectation (a new fixture without a test stands out)', () => {
   const bestanden = readdirSync(FIXTURES).filter((naam) => naam.endsWith('.sql'));
 
   expect(bestanden.toSorted()).toStrictEqual(Object.keys(VERWACHT).toSorted());
 });
 
-test('proza-checks/AC-10 alle fixtures in één root: per bestand zijn eigen reden', async () => {
+test('proza-checks/AC-10 all fixtures in one root: each file its own reason', async () => {
   const gevonden = await overtredingen(rootMet(Object.keys(VERWACHT)));
   const verwacht = Object.entries(VERWACHT).flatMap(([naam, reden]) => sleutels(naam, reden));
 
   expect(gevonden.map(({ key }) => key).toSorted()).toStrictEqual(verwacht.toSorted());
 });
 
-test('proza-checks/AC-11 een root zonder db/tests geeft geen overtreding en geen fout', async () => {
+test('proza-checks/AC-11 a root without db/tests gives no violation and no error', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'pgtap-vorm-'));
   dirs.push(root);
 
   expect(await overtredingen(root)).toStrictEqual([]);
 });
 
-test('proza-checks/AC-12 pgtap-vorm staat in het kanaal strikt van de ratchet, niet in de baseline-checks', () => {
+test('proza-checks/AC-12 pgtap-vorm is in the strict channel of the ratchet, not in the baseline checks', () => {
   expect(Object.keys(strikt)).toContain('pgtap-vorm');
   expect(Object.keys(checks)).not.toContain('pgtap-vorm');
 });
 
-test('proza-checks/AC-12 de strikte check van de ratchet meldt een overtreding in db/tests van de huidige map', async () => {
+test('proza-checks/AC-12 the strict check of the ratchet reports a violation in db/tests of the working directory', async () => {
   const run = Reflect.get(strikt, 'pgtap-vorm');
-  expect(run, 'strikt heeft een check pgtap-vorm').toBeTypeOf('function');
+  expect(run, 'strikt has a check pgtap-vorm').toBeTypeOf('function');
   if (typeof run !== 'function') return;
   const root = rootMet(['plan-na-rol.sql']);
   vi.spyOn(process, 'cwd').mockReturnValue(root);
@@ -154,7 +154,7 @@ test('proza-checks/AC-12 de strikte check van de ratchet meldt een overtreding i
   ]);
 });
 
-test('proza-checks/AC-12 de overtreding komt nooit in .kit/baseline.json: de baseline kent alleen de checks, niet pgtap-vorm', () => {
+test('proza-checks/AC-12 the violation never enters .kit/baseline.json: the baseline knows only the checks, not pgtap-vorm', () => {
   const baseline: unknown = JSON.parse(readFileSync(path.join(REPO, '.kit/baseline.json'), 'utf8'));
   const sleutelLijst = typeof baseline === 'object' && baseline !== null ? Object.values(baseline).flat() : [];
 
@@ -164,6 +164,6 @@ test('proza-checks/AC-12 de overtreding komt nooit in .kit/baseline.json: de bas
   ).toStrictEqual([]);
 });
 
-test('proza-checks/AC-13 alle bestanden in db/tests van de huidige repo voldoen', async () => {
+test('proza-checks/AC-13 all files in db/tests of the current repo comply', async () => {
   expect(await overtredingen(REPO)).toStrictEqual([]);
 });

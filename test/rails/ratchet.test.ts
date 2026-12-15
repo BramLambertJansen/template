@@ -10,15 +10,15 @@ import { compare } from '../../scripts/kit/ratchet.mjs';
 describe('ratchet: .kit/baseline.json', () => {
   const violation = (key: string) => ({ key, message: '' });
 
-  test('gelijk aan de baseline: niets', () => {
+  test('equal to the baseline: nothing', () => {
     expect(compare(['a'], [violation('a')])).toStrictEqual({ nieuw: [], opgelost: [] });
   });
 
-  test('nieuwe overtreding faalt', () => {
+  test('a new violation fails', () => {
     expect(compare(['a'], [violation('a'), violation('b')]).nieuw).toStrictEqual([violation('b')]);
   });
 
-  test('opgeloste overtreding die nog in de baseline staat, faalt', () => {
+  test('a fixed violation that is still in the baseline fails', () => {
     expect(compare(['a', 'b'], [violation('a')]).opgelost).toStrictEqual(['b']);
   });
 });
@@ -37,20 +37,20 @@ describe('ratchet: ESLint bulk-suppressions', () => {
   writeFileSync(path.join(dir, 'eslint.config.js'), "export default [{ rules: { 'no-var': 'error' } }];\n");
   writeFileSync(path.join(dir, 'package.json'), '{ "type": "module" }\n');
 
-  test('bestaande overtreding is onderdrukt', () => {
+  test('an existing violation is suppressed', () => {
     writeFileSync(path.join(dir, 'a.js'), 'var a = 1;\nexport { a };\n');
 
     expect(eslint('--suppress-all')).toBe(0);
     expect(eslint()).toBe(0);
   });
 
-  test('nieuwe overtreding faalt', () => {
+  test('a new violation fails', () => {
     writeFileSync(path.join(dir, 'a.js'), 'var a = 1;\nvar b = 2;\nexport { a, b };\n');
 
     expect(eslint()).not.toBe(0);
   });
 
-  test('opgeloste overtreding die nog onderdrukt is, faalt tot lint:prune', () => {
+  test('a fixed violation that is still suppressed fails until lint:prune', () => {
     writeFileSync(path.join(dir, 'a.js'), 'const a = 1;\nexport { a };\n');
 
     expect(eslint()).not.toBe(0);

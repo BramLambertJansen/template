@@ -35,7 +35,7 @@ function repo(basis: Record<string, string>, nu: Record<string, string> = {}): s
   git(dir, 'init', '-q');
   schrijf(dir, { 'package.json': '{}\n', ...basis });
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', 'basis');
+  git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   schrijf(dir, nu);
   git(dir, 'add', '-A');
@@ -60,10 +60,10 @@ function veld(x: unknown, ...namen: string[]): unknown {
 const bytes = (n: number) => 'x'.repeat(n);
 
 describe(
-  'nieuwe-app-script/AC-15 de soort playbook in pnpm leespad: een meting, nooit rood',
+  'nieuwe-app-script/AC-15 the kind playbook in pnpm leespad: a measurement, never red',
   { timeout: 60_000 },
   () => {
-    test('nieuwe-app-script/AC-15: --json geeft de soort playbook met streefwaarde 35 KB, eenheid bytes en het playbook als grootste', () => {
+    test('nieuwe-app-script/AC-15: --json gives the kind playbook with target value 35 KB, unit bytes and the playbook as the largest', () => {
       const r = leespad(repo({}, { 'docs/nieuwe-app.md': bytes(40 * KB) }), ['--json']);
       expect(r.status, r.stderr).toBe(0);
       const data: unknown = JSON.parse(r.stdout);
@@ -76,7 +76,7 @@ describe(
       });
     });
 
-    test('nieuwe-app-script/AC-15: de tekstuitvoer toont playbook met zijn streefwaarde, ook onder de grens, zonder melding', () => {
+    test('nieuwe-app-script/AC-15: the text output shows playbook with its target value, also below the limit, without a notice', () => {
       const r = leespad(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }));
       expect(r.status, r.stderr).toBe(0);
       const regels = r.stdout.split('\n');
@@ -84,7 +84,7 @@ describe(
       expect(regels.filter((regel) => regel.startsWith('let op: playbook'))).toStrictEqual([]);
     });
 
-    test('nieuwe-app-script/AC-15: boven 35 KB nieuw geeft een melding en exitcode 0, nooit rood', () => {
+    test('nieuwe-app-script/AC-15: newly above 35 KB gives a notice and exit code 0, never red', () => {
       const r = leespad(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }, { 'docs/nieuwe-app.md': bytes(40 * KB) }));
       expect(r.status, r.stderr).toBe(0);
       expect(r.stdout.split('\n')).toContain(
@@ -92,7 +92,7 @@ describe(
       );
     });
 
-    test('nieuwe-app-script/AC-15: alleen docs/nieuwe-app.md telt als playbook, geen ander bestand', () => {
+    test('nieuwe-app-script/AC-15: only docs/nieuwe-app.md counts as playbook, no other file', () => {
       const r = leespad(
         repo({}, { 'docs/app-naslag.md': bytes(40 * KB), 'docs/operations/nieuwe-app.md': bytes(40 * KB) }),
         ['--json'],

@@ -41,31 +41,31 @@ function matcher(rule: string): RegExp | null {
 
 const coveredBy = (command: string): string[] => allow.filter((rule) => matcher(rule)?.test(command) === true);
 
-describe('settings: allow-regel voor leerpunten', () => {
-  test('template-repo/AC-11: .claude/gates.json heeft een template.repository waaraan de allow-regel gebonden wordt', () => {
+describe('settings: allow rule for lessons', () => {
+  test('template-repo/AC-11: .claude/gates.json has a template.repository to which the allow rule is bound', () => {
     expect(repoValue).toEqual(expect.any(String));
     expect(allow).toContain(`Bash(gh issue create --repo ${String(repoValue)} --label leerpunt *)`);
   });
 
-  test('leerlus/AC-8 en template-repo/AC-11: precies één allow-regel in de exacte vorm, met de repo uit template.repository', () => {
+  test('leerlus/AC-8 and template-repo/AC-11: exactly one allow rule in the exact form, with the repo from template.repository', () => {
     expect(REPO).toMatch(/^[\w.-]+\/[\w.-]+$/);
     expect(allow.filter((rule) => rule === RULE)).toStrictEqual([RULE]);
     expect(allow.filter((rule) => rule.includes('gh issue create'))).toStrictEqual([RULE]);
   });
 
-  test('leerlus/AC-8: de juiste vorm valt alleen onder die regel', () => {
-    expect(coveredBy(`gh issue create --repo ${REPO} --label leerpunt --title "Leerpunt: x" --body y`)).toStrictEqual([
+  test('leerlus/AC-8: the right form falls only under that rule', () => {
+    expect(coveredBy(`gh issue create --repo ${REPO} --label leerpunt --title "Lesson: x" --body y`)).toStrictEqual([
       RULE,
     ]);
   });
 
   test.each([
-    { name: 'zonder repo en label', command: 'gh issue create --title x --body y' },
-    { name: 'andere repo', command: 'gh issue create --repo iemand/anders --label leerpunt --title x' },
-    { name: 'ander label', command: `gh issue create --repo ${REPO} --label bug --title x` },
-    { name: '-R in plaats van --repo', command: `gh issue create -R ${REPO} --label leerpunt --title x` },
-    { name: 'label vóór repo', command: `gh issue create --label leerpunt --repo ${REPO} --title x` },
-  ])('leerlus/AC-8: $name valt onder geen enkele allow-regel', ({ command }) => {
+    { name: 'without repo and label', command: 'gh issue create --title x --body y' },
+    { name: 'another repo', command: 'gh issue create --repo someone/else --label leerpunt --title x' },
+    { name: 'another label', command: `gh issue create --repo ${REPO} --label bug --title x` },
+    { name: '-R instead of --repo', command: `gh issue create -R ${REPO} --label leerpunt --title x` },
+    { name: 'label before repo', command: `gh issue create --label leerpunt --repo ${REPO} --title x` },
+  ])('leerlus/AC-8: $name falls under no allow rule at all', ({ command }) => {
     expect(allow.length).toBeGreaterThan(0);
     expect(coveredBy(command)).toStrictEqual([]);
   });

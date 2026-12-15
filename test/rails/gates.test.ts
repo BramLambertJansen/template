@@ -10,13 +10,13 @@ const scripts: Record<string, unknown> =
     ? { ...pkg.scripts }
     : {};
 
-test('gate:fast draait via gate-fast.mjs en dat draait precies de snelle gates uit het register, in die volgorde', () => {
+test('gate:fast runs via gate-fast.mjs and that runs exactly the fast gates from the registry, in that order', () => {
   const fast = gates.filter((gate) => gate.snel).map((gate) => gate.script);
 
   expect(scripts['gate:fast']).toBe('node scripts/kit/gate-fast.mjs');
   expect(snelleGates()).toStrictEqual(fast);
 });
 
-test('elk script in het register bestaat in package.json', () => {
+test('each script in the registry exists in package.json', () => {
   expect(gates.map((gate) => gate.script).filter((script) => !(script in scripts))).toStrictEqual([]);
 });

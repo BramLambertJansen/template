@@ -24,18 +24,18 @@ describe('skill opleveren', () => {
     'git merge --ff-only origin/main',
     'git branch -D',
     'git push origin --delete',
-  ])('noemt %s', (term) => {
+  ])('names %s', (term) => {
     expect(skill).toContain(term);
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words, scoped to point 5 of the CI loop; was /afzwak/i,
   // /drie keer/i, /buiten de code/i and /gate-pad/i on the whole skill.
   test.each([
-    { name: 'afzwakken', pattern: /weaken/i },
-    { name: 'drie keer dezelfde fout', pattern: /three times/i },
-    { name: 'oorzaak buiten de code', pattern: /outside the code/i },
-    { name: 'gate-pad', pattern: /gate path/i },
-  ])('stopgrond: $name (english-conversion-rulebook/AC-18)', ({ pattern }) => {
+    { name: 'weaken', pattern: /weaken/i },
+    { name: 'three times the same error', pattern: /three times/i },
+    { name: 'cause outside the code', pattern: /outside the code/i },
+    { name: 'gate path', pattern: /gate path/i },
+  ])('reason to stop: $name (english-conversion-rulebook/AC-18)', ({ pattern }) => {
     expect(flat(section(ciLoop(skill), /^5\. /m, /^6\. /m))).toMatch(pattern);
   });
 });
@@ -88,20 +88,20 @@ function units(text: string): string[] {
     .map(flat);
 }
 
-describe('leerlus: slotstap in opleveren', () => {
+describe('leerlus: final step in opleveren', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-18): structure instead of the literal Dutch sentences SLOTREGEL and SLOTSTAP.
-  test('leerlus/AC-3: de slotregel blijft en de slotstap volgt er direct op (english-conversion-rulebook/AC-18)', () => {
+  test('leerlus/AC-3: the closing line stays and the final step follows it directly (english-conversion-rulebook/AC-18)', () => {
     expect(flat(stap7(skill))).toMatch(/"[^"?]*spec template[^"?]*golden path[^"?]*check[^"?]*next feature[^"?]*\?"/);
     const text = flat(cleanup(skill));
     const vraag = text.search(/spec template[^?]*golden path[^?]*\?/);
     const stap = text.search(/8\. Lesson/);
-    expect(vraag, 'slotregel ontbreekt').toBeGreaterThanOrEqual(0);
-    expect(stap, 'slotstap ontbreekt').toBeGreaterThan(vraag);
+    expect(vraag, 'closing line is missing').toBeGreaterThanOrEqual(0);
+    expect(stap, 'final step is missing').toBeGreaterThan(vraag);
     // Between the two only formatting (quote mark, numbering), no other step.
     expect(text.slice(text.indexOf('?', vraag) + 1, stap).length).toBeLessThanOrEqual(40);
   });
 
-  test('leerlus/AC-3: de slotstap meldt alleen het issuenummer en zegt "no lesson" bij niets (english-conversion-rulebook/AC-18)', () => {
+  test('leerlus/AC-3: the final step reports only the issue number and says "no lesson" when there is nothing (english-conversion-rulebook/AC-18)', () => {
     const stap = flat(stap8(skill));
     expect(stap).toMatch(/^8\. Lesson \(ADR 0059\): Walk through the signal moments of this session/);
     expect(stap).toContain('report only the issue number (#<nr>), not the text');
@@ -112,7 +112,7 @@ describe('leerlus: slotstap in opleveren', () => {
   // instead of the range from 0100.
   // CHANGED (spec agent-recepten AC-8, lesson #807): the lesson target is template.repository, as in the role gate.
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 and English key words for the app exception.
-  test('leerlus/AC-3: de slotstap noemt gh issue create, --label leerpunt, template.repository en de app-uitzondering', () => {
+  test('leerlus/AC-3: the final step names gh issue create, --label leerpunt, template.repository and the app exception', () => {
     const stap = flat(stap8(skill));
     expect(stap).toContain('gh issue create');
     expect(stap).toContain('--label leerpunt');
@@ -123,7 +123,7 @@ describe('leerlus: slotstap in opleveren', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-18): English reference; was /slotstap|leerpunt/i.
-  test('leerlus/AC-3: stopgrond (b) verwijst naar de slotstap', () => {
+  test('leerlus/AC-3: reason to stop (b) points to the final step', () => {
     const text = flat(skill);
     const verwijzingen = [...text.matchAll(/\(b\)/g)].map((match) => {
       const na = text.slice(match.index, match.index + 300);
@@ -135,9 +135,9 @@ describe('leerlus: slotstap in opleveren', () => {
 
   // GEWIJZIGD (english-conversion-rulebook/AC-18): the five signal moments in English within step 8; the parsed reviewer
   // token `Leerpunt: ja` stays as written (spec "Randgevallen", parsed protocol words).
-  test('leerlus/AC-11: de slotstap noemt alle vijf signaalmomenten met hun bron', () => {
+  test('leerlus/AC-11: the final step names all five signal moments with their source', () => {
     const stap = flat(stap8(skill));
-    expect(stap.length, 'slotstap ontbreekt').toBeGreaterThan(0);
+    expect(stap.length, 'final step is missing').toBeGreaterThan(0);
     const momenten = [
       'closing question',
       'third CI round',
@@ -149,8 +149,8 @@ describe('leerlus: slotstap in opleveren', () => {
   });
 });
 
-describe('leerlus: framework en ST-09-protocol', () => {
-  test('leerlus/AC-9: framework §10 "Template updates to an app" noemt het label leerpunt met link naar ADR 0059 (english-conversion-rulebook/AC-9)', () => {
+describe('leerlus: framework and ST-09 protocol', () => {
+  test('leerlus/AC-9: framework §10 "Template updates to an app" names the label leerpunt with a link to ADR 0059 (english-conversion-rulebook/AC-9)', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-9): the §10 heading is translated; was /^### Template-updates naar een app/m
     const tekst = flat(section(framework, /^### Template updates to an app/m, /^#{2,3} /m));
     expect(tekst.length).toBeGreaterThan(0);
@@ -158,7 +158,7 @@ describe('leerlus: framework en ST-09-protocol', () => {
     expect(tekst).toContain(ADR_0059);
   });
 
-  test('leerlus/AC-9: framework §8 (rolhekregel) noemt de nieuwe gh issue-regels (english-conversion-rulebook/AC-9)', () => {
+  test('leerlus/AC-9: framework §8 (role gate rule) names the new gh issue rules (english-conversion-rulebook/AC-9)', () => {
     const rijen = section(framework, /^## 8\. /m, /^## 9\. /m)
       .split('\n')
       // GEWIJZIGD (english-conversion-rulebook/AC-9): the row filter reads the English "role gate"; was /rolhek/i
@@ -168,29 +168,29 @@ describe('leerlus: framework en ST-09-protocol', () => {
     expect(rijen).toContain('gh issue create');
     expect(rijen).toContain('leerpunt');
     expect(rijen).toContain('onderhoud.repository');
-    expect(rijen).toMatch(/schrijvende gh issue|gh issue (?:edit|close|comment)/);
+    expect(rijen).toMatch(/writing gh issue|gh issue (?:edit|close|comment)/);
   });
 
-  test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: het protocol noemt bij %s het label leerpunt', (id) => {
+  test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: the protocol names the label leerpunt at %s', (id) => {
     // CHANGED (english-conversion-docs/AC-17): the ST09-09 row names the label as "lesson issue" in English prose; the
     // label `leerpunt` stays in the rows of ST09-08 and ST09-11 (units() drops the backticks).
     const label = id === 'ST09-09' ? 'lesson issue' : 'leerpunt';
     expect(units(protocol).some((unit) => unit.includes(id) && unit.includes(label))).toBe(true);
   });
 
-  test('leerlus/AC-9: het protocol linkt naar ADR 0059 en noemt leerpunt in het eindrapport', () => {
+  test('leerlus/AC-9: the protocol links to ADR 0059 and names leerpunt in the final report', () => {
     expect(protocol).toContain(`../${ADR_0059}`);
     // CHANGED (english-conversion-docs/AC-17): the heading is English; was /^### 5\. Eindrapport/m.
     expect(flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m))).toContain('leerpunt');
   });
 
-  test('leerlus/AC-9: bij ST09-09 is het bewijs de keten leerpunt-issue → roadmap-item → template-PR met merge-commit', () => {
+  test('leerlus/AC-9: at ST09-09 the evidence is the chain lesson issue → roadmap item → template PR with merge commit', () => {
     // CHANGED (english-conversion-docs/AC-17): English key words; was /leerpunt-issue.*roadmap-item.*aanleiding.*template-PR.*merge-commit/.
     const keten = /lesson issue.*roadmap item.*trigger.*template PR.*merge commit/;
     expect(units(protocol).some((unit) => unit.includes('ST09-09') && keten.test(unit))).toBe(true);
   });
 
-  test('leerlus/AC-10: het eindrapport vraagt totaal, opgepakt en herhalingen met het commando en nulmeting 0', () => {
+  test('leerlus/AC-10: the final report asks for total, picked up and repeats with the command and baseline count 0', () => {
     // CHANGED (english-conversion-docs/AC-17): English heading and key words; was /^### 5\. Eindrapport/m, /totaal/i,
     // /opgepakt/i, /herhaling/i and /nulmeting\D{0,30}\b(?:0|nul)\b/i.
     const rapport = flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m));
@@ -202,9 +202,9 @@ describe('leerlus: framework en ST-09-protocol', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
+describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
   // CHANGED (spec agent-recepten AC-8, lesson #807): the MCP write route goes to template.repository.
-  test('leerlus-bewijs/AC-8: de slotstap noemt de MCP-schrijfweg en de sectie ## Lesson', () => {
+  test('leerlus-bewijs/AC-8: the final step names the MCP write route and the section ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const stap = flat(stap8(skill));
     // CHANGED (ADR 0101, leerlus-bewijs/AC-14): the MCP tool may also update a lesson and close it as a duplicate;
@@ -220,7 +220,7 @@ describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
     expect(stap).toContain('evidence no test: <reason>');
   });
 
-  test('leerlus-bewijs/AC-8: het PR-sjabloon heeft de sectie ## Lesson met de regelvorm', () => {
+  test('leerlus-bewijs/AC-8: the PR template has the section ## Lesson with the line form', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
     // CHANGED (leerlus-bewijs/AC-8): the section and line form are English (spec english-conversion-strings, part Z); was /^## Leerpunt$/m and
     // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>'.
@@ -230,8 +230,8 @@ describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-8 de MCP-uitzondering in de regels', () => {
-  test('leerlus-bewijs/AC-8: mcpLezen bevat geen schrijvende issuetool', () => {
+describe('leerlus-bewijs/AC-8 the MCP exception in the rules', () => {
+  test('leerlus-bewijs/AC-8: mcpLezen holds no writing issue tool', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
     const lezen = typeof gates === 'object' && gates !== null && 'mcpLezen' in gates ? gates.mcpLezen : [];
     expectAbsent(JSON.stringify(lezen), /issue_write|create_issue/, {
@@ -243,18 +243,18 @@ describe('leerlus-bewijs/AC-8 de MCP-uitzondering in de regels', () => {
 
 // Spec agent-recepten (lessons #679 and #807): the skill works in the cloud and follows the lesson target of the role
 // gate.
-describe('agent-recepten/AC-8: opleveren in de cloud', () => {
+describe('agent-recepten/AC-8: opleveren in the cloud', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-18): the section headings are English; was /^## CI-lus/m and /^## Opruimen/m.
-  test('agent-recepten/AC-8: de CI-lus noemt de log van een job via gh api', () => {
+  test('agent-recepten/AC-8: the CI loop names the log of a job via gh api', () => {
     expect(flat(ciLoop(skill))).toContain('actions/jobs/<job-id>/logs');
   });
 
-  test('agent-recepten/AC-8: Cleanup noemt de gebeurtenissen van de PR', () => {
+  test('agent-recepten/AC-8: Cleanup names the events of the PR', () => {
     expect(flat(cleanup(skill))).toContain('issues/<nr>/events');
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice; English samples beside the Dutch ones.
-  test('agent-recepten/AC-8: de slotstap noemt template.repository en niet meer onderhoud.repository', () => {
+  test('agent-recepten/AC-8: the final step names template.repository and no longer onderhoud.repository', () => {
     expect(flat(stap8(skill))).toContain('template.repository');
     expectAbsent(skill, /onderhoud\.repository/, {
       recognizes: ['naar onderhoud.repository met', 'to onderhoud.repository with'],
@@ -262,7 +262,7 @@ describe('agent-recepten/AC-8: opleveren in de cloud', () => {
     });
   });
 
-  test('agent-recepten/AC-8: elk gh api-endpoint met {owner} staat tussen aanhalingstekens', () => {
+  test('agent-recepten/AC-8: every gh api endpoint with {owner} is between quotes', () => {
     const kaal = [...skill.matchAll(/gh api(?: -X \w+| --paginate)* ([^\s"'`]*\{owner\}[^\s`]*)/g)].map((m) => m[1]);
     expect(kaal).toStrictEqual([]);
   });
@@ -270,8 +270,8 @@ describe('agent-recepten/AC-8: opleveren in de cloud', () => {
 
 // Lesson #789 (limited fix): sync main with --no-commit and a separate commit, because the bare merge cannot sign in
 // the cloud; on a change under .claude/skills or .claude/agents the agent stops.
-describe('opleveren: main bijhalen in de cloud', () => {
-  test('stap 1 noemt git merge --no-commit origin/main, git commit -F en de controle op de paden die de sandbox afschermt', () => {
+describe('opleveren: sync main in the cloud', () => {
+  test('step 1 names git merge --no-commit origin/main, git commit -F and the check on the paths that the sandbox shields', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): the section heading is English; was /^## CI-lus/m.
     const stap = flat(ciLoop(skill));
     expect(stap).toContain('git merge --no-commit origin/main');

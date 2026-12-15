@@ -9,7 +9,7 @@ import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
 // released. A changed fragment (status M against the merge base with origin/main) is a blocking finding.
 const MAP = 'docs/template-changelog.d';
 const SLEUTEL = 'docs:fragment-behoud:';
-const fragment = (tekst: string) => `---\nsoort: fix\n---\n\n- ${tekst}\n\n### Bij een update\n\n- niets\n`;
+const fragment = (tekst: string) => `---\nkind: fix\n---\n\n- ${tekst}\n\n### When updating\n\n- nothing\n`;
 
 const mappen: string[] = [];
 afterEach(() => {
@@ -35,14 +35,14 @@ function repo(bestanden: Record<string, string>, metOrigin = true): string {
   git(root, 'init', '-q');
   for (const [naam, inhoud] of Object.entries(bestanden)) schrijf(root, naam, inhoud);
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'basis');
+  git(root, 'commit', '-q', '-m', 'base');
   if (metOrigin) git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   return root;
 }
 
 function commit(root: string): void {
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'wijziging');
+  git(root, 'commit', '-q', '-m', 'change');
 }
 
 async function behoud(root: string) {
@@ -50,25 +50,25 @@ async function behoud(root: string) {
   return alle.filter(({ key }) => key.startsWith(SLEUTEL));
 }
 
-describe('docs:fragment-behoud: een gewijzigd fragment is een violation', () => {
-  test('gecommitte wijziging (M) tegenover de merge-base: key met bestandsnaam', async () => {
-    const root = repo({ [`${MAP}/x.md`]: fragment('oud') });
-    schrijf(root, `${MAP}/x.md`, fragment('overschreven'));
+describe('docs:fragment-behoud: a changed fragment is a violation', () => {
+  test('committed change (M) against the merge base: key with the file name', async () => {
+    const root = repo({ [`${MAP}/x.md`]: fragment('old') });
+    schrijf(root, `${MAP}/x.md`, fragment('overwritten'));
     commit(root);
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([`${SLEUTEL}x.md`]);
   });
 
-  test('ongecommitte wijziging in de werkmap telt ook', async () => {
-    const root = repo({ [`${MAP}/x.md`]: fragment('oud') });
-    schrijf(root, `${MAP}/x.md`, fragment('overschreven'));
+  test('an uncommitted change in the worktree counts too', async () => {
+    const root = repo({ [`${MAP}/x.md`]: fragment('old') });
+    schrijf(root, `${MAP}/x.md`, fragment('overwritten'));
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([`${SLEUTEL}x.md`]);
   });
 
-  test('de message noemt het pad en de uitweg: nieuw fragment met achtervoegsel -2', async () => {
-    const root = repo({ [`${MAP}/x.md`]: fragment('oud') });
-    schrijf(root, `${MAP}/x.md`, fragment('overschreven'));
+  test('the message names the path and the way out: a new fragment with suffix -2', async () => {
+    const root = repo({ [`${MAP}/x.md`]: fragment('old') });
+    schrijf(root, `${MAP}/x.md`, fragment('overwritten'));
     const melding = (await behoud(root)).map(({ message }) => message).join('\n');
 
     expect(melding).toContain(`${MAP}/x.md`);
@@ -76,7 +76,7 @@ describe('docs:fragment-behoud: een gewijzigd fragment is een violation', () => 
     expect(melding).toContain('-2');
   });
 
-  test('twee gewijzigde fragmenten geven elk een eigen key', async () => {
+  test('two changed fragments each give their own key', async () => {
     const root = repo({ [`${MAP}/a.md`]: fragment('a'), [`${MAP}/b.md`]: fragment('b') });
     schrijf(root, `${MAP}/a.md`, fragment('a2'));
     schrijf(root, `${MAP}/b.md`, fragment('b2'));
@@ -85,40 +85,40 @@ describe('docs:fragment-behoud: een gewijzigd fragment is een violation', () => 
   });
 });
 
-describe('docs:fragment-behoud: geen violation', () => {
-  test('een nieuw fragment (A)', async () => {
-    const root = repo({ [`${MAP}/x.md`]: fragment('oud') });
-    schrijf(root, `${MAP}/x-2.md`, fragment('nieuw'));
+describe('docs:fragment-behoud: no violation', () => {
+  test('a new fragment (A)', async () => {
+    const root = repo({ [`${MAP}/x.md`]: fragment('old') });
+    schrijf(root, `${MAP}/x-2.md`, fragment('new'));
     commit(root);
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([]);
   });
 
-  test('een verwijderd fragment (D): template:release verwijdert ze', async () => {
-    const root = repo({ [`${MAP}/x.md`]: fragment('oud') });
+  test('a deleted fragment (D): template:release deletes them', async () => {
+    const root = repo({ [`${MAP}/x.md`]: fragment('old') });
     rmSync(path.join(root, MAP, 'x.md'));
     commit(root);
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([]);
   });
 
-  test('een gewijzigde README.md in de fragmentmap', async () => {
-    const root = repo({ [`${MAP}/README.md`]: '# Fragmenten\n' });
-    schrijf(root, `${MAP}/README.md`, '# Fragmenten\n\nmeer uitleg\n');
+  test('a changed README.md in the fragment folder', async () => {
+    const root = repo({ [`${MAP}/README.md`]: '# Fragments\n' });
+    schrijf(root, `${MAP}/README.md`, '# Fragments\n\nmore explanation\n');
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([]);
   });
 
-  test('een gewijzigd bestand buiten de fragmentmap', async () => {
+  test('a changed file outside the fragment folder', async () => {
     const root = repo({ 'docs/ander.md': 'a\n' });
     schrijf(root, 'docs/ander.md', 'b\n');
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([]);
   });
 
-  test('geen merge-base (geen origin/main): niets van deze check', async () => {
-    const root = repo({ [`${MAP}/x.md`]: fragment('oud') }, false);
-    schrijf(root, `${MAP}/x.md`, fragment('overschreven'));
+  test('no merge base (no origin/main): nothing from this check', async () => {
+    const root = repo({ [`${MAP}/x.md`]: fragment('old') }, false);
+    schrijf(root, `${MAP}/x.md`, fragment('overwritten'));
 
     expect((await behoud(root)).map(({ key }) => key)).toStrictEqual([]);
   });

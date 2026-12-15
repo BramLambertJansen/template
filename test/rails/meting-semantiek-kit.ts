@@ -13,11 +13,11 @@ afterEach(() => {
 });
 
 export function fixture() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'meting-semantiek-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'metrics-semantics-'));
   tijdelijk.push(dir);
-  const opslag = path.join(dir, 'metingen');
+  const opslag = path.join(dir, 'metrics');
   const cwd = path.join(dir, 'repo');
-  const sentinel = path.join(dir, 'gh-aangeroepen');
+  const sentinel = path.join(dir, 'gh-called');
   const gh = path.join(dir, 'gh');
   mkdirSync(opslag);
   mkdirSync(path.join(cwd, '.git'), { recursive: true });

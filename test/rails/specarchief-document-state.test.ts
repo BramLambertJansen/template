@@ -22,21 +22,21 @@ function spec(status: string, extra: string[] = []): string {
     '',
     '## Hergebruik en UX',
     '',
-    'Bestaande kit.',
+    'Existing kit.',
     '',
     '## Acceptatiecriteria',
     '',
-    '- **demo/AC-1** — Gegeven iets, dan iets.',
+    '- **demo/AC-1** — Given something, then something.',
     ...extra,
     '',
   ].join('\n');
 }
 
-const NIEUW_GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Gegeven meer, dan meer.';
-const NIEUW_KAAL = '- **demo/AC-2** — Gegeven meer, dan meer.';
+const NIEUW_GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
+const NIEUW_KAAL = '- **demo/AC-2** — Given more, then more.';
 
-describe('specarchief-en-bouwvorm/AC-1: documentKind en isArchief kennen docs/specs/archief/', () => {
-  test('specarchief-en-bouwvorm/AC-1 docs/specs/archief/a.md is een spec in het archief', () => {
+describe('specarchief-en-bouwvorm/AC-1: documentKind and isArchief know docs/specs/archief/', () => {
+  test('specarchief-en-bouwvorm/AC-1 docs/specs/archief/a.md is a spec in the archive', () => {
     expect([documentKind('docs/specs/archief/a.md'), isArchief('docs/specs/archief/a.md')]).toStrictEqual([
       'spec',
       true,
@@ -44,21 +44,21 @@ describe('specarchief-en-bouwvorm/AC-1: documentKind en isArchief kennen docs/sp
   });
 
   test.each(['docs/specs/archief/_a.md', 'docs/specs/archief/x/a.md'])(
-    'specarchief-en-bouwvorm/AC-1 %s is geen spec en geen archief',
+    'specarchief-en-bouwvorm/AC-1 %s is no spec and no archive',
     (pad) => {
       expect([documentKind(pad), isArchief(pad)]).toStrictEqual([null, false]);
     },
   );
 
   test.each(['docs/specs/a.md', 'docs/template/specs/a.md'])(
-    'specarchief-en-bouwvorm/AC-1 %s is een spec, maar niet in het archief',
+    'specarchief-en-bouwvorm/AC-1 %s is a spec, but not in the archive',
     (pad) => {
       expect([documentKind(pad), isArchief(pad)]).toStrictEqual(['spec', false]);
     },
   );
 });
 
-describe('specarchief-en-bouwvorm/AC-6: feiten en leespad tellen het archief niet (bewaakt tegen terugval)', () => {
+describe('specarchief-en-bouwvorm/AC-6: facts and reading-path do not count the archive (guarded against regression)', () => {
   const BESTANDEN: Record<string, string> = {
     'docs/specs/a.md': spec('goedgekeurd'),
     'docs/specs/archief/b.md': spec('vervallen'),
@@ -71,32 +71,32 @@ describe('specarchief-en-bouwvorm/AC-6: feiten en leespad tellen het archief nie
   };
   const lezer = { lees: (pad: string) => BESTANDEN[pad] ?? null, lijst: (map: string) => MAPPEN[map] ?? [] };
 
-  test('specarchief-en-bouwvorm/AC-6 feiten.mjs specs noemt alleen docs/specs/a.md', () => {
+  test('specarchief-en-bouwvorm/AC-6 feiten.mjs specs names only docs/specs/a.md', () => {
     // CHANGED (gebouwd-zonder-nummer/AC-16, ADR 0104): `feiten specs` also shows the derived state and the AC counts.
     expect(specs(lezer)).toStrictEqual([{ spec: 'a.md', status: 'goedgekeurd', stand: 'niet', gebouwd: 0, levend: 1 }]);
   });
 
-  test('specarchief-en-bouwvorm/AC-6 pnpm leespad telt één spec, ook met een geneste map in het archief', () => {
+  test('specarchief-en-bouwvorm/AC-6 pnpm leespad counts one spec, also with a nested directory in the archive', () => {
     const meting = metingen(Object.keys(BESTANDEN), (pad: string) => BESTANDEN[pad] ?? null).specs;
     expect([meting?.aantal, meting?.grootste.map(({ naam }) => naam)]).toStrictEqual([1, ['docs/specs/a.md']]);
   });
 });
 
-describe('specarchief-en-bouwvorm/AC-7: een levende spec en de markering (nog niet gebouwd)', () => {
-  test('specarchief-en-bouwvorm/AC-7 de digest telt zonder markering: alleen weghalen is geen inhoudswijziging', () => {
+describe('specarchief-en-bouwvorm/AC-7: a living spec and the marker (nog niet gebouwd)', () => {
+  test('specarchief-en-bouwvorm/AC-7 the digest counts without the marker: only removing it is no content change', () => {
     const met = documentInfo(SPEC, spec('gebouwd # #120', [NIEUW_GEMARKEERD]));
     const zonder = documentInfo(SPEC, spec('gebouwd # #120', [NIEUW_KAAL]));
     expect(met?.digest).toBe(zonder?.digest);
   });
 
-  test('specarchief-en-bouwvorm/AC-7 gebouwd naar gebouwd met dezelfde verwijzing en nieuwe inhoud is een besluit', () => {
+  test('specarchief-en-bouwvorm/AC-7 gebouwd to gebouwd with the same reference and new content is a decision', () => {
     const uitslag = beslisOvergang(SPEC, spec('gebouwd # #120'), spec('gebouwd # #120', [NIEUW_GEMARKEERD]));
     expect(uitslag.uitslag).toBe('besluit');
   });
 
   // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` no longer knows an outcome `gebouwd`; marker
   // removed with another PR number in the status line (comment) and equal content is a free change.
-  test('specarchief-en-bouwvorm/AC-7 markering weg met gebouwd # #<deze PR>: vrij (geen bouwbewijs meer)', () => {
+  test('specarchief-en-bouwvorm/AC-7 marker removed with gebouwd # #<this PR>: vrij (no build evidence any more)', () => {
     const uitslag = beslisOvergang(
       SPEC,
       spec('gebouwd # #120', [NIEUW_GEMARKEERD]),
@@ -106,15 +106,15 @@ describe('specarchief-en-bouwvorm/AC-7: een levende spec en de markering (nog ni
   });
 });
 
-describe('specarchief-en-bouwvorm/AC-12: de SHA weghalen uit een gebouwd-regel', () => {
-  test('specarchief-en-bouwvorm/AC-12 alleen ; gevalideerd: <sha> weg bij gelijke inhoud: vrij', () => {
+describe('specarchief-en-bouwvorm/AC-12: removing the SHA from a gebouwd line', () => {
+  test('specarchief-en-bouwvorm/AC-12 only ; gevalideerd: <sha> removed with equal content: vrij', () => {
     expect(beslisOvergang(SPEC, spec(`gebouwd # #130; gevalideerd: ${SHA}`), spec('gebouwd # #130')).uitslag).toBe(
       'vrij',
     );
   });
 
   // CHANGED (gebouwd-zonder-nummer/AC-9, ADR 0095): the number is a comment; another number with equal content is free.
-  test('specarchief-en-bouwvorm/AC-12 een ander PR-nummer bij gelijke inhoud: vrij', () => {
+  test('specarchief-en-bouwvorm/AC-12 another PR number with equal content: vrij', () => {
     expect(beslisOvergang(SPEC, spec(`gebouwd # #130; gevalideerd: ${SHA}`), spec('gebouwd # #131')).uitslag).toBe(
       'vrij',
     );
@@ -122,15 +122,15 @@ describe('specarchief-en-bouwvorm/AC-12: de SHA weghalen uit een gebouwd-regel',
 
   // CHANGED (gebouwd-zonder-nummer/AC-9, ADR 0095): new content without a removed marker is a decision, not build
   // evidence.
-  test('specarchief-en-bouwvorm/AC-12 SHA weg en inhoud gewijzigd: besluit', () => {
-    const na = spec('gebouwd # #130', ['- **demo/AC-2** — Andere tekst.']);
+  test('specarchief-en-bouwvorm/AC-12 SHA removed and content changed: besluit', () => {
+    const na = spec('gebouwd # #130', ['- **demo/AC-2** — Other text.']);
     expect(beslisOvergang(SPEC, spec(`gebouwd # #130; gevalideerd: ${SHA}`), na).uitslag).toBe('besluit');
   });
 });
 
-describe('specarchief-en-bouwvorm/AC-13: één vorm gebouwd # #<PR>', () => {
+describe('specarchief-en-bouwvorm/AC-13: one form gebouwd # #<PR>', () => {
   // CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the cases of `changeStatus` are gone with `pnpm docs:status`.
-  test('specarchief-en-bouwvorm/AC-13 geen spec in docs/specs/ heeft gevalideerd: in de statusregel', () => {
+  test('specarchief-en-bouwvorm/AC-13 no spec in docs/specs/ has gevalideerd: in the status line', () => {
     const metSha = readdirSync('docs/specs')
       .filter((naam) => naam.endsWith('.md') && !naam.startsWith('_'))
       .filter((naam) => /^status:.*gevalideerd:/m.test(readFileSync(`docs/specs/${naam}`, 'utf8')));

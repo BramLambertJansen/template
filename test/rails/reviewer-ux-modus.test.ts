@@ -21,34 +21,34 @@ function section(text: string, heading: string): string {
 const modusUx = section(reviewer, '## UX mode');
 const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(reviewer)?.[1] ?? '';
 
-describe('reviewer: sectie UX mode', () => {
-  test('ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: kop "## UX mode" staat na "## Spec review mode"', () => {
+describe('reviewer: section UX mode', () => {
+  test('ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: heading "## UX mode" comes after "## Spec review mode"', () => {
     const lines = reviewer.split('\n');
     const specReview = lines.indexOf('## Spec review mode');
     const ux = lines.indexOf('## UX mode');
 
-    expect(specReview, '## Spec review mode bestaat').toBeGreaterThan(-1);
-    expect(ux, '## UX mode bestaat').toBeGreaterThan(-1);
+    expect(specReview, '## Spec review mode exists').toBeGreaterThan(-1);
+    expect(ux, '## UX mode exists').toBeGreaterThan(-1);
     expect(ux).toBeGreaterThan(specReview);
   });
 
   test.each(['hierarchy', 'rhythm', 'consistency', 'empty', 'loading', 'error', '44 px', 'focus', 'text', 'reference'])(
-    'ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: UX mode noemt checklistterm "%s"',
+    'ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: UX mode names checklist term "%s"',
     (term) => {
       expect(modusUx.toLowerCase()).toContain(term);
     },
   );
 
   test.each(['docs/ontwerp/', '375', '1280', 'UX zonder screenshots: alleen op code getoetst'])(
-    'ontwerp-overnemen/AC-11: UX mode noemt "%s"',
+    'ontwerp-overnemen/AC-11: UX mode names "%s"',
     (term) => {
       expect(modusUx).toContain(term);
     },
   );
 
-  test('ontwerp-overnemen/AC-12: tools blijven Read, Grep, Glob, Bash en het rapport staat onder "## Bevindingen"', () => {
+  test('ontwerp-overnemen/AC-12: tools stay Read, Grep, Glob, Bash and the report is under "## Bevindingen"', () => {
     expect(frontmatter).toMatch(/^tools: Read, Grep, Glob, Bash$/m);
     expect(reviewer).toContain('## Bevindingen');
-    expect(modusUx.length, 'sectie UX mode bestaat').toBeGreaterThan(0);
+    expect(modusUx.length, 'section UX mode exists').toBeGreaterThan(0);
   });
 });

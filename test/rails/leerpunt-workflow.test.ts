@@ -30,19 +30,19 @@ function stappen(tekst: string): string[] {
 }
 const stap = (tekst: string, naam: string) => stappen(tekst).find((s) => s.includes(`name: ${naam}\n`)) ?? '';
 
-describe('leerlus-bewijs/AC-7 rechten', () => {
-  test('leerlus-bewijs/AC-7: issue-check: issues write, plus pull-requests read voor closedByPullRequestsReferences', () => {
+describe('leerlus-bewijs/AC-7 permissions', () => {
+  test('leerlus-bewijs/AC-7: issue-check: issues write, plus pull-requests read for closedByPullRequestsReferences', () => {
     expect(rechten(CHECK)).toEqual(['issues: write', 'pull-requests: read']);
   });
 
-  test('leerlus-bewijs/AC-7: bewijsjob: alleen lezen', () => {
+  test('leerlus-bewijs/AC-7: evidence job: read only', () => {
     expect(rechten(BEWIJS)).toEqual(['contents: read', 'pull-requests: read', 'issues: read']);
   });
 
   test.each([
     ['leerpunt.yml', CHECK],
     ['leerpunt-bewijs.yml', BEWIJS],
-  ])('leerlus-bewijs/AC-7: %s: geen permissions per job', (_naam, tekst) => {
+  ])('leerlus-bewijs/AC-7: %s: no permissions per job', (_naam, tekst) => {
     expectAbsent(tekst, /^ +permissions:/m, {
       recognizes: ['    permissions:', '  permissions:'],
       allows: ['permissions:'],
@@ -55,15 +55,15 @@ describe('leerlus-bewijs/AC-7 rechten', () => {
     expect(BEWIJS).toMatch(/pull_request:\n\s+types: \[opened, synchronize, reopened, edited\]/);
     expectAbsent(BEWIJS, /^ *pull_request_target:/m, {
       recognizes: ['  pull_request_target:', 'pull_request_target:'],
-      allows: ['# niet `pull_request_target`'],
+      allows: ['# not `pull_request_target`'],
     });
   });
 });
 
-describe('leerlus-bewijs/AC-7 niets sluiten, heropenen of bewerken', () => {
+describe('leerlus-bewijs/AC-7 nothing closes, reopens or edits', () => {
   const script = readFileSync('scripts/kit/leerpunt-check.mjs', 'utf8');
 
-  test('leerlus-bewijs/AC-7: de issue-check zet alleen labels en één comment', () => {
+  test('leerlus-bewijs/AC-7: the issue-check sets only labels and one comment', () => {
     expectAbsent(script, /\bstate['"]?\s*:/, { recognizes: ['state: ', "'state':", 'state:'], allows: ['statement:'] });
     expectAbsent(script, /method: '(PUT|PATCH)', body: \{ (title|state|labels)/, {
       recognizes: ["method: 'PATCH', body: { state", "method: 'PUT', body: { labels", "method: 'PATCH', body: { title"],
@@ -84,13 +84,13 @@ describe('leerlus-bewijs/AC-7 niets sluiten, heropenen of bewerken', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-3 en AC-7 geen token bij de PR-code', () => {
-  test('leerlus-bewijs/AC-3: geen env op workflow- of jobniveau', () => {
+describe('leerlus-bewijs/AC-3 and AC-7 no token near the PR code', () => {
+  test('leerlus-bewijs/AC-3: no env at workflow or job level', () => {
     for (const tekst of [BEWIJS, CHECK])
       expectAbsent(tekst, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 
-  test('leerlus-bewijs/AC-3: alleen de stap voorbereiden heeft een token', () => {
+  test('leerlus-bewijs/AC-3: only the step voorbereiden has a token', () => {
     const metToken = stappen(BEWIJS).filter((s) => /TOKEN|secrets\./.test(s));
     expect(metToken).toHaveLength(1);
     expect(metToken[0]).toContain('name: voorbereiden\n');
@@ -100,7 +100,7 @@ describe('leerlus-bewijs/AC-3 en AC-7 geen token bij de PR-code', () => {
   test.each([
     ['leerpunt.yml', CHECK],
     ['leerpunt-bewijs.yml', BEWIJS],
-  ])('leerlus-bewijs/AC-3: %s: checkout zonder token en met persist-credentials false', (_naam, tekst) => {
+  ])('leerlus-bewijs/AC-3: %s: checkout without a token and with persist-credentials false', (_naam, tekst) => {
     const checkouts = stappen(tekst).filter((s) => s.includes('actions/checkout@'));
     expect(checkouts.length).toBeGreaterThan(0);
     for (const s of checkouts) {
@@ -109,23 +109,23 @@ describe('leerlus-bewijs/AC-3 en AC-7 geen token bij de PR-code', () => {
     }
   });
 
-  test('leerlus-bewijs/AC-3: install uit de eigen lockfile zonder scripts', () => {
+  test('leerlus-bewijs/AC-3: install from its own lockfile without scripts', () => {
     const install = stap(BEWIJS, 'install');
     expect(install.match(/pnpm install --frozen-lockfile --ignore-scripts/g)).toHaveLength(2);
     expect(install).toContain('cd head');
     expect(install).toContain('cd "$RUNNER_TEMP/basis"');
   });
 
-  test('leerlus-bewijs/AC-3: het script komt van de basis', () => {
+  test('leerlus-bewijs/AC-3: the script comes from the base', () => {
     expect(BEWIJS).toContain('ref: ${{ github.event.pull_request.base.sha }}\n          path: kit');
     for (const s of stappen(BEWIJS).filter((x) => x.includes('run: node')))
       expect(s).toContain('node kit/scripts/kit/');
   });
 });
 
-describe('leerlus-bewijs/AC-3 kooi vóór de bewijsruns', () => {
+describe('leerlus-bewijs/AC-3 cage before the evidence runs', () => {
   // The test setup refuses in CI without a cage (ADR 0088); without this step every evidence run fails (PR #742).
-  test('leerlus-bewijs/AC-3: stap kooi installeert bubblewrap, toetst met de proef van de basis en komt vóór draai', () => {
+  test('leerlus-bewijs/AC-3: step kooi installs bubblewrap, checks with the trial of the base and comes before draai', () => {
     const kooi = stap(BEWIJS, 'kooi');
     expect(kooi).toContain("if: steps.basis.outputs.runs == 'true'");
     expect(kooi).toContain('sudo apt-get install -y -q bubblewrap');
@@ -137,7 +137,7 @@ describe('leerlus-bewijs/AC-3 kooi vóór de bewijsruns', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-7 geen event-tekst in een shellregel', () => {
+describe('leerlus-bewijs/AC-7 no event text in a shell line', () => {
   test.each([
     ['leerpunt.yml', CHECK],
     ['leerpunt-bewijs.yml', BEWIJS],
@@ -154,8 +154,8 @@ describe('leerlus-bewijs/AC-7 geen event-tekst in een shellregel', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-1 de bouw-PR zonder script op de basis', () => {
-  test('leerlus-bewijs/AC-1: zonder script op de basis slaagt de job met een melding; anders draait elke stap', () => {
+describe('leerlus-bewijs/AC-1 the build PR without a script on the base', () => {
+  test('leerlus-bewijs/AC-1: without a script on the base the job succeeds with a notice; otherwise every step runs', () => {
     const kit = stap(BEWIJS, 'kit');
     expect(kit).toContain('if [ -f kit/scripts/kit/leerpunt-bewijs.mjs ]');
     for (const naam of ['voorbereiden', 'plan', 'basis'])

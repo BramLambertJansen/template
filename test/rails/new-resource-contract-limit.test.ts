@@ -59,7 +59,7 @@ interface Geladen {
 }
 
 const GEVALLEN = [
-  { naam: 'notities', camel: 'notities', constante: 'NOTITIES_PAGE_SIZE' },
+  { naam: 'notes', camel: 'notes', constante: 'NOTES_PAGE_SIZE' },
   { naam: 'work-items', camel: 'workItems', constante: 'WORK_ITEMS_PAGE_SIZE' },
 ] as const;
 
@@ -103,18 +103,18 @@ beforeAll(async () => {
 
 function van(naam: string): Geladen {
   const gevonden = geladen.get(naam);
-  if (gevonden === undefined) throw new Error(`geen geladen resultaat voor ${naam}`);
+  if (gevonden === undefined) throw new Error(`no loaded result for ${naam}`);
   return gevonden;
 }
 
 for (const { naam, constante } of GEVALLEN) {
-  describe(`suitecontract/AC-3: gegenereerd lijstcontract van ${naam}`, () => {
-    test(`suitecontract/AC-3: ${naam}: het lijstcontract en <NAAM>_PAGE_SIZE zijn geladen (de rest van deze groep bewijst dan iets)`, () => {
+  describe(`suitecontract/AC-3: generated list contract of ${naam}`, () => {
+    test(`suitecontract/AC-3: ${naam}: the list contract and <NAME>_PAGE_SIZE are loaded (so the rest of this group proves something)`, () => {
       expect(van(naam).lijst).toBeDefined();
       expect(van(naam).grens).toBeGreaterThan(0);
     });
 
-    test(`suitecontract/AC-3: ${naam}: de lijstroute accepteert limit tot en met ${constante}, ook als querytekst`, () => {
+    test(`suitecontract/AC-3: ${naam}: the list route accepts limit up to and including ${constante}, also as query text`, () => {
       const { lijst, grens } = van(naam);
 
       expect(grens).toBeDefined();
@@ -123,7 +123,7 @@ for (const { naam, constante } of GEVALLEN) {
       expect(lijst?.input.safeParse({ limit: String(grens) }).success).toBe(true);
     });
 
-    test(`suitecontract/AC-3: ${naam}: de lijstroute weigert limit ${constante} + 1, 0 en onzin`, () => {
+    test(`suitecontract/AC-3: ${naam}: the list route refuses limit ${constante} + 1, 0 and nonsense`, () => {
       const { lijst, grens } = van(naam);
 
       expect(grens).toBeDefined();
@@ -132,33 +132,33 @@ for (const { naam, constante } of GEVALLEN) {
       expect(lijst?.input.safeParse({ limit: 'abc' }).success).toBe(false);
     });
 
-    test(`suitecontract/AC-3: ${naam}: zonder limit geldt ${constante}`, () => {
+    test(`suitecontract/AC-3: ${naam}: without limit ${constante} applies`, () => {
       const { lijst, grens } = van(naam);
 
       expect(grens).toBeDefined();
       expect(lijst?.input.safeParse({}).data).toMatchObject({ limit: grens });
     });
 
-    test(`suitecontract/AC-3: ${naam}: ListSearch.pageSize is ${constante} en het webschema kent geen limit`, () => {
+    test(`suitecontract/AC-3: ${naam}: ListSearch.pageSize is ${constante} and the web schema has no limit`, () => {
       const { zoek, grens } = van(naam);
 
       expect(zoek?.pageSize).toBe(grens);
       expect(zoek?.web.safeParse({ limit: 3 }).data).toStrictEqual({});
     });
 
-    test(`suitecontract/AC-3: ${naam}: het contract geeft defineListSearch pageSize: ${constante}`, () => {
+    test(`suitecontract/AC-3: ${naam}: the contract gives defineListSearch pageSize: ${constante}`, () => {
       const { contract } = van(naam);
 
       expect(contract).toMatch(new RegExp(`pageSize:\\s*${constante}\\b`));
       expect(contract).toMatch(new RegExp(`import \\{[^}]*\\b${constante}\\b[^}]*\\} from '[^']*limits\\.ts'`));
     });
 
-    test(`suitecontract/AC-3: ${naam}: de gegenereerde route noemt input.limit en niet de constante als aantal rijen`, () => {
+    test(`suitecontract/AC-3: ${naam}: the generated route names input.limit and not the constant as the number of rows`, () => {
       const { route } = van(naam);
 
       expect(route).toContain('input.limit');
-      expectAbsent(route, new RegExp(`hooguit\\s+${constante}(?:\\s|//)+rijen`), {
-        recognizes: [`hooguit ${constante} rijen`, `hooguit ${constante}\n// rijen`],
+      expectAbsent(route, new RegExp(`at\\s+most\\s+${constante}(?:\\s|//)+rows`), {
+        recognizes: [`at most ${constante} rows`, `at most ${constante}\n// rows`],
       });
     });
   });

@@ -56,8 +56,8 @@ const catalogus = integrationTraitCatalog();
 const waarden = (built: boolean): string[] =>
   catalogus.flatMap((info) => info.values.filter((item) => item.built === built).map(({ value }) => value));
 
-describe('koppeling-agentlaag/AC-7: frontmatter en feiten-injectie van de skill', () => {
-  test('koppeling-agentlaag/AC-7: de skill bestaat met name, description en allowed-tools Bash(node scripts/kit/feiten.mjs *)', () => {
+describe('koppeling-agentlaag/AC-7: frontmatter and facts injection of the skill', () => {
+  test('koppeling-agentlaag/AC-7: the skill exists with name, description and allowed-tools Bash(node scripts/kit/feiten.mjs *)', () => {
     const meta = frontmatter(skill);
 
     expect(meta['name']).toBe('nieuwe-koppeling');
@@ -65,7 +65,7 @@ describe('koppeling-agentlaag/AC-7: frontmatter en feiten-injectie van de skill'
     expect(meta['allowed-tools']).toBe('Bash(node scripts/kit/feiten.mjs *)');
   });
 
-  test('koppeling-agentlaag/AC-7: een !-injectie van feiten.mjs met de sectie koppelingen', () => {
+  test('koppeling-agentlaag/AC-7: a !-injection of feiten.mjs with the section koppelingen', () => {
     const injecties = [...skill.matchAll(/!`node scripts\/kit\/feiten\.mjs ([^`]*)`/g)].map((match) =>
       (match[1] ?? '').split(/\s+/),
     );
@@ -73,30 +73,30 @@ describe('koppeling-agentlaag/AC-7: frontmatter en feiten-injectie van de skill'
     expect(injecties.some((args) => args.includes('koppelingen'))).toBe(true);
   });
 
-  test('koppeling-agentlaag/AC-7: de skill is hoogstens 120 regels', () => {
+  test('koppeling-agentlaag/AC-7: the skill is at most 120 lines', () => {
     expect(skill.length).toBeGreaterThan(0);
     expect(skill.trimEnd().split('\n').length).toBeLessThanOrEqual(120);
   });
 });
 
-describe('koppeling-agentlaag/AC-8: stopregels volgen de catalogus', () => {
-  test('koppeling-agentlaag/AC-8: de catalogus heeft waarden met en zonder bouwsteen', () => {
+describe('koppeling-agentlaag/AC-8: stop lines follow the catalog', () => {
+  test('koppeling-agentlaag/AC-8: the catalog has values with and without a building block', () => {
     expect(waarden(false).length).toBeGreaterThan(0);
     expect(waarden(true).length).toBeGreaterThan(0);
   });
 
-  test.each(waarden(false))('koppeling-agentlaag/AC-8: `%s` (built: false) staat op een stopregel', (value) => {
+  test.each(waarden(false))('koppeling-agentlaag/AC-8: `%s` (built: false) is on a stop line', (value) => {
     expect(stopregels.filter((regel) => regel.includes(`\`${value}\``))).not.toHaveLength(0);
   });
 
-  test.each(waarden(true))('koppeling-agentlaag/AC-8: `%s` (built: true) staat op geen stopregel', (value) => {
+  test.each(waarden(true))('koppeling-agentlaag/AC-8: `%s` (built: true) is on no stop line', (value) => {
     expect(stopregels.filter((regel) => regel.includes(`\`${value}\``))).toStrictEqual([]);
   });
 });
 
-describe('koppeling-agentlaag/AC-9: links naar de zes specs en het schakelscript', () => {
+describe('koppeling-agentlaag/AC-9: links to the six specs and the switch script', () => {
   test.each(SPECS)(
-    'koppeling-agentlaag/AC-9: de skill linkt naar docs/template/specs/%s.md, en het doel bestaat',
+    'koppeling-agentlaag/AC-9: the skill links to docs/template/specs/%s.md, and the target exists',
     (spec) => {
       const links = [...skill.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1] ?? '');
       const naarSpec = links.filter((link) => link.endsWith(`docs/template/specs/${spec}.md`));
@@ -107,17 +107,17 @@ describe('koppeling-agentlaag/AC-9: links naar de zes specs en het schakelscript
   );
 });
 
-describe('koppeling-agentlaag/AC-10: geen URL in skill, template en gouden pad', () => {
+describe('koppeling-agentlaag/AC-10: no URL in skill, template and golden path', () => {
   test.each([
-    ['de skill', skill],
+    ['the skill', skill],
     // CHANGED (koppeling-agentlaag/AC-10, english-conversion-strings/AC-31): the template section is now headed
     // "Integration". AC text holds: "Integration" is the pair of "Koppeling" in the shared word table (specHeading).
     ['the section "Integration" of _template.md', sectie(sjabloon, 'Integration')],
     [
-      'het hoofdstuk "Koppeling met een externe dienst" in het gouden pad',
+      'the chapter "Integration with an external service" in the golden path',
       sectie(goudenPad, HOOFDSTUK), // CHANGED (english-conversion-docs/AC-22)
     ],
-  ])('koppeling-agentlaag/AC-10: %s bevat geen http://, https:// of www.', (_label, tekst) => {
+  ])('koppeling-agentlaag/AC-10: %s holds no http://, https:// or www.', (_label, tekst) => {
     expect(tekst.trim()).not.toBe('');
     for (const verboden of ['http://', 'https://', 'www.']) expect(tekst).not.toContain(verboden);
   });
@@ -174,23 +174,23 @@ describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template'
   });
 });
 
-describe('koppeling-agentlaag/AC-12: hoofdstuk in het gouden pad', () => {
+describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
   const hoofdstuk = sectie(goudenPad, HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
 
-  test('koppeling-agentlaag/AC-12: ## Koppeling met een externe dienst bestaat en noemt de skill', () => {
+  test('koppeling-agentlaag/AC-12: ## Integration with an external service exists and names the skill', () => {
     expect(koppen(goudenPad)).toContain(HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
     expect(koppen(goudenPad)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22)
     expect(hoofdstuk).toContain('nieuwe-koppeling');
   });
 
-  test.each(SPECS)('koppeling-agentlaag/AC-12: het hoofdstuk linkt naar de spec %s', (spec) => {
+  test.each(SPECS)('koppeling-agentlaag/AC-12: the chapter links to the spec %s', (spec) => {
     expect(hoofdstuk).toMatch(new RegExp(`\\]\\((?:\\./)?template/specs/${spec}\\.md\\)`));
   });
 });
 
-describe('koppeling-agentlaag/AC-13: afsluitchecks van architect en reviewer', () => {
+describe('koppeling-agentlaag/AC-13: closing checks of architect and reviewer', () => {
   test.each(['.claude/agents/architect.md', '.claude/agents/reviewer.md'])(
-    'koppeling-agentlaag/AC-13: %s noemt nieuwe-koppeling en feiten.mjs koppelingen',
+    'koppeling-agentlaag/AC-13: %s names nieuwe-koppeling and feiten.mjs koppelingen',
     (pad) => {
       const tekst = lees(pad);
 

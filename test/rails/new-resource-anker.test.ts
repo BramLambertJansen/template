@@ -37,10 +37,10 @@ const echtUi = readFileSync(UI, 'utf8');
 
 const portalBlok = [
   'export const portalItems: readonly NavItem<Permission>[] = [',
-  "  { label: copy.nav.home, href: '/portaal', permission: 'app.use', icon: Home },",
+  "  { label: copy.nav.home, href: '/portal', permission: 'app.use', icon: Home },",
   '];',
 ].join('\n');
-const anderObject = ['export const overig = {', "  kop: 'Overig',", "  sub: { tekst: 'Tekst' },", '} as const;'].join(
+const anderObject = ['export const other = {', "  heading: 'Other',", "  sub: { text: 'Text' },", '} as const;'].join(
   '\n',
 );
 
@@ -71,7 +71,7 @@ function momentopname(map: string): Record<string, string> {
     try {
       resultaat[naam] = readFileSync(path.join(map, naam), 'utf8');
     } catch {
-      resultaat[naam] = '<map>';
+      resultaat[naam] = '<dir>';
     }
   }
   return resultaat;
@@ -84,8 +84,8 @@ function blok(tekst: string, begin: string, eind: string): string {
   return tot < 0 ? '' : tekst.slice(van, tot + eind.length);
 }
 
-describe('menu-anker (resource-generator/AC-2)', () => {
-  test('resource-generator/AC-2: het menu-item staat in navItems en portalItems blijft letterlijk gelijk', async () => {
+describe('menu anchor (resource-generator/AC-2)', () => {
+  test('resource-generator/AC-2: the menu item is in navItems and portalItems stays literally the same', async () => {
     const root = werkmap(`${echtNav}\n${portalBlok}\n`, echtUi);
     const nav = await uitvoer(root, NAV);
 
@@ -97,21 +97,21 @@ describe('menu-anker (resource-generator/AC-2)', () => {
   });
 });
 
-describe('tekstanker (resource-generator/AC-3)', () => {
-  test('resource-generator/AC-3: het tekstblok staat in copy en het andere object blijft letterlijk gelijk', async () => {
+describe('text anchor (resource-generator/AC-3)', () => {
+  test('resource-generator/AC-3: the text block is in copy and the other object stays literally the same', async () => {
     const root = werkmap(echtNav, `${echtUi}\n${anderObject}\n`);
     const ui = await uitvoer(root, UI);
 
     const copyBlok = blok(ui, 'export const copy = {', '\n} as const;');
     expect(copyBlok).toContain('notities: {');
     expect(ui).toContain(anderObject);
-    expect(blok(ui, 'export const overig = {', '\n} as const;')).not.toContain('notities');
+    expect(blok(ui, 'export const other = {', '\n} as const;')).not.toContain('notities');
     expect(ui.split('notities: {')).toHaveLength(2);
   });
 });
 
-describe('ontbrekend anker (resource-generator/AC-4)', () => {
-  test('resource-generator/AC-4: zonder export const navItems gooit plan NewResourceError met pad en declaratie', async () => {
+describe('missing anchor (resource-generator/AC-4)', () => {
+  test('resource-generator/AC-4: without export const navItems plan throws NewResourceError with path and declaration', async () => {
     const root = werkmap(echtNav.replace('export const navItems', 'export const menu'), echtUi);
     const voor = momentopname(root);
 
@@ -124,8 +124,8 @@ describe('ontbrekend anker (resource-generator/AC-4)', () => {
     expect(momentopname(root)).toStrictEqual(voor);
   });
 
-  test('resource-generator/AC-4: zonder export const copy = { gooit plan NewResourceError met pad en declaratie', async () => {
-    const root = werkmap(echtNav, echtUi.replace('export const copy = {', 'export const teksten = {'));
+  test('resource-generator/AC-4: without export const copy = { plan throws NewResourceError with path and declaration', async () => {
+    const root = werkmap(echtNav, echtUi.replace('export const copy = {', 'export const texts = {'));
     const voor = momentopname(root);
 
     const fout: unknown = await plan(root, 'notities', opties()).catch((e: unknown) => e);

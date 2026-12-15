@@ -56,8 +56,8 @@ function weigert(actie: () => unknown, melding: RegExp): void {
   expect(actie).toThrow(melding);
 }
 
-describe('naam (OV-5)', () => {
-  test('afleidingen zonder verbuiging', () => {
+describe('name (OV-5)', () => {
+  test('derivations without inflection', () => {
     expect(namen('time-entries')).toStrictEqual({
       naam: 'time-entries',
       Naam: 'TimeEntries',
@@ -68,7 +68,7 @@ describe('naam (OV-5)', () => {
   });
 
   test.each(['Invoices', 'invoice_items', '-invoices', 'invoices-', 'in--voices', '1invoices', 'x'.repeat(41), ''])(
-    "'%s' is geen geldige naam",
+    "'%s' is not a valid name",
     (naam) => {
       weigert(() => {
         controleerNaam(naam);
@@ -76,37 +76,37 @@ describe('naam (OV-5)', () => {
     },
   );
 
-  test.each(['api', 'auth', 'dev'])("'%s' is gereserveerd", (naam) => {
+  test.each(['api', 'auth', 'dev'])("'%s' is reserved", (naam) => {
     weigert(() => {
       controleerNaam(naam);
     }, /reserved/);
   });
 });
 
-describe('fase uit de spec (OV-2)', () => {
-  test('zonder spec: het skelet; goedgekeurd: bouwen', () => {
+describe('phase from the spec (OV-2)', () => {
+  test('without spec: the skeleton; goedgekeurd: build', () => {
     expect(fase(null, 'invoices')).toBe('skelet');
     expect(fase(goedgekeurd, 'invoices')).toBe('bouw');
   });
 
-  test.each(['voorstel', 'gebouwd', 'vervallen'])('status %s: weigeren', (status) => {
+  test.each(['voorstel', 'gebouwd', 'vervallen'])('status %s: refuse', (status) => {
     weigert(() => fase(`---\nstatus: ${status}\n---\n`, 'invoices'), /approved/);
   });
 });
 
 describe('--rollen (OV-5)', () => {
-  test('verplicht, zonder standaard', () => {
+  test('mandatory, without a default', () => {
     weigert(() => parseRollen(undefined), /required/);
     weigert(() => parseRollen(' '), /required/);
   });
 
-  test('in de volgorde van ROLES', () => {
+  test('in the order of ROLES', () => {
     expect(parseRollen('admin,user')).toStrictEqual(['user', 'admin']);
     expect(parseRollen('admin')).toStrictEqual(['admin']);
   });
 
-  test('een onbekende of dubbele rol: weigeren', () => {
-    weigert(() => parseRollen('user,baas'), /unknown role: baas/);
+  test('an unknown or duplicate role: refuse', () => {
+    weigert(() => parseRollen('user,boss'), /unknown role: boss/);
     weigert(() => parseRollen('user,user'), /twice/);
   });
 });
@@ -130,19 +130,19 @@ describe('plan', () => {
     expect(existsSync(path.join(root, 'docs/specs/invoices.md'))).toBe(false);
   });
 
-  test('fase 1 met --rollen: weigeren', async () => {
+  test('phase 1 with --rollen: refuse', async () => {
     await expect(plan(kopie(null), 'invoices', { rollen: ['user'] })).rejects.toThrow(/phase 2/);
   });
 
-  test('een naam die al bestaat: weigeren en niets schrijven', async () => {
+  test('a name that already exists: refuse and write nothing', async () => {
     await expect(plan('.', 'accounts')).rejects.toThrow(/already exists, nothing was written/);
   });
 
-  test('fase 2 zonder --rollen: weigeren', async () => {
+  test('phase 2 without --rollen: refuse', async () => {
     await expect(plan(kopie(goedgekeurd), 'invoices')).rejects.toThrow(/--rollen is required/);
   });
 
-  test('fase 2 volgt het bestandsplan, met een migratie na de laatste', async () => {
+  test('phase 2 follows the file plan, with a migration after the last one', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const laatste = readdirSync('db/migrations').sort().at(-1)?.slice(0, 14) ?? '';
@@ -159,7 +159,7 @@ describe('plan', () => {
   // invariant "bewaarcatalogus" (db/tests/invarianten.sql) fails. This test proves the shape of the row; that it passes
   // the invariant is proven only by a migration of a real resource in pnpm test:db, and by the lane test (lane.test.ts)
   // that the lane lets it through.
-  test('de gegenereerde migratie registreert de tabel in app.retention (jobs/AC-10)', async () => {
+  test('the generated migration registers the table in app.retention (jobs/AC-10)', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const migratie = p.bestanden.find(({ pad }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(pad));
@@ -177,7 +177,7 @@ describe('plan', () => {
 
   // Spec privacy (privacy/AC-2): the privacy register gets a line for the new table, before the placeholder, so that
   // test/rails/privacyregister.test.ts stays green in an app with a generated resource (check:new-resource).
-  test('het privacyregister krijgt een regel voor de nieuwe tabel (privacy/AC-2)', async () => {
+  test('the privacy register gets a line for the new table (privacy/AC-2)', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const register = p.bestanden.find(({ pad }) => pad === 'docs/operations/privacyregister.md')?.inhoud ?? '';
@@ -188,7 +188,7 @@ describe('plan', () => {
   });
 
   // The catalogue is under FORCE RLS: the migration turns it off for the insert and on again after (jobs/AC-10).
-  test('de gegenereerde migratie zet FORCE RLS op app.retention uit vóór en weer aan ná de insert', async () => {
+  test('the generated migration turns FORCE RLS on app.retention off before and on again after the insert', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const sql = p.bestanden.find(({ pad }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(pad))?.inhoud ?? '';
@@ -204,7 +204,7 @@ describe('plan', () => {
 
   // ADR 0046 point 32: permissions.ts and app.ts are no longer gate; the script writes them itself (files), the tests
   // stay gate.
-  test('permissions.ts en app.ts worden geschreven; alleen de tabeltest en de menutest blijven gate-wijziging', async () => {
+  test('permissions.ts and app.ts are written; only the table test and the menu test stay a gate change', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'] });
     const inhoud = (pad: string) => p.bestanden.find((bestand) => bestand.pad === pad);
@@ -227,24 +227,24 @@ describe('plan', () => {
     expect(menuRegels(na['src/web/routes.test.tsx'])).toStrictEqual([expect.not.stringContaining("'Dashboard'")]);
   });
 
-  test('het bestandsplan: permissions.ts en app.ts staan onder gewijzigd, niet onder gates', () => {
+  test('the file plan: permissions.ts and app.ts are under gewijzigd, not under gates', () => {
     const verwacht = bestandsplan(namen('invoices'), '20000101000000');
 
     expect(verwacht.gewijzigd).toEqual(expect.arrayContaining(['src/shared/permissions.ts', 'src/api/app.ts']));
     expect(verwacht.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('de menutest met --rollen admin: alleen de verwachting van de admin', async () => {
+  test('the menu test with --rollen admin: only the expectation of the admin', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['admin'] });
     const wijziging = p.gates.find(({ pad }) => pad === 'src/web/routes.test.tsx');
-    if (wijziging === undefined) throw new Error('geen wijziging van de menutest');
+    if (wijziging === undefined) throw new Error('no change of the menu test');
 
     const na = pasToe(readFileSync(path.join(root, wijziging.pad), 'utf8'), wijziging);
     expect(menuRegels(na)).toStrictEqual([expect.stringContaining("'Dashboard'")]);
   });
 
-  test('een onveranderd bestand: gate-wijzigingen ongewijzigd, het plan schrijft niets in de map', async () => {
+  test('an unchanged file: gate changes unchanged, the plan writes nothing in the directory', async () => {
     const root = kopie(goedgekeurd);
     const voor = readFileSync(path.join(root, 'src/web/lib/nav.ts'), 'utf8');
     await plan(root, 'invoices', { rollen: ['user', 'admin'] });
@@ -256,11 +256,11 @@ describe('plan', () => {
 
 describe('hunk', () => {
   test.each([
-    ['een regel erbij', 'a\nb\nc\n', 'a\nb\nx\nc\n'],
-    ['herhaalde regels', 'x\n};\ny\n};\n', 'x\n};\ny\n  z,\n};\n'],
-    ['twee plekken', 'import a;\n\nconst l = [a];\n', 'import a;\nimport b;\n\nconst l = [a, b];\n'],
-    ['aan het eind', 'a\n', 'a\nb\n'],
-  ])('%s: precies één keer te vinden en terug te zetten', (_, oud, nieuw) => {
+    ['one line added', 'a\nb\nc\n', 'a\nb\nx\nc\n'],
+    ['repeated lines', 'x\n};\ny\n};\n', 'x\n};\ny\n  z,\n};\n'],
+    ['two places', 'import a;\n\nconst l = [a];\n', 'import a;\nimport b;\n\nconst l = [a, b];\n'],
+    ['at the end', 'a\n', 'a\nb\n'],
+  ])('%s: found exactly once and can be restored', (_, oud, nieuw) => {
     const wijziging = hunk('f.ts', oud, nieuw);
 
     expect(oud.split(wijziging.zoek)).toHaveLength(2);
@@ -268,7 +268,7 @@ describe('hunk', () => {
   });
 });
 
-test('de route-tree zonder Vite is gelijk aan de gecommitte (zelfde opties als vite.config.ts, OV-6)', async () => {
+test('the route tree without Vite equals the committed one (same options as vite.config.ts, OV-6)', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'route-tree-'));
   cpSync('src/web/routes', path.join(root, 'src/web/routes'), { recursive: true });
   await routeTree(root);
@@ -278,7 +278,7 @@ test('de route-tree zonder Vite is gelijk aan de gecommitte (zelfde opties als v
   );
 });
 
-test('docs/gouden-pad.md noemt elk bestand uit het bestandsplan (OV-3b)', () => {
+test('docs/gouden-pad.md names every file of the file plan (OV-3b)', () => {
   const pad = readFileSync('docs/gouden-pad.md', 'utf8');
   const plan = bestandsplan(namen('<naam>'), '<tijdstempel>');
 

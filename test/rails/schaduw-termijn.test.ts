@@ -28,8 +28,8 @@ const REGEL = controle({ start: '2026-11-20', eind: EIND });
 const AFGELOPEN = `the shadow period expired on ${EIND} (commit date HEAD 2026-12-02); put the decision forward: hard, adjusted or removed (ADR 0106 point 6)`;
 const NIET_VOLLEDIG = 'did not run completely; a check in shadow always runs, never as a skip (ADR 0106 point 4)';
 
-describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
-  test('schaduwmodus/AC-5: pnpm ratchet is rood met exitcode 1 als de commitdatum na eind ligt', () => {
+describe('schaduw-termijn: after the end date', { timeout: 60_000 }, () => {
+  test('schaduwmodus/AC-5: pnpm ratchet is red with exit code 1 when the commit date lies after eind', () => {
     const dir = maakRepo({ register: [REGEL], datum: '2026-12-02T12:00:00Z' });
     const r = ratchet(dir);
     expect(r.stderr).toContain('✗ schaduw-termijn: proef');
@@ -37,13 +37,13 @@ describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
     expect(r.status).toBe(1);
   });
 
-  test('schaduwmodus/AC-5: de overtreding heeft sleutel <naam> en de melding uit de spec', async () => {
+  test('schaduwmodus/AC-5: the violation has key <naam> and the message from the spec', async () => {
     const { termijnViolations } = await laad();
     const violations = await termijnViolations(maakRepo({ register: [REGEL], datum: '2026-12-02T12:00:00Z' }), {});
     expect(violations).toEqual([{ key: 'proef', message: AFGELOPEN }]);
   });
 
-  test('schaduwmodus/AC-5: de datum is die van de committer (zijn tijdzone), niet UTC en niet de klok', async () => {
+  test('schaduwmodus/AC-5: the date is the committer date (its time zone), not UTC and not the clock', async () => {
     const { termijnViolations } = await laad();
     // 2026-12-01T22:30Z is still the end date in UTC, but the committer in +02:00 is already on 2026-12-02.
     const laat = await termijnViolations(maakRepo({ register: [REGEL], datum: '2026-12-02T00:30:00+02:00' }), {});
@@ -53,15 +53,15 @@ describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
     expect(vroeg).toEqual([]);
   });
 
-  test('schaduwmodus/AC-5: een commitdatum voor eind is groen, ook als de klok al voorbij eind is', async () => {
+  test('schaduwmodus/AC-5: a commit date before eind is green, even when the clock is already past eind', async () => {
     const { termijnViolations } = await laad();
     const verlopen = controle({ start: '2026-11-01', eind: '2026-11-10' });
     expect(await termijnViolations(maakRepo({ register: [verlopen], datum: '2026-11-05T12:00:00Z' }), {})).toEqual([]);
   });
 
-  test('schaduwmodus/AC-5: een lege repo zonder commit is rood met "geen commitdatum van HEAD"', async () => {
+  test('schaduwmodus/AC-5: an empty repo without a commit is red with "geen commitdatum van HEAD"', async () => {
     const { termijnViolations } = await laad();
-    const dir = mkdtempSync(path.join(tmpdir(), 'schaduw-leeg-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'shadow-empty-'));
     writeFileSync(path.join(dir, 'x'), '');
     spawnSync('git', ['init', '-q'], { cwd: dir });
     spawnSync('mkdir', ['-p', '.claude', '.kit'], { cwd: dir });
@@ -71,8 +71,8 @@ describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
   });
 });
 
-describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_000 }, () => {
-  test('schaduwmodus/AC-6: bij commitdatum 2026-11-28 staat "loopt af op 2026-12-01 (nog 3 dagen)" in de meldingen, exit 0', () => {
+describe('schaduw-termijn: the warning three days before eind', { timeout: 60_000 }, () => {
+  test('schaduwmodus/AC-6: at commit date 2026-11-28 "expires on 2026-12-01 (3 days left)" is in the messages, exit 0', () => {
     // GEWIJZIGD (english-conversion-tools/AC-8): the fixture carries the repo's real register rows (real runner check-language).
     const r = ratchet(
       maakRepo({
@@ -87,7 +87,7 @@ describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_
     expect(r.status, r.stderr).toBe(0);
   });
 
-  test('schaduwmodus/AC-6: bij 2026-11-27 komt er geen melding, op eind zelf "nog 0 dagen" met exit 0', async () => {
+  test('schaduwmodus/AC-6: at 2026-11-27 there is no message, on eind itself "0 days left" with exit 0', async () => {
     const { termijnMeldingen, termijnViolations } = await laad();
     expect(await termijnMeldingen(maakRepo({ register: [REGEL], datum: '2026-11-27T12:00:00Z' }), {})).toEqual([]);
     const opEind = maakRepo({ register: [REGEL], datum: '2026-12-01T12:00:00Z' });
@@ -97,7 +97,7 @@ describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_
     expect(await termijnViolations(opEind, {})).toEqual([]);
   });
 
-  test('schaduwmodus/AC-6: termijnMeldingen geeft de regel zonder voorvoegsel', async () => {
+  test('schaduwmodus/AC-6: termijnMeldingen gives the line without a prefix', async () => {
     const { termijnMeldingen } = await laad();
     const dir = maakRepo({ register: [REGEL], datum: '2026-11-29T12:00:00Z' });
     expect(await termijnMeldingen(dir, {})).toEqual([
@@ -108,8 +108,8 @@ describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_
 
 const uitvoerder = (uitkomst: unknown) => () => Promise.resolve(uitkomst);
 
-describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
-  test.each(['check', 'lintregel'])('schaduwmodus/AC-7: een %s zonder uitvoerder is strikt rood', async (soort) => {
+describe('schaduw-termijn: executors', { timeout: 60_000 }, () => {
+  test.each(['check', 'lintregel'])('schaduwmodus/AC-7: a %s without an executor is strictly red', async (soort) => {
     const { termijnViolations } = await laad();
     const dir = maakRepo({ register: [controle({ soort })], datum: '2026-11-05T12:00:00Z' });
     const violations = await termijnViolations(dir, {});
@@ -118,11 +118,11 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
   });
 
   test.each([
-    ['overgeslagen', { overgeslagen: 'reden' }],
-    ['een lege uitkomst', {}],
+    ['skipped', { overgeslagen: 'reason' }],
+    ['an empty outcome', {}],
     ['undefined', undefined],
-    ['treffers als tekst', { treffers: 'x' }],
-  ])('schaduwmodus/AC-7: een check met een uitvoerder die %s teruggeeft is rood', async (_naam, uitkomst) => {
+    ['treffers as text', { treffers: 'x' }],
+  ])('schaduwmodus/AC-7: a check with an executor that returns %s is red', async (_naam, uitkomst) => {
     const { termijnViolations } = await laad();
     const dir = maakRepo({ register: [controle({ soort: 'check' })] });
     const violations = await termijnViolations(dir, { proef: uitvoerder(uitkomst) });
@@ -130,23 +130,23 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
     expect(tekst(violations)).toContain(`proef: ${NIET_VOLLEDIG}`);
   });
 
-  test('schaduwmodus/AC-7: een lintregel waarvan de uitvoerder gooit is rood', async () => {
+  test('schaduwmodus/AC-7: a lint rule whose executor throws is red', async () => {
     const { termijnViolations } = await laad();
     const dir = maakRepo({ register: [controle({ soort: 'lintregel' })] });
-    const kapot: Uitvoerders = { proef: () => Promise.reject(new Error('stuk')) };
+    const kapot: Uitvoerders = { proef: () => Promise.reject(new Error('broken')) };
     const violations = await termijnViolations(dir, kapot);
     expect(violations).toHaveLength(1);
     expect(tekst(violations)).toContain(`proef: ${NIET_VOLLEDIG}`);
   });
 
-  test('schaduwmodus/AC-7: een uitvoerder zonder registerregel is rood met sleutel schaduw:<naam>', async () => {
+  test('schaduwmodus/AC-7: an executor without a registry row is red with key schaduw:<naam>', async () => {
     const { termijnViolations } = await laad();
     const dir = maakRepo({ register: [] });
     const violations = await termijnViolations(dir, { spook: uitvoerder({ treffers: [] }) });
     expect(violations).toEqual([{ key: 'schaduw:spook', message: 'is not in .kit/schaduw.json' }]);
   });
 
-  test('schaduwmodus/AC-7: een hook zonder uitvoerder en een check zonder treffers zijn niet rood', async () => {
+  test('schaduwmodus/AC-7: a hook without an executor and a check without hits are not red', async () => {
     const { termijnViolations } = await laad();
     const hook = maakRepo({ register: [controle({ soort: 'hook' })] });
     expect(await termijnViolations(hook, {})).toEqual([]);
@@ -154,7 +154,7 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
     expect(await termijnViolations(check, { proef: uitvoerder({ treffers: [] }) })).toEqual([]);
   });
 
-  test('schaduwmodus/AC-8: een uitvoerder met treffers x geeft de regel "a: x" en draait één keer', async () => {
+  test('schaduwmodus/AC-8: an executor with hits x gives the line "a: x" and runs once', async () => {
     const { termijnMeldingen, termijnViolations, trefferMeldingen } = await laad();
     const dir = maakRepo({ register: [controle({ naam: 'a', soort: 'check' })] });
     let aantal = 0;
@@ -170,9 +170,9 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
     expect(aantal).toBe(1);
   });
 
-  test('schaduwmodus/AC-8: in de ratchet staat precies "schaduw: a: x" in de meldingen, één run, geen strikte overtreding', () => {
+  test('schaduwmodus/AC-8: in the ratchet exactly "schaduw: a: x" is in the messages, one run, no strict violation', () => {
     const dir = maakRepo({ register: [controle({ naam: 'a', soort: 'check' })] });
-    const script = path.join(mkdtempSync(path.join(tmpdir(), 'schaduw-wrap-')), 'wrap.mjs');
+    const script = path.join(mkdtempSync(path.join(tmpdir(), 'shadow-wrap-')), 'wrap.mjs');
     writeFileSync(
       script,
       // GEWIJZIGD (english-conversion-tools/AC-8): clear the real runners, so the test still covers exactly one runner.
@@ -195,8 +195,8 @@ console.log(JSON.stringify({ regels, strikt, aantal }));
   });
 });
 
-describe('schaduw-termijn: in een app', { timeout: 60_000 }, () => {
-  test('schaduwmodus/AC-9: zonder onderhoud geen overtreding, geen melding en draaien de uitvoerders niet', async () => {
+describe('schaduw-termijn: in an app', { timeout: 60_000 }, () => {
+  test('schaduwmodus/AC-9: without onderhoud no violation, no message and the executors do not run', async () => {
     const { registerViolations, termijnViolations, termijnMeldingen, trefferMeldingen } = await laad();
     const ongeldig = { ...controle({ soort: 'check', eind: '2026-11-10' }), onzin: true };
     const dir = maakRepo({ gates: GATES_APP, register: [ongeldig], datum: '2026-12-05T12:00:00Z' });
@@ -214,15 +214,15 @@ describe('schaduw-termijn: in een app', { timeout: 60_000 }, () => {
     expect(aantal).toBe(0);
   });
 
-  test('schaduwmodus/AC-9: een onleesbare gates.json laat de termijncheck gooien, geen stil groen', async () => {
+  test('schaduwmodus/AC-9: an unreadable gates.json makes the term check throw, no silent green', async () => {
     const { termijnViolations } = await laad();
-    const dir = maakRepo({ gates: '{ geen json', register: [] });
+    const dir = maakRepo({ gates: '{ no json', register: [] });
     await expect(termijnViolations(dir, {})).rejects.toThrow();
   });
 });
 
-describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
-  test('schaduwmodus/AC-13: strikt bevat schaduw-register en schaduw-termijn en elke check in .kit/schaduw.json heeft een uitvoerder', async () => {
+describe('schaduw-termijn: the repo after the build', { timeout: 60_000 }, () => {
+  test('schaduwmodus/AC-13: strikt holds schaduw-register and schaduw-termijn and every check in .kit/schaduw.json has an executor', async () => {
     const ratchetModule: unknown = await import(pathToFileURL(RATCHET).href);
     const strikt: unknown =
       typeof ratchetModule === 'object' && ratchetModule !== null ? Reflect.get(ratchetModule, 'strikt') : undefined;
@@ -230,7 +230,7 @@ describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
       expect.arrayContaining(['schaduw-register', 'schaduw-termijn']),
     );
     const register = path.join(ROOT, '.kit/schaduw.json');
-    expect(existsSync(register), '.kit/schaduw.json ontbreekt').toBe(true);
+    expect(existsSync(register), '.kit/schaduw.json is missing').toBe(true);
     // GEWIJZIGD (english-conversion-tools/AC-8): the register is no longer empty by design; every row of soort check has a
     // runner in the ratchet's `schaduw` map and every runner has a row.
     const rijen = echteRegisterRijen();
@@ -241,7 +241,7 @@ describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
     expect(new Set(checks)).toEqual(new Set(runners));
   });
 
-  test('schaduwmodus/AC-13: een groene ratchet eindigt met een regel die na strikt: ook schaduw-termijn noemt', () => {
+  test('schaduwmodus/AC-13: a green ratchet ends with a line that also names schaduw-termijn after strict:', () => {
     // GEWIJZIGD (english-conversion-tools/AC-8): the fixture carries the repo's real register rows (real runner check-language).
     const r = ratchet(maakRepo({ register: echteRegisterRijen(), extraBestanden: echteRegisterSpecs() }));
     expect(r.status, r.stderr).toBe(0);
@@ -253,8 +253,8 @@ describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
   });
 });
 
-describe('schaduw-termijn: een dubbele naam in het register (B-10)', { timeout: 60_000 }, () => {
-  test('schaduwmodus/AC-19: alleen de eerste regel met die naam telt voor termijn, meldingen en uitvoerder', async () => {
+describe('schaduw-termijn: a duplicate name in the registry (B-10)', { timeout: 60_000 }, () => {
+  test('schaduwmodus/AC-19: only the first row with that name counts for the term, the messages and the executor', async () => {
     const { registerViolations, termijnMeldingen, termijnViolations, trefferMeldingen } = await laad();
     const eerste = controle({ naam: 'a', soort: 'check', start: '2026-11-01', eind: '2026-11-07' });
     const tweede = controle({ naam: 'a', soort: 'check', start: '2026-10-20', eind: '2026-10-30' });

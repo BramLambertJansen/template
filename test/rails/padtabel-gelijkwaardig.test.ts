@@ -45,8 +45,8 @@ function kandidaten(): string[] {
   return [...new Set([...getrackt, ...globs.map(voorbeeldPad)])];
 }
 
-describe('padtabel/AC-2 gelijkwaardigheid als vloer tegen 30cc352', () => {
-  test('de huidige .claude/gates.json is in de nieuwe vorm (padtabel/AC-2)', () => {
+describe('padtabel/AC-2 equivalence as a floor against 30cc352', () => {
+  test('the current .claude/gates.json is in the new shape (padtabel/AC-2)', () => {
     expect(typeof RUW['paden']).toBe('object');
     expect(RUW).not.toHaveProperty('gates');
   });
@@ -54,7 +54,7 @@ describe('padtabel/AC-2 gelijkwaardigheid als vloer tegen 30cc352', () => {
   const PADEN = kandidaten();
   const nieuweConfig = loadConfig(TEKST);
 
-  test('rolhekniveau nieuw ≥ oud voor elk pad (padtabel/AC-2)', () => {
+  test('role gate level new ≥ old for every path (padtabel/AC-2)', () => {
     const losser = PADEN.filter((pad) => niveau(nieuweConfig, pad) < niveau(OUD, pad));
     expect(losser).toEqual([]);
   });

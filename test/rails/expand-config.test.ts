@@ -583,8 +583,8 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
   test('english-conversion-expand/AC-16: app:init removes the maintenance line and sets the approvers of the English file', () => {
     const files = (gates: string): Record<string, string> => ({
       'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
-      'README.md': '# App-template\n\nFundering.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
-      'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Basis.\n',
+      'README.md': '# App-template\n\nFoundation.\n\n## Starting a new app\n\nSetup.\n\n## Running locally\n\nStart.\n',
+      'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Base.\n',
       'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
       'src/web/index.html': '<!doctype html><html lang="nl"><head><title>App-template</title></head></html>\n',
       '.github/CODEOWNERS': '/AGENTS.md @owner\n',
@@ -1119,7 +1119,7 @@ describe('english-conversion-expand/AC-40: meting-schaduw and the release refusa
 
   test('english-conversion-expand/AC-40: an empty register does not refuse the release', () => {
     const message = release(text(english(DUTCH, { keys: ['onderhoud'], rows: 'none' })), []);
-    expect(message).not.toContain('alleen in de template');
-    expect(message).not.toContain('controle(s)');
+    expect(message).not.toContain('only in the template');
+    expect(message).not.toContain('check(s)');
   });
 });

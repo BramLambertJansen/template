@@ -148,17 +148,17 @@ function skipAanroepen(bestand: ts.SourceFile): ts.CallExpression[] {
   return aanroepen(bestand).filter((aanroep) => SKIP_NAMEN.includes(aangeroepen(aanroep) ?? ''));
 }
 
-describe('tests-naar-vermogen/AC-3: de voorwaarde staat in het testbestand zelf', () => {
+describe('tests-naar-vermogen/AC-3: the condition is in the test file itself', () => {
   const skip = `ctx.skip(${ONTBREEKT}, ${MELDING});`;
 
-  test('tests-naar-vermogen/AC-3: de voorwaarde herkent de drie vormen en niets anders', () => {
+  test('tests-naar-vermogen/AC-3: the condition recognizes the three forms and nothing else', () => {
     const goed = [
       skip,
       `test.skipIf(${ONTBREEKT}).each(['a'])('x', () => {});`,
       `TestRunner.getCurrentTest()?.context.skip(${ONTBREEKT}, ${MELDING});`,
     ];
     const fout = [
-      "ctx.skip(!kooiWerkt, 'geen kooi');",
+      "ctx.skip(!kooiWerkt, 'no cage');",
       "test.skipIf(!bwrap).each(['a'])('x', () => {});",
       'ctx.skip(true);',
     ];
@@ -166,7 +166,7 @@ describe('tests-naar-vermogen/AC-3: de voorwaarde staat in het testbestand zelf'
     expect(fout.filter((tekst) => heeftVoorwaarde(bron(tekst)))).toEqual([]);
   });
 
-  test('tests-naar-vermogen/AC-3: de toets per aanroep vindt een kooitest zonder voorwaarde (R-PRINC-04)', () => {
+  test('tests-naar-vermogen/AC-3: the per-call check finds a cage test without a condition (R-PRIN-04)', () => {
     const vormC = `TestRunner.getCurrentTest()?.context.skip(${ONTBREEKT}, ${MELDING});`;
     const goed = [
       `test('a', (ctx) => {\n  ${skip}\n  inKooi('x', o);\n});`,
@@ -194,19 +194,19 @@ describe('tests-naar-vermogen/AC-3: de voorwaarde staat in het testbestand zelf'
     expect(fout.filter((tekst) => ongedekt(bron(tekst)).length === 0)).toEqual([]);
   });
 
-  test('tests-naar-vermogen/AC-3: elke aanroep van inKooi in een testbestand heeft de voorwaarde', () => {
+  test('tests-naar-vermogen/AC-3: every call of inKooi in a test file has the condition', () => {
     const bestanden = testbestanden().map((bestand) => lees(bestand));
     const totaal = bestanden.flatMap((bestand) =>
       aanroepen(bestand).filter((aanroep) => aangeroepen(aanroep) === 'inKooi'),
     );
-    expect(totaal.length, 'aanroepen van inKooi in testbestanden').toBeGreaterThanOrEqual(5);
+    expect(totaal.length, 'calls of inKooi in test files').toBeGreaterThanOrEqual(5);
     const zonder = bestanden.flatMap((bestand) =>
       ongedekt(bestand).map((regel) => `${bestand.fileName}:${String(regel)}`),
     );
     expect(zonder).toEqual([]);
   });
 
-  test('tests-naar-vermogen/AC-3: een skip die de kooi noemt, haalt zijn waarden alleen uit vermogen(kooi)', () => {
+  test('tests-naar-vermogen/AC-3: a skip that names the cage takes its values only from vermogen(kooi)', () => {
     const afwijkend = testbestanden().flatMap((bestand) =>
       skipAanroepen(lees(bestand))
         .filter((aanroep) => aanroep.arguments.some((argument) => /kooi/i.test(argument.getText())))
@@ -216,7 +216,7 @@ describe('tests-naar-vermogen/AC-3: de voorwaarde staat in het testbestand zelf'
     expect(afwijkend).toEqual([]);
   });
 
-  test('tests-naar-vermogen/AC-3: geen skip in een gedeelde helper onder test/setup/', () => {
+  test('tests-naar-vermogen/AC-3: no skip in a shared helper under test/setup/', () => {
     const herkend = [
       'ctx.skip(true);',
       "test.skipIf(a)('x', () => {});",
@@ -242,7 +242,7 @@ function tmpdirEigenschappen(knoop: ts.Node): ts.PropertyAssignment[] {
   );
 }
 
-describe('tests-naar-vermogen/AC-4: de voorwaarde in de kooibestanden en TMPDIR in de twee uitzonderingen', () => {
+describe('tests-naar-vermogen/AC-4: the condition in the cage files and TMPDIR in the two exceptions', () => {
   // The other five files from the AC are removed (ADR 0091, ADR 0089) and are in the spec as withdrawn.
   const MET_VOORWAARDE = [
     'test/hooks/rolhek-gh-allowlist.test.ts',
@@ -252,17 +252,17 @@ describe('tests-naar-vermogen/AC-4: de voorwaarde in de kooibestanden en TMPDIR 
     'test/scripts/kooi.test.ts',
   ];
 
-  test.each(MET_VOORWAARDE)('tests-naar-vermogen/AC-4: %s zet de voorwaarde kooi', (bestand) => {
+  test.each(MET_VOORWAARDE)('tests-naar-vermogen/AC-4: %s sets the condition kooi', (bestand) => {
     expect(heeftVoorwaarde(lees(bestand))).toBe(true);
   });
 
-  test('tests-naar-vermogen/AC-4: cloud-setup geeft het kindproces TMPDIR mee, zonder voorwaarde', () => {
+  test('tests-naar-vermogen/AC-4: cloud-setup passes TMPDIR to the child process, without a condition', () => {
     const bestand = lees('test/scripts/cloud-setup.test.ts');
     expect(tmpdirEigenschappen(bestand).length).toBeGreaterThan(0);
     expect(heeftVoorwaarde(bestand)).toBe(false);
   });
 
-  test('tests-naar-vermogen/AC-4: de kooitest "zonder bubblewrap" geeft TMPDIR mee, zonder voorwaarde', () => {
+  test('tests-naar-vermogen/AC-4: the cage test "zonder bubblewrap" passes TMPDIR, without a condition', () => {
     const testen = aanroepen(lees('test/scripts/kooi.test.ts')).filter((aanroep) => {
       const naam = aanroep.arguments[0];
       return (
@@ -311,8 +311,8 @@ function inKooiArgument(bestand: ts.SourceFile): ts.Expression[] {
     .flatMap((aanroep) => (aanroep.arguments[0] === undefined ? [] : [aanroep.arguments[0]]));
 }
 
-describe('kooi/AC-6: bestaande fragmenten draaien via inKooi, zonder shell', () => {
-  test('kooi/AC-6: de shelltoets herkent sh -c en shell: true, niet een script als bestand (R-PRINC-04)', () => {
+describe('kooi/AC-6: existing fragments run via inKooi, without a shell', () => {
+  test('kooi/AC-6: the shell check recognizes sh -c and shell: true, not a script as a file (R-PRIN-04)', () => {
     const herkend = [
       "spawnSync('sh', ['-c', x]);",
       'execFileSync("bash", ["-eu", "-c", x]);',
@@ -329,7 +329,7 @@ describe('kooi/AC-6: bestaande fragmenten draaien via inKooi, zonder shell', () 
     expect(toegestaan.flatMap((tekst) => shellAanroepen(bron(tekst)))).toEqual([]);
   });
 
-  test('kooi/AC-6: het sh -c-fragment uit compose.yaml in runner-trusted-base draait via inKooi', () => {
+  test('kooi/AC-6: the sh -c fragment from compose.yaml in runner-trusted-base runs via inKooi', () => {
     const bestand = lees('test/scripts/runner-trusted-base.test.ts');
     const snippet = knopen(bestand).find(
       (knoop): knoop is ts.VariableDeclaration => ts.isVariableDeclaration(knoop) && knoop.name.getText() === 'snippet',
@@ -339,7 +339,7 @@ describe('kooi/AC-6: bestaande fragmenten draaien via inKooi, zonder shell', () 
     expect(shellAanroepen(bestand)).toEqual([]);
   });
 
-  test('kooi/AC-6: het bash -eu -c-fragment uit ci.yml in ci-scan draait via inKooi', () => {
+  test('kooi/AC-6: the bash -eu -c fragment from ci.yml in ci-scan runs via inKooi', () => {
     const bestand = lees('test/rails/ci-scan.test.ts');
     // `bash -eu -c` in ci.yml: the cage runs the fragment with `set -eu` before it, and then the run block itself.
     const metRunBlock = inKooiArgument(bestand).filter((argument) => {
@@ -353,7 +353,7 @@ describe('kooi/AC-6: bestaande fragmenten draaien via inKooi, zonder shell', () 
     expect(shellAanroepen(bestand)).toEqual([]);
   });
 
-  test('kooi/AC-6: statusregel zoekt git op PATH zonder shell', () => {
+  test('kooi/AC-6: statusregel looks up git on PATH without a shell', () => {
     const bestand = lees('test/hooks/statusregel.test.ts');
     const opPad = aanroepen(bestand).filter((aanroep) => aangeroepen(aanroep) === 'opPad');
     expect(opPad.map((aanroep) => aanroep.arguments.map((argument) => argument.getText()))).toContainEqual(["'git'"]);

@@ -47,7 +47,7 @@ function specTekst(status: string, extra: string[] = [], namespace = 'demo'): st
     '',
     '## Acceptatiecriteria',
     '',
-    `- **${namespace}/AC-1** — Gegeven iets, dan iets.`,
+    `- **${namespace}/AC-1** — Given something, then something.`,
     ...extra,
     '',
   ].join('\n');
@@ -86,15 +86,15 @@ interface Melding {
 async function roep(module: string, naam: string, ...args: unknown[]): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ module);
   if (typeof geladen !== 'object' || geladen === null || !(naam in geladen))
-    throw new Error(`${module} exporteert ${naam} niet`);
+    throw new Error(`${module} does not export ${naam}`);
   const functie: unknown = Reflect.get(geladen, naam);
-  if (typeof functie !== 'function') throw new Error(`${module} exporteert ${naam} niet als functie`);
+  if (typeof functie !== 'function') throw new Error(`${module} does not export ${naam} as a function`);
   const resultaat: unknown = await Reflect.apply(functie, undefined, args);
   return resultaat;
 }
 
 function alsMeldingen(resultaat: unknown): Melding[] {
-  if (!Array.isArray(resultaat)) throw new Error('geen lijst van meldingen');
+  if (!Array.isArray(resultaat)) throw new Error('not a list of findings');
   const lijst: unknown[] = resultaat;
   return lijst.map((item) => {
     if (
@@ -106,14 +106,14 @@ function alsMeldingen(resultaat: unknown): Melding[] {
       typeof item.message === 'string'
     )
       return { key: item.key, message: item.message };
-    throw new Error('geen { key, message }');
+    throw new Error('not a { key, message }');
   });
 }
 
 function testpaden(): string[] {
   const json: unknown = JSON.parse(lees('.claude/gates.json'));
   if (typeof json !== 'object' || json === null || !('testpaden' in json) || !Array.isArray(json.testpaden))
-    throw new Error('gates.json zonder testpaden');
+    throw new Error('gates.json without testpaden');
   const lijst: unknown[] = json.testpaden;
   return lijst.map(String);
 }
@@ -131,17 +131,17 @@ async function roadmapMeldingen(basis: Record<string, string>, head: Record<stri
 const SPEC_PAD = 'docs/specs/a.md';
 
 function eenvoudigeSpec(status: string, verwijzing = ''): string {
-  return `---\nstatus: ${status}\n---\n\n# Spec A\n\nEen spec zonder verwijzing. ${verwijzing}\n`;
+  return `---\nstatus: ${status}\n---\n\n# Spec A\n\nA spec without a reference. ${verwijzing}\n`;
 }
 
-describe('gebouwd-zonder-nummer/AC-1: een spec naar gebouwd zonder roadmap-id is groen, zonder nummer of met commentaar', () => {
+describe('gebouwd-zonder-nummer/AC-1: a spec to gebouwd without a roadmap id is green, without a number or with a comment', () => {
   test.each([
     ['status: gebouwd'],
     ['status: gebouwd # #12'],
-    ['status: gebouwd # gebouwd in PR #51'],
+    ['status: gebouwd # built in PR #51'],
     ['status: gebouwd # test/rails/x.test.ts'],
     [`status: gebouwd # #130; gevalideerd: ${SHA}`],
-  ])('gebouwd-zonder-nummer/AC-1: %s geeft geen enkele melding', async (statusregel) => {
+  ])('gebouwd-zonder-nummer/AC-1: %s gives no finding at all', async (statusregel) => {
     const meldingen = await roadmapMeldingen(
       { [SPEC_PAD]: eenvoudigeSpec('goedgekeurd') },
       { [SPEC_PAD]: eenvoudigeSpec(statusregel.replace('status: ', '')) },
@@ -157,7 +157,7 @@ describe('gebouwd-zonder-nummer/AC-1: een spec naar gebouwd zonder roadmap-id is
 
 // --- AC-5: which ACs are live ----------------------------------------------------------------------------------------
 
-const ADR_INHOUD = (status: string): string => `# 0095 — Demo\n\nStatus: ${status}\n\n## Besluit\n\nIets.\n`;
+const ADR_INHOUD = (status: string): string => `# 0095 — Demo\n\nStatus: ${status}\n\n## Decision\n\nSomething.\n`;
 const VERVALLEN_AC = '- **demo/AC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.';
 
 /**
@@ -173,42 +173,42 @@ function levend(spec: string, regels: string[], adrs: Record<string, string>): s
 
 // CHANGED (ADR 0104, AC-16): an AC without a test is no longer a violation; the withdrawn form (AC-5) decides what is
 // live.
-describe('gebouwd-zonder-nummer/AC-5: een vervallen AC slaat de AC-dekking over als het ADR bestaat en geaccepteerd is', () => {
+describe('gebouwd-zonder-nummer/AC-5: a withdrawn AC skips the AC coverage when the ADR exists and is accepted', () => {
   test.each([
-    ['de template', TEMPLATE_SPEC, 'docs/template/adr/0095-demo.md'],
-    ['een app', APP_SPEC, 'docs/adr/0095-demo.md'],
+    ['the template', TEMPLATE_SPEC, 'docs/template/adr/0095-demo.md'],
+    ['an app', APP_SPEC, 'docs/adr/0095-demo.md'],
   ])(
-    'gebouwd-zonder-nummer/AC-5: %s: ADR in de map naast de specmap, geaccepteerd: de AC is niet levend',
+    'gebouwd-zonder-nummer/AC-5: %s: ADR in the directory beside the spec directory, accepted: the AC is not live',
     (_naam, spec, adr) => {
       expect(levend(spec, [VERVALLEN_AC], { [adr]: ADR_INHOUD('geaccepteerd') })).toStrictEqual(['AC-1']);
     },
   );
 
   test.each([
-    ['een onbekend nummer', { 'docs/template/adr/0096-ander.md': ADR_INHOUD('geaccepteerd').replace('0095', '0096') }],
-    ['geen ADR in de map', {}],
-    ['een ADR met status voorgesteld', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('voorgesteld') }],
-    ['een ADR met status vervallen', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('vervallen') }],
-    ['een ADR met status vervangen door NNNN', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('vervangen door 0096') }],
+    ['an unknown number', { 'docs/template/adr/0096-ander.md': ADR_INHOUD('geaccepteerd').replace('0095', '0096') }],
+    ['no ADR in the directory', {}],
+    ['an ADR with status voorgesteld', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('voorgesteld') }],
+    ['an ADR with status vervallen', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('vervallen') }],
+    ['an ADR with status vervangen door NNNN', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('vervangen door 0096') }],
     [
-      'een ADR in de verkeerde map (app-map voor een templatespec)',
+      'an ADR in the wrong directory (app directory for a template spec)',
       { 'docs/adr/0095-demo.md': ADR_INHOUD('geaccepteerd') },
     ],
-  ])('gebouwd-zonder-nummer/AC-5: %s: de AC blijft levend', (_naam, adrs) => {
+  ])('gebouwd-zonder-nummer/AC-5: %s: the AC stays live', (_naam, adrs) => {
     expect(levend(TEMPLATE_SPEC, [VERVALLEN_AC], adrs)).toStrictEqual(['AC-1', 'AC-2']);
   });
 
-  test('gebouwd-zonder-nummer/AC-5: een app-spec met een ADR in de template-map: de AC blijft levend', () => {
+  test('gebouwd-zonder-nummer/AC-5: an app spec with an ADR in the template directory: the AC stays live', () => {
     const adrs = { 'docs/template/adr/0095-demo.md': ADR_INHOUD('geaccepteerd') };
     expect(levend(APP_SPEC, [VERVALLEN_AC], adrs)).toStrictEqual(['AC-1', 'AC-2']);
   });
 
   test.each([
-    ['in de tekst na andere woorden', '- **demo/AC-2** — Gegeven meer. Vervallen door ADR 0095 (reden).'],
-    ['achter een voorafgaand woord', '- **demo/AC-2** — Nu vervallen: Vervallen door ADR 0095 (reden).'],
-    ['op een vervolgregel', '- **demo/AC-2** — Gegeven meer, dan meer.\n  Vervallen door ADR 0095 (reden).'],
+    ['in the text after other words', '- **demo/AC-2** — Gegeven meer. Vervallen door ADR 0095 (reden).'],
+    ['after a preceding word', '- **demo/AC-2** — Nu vervallen: Vervallen door ADR 0095 (reden).'],
+    ['on a continuation line', '- **demo/AC-2** — Gegeven meer, dan meer.\n  Vervallen door ADR 0095 (reden).'],
   ])(
-    'gebouwd-zonder-nummer/AC-5: "Vervallen door ADR" %s (niet direct na het streepje): de AC blijft levend',
+    'gebouwd-zonder-nummer/AC-5: "Vervallen door ADR" %s (not directly after the dash): the AC stays live',
     (_naam, regel) => {
       const adrs = { 'docs/template/adr/0095-demo.md': ADR_INHOUD('geaccepteerd') };
       expect(levend(TEMPLATE_SPEC, [regel], adrs)).toStrictEqual(['AC-1', 'AC-2']);
@@ -218,7 +218,7 @@ describe('gebouwd-zonder-nummer/AC-5: een vervallen AC slaat de AC-dekking over 
 
 // --- AC-6: the dead-path check ---------------------------------------------------------------------------------------
 
-describe('gebouwd-zonder-nummer/AC-6: het merkteken van een dood pad mag na witruimte met hooguit één regeleinde staan', () => {
+describe('gebouwd-zonder-nummer/AC-6: the marker of a dead path may stand after whitespace with at most one line break', () => {
   const DOOD = `docs:${TEMPLATE_SPEC}:dood-pad:scripts/kit/weg.mjs`;
   // The spec must have a built AC (a test that names demo/AC-1), otherwise the dead-path check does not test it
   // (ADR 0104).
@@ -226,52 +226,52 @@ describe('gebouwd-zonder-nummer/AC-6: het merkteken van een dood pad mag na witr
     sleutels(
       {
         [TEMPLATE_SPEC]: specTekst('goedgekeurd', ['', ...regels]),
-        'test/demo.test.ts': "test('demo/AC-1: iets', () => {});\n",
+        'test/demo.test.ts': "test('demo/AC-1: something', () => {});\n",
       },
       ':dood-pad:',
     );
 
   test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])(
-    'gebouwd-zonder-nummer/AC-6: %s op de volgende regel: geen melding',
+    'gebouwd-zonder-nummer/AC-6: %s on the next line: no finding',
     async (merkteken) => {
-      expect(await doodPad(['Zie `scripts/kit/weg.mjs`', `${merkteken}.`])).toStrictEqual([]);
+      expect(await doodPad(['See `scripts/kit/weg.mjs`', `${merkteken}.`])).toStrictEqual([]);
     },
   );
 
-  test('gebouwd-zonder-nummer/AC-6: het merkteken na een regeleinde en inspringing: geen melding', async () => {
-    expect(await doodPad(['Zie `scripts/kit/weg.mjs`', '  (vervallen).'])).toStrictEqual([]);
+  test('gebouwd-zonder-nummer/AC-6: the marker after a line break and indentation: no finding', async () => {
+    expect(await doodPad(['See `scripts/kit/weg.mjs`', '  (vervallen).'])).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-6: meerdere spaties of tabs vóór het merkteken: geen melding', async () => {
-    expect(await doodPad(['Zie `scripts/kit/weg.mjs` \t (nieuw).'])).toStrictEqual([]);
+  test('gebouwd-zonder-nummer/AC-6: several spaces or tabs before the marker: no finding', async () => {
+    expect(await doodPad(['See `scripts/kit/weg.mjs` \t (nieuw).'])).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-6: een ander woord tussen pad en merkteken: melding', async () => {
-    expect(await doodPad(['Zie `scripts/kit/weg.mjs` en (vervallen).'])).toStrictEqual([DOOD]);
-    expect(await doodPad(['Zie `scripts/kit/weg.mjs`', 'en (vervallen).'])).toStrictEqual([DOOD]);
+  test('gebouwd-zonder-nummer/AC-6: another word between path and marker: finding', async () => {
+    expect(await doodPad(['See `scripts/kit/weg.mjs` and (vervallen).'])).toStrictEqual([DOOD]);
+    expect(await doodPad(['See `scripts/kit/weg.mjs`', 'and (vervallen).'])).toStrictEqual([DOOD]);
   });
 
-  test('gebouwd-zonder-nummer/AC-6: een lege regel tussen pad en merkteken: melding', async () => {
-    expect(await doodPad(['Zie `scripts/kit/weg.mjs`', '', '(vervallen).'])).toStrictEqual([DOOD]);
+  test('gebouwd-zonder-nummer/AC-6: an empty line between path and marker: finding', async () => {
+    expect(await doodPad(['See `scripts/kit/weg.mjs`', '', '(vervallen).'])).toStrictEqual([DOOD]);
   });
 
-  test('gebouwd-zonder-nummer/AC-6: een regel met alleen witruimte tussen pad en merkteken telt als lege regel: melding', async () => {
-    expect(await doodPad(['Zie `scripts/kit/weg.mjs`', '   ', '(vervallen).'])).toStrictEqual([DOOD]);
+  test('gebouwd-zonder-nummer/AC-6: a line with only whitespace between path and marker counts as an empty line: finding', async () => {
+    expect(await doodPad(['See `scripts/kit/weg.mjs`', '   ', '(vervallen).'])).toStrictEqual([DOOD]);
   });
 });
 
 // --- AC-8: follow-up build, the checks (the role gate is in test/hooks/rolhek-beslisroute.test.ts) -------------------
 
-describe('gebouwd-zonder-nummer/AC-8: vervolgbouw met een onveranderde statusregel is groen voor check:docs en check:roadmap', () => {
-  const GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Gegeven meer, dan meer.';
-  const KAAL = '- **demo/AC-2** — Gegeven meer, dan meer.';
+describe('gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status line is green for check:docs and check:roadmap', () => {
+  const GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
+  const KAAL = '- **demo/AC-2** — Given more, then more.';
 
   test.each(['gebouwd # #12', 'gebouwd'])(
-    'gebouwd-zonder-nummer/AC-8: status %s, merkteken weg en test erbij: check:docs en check:roadmap groen',
+    'gebouwd-zonder-nummer/AC-8: status %s, marker gone and test added: check:docs and check:roadmap green',
     async (status) => {
       const files = {
         [TEMPLATE_SPEC]: specTekst(status, [KAAL]),
-        'test/demo.test.ts': "test('demo/AC-1 en demo/AC-2: iets', () => {});\n",
+        'test/demo.test.ts': "test('demo/AC-1 and demo/AC-2: something', () => {});\n",
       };
       expect(await sleutels(files, 'docs:ac:')).toStrictEqual([]);
       const basis = { [SPEC_PAD]: specTekst(status, [GEMARKEERD]) };
@@ -282,33 +282,33 @@ describe('gebouwd-zonder-nummer/AC-8: vervolgbouw met een onveranderde statusreg
 
 // --- AC-9: beslisOvergang ---------------------------------------------------------------------------------------------------------
 
-describe('gebouwd-zonder-nummer/AC-9: beslisOvergang voor een spec die gebouwd blijft', () => {
-  const NIEUW = '- **demo/AC-3** — Gegeven nieuw, dan nieuw.';
+describe('gebouwd-zonder-nummer/AC-9: beslisOvergang for a spec that stays gebouwd', () => {
+  const NIEUW = '- **demo/AC-3** — Given new, then new.';
   const uitslag = (voor: string, na: string) => beslisOvergang(APP_SPEC, voor, na).uitslag;
 
   test.each([
-    ['# #130 naar niets', 'gebouwd # #130', 'gebouwd'],
-    ['# #130 naar # #131', 'gebouwd # #130', 'gebouwd # #131'],
-    ['niets naar # #12', 'gebouwd', 'gebouwd # #12'],
-    ['de SHA weg', `gebouwd # #130; gevalideerd: ${SHA}`, 'gebouwd # #130'],
-    ['de SHA weg en het nummer weg', `gebouwd # #130; gevalideerd: ${SHA}`, 'gebouwd'],
-    ['ander commentaar', 'gebouwd # gebouwd in PR #51', 'gebouwd'],
-    ['niets gewijzigd, zonder nummer', 'gebouwd', 'gebouwd'],
+    ['# #130 to nothing', 'gebouwd # #130', 'gebouwd'],
+    ['# #130 to # #131', 'gebouwd # #130', 'gebouwd # #131'],
+    ['nothing to # #12', 'gebouwd', 'gebouwd # #12'],
+    ['the SHA gone', `gebouwd # #130; gevalideerd: ${SHA}`, 'gebouwd # #130'],
+    ['the SHA gone and the number gone', `gebouwd # #130; gevalideerd: ${SHA}`, 'gebouwd'],
+    ['other comment', 'gebouwd # built in PR #51', 'gebouwd'],
+    ['nothing changed, without a number', 'gebouwd', 'gebouwd'],
   ])(
-    'gebouwd-zonder-nummer/AC-9: alleen het commentaar achter de status anders (%s), gelijke inhoud: vrij',
+    'gebouwd-zonder-nummer/AC-9: only the comment after the status differs (%s), same content: vrij',
     (_naam, voor, na) => {
       expect(uitslag(specTekst(voor), specTekst(na))).toBe('vrij');
     },
   );
 
   test.each(['gebouwd', 'gebouwd # #130', `gebouwd # #130; gevalideerd: ${SHA}`])(
-    'gebouwd-zonder-nummer/AC-9: nieuwe inhoud zonder weggehaald merkteken bij status %s: besluit',
+    'gebouwd-zonder-nummer/AC-9: new content without a removed marker at status %s: besluit',
     (status) => {
       expect(uitslag(specTekst(status), specTekst(status, [NIEUW]))).toBe('besluit');
     },
   );
 
-  test('gebouwd-zonder-nummer/AC-9: nieuwe inhoud bij een ander nummer in de statusregel is ook een besluit', () => {
+  test('gebouwd-zonder-nummer/AC-9: new content with another number in the status line is a besluit too', () => {
     expect(uitslag(specTekst('gebouwd # #130'), specTekst('gebouwd # #131', [NIEUW]))).toBe('besluit');
   });
 
@@ -320,36 +320,36 @@ describe('gebouwd-zonder-nummer/AC-9: beslisOvergang voor een spec die gebouwd b
 
 function jsonObject(pad: string): Record<string, unknown> {
   const json: unknown = JSON.parse(lees(pad));
-  if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new Error(`${pad} is geen object`);
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new Error(`${pad} is not an object`);
   return Object.fromEntries(Object.entries(json));
 }
 
 function sub(object: Record<string, unknown>, sleutel: string): Record<string, unknown> {
   const waarde = object[sleutel];
   if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde))
-    throw new Error(`${sleutel} is geen object`);
+    throw new Error(`${sleutel} is not an object`);
   return Object.fromEntries(Object.entries(waarde));
 }
 
-describe('gebouwd-zonder-nummer/AC-10: docs:status en zijn scripts bestaan niet meer', () => {
-  test('gebouwd-zonder-nummer/AC-10: package.json heeft geen script docs:status', () => {
+describe('gebouwd-zonder-nummer/AC-10: docs:status and its scripts no longer exist', () => {
+  test('gebouwd-zonder-nummer/AC-10: package.json has no script docs:status', () => {
     expect(Object.keys(sub(jsonObject('package.json'), 'scripts'))).not.toContain('docs:status');
   });
 
-  test('gebouwd-zonder-nummer/AC-10: de padtabel heeft geen rij voor document-status.mjs of roadmap-item.mjs', () => {
+  test('gebouwd-zonder-nummer/AC-10: the path table has no row for document-status.mjs or roadmap-item.mjs', () => {
     const paden = Object.keys(sub(jsonObject('.claude/gates.json'), 'paden'));
     expect(paden).not.toContain('scripts/kit/document-status.mjs');
     expect(paden).not.toContain('scripts/kit/roadmap-item.mjs');
   });
 
-  test('gebouwd-zonder-nummer/AC-10: document-status.mjs en roadmap-item.mjs bestaan niet', () => {
+  test('gebouwd-zonder-nummer/AC-10: document-status.mjs and roadmap-item.mjs do not exist', () => {
     const bestaand = ['scripts/kit/document-status.mjs', 'scripts/kit/roadmap-item.mjs'].filter((bestand) =>
       existsSync(path.join(REPO, bestand)),
     );
     expect(bestaand).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-10: document-state.mjs exporteert changeStatus niet meer en de rest blijft', () => {
+  test('gebouwd-zonder-nummer/AC-10: document-state.mjs no longer exports changeStatus and the rest stays', () => {
     expect('changeStatus' in documentState).toBe(false);
     for (const naam of ['documentInfo', 'builtReference', 'acIds', 'beslisOvergang'])
       expect(typeof Reflect.get(documentState, naam), naam).toBe('function');
@@ -363,7 +363,7 @@ function bestandenOnder(pad: string): string[] {
   return readdirSync(volledig).flatMap((naam) => bestandenOnder(path.posix.join(pad, naam)));
 }
 
-describe('gebouwd-zonder-nummer/AC-11: docs:status staat niet meer in de regelboeken, instructies en sjablonen', () => {
+describe('gebouwd-zonder-nummer/AC-11: docs:status is no longer in the rulebooks, instructions and templates', () => {
   const PADEN = [
     'docs/framework.md',
     'AGENTS.md',
@@ -376,9 +376,9 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status staat niet meer in de regelbo
     'scripts/kit/templates/spec.md.tmpl',
   ];
 
-  test.each(PADEN)('gebouwd-zonder-nummer/AC-11: %s noemt docs:status niet', (pad) => {
+  test.each(PADEN)('gebouwd-zonder-nummer/AC-11: %s does not name docs:status', (pad) => {
     const bestanden = bestandenOnder(pad);
-    expect(bestanden.length, `${pad} bestaat`).toBeGreaterThan(0);
+    expect(bestanden.length, `${pad} exists`).toBeGreaterThan(0);
     const treffers = bestanden.filter((bestand) => lees(bestand).includes('docs:status'));
     expect(treffers).toStrictEqual([]);
   });
@@ -386,7 +386,7 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status staat niet meer in de regelbo
 
 // --- AC-12: check:docs on the repo itself ----------------------------------------------------------------------------
 
-describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouwd-na-merge', () => {
+describe('gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebouwd-na-merge', () => {
   // CHANGED (english-conversion-docs/AC-15): each row carries its own expected withdrawal form; deel N translated
   // template-repo.md, so its row reads the English form `— Withdrawn by ADR 0095 … Was: `.
   // CHANGED (english-conversion-docs/AC-14): deel M translated specarchief-en-bouwvorm.md, so its two rows read the
@@ -398,11 +398,11 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouw
     ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_VORM], // CHANGED (english-conversion-docs/AC-15)
   ];
 
-  test('gebouwd-zonder-nummer/AC-12: docs/template/specs/gebouwd-na-merge.md bestaat niet', () => {
+  test('gebouwd-zonder-nummer/AC-12: docs/template/specs/gebouwd-na-merge.md does not exist', () => {
     expect(existsSync(path.join(REPO, 'docs/template/specs/gebouwd-na-merge.md'))).toBe(false);
   });
 
-  test.each(VERVALLEN)('gebouwd-zonder-nummer/AC-12: %s heeft %s in de vorm uit AC-5', (spec, ac, vorm) => {
+  test.each(VERVALLEN)('gebouwd-zonder-nummer/AC-12: %s has %s in the form of AC-5', (spec, ac, vorm) => {
     const regel = lees(spec)
       .split('\n')
       .find((tekst) => tekst.startsWith(`- **${ac}** `));
@@ -421,9 +421,9 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouw
     expect(lines.map((line) => EN_VORM.test(line))).toStrictEqual([false, false, true]);
   });
 
-  test("gebouwd-zonder-nummer/AC-12: check:docs geeft geen overtreding buiten de baseline, en geen AC-melding voor de vervallen AC's", async () => {
+  test('gebouwd-zonder-nummer/AC-12: check:docs gives no violation outside the baseline, and no AC finding for the withdrawn ACs', async () => {
     const baseline: unknown = jsonObject('.kit/baseline.json')['check-docs'];
-    if (!Array.isArray(baseline)) throw new Error('baseline zonder check-docs');
+    if (!Array.isArray(baseline)) throw new Error('baseline without check-docs');
     const bekend = new Set(baseline.map(String));
     const meldingen = (await docsViolations(REPO)).map(({ key }) => key);
     expect(meldingen.filter((key) => !bekend.has(key))).toStrictEqual([]);
@@ -443,24 +443,24 @@ function kopcommentaar(pad: string): string {
   return regels.slice(0, eerste === -1 ? regels.length : eerste).join('\n');
 }
 
-describe('gebouwd-zonder-nummer/AC-27: de melding vergeten-gebouwd, regel 18 en alle gebouwd-regels en merktekens in de template zijn weg', () => {
-  test('gebouwd-zonder-nummer/AC-27: scripts/kit/vergeten-gebouwd.mjs en test/rails/vergeten-gebouwd.test.ts bestaan niet', () => {
+describe('gebouwd-zonder-nummer/AC-27: the notice vergeten-gebouwd, rule 18 and all gebouwd lines and markers in the template are gone', () => {
+  test('gebouwd-zonder-nummer/AC-27: scripts/kit/vergeten-gebouwd.mjs and test/rails/vergeten-gebouwd.test.ts do not exist', () => {
     expect(existsSync(path.join(REPO, 'scripts/kit/vergeten-gebouwd.mjs'))).toBe(false);
     expect(existsSync(path.join(REPO, 'test/rails/vergeten-gebouwd.test.ts'))).toBe(false);
   });
 
-  test('gebouwd-zonder-nummer/AC-27: het kopcommentaar van scripts/kit/check-docs.mjs noemt geen regel 18 en geen vergeten-gebouwd', () => {
+  test('gebouwd-zonder-nummer/AC-27: the header comment of scripts/kit/check-docs.mjs names no rule 18 and no vergeten-gebouwd', () => {
     const kop = kopcommentaar('scripts/kit/check-docs.mjs');
-    expect(kop.length, 'het kopcommentaar is gelezen').toBeGreaterThan(500);
+    expect(kop.length, 'the header comment was read').toBeGreaterThan(500);
     expectAbsent(kop, /^\/\/\s+18\.\s/m, {
       recognizes: ['//  18. Een melding, nooit een overtreding', '// 18. Een melding'],
     });
     expect(kop).not.toContain('vergeten-gebouwd');
   });
 
-  test('gebouwd-zonder-nummer/AC-27: geen bestand in docs/template/specs/ heeft een statusregel die met status: gebouwd begint', () => {
+  test('gebouwd-zonder-nummer/AC-27: no file in docs/template/specs/ has a status line that starts with status: gebouwd', () => {
     const bestanden = bestandenOnder('docs/template/specs').filter((bestand) => bestand.endsWith('.md'));
-    expect(bestanden.length, 'de specmap is gelezen').toBeGreaterThan(50);
+    expect(bestanden.length, 'the spec directory was read').toBeGreaterThan(50);
     // CHANGED (english-conversion-docs/AC-3): bilingual status pattern (gebouwd | built), case-sensitive: spec front matter is lowercase
     const statusGebouwd = /^status: (gebouwd|built)/m;
     // CHANGED (english-conversion-docs/AC-3): the pattern is proven once on the samples first (the empty text has no hit);
@@ -472,15 +472,15 @@ describe('gebouwd-zonder-nummer/AC-27: de melding vergeten-gebouwd, regel 18 en 
     expect(bestanden.filter((bestand) => statusGebouwd.test(lees(bestand)))).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-27: geen AC-regel in docs/template/specs/ heeft het merkteken (acIds(…).gemarkeerd is leeg)', () => {
+  test('gebouwd-zonder-nummer/AC-27: no AC line in docs/template/specs/ has the marker (acIds(…).gemarkeerd is empty)', () => {
     const bestanden = bestandenOnder('docs/template/specs').filter((bestand) => bestand.endsWith('.md'));
-    expect(bestanden.length, 'de specmap is gelezen').toBeGreaterThan(50);
+    expect(bestanden.length, 'the spec directory was read').toBeGreaterThan(50);
     const gemarkeerd = bestanden.flatMap((bestand) => [...documentState.acIds(lees(bestand)).gemarkeerd]);
     expect(gemarkeerd).toStrictEqual([]);
   });
 });
 
-describe('gebouwd-zonder-nummer/AC-28: de instructies schrijven status: gebouwd niet meer voor', () => {
+describe('gebouwd-zonder-nummer/AC-28: the instructions no longer prescribe status: gebouwd', () => {
   const GEEN = [
     'AGENTS.md',
     'docs/dod.md',
@@ -492,26 +492,26 @@ describe('gebouwd-zonder-nummer/AC-28: de instructies schrijven status: gebouwd 
     'scripts/kit/templates/spec.md.tmpl',
   ];
 
-  test('gebouwd-zonder-nummer/AC-28: in AGENTS.md, docs/dod.md, agent-doorloop, de agents, de skills en de spec-sjablonen staat de tekst status: gebouwd niet', () => {
+  test('gebouwd-zonder-nummer/AC-28: AGENTS.md, docs/dod.md, agent-doorloop, the agents, the skills and the spec templates do not hold the text status: gebouwd', () => {
     const bestanden = GEEN.flatMap(bestandenOnder);
-    expect(bestanden.length, 'de bestanden zijn gelezen').toBeGreaterThan(10);
+    expect(bestanden.length, 'the files were read').toBeGreaterThan(10);
     const treffers = bestanden.filter((bestand) => lees(bestand).includes('status: gebouwd'));
     expect(treffers).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-28: in docs/framework.md staat status: gebouwd alleen in R-WERK-08, als de oude vorm die als goedgekeurd telt', () => {
+  test('gebouwd-zonder-nummer/AC-28: in docs/framework.md status: gebouwd is only in R-WORK-08, as the old form that counts as goedgekeurd', () => {
     const regels = lees('docs/framework.md')
       .split('\n')
       .filter((regel) => regel.includes('status: gebouwd'));
     // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const id = ruleId('R-WERK-08');
-    expect(regels.length, `${id} noemt de oude vorm`).toBe(1);
+    expect(regels.length, `${id} names the old form`).toBe(1);
     expect(regels[0]).toMatch(new RegExp(`^- \\*\\*${id}\\*\\*`));
     const regel = regels[0] ?? '';
     const vanaf = regel.slice(regel.indexOf('status: gebouwd'));
     // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /goedgekeurd/, now the English
     // key word approved (the code span `goedgekeurd` may stay beside it)
-    expect(vanaf.slice(0, 160), `${id} zegt dat de oude vorm als goedgekeurd telt`).toMatch(/\bapproved\b/);
+    expect(vanaf.slice(0, 160), `${id} says that the old form counts as approved`).toMatch(/\bapproved\b/);
     // The old instruction is gone: nobody puts gebouwd in a build PR any more.
     expect(regel).not.toContain('in een gewone commit van de bouw-PR');
     // CHANGED (english-conversion-rulebook/AC-21): the English equivalent of the absence assertion above

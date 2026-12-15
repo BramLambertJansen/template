@@ -17,7 +17,7 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-describe('meting-stuurt/AC-2: de trend meldt alleen een echte stap', () => {
+describe('meting-stuurt/AC-2: the trend reports only a real step', () => {
   test.each([
     [1.0, 1.2, false],
     [0.0, 0.1, false],
@@ -29,11 +29,11 @@ describe('meting-stuurt/AC-2: de trend meldt alleen een echte stap', () => {
     [4.0, 4.9, false],
     [1.0, 1.0, false],
     [1.5, 1.0, false],
-  ])('meting-stuurt/AC-2 vorige %d → laatste %d: %s', (vorige, laatste, verwacht) => {
+  ])('meting-stuurt/AC-2 previous %d → last %d: %s', (vorige, laatste, verwacht) => {
     expect(echteStap(laatste, vorige)).toBe(verwacht);
   });
 
-  test("meting-stuurt/AC-2 trend(): één bevinding meer over tien PR's (0,1) geeft geen melding", () => {
+  test('meting-stuurt/AC-2 trend(): one more finding over ten PRs (0,1) gives no notice', () => {
     const prs = Array.from({ length: 20 }, (_x, i) => ({
       nummer: 100 - i,
       // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review
@@ -46,8 +46,8 @@ describe('meting-stuurt/AC-2: de trend meldt alleen een echte stap', () => {
   });
 });
 
-describe('meting-stuurt/AC-3: workflow, skill en rolhek', () => {
-  test('meting-stuurt/AC-3 gate:fast draait pnpm leespad in een eigen stap met if: always(), zonder extra rechten', () => {
+describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
+  test('meting-stuurt/AC-3 gate:fast runs pnpm leespad in its own step with if: always(), without extra permissions', () => {
     const ci = lees('.github/workflows/ci.yml');
     // CHANGED (ADR 0076): the step is in the part `checks` of the matrix job `gate-fast-part`, still with always().
     const job = ci.slice(ci.indexOf('  gate-fast-part:'), ci.indexOf('\n  gate-fast:'));
@@ -56,7 +56,7 @@ describe('meting-stuurt/AC-3: workflow, skill en rolhek', () => {
     expect(ci).toMatch(/^permissions: read-all$/m);
   });
 
-  test('meting-stuurt/AC-3 opleveren zet de "let op"-regels van pnpm leespad in de PR-beschrijving', () => {
+  test('meting-stuurt/AC-3 opleveren puts the "let op" lines of pnpm leespad in the PR description', () => {
     const skill = lees('.claude/skills/opleveren/SKILL.md');
     const tools = /^allowed-tools: (.+)$/m.exec(skill)?.[1] ?? '';
     expect(tools.split(', ')).toEqual(expect.arrayContaining(['Bash(pnpm leespad)', 'Bash(pnpm leespad *)']));
@@ -88,12 +88,12 @@ describe('meting-stuurt/AC-3: workflow, skill en rolhek', () => {
     ["pnpm leespad --basis '$(touch x)'", true],
     ["pnpm leespad --basis 'a;touch x'", true],
     ["pnpm leespad --basis 'a b'", true],
-  ])('meting-stuurt/AC-3 reviewer: %s → geweigerd %s', (command, verwacht) => {
+  ])('meting-stuurt/AC-3 reviewer: %s → refused %s', (command, verwacht) => {
     expect(weigert(command)).toBe(verwacht);
   });
 });
 
-describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
+describe('meting-stuurt/AC-5: ceilings in feiten.mjs', () => {
   const specs = [
     { spec: 'a.md', status: 'gebouwd' },
     { spec: 'b.md', status: 'goedgekeurd' },
@@ -102,7 +102,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
     { spec: 'e.md', status: 'gebouwd' },
   ];
 
-  test('meting-stuurt/AC-5 specs: alleen voorstel en goedgekeurd, een telregel per andere status; --alle alles', () => {
+  test('meting-stuurt/AC-5 specs: only voorstel and goedgekeurd, a count line per other status; --alle everything', () => {
     expect(specsOverzicht(specs, false)).toStrictEqual({
       lijst: [specs[1], specs[3]],
       overig: '2 gebouwd, 1 vervallen (feiten specs --alle or docs/specs/)',
@@ -110,7 +110,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
     expect(specsOverzicht(specs, true)).toStrictEqual(specs);
   });
 
-  test('meting-stuurt/AC-5 adr: voorgesteld en de tien geaccepteerde met het hoogste nummer, plus een telregel', () => {
+  test('meting-stuurt/AC-5 adr: voorgesteld and the ten geaccepteerd with the highest number, plus a count line', () => {
     const lijst = [
       ...Array.from({ length: 14 }, (_x, i) => ({
         nummer: String(i + 1).padStart(4, '0'),
@@ -118,7 +118,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
         status: 'geaccepteerd',
       })),
       { nummer: '0015', titel: 'Open', status: 'voorgesteld' },
-      { nummer: '0016', titel: 'Weg', status: 'vervallen' },
+      { nummer: '0016', titel: 'Gone', status: 'vervallen' },
     ];
     const overzicht = adrOverzicht(lijst, false);
     expect(overzicht.lijst.map((adr) => adr.titel)).toStrictEqual([
@@ -153,7 +153,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
     '## Geparkeerd',
   ].join('\n');
 
-  test('meting-stuurt/AC-5 fase: alles onder Nu, de eerste vijf onder Volgende en een telregel; --alle alles', () => {
+  test('meting-stuurt/AC-5 fase: everything under Nu, the first five under Volgende and a count line; --alle everything', () => {
     const kort = faseOverzicht({ roadmap: ROADMAP, dod: null, specs: [] });
     const open = 'open' in kort ? kort.open : [];
     expect(open.map((item) => item.split(' · ')[1])).toStrictEqual([
@@ -191,7 +191,7 @@ function git(cwd: string, ...args: string[]) {
   expect(r.status, r.stderr).toBe(0);
 }
 
-describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout: 60_000 }, () => {
+describe('meting-stuurt/AC-7: recalibrating when a phase closes', { timeout: 60_000 }, () => {
   const roadmap = (nu: string[], volgende: string[] = [], geparkeerd: string[] = []) =>
     [
       '# Roadmap',
@@ -224,15 +224,15 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     }).map(({ key }) => key);
 
   test.each([
-    ['afvinken', roadmap([OPEN2, OPEN1]), roadmap(['- [x] **Klus** (fase 2). #9', OPEN1])],
-    ['parkeren', roadmap([OPEN1], [OPEN2]), roadmap([OPEN1], [], [OPEN2])],
-    ['verhuizen (weg uit Nu en Volgende)', roadmap([OPEN2, OPEN1]), roadmap([OPEN1])],
-  ])('meting-stuurt/AC-7 %s van de laatste open taak van een fase vraagt een herijkingsregel', (_naam, voor, na) => {
+    ['ticking off', roadmap([OPEN2, OPEN1]), roadmap(['- [x] **Klus** (fase 2). #9', OPEN1])],
+    ['parking', roadmap([OPEN1], [OPEN2]), roadmap([OPEN1], [], [OPEN2])],
+    ['moving (gone from Nu and Volgende)', roadmap([OPEN2, OPEN1]), roadmap([OPEN1])],
+  ])('meting-stuurt/AC-7 %s of the last open task of a phase asks for a recalibration line', (_naam, voor, na) => {
     expect(meld(voor, na)).toStrictEqual(['roadmap:herijking:2']);
     expect(meld(voor, na, { archief: met(ARCHIEF, HERIJKING) })).toStrictEqual([]);
   });
 
-  test('meting-stuurt/AC-7 de melding noemt de fase en R-DOC-08', () => {
+  test('meting-stuurt/AC-7 the notice names the phase and R-DOC-08', () => {
     const [melding] = herijkingMeldingen({
       basisRoadmap: roadmap([OPEN2]),
       roadmap: roadmap([]),
@@ -243,11 +243,11 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
   });
 
   test.each([
-    ['zonder datum', 'Herijking fase 2: leespad 74 KB, trend zonder let op.'],
-    ['zonder leespad in KB', 'Herijking fase 2: 2026-11-03, leespad hoog, trend zonder let op.'],
-    ['zonder trend', 'Herijking fase 2: 2026-11-03, leespad 74 KB.'],
-    ['onder een andere fase', null],
-  ])('meting-stuurt/AC-7 een regel %s telt niet', (_naam, regel) => {
+    ['without a date', 'Herijking fase 2: leespad 74 KB, trend zonder let op.'],
+    ['without leespad in KB', 'Herijking fase 2: 2026-11-03, leespad hoog, trend zonder let op.'],
+    ['without trend', 'Herijking fase 2: 2026-11-03, leespad 74 KB.'],
+    ['under another phase', null],
+  ])('meting-stuurt/AC-7 a line %s does not count', (_naam, regel) => {
     const archief =
       regel === null
         ? ARCHIEF.replace('### Fase 3 — Release\n', `### Fase 3 — Release\n${HERIJKING}\n`)
@@ -255,7 +255,7 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     expect(meld(roadmap([OPEN2]), roadmap([]), { archief })).toStrictEqual(['roadmap:herijking:2']);
   });
 
-  test('meting-stuurt/AC-7 een regel die al op de basis stond telt niet; de kop mag de PR toevoegen', () => {
+  test('meting-stuurt/AC-7 a line that was already on the base does not count; the PR may add the heading', () => {
     const oud = met(ARCHIEF, HERIJKING);
     expect(meld(roadmap([OPEN2]), roadmap([]), { archief: oud, basisArchief: oud })).toStrictEqual([
       'roadmap:herijking:2',
@@ -275,11 +275,11 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     ).toStrictEqual(['roadmap:herijking:2']);
   });
 
-  test('meting-stuurt/AC-7 twee fases tegelijk: een regel per fase', () => {
+  test('meting-stuurt/AC-7 two phases at once: one line per phase', () => {
     expect(meld(roadmap([OPEN2, OPEN1]), roadmap([]))).toStrictEqual(['roadmap:herijking:1', 'roadmap:herijking:2']);
   });
 
-  test('meting-stuurt/AC-7 geen trigger: fase blijft open, items zonder fase, "uit fase", doorlopend, heropend item', () => {
+  test('meting-stuurt/AC-7 no trigger: phase stays open, items without a phase, "uit fase", doorlopend, reopened item', () => {
     expect(meld(roadmap([OPEN2, '- [ ] **Nog een** (fase 2).']), roadmap([OPEN2]))).toStrictEqual([]);
     expect(meld(roadmap(['- [ ] **Los** (ADR 0051).']), roadmap([]))).toStrictEqual([]);
     expect(meld(roadmap(['- [ ] **Beeld** (uit fase 2).']), roadmap([]))).toStrictEqual([]);
@@ -291,8 +291,8 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     ]);
   });
 
-  test('meting-stuurt/AC-7 check:roadmap in een tijdelijke repo: faalt met de fase, slaagt met de regel; zonder basis faalt hij', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'meting-stuurt-roadmap-'));
+  test('meting-stuurt/AC-7 check:roadmap in a temporary repo: fails with the phase, passes with the line; without a base it fails', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'metrics-steers-roadmap-'));
     dirs.push(dir);
     const schrijf = (pad: string, inhoud: string) => {
       mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
@@ -309,7 +309,7 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     schrijf('docs/roadmap-archief.md', ARCHIEF);
     schrijf('docs/roadmap.md', roadmap([OPEN2], [], []).replace('## Geparkeerd\n', '## Geparkeerd\n\n## Besluiten\n'));
     git(dir, 'add', '-A');
-    git(dir, 'commit', '-qm', 'basis');
+    git(dir, 'commit', '-qm', 'base');
     expect(check().status).toBe(1); // without origin/main: an unreadable base fails as now
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     schrijf(

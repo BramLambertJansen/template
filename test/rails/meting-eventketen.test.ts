@@ -5,19 +5,19 @@ import { branch, cli, fixture, json, log, stuur, veld } from './meting-semantiek
 // Only the events supplied below are tested; this proves no event coverage by a runtime.
 // The gh stub is process isolation for the CLI script; hook and overview are the real scripts.
 test.each(['PostToolUse', 'PostToolUseFailure'])(
-  'onafgeronde PreToolUse is een bovengrens: %s rondt de eigen meting af',
+  'an unfinished PreToolUse is an upper bound: %s finishes its own measurement',
   (afronding) => {
     const f = fixture();
     stuur(f, {
       hook_event_name: 'PreToolUse',
       tool_name: 'Bash',
       tool_use_id: 'docker',
-      tool_input: { command: 'docker inspect geheim-argument' },
+      tool_input: { command: 'docker inspect secret-argument' },
     });
     stuur(f, {
       hook_event_name: 'PreToolUse',
       tool_name: 'Bash',
-      tool_use_id: 'overzicht',
+      tool_use_id: 'overview',
       tool_input: { command: 'pnpm meting --json' },
     });
     const eerste = json(f);
@@ -37,7 +37,7 @@ test.each(['PostToolUse', 'PostToolUseFailure'])(
     stuur(f, {
       hook_event_name: afronding,
       tool_name: 'Bash',
-      tool_use_id: 'overzicht',
+      tool_use_id: 'overview',
       tool_input: { command: 'pnpm meting --json' },
     });
     expect(json(f)).toMatchObject({
@@ -53,10 +53,10 @@ test.each(['PostToolUse', 'PostToolUseFailure'])(
   },
 );
 
-test('eigenaarberichten na de eerste opdracht zijn geen permissievragen of bewijs van een modus', () => {
+test('owner messages after the first prompt are not permission requests or evidence of a mode', () => {
   const f = fixture();
   for (const permission_mode of ['auto', 'plan', 'default'])
-    stuur(f, { hook_event_name: 'UserPromptSubmit', permission_mode, prompt: 'GEHEIME_EIGENAARTEKST' });
+    stuur(f, { hook_event_name: 'UserPromptSubmit', permission_mode, prompt: 'SECRET_OWNER_TEXT' });
 
   const uit = json(f);
   expect(uit).toMatchObject({
@@ -71,10 +71,10 @@ test('eigenaarberichten na de eerste opdracht zijn geen permissievragen of bewij
   });
   expect(veld(uit, 'sessies', 'sessie', 'promptsPerModus')).toStrictEqual({});
   expect(veld(uit, 'sessies', 'sessie', 'branches', 'feat/een', 'promptsPerModus')).toStrictEqual({});
-  expect(log(f)).not.toContain('GEHEIME_EIGENAARTEKST');
+  expect(log(f)).not.toContain('SECRET_OWNER_TEXT');
 });
 
-test('alleen PermissionRequest telt modi, met ontbrekende modus als onbekend, ook per branch', () => {
+test('only PermissionRequest counts modes, with a missing mode as onbekend, also per branch', () => {
   const f = fixture();
   for (const permission_mode of ['auto', 'auto', 'default'])
     stuur(f, { hook_event_name: 'PermissionRequest', permission_mode, tool_name: 'Read' });
@@ -116,13 +116,13 @@ test('alleen PermissionRequest telt modi, met ontbrekende modus als onbekend, oo
   expect(value).toMatchObject({ sessies: { sessie: { prompts: 2, promptsPerModus: { plan: 1, onbekend: 1 } } } });
 });
 
-test('geregistreerde Read-denial telt eenmaal voor Pre plus Denied en bewaart geen geheiminhoud', () => {
+test('a registered Read denial counts once for Pre plus Denied and keeps no secret content', () => {
   const f = fixture();
   const tool = {
     tool_name: 'Read',
-    tool_use_id: 'read-geweigerd',
-    tool_input: { file_path: '.env.local', content: 'GEHEIME_BESTANDSINHOUD' },
-    tool_response: { content: 'GEHEIME_ANTWOORDTEKST' },
+    tool_use_id: 'read-refused',
+    tool_input: { file_path: '.env.local', content: 'SECRET_FILE_CONTENT' },
+    tool_response: { content: 'SECRET_RESPONSE_TEXT' },
   };
   for (const hook_event_name of ['PreToolUse', 'PermissionDenied']) stuur(f, { hook_event_name, ...tool });
 
@@ -136,5 +136,5 @@ test('geregistreerde Read-denial telt eenmaal voor Pre plus Denied en bewaart ge
       },
     },
   });
-  expect(log(f)).not.toMatch(/GEHEIME_BESTANDSINHOUD|GEHEIME_ANTWOORDTEKST|tool_input|tool_response/);
+  expect(log(f)).not.toMatch(/SECRET_FILE_CONTENT|SECRET_RESPONSE_TEXT|tool_input|tool_response/);
 });

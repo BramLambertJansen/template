@@ -37,7 +37,7 @@ beforeAll(() => {
   writeFileSync(path.join(map, 'unit.config.mjs'), CONFIG);
   writeFileSync(
     path.join(map, 'skip.test.ts'),
-    "test.skip('slaat over', () => {});\ntest.todo('nog te doen');\ntest.skip('slaat ook over', () => {});\ntest('draait', () => { expect(1).toBe(1); });\n",
+    "test.skip('skips', () => {});\ntest.todo('still to do');\ntest.skip('skips too', () => {});\ntest('runs', () => { expect(1).toBe(1); });\n",
   );
 });
 
@@ -61,8 +61,8 @@ const regels = (uit: string, begin: string) =>
     .map((r) => r.trim())
     .filter((r) => r.startsWith(begin));
 
-describe('reporter lokaal met werkende kooi (AC-6)', () => {
-  test('AC-6: kooi goed en tests overgeslagen: exitcode 0 en één ⚠-regel zonder kooireden', () => {
+describe('reporter locally with a working cage (AC-6)', () => {
+  test('AC-6: cage works and tests skipped: exit code 0 and one ⚠ line without a cage reason', () => {
     const { code, uit } = draai('skip.test.ts');
 
     expect(code, uit).toBe(0);

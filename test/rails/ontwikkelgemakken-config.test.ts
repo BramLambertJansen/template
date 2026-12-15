@@ -10,7 +10,7 @@ function isRecord(x: unknown): x is Record<string, unknown> {
 
 function settings(): Record<string, unknown> {
   const parsed: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
-  if (!isRecord(parsed)) throw new Error('.claude/settings.json is geen object');
+  if (!isRecord(parsed)) throw new Error('.claude/settings.json is not an object');
   return parsed;
 }
 
@@ -39,7 +39,7 @@ function lefthookSectie(naam: string): string {
   return (einde === -1 ? rest : rest.slice(0, einde)).join('\n');
 }
 
-test('Notification-hook wijst naar de melding-stub met een korte timeout', () => {
+test('Notification hook points to the melding stub with a short timeout', () => {
   const melding = commandHooks('Notification').find((hook) => hook.command.includes('melding.mjs'));
 
   expect(melding?.command).toBe('node "$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs"');
@@ -47,14 +47,14 @@ test('Notification-hook wijst naar de melding-stub met een korte timeout', () =>
   expect(Number(melding?.timeout)).toBeLessThanOrEqual(10);
 });
 
-test('statusLine wijst naar de statusregel-stub', () => {
+test('statusLine points to the statusregel stub', () => {
   expect(settings()['statusLine']).toStrictEqual({
     type: 'command',
     command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs"',
   });
 });
 
-test.each(['melding', 'statusregel'])('stub .claude/hooks/%s.mjs laadt de main-versie via laden.mjs', (naam) => {
+test.each(['melding', 'statusregel'])('stub .claude/hooks/%s.mjs loads the main version via laden.mjs', (naam) => {
   const stub = `.claude/hooks/${naam}.mjs`;
 
   expect(existsSync(stub)).toBe(true);
@@ -64,11 +64,11 @@ test.each(['melding', 'statusregel'])('stub .claude/hooks/%s.mjs laadt de main-v
   expect(existsSync(`rails/hooks/${naam}.mjs`)).toBe(true);
 });
 
-test('lefthook: commit-msg controleert het bericht met het script', () => {
+test('lefthook: commit-msg checks the message with the script', () => {
   expect(lefthookSectie('commit-msg')).toContain('node scripts/kit/commit-msg.mjs {1}');
 });
 
-test('lefthook: pre-push meldt de achterstand op main naast gate-fast', () => {
+test('lefthook: pre-push reports the lag behind main next to gate-fast', () => {
   const prePush = lefthookSectie('pre-push');
 
   expect(prePush).toContain('node scripts/kit/main-achterstand.mjs');
@@ -98,20 +98,20 @@ function lefthookJobs(): { hook: string; naam: string; run: string }[] {
 // cannot get through the pre-push. Exceptions do not touch the pre-check: a kit script that loads only node: modules,
 // or a tool via `pnpm exec` without a kit script.
 const ZONDER_MISE: Record<string, string> = {
-  'pre-commit/format': 'pnpm exec prettier: geen kit-script, geen voorcontrole',
-  'pre-commit/lint': 'pnpm exec eslint: geen kit-script, geen voorcontrole',
-  'commit-msg/conventional-commit': 'scripts/kit/commit-msg.mjs laadt alleen node:-modules',
-  'pre-push/main-achterstand': 'scripts/kit/main-achterstand.mjs laadt alleen node:-modules',
+  'pre-commit/format': 'pnpm exec prettier: no kit script, no pre-check',
+  'pre-commit/lint': 'pnpm exec eslint: no kit script, no pre-check',
+  'commit-msg/conventional-commit': 'scripts/kit/commit-msg.mjs loads only node: modules',
+  'pre-push/main-achterstand': 'scripts/kit/main-achterstand.mjs loads only node: modules',
 };
 
-describe('leerpunt #1087: lefthook-jobs met pnpm of node lopen via mise exec', () => {
+describe('lesson #1087: lefthook jobs with pnpm or node run via mise exec', () => {
   const jobs = lefthookJobs().filter(({ run }) => /^(mise exec -- )?(pnpm|node) /.test(run));
 
-  test('de lijst vindt de jobs (vangnet voor de parser)', () => {
+  test('the list finds the jobs (safety net for the parser)', () => {
     expect(jobs.map(({ hook, naam }) => `${hook}/${naam}`)).toContain('pre-push/gate-fast');
   });
 
-  test('elke job zonder mise exec staat met reden in de uitzonderingen', () => {
+  test('every job without mise exec is in the exceptions with a reason', () => {
     const zonder = jobs
       .filter(({ run }) => !run.startsWith('mise exec -- '))
       .map(({ hook, naam }) => `${hook}/${naam}`);
@@ -119,16 +119,13 @@ describe('leerpunt #1087: lefthook-jobs met pnpm of node lopen via mise exec', (
     expect(zonder.filter((sleutel) => ZONDER_MISE[sleutel] === undefined)).toStrictEqual([]);
   });
 
-  test.each(['commit-msg', 'main-achterstand'])(
-    'uitzondering scripts/kit/%s.mjs laadt alleen node:-modules',
-    (naam) => {
-      const imports = [...readFileSync(`scripts/kit/${naam}.mjs`, 'utf8').matchAll(/^import .* from '([^']+)';/gm)];
+  test.each(['commit-msg', 'main-achterstand'])('exception scripts/kit/%s.mjs loads only node: modules', (naam) => {
+    const imports = [...readFileSync(`scripts/kit/${naam}.mjs`, 'utf8').matchAll(/^import .* from '([^']+)';/gm)];
 
-      expect(imports.map((m) => m[1]).filter((bron) => !bron?.startsWith('node:'))).toStrictEqual([]);
-    },
-  );
+    expect(imports.map((m) => m[1]).filter((bron) => !bron?.startsWith('node:'))).toStrictEqual([]);
+  });
 
-  test('pnpm-uitzonderingen starten alleen een tool via pnpm exec, geen script', () => {
+  test('pnpm exceptions start only a tool via pnpm exec, no script', () => {
     const pnpm = jobs.filter(
       ({ hook, naam, run }) => ZONDER_MISE[`${hook}/${naam}`] !== undefined && run.startsWith('pnpm '),
     );

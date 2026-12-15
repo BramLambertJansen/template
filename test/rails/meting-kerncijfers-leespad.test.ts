@@ -55,7 +55,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 function repo(bestanden: Record<string, string>): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'leespad-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'reading-path-'));
   dirs.push(dir);
   git(dir, 'init', '-q');
   for (const [pad, inhoud] of Object.entries(bestanden)) {
@@ -82,7 +82,7 @@ function cli(cwd: string, args: string[]) {
   return spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', timeout: 5000 });
 }
 
-test('meting-kerncijfers/AC-3: SCENARIOS bevat de drie vaste leespaden', async () => {
+test('meting-kerncijfers/AC-3: SCENARIOS holds the three fixed reading paths', async () => {
   const mod = await laad();
   const sc = mod?.['SCENARIOS'];
   expect(veld(sc, 'nieuwe-feature')).toEqual(NIEUW);
@@ -90,22 +90,22 @@ test('meting-kerncijfers/AC-3: SCENARIOS bevat de drie vaste leespaden', async (
   expect(veld(sc, 'review')).toEqual(REVIEW);
 });
 
-test('meting-kerncijfers/AC-3: leespad(lees, scenarios) somt bytes en meldt ontbrekende bestanden', async () => {
+test('meting-kerncijfers/AC-3: leespad(lees, scenarios) sums bytes and reports missing files', async () => {
   const mod = await laad();
   const fn = mod?.['leespad'];
   expect(typeof fn).toBe('function');
   if (typeof fn !== 'function') return;
   const inhoud: Record<string, string> = { a: 'abc', b: 'é' }; // é = 2 bytes
   const lees = (p: string) => inhoud[p] ?? null;
-  const uit: unknown = Reflect.apply(fn, undefined, [lees, { s1: ['a', 'b'], s2: ['a', 'nee'], s3: [] }]);
+  const uit: unknown = Reflect.apply(fn, undefined, [lees, { s1: ['a', 'b'], s2: ['a', 'no'], s3: [] }]);
   expect(veld(uit, 's1', 'bytes')).toBe(5);
   expect(veld(uit, 's1', 'ontbreekt')).toEqual([]);
   expect(veld(uit, 's2', 'bytes')).toBe(3);
-  expect(veld(uit, 's2', 'ontbreekt')).toEqual(['nee']);
+  expect(veld(uit, 's2', 'ontbreekt')).toEqual(['no']);
   expect(veld(uit, 's3', 'bytes')).toBe(0);
 });
 
-test('meting-kerncijfers/AC-3: CLI --json uit de werkmap somt per scenario', () => {
+test('meting-kerncijfers/AC-3: CLI --json from the worktree sums per scenario', () => {
   const f = vol();
   const r = cli(repo(f), ['--json']);
 
@@ -117,7 +117,7 @@ test('meting-kerncijfers/AC-3: CLI --json uit de werkmap somt per scenario', () 
   expect(veld(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
 });
 
-test('meting-kerncijfers/AC-3: tekstuitvoer noemt elk scenario met zijn bytes', () => {
+test('meting-kerncijfers/AC-3: text output names each scenario with its bytes', () => {
   const f = vol();
   const r = cli(repo(f), []);
   expect(r.status).toBe(0);
@@ -125,7 +125,7 @@ test('meting-kerncijfers/AC-3: tekstuitvoer noemt elk scenario met zijn bytes', 
   expect(r.stdout).toContain(String(som(f, REVIEW)));
 });
 
-test('meting-kerncijfers/AC-3: een ontbrekend bestand telt 0 en staat in ontbreekt (geen crash)', () => {
+test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no crash)', () => {
   const f = vol();
   const dir = repo(f);
   rmSync(path.join(dir, 'docs/gouden-pad.md'));
@@ -143,10 +143,10 @@ test('meting-kerncijfers/AC-3: een ontbrekend bestand telt 0 en staat in ontbree
   expect(veld(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toEqual(['docs/gouden-pad.md']);
 });
 
-test('meting-kerncijfers/AC-3: --ref leest via git show, niet uit de werkmap', () => {
+test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktree', () => {
   const f = vol();
   const dir = repo(f);
-  commit(dir, 'basis');
+  commit(dir, 'base');
   writeFileSync(path.join(dir, 'AGENTS.md'), 'y'.repeat(9999)); // worktree differs from HEAD
   rmSync(path.join(dir, 'docs/dod.md')); // and a file is missing only in the worktree
 
@@ -159,12 +159,12 @@ test('meting-kerncijfers/AC-3: --ref leest via git show, niet uit de werkmap', (
   expect(veld(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
 });
 
-test('meting-kerncijfers/AC-3: een bestand dat bij de ref niet bestaat telt 0 en staat in ontbreekt', () => {
+test('meting-kerncijfers/AC-3: a file that does not exist at the ref counts 0 and is in ontbreekt', () => {
   const f = vol();
   const dir = repo(f);
-  commit(dir, 'basis');
+  commit(dir, 'base');
   rmSync(path.join(dir, 'docs/dod.md'));
-  commit(dir, 'weg');
+  commit(dir, 'gone');
 
   const oud = cli(dir, ['--json', '--ref', 'HEAD~1']);
   expect(oud.status).toBe(0);
@@ -177,23 +177,25 @@ test('meting-kerncijfers/AC-3: een bestand dat bij de ref niet bestaat telt 0 en
   expect(veld(data, 'scenarios', 'review', 'bytes')).toBe(som(f, ['.claude/agents/reviewer.md', 'docs/framework.md']));
 });
 
-test.each([[['--ref', 'bestaat-niet-xyz']], [['--ref', '--upload-pack=touch pwn']], [['--ref', '-x']], [['--ref=-x']]])(
-  'meting-kerncijfers/AC-3: ongeldige of met - beginnende ref %j geeft foutmelding en exit 1',
-  (args) => {
-    const dir = repo(vol());
-    commit(dir, 'basis');
-    expect(cli(dir, ['--ref', 'HEAD']).status).toBe(0); // the script exists and a valid ref works
+test.each([
+  [['--ref', 'does-not-exist-xyz']],
+  [['--ref', '--upload-pack=touch pwn']],
+  [['--ref', '-x']],
+  [['--ref=-x']],
+])('meting-kerncijfers/AC-3: an invalid ref or one starting with - %j gives an error message and exit 1', (args) => {
+  const dir = repo(vol());
+  commit(dir, 'base');
+  expect(cli(dir, ['--ref', 'HEAD']).status).toBe(0); // the script exists and a valid ref works
 
-    const r = cli(dir, args);
+  const r = cli(dir, args);
 
-    expect(r.status).toBe(1);
-    expect(r.stderr.length).toBeGreaterThan(0);
-    expect(r.stdout).not.toContain('"scenarios"');
-    expect(() => readFileSync(path.join(dir, 'pwn'))).toThrow();
-  },
-);
+  expect(r.status).toBe(1);
+  expect(r.stderr.length).toBeGreaterThan(0);
+  expect(r.stdout).not.toContain('"scenarios"');
+  expect(() => readFileSync(path.join(dir, 'pwn'))).toThrow();
+});
 
-test('meting-kerncijfers/AC-4: package.json heeft het script leespad', () => {
+test('meting-kerncijfers/AC-4: package.json has the script leespad', () => {
   const pkg: unknown = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
   expect(veld(pkg, 'scripts', 'leespad')).toBe('node scripts/kit/leespad.mjs');
 });

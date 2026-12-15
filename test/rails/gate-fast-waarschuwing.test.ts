@@ -19,11 +19,11 @@ async function draai(uitvoer: Record<string, string>, rood: string[] = []) {
   return { code, tekst };
 }
 
-describe('gate-fast ⚠-regels (AC-8)', () => {
-  test('AC-8: een ⚠-regel van een groene gate staat in de uitvoer, vóór de lijst', async () => {
+describe('gate-fast ⚠ lines (AC-8)', () => {
+  test('AC-8: a ⚠ line of a green gate is in the output, before the list', async () => {
     const { code, tekst } = await draai({
-      'test:unit': `ok\n${WAARSCHUWING}\nklaar\n`,
-      lint: 'schoon\n',
+      'test:unit': `ok\n${WAARSCHUWING}\ndone\n`,
+      lint: 'clean\n',
     });
 
     expect(code).toBe(0);
@@ -32,40 +32,39 @@ describe('gate-fast ⚠-regels (AC-8)', () => {
     expect(tekst).toContain('✓ gate:fast green');
   });
 
-  test('AC-8: alleen regels die met ⚠ en een spatie beginnen; de rest van de uitvoer blijft weg', async () => {
+  test('AC-8: only lines that start with ⚠ and a space; the rest of the output stays out', async () => {
     const { tekst } = await draai({
-      'test:unit':
-        ['ruis', '⚠zonder-spatie', '  ⚠ ingesprongen', 'tekst ⚠ midden', '⚠ echte waarschuwing'].join('\n') + '\n',
+      'test:unit': ['noise', '⚠without-space', '  ⚠ indented', 'text ⚠ middle', '⚠ real warning'].join('\n') + '\n',
     });
 
-    expect(tekst).toContain('⚠ echte waarschuwing');
-    expect(tekst).not.toContain('⚠zonder-spatie');
-    expect(tekst).not.toContain('ingesprongen');
-    expect(tekst).not.toContain('midden');
-    expect(tekst).not.toContain('ruis');
+    expect(tekst).toContain('⚠ real warning');
+    expect(tekst).not.toContain('⚠without-space');
+    expect(tekst).not.toContain('indented');
+    expect(tekst).not.toContain('middle');
+    expect(tekst).not.toContain('noise');
   });
 
-  test('AC-8: een groene gate zonder ⚠-regels toont niets extra', async () => {
-    const { tekst } = await draai({ lint: 'schoon\n', 'check:docs': 'ok\n' });
+  test('AC-8: a green gate without ⚠ lines shows nothing extra', async () => {
+    const { tekst } = await draai({ lint: 'clean\n', 'check:docs': 'ok\n' });
 
     expect(tekst).not.toContain('⚠');
     expect(tekst.split('\n').filter((r) => r !== '')).toHaveLength(3);
   });
 
-  test('AC-8: elke ⚠-regel precies één keer, in registervolgorde van de gates', async () => {
-    const { tekst } = await draai({ 'test:unit': '⚠ eerste\n', lint: '⚠ tweede\n⚠ derde\n' });
+  test('AC-8: each ⚠ line exactly once, in the registry order of the gates', async () => {
+    const { tekst } = await draai({ 'test:unit': '⚠ first\n', lint: '⚠ second\n⚠ third\n' });
 
     expect(tekst.match(/⚠ /g)).toHaveLength(3);
-    expect(tekst.indexOf('⚠ eerste')).toBeLessThan(tekst.indexOf('⚠ tweede'));
-    expect(tekst.indexOf('⚠ tweede')).toBeLessThan(tekst.indexOf('⚠ derde'));
+    expect(tekst.indexOf('⚠ first')).toBeLessThan(tekst.indexOf('⚠ second'));
+    expect(tekst.indexOf('⚠ second')).toBeLessThan(tekst.indexOf('⚠ third'));
   });
 
-  test('AC-8: bij een rode gate blijft de rode uitvoer staan en komt de ⚠-regel van een groene gate er niet dubbel in', async () => {
-    const { code, tekst } = await draai({ 'test:unit': '⚠ van groen\n', lint: 'FOUT\n' }, ['lint']);
+  test('AC-8: with a red gate the red output stays and the ⚠ line of a green gate does not appear twice', async () => {
+    const { code, tekst } = await draai({ 'test:unit': '⚠ from green\n', lint: 'ERROR\n' }, ['lint']);
 
     expect(code).toBe(1);
-    expect(tekst).toContain('── lint ──\nFOUT\n');
-    expect(tekst.match(/⚠ van groen/g)).toHaveLength(1);
+    expect(tekst).toContain('── lint ──\nERROR\n');
+    expect(tekst.match(/⚠ from green/g)).toHaveLength(1);
   });
 });
 
@@ -101,7 +100,7 @@ describe('gate-fast shadow hits (schaduwmodus/AC-21)', () => {
   });
 
   test('schaduwmodus/AC-21: a red ratchet shows its own output once, the hit included', async () => {
-    const { code, tekst } = await draai({ ratchet: `${TREFFER}\nFOUT\n` }, ['ratchet']);
+    const { code, tekst } = await draai({ ratchet: `${TREFFER}\nERROR\n` }, ['ratchet']);
 
     expect(code).toBe(1);
     expect(tekst.split(TREFFER)).toHaveLength(2);

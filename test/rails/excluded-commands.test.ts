@@ -80,54 +80,58 @@ function problems(config: Config, shellDir: string): string[] {
     const name = /^pnpm ([\w:-]+) \*$/.exec(pattern)?.[1];
     return name !== undefined && name in config.scripts
       ? []
-      : [`excludedCommands "${pattern}": script bestaat niet in package.json`];
+      : [`excludedCommands "${pattern}": script does not exist in package.json`];
   });
   const uncovered = dockerScripts(config.scripts, shellDir).flatMap((name) => [
-    ...(config.excluded.includes(`pnpm ${name} *`) ? [] : [`${name}: start Docker maar ontbreekt in excludedCommands`]),
-    ...(config.ask.includes(`Bash(pnpm ${name} *)`) ? [] : [`${name}: start Docker maar ontbreekt in permissions.ask`]),
+    ...(config.excluded.includes(`pnpm ${name} *`)
+      ? []
+      : [`${name}: starts Docker but is missing from excludedCommands`]),
+    ...(config.ask.includes(`Bash(pnpm ${name} *)`)
+      ? []
+      : [`${name}: starts Docker but is missing from permissions.ask`]),
   ]);
   return [...missing, ...uncovered];
 }
 
-describe('excludedCommands: de checker zelf (fixture)', () => {
+describe('excludedCommands: the checker itself (fixture)', () => {
   const dir = path.resolve('test/rails/fixtures/excluded-commands');
   const config = load(path.join(dir, 'settings.json'), path.join(dir, 'package.json'));
 
-  test('meldt een runner-script en een bestaand-script-gat dat ontbreekt', () => {
+  test('reports a missing runner script and a pattern for a script that does not exist', () => {
     expect(problems(config, dir)).toStrictEqual([
-      'excludedCommands "pnpm db:reset *": script bestaat niet in package.json',
-      'gate:slow: start Docker maar ontbreekt in excludedCommands',
-      'gate:slow: start Docker maar ontbreekt in permissions.ask',
-      'check:snapshot: start Docker maar ontbreekt in excludedCommands',
-      'check:snapshot: start Docker maar ontbreekt in permissions.ask',
+      'excludedCommands "pnpm db:reset *": script does not exist in package.json',
+      'gate:slow: starts Docker but is missing from excludedCommands',
+      'gate:slow: starts Docker but is missing from permissions.ask',
+      'check:snapshot: starts Docker but is missing from excludedCommands',
+      'check:snapshot: starts Docker but is missing from permissions.ask',
     ]);
   });
 });
 
-describe('excludedCommands: de cloudroute (spec cloud-pr-route)', () => {
-  test('alleen de drie genoemde patronen zonder pnpm-script; een breder patroon blijft een melding', () => {
+describe('excludedCommands: the cloud route (spec cloud-pr-route)', () => {
+  test('only the three named patterns without a pnpm script; a broader pattern stays a finding', () => {
     const config: Config = {
       excluded: ['git commit *', 'git push origin HEAD', 'gh api *', 'git push *', 'gh *'],
       ask: [],
       scripts: {},
     };
     expect(problems(config, 'scripts')).toStrictEqual([
-      'excludedCommands "git push *": script bestaat niet in package.json',
-      'excludedCommands "gh *": script bestaat niet in package.json',
+      'excludedCommands "git push *": script does not exist in package.json',
+      'excludedCommands "gh *": script does not exist in package.json',
     ]);
   });
 });
 
-describe('excludedCommands: .claude/settings.json tegen package.json', () => {
+describe('excludedCommands: .claude/settings.json against package.json', () => {
   const config = load('.claude/settings.json', 'package.json');
 
-  test('elk patroon noemt een script dat bestaat', () => {
+  test('every pattern names a script that exists', () => {
     // CHANGED (ADR 0091 point 4, step 2): the takeover pattern is out of .claude/settings.json; the exception is gone
     // again.
-    expect(problems(config, 'scripts').filter((line) => line.includes('bestaat niet'))).toStrictEqual([]);
+    expect(problems(config, 'scripts').filter((line) => line.includes('does not exist'))).toStrictEqual([]);
   });
 
-  test('elk script dat Docker start staat in excludedCommands en in ask', () => {
-    expect(problems(config, 'scripts').filter((line) => line.includes('start Docker'))).toStrictEqual([]);
+  test('every script that starts Docker is in excludedCommands and in ask', () => {
+    expect(problems(config, 'scripts').filter((line) => line.includes('starts Docker'))).toStrictEqual([]);
   });
 });

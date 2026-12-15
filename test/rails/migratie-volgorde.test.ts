@@ -24,13 +24,13 @@ const SCRIPT = path.join(REPO, 'scripts/kit/migratie-volgorde.mjs');
 
 const BASIS = '20261009000000_baseline.sql';
 const NOTES = '20261010120000_notes.sql';
-const VROEG = '20261008000000_vroeg.sql';
-const TUSSEN = '20261009120000_tussen.sql';
+const VROEG = '20261008000000_early.sql';
+const TUSSEN = '20261009120000_between.sql';
 const LATER = '20261011000000_later.sql';
 const LATER2 = '20261012000000_later2.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const GATES_APP = '{ "paden": {} }\n';
-const GATES_TEMPLATE = '{ "onderhoud": { "repository": "voorbeeld/template" } }\n';
+const GATES_TEMPLATE = '{ "onderhoud": { "repository": "example/template" } }\n';
 
 interface Hernoeming {
   van: string;
@@ -53,18 +53,18 @@ function alsHernoeming(item: unknown): Hernoeming {
     typeof item.naar === 'string'
   )
     return { van: item.van, naar: item.naar };
-  throw new Error(`geen { van, naar }: ${JSON.stringify(item)}`);
+  throw new Error(`not a { van, naar }: ${JSON.stringify(item)}`);
 }
 
 async function hernoemingen(root: string, base: string, templateRef: string = TEMPLATE_REF): Promise<Hernoeming[]> {
   const geladen: unknown = await import(/* @vite-ignore */ MODULE).catch(() => undefined);
-  expect(geladen, 'scripts/kit/migratie-volgorde.mjs bestaat').toBeTypeOf('object');
+  expect(geladen, 'scripts/kit/migratie-volgorde.mjs exists').toBeTypeOf('object');
   const functie: unknown =
     typeof geladen === 'object' && geladen !== null ? Reflect.get(geladen, 'volgordeHernoemingen') : undefined;
-  expect(functie, 'migratie-volgorde.mjs exporteert volgordeHernoemingen').toBeTypeOf('function');
+  expect(functie, 'migratie-volgorde.mjs exports volgordeHernoemingen').toBeTypeOf('function');
   if (typeof functie !== 'function') return [];
   const lijst: unknown = Reflect.apply(functie, undefined, [root, base, templateRef]);
-  expect(Array.isArray(lijst), 'volgordeHernoemingen geeft een lijst').toBe(true);
+  expect(Array.isArray(lijst), 'volgordeHernoemingen returns a list').toBe(true);
   return Array.isArray(lijst) ? lijst.map(alsHernoeming) : [];
 }
 
@@ -117,7 +117,7 @@ function repo(app: boolean, bestaand: readonly string[] = [BASIS, NOTES]): strin
 
 function werkRepo(app: boolean, bestaand?: readonly string[]): string {
   const root = repo(app, bestaand);
-  git(root, 'switch', '-q', '-c', 'werk');
+  git(root, 'switch', '-q', '-c', 'work');
   return root;
 }
 
@@ -126,13 +126,13 @@ function voegToe(root: string, namen: readonly string[]): void {
   for (const naam of namen) {
     schrijf(root, naam, inhoud(naam));
     git(root, 'add', '-A');
-    git(root, 'commit', '-q', '-m', `voeg ${naam} toe`);
+    git(root, 'commit', '-q', '-m', `add ${naam}`);
   }
 }
 
 // The template ref (a second ref in the same repo) holds main plus the given files; then back on `terug`.
-function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, terug = 'werk'): void {
-  git(root, 'switch', '-q', '-c', 'sjabloon', 'main');
+function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, terug = 'work'): void {
+  git(root, 'switch', '-q', '-c', 'template', 'main');
   for (const [naam, sql] of Object.entries(bestanden)) schrijf(root, naam, sql);
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '--allow-empty', '-m', 'template');
@@ -142,13 +142,13 @@ function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, 
 
 // On main: a side branch adds the migrations (or only another file) and is merged with a real merge commit.
 function mergeZijtak(root: string, namen: readonly string[]): void {
-  git(root, 'switch', '-q', '-c', 'zijtak');
-  if (namen.length === 0) writeFileSync(path.join(root, 'notities.md'), 'tekst\n');
+  git(root, 'switch', '-q', '-c', 'side-branch');
+  if (namen.length === 0) writeFileSync(path.join(root, 'notes.md'), 'text\n');
   for (const naam of namen) schrijf(root, naam, inhoud(naam));
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'zijtak');
+  git(root, 'commit', '-q', '-m', 'side branch');
   git(root, 'switch', '-q', 'main');
-  git(root, 'merge', '-q', '--no-ff', '-m', 'merge zijtak', 'zijtak');
+  git(root, 'merge', '-q', '--no-ff', '-m', 'merge side-branch', 'side-branch');
 }
 
 // The rename of `naam`: exactly one, with a valid new name that differs only in the version and is later than all
@@ -165,13 +165,13 @@ function hernoemingVan(lijst: readonly Hernoeming[], naam: string, hoogste: numb
 
 // No older added migration --------------------------------------------------------------------------------------------
 
-test('template-update/AC-7: zonder toegevoegde migratie is er niets te hernoemen', async () => {
+test('template-update/AC-7: without an added migration there is nothing to rename', async () => {
   const root = werkRepo(true);
 
   expect(await hernoemingen(root, 'main')).toStrictEqual([]);
 });
 
-test('template-update/AC-7: alleen latere toegevoegde migraties worden niet hernoemd', async () => {
+test('template-update/AC-7: only later added migrations are not renamed', async () => {
   const root = werkRepo(true);
   voegToe(root, [LATER, LATER2]);
 
@@ -179,7 +179,7 @@ test('template-update/AC-7: alleen latere toegevoegde migraties worden niet hern
 });
 
 // Design choice: without migrations at the fork point every version is later (as in `check:migrations`), so no rename.
-test('template-update/AC-7: zonder migraties op het afsplitspunt is er niets te hernoemen', async () => {
+test('template-update/AC-7: without migrations at the fork point there is nothing to rename', async () => {
   const root = werkRepo(false, []);
   voegToe(root, [TUSSEN]);
 
@@ -188,7 +188,7 @@ test('template-update/AC-7: zonder migraties op het afsplitspunt is er niets te 
 
 // Older added migrations ----------------------------------------------------------------------------------------------
 
-test('template-update/AC-7: één oudere toegevoegde migratie krijgt een versie later dan alle andere en dezelfde naam erna', async () => {
+test('template-update/AC-7: one older added migration gets a version later than all others and the same name after it', async () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN]);
 
@@ -201,7 +201,7 @@ test('template-update/AC-7: één oudere toegevoegde migratie krijgt een versie 
 
 // Design choice: "original mutual order" is the version order (as dbmate applies them), not the order of the
 // commits: here TUSSEN was added first, but VROEG has the older version and so stays before TUSSEN.
-test('template-update/AC-7: twee oudere toegevoegde migraties worden beide hernoemd, in hun onderlinge volgorde', async () => {
+test('template-update/AC-7: two older added migrations are both renamed, in their mutual order', async () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN, VROEG]);
 
@@ -216,7 +216,7 @@ test('template-update/AC-7: twee oudere toegevoegde migraties worden beide herno
 // Production already has the existing migrations and then applies ALL new ones in version order. A later added
 // migration can depend on an older added one (the template creates a table and changes it in a next migration), so both
 // get a new name and the older stays before the later one.
-test('template-update/AC-7: bij een oudere en een latere toegevoegde migratie worden beide hernoemd, de oudere vóór de latere', async () => {
+test('template-update/AC-7: with an older and a later added migration both are renamed, the older before the later', async () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN, LATER]);
 
@@ -230,7 +230,7 @@ test('template-update/AC-7: bij een oudere en een latere toegevoegde migratie wo
 
 // Design choice: the exception for a template migration in `check:migrations` lets this migration through; that is
 // exactly why the order must be proven, so it is in the list. The template ref is not read for the selection.
-test('template-update/AC-7: in een app staat een oudere migratie die ongewijzigd in de template-ref staat wel in de lijst', async () => {
+test('template-update/AC-7: in an app an older migration that is unchanged in the template ref is in the list', async () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
   zetTemplate(root, { [TUSSEN]: inhoud(TUSSEN) });
@@ -241,11 +241,11 @@ test('template-update/AC-7: in een app staat een oudere migratie die ongewijzigd
   hernoemingVan(lijst, TUSSEN, hoogsteVersie(root));
 });
 
-test('template-update/AC-7: in een app met een onleesbare template-ref staat een oudere migratie ook in de lijst', async () => {
+test('template-update/AC-7: in an app with an unreadable template ref an older migration is in the list too', async () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
 
-  const lijst = await hernoemingen(root, 'main', 'refs/remotes/template/bestaat-niet');
+  const lijst = await hernoemingen(root, 'main', 'refs/remotes/template/does-not-exist');
 
   expect(lijst).toHaveLength(1);
   hernoemingVan(lijst, TUSSEN, hoogsteVersie(root));
@@ -254,7 +254,7 @@ test('template-update/AC-7: in een app met een onleesbare template-ref staat een
 // On main -------------------------------------------------------------------------------------------------------------
 
 // Design choice: when HEAD is on the base, "existing" is the first parent of HEAD (as in `check:migrations`).
-test('template-update/AC-7: op main is een merge die een oudere migratie toevoegde te hernoemen, vergeleken met de eerste ouder', async () => {
+test('template-update/AC-7: on main a merge that added an older migration is to be renamed, compared with the first parent', async () => {
   const root = repo(false);
   mergeZijtak(root, [TUSSEN]);
 
@@ -265,16 +265,16 @@ test('template-update/AC-7: op main is een merge die een oudere migratie toevoeg
 });
 
 test.each([
-  { geval: 'een latere migratie', namen: [LATER] },
-  { geval: 'geen migratie', namen: [] },
-])('template-update/AC-7: op main is een merge met $geval niet te hernoemen', async ({ namen }) => {
+  { geval: 'a later migration', namen: [LATER] },
+  { geval: 'no migration', namen: [] },
+])('template-update/AC-7: on main a merge with $geval is not to be renamed', async ({ namen }) => {
   const root = repo(false);
   mergeZijtak(root, namen);
 
   expect(await hernoemingen(root, 'main')).toStrictEqual([]);
 });
 
-test('template-update/AC-7: op main is een eerste commit zonder ouder niet te hernoemen', async () => {
+test('template-update/AC-7: on main a first commit without a parent is not to be renamed', async () => {
   const root = repo(false);
 
   expect(await hernoemingen(root, 'main')).toStrictEqual([]);
@@ -282,7 +282,7 @@ test('template-update/AC-7: op main is een eerste commit zonder ouder niet te he
 
 // The worktree --------------------------------------------------------------------------------------------------------
 
-test('template-update/AC-7: de werkmap blijft zoals ze was: de bestanden in db/migrations heten na de aanroep hetzelfde', async () => {
+test('template-update/AC-7: the worktree stays as it was: the files in db/migrations have the same names after the call', async () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN, VROEG, LATER]);
   const voor = migratieNamen(root);
@@ -304,7 +304,7 @@ function cli(root: string): { status: number | null; stdout: string; stderr: str
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-test('template-update/AC-7: de CLI drukt, zodra er een oudere is, per toegevoegde migratie één regel "<naam> <nieuwe naam>" af', () => {
+test('template-update/AC-7: the CLI prints, as soon as there is an older one, one line "<name> <new name>" per added migration', () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN, VROEG, LATER]);
 
@@ -317,7 +317,7 @@ test('template-update/AC-7: de CLI drukt, zodra er een oudere is, per toegevoegd
   for (const regel of regels) expect(regel).toMatch(/^\d{14}_[a-z0-9_]+\.sql \d{14}_[a-z0-9_]+\.sql$/);
 });
 
-test('template-update/AC-7: de CLI drukt niets af als er geen oudere toegevoegde migratie is', () => {
+test('template-update/AC-7: the CLI prints nothing when there is no older added migration', () => {
   const root = werkRepo(false);
   voegToe(root, [LATER]);
 
@@ -332,7 +332,7 @@ test('template-update/AC-7: de CLI drukt niets af als er geen oudere toegevoegde
 // CHANGED (gate-basis/AC-7, template-update/AC-7): "on main" follows the table of gate-basis. A fresh branch without
 // its own commit but with a tracked (here staged) change compares with HEAD (`opMain` false), so proposes a rename
 // instead of "not to rename on main". AC text holds: AC-7 describes the rename itself.
-test('template-update/AC-7: een ongecommitte oudere migratie op een verse branch (HEAD op origin/main) wordt voorgesteld voor hernoeming', async () => {
+test('template-update/AC-7: an uncommitted older migration on a fresh branch (HEAD on origin/main) is proposed for renaming', async () => {
   const root = werkRepo(false);
   git(root, 'update-ref', 'refs/remotes/origin/main', 'main');
   schrijf(root, TUSSEN, inhoud(TUSSEN));

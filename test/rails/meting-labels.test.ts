@@ -11,7 +11,7 @@ const root = process.cwd();
 type Regel = { m?: string; e: string; s?: string; b?: string; k?: string; id?: string; tool?: string };
 
 function map(regels: Regel[]): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'meting-labels-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'metrics-labels-'));
   const inhoud = regels.map((r) => JSON.stringify({ t: '2026-10-15T10:00:00.000Z', a: 'hoofdsessie', s: 'a', ...r }));
   writeFileSync(path.join(dir, 'a.jsonl'), `${inhoud.join('\n')}\n`);
   return dir;
@@ -23,7 +23,7 @@ function meting(env: Record<string, string>, ...args: string[]) {
     encoding: 'utf8',
     env: envWith(process.env, {
       METING_DIR: undefined,
-      METING_GH: path.join(root, 'bestaat-niet-gh'),
+      METING_GH: path.join(root, 'does-not-exist-gh'),
       METING_GH_TIMEOUT_MS: undefined,
       ...env,
     }), // GEWIJZIGD (english-conversion-expand/AC-44)
@@ -41,7 +41,7 @@ const metPermissievragen: Regel[] = [
   { e: 'Stop', b: 'main' },
 ];
 
-test('tekstuitvoer noemt PermissionRequest-tellingen permissievragen, per sessie en per branch', () => {
+test('text output calls PermissionRequest counts permissievragen, per session and per branch', () => {
   const uit = tekst(metPermissievragen);
 
   expect(uit.status).toBe(0);
@@ -52,7 +52,7 @@ test('tekstuitvoer noemt PermissionRequest-tellingen permissievragen, per sessie
   expect(uit.stdout).toMatch(/^ {4}permissievragen per modus\b/m);
 });
 
-test('geen regel in de tekstuitvoer begint nog met het woord prompts', () => {
+test('no line in the text output starts with the word prompts any more', () => {
   const uit = tekst(metPermissievragen);
 
   expect(uit.status).toBe(0);
@@ -60,7 +60,7 @@ test('geen regel in de tekstuitvoer begint nog met het woord prompts', () => {
   expect(uit.stdout).not.toMatch(/:\s*prompts\b/);
 });
 
-test('#364: alleen eigenaarberichten, geen permissievragen, leest niet als "berichten niet geteld"', () => {
+test('#364: only eigenaarberichten, no permissievragen, does not read as "messages not counted"', () => {
   const uit = tekst([
     { e: 'UserPromptSubmit', b: 'main', m: 'acceptEdits' },
     { e: 'UserPromptSubmit', b: 'main', m: 'acceptEdits' },
@@ -73,13 +73,13 @@ test('#364: alleen eigenaarberichten, geen permissievragen, leest niet als "beri
   expect(uit.stdout).not.toMatch(/^\s*prompts\b/m);
 });
 
-test('#365: help zegt dat een Read- of Edit-weigering door een deny-regel geen hook-event geeft', () => {
+test('#365: help says that a Read or Edit refusal by a deny rule gives no hook event', () => {
   const uit = meting({ METING_DIR: map([]) }, '--help');
 
   expect(uit.status).toBe(0);
   const regel = uit.stdout
     .split('\n')
     .find((r) => [/\bRead\b/, /\bEdit\b/, /deny/i, /\b(?:no|not)\b/i, /event/i].every((p) => p.test(r)));
-  expect(regel, 'één helpregel over Read/Edit-deny zonder event').toBeDefined();
-  expect(uit.stdout).not.toContain('Een geregistreerde Read-weigering telt');
+  expect(regel, 'one help line about Read/Edit deny without an event').toBeDefined();
+  expect(uit.stdout).not.toContain('A registered Read refusal counts');
 });
