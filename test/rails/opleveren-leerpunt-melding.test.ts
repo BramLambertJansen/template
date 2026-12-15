@@ -37,8 +37,8 @@ function opruimen(text: string): string {
   return to === -1 ? rest : rest.slice(0, kop + to);
 }
 
-describe('leerlus/AC-3 leerpunt #560: het leerpunt alleen met nummer melden', () => {
-  test('leerlus/AC-3 de slotstap meldt alleen het issuenummer', () => {
+describe('leerlus/AC-3 lesson #560: report the lesson only by number', () => {
+  test('leerlus/AC-3 the final step reports only the issue number', () => {
     const text = flat(skill);
     // GEWIJZIGD (english-conversion-rulebook/AC-18): the slice starts at step `8. Lesson`; was 'Loop de signaalmomenten'.
     const start = text.indexOf('8. Lesson');
@@ -46,20 +46,20 @@ describe('leerlus/AC-3 leerpunt #560: het leerpunt alleen met nummer melden', ()
     expect(text.slice(start)).toContain(MELDING);
   });
 
-  test('leerlus/AC-3 de skill zegt nergens dat de agent de tekst van het leerpunt toont', () => {
+  test('leerlus/AC-3 the skill nowhere says that the agent shows the text of the lesson', () => {
     expectAbsent(flat(skill), TOON, VOORBEELDEN);
     expectAbsent(flat(skill), TOON_EN, VOORBEELDEN_EN);
   });
 
-  test('leerlus/AC-3 de spec noemt dezelfde slotstap en toont de tekst niet', () => {
+  test('leerlus/AC-3 the spec names the same final step and does not show the text', () => {
     expect(flat(SPEC)).toContain(MELDING);
     expectAbsent(flat(SPEC), TOON, VOORBEELDEN);
     expectAbsent(flat(SPEC), TOON_EN, VOORBEELDEN_EN);
   });
 });
 
-describe('leerlus/AC-3 leerpunt #560: de skill eindigt met de vaste sessieregel', () => {
-  test('leerlus/AC-3 de laatste regel van Cleanup noemt de sessieregel, na de slotstap', () => {
+describe('leerlus/AC-3 lesson #560: the skill ends with the fixed session line', () => {
+  test('leerlus/AC-3 the last line of Cleanup names the session line, after the final step', () => {
     const sectie = opruimen(skill);
     const regels = sectie.split('\n').filter((regel) => regel.trim() !== '');
     expect(flat(regels.at(-1) ?? '')).toContain(SESSIEREGEL);

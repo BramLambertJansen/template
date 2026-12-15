@@ -9,7 +9,7 @@ const scripts: Record<string, unknown> =
     ? { ...pkg.scripts }
     : {};
 
-test('gate:slow draait precies de trage gates uit het register, in die volgorde', () => {
+test('gate:slow runs exactly the slow gates from the registry, in that order', () => {
   const slow = gates.filter((gate) => !gate.snel).map((gate) => `pnpm ${gate.script}`);
 
   expect(scripts['gate:slow']).toBe(slow.join(' && '));

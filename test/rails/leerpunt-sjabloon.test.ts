@@ -205,14 +205,14 @@ const formText = read(TEMPLATE);
 const form = parseForm(formText);
 const byId = (id: string): Field | undefined => form.fields.find((field) => field.id === id);
 
-describe('leerpunt-sjabloon: velden en opmaak', () => {
-  test('leerlus/AC-1: het sjabloon bestaat en volgt de vaste opmaak (geen onleesbare regels)', () => {
-    expect(existsSync(TEMPLATE), `${TEMPLATE} ontbreekt`).toBe(true);
+describe('leerpunt-sjabloon: fields and layout', () => {
+  test('leerlus/AC-1: the template exists and follows the fixed layout (no unreadable lines)', () => {
+    expect(existsSync(TEMPLATE), `${TEMPLATE} missing`).toBe(true);
     expect(form.unknown).toStrictEqual([]);
     expect(form.fields.map((field) => field.extra)).toStrictEqual(form.fields.map(() => []));
   });
 
-  test('leerlus/AC-1: naam, titel en labels [leerpunt]', () => {
+  test('leerlus/AC-1: name, title and labels [leerpunt]', () => {
     expect([...form.top.keys()].sort()).toStrictEqual(['body', 'description', 'labels', 'name', 'title']);
     // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; name and title prefix are English (spec english-conversion-strings, part Z); was 'Leerpunt' and 'Leerpunt: '.
     expect(form.top.get('name')).toBe('Lesson');
@@ -220,29 +220,29 @@ describe('leerpunt-sjabloon: velden en opmaak', () => {
     expect(form.top.get('labels')).toBe('[leerpunt]');
   });
 
-  test('leerlus/AC-1: precies de acht velden (leerlus-herzien/AC-1), in volgorde, met type, label en verplichting', () => {
+  test('leerlus/AC-1: exactly the eight fields (leerlus-herzien/AC-1), in order, with type, label and requirement', () => {
     expect(form.fields.map(({ id, type, label, required }) => ({ id, type, label, required }))).toStrictEqual(
       VELDEN.map(({ id, type, label, required }) => ({ id, type, label, required })),
     );
   });
 
-  test('leerlus/AC-1: soort heeft exact de negen opties en ladder de plek plus de zes treden, in volgorde', () => {
+  test('leerlus/AC-1: soort has exactly the nine options and ladder the place plus the six steps, in order', () => {
     expect(byId('soort')?.options).toStrictEqual(SOORTEN);
     expect(byId('ladder')?.options).toStrictEqual(PLEKKEN);
     const zonderOpties = form.fields.filter((field) => field.type !== 'dropdown').map((field) => field.options);
     expect(zonderOpties.every((options) => options.length === 0)).toBe(true);
   });
 
-  test('leerlus/AC-1: de uitleg per veld staat er letterlijk', () => {
+  test('leerlus/AC-1: the explanation per field is there literally', () => {
     expect(form.fields.map(({ id, description }) => ({ id, description }))).toStrictEqual(
       VELDEN.map(({ id, description }) => ({ id, description })),
     );
   });
 });
 
-describe('leerpunt-sjabloon: geen appdata', () => {
-  test("leerlus/AC-2: buiten de acht veld-id's geen invoerveld, geen bijlage- of logtype", () => {
-    expect(existsSync(TEMPLATE), `${TEMPLATE} ontbreekt`).toBe(true);
+describe('leerpunt-sjabloon: no app data', () => {
+  test('leerlus/AC-2: outside the eight field ids no input field, no attachment or log type', () => {
+    expect(existsSync(TEMPLATE), `${TEMPLATE} missing`).toBe(true);
     const ids = form.fields.map((field) => field.id);
     expect(ids.filter((id) => !VELDEN.some((veld) => veld.id === id))).toStrictEqual([]);
     expect(ids).toHaveLength(VELDEN.length);
@@ -252,7 +252,7 @@ describe('leerpunt-sjabloon: geen appdata', () => {
     expect(form.fields.flatMap((field) => field.extra)).toStrictEqual([]);
   });
 
-  test('leerlus/AC-2: beschrijving, bron en reproductie sluiten appcode, appdata of geheimen uit', () => {
+  test('leerlus/AC-2: description, source and reproduction exclude app code, app data or secrets', () => {
     expect(form.top.get('description')).toBe(BESCHRIJVING);
     // CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the same fragments in English (spec english-conversion-strings, part Z); was the four Dutch
     // fragments of the base eb57d97, each the translated form of the same span (two whole sentences, two fragments).
@@ -271,27 +271,27 @@ function skillHeadings(text: string): string[] {
   return [...block.matchAll(/^\s*### (.+?)\s*$/gm)].map((match) => match[1] ?? '');
 }
 
-describe('leerpunt-sjabloon: gelijk aan skill en reviewer', () => {
-  test('leerlus/AC-3: de koppen van de CLI-tekst in opleveren zijn de labels van het sjabloon, in volgorde', () => {
+describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
+  test('leerlus/AC-3: the headings of the CLI text in opleveren are the labels of the template, in order', () => {
     const labels = form.fields.map((field) => field.label);
     expect(labels).toStrictEqual(VELDEN.map((veld) => veld.label));
     expect(skillHeadings(read(SKILL))).toStrictEqual(labels);
   });
 
-  test('leerlus/AC-4: reviewer noemt dezelfde soortenlijst als het sjabloon', () => {
+  test('leerlus/AC-4: reviewer names the same list of kinds as the template', () => {
     const opties = byId('soort')?.options ?? [];
     expect(opties).toStrictEqual(SOORTEN);
     const spans = [...read(REVIEWER).matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? '');
     const start = spans.indexOf(opties[0] ?? '');
-    expect(start, 'reviewer.md noemt de eerste soort niet als backtick-span').toBeGreaterThanOrEqual(0);
+    expect(start, 'reviewer.md does not name the first kind as a backtick span').toBeGreaterThanOrEqual(0);
     expect(spans.slice(start, start + opties.length)).toStrictEqual(opties);
   });
 });
 
-describe('leerlus-bewijs/AC-9 en AC-10 voorsortering, meting en status', () => {
+describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
   const VOORSORTEREN = 'docs/operations/leerpunten-voorsorteren.md';
 
-  test('leerlus-bewijs/AC-9: de voorsortering staat in de repo, zonder uitbreidingsstop, met de twee labels als eigen bak', () => {
+  test('leerlus-bewijs/AC-9: the presorting is in the repo, without an expansion stop, with the two labels as their own bin', () => {
     const tekst = read(VOORSORTEREN);
     expect(tekst).toMatch(/^## Prompt$/m);
     expectAbsent(tekst, /uitbreiding(s)?stop/i, {
@@ -310,7 +310,7 @@ describe('leerlus-bewijs/AC-9 en AC-10 voorsortering, meting en status', () => {
 
   // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `goedgekeurd`; the comment
   // # #538 stays.
-  test('leerlus-bewijs/AC-10: spec leerlus is goedgekeurd en het protocol telt opgepakt met sluitbewijs of achterhaald', () => {
+  test('leerlus-bewijs/AC-10: spec leerlus is approved and the protocol counts picked up with closing evidence or outdated', () => {
     // The spec names #312; document-status demands the number of the build PR (ADR 0062), so #538.
     // CHANGED (english-conversion-docs/AC-11): spec leerlus is English, its status word is `approved` (D9); the legacy
     // comment # #538 stays. Was /^status: goedgekeurd # #538$/m.

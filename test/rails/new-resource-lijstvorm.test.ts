@@ -23,7 +23,7 @@ const NODIG = [
 ];
 
 const tijdelijk: string[] = [];
-const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n';
+const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notes\n---\n\n# notes\n';
 
 afterAll(() => {
   for (const map of tijdelijk) rmSync(map, { recursive: true, force: true });
@@ -34,7 +34,7 @@ function werkmap(spec: boolean): string {
   tijdelijk.push(root);
   for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-  if (spec) writeFileSync(path.join(root, 'docs/specs/notities.md'), goedgekeurd);
+  if (spec) writeFileSync(path.join(root, 'docs/specs/notes.md'), goedgekeurd);
   return root;
 }
 
@@ -46,13 +46,13 @@ function inhoud(pad: string): string {
 }
 
 beforeAll(async () => {
-  const p = await plan(werkmap(true), 'notities', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+  const p = await plan(werkmap(true), 'notes', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
   uitvoer = Object.fromEntries(p.bestanden.map(({ pad, inhoud: tekst }) => [pad, tekst]));
-  const s = await plan(werkmap(false), 'notities');
-  skelet = s.bestanden.find(({ pad }) => pad === 'docs/specs/notities.md')?.inhoud ?? '';
+  const s = await plan(werkmap(false), 'notes');
+  skelet = s.bestanden.find(({ pad }) => pad === 'docs/specs/notes.md')?.inhoud ?? '';
 });
 
-const PAGINA = 'src/web/features/notities/notities-page.tsx';
+const PAGINA = 'src/web/features/notes/notes-page.tsx';
 
 function sectie(tekst: string, kop: string): string {
   const delen = tekst.split(/^## /m);
@@ -72,8 +72,8 @@ function importeerdUitUi(): string[] {
   return namen;
 }
 
-describe('de gegenereerde lijstpagina (resource-generator/AC-5)', () => {
-  test('resource-generator/AC-5: DataTable met loadMore: hasMore, loading en onLoadMore uit de query', () => {
+describe('the generated list page (resource-generator/AC-5)', () => {
+  test('resource-generator/AC-5: DataTable with loadMore: hasMore, loading and onLoadMore from the query', () => {
     const pagina = inhoud(PAGINA);
 
     expect(pagina).toContain('DataTable');
@@ -83,18 +83,18 @@ describe('de gegenereerde lijstpagina (resource-generator/AC-5)', () => {
     expect(pagina).toMatch(/onLoadMore[^\n]*fetchNextPage/);
   });
 
-  test('resource-generator/AC-5: rows via uniqueById(data.pages.flatMap en busy uit isPlaceholderData', () => {
+  test('resource-generator/AC-5: rows via uniqueById(data.pages.flatMap and busy from isPlaceholderData', () => {
     const pagina = inhoud(PAGINA);
 
     expect(pagina).toContain('uniqueById(data.pages.flatMap');
     expect(pagina).toMatch(/(?<!aria-)busy=\{query\.isPlaceholderData\}/);
   });
 
-  test('resource-generator/AC-5: de statusregel met aria-live blijft', () => {
+  test('resource-generator/AC-5: the status line with aria-live stays', () => {
     expect(inhoud(PAGINA)).toMatch(/aria-live=["{]+polite/);
   });
 
-  test('resource-generator/AC-5: geen import van Table, TableRow of Button uit #web/ui/index.ts', () => {
+  test('resource-generator/AC-5: no import of Table, TableRow or Button from #web/ui/index.ts', () => {
     const namen = importeerdUitUi();
 
     expect(namen).toContain('DataTable');
@@ -103,16 +103,16 @@ describe('de gegenereerde lijstpagina (resource-generator/AC-5)', () => {
     expect(namen).not.toContain('Button');
   });
 
-  test('resource-generator/AC-5: AsyncView krijgt refresh met de teksten refreshing en stale', () => {
+  test('resource-generator/AC-5: AsyncView gets refresh with the texts refreshing and stale', () => {
     const pagina = inhoud(PAGINA);
 
     expect(pagina).toContain('refresh={{');
-    expect(pagina).toContain('refreshingLabel: copy.notities.refreshing');
-    expect(pagina).toContain('staleLabel: copy.notities.stale');
+    expect(pagina).toContain('refreshingLabel: copy.notes.refreshing');
+    expect(pagina).toContain('staleLabel: copy.notes.stale');
   });
 
-  test('resource-generator/AC-5: het copy-blok heeft loadingMore, refreshing en stale', () => {
-    const blok = inhoud('src/web/copy/ui.ts').split(/^\s*notities:\s*\{/m)[1] ?? '';
+  test('resource-generator/AC-5: the copy block has loadingMore, refreshing and stale', () => {
+    const blok = inhoud('src/web/copy/ui.ts').split(/^\s*notes:\s*\{/m)[1] ?? '';
 
     expect(blok).toMatch(/\bloadingMore:/);
     expect(blok).toMatch(/\brefreshing:/);
@@ -120,7 +120,7 @@ describe('de gegenereerde lijstpagina (resource-generator/AC-5)', () => {
   });
 });
 
-describe('spec en route wijzen naar het voorbeeld (resource-generator/AC-7)', () => {
+describe('spec and route point to the example (resource-generator/AC-7)', () => {
   // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2,
   // K5); the section is "Copy the shape of". AC text holds: that heading is the pair of "Kopieer de vorm van" in the
   // shared word table, and the section still names files.ts, .returning() and NOT_FOUND.
@@ -147,7 +147,7 @@ describe('spec en route wijzen naar het voorbeeld (resource-generator/AC-7)', ()
     expect(sectie(skelet, 'Routes and error codes')).toContain('UUID shape');
   });
 
-  test('resource-generator/AC-7: de gegenereerde route noemt src/api/routes/files.ts', () => {
-    expect(inhoud('src/api/routes/notities.ts')).toContain('src/api/routes/files.ts');
+  test('resource-generator/AC-7: the generated route names src/api/routes/files.ts', () => {
+    expect(inhoud('src/api/routes/notes.ts')).toContain('src/api/routes/files.ts');
   });
 });

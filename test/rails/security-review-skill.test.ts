@@ -22,40 +22,40 @@ function frontmatter(text: string): Record<string, string> {
 }
 
 describe('skill security-review: frontmatter', () => {
-  test('wijst de reviewer-agent aan met context fork', () => {
+  test('names the reviewer agent with context fork', () => {
     const meta = frontmatter(skill);
 
     expect([meta['context'], meta['agent']]).toStrictEqual(['fork', 'reviewer']);
   });
 
-  test('de aangewezen agent heeft een bestand in .claude/agents', () => {
+  test('the named agent has a file in .claude/agents', () => {
     const named = frontmatter(skill)['agent'] ?? '';
 
     expect(existsSync(`.claude/agents/${named}.md`)).toBe(true);
   });
 });
 
-describe('skill security-review: controlepunten', () => {
-  test('behoudt de zeven bestaande punten', () => {
+describe('skill security-review: checkpoints', () => {
+  test('keeps the seven existing points', () => {
     for (const nummer of [1, 2, 3, 4, 5, 6, 7]) {
       expect(skill).toMatch(new RegExp(`^${String(nummer)}\\. `, 'm'));
     }
   });
 
   test.each([
-    ['MFA en sessiesterkte (punt 8)', ['MFA_REQUIRED', 'SESSION_FRESH_SECONDS']],
-    ['IDOR (punt 9)', ['IDOR']],
-    ['audit (punt 10)', ['ctx.audit', 'app.audit_account_action']],
-    ['rate limits (punt 11)', ['duur']],
-    ['tokenflows (punt 12)', ['EMAIL_CHANGE_TTL_SECONDS', 'limits.ts']],
-  ])('noemt %s', (_onderwerp, termen) => {
+    ['MFA and session strength (point 8)', ['MFA_REQUIRED', 'SESSION_FRESH_SECONDS']],
+    ['IDOR (point 9)', ['IDOR']],
+    ['audit (point 10)', ['ctx.audit', 'app.audit_account_action']],
+    ['rate limits (point 11)', ['duur']],
+    ['token flows (point 12)', ['EMAIL_CHANGE_TTL_SECONDS', 'limits.ts']],
+  ])('names %s', (_onderwerp, termen) => {
     for (const term of termen) {
       expect(skill).toContain(term);
     }
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
-  test('english-conversion-rulebook/AC-16: one-time staat bij invitation of reset, niet bij de email change', () => {
+  test('english-conversion-rulebook/AC-16: one-time is with invitation or reset, not with the email change', () => {
     const eenmalig = parts.filter((part) => /one-time/i.test(part));
 
     expect(eenmalig.length).toBeGreaterThan(0);
@@ -66,7 +66,7 @@ describe('skill security-review: controlepunten', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
-  test('english-conversion-rulebook/AC-16: de email change is als reusable binnen de TTL benoemd', () => {
+  test('english-conversion-rulebook/AC-16: the email change is named as reusable within the TTL', () => {
     const regel = parts.find((part) => /e-?mail change/i.test(part)) ?? '';
 
     expect(regel).toMatch(/reusable/i);

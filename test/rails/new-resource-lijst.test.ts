@@ -56,7 +56,7 @@ beforeAll(async () => {
 });
 
 describe('contract (lijstpagina/AC-8)', () => {
-  test('de lijst-input is een strict zoek-/sorteerschema uit defineListSearch, geen losse cursor', () => {
+  test('the list input is a strict search/sort schema from defineListSearch, no separate cursor', () => {
     const contract = inhoud('src/shared/contracts/notities.ts');
 
     expect(contract).toContain("from '#core/shared/list-search.ts'");
@@ -67,8 +67,8 @@ describe('contract (lijstpagina/AC-8)', () => {
   });
 });
 
-describe('webroute (lijstpagina/AC-8)', () => {
-  test('validateSearch gebruikt het web-schema; de cursor staat niet in de URL', () => {
+describe('web route (lijstpagina/AC-8)', () => {
+  test('validateSearch uses the web schema; the cursor is not in the URL', () => {
     const route = inhoud('src/web/routes/_app/notities.tsx');
 
     expect(route).toMatch(/validateSearch:\s*notitiesSearch\.web/);
@@ -77,7 +77,7 @@ describe('webroute (lijstpagina/AC-8)', () => {
 });
 
 describe('queries (lijstpagina/AC-8)', () => {
-  test('de zoekopdracht zit in de query key en in de request; cursor alleen via de pagina-param', () => {
+  test('the search is in the query key and in the request; cursor only via the page param', () => {
     const queries = inhoud('src/web/features/notities/queries.ts');
 
     expect(queries).toMatch(/list:\s*\(\s*\w+/);
@@ -88,8 +88,8 @@ describe('queries (lijstpagina/AC-8)', () => {
   });
 });
 
-describe('pagina (lijstpagina/AC-8)', () => {
-  test('gebruikt useListSearch en ListToolbar, niet zelf navigeren of cursor in de URL', () => {
+describe('page (lijstpagina/AC-8)', () => {
+  test('uses useListSearch and ListToolbar, no own navigation or cursor in the URL', () => {
     const pagina = inhoud('src/web/features/notities/notities-page.tsx');
 
     expect(pagina).toContain('useListSearch');
@@ -97,15 +97,15 @@ describe('pagina (lijstpagina/AC-8)', () => {
     expect(pagina).not.toMatch(/cursor/);
   });
 
-  test("ontdubbelt de samengevoegde pagina's op id, eerste voorkomen wint", () => {
+  test('deduplicates the merged pages by id, first occurrence wins', () => {
     const pagina = inhoud('src/web/features/notities/notities-page.tsx');
 
     expect(pagina).toMatch(/uniqueById\(data\.pages\.flatMap/);
   });
 });
 
-describe('teksten (lijstpagina/AC-8)', () => {
-  test('zoeken, sorteren en leeg-met-filters letterlijk uit de spec', () => {
+describe('texts (lijstpagina/AC-8)', () => {
+  test('search, sort and empty-with-filters verbatim from the spec', () => {
     // Only the block of the new resource counts: 'Zoeken' and 'Nieuwste eerst' are already in the block of accounts.
     const tekst = inhoud('src/web/copy/ui.ts').split(/^\s*notities:\s*\{/m)[1] ?? '';
 
@@ -133,7 +133,7 @@ const copyModule = z.object({
 });
 let copyNotities: z.infer<typeof copyModule>['copy']['notities'] | undefined;
 
-describe('gegenereerd contract, echt geladen (lijstpagina/AC-8)', () => {
+describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
   beforeAll(async () => {
     const root = tijdelijk('new-resource-lijst-mod-');
     for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
@@ -164,32 +164,32 @@ describe('gegenereerd contract, echt geladen (lijstpagina/AC-8)', () => {
     rmSync(werkmap, { recursive: true, force: true });
   });
 
-  test('notitiesSearch wordt geexporteerd met een api- en een web-schema', () => {
+  test('notitiesSearch is exported with an api schema and a web schema', () => {
     expect(search).toBeDefined();
   });
 
-  test('api: geldige input wordt geaccepteerd', () => {
-    expect(search?.api.safeParse({ q: ' kaas ', sort: 'oudste' }).success).toBe(true);
+  test('api: valid input is accepted', () => {
+    expect(search?.api.safeParse({ q: ' cheese ', sort: 'oudste' }).success).toBe(true);
     expect(search?.api.safeParse({}).success).toBe(true);
     expect(search?.api.safeParse({ limit: 1 }).success).toBe(true);
   });
 
   test.each([
-    ['onbekende sleutel', { onzin: 'x' }],
-    ['te lange q', { q: 'x'.repeat(101) }],
-    ['ongeldige sort', { sort: 'onzin' }],
-  ])('api: %s wordt geweigerd', (_, invoer) => {
+    ['unknown key', { onzin: 'x' }],
+    ['too long q', { q: 'x'.repeat(101) }],
+    ['invalid sort', { sort: 'nonsense' }],
+  ])('api: %s is refused', (_, invoer) => {
     expect(search?.api.safeParse(invoer).success).toBe(false);
   });
 
-  test('web: ongeldige waarden vallen naar de standaard, zonder fout', () => {
-    const resultaat = search?.web.safeParse({ sort: 'onzin', q: 'x'.repeat(101), onzin: 1 });
+  test('web: invalid values fall back to the default, without an error', () => {
+    const resultaat = search?.web.safeParse({ sort: 'nonsense', q: 'x'.repeat(101), onzin: 1 });
     expect(resultaat?.success).toBe(true);
     expect(resultaat?.data).toStrictEqual({});
   });
 });
 
-describe('gegenereerde spec (fase 1, lijstpagina/AC-8)', () => {
+describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
   let spec = '';
   beforeAll(async () => {
     const root = tijdelijk('new-resource-lijst-spec-');
@@ -208,25 +208,25 @@ describe('gegenereerde spec (fase 1, lijstpagina/AC-8)', () => {
     expect(spec).toContain('`/api/notities?q=&sort=&cursor=`');
   });
 
-  test('cursor gebonden aan de sortering: een vreemde cursor geeft VALIDATION', () => {
-    expect(spec).toMatch(/cursor[^\n]*(sortering|sort)[^\n]*VALIDATION|VALIDATION[^\n]*cursor[^\n]*(sortering|sort)/i);
+  test('cursor bound to the sort: a foreign cursor gives VALIDATION', () => {
+    expect(spec).toMatch(/cursor[^\n]*(sorting|sort)[^\n]*VALIDATION|VALIDATION[^\n]*cursor[^\n]*(sorting|sort)/i);
   });
 
-  test('escapen van %, _ en \\ bij zoeken', () => {
+  test('escaping of %, _ and \\ when searching', () => {
     expect(spec).toContain('`%`');
     expect(spec).toContain('`_`');
     expect(spec).toContain('`\\`');
     expect(spec).toMatch(/escap/i);
   });
 
-  test('noemt ListToolbar en useListSearch bij de componenten', () => {
+  test('names ListToolbar and useListSearch among the components', () => {
     expect(spec).toContain('ListToolbar');
     expect(spec).toContain('useListSearch');
   });
 });
 
-describe('statusregel van de gegenereerde pagina (lijstpagina/AC-8)', () => {
-  test('een aria-live="polite"-regel met laden of het aantal getoonde rijen, zoals de accountpagina', () => {
+describe('status line of the generated page (lijstpagina/AC-8)', () => {
+  test('an aria-live="polite" line with loading or the number of rows shown, like the accounts page', () => {
     const pagina = inhoud('src/web/features/notities/notities-page.tsx');
 
     expect(pagina).toMatch(/aria-live=["{]+polite/);
@@ -235,7 +235,7 @@ describe('statusregel van de gegenereerde pagina (lijstpagina/AC-8)', () => {
     );
   });
 
-  test("copy: 'Bezig met laden…' en '{n} … getoond.' met ' Er zijn er meer.' bij meer pagina's", () => {
+  test("copy: 'Bezig met laden…' and '{n} … getoond.' with ' Er zijn er meer.' when there are more pages", () => {
     expect(copyNotities?.loading).toBe('Bezig met laden…');
     expect(copyNotities?.shown(3, false)).toMatch(/^3 \S+ getoond\.$/);
     expect(copyNotities?.shown(3, true)).toBe(`${copyNotities?.shown(3, false) ?? ''} Er zijn er meer.`);
@@ -261,8 +261,8 @@ function eigenschappen(letterlijk: ts.ObjectLiteralExpression): string[] {
   return letterlijk.properties.map((eigenschap) => eigenschap.name?.getText() ?? '');
 }
 
-describe('vorm van de gegenereerde pagina en queries (lijstpagina/AC-8)', () => {
-  test('uniqueById komt uit core en wordt op de samengevoegde pagina-items aangeroepen', () => {
+describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
+  test('uniqueById comes from core and is called on the merged page items', () => {
     const bron = boom('src/web/features/notities/notities-page.tsx');
     const geimporteerd = vind(bron, ts.isImportDeclaration).some(
       (i) => i.moduleSpecifier.getText().includes('#core/web/lib/list-search.ts') && i.getText().includes('uniqueById'),
@@ -274,7 +274,7 @@ describe('vorm van de gegenereerde pagina en queries (lijstpagina/AC-8)', () => 
     expect(aanroepen.some((c) => c.getText().includes('flatMap'))).toBe(true);
   });
 
-  test('useInfiniteQuery: queryKey, placeholderData, initialPageParam en getNextPageParam', () => {
+  test('useInfiniteQuery: queryKey, placeholderData, initialPageParam and getNextPageParam', () => {
     const bron = boom('src/web/features/notities/queries.ts');
     const aanroep = vind(bron, ts.isCallExpression).find((c) => c.expression.getText() === 'useInfiniteQuery');
     const opties = aanroep?.arguments[0];
@@ -286,7 +286,7 @@ describe('vorm van de gegenereerde pagina en queries (lijstpagina/AC-8)', () => 
     );
   });
 
-  test('de key-factory list() neemt een zoekopdracht als parameter en zet die in de key', () => {
+  test('the key factory list() takes a search as parameter and puts it in the key', () => {
     const bron = boom('src/web/features/notities/queries.ts');
     const keys = vind(bron, ts.isVariableDeclaration).find((d) => d.name.getText() === 'notitiesKeys');
     const letterlijk =
@@ -300,7 +300,7 @@ describe('vorm van de gegenereerde pagina en queries (lijstpagina/AC-8)', () => 
     expect(vind(list.initializer.body, ts.isIdentifier).map((i) => i.text)).toContain(parameter);
   });
 
-  test('de GET-aanroep spreidt de zoekopdracht en stuurt de cursor alleen als paginaparameter mee', () => {
+  test('the GET call spreads the search and sends the cursor only as page parameter', () => {
     const bron = boom('src/web/features/notities/queries.ts');
     const aanroep = vind(bron, ts.isCallExpression).find((c) => c.getText().startsWith("api.call('GET /notities'"));
     const argument = aanroep?.arguments[1];
@@ -312,8 +312,8 @@ describe('vorm van de gegenereerde pagina en queries (lijstpagina/AC-8)', () => 
 
 // List query helpers (lijstpagina/AC-23, lesson #662): the template points to the shared helpers instead of its own
 // escape.
-describe('route en spec verwijzen naar de lijstquery-helpers (lijstpagina/AC-23)', () => {
-  test('de gemaakte route noemt decodeListCursor, containsPattern en list-query.ts', () => {
+describe('route and spec point to the list query helpers (lijstpagina/AC-23)', () => {
+  test('the generated route names decodeListCursor, containsPattern and list-query.ts', () => {
     const route = inhoud('src/api/routes/notities.ts');
 
     expect(route).toContain('decodeListCursor');
@@ -321,7 +321,7 @@ describe('route en spec verwijzen naar de lijstquery-helpers (lijstpagina/AC-23)
     expect(route).toContain('#core/api/route/list-query.ts');
   });
 
-  test('de gemaakte route bevat de oude zin "escape `%`, `_` en `\\` in `q`" niet meer', () => {
+  test('the generated route no longer holds the old sentence "escape `%`, `_` en `\\` in `q`"', () => {
     expect(inhoud('src/api/routes/notities.ts')).not.toContain('escape `%`, `_` en `\\` in `q`');
   });
 

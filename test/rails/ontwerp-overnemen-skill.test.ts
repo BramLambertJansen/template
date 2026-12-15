@@ -35,12 +35,12 @@ function skillMeldingen(text: string): string[] {
   const meta = frontmatter(text);
   const description = meta['description'] ?? '';
   const meldingen: string[] = [];
-  if (meta['name'] !== 'ontwerp-overnemen') meldingen.push('name is niet ontwerp-overnemen');
-  if (description.length < 40) meldingen.push('description korter dan 40 tekens');
+  if (meta['name'] !== 'ontwerp-overnemen') meldingen.push('name is not ontwerp-overnemen');
+  if (description.length < 40) meldingen.push('description shorter than 40 characters');
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English, so the term is "image".
   for (const term of ['HTML', 'URL', 'image'])
-    if (!description.includes(term)) meldingen.push(`description noemt ${term} niet`);
-  if (regels(text) > 200) meldingen.push('meer dan 200 regels');
+    if (!description.includes(term)) meldingen.push(`description does not name ${term}`);
+  if (regels(text) > 200) meldingen.push('more than 200 lines');
   return meldingen;
 }
 
@@ -51,27 +51,27 @@ const GELDIGE_FIXTURE = [
   'description: Translate a design reference (HTML, URL, image or nothing) into theme tokens and a mapping.',
   '---',
   '',
-  '# Ontwerp overnemen',
+  '# Adopt design',
 ].join('\n');
 
-describe('ontwerp-overnemen/AC-1: frontmatter en lengte van de skill', () => {
+describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the AC id joins the name; the check reads "image" now.
-  test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: de skill bestaat en voldoet aan de controlefunctie', () => {
+  test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: the skill exists and meets the check function', () => {
     expect(existsSync(SKILL)).toBe(true);
     expect(skillMeldingen(skill)).toStrictEqual([]);
   });
 
-  test('ontwerp-overnemen/AC-1: de controlefunctie aanvaardt een geldige fixture', () => {
+  test('ontwerp-overnemen/AC-1: the check function accepts a valid fixture', () => {
     expect(skillMeldingen(GELDIGE_FIXTURE)).toStrictEqual([]);
   });
 
-  test('ontwerp-overnemen/AC-1: een fixture zonder name faalt', () => {
+  test('ontwerp-overnemen/AC-1: a fixture without name fails', () => {
     const zonderName = GELDIGE_FIXTURE.replace('name: ontwerp-overnemen\n', '');
-    expect(skillMeldingen(zonderName)).toContain('name is niet ontwerp-overnemen');
+    expect(skillMeldingen(zonderName)).toContain('name is not ontwerp-overnemen');
   });
 
-  test('ontwerp-overnemen/AC-1: een fixture met 201 regels faalt, met 200 niet', () => {
-    const aanvulling = (aantal: number) => Array.from({ length: aantal }, (_, i) => `regel ${String(i)}`);
+  test('ontwerp-overnemen/AC-1: a fixture with 201 lines fails, with 200 it does not', () => {
+    const aanvulling = (aantal: number) => Array.from({ length: aantal }, (_, i) => `line ${String(i)}`);
     const basis = GELDIGE_FIXTURE.split('\n');
     const twee = [...basis, ...aanvulling(200 - basis.length)].join('\n');
     const tweeEen = [...basis, ...aanvulling(201 - basis.length)].join('\n');
@@ -79,21 +79,21 @@ describe('ontwerp-overnemen/AC-1: frontmatter en lengte van de skill', () => {
     expect(regels(twee)).toBe(200);
     expect(skillMeldingen(twee)).toStrictEqual([]);
     expect(regels(tweeEen)).toBe(201);
-    expect(skillMeldingen(tweeEen)).toContain('meer dan 200 regels');
+    expect(skillMeldingen(tweeEen)).toContain('more than 200 lines');
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-16): "image" replaces "afbeelding" in the samples.
-  test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: een te korte description of een zonder image faalt', () => {
+  test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: a too short description or one without image fails', () => {
     const kort = GELDIGE_FIXTURE.replace(/^description: .*$/m, 'description: HTML, URL, image');
     const zonderImage = GELDIGE_FIXTURE.replace('image', 'picture');
 
-    expect(skillMeldingen(kort)).toContain('description korter dan 40 tekens');
-    expect(skillMeldingen(zonderImage)).toContain('description noemt image niet');
+    expect(skillMeldingen(kort)).toContain('description shorter than 40 characters');
+    expect(skillMeldingen(zonderImage)).toContain('description does not name image');
   });
 });
 
-describe('ontwerp-overnemen/AC-5: mappingsjabloon en paden', () => {
-  test('ontwerp-overnemen/AC-5: het sjabloon heeft de zes koppen in volgorde', () => {
+describe('ontwerp-overnemen/AC-5: mapping template and paths', () => {
+  test('ontwerp-overnemen/AC-5: the template has the six headings in order', () => {
     const koppen = [...sjabloon.matchAll(/^## .+$/gm)].map((match) => match[0].trim());
 
     // CHANGED (ontwerp-overnemen/AC-5): the template headings are English (spec english-conversion-strings, part Z); was the
@@ -109,7 +109,7 @@ describe('ontwerp-overnemen/AC-5: mappingsjabloon en paden', () => {
   });
 
   // The same rule as check-docs (`pnpm ratchet`), also with files not yet committed: every path in backticks exists.
-  test('ontwerp-overnemen/AC-5: elk pad in backticks in de skill bestaat', () => {
+  test('ontwerp-overnemen/AC-5: every path in backticks in the skill exists', () => {
     const bestanden = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
       encoding: 'utf8',
     })

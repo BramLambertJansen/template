@@ -36,7 +36,7 @@ if (script !== 'lint' && script !== 'test:unit') process.exit(0);
 let owner = false;
 try { fs.mkdirSync(root + '/heavy'); owner = true; }
 catch (error) { if (error.code !== 'EEXIST') throw error; fs.writeFileSync(root + '/overlap', 'yes'); }
-// De eerste zware gate wacht tot de tweede zich meldt (overlap) of tot het ruime venster om is; geen vaste 200 ms.
+// The first heavy gate waits until the second reports (overlap) or until the wide window is over; no fixed 200 ms.
 const start = Date.now();
 const tick = () => {
   if (owner && !fs.existsSync(root + '/overlap') && Date.now() - start < ${String(WINDOW_MS)}) return setTimeout(tick, 20);
@@ -61,21 +61,21 @@ tick();
   }
 }
 
-test('weinig geheugen: lint en tests overlappen niet; alle snelle gates draaien één keer', () => {
+test('low memory: lint and tests do not overlap; all fast gates run once', () => {
   const result = run(1);
   expect(result.status).toBe(0);
   expect(result.overlap).toBe(false);
   expect(result.calls.toSorted()).toStrictEqual(snelleGates().toSorted());
 }, 30_000);
 
-test('voldoende geheugen: de bestaande parallelle zware banen blijven beschikbaar', () => {
+test('enough memory: the existing parallel heavy lanes stay available', () => {
   // Memory and load fixed in the hook, no override: the real decision of weinigGeheugen is tested.
   const result = run(64);
   expect(result.status).toBe(0);
   expect(result.overlap).toBe(true);
 }, 30_000);
 
-test('ook met weinig geheugen blijft een mislukte test rood en draaien de overige controles', () => {
+test('with low memory too a failed test stays red and the other checks run', () => {
   const result = run(1, 'test:unit');
   expect(result.status).toBe(1);
   expect(result.overlap).toBe(false);

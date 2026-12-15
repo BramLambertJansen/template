@@ -38,19 +38,19 @@ const docRegels = (): string[] =>
 /** The origin in parentheses at the end of a line, or undefined. */
 const herkomst = (regel: string): string | undefined => /\(([^()]+)\)\s*$/.exec(regel)?.[1];
 
-describe('leesbudget/AC-8: framework §9 en de instructies volgen ADR 0064 en 0065', () => {
-  test('leesbudget/AC-8 §9 heeft de kop "Documentation and token budget" en R-DOC-regels (english-conversion-rulebook/AC-8)', () => {
+describe('leesbudget/AC-8: framework §9 and the instructions follow ADR 0064 and 0065', () => {
+  test('leesbudget/AC-8 §9 has the heading "Documentation and token budget" and R-DOC rules (english-conversion-rulebook/AC-8)', () => {
     // CHANGED (english-conversion-rulebook/AC-8): the heading of §9 is translated; was '## 9. Documentatie en tokenbudget'
     expect(hoofdstuk('9').split('\n')[0]).toBe('## 9. Documentation and token budget');
     expect(docRegels().length).toBeGreaterThan(0);
   });
 
-  test('leesbudget/AC-8 elke R-DOC-regel in §9 eindigt met een herkomst tussen haakjes', () => {
+  test('leesbudget/AC-8 every R-DOC rule in §9 ends with an origin in parentheses', () => {
     const zonder = docRegels().filter((r) => herkomst(r) === undefined);
     expect(zonder).toStrictEqual([]);
   });
 
-  test('leesbudget/AC-8 R-WERK-07 staat in §8 en noemt geen grens van 10 KB meer', () => {
+  test('leesbudget/AC-8 R-WORK-07 is in §8 and no longer names a limit of 10 KB', () => {
     // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const id = ruleId('R-WERK-07');
     const r = rRegel(id);
@@ -59,7 +59,7 @@ describe('leesbudget/AC-8: framework §9 en de instructies volgen ADR 0064 en 00
   });
 
   // R-DOC-03: `.claude/rules/*` holds rules literally. check-docs rule 10 only tests that the R-id exists.
-  test('leesbudget/AC-8 elke R-regel in .claude/rules/* staat letterlijk als regel in het regelboek', () => {
+  test('leesbudget/AC-8 every R rule in .claude/rules/* stands literally as a line in the rulebook', () => {
     const boek = new Set(lees('docs/framework.md').split('\n'));
     const afwijkend = readdirSync(path.join(root, '.claude/rules'))
       .filter((f) => f.endsWith('.md'))

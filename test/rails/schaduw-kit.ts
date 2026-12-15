@@ -40,16 +40,16 @@ export interface SchaduwModule {
 export async function laad(): Promise<SchaduwModule> {
   expect(
     existsSync(SCHADUW_MODULE),
-    'scripts/kit/schaduw.mjs bestaat niet: de developer bouwt het (spec schaduwmodus)',
+    'scripts/kit/schaduw.mjs does not exist: the developer builds it (spec schaduwmodus)',
   ).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(SCHADUW_MODULE).href),
-    'dynamische import; de vorm staat in SchaduwModule',
+    'dynamic import; the shape is in SchaduwModule',
   );
   for (const naam of ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen'])
-    expect(typeof mod[naam], `schaduw.mjs exporteert ${naam} niet`).toBe('function');
-  expect(mod['ALTIJD_HARD'], 'schaduw.mjs exporteert ALTIJD_HARD niet').toBeDefined();
-  return unsafeCast<SchaduwModule>(mod, 'vorm gecontroleerd hierboven');
+    expect(typeof mod[naam], `schaduw.mjs does not export ${naam}`).toBe('function');
+  expect(mod['ALTIJD_HARD'], 'schaduw.mjs does not export ALTIJD_HARD').toBeDefined();
+  return unsafeCast<SchaduwModule>(mod, 'shape checked above');
 }
 
 /** Key and message together, for toContain assertions that do not pin what is key and what is message. */
@@ -62,9 +62,9 @@ export function tekst(violations: readonly Violation[]): string {
 export type Regel = Record<string, unknown>;
 
 export const DREMPEL = {
-  hard: 'geen treffers',
-  aanpassen: 'minder dan 5 treffers',
-  verwijderen: 'meer dan 20 treffers',
+  hard: 'no hits',
+  aanpassen: 'fewer than 5 hits',
+  verwijderen: 'more than 20 hits',
 };
 
 /** A valid register row; `extra` overrides fields. */
@@ -160,7 +160,7 @@ function schrijfRegister(dir: string, register: Regel[] | string | null): void {
 export function maakRepo(opzet: Opzet = {}): string {
   const { gates = GATES_TEMPLATE, register = [], datum = '2026-11-05T12:00:00Z', zonderOrigin = false } = opzet;
   const basis = opzet.basis === undefined ? register : opzet.basis;
-  const dir = mkdtempSync(path.join(tmpdir(), 'schaduw-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'shadow-'));
   dirs.push(dir);
   const bestanden: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
@@ -190,7 +190,7 @@ export function maakRepo(opzet: Opzet = {}): string {
   schrijfRegister(dir, basis);
   git(dir, undefined, 'init', '-q');
   git(dir, '2026-10-01T12:00:00Z', 'add', '-A');
-  git(dir, '2026-10-01T12:00:00Z', 'commit', '-qm', 'basis');
+  git(dir, '2026-10-01T12:00:00Z', 'commit', '-qm', 'base');
   if (!zonderOrigin) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   schrijfRegister(dir, register);
   git(dir, datum, 'add', '-A');

@@ -20,10 +20,10 @@ function stap8(tekst: string): string {
   return einde === -1 ? rest : rest.slice(0, einde + 1);
 }
 
-describe('leerlus-herzien/AC-6 signaal en vorm', () => {
+describe('leerlus-herzien/AC-6 signal and form', () => {
   const stap = stap8(skill);
 
-  test('leerlus-herzien/AC-6: stap 8 noemt ADR 0081, de plek en de drie delen van de onderbouwing', () => {
+  test('leerlus-herzien/AC-6: step 8 names ADR 0081, the place and the three parts of the rationale', () => {
     expect(stap).not.toBe('');
     expect(stap).toContain('ADR 0081');
     expect(stap).toContain(PLEK);
@@ -31,7 +31,7 @@ describe('leerlus-herzien/AC-6 signaal en vorm', () => {
     for (const deel of ['Metrics:', 'Takeover:', 'Fallback:']) expect(stap).toContain(deel);
   });
 
-  test('leerlus-herzien/AC-6: in het CLI-blok volgt ### Rationale direct op ### Proposed place', () => {
+  test('leerlus-herzien/AC-6: in the CLI block ### Rationale directly follows ### Proposed place', () => {
     const koppen = [...stap.matchAll(/^\s*### (.+?)\s*$/gm)].map((m) => m[1] ?? '');
     // CHANGED (leerlus-herzien/AC-6): the CLI headings are English (part Z); was 'Voorstel voor de plek' and 'Onderbouwing'.
     const plek = koppen.indexOf('Proposed place');
@@ -41,7 +41,7 @@ describe('leerlus-herzien/AC-6 signaal en vorm', () => {
     expect(regelNaPlek).toContain(PLEK);
   });
 
-  test('leerlus-herzien/AC-6: de regelvorm bewijs meting: staat in stap 8 en in het PR-sjabloon', () => {
+  test('leerlus-herzien/AC-6: the line form evidence metrics: is in step 8 and in the PR template', () => {
     // CHANGED (leerlus-herzien/AC-6): the line form is English (part Z); was `trede ${PLEK}; bewijs meting: <voor> → <na> (<bron>)`.
     const regelvorm = `step ${PLEK}; evidence metrics: <before> → <after> (<source>)`;
     expect(stap).toContain(`evidence metrics: <before> → <after> (<source>)`);

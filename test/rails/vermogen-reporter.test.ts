@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const VITEST = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 const REPORTER = path.join(ROOT, 'test', 'setup', 'skip-reporter.ts');
-const REDEN = '✗ kooi: fixture start niet';
+const REDEN = '✗ kooi: fixture does not start';
 const CI_NAMEN = ['CI', 'GITHUB_ACTIONS'];
 
 let map = '';
@@ -38,10 +38,10 @@ beforeAll(() => {
   map = mkdtempSync(path.join(tmpdir(), 'vermogen-reporter-'));
   writeFileSync(path.join(map, 'unit.config.mjs'), config('unit'));
   writeFileSync(path.join(map, 'int.config.mjs'), config('int'));
-  writeFileSync(path.join(map, 'schoon.test.ts'), "test('draait gewoon', () => { expect(1).toBe(1); });\n");
+  writeFileSync(path.join(map, 'schoon.test.ts'), "test('just runs', () => { expect(1).toBe(1); });\n");
   writeFileSync(
     path.join(map, 'skip.test.ts'),
-    "test.skip('slaat over', () => {});\ntest.todo('nog te doen');\ntest('draait ook', () => { expect(1).toBe(1); });\n",
+    "test.skip('skips', () => {});\ntest.todo('still to do');\ntest('runs too', () => { expect(1).toBe(1); });\n",
   );
 });
 
@@ -65,8 +65,8 @@ const regels = (uit: string, begin: string) =>
     .map((r) => r.trim())
     .filter((r) => r.startsWith(begin));
 
-describe('reporter lokaal (AC-5, AC-6)', () => {
-  test('AC-6: zonder CI-kenmerk: exitcode 0 en precies één ⚠-regel met het aantal en de reden', () => {
+describe('reporter locally (AC-5, AC-6)', () => {
+  test('AC-6: without a CI marker: exit code 0 and exactly one ⚠ line with the count and the reason', () => {
     const { code, uit } = draai('skip.test.ts', {});
 
     expect(code, uit).toBe(0);
@@ -76,7 +76,7 @@ describe('reporter lokaal (AC-5, AC-6)', () => {
     expect(uit).not.toContain('✗ overgeslagen in CI');
   });
 
-  test('AC-6: zonder overgeslagen test geen ⚠-regel en exitcode 0', () => {
+  test('AC-6: without a skipped test no ⚠ line and exit code 0', () => {
     const { code, uit } = draai('schoon.test.ts', {});
 
     expect(code, uit).toBe(0);
@@ -90,7 +90,7 @@ describe('reporter lokaal (AC-5, AC-6)', () => {
     ['GITHUB_ACTIONS', ''],
     ['GITHUB_ACTIONS', 'false'],
     ['GITHUB_ACTIONS', '0'],
-  ])('AC-6: %s=%j telt niet als CI: exitcode 0 met ⚠-regel', (naam, waarde) => {
+  ])('AC-6: %s=%j does not count as CI: exit code 0 with a ⚠ line', (naam, waarde) => {
     const { code, uit } = draai('skip.test.ts', { [naam]: waarde });
 
     expect(code, uit).toBe(0);
@@ -104,29 +104,29 @@ describe('reporter in CI (AC-6)', () => {
     ['CI', 'true'],
     ['CI', '1'],
     ['GITHUB_ACTIONS', 'true'],
-  ])('AC-6: %s=%s: exitcode niet 0 en elke overgeslagen en todo-test met de CI-melding', (naam, waarde) => {
+  ])('AC-6: %s=%s: exit code not 0 and every skipped and todo test with the CI message', (naam, waarde) => {
     const { code, uit } = draai('skip.test.ts', { [naam]: waarde });
 
     expect(code, uit).not.toBe(0);
     const meldingen = regels(uit, '✗ overgeslagen in CI: ');
     expect(meldingen).toHaveLength(2);
     expect(meldingen[0]).toMatch(
-      /^✗ overgeslagen in CI: .*skip\.test\.ts > slaat over; in CI slaat geen test over \(ADR 0088\)$/,
+      /^✗ overgeslagen in CI: .*skip\.test\.ts > skips; in CI slaat geen test over \(ADR 0088\)$/,
     );
     expect(meldingen[1]).toMatch(
-      /^✗ overgeslagen in CI: .*skip\.test\.ts > nog te doen; in CI slaat geen test over \(ADR 0088\)$/,
+      /^✗ overgeslagen in CI: .*skip\.test\.ts > still to do; in CI slaat geen test over \(ADR 0088\)$/,
     );
     expect(regels(uit, '⚠ ')).toStrictEqual([]);
   });
 
-  test('AC-6: in CI zonder overgeslagen test is de run groen', () => {
+  test('AC-6: in CI without a skipped test the run is green', () => {
     const { code, uit } = draai('schoon.test.ts', { CI: 'true' });
 
     expect(code, uit).toBe(0);
     expect(regels(uit, '✗ overgeslagen in CI')).toStrictEqual([]);
   });
 
-  test('AC-6: het project int telt niet mee, ook niet in CI', () => {
+  test('AC-6: the project int does not count, not even in CI', () => {
     const { code, uit } = draai('skip.test.ts', { CI: 'true' }, 'int.config.mjs');
 
     expect(code, uit).toBe(0);

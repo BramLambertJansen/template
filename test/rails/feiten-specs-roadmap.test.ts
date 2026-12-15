@@ -15,7 +15,7 @@ const ROADMAPREGEL =
 function spec(namespace: string, acs: number, extra = ''): string {
   const regels = Array.from(
     { length: acs },
-    (_, i) => `- **${namespace}/AC-${String(i + 1)}** — Gegeven iets, dan iets.`,
+    (_, i) => `- **${namespace}/AC-${String(i + 1)}** — Given something, then something.`,
   );
   return [
     '---',
@@ -35,10 +35,10 @@ function spec(namespace: string, acs: number, extra = ''): string {
 }
 
 const bestanden: Record<string, string> = {
-  [PAD_A]: spec('a', 2, 'Hoort bij ST-03 op de roadmap.'),
-  [`${MAP}/b.md`]: spec('b', 1, 'Hoort bij roadmap stuk 3f.'),
-  [`${MAP}/c.md`]: spec('c', 1, 'Noemt geen roadmap-id.'),
-  [`${MAP}/d.md`]: spec('d', 1, 'Was ST-07, al gebouwd.'),
+  [PAD_A]: spec('a', 2, 'Belongs to ST-03 on the roadmap.'),
+  [`${MAP}/b.md`]: spec('b', 1, 'Belongs to roadmap stuk 3f.'),
+  [`${MAP}/c.md`]: spec('c', 1, 'Names no roadmap id.'),
+  [`${MAP}/d.md`]: spec('d', 1, 'Was ST-07, already built.'),
   'test/dekking.test.ts': "test('a/AC-1: x', () => {});\ntest('d/AC-1: x', () => {});\n",
 };
 const namen = ['a.md', 'b.md', 'c.md', 'd.md'];
@@ -52,16 +52,16 @@ function tekst(alle: boolean): string {
   return toText([{ naam: 'specs', inhoud: specsTekst(lezerSecties(lezer, { alle }).specs()) }]);
 }
 
-describe('roadmap/AC-18: feiten specs meldt een roadmap-id bij een niet of deels gebouwde spec', () => {
-  test('roadmap/AC-18: check-roadmap exporteert VERWIJZING en specs() zet de eerste treffer daarvan in het veld roadmap', () => {
+describe('roadmap/AC-18: feiten specs reports a roadmap id for a spec that is not or partly built', () => {
+  test('roadmap/AC-18: check-roadmap exports VERWIJZING and specs() puts its first match in the field roadmap', () => {
     const verwijzing: unknown = Reflect.get(checkRoadmap, 'VERWIJZING');
-    expect(verwijzing, 'check-roadmap.mjs exporteert VERWIJZING').toBeInstanceOf(RegExp);
+    expect(verwijzing, 'check-roadmap.mjs exports VERWIJZING').toBeInstanceOf(RegExp);
     const rijen: unknown = specs(lezer, MAP);
     expect(rijen).toContainEqual(expect.objectContaining({ spec: 'a.md', stand: 'deels', roadmap: 'ST-03' }));
     expect(rijen).toContainEqual(expect.objectContaining({ spec: 'b.md', stand: 'niet', roadmap: 'roadmap stuk 3f' }));
   });
 
-  test('roadmap/AC-18: de tekst toont het roadmap-id achter de spec en één regel met docs/roadmap.md en het akkoordverzoek', () => {
+  test('roadmap/AC-18: the text shows the roadmap id after the spec and one line with docs/roadmap.md and the approval request', () => {
     const uit = tekst(false);
     expect(uit).toContain('- a.md · deels 1/2 · ST-03');
     expect(uit).toContain('- b.md · goedgekeurd · roadmap stuk 3f');
@@ -69,7 +69,7 @@ describe('roadmap/AC-18: feiten specs meldt een roadmap-id bij een niet of deels
     expect(uit.split('\n').filter((regel) => regel === ROADMAPREGEL)).toHaveLength(1);
   });
 
-  test('roadmap/AC-18: een gebouwde spec met roadmap-id krijgt niets (ook met --alle), en zonder open id geen regel', () => {
+  test('roadmap/AC-18: a built spec with a roadmap id gets nothing (also with --alle), and without an open id there is no line', () => {
     expect(tekst(true)).toMatch(/^- d\.md · gebouwd$/m);
     const zonder = { ...lezer, lijst: (map: string) => (map === MAP ? ['c.md', 'd.md'] : []) };
     const uit = toText([{ naam: 'specs', inhoud: specsTekst(lezerSecties(zonder, { alle: true }).specs()) }]);

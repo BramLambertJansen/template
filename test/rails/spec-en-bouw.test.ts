@@ -25,14 +25,14 @@ function zetStatusRegel(root: string, file: string, regel: string): void {
   write(root, file, read(root, file).replace(/^status:.*$/m, regel));
 }
 
-describe('gebouwd-zonder-nummer/AC-13: gebouwd # #<n> zonder SHA in de eigen PR', () => {
-  test('gebouwd-zonder-nummer/AC-13 check-roadmap accepteert gebouwd # #<n> met het roadmapvinkje in dezelfde PR', async () => {
+describe('gebouwd-zonder-nummer/AC-13: gebouwd # #<n> without a SHA in its own PR', () => {
+  test('gebouwd-zonder-nummer/AC-13 check-roadmap accepts gebouwd # #<n> with the roadmap tick in the same PR', async () => {
     const fixture = maakRepo({ specs: [S1], mandaat: [], roadmap: basisRoadmap() });
     write(fixture.root, 'src/web/features/s1.tsx', CODE);
     zetStatusRegel(fixture.root, S1, `status: gebouwd # #${String(PR)}`);
     const [, ...rest] = basisRoadmap();
     write(fixture.root, 'docs/roadmap.md', roadmapTekst([doneItem(S1), ...rest]));
-    commit(fixture.root, 'feat: s1 gebouwd');
+    commit(fixture.root, 'feat: s1 built');
     expect(await roadmapSleutels(fixture.root)).not.toContain(`spec:bewijs:${S1}`);
   });
 });
@@ -47,12 +47,12 @@ function sectie(tekst: string, kop: string): string {
   return rest.slice(0, einde === -1 ? rest.length : einde).join('\n');
 }
 
-describe('gebouwd-zonder-nummer/AC-14: reviewer en PR-sjabloon', () => {
+describe('gebouwd-zonder-nummer/AC-14: reviewer and PR template', () => {
   const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; heading and key word English,
   // with an English absence assertion beside the Dutch one.
-  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 de modus spec-review geldt bij elke spec in de PR', () => {
+  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode applies to every spec in the PR', () => {
     const modus = sectie(reviewer, '## Spec review mode');
     expect(modus).toMatch(/every spec/i);
     expect(modus).not.toMatch(/^Bij een spec met een migratie, route of permissie/m);
@@ -63,11 +63,11 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer en PR-sjabloon', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English.
-  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 de modus spec-review vraagt een oordeel over "critical"', () => {
+  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode asks for a verdict on "critical"', () => {
     expect(sectie(reviewer, '## Spec review mode')).toMatch(/critical/i);
   });
 
-  test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opent met "## In plain words", dan "## Spec"', () => {
+  test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opens with "## In plain words", then "## Spec"', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
     const eerste = sjabloon.split('\n').find((regel) => regel.trim() !== '');
     // CHANGED (gebouwd-zonder-nummer/AC-14): the first heading is English (spec english-conversion-strings, part Z); was '## In gewone taal'.

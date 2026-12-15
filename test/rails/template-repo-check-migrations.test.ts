@@ -18,8 +18,8 @@ afterEach(() => {
 const BASIS = '20261009000000_baseline.sql';
 const NOTES = '20261010120000_notes.sql';
 const TUSSEN = '20261009120000_tussen.sql';
-const ECHT = 'main/echt';
-const LOKAAL = 'werk/lokaal';
+const ECHT = 'main/real';
+const LOKAAL = 'work/local';
 
 const inhoud = (naam: string) => `-- ${naam}\ncreate table t_${naam.slice(0, 14)} ();\n`;
 
@@ -60,11 +60,11 @@ function appRepo({ main, werk }: Opzet): { root: string; template: string } {
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'baseline');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  git(root, 'switch', '-q', '-c', 'werk');
+  git(root, 'switch', '-q', '-c', 'work');
   schrijf(root, '.claude/gates.json', JSON.stringify(werk));
   schrijf(root, `db/migrations/${TUSSEN}`, inhoud(TUSSEN));
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'werk: oudere migratie uit de template');
+  git(root, 'commit', '-q', '-m', 'work: older migration from the template');
   // The template: main with the same migration, byte for byte.
   const template = tempDir();
   git(template, 'init', '-q', '-b', 'main');
@@ -110,8 +110,8 @@ const GROEN = '✓ check:migrations';
 const ONTBREEKT = 'template.repository is missing or invalid in origin/main:.claude/gates.json';
 const metTemplate = (repository: string) => ({ template: { repository } });
 
-describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/main:.claude/gates.json', () => {
-  test('template-repo/AC-8: app, oudere toegevoegde migratie, geen lokale template-ref → de URL komt uit origin/main, ook als de werkmap een andere template.repository heeft', () => {
+describe('template-repo/AC-8: check-migrations reads the template URL from origin/main:.claude/gates.json', () => {
+  test('template-repo/AC-8: app, older added migration, no local template ref → the URL comes from origin/main, even when the worktree has another template.repository', () => {
     const { root, template } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(LOKAAL) });
     const uitslag = draaiCli(root, { repo: ECHT, naar: template });
 
@@ -120,7 +120,7 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
     expect(uitslag.status).toBe(0);
   });
 
-  test('template-repo/AC-8: een PR die de sleutel uit de werkmap haalt, verandert de bron niet', () => {
+  test('template-repo/AC-8: a PR that removes the key from the worktree does not change the source', () => {
     const { root, template } = appRepo({ main: metTemplate(ECHT), werk: { paden: {} } });
     const uitslag = draaiCli(root, { repo: ECHT, naar: template });
 
@@ -128,7 +128,7 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
     expect(uitslag.status).toBe(0);
   });
 
-  test('template-repo/AC-8: de werkmap alleen is geen bron: de URL van de werkmap wordt niet gebruikt', () => {
+  test('template-repo/AC-8: the worktree alone is no source: the URL of the worktree is not used', () => {
     // Only the worktree repo is redirected; origin/main points to a repo that does not exist, so the fetch must fail.
     const { root, template } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(LOKAAL) });
     const uitslag = draaiCli(root, { repo: LOKAAL, naar: template });
@@ -138,13 +138,13 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
   });
 
   test.each([
-    { naam: 'zonder template', main: { paden: {} } },
-    { naam: 'met alleen onderhoud', main: { onderhoud: { repository: ECHT } } },
-    { naam: 'met template als tekst', main: { template: ECHT } },
-    { naam: 'met template zonder owner/repo', main: { template: { repository: 'echt' } } },
-    { naam: 'met een extra sleutel in template', main: { template: { repository: ECHT, x: 1 } } },
+    { naam: 'without template', main: { paden: {} } },
+    { naam: 'with only onderhoud', main: { onderhoud: { repository: ECHT } } },
+    { naam: 'with template as text', main: { template: ECHT } },
+    { naam: 'with template without owner/repo', main: { template: { repository: 'real' } } },
+    { naam: 'with an extra key in template', main: { template: { repository: ECHT, x: 1 } } },
   ])(
-    'template-repo/AC-8: origin/main $naam → rood met de melding, ook als de werkmap een geldige sleutel heeft',
+    'template-repo/AC-8: origin/main $naam → red with the message, even when the worktree has a valid key',
     ({ main }) => {
       const { root, template } = appRepo({ main, werk: metTemplate(ECHT) });
       const uitslag = draaiCli(root, { repo: ECHT, naar: template });
@@ -155,13 +155,13 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
     },
   );
 
-  test('template-repo/AC-8: origin/main zonder .claude/gates.json → rood met de melding', () => {
+  test('template-repo/AC-8: origin/main without .claude/gates.json → red with the message', () => {
     const { root, template } = appRepo({ main: {}, werk: metTemplate(ECHT) });
     git(root, 'switch', '-q', 'main');
     git(root, 'rm', '-q', '.claude/gates.json');
-    git(root, 'commit', '-q', '-m', 'gates weg');
+    git(root, 'commit', '-q', '-m', 'gates removed');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    git(root, 'switch', '-q', 'werk');
+    git(root, 'switch', '-q', 'work');
     const uitslag = draaiCli(root, { repo: ECHT, naar: template });
 
     expect(uitslag.stderr).toContain(ONTBREEKT);
@@ -169,10 +169,10 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
   });
 });
 
-describe('template-repo/AC-8: de uitzondering voor de template blijft op onderhoud', () => {
+describe('template-repo/AC-8: the exception for the template stays on onderhoud', () => {
   // A worktree with only `template` (no onderhoud) is an app: an older added migration without a local template ref is
   // then "the template is needed and missing".
-  test('template-repo/AC-8: een app met template maar zonder onderhoud is geen template: templateOntbreekt', () => {
+  test('template-repo/AC-8: an app with template but without onderhoud is no template: templateOntbreekt', () => {
     const { root } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(ECHT) });
     const oordeel = migratieOordeel(root, 'origin/main', 'refs/remotes/template/main');
 
@@ -180,7 +180,7 @@ describe('template-repo/AC-8: de uitzondering voor de template blijft op onderho
     expect(oordeel.fouten.join('\n')).toContain(TUSSEN);
   });
 
-  test('template-repo/AC-8: met onderhoud (de template zelf) is geen template-ref nodig, ook met een template-sleutel', () => {
+  test('template-repo/AC-8: with onderhoud (the template itself) no template ref is needed, also with a template key', () => {
     const gates = { onderhoud: { repository: ECHT }, template: { repository: ECHT } };
     const { root } = appRepo({ main: gates, werk: gates });
     const oordeel = migratieOordeel(root, 'origin/main', 'refs/remotes/template/main');
@@ -188,7 +188,7 @@ describe('template-repo/AC-8: de uitzondering voor de template blijft op onderho
     expect(oordeel.templateOntbreekt).toBe(false);
   });
 
-  test('template-repo/AC-8: de template zelf (onderhoud aanwezig) haalt niets op en leest origin/main:gates.json niet', () => {
+  test('template-repo/AC-8: the template itself (onderhoud present) fetches nothing and does not read origin/main:gates.json', () => {
     // Even without a template key on origin/main: onderhoud in the worktree decides the exception, there is nothing to
     // fetch.
     const gates = { onderhoud: { repository: ECHT } };

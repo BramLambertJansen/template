@@ -15,12 +15,12 @@ async function scripts() {
   return pakket.scripts;
 }
 
-describe('heap van ESLint in package.json', () => {
-  test('lint draait ESLint met een heap van 4096 MB', async () => {
+describe('heap of ESLint in package.json', () => {
+  test('lint runs ESLint with a heap of 4096 MB', async () => {
     expect((await scripts())['lint']).toBe(`${ESLINT} --max-warnings 0`);
   });
 
-  test('lint:prune draait ESLint met dezelfde heap', async () => {
+  test('lint:prune runs ESLint with the same heap', async () => {
     expect((await scripts())['lint:prune']).toBe(`${ESLINT} --prune-suppressions`);
   });
 });

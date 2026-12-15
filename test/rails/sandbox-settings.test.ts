@@ -46,24 +46,24 @@ const trackedDirs = [
   ),
 ];
 
-test('geen *secret*-weigering over de hele repo: die maskeert node_modules', () => {
+test('no *secret* refusal over the whole repo: it masks node_modules', () => {
   expect(deny).not.toContain('Read(./**/*secret*)');
   expect(deny).not.toContain('Read(./*secret*)');
   expect(deny).not.toContain('Read(./.claude/**/*secret*)');
 });
 
-test('elke getrackte map en de root zijn gedekt door een *secret*-weigering', () => {
+test('every tracked directory and the root are covered by a *secret* refusal', () => {
   expect(trackedDirs.length).toBeGreaterThan(5);
   expect(deny).toContain('Read(/*secret*)');
   expect(deny).toContain('Read(./.claude/*secret*)');
   expect(trackedDirs.filter((dir) => !deny.includes(`Read(./${dir}/**/*secret*)`))).toStrictEqual([]);
 });
 
-test('allowRead heropent alleen .env.example (geen inloggegevens, geen hele mappen)', () => {
+test('allowRead reopens only .env.example (no credentials, no whole directories)', () => {
   expect(strings(filesystem['allowRead'])).toStrictEqual(['./.env.example']);
 });
 
-test('de grens blijft: sandbox verplicht, geen ontsnapping, inloggegevens en .env afgeschermd', () => {
+test('the boundary stays: sandbox mandatory, no escape, credentials and .env shielded', () => {
   expect(sandbox['enabled']).toBe(true);
   expect(sandbox['failIfUnavailable']).toBe(true);
   expect(sandbox['allowUnsandboxedCommands']).toBe(false);
@@ -76,7 +76,7 @@ test('de grens blijft: sandbox verplicht, geen ontsnapping, inloggegevens en .en
 // ADR 0083 point 1 (lesson #553): a denyWrite path that does not exist in the main checkout is masked by the sandbox
 // with /dev/null; then git sees a file `.git/commondir` and every git call breaks.
 // CHANGED (ADR 0091 point 4, step 2): the effect storage is gone, so denyWrite is empty.
-test('denyWrite is leeg en bevat geen ./.git/commondir', () => {
+test('denyWrite is empty and holds no ./.git/commondir', () => {
   expect(strings(filesystem['denyWrite'])).toStrictEqual([]);
   expect(strings(filesystem['denyWrite'])).not.toContain('./.git/commondir');
 });

@@ -21,14 +21,14 @@ const OVERSLAAN =
   /\b\w*(?:test|it|describe|Test)(?:\.(?:concurrent|sequential|each\([^)]*\)))*\.(?:skip|todo|skipIf|runIf)\b|\bx(?:it|test|describe)\(|\{\s*skip:\s*true|\b(?:ctx|context|t)\.skip\(/;
 const MOCK = /\bvi\.(?:mock|doMock|stubGlobal)\(|\bvi\.spyOn\((?!console\b)|\bmsw\b|\bnock\(/;
 
-describe('security/AC-14: de securitysuite is echt', () => {
+describe('security/AC-14: the security suite is real', () => {
   const lijst = bestanden(MAP);
 
-  test('de suite bestaat uit testbestanden', () => {
+  test('the suite consists of test files', () => {
     expect(lijst.some((pad) => pad.endsWith('.int.test.ts'))).toBe(true);
   });
 
-  test.each(lijst)('%s: geen skip of todo', (pad) => {
+  test.each(lijst)('%s: no skip or todo', (pad) => {
     expectAbsent(readFileSync(pad, 'utf8'), OVERSLAAN, {
       recognizes: [
         "test.skip('x', () => {})",
@@ -42,11 +42,11 @@ describe('security/AC-14: de securitysuite is echt', () => {
         'ctx.skip()',
         "xit('x', () => {})",
       ],
-      allows: ["test('overslaan als tekst', () => {})", 'const skip = 1;', "test('x', { timeout: 5 }, () => {})"],
+      allows: ["test('skipping as text', () => {})", 'const skip = 1;', "test('x', { timeout: 5 }, () => {})"],
     });
   });
 
-  test.each(lijst)('%s: geen gemockte API of database', (pad) => {
+  test.each(lijst)('%s: no mocked API or database', (pad) => {
     expectAbsent(readFileSync(pad, 'utf8'), MOCK, {
       recognizes: [
         "vi.mock('../../src/core/api/db/index.ts')",

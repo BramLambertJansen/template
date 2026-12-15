@@ -36,24 +36,24 @@ const KOP_SCENARIO = '### Scenario #<nr>';
 // with only Padregel and only the Dutch evidence words (bewijs geen test).
 const GEEN_TEST_BIJ_TEKST = /(?:Skill|Padregel|Path rule|AGENTS\.md)[^`]{0,80}`?(?:bewijs geen test|evidence no test)/;
 const TEKSTEN: [string, string][] = [
-  ['PR-sjabloon', prSjabloon],
-  ['stap 8 van opleveren', stap],
+  ['PR template', prSjabloon],
+  ['step 8 of opleveren', stap],
 ];
 
-describe('gedragsbaseline/AC-7 regelvormen en scenarioblok in sjabloon en skill', () => {
-  test.each(TEKSTEN)('gedragsbaseline/AC-7: %s noemt beide regelvormen en de scenariokop', (...[, tekst]) => {
+describe('gedragsbaseline/AC-7 line forms and scenario block in template and skill', () => {
+  test.each(TEKSTEN)('gedragsbaseline/AC-7: %s names both line forms and the scenario heading', (...[, tekst]) => {
     expect(tekst).not.toBe('');
     expect(tekst).toContain(REGEL_BASELINE);
     expect(tekst).toContain(REGEL_GEEN);
     expect(tekst).toContain(KOP_SCENARIO);
   });
 
-  test('gedragsbaseline/AC-7: stap 8 verwijst naar het recept', () => {
+  test('gedragsbaseline/AC-7: step 8 refers to the recipe', () => {
     expect(stap).toContain('docs/operations/gedragsbaseline.md');
   });
 
   test.each(TEKSTEN)(
-    'gedragsbaseline/AC-7: %s heeft geen "geen test" meer bij Skill, Padregel of AGENTS.md',
+    'gedragsbaseline/AC-7: %s no longer has "no test" for Skill, Path rule or AGENTS.md',
     (...[, tekst]) => {
       expect(tekst).not.toBe('');
       expectAbsent(tekst, GEEN_TEST_BIJ_TEKST, {
@@ -78,7 +78,7 @@ describe('gedragsbaseline/AC-7 regelvormen en scenarioblok in sjabloon en skill'
     },
   );
 
-  test('gedragsbaseline/AC-7: de regel met bewijs <testpad> noemt alleen Type, Check en Gouden pad of generator', () => {
+  test('gedragsbaseline/AC-7: the line with evidence <test path> names only Type, Check and Golden path or generator', () => {
     // CHANGED (gedragsbaseline/AC-7): the line form is English (part Z); was 'bewijs <testpad>', /trede (<[^>]+>)/ and
     // '<Type|Check|Gouden pad of generator>'.
     const regels = (tekst: string) => tekst.split('\n').filter((regel) => regel.includes('evidence <test path>'));
@@ -88,8 +88,8 @@ describe('gedragsbaseline/AC-7 regelvormen en scenarioblok in sjabloon en skill'
   });
 });
 
-describe('gedragsbaseline/AC-7 recept en regelboek', () => {
-  test('gedragsbaseline/AC-7: het recept bevat de opdrachttekst met <<< en >>>', () => {
+describe('gedragsbaseline/AC-7 recipe and rulebook', () => {
+  test('gedragsbaseline/AC-7: the recipe holds the prompt text with <<< and >>>', () => {
     expect(recept).not.toBe('');
     const regels = recept.split('\n').map((regel) => regel.trim());
     const open = regels.indexOf('<<<');
@@ -100,7 +100,7 @@ describe('gedragsbaseline/AC-7 recept en regelboek', () => {
     expect(recept).toContain('Opdracht: <Prompt uit het scenario>');
   });
 
-  test('gedragsbaseline/AC-7: R-WERK-13 noemt baseline: en 0107', () => {
+  test('gedragsbaseline/AC-7: R-WORK-13 names baseline: and 0107', () => {
     // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const regel = framework.split('\n').find((r) => r.startsWith(`- **${ruleId('R-WERK-13')}**`)) ?? '';
     expect(regel).not.toBe('');

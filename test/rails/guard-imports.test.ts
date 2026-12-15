@@ -8,8 +8,8 @@ import { guardEntries, guardImportViolations } from '../../scripts/kit/guard-imp
 const fixtures = path.join(import.meta.dirname, 'fixtures/guard-imports');
 const vlag = path.join(import.meta.dirname, 'fixtures/guard-imports-vlag');
 
-describe('ingangen', () => {
-  test('komen uit de run-stappen van guard.yml en uit beide hookmappen', () => {
+describe('entry points', () => {
+  test('come from the run steps of guard.yml and from both hook directories', () => {
     expect(guardEntries(fixtures)).toEqual([
       '.claude/hooks/stub.mjs',
       'rails/hooks/haak.mjs',
@@ -18,12 +18,12 @@ describe('ingangen', () => {
     ]);
   });
 
-  test('een node-aanroep in een vorm die de check niet kent, faalt dicht', () => {
+  test('a node call in a form the check does not know fails closed', () => {
     expect(() => guardEntries(vlag)).toThrow(/unknown node call.*--no-warnings/);
   });
 });
 
-describe('overtredingen in de fixtures', async () => {
+describe('violations in the fixtures', async () => {
   const violations = await guardImportViolations(fixtures);
   const byFrom = (from: string) => violations.filter((violation) => violation.from === from);
 
@@ -40,7 +40,7 @@ describe('overtredingen in de fixtures', async () => {
     expect(byFrom(from)).toContainEqual({ from, to, reason });
   });
 
-  test('builtins, relatieve imports (een guard-script ook naar rails/hooks/lib) en onbereikbare bestanden tellen niet', () => {
+  test('builtins, relative imports (a guard script also to rails/hooks/lib) and unreachable files do not count', () => {
     const files = new Set(violations.map((violation) => violation.from));
     for (const file of [
       'scripts/kit/schoon.mjs',
@@ -55,8 +55,8 @@ describe('overtredingen in de fixtures', async () => {
   });
 });
 
-describe('deze repo', () => {
-  test('heeft guard-jobs en hooks als ingang', () => {
+describe('this repo', () => {
+  test('has guard jobs and hooks as entry points', () => {
     const entries = guardEntries(process.cwd());
     // CHANGED (templateregime AC-7, ADR 0089 point 5): the jobs `document-status` and `diff-guard` are gone, so their
     // scripts are no longer an entry point.
@@ -67,7 +67,7 @@ describe('deze repo', () => {
     expect(entries).toContain('.claude/hooks/laden.mjs');
   });
 
-  test('alles wat guard en hooks laden, gebruikt alleen Node-builtins en eigen bestanden', async () => {
+  test('everything guard and hooks load uses only Node builtins and own files', async () => {
     expect(await guardImportViolations(process.cwd())).toEqual([]);
   });
 });

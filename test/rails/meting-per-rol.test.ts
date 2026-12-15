@@ -14,7 +14,7 @@ type Regel = { e: string; a?: string; id?: string; tool?: string; k?: string; tc
 
 // Without a default role: a line without `a` is an old metrics line (role unknown).
 function map(bestanden: Record<string, (Regel | string)[]>): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'meting-per-rol-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'metrics-per-role-'));
   for (const [naam, regels] of Object.entries(bestanden))
     writeFileSync(
       path.join(dir, `${naam}.jsonl`),
@@ -28,7 +28,7 @@ function map(bestanden: Record<string, (Regel | string)[]>): string {
 }
 
 const ghLeeg = (() => {
-  const file = path.join(mkdtempSync(path.join(tmpdir(), 'meting-per-rol-gh-')), 'gh');
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-per-role-gh-')), 'gh');
   writeFileSync(file, '#!/usr/bin/env node\nprocess.stdout.write("[]");\n');
   chmodSync(file, 0o755);
   return file;
@@ -73,19 +73,19 @@ const zonderIets: Regel[] = [
   { e: 'PostToolUse', a: 'hoofdsessie', id: 'x', tool: 'Bash', k: 'pnpm lint' },
 ];
 
-test('agents-leveren/AC-2: weigeringenPerRol per sessie en per branch, met onbekend voor een regel zonder a', () => {
+test('agents-leveren/AC-2: weigeringenPerRol per session and per branch, with onbekend for a line without a', () => {
   const data: unknown = JSON.parse(meting(map({ sessie: weigeringenAc2 }), '--json'));
   const verwacht = { reviewer: 2, hoofdsessie: 1, onbekend: 1 };
   expect(veld(data, 'sessies', 'sessie', 'weigeringenPerRol')).toEqual(verwacht);
   expect(veld(data, 'sessies', 'sessie', 'branches', BRANCH, 'weigeringenPerRol')).toEqual(verwacht);
 });
 
-test('agents-leveren/AC-2: de tekstregel per rol, aflopend op aantal en daarna op naam', () => {
+test('agents-leveren/AC-2: the text line per role, descending by count and then by name', () => {
   const uit = meting(map({ sessie: weigeringenAc2 }));
   expect(uit).toContain('  weigeringen per rol: reviewer 2, hoofdsessie 1, onbekend 1\n');
 });
 
-test('agents-leveren/AC-2: zonder weigeringen ontbreekt de regel en is de waarde {}', () => {
+test('agents-leveren/AC-2: without refusals the line is missing and the value is {}', () => {
   const dir = map({ sessie: zonderIets });
   expect(meting(dir)).not.toContain('weigeringen per rol');
   const data: unknown = JSON.parse(meting(dir, '--json'));
@@ -93,7 +93,7 @@ test('agents-leveren/AC-2: zonder weigeringen ontbreekt de regel en is de waarde
   expect(veld(data, 'sessies', 'sessie', 'branches', BRANCH, 'weigeringenPerRol')).toEqual({});
 });
 
-test('agents-leveren/AC-3: subagentsPerRol per sessie en per branch; een PreToolUse is geen run', () => {
+test('agents-leveren/AC-3: subagentsPerRol per session and per branch; a PreToolUse is no run', () => {
   const data: unknown = JSON.parse(meting(map({ sessie: runsAc3 }), '--json'));
   const verwacht = {
     reviewer: { runs: 3, toolcalls: 48, zonderTelling: 1 },
@@ -103,21 +103,21 @@ test('agents-leveren/AC-3: subagentsPerRol per sessie en per branch; een PreTool
   expect(veld(data, 'sessies', 'sessie', 'branches', BRANCH, 'subagentsPerRol')).toEqual(verwacht);
 });
 
-test('agents-leveren/AC-3: de tekstregel met runs, toolcalls en zonder telling', () => {
+test('agents-leveren/AC-3: the text line with runs, toolcalls and without a count', () => {
   const uit = meting(map({ sessie: runsAc3 }));
   expect(uit).toContain(
     '  subagents: reviewer 3 runs, 48 toolcalls (1 without a count); developer 1 runs, 30 toolcalls\n',
   );
 });
 
-test('agents-leveren/AC-3: zonder runs ontbreekt de regel en is de waarde {}', () => {
+test('agents-leveren/AC-3: without runs the line is missing and the value is {}', () => {
   const dir = map({ sessie: zonderIets });
   expect(meting(dir)).not.toContain('subagents:');
   const data: unknown = JSON.parse(meting(dir, '--json'));
   expect(veld(data, 'sessies', 'sessie', 'subagentsPerRol')).toEqual({});
 });
 
-test('agents-leveren/AC-3: een run zonder subagenttype telt als onbekend; een ongeldige tc als zonder telling', () => {
+test('agents-leveren/AC-3: a run without a subagent type counts as onbekend; an invalid tc as without a count', () => {
   const dir = map({
     sessie: [
       { e: 'PostToolUse', a: 'hoofdsessie', id: 'o1', tool: 'Task', k: 'agent', tc: 4 },
@@ -134,7 +134,7 @@ test('agents-leveren/AC-3: een run zonder subagenttype telt als onbekend; een on
   });
 });
 
-test('agents-leveren/AC-4: --pr-tabel heeft na Weigeringen (bovengrens) de rijen per rol', () => {
+test('agents-leveren/AC-4: --pr-tabel has the rows per role after Weigeringen (bovengrens)', () => {
   const dir = map({ sessie: [...weigeringenAc2, ...runsAc3] });
   const lijnen = meting(dir, '--pr-tabel', '--branch', BRANCH).split('\n');
   const i = lijnen.findIndex((l) => l.startsWith('| Weigeringen (bovengrens) |'));
@@ -145,7 +145,7 @@ test('agents-leveren/AC-4: --pr-tabel heeft na Weigeringen (bovengrens) de rijen
   ]);
 });
 
-test('agents-leveren/AC-4: --pr-tabel --json heeft weigeringenPerRol en subagentsPerRol onder prTabel, over sessies', () => {
+test('agents-leveren/AC-4: --pr-tabel --json has weigeringenPerRol and subagentsPerRol under prTabel, across sessions', () => {
   const dir = map({ een: weigeringenAc2, twee: runsAc3 });
   const data: unknown = JSON.parse(meting(dir, '--pr-tabel', '--json', '--branch', BRANCH));
   expect(veld(data, 'prTabel', 'weigeringenPerRol')).toEqual({ reviewer: 2, hoofdsessie: 1, onbekend: 1 });
@@ -155,7 +155,7 @@ test('agents-leveren/AC-4: --pr-tabel --json heeft weigeringenPerRol en subagent
   });
 });
 
-test('agents-leveren/AC-4: zonder weigeringen of runs is de waarde van beide rijen 0 en in JSON {}', () => {
+test('agents-leveren/AC-4: without refusals or runs the value of both rows is 0 and in JSON {}', () => {
   const dir = map({ sessie: zonderIets });
   const uit = meting(dir, '--pr-tabel', '--branch', BRANCH);
   expect(uit).toContain('| Weigeringen per rol | 0 |\n');
@@ -165,7 +165,7 @@ test('agents-leveren/AC-4: zonder weigeringen of runs is de waarde van beide rij
   expect(veld(data, 'prTabel', 'subagentsPerRol')).toEqual({});
 });
 
-test('agents-leveren/AC-2 en AC-3: --help noemt beide teldefinities letterlijk', () => {
+test('agents-leveren/AC-2 and AC-3: --help names both count definitions literally', () => {
   const uit = meting(map({}), '--help');
   expect(uit).toContain(
     'weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.',

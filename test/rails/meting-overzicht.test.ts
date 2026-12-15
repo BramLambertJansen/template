@@ -12,7 +12,7 @@ const root = process.cwd();
 type Regel = { t?: string; m?: string; e: string; s?: string; b?: string; k?: string; id?: string; tool?: string };
 
 function map(bestanden: Record<string, (Regel | string)[]>): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'meting-overzicht-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'metrics-overview-'));
   for (const [naam, regels] of Object.entries(bestanden))
     writeFileSync(
       path.join(dir, `${naam}.jsonl`),
@@ -29,7 +29,7 @@ function map(bestanden: Record<string, (Regel | string)[]>): string {
 
 // Fake gh (node script): `uit` is the stdout, `exit` the exit code, `slaap` makes it hang (timeout).
 function gh(gedrag: { uit?: string; exit?: number; slaap?: boolean }): string {
-  const file = path.join(mkdtempSync(path.join(tmpdir(), 'meting-gh-')), 'gh');
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'gh');
   const body =
     gedrag.slaap === true
       ? 'setTimeout(() => {}, 60000);'
@@ -93,10 +93,10 @@ const sessieA: (Regel | string)[] = [
   s('main', 'PostToolUse', { id: 't5', tool: 'Bash', k: 'git push' }),
   s('main', 'Stop'),
   s('main', 'Stop'),
-  'dit is geen json',
+  'this is not json',
 ];
 
-test('per sessie: prompts, weigeringen, beurten, eigenaarberichten en ci-rondes', () => {
+test('per session: prompts, weigeringen, beurten, eigenaarberichten and ci-rondes', () => {
   const dir = map({ a: sessieA });
 
   const uit = json(dir);
@@ -117,7 +117,7 @@ test('per sessie: prompts, weigeringen, beurten, eigenaarberichten en ci-rondes'
   });
 });
 
-test('per branch binnen de sessie', () => {
+test('per branch within the session', () => {
   const dir = map({
     a: [
       s('x', 'UserPromptSubmit'),
@@ -141,7 +141,7 @@ test('per branch binnen de sessie', () => {
   });
 });
 
-test('eigenaarberichten: eerste bericht is de opdracht, minimum 0', () => {
+test('eigenaarberichten: the first message is the prompt, minimum 0', () => {
   const dir = map({
     leeg: [{ e: 'Stop', s: 'leeg', b: 'm' }],
     een: [{ e: 'UserPromptSubmit', s: 'een', b: 'm' }],
@@ -158,19 +158,19 @@ test('eigenaarberichten: eerste bericht is de opdracht, minimum 0', () => {
   ]);
 });
 
-test('weigering: PreToolUse zonder Post telt, een PermissionDenied telt, met Post niet', () => {
+test('refusal: PreToolUse without Post counts, a PermissionDenied counts, with Post it does not', () => {
   const dir = map({
     a: [
       s('m', 'PreToolUse', { id: 'ok', k: 'a' }),
       s('m', 'PostToolUse', { id: 'ok', k: 'a' }),
-      s('m', 'PreToolUse', { id: 'weg', k: 'b' }),
+      s('m', 'PreToolUse', { id: 'gone', k: 'b' }),
     ],
   });
 
   expect(json(dir)).toMatchObject({ sessies: { a: { weigeringen: 1, weigeringenPerSleutel: { b: 1 } } } });
 });
 
-test('filters --sessie en --branch', () => {
+test('filters --sessie and --branch', () => {
   const dir = map({
     a: [s('x', 'PermissionRequest', { k: 'k1' }), s('y', 'PermissionRequest', { k: 'k2' })],
     b: [{ e: 'PermissionRequest', s: 'b', b: 'x', k: 'k3' }],
@@ -183,7 +183,7 @@ test('filters --sessie en --branch', () => {
   ]);
 });
 
-test('zonder --json: korte tekstvorm met de sessie en de tellingen, geen json', () => {
+test('without --json: short text form with the session and the counts, no json', () => {
   const dir = map({ a: sessieA });
 
   const result = overzicht(dir);
@@ -196,9 +196,9 @@ test('zonder --json: korte tekstvorm met de sessie en de tellingen, geen json', 
   }).toThrow();
 });
 
-test('lege of ontbrekende map: exit 0 en geen sessies', () => {
-  const leeg = mkdtempSync(path.join(tmpdir(), 'meting-leeg-'));
-  const ontbreekt = path.join(leeg, 'bestaat-niet');
+test('empty or missing directory: exit 0 and no sessions', () => {
+  const leeg = mkdtempSync(path.join(tmpdir(), 'metrics-empty-'));
+  const ontbreekt = path.join(leeg, 'does-not-exist');
 
   expect([json(leeg), json(ontbreekt)]).toStrictEqual([{ sessies: {} }, { sessies: {} }]);
 });
@@ -215,7 +215,7 @@ function ciUit(env: Record<string, string>, dir: string): unknown {
   return waarde;
 }
 
-test('ciRondes: gh geslaagd geeft het aantal runs per branch en de som per sessie, pushes blijft lokaal', () => {
+test('ciRondes: a successful gh gives the number of runs per branch and the sum per session, pushes stays local', () => {
   const dir = map({ a: ciRegels });
 
   expect(ciUit({ METING_GH: ghDrie }, dir)).toMatchObject({
@@ -225,18 +225,18 @@ test('ciRondes: gh geslaagd geeft het aantal runs per branch en de som per sessi
   });
 });
 
-test('ciRondes: gh geeft een lege lijst: 0', () => {
+test('ciRondes: gh gives an empty list: 0', () => {
   const dir = map({ a: ciRegels });
 
   expect(ciUit({ METING_GH: gh({ uit: '[]' }) }, dir)).toMatchObject({ sessies: { a: { ciRondes: 0 } } });
 });
 
 test.each([
-  ['niet-nul exit', { METING_GH: gh({ exit: 1 }) }],
-  ['ongeldige json', { METING_GH: gh({ uit: 'geen json' }) }],
-  ['gh niet gevonden', { METING_GH: '/bestaat/niet/gh' }],
+  ['non-zero exit', { METING_GH: gh({ exit: 1 }) }],
+  ['invalid json', { METING_GH: gh({ uit: 'no json' }) }],
+  ['gh not found', { METING_GH: '/bestaat/niet/gh' }],
   ['timeout', { METING_GH: gh({ slaap: true }), METING_GH_TIMEOUT_MS: '300' }],
-])('ciRondes: %s geeft onbekend, ook per sessie; pushes blijft', (_naam, env) => {
+])('ciRondes: %s gives onbekend, also per session; pushes stays', (_naam, env) => {
   const dir = map({ a: ciRegels });
 
   expect(ciUit(env, dir)).toMatchObject({
@@ -244,9 +244,9 @@ test.each([
   });
 });
 
-test('ciRondes: één onbekende branch maakt de sessie onbekend, de andere branch houdt zijn aantal', () => {
+test('ciRondes: one onbekend branch makes the session onbekend, the other branch keeps its count', () => {
   const dir = map({ a: ciRegels });
-  const file = path.join(mkdtempSync(path.join(tmpdir(), 'meting-gh-')), 'gh');
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'gh');
   const body =
     'if (process.argv.includes(\'--branch=y\')) process.exit(1); process.stdout.write(\'[{"databaseId":1,"createdAt":"2026-10-15T10:05:00Z"}]\');';
   writeFileSync(file, `#!/usr/bin/env node\n${body}\n`);
@@ -257,9 +257,9 @@ test('ciRondes: één onbekende branch maakt de sessie onbekend, de andere branc
   });
 });
 
-test('gh krijgt run list --branch=<branch> --json databaseId,createdAt --limit 200', () => {
+test('gh gets run list --branch=<branch> --json databaseId,createdAt --limit 200', () => {
   const dir = map({ a: [s('feat/z', 'Stop')] });
-  const log = path.join(mkdtempSync(path.join(tmpdir(), 'meting-gh-')), 'args.txt');
+  const log = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'args.txt');
   const file = path.join(path.dirname(log), 'gh');
   writeFileSync(
     file,
@@ -272,8 +272,8 @@ test('gh krijgt run list --branch=<branch> --json databaseId,createdAt --limit 2
   expect(readFileSync(log, 'utf8')).toBe('run list --branch=feat/z --json databaseId,createdAt --limit 200');
 });
 
-test('zonder METING_DIR leest het overzicht <cwd>/.git/agent-meting', () => {
-  const repo = mkdtempSync(path.join(tmpdir(), 'meting-repo-'));
+test('without METING_DIR the overview reads <cwd>/.git/agent-meting', () => {
+  const repo = mkdtempSync(path.join(tmpdir(), 'metrics-repo-'));
   mkdirSync(path.join(repo, '.git', 'agent-meting'), { recursive: true });
   writeFileSync(path.join(repo, '.git', 'HEAD'), 'ref: refs/heads/main\n');
   writeFileSync(
@@ -287,13 +287,13 @@ test('zonder METING_DIR leest het overzicht <cwd>/.git/agent-meting', () => {
   expect(JSON.parse(result.stdout)).toMatchObject({ sessies: { a: { prompts: 1 } } });
 });
 
-test('branch die met - begint: onbekend zonder gh-aanroep', () => {
+test('a branch that starts with -: onbekend without a gh call', () => {
   const dir = map({ a: [s('-evil', 'Stop')] });
-  const log = path.join(mkdtempSync(path.join(tmpdir(), 'meting-gh-')), 'aangeroepen');
+  const log = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'called');
   const file = path.join(path.dirname(log), 'gh');
   writeFileSync(
     file,
-    `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(log)}, 'ja');process.stdout.write('[]');\n`,
+    `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(log)}, 'yes');process.stdout.write('[]');\n`,
   );
   chmodSync(file, 0o755);
 
@@ -307,7 +307,7 @@ function ghRuns(createdAt: string[]): string {
   return gh({ uit: JSON.stringify(createdAt.map((c, i) => ({ databaseId: i + 1, createdAt: c }))) });
 }
 
-test('ciRondes: alleen runs binnen het sessievenster (eerste t tot laatste t + 60 minuten)', () => {
+test('ciRondes: only runs within the session window (first t to last t + 60 minutes)', () => {
   const dir = map({
     a: [
       s('x', 'UserPromptSubmit', { t: '2026-10-15T10:00:00.000Z' }),
@@ -328,7 +328,7 @@ test('ciRondes: alleen runs binnen het sessievenster (eerste t tot laatste t + 6
   });
 });
 
-test('ciRondes: runs buiten het venster tellen niet, ook als de lijst verder leeg is', () => {
+test('ciRondes: runs outside the window do not count, also when the list is otherwise empty', () => {
   const dir = map({ a: [s('x', 'Stop', { t: '2026-10-15T10:00:00.000Z' })] });
 
   expect(ciUit({ METING_GH: ghRuns(['2026-10-01T10:00:00Z', '2026-10-20T10:00:00Z']) }, dir)).toMatchObject({
@@ -341,7 +341,7 @@ function eigenSleutels(waarde: unknown): string[] {
 }
 
 test.each(['__proto__', 'constructor'])(
-  'branchnaam %s telt gewoon mee, zonder crash of prototypevervuiling',
+  'branch name %s simply counts, without a crash or prototype pollution',
   (naam) => {
     const dir = map({
       a: [s(naam, 'PermissionRequest', { k: naam }), s(naam, 'PermissionRequest', { k: naam }), s('x', 'Stop')],
@@ -363,7 +363,7 @@ test.each(['__proto__', 'constructor'])(
   },
 );
 
-test('pushes telt alleen k === "git push": git push --dry-run telt niet', () => {
+test('pushes counts only k === "git push": git push --dry-run does not count', () => {
   const dir = map({
     a: [
       s('x', 'PostToolUse', { k: 'git push' }),
@@ -377,14 +377,14 @@ test('pushes telt alleen k === "git push": git push --dry-run telt niet', () => 
   });
 });
 
-test('tekstvorm toont per branch ook de promptsPerSleutel-sleutels', () => {
+test('text form also shows the promptsPerSleutel keys per branch', () => {
   const dir = map({
-    a: [s('feat/een', 'PermissionRequest', { k: 'pnpm lint' }), s('feat/een', 'PermissionRequest', { k: 'pnpm lint' })],
+    a: [s('feat/one', 'PermissionRequest', { k: 'pnpm lint' }), s('feat/one', 'PermissionRequest', { k: 'pnpm lint' })],
   });
 
   const tekst = overzicht(dir).stdout;
 
-  expect(tekst).toContain('feat/een');
+  expect(tekst).toContain('feat/one');
   expect(tekst.split('pnpm lint').length - 1).toBeGreaterThanOrEqual(2);
 });
 
@@ -396,7 +396,7 @@ const modusRegels = (b: string): (Regel | string)[] => [
   s(b, 'PermissionRequest', { k: 'rm' }),
 ];
 
-test('promptsPerModus per sessie: default 2, auto 5, ontbrekend onbekend', () => {
+test('promptsPerModus per session: default 2, auto 5, missing onbekend', () => {
   const dir = map({ a: modusRegels('x') });
 
   expect(json(dir)).toMatchObject({
@@ -404,7 +404,7 @@ test('promptsPerModus per sessie: default 2, auto 5, ontbrekend onbekend', () =>
   });
 });
 
-test('promptsPerModus per branch binnen de sessie', () => {
+test('promptsPerModus per branch within the session', () => {
   const dir = map({ a: [...modusRegels('x'), s('y', 'PermissionRequest', { k: 'git push', m: 'plan' })] });
 
   expect(json(dir)).toMatchObject({
@@ -417,7 +417,7 @@ test('promptsPerModus per branch binnen de sessie', () => {
   });
 });
 
-test('promptsPerModus telt alleen PermissionRequest, geen andere events', () => {
+test('promptsPerModus counts only PermissionRequest, no other events', () => {
   const dir = map({
     a: [s('x', 'PreToolUse', { id: 't1', m: 'auto' }), s('x', 'Stop', { m: 'auto' })],
   });
@@ -427,7 +427,7 @@ test('promptsPerModus telt alleen PermissionRequest, geen andere events', () => 
   expect(veld(sessie, 'promptsPerModus')).toStrictEqual({});
 });
 
-test('tekstvorm noemt de modi met hun aantal', () => {
+test('text form names the modes with their count', () => {
   const dir = map({ a: modusRegels('x') });
 
   const tekst = overzicht(dir).stdout;

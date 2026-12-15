@@ -66,7 +66,7 @@ const MINI = [
   'Datawijzigingen (met grants)',
   'Open vragen',
 ];
-const AC1 = '- **x/AC-1** — Doet iets. Toets: `test/x.test.ts`';
+const AC1 = '- **x/AC-1** — Does something. Toets: `test/x.test.ts`';
 
 type Opties = {
   koppen?: readonly string[];
@@ -78,7 +78,7 @@ type Opties = {
 
 /** A spec with the given headings, each with content (unless `inhoud` says otherwise). */
 function tekst({ koppen = VOL, mini = false, ac = AC1, status = 'voorstel', inhoud = {} }: Opties = {}): string {
-  const kop = (naam: string) => `## ${naam}\n\n${naam === 'Acceptatiecriteria' ? ac : (inhoud[naam] ?? 'Inhoud.')}\n`;
+  const kop = (naam: string) => `## ${naam}\n\n${naam === 'Acceptatiecriteria' ? ac : (inhoud[naam] ?? 'Content.')}\n`;
   return `---\nstatus: ${status}\nnamespace: x\n${mini ? 'sjabloon: mini\n' : ''}---\n\n# X\n\n${koppen.map(kop).join('\n')}`;
 }
 
@@ -94,7 +94,7 @@ function repo(basis: Record<string, string>, head: Record<string, string> = {}):
   });
   git(dir, 'init', '-q');
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', 'basis');
+  git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   schrijf(dir, head);
   git(dir, 'add', '-A');
@@ -129,8 +129,8 @@ function pure(text: string, oud: string | null = null, file = SPEC): string[] {
     .sort();
 }
 
-describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
-  test('spec-koppen/AC-1: een nieuwe spec zonder een kop van het volledige sjabloon is rood, met spec en kop in de melding', async () => {
+describe('spec-koppen: AC-1 a missing heading', { timeout: 60_000 }, () => {
+  test('spec-koppen/AC-1: a new spec without a heading of the full template is red, with spec and heading in the message', async () => {
     const zonder = VOL.filter((kop) => kop !== 'Koppeling');
     const dir = repo({}, { [SPEC]: tekst({ koppen: zonder }) });
     expect(await sleutels(dir)).toEqual([ontbreekt('Koppeling')]);
@@ -140,14 +140,14 @@ describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
     expect(melding).toContain('n/a — reason');
   });
 
-  test('spec-koppen/AC-1: elke ontbrekende kop krijgt een eigen overtreding en een volledige spec is groen', async () => {
+  test('spec-koppen/AC-1: every missing heading gets its own violation and a complete spec is green', async () => {
     const dir = repo({}, { [SPEC]: tekst({ koppen: ['Doel', 'Acceptatiecriteria'] }) });
     const verwacht = VOL.filter((kop) => kop !== 'Doel' && kop !== 'Acceptatiecriteria').map((kop) => ontbreekt(kop));
     expect((await sleutels(dir)).sort()).toEqual(verwacht.sort());
     expect(await sleutels(repo({}, { [SPEC]: tekst() }))).toEqual([]);
   });
 
-  test('spec-koppen/AC-1: een mini-spec wordt getoetst tegen de mini-koppen, een kop alleen van het volledige sjabloon mag ontbreken', async () => {
+  test('spec-koppen/AC-1: a mini spec is checked against the mini headings, a heading only of the full template may be missing', async () => {
     expect(await sleutels(repo({}, { [SPEC]: tekst({ koppen: MINI, mini: true }) }))).toEqual([]);
     const zonderVragen = MINI.filter((kop) => kop !== 'Open vragen');
     const rood = repo({}, { [SPEC]: tekst({ koppen: zonderVragen, mini: true }) });
@@ -158,23 +158,23 @@ describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
     expect(alsVol).toContain(ontbreekt('Randgevallen'));
   });
 
-  test('spec-koppen/AC-1: een kop telt als regel `## <kop>` met eventueel witruimte erachter, hoofdletters en extra tekst tellen niet', () => {
+  test('spec-koppen/AC-1: a heading counts as a line `## <kop>` with optional whitespace after it, capitals and extra text do not count', () => {
     const vol = tekst();
     expect(pure(vol.replace('## Doel\n', '## Doel  \n'))).toEqual([]);
     expect(pure(vol.replace('## Doel\n', '## Doel\t\n'))).toEqual([]);
-    expect(pure(vol.replace('## Doel\n', '## Doel en scope\n'))).toEqual([ontbreekt('Doel')]);
+    expect(pure(vol.replace('## Doel\n', '## Doel and scope\n'))).toEqual([ontbreekt('Doel')]);
     expect(pure(vol.replace('## Doel\n', '## doel\n'))).toEqual([ontbreekt('Doel')]);
     expect(pure(vol.replace('## Doel\n', '### Doel\n'))).toEqual([ontbreekt('Doel')]);
     expect(pure(vol.replace('## Doel\n', '#  Doel\n'))).toEqual([ontbreekt('Doel')]);
   });
 
-  test('spec-koppen/AC-1: de volgorde telt niet en een extra kop mag', () => {
+  test('spec-koppen/AC-1: the order does not count and an extra heading is allowed', () => {
     const omgekeerd = tekst({ koppen: [...VOL].reverse() });
     expect(pure(omgekeerd)).toEqual([]);
-    expect(pure(tekst({ koppen: [...VOL, 'Eigen extra kop'] }))).toEqual([]);
+    expect(pure(tekst({ koppen: [...VOL, 'Own extra heading'] }))).toEqual([]);
   });
 
-  test('spec-koppen/AC-1: een kop met regex-tekens (haakjes) wordt letterlijk vergeleken', () => {
+  test('spec-koppen/AC-1: a heading with regex characters (parentheses) is compared literally', () => {
     const vervangen = tekst().replace('## Datawijzigingen (met grants)\n', '## Datawijzigingen met grants\n');
     expect(pure(vervangen)).toEqual([ontbreekt('Datawijzigingen (met grants)')]);
     expect(pure(tekst().replace('## Datawijzigingen (met grants)\n', '## Datawijzigingen (met grantsX)\n'))).toEqual([
@@ -182,7 +182,7 @@ describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
     ]);
   });
 
-  test('spec-koppen/AC-1: een niet-getrackte nieuwe spec telt pas na git add', async () => {
+  test('spec-koppen/AC-1: an untracked new spec counts only after git add', async () => {
     const dir = repo({});
     schrijf(dir, { [SPEC]: tekst({ koppen: ['Doel'] }) });
     expect(await sleutels(dir)).toEqual([]);
@@ -191,12 +191,12 @@ describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
   });
 });
 
-describe('spec-koppen: AC-2 een lege kop', { timeout: 60_000 }, () => {
+describe('spec-koppen: AC-2 an empty heading', { timeout: 60_000 }, () => {
   const LEEG = [
     '',
     '\n\n   \n',
-    '<!-- iets -->',
-    '<!--\nmeer\nregels\n-->',
+    '<!-- something -->',
+    '<!--\nmore\nlines\n-->',
     '<!-- a -->\n\n<!-- b -->',
     'n.v.t.',
     'n.v.t',
@@ -210,16 +210,16 @@ describe('spec-koppen: AC-2 een lege kop', { timeout: 60_000 }, () => {
     '<!-- c -->\nn.v.t.',
   ];
   const INHOUD = [
-    'n.v.t. — geen database.',
-    'n.v.t. geen UI',
-    '### Subkop\n\nTekst onder een subkop.',
+    'n.v.t. — no database.',
+    'n.v.t. no UI',
+    '### Subheading\n\nText under a subheading.',
     '| a | b |\n|---|---|',
-    '<één zin>',
-    '<!-- c -->\nTekst',
-    'Gewone tekst.',
+    '<one sentence>',
+    '<!-- c -->\nText',
+    'Plain text.',
   ];
 
-  test('spec-koppen/AC-2: een kop zonder inhoud, met alleen commentaar of met kale n.v.t. is rood', () => {
+  test('spec-koppen/AC-2: a heading without content, with only a comment or with a bare n.v.t. is red', () => {
     const fouten = LEEG.filter((body) => {
       const sleutelsNu = pure(tekst({ inhoud: { Koppeling: body } }));
       return sleutelsNu.length !== 1 || sleutelsNu[0] !== leeg('Koppeling');
@@ -227,12 +227,12 @@ describe('spec-koppen: AC-2 een lege kop', { timeout: 60_000 }, () => {
     expect(fouten).toEqual([]);
   });
 
-  test('spec-koppen/AC-2: n.v.t. met reden, een subkop met tekst, een tabelkop of een plaatshouder tellen als inhoud', () => {
+  test('spec-koppen/AC-2: n.v.t. with a reason, a subheading with text, a table header or a placeholder count as content', () => {
     const fouten = INHOUD.filter((body) => pure(tekst({ inhoud: { Koppeling: body } })).length > 0);
     expect(fouten).toEqual([]);
   });
 
-  test('spec-koppen/AC-2: de laatste kop van het bestand zonder inhoud is ook leeg', () => {
+  test('spec-koppen/AC-2: the last heading of the file without content is empty too', () => {
     const vol = tekst({
       koppen: [...VOL.filter((kop) => kop !== 'Open vragen'), 'Open vragen'],
       inhoud: { 'Open vragen': '' },
@@ -241,7 +241,7 @@ describe('spec-koppen: AC-2 een lege kop', { timeout: 60_000 }, () => {
     expect(pure(`${vol.trimEnd()}\n`)).toEqual([leeg('Open vragen')]);
   });
 
-  test('spec-koppen/AC-2: een lege kop in een nieuwe spec geeft via docsKrimp de sleutel kop-leeg met spec en kop in de melding', async () => {
+  test('spec-koppen/AC-2: an empty heading in a new spec gives the key kop-leeg through docsKrimp, with spec and heading in the message', async () => {
     const dir = repo({}, { [SPEC]: tekst({ inhoud: { Testplan: '<!-- later -->' } }) });
     expect(await sleutels(dir)).toEqual([leeg('Testplan')]);
     const melding = (await docsKrimp(dir)).find((violation) => violation.key === leeg('Testplan'))?.message ?? '';
@@ -249,7 +249,7 @@ describe('spec-koppen: AC-2 een lege kop', { timeout: 60_000 }, () => {
     expect(melding).toContain('Testplan');
   });
 
-  test('spec-koppen/AC-2: een ontbrekende en een lege kop in één spec geven beide hun eigen sleutel', () => {
+  test('spec-koppen/AC-2: a missing and an empty heading in one spec each give their own key', () => {
     const zonder = VOL.filter((kop) => kop !== 'Koppeling');
     expect(pure(tekst({ koppen: zonder, inhoud: { 'Buiten scope': 'n.v.t.' } }))).toEqual(
       [ontbreekt('Koppeling'), leeg('Buiten scope')].sort(),
@@ -257,61 +257,64 @@ describe('spec-koppen: AC-2 een lege kop', { timeout: 60_000 }, () => {
   });
 });
 
-describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
+describe('spec-koppen: AC-3 new or changed', { timeout: 60_000 }, () => {
   const ZONDER = VOL.filter((kop) => kop !== 'Koppeling' && kop !== 'Testplan');
-  const OUD = tekst({ koppen: ZONDER, inhoud: { Doel: 'Zie [de uitleg](docs/a.md).' } });
+  const OUD = tekst({ koppen: ZONDER, inhoud: { Doel: 'See [the explanation](docs/a.md).' } });
 
-  test('spec-koppen/AC-3: een bestaande spec die ongewijzigd koppen mist, geeft geen melding', async () => {
+  test('spec-koppen/AC-3: an existing spec that misses headings unchanged gives no message', async () => {
     expect(await sleutels(repo({ [SPEC]: OUD }))).toEqual([]);
     expect(pure(OUD, OUD)).toEqual([]);
   });
 
-  test('spec-koppen/AC-3: een bestaande spec met een gewijzigd eigen AC-item is rood voor elke ontbrekende kop', async () => {
+  test('spec-koppen/AC-3: an existing spec with a changed AC item of its own is red for every missing heading', async () => {
     const nu = tekst({
       koppen: ZONDER,
-      ac: '- **x/AC-1** — Doet iets anders. Toets: `test/x.test.ts`',
-      inhoud: { Doel: 'Zie [de uitleg](docs/a.md).' },
+      ac: '- **x/AC-1** — Does something else. Toets: `test/x.test.ts`',
+      inhoud: { Doel: 'See [the explanation](docs/a.md).' },
     });
     const dir = repo({ [SPEC]: OUD }, { [SPEC]: nu });
     expect((await sleutels(dir)).sort()).toEqual([ontbreekt('Koppeling'), ontbreekt('Testplan')].sort());
     expect(pure(nu, OUD)).toEqual([ontbreekt('Koppeling'), ontbreekt('Testplan')].sort());
   });
 
-  test('spec-koppen/AC-3: een nieuw AC-item in een bestaande spec telt als gewijzigd, een gewijzigd AC-item van een andere namespace niet', () => {
-    const extra = `${AC1}\n- **x/AC-2** — Nieuw. Toets: \`test/x.test.ts\``;
-    expect(pure(tekst({ koppen: ZONDER, ac: extra, inhoud: { Doel: 'Zie [de uitleg](docs/a.md).' } }), OUD)).toEqual(
-      [ontbreekt('Koppeling'), ontbreekt('Testplan')].sort(),
-    );
-    const vreemdOud = tekst({ koppen: ZONDER, ac: `${AC1}\n- **andere/AC-1** — Eerst.` });
-    const vreemdNu = tekst({ koppen: ZONDER, ac: `${AC1}\n- **andere/AC-1** — Daarna anders.` });
+  test('spec-koppen/AC-3: a new AC item in an existing spec counts as changed, a changed AC item of another namespace does not', () => {
+    const extra = `${AC1}\n- **x/AC-2** — New. Toets: \`test/x.test.ts\``;
+    expect(
+      pure(tekst({ koppen: ZONDER, ac: extra, inhoud: { Doel: 'See [the explanation](docs/a.md).' } }), OUD),
+    ).toEqual([ontbreekt('Koppeling'), ontbreekt('Testplan')].sort());
+    const vreemdOud = tekst({ koppen: ZONDER, ac: `${AC1}\n- **andere/AC-1** — First.` });
+    const vreemdNu = tekst({ koppen: ZONDER, ac: `${AC1}\n- **andere/AC-1** — Then different.` });
     expect(pure(vreemdNu, vreemdOud)).toEqual([]);
   });
 
-  test('spec-koppen/AC-3: alleen witruimte of een merkteken in een AC-item is geen wijziging (zoals ac-toets/AC-2)', () => {
-    const basis = tekst({ koppen: ZONDER, ac: '- **x/AC-1** — Doet iets en nog meer. Toets: `test/x.test.ts`' });
+  test('spec-koppen/AC-3: only whitespace or a marker in an AC item is no change (as ac-toets/AC-2)', () => {
+    const basis = tekst({ koppen: ZONDER, ac: '- **x/AC-1** — Does something and more. Toets: `test/x.test.ts`' });
     const herschikt = tekst({
       koppen: ZONDER,
-      ac: '- **x/AC-1** — Doet iets\n  en   nog meer. Toets: `test/x.test.ts` (nieuw)',
+      ac: '- **x/AC-1** — Does something\n  and   more. Toets: `test/x.test.ts` (nieuw)',
     });
     const voorbeeld = tekst({
       koppen: ZONDER,
-      ac: '- **x/AC-1** (vervallen) — Doet iets en nog meer. Toets: `test/x.test.ts`',
+      ac: '- **x/AC-1** (vervallen) — Does something and more. Toets: `test/x.test.ts`',
     });
     expect(pure(herschikt, basis)).toEqual([]);
     expect(pure(voorbeeld, basis)).toEqual([]);
   });
 
-  test('spec-koppen/AC-3: alleen een link, pad of zin buiten de AC-items wijzigen geeft geen melding', async () => {
+  test('spec-koppen/AC-3: changing only a link, path or sentence outside the AC items gives no message', async () => {
     const nu = tekst({
       koppen: ZONDER,
-      inhoud: { Doel: 'Zie [de uitleg](docs/b.md) en `src/nieuw.ts`. Een extra zin.' },
+      inhoud: { Doel: 'See [the explanation](docs/b.md) and `src/nieuw.ts`. An extra sentence.' },
     });
     expect(await sleutels(repo({ [SPEC]: OUD }, { [SPEC]: nu }))).toEqual([]);
     expect(pure(nu, OUD)).toEqual([]);
   });
 
-  test('spec-koppen/AC-3: een gewijzigde verzameling `## `-regels is rood zolang er een kop ontbreekt', async () => {
-    const metTestplan = tekst({ koppen: [...ZONDER, 'Testplan'], inhoud: { Doel: 'Zie [de uitleg](docs/a.md).' } });
+  test('spec-koppen/AC-3: a changed set of `## ` lines is red as long as a heading is missing', async () => {
+    const metTestplan = tekst({
+      koppen: [...ZONDER, 'Testplan'],
+      inhoud: { Doel: 'See [the explanation](docs/a.md).' },
+    });
     const dir = repo({ [SPEC]: OUD }, { [SPEC]: metTestplan });
     expect(await sleutels(dir)).toEqual([ontbreekt('Koppeling')]);
     // Removing a heading changes the set too.
@@ -323,10 +326,10 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
     expect(pure(tekst({ koppen: [...VOL, 'Extra'] }), vol)).toEqual([]);
   });
 
-  test('spec-koppen/AC-3: een alleen hernoemde spec geeft geen melding, een hernoemde met gewijzigd AC wel', async () => {
+  test('spec-koppen/AC-3: a spec that is only renamed gives no message, a renamed one with a changed AC does', async () => {
     const vulling = Array.from(
       { length: 12 },
-      (_, i) => `Regel ${String(i)} met genoeg tekst om als hernoeming te tellen.`,
+      (_, i) => `Line ${String(i)} with enough text to count as a rename.`,
     ).join('\n\n');
     const basis = tekst({ koppen: ZONDER, inhoud: { Doel: vulling } });
     const oud = 'docs/template/specs/oud.md';
@@ -335,20 +338,20 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
     expect(await sleutels(stil)).toEqual([]);
     const gewijzigd = repo({ [oud]: basis });
     git(gewijzigd, 'mv', oud, SPEC);
-    schrijf(gewijzigd, { [SPEC]: basis.replace('Doet iets.', 'Doet iets anders.') });
+    schrijf(gewijzigd, { [SPEC]: basis.replace('Does something.', 'Does something else.') });
     git(gewijzigd, 'add', '-A');
     expect((await sleutels(gewijzigd)).sort()).toEqual([ontbreekt('Koppeling'), ontbreekt('Testplan')].sort());
   });
 
-  test('spec-koppen/AC-3: een hernoemde spec zonder namespace (ids op de oude naam) met een gewijzigd AC-item is rood bij een ontbrekende kop, zonder AC-wijziging niet', async () => {
+  test('spec-koppen/AC-3: a renamed spec without a namespace (ids on the old name) with a changed AC item is red on a missing heading, without an AC change it is not', async () => {
     const oudPad = 'docs/template/specs/oud.md';
     const zonderNs = (doet: string) =>
       tekst({
         koppen: ZONDER,
         ac: `- **oud/AC-1** — ${doet}. Toets: \`test/x.test.ts\``,
-        inhoud: { Doel: 'Zie de uitleg.' },
+        inhoud: { Doel: 'See the explanation.' },
       }).replace('namespace: x\n', '');
-    const [oud, anders] = [zonderNs('Doet iets'), zonderNs('Doet iets anders')];
+    const [oud, anders] = [zonderNs('Does something'), zonderNs('Does something else')];
     const verwacht = [ontbreekt('Koppeling'), ontbreekt('Testplan')].map((sleutel) => sleutel).sort();
     const pureSleutels = (text: string) =>
       specKoppenViolations({ file: SPEC, text, oud, oudFile: oudPad })
@@ -356,11 +359,8 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
         .sort();
     expect(pureSleutels(anders)).toEqual(verwacht);
     expect(pureSleutels(oud)).toEqual([]);
-    const vulling = Array.from(
-      { length: 12 },
-      (_, i) => `Regel ${String(i)} met genoeg tekst om als hernoeming te tellen.`,
-    );
-    const [basis, basisAnders] = [oud, anders].map((t) => t.replace('Zie de uitleg.', vulling.join('\n\n')));
+    const vulling = Array.from({ length: 12 }, (_, i) => `Line ${String(i)} with enough text to count as a rename.`);
+    const [basis, basisAnders] = [oud, anders].map((t) => t.replace('See the explanation.', vulling.join('\n\n')));
     const stil = repo({ [oudPad]: basis ?? '' });
     git(stil, 'mv', oudPad, SPEC);
     expect(await sleutels(stil)).toEqual([]);
@@ -371,14 +371,14 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
     expect((await sleutels(gewijzigd)).sort()).toEqual(verwacht);
   });
 
-  test('spec-koppen/AC-3: een spec met status vervallen geeft nooit een melding, ook niet als nieuw', async () => {
+  test('spec-koppen/AC-3: a spec with status vervallen never gives a message, not even when new', async () => {
     const dir = repo({}, { [SPEC]: tekst({ koppen: ['Doel'], status: 'vervallen' }) });
     expect(await sleutels(dir)).toEqual([]);
     expect(pure(tekst({ koppen: ['Doel'], status: 'vervallen' }))).toEqual([]);
     expect(pure(tekst({ koppen: ['Doel'], status: 'voorstel' })).length).toBeGreaterThan(0);
   });
 
-  test('spec-koppen/AC-3: bestanden buiten SPEC_BESTAND (_template, _mini, archief, andere map) worden niet getoetst', async () => {
+  test('spec-koppen/AC-3: files outside SPEC_BESTAND (_template, _mini, archief, another directory) are not checked', async () => {
     const kaal = tekst({ koppen: ['Doel'] });
     const dir = repo(
       {},
@@ -395,28 +395,28 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
     expect((await sleutels(repo({}, { 'docs/specs/y.md': kaal }))).length).toBeGreaterThan(0);
   });
 
-  test('spec-koppen/AC-3: zonder merge-base met origin/main toetst de regel niets', async () => {
+  test('spec-koppen/AC-3: without a merge-base with origin/main the rule checks nothing', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'spec-koppen-'));
     dirs.push(dir);
     schrijf(dir, { [SPEC]: tekst({ koppen: ['Doel'] }) });
     git(dir, 'init', '-q');
     git(dir, 'add', '-A');
-    git(dir, 'commit', '-qm', 'zonder origin');
+    git(dir, 'commit', '-qm', 'without origin');
     expect(await sleutels(dir)).toEqual([]);
   });
 });
 
-describe('spec-koppen: AC-4 strikt kanaal', { timeout: 60_000 }, () => {
+describe('spec-koppen: AC-4 strict channel', { timeout: 60_000 }, () => {
   const kaal = () => repo({}, { [SPEC]: tekst({ koppen: VOL.filter((kop) => kop !== 'Koppeling') }) });
 
-  test('spec-koppen/AC-4: de overtreding komt uit docsKrimp en niet uit docsViolations (de baseline)', async () => {
+  test('spec-koppen/AC-4: the violation comes from docsKrimp and not from docsViolations (the baseline)', async () => {
     const dir = kaal();
     expect(await sleutels(dir)).toEqual([ontbreekt('Koppeling')]);
     const baseline = (await docsViolations(dir)).map((violation) => violation.key);
     expect(baseline.filter((key) => KOP_SLEUTEL.test(key))).toEqual([]);
   });
 
-  test('spec-koppen/AC-4: pnpm ratchet is rood, ook na ratchet --update, en de baseline krijgt de sleutel niet', () => {
+  test('spec-koppen/AC-4: pnpm ratchet is red, also after ratchet --update, and the baseline does not get the key', () => {
     const dir = kaal();
     const draai = (...args: string[]) =>
       spawnSync(process.execPath, [path.join(root, 'scripts/kit/ratchet.mjs'), ...args], {
@@ -433,7 +433,7 @@ describe('spec-koppen: AC-4 strikt kanaal', { timeout: 60_000 }, () => {
   });
 });
 
-describe('spec-koppen: AC-5 de sjablonen', () => {
+describe('spec-koppen: AC-5 the templates', () => {
   const lees = (pad: string) => readFileSync(path.join(root, pad), 'utf8');
   const koppen = (inhoud: string) => [...inhoud.matchAll(/^## (.+?)\s*$/gm)].map((match) => match[1] ?? '');
   const VOLLE = ['docs/specs/_template.md', 'scripts/kit/templates/spec.md.tmpl'];
@@ -445,7 +445,7 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
   // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the templates carry the English headings since part Y;
   // the set is compared with the English names of KOPPEN_VOL and KOPPEN_MINI (the lists stay Dutch in the code).
   // AC text holds: the reader reads the heading pair of the shared word table, so the headings are still those lists.
-  test('spec-koppen/AC-5: KOPPEN_VOL is als verzameling gelijk aan de koppen van _template.md en spec.md.tmpl', () => {
+  test('spec-koppen/AC-5: KOPPEN_VOL as a set equals the headings of _template.md and spec.md.tmpl', () => {
     for (const pad of VOLLE)
       expect([...new Set(koppen(lees(pad)))].sort(), pad).toEqual(engels([...KOPPEN_VOL]).sort());
     expect([...KOPPEN_VOL].sort()).toEqual([...VOL].sort());
@@ -453,7 +453,7 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
 
   // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): as above, for the mini template. AC text holds: the
   // English heading is the pair of the Dutch one in the shared word table.
-  test('spec-koppen/AC-5: KOPPEN_MINI is als verzameling gelijk aan de koppen van _mini.md', () => {
+  test('spec-koppen/AC-5: KOPPEN_MINI as a set equals the headings of _mini.md', () => {
     expect([...new Set(koppen(lees('docs/specs/_mini.md')))].sort()).toEqual(engels([...KOPPEN_MINI]).sort());
     expect([...KOPPEN_MINI].sort()).toEqual([...MINI].sort());
   });
@@ -513,7 +513,7 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
   // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the red case renames the English heading and compares
   // with the English names, so it is not green merely because the template is English. AC text holds: the check still
   // sees a template that misses a heading.
-  test('spec-koppen/AC-5: de toets ziet een sjabloon dat een kop mist of weglaten voorstelt', () => {
+  test('spec-koppen/AC-5: the test sees a template that misses a heading or proposes leaving one out', () => {
     const kaal = lees('docs/specs/_template.md').replace('## Integration', '## Integration and more');
     expect(kaal).not.toBe(lees('docs/specs/_template.md'));
     expect([...new Set(koppen(kaal))].sort()).not.toEqual(engels([...KOPPEN_VOL]).sort());

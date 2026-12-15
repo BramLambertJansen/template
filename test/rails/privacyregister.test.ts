@@ -25,25 +25,25 @@ function retentionTables(): string[] {
   return [...new Set(files.flatMap((name) => insertedTables(readFileSync(`${MIGRATIONS}/${name}`, 'utf8'))))].sort();
 }
 
-describe('privacy/AC-2: het privacyregister volgt app.retention', () => {
-  test('privacy/AC-2: elke tabel met een rij in app.retention staat in de tabel Bewaartermijnen', () => {
+describe('privacy/AC-2: the privacy register follows app.retention', () => {
+  test('privacy/AC-2: every table with a row in app.retention is in the table Retention periods', () => {
     const register = readFileSync(REGISTER, 'utf8');
     const tables = retentionTables();
     expect(tables.length).toBeGreaterThan(0);
     expect(missingTables(register, tables)).toStrictEqual([]);
   });
 
-  test('privacy/AC-2: de parser vindt rijen over meerdere regels en in meerdere blokken', () => {
+  test('privacy/AC-2: the parser finds rows over several lines and in several blocks', () => {
     const sql = [
       "insert into app.retention values\n  ('app.a', null, null, 'app', 'x'),\n  ('better_auth.\"b\"', 'c', interval '1 day', 'auth', 'y');",
-      "insert into app.retention values ('public.c', null, null, 'app', 'z (met, komma)');",
+      "insert into app.retention values ('public.c', null, null, 'app', 'z (with, comma)');",
     ].join('\n');
     expect(insertedTables(sql)).toStrictEqual(['app.a', 'better_auth."b"', 'public.c']);
   });
 
-  test('privacy/AC-2: een tabel die ontbreekt in het register wordt gevonden', () => {
+  test('privacy/AC-2: a table missing from the register is found', () => {
     const register = '| `app.a` | — | — | app | x |';
     expect(missingTables(register, ['app.a', 'app.b'])).toStrictEqual(['app.b']);
-    expect(missingTables('noemt `app.b` alleen in lopende tekst', ['app.b'])).toStrictEqual(['app.b']);
+    expect(missingTables('names `app.b` only in running text', ['app.b'])).toStrictEqual(['app.b']);
   });
 });

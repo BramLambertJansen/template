@@ -25,11 +25,11 @@ function bestand(f: Fixture, naam: string, regels: Record<string, unknown>[]) {
   writeFileSync(path.join(f.opslag, `${naam}.jsonl`), regels.map((r) => JSON.stringify(r)).join('\n') + '\n');
 }
 
-test('meting-volume AC-1: --pr-tabel crasht niet bij 150.000 events over 150 sessies en telt juist', () => {
+test('meting-volume AC-1: --pr-tabel does not crash on 150.000 events over 150 sessions and counts correctly', () => {
   const f = fixture();
   branch(f, BRANCH);
   for (let i = 0; i < 150; i += 1) {
-    const s = `sessie-${String(i).padStart(3, '0')}`;
+    const s = `session-${String(i).padStart(3, '0')}`;
     const regels = Array.from({ length: 1000 }, (_, j) => ({
       e: 'Stop',
       s,
@@ -48,15 +48,15 @@ test('meting-volume AC-1: --pr-tabel crasht niet bij 150.000 events over 150 ses
   expect(veld(data, 'prTabel', 'reviewrondes')).toBe(0);
 });
 
-test('meting-volume AC-2: één sessie met 40.000 events wordt lineair verwerkt', () => {
+test('meting-volume AC-2: one session with 40.000 events is processed linearly', () => {
   const f = fixture();
   const regels = Array.from({ length: 40_000 }, (_, j) => ({
     e: 'Stop',
-    s: 'groot',
+    s: 'large',
     b: BRANCH,
     t: new Date(BASIS + j * 1000).toISOString(),
   }));
-  bestand(f, 'groot', regels);
+  bestand(f, 'large', regels);
 
   const start = performance.now();
   const result = groot(f, ['--json', '--branch', BRANCH]);
@@ -64,14 +64,14 @@ test('meting-volume AC-2: één sessie met 40.000 events wordt lineair verwerkt'
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  expect(veld(data, 'sessies', 'groot', 'beurten')).toBe(40_000);
-  expect(veld(data, 'sessies', 'groot', 'branches', BRANCH, 'beurten')).toBe(40_000);
+  expect(veld(data, 'sessies', 'large', 'beurten')).toBe(40_000);
+  expect(veld(data, 'sessies', 'large', 'branches', BRANCH, 'beurten')).toBe(40_000);
   expect(ms).toBeLessThan(3000);
 });
 
 // CHANGED (ADR 0091): the effect counters are gone from the metrics; the expected count no longer names them.
 
-test('meting-volume AC-3: gemengde events geven ongewijzigde tellingen per sessie en branch', () => {
+test('meting-volume AC-3: mixed events give unchanged counts per session and branch', () => {
   const f = fixture();
   bestand(f, 'sessie', [
     { e: 'UserPromptSubmit', b: 'feat/a' },

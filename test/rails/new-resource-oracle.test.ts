@@ -151,14 +151,14 @@ async function bereken(naam: string, rollen: string[], extra: readonly string[] 
   };
 }
 
-describe('suitecontract/AC-4: de oracle-regel in het plan', () => {
-  test('suitecontract/AC-4: het plan bevat precies één wijziging voor test/security/fixtures.ts', async () => {
+describe('suitecontract/AC-4: the oracle line in the plan', () => {
+  test('suitecontract/AC-4: the plan holds exactly one change for test/security/fixtures.ts', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(uit.hunks.map(({ pad }) => pad)).toStrictEqual([FIXTURES]);
   });
 
-  test('suitecontract/AC-4: de zoektekst staat precies één keer in het huidige fixtures.ts (uniek toepasbare Edit)', async () => {
+  test('suitecontract/AC-4: the search text is exactly once in the current fixtures.ts (uniquely applicable Edit)', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(uit.hunks).toHaveLength(1);
@@ -169,7 +169,7 @@ describe('suitecontract/AC-4: de oracle-regel in het plan', () => {
     expect(uit.na).not.toBe(uit.origineel);
   });
 
-  test('suitecontract/AC-4: na het toepassen staan <naam>:read en <naam>:write met de rollen uit --rollen in PERMISSIE_ORACLE', async () => {
+  test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in PERMISSIE_ORACLE', async () => {
     const uit = await bereken('invoices', ['user']);
     const oracle = oracleVan(uit.na);
 
@@ -182,7 +182,7 @@ describe('suitecontract/AC-4: de oracle-regel in het plan', () => {
     { rollen: ['user', 'admin'], verwacht: ['admin', 'user'] },
     { rollen: ['admin', 'user'], verwacht: ['admin', 'user'] },
   ])(
-    'suitecontract/AC-4: --rollen $rollen geeft de rollen $verwacht in de oracle (volgorde onbelangrijk)',
+    'suitecontract/AC-4: --rollen $rollen gives the roles $verwacht in the oracle (order unimportant)',
     async ({ rollen, verwacht }) => {
       const uit = await bereken('mixed-notes', rollen);
       const oracle = oracleVan(uit.na);
@@ -192,7 +192,7 @@ describe('suitecontract/AC-4: de oracle-regel in het plan', () => {
     },
   );
 
-  test('suitecontract/AC-4: de bestaande oracle-regels blijven staan', async () => {
+  test('suitecontract/AC-4: the existing oracle lines stay', async () => {
     const uit = await bereken('invoices', ['user']);
     const voor = oracleVan(uit.origineel);
     const na = oracleVan(uit.na);
@@ -201,7 +201,7 @@ describe('suitecontract/AC-4: de oracle-regel in het plan', () => {
     for (const [sleutel, rollen] of voor) expect(na.get(sleutel)).toStrictEqual(rollen);
   });
 
-  test('suitecontract/AC-4: het resultaat is opgemaakt volgens Prettier (pnpm format:check blijft groen)', async () => {
+  test('suitecontract/AC-4: the result is formatted according to Prettier (pnpm format:check stays green)', async () => {
     const uit = await bereken('invoices', ['user']);
     const filepath = path.join(uit.root, FIXTURES);
     const config = await prettier.resolveConfig(filepath);
@@ -211,8 +211,8 @@ describe('suitecontract/AC-4: de oracle-regel in het plan', () => {
   });
 });
 
-describe('suitecontract/AC-4: de sleutels van de oracle zijn gelijk aan die van de permissietabel', () => {
-  test('suitecontract/AC-4: na de oracle-regel en het schrijven van permissions.ts zijn de sleutels gelijk', async () => {
+describe('suitecontract/AC-4: the keys of the oracle equal those of the permission table', () => {
+  test('suitecontract/AC-4: after the oracle line and writing permissions.ts the keys are equal', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(permissieNamen(uit.permissies)).toContain('invoices:read');
@@ -220,7 +220,7 @@ describe('suitecontract/AC-4: de sleutels van de oracle zijn gelijk aan die van 
     expect(verschil(oracleVan(uit.na).keys(), permissieNamen(uit.permissies))).toStrictEqual(basisVerschil(uit));
   });
 
-  test('suitecontract/AC-4: de vergelijking bewijst iets: zonder de oracle-regel verschillen de sleutels (rood in security/AC-4)', async () => {
+  test('suitecontract/AC-4: the comparison proves something: without the oracle line the keys differ (red in security/AC-4)', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(verschil(oracleVan(uit.origineel).keys(), permissieNamen(uit.permissies))).toStrictEqual(
@@ -228,7 +228,7 @@ describe('suitecontract/AC-4: de sleutels van de oracle zijn gelijk aan die van 
     );
   });
 
-  test('suitecontract/AC-4: ook voor een naam met een streepje (work-items) zijn de sleutels gelijk', async () => {
+  test('suitecontract/AC-4: also for a name with a hyphen (work-items) the keys are equal', async () => {
     const uit = await bereken('work-items', ['user', 'admin']);
 
     expect(oracleVan(uit.na).has('work-items:read')).toBe(true);
@@ -237,8 +237,8 @@ describe('suitecontract/AC-4: de sleutels van de oracle zijn gelijk aan die van 
   });
 });
 
-describe('suitecontract/AC-4: het script schrijft fixtures.ts niet', () => {
-  test('suitecontract/AC-4: fixtures.ts is geen geschreven bestand en geen gate-wijziging; de kopie is ongewijzigd', async () => {
+describe('suitecontract/AC-4: the script does not write fixtures.ts', () => {
+  test('suitecontract/AC-4: fixtures.ts is no written file and no gate change; the copy is unchanged', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(uit.bestanden).not.toContain(FIXTURES);
@@ -246,20 +246,20 @@ describe('suitecontract/AC-4: het script schrijft fixtures.ts niet', () => {
     expect(readFileSync(path.join(uit.root, FIXTURES), 'utf8')).toBe(uit.origineel);
   });
 
-  test('suitecontract/AC-4: zonder fixtures.ts in de kopie bevat het plan er geen wijziging voor', async () => {
+  test('suitecontract/AC-4: without fixtures.ts in the copy the plan holds no change for it', async () => {
     const uit = await bereken('invoices', ['user'], []);
 
     expect(uit.hunks).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-4: met fixtures.ts maar zonder resources.ts krijgt alleen fixtures.ts een wijziging', async () => {
+  test('suitecontract/AC-4: with fixtures.ts but without resources.ts only fixtures.ts gets a change', async () => {
     const root = kopie('invoices', [FIXTURES]);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
 
     expect(p.declaratie.map(({ pad }) => pad)).toStrictEqual([FIXTURES]);
   });
 
-  test('suitecontract/AC-4: met beide bestanden blijven de twee wijzigingen voor resources.ts en komt er een voor fixtures.ts bij', async () => {
+  test('suitecontract/AC-4: with both files the two changes for resources.ts stay and one for fixtures.ts is added', async () => {
     const root = kopie('invoices', [FIXTURES, RESOURCES]);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
 
@@ -267,10 +267,10 @@ describe('suitecontract/AC-4: het script schrijft fixtures.ts niet', () => {
   });
 });
 
-describe('suitecontract/AC-4: de uitvoer van pnpm new:resource --dry-run', () => {
+describe('suitecontract/AC-4: the output of pnpm new:resource --dry-run', () => {
   const script = path.resolve('scripts/kit/new-resource.mjs');
 
-  test('suitecontract/AC-4: drukt de wijziging voor test/security/fixtures.ts af met beide permissies en de rollen', () => {
+  test('suitecontract/AC-4: prints the change for test/security/fixtures.ts with both permissions and the roles', () => {
     const root = kopie('invoices', [FIXTURES, RESOURCES]);
 
     const uitvoer = execFileSync(process.execPath, [script, 'invoices', '--rollen', 'user,admin', '--dry-run'], {

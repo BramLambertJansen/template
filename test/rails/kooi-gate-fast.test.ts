@@ -26,16 +26,16 @@ function stappen(blok: string): string[] {
   return blok.split(/\n(?= {6}- )/).slice(1);
 }
 
-describe('kooi/AC-7: de kooi in de job gate:fast', () => {
+describe('kooi/AC-7: the cage in the job gate:fast', () => {
   const blok = job('gate-fast-part');
   const alle = stappen(blok);
   const kooi = alle.find((stap) => stap.includes(INSTALL)) ?? '';
 
-  test('kooi/AC-7: gate-fast-part draait onder de naam gate:fast', () => {
+  test('kooi/AC-7: gate-fast-part runs under the name gate:fast', () => {
     expect(blok).toMatch(/^ {4}name: gate:fast \(/m);
   });
 
-  test('kooi/AC-7: één stap installeert bubblewrap, altijd (zonder if:)', () => {
+  test('kooi/AC-7: one step installs bubblewrap, always (without if:)', () => {
     expect(kooi).toContain(INSTALL);
     expectAbsent(kooi, /^ {6}- if:|^ {8}if:/m, {
       recognizes: ["      - if: matrix.deel == 'checks'", "        if: github.event_name == 'push'"],
@@ -43,13 +43,13 @@ describe('kooi/AC-7: de kooi in de job gate:fast', () => {
     });
   });
 
-  test('kooi/AC-7: het AppArmor-profiel geeft alleen /usr/bin/bwrap een user-namespace en wordt geladen', () => {
+  test('kooi/AC-7: the AppArmor profile gives only /usr/bin/bwrap a user namespace and is loaded', () => {
     expect(kooi).toContain('profile bwrap /usr/bin/bwrap flags=(unconfined)');
     expect(kooi).toContain('userns,');
     expect(kooi).toContain('sudo apparmor_parser -r /etc/apparmor.d/bwrap');
   });
 
-  test('kooi/AC-7: de kooistap komt vóór pnpm gate:fast', () => {
+  test('kooi/AC-7: the cage step comes before pnpm gate:fast', () => {
     const kooiIndex = alle.indexOf(kooi);
     const gateIndex = alle.findIndex((stap) => stap.includes('run: pnpm gate:fast'));
     expect(kooiIndex).toBeGreaterThan(-1);
@@ -57,7 +57,7 @@ describe('kooi/AC-7: de kooi in de job gate:fast', () => {
   });
 });
 
-test('kooi/AC-7: docs/ENVIRONMENT.md noemt bubblewrap als vereiste voor gate:fast', () => {
+test('kooi/AC-7: docs/ENVIRONMENT.md names bubblewrap as a requirement for gate:fast', () => {
   const regels = ENVIRONMENT.split('\n').filter((regel) => regel.includes('bubblewrap') && regel.includes('gate:fast'));
   expect(regels.length).toBeGreaterThan(0);
 });

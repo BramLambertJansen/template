@@ -143,18 +143,18 @@ beforeAll(async () => {
   invoices = await bereken('invoices');
 });
 
-describe('de afdruklijst (security-suite PR 4, optie a)', () => {
-  test('het plan bevat twee wijzigingen voor test/security/resources.ts: routeClassificatie en resources', () => {
+describe('the print list (security-suite PR 4, option a)', () => {
+  test('the plan holds two changes for test/security/resources.ts: routeClassificatie and resources', () => {
     expect(invoices.hunks.map(({ pad }) => pad)).toStrictEqual([RESOURCES, RESOURCES]);
   });
 
-  test('resources.ts is geen geschreven bestand en geen gate-wijziging van de bestaande tests', () => {
+  test('resources.ts is no written file and no gate change of the existing tests', () => {
     expect(invoices.bestanden).not.toContain(RESOURCES);
     expect(invoices.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
     expect(readFileSync(path.join(invoices.root, RESOURCES), 'utf8')).toBe(invoices.origineel);
   });
 
-  test('het bestandsplan noemt resources.ts als af te drukken declaratie, naast de gates', () => {
+  test('the file plan names resources.ts as a declaration to print, next to the gates', () => {
     const verwacht = bestandsplan(namen('invoices'), '20000101000000');
     const geparsed = z.object({ declaratie: z.array(z.string()) }).safeParse(verwacht);
 
@@ -162,13 +162,13 @@ describe('de afdruklijst (security-suite PR 4, optie a)', () => {
     expect(verwacht.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('docs/gouden-pad.md noemt test/security/resources.ts', () => {
+  test('docs/gouden-pad.md names test/security/resources.ts', () => {
     expect(readFileSync('docs/gouden-pad.md', 'utf8')).toContain(RESOURCES);
   });
 });
 
-describe('exacte, uniek toepasbare Edit', () => {
-  test('elke zoektekst staat precies één keer in het huidige bestand', () => {
+describe('exact, uniquely applicable Edit', () => {
+  test('each search text is exactly once in the current file', () => {
     expect(invoices.hunks).toHaveLength(2);
     for (const { zoek } of invoices.hunks) {
       expect(zoek.trim()).not.toBe('');
@@ -176,13 +176,13 @@ describe('exacte, uniek toepasbare Edit', () => {
     }
   });
 
-  test('de twee wijzigingen na elkaar toegepast geven een bestand dat nog steeds parseert met beide structuren', () => {
+  test('the two changes applied one after the other give a file that still parses with both structures', () => {
     expect(invoices.na).not.toBe(invoices.origineel);
     expect(letterlijkVan(invoices.na, 'routeClassificatie')).toBeDefined();
     expect(letterlijkVan(invoices.na, 'resources')).toBeDefined();
   });
 
-  test('het resultaat is opgemaakt volgens Prettier (pnpm format:check blijft groen)', async () => {
+  test('the result is formatted according to Prettier (pnpm format:check stays green)', async () => {
     const filepath = path.join(invoices.root, RESOURCES);
     expect(invoices.na).not.toBe(invoices.origineel);
     const config = await prettier.resolveConfig(filepath);
@@ -190,7 +190,7 @@ describe('exacte, uniek toepasbare Edit', () => {
     expect(await prettier.check(invoices.na, { ...config, filepath })).toBe(true);
   });
 
-  test('de bestaande declaraties blijven staan, de probe-structuren blijven onaangeroerd', () => {
+  test('the existing declarations stay, the probe structures stay untouched', () => {
     expect(invoices.na).not.toBe(invoices.origineel);
     const voor = bron(invoices.origineel);
     const na = bron(invoices.na);
@@ -204,8 +204,8 @@ describe('exacte, uniek toepasbare Edit', () => {
   });
 });
 
-describe('routeClassificatie: één regel per route van de nieuwe resource', () => {
-  test('precies de routes die de generator registreert, met scope eigenaar, resource en actie', () => {
+describe('routeClassificatie: one line per route of the new resource', () => {
+  test('exactly the routes that the generator registers, with scope eigenaar, resource and actie', () => {
     const labels = contractLabels(invoices.contract);
     const voor = sleutels(letterlijkVan(invoices.origineel, 'routeClassificatie'));
     const nieuw = sleutels(letterlijkVan(invoices.na, 'routeClassificatie')).filter((s) => !voor.includes(s));
@@ -233,7 +233,7 @@ describe('routeClassificatie: één regel per route van de nieuwe resource', () 
     expect(sleutels(klasse).sort()).toStrictEqual(['actie', 'resource', 'scope']);
   });
 
-  test('de actie volgt de methode van het contract, ook voor elke andere naam', () => {
+  test('the actie follows the method of the contract, also for any other name', () => {
     for (const label of contractLabels(invoices.contract)) {
       const methode = label.split(' ')[0] ?? '';
       const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'routeClassificatie'), label));
@@ -243,8 +243,8 @@ describe('routeClassificatie: één regel per route van de nieuwe resource', () 
   });
 });
 
-describe('resources: één regel voor de tabel', () => {
-  test("sleutel is de tabelnaam; tabel 'public.invoices'; lijst wijst naar de list-route in routeClassificatie", () => {
+describe('resources: one line for the table', () => {
+  test("key is the table name; tabel 'public.invoices'; lijst points to the list route in routeClassificatie", () => {
     const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'resources'), 'invoices'));
     const lijst = tekstVan(eigenschap(regel, 'lijst'));
     const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'routeClassificatie'), lijst ?? ''));
@@ -255,7 +255,7 @@ describe('resources: één regel voor de tabel', () => {
     expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('invoices');
   });
 
-  test('de sleutel en tabel volgen de afgeleide tabelnaam (work-items wordt work_items, route /work-items)', async () => {
+  test('the key and tabel follow the derived table name (work-items becomes work_items, route /work-items)', async () => {
     const uit = await bereken('work-items');
     const regel = objectVan(eigenschap(letterlijkVan(uit.na, 'resources'), 'work_items'));
 
@@ -268,7 +268,7 @@ describe('resources: één regel voor de tabel', () => {
     ).toBe('work_items');
   });
 
-  test('elke eigenaar-route wijst naar een sleutel die in resources staat (anders is de suite rood)', () => {
+  test('every eigenaar route points to a key that is in resources (otherwise the suite is red)', () => {
     const resources = sleutels(letterlijkVan(invoices.na, 'resources'));
     const klassen = letterlijkVan(invoices.na, 'routeClassificatie')?.properties ?? [];
     const gedeclareerd = klassen
@@ -284,9 +284,9 @@ describe('resources: één regel voor de tabel', () => {
   });
 });
 
-describe('sample: als in te vullen markering, geen verzonnen veldwaarden', () => {
+describe('sample: as a marker to fill in, no invented field values', () => {
   test.each(['create', 'createTweede', 'spoof', 'update'])(
-    'sample.%s is een leeg object met de markering INVULLEN',
+    'sample.%s is an empty object with the marker INVULLEN',
     (soort) => {
       const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'resources'), 'invoices'));
       const sample = objectVan(eigenschap(objectVan(eigenschap(regel, 'sample')), soort));
@@ -297,7 +297,7 @@ describe('sample: als in te vullen markering, geen verzonnen veldwaarden', () =>
     },
   );
 
-  test('alle verplichte samples en de toegestane testrol; geen verzonnen resourcevelden', () => {
+  test('all mandatory samples and the allowed test role; no invented resource fields', () => {
     const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'resources'), 'invoices'));
 
     expect(sleutels(objectVan(eigenschap(regel, 'sample'))).sort()).toStrictEqual([
@@ -312,18 +312,18 @@ describe('sample: als in te vullen markering, geen verzonnen veldwaarden', () =>
   test.each([
     { naam: 'admin-notes', rollen: ['admin'], rol: 'admin', tabel: 'admin_notes' },
     { naam: 'mixed-notes', rollen: ['admin', 'user'], rol: 'user', tabel: 'mixed_notes' },
-  ])('declaratie kiest een toegestane testrol voor $naam', async ({ naam, rollen, rol, tabel }) => {
+  ])('the declaration picks an allowed test role for $naam', async ({ naam, rollen, rol, tabel }) => {
     const result = await bereken(naam, rollen);
     const rule = objectVan(eigenschap(letterlijkVan(result.na, 'resources'), tabel));
     expect(eigenschap(rule, 'rol')?.getText()).toBe(`'${rol}'`);
   });
 
-  test('de markering staat ook in de afgedrukte wijziging zelf, zodat een gemiste invulling vindbaar is', () => {
+  test('the marker is also in the printed change itself, so that a missed fill-in can be found', () => {
     expect(invoices.hunks.map(({ vervang }) => vervang).join('\n')).toContain(MARKERING);
   });
 });
 
-describe('de uitvoer van pnpm new:resource --dry-run', () => {
+describe('the output of pnpm new:resource --dry-run', () => {
   const script = path.resolve('scripts/kit/new-resource.mjs');
   let uitvoer = '';
   let root = '';
@@ -336,7 +336,7 @@ describe('de uitvoer van pnpm new:resource --dry-run', () => {
     });
   });
 
-  test('noemt test/security/resources.ts en drukt beide wijzigingen af (zoek en vervang)', () => {
+  test('names test/security/resources.ts and prints both changes (search and replace)', () => {
     expect(uitvoer).toContain(`--- ${RESOURCES}`);
     expect(uitvoer).toContain("'GET /invoices'");
     expect(uitvoer).toContain("'DELETE /invoices/:id'");
@@ -344,19 +344,19 @@ describe('de uitvoer van pnpm new:resource --dry-run', () => {
     expect(uitvoer).toContain(MARKERING);
   });
 
-  test('de bestaande gate-wijzigingen staan er nog steeds in', () => {
+  test('the existing gate changes are still in it', () => {
     expect(uitvoer).toContain('--- src/shared/permissions.test.ts');
     expect(uitvoer).toContain('--- src/web/routes.test.tsx');
   });
 
-  test('de tester wordt genoemd als degene die de samples invult; resources.ts staat niet onder Geschreven', () => {
+  test('the tester is named as the one who fills in the samples; resources.ts is not under Written', () => {
     const geschreven = uitvoer.split('Existing tests')[0] ?? '';
 
     expect(geschreven).not.toContain(RESOURCES);
     expect(uitvoer).toMatch(/tester[^\n]*sample|sample[^\n]*tester/i);
   });
 
-  test('schrijft niets: resources.ts in de map is ongewijzigd', () => {
+  test('writes nothing: resources.ts in the directory is unchanged', () => {
     expect(readFileSync(path.join(root, RESOURCES), 'utf8')).toBe(readFileSync(RESOURCES, 'utf8'));
     expect(existsSync(path.join(root, 'src/shared/contracts/invoices.ts'))).toBe(false);
   });

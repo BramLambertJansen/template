@@ -27,12 +27,12 @@ export const OUDE_DECISIONS_TEKST = readFileSync(path.join(FIXTURES, 'decisions-
 
 /** An object (not a list) or an error: the fixtures are handwritten and must have this shape. */
 export function object(waarde: unknown): Record<string, unknown> {
-  if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) throw new Error('verwacht een object');
+  if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) throw new Error('expected an object');
   return Object.fromEntries(Object.entries(waarde));
 }
 
 export function tekstLijst(waarde: unknown): string[] {
-  if (!Array.isArray(waarde) || !waarde.every((item) => typeof item === 'string')) throw new Error('verwacht tekst[]');
+  if (!Array.isArray(waarde) || !waarde.every((item) => typeof item === 'string')) throw new Error('expected string[]');
   return waarde.map(String);
 }
 

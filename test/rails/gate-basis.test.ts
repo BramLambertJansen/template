@@ -35,13 +35,15 @@ afterEach(() => {
 
 /** Loads scripts/kit/basis.mjs; a missing module or function is a failed assertion. */
 async function laadBasis(): Promise<Vergelijk> {
-  expect(existsSync(BASIS_MODULE), 'scripts/kit/basis.mjs bestaat niet: de bouw volgt (spec gate-basis)').toBe(true);
+  expect(existsSync(BASIS_MODULE), 'scripts/kit/basis.mjs does not exist: the build follows (spec gate-basis)').toBe(
+    true,
+  );
   const mod = unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(BASIS_MODULE).href),
-    'dynamische import; de vorm staat in Vergelijk',
+    'dynamic import; the shape is in Vergelijk',
   );
-  expect(typeof mod['vergelijkingsbasis'], 'basis.mjs exporteert vergelijkingsbasis niet').toBe('function');
-  return unsafeCast<Vergelijk>(mod['vergelijkingsbasis'], 'vorm gecontroleerd hierboven (spec gate-basis, Ontwerp)');
+  expect(typeof mod['vergelijkingsbasis'], 'basis.mjs does not export vergelijkingsbasis').toBe('function');
+  return unsafeCast<Vergelijk>(mod['vergelijkingsbasis'], 'shape checked above (spec gate-basis, Ontwerp)');
 }
 
 async function vergelijk(dir: string, base?: string): Promise<Uitkomst> {
@@ -53,7 +55,7 @@ async function vergelijk(dir: string, base?: string): Promise<Uitkomst> {
 async function laadKit(naam: string): Promise<Record<string, unknown>> {
   return unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(path.join(ROOT, 'scripts/kit', naam)).href),
-    'dynamische import van een kitmodule; de test controleert de gebruikte export zelf',
+    'dynamic import of a kit module; the test checks the export it uses itself',
   );
 }
 
@@ -87,7 +89,7 @@ function nieuweRepo(): string {
 function commit(dir: string, naam: string, inhoud = `${naam}\n`): string {
   schrijf(dir, { [naam]: inhoud });
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', `voeg ${naam} toe`);
+  git(dir, 'commit', '-qm', `add ${naam}`);
   return git(dir, 'rev-parse', 'HEAD');
 }
 
@@ -105,8 +107,8 @@ function opMain(aantal: number): { dir: string; shas: string[] } {
 function ondiepeKloon(): string {
   const { dir: bron } = opMain(2);
   const ouder = tijdelijkeMap();
-  git(ouder, 'clone', '-q', '--depth', '1', `file://${bron}`, 'kloon');
-  const kloon = path.join(ouder, 'kloon');
+  git(ouder, 'clone', '-q', '--depth', '1', `file://${bron}`, 'clone');
+  const kloon = path.join(ouder, 'clone');
   expect(git(kloon, 'rev-parse', '--is-shallow-repository')).toBe('true');
   return kloon;
 }
@@ -116,44 +118,44 @@ const ZONDER_ORIGIN = `no base: origin/main is missing or has no merge-base with
 const ONDIEP =
   'no base: the clone is shallow and HEAD^1 is missing; fetch the history with git fetch --unshallow origin (in CI: fetch-depth: 0)';
 
-describe('gate-basis/AC-1: een branch met eigen commits vergelijkt met de merge-base', { timeout: 60_000 }, () => {
+describe('gate-basis/AC-1: a branch with its own commits compares with the merge base', { timeout: 60_000 }, () => {
   function branchMetEigenCommit(): { dir: string; mergeBase: string; head: string } {
     const { dir, shas } = opMain(2);
-    git(dir, 'switch', '-q', '-c', 'werk');
+    git(dir, 'switch', '-q', '-c', 'work');
     const head = commit(dir, 'eigen.txt');
     return { dir, mergeBase: shas[1] ?? '', head };
   }
 
-  test('gate-basis/AC-1: basis is de merge-base, opMain false en fout null', async () => {
+  test('gate-basis/AC-1: basis is the merge base, opMain false and fout null', async () => {
     const { dir, mergeBase, head } = branchMetEigenCommit();
     expect(mergeBase).not.toBe(head);
     expect(await vergelijk(dir)).toStrictEqual({ basis: mergeBase, opMain: false, fout: null });
   });
 
-  test('gate-basis/AC-1: een expliciete base (branchnaam) geeft dezelfde uitkomst', async () => {
+  test('gate-basis/AC-1: an explicit base (branch name) gives the same outcome', async () => {
     const { dir, mergeBase } = branchMetEigenCommit();
     expect(await vergelijk(dir, 'main')).toStrictEqual({ basis: mergeBase, opMain: false, fout: null });
   });
 
-  test('gate-basis/AC-1: met een ongecommitte wijziging (gewijzigd, gestaged of nieuw) is het niets anders', async () => {
+  test('gate-basis/AC-1: with an uncommitted change (modified, staged or new) nothing differs', async () => {
     const { dir, mergeBase } = branchMetEigenCommit();
     const verwacht = { basis: mergeBase, opMain: false, fout: null };
-    schrijf(dir, { 'eigen.txt': 'gewijzigd\n' });
+    schrijf(dir, { 'eigen.txt': 'changed\n' });
     expect(await vergelijk(dir)).toStrictEqual(verwacht);
     git(dir, 'add', 'eigen.txt');
     expect(await vergelijk(dir)).toStrictEqual(verwacht);
-    schrijf(dir, { 'los.txt': 'niet getrackt\n' });
+    schrijf(dir, { 'los.txt': 'untracked\n' });
     expect(await vergelijk(dir)).toStrictEqual(verwacht);
   });
 
-  test('gate-basis/AC-1: een branch zonder eigen commits maar achter main krijgt de merge-base, niet de tip van main', async () => {
+  test('gate-basis/AC-1: a branch without its own commits but behind main gets the merge base, not the tip of main', async () => {
     const { dir, shas } = opMain(2);
-    git(dir, 'switch', '-q', '-c', 'werk');
+    git(dir, 'switch', '-q', '-c', 'work');
     commit(dir, 'eigen.txt');
     git(dir, 'switch', '-q', 'main');
     const tip = commit(dir, 'main-door.txt');
     zetOrigin(dir);
-    git(dir, 'switch', '-q', 'werk');
+    git(dir, 'switch', '-q', 'work');
     const uit = await vergelijk(dir);
     expect(uit.basis).toBe(shas[1]);
     expect(uit.basis).not.toBe(tip);
@@ -161,31 +163,31 @@ describe('gate-basis/AC-1: een branch met eigen commits vergelijkt met de merge-
   });
 });
 
-describe('gate-basis/AC-2: op main is de basis de eerste ouder van HEAD', { timeout: 60_000 }, () => {
-  test('gate-basis/AC-2: HEAD gelijk aan origin/main met twee commits en een schone werkmap geeft HEAD^1 en opMain true', async () => {
+describe('gate-basis/AC-2: on main the base is the first parent of HEAD', { timeout: 60_000 }, () => {
+  test('gate-basis/AC-2: HEAD equal to origin/main with two commits and a clean worktree gives HEAD^1 and opMain true', async () => {
     const { dir, shas } = opMain(2);
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[0], opMain: true, fout: null });
   });
 
-  test('gate-basis/AC-2: ook een niet-getrackt bestand houdt de werkmap schoon voor de getrackte bestanden', async () => {
+  test('gate-basis/AC-2: an untracked file also keeps the worktree clean for the tracked files', async () => {
     const { dir, shas } = opMain(2);
-    schrijf(dir, { 'los.txt': 'niet getrackt\n' });
+    schrijf(dir, { 'los.txt': 'untracked\n' });
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[0], opMain: true, fout: null });
   });
 
-  test('gate-basis/AC-2: HEAD een voorouder van origin/main (herhaalde run) geeft ook de eerste ouder van HEAD', async () => {
+  test('gate-basis/AC-2: HEAD an ancestor of origin/main (repeated run) also gives the first parent of HEAD', async () => {
     const { dir, shas } = opMain(3);
     git(dir, 'checkout', '-q', '--detach', shas[1] ?? '');
     expect(git(dir, 'rev-parse', 'HEAD')).toBe(shas[1]);
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[0], opMain: true, fout: null });
   });
 
-  test('gate-basis/AC-2: een eerste commit (geen ouder, niet ondiep) is niets te vergelijken: basis null, opMain true, fout null', async () => {
+  test('gate-basis/AC-2: a first commit (no parent, not shallow) has nothing to compare: basis null, opMain true, fout null', async () => {
     const { dir } = opMain(1);
     expect(await vergelijk(dir)).toStrictEqual({ basis: null, opMain: true, fout: null });
   });
 
-  test('gate-basis/AC-2: een ondiepe kloon (depth 1) op origin/main is rood met git fetch --unshallow', async () => {
+  test('gate-basis/AC-2: a shallow clone (depth 1) on origin/main is red with git fetch --unshallow', async () => {
     const kloon = ondiepeKloon();
     const uit = await vergelijk(kloon);
     expect(uit.basis).toBeNull();
@@ -194,61 +196,61 @@ describe('gate-basis/AC-2: op main is de basis de eerste ouder van HEAD', { time
     expect(uit.fout).toBe(ONDIEP);
   });
 
-  test('gate-basis/AC-2: een ondiepe kloon is niet rood als de repo toch niets te vergelijken heeft (één commit)', async () => {
+  test('gate-basis/AC-2: a shallow clone is not red when the repo has nothing to compare anyway (one commit)', async () => {
     const { dir: bron } = opMain(1);
     const ouder = tijdelijkeMap();
-    git(ouder, 'clone', '-q', '--depth', '1', `file://${bron}`, 'kloon');
-    expect(await vergelijk(path.join(ouder, 'kloon'))).toStrictEqual({ basis: null, opMain: true, fout: null });
+    git(ouder, 'clone', '-q', '--depth', '1', `file://${bron}`, 'clone');
+    expect(await vergelijk(path.join(ouder, 'clone'))).toStrictEqual({ basis: null, opMain: true, fout: null });
   });
 });
 
-describe('gate-basis/AC-3: een gewijzigd getrackt bestand vergelijkt met HEAD', { timeout: 60_000 }, () => {
-  test('gate-basis/AC-3: een gewijzigd getrackt bestand geeft basis HEAD en opMain false', async () => {
+describe('gate-basis/AC-3: a modified tracked file compares with HEAD', { timeout: 60_000 }, () => {
+  test('gate-basis/AC-3: a modified tracked file gives basis HEAD and opMain false', async () => {
     const { dir, shas } = opMain(2);
-    schrijf(dir, { 'f1.txt': 'gewijzigd\n' });
+    schrijf(dir, { 'f1.txt': 'changed\n' });
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[1], opMain: false, fout: null });
   });
 
-  test('gate-basis/AC-3: een gestaged getrackt bestand (ook een nieuw) geeft basis HEAD en opMain false', async () => {
+  test('gate-basis/AC-3: a staged tracked file (also a new one) gives basis HEAD and opMain false', async () => {
     const { dir, shas } = opMain(2);
-    schrijf(dir, { 'nieuw.txt': 'nieuw\n' });
+    schrijf(dir, { 'nieuw.txt': 'new\n' });
     git(dir, 'add', 'nieuw.txt');
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[1], opMain: false, fout: null });
   });
 
-  test('gate-basis/AC-3: een verwijderd getrackt bestand (rm, niet git rm) geeft basis HEAD en opMain false', async () => {
+  test('gate-basis/AC-3: a deleted tracked file (rm, not git rm) gives basis HEAD and opMain false', async () => {
     const { dir, shas } = opMain(2);
     rmSync(path.join(dir, 'f1.txt'));
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[1], opMain: false, fout: null });
   });
 
-  test('gate-basis/AC-3: een verse branch zonder commit maar met een wijziging vergelijkt met HEAD, niet met de vorige merge', async () => {
+  test('gate-basis/AC-3: a fresh branch without a commit but with a change compares with HEAD, not with the previous merge', async () => {
     const { dir, shas } = opMain(3);
-    git(dir, 'switch', '-q', '-c', 'werk');
-    schrijf(dir, { 'f3.txt': 'wijziging\n' });
+    git(dir, 'switch', '-q', '-c', 'work');
+    schrijf(dir, { 'f3.txt': 'change\n' });
     const uit = await vergelijk(dir);
     expect(uit.basis).toBe(shas[2]);
     expect(uit.basis).not.toBe(shas[1]);
     expect(uit.opMain).toBe(false);
   });
 
-  test('gate-basis/AC-3: alleen een niet-getrackt bestand verandert niets (rij 5: HEAD^1, opMain true)', async () => {
+  test('gate-basis/AC-3: only an untracked file changes nothing (row 5: HEAD^1, opMain true)', async () => {
     const { dir, shas } = opMain(2);
-    schrijf(dir, { 'los.txt': 'niet getrackt\n' });
+    schrijf(dir, { 'los.txt': 'untracked\n' });
     expect(await vergelijk(dir)).toStrictEqual({ basis: shas[0], opMain: true, fout: null });
   });
 
-  test('gate-basis/AC-3: een ondiepe kloon met een gewijzigd getrackt bestand vergelijkt met HEAD en is niet rood', async () => {
+  test('gate-basis/AC-3: a shallow clone with a modified tracked file compares with HEAD and is not red', async () => {
     const kloon = ondiepeKloon();
-    schrijf(kloon, { 'f1.txt': 'gewijzigd\n' });
+    schrijf(kloon, { 'f1.txt': 'changed\n' });
     expect(await vergelijk(kloon)).toStrictEqual({ basis: git(kloon, 'rev-parse', 'HEAD'), opMain: false, fout: null });
   });
 });
 
-describe('gate-basis/AC-4: zonder bruikbare origin/main is het rood met de hint', { timeout: 60_000 }, () => {
+describe('gate-basis/AC-4: without a usable origin/main it is red with the hint', { timeout: 60_000 }, () => {
   const ROOD = { basis: null, opMain: false, fout: ZONDER_ORIGIN };
 
-  test('gate-basis/AC-4: een repo zonder refs/remotes/origin/main geeft fout met git fetch origin main', async () => {
+  test('gate-basis/AC-4: a repo without refs/remotes/origin/main gives fout with git fetch origin main', async () => {
     const dir = nieuweRepo();
     commit(dir, 'a.txt');
     commit(dir, 'b.txt');
@@ -257,17 +259,17 @@ describe('gate-basis/AC-4: zonder bruikbare origin/main is het rood met de hint'
     expect(uit).toStrictEqual(ROOD);
   });
 
-  test('gate-basis/AC-4: een origin/main zonder gemeenschappelijke geschiedenis met HEAD geeft dezelfde fout', async () => {
+  test('gate-basis/AC-4: an origin/main without shared history with HEAD gives the same fout', async () => {
     const dir = nieuweRepo();
     commit(dir, 'a.txt');
-    git(dir, 'checkout', '-q', '--orphan', 'los');
+    git(dir, 'checkout', '-q', '--orphan', 'orphan');
     const vreemd = commit(dir, 'vreemd.txt');
     zetOrigin(dir, vreemd);
     git(dir, 'checkout', '-q', 'main');
     expect(await vergelijk(dir)).toStrictEqual(ROOD);
   });
 
-  test('gate-basis/AC-4: de uitkomst is gelijk met en zonder GITHUB_ACTIONS=true', async () => {
+  test('gate-basis/AC-4: the outcome is equal with and without GITHUB_ACTIONS=true', async () => {
     const dir = nieuweRepo();
     commit(dir, 'a.txt');
     vi.stubEnv('GITHUB_ACTIONS', '');
@@ -278,20 +280,20 @@ describe('gate-basis/AC-4: zonder bruikbare origin/main is het rood met de hint'
     expect(ci).toStrictEqual(lokaal);
   });
 
-  test('gate-basis/AC-4: een expliciete base die niet bestaat noemt zijn korte naam in de fout', async () => {
+  test('gate-basis/AC-4: an explicit base that does not exist names its short name in the fout', async () => {
     const { dir } = opMain(2);
     const uit = await vergelijk(dir, 'refs/remotes/upstream/bestaat-niet');
     expect(uit.basis).toBeNull();
     expect(uit.fout).toBe(`no base: upstream/bestaat-niet is missing or has no merge-base with HEAD; ${FETCH}`);
   });
 
-  test('gate-basis/AC-4: een leesbare origin/main is geen fout (controle op de rode gevallen hierboven)', async () => {
+  test('gate-basis/AC-4: a readable origin/main is no fout (control for the red cases above)', async () => {
     const { dir } = opMain(2);
     expect((await vergelijk(dir)).fout).toBeNull();
   });
 });
 
-describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in CI', { timeout: 120_000 }, () => {
+describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and in CI', { timeout: 120_000 }, () => {
   const FOUT = ZONDER_ORIGIN;
   const KRIMP_WAT =
     'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
@@ -312,9 +314,9 @@ describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in
   }
 
   test.each([
-    ['lokaal', false],
+    ['locally', false],
     ['in CI (GITHUB_ACTIONS=true)', true],
-  ])('gate-basis/AC-5: %s geeft elk kanaal zijn strikte geen-basis-overtreding met <wat>: <fout>', (_naam, inCi) => {
+  ])('gate-basis/AC-5: %s gives each channel its strict geen-basis violation with <what>: <fout>', (_naam, inCi) => {
     const dir = maakRepo({ register: [], zonderOrigin: true });
     const r = draai(dir, inCi);
     expect(r.status).toBe(1);
@@ -322,7 +324,7 @@ describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in
       expect(r.stderr, `${kanaal}: ${sleutel}`).toContain(`✗ ${kanaal}: ${sleutel}\n  ${wat}: ${FOUT}`);
   });
 
-  test('gate-basis/AC-5: geen melding in de ratchet begint nog met "let op: geen merge-base"', () => {
+  test('gate-basis/AC-5: no message in the ratchet still starts with "let op: geen merge-base"', () => {
     const dir = maakRepo({ register: [], zonderOrigin: true });
     for (const inCi of [false, true]) {
       const r = draai(dir, inCi);
@@ -336,14 +338,14 @@ describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in
     }
   });
 
-  test('gate-basis/AC-5: mét origin/main is er geen geen-basis-overtreding (controle op de rode gevallen)', () => {
+  test('gate-basis/AC-5: with origin/main there is no geen-basis violation (control for the red cases)', () => {
     const dir = maakRepo({ register: [] });
     const r = draai(dir, false);
     expect(r.stderr).not.toContain('geen-basis');
     expect(r.stderr).not.toContain('no base:');
   });
 
-  test('gate-basis/AC-5: acToetsMeldingen bestaat niet meer in ac-toets.mjs', async () => {
+  test('gate-basis/AC-5: acToetsMeldingen no longer exists in ac-toets.mjs', async () => {
     const mod = await laadKit('ac-toets.mjs');
     expect(typeof mod['acToetsUitGit']).toBe('function');
     expect(mod['acToetsMeldingen']).toBeUndefined();
@@ -351,18 +353,18 @@ describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in
 });
 
 describe(
-  'gate-basis/AC-6: op main vergelijken de diffgates de laatste commit met zijn eerste ouder',
+  'gate-basis/AC-6: on main the diff gates compare the last commit with its first parent',
   { timeout: 60_000 },
   () => {
     const SPEC = 'docs/template/specs/x.md';
     const ADR = 'docs/template/adr/0100-proces.md';
     const specTekst = (acs: string) =>
       `---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n\n## Acceptatiecriteria\n\n${acs}\n\n## Testplan\n`;
-    const OUD = '- **x/AC-1** — Oud. Toets: `test/rails/x.test.ts`';
+    const OUD = '- **x/AC-1** — Old. Toets: `test/rails/x.test.ts`';
     const BASISBESTANDEN = {
       'package.json': JSON.stringify({ scripts: {} }),
       'src/leeg.ts': 'export {};\n',
-      [ADR]: '# 0100 — Proces\n\nStatus: geaccepteerd\n',
+      [ADR]: '# 0100 — Process\n\nStatus: geaccepteerd\n',
     };
 
     /** HEAD on origin/main with a clean worktree; `eerste` is the commit before it, `laatste` the last commit. */
@@ -370,10 +372,10 @@ describe(
       const dir = nieuweRepo();
       schrijf(dir, { ...BASISBESTANDEN, ...eerste });
       git(dir, 'add', '-A');
-      git(dir, 'commit', '-qm', 'eerste');
+      git(dir, 'commit', '-qm', 'first');
       schrijf(dir, laatste);
       git(dir, 'add', '-A');
-      git(dir, 'commit', '-qm', 'laatste');
+      git(dir, 'commit', '-qm', 'last');
       zetOrigin(dir);
       expect(git(dir, 'status', '--porcelain', '--untracked-files=no')).toBe('');
       return dir;
@@ -383,7 +385,7 @@ describe(
       const mod = await laadKit('ac-toets.mjs');
       const functie = unsafeCast<(root: string) => { key: string }[]>(
         mod['acToetsUitGit'],
-        'acToetsUitGit(root): Violation[] (spec gate-basis: geen inCi meer)',
+        'acToetsUitGit(root): Violation[] (spec gate-basis: no inCi anymore)',
       );
       return functie(dir).map(({ key }) => key);
     }
@@ -397,31 +399,31 @@ describe(
       });
     }
 
-    test('gate-basis/AC-6: ac-toets is rood als de laatste commit op main een AC zonder Toets toevoegt', async () => {
+    test('gate-basis/AC-6: ac-toets is red when the last commit on main adds an AC without Toets', async () => {
       const dir = opMainMet(
         { [SPEC]: specTekst(OUD) },
-        { [SPEC]: specTekst(`${OUD}\n- **x/AC-2** — Nieuw, zonder veld.`) },
+        { [SPEC]: specTekst(`${OUD}\n- **x/AC-2** — New, without a field.`) },
       );
       expect(await acToetsSleutels(dir)).toStrictEqual([`docs:ac-toets:${SPEC}:11:AC-2`]);
     });
 
-    test("gate-basis/AC-6: ac-toets is groen als de laatste commit een AC met geldige Toets toevoegt of niets met AC's doet", async () => {
+    test('gate-basis/AC-6: ac-toets is green when the last commit adds an AC with a valid Toets or does nothing with ACs', async () => {
       const met = opMainMet(
         { [SPEC]: specTekst(OUD) },
-        { [SPEC]: specTekst(`${OUD}\n- **x/AC-2** — Nieuw. Toets: \`test/rails/x.test.ts\``) },
+        { [SPEC]: specTekst(`${OUD}\n- **x/AC-2** — New. Toets: \`test/rails/x.test.ts\``) },
       );
       expect(await acToetsSleutels(met)).toStrictEqual([]);
       const zonder = opMainMet(
-        { [SPEC]: specTekst(`${OUD}\n- **x/AC-2** — Nieuw zonder veld.`) },
+        { [SPEC]: specTekst(`${OUD}\n- **x/AC-2** — New without a field.`) },
         { 'notities.txt': 'x\n' },
       );
       expect(await acToetsSleutels(zonder)).toStrictEqual([]);
     });
 
-    test('gate-basis/AC-6: check:roadmap is rood als de laatste commit op main een [x] zonder bewijs toevoegt', () => {
+    test('gate-basis/AC-6: check:roadmap is red when the last commit on main adds an [x] without evidence', () => {
       const dir = opMainMet(
-        { 'docs/roadmap.md': '# Roadmap\n\n## Stuk\n\n- [ ] Taak A\n' },
-        { 'docs/roadmap.md': '# Roadmap\n\n## Stuk\n\n- [x] Taak A\n' },
+        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [ ] Task A\n' },
+        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [x] Task A\n' },
       );
       const r = roadmap(dir);
       expect(r.status).toBe(1);
@@ -429,30 +431,30 @@ describe(
       expect(roadmap(dir, true).stderr).toContain('::error::docs/roadmap.md:5: checkmark without evidence; ');
     });
 
-    test("gate-basis/AC-6: check:roadmap is groen zonder zo'n wijziging in de laatste commit, of met bewijs erbij", () => {
+    test('gate-basis/AC-6: check:roadmap is green without such a change in the last commit, or with evidence added', () => {
       const zonder = opMainMet(
-        { 'docs/roadmap.md': '# Roadmap\n\n## Stuk\n\n- [ ] Taak A\n' },
+        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [ ] Task A\n' },
         { 'notities.txt': 'x\n' },
       );
       const gewoon = roadmap(zonder);
       expect(gewoon.stderr).toBe('');
       expect(gewoon.status).toBe(0);
       const met = opMainMet(
-        { 'docs/roadmap.md': '# Roadmap\n\n## Stuk\n\n- [ ] Taak A\n' },
-        { 'docs/roadmap.md': '# Roadmap\n\n## Stuk\n\n- [x] Taak A (#12)\n' },
+        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [ ] Task A\n' },
+        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [x] Task A (#12)\n' },
       );
       expect(roadmap(met).status).toBe(0);
     });
 
-    test('gate-basis/AC-6: een eerste commit op main (niets te vergelijken) is groen voor ac-toets en check:roadmap', async () => {
+    test('gate-basis/AC-6: a first commit on main (nothing to compare) is green for ac-toets and check:roadmap', async () => {
       const dir = nieuweRepo();
       schrijf(dir, {
         ...BASISBESTANDEN,
-        [SPEC]: specTekst('- **x/AC-1** — Nieuw zonder veld.'),
-        'docs/roadmap.md': '# Roadmap\n\n## Stuk\n\n- [x] Taak A\n',
+        [SPEC]: specTekst('- **x/AC-1** — New without a field.'),
+        'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [x] Task A\n',
       });
       git(dir, 'add', '-A');
-      git(dir, 'commit', '-qm', 'eerste');
+      git(dir, 'commit', '-qm', 'first');
       zetOrigin(dir);
       expect(await acToetsSleutels(dir)).toStrictEqual([]);
       expect(roadmap(dir).status).toBe(0);
@@ -490,7 +492,7 @@ describe('gate-basis/AC-10: a git error is never read as a dirty worktree', { ti
   });
 });
 
-describe('gate-basis/AC-7: geen gate roept zelf git merge-base aan', () => {
+describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   const GATES = [
     'ac-toets.mjs',
     'schaduw.mjs',
@@ -505,27 +507,27 @@ describe('gate-basis/AC-7: geen gate roept zelf git merge-base aan', () => {
   const DIRECT = /import\s[^;]*\bvergelijkingsbasis\b[^;]*from\s+'\.\/basis\.mjs'/;
   const VIA_BASISVAN = /import\s[^;]*\bbasisVan\b[^;]*from\s+'\.\/leesbudget\.mjs'/;
 
-  test.each(GATES)("gate-basis/AC-7: %s geeft geen 'merge-base' als argument aan git", (naam) => {
+  test.each(GATES)("gate-basis/AC-7: %s passes no 'merge-base' as an argument to git", (naam) => {
     expect(lees(naam)).not.toContain("['merge-base'");
   });
 
   test.each(GATES)(
-    'gate-basis/AC-7: %s importeert vergelijkingsbasis (direct of via basisVan uit leesbudget.mjs)',
+    'gate-basis/AC-7: %s imports vergelijkingsbasis (directly or through basisVan from leesbudget.mjs)',
     (naam) => {
       const tekst = lees(naam);
       const direct = DIRECT.test(tekst);
       const via = naam !== 'leesbudget.mjs' && VIA_BASISVAN.test(tekst);
-      expect(direct || via, `${naam} importeert vergelijkingsbasis niet`).toBe(true);
+      expect(direct || via, `${naam} does not import vergelijkingsbasis`).toBe(true);
     },
   );
 
-  test('gate-basis/AC-7: leesbudget.mjs importeert vergelijkingsbasis zelf en exporteert basisVan voor ac-dekking en check-docs', () => {
+  test('gate-basis/AC-7: leesbudget.mjs imports vergelijkingsbasis itself and exports basisVan for ac-dekking and check-docs', () => {
     expect(lees('leesbudget.mjs')).toMatch(DIRECT);
     expect(lees('leesbudget.mjs')).toMatch(/export function basisVan\b/);
   });
 
-  test('gate-basis/AC-7: basis.mjs is de enige plek met de git merge-base (en bestaat)', () => {
-    expect(existsSync(BASIS_MODULE), 'scripts/kit/basis.mjs bestaat niet').toBe(true);
+  test('gate-basis/AC-7: basis.mjs is the only place with the git merge-base (and exists)', () => {
+    expect(existsSync(BASIS_MODULE), 'scripts/kit/basis.mjs does not exist').toBe(true);
     expect(readFileSync(BASIS_MODULE, 'utf8')).toContain('merge-base');
   });
 });

@@ -15,7 +15,7 @@ export function echteGates(): string {
 
 /** An object (not a list) or an error. */
 export function object(value: unknown): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('verwacht een object');
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('expected an object');
   return Object.fromEntries(Object.entries(value));
 }
 
@@ -36,7 +36,7 @@ export function templateRepositoryVan(text: string): unknown {
  */
 export function echteTemplateRepository(): string {
   const value = templateRepositoryVan(echteGates());
-  expect(value, '.claude/gates.json heeft geen template.repository').toEqual(expect.any(String));
+  expect(value, '.claude/gates.json has no template.repository').toEqual(expect.any(String));
   return String(value);
 }
 
@@ -66,8 +66,8 @@ function isFunctie(value: unknown): value is Functie {
 /** An exported function of a module, or a failed assertion when it does not exist (yet). */
 export function exported(module: object, name: string): Functie {
   const value: unknown = Reflect.get(module, name);
-  expect(typeof value, `${name} is niet geëxporteerd (of geen functie)`).toBe('function');
-  if (!isFunctie(value)) throw new Error(`${name} is geen functie`);
+  expect(typeof value, `${name} is not exported (or not a function)`).toBe('function');
+  if (!isFunctie(value)) throw new Error(`${name} is not a function`);
   return value;
 }
 

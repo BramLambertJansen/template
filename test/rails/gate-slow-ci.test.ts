@@ -10,14 +10,14 @@ const CI = readFileSync(path.join(import.meta.dirname, '../../.github/workflows/
 // The block of one job at job level (two spaces of indentation) up to the next job.
 function job(id: string): string {
   const start = CI.search(new RegExp(`^ {2}${id}:\\s*$`, 'm'));
-  expect(start, `job ${id} ontbreekt in ci.yml`).toBeGreaterThanOrEqual(0);
+  expect(start, `job ${id} missing in ci.yml`).toBeGreaterThanOrEqual(0);
   const rest = CI.slice(start).split('\n').slice(1).join('\n');
   const next = rest.search(/^ {2}[\w-]+:\s*$/m);
   return next === -1 ? rest : rest.slice(0, next);
 }
 
 // CHANGED (ADR 0076, ci-in-delen/AC-7): the matrix names the script per part; ui:check is in it in two halves.
-test('ci-in-delen/AC-7 de delen van gate-slow-part dekken precies de trage gates, ui:check in twee helften', () => {
+test('ci-in-delen/AC-7 the parts of gate-slow-part cover exactly the slow gates, ui:check in two halves', () => {
   const delen = [
     ...job('gate-slow-part').matchAll(/^ {10}- \{ deel: ([^,]+), script: ([^,]+), ui: ("[^"]*"|'[^']*'|\S+) \}$/gm),
   ].map(([, deel = '', script = '', ui = '']) => ({ deel, script, ui: ui.replaceAll(/["']/g, '') }));
@@ -30,14 +30,14 @@ test('ci-in-delen/AC-7 de delen van gate-slow-part dekken precies de trage gates
   expect(job('gate-slow-part')).toContain('UI_DEEL: ${{ matrix.ui }}');
 });
 
-test('gate-slow-part heet gate:slow (matrix.deel) en laat de andere delen doorlopen bij een rood deel', () => {
+test('gate-slow-part is named gate:slow (matrix.deel) and lets the other parts run on with a red part', () => {
   const blok = job('gate-slow-part');
 
   expect(blok).toMatch(/^ {4}name: gate:slow \(\$\{\{ matrix\.deel \}\}\)$/m);
   expect(blok).toMatch(/^ {6}fail-fast: false$/m);
 });
 
-test('job gate-slow is de verplichte check: naam gate:slow, needs gate-slow-part, if always()', () => {
+test('job gate-slow is the mandatory check: name gate:slow, needs gate-slow-part, if always()', () => {
   const blok = job('gate-slow');
 
   expect(blok).toMatch(/^ {4}name: gate:slow$/m);
@@ -45,7 +45,7 @@ test('job gate-slow is de verplichte check: naam gate:slow, needs gate-slow-part
   expect(blok).toMatch(/^ {4}if: always\(\)$/m);
 });
 
-test('job gate-slow faalt op elk resultaat van de delen dat geen success is', () => {
+test('job gate-slow fails on every result of the parts that is not success', () => {
   const blok = job('gate-slow');
 
   expect(blok).toContain('RESULT: ${{ needs.gate-slow-part.result }}');

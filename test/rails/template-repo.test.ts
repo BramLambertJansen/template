@@ -29,52 +29,50 @@ const { loadConfig } = rolhek;
 // AC-1 ---------------------------------------------------------------------------------------------------------------
 
 describe('template-repo/AC-1: templateVan', () => {
-  test('template-repo/AC-1: ontbrekend geeft undefined', () => {
+  test('template-repo/AC-1: missing gives undefined', () => {
     expect(probeer(() => exported(rolhek, 'templateVan')(undefined))).toStrictEqual({ waarde: undefined });
   });
 
-  test('template-repo/AC-1: { repository: "a/b" } geeft { repository: "a/b" }', () => {
+  test('template-repo/AC-1: { repository: "a/b" } gives { repository: "a/b" }', () => {
     expect(probeer(() => exported(rolhek, 'templateVan')({ repository: 'a/b' }))).toStrictEqual({
       waarde: { repository: 'a/b' },
     });
   });
 
   test.each([
-    { naam: 'owner met streepje en repo met punt', repository: 'Bram-L/app.template' },
-    { naam: 'owner met underscore', repository: 'bram_l/template' },
-  ])('template-repo/AC-1: $naam is geldig (zelfde reguliere expressie als onderhoud)', ({ repository }) => {
+    { naam: 'owner with a hyphen and repo with a dot', repository: 'Bram-L/app.template' },
+    { naam: 'owner with an underscore', repository: 'bram_l/template' },
+  ])('template-repo/AC-1: $naam is valid (same regular expression as onderhoud)', ({ repository }) => {
     expect(probeer(() => exported(rolhek, 'templateVan')({ repository }))).toStrictEqual({ waarde: { repository } });
   });
 
   test.each([
-    { naam: 'extra sleutel', waarde: { repository: 'a/b', extra: true } },
-    { naam: 'geen tekst (getal)', waarde: { repository: 1 } },
-    { naam: 'geen tekst (null)', waarde: { repository: null } },
-    { naam: 'zonder owner', waarde: { repository: 'template' } },
-    { naam: 'met extra segment', waarde: { repository: 'a/b/c' } },
-    { naam: 'met spatie', waarde: { repository: 'a b/c' } },
-    { naam: 'leeg', waarde: { repository: '' } },
-    { naam: 'een leeg object', waarde: {} },
-    { naam: 'een andere sleutel dan repository', waarde: { naam: 'a/b' } },
-    { naam: 'een tekst in plaats van een object', waarde: 'a/b' },
-    { naam: 'een lijst', waarde: ['a/b'] },
+    { naam: 'extra key', waarde: { repository: 'a/b', extra: true } },
+    { naam: 'not a string (number)', waarde: { repository: 1 } },
+    { naam: 'not a string (null)', waarde: { repository: null } },
+    { naam: 'without owner', waarde: { repository: 'template' } },
+    { naam: 'with an extra segment', waarde: { repository: 'a/b/c' } },
+    { naam: 'with a space', waarde: { repository: 'a b/c' } },
+    { naam: 'empty', waarde: { repository: '' } },
+    { naam: 'an empty object', waarde: {} },
+    { naam: 'a key other than repository', waarde: { naam: 'a/b' } },
+    { naam: 'a string instead of an object', waarde: 'a/b' },
+    { naam: 'a list', waarde: ['a/b'] },
     { naam: 'null', waarde: null },
-  ])('template-repo/AC-1: $naam gooit', ({ waarde }) => {
+  ])('template-repo/AC-1: $naam throws', ({ waarde }) => {
     const uitkomst = probeer(() => exported(rolhek, 'templateVan')(waarde));
-    expect(uitkomst.fout, 'templateVan hoort te gooien').toMatch(
-      /template is not \{ "repository": "<owner>\/<repo>" \}/,
-    );
+    expect(uitkomst.fout, 'templateVan should throw').toMatch(/template is not \{ "repository": "<owner>\/<repo>" \}/);
   });
 });
 
-describe('template-repo/AC-1: loadConfig zet config.template', () => {
-  test('template-repo/AC-1: met template.repository is config.template { repository }', () => {
+describe('template-repo/AC-1: loadConfig sets config.template', () => {
+  test('template-repo/AC-1: with template.repository config.template is { repository }', () => {
     const config = loadConfig(appGates('acme/vork'));
 
     expect(prop(config, 'template')).toStrictEqual({ repository: 'acme/vork' });
   });
 
-  test('template-repo/AC-1: de template (met onderhoud en template) heeft beide', () => {
+  test('template-repo/AC-1: the template (with onderhoud and template) has both', () => {
     const config = loadConfig(
       gatesMet({ template: { repository: 'acme/vork' }, onderhoud: { repository: 'acme/vork' } }),
     );
@@ -83,23 +81,23 @@ describe('template-repo/AC-1: loadConfig zet config.template', () => {
     expect(config.onderhoud).toStrictEqual({ repository: 'acme/vork' });
   });
 
-  test('template-repo/AC-1: zonder template is config.template undefined', () => {
+  test('template-repo/AC-1: without template config.template is undefined', () => {
     expect(prop(loadConfig(appGates(undefined)), 'template')).toBeUndefined();
   });
 
   test.each([
-    { naam: 'een tekst', template: 'acme/vork' },
-    { naam: 'een extra sleutel', template: { repository: 'acme/vork', extra: 1 } },
-    { naam: 'geen owner/repo', template: { repository: 'vork' } },
-  ])('template-repo/AC-1: een ongeldige template ($naam) laat loadConfig gooien', ({ template }) => {
+    { naam: 'a string', template: 'acme/vork' },
+    { naam: 'an extra key', template: { repository: 'acme/vork', extra: 1 } },
+    { naam: 'no owner/repo', template: { repository: 'vork' } },
+  ])('template-repo/AC-1: an invalid template ($naam) makes loadConfig throw', ({ template }) => {
     const uitkomst = probeer(() =>
       loadConfig(appGates(undefined).replace(/\}$/, `,"template":${JSON.stringify(template)}}`)),
     );
 
-    expect(uitkomst.fout, 'loadConfig hoort te gooien').toMatch(/template is not \{ "repository"/);
+    expect(uitkomst.fout, 'loadConfig should throw').toMatch(/template is not \{ "repository"/);
   });
 
-  test('template-repo/AC-1: de echte .claude/gates.json laadt met een template.repository', () => {
+  test('template-repo/AC-1: the real .claude/gates.json loads with a template.repository', () => {
     expect(prop(loadConfig(echteGates()), 'template')).toStrictEqual({ repository: echteTemplateRepository() });
   });
 });
@@ -116,7 +114,7 @@ function repoMet(gates: Record<string, unknown>): string {
   };
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
-    '.github/CODEOWNERS': '/scripts/ @eigenaar\n/package.json @eigenaar\n',
+    '.github/CODEOWNERS': '/scripts/ @owner\n/package.json @owner\n',
     '.claude/settings.json': JSON.stringify({ permissions: { ask: ['Edit(scripts/**)'] } }),
     '.claude/gates.json': JSON.stringify({ ...basis, ...gates }),
   };
@@ -140,52 +138,52 @@ const TEMPLATE_VORM = {
   message: '.claude/gates.json: template is not { "repository": "<owner>/<repo>" }',
 };
 
-describe('template-repo/AC-2: check-docs toetst template in .claude/gates.json', () => {
-  test('template-repo/AC-2: zonder template is rood (template ontbreekt)', async () => {
+describe('template-repo/AC-2: check-docs checks template in .claude/gates.json', () => {
+  test('template-repo/AC-2: without template is red (template is missing)', async () => {
     expect(await templateMeldingen({})).toStrictEqual([TEMPLATE_ONTBREEKT]);
   });
 
-  test('template-repo/AC-2: ook met alleen onderhoud (de template zonder sleutel) is rood (template ontbreekt)', async () => {
+  test('template-repo/AC-2: also with only onderhoud (the template without the key) is red (template is missing)', async () => {
     expect(await templateMeldingen({ onderhoud: { repository: 'acme/vork' } })).toContainEqual(TEMPLATE_ONTBREEKT);
   });
 
   test.each([
-    { naam: 'een tekst', template: 'acme/vork' },
-    { naam: 'een lijst', template: ['acme/vork'] },
+    { naam: 'a string', template: 'acme/vork' },
+    { naam: 'a list', template: ['acme/vork'] },
     { naam: 'null', template: null },
-    { naam: 'een leeg object', template: {} },
-    { naam: 'repository geen tekst', template: { repository: 1 } },
-    { naam: 'repository zonder owner', template: { repository: 'vork' } },
-    { naam: 'repository met extra segment', template: { repository: 'a/b/c' } },
-    { naam: 'repository met spatie', template: { repository: 'a b/c' } },
-    { naam: 'repository leeg', template: { repository: '' } },
-    { naam: 'extra sleutels', template: { repository: 'acme/vork', extra: true } },
-  ])('template-repo/AC-2: template als $naam is rood (verkeerde vorm)', async ({ template }) => {
+    { naam: 'an empty object', template: {} },
+    { naam: 'repository not a string', template: { repository: 1 } },
+    { naam: 'repository without owner', template: { repository: 'vork' } },
+    { naam: 'repository with an extra segment', template: { repository: 'a/b/c' } },
+    { naam: 'repository with a space', template: { repository: 'a b/c' } },
+    { naam: 'repository empty', template: { repository: '' } },
+    { naam: 'extra keys', template: { repository: 'acme/vork', extra: true } },
+  ])('template-repo/AC-2: template as $naam is red (wrong shape)', async ({ template }) => {
     expect(await templateMeldingen({ template })).toContainEqual(TEMPLATE_VORM);
   });
 
-  test('template-repo/AC-2: onderhoud.repository anders dan template.repository is rood', async () => {
+  test('template-repo/AC-2: onderhoud.repository other than template.repository is red', async () => {
     expect(
-      await templateMeldingen({ template: { repository: 'acme/twee' }, onderhoud: { repository: 'acme/een' } }),
+      await templateMeldingen({ template: { repository: 'acme/two' }, onderhoud: { repository: 'acme/one' } }),
     ).toStrictEqual([
       {
         key: 'docs:gates:template-onderhoud',
-        message: '.claude/gates.json: onderhoud.repository (acme/een) differs from template.repository (acme/twee)',
+        message: '.claude/gates.json: onderhoud.repository (acme/one) differs from template.repository (acme/two)',
       },
     ]);
   });
 
-  test('template-repo/AC-2: onderhoud gelijk aan template is groen (de template)', async () => {
+  test('template-repo/AC-2: onderhoud equal to template is green (the template)', async () => {
     expect(
       await templateMeldingen({ template: { repository: 'acme/vork' }, onderhoud: { repository: 'acme/vork' } }),
     ).toStrictEqual([]);
   });
 
-  test('template-repo/AC-2: alleen template, zonder onderhoud, is groen (een app)', async () => {
+  test('template-repo/AC-2: only template, without onderhoud, is green (an app)', async () => {
     expect(await templateMeldingen({ template: { repository: 'acme/vork' } })).toStrictEqual([]);
   });
 
-  test('template-repo/AC-2: de echte .claude/gates.json is groen en heeft precies { repository } als template', async () => {
+  test('template-repo/AC-2: the real .claude/gates.json is green and has exactly { repository } as template', async () => {
     const template = prop(JSON.parse(echteGates()), 'template');
     expect(template).toStrictEqual({ repository: echteTemplateRepository() });
 
@@ -193,7 +191,7 @@ describe('template-repo/AC-2: check-docs toetst template in .claude/gates.json',
     expect(lijst).toStrictEqual([]);
   });
 
-  test('template-repo/AC-2: in de echte gates.json is onderhoud, als hij er is, gelijk aan template.repository', () => {
+  test('template-repo/AC-2: in the real gates.json onderhoud, when present, equals template.repository', () => {
     const ruw: unknown = JSON.parse(echteGates());
     const onderhoud = prop(prop(ruw, 'onderhoud'), 'repository');
 
@@ -204,11 +202,11 @@ describe('template-repo/AC-2: check-docs toetst template in .claude/gates.json',
 
 // AC-6 ---------------------------------------------------------------------------------------------------------------
 
-describe('template-repo/AC-6: functional-ui.mjs verliest de dode functionalUiReason', () => {
+describe('template-repo/AC-6: functional-ui.mjs loses the dead functionalUiReason', () => {
   const BRON = readFileSync(path.join(ROOT, 'rails/hooks/lib/functional-ui.mjs'), 'utf8');
 
   test.each(['functionalUiReason', 'invalidUiPath', 'isUiSource'])(
-    'template-repo/AC-6: %s bestaat niet meer (geen export en geen functie in de bron)',
+    'template-repo/AC-6: %s no longer exists (no export and no function in the source)',
     (naam) => {
       expect(Reflect.get(functionalUi, naam)).toBeUndefined();
       expectAbsent(BRON, new RegExp(`\\b${naam}\\b`), {
@@ -219,12 +217,12 @@ describe('template-repo/AC-6: functional-ui.mjs verliest de dode functionalUiRea
     },
   );
 
-  test('template-repo/AC-6: de overige exports zijn ongewijzigd', () => {
+  test('template-repo/AC-6: the other exports are unchanged', () => {
     // GEWIJZIGD (template-repo/AC-6): isFunctionalUiSpec was removed as dead code (english-conversion-expand D11).
     expect(Object.keys(functionalUi).toSorted()).toStrictEqual(['isCoreUiSource', 'isUiTest', 'testChangeRisk']);
   });
 
-  test('template-repo/AC-6: de overige exports gedragen zich ongewijzigd', () => {
+  test('template-repo/AC-6: the other exports behave unchanged', () => {
     // GEWIJZIGD (template-repo/AC-6): the two isFunctionalUiSpec cases went with the dead function (english-conversion-expand D11).
     expect(functionalUi.isCoreUiSource('src/core/web/ui/toast.tsx')).toBe(true);
     expect(functionalUi.isCoreUiSource('src/core/web/ui/toast.test.tsx')).toBe(false);
@@ -237,7 +235,7 @@ describe('template-repo/AC-6: functional-ui.mjs verliest de dode functionalUiRea
     );
   });
 
-  test('template-repo/AC-6: functional-ui.mjs importeert TEMPLATE_REPOSITORY niet meer', () => {
+  test('template-repo/AC-6: functional-ui.mjs no longer imports TEMPLATE_REPOSITORY', () => {
     expect(BRON).not.toContain('TEMPLATE_REPOSITORY');
   });
 });
@@ -258,21 +256,21 @@ function gitGrep(args: string[], paden: string[]): string[] {
   }
 }
 
-describe('template-repo/AC-10: geen letterlijke template-repo meer in rails/ en scripts/', () => {
+describe('template-repo/AC-10: no literal template repo any more in rails/ and scripts/', () => {
   test.each(['TEMPLATE_REPOSITORY', 'TEMPLATE_URL'])(
-    'template-repo/AC-10: %s komt niet meer voor in rails/ en scripts/',
+    'template-repo/AC-10: %s no longer occurs in rails/ and scripts/',
     (naam) => {
       expect(gitGrep(['-w', '-F', '-e', naam], ['rails', 'scripts'])).toStrictEqual([]);
     },
   );
 
-  test('template-repo/AC-10: de waarde van template.repository (uit .claude/gates.json) staat niet in rails/ en scripts/kit/', () => {
+  test('template-repo/AC-10: the value of template.repository (from .claude/gates.json) is not in rails/ and scripts/kit/', () => {
     const repository = echteTemplateRepository();
 
     expect(gitGrep(['-i', '-F', '-e', repository], ['rails', 'scripts/kit'])).toStrictEqual([]);
   });
 
-  test('template-repo/AC-10: ook de github-URL van de template staat niet letterlijk in rails/ en scripts/kit/', () => {
+  test('template-repo/AC-10: the github URL of the template is not literally in rails/ and scripts/kit/ either', () => {
     const repository = echteTemplateRepository();
 
     expect(gitGrep(['-i', '-F', '-e', `github.com/${repository}`], ['rails', 'scripts/kit'])).toStrictEqual([]);
