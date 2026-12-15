@@ -71,9 +71,9 @@ describe('reporter locally (AC-5, AC-6)', () => {
 
     expect(code, uit).toBe(0);
     expect(regels(uit, '⚠ ')).toStrictEqual([
-      `⚠ overgeslagen: 2 tests, want de kooi kan hier niet starten (${REDEN}); ze draaien in CI, waar overslaan rood is (ADR 0088)`,
+      `⚠ skipped: 2 tests, because the cage cannot start here (${REDEN}); they run in CI, where skipping is red (ADR 0088)`,
     ]);
-    expect(uit).not.toContain('✗ overgeslagen in CI');
+    expect(uit).not.toContain('✗ skipped in CI');
   });
 
   test('AC-6: without a skipped test no ⚠ line and exit code 0', () => {
@@ -94,8 +94,8 @@ describe('reporter locally (AC-5, AC-6)', () => {
     const { code, uit } = draai('skip.test.ts', { [naam]: waarde });
 
     expect(code, uit).toBe(0);
-    expect(regels(uit, '⚠ overgeslagen: 2 tests')).toHaveLength(1);
-    expect(regels(uit, '✗ overgeslagen in CI')).toStrictEqual([]);
+    expect(regels(uit, '⚠ skipped: 2 tests')).toHaveLength(1);
+    expect(regels(uit, '✗ skipped in CI')).toStrictEqual([]);
   });
 });
 
@@ -108,13 +108,11 @@ describe('reporter in CI (AC-6)', () => {
     const { code, uit } = draai('skip.test.ts', { [naam]: waarde });
 
     expect(code, uit).not.toBe(0);
-    const meldingen = regels(uit, '✗ overgeslagen in CI: ');
+    const meldingen = regels(uit, '✗ skipped in CI: ');
     expect(meldingen).toHaveLength(2);
-    expect(meldingen[0]).toMatch(
-      /^✗ overgeslagen in CI: .*skip\.test\.ts > skips; in CI slaat geen test over \(ADR 0088\)$/,
-    );
+    expect(meldingen[0]).toMatch(/^✗ skipped in CI: .*skip\.test\.ts > skips; in CI no test is skipped \(ADR 0088\)$/);
     expect(meldingen[1]).toMatch(
-      /^✗ overgeslagen in CI: .*skip\.test\.ts > still to do; in CI slaat geen test over \(ADR 0088\)$/,
+      /^✗ skipped in CI: .*skip\.test\.ts > still to do; in CI no test is skipped \(ADR 0088\)$/,
     );
     expect(regels(uit, '⚠ ')).toStrictEqual([]);
   });
@@ -123,14 +121,14 @@ describe('reporter in CI (AC-6)', () => {
     const { code, uit } = draai('schoon.test.ts', { CI: 'true' });
 
     expect(code, uit).toBe(0);
-    expect(regels(uit, '✗ overgeslagen in CI')).toStrictEqual([]);
+    expect(regels(uit, '✗ skipped in CI')).toStrictEqual([]);
   });
 
   test('AC-6: the project int does not count, not even in CI', () => {
     const { code, uit } = draai('skip.test.ts', { CI: 'true' }, 'int.config.mjs');
 
     expect(code, uit).toBe(0);
-    expect(regels(uit, '✗ overgeslagen in CI')).toStrictEqual([]);
+    expect(regels(uit, '✗ skipped in CI')).toStrictEqual([]);
     expect(regels(uit, '⚠ ')).toStrictEqual([]);
   });
 });

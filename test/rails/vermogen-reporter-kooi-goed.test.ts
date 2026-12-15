@@ -66,10 +66,8 @@ describe('reporter locally with a working cage (AC-6)', () => {
     const { code, uit } = draai('skip.test.ts');
 
     expect(code, uit).toBe(0);
-    expect(regels(uit, '⚠ ')).toStrictEqual([
-      '⚠ overgeslagen: 3 tests; ze draaien in CI, waar overslaan rood is (ADR 0088)',
-    ]);
-    expect(uit).not.toContain('want de kooi kan hier niet starten');
-    expect(uit).not.toContain('✗ overgeslagen in CI');
+    expect(regels(uit, '⚠ ')).toStrictEqual(['⚠ skipped: 3 tests; they run in CI, where skipping is red (ADR 0088)']);
+    expect(uit).not.toContain('because the cage cannot start here');
+    expect(uit).not.toContain('✗ skipped in CI');
   });
 });

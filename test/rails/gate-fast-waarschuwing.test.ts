@@ -6,7 +6,7 @@ import { gateFast } from '../../scripts/kit/gate-fast.mjs';
 type Uitslag = { script: string; code: number; output: string; seconds: number };
 
 const WAARSCHUWING =
-  '⚠ overgeslagen: 3 tests, want de kooi kan hier niet starten (✗ kooi: x); ze draaien in CI, waar overslaan rood is (ADR 0088)';
+  '⚠ skipped: 3 tests, because the cage cannot start here (✗ kooi: x); they run in CI, where skipping is red (ADR 0088)';
 
 async function draai(uitvoer: Record<string, string>, rood: string[] = []) {
   const scripts = Object.keys(uitvoer);
