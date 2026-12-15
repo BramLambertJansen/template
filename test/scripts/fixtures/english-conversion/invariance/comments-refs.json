@@ -1,6 +1,5 @@
 {
   "$comment": "english-conversion-comments AC-4: a code file and a .sql file whose comments name references. `new` is the translation that keeps every reference (green). A red variant applies `from` -> `to` (first occurrence) to `new`; `line` is the whole expected difference, `contains` the parts a JSDoc difference names.",
-  "specComment": "// Zie spec app-thema, deel C.",
   "code": {
     "file": "src/core/api/roles.ts",
     "old": [
