@@ -140,7 +140,7 @@ Design decisions:
   If a citation must stay verbatim, keep the heading and references to it as written for as long as that citation
   remains fixed. Record the heading and the citation in the part's verbatim list and PR. For example, the revision
   line in ADR 0076 cites point 4 under the original heading in `docs/template/specs/ci-in-delen.md`.
-  The search above covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
+  The earlier search for code references covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
   the whole repository with `git grep -n -F -e '<heading name>' -- ':!*.md'` (also `src`, `test`, `.github`) before it
   translates them; a hit not listed here is kept Dutch in the same way and named in the PR. A reference from a protected file is
   one main-session Edit; when two parts edit the same line, the later PR resolves the conflict in its merge commit and
