@@ -90,8 +90,10 @@ D17 with the merge of this spec):
 - D6 scope of a part: a part renames the names declared in its area, wherever they are referenced. Importers in other
   areas change in the same `rename` commit, through the derived entries of rule 9. A part does not rename a name declared
   in another area, even where that name is referenced in its files, except a same-named local in a file that holds a
-  derived entry (D3): that local gets the same new name, the owning part's shard then lists the same entry, or the
-  codemod refuses.
+  derived entry (D3): that local gets the same new name, or the codemod refuses; if the owning part's shard lists that
+  entry too, it is the same entry (rule 2; a different new name is red). The reverse order is refused: when a part's
+  entry would also rename an import binding of the same name from another area whose part has not run, the codemod
+  refuses before writing (rule 9c) and the part waits for that producer part.
 - D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the main session
   first writes the derived entries (`--entries`, rule 9e); then each role runs the codemod with `--paths` limited to the
   paths it may write, and a run that leaves locations for another role exits 3 with the pending list (rule 9d); the main
@@ -117,10 +119,15 @@ D17 with the merge of this spec):
 - D9 app-facing names: an export of `src/core/**`, of `test/security/**` or of `test/setup/**`, and every name the
   generators write, is renamed with a deprecated alias in a `none` commit after the rename: for a value
   `/** @deprecated use <New>; phase 9 removes it */ export const <Old> = <New>;`, for a type or the type side of a class
-  the same JSDoc on `export type <Old><params> = <New><params>;` (declarations TypeScript reports as deprecated in an
-  app's editor and lint), and its shard entry gets state `both`; phase 9
-  removes the alias and sets `new-only`. The part adds a changelog fragment under `docs/template-changelog.d/` that names
-  the renamed app-facing names. Properties of objects an app registers (`ResourceRegel` and the other types of
+  the same JSDoc on `export type <Old><T extends C = D> = <New><T>;` (the alias copies the type parameters with their
+  constraints and defaults; the right side passes only their names), and its shard entry gets state `both`; phase 9
+  removes the alias and sets `new-only`. The alias declaration is defined once: a declaration with `@deprecated` whose
+  name is the old name and whose initializer or type is exactly the new name of an entry in state `both` in that file.
+  Every check that reads the old token skips it: A5's token map and rule 6, the codemod (rules 9a and 9f, so a re-run and
+  `--check` stay idempotent), checks a to g and check h of rule 10; `check:language` may count it (shadow mode). The
+  part adds a changelog fragment under `docs/template-changelog.d/` that names the renamed app-facing names, says that
+  `@typescript-eslint/no-deprecated` (error in `strictTypeChecked`) makes an app's `pnpm lint` red until it uses the new
+  names (OV-5), and says when an aliased interface loses declaration merging for an app's module augmentation. Properties of objects an app registers (`ResourceRegel` and the other types of
   `test/security/resources.ts`) are not renamed in phase 7 (kept `external`, OV-3).
 - D10 kept classes, closed set; an entry is `{ file, name, class, reason }`, plus `owner` for `other-track`:
   - `other-track`: a name another track renames: an API contract field (`api-contracts`), a database name or a name
@@ -325,7 +332,8 @@ Check rules, part A:
    c. refuses, before writing anything: a new name that already occurs as an identifier or property in any file it would
       touch (D13); an old name read as text (D8: equal string literal or `.json`/`.yml`/`.yaml` key) that the entry does
       not acknowledge with `literals: true` or a listed `textRead` reason; an app-facing name (D9) whose entry is not in
-      state `both`;
+      state `both`; an entry whose file also holds an import binding of the same name from another area (D6), with
+      `rename-identifiers: "<old>" in <file> is also imported from <area>; wait for its part`;
    d. writes only inside `--paths`: a location outside it goes to a pending list printed on stdout, and the run exits 3,
       so the next role runs on its own paths (D7); writes edits by offset, never by `String.prototype.replace` with a
       string pattern (lesson #1423); writes a shorthand in the forms of rule 2 (TypeScript's
@@ -338,11 +346,12 @@ Check rules, part A:
     checks a to g of phase 6: (h) every entry of the part's shard is applied at the head (no old token in its scope,
     lesson #1406); (i) no old name of an exported entry remains as a whole word in a code span of a living doc of D12 or as
     a code-like occurrence (rule 9b) in a comment of a code file (lessons #1241, #1402), so an English prose word equal to
-    an old name ("a basis for") stays; (j) every `other-track` entry with owner `phase-7` of the phase 6
+    an old name ("a basis for") stays, and an occurrence listed in the part's `kept` (D10; its `file` may be a doc) is
+    skipped; (j) every `other-track` entry with owner `phase-7` of the phase 6
     fixtures for the listed files is gone or is in the part's `kept` (D14, lesson #1262); (k) no entry of
     `.kit/parser-keywords.json` at the base is missing at the head unless its file is gone (lesson #1379); (l) every
-    app-facing entry in state `both` has its alias declaration with the `@deprecated` tag at the head (D9); check h skips
-    that alias declaration.
+    app-facing entry in state `both` has its alias declaration with the `@deprecated` tag at the head (D9); checks a to h
+    skip that alias declaration.
 11. Blame: the strict channel `blame-ignore-revs` also accepts a full SHA that is in the branch's own range
     (merge-base..HEAD) and carries an `Invariance: rename` or `Invariance: comments` trailer; at `main` it must be on
     `main`, as today. Part A adds one comment line `# phase 7 part <X>` per part, each followed by an empty line, so each
@@ -362,7 +371,8 @@ Part A — tools
   property left unchanged and a shorthand changed in any other form are red; a shorthand becomes green as `{ name }` with
   both entries, as `{ naam: name }` with only an `identifier` entry and as `{ name: naam }` with only a `property` entry;
   the same `property` old in two scopes and the same entry in two shards are green, the same key with two new names is
-  red. Test: `test/scripts/invariance-rename.test.ts`
+  red; a later `rename` commit in a file that holds a D9 alias declaration is green. Test:
+  `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-3** — Given a `rename` commit, when it changes a comment by a mapped whole word,
   then A5 is green; when it changes any other comment word, a literal without `literals: true`, or a literal listed in
   `.kit/parser-keywords.json` (also with `literals: true`), then it is red with the texts of Reuse and UX; a literal
@@ -385,9 +395,10 @@ Part A — tools
   `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-7** — Given the same repository, when the new name already exists in a touched
   file, when two declarations of one name in one file need different new names, when the old name equals a string
-  literal in a reader or a `.json` key, when an app-facing entry is not in state `both`, or when the declaration is
-  absent, then the codemod exits 1 with the matching text of Reuse and UX and writes no file; when a location is outside
-  `--paths`, it writes the locations inside, prints the others as pending and exits 3. Test: `test/scripts/rename-identifiers.test.ts` (new)
+  literal in a reader or a `.json` key, when an app-facing entry is not in state `both`, when the file also imports the
+  same name from another area, or when the declaration is absent, then the codemod exits 1 with the matching text of
+  Reuse and UX and writes no file; when a location is outside `--paths`, it writes the locations inside, prints the
+  others as pending and exits 3; after the D9 alias commit, a run and `--check` change nothing and exit 0. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-8** — Given a file with Dutch declared names, when `extractUnits` reads it, then
   each declared name is an `identifier` unit and a Dutch one added to a changed file raises its directory in
   `checkLanguage`; `pnpm check:language --units <file>` prints `recall` for a unit with a recall word that `isDutch`
@@ -396,7 +407,9 @@ Part A — tools
   and a part fixture, when the shared part helper runs with kind `identifier`, then it is red for a Dutch identifier
   outside `kept`, for a shard entry not applied, for an old exported name left in a doc code span or a comment, for a
   phase 6 `phase-7` entry neither resolved nor kept, for a lost parser-keyword entry and for an app-facing entry without
-  its alias; it is green when all hold. Test: `test/scripts/english-part.test.ts`
+  its alias; it is green when all hold, also with an English prose word equal to an old name in a comment, a `kept`
+  occurrence in a doc, and a D9 alias declaration, which is no Dutch unit outside `kept`. Test:
+  `test/scripts/english-part.test.ts`
 - **english-conversion-identifiers/AC-10** — Given a branch whose own `rename` commit SHA is listed in
   `.git-blame-ignore-revs`, when the channel runs on the branch, then it is green; a listed SHA that is neither on
   `main` nor a `rename` or `comments` commit of the branch's range is red, also a SHA in the range with another trailer
@@ -456,7 +469,7 @@ Parts B to V — renames
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Export renamed while an importer lies in another part's area | The importer changes in the declaring part's rename commit through a derived entry (D6, rule 9d) | n/a |
+| Export renamed while an importer lies in another part's area | The importer changes in the declaring part's rename commit through a derived entry (D6, rule 9e) | n/a |
 | Two parallel parts change the same line | Take `origin/main`'s side before the merge, merge cleanly, re-run the codemod in a following `rename` commit; check h proves completeness (D15) | n/a |
 | New name equals a name in scope of a reference (shadowing) | Codemod refuses before writing (rule 9c, AC-7) | n/a |
 | Callee name matched as text (`fout`, `meld` in `parser-keywords.mjs:160-173`) | Reader accepts both names in a `none` commit first, G1 test in both; Dutch name `parsed-dutch` until phase 9 (D8, AC-15) | n/a |
@@ -465,7 +478,8 @@ Parts B to V — renames
 | API contract field, database name, UI text key | Kept `other-track` with owner `api-contracts`, `database` or `ui-language` (D10) | n/a |
 | Export of `src/core`, `test/security`, `test/setup` | Renamed with a deprecated alias in state `both` and a changelog fragment (D9) | n/a |
 | Field of a type an app registers (`ResourceRegel.pad`) | Unchanged in phase 7, `external` (D9, OV-3) | n/a |
-| Shorthand `{ naam }` | Green only with an `identifier` and a `property` entry to the same new name (rule 2) | n/a |
+| Shorthand `{ naam }` | Green as `{ name }` with both entries, `{ naam: name }` with only an `identifier` entry, `{ name: naam }` with only a `property` entry (rule 2) | n/a |
+| A part's file imports a same-named name from a producer part that has not run | Codemod refuses; the part waits for the producer (D6, rule 9c) | n/a |
 | Dutch name inside a test's code sample string | `literals: true` on the entry, or kept `dutch-on-purpose` when the subject is Dutch (D8, D10) | n/a |
 | Literal listed in `.kit/parser-keywords.json` | Never changed by a rename (rule 4) | n/a |
 | Comment that names a renamed identifier | Changed in the rename commit by whole word; any other comment change is red (rule 4) | n/a |
@@ -546,3 +560,7 @@ Parts B to V — renames
 - **OV-4** — SQL names in `db/tests` and shell variable names. Recommendation: out of phase 7 (A5 checks TypeScript and
   JavaScript only); pgTAP names follow the database track, and the few shell variables move with phase 8 when their
   scripts are renamed, under `Invariance: none` with the reviewer reading them.
+- **OV-5** — Severity for apps of the D9 aliases: `@typescript-eslint/no-deprecated` is an error in `strictTypeChecked`,
+  so an app that takes the update and still uses an old name builds and typechecks, but its `pnpm lint` is red.
+  Recommendation: keep the error (the alias keeps runtime and typecheck working, the lint error asks the app to move to
+  the new names), and the changelog fragment says so (D9); downgrading the rule would change the core lint config.
