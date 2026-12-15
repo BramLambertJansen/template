@@ -61,8 +61,8 @@ async function sessionStrength(browser: Browser): Promise<string | undefined> {
 
 const verifyTotp = (browser: Browser, code: string) => browser.post('/api/auth/two-factor/verify-totp', { code });
 
-describe('TOTP: een code werkt één keer', () => {
-  test('inloggat-dichten/AC-1: dezelfde code bij een tweede inlogpoging: 401 INVALID_CODE, geen sessiecookie en geen nieuwe sessie', async () => {
+describe('TOTP: a code works once', () => {
+  test('inloggat-dichten/AC-1: the same code on a second sign-in attempt: 401 INVALID_CODE, no session cookie and no new session', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { uri } = await enrol(browser);
     const first = await challenge(email);
@@ -78,7 +78,7 @@ describe('TOTP: een code werkt één keer', () => {
     expect(await sessionCount(userId)).toBe(before);
   });
 
-  test('inloggat-dichten/AC-2: twee pogingen tegelijk met dezelfde code: precies één krijgt een sessie', async () => {
+  test('inloggat-dichten/AC-2: two attempts at the same time with the same code: exactly one gets a session', async () => {
     const { browser, email } = await t.account('admin');
     const { uri } = await enrol(browser);
     const [one, two] = await Promise.all([challenge(email), challenge(email)]);
@@ -91,7 +91,7 @@ describe('TOTP: een code werkt één keer', () => {
     expect(sessions.filter((strength) => strength === 'mfa')).toHaveLength(1);
   });
 
-  test('inloggat-dichten/AC-3: step-up met een code die al voor inloggen is gebruikt: 401 en de sessie blijft password', async () => {
+  test('inloggat-dichten/AC-3: step-up with a code already used for signing in: 401 and the session stays password', async () => {
     const { browser, email, userId } = await t.account('user');
     const { uri } = await enrol(browser);
     const other = await challenge(email);
@@ -113,7 +113,7 @@ describe('TOTP: een code werkt één keer', () => {
     expect(rows.map((row) => row.session_strength)).toStrictEqual(['password']);
   });
 
-  test('inloggat-dichten/AC-4: na een gebruikte code werkt de volgende code wel (de claim blokkeert alleen die ene code)', async () => {
+  test('inloggat-dichten/AC-4: after a used code the next code does work (the claim blocks only that one code)', async () => {
     const { browser, email } = await t.account('admin');
     const { uri, enrolCode } = await enrol(browser);
     const attempt = await challenge(email);
@@ -159,8 +159,8 @@ async function failureState(userId: string): Promise<{ failed: number; locked: b
 const errorCode = z.object({ code: z.string() });
 const outcome = async (response: Response) => [response.status, errorCode.parse(await json(response))];
 
-describe('TOTP: foute codes en de limieten van Better Auth', () => {
-  test('inloggat-dichten/AC-5: een reeks verschillende foute codes telt per code mee en leidt na tien tot de lockout', async () => {
+describe('TOTP: wrong codes and the limits of Better Auth', () => {
+  test('inloggat-dichten/AC-5: a series of different wrong codes counts per code and leads to the lockout after ten', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { uri } = await enrol(browser);
     const wrong = wrongCodes(uri, 10);
@@ -179,7 +179,7 @@ describe('TOTP: foute codes en de limieten van Better Auth', () => {
     expect(await sessionStrength(locked)).toBeUndefined();
   });
 
-  test('inloggat-dichten/AC-5: dezelfde foute code nog eens telt niet mee voor teller en pogingenbudget, wel voor de rate limit', async () => {
+  test('inloggat-dichten/AC-5: the same wrong code again does not count for the counter and the attempt budget, but does for the rate limit', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { uri } = await enrol(browser);
     const [repeated, ...others] = wrongCodes(uri, 6);
@@ -213,7 +213,7 @@ async function confirm(browser: Browser, token: string): Promise<Response> {
 // Link 1 of a new email change, with the account and the new address.
 async function firstLink() {
   const account = await t.account('user');
-  const nieuw = uniqueEmail('nieuw');
+  const nieuw = uniqueEmail('new');
   expect((await requestChange(account.browser, nieuw)).status).toBe(200);
   const token = confirmTokenFrom((await waitForMail(account.email, SUBJECT_OLD)).text);
   return { ...account, nieuw, token };
@@ -250,8 +250,8 @@ function withPayload(token: string, change: (payload: Record<string, unknown>) =
   return [header, Buffer.from(JSON.stringify(change(parsed)), 'utf8').toString('base64url'), signature].join('.');
 }
 
-describe('e-maillink: een link werkt één keer', () => {
-  test('inloggat-dichten/AC-6: dezelfde link in een andere spelling van de handtekening: 409 EMAIL_LINK_INVALID en één mail 2', async () => {
+describe('email link: a link works once', () => {
+  test('inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2', async () => {
     const { browser, nieuw, token } = await firstLink();
     expect(otherSpelling(token)).not.toBe(token);
     expect((await confirm(browser, token)).status).toBe(200);
@@ -262,7 +262,7 @@ describe('e-maillink: een link werkt één keer', () => {
     expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
   });
 
-  test('inloggat-dichten/AC-7: twee bevestigingen tegelijk: één { stap: oud }, de ander 409, en één mail 2', async () => {
+  test('inloggat-dichten/AC-7: two confirmations at the same time: one { stap: oud }, the other 409, and one mail 2', async () => {
     const { browser, nieuw, token } = await firstLink();
 
     const responses = await Promise.all([confirm(browser, token), confirm(browser, token)]);
@@ -274,7 +274,7 @@ describe('e-maillink: een link werkt één keer', () => {
     expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
   });
 
-  test('inloggat-dichten/AC-12: de link van A in de sessie van B: 409 voor B, en daarna werkt hij voor A nog wel', async () => {
+  test('inloggat-dichten/AC-12: the link of A in the session of B: 409 for B, and afterwards it still works for A', async () => {
     const { browser, userId, nieuw, token } = await firstLink();
     const intruder = await t.account('user');
 
@@ -289,14 +289,14 @@ describe('e-maillink: een link werkt één keer', () => {
   });
 
   // Each row changes one condition of the real link; then the real link itself (the base) proves that it does work.
-  test('inloggat-dichten/AC-13: een token zonder geldige exp: 409 EMAIL_LINK_INVALID en geen claim; de echte link werkt daarna', async () => {
+  test('inloggat-dichten/AC-13: a token without a valid exp: 409 EMAIL_LINK_INVALID and no claim; the real link works afterwards', async () => {
     const { browser, userId, token } = await firstLink();
     const now = Math.floor(Date.now() / 1000);
     const rows: readonly [string, (payload: Record<string, unknown>) => Record<string, unknown>][] = [
-      ['zonder exp', (payload) => ({ ...payload, exp: undefined })],
-      ['exp in het verleden', (payload) => ({ ...payload, exp: now - 1 })],
-      ['exp verder dan de geldigheid', (payload) => ({ ...payload, exp: now + EMAIL_CHANGE_TTL_SECONDS + 60 })],
-      ['exp geen geheel getal', (payload) => ({ ...payload, exp: 'morgen' })],
+      ['without exp', (payload) => ({ ...payload, exp: undefined })],
+      ['exp in the past', (payload) => ({ ...payload, exp: now - 1 })],
+      ['exp beyond the validity', (payload) => ({ ...payload, exp: now + EMAIL_CHANGE_TTL_SECONDS + 60 })],
+      ['exp not an integer', (payload) => ({ ...payload, exp: 'tomorrow' })],
     ];
 
     for (const [name, change] of rows) {
@@ -309,7 +309,7 @@ describe('e-maillink: een link werkt één keer', () => {
     expect([real.status, await json(real)]).toStrictEqual([200, { stap: 'oud' }]);
   });
 
-  test('inloggat-dichten/AC-15: een afgekapte link: 409 zonder claim, daarna werkt de volledige link', async () => {
+  test('inloggat-dichten/AC-15: a truncated link: 409 without a claim, afterwards the full link works', async () => {
     const { browser, userId, nieuw, token } = await firstLink();
 
     const truncated = await confirm(browser, token.slice(0, -1));
@@ -322,7 +322,7 @@ describe('e-maillink: een link werkt één keer', () => {
     await waitForMail(nieuw, SUBJECT_NEW);
   });
 
-  test('de bovengrens van app.claim_one_time_use is EMAIL_CHANGE_TTL_SECONDS, en auth_service mag de functie aanroepen', async () => {
+  test('the upper bound of app.claim_one_time_use is EMAIL_CHANGE_TTL_SECONDS, and auth_service may call the function', async () => {
     const key = `int-test:${randomUUID()}`;
     const claim = (ttl: number) =>
       t.authDb.query<{ claimed: boolean }>('select app.claim_one_time_use($1, $2) as claimed', [key, ttl]);
@@ -343,8 +343,8 @@ async function body(response: Response): Promise<unknown> {
   return JSON.parse(await response.text());
 }
 
-describe('inloggat-dichten/AC-8: geen sessietoken in JSON van /api/auth/*', () => {
-  test('inloggen zonder TOTP, get-session en change-password: geen token, en de cookie werkt', async () => {
+describe('inloggat-dichten/AC-8: no session token in JSON of /api/auth/*', () => {
+  test('signing in without TOTP, get-session and change-password: no token, and the cookie works', async () => {
     const { email } = await t.account('user');
     const browser = new Browser(t.app);
 
@@ -367,7 +367,7 @@ describe('inloggat-dichten/AC-8: geen sessietoken in JSON van /api/auth/*', () =
     expect((await browser.get('/api/me')).status).toBe(200);
   });
 
-  test('inloggen met TOTP: geen token in beide stappen, en de cookie werkt', async () => {
+  test('signing in with TOTP: no token in either step, and the cookie works', async () => {
     const { browser: first, email } = await t.account('admin');
     const { uri } = await enrol(first);
     const browser = new Browser(t.app);

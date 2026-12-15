@@ -2,7 +2,7 @@
 // Ottosson), clipped to the sRGB range, then the relative luminance.
 function linearRgb(oklch: string): [number, number, number] {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch);
-  if (match === null) throw new Error(`geen oklch(): ${oklch}`);
+  if (match === null) throw new Error(`not an oklch(): ${oklch}`);
   const [l, c, h] = [Number(match[1]), Number(match[2]), (Number(match[3]) * Math.PI) / 180];
   const [a, b] = [c * Math.cos(h), c * Math.sin(h)];
   const lms = [

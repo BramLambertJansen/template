@@ -35,8 +35,8 @@ function productionChunks(): Promise<Chunk[]> {
   return built;
 }
 
-describe('productiebundel', () => {
-  test('bevat de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)', async () => {
+describe('production bundle', () => {
+  test('does not contain the role switcher from src/web/dev (spec accounts/AC-8)', async () => {
     const bundle = (await productionChunks()).map((chunk) => chunk.code).join('\n');
 
     expect(bundle).toContain('Inloggen');
@@ -44,7 +44,7 @@ describe('productiebundel', () => {
     expect(bundle).not.toContain('Rol wisselen (alleen lokaal)');
   }, 30_000);
 
-  test('bevat de catalogus ("Dialoog openen") in een andere chunk dan de entry-chunk (spec design-system/AC-6)', async () => {
+  test('contains the catalog ("Dialoog openen") in a chunk other than the entry chunk (spec design-system/AC-6)', async () => {
     const chunks = await productionChunks();
 
     const withCatalogue = chunks.filter((chunk) => chunk.code.includes('Dialoog openen'));
@@ -54,7 +54,7 @@ describe('productiebundel', () => {
   }, 30_000);
 
   // TopbarShell is in the start bundle (AppLayout can render it on /design-system, spec schillen); the catalogue stays lazy.
-  test('schillen/AC-17: de entry-chunk bevat de catalogus niet en past binnen het entrybudget', async () => {
+  test('schillen/AC-17: the entry chunk does not contain the catalog and fits within the entry budget', async () => {
     const chunks = await productionChunks();
     const entries = chunks.filter((chunk) => chunk.isEntry);
     expect(entries.length).toBeGreaterThan(0);

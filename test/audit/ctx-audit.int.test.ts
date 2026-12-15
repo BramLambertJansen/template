@@ -43,23 +43,23 @@ const contractFor = (path: `/${string}`) =>
   defineContract({ method: 'POST', path, input, output, permission: 'notes:write' });
 
 const archive = defineRoute(contractFor('/notes/archive'), async ({ input: { id }, audit: record }) => {
-  await record('note.archive', id, { reason: 'dubbel' });
+  await record('note.archive', id, { reason: 'duplicate' });
   return null;
 });
 const failAfter = defineRoute(contractFor('/notes/fail-after'), async ({ input: { id }, audit: record }) => {
-  await record('note.archive', id, { reason: 'dubbel' });
+  await record('note.archive', id, { reason: 'duplicate' });
   throw new AppError('INTERNAL_ERROR');
 });
 // An effect of the route (assigning a role) followed by an audit row with an extra key: everything rolls back.
 const badDetails = defineRoute(contractFor('/notes/bad-details'), async ({ input: { id }, tx, audit: record }) => {
   await tx.execute(sql`select app.assign_role(${id}, 'admin')`);
-  const loose = unsafeCast<Loose>(record, 'test: details buiten het schema van de registratie');
-  await loose('note.archive', id, { reason: 'dubbel', extra: 'x' });
+  const loose = unsafeCast<Loose>(record, 'test: details outside the schema of the registration');
+  await loose('note.archive', id, { reason: 'duplicate', extra: 'x' });
   return null;
 });
 // Valid according to zod, but the target ID falls outside the pattern of the CHECK: 23514, not translated, so INTERNAL_ERROR.
 const badTarget = defineRoute(contractFor('/notes/bad-target'), async ({ audit: record }) => {
-  await record('note.archive', 'a@b', { reason: 'dubbel' });
+  await record('note.archive', 'a@b', { reason: 'duplicate' });
   return null;
 });
 
@@ -102,8 +102,8 @@ async function rowsOf(requestId: string | null) {
   });
 }
 
-describe('een app registreert een eigen auditactie (audit/AC-30)', () => {
-  test('ctx.audit schrijft een regel met de actor van de sessie en de request_id van de response', async () => {
+describe('an app registers its own audit action (audit/AC-30)', () => {
+  test('ctx.audit writes a row with the actor of the session and the request_id of the response', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/notes/archive', { id: 'n-42' });
     const requestId = response.headers.get('x-request-id');
@@ -117,25 +117,25 @@ describe('een app registreert een eigen auditactie (audit/AC-30)', () => {
         target_type: 'note',
         target_id: 'n-42',
         request_id: requestId,
-        details: { reason: 'dubbel' },
+        details: { reason: 'duplicate' },
       },
     ]);
   });
 
-  test('een X-Request-Id van de client komt niet in de regel', async () => {
+  test('an X-Request-Id from the client does not end up in the row', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/notes/archive', {
       id: 'n-43',
-      headers: { 'X-Request-Id': 'vervalst-door-client' },
+      headers: { 'X-Request-Id': 'forged-by-client' },
     });
 
-    expect(await rowsOf('vervalst-door-client')).toStrictEqual([]);
+    expect(await rowsOf('forged-by-client')).toStrictEqual([]);
     expect(await rowsOf(response.headers.get('x-request-id'))).toHaveLength(1);
   });
 });
 
-describe('een route die faalt laat geen regel achter (audit/AC-29, audit/AC-31)', () => {
-  test('ctx.audit en daarna een fout: 500 INTERNAL_ERROR en geen regel', async () => {
+describe('a route that fails leaves no row behind (audit/AC-29, audit/AC-31)', () => {
+  test('ctx.audit and then an error: 500 INTERNAL_ERROR and no row', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/notes/fail-after', { id: 'n-44' });
 
@@ -143,7 +143,7 @@ describe('een route die faalt laat geen regel achter (audit/AC-29, audit/AC-31)'
     expect(await rowsOf(response.headers.get('x-request-id'))).toStrictEqual([]);
   });
 
-  test('details met een extra sleutel: 500 INTERNAL_ERROR, geen regel en het effect van de route draait terug', async () => {
+  test('details with an extra key: 500 INTERNAL_ERROR, no row and the effect of the route rolls back', async () => {
     const admin = await db.asUser('admin');
     const target = await db.asUser('user');
     const response = await post(admin, '/notes/bad-details', { id: target.actor.userId });
@@ -157,7 +157,7 @@ describe('een route die faalt laat geen regel achter (audit/AC-29, audit/AC-31)'
     expect(roles).toStrictEqual(['user']);
   });
 
-  test('een doel-ID dat de database weigert (23514): 500 INTERNAL_ERROR en geen regel', async () => {
+  test('a target ID that the database refuses (23514): 500 INTERNAL_ERROR and no row', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/notes/bad-target', { id: 'x' });
 

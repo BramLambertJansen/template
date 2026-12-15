@@ -12,14 +12,14 @@ function themeProblems(register: Readonly<Record<string, unknown>>, css: string)
   const blocks = themeBlocks(css);
   const registered = Object.keys(register);
   return [
-    ...registered.filter((name) => !blocks.has(name)).map((name) => `thema ${name}: geen blok in theme.css`),
+    ...registered.filter((name) => !blocks.has(name)).map((name) => `theme ${name}: no block in theme.css`),
     ...[...blocks.keys()]
       .filter((name) => !registered.includes(name))
-      .map((name) => `thema ${name}: blok zonder registratie in themes.ts`),
+      .map((name) => `theme ${name}: block without registration in themes.ts`),
     ...[...blocks].flatMap(([name, { licht, donker }]) =>
       [...new Set([...licht.keys(), ...donker.keys()])]
         .filter((token) => !KNOWN.has(token))
-        .map((token) => `thema ${name}: token ${token} bestaat niet`),
+        .map((token) => `theme ${name}: token ${token} does not exist`),
     ),
   ];
 }
@@ -32,41 +32,41 @@ const FIXTURE_CSS = [
 ];
 const FIXTURE = { a: { label: 'A' } };
 
-describe('app-thema/AC-11: register en themablokken', () => {
-  test("app-thema/AC-11: register en theme.css hebben dezelfde thema's, zonder onbekend token", () => {
+describe('app-thema/AC-11: registry and theme blocks', () => {
+  test('app-thema/AC-11: registry and theme.css have the same themes, without an unknown token', () => {
     expect([...themeBlocks(THEME).keys()].sort()).toStrictEqual(Object.keys(themes).sort());
     expect(themeProblems(themes, THEME)).toStrictEqual([]);
   });
 
-  test('app-thema/AC-11: elk thema in het register heeft een licht blok', () => {
+  test('app-thema/AC-11: every theme in the registry has a light block', () => {
     const blocks = themeBlocks(THEME);
     expect(Object.keys(themes).filter((name) => (blocks.get(name)?.licht.size ?? 0) === 0)).toStrictEqual([]);
   });
 
-  test('app-thema/AC-11: de fixture zelf is in orde', () => {
+  test('app-thema/AC-11: the fixture itself is in order', () => {
     expect(themeProblems(FIXTURE, FIXTURE_CSS.join('\n'))).toStrictEqual([]);
   });
 
-  test('app-thema/AC-11: een thema in het register zonder blok faalt en noemt de naam', () => {
+  test('app-thema/AC-11: a theme in the registry without a block fails and names the theme', () => {
     expect(themeProblems({ ...FIXTURE, warm: { label: 'Warm' } }, FIXTURE_CSS.join('\n'))).toStrictEqual([
-      'thema warm: geen blok in theme.css',
+      'theme warm: no block in theme.css',
     ]);
   });
 
-  test('app-thema/AC-11: een blok zonder registratie faalt en noemt de naam, ook als alleen het donkere blok er is', () => {
+  test('app-thema/AC-11: a block without registration fails and names the theme, also when only the dark block is there', () => {
     const extra = [
       ...FIXTURE_CSS,
       "[data-app-theme='koel'] { --radius: 0.25rem; }",
       "[data-theme='dark'] [data-app-theme='nacht'] { --radius: 0; }",
     ].join('\n');
     expect(themeProblems(FIXTURE, extra)).toStrictEqual([
-      'thema koel: blok zonder registratie in themes.ts',
-      'thema nacht: blok zonder registratie in themes.ts',
+      'theme koel: block without registration in themes.ts',
+      'theme nacht: block without registration in themes.ts',
     ]);
   });
 
-  test('app-thema/AC-11: een themablok dat een onbekend token zet, faalt met thema en token', () => {
+  test('app-thema/AC-11: a theme block that sets an unknown token fails with theme and token', () => {
     const typo = [...FIXTURE_CSS, "[data-app-theme='a'][data-theme='dark'] { --primairy: red; }"].join('\n');
-    expect(themeProblems(FIXTURE, typo)).toStrictEqual(['thema a: token --primairy bestaat niet']);
+    expect(themeProblems(FIXTURE, typo)).toStrictEqual(['theme a: token --primairy does not exist']);
   });
 });

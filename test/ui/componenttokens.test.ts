@@ -11,24 +11,22 @@ const fixture: unknown = JSON.parse(
 );
 
 function baseline(mode: Mode): Record<string, string> {
-  if (typeof fixture !== 'object' || fixture === null || !(mode in fixture)) throw new Error(`nulmeting mist ${mode}`);
+  if (typeof fixture !== 'object' || fixture === null || !(mode in fixture)) throw new Error(`baseline lacks ${mode}`);
   const values: unknown = Object.entries(fixture).find(([key]) => key === mode)?.[1];
-  if (typeof values !== 'object' || values === null) throw new Error(`nulmeting ${mode} is geen object`);
+  if (typeof values !== 'object' || values === null) throw new Error(`baseline ${mode} is not an object`);
   return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)]));
 }
 
 const current = currentTokens();
 
-describe.each<Mode>(['licht', 'donker'])('nulmeting tokens (%s)', (mode) => {
-  test('app-thema/AC-19: elk token uit de nulmeting bestaat nog met dezelfde naam en opgeloste waarde', () => {
+describe.each<Mode>(['licht', 'donker'])('baseline tokens (%s)', (mode) => {
+  test('app-thema/AC-19: every token from the baseline still exists with the same name and resolved value', () => {
     const expected = baseline(mode);
-    const actual = Object.fromEntries(
-      Object.keys(expected).map((name) => [name, current[mode][name] ?? '(ontbreekt)']),
-    );
+    const actual = Object.fromEntries(Object.keys(expected).map((name) => [name, current[mode][name] ?? '(missing)']));
     expect(actual).toStrictEqual(expected);
   });
 
-  test('app-thema/AC-19: de nulmeting dekt alle drie de lagen, ook --control-h, --focus-ring-* en --qr-*', () => {
+  test('app-thema/AC-19: the baseline covers all three layers, also --control-h, --focus-ring-* and --qr-*', () => {
     const names = Object.keys(baseline(mode));
     for (const name of [
       '--p-white',
@@ -42,26 +40,26 @@ describe.each<Mode>(['licht', 'donker'])('nulmeting tokens (%s)', (mode) => {
   });
 });
 
-describe('de oplosser zelf', () => {
-  test('app-thema/AC-19: max(var(--density-focus-ring), 2px) met 2px lost op tot 2px, gelijk aan de huidige waarde', () => {
+describe('the resolver itself', () => {
+  test('app-thema/AC-19: max(var(--density-focus-ring), 2px) with 2px resolves to 2px, equal to the current value', () => {
     const css = ':root { --density-focus-ring: 2px; --focus-ring-width: max(var(--density-focus-ring), 2px); }';
     expect(resolveTokens(css, 'licht')['--focus-ring-width']).toBe('2px');
   });
 
-  test('donker overschrijft licht, ook via een var()-keten en op een gedeelde selector', () => {
+  test('dark overrides light, also through a var() chain and on a shared selector', () => {
     const css = ":root, [data-app-theme] { --a: var(--b); --b: red; } [data-theme='dark'] { --b: blue; }";
     expect(resolveTokens(css, 'licht')['--a']).toBe('red');
     expect(resolveTokens(css, 'donker')['--a']).toBe('blue');
   });
 
   // A :root override of the app (after semantic.css) also wins in dark, as in the browser.
-  test('een latere :root-regel wint van een eerdere donkere regel (bronvolgorde, gelijke specificiteit)', () => {
+  test('a later :root rule wins over an earlier dark rule (source order, equal specificity)', () => {
     const css = ":root { --bg: black; } [data-theme='dark'] { --bg: navy; } :root { --bg: white; }";
     expect(resolveTokens(css, 'licht')['--bg']).toBe('white');
     expect(resolveTokens(css, 'donker')['--bg']).toBe('white');
   });
 
-  test('een andere functie of gemengde eenheden blijven letterlijk staan', () => {
+  test('another function or mixed units stay literal', () => {
     const css = ':root { --x: 1rem; --y: max(var(--x), 44px); --z: calc(var(--x) * 2); }';
     expect(resolveTokens(css, 'licht')).toMatchObject({ '--y': 'max(1rem, 44px)', '--z': 'calc(1rem * 2)' });
   });
@@ -94,9 +92,7 @@ function componentOf(token: string): string | undefined {
 }
 
 function componentTokenProblems(tokens: readonly string[]): string[] {
-  const unknown = tokens
-    .filter((token) => componentOf(token) === undefined)
-    .map((token) => `onbekend voorvoegsel: ${token}`);
+  const unknown = tokens.filter((token) => componentOf(token) === undefined).map((token) => `unknown prefix: ${token}`);
   const counts = new Map<string, number>();
   for (const token of tokens) {
     const name = componentOf(token);
@@ -105,25 +101,25 @@ function componentTokenProblems(tokens: readonly string[]): string[] {
   }
   const tooMany = [...counts]
     .filter(([, count]) => count > MAX_TOKENS)
-    .map(([name, count]) => `${name} heeft ${String(count)} tokens (hooguit ${String(MAX_TOKENS)})`);
+    .map(([name, count]) => `${name} has ${String(count)} tokens (at most ${String(MAX_TOKENS)})`);
   return [...unknown, ...tooMany];
 }
 
 const componentTokens = [...declaredTokens(read('src/core/web/styles/components.css'), 'licht').keys()];
 
-describe('app-thema/AC-3: componenttokens in components.css', () => {
-  test('app-thema/AC-3: elk token hoort bij een component uit de lijst, hooguit zes per component', () => {
+describe('app-thema/AC-3: component tokens in components.css', () => {
+  test('app-thema/AC-3: every token belongs to a component from the list, at most six per component', () => {
     expect(componentTokens).toContain('--button-radius');
     expect(componentTokenProblems(componentTokens)).toStrictEqual([]);
   });
 
-  test('app-thema/AC-3: zeven tokens of een onbekend voorvoegsel faalt en noemt het component', () => {
+  test('app-thema/AC-3: seven tokens or an unknown prefix fails and names the component', () => {
     const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((suffix) => `--card-${suffix}`);
-    expect(componentTokenProblems(seven)).toStrictEqual(['card heeft 7 tokens (hooguit 6)']);
-    expect(componentTokenProblems(['--knop-radius'])).toStrictEqual(['onbekend voorvoegsel: --knop-radius']);
+    expect(componentTokenProblems(seven)).toStrictEqual(['card has 7 tokens (at most 6)']);
+    expect(componentTokenProblems(['--knop-radius'])).toStrictEqual(['unknown prefix: --knop-radius']);
   });
 
-  test('app-thema/AC-3: de basisgroepen focus-ring, layer en qr tellen niet mee voor de zes', () => {
+  test('app-thema/AC-3: the base groups focus-ring, layer and qr do not count toward the six', () => {
     const layers = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((suffix) => `--layer-${suffix}`);
     expect(componentTokenProblems([...layers, '--focus-ring-width', '--qr-dark'])).toStrictEqual([]);
   });
@@ -192,29 +188,29 @@ function classWords(source: string): string[] {
 
 function recipeProblems(recipe: Recipe, source: string): string[] {
   const words = classWords(source);
-  const missing = recipe.required.filter((name) => !words.includes(name)).map((name) => `mist ${name}`);
+  const missing = recipe.required.filter((name) => !words.includes(name)).map((name) => `missing ${name}`);
   const fixed = words
     .filter((word) => recipe.forbidden.some((pattern) => pattern.test(word)))
-    .map((word) => `vaste klasse ${word}`);
+    .map((word) => `fixed class ${word}`);
   return [...missing, ...fixed];
 }
 
-describe('app-thema/AC-4: recepten van de eerste set', () => {
-  test.each(RECIPES)('app-thema/AC-4: $file gebruikt alleen componenttoken-klassen', (recipe) => {
+describe('app-thema/AC-4: recipes of the first set', () => {
+  test.each(RECIPES)('app-thema/AC-4: $file uses only component token classes', (recipe) => {
     expect(recipeProblems(recipe, read(`src/core/web/ui/${recipe.file}`))).toStrictEqual([]);
   });
 
-  test('app-thema/AC-4: een vaste radius of een semantische kleur in een recept faalt', () => {
+  test('app-thema/AC-4: a fixed radius or a semantic color in a recipe fails', () => {
     const card = RECIPES.find((recipe) => recipe.file === 'card.tsx');
     const table = RECIPES.find((recipe) => recipe.file === 'table.tsx');
-    if (card === undefined || table === undefined) throw new Error('recepten ontbreken');
+    if (card === undefined || table === undefined) throw new Error('recipes missing');
     expect(recipeProblems(card, "cn('rounded-lg border-card-width shadow-card py-card-y')")).toStrictEqual([
-      'mist rounded-card',
-      'vaste klasse rounded-lg',
+      'missing rounded-card',
+      'fixed class rounded-lg',
     ]);
     expect(recipeProblems(table, "'bg-muted text-table-header border-table-row py-table-cell-y'")).toStrictEqual([
-      'mist bg-table-header',
-      'vaste klasse bg-muted',
+      'missing bg-table-header',
+      'fixed class bg-muted',
     ]);
   });
 });
@@ -226,12 +222,12 @@ function primitiveTargets(css: string): string[] {
 }
 
 describe('app-thema/AC-6: theme.css', () => {
-  test('app-thema/AC-6: theme.css zet geen primitief token (--p-*); als waarde mag het wel', () => {
+  test('app-thema/AC-6: theme.css sets no primitive token (--p-*); as a value it may appear', () => {
     expect(primitiveTargets(read('src/web/styles/theme.css'))).toStrictEqual([]);
     expect(primitiveTargets(':root { --primary: var(--p-blue-600); }')).toStrictEqual([]);
   });
 
-  test('app-thema/AC-6: een theme.css met --p-blue-700 als doel faalt en noemt het token', () => {
+  test('app-thema/AC-6: a theme.css with --p-blue-700 as a target fails and names the token', () => {
     expect(primitiveTargets(':root { --p-blue-700: oklch(0.5 0.2 260); }')).toStrictEqual(['--p-blue-700']);
   });
 });

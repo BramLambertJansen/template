@@ -30,8 +30,8 @@ async function admin(id: string): Promise<void> {
   await migrator.query("select app.assign_role($1, 'admin')", [id]);
 }
 
-describe('laatste admin', () => {
-  test('twee admins degraderen elkaar tegelijk: precies één slaagt en er blijft precies één admin', async () => {
+describe('last admin', () => {
+  test('two admins demote each other at the same time: exactly one succeeds and exactly one admin remains', async () => {
     const [a, b] = [UserId.parse(`race-a-${String(Date.now())}`), UserId.parse(`race-b-${String(Date.now())}`)];
     await admin(a);
     await admin(b);
@@ -76,18 +76,18 @@ describe('laatste admin', () => {
   });
 });
 
-describe('seed weigert buiten lokaal', () => {
+describe('seed refuses outside local', () => {
   const run = (env: Record<string, string>) =>
     spawnSync(process.execPath, ['scripts/seed.mjs'], { env: { ...process.env, ...env }, encoding: 'utf8' });
 
-  test('APP_ENV=test wordt geweigerd', () => {
+  test('APP_ENV=test is refused', () => {
     const result = run({ APP_ENV: 'test' });
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("seed refuses: APP_ENV is 'test'");
   });
 
-  test('een niet-lokale database wordt geweigerd, ook met APP_ENV=local', () => {
+  test('a non-local database is refused, even with APP_ENV=local', () => {
     const result = run({ APP_ENV: 'local' });
 
     expect(result.status).not.toBe(0);
@@ -103,8 +103,8 @@ async function roleOf(id: string | undefined): Promise<string | undefined> {
 }
 
 describe('admin:create', () => {
-  test('een nieuw adres wordt admin en krijgt een uitnodiging', async () => {
-    const email = uniqueEmail('beheer');
+  test('a new address becomes admin and gets an invitation', async () => {
+    const email = uniqueEmail('admin');
     const result = spawnSync(
       process.execPath,
       ['scripts/admin-create.mjs', '--email', email, '--name', 'Nood Beheerder'],
@@ -124,11 +124,11 @@ describe('admin:create', () => {
 
   // Review part B (finding F): the script sends the invitation directly with sendCoreMail; an SMTP error is exit code 1 with a
   // hint, and the account stays with the role admin.
-  test('een onbereikbare SMTP_URL: exitcode 1, de melding noemt --reset-password, en het account bestaat met rol admin', async () => {
-    const email = uniqueEmail('beheer-smtp');
+  test('an unreachable SMTP_URL: exit code 1, the message names --reset-password, and the account exists with role admin', async () => {
+    const email = uniqueEmail('admin-smtp');
     const result = spawnSync(
       process.execPath,
-      ['scripts/admin-create.mjs', '--email', email, '--name', 'Nood Zonder Mail'],
+      ['scripts/admin-create.mjs', '--email', email, '--name', 'Emergency Without Mail'],
       { env: { ...process.env, SMTP_URL: 'smtp://127.0.0.1:1' }, encoding: 'utf8' },
     );
 
@@ -150,8 +150,8 @@ describe('admin:create', () => {
       encoding: 'utf8',
     });
 
-  test('--reset-password voor een uitgenodigd account met een onbereikbare SMTP_URL: exitcode 1, geen "verstuurd", geen SMTP-tekst', async () => {
-    const email = uniqueEmail('beheer-reset-down');
+  test('--reset-password for an invited account with an unreachable SMTP_URL: exit code 1, no "sent", no SMTP text', async () => {
+    const email = uniqueEmail('admin-reset-down');
     adminCreate(['--email', email, '--name', 'Nood Reset'], SMTP_DOWN);
 
     const result = adminCreate(['--email', email, '--reset-password'], SMTP_DOWN);
@@ -164,8 +164,8 @@ describe('admin:create', () => {
     expect((await mailsTo(email)).length).toBe(0);
   });
 
-  test('--reset-password voor een uitgenodigd account met een werkende SMTP: exitcode 0 en een uitnodigingsmail in Mailpit', async () => {
-    const email = uniqueEmail('beheer-reset-up');
+  test('--reset-password for an invited account with a working SMTP: exit code 0 and an invitation mail in Mailpit', async () => {
+    const email = uniqueEmail('admin-reset-up');
     adminCreate(['--email', email, '--name', 'Nood Reset'], SMTP_DOWN);
 
     const result = adminCreate(['--email', email, '--reset-password']);

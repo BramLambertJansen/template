@@ -29,7 +29,7 @@ function tokens(theme: Theme): Map<string, string> {
 
 function resolve(values: Map<string, string>, name: string): string {
   const value = values.get(name);
-  if (value === undefined) throw new Error(`token ${name} ontbreekt`);
+  if (value === undefined) throw new Error(`token ${name} missing`);
   const reference = /^var\((--[\w-]+)\)$/.exec(value);
   return reference?.[1] === undefined ? value : resolve(values, reference[1]);
 }
@@ -37,7 +37,7 @@ function resolve(values: Map<string, string>, name: string): string {
 // OKLCH → linear sRGB (Björn Ottosson), clipped to the sRGB range.
 function linearRgb(oklch: string): [number, number, number] {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch);
-  if (match === null) throw new Error(`geen oklch(): ${oklch}`);
+  if (match === null) throw new Error(`not an oklch(): ${oklch}`);
   const [l, c, h] = [Number(match[1]), Number(match[2]), (Number(match[3]) * Math.PI) / 180];
   const [a, b] = [c * Math.cos(h), c * Math.sin(h)];
   const lms = [
@@ -102,7 +102,7 @@ const UI_PAIRS: readonly [string, string][] = [
 ];
 
 describe.each<Theme>(['light', 'dark'])('contrast (%s)', (theme) => {
-  test.each(TEXT_PAIRS)('tekst %s op %s ≥ 4,5:1', (fg, bg) => {
+  test.each(TEXT_PAIRS)('text %s on %s ≥ 4,5:1', (fg, bg) => {
     expect(ratio(theme, fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -110,21 +110,21 @@ describe.each<Theme>(['light', 'dark'])('contrast (%s)', (theme) => {
     expect(ratio(theme, fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  test.each(UI_PAIRS)('UI %s op %s ≥ 3:1', (fg, bg) => {
+  test.each(UI_PAIRS)('UI %s on %s ≥ 3:1', (fg, bg) => {
     expect(ratio(theme, fg, bg)).toBeGreaterThanOrEqual(3);
   });
 });
 
-describe('de contrasttest zelf', () => {
-  test('elke variant van Button heeft een paar in deze test', () => {
+describe('the contrast test itself', () => {
+  test('every variant of Button has a pair in this test', () => {
     expect(Object.keys(BUTTON_PAIRS).sort()).toStrictEqual(Object.keys(buttonVariantMap.variant).sort());
   });
 
-  test('een bekende foute kleur faalt: zinc-400 op wit haalt 4,5:1 niet', () => {
+  test('a known wrong color fails: zinc-400 on white does not reach 4,5:1', () => {
     expect(contrast(resolve(tokens('light'), '--p-zinc-400'), resolve(tokens('light'), '--p-white'))).toBeLessThan(4.5);
   });
 
-  test('de bekende waarden kloppen: zwart op wit is 21:1', () => {
+  test('the known values are right: black on white is 21:1', () => {
     expect(contrast('oklch(0 0 0)', 'oklch(1 0 0)')).toBeCloseTo(21, 1);
   });
 });
@@ -136,11 +136,11 @@ const badgeTones = [
 ].map((match) => [match[1] ?? '', `--${match[3] ?? ''}`, `--${match[2] ?? ''}`] as const);
 
 describe.each<Theme>(['light', 'dark'])('StatusBadge (%s)', (theme) => {
-  test('semantische-tokens/AC-11: alle vijf de tonen zijn gevonden, in volgorde', () => {
+  test('semantische-tokens/AC-11: all five tones are found, in order', () => {
     expect(badgeTones.map(([tone]) => tone)).toStrictEqual(['neutral', 'accent', 'destructive', 'success', 'warning']);
   });
 
-  test.each(badgeTones)('tone %s: %s op %s ≥ 4,5:1', (_tone, fg, bg) => {
+  test.each(badgeTones)('tone %s: %s on %s ≥ 4,5:1', (_tone, fg, bg) => {
     expect(ratio(theme, fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

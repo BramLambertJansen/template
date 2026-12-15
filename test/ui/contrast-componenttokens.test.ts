@@ -32,14 +32,14 @@ function toPx(value: string): number {
 function problems(theme: string, mode: Mode): string[] {
   const tokens = resolveTokens(`${BASE}\n${theme}`, mode);
   const pairs = PAIRS.filter(([fg, bg]) => contrast(tokens[fg] ?? '', tokens[bg] ?? '') < MIN_TEXT).map(
-    ([fg, bg]) => `${mode}: ${fg} op ${bg} < 4,5:1`,
+    ([fg, bg]) => `${mode}: ${fg} on ${bg} < 4,5:1`,
   );
   const ring = toPx(tokens['--focus-ring-width'] ?? '');
   return ring < MIN_RING_PX ? [...pairs, `${mode}: --focus-ring-width ${String(ring)}px < 2px`] : pairs;
 }
 
-describe.each<Mode>(['licht', 'donker'])('componenttokens (%s)', (mode) => {
-  test('app-thema/AC-5: de paren control en table-header staan in de test', () => {
+describe.each<Mode>(['licht', 'donker'])('component tokens (%s)', (mode) => {
+  test('app-thema/AC-5: the pairs control and table-header are in the test', () => {
     expect(PAIRS).toEqual(
       expect.arrayContaining([
         ['--control-fg', '--control-bg'],
@@ -48,16 +48,16 @@ describe.each<Mode>(['licht', 'donker'])('componenttokens (%s)', (mode) => {
     );
   });
 
-  test('app-thema/AC-5: elk componentkleurpaar haalt 4,5:1 en de focusring is minstens 2 px, met theme.css', () => {
+  test('app-thema/AC-5: every component color pair reaches 4,5:1 and the focus ring is at least 2 px, with theme.css', () => {
     expect(problems(THEME, mode)).toStrictEqual([]);
   });
 
-  test('app-thema/AC-5: een theme.css die een paar onder de grens zet, faalt en noemt het paar', () => {
+  test('app-thema/AC-5: a theme.css that puts a pair below the threshold fails and names the pair', () => {
     const weak = ':root, [data-app-theme] { --control-fg: var(--p-zinc-300); --control-bg: var(--p-white); }';
-    expect(problems(weak, mode)).toStrictEqual([`${mode}: --control-fg op --control-bg < 4,5:1`]);
+    expect(problems(weak, mode)).toStrictEqual([`${mode}: --control-fg on --control-bg < 4,5:1`]);
   });
 
-  test('app-thema/AC-5: --focus-ring-width direct onder 2 px faalt; via --density-focus-ring houdt de max() het tegen', () => {
+  test('app-thema/AC-5: --focus-ring-width directly below 2 px fails; through --density-focus-ring the max() stops it', () => {
     expect(problems(':root { --focus-ring-width: 1px; }', mode)).toStrictEqual([
       `${mode}: --focus-ring-width 1px < 2px`,
     ]);

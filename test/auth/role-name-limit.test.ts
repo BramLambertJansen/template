@@ -5,7 +5,7 @@ import { ROLE_NAME_MAX_LENGTH } from '../../src/core/shared/limits.ts';
 
 // Spec rollenregister, AC-14 (R-CODE-07): a limit from limits.ts with a CHECK of the same value gets an equality test.
 // The database proves the limit itself in db/tests/roles.sql (33 characters: CHECK); here the text of the migration.
-describe('ROLE_NAME_MAX_LENGTH en de CHECK op app.roles.name', () => {
+describe('ROLE_NAME_MAX_LENGTH and the CHECK on app.roles.name', () => {
   const dir = path.join(import.meta.dirname, '../../db/migrations');
   const texts = readdirSync(dir)
     .filter((file) => file.endsWith('.sql'))
@@ -13,15 +13,15 @@ describe('ROLE_NAME_MAX_LENGTH en de CHECK op app.roles.name', () => {
     .filter((text) => /create table app\.roles\b/i.test(text));
   const table = /create table app\.roles\b[\s\S]*?\n\);/i.exec(texts[0] ?? '')?.[0] ?? '';
 
-  test('rollenregister/AC-14: precies één migratie maakt app.roles', () => {
+  test('rollenregister/AC-14: exactly one migration creates app.roles', () => {
     expect(texts).toHaveLength(1);
   });
 
-  test('rollenregister/AC-14: de CHECK op de naam begrenst op ROLE_NAME_MAX_LENGTH tekens', () => {
+  test('rollenregister/AC-14: the CHECK on the name limits it to ROLE_NAME_MAX_LENGTH characters', () => {
     expect(table).toMatch(new RegExp(`length\\(name\\)\\s*<=\\s*${String(ROLE_NAME_MAX_LENGTH)}\\b`));
   });
 
-  test('rollenregister/AC-14: de CHECK op de naam eist ^[a-z][a-z0-9_]*$, zoals defineRoles', () => {
+  test('rollenregister/AC-14: the CHECK on the name requires ^[a-z][a-z0-9_]*$, like defineRoles', () => {
     expect(table).toContain('^[a-z][a-z0-9_]*$');
   });
 });

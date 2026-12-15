@@ -90,27 +90,27 @@ function routeCosts(assets: Asset[]) {
   };
 }
 
-test('de productiebundel blijft binnen het budget', async () => {
+test('the production bundle stays within the budget', async () => {
   const { entry, layout, routes, largest, entryKb, cssKb } = routeCosts(await productionAssets());
   const catalogus = routes.find((route) => route.label.includes(CATALOGUS));
   const login = routes.find((route) => route.label.replace('?tsr-split=component', '') === LOGIN);
-  expect(entry, 'entry-chunk').toBeDefined();
-  expect(layout, 'layout-chunk _app.tsx').toBeDefined();
-  expect(catalogus, 'route-chunk /design-system').toBeDefined();
-  expect(login, 'route-chunk /login').toBeDefined();
+  expect(entry, 'entry chunk').toBeDefined();
+  expect(layout, 'layout chunk _app.tsx').toBeDefined();
+  expect(catalogus, 'route chunk /design-system').toBeDefined();
+  expect(login, 'route chunk /login').toBeDefined();
   const heaviest = routes
     .filter((route) => !route.label.includes(CATALOGUS))
     .reduce((max, route) => (route.kb > max.kb ? route : max), { label: '-', kb: 0 });
 
-  expect(entryKb, 'entry-closure (kB gzip)').toBeLessThanOrEqual(BUDGET_KB.entry);
-  expect(heaviest.kb, `zwaarste route ${heaviest.label}, entry plus layout plus route (kB gzip)`).toBeLessThanOrEqual(
+  expect(entryKb, 'entry closure (kB gzip)').toBeLessThanOrEqual(BUDGET_KB.entry);
+  expect(heaviest.kb, `heaviest route ${heaviest.label}, entry plus layout plus route (kB gzip)`).toBeLessThanOrEqual(
     BUDGET_KB.zwaarsteRoute,
   );
   expect(
     catalogus?.kb,
     `route ${catalogus?.label ?? CATALOGUS}, entry plus layout plus route (kB gzip)`,
   ).toBeLessThanOrEqual(BUDGET_KB.catalogus);
-  expect((login?.kb ?? 0) - entryKb, `/login boven de entry (kB gzip)`).toBeLessThanOrEqual(BUDGET_KB.loginBovenEntry);
-  expect(largest.kb, `grootste chunk ${largest.label} (kB gzip)`).toBeLessThanOrEqual(BUDGET_KB.grootsteChunk);
-  expect(cssKb, 'CSS totaal (kB gzip)').toBeLessThanOrEqual(BUDGET_KB.css);
+  expect((login?.kb ?? 0) - entryKb, `/login above the entry (kB gzip)`).toBeLessThanOrEqual(BUDGET_KB.loginBovenEntry);
+  expect(largest.kb, `largest chunk ${largest.label} (kB gzip)`).toBeLessThanOrEqual(BUDGET_KB.grootsteChunk);
+  expect(cssKb, 'CSS total (kB gzip)').toBeLessThanOrEqual(BUDGET_KB.css);
 }, 30_000);

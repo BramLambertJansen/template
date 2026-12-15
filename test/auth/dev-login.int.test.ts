@@ -36,7 +36,7 @@ afterAll(async () => {
 });
 
 // inloggat-dichten/AC-14: the one-time TOTP claim does not break the dev login.
-test('tien wissels achter elkaar vanaf één IP: elke keer 204 en een sessie met de juiste sterkte', async () => {
+test('ten switches in a row from one IP: 204 every time and a session with the right strength', async () => {
   const browser = new Browser(app);
   const seen: string[] = [];
 
