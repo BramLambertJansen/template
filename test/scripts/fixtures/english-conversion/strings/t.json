@@ -1258,6 +1258,2066 @@
       }
     ]
   },
-  "kept": [],
+  "kept": [
+    {
+      "file": "test/auth/auth.int.test.ts",
+      "text": "Nieuwe Gebruiker",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/auth/auth.int.test.ts",
+      "text": "Uitnodiging voor ",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/auth/auth.int.test.ts",
+      "text": "Hallo Nieuwe Gebruiker,",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/auth/eenmalig.int.test.ts",
+      "text": "Bevestig de wijziging van je e-mailadres",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/auth/eenmalig.int.test.ts",
+      "text": "Bevestig je nieuwe e-mailadres",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/auth/eenmalig.int.test.ts",
+      "text": "oud",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/auth/role-register-harness.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets LAST_ADMIN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets LAST_ADMIN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "rollenregister/AC-10b: register_role(eigenaar, false) and blocking the last admin: exactly one succeeds, the other gets LAST_ADMIN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "select beheer from app.roles where name = 'eigenaar'",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "rollenregister/AC-10c: T1 register_role(eigenaar, false) open, T2 assigns eigenaar, T3 demotes the last admin: T3 refused with LAST_ADMIN and a counted admin remains",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "select app.register_role('eigenaar', false)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-races.int.test.ts",
+      "text": "select app.assign_role($1, 'eigenaar')",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-register.int.test.ts",
+      "text": "eigenaar-roles@template.test",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-register.int.test.ts",
+      "text": "Eigenaar Roles",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-register.int.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-register.int.test.ts",
+      "text": "204 eigenaar mfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "rollenregister/AC-2: eigenaar with mfa (the default strength for an admin role): accounts:read and accounts:manage succeed, me:read is FORBIDDEN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "rollenregister/AC-3: eigenaar with a password session: every allowed route is 403 MFA_REQUIRED, app.use too",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "rollenregister/AC-3: app.is_mfa_admin() is false with password and true with mfa for eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "rollenregister/AC-16: if eigenaar stops being an admin role, an mfa session keeps only the permissions of the role and the database refuses account management",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "select app.register_role('eigenaar', false)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "select app.register_role('eigenaar', true)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/auth/roles-routes.int.test.ts",
+      "text": "rollenregister/AC-4: eigenaar with mfa: assign_role and set_account_blocked succeed and app.audit_log is readable",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/cloud-pr-route.test.ts",
+      "text": "Cloud: commit, push, PR en bewijs",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/cloud-pr-route.test.ts",
+      "text": "Geen nieuwe runneruitzondering, Git-allowWrite",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/cloud-pr-route.test.ts",
+      "text": "vier runneruitzonderingen voor de cloudroute",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/cloud-pr-route.test.ts",
+      "text": "cloud-pr-route/AC-4: R-SEC-09 and R-ROL-12 name opening a PR in the cloud next to the lesson issue",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/cloud-pr-route.test.ts",
+      "text": "R-ROL-12",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-adr-c.test.ts",
+      "text": "docs/deel-c/adrs.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-adr-c.test.ts",
+      "text": "Herzien:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-adr-c.test.ts",
+      "text": "Herzien: ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-adr-d.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/docs/deel-d/base.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-adr-e.test.ts",
+      "text": "docs/deel-e/fixture.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-adr-e.test.ts",
+      "text": "Herzien:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-adr-e.test.ts",
+      "text": "Herzien: ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "Opgelost",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "Bij een update",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "Toegevoegd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "Gewijzigd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "Verwijderd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "Documentatie",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": ": releasesUit reads the same versions, dates and number of update notes as at the base",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "### Bij een update",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "soort: toegevoegd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-changelog.test.ts",
+      "text": "soort: added",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-environment.test.ts",
+      "text": "## Terugval",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/english-docs-environment.test.ts",
+      "text": "## Grens van de sandbox",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/english-docs-environment.test.ts",
+      "text": "## Cloud: commit, push, PR en bewijs",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/english-docs-environment.test.ts",
+      "text": "`! toolchain-herstel not started (ADR 0045)`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-environment.test.ts",
+      "text": "`✗ toolchain-herstel failed: …`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": "docs/deel-u/headings.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": ": docs/gouden-pad.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": "docs/gouden-pad.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": "## Start with `pnpm new:resource <naam>`",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": ": docs/normen-vervallen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": "docs/normen-vervallen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-guides-u.test.ts",
+      "text": "docs/deel-u/normen-rows.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/docs/deel-s/base.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "docs/roadmap-archief.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "english-conversion-docs/AC-20: the summary copies no phase heading or herijking line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "the fixture holds docs/roadmap-archief.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "Herijking fase",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "../../scripts/kit/recepten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "docs/operations/recepten.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "docs/deel-o/fixture.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "deel-o fixture is a JSON object of this shape",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "idem",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "english-conversion-docs/AC-16: recepten.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "<!-- terminal: eigenaar -->",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "docs/deel-p/fixture.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "deel-p fixture is a JSON object of this shape",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "english-conversion-docs/AC-17: the fixture names the 17 files of deel P and each exists",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "gh issue list --label leerpunt --state all",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "leerpunten-voorsorteren",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "`leerpunt-zonder-bewijs`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "`leerpunt`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "english-conversion-docs/AC-17: the English bin line names `leerpunt-onvolledig`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "`leerpunt-onvolledig`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-operations-p.test.ts",
+      "text": "| `<app-tabel>` | `<kolom>` | `<termijn>` | app | `<reden>` |",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "../../scripts/kit/basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "../../scripts/kit/feiten-tekst.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/docs/deel-r/phases.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "terug als:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "faseOverzicht returns a plain object",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "fase ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "## Nu",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "- [ ] **Item** (fase 1, stuk 3e).",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "## Geparkeerd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "- [ ] **Later** (stuk 6 template-versie).",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "  terug als: ST-09",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "## Besluiten",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "## Gebouwd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "Nu: fase 1 (stuk 3e)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "english-conversion-docs/AC-19: no stuk <n>, fase <n> or bare part <n> is left",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "english-conversion-docs/AC-19: every bare stuk id of the base reads phase 1, part <id>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "english-conversion-docs/AC-19: feiten fase shows the same items with the same phases as before the translation",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "english-conversion-docs/AC-19: no line holds terug als: or aanleiding:, trigger: replaces it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-roadmap.test.ts",
+      "text": "- **Aanleiding:** #1",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/docs/deel-w/fixture.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "deel-w fixture is a JSON object of this shape",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "START-NIEUWE-APP.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "docs/nieuwe-app.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "## Nieuwe app starten",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "english-conversion-docs/AC-24: the README link into START-NIEUWE-APP.md resolves to the English heading",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "](START-NIEUWE-APP.md#supported-operating-systems)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "english-conversion-docs/AC-24: START-NIEUWE-APP.md holds the English headings",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-setup.test.ts",
+      "text": "english-conversion-docs/AC-24: docs/nieuwe-app.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": "docs/deel-f",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": "test/hooks/meting-per-rol.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": "front-matter key \"sjabloon\" is still Dutch",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": "Some content, with `Toets:` and `n.v.t.` quoted as code.",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": "```md\n## Doel\nToets: `x`\n```\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": ": the fixture lists the eleven specs of deel F in byte order",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": "ac-toets",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-f.test.ts",
+      "text": " has template: mini if and only if it had sjabloon: mini at the base",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-specs-g.test.ts",
+      "text": "../../scripts/kit/ac-toets.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-g.test.ts",
+      "text": "docs/template/specs/back-up-en-herstel.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-g.test.ts",
+      "text": "docs/template/specs/ci-bewijs.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-g.test.ts",
+      "text": "english-conversion-docs/AC-8: the specs of deel G against the pinned list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-h.test.ts",
+      "text": "docs/template/specs/cloud-werkmap-herstel.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-h.test.ts",
+      "text": "docs/template/specs/dependency-achterstand.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-h.test.ts",
+      "text": "status: approved # gebouwd in PR #51",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/english-docs-specs-h.test.ts",
+      "text": "docs/template/specs/een-proefkopie.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-h.test.ts",
+      "text": "english-conversion-docs/AC-9: the specs of deel H against the pinned list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-i.test.ts",
+      "text": "docs/template/specs/eigen-account.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-i.test.ts",
+      "text": "docs/template/specs/gate-basis.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-i.test.ts",
+      "text": "docs/template/specs/gebouwd-zonder-nummer.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-i.test.ts",
+      "text": ": eigen-account keeps its legacy status comment byte for byte",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-i.test.ts",
+      "text": "test/rails/gate-basis.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "koppeling-agentlaag",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "leerlus-bewijs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "leerlus-herzien",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "Toets:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "(nieuw)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "(voorbeeld)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "(vervallen)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": " of deel J is not readable (a shallow clone?): run git fetch --unshallow",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": ": has \\`sjabloon:\\`",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "status: goedgekeurd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "status: voorstel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "sjabloon: mini",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "english-conversion-docs/AC-11: the specs of deel J against the pinned shapes",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "english-conversion-docs/AC-11: Toets: in place of Test: is red",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-j.test.ts",
+      "text": "english-conversion-docs/AC-11: sjabloon: mini in place of template: mini is red",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "meting-kerncijfers",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "meting-stuurt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "nieuwe-app-script",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "goedgekeurd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "sjabloon",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "Toets:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "status: goedgekeurd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "Acceptatiecriteria",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "english-conversion-docs/AC-12: the fixed list of deel K",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "Doel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-k.test.ts",
+      "text": "gebouwd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": "docs/deel-l/specs.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": "docs/deel-l/headings.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": ": the list holds 14 specs from privacy.md to rolhek-vooraf.md in byte order",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": "rolhek-vooraf.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": ": rolhek-vooraf.md has status exactly \\`approved\\`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": "docs/template/specs/rolhek-vooraf.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-l.test.ts",
+      "text": "Dutch heading left: ## Doel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/english-docs-specs-m.test.ts",
+      "text": "rolhek-weigerroute",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-m.test.ts",
+      "text": "samenhang-checks-rollen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-m.test.ts",
+      "text": "schillen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-m.test.ts",
+      "text": "Vervallen door ADR",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/docs/english-docs-specs-m.test.ts",
+      "text": "english-conversion-docs/AC-14: the specs of deel M against the pinned form",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-n.test.ts",
+      "text": "../../scripts/kit/ac-toets.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-n.test.ts",
+      "text": "docs/deel-n/base.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-n.test.ts",
+      "text": "ui-weergave-basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-n.test.ts",
+      "text": "vervallen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/english-docs-ui.test.ts",
+      "text": "docs/ui-weergave-basis.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-ui.test.ts",
+      "text": "deel-a",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-ui.test.ts",
+      "text": "the deel-a fixture lists a Dutch unit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/geen-externe-review-docs.test.ts",
+      "text": "test/docs/geen-externe-review-docs.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/geen-externe-review-docs.test.ts",
+      "text": "scripts/kit/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/geen-externe-review-docs.test.ts",
+      "text": "expectAbsent(TEKST, /",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/geen-externe-review-docs.test.ts",
+      "text": "/docs__template__adr__0069-agent-merge-niet-kritiek.md.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/geen-externe-review-docs.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/docs/deel-d/base.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "../scripts/nieuwe-app-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "docs/nieuwe-app.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15: the playbook names the subcommands instead of the command blocks",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 5.1 names koppel and the result file, no longer the merge commands",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app.mjs koppel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": ".template/nieuwe-app-koppel.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 7.1 names poorten (--env) and the result file, no longer cp or ss",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app.mjs poorten",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": ".template/nieuwe-app-poorten.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 phase 8 names db-bewijs and the result file, no longer the psql table",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "## Fase 8 — Migraties en databasebewijs",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app.mjs db-bewijs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": ".template/nieuwe-app-db-bewijs.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the freshness rule is in the playbook: head equal to git rev-parse HEAD and time after the handover",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the Node rule is in the playbook, also in the exception of \"You install no toolchain\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "scripts/kit/nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the Windows call via wsl.exe -d <distro> -- bash -lc \"cd ~/… && …nieuwe-app.mjs…\" is in it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the hard rule about .env.local names poorten --env and no longer cp or \"does not name them\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "node scripts/kit/nieuwe-app.mjs poorten --env",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "noemt ze niet",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 guidance, handovers, progress file, error table and the template update stay",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "## Notities voor de overdracht",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "## Een template-update binnenhalen",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "## Fout → oorzaak",
+      "class": "quote"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and in the playbook only as a pointer line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "## Eigen agentinstructies van de app",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "## Een eigen beschermd pad",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 6.2 names repo-instellingen, --controleer and the result file, no longer the command blocks",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app.mjs repo-instellingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "--controleer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": ".template/nieuwe-app-repo-instellingen.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 6.2 names --controleer as the check of ruleset and settings",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the sentence that nothing checks whether the ruleset stays is gone",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "Of de ruleset blijft staan, controleert niets",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-16: .env.example and the ports of the script",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-16 .env.example has API_PORT=8787 and WEB_PORT=5173",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-16 the header line names poorten --env as the source of .env.local and no longer that pnpm dev writes .env.local",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "pnpm dev schrijft",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-16 the header line and scripts/dev.mjs are consistent: pnpm dev is in the header line exactly when dev.mjs still copies .env.local",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-16 the five default ports and the keys of How it works item 6 in the script equal .env.example",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "scripts/kit/nieuwe-app.mjs exists",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": ".claude/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-2: timeout",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-2: the role gate hook in .claude/settings.json has timeout 10",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-5: docs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-5: laden.mjs names onFailure \"block\" at the timeout and no longer fail-open",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-5: ENVIRONMENT.md has a heading Minimum Claude Code version with MIN_CLAUDE_VERSIE",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rollen-runbook.test.ts",
+      "text": "docs/operations/rollen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "deel-a",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "Wanneer een controle faalt, moet de oorzaak worden opgelost in de code zelf.",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "english-conversion-rulebook/AC-20: the fixture of deel-a/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "De eigenaar keurt de wijziging goed voordat de hoofdsessie de pull request samenvoegt.",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "deel-f",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "deel-f fixture is a JSON object of this shape",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "english-conversion-rulebook/AC-17: the fixture names the eight skills of deel F",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "english-conversion-rulebook/AC-17: a Dutch nieuw-route paragraph is red against an empty verbatim list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": ".claude/skills/nieuw-route/SKILL.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "english-conversion-rulebook/AC-17: nieuw-route quotes the heading of docs/gouden-pad.md and not \"Nieuwe resource\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "docs/gouden-pad.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "english-conversion-rulebook/AC-17: the Dutch base of nieuw-route fails the heading assertions",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rulebook-english.test.ts",
+      "text": "## Werkafspraken\n\n- Begin met taakrelevante feiten (`node scripts/kit/feiten.mjs gates specs fase`)\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/setup-platforms.test.ts",
+      "text": "START-NIEUWE-APP.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/setup-platforms.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/setup-platforms.test.ts",
+      "text": "](START-NIEUWE-APP.md#supported-operating-systems)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/start-nieuwe-app.test.ts",
+      "text": "../../START-NIEUWE-APP.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/start-nieuwe-app.test.ts",
+      "text": "START-NIEUWE-APP.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/start-nieuwe-app.test.ts",
+      "text": "nieuwe-app.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/start-nieuwe-app.test.ts",
+      "text": "nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/start-nieuwe-app.test.ts",
+      "text": "start-nieuwe-app-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": ":!test/docs/vervallen-documenten-weg.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": ":!docs/template/specs/vervallen-documenten-weg.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "adr-herzien-markering",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "agent-merge-niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "document-status-lokaal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-effect",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf-krimp",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "spec-en-bouw-in-een-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "adr-herzien",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "spec-en-bouw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf/AC-1",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-padcorpus-vooraf.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-padcorpus.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf/AC-2",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-gh-allowlist.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-zelfladend.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf/AC-3",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf/AC-4",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf/AC-5",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf/AC-6",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-verse-main.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-pr-merge.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "test/docs/geen-externe-review-docs.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-13",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "/rolhek-beslisroute.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-14",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "gebouwd-zonder-nummer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-1 move",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-1: %s is an AC line in its target spec",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-1: %s is a whole word in %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-1: no reference left to the four old namespaces in test, rails and scripts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-vooraf-krimp/AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rolhek-effect/AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "agent-merge-niet-kritiek/AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-2 status",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-2: %s has the expected status word",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-2: %s has no AC line with (not yet built) right after the id",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "- **x/AC-1** (nog niet gebouwd) text",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "- **x/AC-1** — Given … (nog niet gebouwd)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-2: docsViolations gives no docs:ac: for the four target specs, and the baseline has none",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-3 deletion",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-3: %s does not exist",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-3: no document in docs/template with status withdrawn or superseded by",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "Status: vervangen door 0099",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "status: vervallen",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "Status: geaccepteerd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-4 references",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-4 (a): no path, namespace AC or ADR file name of a deleted document in the repo",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-4 (b): a mention \"spec <naam>\" of a deleted spec is only in a Herzien: or Revised: line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": " outside a Herzien: or Revised: line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-4 (b): the mention rule recognizes the forms from the spec (self-test)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "Herzien: 2026-11-17: zie spec agent-token",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "Herzien: 2026-11-17: zie\nspec agent-token\n\nspec specplicht",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "Herzien: a\nHerzien: zie spec `specplicht` en meer",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-5 messages",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-5: zelfladend.mjs holds (spec rolhek-vooraf AC-3) exactly six times",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "rails/hooks/lib/zelfladend.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "(spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-7 green",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-7: docsViolations on the repo gives no key outside the baseline",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-7: no baseline key names a deleted spec or ADR 0066",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/workflow-push-docs.test.ts",
+      "text": "../../docs/nieuwe-app.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/workflow-push-docs.test.ts",
+      "text": "../scripts/fixtures/english-conversion/docs/deel-w/fixture.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/workflow-push-docs.test.ts",
+      "text": "workflow push in docs/nieuwe-app.md follows ADR 0093 (lesson #816)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/integrations/partner-step.int.test.ts",
+      "text": "/partnerstap/uit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/integrations/switch.int.test.ts",
+      "text": "/koppeling/lezen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/integrations/switch.int.test.ts",
+      "text": "/koppeling/uit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/jobs/with-job.int.test.ts",
+      "text": "test.rol",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/jobs/with-job.int.test.ts",
+      "text": "test.db-fout",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/setup/skip-reporter.ts",
+      "text": "melding",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/skip-reporter.ts",
+      "text": "soort",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/skip-reporter.ts",
+      "text": "start-niet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/vermogen.test.ts",
+      "text": "start-niet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/vermogen.test.ts",
+      "text": "schermt-niet-af",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/vermogen.ts",
+      "text": "start-niet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/vermogen.ts",
+      "text": "schermt-niet-af",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/vermogen.ts",
+      "text": "soort",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/setup/vermogen.ts",
+      "text": "melding",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/support/absence.test.ts",
+      "text": "het taakmandaat geldt",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/support/env-pairs.test.ts",
+      "text": "KIT_MELDING",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.test.ts",
+      "text": "GATE_WEINIG_GEHEUGEN",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.test.ts",
+      "text": "METING_DIR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.test.ts",
+      "text": "METING_GH",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.test.ts",
+      "text": "METING_GH_TIMEOUT_MS",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.ts",
+      "text": "KIT_MELDING",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.ts",
+      "text": "GATE_WEINIG_GEHEUGEN",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.ts",
+      "text": "METING_DIR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.ts",
+      "text": "METING_GH",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/support/env-pairs.ts",
+      "text": "METING_GH_TIMEOUT_MS",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/bundle.test.ts",
+      "text": "Lokaal inloggen als",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/ui/bundle.test.ts",
+      "text": "Rol wisselen (alleen lokaal)",
+      "class": "ui-text"
+    },
+    {
+      "file": "test/ui/bundle.test.ts",
+      "text": "schillen/AC-17: the entry chunk does not contain the catalog and fits within the entry budget",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/componenttokens-catalogus.test.ts",
+      "text": "scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/componenttokens-catalogus.test.ts",
+      "text": "app-thema/AC-7: feiten.mjs tokens --json gives every component token laag, component and standaard",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/ui/componenttokens-catalogus.test.ts",
+      "text": "laag",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/ui/componenttokens.test.ts",
+      "text": "fixtures/tokens-voor-app-thema.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/semantische-tokens.test.ts",
+      "text": "@font-face { font-family: 'Example'; src: url('https://fonts.gstatic.com/s/voorbeeld.woff2') format('woff2'); }",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/semantische-tokens.test.ts",
+      "text": "@import url('https://fonts.googleapis.com/css2?family=Voorbeeld');",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/semantische-tokens.test.ts",
+      "text": "@import 'https://fonts.googleapis.com/css2?family=Voorbeeld';",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/semantische-tokens.test.ts",
+      "text": "@font-face { font-family: 'Example'; src: url('./fonts/voorbeeld.woff2') format('woff2'); }",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/ui/semantische-tokens.test.ts",
+      "text": "src/web/styles/fonts/voorbeeld.woff2",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
   "deferred": []
 }

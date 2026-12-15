@@ -448,7 +448,6 @@ Parts B to X — translations
   `test/scripts/english-strings-r.test.ts`
 - **english-conversion-strings/AC-25** — The same as AC-8 for part S. Test: `test/scripts/english-strings-s.test.ts`
 - **english-conversion-strings/AC-26** — The same as AC-8 for part T. Test: `test/scripts/english-strings-t.test.ts`
-  (new)
 - **english-conversion-strings/AC-27** — The same as AC-8 for part U. Test: `test/scripts/english-strings-u.test.ts`
   (new)
 - **english-conversion-strings/AC-28** — The same as AC-8 for part V, with the `#`-file units of rule 6, and the

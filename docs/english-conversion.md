@@ -375,7 +375,8 @@ the other templates and the issue form, and the last translation part ticks the 
       `testName` units (`test/scripts/english-strings-r.test.ts`).
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a
       (`test/scripts/english-strings-s.test.ts`).
-- [ ] Part T: the other `test/` directories.
+- [x] Part T: the other `test/` directories; 117 files at base e60eb57, 255 `string` and 534 `testName` units and 408
+      recall hits (`test/scripts/english-strings-t.test.ts`).
 - [ ] Part U: `e2e`.
 - [x] Part V: config, CI and shell scripts (35 files at base eb57d97, `test/scripts/english-strings-v.test.ts`).
 - [x] Part W: `db/tests` (`test/scripts/english-strings-w.test.ts`).
