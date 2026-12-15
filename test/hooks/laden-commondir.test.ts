@@ -18,7 +18,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 // ADR 0083 point 1 (lesson #553), rolhek-vooraf/AC-5: a planted `.git/commondir` (in the main checkout it does not
 // exist, the sandbox then masks the path with /dev/null) breaks every git call. The loader checks that before its
 // first git call: it renames the path to `commondir.geplant-<tijd>`, calls no git and reports or blocks per event.
-// A fake `git` at the front of PATH proves "geen git-aanroep": it writes a marker file and returns exit 0.
+// A fake `git` at the front of PATH proves "no git call": it writes a marker file and returns exit 0.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const STUBS = ['rolhek', 'effect', 'werkstraat', 'meting', 'melding', 'statusregel', 'laden'];
 const GEPLANT = /^commondir\.geplant-\d+$/;

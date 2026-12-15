@@ -117,7 +117,7 @@ function checkProbe(name: string, ok: FakeResponse): void {
   if (status !== undefined && (status < 200 || status > 299)) {
     throw new ContractError(`contract ${name}: probe.ok.status ${String(status)} is not a 2xx`);
   }
-  // An empty list would make the generic case 'extra veld' falsely green: no field gets added there then.
+  // An empty list would make the generic case 'extra field' falsely green: no field gets added there then.
   const valid = isRecord(json) || (Array.isArray(json) && json.length > 0 && json.every((item) => isRecord(item)));
   if (!valid)
     throw new ContractError(`contract ${name}: probe.ok.json is not an object or a non-empty list of objects`);
