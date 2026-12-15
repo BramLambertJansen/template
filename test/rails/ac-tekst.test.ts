@@ -158,12 +158,12 @@ describe('english-conversion-comments/AC-6: a translated change-marker line is t
     }
   });
 
-  test('english-conversion-comments/AC-6: GEWIJZIGD with a Dutch reason rewritten as CHANGED with an English reason is no new marker', () => {
+  test('english-conversion-comments/AC-6: the Dutch marker word with a Dutch reason rewritten as CHANGED with an English reason is no new marker', () => {
     const keys = translatedKeys(`// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`, `// CHANGED (xn/AC-1): ${reasons.english}`);
     expect(keys).toEqual([]);
   });
 
-  test('english-conversion-comments/AC-6: GEWIJZIGD kept with the English reason is no new marker', () => {
+  test('english-conversion-comments/AC-6: the Dutch marker word kept with the English reason is no new marker', () => {
     const keys = translatedKeys(
       `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`,
       `// GEWIJZIGD (xn/AC-1): ${reasons.english}`,
