@@ -161,7 +161,7 @@ describe('english-conversion-tools/AC-18: single Dutch words of the frozen list'
     await expectRedUntilListed("export const d = (status) => status.startsWith('deels ');\n", ['deels ']);
   });
 
-  test("english-conversion-tools/AC-18: regel.includes('GEWIJZIGD') is found and red until listed", async () => {
+  test('english-conversion-tools/AC-18: regel.includes of the Dutch change-marker word is found and red until listed', async () => {
     await expectRedUntilListed("export const d = (regel) => regel.includes('GEWIJZIGD');\n", ['GEWIJZIGD']);
   });
 
