@@ -140,7 +140,7 @@ describe('secret(): rules per environment', () => {
 describe('secret(): message without the value', () => {
   test('geheimen-in-env/AC-6: three broken rules in staging, no part of the value, no cause', () => {
     // Too short (20 bytes), contains 'demo' (case-insensitive) and matches livePattern. Capitals in the value so that
-    // the fixed rule text ('live-sleutel', 'demo-waarde') is itself no substring of the value.
+    // the fixed rule text ('live key', 'demo value') is itself no substring of the value.
     const value = 'partner_LIVE_Demo_q7';
     stub('staging', value);
 

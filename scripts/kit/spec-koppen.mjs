@@ -1,5 +1,5 @@
 // spec-koppen (docs/template/specs/spec-koppen.md, owner decision B2): a new or changed spec has every heading of its
-// template, with content; a heading that does not apply stays with "n.v.t. — reden". Runs in `docsKrimp` of check-docs
+// template, with content; a heading that does not apply stays with "n/a — reason". Runs in `docsKrimp` of check-docs
 // (strict, never in .kit/baseline.json).
 
 import { eigenaarStatus, specNamen } from '../../rails/hooks/lib/ac-dekking.mjs';
@@ -80,7 +80,7 @@ function zonderCommentaar(tekst) {
   return uit + tekst.slice(vanaf);
 }
 
-/** Empty: only whitespace or HTML comments, or "n.v.t." without a reason (AC-2). @param {string} inhoud */
+/** Empty: only whitespace or HTML comments, or "n/a" without a reason (AC-2). @param {string} inhoud */
 function isLeeg(inhoud) {
   const schoon = zonderCommentaar(inhoud).trim();
   return schoon === '' || BARE_NOT_APPLICABLE.test(schoon);

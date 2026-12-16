@@ -73,7 +73,7 @@ async function start(overrides: StartOverrides = {}) {
   const server = await startServer(slowApp(slow), options);
   servers.push(server);
   const url = (path: string) => `http://127.0.0.1:${String(server.port)}${path}`;
-  // A request that the server aborts counts as 'afgebroken', not as an unhandled rejection.
+  // A request that the server aborts counts as 'aborted', not as an unhandled rejection.
   const request = async () => {
     // Without keep-alive: an idle connection would hold up the drain after the request and skew the timing of the test.
     const pending = new Promise<string>((resolve) => {
