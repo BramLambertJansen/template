@@ -34,7 +34,7 @@ describe('repo split: scripts/tokens.mjs', () => {
     expect(JSON.parse(eigen.stdout)).toStrictEqual(JSON.parse(feiten.stdout));
   });
 
-  test('the text form lists every group with a line per token', () => {
+  test('the text form shows a semantic and a component token', () => {
     const eigen = run(TOKENS);
     expect(eigen.status, eigen.stderr).toBe(0);
     expect(eigen.stdout).toContain('--button-radius');
