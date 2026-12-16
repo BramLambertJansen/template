@@ -9,6 +9,7 @@
   "english": "// This function checks whether the user has the rights to run the action\nexport const sample = 1;\n",
   "shortString": "export const sample = 'niet toegestaan';\n",
   "shortEnglishWord": "export const sample = 'open';\n",
+  "threeWordString": "export const sample = 'wordt niet getoond';\n",
   "testNameInline": "test('Deze functie controleert of de gebruiker de rechten heeft', () => {});\n",
   "dutchFileName": "overzicht-van-de-eigenaar"
 }

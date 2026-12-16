@@ -43,6 +43,7 @@ interface Samples {
   proseLine: string;
   shortString: string;
   shortEnglishWord: string;
+  threeWordString: string;
   testNameInline: string;
   dutchFileName: string;
 }
@@ -231,7 +232,7 @@ describe('english-conversion-tools/AC-39: counting rules of the shadow adjustmen
     expect(total(mod.perDirectory(repo))).toBe(0);
   });
 
-  test.each([['src/web/a.test.tsx'], ['e2e/a.spec.ts'], ['scripts/kit/a.test.mjs']])(
+  test.each([['src/web/a.test.tsx'], ['e2e/a.spec.ts'], ['scripts/kit/a.test.mjs'], ['templates/a.test.ts.tmpl']])(
     'english-conversion-tools/AC-39: %s counts as a test file',
     async (file) => {
       const mod = await loadCheckLanguage();
@@ -244,6 +245,14 @@ describe('english-conversion-tools/AC-39: counting rules of the shadow adjustmen
     const mod = await loadCheckLanguage();
     const repo = makeRepo({ gates: null, base: { 'test/scripts/note.test.ts': samples.ts } });
     expect(mod.perDirectory(repo)['test/scripts']).toBe(1);
+  });
+
+  test('english-conversion-tools/AC-39: a Dutch string of three words outside a test file counts (the limit is two)', async () => {
+    const file = 'src/web/three.ts';
+    expect(await reportsDutch(file, samples.threeWordString, 'string')).toBe(true);
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { [file]: samples.threeWordString } });
+    expect(mod.perDirectory(repo)['src/web']).toBe(1);
   });
 
   test('english-conversion-tools/AC-39: a long Dutch string outside a test file still counts', async () => {

@@ -1,7 +1,8 @@
 // Shadow runner `check-language` of `pnpm ratchet` (spec english-conversion-tools, deel B; ADR 0116, criterion D1). It
 // counts Dutch text units per directory and reports a directory whose count rose against the merge-base. A unit is a
 // Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges each
-// (scripts/kit/language-detector.mjs). The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
+// (scripts/kit/language-detector.mjs). Until phase 9 the count leaves out file names, strings in test files and strings
+// of at most two words (AC-39, shadow adjustment 2026-12-16); the extractor still reports them. The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
 // follows the size of the change; `pnpm check:language` (check-language-cli.mjs) counts every tracked file. Only in the
 // template: an app returns nothing. While in shadow the rulebook does not name the check (R-PRIN-10).
 import { spawnSync } from 'node:child_process';
@@ -239,7 +240,9 @@ const MAX_SHORT_WORDS = 2;
 function counted(file, unit) {
   if (unit.kind === 'path') return false;
   if (unit.kind !== 'string') return true;
-  return !TEST_FILE.test(file) && unit.text.trim().split(/\s+/).length > MAX_SHORT_WORDS;
+  // A `.tmpl` file is read as the type its name carries before `.tmpl`, as in extractUnits.
+  const name = file.endsWith('.tmpl') ? file.slice(0, -'.tmpl'.length) : file;
+  return !TEST_FILE.test(name) && unit.text.trim().split(/\s+/).length > MAX_SHORT_WORDS;
 }
 
 /**
