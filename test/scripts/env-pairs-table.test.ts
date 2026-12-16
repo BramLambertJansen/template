@@ -17,11 +17,16 @@ describe('env-pairs: fixed pairs equal the shared word table', () => {
 
   test('the helper imports nothing from rails/ or scripts/', () => {
     const source = readFileSync('test/support/env-pairs.ts', 'utf8');
-    expectAbsent(source, /(?:from\s+|import\(\s*)['"][^'"]*(?:^|\/)(?:rails|scripts)\//m, {
+    expectAbsent(source, /\b(?:from\s+|import\s+|import\(\s*|require\(\s*)['"`](?:[^'"`]*\/)?(?:rails|scripts)\//, {
       recognizes: [
         "import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';",
         "const m = await import('../../scripts/kit/kooi.mjs');",
         'import { x } from "../../rails/hooks/lib/bilingual.mjs";',
+        "export { x } from '../../rails/hooks/lib/bilingual.mjs';",
+        "import '../../rails/hooks/lib/bilingual.mjs';",
+        "const m = require('../../scripts/kit/kooi.mjs');",
+        'const m = await import(`../../rails/hooks/lib/bilingual.mjs`);',
+        "import { x } from 'rails/hooks/lib/bilingual.mjs';",
       ],
       allows: ["import { describe } from 'vitest';", "import { x } from './env-pairs.ts';"],
     });

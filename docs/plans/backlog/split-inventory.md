@@ -45,9 +45,9 @@ Product tests and configs into factory code:
 | Where | What | Fix |
 |---|---|---|
 | `vitest.config.ts:3-4`, `playwright.config.ts:3` | `scripts/kit/geheugen.mjs`, `catalogus-index.ts` | House: move with the configs |
-| `test/setup/vermogen.ts:2` | `scripts/kit/kooi.mjs` (global setup) | House: move `kooi` |
+| `test/setup/vermogen.ts:2` | `scripts/kit/kooi.mjs` (global setup) | House: stays put for now, on the starter manifest (S4) |
 | ~~`test/support/env-pairs.ts:1`, `env-pairs.test.ts:2`~~ | ~~`rails/hooks/lib/bilingual.mjs`~~ | Resolved: fixed pairs in the helper; `test/scripts/env-pairs-table.test.ts` keeps them equal to the table |
-| `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: move |
+| `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: stays put for now, on the starter manifest with `check-secdef` (S4) |
 | `test/integrations/script.int.test.ts:8,142` | `scripts/integration-switch.mjs` | House: move |
 | `test/auth/roles.int.test.ts:81,110,131,148` | `seed.mjs`, `admin-create.mjs` | House: move |
 | `test/ui/componenttokens-catalogus.test.ts:38` | `scripts/kit/feiten.mjs tokens` | Ecosystem: move `feiten` or give tokens their own script |
@@ -79,7 +79,9 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 1. **Decouple inside this repo first**, in small PRs, so both sides stay green: move the house checks
    (`check-migrations`, `check-secdef`, `check-policies`, `new-resource` with templates, `kooi`, `geheugen`,
    `catalogus`, product ESLint rules, db and dev scripts) out of `scripts/kit` and `rails/` into a house folder, and cut
-   the ten product-test couplings above. Pure moves plus import paths: well suited to Codex or a Sonnet builder.
+   the product-test couplings above. Pure moves plus import paths: well suited to Codex or a Sonnet builder. Revised
+   (S4): house code that imports no factory code (`kooi`, `check-policies`, `check-secdef`) is not moved now but listed in
+   a starter manifest, with a test that fails when a listed file imports factory code; it moves at step 3.
 2. **Build the lean ecosystem for the starter** instead of porting today's: a thin guard hook (~150 lines), the app
    skills (`migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `spec`), builder and reviewer agents, a short
    `CLAUDE.md`, and a ratchet without factory checks.
@@ -94,6 +96,6 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S1 | Ecosystem in the starter | The new lean one (thin guard hook, app skills, builder and reviewer, short `CLAUDE.md`). Today's role gate, werkstraat and ratchet stay in the kit |
 | S2 | "Built" status from AC coverage | Left out of the starter for now; `ac-dekking` and `adr-numbers` stay in the kit. Back in if apps miss it |
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
-| S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest of step 4; the physical move waits for the split |
+| S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest (a list of starter files plus a test that fails when one imports factory code); the physical move waits for step 3, creating the starter |
 
 Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
