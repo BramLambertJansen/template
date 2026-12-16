@@ -1,0 +1,146 @@
+// gate:push (pre-push, R-CI-04): the fast gates of gate:fast, with the three slow ones scoped to what the branch
+// changed against its base (scripts/kit/basis.mjs): Prettier and ESLint only on the changed files, Vitest only on the
+// tests that a change touches (`vitest --changed`). The other fast gates (typecheck, ratchet, the checks) run as in
+// gate:fast. CI runs the whole gate:fast and stays the boundary; this only makes the push fast.
+// Without a base, or when the branch changes a file that steers every check (configuration, the lint rules, the test
+// setup), it runs the whole gate:fast instead, so a scoped run never hides what only a full run would catch.
+import { Buffer } from 'node:buffer';
+import { spawn, spawnSync } from 'node:child_process';
+import { performance } from 'node:perf_hooks';
+import { gateFast, snelleGates } from './gate-fast.mjs';
+import { vergelijkingsbasis } from './basis.mjs';
+
+/** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
+/** @typedef {{ volledig: true, reden: string } | { volledig: false, format: string[], lint: string[] }} Plan */
+
+/** Files that steer every check: a change to one of them runs the whole gate:fast. */
+const ALLES_RAAKT = [
+  /^package\.json$/,
+  /^pnpm-lock\.yaml$/,
+  /^pnpm-workspace\.yaml$/,
+  /^\.npmrc$/,
+  /^eslint\.config\.js$/,
+  /^eslint-suppressions\.json$/,
+  /^vitest\.config\.ts$/,
+  /^tsconfig[^/]*\.json$/,
+  /^\.prettierrc\.json$/,
+  /^\.prettierignore$/,
+  /^\.dependency-cruiser\.mjs$/,
+  /^lefthook\.yml$/,
+  /^mise\.toml$/,
+  /^rails\/eslint\//,
+  /^test\/setup\//,
+  /^test\/support\//,
+  /^scripts\/kit\/gate-(fast|push)\.mjs$/,
+  /^scripts\/kit\/gates\.mjs$/,
+];
+
+const LINTBAAR = /\.(ts|tsx|js|mjs|cjs)$/;
+
+/** Above this many changed files the scoped command lines get long and the gain small: run the whole gate:fast. */
+const MAX_BESTANDEN = 500;
+
+/**
+ * What gate:push runs for the changed files.
+ * @param {readonly string[]} gewijzigd paths changed against the base, deleted files left out
+ * @returns {Plan}
+ */
+export function plan(gewijzigd) {
+  const raakt = gewijzigd.find((pad) => ALLES_RAAKT.some((patroon) => patroon.test(pad)));
+  if (raakt !== undefined) return { volledig: true, reden: `${raakt} steers every check` };
+  if (gewijzigd.length > MAX_BESTANDEN)
+    return { volledig: true, reden: `${String(gewijzigd.length)} changed files, more than ${String(MAX_BESTANDEN)}` };
+  return { volledig: false, format: [...gewijzigd], lint: gewijzigd.filter((pad) => LINTBAAR.test(pad)) };
+}
+
+/**
+ * The command per fast gate in a scoped run; null for a gate without files, which then counts as green.
+ * @param {string} script
+ * @param {{ format: readonly string[], lint: readonly string[] }} bestanden
+ * @param {string} basis
+ * @returns {{ command: string, args: string[] } | null}
+ */
+export function commando(script, { format, lint }, basis) {
+  if (script === 'format:check')
+    return format.length === 0
+      ? null
+      : { command: 'pnpm', args: ['exec', 'prettier', '--ignore-unknown', '--check', ...format] };
+  if (script === 'lint')
+    return lint.length === 0
+      ? null
+      : {
+          command: 'node',
+          args: [
+            '--max-old-space-size=4096',
+            'node_modules/eslint/bin/eslint.js',
+            '--max-warnings',
+            '0',
+            '--no-warn-ignored',
+            ...lint,
+          ],
+        };
+  if (script === 'test:unit')
+    return {
+      command: 'pnpm',
+      args: ['exec', 'vitest', 'run', '--project', 'unit', '--project', 'web', '--changed', basis, '--passWithNoTests'],
+    };
+  return { command: 'pnpm', args: [script] };
+}
+
+/**
+ * @param {string} script the name in the report
+ * @param {{ command: string, args: string[] } | null} opdracht
+ * @returns {Promise<Uitslag>}
+ */
+function draai(script, opdracht) {
+  if (opdracht === null) return Promise.resolve({ script, code: 0, output: 'no changed files\n', seconds: 0 });
+  const start = performance.now();
+  return new Promise((resolve) => {
+    const child = spawn(opdracht.command, opdracht.args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    /** @type {Buffer[]} */
+    const chunks = [];
+    child.stdout.on('data', (chunk) => chunks.push(chunk));
+    child.stderr.on('data', (chunk) => chunks.push(chunk));
+    const klaar = (/** @type {number} */ code) =>
+      resolve({ script, code, output: Buffer.concat(chunks).toString(), seconds: (performance.now() - start) / 1000 });
+    child.on('error', (error) => {
+      chunks.push(Buffer.from(`${error.message}\n`));
+      klaar(1);
+    });
+    child.on('close', (code) => klaar(code ?? 1));
+  });
+}
+
+/**
+ * The files changed between the base and HEAD, without deleted ones; null when git fails.
+ * @param {string} basis
+ * @returns {string[] | null}
+ */
+function gewijzigdeBestanden(basis) {
+  const r = spawnSync('git', ['diff', '--name-only', '--diff-filter=d', basis, 'HEAD'], { encoding: 'utf8' });
+  if (r.status !== 0) return null;
+  return r.stdout.split('\n').filter(Boolean);
+}
+
+/** Runs the whole gate:fast as its own process, with its exit code. */
+function heleGateFast() {
+  return spawnSync('node', ['scripts/kit/gate-fast.mjs'], { stdio: 'inherit' }).status ?? 1;
+}
+
+if (import.meta.main) {
+  const { basis, fout } = vergelijkingsbasis(process.cwd());
+  const gewijzigd = basis === null ? null : gewijzigdeBestanden(basis);
+  const keuze = gewijzigd === null ? null : plan(gewijzigd);
+  if (basis === null || keuze === null || keuze.volledig) {
+    const reden = keuze?.volledig === true ? keuze.reden : (fout ?? 'the changed files could not be read');
+    console.info(`gate:push: whole gate:fast (${reden})`);
+    process.exitCode = heleGateFast();
+  } else {
+    console.info(
+      `gate:push: ${String(keuze.format.length)} changed files against ${basis.slice(0, 8)}; CI runs the whole gate:fast`,
+    );
+    process.exitCode = await gateFast({ scripts: snelleGates(), naam: 'gate:push' }, (script) =>
+      draai(script, commando(script, keuze, basis)),
+    );
+  }
+}

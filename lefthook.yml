@@ -1,5 +1,5 @@
 # Git hooks (framework §4, Feedbacklus). scripts/bootstrap.sh installs them (`pnpm exec lefthook install`).
-# Skipping (--no-verify, LEFTHOOK=0) is forbidden; CI runs the same checks.
+# Skipping (--no-verify, LEFTHOOK=0) is forbidden; CI runs the same checks, pre-push scoped and CI whole.
 pre-commit:
   piped: true
   jobs:
@@ -19,9 +19,10 @@ commit-msg:
 
 pre-push:
   jobs:
-    - name: gate-fast
+    - name: gate-push
+      # gate:fast scoped to the branch's changes (scripts/kit/gate-push.mjs); CI runs the whole gate:fast.
       # Lesson #1087: via mise, so that a pin bump on the branch also gets the pinned Node and pnpm in the cloud.
-      run: mise exec -- pnpm gate:fast
+      run: mise exec -- pnpm gate:push
     # Only a warning; `|| true` so that even a missing script never blocks the push.
     - name: main-achterstand
       run: node scripts/kit/main-achterstand.mjs || true

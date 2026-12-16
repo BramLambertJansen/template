@@ -65,6 +65,7 @@
     "pr:log": "node scripts/kit/pr-log.mjs",
     "app:init": "node scripts/kit/app-init.mjs",
     "gate:fast": "node scripts/kit/gate-fast.mjs",
+    "gate:push": "node scripts/kit/gate-push.mjs",
     "check:snapshot": "scripts/check-snapshot.sh",
     "gate:slow": "pnpm test:db && pnpm ui:check && pnpm check:snapshot"
   },

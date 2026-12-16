@@ -162,6 +162,8 @@ function prePush(status: number) {
   return { status: result.status, calls: readFileSync(calls, 'utf8').trim().split('\n') };
 }
 
-test.each([0, 1])('the real pre-push config runs gate:fast once and keeps result %i', (status) => {
-  expect(prePush(status)).toStrictEqual({ status, calls: ['gate:fast'] });
+// CHANGED (framework refactor, owner decision 16 December 2026): pre-push runs gate:push, gate:fast scoped to the
+// branch's changes; CI runs the whole gate:fast.
+test.each([0, 1])('the real pre-push config runs gate:push once and keeps result %i', (status) => {
+  expect(prePush(status)).toStrictEqual({ status, calls: ['gate:push'] });
 });

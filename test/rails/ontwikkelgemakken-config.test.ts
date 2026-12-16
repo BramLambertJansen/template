@@ -68,13 +68,14 @@ test('lefthook: commit-msg checks the message with the script', () => {
   expect(lefthookSectie('commit-msg')).toContain('node scripts/kit/commit-msg.mjs {1}');
 });
 
-test('lefthook: pre-push reports the lag behind main next to gate-fast', () => {
+test('lefthook: pre-push reports the lag behind main next to gate-push', () => {
   const prePush = lefthookSectie('pre-push');
 
   expect(prePush).toContain('node scripts/kit/main-achterstand.mjs');
-  expect(prePush).toContain('name: gate-fast');
-  // CHANGED (lesson #1087, owner decision): the pre-push starts gate:fast via mise exec.
-  expect(prePush).toContain('run: mise exec -- pnpm gate:fast');
+  // CHANGED (framework refactor, owner decision 16 December 2026): gate:push, gate:fast scoped to the branch's changes.
+  expect(prePush).toContain('name: gate-push');
+  // CHANGED (lesson #1087, owner decision): the pre-push starts the gate via mise exec.
+  expect(prePush).toContain('run: mise exec -- pnpm gate:push');
 });
 
 /** Every job in lefthook.yml as hook, name and run line. */
@@ -108,7 +109,8 @@ describe('lesson #1087: lefthook jobs with pnpm or node run via mise exec', () =
   const jobs = lefthookJobs().filter(({ run }) => /^(mise exec -- )?(pnpm|node) /.test(run));
 
   test('the list finds the jobs (safety net for the parser)', () => {
-    expect(jobs.map(({ hook, naam }) => `${hook}/${naam}`)).toContain('pre-push/gate-fast');
+    // CHANGED (framework refactor): the pre-push job is gate-push.
+    expect(jobs.map(({ hook, naam }) => `${hook}/${naam}`)).toContain('pre-push/gate-push');
   });
 
   test('every job without mise exec is in the exceptions with a reason', () => {
