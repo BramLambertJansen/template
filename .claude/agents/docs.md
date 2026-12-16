@@ -2,6 +2,7 @@
 name: docs
 description: "Optional, not a fixed step: larger restructuring or periodic cleanup of docs/ (spec status, ADR status, outdated references). Day-to-day docs changes belong to the developer, in the same PR."
 model: sonnet
+effort: low
 maxTurns: 40
 disallowedTools: Agent, mcp__*
 ---

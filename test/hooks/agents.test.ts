@@ -15,7 +15,10 @@ function frontmatter(file: string): Record<string, string> {
   );
 }
 
-const ROLES = { architect: 'opus', developer: 'inherit', tester: 'sonnet', reviewer: 'opus', docs: 'sonnet' } as const;
+// GEWIJZIGD (framework-refactor-review step 1): the builder runs on Sonnet instead of the main session's model, and
+// every role has a fixed effort, so a spawn costs the same whichever model the main session runs on.
+const ROLES = { architect: 'opus', developer: 'sonnet', tester: 'sonnet', reviewer: 'opus', docs: 'sonnet' } as const;
+const EFFORT = { architect: 'high', developer: 'medium', tester: 'medium', reviewer: 'high', docs: 'low' } as const;
 
 describe('subagents', () => {
   test('exactly the five roles from framework §8', () => {
@@ -40,6 +43,10 @@ describe('subagents', () => {
       expect(readFileSync(`.claude/agents/${role}.md`, 'utf8')).toMatch(/^1\. Start with the facts/m);
     },
   );
+
+  test.each(Object.entries(EFFORT))('framework-refactor-review step 1 %s: effort %s', (role, effort) => {
+    expect(frontmatter(`.claude/agents/${role}.md`)['effort']).toBe(effort);
+  });
 
   test('reviewer: read only (Read, Grep, Glob, Bash) and the report under "## Bevindingen" (SubagentStop hook)', () => {
     expect(frontmatter('.claude/agents/reviewer.md')['tools']).toBe('Read, Grep, Glob, Bash');
