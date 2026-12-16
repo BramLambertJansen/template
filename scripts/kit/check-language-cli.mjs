@@ -1,5 +1,5 @@
 // `pnpm check:language` (spec english-conversion-tools, deel B; ADR 0116, criterion D1): counts the Dutch text units of
-// every tracked file per directory at the merge-base and at HEAD, and names each directory whose count rose. Exit 1 when
+// every tracked file that count (AC-39, the same rules as the shadow runner) per directory at the merge-base and at HEAD, and names each directory whose count rose. Exit 1 when
 // one rose, 0 otherwise; without a merge-base it names the base it needs and exits 2. The shadow runner in
 // `pnpm ratchet` (check-language.mjs) reads only the changed files.
 // `pnpm check:language --units <file>` (spec english-conversion-strings, Check rule 6) prints the units of one file of

@@ -7,5 +7,7 @@
   { "path": ".kit/parser-keywords.json", "presentOnBase": false, "ext": "json" },
   { "path": ".kit/language-words.json", "presentOnBase": false, "ext": "json" },
   { "path": "db/migrations/", "presentOnBase": true, "ext": "sql" },
-  { "path": "docs/template-changelog.d/", "presentOnBase": true, "ext": "md" }
+  { "path": "docs/template-changelog.d/", "presentOnBase": true, "ext": "md" },
+  { "path": "src/web/copy/", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/core/web/copy/", "presentOnBase": false, "ext": "ts" }
 ]

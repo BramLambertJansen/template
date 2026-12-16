@@ -1,7 +1,8 @@
 // Shadow runner `check-language` of `pnpm ratchet` (spec english-conversion-tools, deel B; ADR 0116, criterion D1). It
 // counts Dutch text units per directory and reports a directory whose count rose against the merge-base. A unit is a
 // Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges each
-// (scripts/kit/language-detector.mjs). The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
+// (scripts/kit/language-detector.mjs). Until phase 9 the count leaves out file names, strings in test files and strings
+// of at most two words (AC-39, shadow adjustment 2026-12-16); the extractor still reports them. The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
 // follows the size of the change; `pnpm check:language` (check-language-cli.mjs) counts every tracked file. Only in the
 // template: an app returns nothing. While in shadow the rulebook does not name the check (R-PRIN-10).
 import { spawnSync } from 'node:child_process';
@@ -36,6 +37,9 @@ export const EXCEPTIONS = Object.freeze(
     { path: '.kit/language-words.json', presentOnBase: false },
     { path: 'db/migrations/', presentOnBase: true },
     { path: 'docs/template-changelog.d/', presentOnBase: true },
+    // The Dutch UI copy (shadow adjustment 2026-12-16); the ui-language spec replaces these by its Dutch set files.
+    { path: 'src/web/copy/', presentOnBase: false },
+    { path: 'src/core/web/copy/', presentOnBase: false },
   ].map((entry) => Object.freeze(entry)),
 );
 
@@ -224,14 +228,31 @@ const under = (entry, file) => (entry.path.endsWith('/') ? file.startsWith(entry
 const excepted = (file, onBase) =>
   EXCEPTIONS.some((entry) => under(entry, file) && (!entry.presentOnBase || onBase(file)));
 
+const TEST_FILE = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
+const MAX_SHORT_WORDS = 2;
+
 /**
- * The number of Dutch units of one file, or 0 when it is missing.
+ * Whether a unit counts (english-conversion-tools/AC-39, shadow adjustment 2026-12-16): no file name, no string in a
+ * test file (fixtures and expected output) and no string of at most two words (`open` reads as Dutch). The extractor
+ * still reports these units (AC-6); only the count leaves them out.
+ * @param {string} file @param {Unit} unit
+ */
+function counted(file, unit) {
+  if (unit.kind === 'path') return false;
+  if (unit.kind !== 'string') return true;
+  // A `.tmpl` file is read as the type its name carries before `.tmpl`, as in extractUnits.
+  const name = file.endsWith('.tmpl') ? file.slice(0, -'.tmpl'.length) : file;
+  return !TEST_FILE.test(name) && unit.text.trim().split(/\s+/).length > MAX_SHORT_WORDS;
+}
+
+/**
+ * The number of Dutch units of one file that count, or 0 when it is missing.
  * @param {{ ref: string, file: string, keywords: readonly string[], readBlob: ReadBlob }} source
  */
 function countFile({ ref, file, keywords, readBlob }) {
   const text = readable(file) ? readBlob(ref, file) : '';
   if (text === null) return 0;
-  return extractUnits(file, text).filter((unit) => isDutch(unit.text, keywords)).length;
+  return extractUnits(file, text).filter((unit) => counted(file, unit) && isDutch(unit.text, keywords)).length;
 }
 
 /** @param {string} root @param {string} ref */

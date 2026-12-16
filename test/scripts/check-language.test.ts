@@ -41,9 +41,14 @@ interface Samples {
   english: string;
   keywordNote: string;
   proseLine: string;
+  shortString: string;
+  shortEnglishWord: string;
+  threeWordString: string;
+  testNameInline: string;
+  dutchFileName: string;
 }
 interface ExceptionCase extends ExceptionEntry {
-  ext: 'md' | 'json' | 'sql';
+  ext: 'md' | 'json' | 'sql' | 'ts';
 }
 
 const samples = unsafeCast<Samples>(languageJson('samples.json'), 'fixture shape');
@@ -203,10 +208,93 @@ describe('english-conversion-tools/AC-7: closed exception list and per-directory
     expect(total(mod.perDirectory(repo))).toBe(0);
   });
 
-  test('english-conversion-tools/AC-7: a Dutch string inline in a test/scripts test file is counted', async () => {
+  // CHANGED (english-conversion-tools/AC-7, shadow adjustment 2026-12-16): a test name counts, a string no longer does (AC-39).
+  test('english-conversion-tools/AC-7: a Dutch test name inline in a test/scripts test file is counted', async () => {
     const mod = await loadCheckLanguage();
-    const repo = makeRepo({ gates: null, base: { 'test/scripts/inline.test.ts': samples.tsInline } });
+    const repo = makeRepo({ gates: null, base: { 'test/scripts/inline.test.ts': samples.testNameInline } });
     expect(mod.perDirectory(repo)['test/scripts']).toBe(1);
+  });
+});
+
+describe('english-conversion-tools/AC-39: counting rules of the shadow adjustment', () => {
+  /** Whether the extractor reports a unit of `kind` that the detector reads as Dutch: guards against a vacuous test. */
+  const reportsDutch = async (file: string, source: string, kind: Unit['kind']): Promise<boolean> => {
+    const [mod, detector] = await Promise.all([loadCheckLanguage(), loadDetector()]);
+    const keywords = detector.readParserKeywords(process.cwd());
+    return mod.extractUnits(file, source).some((unit) => unit.kind === kind && detector.isDutch(unit.text, keywords));
+  };
+
+  test('english-conversion-tools/AC-39: a Dutch string in a test file is reported but not counted', async () => {
+    const file = 'test/scripts/inline.test.ts';
+    expect(await reportsDutch(file, samples.tsInline, 'string')).toBe(true);
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { [file]: samples.tsInline } });
+    expect(total(mod.perDirectory(repo))).toBe(0);
+  });
+
+  test.each([['src/web/a.test.tsx'], ['e2e/a.spec.ts'], ['scripts/kit/a.test.mjs'], ['templates/a.test.ts.tmpl']])(
+    'english-conversion-tools/AC-39: %s counts as a test file',
+    async (file) => {
+      const mod = await loadCheckLanguage();
+      const repo = makeRepo({ gates: null, base: { [file]: samples.tsInline } });
+      expect(total(mod.perDirectory(repo))).toBe(0);
+    },
+  );
+
+  test('english-conversion-tools/AC-39: a Dutch comment in a test file still counts', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { 'test/scripts/note.test.ts': samples.ts } });
+    expect(mod.perDirectory(repo)['test/scripts']).toBe(1);
+  });
+
+  test('english-conversion-tools/AC-39: a Dutch string of three words outside a test file counts (the limit is two)', async () => {
+    const file = 'src/web/three.ts';
+    expect(await reportsDutch(file, samples.threeWordString, 'string')).toBe(true);
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { [file]: samples.threeWordString } });
+    expect(mod.perDirectory(repo)['src/web']).toBe(1);
+  });
+
+  test('english-conversion-tools/AC-39: a long Dutch string outside a test file still counts', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { 'src/web/message.ts': samples.tsInline } });
+    expect(mod.perDirectory(repo)['src/web']).toBe(1);
+  });
+
+  test.each([
+    ['a Dutch string of two words', 'shortString'],
+    ['an English word the detector reads as Dutch', 'shortEnglishWord'],
+  ] as const)('english-conversion-tools/AC-39: %s is reported but not counted', async (_label, key) => {
+    const file = 'src/web/short.ts';
+    expect(await reportsDutch(file, samples[key], 'string')).toBe(true);
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { [file]: samples[key] } });
+    expect(total(mod.perDirectory(repo))).toBe(0);
+  });
+
+  test('english-conversion-tools/AC-39: a Dutch file name is reported as a path unit but not counted', async () => {
+    const file = `src/web/${samples.dutchFileName}.ts`;
+    expect(await reportsDutch(file, samples.english, 'path')).toBe(true);
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ gates: null, base: { [file]: samples.english } });
+    expect(total(mod.perDirectory(repo))).toBe(0);
+  });
+
+  test('english-conversion-tools/AC-39: the shadow runner applies the same rules to a range', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: {},
+      head: {
+        write: {
+          'test/scripts/new.test.ts': samples.tsInline,
+          'src/web/short.ts': samples.shortEnglishWord,
+          [`src/web/${samples.dutchFileName}.ts`]: samples.english,
+          'src/web/copy/errors.ts': samples.tsInline,
+          'src/api/note.ts': samples.ts,
+        },
+      },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: ['src/api: +1 (Dutch units in changed files)'] });
   });
 });
 
