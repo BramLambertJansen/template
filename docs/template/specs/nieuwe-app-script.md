@@ -188,7 +188,8 @@ agent's own check from the playbook, not instead of it.
      `doctor-machine`) the status, also on an error (trap on `EXIT`): the failing step `fout`, the steps after it
      `overgeslagen`. It writes with `printf` in shell, without Node or `jq` (with a failing `mise install` there is no Node).
    - `scripts/dev.mjs` checks before `docker compose` that `API_PORT` and `WEB_PORT` are free (free rule of How it works
-     item 6, imported from `nieuwe-app.mjs`). It reads only those two keys from `.env.local` (if that file is missing: from
+     item 6, imported from `scripts/poorten.mjs`, which holds the same definition as `nieuwe-app.mjs`; a test keeps the two
+     equal). It reads only those two keys from `.env.local` (if that file is missing: from
      `.env.example`), with 8787 and 5173 as the fallback. If `.env.local` is missing, it copies `.env.example` only if
      `PG_PORT`, `MAIL_UI_PORT` and `SMTP_PORT` from the default ports are free as well; otherwise exit 1 with a reference to
      `poorten --env`.
@@ -376,7 +377,8 @@ and AC-5 and the 6.2 sentence of AC-15.
 - `test/scripts/doctor-resultaat.test.ts`: AC-13. `test/scripts/dev.test.ts` with fake `docker`: AC-14.
   `test/scripts/bootstrap.test.ts` with fake `mise`, `pnpm` and doctor on `PATH` in a fixture copy: AC-17.
 - The IPv6 cases of AC-6 and AC-14 with an injected bind function that reports `[::1]:5173` as taken, so that they can also fail on
-  a machine without IPv6; `dev.mjs` imports the free function from `nieuwe-app.mjs`, so that there is one free rule.
+  a machine without IPv6; `dev.mjs` imports the free function from `scripts/poorten.mjs`, and
+  `test/scripts/poorten-module.test.ts` keeps it equal to the copy in `nieuwe-app.mjs`, so that there is one free rule.
 - AC-15 and AC-16: a docs test that reads the playbook, `docs/app-naslag.md`, `.env.example` and the script, without a size limit;
   `test/rails/leesbudget.test.ts` tests that the kind `playbook` exists. The size itself: output of `pnpm leespad` in the PR.
 - Negative evidence in the PR: AC-4, AC-18 and (build step 2) AC-9 with the red output.

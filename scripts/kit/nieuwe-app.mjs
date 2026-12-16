@@ -5,7 +5,8 @@
 // Only `node:` modules, so that the file also works on its own in ~/setup, before the clone. It never starts a container, a
 // package manager or a root command and does not push; other programs only with an argument list, without a shell.
 // Only `repo-instellingen --controleer` loads a repo module (scripts/kit/ruleset-controle.mjs, dynamically, behaviour 7).
-// scripts/dev.mjs imports `isVrij` and `testBind`: one definition of a free port.
+// scripts/poorten.mjs holds the same definition of a free port for scripts/dev.mjs; test/scripts/poorten-module.test.ts
+// keeps the two copies equal.
 // Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/dev.test.ts.
 import { execFileSync } from 'node:child_process';
 import {

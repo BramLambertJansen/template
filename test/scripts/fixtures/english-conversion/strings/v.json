@@ -878,7 +878,7 @@
     },
     {
       "file": "scripts/dev.mjs",
-      "text": "./kit/nieuwe-app.mjs",
+      "text": "./poorten.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },

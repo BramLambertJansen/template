@@ -66,7 +66,8 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 - `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `new-resource`, `check-new-resource`, `check-schillen`,
   `check-toolchain`, `reviewpakket`, `geheugen`, `bewaking`, `kooi`, `codeowners`, `recepten`, `woordtabel`.
 - `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
-- `dev.mjs:9` imports ports from `nieuwe-app.mjs` (1,261 lines, mostly app creation).
+- (`dev.mjs` → `nieuwe-app.mjs` for the ports: resolved, it imports `scripts/poorten.mjs`; a test keeps that copy equal
+  to the one in `nieuwe-app.mjs`, which must stay self-contained.)
 - `feiten.mjs:60` → `leespad.mjs`; `feiten-secties.mjs:8` → `check-roadmap.mjs`; `feiten-tekst.mjs:4` →
   `roadmap-words.mjs`. (`check-toolchain.mjs` and `dependency-achterstand.mjs` → `leerpunt.mjs` for `veld`: resolved,
   they import `veld.mjs` directly.)

@@ -6,7 +6,7 @@
 // choose another set instead of taking over the occupied ports (spec nieuwe-app-script).
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
-import { STANDAARD_POORTEN, isVrij, testBind } from './kit/nieuwe-app.mjs';
+import { STANDAARD_POORTEN, isVrij, testBind } from './poorten.mjs';
 
 const ENV_FILE = '.env.local';
 

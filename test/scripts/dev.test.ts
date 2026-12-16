@@ -7,20 +7,21 @@ import { ENV_EXAMPLE, ROOT, SCRIPT, laadModule, luister, ruimOp, tijdelijk, vrij
 // Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
 // `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the
 // port check stops at once. Real listeners in the test process; the IPv6 cases
-// also with an injected bind function (nieuwe-app.mjs).
+// also with an injected bind function (poorten.mjs).
 // We test the default ports of the stack with NIEUWE_APP_BEZETTE_POORTEN: real listeners on them race with other
 // test files that briefly occupy the same ports (lesson #856).
 afterEach(ruimOp);
 const mod = await laadModule();
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
+const POORTEN = path.join(ROOT, 'scripts/poorten.mjs');
 
 function fixture(envLocal: string | null): { root: string; log: string } {
-  expect(existsSync(SCRIPT), 'scripts/kit/nieuwe-app.mjs exists: dev.mjs imports its isVrij function').toBe(true);
+  expect(existsSync(POORTEN), 'scripts/poorten.mjs exists: dev.mjs imports its isVrij function').toBe(true);
   const root = tijdelijk('dev-');
-  mkdirSync(path.join(root, 'scripts/kit'), { recursive: true });
+  mkdirSync(path.join(root, 'scripts'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
   cpSync(DEV, path.join(root, 'scripts/dev.mjs'));
-  cpSync(SCRIPT, path.join(root, 'scripts/kit/nieuwe-app.mjs'));
+  cpSync(POORTEN, path.join(root, 'scripts/poorten.mjs'));
   writeFileSync(path.join(root, '.env.example'), ENV_EXAMPLE);
   if (envLocal !== null) writeFileSync(path.join(root, '.env.local'), envLocal);
   const log = path.join(root, 'docker.log');
@@ -155,9 +156,9 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     },
   );
 
-  test('nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from nieuwe-app.mjs and has no listener of its own', () => {
+  test('nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from poorten.mjs and has no listener of its own', () => {
     const bron = readFileSync(DEV, 'utf8');
-    expect(bron).toMatch(/import\s*\{[^}]*\bisVrij\b[^}]*\}\s*from\s*'\.\/kit\/nieuwe-app\.mjs'/);
+    expect(bron).toMatch(/import\s*\{[^}]*\bisVrij\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
     expect(bron).not.toContain('.listen(');
     expect(bron).not.toContain('createServer');
   });
