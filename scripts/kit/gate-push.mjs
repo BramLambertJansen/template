@@ -29,6 +29,7 @@ const ALLES_RAAKT = [
   /^tsconfig[^/]*\.json$/,
   /^\.prettierrc\.json$/,
   /^\.prettierignore$/,
+  /^\.editorconfig$/,
   /^\.dependency-cruiser\.mjs$/,
   /^lefthook\.yml$/,
   /^mise\.toml$/,
@@ -119,14 +120,24 @@ function draai(script, opdracht) {
 }
 
 /**
+ * The paths in NUL-delimited `git diff -z --name-only` output. Without -z git quotes and escapes a path with a non-ASCII
+ * character, a tab or a quote, and Prettier and ESLint would get a path that does not exist.
+ * @param {string} uitvoer
+ * @returns {string[]}
+ */
+export function namenUitDiff(uitvoer) {
+  return uitvoer.split('\0').filter(Boolean);
+}
+
+/**
  * The files changed between the base and HEAD, without deleted ones; null when git fails.
  * @param {string} basis
  * @returns {string[] | null}
  */
 function gewijzigdeBestanden(basis) {
-  const r = spawnSync('git', ['diff', '--name-only', '--diff-filter=d', basis, 'HEAD'], { encoding: 'utf8' });
+  const r = spawnSync('git', ['diff', '-z', '--name-only', '--diff-filter=d', basis, 'HEAD'], { encoding: 'utf8' });
   if (r.status !== 0) return null;
-  return r.stdout.split('\n').filter(Boolean);
+  return namenUitDiff(r.stdout);
 }
 
 /** Runs the whole gate:fast as its own process, with its exit code. */
