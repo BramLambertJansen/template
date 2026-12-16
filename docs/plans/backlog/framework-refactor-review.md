@@ -45,6 +45,8 @@ on the repo, one on a bare copy of `src/`, `db/` and configs).
 | O20 | Codex Pro | Available for well-scoped mechanical tasks |
 | O21 | Design track | Open point, out of scope for this refactor |
 | O22 | Plugins in apps | Allowed: the kit keeps a list of approved technical plugins; an app picks from it (for example the vendor's Stripe plugin for a payment integration). A plugin not on the list goes through the kit first |
+| O24 | Only what is needed is on | The framework switches on only the plugins and MCP servers a task needs, from the approved list (6.2). Measured reason: `/context` in this session showed ~90K tokens of fixed load per turn, of which 46.1K MCP tools, 5.4K MCP instructions and 7.8K skill descriptions, against 10.7K of conversation; 39.9M cache-read tokens in 51 minutes |
+| O25 | Fresh sessions | The consultant proposes `/clear` or a new session only when work is really finished (a PR delivered, a topic closed), once, and never during a long task that simply has to run to the end. It writes the handoff itself and tells the user exactly what to type |
 | O23 | Security scanners | Technical knowledge: a validated plugin does the scanning (claude-security, Trail of Bits skills); our own route decides when it runs (always in ultra) |
 
 ## 2. Findings
@@ -110,6 +112,19 @@ refactor itself runs under today's rules until step 2 lands. Codex Pro may take 
 - Let a research subagent write to `$TMPDIR` and clone into it (today's main friction).
 - `typescript-lsp` plugin; `context7` read-only and pinned, after owner approval (R-SEC-09).
 - Measure with `/usage` and `/context`, before and after.
+- **Only what is needed is on (O24).** Project `.claude/settings.json` lists every plugin of the approved list in
+  `enabledPlugins` (on or off by default) and no others; project MCP servers only through `.mcp.json` with
+  `enabledMcpjsonServers`; subagents get `tools:` and `mcpServers:` limited to their packet. Account-level claude.ai
+  connectors cannot be switched from the repo (to verify): the consultant checks `/context` at session start through
+  the user and names the connectors to switch off. A CI check fails when `enabledPlugins` names a plugin that is not on
+  the approved list.
+- **Fresh sessions (O25).** The status line shows the share of the context window in use, so the user sees it without
+  being told. The consultant proposes a fresh start only when work is really finished: a PR delivered, or a topic
+  closed and the next one not yet started. It proposes it once per finish, and never in the middle of a long task; a
+  long task keeps running, using subagents and the normal compaction. No hook nags on size. The consultant cannot type
+  `/clear` for the user, so it writes the handoff file (goal, decisions, state, next step, paths; "true then, may have
+  moved on") and gives the user two lines to paste: `/clear`, then `Read <handoff path> and continue with
+  <next step>`.
 - **Baseline:** one standard CRUD task ("manage customers": table with RLS, routes, permissions, list and form screen,
   tests) built in today's repo, measured in tokens, rounds, owner questions and first-time-right.
 
