@@ -10,6 +10,8 @@ Revised: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowe
 (besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
+Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 6, pre-push runs the fast gates scoped to the branch; CI runs them whole
+
 Changes [0057](0057-risicogestuurde-werkstraat.md) points 1 and 4 and the mini spec duty from
 [0056](0056-functionele-ui-in-een-pr.md) for exclusively the light route below.
 Threshold: A3 (review without mandatory technical role separation for limited fixes), A4 (existing workflow agreements).
@@ -48,7 +50,7 @@ must get the full workflow. In the light route a failing test up front comes bac
    entirely, the owner reviews. For full work, technical role separation and the owner as the backstop still apply.
 6. **Checks and permissions stay.** The classification gives no extra write permissions and bypasses no protected path,
    RLS, test rule or existing binding decision. Do not delete, skip or weaken a test on
-   the grounds of the light route. Full pre-push and CI stay for every PR; do not reuse an old green result.
+   the grounds of the light route. Pre-push (scoped, [0118](0118-pre-push-scoped-to-the-branch.md)) and full CI stay for every PR; do not reuse an old green result.
    The owner keeps deciding on the merge. There is no extra label, triage registry or document check per fix.
 7. **One implementation of this agreement.** The framework, agent profiles, skills and user docs follow the same two routes.
 

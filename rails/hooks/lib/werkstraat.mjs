@@ -2,7 +2,7 @@
 // the builder, the stop check of tester and reviewer, and the facts at the start of a session. Pure: every command goes via
 // `deps.run`, so that test/hooks/werkstraat.test.ts proves every decision without real pnpm or git.
 // Never a database. Network only for the fetch of session-start (hard timeout, never ask for credentials); the rest is
-// lint, typecheck, related unit tests and git. The full gate:fast stays in pre-push and CI.
+// lint, typecheck, related unit tests and git. The fast gates stay in pre-push (gate:push, scoped) and CI (the whole gate:fast).
 import { conceptOf, escape } from './bilingual.mjs';
 import { claudeVersieMelding } from './claude-versie.mjs';
 import { globMatch } from './padtabel.mjs';

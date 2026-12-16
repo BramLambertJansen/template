@@ -25,4 +25,4 @@ the menu item. Then, or for a single screen, `docs/gouden-pad.md`, steps 8 to 11
 4. File route in `src/web/routes/` as a child route of the layout route where the screen belongs (existing: `_app`), with `beforeLoad: guard('<permissie>')`; a menu item per role in the navigation list of that shell in `src/web/lib/nav.ts`. If the screen belongs in a new layout route (another shell): follow `docs/gouden-pad.md`, section "Een tweede schil".
 5. E2E in `e2e/` per acceptance criterion with `scanAxe` at 375 and 1280 px and without horizontal scrolling (example: `e2e/accounts.spec.ts`). For the reviewer in UX mode: `uxScreenshot(page, testInfo, naam)` from `e2e/support/ux.ts` (375 and 1280 px).
 6. Proof while building: the unit tests of the screen (`pnpm exec vitest run <pad>`), `pnpm typecheck`,
-   `pnpm check:catalogus` and `pnpm ui:check`. The pre-push hook and CI (`pnpm pr:verify`) run the full `pnpm gate:fast`.
+   `pnpm check:catalogus` and `pnpm ui:check`. The pre-push hook runs `pnpm gate:push` (scoped) and CI (`pnpm pr:verify`) the full `pnpm gate:fast`.

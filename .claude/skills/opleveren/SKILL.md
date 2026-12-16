@@ -27,7 +27,8 @@ Facts now:
    keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
-   The existing pre-push hook runs the full `pnpm gate:fast`; do not start it again only for the handover.
+   The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
+   `gate:fast`. Do not start either again only for the handover.
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
 2. Wait with `pnpm pr:verify <nr> --watch` (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
