@@ -9,6 +9,7 @@ Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
 (besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 6, pre-push runs the fast gates scoped to the branch; CI runs them whole
 
 Changes [0057](0057-risicogestuurde-werkstraat.md) points 1 and 4 and the mini spec duty from
