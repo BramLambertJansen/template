@@ -6,8 +6,8 @@ import { COMPONENT_TOKENS } from '../../src/web/features/design-system/component
 import { declaredTokens } from './token-resolve.ts';
 
 // app-thema/AC-7: every component token from components.css (except --layer-*, which are under Lagen in the section Tokens) is
-// in the section "Componenttokens" on /design-system with component and default, and `feiten.mjs tokens --json` gives it
-// `laag`, `component` and `standaard` (the check of AC-7 in the spec).
+// in the section "Componenttokens" on /design-system with component and default, and `scripts/tokens.mjs --json` (the
+// product script; `feiten.mjs tokens` shows the same) gives it `laag`, `component` and `standaard` (the check of AC-7).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
@@ -35,7 +35,7 @@ test('app-thema/AC-7: every component token is in the section Componenttokens wi
 });
 
 function feitenTokenItems(): Record<string, unknown>[] {
-  const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'tokens', '--json'], {
+  const result = spawnSync(process.execPath, ['scripts/tokens.mjs', '--json'], {
     cwd: root,
     encoding: 'utf8',
   });

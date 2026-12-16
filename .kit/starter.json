@@ -3,6 +3,7 @@
   "files": [
     "scripts/dev.mjs",
     "scripts/poorten.mjs",
+    "scripts/tokens.mjs",
     "scripts/kit/check-policies.mjs",
     "scripts/kit/check-secdef.mjs",
     "scripts/kit/kooi.mjs",

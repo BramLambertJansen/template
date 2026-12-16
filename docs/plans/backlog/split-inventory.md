@@ -50,7 +50,7 @@ Product tests and configs into factory code:
 | `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: stays put for now, on the starter manifest with `check-secdef` (S4) |
 | `test/integrations/script.int.test.ts:8,142` | `scripts/integration-switch.mjs` | House: move |
 | `test/auth/roles.int.test.ts:81,110,131,148` | `seed.mjs`, `admin-create.mjs` | House: move |
-| `test/ui/componenttokens-catalogus.test.ts:38` | `scripts/kit/feiten.mjs tokens` | Ecosystem: move `feiten` or give tokens their own script |
+| ~~`test/ui/componenttokens-catalogus.test.ts:38`~~ | ~~`scripts/kit/feiten.mjs tokens`~~ | Resolved: the token listing is `scripts/tokens.mjs` (node: imports only); `feiten.mjs tokens` imports it; `test/scripts/tokens-module.test.ts` keeps both views equal |
 | `test/security/fixtures.ts:51,558` | `new-resource.mjs` edits a marker in this file; reads `templates/migratie.sql.tmpl` | Generator, templates and fixtures move as one unit |
 | `e2e/ontwerp-meten.spec.ts:14` | `scripts/kit/ontwerp-meten.mjs` | Design track (open point O21) |
 | `eslint.config.js:7,297,380,444,487` | `rails/eslint/klassen-kit.mjs`, `kooi`, `feiten`, `ac-dekking` | Move the rules to the house; reword messages |

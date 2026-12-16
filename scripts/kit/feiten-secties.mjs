@@ -14,9 +14,8 @@ import {
   koppelingenOverzicht,
   perMap,
   specsOverzicht,
-  tokenOverzicht,
-  tokensTekst,
 } from './feiten-tekst.mjs';
+import { leesTokens, tokensTekst } from '../tokens.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
@@ -27,7 +26,6 @@ import {
 /** @typedef {{ json: unknown, kop?: string, inhoud: unknown }} Result */
 
 const CATALOGUS = '/design-system';
-const STYLES = 'src/core/web/styles';
 const THEME = 'src/web/styles/theme.css';
 
 /** The sections that come from files and so differ per reader. */
@@ -281,18 +279,6 @@ async function permissies() {
   }));
 }
 
-// Tokens only from the CSS (spec semantische-tokens, 3c): no Tailwind, TypeScript or catalogue import.
-function tokens() {
-  const paden = { semantic: `${STYLES}/semantic.css`, components: `${STYLES}/components.css`, theme: THEME };
-  const css = {
-    semantic: readFileSync(paden.semantic, 'utf8'),
-    components: readFileSync(paden.components, 'utf8'),
-    index: readFileSync(`${STYLES}/index.css`, 'utf8'),
-    theme: readOrNull(THEME),
-  };
-  return tokenOverzicht(css, paden);
-}
-
 async function foutcodes() {
   const { errors } = await import('../../src/shared/errors.ts');
   return { codes: errors.codes.join(', '), teksten: 'src/web/copy/errors.ts', nieuw: 'src/shared/errors.ts' };
@@ -348,7 +334,7 @@ export const codeSecties = {
     };
   },
   tokens: () => {
-    const groepen = tokens();
+    const groepen = leesTokens();
     return {
       json: groepen,
       kop: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = not in semantic.css`,

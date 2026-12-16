@@ -1015,6 +1015,26 @@
       "owner": "phase-8"
     },
     {
+      "file": "scripts/tokens.mjs",
+      "text": "(onbekend)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/tokens.mjs",
+      "text": "componenten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/tokens.mjs",
+      "text": "onbekend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/tokens.mjs",
+      "text": "laag ",
+      "class": "parsed-dutch"
+    },
+    {
       "file": "vitest.config.ts",
       "text": "./scripts/kit/geheugen.mjs",
       "class": "other-track",

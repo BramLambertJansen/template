@@ -1288,7 +1288,7 @@
     },
     {
       "literal": "componenten",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/tokens.mjs",
       "class": "document"
     },
     {
@@ -1303,7 +1303,7 @@
     },
     {
       "literal": "laag ",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/tokens.mjs",
       "class": "document"
     },
     {
@@ -2203,7 +2203,7 @@
     },
     {
       "literal": "onbekend",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/tokens.mjs",
       "class": "document"
     },
     {
