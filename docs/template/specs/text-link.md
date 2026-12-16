@@ -16,7 +16,7 @@ decision B6: yes).
 ## Roles and who sees what
 
 n/a — a presentational component without its own permissions; whoever sees the page sees the link. The route behind it
-keeps its own guard. The catalogue example is on the existing admin route `/design-system` (R-WEB-08).
+keeps its own guard. The catalog example is on the existing admin route `/design-system` (R-WEB-08).
 
 ## Routes and error codes
 
@@ -26,7 +26,7 @@ n/a — no API route, permission, error code, migration, provider or dependency.
 
 - `src/core/web/ui/nav-link.tsx` — internal navigation through the router with `href` (core does not know the app's
   typed routes), ordinary browser handling on a modified click, `target` or `download`. TextLink shares that click handling.
-- `src/web/features/design-system/page-examples.tsx` — place and shape of the catalogue example (`ButtonSection`).
+- `src/web/features/design-system/page-examples.tsx` — place and shape of the catalog example (`ButtonSection`).
 
 ## Acceptance criteria
 
@@ -53,7 +53,7 @@ n/a — no API route, permission, error code, migration, provider or dependency.
 
 - Existing components: the click handling of NavLink; tokens `--primary`, `--ring`, `min-h-control`. No new token.
 - States per screen: n/a — a link has no loading or error state; hover thickens the underline.
-- All visible text verbatim: no fixed text in the component; the caller passes the link text. Catalogue:
+- All visible text verbatim: no fixed text in the component; the caller passes the link text. Catalog:
   "TextLink" (title), "Een link naar een andere pagina binnen de app. Voor een actie gebruik je Button." (explanation),
   "Naar Mijn account" and "Terug naar accounts" (examples).
 - Focus order and keyboard: plain `<a href>`: Tab reaches it, Enter follows it; focus ring visible.

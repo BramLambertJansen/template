@@ -29,7 +29,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/leesbudget.mjs` — comparing with `git merge-base origin/main HEAD` and the behaviour without a base
+- `scripts/kit/leesbudget.mjs` — comparing with `git merge-base origin/main HEAD` and the behavior without a base
   (`zonderBasis`)
 - `scripts/kit/ratchet.mjs` — the channels `strikt` (never in the baseline) and `meldingen` (never a different exit code)
 

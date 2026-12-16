@@ -85,7 +85,7 @@ n/a — the shape is already under Goal and Data changes: deactivating and activ
 - Deactivation dialog: "{naam} deactiveren?", "Dit account krijgt direct geen toegang meer. De gegevens blijven
   bewaard. Activeren heft een eventuele blokkade niet op."; buttons "Deactiveren" and "Annuleren".
   Success: "{naam} is gedeactiveerd." or "{naam} is geactiveerd. Een eventuele blokkade blijft gelden."
-- Focus order and keyboard: existing row menu and dialog behaviour; focus starts on Annuleren and returns
+- Focus order and keyboard: existing row menu and dialog behavior; focus starts on Annuleren and returns
   to the menu button. Activating happens directly, like unblocking.
 
 ## Acceptance criteria
@@ -156,8 +156,8 @@ task exception. The normal registration as built still requires the existing PR 
 implementation or chat approval does not replace it.
 
 Changed existing tests: the account fixture in the contract test file gets the three mandatory response fields;
-the auth test harness registers the same required-MFA policy as the real server. The pgTAP function catalogue and
-grant allowlist get exclusively the newly agreed function and column permissions. Test behaviour is not weakened.
+the auth test harness registers the same required-MFA policy as the real server. The pgTAP function catalog and
+grant allowlist get exclusively the newly agreed function and column permissions. Test behavior is not weakened.
 The existing security definer test gets the new migration in its expected function and view inventory;
 its negative check keeps detecting all removed owners.
 On takeover onto the current main the existing session policy tests and fixes for idle expiry and post-commit effects
@@ -172,7 +172,7 @@ refused after a restore; both a successful re-login and the CSP check stay requi
 
 ## Local verification (2026-10-22)
 
-- Typecheck, lint, formatting, production build, ratchet (including `check-docs`), catalogue, migration, security definer
+- Typecheck, lint, formatting, production build, ratchet (including `check-docs`), catalog, migration, security definer
   and roadmap checks pass. The snapshot check confirms both generated schema files.
 - All 2.006 unit/component tests, 264 integration tests and 266 pgTAP assertions pass, including login and status races.
   After timeouts on the Windows mount the full unit and database runs were repeated unchanged from a

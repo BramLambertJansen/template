@@ -14,7 +14,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Build a feature | Reuse a fitting [app spec](specs/) or [template spec](template/specs/); if none fits, start with the [spec template](specs/_template.md) or the [mini spec](specs/_mini.md). The [workflow](framework.md#8-workflow) gives the order of spec review, tests and implementation. The golden path gives [example files per layer](gouden-pad.md#steps). |
 | Build a resource with an owner per row | The [resource generator](gouden-pad.md#start-with-pnpm-newresource-naam) creates the skeleton when the spec is missing and the base code when the spec is approved. |
 | Build an integration with an external service | Skill `nieuwe-koppeling`; [Golden path](gouden-pad.md#integration-with-an-external-service) |
-| Find and try out UI components | [UI catalogue](design-system-catalogue.md) |
+| Find and try out UI components | [UI catalog](design-system-catalogue.md) |
 | Adopt a design or house style | Skill `ontwerp-overnemen`; mapping documents in [ontwerp/](ontwerp/_template.md) |
 | Use tables, tabs, galleries and filters | [Data display and navigation](ui-data-display.md) |
 | Split a form over several steps | [Step form](ui-stappenformulier.md) |

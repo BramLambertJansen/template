@@ -10,7 +10,7 @@ scope: functionele-ui
 ## Goal
 
 Every new app from the template reports, without code of its own, that the network drops and comes back, and prints a
-screen without navigation, top bar and notifications, with the content at full width in light colours.
+screen without navigation, top bar and notifications, with the content at full width in light colors.
 
 ## Roles and who sees what
 
@@ -28,7 +28,7 @@ events of `window`; no network request (no ping), no `matchMedia` or `userAgent`
 
 - `src/core/web/ui/toast.tsx` — status message with `role="status"` without an aria-live container around it, a timer of
   5000 ms like `SUCCESS_MS`, timers cleaned up on unmount; texts from `uiTexts`.
-- `src/core/web/ui/notice.tsx` — the colour classes per tone (`warning`, `success`) in one CVA recipe.
+- `src/core/web/ui/notice.tsx` — the color classes per tone (`warning`, `success`) in one CVA recipe.
 - `src/core/web/ui/app-shell.tsx` — place in the shell, skip link, effect with a cleanup function.
 - `src/core/web/ui/notice.test.tsx` — shape of a component test on role and text.
 - `e2e/shell.spec.ts` — signing in as admin and testing the shell against the real stack.
@@ -89,8 +89,8 @@ AppShell and print styles (component tests on classes, e2e on computed style):
 
 ## Reuse and UX
 
-- Existing components: AppShell, Topbar, Sidebar, Toaster (`src/core/web/ui`); the CVA recipe of Notice supplies the colour
-  classes (`notice.tsx` exports `noticeVariants` for that; the behaviour of `Notice` does not change). New public component
+- Existing components: AppShell, Topbar, Sidebar, Toaster (`src/core/web/ui`); the CVA recipe of Notice supplies the color
+  classes (`notice.tsx` exports `noticeVariants` for that; the behavior of `Notice` does not change). New public component
   `OfflineNotice` in `src/core/web/ui/offline-notice.tsx`, without props; the online hook inside it is not exported. No
   `Notice` inside `OfflineNotice` (that would nest a second `role="status"`).
 - Place: the AppShell renders `OfflineNotice` once in the content column, between Topbar and `main`, in the normal flow (not
@@ -100,13 +100,13 @@ AppShell and print styles (component tests on classes, e2e on computed style):
   (success, 5000 ms, then gone; no pause on hover, it is only information). Loading, empty, error, busy and stale: n/a — the
   notice fetches nothing.
 - Print: skip link, sidebar, top bar, toasts and notice disappear; the outer grid becomes `block`, `main` without padding, so
-  the content gets the full page width. Light colours: on `beforeprint` the AppShell temporarily sets `data-theme` to `light`
+  the content gets the full page width. Light colors: on `beforeprint` the AppShell temporarily sets `data-theme` to `light`
   and on `afterprint` restores the previous theme, without `setTheme` (the stored choice stays). All print classes are in
   `src/core/web/ui`, not in `features/` (R-UI-04). An open mobile menu sheet while printing: out of scope.
 - All visible text verbatim (new in `uiTexts` in `src/core/web/copy/ui.ts`):
   - `offline`: "Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is."
   - `backOnline`: "Weer online."
-  - Catalogue text for `example-layout` becomes: "Bekijk de echte navigatie en topbalk rondom deze pagina; open op mobiel het
+  - Catalog text for `example-layout` becomes: "Bekijk de echte navigatie en topbalk rondom deze pagina; open op mobiel het
     hoofdmenu. Zet het netwerk uit (ontwikkelhulpmiddelen, Offline) voor de offlinemelding, of druk af voor de printweergave."
 - Focus order and keyboard: the notice is no Tab stop and does not move the focus; the screen reader announces it politely
   through `role="status"`. The skip link stays the first Tab stop. Printing through Ctrl+P / Cmd+P or the browser menu; no
@@ -126,7 +126,7 @@ Source (kit and text):
 - `src/core/web/ui/notice.tsx` (only the export of `noticeVariants`)
 - `src/core/web/copy/ui.ts` (`offline`, `backOnline`)
 
-Barrel and catalogue:
+Barrel and catalog:
 
 - `src/web/ui/index.ts` (export `OfflineNotice`)
 - `src/web/features/design-system/example-targets.ts` (`OfflineNotice` at `example-layout`, text above)
@@ -161,7 +161,7 @@ No roadmap item is ticked off by this.
 
 ## Open questions
 
-- **OV-1** — Light colours when printing in the dark theme: (a) `data-theme` temporarily on `light` through
+- **OV-1** — Light colors when printing in the dark theme: (a) `data-theme` temporarily on `light` through
   `beforeprint`/`afterprint` in the AppShell, (b) an `@media print` block in `src/core/web/styles/semantic.css` (outside the
   UI scope of this mini spec), (c) do nothing (light text on white paper). Recommendation: (a); it stays within
   `src/core/web/ui`, does not touch the stored choice and works with Ctrl+P. Drawback: a print preview with `emulateMedia`

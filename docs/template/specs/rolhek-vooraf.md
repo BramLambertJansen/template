@@ -7,7 +7,7 @@ namespace: rolhek-vooraf
 
 ## Goal
 
-The live up-front test of the role gate on Bash commands in one spec (ADR 0071, 0082, 0083, 0086, 0091 point 2 and 3). The behaviour already exists; this spec does not change
+The live up-front test of the role gate on Bash commands in one spec (ADR 0071, 0082, 0083, 0086, 0091 point 2 and 3). The behavior already exists; this spec does not change
 it.
 
 ## Roles and who sees what
@@ -101,7 +101,7 @@ No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they ar
 
 ## Also affects
 
-No behaviour. The build renames describes and test names to these AC ids and points the spec references in
+No behavior. The build renames describes and test names to these AC ids and points the spec references in
 `rails/hooks/lib/zelfladend.mjs`, `rails/hooks/lib/shell.mjs` and `rails/hooks/lib/rolhek.mjs` here (spec
 vervallen-documenten-weg, PR 1). No migration, route, permission or resource: not `check:migrations`, `check:secdef`,
 `test:db`, `test/security/resources.ts`.

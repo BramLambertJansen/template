@@ -9,7 +9,7 @@ namespace: ui-data-display
 
 The owner asked to take up all five UI extensions. This proposal makes the build concrete on branch
 `codex/ui-data-display`, as a follow-up to [UI collections](ui-collections.md). No build rights before owner review and merge
-of the spec and the exact mandate to main (ADR 0046). Order: DataTable, Tabs, Gallery, ListToolbar, Carousel, joint catalogue.
+of the spec and the exact mandate to main (ADR 0046). Order: DataTable, Tabs, Gallery, ListToolbar, Carousel, joint catalog.
 The Carousel is withdrawn (ADR 0114); the paragraph about it stays as a record.
 
 ## Roles and who sees what
@@ -129,7 +129,7 @@ Core receives texts as props or uses the operating labels above; change no exist
 
 Examples show DataTable basic/sort/select/actions/empty/busy/load more, Tabs default/controlled/disabled with preserved
 input, Gallery empty/error/long caption/preview, Toolbar old Select mode plus Combobox/chips and a combination example,
-Carousel empty/one/several with interactive content. Catalogue instructions describe this operation briefly in Dutch.
+Carousel empty/one/several with interactive content. Catalog instructions describe this operation briefly in Dutch.
 No artificial network layer in core; query states via the existing AsyncView pattern.
 
 ## Acceptance criteria

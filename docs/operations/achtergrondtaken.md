@@ -29,7 +29,7 @@ log errors of the runner and the jobs and does not wait for the log writer (`src
 |---|---|---|
 | `DatabaseError:28P01` or a connection error | `app_jobs` (or `auth_service` for `core.purge_auth`) cannot log in | compare the password and `JOBS_DATABASE_URL` (`docs/operations/rollen.md`, "Rotating a secret") |
 | `DatabaseError:57014` | a batch ran longer than `statement_timeout` (5 s) | rolls back; the next round tries again. If it persists: measure the table, consider an index (spec OV-D2) |
-| `DatabaseError:42501` | privileges are missing (e.g. `execute` on a `job` function) | migrations run? `pnpm test:db` locally: function catalogue and invariants |
+| `DatabaseError:42501` | privileges are missing (e.g. `execute` on a `job` function) | migrations run? `pnpm test:db` locally: function catalog and invariants |
 | `DatabaseError:22023` | `app.purge_expired` refuses the table (no or wrong row in `app.retention`) | repair the row in the retention list with a migration |
 | `AppError` at `files.delete-blobs` | a delete at the storage failed (`STORAGE_UNAVAILABLE`) | the row stays; after the lease (`FILE_DELETION_CLAIM_SECONDS`, 10 min) a new attempt follows. `attempts` in `app.file_deletions` counts the attempts; if it keeps rising: check the reachability and permissions of the bucket |
 | `DatabaseError:42883` | a function does not exist (migrations not run) | migrate |

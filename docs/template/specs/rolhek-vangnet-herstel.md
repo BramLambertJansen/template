@@ -142,7 +142,7 @@ n/a — no external service.
   `--search`, such as `"fix and test"`), next to the existing `gh pr list --search "merge"`.
 - Existing tests stay green unchanged: `test/hooks/rolhek-lezen.test.ts` (AC-16, AC-21), `test/hooks/rolhek-aanvalscorpus.test.ts`,
   `test/hooks/shell-tokenize.test.ts`, `test/hooks/rolhek-padcorpus-vooraf.test.ts`. If an existing case pins the old
-  comment behaviour, the PR names the change with a reason (R-TEST-02).
+  comment behavior, the PR names the change with a reason (R-TEST-02).
 - Risk work: the tester writes the tests before the build (R-WORK-04); separate review after the build.
 
 ## Out of scope

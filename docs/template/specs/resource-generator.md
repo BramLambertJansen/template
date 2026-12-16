@@ -102,7 +102,7 @@ n/a — no external service.
   copy block has `loadingMore`, `refreshing` and `stale`. Test: `test/rails/new-resource-lijstvorm.test.ts`
 - **resource-generator/AC-6** — Given `AsyncView` with `refresh` and a `useInfiniteQuery` whose first page is loaded,
   when `fetchNextPage` fails with HTTP 500, then the rows of the first page are still there and a `role="alert"` shows the notice
-  `stale` with "Opnieuw proberen". This is a protection test of existing behaviour that the template now relies on.
+  `stale` with "Opnieuw proberen". This is a protection test of existing behavior that the template now relies on.
   Test: `src/core/web/ui/async-view-meer-laden.test.tsx`
 - **resource-generator/AC-7** — Given `pnpm new:resource notities` without a spec, then the spec skeleton names under "Kopieer de vorm
   van" `src/api/routes/files.ts` with `.returning()` and `NOT_FOUND`, and under "Hergebruik en UX" `DataTable`. Under "Routes en

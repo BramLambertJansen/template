@@ -33,7 +33,7 @@ n/a — exclusively UI components in the kit; no route, API, contract, permissio
 - `src/core/web/ui/status-badge.tsx` — one CVA recipe with finite string variants and `cn()` for `className`.
 - `src/core/web/ui/breadcrumbs.tsx` — an internal link via `NavLink` with `aria-current={undefined}` and a lucide icon with `aria-hidden`.
 - `src/core/web/ui/description-list.tsx` — `assert()` on invalid input instead of silently rendering empty.
-- `src/web/features/design-system/data-display-examples.tsx` — catalogue examples in a `Section` with `id`, `description` and `framed`.
+- `src/web/features/design-system/data-display-examples.tsx` — catalog examples in a `Section` with `id`, `description` and `framed`.
 
 ## Acceptance criteria
 
@@ -98,7 +98,7 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
   spaces-only `link.href`, fails with an assertion. A value of 40 characters without a space breaks within the tile (`break-words`,
   `min-w-0` on the value). That the tile gives no horizontal overflow at 375 px is tested by the e2e (AC-18). Test: `src/core/web/ui/stat-tile.test.tsx`
 
-**Catalogue and quality**
+**Catalog and quality**
 
 - **ui-weergave-basis/AC-16** — `Avatar`, `Image` and `StatTile` with the types `AvatarProps`, `ImageProps`, `StatTileProps`,
   `StatTileTrend` and `StatTileLink` are in `src/web/ui/index.ts`;
@@ -152,7 +152,7 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
   description, with link, long value. Loading, empty and error of data stay in `AsyncView` outside the components; there is
   no own loading state (no skeleton).
 - All visible text verbatim. The components have no own fixed text; everything comes as a prop. No change in
-  `src/core/web/copy/ui.ts`. Texts of the catalogue examples (tab Gegevens tonen):
+  `src/core/web/copy/ui.ts`. Texts of the catalog examples (tab Gegevens tonen):
   - Section "Avatar", description "Profielfoto of initialen, in drie maten." Examples: "Anna de Vries" in `sm`, `md` and
     `lg` without an image (initials "AV"); "Élodie" (initials "É"); "Anna de Vries" with image `/gallery-architecture.svg`;
     "Bert Jansen" with the missing image `/gallery-missing.svg` (fallback "BJ"); a decorative Avatar of
@@ -228,7 +228,7 @@ in StatTile, a separate grid component; new tokens, copy files, dependencies, ro
 
 ## Data changes (with grants)
 
-n/a — no table or migration; only display components with examples in the catalogue.
+n/a — no table or migration; only display components with examples in the catalog.
 
 ## Open questions
 

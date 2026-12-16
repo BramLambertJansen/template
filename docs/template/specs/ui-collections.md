@@ -13,13 +13,13 @@ and to start building. The choices below form the concrete proposal; the status 
 active through the evidence procedure of ADR 0027. Build branch: `codex/ui-collections`.
 
 DataTable, Gallery and Carousel stay explicit follow-up steps from the same build proposal. This tranche delivers
-working, tested controls and catalogue examples; no new UI or form dependency.
+working, tested controls and catalog examples; no new UI or form dependency.
 
 ## Roles and who sees what
 
 No new role or authorization. Components are presentation and know no accounts, roles or permissions of the app.
 Examples are on the existing admin route `/design-system`, under the existing guard and with exclusively local data.
-The page and providers keep their current composition. The static catalogue chunk contains no real user data.
+The page and providers keep their current composition. The static catalog chunk contains no real user data.
 
 ## Data changes (with grants)
 
@@ -40,7 +40,7 @@ the basis is the existing kit under Reuse and UX.
 
 ## Reuse and UX
 
-The existing Button, Input/inputBase, Field, Form/useZodForm, tokens, cn, Dialog and catalogue stay the basis.
+The existing Button, Input/inputBase, Field, Form/useZodForm, tokens, cn, Dialog and catalog stay the basis.
 No second Select or DropdownMenu; Combobox is for choosing a value, DropdownMenu stays for actions.
 
 ### Build order and API
@@ -160,7 +160,7 @@ The existing AsyncView, busy, toast and table examples are kept.
 - **ui-collections/AC-7** — List/ListItem and DescriptionList have native list/term semantics, separate actions,
   stable keys and usable wrapping without nested interactive controls.
   Test: `src/core/web/ui/collections.test.tsx`
-- **ui-collections/AC-8** — All parts have real, operable catalogue examples and a working example button
+- **ui-collections/AC-8** — All parts have real, operable catalog examples and a working example button
   from the source index. Check:catalogus stays green without exceptions, with all new finite variants.
   Test: `e2e/ui-collections.spec.ts`
 - **ui-collections/AC-9** — The examples work at 375/1280 px, in light/dark, with CSP, axe, reduced motion and
@@ -211,7 +211,7 @@ No reimplementation of the existing Select, DropdownMenu, Dialog, Form or error 
   clear/reset and error focus. Typechecks for the RHF field type. No snapshots as a replacement for interaction assertions.
 - Accordion tests for controlled/default and single/multiple, hidden content, disabled and programmatic close focus.
 - List/DescriptionList tests for semantics, content and standalone actions.
-- New real-stack e2e at 375/1280 px for all catalogue examples, Combobox inside Dialog, keyboard/pointer,
+- New real-stack e2e at 375/1280 px for all catalog examples, Combobox inside Dialog, keyboard/pointer,
   axe light/dark, CSP, reduced motion and overflow. The index-to-example test must include the new components.
 - Existing format, lint, types, ratchet/check-docs, check:catalogus and other gate:fast checks; full gate:slow and
   mandatory CI on the right SHA. Change no existing test without a changed requirement and an explicit reason in the build PR.

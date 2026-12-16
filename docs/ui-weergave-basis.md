@@ -25,13 +25,13 @@ it shows `unavailableText` in the same area, so the page does not jump.
 
 Use `decorative` with `alt=""` for ornamental images; the fallback is then hidden from screen readers. An empty alt
 without `decorative`, or `decorative` with a non-empty alt, fails with an assertion (`src/core/web/ui/image.tsx:29`).
-That is only a runtime check. Gallery stays a separate component with its own behaviour (preview, any alt).
+That is only a runtime check. Gallery stays a separate component with its own behavior (preview, any alt).
 
 ## StatTile
 
 `<StatTile label value description trend link />` is a KPI tile for a dashboard. `value` is a string: format the
 value with `format.number` or `format.cents` from `src/core/web/lib/format.ts`. `trend` has a `direction`
-(`up`, `down` or `flat`) and a `label`; the direction is in icon and text, in one neutral colour, because rising is not
+(`up`, `down` or `flat`) and a `label`; the direction is in icon and text, in one neutral color, because rising is not
 always good. `link` (`href`, `label`) is a router link at the bottom of the tile (`src/core/web/ui/stat-tile.tsx:58`).
 
 Empty texts fail with an assertion (`src/core/web/ui/stat-tile.tsx:35`). There is no loading state: loading, empty and
