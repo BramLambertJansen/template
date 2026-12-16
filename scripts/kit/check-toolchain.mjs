@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
-import { veld } from './leerpunt.mjs';
+import { veld } from './veld.mjs';
 
 const DAG = 86_400_000;
 /** A release is old enough from 7 days; backlog counts only 14 days after that. */

@@ -68,8 +68,8 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 - `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
 - `dev.mjs:9` imports ports from `nieuwe-app.mjs` (1,261 lines, mostly app creation).
 - `feiten.mjs:60` → `leespad.mjs`; `feiten-secties.mjs:8` → `check-roadmap.mjs`; `feiten-tekst.mjs:4` →
-  `roadmap-words.mjs`; `check-toolchain.mjs:9` and `dependency-achterstand.mjs:6` → `leerpunt.mjs` (`veld` already
-  exists in `veld.mjs`).
+  `roadmap-words.mjs`. (`check-toolchain.mjs` and `dependency-achterstand.mjs` → `leerpunt.mjs` for `veld`: resolved,
+  they import `veld.mjs` directly.)
 - `.claude/hooks/*` load `rails/hooks/*` from the remote's `main`; `rolhek.mjs:1609,2180` hard-code script paths;
   `.claude/settings.json:106-112` hard-codes `BramLambertJansen/template`.
 
