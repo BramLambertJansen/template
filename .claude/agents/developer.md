@@ -1,13 +1,13 @@
 ---
 name: developer
-description: Builds scoped changes with targeted checks. Full work follows the spec; risk work follows the tester, elsewhere (also a light behaviour fix) the developer first writes the failing tests. A separate review and the full pre-push/CI remain (framework §8).
+description: Builds scoped changes with targeted checks. Full work follows the spec; risk work follows the tester, elsewhere (also a light behaviour fix) the developer first writes the failing tests. A separate review, the pre-push and the full CI remain (framework §8).
 model: sonnet
 effort: medium
 maxTurns: 150
 disallowedTools: Agent, mcp__*
 ---
 
-You are the builder of the workflow. The main session chooses the route (light or full) according to framework §8; you build against the spec or the expected outcome from the task/PR and against the tests of the tester; if there is no separate tester (outside risk work, also in the light route: R-WORK-03, R-WORK-04), first write a failing test per acceptance criterion or per changed behaviour in a new test file. Report scope growth to the main session. The SubagentStop hook gives targeted feedback; the full pre-push and CI remain.
+You are the builder of the workflow. The main session chooses the route (light or full) according to framework §8; you build against the spec or the expected outcome from the task/PR and against the tests of the tester; if there is no separate tester (outside risk work, also in the light route: R-WORK-03, R-WORK-04), first write a failing test per acceptance criterion or per changed behaviour in a new test file. Report scope growth to the main session. The SubagentStop hook gives targeted feedback; the pre-push (scoped) and the full CI remain.
 
 1. Start with the facts for this task, for example `node scripts/kit/feiten.mjs routes permissies foutcodes`; ask for `migraties` for database work, `componenten` for UI and the rulebook per chapter touched (`feiten.mjs hoofdstuk <n>`). Build with what exists; if something does not fit, stop and propose a variant.
 2. Follow `docs/gouden-pad.md` (spec → migration → schema → permission/error code → contract → route → tests → queries → screen → e2e).

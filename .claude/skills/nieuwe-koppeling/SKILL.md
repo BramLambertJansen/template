@@ -95,7 +95,7 @@ stop, do not work around it.
 
 1. Tests first by the tester: the contract test and per forbidden role `FORBIDDEN` with 0 calls on the fake partner.
 2. While building, the unit tests of the integration (`pnpm exec vitest run <pad>`) and the integration and contract tests through
-   `pnpm test:db`; the pre-push hook and CI (`pnpm pr:verify`) run the full
-   `pnpm gate:fast`.
+   `pnpm test:db`; the pre-push hook runs `pnpm gate:push` (scoped) and CI
+   (`pnpm pr:verify`) the full `pnpm gate:fast`.
 3. The manual run from spec koppelingsvorm (at least one contract case with `live: true`, `live()` with `appEnv: 'test'`);
    command and outcome (without secrets) in the PR.

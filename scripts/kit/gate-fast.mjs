@@ -168,7 +168,7 @@ function falendeTests(output) {
 }
 
 /** @param {(script: string) => Promise<Uitslag>} run */
-function begrensZwareBanen(run) {
+export function begrensZwareBanen(run) {
   let vorige = Promise.resolve();
   return (/** @type {string} */ script) => {
     if (!EIGEN_BAAN.has(script)) return run(script);

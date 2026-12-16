@@ -3,12 +3,16 @@
 // tests that a change touches (`vitest --changed`). The other fast gates (typecheck, ratchet, the checks) run as in
 // gate:fast. CI runs the whole gate:fast and stays the boundary; this only makes the push fast.
 // Without a base, or when the branch changes a file that steers every check (configuration, the lint rules, the test
-// setup), it runs the whole gate:fast instead, so a scoped run never hides what only a full run would catch.
+// setup, `.claude/`, the workflows), it runs the whole gate:fast instead.
+// Known limit (owner decision 16 December 2026, ADR 0118): `vitest --changed` follows the import graph only. A test that
+// reads a doc or skill by path, a deleted or renamed path, and a type-aware lint error in an unchanged importer show up
+// only in CI, which runs the whole gate:fast.
 import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
-import { gateFast, snelleGates } from './gate-fast.mjs';
+import { begrensZwareBanen, gateFast, snelleGates } from './gate-fast.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
+import { weinigGeheugen } from './geheugen.mjs';
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
 /** @typedef {{ volledig: true, reden: string } | { volledig: false, format: string[], lint: string[] }} Plan */
@@ -31,7 +35,9 @@ const ALLES_RAAKT = [
   /^rails\/eslint\//,
   /^test\/setup\//,
   /^test\/support\//,
-  /^scripts\/kit\/gate-(fast|push)\.mjs$/,
+  /^\.claude\//,
+  /^\.github\/workflows\//,
+  /^scripts\/kit\/(gate-fast|gate-push|format-check|basis)\.mjs$/,
   /^scripts\/kit\/gates\.mjs$/,
 ];
 
@@ -64,7 +70,7 @@ export function commando(script, { format, lint }, basis) {
   if (script === 'format:check')
     return format.length === 0
       ? null
-      : { command: 'pnpm', args: ['exec', 'prettier', '--ignore-unknown', '--check', ...format] };
+      : { command: 'pnpm', args: ['exec', 'prettier', '--ignore-unknown', '--check', '--', ...format] };
   if (script === 'lint')
     return lint.length === 0
       ? null
@@ -76,6 +82,7 @@ export function commando(script, { format, lint }, basis) {
             '--max-warnings',
             '0',
             '--no-warn-ignored',
+            '--',
             ...lint,
           ],
         };
@@ -139,8 +146,11 @@ if (import.meta.main) {
     console.info(
       `gate:push: ${String(keuze.format.length)} changed files against ${basis.slice(0, 8)}; CI runs the whole gate:fast`,
     );
-    process.exitCode = await gateFast({ scripts: snelleGates(), naam: 'gate:push' }, (script) =>
-      draai(script, commando(script, keuze, basis)),
+    const run = (/** @type {string} */ script) => draai(script, commando(script, keuze, basis));
+    // Like gate:fast (lesson #1000): with little memory, lint and the tests run one after the other.
+    process.exitCode = await gateFast(
+      { scripts: snelleGates(), naam: 'gate:push' },
+      weinigGeheugen() ? begrensZwareBanen(run) : run,
     );
   }
 }

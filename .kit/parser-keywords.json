@@ -1362,6 +1362,11 @@
       "class": "cli"
     },
     {
+      "literal": "scripts\\/kit\\/(gate-fast|gate-push|format-check|basis)\\.mjs$",
+      "file": "scripts/kit/gate-push.mjs",
+      "class": "config"
+    },
+    {
       "literal": "naam",
       "file": "scripts/kit/gate-fast.mjs",
       "class": "document"

@@ -24,6 +24,11 @@ describe('gate:push plan', () => {
     'test/support/absence.ts',
     'scripts/kit/gates.mjs',
     'lefthook.yml',
+    '.claude/settings.json',
+    '.claude/skills/opleveren/SKILL.md',
+    '.github/workflows/ci.yml',
+    'scripts/kit/format-check.mjs',
+    'scripts/kit/basis.mjs',
   ])('%s steers every check: the whole gate:fast', (pad) => {
     expect(plan(['src/api/server.ts', pad])).toMatchObject({ volledig: true });
   });
@@ -43,8 +48,8 @@ describe('gate:push commands', () => {
   const bestanden = { format: ['a.md', 'b.ts'], lint: ['b.ts'] };
 
   test('format:check and lint get only the changed files', () => {
-    expect(commando('format:check', bestanden, 'abc')?.args.slice(-2)).toStrictEqual(['a.md', 'b.ts']);
-    expect(commando('lint', bestanden, 'abc')?.args.at(-1)).toBe('b.ts');
+    expect(commando('format:check', bestanden, 'abc')?.args.slice(-3)).toStrictEqual(['--', 'a.md', 'b.ts']);
+    expect(commando('lint', bestanden, 'abc')?.args.slice(-2)).toStrictEqual(['--', 'b.ts']);
   });
 
   test('test:unit runs the tests that the changes touch, against the base', () => {
