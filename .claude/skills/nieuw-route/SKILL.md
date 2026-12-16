@@ -24,4 +24,4 @@ single route, `docs/gouden-pad.md`, steps 4 to 7, in this order (tests before th
 4. Handler with `defineRoute(contract, handler)` in `src/api/routes/<resource>.ts` (example: `src/api/routes/accounts.ts`), included in `src/api/app.ts`. Use `ctx.actor` and `tx`; do not catch Postgres errors.
 5. Proof while building: unit and DOM tests with `pnpm exec vitest run <pad>`, the integration tests (`*.int.test.ts`,
    with a database) through `pnpm test:db`, and `pnpm typecheck`.
-   The pre-push hook and CI (`pnpm pr:verify`) run the full `pnpm gate:fast`; do not start it separately for a handover.
+   The pre-push hook runs `pnpm gate:push` (scoped) and CI (`pnpm pr:verify`) the full `pnpm gate:fast`; do not start it separately for a handover.

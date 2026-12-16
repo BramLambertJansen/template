@@ -109,7 +109,15 @@ function frozenWords() {
   return { words: new Set(list.map((word) => String(word).toLowerCase())) };
 }
 
-const SOURCES = [glossaryTerms(), frozenWords()];
+const frozen = frozenWords();
+const SOURCES = [glossaryTerms(), frozen];
+
+/** The independent recall list used by the translation part tests, without glossary terms. @param {string} text */
+export function hasRecallWord(text) {
+  if ('error' in frozen) throw new Error(frozen.error);
+  return words(text).some((word) => frozen.words.has(word));
+}
+
 /** Why the Dutch words cannot be read, if they cannot. */
 const WORD_ERRORS = SOURCES.flatMap((source) => ('error' in source ? [source.error] : []));
 const DUTCH = new Set(SOURCES.flatMap((source) => ('words' in source ? [...source.words] : [])));

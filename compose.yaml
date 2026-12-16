@@ -98,7 +98,7 @@ services:
         condition: service_healthy
 
   mailpit:
-    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     ports:
       - "127.0.0.1:${MAIL_UI_PORT:-54324}:8025"
       - "127.0.0.1:${SMTP_PORT:-54325}:1025"
@@ -152,7 +152,7 @@ services:
 
   test-mailpit:
     profiles: [test]
-    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [test-net]
@@ -210,7 +210,7 @@ services:
 
   runner:
     <<: *runner
-    image: node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+    image: node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f
     command: ["node", "node_modules/vitest/vitest.mjs", "run", "--project", "int", "--configLoader", "native"]
 
   # pnpm db:generate (scripts/db-generate.sh): snapshot with pg_dump from the pinned image, schema.ts from the catalog.
@@ -238,7 +238,7 @@ services:
 
   gen-schema:
     <<: *runner
-    image: node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+    image: node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f
     command: ["node", "scripts/db-introspect.mjs"]
     depends_on:
       test-migrate:

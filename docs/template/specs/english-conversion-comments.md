@@ -276,9 +276,18 @@ Check rules, part A:
    empty, with the R-id prefixes in state `both` or `new-only`; and the JSDoc tags with their type and name are equal
    in order.
 5. Change markers (D13): in `scripts/kit/ac-tekst.mjs`, a head marker line counts as the same marker as a base marker
-   line of the same file when both carry the same set of AC ids, the marker word in either language, and the base
-   reason is Dutch and the head reason English (`isDutch`, and its English mirror as in phase 4 deel A); any other
-   change is still a new marker. A4 treats the marker line as a comment like any other.
+   line in the same file when the following conditions hold. Each base marker covers one translation.
+   - Keep the text before the marker word identical after trimming the line, including prose on that line. Changing
+     the prefix of a mid-line marker makes it a new marker. The marker word itself may be in either language.
+   - Keep the same nonempty set of AC ids inside the parentheses, spelling each id exactly as on the base.
+     Translate the surrounding prose there, including words introducing an owner decision or an ADR point.
+     Check these words by hand even when the detector reports nothing. Translate prose in markers without an AC
+     id too. The English marker word requires an AC id for recognition by rule 20.
+   - The language detector must recognize the base reason as Dutch and the head reason as English. It reads the
+     reason after the closing parenthesis, including continuation lines. Rewording an already English reason does
+     not qualify. Changing only the marker word leaves the canonical line unchanged.
+   If a change counts as a new marker, follow check-docs rule 20. Use `AC text holds` only after verifying that
+   the existing AC still describes the test. A4 treats the marker line as a comment like any other.
 6. `check:language`: `extractUnits` yields one `comment` unit per comment block (a run of comment lines) for `.sql` and
    the `#` files of rule 2, by the same scanners, and `readable` reads those types.
 7. CSS and HTML: in `.css`, A4 compares the token stream after removing `/* */` comments, never inside a quoted string

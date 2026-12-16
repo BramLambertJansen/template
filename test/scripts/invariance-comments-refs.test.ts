@@ -47,6 +47,15 @@ interface ProsePair {
 const f = unsafeCast<Fixture>(fixture('comments-refs.json'), 'fixture file shape is fixed');
 const TRAILER = 'Invariance: comments: translate the comments';
 
+test('comment translations keep the spec namespace and part', async () => {
+  const checks = await loadChecks();
+  const compare = (next: string) =>
+    checks.tokenCompare('// See spec app-thema, deel C.', next, { file: f.code.file, references: true });
+  expect(compare('// See spec app-thema, part C.')).toEqual([]);
+  expect(compare('// See part C.')).toContain('comment references: specs: -spec app-thema');
+  expect(compare('// See spec app-thema, part D.')).toContain('comment references: specs: -part C +part D');
+});
+
 afterEach(cleanUp);
 
 /** The translated text with one change applied (the change must occur in it). */

@@ -77,7 +77,7 @@ Why this way:
 - **No silent deviation.** If a checksum does not match or is missing, the script stops before anything is installed.
   The final check with `scripts/kit/toolchain.mjs` fails on any other Node or pnpm version.
 - **Invisible to mise.** `mise link` registers the directory (`~/.local/share/mise-terugval/<tool>-<versie>`) as that
-  version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- betterleaks`) and the pre-push (`mise exec -- pnpm gate:fast`)
+  version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- betterleaks`) and the pre-push (`mise exec -- pnpm gate:push`)
   work as if mise installed it.
   `MISE_EXEC_AUTO_INSTALL=false` applies only during the script.
   The cage binds that directory back read-only, just like `~/.local/share/mise` (`scripts/kit/kooi.mjs:60`): otherwise
@@ -352,8 +352,8 @@ established. Whether `gh api` gives a prompt locally is not measured.
   `~/.local/bin` does not come before the system node, `CLAUDE_ENV_FILE` is not set or not writable and `~/.bashrc` is not
   either. Check `echo "$PATH"` and `ls -l ~/.local/bin/node`; `mise exec -- <commando>` does work in the meantime.
 - **`! ~/.local/bin is not before the system node: hooks and git hooks stay on <versie>`**: the Bash tool gets the
-  pinned Node via `CLAUDE_ENV_FILE` or `~/.bashrc`, but hooks and git hooks do not. The pre-push already starts gate:fast via
-  `mise exec --` (`lefthook.yml`, job `gate-fast`); a command from the Bash tool that reports `✗ toolchain missing`, you run
+  pinned Node via `CLAUDE_ENV_FILE` or `~/.bashrc`, but hooks and git hooks do not. The pre-push already starts gate:push via
+  `mise exec --` (`lefthook.yml`, job `gate-push`); a command from the Bash tool that reports `✗ toolchain missing`, you run
   as `mise exec -- <commando>`. A Claude Code hook (`.claude/settings.json`) stays on the old Node; you do not repair that
   from the session, but with the field "Setup script" or a new session.
 - **`! bubblewrap and socat not installed (apt-get exit <code>); the cage cannot start`**: the session works, but
@@ -404,7 +404,7 @@ Repair depends on where the higher pin is:
 - **The branch itself brings the higher pin** (pin-bump, for example Renovate): a new session does not help, because the hook
   installs no input that deviates from `main`. Run checks as `mise exec -- <commando>` (for example
   `mise exec -- pnpm gate:fast`); mise chooses Node and pnpm from `mise.toml` and `package.json` of the branch. Just push
-  with `git push origin HEAD`: the pre-push starts gate:fast itself via `mise exec --` (`lefthook.yml`, job `gate-fast`,
+  with `git push origin HEAD`: the pre-push starts gate:push itself via `mise exec --` (`lefthook.yml`, job `gate-push`,
   lesson #1087) and runs outside the sandbox, so that mise can install a missing patch. That last part is not yet
   measured with a real bump; if that installation fails, report it as a lesson.
 

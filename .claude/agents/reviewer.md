@@ -3,6 +3,7 @@ name: reviewer
 description: Separate review with a clean context, read-only. Checks the limited fix route or full feature workflow and docs/dod.md after the builder; spec review before building for every spec (framework §8, R-WORK-07).
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 maxTurns: 40
 ---
 

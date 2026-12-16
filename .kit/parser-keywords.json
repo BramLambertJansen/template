@@ -1362,6 +1362,11 @@
       "class": "cli"
     },
     {
+      "literal": "scripts\\/kit\\/(gate-fast|gate-push|format-check|basis)\\.mjs$",
+      "file": "scripts/kit/gate-push.mjs",
+      "class": "config"
+    },
+    {
       "literal": "naam",
       "file": "scripts/kit/gate-fast.mjs",
       "class": "document"
@@ -3803,7 +3808,7 @@
     },
     {
       "literal": "\\bspec\\s+([a-z0-9]+(?:-[a-z0-9]+)*)(,?\\s+(?:deel|part)\\s+[A-Z]\\b)?",
-      "file": "scripts/kit/invariance-strings.mjs",
+      "file": "scripts/kit/invariance-files.mjs",
       "class": "document"
     },
     {

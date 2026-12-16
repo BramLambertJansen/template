@@ -171,6 +171,13 @@ describe('english-conversion-comments/AC-6: a translated change-marker line is t
     expect(keys).toEqual([]);
   });
 
+  test('a translated reason permits new prose beside the same id but preserves a mid-line prefix', () => {
+    const base = `// Note. CHANGED (xn/AC-1, owner): ${reasons.dutch}`;
+    const head = `CHANGED (xn/AC-1, owner decision): ${reasons.english}`;
+    expect(translatedKeys(base, `// Note. ${head}`)).toEqual([]);
+    expect(translatedKeys(base, `// Revised note. ${head}`)).toEqual([key(1)]);
+  });
+
   test('english-conversion-comments/AC-6: a pgTAP marker translated the same way is no new marker', () => {
     const keys = translatedKeys(`-- GEWIJZIGD (xn/AC-1): ${reasons.dutch}`, `-- CHANGED (xn/AC-1): ${reasons.english}`);
     expect(keys).toEqual([]);

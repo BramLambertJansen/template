@@ -79,6 +79,14 @@ describe('english-conversion-strings/AC-6: check:language --units prints the uni
     ).toBe(false);
   });
 
+  test('recall hits are reported separately without changing the unit stream', () => {
+    const dir = workDir('sample.ts', 'export const label = "basis";');
+    const run = units(dir, 'sample.ts');
+    expect(run.status, run.output).toBe(0);
+    expect(run.lines).toEqual(['1 string - basis', '0 path - sample']);
+    expect(run.output).toContain('recall: 1 string basis');
+  });
+
   test('english-conversion-strings/AC-6: a missing file exits 2', () => {
     const dir = workDir('scripts/build.sh', SHELL);
     const run = units(dir, 'scripts/missing.sh');
