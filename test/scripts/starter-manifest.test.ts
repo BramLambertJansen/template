@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
@@ -25,9 +25,13 @@ function leesManifest(): Manifest {
   );
 }
 
+// One read, no exists check first: a missing file or a directory (ENOENT, EISDIR) reads as null.
 const lees: Lezer = (file) => {
-  const vol = path.join(REPO, file);
-  return existsSync(vol) && statSync(vol).isFile() ? readFileSync(vol, 'utf8') : null;
+  try {
+    return readFileSync(path.join(REPO, file), 'utf8');
+  } catch {
+    return null;
+  }
 };
 
 /** The module specifiers of a source: `from`, `import '…'`, `import(…)` and `require(…)` with a literal path. */
