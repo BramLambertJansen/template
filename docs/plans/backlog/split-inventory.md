@@ -96,6 +96,6 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S1 | Ecosystem in the starter | The new lean one (thin guard hook, app skills, builder and reviewer, short `CLAUDE.md`). Today's role gate, werkstraat and ratchet stay in the kit |
 | S2 | "Built" status from AC coverage | Left out of the starter for now; `ac-dekking` and `adr-numbers` stay in the kit. Back in if apps miss it |
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
-| S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest (a list of starter files plus a test that fails when one imports factory code); the physical move waits for step 3, creating the starter |
+| S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest (a list of starter files plus a test that fails when one imports factory code); the physical move waits for step 3, creating the starter. Built: `.kit/starter.json`, guarded by `test/scripts/starter-manifest.test.ts` |
 
 Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.

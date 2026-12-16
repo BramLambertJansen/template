@@ -1,0 +1,20 @@
+{
+  "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file imports factory code. Add a file here when a decoupling PR frees it.",
+  "files": [
+    "scripts/dev.mjs",
+    "scripts/poorten.mjs",
+    "scripts/kit/check-policies.mjs",
+    "scripts/kit/check-secdef.mjs",
+    "scripts/kit/kooi.mjs",
+    "test/datapad/policies.int.test.ts",
+    "test/setup/vermogen.ts",
+    "test/support/env-pairs.ts"
+  ],
+  "exceptions": [
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "import": "rails/hooks/lib/bilingual.mjs",
+      "reason": "Lazy import in the CLI only (Dutch and English flag names); the module functions that tests use do not load it. Accepted in S4; resolved when the starter gets English-only flags."
+    }
+  ]
+}
