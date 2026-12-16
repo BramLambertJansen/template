@@ -10,6 +10,7 @@ import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { extractUnits, perDirectory } from './check-language.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
+import { hasRecallWord } from './parser-keywords.mjs';
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -24,10 +25,13 @@ function printUnits(file) {
   }
   const keywords = readParserKeywords(root);
   const name = path.relative(root, full).split(path.sep).join('/');
-  for (const unit of extractUnits(name, readFileSync(full, 'utf8')))
-    console.info(
-      `${String(unit.line)} ${unit.kind} ${isDutch(unit.text, keywords) ? 'dutch' : '-'} ${unit.text.replaceAll('\n', '\\n')}`,
-    );
+  for (const unit of extractUnits(name, readFileSync(full, 'utf8'))) {
+    const dutch = isDutch(unit.text, keywords);
+    const text = unit.text.replaceAll('\n', '\\n');
+    const location = `${String(unit.line)} ${unit.kind}`;
+    console.info(`${location} ${dutch ? 'dutch' : '-'} ${text}`);
+    if (!dutch && hasRecallWord(unit.text)) console.warn(`recall: ${location} ${text}`);
+  }
 }
 
 /** Counts every tracked file at the base and at HEAD. */

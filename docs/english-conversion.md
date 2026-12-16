@@ -340,6 +340,9 @@ the templates.
 
 Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
 the other templates and the issue form, and the last translation part ticks the first box.
+For each unit the detector misses that contains a frozen parser word, `pnpm check:language --units <file>` prints
+a separate `recall:` line on stderr. Check these candidates against the part’s scope and kept list.
+
 
 - [x] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
       templates, `check:language --units`, the shared part helper (`test/scripts/invariance-strings.test.ts`,
