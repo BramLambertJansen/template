@@ -116,7 +116,7 @@ n.v.t. — no external service.
   `register_role`, and the form `security definer set search_path = ''` with `alter function … owner to app_definer`
   and `revoke all … from public`.
 - `db/migrations/20261201130000_delete_account.sql`: `create or replace` of a live function in a later migration.
-- `db/tests/roles.sql`: the catalogue checks of owner, `prosecdef` and `proconfig` and the trigger definition
+- `db/tests/roles.sql`: the catalog checks of owner, `prosecdef` and `proconfig` and the trigger definition
   (lines 288-313), reused for the new names.
 
 ## Hergebruik en UX
@@ -175,7 +175,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
 
 ## Raakt ook
 
-- `pnpm check:migrations`, `pnpm check:secdef`, `pnpm test:db` (pgTAP, check-policies, the function catalogue
+- `pnpm check:migrations`, `pnpm check:secdef`, `pnpm test:db` (pgTAP, check-policies, the function catalog
   `db/tests/functies.sql`), `pnpm check:snapshot`; `test/security/resources.ts` unchanged (no new resource).
 - Tests that name the old names and move with deel A: `db/tests/roles.sql` (column, `has_counted_beheer`, the trigger,
   line 709 pins `registreer eerst rol baas`), `db/tests/functies.sql`,
@@ -206,7 +206,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
 - Tester first (risk work): `db/tests/english_database.sql` red before the migration (AC-1 to AC-4, AC-6), integration test
   AC-5 red on the Dutch detail, the static scan AC-7 red on the current consumers; the developer then writes the
   migration and moves the consumers.
-- The existing LAST_ADMIN suites stay green unchanged in behaviour: `db/tests/roles.sql` (rollenregister/AC-7, AC-8,
+- The existing LAST_ADMIN suites stay green unchanged in behavior: `db/tests/roles.sql` (rollenregister/AC-7, AC-8,
   AC-16, AC-17), `db/tests/user_roles.sql`, `test/auth/roles-races.int.test.ts`, `test/api/account-blocking.int.test.ts`,
   `test/api/account-lifecycle.int.test.ts`, `db/tests/delete_account.sql`.
 - In the cloud: commit the migration, wait for the red `gate:slow (check:snapshot)`, then `pnpm db:generate --van-pr

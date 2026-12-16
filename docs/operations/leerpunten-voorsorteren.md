@@ -24,7 +24,7 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
    - **Can close**: already resolved on main or outdated; name the PR with closing evidence or the reason for `outdated:` (or `achterhaald:`).
    - **Remove or simplify**: every issue with that place, only in this bin (never "Small"); sorted by the measured
      gain from `Metrics:` (or `Meting:`), with per issue whether `Takeover:` (or `Overname:`) really absorbs the covered risk.
-   - **Small**: a limited fix within existing behaviour, not critical; an agent can pick it up and merge it itself if the PR touches no
+   - **Small**: a limited fix within existing behavior, not critical; an agent can pick it up and merge it itself if the PR touches no
      owner path and no status line of a spec (framework R-REPO-01, ADR 0093) and the checks are green, with a test that fails on the base.
    - **Decision needed**: the owner must choose first; name the choice in one sentence.
    - **Critical**: touches auth, role gate, hooks, safeguards, gates, ruleset or other core; owner merge needed, in an app first a decision PR.

@@ -8,7 +8,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
 - `Form` optionally gets `errorSummary`: a title and ordered field names/labels. `FormErrorSummary` uses the same
   RHF field errors as FormField, FormCheckboxField, FormRadioGroupField and FormComboboxField. Only after a submit
   attempt does the summary appear; every error button focuses the registered field. A new failed submit attempt
-  focuses the summary; typing and blur steal no focus. Without this option the existing form behaviour stays intact.
+  focuses the summary; typing and blur steal no focus. Without this option the existing form behavior stays intact.
   The summary focus follows the deferred field focus of RHF; an unmount or a changed error selection cancels the timer.
   With pointer operation of the submit button the field keeps its focus until the click: blur validation may not move
   the button between pressing and releasing. Pointerdown alone submits nothing; keyboard operation stays native.
@@ -32,7 +32,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
   its own heading, also when a confirmation dialog closes in the same render (then after the closing). A deliberate
   focus move to another field or control is kept, also before the deferred focus timer runs out.
   The parent manages data, cancelling and saving. The
-  catalogue recipe keeps the same route/search parameters and demonstrates discarding, confirming and save success.
+  catalog recipe keeps the same route/search parameters and demonstrates discarding, confirming and save success.
   The existing back link goes to `/admin/accounts`; with changed input the leave confirmation applies first.
 - `BulkActions` builds on the existing DataTable selection. The parent supplies count, summary, actions and outcome.
   With zero selected and when busy, clearing and actions are disabled; the status stays mounted. The example flow
@@ -40,7 +40,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
   still applies only to loaded rows; there is no fictitious selection of all server results.
 
 All labels are passed by the caller. Example texts are next to the examples; examples contain exclusively
-local data. New components are exported via the existing app barrel and get reachable catalogue targets.
+local data. New components are exported via the existing app barrel and get reachable catalog targets.
 Multiselect belongs to a later concrete app need. Step forms: `Wizard` ([step form](ui-stappenformulier.md));
 files: the page `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)).
 
@@ -48,6 +48,6 @@ files: the page `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](te
 
 New unit tests next to the code cover error focus/field links/reset, dirty state/busy, router cancel/continue,
 refetch with success/error/loss of access, controlled detail focus and zero/busy/partial bulk outcomes. Real-stack e2e
-in `e2e/ui-ux-patterns.spec.ts` covers the combined catalogue flows, keyboard/focus, mobile/desktop, CSP and axe.
+in `e2e/ui-ux-patterns.spec.ts` covers the combined catalog flows, keyboard/focus, mobile/desktop, CSP and axe.
 Existing tests stay unchanged. Checks run and limitations are reported when the work is shipped; test files
 alone are no build evidence.

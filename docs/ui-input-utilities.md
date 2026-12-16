@@ -11,7 +11,7 @@ The four components are available via `src/web/ui/index.ts`. The reachable examp
   The eye button gets its accessible name via hidden text, so the password label points only at the field.
   `visibilityLabel` can replace the default text “Wachtwoord tonen”. Disabled also disables the toggle.
   The visibility is local and disappears on unmount; a form reset clears the value via RHF. The sign-in screen uses
-  this component while keeping the existing behaviour (`src/web/features/login/login-page.tsx`).
+  this component while keeping the existing behavior (`src/web/features/login/login-page.tsx`).
 - `DateInput` uses Input with `type="date"`. The browser takes care of the date display and calendar; form values are
   `YYYY-MM-DD` or an empty string. There is no conversion to Date, UTC or Europe/Amsterdam. Pass `min`, `max`, `step`,
   disabled and readOnly where needed. Validation in Form stays with the zod schema; native limits do not replace it.
@@ -23,7 +23,7 @@ The four components are available via `src/web/ui/index.ts`. The reachable examp
 - `Breadcrumbs` receives ancestors as `items` with a stable `id`, `label` and internal `href`, plus `currentPage`.
   NavLink takes care of router navigation and native modifier clicks. Only the current page has `aria-current="page"`
   and is text. Without ancestors only that page remains. `label` names the navigation (default “Kruimelpad”).
-  The account link in the catalogue example opens the existing account page at `/admin/accounts`.
+  The account link in the catalog example opens the existing account page at `/admin/accounts`.
 - `CopyButton` writes `value` via the Clipboard API exclusively after activation. While waiting, the button refuses
   double actions and keeps focus. “Gekopieerd.” only appears after success, via a live status. On refusal or a
   missing API an alert follows: “Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.” The app keeps the source
@@ -32,10 +32,10 @@ The four components are available via `src/web/ui/index.ts`. The reachable examp
   permission.
 
 Use both input fields inside the existing Form/FormField binding. No new recipes are needed: focus ring,
-touch targets and colours follow Input, Button and NavLink. Sources: `src/core/web/ui/password-input.tsx`,
+touch targets and colors follow Input, Button and NavLink. Sources: `src/core/web/ui/password-input.tsx`,
 `date-input.tsx`, `breadcrumbs.tsx`, `copy-button.tsx`; texts in `src/core/web/copy/ui.ts`.
 
-Behaviour tests are next to the components; `input-utilities-form.test.tsx` checks the real RHF binding, payload,
+Behavior tests are next to the components; `input-utilities-form.test.tsx` checks the real RHF binding, payload,
 validation, error focus and reset. `e2e/input-utilities.spec.ts` checks the real stack at 375/1280 px, light/dark,
 native input, clipboard, router navigation, CSP and axe. The existing `e2e/login-password-visibility.spec.ts` stays
 unchanged as a regression check. `compound-input-controls.test.tsx` covers the password selection, calendar button,

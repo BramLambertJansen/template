@@ -116,7 +116,7 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 
 - `db/migrations/20261103160000_one_time_use.sql` — function of `app_definer` with `set search_path = ''` that claims a one-time use.
 - `db/migrations/20261011120000_rate_limits.sql` — internal table without a grant to `app_authenticated`, reachable only via a `client` function.
-- `db/tests/one_time_use.sql` — pgTAP for the function and the policy by name; `db/tests/functies.sql` for the catalogue rows.
+- `db/tests/one_time_use.sql` — pgTAP for the function and the policy by name; `db/tests/functies.sql` for the catalog rows.
 - `test/auth/eenmalig.int.test.ts` — race test with two simultaneous requests against the real stack.
 - `src/core/shared/contract.ts` — contract option next to `rateLimit`, with refusal in `defineContract`.
 - `src/core/api/outbound/request.ts` — shape check of an idempotency key.
@@ -210,7 +210,7 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 
 ## Also affects
 
-- `check:migrations`, `check:secdef`, `db/tests/functies.sql`, `db/tests/invarianten.sql` and the retention catalogue (`db/tests/retention.sql`).
+- `check:migrations`, `check:secdef`, `db/tests/functies.sql`, `db/tests/invarianten.sql` and the retention catalog (`db/tests/retention.sql`).
 - `docs/framework.md`: R-CODE-11 gets the name of the building block and the coverage test; `docs/gouden-pad.md` gets a section
   "Geld of voorraad muteren" (contract option, key in `queries.ts`, the unknown state).
 - The route kit is core and a gate path: risk work with a separate tester (R-WORK-04).
@@ -228,7 +228,7 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 
 - Part A: unit tests for contract and hook; integration tests against the real stack via a test route in the fixture of the
   route kit (`src/core/api/route/fixture.test-helper.ts`), because the template itself has no money route; race test on two
-  connections; pgTAP for table, functions and catalogue; e2e with an interrupted response on a test screen under `/design-system`.
+  connections; pgTAP for table, functions and catalog; e2e with an interrupted response on a test screen under `/design-system`.
 - Part B: integration test with the runner; pgTAP for the job function.
 - `pnpm gate:fast`, `pnpm gate:slow` and `pnpm ratchet` green; result in the PR.
 

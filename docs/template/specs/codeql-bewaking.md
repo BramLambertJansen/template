@@ -58,7 +58,7 @@ n/a — no routes.
   `EISDIR` error (a directory: ordinary checkout) returns the directory itself; a file (worktree) follows `gitdir:` as now; every
   other error propagates. The existing tests in `test/hooks/meting.test.ts` stay unchanged and green: the directory case via
   "zonder METING_DIR, gewone repo" and "branch uit .git/HEAD", the file case via "zonder METING_DIR, worktree met gitdir en
-  commondir". That there is no `statSync` any more is checked by the review and CodeQL (evidence in the build PR; AC-5 is withdrawn by ADR 0100), not by a behaviour test.
+  commondir". That there is no `statSync` any more is checked by the review and CodeQL (evidence in the build PR; AC-5 is withdrawn by ADR 0100), not by a behavior test.
   Test: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-5** — Withdrawn by ADR 0100 (process evidence is no acceptance criterion). Was: In the CodeQL analysis of the build PR, #10 and #4 are closed and there is no new alert in the
   touched files (not on `commonDir` in `meting.mjs` either, which keeps `existsSync` before `readFileSync`). The build PR

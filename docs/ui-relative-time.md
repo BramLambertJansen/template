@@ -11,7 +11,7 @@ Show a point in time relative to now ("3 minuten geleden", "gisteren", "over 2 d
   `format.dateTime`; an invalid `now` throws `format: geen geldig referentietijdstip`.
 - `<RelativeTime iso={...} now={...} />` (`src/core/web/ui/relative-time.tsx`, via `src/web/ui/index.ts`) renders a
   `<time dateTime>` with the full date (`format.dateTime`) as `title` and as hidden text for screen readers. Without
-  `now` it computes with the moment of rendering. The component has no colour or typography of its own: put it in
+  `now` it computes with the moment of rendering. The component has no color or typography of its own: put it in
   `Text`, `TableCell` or `DescriptionList`. It is not interactive and is not in the tab order.
 - Static at render: no timer or live refresh. If the parent renders again (for example after a query refetch), it
   computes again. If a screen wants live text, it passes a `now` itself.

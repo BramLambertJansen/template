@@ -32,7 +32,7 @@ error code `RATE_LIMITED`, so an app cannot forget one (framework §6, Hardening
   RLS enabled and forced. Grants: none to `app_authenticated`; `select, insert, update, delete` to `app_definer`.
   Policy `rate_limits_definer_all` (`for all to app_definer using (true) with check (true)`); no other policy.
 - **`app.consume_rate_limit(p_bucket text, p_window_seconds integer, p_max integer) returns integer`** — `security definer`, owner `app_definer`,
-  `search_path = ''`, fully qualified; execute to `app_authenticated`; class `client` in the function catalogue. Actor check: without
+  `search_path = ''`, fully qualified; execute to `app_authenticated`; class `client` in the function catalog. Actor check: without
   `app.current_user_id()` 42501. Key `p_bucket || ':' || app.current_user_id()` (so the caller never chooses the user). One statement
   `insert … on conflict (key) do update`: an expired window starts again at 1, otherwise `hits + 1`. Returns 0 (allowed) or the number of seconds until
   the window ends, rounded up and at least 1 (`greatest(1, ceil(…))`; never `Retry-After: 0`). Fixed window, like Better Auth (OV-4).
@@ -76,7 +76,7 @@ n/a — the existing shapes this spec follows are in "Routes and error codes" (t
 
 - **Existing components:** no new screen. The existing error display (`AsyncView` when loading, `Notice` or field error on a mutation) shows the
   text from `src/core/web/copy/errors.ts`. Retrying already does not happen: `shouldRetry` in `src/core/web/lib/query.ts` does not repeat a 4xx and
-  mutations have `retry: false` (existing behaviour, no change).
+  mutations have `retry: false` (existing behavior, no change).
 - **States per screen:** only "error" is added; after `Retry-After` the next action works again. Loading, empty, busy, success, stale: unchanged.
 - **All visible text verbatim:**
 
@@ -136,7 +136,7 @@ cleanup of old rows (ADR 0020), headers `RateLimit-*` next to `Retry-After`, the
 - **Unit:** default category per method; `limits.ts`: every app limit ≤ hard limit; `onError` sets `Retry-After` and leaks nothing; the existing
   test of `shouldRetry` (no retry on 4xx) stays green.
 - **pgTAP:** policy `rate_limits_definer_all` by name; no grant to `app_authenticated` on the table; `app.consume_rate_limit`: without an actor 42501,
-  counts per user, window expires, limit exact (max allowed, max + 1 not), remaining duration rounded up and ≥ 1, invalid parameters 22023; function catalogue (`client`, reason: actor from
+  counts per user, window expires, limit exact (max allowed, max + 1 not), remaining duration rounded up and ≥ 1, invalid parameters 22023; function catalog (`client`, reason: actor from
   `app.current_user_id()`); invariants (RLS forced).
 - **Integration (`pnpm test:db`):** AC-1 to AC-5 with a lowered test limit (limit as a parameter of `createApp` in the test kit, not via env);
   race test "two requests on the last slot"; a failed route counts, also `VALIDATION` and invalid JSON; GET stays read only; per forbidden

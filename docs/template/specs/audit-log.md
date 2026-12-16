@@ -27,7 +27,7 @@ The spec is built in three PRs, in this order; each part has its own acceptance 
 | Part | ADR 0020 step | Content | ACs |
 |---|---|---|---|
 | **A — requestId in the database** | 2 | migration `app.request_id()`; `withUser()` and the test kit set `app.request_id` | AC-1 to AC-4 |
-| **B — table and writers** | 3 | migration `app.audit_log`, guard trigger, policies, grants, `app.audit`, `app.audit_account_action`, row in `app.assign_role` and `app.set_account_blocked`; pgTAP, catalogue, invariant | AC-5 to AC-21 |
+| **B — table and writers** | 3 | migration `app.audit_log`, guard trigger, policies, grants, `app.audit`, `app.audit_account_action`, row in `app.assign_role` and `app.set_account_blocked`; pgTAP, catalog, invariant | AC-5 to AC-21 |
 | **C — routes and `ctx.audit`** | 4 | `defineAuditActions`, `ctx.audit`, `src/shared/audit.ts`, invite and reinvite write their row; integration tests | AC-22 to AC-31 |
 
 ## Roles and who sees what
@@ -51,7 +51,7 @@ Nobody can change or delete a row: `update`, `delete` and `truncate` fail for ev
 
 - **`app.request_id() returns text`** — `language sql stable`, no security definer, owner `app_migrator` (like
   `app.current_user_id()`): `nullif(current_setting('app.request_id', true), '')`. `revoke all … from public`; `execute` only to
-  `app_definer` (the writing functions). Function catalogue: class `intern`, reason "alleen gelezen door security definer-functies van
+  `app_definer` (the writing functions). Function catalog: class `intern`, reason "alleen gelezen door security definer-functies van
   de audit log" (OV-A1).
 - **`withUser()`** (`src/core/api/db/with-user.ts`): `enterActor` sets `app.request_id` in the same `set_config` call as `app.user_id`
   and `app.session_strength`, with `is_local = true`. Applies to the rate-limit transaction and the route transaction.
@@ -94,7 +94,7 @@ Index: `(target_type, target_id, at)` and `(actor_id, at)` for the later export 
 definer, `set search_path = ''`, `raise exception 'audit log is append-only' using errcode = '42501'`. Triggers
 `audit_log_no_update` (`before update … for each statement`), `audit_log_no_delete` (`before delete … for each statement`) and
 `audit_log_no_truncate` (`before truncate … for each statement`). Statement level, so that an `update`/`delete` that touches 0 rows
-because of RLS (the owner under FORCE RLS) also fails visibly. Function catalogue: class `intern`, reason "triggerfunctie van app.audit_log".
+because of RLS (the owner under FORCE RLS) also fails visibly. Function catalog: class `intern`, reason "triggerfunctie van app.audit_log".
 
 **`app.audit(p_action text, p_target_type text, p_target_id text, p_details jsonb) returns void`** — security definer, owner
 `app_definer`, `set search_path = ''`, fully qualified, no overload; `execute` only to `app_authenticated`; class `client`.
@@ -162,7 +162,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
   `TableHead`, `TableCell`) and `Notice`, from the facts.
 - **Reuse in the API and database:** `withUser()`/`enterActor` (set_config, one place), `createRouteKit`/`defineRoute`, the
   registration pattern of `defineErrorCodes` for `defineAuditActions`, `translateDatabaseError`, the test kit `beginTestDb`, the
-  function catalogue (`db/tests/functies.sql`), the invariants (`db/tests/invarianten.sql`), `check-policies` and `check:secdef`.
+  function catalog (`db/tests/functies.sql`), the invariants (`db/tests/invarianten.sql`), `check-policies` and `check:secdef`.
   Policies and functions follow the pattern of `app.rate_limits`/`app.consume_rate_limit` and `app.set_account_blocked`.
 - **States per screen:** n/a — no screen; the visible behavior of the account routes does not change.
 - **All visible text verbatim:** n/a — no new UI text and no new error code. (For the later screen: "verwijderd account" for an
@@ -213,7 +213,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
 - **audit/AC-17** — `app.audit` always sets `actor_id` to `app.current_user_id()`; a `user` cannot choose another actor through any parameter. Test: `db/tests/audit_log.sql`
 - **audit/AC-18** — `app.audit_account_action` refuses a `user` and an admin without MFA (42501) and an action outside the four (22023), and
   for an admin with MFA writes `target_type` `account` and `details` `{}`. Test: `db/tests/audit_log.sql`
-- **audit/AC-19** — Function catalogue: `app.audit` and `app.audit_account_action` `client`; `app.audit_log_guard()` and `app.request_id()`
+- **audit/AC-19** — Function catalog: `app.audit` and `app.audit_account_action` `client`; `app.audit_log_guard()` and `app.request_id()`
   `intern`; all security definer functions owned by `app_definer` with an empty `search_path` (existing invariant). Process part withdrawn
   by ADR 0103. Was: "`pnpm check:secdef` green". Test: `db/tests/functies.sql`
 - **audit/AC-20** — An action that fails after the row was written (in the test: `app.audit` followed by an error in the same transaction)
@@ -264,7 +264,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
 - `src/api/kit.ts` (protected), new `src/shared/audit.ts`, `src/api/routes/accounts.ts`.
 - `src/core/shared/limits.ts`: `MAX_AUDIT_DETAILS_BYTES = 2048` and `MAX_AUDIT_TARGET_ID_LENGTH = 128`, with a reference to the CHECK in
   the migration (one source in TypeScript; the pgTAP test AC-16 proves the limit in the database).
-- `db/tests/functies.sql` and `db/tests/invarianten.sql`: rows added in the same PR as the migration (catalogue, allowlist); new
+- `db/tests/functies.sql` and `db/tests/invarianten.sql`: rows added in the same PR as the migration (catalog, allowlist); new
   `db/tests/audit_log.sql`. Existing asserts in `db/tests/user_roles.sql` and `db/tests/account_blocking.sql` keep applying; if they count
   rows or plan a fixed number, the PR names the change with a reason.
 - `db/schema.snapshot.sql`, `src/api/db/schema.ts` — generated.
@@ -299,10 +299,10 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
   `app_authenticated`). Recommendation: `intern`; nothing in the API needs to read it.
 - **OV-A2 — `requestId` mandatory in `withUser`.** Mandatory (every caller must pass it, core tests and fixtures change along) or
   optional (a row without `request_id` is possible). Recommendation: mandatory; the test kit creates one itself.
-- **OV-B1 — Policy allowlist before the retention catalogue.** ADR 0021 point 6 names "exactly" four policies, of which
+- **OV-B1 — Policy allowlist before the retention catalog.** ADR 0021 point 6 names "exactly" four policies, of which
   `audit_log_definer_delete` uses `app.retention_cutoff`, which only exists in step 5. (a) In part B three policies, no `delete` grant,
   delete always refused; step 5 adds the fourth. (b) Already now an `app.retention_cutoff` with a fixed period. Recommendation: (a); (b)
-  fills in a period before the catalogue is decided. (a) temporarily departs from the letter of the ADR: approval requested.
+  fills in a period before the catalog is decided. (a) temporarily departs from the letter of the ADR: approval requested.
 - **OV-B2 — Column grant for insert.** ADR 0021 says `insert` to `app_definer`. A column grant without `id`, `at` and `db_role` prevents
   a (future) definer function from forging the time or database role. Recommendation: column grant.
 - **OV-B3 — Row on an unchanged role and shape of `details`.** Does `app.assign_role` write a row when the role stays the same
@@ -338,7 +338,7 @@ Evidence matrix (tester writes red before the developer; for the migrations one 
 | rollback with action: `LAST_ADMIN` on assign_role and blocking, other refusals, error after writing | pgTAP | `db/tests/audit_log.sql` | AC-13, AC-15, AC-20 |
 | only on a real change (blocking/unblocking) | pgTAP | `db/tests/audit_log.sql` | AC-14 |
 | allowlist failures: `app.audit` (`core.*`, `account`, pattern, size, actor null), `app.audit_account_action` (action outside the four, `user`, no MFA) | pgTAP | `db/tests/audit_log.sql` | AC-16 to AC-18 |
-| function catalogue and security definer | pgTAP | `db/tests/functies.sql` | AC-19 |
+| function catalog and security definer | pgTAP | `db/tests/functies.sql` | AC-19 |
 | invite/reinvite/block/unblock write their row with the `request_id` of the response; failure leaves nothing | integration (real database, test kit) | `src/api/routes/accounts.int.test.ts` (withdrawn) | AC-22 to AC-25 |
 | forged `X-Request-Id` does not end up in the row | integration | same | AC-26 |
 | forbidden role per route, no row | integration | same | AC-27 |
