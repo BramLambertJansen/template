@@ -1,0 +1,98 @@
+# Split inventory: starter repo and kit repo
+
+**16 December 2026 · Checkpoint for step 4 of `framework-refactor-review.md`.** Research only; nothing is moved. Three
+read-only research agents classified the repo at `origin/main`; counts come from file names and grep, not full reads,
+so treat sizes as estimates.
+
+Buckets:
+
+- **House**: the product and the checks that protect it. Ships to apps.
+- **Ecosystem**: what an app's own agents need to keep building (agents, skills, facts, PR helpers). Ships to apps.
+- **Factory**: maintaining the template itself. Stays in the kit repo.
+
+## 1. Verdict on "split first, clean up later"
+
+It holds for the product, not for the tooling around it.
+
+- **The product is clean.** `src/` imports nothing from `scripts/` or `rails/`; `test/api`, `test/jobs`,
+  `test/outbound`, `test/audit` and `test/isolatie` have no coupling at all. The other product tests touch the
+  factory in about ten places, all small (section 3).
+- **The tooling is one knot.** `ratchet.mjs` (behind `gate:fast`, pre-push and CI) imports about ten factory modules;
+  13 house and ecosystem scripts import the Dutch/English word table `rails/hooks/lib/bilingual.mjs`; five import
+  `padtabel.mjs`; the hooks load `rails/hooks/*` from `main` of the same remote (ADR 0045); `gates.json`,
+  `settings.json` and `check-core.mjs` carry the template's identity.
+- **Consequence:** porting today's ecosystem (role gate, werkstraat, ratchet, check-docs) into the starter means
+  untangling that knot first, which is most of the cleanup we wanted to postpone. Recommendation in section 4: the
+  starter gets the **new lean ecosystem** of step 2 and 3 (thin guard hook, a few skills), not today's machinery. Then
+  only the house checks need cutting loose, and that is mechanical.
+
+## 2. Sizes per bucket (estimates)
+
+| Area | House | Ecosystem | Factory | Unsure |
+|---|---|---|---|---|
+| `scripts/` (30.2k lines) | 9.5k (31%) | 4.5k (15%) | 12.8k (42%) | 3.5k (12%) |
+| `test/` (235k lines) | ~35k: product suites, ~5–8k of `test/scripts`, ~5–6k of `test/rails` | ~10–15k of `test/scripts` | ~180k: `test/hooks`, `test/docs`, most of `test/scripts` and `test/rails` | – |
+| `rails/` (10.2k lines) | 19 product ESLint rules + 7 test-quality rules | role gate, werkstraat, notification, status line | `bilingual`, `document-words`, `meting`, `korte-ref` | – |
+| `docs/` (317 files) | `docs/adr`, `docs/specs` (the app's own) | golden path, UI docs, glossary, environment, most of `operations/` | `docs/template/**` (206 files), changelog, roadmap, reviews, English conversion | `framework.md`, `dod.md`: split by section |
+| `src/`, `db/`, `e2e/`, `deploy/`, `designs/` | all | – | – | `e2e/ontwerp-meten.spec.ts` (design tooling) |
+
+About 80% of the test lines guard the factory, not the product.
+
+## 3. Coupling to cut (file:line)
+
+Product tests and configs into factory code:
+
+| Where | What | Fix |
+|---|---|---|
+| `vitest.config.ts:3-4`, `playwright.config.ts:3` | `scripts/kit/geheugen.mjs`, `catalogus-index.ts` | House: move with the configs |
+| `test/setup/vermogen.ts:2` | `scripts/kit/kooi.mjs` (global setup) | House: move `kooi` |
+| `test/support/env-pairs.ts:1`, `env-pairs.test.ts:2` | `rails/hooks/lib/bilingual.mjs` | Inline the few pairs or finish English first |
+| `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: move |
+| `test/integrations/script.int.test.ts:8,142` | `scripts/integration-switch.mjs` | House: move |
+| `test/auth/roles.int.test.ts:81,110,131,148` | `seed.mjs`, `admin-create.mjs` | House: move |
+| `test/ui/componenttokens-catalogus.test.ts:38` | `scripts/kit/feiten.mjs tokens` | Ecosystem: move `feiten` or give tokens their own script |
+| `test/security/fixtures.ts:51,558` | `new-resource.mjs` edits a marker in this file; reads `templates/migratie.sql.tmpl` | Generator, templates and fixtures move as one unit |
+| `e2e/ontwerp-meten.spec.ts:14` | `scripts/kit/ontwerp-meten.mjs` | Design track (open point O21) |
+| `eslint.config.js:7,297,380,444,487` | `rails/eslint/klassen-kit.mjs`, `kooi`, `feiten`, `ac-dekking` | Move the rules to the house; reword messages |
+| `lefthook.yml:13,18,27`, `mise.toml:7` | `betterleaks.toml`, `commit-msg.mjs`, `main-achterstand.mjs` | House: move |
+| `.dependency-cruiser.mjs:1-2` | `test/rails/depcruise.test.ts`, `ratchet.mjs` | New lean ratchet |
+| `.github/workflows/ci.yml:65,69` | `check:docs`, `leespad` | Drop from the starter's CI |
+| `.github/workflows/guard.yml:67` | `check-core.mjs` fetches the template | Point at the kit's published core |
+
+Tooling into factory code (only matters if today's ecosystem is ported):
+
+- `ratchet.mjs:16-31` imports `ac-toets`, `blame-ignore-revs`, `check-docs`, `check-language`, `doc-refs`,
+  `bilingual-table`, `glossary`, `old-rids`, `parser-keywords`, `rename-map`, `schaduw`.
+- `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `new-resource`, `check-new-resource`, `check-schillen`,
+  `check-toolchain`, `reviewpakket`, `geheugen`, `bewaking`, `kooi`, `codeowners`, `recepten`, `woordtabel`.
+- `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
+- `dev.mjs:9` imports ports from `nieuwe-app.mjs` (1,261 lines, mostly app creation).
+- `feiten.mjs:60` → `leespad.mjs`; `feiten-secties.mjs:8` → `check-roadmap.mjs`; `feiten-tekst.mjs:4` →
+  `roadmap-words.mjs`; `check-toolchain.mjs:9` and `dependency-achterstand.mjs:6` → `leerpunt.mjs` (`veld` already
+  exists in `veld.mjs`).
+- `.claude/hooks/*` load `rails/hooks/*` from the remote's `main`; `rolhek.mjs:1609,2180` hard-code script paths;
+  `.claude/settings.json:106-112` hard-codes `BramLambertJansen/template`.
+
+## 4. Recommended route
+
+1. **Decouple inside this repo first**, in small PRs, so both sides stay green: move the house checks
+   (`check-migrations`, `check-secdef`, `check-policies`, `new-resource` with templates, `kooi`, `geheugen`,
+   `catalogus`, product ESLint rules, db and dev scripts) out of `scripts/kit` and `rails/` into a house folder, and cut
+   the ten product-test couplings above. Pure moves plus import paths: well suited to Codex or a Sonnet builder.
+2. **Build the lean ecosystem for the starter** instead of porting today's: a thin guard hook (~150 lines), the app
+   skills (`migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `spec`), builder and reviewer agents, a short
+   `CLAUDE.md`, and a ratchet without factory checks.
+3. **Create the starter** by copying the house folder, the lean ecosystem and the product tests; prove it with the
+   example app built from scratch and the security suite green.
+4. **The kit keeps everything else** as it is today and is cleaned up after 1 January without touching any app.
+
+## 5. Owner decisions (16 December 2026)
+
+| # | Topic | Decision |
+|---|---|---|
+| S1 | Ecosystem in the starter | The new lean one (thin guard hook, app skills, builder and reviewer, short `CLAUDE.md`). Today's role gate, werkstraat and ratchet stay in the kit |
+| S2 | "Built" status from AC coverage | Left out of the starter for now; `ac-dekking` and `adr-numbers` stay in the kit. Back in if apps miss it |
+| S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
+
+Still open: `check-docs` (does the starter get a small docs check?), `nieuwe-app` (split off the ports helper),
+`ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
