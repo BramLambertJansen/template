@@ -43,7 +43,7 @@ Parts in short:
 - Deel B: `scripts/kit/lexer.mjs`, the detector, the shadow runner `check-language`, the CLI `check:language`, and
   `.kit/parser-keywords.json`, created from the current hand list in risk map item 1 of `docs/english-conversion.md`;
   the detector reads its parsed keywords from that file from the start of the shadow (AC-3 to AC-8, AC-19, AC-20,
-  AC-24, AC-25). Hard form after the shadow (owner, 2026-12-03): a merge-base comparison per directory like
+  AC-24, AC-25; the shadow adjustment of 2026-12-16 adds AC-39). Hard form after the shadow (owner, 2026-12-03): a merge-base comparison per directory like
   `scripts/kit/onderdrukkingen.mjs`, without a baseline file; `.kit/baseline.json` compares sets of keys
   (`scripts/kit/ratchet.mjs:73`), so counts would need encoded keys.
 - Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29 to AC-34, AC-36).
@@ -127,6 +127,15 @@ n/a — no database, no migration. New repository files only:
   (`scripts/kit/schaduw.mjs:25`), `aangepast: 0`, and `drempel` (owner, 2026-12-03): `hard` at most 1 false increase in
   10 runs and at least 1 true one; `aanpassen` when false hits come from identifiers or test names; `verwijderen` when
   there is no true hit.
+
+  Adjusted once (owner, 2026-12-16, ADR 0106 point 6). A replay over the 183 PRs merged in the first term found too many
+  false increases for `hard` and true ones too, so the decision was `aanpassen`. Most false hits came from text that is
+  Dutch on purpose (UI copy, fixtures that test Dutch parsing, Dutch CLI synonyms and file names) and from short English
+  words read as Dutch (`open`). The counting rules of AC-39 narrow the scope. The row becomes `aangepast: 1`,
+  `start: "2026-12-17"`, `eind: "2026-12-31"`, and a new `drempel`: `hard` at most 1 false increase in 10 runs since the
+  adjustment and at least 1 true one; `aanpassen` no longer possible (already adjusted once); `verwijderen` when there is
+  no true hit since the adjustment. On the same replay the narrowed count gives about 0.4 false increases per 10 runs
+  (before: about 1.2).
 - `.kit/parser-keywords.json` (deel B creates it, deel F checks it): the committed list of Dutch literals that a parser
   reads, one entry per literal with its file and a source class (`document`, `github`, `report`, `config`, `cli`).
   Deel B fills it from the hand list in risk map item 1 of `docs/english-conversion.md`; deel F's scan regenerates it
@@ -233,9 +242,15 @@ Deel B — `check:language` (D1, D3) and the parser keyword list
   file name segment, each Dutch, when the unit extractor runs, then each one is reported with its kind (`prose`,
   `comment`, `string`, `testName`, `path`). Test: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-7** — Given, for each entry of the closed exception list, a Dutch file inside the entry
-  and the same file just outside it, when `perDirectory` counts, then only the file outside is counted; a Dutch string
+  and the same file just outside it, when `perDirectory` counts, then only the file outside is counted; a Dutch test name
   inline in a `test/scripts/*.test.ts` is counted; and the list equals the frozen array named in "Edge cases", entry by
   entry, with no entry read from configuration. Test: `test/scripts/check-language.test.ts`
+- **english-conversion-tools/AC-39** — Given the counting rules of the shadow adjustment (owner, 2026-12-16), when
+  `perDirectory` or the shadow runner counts Dutch units, then a `path` unit, a `string` unit in a test file
+  (`*.test.*` or `*.spec.*` with a JavaScript or TypeScript extension) and a `string` unit of at most two
+  whitespace-separated words are not counted, even when the detector reads them as Dutch; a `testName` or `comment` unit
+  in a test file and a longer `string` unit elsewhere still count; and the unit extractor still reports every unit with
+  its kind (AC-6). Test: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-8** — Given a merge-base and a head that adds one Dutch line in `src/web`, when the
   shadow runner `check-language` runs, then it returns `{ treffers: ['src/web: +1 (Dutch units in changed files)'] }`; a
   renamed file carries its count, a drop gives no hit, and without a merge-base it returns a hit, never
@@ -381,7 +396,7 @@ Deel F — parser keyword scan
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n/a |
+| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base, `src/web/copy/` and `src/core/web/copy/` (the Dutch UI copy, added by the shadow adjustment of 2026-12-16; the UI language spec replaces them by its Dutch set files when it is built). Test files themselves are not excepted; AC-39 narrows which of their units count. | n/a |
 | Parser literal and Dutch in deel F (owner, 2026-12-03) | Scanned forms as in AC-18; a string of more than six space-separated parts is a message and skipped (regexes and `new RegExp` excepted); arguments of `console.*`, `write`, `push`, `fail`, `exit` and the message helpers `fout`, `geweigerd`, `meld`, `waarschuw` are messages. A template counts per text part around `${…}`. Property names written as identifiers are code, renamed by the rename map in phase 2. A literal is Dutch when the deel B detector says so or one of its words (camelCase split) is a glossary term or in `.kit/parser-dutch-words.json` | n/a |
 | Words rule of deel F (owner, 2026-12-03) | A found literal is listed when it is listed verbatim for its file, or when every Dutch word in it (glossary term or frozen word) is a word of a literal listed for that file; so `/^Toets:\s*(\S+)/` is covered by `Toets:` and a new Dutch word beside it is red. A literal that is Dutch only by the detector must be listed verbatim | n/a |
 | Shared literal in deel F (owner, 2026-12-03, after review) | The words rule lets a listed message cover a keyword's words, so a code made in one parser and read in another (`INSTELLINGEN_ONLEESBAAR`) could be listed on one side only. A listed literal that another scanned file holds as a whole string, template or regex, in any position, must be listed verbatim for that file too; `--write` adds it with the class of the listed entry | n/a |
