@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { envPairs, envWith, envWithout, namesOf } from './env-pairs.ts';
 
 // Spec english-conversion-expand, D17 deel L: a test that removes or sets one of the environment names a person sets does
@@ -13,26 +12,12 @@ const PAIRS = [
   ['METING_GH_TIMEOUT_MS', 'METRICS_GH_TIMEOUT_MS'],
 ] as const;
 
-/** The pairs of a concept, or none when the table does not hold it yet (the fixed fallback of the helper applies). */
-function tablePairs(concept: string): readonly (readonly string[])[] {
-  try {
-    return conceptOf(concept).pairs;
-  } catch {
-    return [];
-  }
-}
-
+// CHANGED: the comparison with the shared word table moved to test/scripts/env-pairs-table.test.ts, so this product test
+// imports no factory code (split inventory, section 3).
 describe('envPairs', () => {
   test('holds the five pairs of the environment names a person sets', () => {
     expect(envPairs()).toStrictEqual(expect.arrayContaining(PAIRS.map((pair) => [...pair])));
     expect(envPairs()).toHaveLength(PAIRS.length);
-  });
-
-  test('takes the pairs from the shared table where it holds the concept', () => {
-    for (const concept of ['notifyEnv', 'memoryEnv', 'metricsEnv']) {
-      const pairs = tablePairs(concept);
-      for (const pair of pairs) expect(envPairs(), concept).toContainEqual([...pair]);
-    }
   });
 });
 
