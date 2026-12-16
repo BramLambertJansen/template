@@ -116,7 +116,10 @@ Decisions:
   text and one class of a closed set: `ui-text` (a comment that quotes a Dutch UI string and is Dutch only through
   it), `quote` (a comment that quotes a Dutch heading, message or doc text by name, which a later phase translates; not
   the reason of a directive, which is translated, D14), `dutch-on-purpose` (a comment that is a Dutch sample of a test about Dutch), `commented-code` (commented
-  out code, not prose). The reviewer checks each entry against its class.
+  out code or a tag-only JSDoc unit that reads as Dutch solely because of types or names protected by D10).
+  For example, part I records consecutive parameter tags without descriptions as `commented-code`. Translate
+  descriptions and prose before a tag. When a part already filters out the verbatim tag fields before detection
+  (part H), omit a tag-only unit from the kept list to avoid a stale entry. The reviewer checks each entry against its class.
 - D10 verbatim in a comment (part A enforces the first five, the reviewer the rest): directives and pragmas (Reuse and
   UX, "Parsed comments"); AC ids, R-ids in their form on `main`, ADR numbers, spec namespaces; paths, URLs and code in
   backticks; JSDoc tags with their type and name (`@param {string} file`, `@returns`, `@type`, `@typedef`, `@see`);
