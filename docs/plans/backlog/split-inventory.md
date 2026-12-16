@@ -95,5 +95,4 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S2 | "Built" status from AC coverage | Left out of the starter for now; `ac-dekking` and `adr-numbers` stay in the kit. Back in if apps miss it |
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
 
-Still open: `check-docs` (does the starter get a small docs check?), `nieuwe-app` (split off the ports helper),
-`ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
+Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.

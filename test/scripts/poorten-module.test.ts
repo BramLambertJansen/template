@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
 
-// Repo split, step 1: scripts/dev.mjs (starter) takes the definition of a free port from scripts/poorten.mjs, not from
+// Repo split, decoupling step (split inventory §4 step 1): scripts/dev.mjs (starter) takes the definition of a free port from scripts/poorten.mjs, not from
 // scripts/kit/nieuwe-app.mjs (factory). nieuwe-app.mjs runs on its own in ~/setup before the clone and imports only
 // `node:` modules (nieuwe-app-script/AC-1), so it keeps its own copy; this test keeps the two copies equal, so there is
 // still one definition of a free port.
@@ -34,7 +34,7 @@ describe('repo split step 1: the ports helpers for dev.mjs', () => {
   test('scripts/poorten.mjs exists and imports only node: modules', () => {
     expect(existsSync(POORTEN)).toBe(true);
     const tekst = readFileSync(POORTEN, 'utf8');
-    for (const [, spec] of tekst.matchAll(/^import .* from '([^']+)';$/gm)) expect(spec).toMatch(/^node:/);
+    for (const [, spec] of tekst.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)) expect(spec).toMatch(/^node:/);
   });
 
   test('dev.mjs imports the ports helpers from ./poorten.mjs and nothing from nieuwe-app.mjs', () => {

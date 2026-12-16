@@ -7,7 +7,7 @@
 // Only `repo-instellingen --controleer` loads a repo module (scripts/kit/ruleset-controle.mjs, dynamically, behaviour 7).
 // scripts/poorten.mjs holds the same definition of a free port for scripts/dev.mjs; test/scripts/poorten-module.test.ts
 // keeps the two copies equal.
-// Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/dev.test.ts.
+// Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/poorten-module.test.ts.
 import { execFileSync } from 'node:child_process';
 import {
   accessSync,

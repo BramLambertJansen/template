@@ -2,7 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { ENV_EXAMPLE, ROOT, SCRIPT, laadModule, luister, ruimOp, tijdelijk, vrijePoort } from './nieuwe-app-kit.ts';
+import { STANDAARD_POORTEN, isVrij } from '../../scripts/poorten.mjs';
+import { ENV_EXAMPLE, ROOT, SCRIPT, luister, ruimOp, tijdelijk, vrijePoort } from './nieuwe-app-kit.ts';
 
 // Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
 // `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the
@@ -11,7 +12,6 @@ import { ENV_EXAMPLE, ROOT, SCRIPT, laadModule, luister, ruimOp, tijdelijk, vrij
 // We test the default ports of the stack with NIEUWE_APP_BEZETTE_POORTEN: real listeners on them race with other
 // test files that briefly occupy the same ports (lesson #856).
 afterEach(ruimOp);
-const mod = await laadModule();
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
 const POORTEN = path.join(ROOT, 'scripts/poorten.mjs');
 
@@ -80,9 +80,9 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     const poort = await vrijePoort();
     const metIpv6 = await luister(poort, '::1');
     if (!metIpv6) {
-      // No IPv6 on this machine: then the injected bind function proves the same rule of the shared vrij function.
+      // No IPv6 on this machine: then the injected bind function proves the same rule of the free function in poorten.mjs.
       const bind = (p: number, host: string): Promise<boolean> => Promise.resolve(!(p === poort && host === '::1'));
-      expect(await mod.isVrij(poort, { bind, ipv6: true })).toBe(false);
+      expect(await isVrij(poort, { bind, ipv6: true })).toBe(false);
       return;
     }
     const { root, log } = fixture(envMet(await vrijePoort(), poort));
@@ -145,7 +145,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   ] as const)(
     'nieuwe-app-script/AC-14 without .env.local and with an occupied $sleutel default port dev.mjs stops with message and repair line',
     ({ sleutel, veld }) => {
-      const poort = mod.STANDAARD_POORTEN[veld];
+      const poort = STANDAARD_POORTEN[veld];
       const { root, log } = fixture(null);
       const r = draai(root, log, [poort]);
       expect(r.status, r.uit).toBe(1);

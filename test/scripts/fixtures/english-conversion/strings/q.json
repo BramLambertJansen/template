@@ -3258,6 +3258,12 @@
     },
     {
       "file": "test/scripts/dev.test.ts",
+      "text": "../../scripts/poorten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/dev.test.ts",
       "text": "nieuwe-app-script/AC-14 WEB_PORT in .env.local on a free port does not stop at the port check, even if 5173 is occupied",
       "class": "other-track",
       "owner": "phase-8"
