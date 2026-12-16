@@ -115,7 +115,7 @@ Design decisions:
   `docs/operations/privacyregister.md` (`scripts/kit/new-resource.mjs:270-279`); the README line `# App-template`
   (`scripts/kit/app-init.mjs:120`); the line `## [Unreleased]` and every changelog version heading
   (`scripts/kit/template-release.mjs:103-118`); and every heading whose name a file other than a `.md` file cites (D14).
-- D14 headings and references: a part that translates a heading updates every reference to it in the same PR, in any
+- D14 headings and references: a part that translates a heading updates every editable reference to it in the same PR, in any
   `.md` file, also in another part's file and in the rulebook; `doc-refs` (`scripts/kit/doc-refs.mjs`) reports a missed
   one. A heading whose name a non-`.md` file cites keeps its Dutch text until phase 6 translates that string, because
   the citing message would otherwise point at a section that does not exist. Found at `d6eeb06`
@@ -134,7 +134,13 @@ Design decisions:
   that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
   text of a built spec's AC that names a heading another part translates is not edited; AC-22 and the tests of D15
   supersede it.
-  The search above covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
+  Before translating a heading, also search for its name in revision lines (D11), released changelog sections
+  (D1) and committed fragments. Use the name as cited, including shorter forms without a parenthetical suffix:
+  `git grep -n -F -e '<heading name>' -- docs/template/adr docs/adr docs/template-changelog.md docs/template-changelog.d`.
+  If a citation must stay verbatim, keep the heading and references to it as written for as long as that citation
+  remains fixed. Record the heading and the citation in the part's verbatim list and PR. For example, the revision
+  line in ADR 0076 cites point 4 under the original heading in `docs/template/specs/ci-in-delen.md`.
+  The earlier search for code references covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
   the whole repository with `git grep -n -F -e '<heading name>' -- ':!*.md'` (also `src`, `test`, `.github`) before it
   translates them; a hit not listed here is kept Dutch in the same way and named in the PR. A reference from a protected file is
   one main-session Edit; when two parts edit the same line, the later PR resolves the conflict in its merge commit and
@@ -444,7 +450,7 @@ Deel O to W — the other docs
 | Legacy spec form (D4, D10) | Missing headings and `Toets:` paths are added in a Dutch `Invariance: none` commit before the translation; a heading that applies but has no content is a stop-and-ask. Covered by AC-7 to AC-15 | n/a |
 | Status words | English in every translated spec and ADR (D9); a legacy comment behind the word stays. `built` stays refused like `gebouwd` (`rails/hooks/lib/ac-dekking.mjs:36`); no spec writes either | n/a |
 | Old revision lines | Text byte for byte, label `Revised:` (D11); the role gate compares the canonical label and sees them kept | n/a |
-| Heading cited by code | Stays Dutch until phase 6 (D14); listed in the part's verbatim file | n/a |
+| Heading cited by code or frozen text | Keep the heading until the code citation can change in phase 6 or the frozen citation can be updated (D14). List it in the part's verbatim file. | n/a |
 | Quoted names of Dutch docs | Stay verbatim while their target heading is Dutch; the part that translates the target fixes every quote (D14), `doc-refs` catches a miss | n/a |
 | Two parts edit the same line | The later PR resolves it in its merge commit and keeps both translations (D14) | n/a |
 | Spec and design templates | `docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`, `.github/pull_request_template.md`: phase 6 (D2) | n/a |
