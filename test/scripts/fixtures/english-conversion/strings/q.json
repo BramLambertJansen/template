@@ -3258,6 +3258,12 @@
     },
     {
       "file": "test/scripts/dev.test.ts",
+      "text": "../../scripts/poorten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/dev.test.ts",
       "text": "nieuwe-app-script/AC-14 WEB_PORT in .env.local on a free port does not stop at the port check, even if 5173 is occupied",
       "class": "other-track",
       "owner": "phase-8"
@@ -3282,7 +3288,7 @@
     },
     {
       "file": "test/scripts/dev.test.ts",
-      "text": "nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from nieuwe-app.mjs and has no listener of its own",
+      "text": "nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from poorten.mjs and has no listener of its own",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3324,7 +3330,7 @@
     },
     {
       "file": "test/scripts/dev.test.ts",
-      "text": "scripts/kit/nieuwe-app.mjs",
+      "text": "scripts/poorten.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3336,7 +3342,7 @@
     },
     {
       "file": "test/scripts/dev.test.ts",
-      "text": "scripts/kit/nieuwe-app.mjs exists: dev.mjs imports its isVrij function",
+      "text": "scripts/poorten.mjs exists: dev.mjs imports its isVrij function",
       "class": "other-track",
       "owner": "phase-8"
     },

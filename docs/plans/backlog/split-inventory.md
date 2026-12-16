@@ -66,7 +66,8 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 - `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `new-resource`, `check-new-resource`, `check-schillen`,
   `check-toolchain`, `reviewpakket`, `geheugen`, `bewaking`, `kooi`, `codeowners`, `recepten`, `woordtabel`.
 - `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
-- `dev.mjs:9` imports ports from `nieuwe-app.mjs` (1,261 lines, mostly app creation).
+- (`dev.mjs` → `nieuwe-app.mjs` for the ports: resolved, it imports `scripts/poorten.mjs`; a test keeps that copy equal
+  to the one in `nieuwe-app.mjs`, which must stay self-contained.)
 - `feiten.mjs:60` → `leespad.mjs`; `feiten-secties.mjs:8` → `check-roadmap.mjs`; `feiten-tekst.mjs:4` →
   `roadmap-words.mjs`. (`check-toolchain.mjs` and `dependency-achterstand.mjs` → `leerpunt.mjs` for `veld`: resolved,
   they import `veld.mjs` directly.)
@@ -94,5 +95,4 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S2 | "Built" status from AC coverage | Left out of the starter for now; `ac-dekking` and `adr-numbers` stay in the kit. Back in if apps miss it |
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
 
-Still open: `check-docs` (does the starter get a small docs check?), `nieuwe-app` (split off the ports helper),
-`ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
+Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.

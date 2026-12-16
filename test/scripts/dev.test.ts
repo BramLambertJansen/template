@@ -2,25 +2,26 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { ENV_EXAMPLE, ROOT, SCRIPT, laadModule, luister, ruimOp, tijdelijk, vrijePoort } from './nieuwe-app-kit.ts';
+import { STANDAARD_POORTEN, isVrij } from '../../scripts/poorten.mjs';
+import { ENV_EXAMPLE, ROOT, SCRIPT, luister, ruimOp, tijdelijk, vrijePoort } from './nieuwe-app-kit.ts';
 
 // Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
 // `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the
 // port check stops at once. Real listeners in the test process; the IPv6 cases
-// also with an injected bind function (nieuwe-app.mjs).
+// also with an injected bind function (poorten.mjs).
 // We test the default ports of the stack with NIEUWE_APP_BEZETTE_POORTEN: real listeners on them race with other
 // test files that briefly occupy the same ports (lesson #856).
 afterEach(ruimOp);
-const mod = await laadModule();
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
+const POORTEN = path.join(ROOT, 'scripts/poorten.mjs');
 
 function fixture(envLocal: string | null): { root: string; log: string } {
-  expect(existsSync(SCRIPT), 'scripts/kit/nieuwe-app.mjs exists: dev.mjs imports its isVrij function').toBe(true);
+  expect(existsSync(POORTEN), 'scripts/poorten.mjs exists: dev.mjs imports its isVrij function').toBe(true);
   const root = tijdelijk('dev-');
-  mkdirSync(path.join(root, 'scripts/kit'), { recursive: true });
+  mkdirSync(path.join(root, 'scripts'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
   cpSync(DEV, path.join(root, 'scripts/dev.mjs'));
-  cpSync(SCRIPT, path.join(root, 'scripts/kit/nieuwe-app.mjs'));
+  cpSync(POORTEN, path.join(root, 'scripts/poorten.mjs'));
   writeFileSync(path.join(root, '.env.example'), ENV_EXAMPLE);
   if (envLocal !== null) writeFileSync(path.join(root, '.env.local'), envLocal);
   const log = path.join(root, 'docker.log');
@@ -79,9 +80,9 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     const poort = await vrijePoort();
     const metIpv6 = await luister(poort, '::1');
     if (!metIpv6) {
-      // No IPv6 on this machine: then the injected bind function proves the same rule of the shared vrij function.
+      // No IPv6 on this machine: then the injected bind function proves the same rule of the free function in poorten.mjs.
       const bind = (p: number, host: string): Promise<boolean> => Promise.resolve(!(p === poort && host === '::1'));
-      expect(await mod.isVrij(poort, { bind, ipv6: true })).toBe(false);
+      expect(await isVrij(poort, { bind, ipv6: true })).toBe(false);
       return;
     }
     const { root, log } = fixture(envMet(await vrijePoort(), poort));
@@ -144,7 +145,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   ] as const)(
     'nieuwe-app-script/AC-14 without .env.local and with an occupied $sleutel default port dev.mjs stops with message and repair line',
     ({ sleutel, veld }) => {
-      const poort = mod.STANDAARD_POORTEN[veld];
+      const poort = STANDAARD_POORTEN[veld];
       const { root, log } = fixture(null);
       const r = draai(root, log, [poort]);
       expect(r.status, r.uit).toBe(1);
@@ -155,9 +156,9 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     },
   );
 
-  test('nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from nieuwe-app.mjs and has no listener of its own', () => {
+  test('nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from poorten.mjs and has no listener of its own', () => {
     const bron = readFileSync(DEV, 'utf8');
-    expect(bron).toMatch(/import\s*\{[^}]*\bisVrij\b[^}]*\}\s*from\s*'\.\/kit\/nieuwe-app\.mjs'/);
+    expect(bron).toMatch(/import\s*\{[^}]*\bisVrij\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
     expect(bron).not.toContain('.listen(');
     expect(bron).not.toContain('createServer');
   });
