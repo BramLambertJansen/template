@@ -36,6 +36,9 @@ export const EXCEPTIONS = Object.freeze(
     { path: '.kit/language-words.json', presentOnBase: false },
     { path: 'db/migrations/', presentOnBase: true },
     { path: 'docs/template-changelog.d/', presentOnBase: true },
+    // The Dutch UI copy (shadow adjustment 2026-12-16); the ui-language spec replaces these by its Dutch set files.
+    { path: 'src/web/copy/', presentOnBase: false },
+    { path: 'src/core/web/copy/', presentOnBase: false },
   ].map((entry) => Object.freeze(entry)),
 );
 
@@ -224,14 +227,29 @@ const under = (entry, file) => (entry.path.endsWith('/') ? file.startsWith(entry
 const excepted = (file, onBase) =>
   EXCEPTIONS.some((entry) => under(entry, file) && (!entry.presentOnBase || onBase(file)));
 
+const TEST_FILE = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
+const MAX_SHORT_WORDS = 2;
+
 /**
- * The number of Dutch units of one file, or 0 when it is missing.
+ * Whether a unit counts (english-conversion-tools/AC-39, shadow adjustment 2026-12-16): no file name, no string in a
+ * test file (fixtures and expected output) and no string of at most two words (`open` reads as Dutch). The extractor
+ * still reports these units (AC-6); only the count leaves them out.
+ * @param {string} file @param {Unit} unit
+ */
+function counted(file, unit) {
+  if (unit.kind === 'path') return false;
+  if (unit.kind !== 'string') return true;
+  return !TEST_FILE.test(file) && unit.text.trim().split(/\s+/).length > MAX_SHORT_WORDS;
+}
+
+/**
+ * The number of Dutch units of one file that count, or 0 when it is missing.
  * @param {{ ref: string, file: string, keywords: readonly string[], readBlob: ReadBlob }} source
  */
 function countFile({ ref, file, keywords, readBlob }) {
   const text = readable(file) ? readBlob(ref, file) : '';
   if (text === null) return 0;
-  return extractUnits(file, text).filter((unit) => isDutch(unit.text, keywords)).length;
+  return extractUnits(file, text).filter((unit) => counted(file, unit) && isDutch(unit.text, keywords)).length;
 }
 
 /** @param {string} root @param {string} ref */

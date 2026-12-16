@@ -35,7 +35,7 @@ path, so the owner merges every part):
 | deel A | `APP_LANGUAGE`, the core sets and `UiLanguageProvider`, language-aware `format`, `<html lang>`, key-equality tests |
 | deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:164`, `:169`, `:188`) into the sets; `pnpm new:resource` writes both sets; the design-system catalogue in English |
 | deel C | mail texts (core and app) as language sets, `runServer({ language })`, `lang` in the mail layout |
-| deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files |
+| deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16) |
 
 Until deel D merges, the template keeps `APP_LANGUAGE = 'nl'`, so every screen, test and e2e run stays as it is while
 deel A to C restructure (P1: expand before the switch).
