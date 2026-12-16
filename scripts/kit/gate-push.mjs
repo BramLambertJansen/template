@@ -5,7 +5,7 @@
 // Without a base, or when the branch changes a file that steers every check (configuration, the lint rules, the test
 // setup, `.claude/`, the workflows), it runs the whole gate:fast instead.
 // Known limit (owner decision 16 December 2026, ADR 0118): `vitest --changed` follows the import graph only. A test that
-// reads a doc or skill by path, a deleted or renamed path, and a type-aware lint error in an unchanged importer show up
+// reads a doc by path, a deleted or renamed path, and a type-aware lint error in an unchanged importer show up
 // only in CI, which runs the whole gate:fast.
 import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
@@ -148,9 +148,11 @@ if (import.meta.main) {
     );
     const run = (/** @type {string} */ script) => draai(script, commando(script, keuze, basis));
     // Like gate:fast (lesson #1000): with little memory, lint and the tests run one after the other.
+    const beperkt = weinigGeheugen();
+    if (beperkt) console.info('gate:push: little memory or high CPU load; lint and tests run one after the other');
     process.exitCode = await gateFast(
       { scripts: snelleGates(), naam: 'gate:push' },
-      weinigGeheugen() ? begrensZwareBanen(run) : run,
+      beperkt ? begrensZwareBanen(run) : run,
     );
   }
 }

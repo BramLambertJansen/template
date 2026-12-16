@@ -22,15 +22,15 @@ local run duplicated CI and slowed every round of the workflow.
    `.claude/`, the workflows, the gate scripts), when more than 500 files changed, or when no base is readable.
 3. **CI is the boundary.** CI runs the whole `gate:fast` on every PR; a green pre-push is fast feedback, not evidence.
    Evidence stays the CI result on the head SHA (`pnpm pr:verify`).
-4. **Known limit, accepted.** A test that reads a doc or skill by path, a deleted or renamed path, and a type-aware
-   lint error in an unchanged importer are caught only in CI. Docs and skills stay out of the fallback list, so a
-   docs change keeps a fast push.
+4. **Known limit, accepted.** A test that reads a doc by path, a deleted or renamed path, and a type-aware lint error
+   in an unchanged importer are caught only in CI. Docs stay out of the fallback list, so a docs change keeps a fast
+   push; skills, agents and settings under `.claude/` fall back to the whole `gate:fast`.
 
 ## Alternatives
 
 - Keep the whole `gate:fast` in pre-push: safe, but seven minutes per push, twice per round with CI.
 - Switch pre-push off for the refactor: equal to `--no-verify`, which stays forbidden.
-- Put docs and skills in the fallback list: closes the gap, but almost every factory PR is slow again.
+- Put docs in the fallback list too: closes the gap, but almost every factory PR is slow again.
 
 ## Consequences
 
