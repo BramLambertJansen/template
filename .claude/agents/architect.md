@@ -3,6 +3,7 @@ name: architect
 description: "Designs specs and decisions: in an app every spec, in the template at the request of the owner or the main session; for risk work the main session proposes the architect to the owner (framework §8, ADR 0090). No new spec or ADR for limited fixes; the owner merge still applies (ADR 0046/0058)."
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: opus
+effort: high
 maxTurns: 40
 disallowedTools: mcp__*
 ---
