@@ -33,6 +33,7 @@
     "typecheck": "tsc -b",
     "ratchet": "node scripts/kit/ratchet.mjs",
     "meting": "node scripts/kit/meting.mjs",
+    "meting:tokens": "node scripts/kit/meting-tokens.mjs",
     "leespad": "node scripts/kit/leespad.mjs",
     "ratchet:update": "node scripts/kit/ratchet.mjs --update",
     "check:catalogus": "node scripts/kit/catalogus.mjs",
