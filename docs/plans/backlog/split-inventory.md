@@ -46,7 +46,7 @@ Product tests and configs into factory code:
 |---|---|---|
 | `vitest.config.ts:3-4`, `playwright.config.ts:3` | `scripts/kit/geheugen.mjs`, `catalogus-index.ts` | House: move with the configs |
 | `test/setup/vermogen.ts:2` | `scripts/kit/kooi.mjs` (global setup) | House: move `kooi` |
-| `test/support/env-pairs.ts:1`, `env-pairs.test.ts:2` | `rails/hooks/lib/bilingual.mjs` | Inline the few pairs or finish English first |
+| ~~`test/support/env-pairs.ts:1`, `env-pairs.test.ts:2`~~ | ~~`rails/hooks/lib/bilingual.mjs`~~ | Resolved: fixed pairs in the helper; `test/scripts/env-pairs-table.test.ts` keeps them equal to the table |
 | `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: move |
 | `test/integrations/script.int.test.ts:8,142` | `scripts/integration-switch.mjs` | House: move |
 | `test/auth/roles.int.test.ts:81,110,131,148` | `seed.mjs`, `admin-create.mjs` | House: move |
@@ -94,5 +94,6 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S1 | Ecosystem in the starter | The new lean one (thin guard hook, app skills, builder and reviewer, short `CLAUDE.md`). Today's role gate, werkstraat and ratchet stay in the kit |
 | S2 | "Built" status from AC coverage | Left out of the starter for now; `ac-dekking` and `adr-numbers` stay in the kit. Back in if apps miss it |
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
+| S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest of step 4; the physical move waits for the split |
 
 Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
