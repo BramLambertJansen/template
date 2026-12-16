@@ -149,6 +149,15 @@ refactor itself runs under today's rules until step 2 lands. Codex Pro may take 
   form (remove, check, skill, routing, text); a skill change ships only with an eval gain.
 - **Evals:** a deterministic trigger test per skill in CI (at least 3 should-load and 2 should-not prompts, zero
   tokens); with-skill versus baseline runs (`skill-creator`) only when a skill changes.
+- **Guards on the learning loop** (borrowed from research on self-evolving skills; none adopted as a dependency):
+  1. A held-out set of real past tasks, used only to test a skill change, never to write one (EvoSkill).
+  2. A separate verifier session per skill change, before the owner sees it (CoEvoSkills).
+  3. CI as an opaque oracle: the loop sees pass or fail, not the test text, so a skill cannot learn the test
+     (CoEvoSkills).
+  4. A minimum eval score before a candidate reaches the owner; below it, the candidate is dropped (SkillClaw
+     `validated` mode).
+  5. A lockfile for every skill taken in from outside: content hash plus pinned commit (`vercel-labs/skills`).
+  6. Batch per release, not per run, to keep cost low. No self-modification without the owner.
 
 ### Step 3: clean up and draw the boundary (about 5 days)
 
@@ -262,7 +271,10 @@ approved list there too.
 | Later | `plugin-dev` (Anthropic) | Anthropic | Step 4: the ecosystem as a plugin |
 | Available, off | `code-review` (Anthropic), `egm-review`, `egm-bootstrap` (one-off in step 3), `/ponytail band` | Mixed | Switched on with a reason |
 | Reference | Supabase `postgres-best-practices`, `anthropics/skills` | Technical | Sources for the `migration` recipe and skill format |
-| Not | `using-superpowers`, Ponytail always-on modes, BMAD install, claude-mem and other memory plugins, codebase-memory-mcp, ECC, ruflo, OmniRoute, `ralph-loop` as installed, GitHub MCP, unpinned launchers (playwright `@latest`, serena HEAD) | — | Section 7 and `claude-code-plugins-sweep.md` |
+| Later, measured pilot | `graphify` (Graphify Labs, pinned, `GRAPHIFY_BACKEND=none`, no hooks) | Technical | Compare tokens with and without a graph report; vendor-only evidence so far |
+| Later, design track | `impeccable` (Paul Bakaus): its deterministic anti-pattern detector | Design | When the design track opens (O21); telemetry off |
+| Idea only | `find-skills` (lockfile with hash and pinned commit), `caveman` (trim tool output; terse voice saves ~3% against "be concise"), EvoSkill, CoEvoSkills, SkillClaw (learning-loop guards above) | — | No install: open registry without vetting; SessionStart injection and telemetry; benchmarks we lack; unreviewed self-publishing by default |
+| Not | `using-superpowers`, Ponytail always-on modes, BMAD install, claude-mem and other memory plugins, codebase-memory-mcp, ECC, ruflo, OmniRoute, `ralph-loop` as installed, GitHub MCP, unpinned launchers (playwright `@latest`, serena HEAD), AutoSkill (chat-preference mining via a proxy), PenguinHarness (a competing agent runtime) | — | Section 7 and `claude-code-plugins-sweep.md` |
 
 ### 6.3 Own werkstraat skills (shipped as the ecosystem)
 
