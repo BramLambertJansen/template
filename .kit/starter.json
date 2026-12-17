@@ -25,7 +25,12 @@
     "test/setup/skip-reporter.ts",
     "test/setup/tmp-root.ts",
     "test/setup/vermogen.ts",
-    "test/support/env-pairs.ts"
+    "test/support/env-pairs.ts",
+    "scripts/kit/betterleaks.toml",
+    "scripts/kit/commit-msg.mjs",
+    "scripts/kit/main-achterstand.mjs",
+    "test/scripts/commit-msg.test.ts",
+    "test/scripts/main-achterstand.test.ts"
   ],
   "exceptions": [
     {
