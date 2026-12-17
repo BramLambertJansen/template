@@ -5,12 +5,15 @@ the starter gets a new lean ecosystem; the role gate, werkstraat and ratchet sta
 `docs/plans/backlog/framework-refactor-review.md` §5 (cheap builders, about 2 KB always-loaded text, detail in skills)
 set the budgets below. `starter/` is a staging folder; nothing in the template reads it.
 
-Principle: the starter guards what an app cannot undo (secrets, history, schema, hooks) and leaves the rest to CI,
-review and the owner merge. No roles in the hook, no path table, no Dutch/English word table, no `feiten.mjs`.
+Principle: the app gets the full agent street (architect, developer, reviewer, tester; docs optional) and all three
+routes of framework §8, but the routes are guarded by agent prompts, the reviewer, CI and the merge rule, not by
+today's role gate. The hook guards what an app cannot undo (secrets, history, schema, hooks) plus one role check (the
+tester writes only tests). No path table, no Dutch/English word table, no `feiten.mjs`.
 
-## 1. Thin guard hook (`starter/hooks/guard.mjs`, ~150 lines)
+## 1. Thin guard hook (`starter/hooks/guard.mjs`, ~180 lines)
 
-One PreToolUse hook for Bash, Edit, Write, MultiEdit and NotebookEdit. Same for every agent (no role logic). Tokenizes a
+One PreToolUse hook for Bash, Edit, Write, MultiEdit and NotebookEdit. The refusals below hold for every agent; the only
+role logic is the tester check after the table. Tokenizes a
 Bash command with a small splitter (`;`, `&&`, `||`, `|`, env prefixes); anything it cannot parse (`eval`, `$(…)` as
 command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as `rails/hooks/rolhek.mjs:25-32`.
 
@@ -26,7 +29,15 @@ command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as
 | Setting `CI=` locally | `forbidden` `:1933-1934` |
 | `git alias` with `!` | `gitForbidden` `:2279-2280` |
 
-Stays in the kit: role split (main session vs subagent, reviewer read list from `REVIEWER_COMMANDS` `:1438`), gate
+**Tester check (~30 lines).** Role from the payload's `agent_type` (as `roleOf` `:394-397`, which reads it at `:120`).
+For `tester` only: Edit, Write, MultiEdit and NotebookEdit outside the test paths are refused, and so are Bash write
+forms with a target outside them (`>`/`>>` redirects, `tee`, `sed -i`, `cp`/`mv` destination). Test paths are a
+hard-coded list equal to today's `testpaden` (`.claude/gates.json:95`: `**/*.test.*`, `**/*.spec.*`, `e2e/**`,
+`db/tests/**`, `test/**`). Based on `decideByRole` `:729-731` (write rights per role), reduced to this one role. The
+reviewer is read-only through its `tools` list, not through the hook; architect, developer and docs have no hook
+limits beyond the table.
+
+Stays in the kit: the rest of the role split (main session vs subagent, reviewer read list from `REVIEWER_COMMANDS` `:1438`, write rights of other roles), gate
 paths and owner paths (`padtabel.mjs`), spec status transitions (`:536-660`), existing-test protection (`:697-720`),
 the full trusted-base logic beyond the subset above, MCP write routes, network-form drift, glob-to-`gh` heuristics, `pnpm format` whole-repo ask,
 `new:resource` role check, werkstraat and SubagentStop feedback. Rationale: they protect the factory's process, not an
@@ -40,43 +51,58 @@ The starter ships `.claude/settings.json` with the hook registration, the `.env`
 block (`settings.json:5-29`, `:162-166`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
 `CLAUDE.md` keeps one line on that.
 
-Tests: one table-driven `guard.test.mjs` (~40 cases, allowed and refused), no corpus.
+Tests: one table-driven `guard.test.mjs` (~50 cases, allowed and refused, including tester writes in and outside test
+paths), no corpus.
 
 ## 2. App skills
 
 All five keep their golden-path steps and lose: `allowed-tools: Bash(node scripts/kit/feiten.mjs *)` and the
 `!feiten.mjs` injections (replace with "read `src/shared/permissions.ts`, `src/shared/errors.ts`, `db/schema.snapshot.sql`"),
-R-ids and ADR numbers (inline the one-line rule instead), `pnpm ratchet` mentions, template-vs-app branches, role
-names other than builder and reviewer, `docs/template/**` links.
+R-ids and ADR numbers (inline the one-line rule instead), `pnpm ratchet` mentions, template-vs-app branches,
+`docs/template/**` links. Role names stay (architect, developer, reviewer, tester), with the app route only.
 
 | Skill | Keeps | Loses additionally |
 |---|---|---|
 | `migratie` | RLS forced, grants, policies with `(select app.current_user_id())`, pgTAP per policy, `app.retention`, `security definer` rules, `pnpm db:generate`, proof (`check:secdef`, `check:migrations`, `test:db`) | `--van-pr` cloud route (kit tooling); decision-PR wording |
-| `nieuw-route` | contract, `defineRoute`, permission with test per forbidden role, error code, int tests first | owner-path lookup via `feiten.mjs pad`, tester role |
+| `nieuw-route` | contract, `defineRoute`, permission with test per forbidden role, error code, int tests first (tester for a new or widened permission) | owner-path lookup via `feiten.mjs pad` |
 | `nieuw-scherm` | kit components only, queries in `queries.ts`, `can()` guard, ErrorBoundary, e2e with axe | `check:catalogus` stays only if the catalogue ships (S4 manifest says yes) |
 | `nieuwe-koppeling` | classification, stop conditions, six fields per call, app ADR, safety | about half its 101 lines: factory cross-references, ADR 0077 history |
-| `spec` | `docs/specs/_template.md`, AC must be able to fail, `Test:` per AC, reuse check, spec review by reviewer | ac-toets/ratchet enforcement text (S2: no "built" status), architect role |
+| `spec` | `docs/specs/_template.md`, written by the architect, AC must be able to fail, `Test:` per AC, reuse check, spec review by reviewer, risk marking | ac-toets/ratchet enforcement text (S2: no "built" status), template branch (main session writes) |
 
 Budget: each skill ≤ 40 lines except `nieuwe-koppeling` ≤ 60. Rarely used skills (`nieuwe-koppeling`) get
 `disable-model-invocation: true` (lever 10).
 
-## 3. Agents: builder and reviewer
+## 3. Agents and routes
 
-- **builder** (`model: sonnet`, `effort: medium`, no `Agent`, no MCP): tests first per AC, build against the spec, run
-  targeted checks (`vitest run <path>`, `typecheck`, `test:db` when DB), report scope growth, never review itself.
-  Drops: route choice light/full, tester hand-off, `feiten.mjs`, SubagentStop wording.
-- **reviewer** (`model: opus`, `effort: high`, tools Read, Grep, Glob, read-only Bash): spec review before building,
-  code review after; checks layers, RLS and policy tests, permission tests, error output, DoD list; budget 25 calls,
-  findings as blocking / non-blocking. Drops: reviewer read-list enforcement prose, R-ROLE ids, framework §8 references.
+Routes (framework §8, app variant), chosen by the main session and stated in the PR:
 
-Each prompt ≤ 30 lines; `omitClaudeMd` where the prompt already carries the rules it needs (lever 1).
+- **Light** (limited fix within existing behaviour): developer writes a failing test, fixes, reviewer reviews.
+- **Full** (new feature, page, route, permission, migration): architect writes the spec, reviewer reviews the spec,
+  developer builds with tests first, reviewer reviews the code.
+- **Risk** (auth, permissions, RLS, money, integrations): as full, but the tester writes the tests before the developer
+  builds, and the owner approves the PR (the merge script refuses it, decision 5).
 
-## 4. Short `CLAUDE.md` for apps (≤ 60 lines, about 2 KB)
+Guarding: each agent prompt states its step and hand-off; the reviewer checks the route was followed (spec present, tests
+before code, tester commits first for risk work); CI and the merge rule do the rest. Only the tester boundary is in
+the hook (section 1).
+
+| Agent | Model, tools | Prompt keeps | Prompt drops |
+|---|---|---|---|
+| architect | opus, high; Read, Grep, Glob, Bash, Write, Edit | writes specs (skill `spec`) and app ADRs; reuse first; marks risk work | template branch, `feiten.mjs`, ADR 0090 history |
+| developer | sonnet, medium; no `Agent`, no MCP | tests first per AC (outside risk work), build against spec and tester's tests, targeted checks (`vitest run <path>`, `typecheck`, `test:db`), report scope growth | `feiten.mjs`, SubagentStop wording, existing-test refusal text |
+| reviewer | opus, high; Read, Grep, Glob, read-only Bash | spec review and code review, route check, layers, RLS and policy tests, permission tests, error output, DoD list, flags changed or deleted tests (decision 2); budget 25 calls; blocking / non-blocking | reviewer read-list enforcement prose, R-ROLE ids |
+| tester | sonnet, medium; no `Agent`, no MCP | risk work only: failing tests per AC before the build, only in test paths | template lesson references, `feiten.mjs` |
+| docs (optional) | sonnet, low | larger docs restructuring on request | template doc paths |
+
+Budget: each prompt ≤ 30 lines (architect ≤ 40); `omitClaudeMd` where the prompt carries the rules it needs (lever 1).
+
+## 4. Short `CLAUDE.md` for apps (≤ 80 lines, about 3 KB)
 
 Outline: what the app is (pointer to `docs/app.md`) · stack in 4 lines · hard rules in one list (layers, `defineRoute`,
-RLS, no `as`/`any`, cents, no raw HTML controls, tests next to code) · route: spec → reviewer → builder → reviewer →
-PR, owner merges · stop-and-ask triggers · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). No
-`AGENTS.md` split unless the owner wants Codex support (question 3).
+RLS, no `as`/`any`, cents, no raw HTML controls, tests next to code) · the three routes in 6 lines with the agent per
+step (detail in the agent prompts) · merge rule (decision 5) · stop-and-ask triggers · destructive commands in the
+cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Split into `AGENTS.md` plus a thin
+`CLAUDE.md` is open (question 3).
 
 ## 5. Lean gate
 
@@ -97,13 +123,15 @@ PR, owner merges · stop-and-ask triggers · where detail lives (skills, `docs/g
 
 1. Guard hook location: a copy in the app (`.claude/hooks/guard.mjs`), versioned there; no runtime fetch from the kit.
    Updates arrive through a kit release and a PR in the app.
-2. Existing tests: agents may edit them; the hook does not refuse (no roles). The reviewer flags every changed or
-   deleted test.
+2. Existing tests: agents may edit them; the hook does not refuse. The reviewer flags every changed or deleted test.
 5. Merging in an app: the main session merges a PR without a migration or permission change, through a small starter
    merge script that the hook allows (it still refuses `gh pr merge` and merges via `gh api`); every other PR goes to
    the owner.
 6. GitHub ruleset: part of the starter setup, as a script or doc shipped with the starter (no push to `main`, required
    checks, owner review for PRs the merge script refuses).
+
+7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
+   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds only the tester check.
 
 ## 7. Open questions for the owner
 
