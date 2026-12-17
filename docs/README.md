@@ -25,6 +25,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Review a PR | [Definition of Done](dod.md) |
 | Run checks and collect CI results | [Agent workflow with evidence](operations/agent-doorloop.md#development-and-runner-checks) |
 | Know how the tests run in parallel | [Test execution](operations/testuitvoering.md) |
+| Measure tokens per role or run the baseline task | [Token baseline](operations/token-baseline.md) |
 | Know what is still missing | [Roadmap](roadmap.md) |
 | Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
 | Know what a template update changes | [Template changes](template-changelog.md) |
