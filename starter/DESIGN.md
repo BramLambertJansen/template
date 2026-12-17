@@ -127,9 +127,8 @@ Routes (framework §8, app variant), chosen by the main session and stated in th
 - **Full** (new feature, page, route, permission, migration): architect writes the spec, reviewer reviews the spec,
   developer builds with tests first, reviewer reviews the code.
 - **Risk** (auth, permissions, RLS, money, integrations): as full, but the tester writes the tests before the developer
-  builds, and the owner approves the PR. The merge script enforces this only for migration and permission changes
-  (decision 5, CODEOWNERS in decision 6); for other risk PRs (auth, money, integrations) the reviewer and the PR route
-  say so and the main session does not merge them.
+  builds, and the owner approves the PR. GitHub enforces this through `CODEOWNERS` on the risk paths (decision 6,
+  extended by decision 9); the merge script refuses migration and permission changes (decision 5).
 
 Guarding: each agent prompt states its step and hand-off; the reviewer checks the route was followed (spec present, tests
 before code, tester commits first for risk work); CI and the merge rule do the rest. Only the tester and reviewer boundaries are in
@@ -182,9 +181,14 @@ cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Spl
    `src/shared/permissions.ts`, the merge script, `.claude/**` (guard hook, settings, agents) and `.github/**`. That
    makes the owner boundary a GitHub rule: the main session cannot complete such a PR even with an edited script,
    while PRs outside those paths need no review.
+9. Risk paths in `CODEOWNERS` (extends decision 6): the owner's review is also required on auth, money and
+   integration paths: `src/core/api/auth/**`, `src/core/api/integrations/**`, `src/core/api/http/partner-route.ts`,
+   `src/api/integrations/**`, and the money paths the app ADR names (code that handles `Cents`, payments, invoices;
+   `app:init` asks for them). The merge script refuses the same path list, so it and the ruleset agree.
 
 7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
-   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds the tester check (extended by decision 8 with the reviewer check).
+   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds the tester check (extended by
+   decision 8 with the reviewer check).
 
 8. Refusal table (section 1b): approved with #20 (reviewer Bash read-only) moved to KEEP: 20 KEEP, 11 KIT; full
    variant. Building waits for the owner's go-ahead.
