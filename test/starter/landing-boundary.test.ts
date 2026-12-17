@@ -102,6 +102,11 @@ describe('owner paths', () => {
     '.github/workflows/ci.yml',
     '.claude/settings.json',
     'package.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+    '.npmrc',
+    'mise.toml',
+    'scripts/github-ruleset.mjs',
   ])('%s is an owner path', (file) => {
     expect(ownerFiles([file], { codeowners: CODEOWNERS })).toEqual([file]);
   });
@@ -243,6 +248,50 @@ describe('fail-closed branches', () => {
     expect(CODEOWNERS).toMatch(/^\/package\.json\s+@OWNER$/m);
   });
 
+  test('the install files and the whole .github folder are in the floor and in CODEOWNERS', () => {
+    for (const entry of ['/pnpm-lock.yaml', '/pnpm-workspace.yaml', '/.npmrc', '/mise.toml', '/.github/']) {
+      expect(FLOOR).toContain(entry);
+      expect(CODEOWNERS).toContain(`${entry} `);
+    }
+    expect(FLOOR).toContain('/scripts/github-ruleset.mjs');
+    const lockOnly = ['pnpm-lock.yaml', 'mise.toml', '.github/workflows/ci.yml'];
+    expect(ownerFiles(lockOnly, { codeowners: '# none\n' })).toEqual(lockOnly);
+  });
+
+  test('a branches/main or PR read that fails gives a reason, not an exception', () => {
+    const boom = () => {
+      throw new Error('HTTP 500');
+    };
+    expect(of({ 'repos/acme/app/branches/main': boom })).toEqual(['GitHub cannot be read: the tip of main or the PR']);
+    expect(of({ '/pulls/7?': boom, 'repos/acme/app/pulls/7': boom })).toEqual([
+      'GitHub cannot be read: the tip of main or the PR',
+    ]);
+  });
+
+  test('rules/branches/main unreadable or not a list is refused', () => {
+    const empty = 'the required checks of the ruleset on main are empty or unreadable';
+    expect(of({ '/rules/branches/main': () => ({}) })).toEqual([empty]);
+    expect(
+      of({
+        '/rules/branches/main': () => {
+          throw new Error('HTTP 404');
+        },
+      }),
+    ).toEqual([empty]);
+  });
+
+  test('an earlier green run followed by a later red run of the same check is refused', () => {
+    const run = (id: number, conclusion: string) => ({
+      name: 'lint',
+      id,
+      app: { id: 15368 },
+      status: 'completed',
+      conclusion,
+    });
+    expect(checkReasons([run(1, 'success'), run(2, 'failure')], { names: ['lint'] })[0]).toContain('lint');
+    expect(checkReasons([run(2, 'failure'), run(1, 'success')], { names: ['lint'] })[0]).toContain('lint');
+  });
+
   test('the tip of main unreadable', () => {
     expect(of({ 'repos/acme/app/branches/main': () => ({}) })).toEqual(['the tip of main cannot be read']);
   });
@@ -378,6 +427,26 @@ describe('ruleset', () => {
     expect(problems((r) => (r['rules'] = RULESET.rules.filter((rule) => rule['type'] !== 'pull_request')))).toContain(
       'rule pull_request is missing',
     );
+  });
+
+  test('a check from a foreign source, a missing deletion or non_fast_forward rule is refused', () => {
+    const copy: Record<string, unknown> = structuredClone(RULESET);
+    const rules = RULESET.rules;
+    const foreign = structuredClone(RULESET);
+    const checks = foreign.rules.flatMap((rule): unknown[] => {
+      const list = rule.parameters?.['required_status_checks'];
+      const found: unknown[] = Array.isArray(list) ? list : [];
+      return found;
+    });
+    for (const check of checks)
+      if (typeof check === 'object' && check !== null) Object.assign(check, { integration_id: 1 });
+    expect(rulesetProblems(foreign)).toEqual(['every check needs integration_id 15368 (GitHub Actions)']);
+    expect(rulesetProblems({ ...copy, rules: rules.filter((r) => r['type'] !== 'deletion') })).toEqual([
+      'rule deletion is missing',
+    ]);
+    expect(rulesetProblems({ ...copy, rules: rules.filter((r) => r['type'] !== 'non_fast_forward') })).toEqual([
+      'rule non_fast_forward is missing',
+    ]);
   });
 
   test('the ruleset lookup is paginated', () => {

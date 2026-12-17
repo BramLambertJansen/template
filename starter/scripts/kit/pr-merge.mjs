@@ -19,9 +19,13 @@ export const FLOOR = [
   '/db/migrations/',
   '/src/shared/permissions.ts',
   '/package.json',
+  '/pnpm-lock.yaml',
+  '/pnpm-workspace.yaml',
+  '/.npmrc',
+  '/mise.toml',
   '/scripts/kit/pr-merge.mjs',
-  '/.github/CODEOWNERS',
-  '/.github/ruleset.json',
+  '/scripts/github-ruleset.mjs',
+  '/.github/',
   '/.claude/',
 ];
 
@@ -189,7 +193,16 @@ export function pathReasons(api, { repo, prNumber, mainSha }) {
  */
 export function judgeMerge(api, { repo, prNumber, head }) {
   if (!SHA.test(head)) return { reasons: ['no valid local HEAD'] };
-  const mainSha = text(at(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+  /** @type {string} */
+  let mainSha;
+  /** @type {unknown} */
+  let pull;
+  try {
+    mainSha = text(at(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+    pull = api(`repos/${repo}/pulls/${String(prNumber)}`);
+  } catch {
+    return { reasons: ['GitHub cannot be read: the tip of main or the PR'] };
+  }
   if (!SHA.test(mainSha)) return { reasons: ['the tip of main cannot be read'] };
   /** @type {string[]} */
   let names;
@@ -206,7 +219,7 @@ export function judgeMerge(api, { repo, prNumber, head }) {
     return { reasons: ['the check runs on the head cannot be read'] };
   }
   const reasons = [
-    ...prReasons(api(`repos/${repo}/pulls/${String(prNumber)}`), { repo, head }),
+    ...prReasons(pull, { repo, head }),
     ...pathReasons(api, { repo, prNumber, mainSha }),
     ...checkReasons(runs, { names }),
   ];
