@@ -1,7 +1,7 @@
 # Token baseline
 
 Refactor rollout step 3 (`docs/plans/backlog/framework-refactor.md` §6, §9 R1/R21, §10). This page holds the fixed
-baseline task, how it is measured, and today's numbers. `pnpm check:budget` and the canary (D5, a mini-app in a clean
+baseline task, how it is measured, and today's numbers. The budget check (its own PR) and the canary (D5, a mini-app in a clean
 copy) are separate parts of step 3. It sets no targets: D3 is decided after R1.
 
 ## What can be measured where (R21)
