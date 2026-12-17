@@ -3,7 +3,7 @@
 # Only the paths below need the owner: the ruleset requires review from code owners, and there is deliberately no
 # catch-all `*` line, so every other PR needs no review and the main session lands it with `pnpm pr:merge`.
 # The merge script reads this file on main and refuses a PR that touches any of these paths, plus a fixed floor
-# of its own (migrations, permissions, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, mise.toml, both scripts, .github/, .claude/). Keep both lists in step.
+# of its own (migrations, permissions, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, mise.toml, both scripts, .github/, .claude/). Every floor entry must also be a line here.
 
 # Database: migrations and the RLS boundary.
 /db/migrations/                        @OWNER

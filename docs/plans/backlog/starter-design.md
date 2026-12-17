@@ -184,7 +184,7 @@ skills, sandbox) in ≤ 30 lines, as today.
 6. GitHub ruleset: part of the starter setup, as a script or doc shipped with the starter: no push to `main`, required
    checks, and "require review from code owners" with a `CODEOWNERS` file naming the owner for `db/migrations/**`,
    `src/shared/permissions.ts`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`, the merge
-   script, `.claude/**` (guard hook, settings, agents) and `.github/**`. That
+   script, `scripts/github-ruleset.mjs`, `.claude/**` (guard hook, settings, agents) and `.github/**`. That
    makes the owner boundary a GitHub rule: the main session cannot complete such a PR even with an edited script,
    while PRs outside those paths need no review.
 7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
@@ -196,7 +196,7 @@ skills, sandbox) in ≤ 30 lines, as today.
    integration paths: `src/core/api/auth/**`, `src/core/api/integrations/**`, `src/core/api/http/partner-route.ts`,
    `src/api/integrations/**`, and the money paths the app ADR names (code that handles `Cents`, payments, invoices;
    `app:init` asks for them), plus `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc` and `mise.toml`
-   (what gets installed). The merge script refuses the same path list, so it and the ruleset agree.
+   (what gets installed), and `scripts/github-ruleset.mjs`. The merge script refuses the same path list, so it and the ruleset agree.
 10. Agent identity: the agent works under a machine user (a second GitHub account, not a GitHub App) with a fine-grained
     PAT scoped to the repo only, without the Workflows permission; the owner is the sole code owner and approves
     owner-path PRs (GitHub does not count an author's own approval). Setup detail:

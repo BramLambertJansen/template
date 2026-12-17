@@ -31,7 +31,9 @@ owner path could never be approved and never land. The app records this choice i
    runs as GitHub Actions (app 15368) and read Actions secrets.
 4. Log the agent's `gh` in with that token. The agent's environment holds no owner credentials (no owner credential
    helper, no owner SSH key).
-5. Keep deploy secrets in environments limited to `main`, with the owner as required reviewer.
+5. Keep deploy secrets in environments limited to `main`, with the owner as required reviewer. The repository itself
+   holds no repository-level Actions secrets (only environment secrets limited to `main`), and workflows that run PR
+   code keep a read-only `GITHUB_TOKEN` (no `checks: write`).
 6. The owner stays the sole code owner and approves owner-path PRs; the ruleset (code owner review, no bypass) is unchanged.
 
 Remaining risk: the agent can still push any branch and change non-workflow files, so a PR outside the owner paths is

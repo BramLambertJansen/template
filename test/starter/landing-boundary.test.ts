@@ -258,6 +258,16 @@ describe('fail-closed branches', () => {
     expect(ownerFiles(lockOnly, { codeowners: '# none\n' })).toEqual(lockOnly);
   });
 
+  test.each(FLOOR)('floor entry %s is a CODEOWNERS line with an owner', (entry) => {
+    const escaped = entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    expect(CODEOWNERS).toMatch(new RegExp(`^${escaped}\\s+@\\S+$`, 'm'));
+  });
+
+  test.each(FLOOR)('a path under floor entry %s is an owner file without CODEOWNERS lines', (entry) => {
+    const sample = entry.endsWith('/') ? `${entry.slice(1)}nested/file.ts` : entry.slice(1);
+    expect(ownerFiles([sample], { codeowners: '# none\n' })).toEqual([sample]);
+  });
+
   test('a branches/main or PR read that fails gives a reason, not an exception', () => {
     const boom = () => {
       throw new Error('HTTP 500');
@@ -447,6 +457,16 @@ describe('ruleset', () => {
     expect(rulesetProblems({ ...copy, rules: rules.filter((r) => r['type'] !== 'non_fast_forward') })).toEqual([
       'rule non_fast_forward is missing',
     ]);
+  });
+
+  test('a ruleset without the required_status_checks rule or with an empty list is refused', () => {
+    const without = structuredClone(RULESET);
+    without.rules = without.rules.filter((rule) => rule['type'] !== 'required_status_checks');
+    expect(rulesetProblems(without)).toEqual(['required_status_checks is empty']);
+    const emptied = structuredClone(RULESET);
+    for (const rule of emptied.rules)
+      if (rule['type'] === 'required_status_checks' && rule.parameters) rule.parameters['required_status_checks'] = [];
+    expect(rulesetProblems(emptied)).toEqual(['required_status_checks is empty']);
   });
 
   test('the ruleset lookup is paginated', () => {
