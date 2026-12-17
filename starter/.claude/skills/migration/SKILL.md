@@ -15,4 +15,4 @@ First: a spec with `status: approved` and a spec review without open blocking fi
 6. `pnpm db:generate` writes `db/schema.snapshot.sql` and `src/api/db/schema.ts`; never edit them by hand. A new id column goes in `db/ids.json`.
 7. Proof: `pnpm check:secdef`, `pnpm check:migrations`, `pnpm test:db`, `pnpm check:snapshot`.
 
-A migration is risk work when it touches auth, permissions, RLS or money: tester first, owner approves the PR.
+A migration is risk work when it touches auth, permissions, RLS or money: tester first, the owner reviews and lands it in the GitHub UI.

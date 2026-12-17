@@ -1,6 +1,6 @@
 # Landing boundary (app setup)
 
-Who may land what in an app, and how GitHub enforces it (starter design section 6, decisions 5, 6 and 9).
+Who may land what in an app, and what actually enforces it (starter design section 6, decisions 5, 6, 9 and 10).
 
 - **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`, auth,
   integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`,
@@ -17,48 +17,53 @@ Who may land what in an app, and how GitHub enforces it (starter design section 
 | `scripts/github-ruleset.mjs` | `scripts/github-ruleset.mjs` |
 | `scripts/kit/pr-merge.mjs` | `scripts/kit/pr-merge.mjs`, plus package script `"pr:merge": "node scripts/kit/pr-merge.mjs"` |
 
-## Agent identity (machine user)
+## Agent identity
 
-Setup requires a separate GitHub account for the agent, a machine user. The agent must not work under the owner's
-account: GitHub does not count an author's own approval, so with the owner as author and sole code owner, a PR on an
-owner path could never be approved and never land. The app records this choice in an ADR.
+Decision (owner, 17 December 2026): apps use no separate machine user. The agent works under the builder's (owner's)
+own GitHub account, so the owner has no second account or token to manage.
 
-1. Create a second GitHub account for the agent (a machine user, not a GitHub App).
-2. Invite it as a collaborator on the repo with write access (not admin).
-3. Give the agent a fine-grained personal access token of that account, scoped to this repository only, with
-   Contents and Pull requests read/write and Checks read, and no Workflows permission. Without it GitHub refuses a
-   push that creates or changes `.github/workflows/*`; otherwise a workflow on a branch could post fake green check
-   runs as GitHub Actions (app 15368) and read Actions secrets.
-4. Log the agent's `gh` in with that token. The agent's environment holds no owner credentials (no owner credential
-   helper, no owner SSH key).
-5. Keep deploy secrets in environments limited to `main`, with the owner as required reviewer. The repository itself
-   holds no repository-level Actions secrets (only environment secrets limited to `main`), and workflows that run PR
-   code keep a read-only `GITHUB_TOKEN` (no `checks: write`).
-6. The owner stays the sole code owner and approves owner-path PRs; the ruleset (code owner review, no bypass) is unchanged.
+GitHub does not count a PR author's own approval. With the agent acting as the owner, a ruleset that requires code owner
+review would block every owner-path PR forever, and `bypass_actors` stays empty. So the ruleset does not require code
+owner review.
 
-Remaining risk: the agent can still push any branch and change non-workflow files, so a PR outside the owner paths is
-only as safe as CI and review of its code; and a leaked agent token can do everything the scope allows (open PRs,
-push branches, read checks). It cannot approve for the owner, change workflows, or change the ruleset.
+GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
+
+- `pnpm pr:merge` refuses a PR that touches a path in `.github/CODEOWNERS` or its fixed floor (see "The merge script").
+- The guard hook refuses merges through `gh`, whether by the PR command or the API.
+- `CODEOWNERS` stays: it marks the owner paths for the merge script.
+- Landing an owner-path PR: the owner reviews it, then merges it in the GitHub UI (squash).
+
+Remaining risk, stated plainly:
+
+1. The agent can edit its local copy of `scripts/kit/pr-merge.mjs` (the guard does not protect it) and land an
+   owner-path PR. The script and the hook catch mistakes; they are not a boundary.
+2. The agent has the owner's admin rights. It can change or delete the ruleset, so "`bypass_actors` stays empty" holds
+   only until someone edits it. The guard hook refuses `gh api` calls to `rulesets`, but that is a mistake catcher too.
+3. The agent can push a change to `.github/workflows/*` (the fine-grained token without the Workflows permission is
+   gone), and a workflow on a branch could post fake green check runs as GitHub Actions (app 15368).
+4. Deploy secrets in environments limited to `main` with a required reviewer no longer work as a control: the
+   reviewer would be the agent's own account. Do not count on it. The repository holds no repository-level Actions
+   secrets, and workflows that run PR code keep a read-only `GITHUB_TOKEN` (no `checks: write`), but both are settings
+   the agent could change.
+5. A PR outside the owner paths is only as safe as CI and review of its code.
 
 ## Setup (owner, once)
 
 1. Fill `@OWNER` and the money paths in `.github/CODEOWNERS`; merge that through the first PR.
 2. Make the job names in `.github/workflows/` equal to the `context` names in `.github/ruleset.json`.
 3. Run `node scripts/github-ruleset.mjs <owner>/<repo>` with your own `gh` login. It refuses a ruleset with a bypass
-   actor, without code owner review, or with a check that is not from GitHub Actions; running again updates it.
+   actor or with a check that is not from GitHub Actions; running again updates it.
 4. Check on GitHub (Settings, Rules) that the ruleset `main` is active.
 5. Run `gh api repos/<owner>/<repo>/codeowners/errors` and expect an empty `errors` list; an unreplaced `@OWNER` or
    another bad line shows up here.
 
-The ruleset: no delete or force push on `main`, PR required, squash only, resolved conversations, the listed checks
-required, and `require_code_owner_review` with zero required approvals. There is no catch-all line in CODEOWNERS, so a
-PR outside the owner paths needs no review, while a PR on an owner path cannot complete without the owner, even with an
-edited script. `bypass_actors` stays empty.
+The ruleset: no delete or force push on `main`, PR required, squash only, resolved conversations and the listed checks
+required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
+identity" for why that is not a lasting guarantee. The owner boundary is not in the ruleset.
 
-Verify once after setup: open a PR that touches `db/migrations/` and confirm GitHub blocks completion until the owner
-approves (from the owner's account, not the agent's), and that a PR outside the owner paths is mergeable with green checks only. Zero required approvals combined with
-code owner review is the expected GitHub behaviour (review only where an owner path is touched); if GitHub instead
-asks every PR for review, set the count in `ruleset.json` back and report it.
+Verify once after setup: open a PR that touches `db/migrations/` and confirm that `pnpm pr:merge <number>` refuses it
+(owner path) and that you can land it yourself in the GitHub UI once the checks are green; then confirm that a PR
+outside the owner paths merges with `pnpm pr:merge` on green checks only.
 
 ## The merge script
 

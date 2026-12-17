@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # New integration
 
-Every integration follows one pattern: you classify, the classification fixes the building blocks. It is risk work (tester first, owner approves the PR). Classifying and writing the ADR and spec may start at once; building only with an app ADR in `docs/adr/` that names the partner, a spec with `status: approved` and a spec review without blocking findings. Read `src/api/integrations/index.ts` for what is registered and built.
+Every integration follows one pattern: you classify, the classification fixes the building blocks. It is risk work (tester first, the owner reviews and lands it in the GitHub UI). Classifying and writing the ADR and spec may start at once; building only with an app ADR in `docs/adr/` that names the partner, a spec with `status: approved` and a spec review without blocking findings. Read `src/api/integrations/index.ts` for what is registered and built.
 
 ## Classify (spec section "Integration")
 

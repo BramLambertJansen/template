@@ -30,7 +30,7 @@ The main session picks the route and states it in the PR.
 
 - **Light** (limited fix within existing behaviour): developer writes a failing test, fixes; reviewer reviews.
 - **Full** (new feature, page, route, permission, migration): architect writes the spec, reviewer reviews the spec, developer builds tests first, reviewer reviews the code.
-- **Risk** (auth, permissions, RLS, money, integrations): as full, but the tester writes the tests before the build and the owner approves the PR.
+- **Risk** (auth, permissions, RLS, money, integrations): as full, but the tester writes the tests before the build and the owner reviews and lands the PR in the GitHub UI.
 
 ## Working agreements
 
@@ -38,4 +38,4 @@ The main session picks the route and states it in the PR.
 - Behaviour, API or conventions changed: update the doc in the same PR.
 - One topic per PR, conventional commits, English in code, commits and PRs. Never push to `main` or skip hooks.
 - A destructive command you did not write yourself runs only in the cage: `node scripts/kit/kooi.mjs`.
-- CI, the GitHub ruleset and owner review are the hard boundary; hooks only stop mistakes early.
+- GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control. CI checks the code; hooks only stop mistakes early.

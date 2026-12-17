@@ -1,7 +1,9 @@
 # Landing boundary of the app (starter design section 6, decisions 5, 6 and 9).
 # Copied to .github/CODEOWNERS by the app setup. Replace @OWNER with the GitHub handle of the owner.
-# Only the paths below need the owner: the ruleset requires review from code owners, and there is deliberately no
-# catch-all `*` line, so every other PR needs no review and the main session lands it with `pnpm pr:merge`.
+# Only the paths below are owner paths. There is deliberately no catch-all `*` line, so the main session lands every
+# other PR with `pnpm pr:merge`. GitHub does not enforce the owner boundary (the ruleset has no code owner review). The
+# hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real
+# control.
 # The merge script reads this file on main and refuses a PR that touches any of these paths, plus a fixed floor
 # of its own (migrations, permissions, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, mise.toml, both scripts, .github/, .claude/). Every floor entry must also be a line here.
 

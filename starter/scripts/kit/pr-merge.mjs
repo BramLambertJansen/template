@@ -4,8 +4,10 @@
 // slip in. The conditions: the PR itself (open, no draft, base main, no fork, head equals the local HEAD, GitHub
 // says `clean`), the required checks of the ruleset green on the head, and no changed file on an owner path.
 // Owner paths: the patterns of .github/CODEOWNERS on the tip of main plus a fixed floor below, so an edited
-// CODEOWNERS in the PR itself cannot lift the refusal. The GitHub ruleset (code owner review) is the real boundary;
-// this script is the second line and never reads the ruleset's bypass or approvals.
+// CODEOWNERS in the PR itself cannot lift the refusal. GitHub does not enforce the owner boundary (the agent works under the
+// owner's account; the ruleset has no code owner review). This script and the guard hook stop mistakes; the agent
+// can edit its local copy of this script, so they are not a boundary. The owner reviewing and landing owner-path PRs
+// in the GitHub UI is the real control. This script never reads the ruleset's bypass or approvals.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 
