@@ -328,6 +328,13 @@ prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to r
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;
 remove the exception code and this section once repo split step 3 is done.
 
+Under the same owner decision (17 Dec 2026, in chat), `.claude/settings.json` temporarily allows the commands the
+developer agents run most, so the owner gets fewer prompts: `pnpm exec vitest run *`, `pnpm exec eslint *`,
+`pnpm exec prettier --check *`, `git fetch origin *`, `git switch --no-track -c *`, `git checkout * -- *`,
+`git merge origin/main --no-commit --no-ff`, `node scripts/kit/starter-assemble.mjs *` and
+`gh api repos/BramLambertJansen/template/pulls*`. The role gate and the sandbox still apply. Remove these allow rules by
+2027-01-01 at the latest, together with the exception above.
+
 ### Routes and mini spec (ADR 0046)
 
 A decision costs one PR: the merge is the decision. Architect or main session puts the status line in the proposal; commit order,
