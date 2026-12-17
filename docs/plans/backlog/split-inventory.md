@@ -103,7 +103,7 @@ Starter manifest gaps (17 December 2026). On the manifest: `scripts/runner.sh`, 
 - Resolved: `check-migrations.mjs`, `migratie-volgorde.mjs`, `check-snapshot.sh` and their helpers `basis.mjs`, `postgres-tokens.mjs` and the new import-free `gates-lezen.mjs` (reads `onderhoud`/`template` of `.claude/gates.json`; kept equal to padtabel by `test/scripts/gates-lezen.test.ts`) are on the manifest; `check:migrations` and `check:snapshot` are in the starter scripts, CI and ruleset. Without a `.claude/gates.json` an app counts as the template for the migration check (strict, no exception).
 - `db-generate.sh --from-pr` calls `snapshot-van-ci.mjs` (kit tooling) and points to `docs/operations/agent-doorloop.md`; drop that branch in the starter copy. The same goes for the `--van-pr` hint in the `check-snapshot.sh` failure message (line 46).
 - `depcruise.mjs`.
-- Trimmed `docs/specs/_template.md`, `_mini.md` and `docs/adr/_template.md` (they mention ratchet and ADR numbers).
+- Resolved: trimmed `starter/docs/specs/_template.md`, `starter/docs/specs/_mini.md` and `starter/docs/adr/_template.md` (no R-ids, ratchet or ADR numbers; AC-id format `<namespace>/AC-n` kept) are starter overlays, guarded by `test/scripts/starter-templates.test.ts`. The `scripts/kit/templates/spec.md.tmpl` skeleton that `pnpm new:resource` writes still carries kit wording (ADR numbers, ratchet and the Dutch golden-path heading); trimming it is a kit change.
 
 Leerpunt: `test/scripts/starter-manifest.test.ts` follows only JS imports, not `node <path>` calls inside shell scripts, so a manifest shell script can depend on an unshipped file unseen.
 
