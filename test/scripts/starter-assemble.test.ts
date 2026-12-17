@@ -6,12 +6,14 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
 import { assemble, globToRegExp, manifestFiles, overlayTarget } from '../../scripts/kit/starter-assemble.mjs';
 
 // Repo split step 3: scripts/kit/starter-assemble.mjs builds the starter from .kit/starter.json plus starter/.
@@ -195,6 +197,40 @@ describe('the real repo', () => {
         readFileSync(path.join(REAL_REPO, source), 'utf8'),
       );
     }
+  });
+
+  test('the assembled spec skeleton and snapshot scripts carry no kit wording or kit-only route', () => {
+    const target = path.join(tmp(), 'out');
+
+    assemble(target, { repo: REAL_REPO });
+
+    const kitOnly: [string, RegExp, [string, ...string[]]][] = [
+      ['--van-pr', /--van-pr|--from-pr/, ['--van-pr', '--from-pr']],
+      ['snapshot-van-ci', /snapshot-van-ci/, ['snapshot-van-ci.mjs']],
+      ['agent-doorloop', /agent-doorloop/, ['docs/operations/agent-doorloop.md']],
+      ['a template ADR number', /\bADR \d{4}\b/, ['ADR 0042', '(ADR 0104)']],
+      ['the ratchet', /ratchet/i, ['pnpm ratchet']],
+      ['the Dutch golden-path heading', /Padparameters/, ['"Padparameters en foutvolgorde"']],
+      ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)']],
+      ['framework §', /framework\s§/, ['framework §6']],
+    ];
+    for (const rel of ['scripts/kit/templates/spec.md.tmpl', 'scripts/db-generate.sh', 'scripts/check-snapshot.sh']) {
+      const text = readFileSync(path.join(target, rel), 'utf8');
+      for (const [, pattern, forms] of kitOnly) expectAbsent(text, pattern, { recognizes: forms });
+    }
+    expect(readFileSync(path.join(target, 'scripts/kit/templates/spec.md.tmpl'), 'utf8')).toContain(
+      '"Path parameters and error order"',
+    );
+  });
+
+  test('the assembled snapshot scripts stay executable and the kit scripts keep their route', () => {
+    const target = path.join(tmp(), 'out');
+
+    assemble(target, { repo: REAL_REPO });
+
+    for (const rel of ['scripts/db-generate.sh', 'scripts/check-snapshot.sh'])
+      expect(statSync(path.join(target, rel)).mode & 0o111, rel).not.toBe(0);
+    expect(readFileSync(path.join(REAL_REPO, 'scripts/db-generate.sh'), 'utf8')).toContain('--van-pr|--from-pr');
   });
 
   test('the CLI prints a summary and refuses a missing target', () => {
