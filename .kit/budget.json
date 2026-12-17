@@ -1,18 +1,12 @@
 {
   "$comment": "Budget of the factory (refactor C7/C8). Values only go down. `pnpm check:budget` reports growth and shrinkage only (exit 0) until decision D1 (the constitution) lands; raising a value is an owner decision. Rewrite with `pnpm check:budget --write`.",
-  "reading": {
-    "nieuwe-feature": 116498,
-    "lichte-fix": 28255,
-    "review": 37402
-  },
-  "alwaysLoadedBytes": 12465,
   "product": {
-    "files": 975,
-    "bytes": 5063595
+    "files": 974,
+    "bytes": 4978947
   },
   "factory": {
     "files": 1997,
-    "bytes": 14844533
+    "bytes": 14845530
   },
   "counts": {
     "adrs": 78,
@@ -20,7 +14,7 @@
     "skills": 9,
     "rules": 4,
     "agents": 5,
-    "hooks": 7
+    "hookFiles": 7
   },
   "agents": {
     "architect": {

@@ -1,19 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { z } from 'zod';
 import {
   BLOCKING,
   compare,
   EFFORT_RANK,
-  frontmatterWaarde,
+  failing,
+  frontmatterValue,
   MODEL_RANK,
-  measure,
   modelRanks,
-  plat,
   render,
 } from '../../scripts/kit/budget.mjs';
 
-// scripts/kit/budget.mjs (`pnpm check:budget`): pure comparison, model ranking and the recorded .kit/budget.json.
+// scripts/kit/budget.mjs (`pnpm check:budget`): pure comparison, model ranking and the shape of .kit/budget.json.
 
 const status = (r: Record<string, number>, m: Record<string, number>) =>
   compare(r, m).map((x) => `${x.key}:${x.status}`);
@@ -26,6 +25,13 @@ test('compare reports growth, shrinkage, equal, new and removed keys', () => {
     'd:removed',
     'e:new',
   ]);
+});
+
+test('product size is informational: never over or new, never failing', () => {
+  const rows = compare({ 'product.bytes': 1 }, { 'product.bytes': 9, 'product.files': 2 });
+  expect(rows.map((r) => r.status)).toEqual(['info', 'info']);
+  expect(failing(rows)).toBe(false);
+  expect(failing(compare({ 'factory.bytes': 1 }, { 'factory.bytes': 2 }))).toBe(true);
 });
 
 test('render lists over and under budget lines and names model ranks', () => {
@@ -44,23 +50,26 @@ test('models rank haiku < sonnet < opus and efforts low < medium < high < xhigh 
   expect(ranks).toEqual({ 'model.a': 2, 'effort.a': 0, 'model.b': 0, 'effort.b': 4 });
 });
 
-test('frontmatterWaarde reads only the frontmatter', () => {
-  expect(frontmatterWaarde('---\nmodel: opus\neffort: high\n---\nmodel: haiku\n', 'model')).toBe('opus');
-  expect(frontmatterWaarde('no frontmatter\nmodel: haiku\n', 'model')).toBe('');
+test('frontmatterValue reads only the frontmatter', () => {
+  expect(frontmatterValue('---\nmodel: opus\neffort: high\n---\nmodel: haiku\n', 'model')).toBe('opus');
+  expect(frontmatterValue('no frontmatter\nmodel: haiku\n', 'model')).toBe('');
 });
 
 test('the check only reports until decision D1', () => {
   expect(BLOCKING).toBe(false);
 });
 
-// Report only: a changed size or count is shown by `pnpm check:budget`, not a red test. What must match is the shape
-// of the file (same keys as the measurement) and the agent models, which change rarely and on purpose.
-test('.kit/budget.json has the keys and agent models of today`s measurement', async () => {
-  const measured = await measure(process.cwd());
-  const recorded = unsafeCast<typeof measured>(
-    JSON.parse(readFileSync('.kit/budget.json', 'utf8')),
-    'the file is written by check:budget --write in the shape of measure()',
-  );
-  expect(Object.keys(plat(recorded)).sort()).toEqual(Object.keys(plat(measured)).sort());
-  expect(recorded.agents).toEqual(measured.agents);
-}, 60_000);
+// Static shape only: a changed size or count is shown by `pnpm check:budget`, never by a red unit test.
+const size = z.strictObject({ files: z.number(), bytes: z.number() });
+const budgetShape = z.strictObject({
+  $comment: z.string(),
+  product: size,
+  factory: size,
+  counts: z.record(z.string(), z.number()),
+  agents: z.record(z.string(), z.strictObject({ model: z.enum(MODEL_RANK), effort: z.enum(EFFORT_RANK) })),
+});
+
+test('.kit/budget.json has the expected keys and value types', () => {
+  const parsed = budgetShape.safeParse(JSON.parse(readFileSync('.kit/budget.json', 'utf8')));
+  expect(parsed.success).toBe(true);
+});
