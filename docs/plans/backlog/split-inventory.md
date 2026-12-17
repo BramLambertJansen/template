@@ -44,7 +44,7 @@ Product tests and configs into factory code:
 
 | Where | What | Fix |
 |---|---|---|
-| `vitest.config.ts:3-4`, `playwright.config.ts:3` | `scripts/kit/geheugen.mjs`, `catalogus-index.ts` | House: move with the configs |
+| ~~`vitest.config.ts:3-4`, `playwright.config.ts:3`~~ | ~~`scripts/kit/geheugen.mjs`, `catalogus-index.ts`~~ | Resolved: `geheugen.mjs` holds the `memoryEnv` pair fixed (`MEMORY_ENV_PAIR`) and imports no factory code, `test/scripts/geheugen-pair.test.ts` keeps it equal to the word table; `catalogus-index.ts` and its chain import only `node:`, typescript and vite. Both configs, `vite.config.ts` (Playwright starts Vite through it) and the chain are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts` |
 | `test/setup/vermogen.ts:2` | `scripts/kit/kooi.mjs` (global setup) | House: stays put for now, on the starter manifest (S4) |
 | ~~`test/support/env-pairs.ts:1`, `env-pairs.test.ts:2`~~ | ~~`rails/hooks/lib/bilingual.mjs`~~ | Resolved: fixed pairs in the helper; `test/scripts/env-pairs-table.test.ts` keeps them equal to the table |
 | `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: stays put for now, on the starter manifest with `check-secdef` (S4) |

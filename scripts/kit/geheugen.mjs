@@ -3,19 +3,31 @@
 // most two, or one with tight memory and high load. Only the planning changes, never which check runs. The measurement
 // happens once, at the start; load that arises later switches nothing any more (lesson #1000).
 import os from 'node:os';
-import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 
 const GIB = 1024 ** 3;
 
 /**
+ * The fixed pair of the `memoryEnv` concept (Dutch name, English name). This file goes to the starter and imports no
+ * factory code, so the pair is held here; test/scripts/geheugen-pair.test.ts keeps it equal to the word table.
+ * @type {readonly [string, string]}
+ */
+export const MEMORY_ENV_PAIR = ['GATE_WEINIG_GEHEUGEN', 'GATE_LOW_MEMORY'];
+
+/**
  * The host override from the environment, under `GATE_WEINIG_GEHEUGEN` or `GATE_LOW_MEMORY` (spec
- * english-conversion-expand, AC-44); both names set throws the D23 error, so the command that plans stops.
+ * english-conversion-expand, AC-44); an empty value counts as unset; both names set throws the D23 error, so the
+ * command that plans stops.
  * @returns {string | undefined}
  */
 function hostOverride() {
-  const read = envValue('memoryEnv', 'GATE_WEINIG_GEHEUGEN', process.env);
-  if ('error' in read) throw new Error(read.error);
-  return read.value;
+  const env = process.env;
+  const [dutch, english] = MEMORY_ENV_PAIR;
+  const dutchValue = env[dutch] === '' ? undefined : env[dutch];
+  const englishValue = env[english] === '' ? undefined : env[english];
+  if (dutchValue !== undefined && englishValue !== undefined) {
+    throw new Error(`environment: "${dutch}" and "${english}" both set`);
+  }
+  return dutchValue ?? englishValue;
 }
 
 /** @typedef {{ override?: string, totaal?: number, beschikbaar?: number, platform?: string, last?: number, cpus?: number }} Meting */
