@@ -99,8 +99,9 @@ Examples: `src/web/features/design-system/typography-examples.tsx`. Evidence per
 Spec: [semantische-tokens](template/specs/semantische-tokens.md). An app overrides only semantic tokens, in
 `src/web/styles/theme.css` (imported after the core index, `src/web/styles/app.css:2-3`); the default is in
 `src/core/web/styles/semantic.css`. Every token with class, default, app value and `bestand:regel`:
-`node scripts/kit/feiten.mjs tokens` (a name in `theme.css` that is not in `semantic.css`: `onbekend`, often a
-typo; an override of a token without a group, such as `--radius`: `overig`). Visible in the section "Tokens" on
+`node scripts/tokens.mjs` (also `node scripts/kit/feiten.mjs tokens`, the same listing; a name in `theme.css` that is
+not in `semantic.css`: `onbekend`, often a typo; an override of a token without a group, such as `--radius`:
+`overig`). Visible in the section "Tokens" on
 `/design-system` (`src/web/features/design-system/tokens-examples.tsx`), with
 `TokenSwatch` and `TypeSample` from `src/web/ui`; those are only for the catalog.
 
