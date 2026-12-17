@@ -113,7 +113,7 @@ Known gaps, accepted (nothing here is a completeness claim):
 
 Because the hook refuses or asks about what it cannot read, some harmless commands are refused or asked too. The hard
 boundary is the sandbox, CI (`check:migrations`, `check:snapshot`) and the GitHub ruleset (no push to `main`,
-required checks, owner review, decision 6), not this file.
+required checks, decision 6), the merge script and the owner who lands owner paths (decision 10), not this file.
 
 The starter ships `.claude/settings.json` with the hook registration, the `.env`/secret deny list and the sandbox
 block (permissions deny `settings.json:5-29`, sandbox `denyRead`/`allowRead` from `:162`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
@@ -258,11 +258,11 @@ skills, sandbox) in ≤ 30 lines, as today.
    the owner. The script checks the whole PR diff (every changed file, including the old name of a rename) and merges
    with the head `sha` it checked (match-head-commit), so a later push cannot slip in.
 6. GitHub ruleset: part of the starter setup, as a script or doc shipped with the starter: no push to `main`, required
-   checks, and "require review from code owners" with a `CODEOWNERS` file naming the owner for `db/migrations/**`,
+   checks, and (originally) "require review from code owners"; decision 10 (17 December 2026) removed that requirement.
+   `CODEOWNERS` stays and names the owner for `db/migrations/**`,
    `src/shared/permissions.ts`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`, the merge
-   script, `scripts/github-ruleset.mjs`, `.claude/**` (guard hook, settings, agents) and `.github/**`. That
-   makes the owner boundary a GitHub rule: the main session cannot complete such a PR even with an edited script,
-   while PRs outside those paths need no review.
+   script, `scripts/github-ruleset.mjs`, `.claude/**` (guard hook, settings, agents) and `.github/**`. The
+   owner paths are protected by the merge script and the guard hook (decisions 5 and 10), not by a GitHub rule.
 7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
    full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds the tester check (extended by
    decision 8 with the reviewer check).
@@ -273,10 +273,17 @@ skills, sandbox) in ≤ 30 lines, as today.
    `src/api/integrations/**`, and the money paths the app ADR names (code that handles `Cents`, payments, invoices;
    `app:init` asks for them), plus `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc` and `mise.toml`
    (what gets installed), and `scripts/github-ruleset.mjs`. The merge script refuses the same path list, so it and the ruleset agree.
-10. Agent identity: the agent works under a machine user (a second GitHub account, not a GitHub App) with a fine-grained
-    PAT scoped to the repo only, without the Workflows permission; the owner is the sole code owner and approves
-    owner-path PRs (GitHub does not count an author's own approval). Setup detail:
-    `starter/docs/landing-boundary.md`.
+10. Agent identity (owner decision, 17 December 2026; replaces the machine-user decision): apps do not use a separate
+    machine user. The agent works under the builder's (owner's) own GitHub account. Reason: GitHub does not count a PR
+    author's own approval, so with the agent acting as the owner a ruleset with `require_code_owner_review` would block
+    every owner-path PR forever (`bypass_actors` is empty). So the starter ruleset no longer requires code owner review
+    (`require_code_owner_review` false; `starter/scripts/github-ruleset.mjs` no longer demands it). Owner paths are
+    protected by the merge script (`pr-merge.mjs` refuses PRs touching CODEOWNERS paths or its fixed floor) and by the
+    guard hook (refuses merges through `gh`); the owner lands owner-path PRs in the GitHub UI. `CODEOWNERS` stays: it
+    marks the owner paths for the merge script, and GitHub still requests the owner's review for visibility. Remaining
+    risk: the agent holds the owner's credentials, so GitHub itself no longer enforces the owner boundary; only the
+    hook, the script and CI do. The fine-grained token without Workflows permission (which stopped a workflow change on
+    a branch) goes away too. Setup detail: `starter/docs/landing-boundary.md`.
 11. Guard hook model (17 December 2026, after three review rounds with new bypasses each): the hook is an allow-list
     with an ask fallback, not a deny-list (section 1). It refuses the KEEP rows and clearly dangerous forms, asks about
     anything it does not recognise as safe, and prefers ask to refuse for a false positive. Its known gaps are named in

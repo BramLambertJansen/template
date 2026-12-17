@@ -1,7 +1,8 @@
 // `node scripts/github-ruleset.mjs <owner>/<repo>`: sets the ruleset `main` from .github/ruleset.json on the app repo
-// (starter design section 6, decision 6): no delete or force push, PR required, squash only, review from code owners
-// (see .github/CODEOWNERS), resolved conversations and the required checks listed in the JSON. `bypass_actors` stays
-// empty: not even the owner passes a red check. Run by the owner with their `gh` login; running again updates the
+// (starter design section 6, decision 6): no delete or force push, PR required, squash only, resolved conversations and
+// the required checks listed in the JSON. No code owner review: the agent works under the owner's own account, so GitHub
+// would never count an approval (starter/docs/landing-boundary.md). `bypass_actors` stays empty: not even the owner
+// passes a red check. Run by the owner with their `gh` login; running again updates the
 // existing ruleset. Never changes the visibility.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -36,8 +37,6 @@ export function rulesetProblems(payload) {
   if (rule('pull_request') === undefined) problems.push('rule pull_request is missing');
   for (const type of ['deletion', 'non_fast_forward'])
     if (rule(type) === undefined) problems.push(`rule ${type} is missing`);
-  const review = field(rule('pull_request'), 'parameters');
-  if (field(review, 'require_code_owner_review') !== true) problems.push('require_code_owner_review must be true');
   const contexts = field(field(rule('required_status_checks'), 'parameters'), 'required_status_checks');
   if (!Array.isArray(contexts) || contexts.length === 0) problems.push('required_status_checks is empty');
   else if (contexts.some((check) => field(check, 'integration_id') !== GITHUB_ACTIONS))

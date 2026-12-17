@@ -391,19 +391,22 @@ describe('fail-closed branches', () => {
 });
 
 describe('ruleset', () => {
-  test('the shipped ruleset is safe and CODEOWNERS review is on', () => {
+  test('the shipped ruleset is safe and requires no code owner review', () => {
     expect(rulesetProblems(RULESET)).toEqual([]);
+    const review = RULESET.rules.find((r) => r.parameters?.['require_code_owner_review'] !== undefined);
+    expect(review?.parameters?.['require_code_owner_review']).toBe(false);
   });
 
-  test('a bypass actor, a missing code owner review or a foreign check source is refused', () => {
+  test('a bypass actor or a foreign check source is refused', () => {
     const clone = (): Ruleset => structuredClone(RULESET);
     const bypass = clone();
     bypass.bypass_actors = [{ actor_id: 1 }];
     expect(rulesetProblems(bypass)[0]).toContain('bypass_actors');
-    const review = clone();
-    const rule = review.rules.find((r) => r.parameters?.['require_code_owner_review'] !== undefined);
-    if (rule?.parameters) rule.parameters['require_code_owner_review'] = false;
-    expect(rulesetProblems(review)).toEqual(['require_code_owner_review must be true']);
+    const foreign = clone();
+    const checks = foreign.rules.find((r) => r.parameters?.['required_status_checks'] !== undefined);
+    const list = checks?.parameters?.['required_status_checks'];
+    if (Array.isArray(list)) list[0] = { context: 'lint', integration_id: 1 };
+    expect(rulesetProblems(foreign)).toHaveLength(1);
     expect(rulesetProblems({ rules: [] }).length).toBeGreaterThan(2);
     expect(rulesetProblems({})).toEqual(['rules is missing']);
   });

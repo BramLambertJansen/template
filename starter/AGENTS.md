@@ -38,4 +38,4 @@ The main session picks the route and states it in the PR.
 - Behaviour, API or conventions changed: update the doc in the same PR.
 - One topic per PR, conventional commits, English in code, commits and PRs. Never push to `main` or skip hooks.
 - A destructive command you did not write yourself runs only in the cage: `node scripts/kit/kooi.mjs`.
-- CI, the GitHub ruleset and owner review are the hard boundary; hooks only stop mistakes early.
+- CI, the GitHub ruleset, the merge script and the owner (who lands owner-path PRs) are the boundary; hooks only stop mistakes early.
