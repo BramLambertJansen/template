@@ -896,7 +896,6 @@ const ROUND3: Record<string, Case2> = {
       'cp -rt db/migrations x',
       'git rm -r db/migrations',
       'git checkout origin/main -- db/migrations',
-      'git restore db/migrations',
       'find . -exec cp x {} \\;',
       'find db -exec cp x {} \\;',
       'ln -s db/migrations m',
@@ -1356,9 +1355,8 @@ describe('fix round 4 (allow-list: ask, refuse only what is clearly dangerous)',
       'mcp__x__list_things',
       'mcp__x__search_code',
       'mcp__x__read_stuff',
-      'mcp__x__view_run',
+      'mcp__x__view_job',
       'mcp__x__fetch_url',
-      'mcp__x__query_db',
       'mcp__x__find_x',
       'mcp__x__describe_table',
       'mcp__x__show_x',
@@ -1374,6 +1372,9 @@ describe('fix round 4 (allow-list: ask, refuse only what is clearly dangerous)',
       'mcp__github__cancel_workflow_run',
       'mcp__x__dispatch_event',
       'mcp__x__trigger_build',
+      'mcp__x__query_db',
+      'mcp__x__run_search',
+      'mcp__x__execute_query',
       'mcp__github__actions_run_trigger',
     ];
     for (const t of allow) expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
@@ -1381,6 +1382,114 @@ describe('fix round 4 (allow-list: ask, refuse only what is clearly dangerous)',
     for (const t of ['mcp__github__issue_write', 'mcp__github__merge_pull_request', 'mcp__fs__write_file'])
       expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'deny' });
   });
+});
+
+// Landing review of round 4: four blockers and the minors. Every case here failed before.
+const ROUND5: Record<string, Case2> = {
+  '1 git pathspec magic': {
+    no: [
+      'git rm :/db/migrations/20260101000000_init.sql',
+      "git restore ':(top)db/migrations/20260101000000_init.sql'",
+      'git checkout -- :/db/schema.snapshot.sql',
+      'git mv :/a b',
+      'git rm --pathspec-from-file=f',
+      'git restore --pathspec-from-file f',
+    ],
+    ask: [],
+    yes: ['git rm a.txt', 'git restore a.txt'],
+  },
+  '2 gh label flags': {
+    no: [
+      'gh pr create --title t --body b -lbug',
+      'gh pr edit 1 -dl bug',
+      'gh issue create -l bug',
+      'gh issue edit 1 -lbug',
+    ],
+    ask: [],
+    yes: ['gh pr create --title t --body b', 'gh pr list -l bug'],
+  },
+  '3 git config worktree, bare and --file': {
+    no: [
+      'git -c core.worktree=/x status',
+      'git -c core.bare=true status',
+      'git config core.bare true',
+      'git config set core.worktree /x',
+      'git config --file .git/hooks/x core.foo bar',
+      'git config -f /etc/x a.b c',
+      'git config --file=/etc/x a.b c',
+    ],
+    ask: [],
+    yes: ['git config --file /tmp/t/x a.b c', 'git config --file /etc/x --list', 'git config --get core.bare'],
+  },
+  '4 gh download and clone targets': {
+    no: [
+      'gh release download -O /etc/x',
+      'gh release download --dir ../x',
+      'gh run download -D /etc',
+      'gh run download --dir=.git/hooks',
+      'gh release download --output=/etc/x',
+      'gh repo clone o/r /etc/x',
+      'gh release download -O.git/x',
+    ],
+    ask: [],
+    yes: [
+      'gh release download -O out.zip',
+      'gh run download -D $TMPDIR/x',
+      'gh repo clone o/r',
+      'gh repo clone o/r out',
+    ],
+  },
+  '6 environment and token leaks ask': {
+    no: [],
+    ask: [
+      'env',
+      'export',
+      'export -p',
+      'declare -p',
+      'cat /proc/self/environ',
+      'cat /proc/*/environ',
+      'echo $GITHUB_TOKEN',
+      'echo "$API_KEY"',
+      'echo $DB_PASSWORD',
+      'echo ${MY_SECRET}',
+    ],
+    yes: ['echo $HOME', 'echo "$X"', 'cat /proc/cpuinfo'],
+  },
+  '9 restore and checkout are destructive only from a ref': {
+    no: [
+      'git restore --source=origin/main db/migrations',
+      'git restore -s HEAD db',
+      'git checkout origin/main -- db/migrations',
+      'git checkout origin/main db/migrations',
+      'git restore db/migrations/20260101000000_init.sql',
+    ],
+    ask: [],
+    yes: ['git restore .', 'git checkout -- .', 'git restore src', 'git checkout -- src', 'git checkout feat/x'],
+  },
+  '10 pnpm dev, gh text values, repo sync': {
+    no: [],
+    ask: [
+      'gh pr create --title "a $b" --body x',
+      'gh pr create --title t --body "x $y"',
+      'gh pr comment 1 --body "cost $5"',
+      'gh repo sync --force',
+    ],
+    yes: ['pnpm dev', "gh pr create --title t --body 'cost $5'", 'gh repo sync'],
+  },
+};
+
+describe('landing review fixes', () => {
+  for (const [name, c] of Object.entries(ROUND5)) {
+    test(`${name}: refused`, () => {
+      for (const cmd of c.no) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'deny' });
+    });
+    test(`${name}: asks`, () => {
+      for (const cmd of c.ask ?? []) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'ask' });
+    });
+    test(`${name}: allowed cases`, () => {
+      for (const cmd of c.yes) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'allow' });
+    });
+  }
 });
 
 describe('MCP (round 3)', () => {

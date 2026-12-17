@@ -82,8 +82,9 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
   that run a program ask. In a working directory inside `.git` (or outside a repository) writes are refused.
 - A commit message with `$(cat <<'EOF' ...)` is a command substitution and is refused; use `git commit -F <file>`.
 - MCP: file-write tools and GitHub review, label and status tools are refused; creating a PR and commenting pass; a
-  tool with a read verb (`get list search read view fetch query find describe show`) passes; every other tool asks
-  (`execute_command`, `run_workflow`, `rerun_*`, `cancel_*`, `dispatch_*`). String inputs of every MCP tool are
+  tool with a read verb (`get list search read view fetch find describe show`) passes unless its name also says `run`, `execute`,
+  `trigger` or `dispatch` (`query` is no read verb: it can run SQL); every other tool asks (`execute_command`,
+  `run_workflow`, `rerun_*`, `cancel_*`, `dispatch_*`). String inputs of every MCP tool are
   checked for secret paths.
 
 Known gaps, accepted (nothing here is a completeness claim):
@@ -101,6 +102,11 @@ Known gaps, accepted (nothing here is a completeness claim):
   judged.
 - MCP issue creation is refused: the issue tool of the GitHub server (`issue_write`) also sets labels, so a lesson
   issue cannot be created through MCP until the owner decides on a narrower rule.
+- Archive members on extraction: `tar -x`, `unzip` and the like are judged by their `-C`/`-d` directory, not by the
+  paths inside the archive.
+- Scripts that pass by name (`pnpm test`, `lint`, `typecheck`, `build`, `check`, `dev` and their `:suffix` forms, also
+  `lint:fix`) run whatever `package.json` says; the hook does not read it.
+- Test runners (`vitest`, `playwright`, `pnpm test:unit`) run code the agent wrote.
 - A command the user approves at an `ask` is no longer checked.
 
 Because the hook refuses or asks about what it cannot read, some harmless commands are refused or asked too. The hard
@@ -164,6 +170,11 @@ lines, git rules (2-4, 6-7, 13, 14) ~120, `gh` rules (8-11) ~120, file rules (1,
 **850 lines** (range 700-950), plus a test of ~170
 cases copied from the evidence files. That is far below today's ~9,500 lines of hook code, but not 150. The cheaper
 variant (drop 18, refuse instead of parse for 11-12) was declined.
+
+Real size after the allow-list rebuild and two review rounds: 2,346 lines in `starter/hooks/guard.mjs` and 1,543 lines
+and 222 tests in `test/starter/guard.test.ts`. It grew because an allow-list needs an option table per launcher, dev
+tool and git subcommand, a sed reader, glob matching and per-program write targets, none of which a deny-list of the
+KEEP rows needed.
 
 ## 2. App skills
 
