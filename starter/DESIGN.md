@@ -10,7 +10,10 @@ routes of framework §8, but the routes are guarded by agent prompts, the review
 today's role gate. The hook guards what an app cannot undo (secrets, history, schema, hooks) plus one role check (the
 tester writes only tests). No path table, no Dutch/English word table, no `feiten.mjs`.
 
-## 1. Thin guard hook (`starter/hooks/guard.mjs`, ~180 lines)
+**Hard boundary from day one:** CI, the GitHub ruleset and the owner merge. The hook is a first line that stops
+mistakes early; it is not what makes the app safe.
+
+## 1. Thin guard hook (`starter/hooks/guard.mjs`, size in section 1b)
 
 One PreToolUse hook for Bash, Edit, Write, MultiEdit and NotebookEdit. The refusals below hold for every agent; the only
 role logic is the tester check after the table. Tokenizes a
@@ -37,11 +40,7 @@ hard-coded list equal to today's `testpaden` (`.claude/gates.json:95`: `**/*.tes
 reviewer is read-only through its `tools` list, not through the hook; architect, developer and docs have no hook
 limits beyond the table.
 
-Stays in the kit: the rest of the role split (main session vs subagent, reviewer read list from `REVIEWER_COMMANDS` `:1438`, write rights of other roles), gate
-paths and owner paths (`padtabel.mjs`), spec status transitions (`:536-660`), existing-test protection (`:697-720`),
-the full trusted-base logic beyond the subset above, MCP write routes, network-form drift, glob-to-`gh` heuristics, `pnpm format` whole-repo ask,
-`new:resource` role check, werkstraat and SubagentStop feedback. Rationale: they protect the factory's process, not an
-app's data; the owner merge and CI cover them in an app.
+What stays in the kit, and why, is in the refusal table (section 1b).
 
 Known gap, accepted: Bash writes (`sed -i`, `>`) to a migration or generated file are not parsed; CI catches them
 (`check:migrations`, `check:snapshot`). The hook is a first line; the GitHub ruleset (no push to `main`, required
@@ -51,8 +50,57 @@ The starter ships `.claude/settings.json` with the hook registration, the `.env`
 block (`settings.json:5-29`, `:162-166`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
 `CLAUDE.md` keeps one line on that.
 
-Tests: one table-driven `guard.test.mjs` (~50 cases, allowed and refused, including tester writes in and outside test
-paths), no corpus.
+Tests: one table-driven `guard.test.mjs`, filled from the evidence tests named in section 1b, no corpus.
+
+## 1b. Role-gate refusal table (owner approves before building)
+
+Every refusal category of today's role gate (`rails/hooks/lib/rolhek.mjs`, `rails/hooks/rolhek.mjs`, the hook libraries)
+with a verdict: **KEEP** in the starter v1 hook, or **KIT** (comes back per kit release when an app needs it, S3). Rule:
+what protects the app or the repo goes along; in doubt, KEEP. Evidence: the `test/hooks/` files (or other test path)
+whose cases the starter test copies.
+
+| # | Category | Source | Verdict | Evidence tests |
+|---|---|---|---|---|
+| 1 | Secrets and `.env`: read, edit, Bash naming them; token release (`git credential`, `gh auth token`) | `settings.json:6-29`, `subagentTokens` `:2146` | KEEP (all agents) | `test/rails/sandbox-settings.test.ts`, `rolhek-lezen` |
+| 2 | Hook skipping: `--no-verify`, `commit -n`, `LEFTHOOK=`, `core.hooksPath` | `:1931`, `:2270-2273` | KEEP | `rolhek.test.ts:218-219`, `rolhek-onderhoud` |
+| 3 | Git config or directory via env (`GIT_CONFIG_*`, `GIT_DIR`, also `export`) | `:1938-1940` | KEEP | `rolhek-vertrouwde-basis-env` |
+| 4 | Config that persists a program (`core.pager`, `core.fsmonitor`, …) | `gitPersistsProgram` `:2476` | KEEP (ask) | `rolhek-git-config` |
+| 5 | Writes into `.git/` (hooks, config) | `inGitMap` `:797` | KEEP | `rolhek-git-map` |
+| 6 | Moving the trusted base (`update-ref`, `remote.origin.*`) | `movesTrustedBase` `:2429` | KEEP | `rolhek-vertrouwde-basis`, `vertrouwde-basis-anker` |
+| 7 | Push to `main`, force-push, delete `main` (also via `gh api`) | `:2276-2278`, `apiVerzetMain` `:2962` | KEEP | `rolhek-onderhoud`, `rolhek-aanvalscorpus`, `rolhek-netwerkvorm` |
+| 8 | Merge and auto-merge via `gh`, `gh api`, GraphQL, raw-text safety net | `ghForbidden` `:2862`, `rawForbidden` `:1216` | KEEP | `rolhek-pr-merge`, `rolhek-merge-woord`, `rolhek-gh-allowlist` |
+| 9 | Approve, review comments, statuses by the agent | `:2852`, `apiWritesSelfReview` `:2894`, `:2905` | KEEP | `rolhek-gh-allowlist`, `rolhek.test.ts` |
+| 10 | Labels on PRs | `zetLabel` `:2875` | KEEP | `rolhek-label` |
+| 11 | Hidden `gh`: alias, unknown group, glob or variable that can be `gh` | `:2850-2851`, `globForGh` `:2004` | KEEP | `rolhek-gh-allowlist`, `shell-glob-klasse-bash` |
+| 12 | Unparsable command: `eval`, `sh -c`, `env -S`, non-literal command word | `vangnetten` `:856`, `:880` | KEEP (fail closed) | `rolhek-beslisroute`, `rolhek-aanvalscorpus` |
+| 13 | Git alias with `!` or `--config-env` | `shellAlias` `:2363` | KEEP | `rolhek-gh-allowlist` |
+| 14 | Setting `CI=` locally | `:1933` | KEEP | none yet: new case |
+| 15 | Generated files (also via heredoc) | `decideFile` `:509` | KEEP | `rolhek.test.ts:88,191` |
+| 16 | Committed migrations, fail closed without `origin/main` | `:513-517` | KEEP | `rolhek-migratie`, `rolhek-migratie-basis`, `rolhek-anker-migratie` |
+| 17 | Tester writes only in test paths (Edit and Bash) | `decideByRole` `:729-731` | KEEP (one role) | `rolhek-railgaten`, `werkstraat-tester-rol` |
+| 18 | Destructive writes outside the worktree (`rm -rf ..`, `find / -delete`, archives) | `treeRoot` `:1422`, `archiefViaBash` `:1360` | KEEP | `rolhek-schrijfgaten`, `rolhek-archief-bash`, `rolhek-indirect-writes` |
+| 19 | MCP file-write tools (skip lefthook) | `decide` `:127` | KEEP | `rolhek-netwerkvorm-vervolg` |
+| 20 | Reviewer Bash read list | `:1438-1900` | KIT (read-only via `tools`) | `rolhek-lezen`, `rolhek-reviewer-opties` |
+| 21 | Write rights of other roles, unknown agent = strictest | `:729`, `roleOf` `:394` | KIT | `rolhek-beslisroute`, `rolhek-onbekende-rol` |
+| 22 | Subagent-only refusals (push, rebase, `reset --hard`, `gh issue`, formatting) | `:2283-2286`, `subagentGitHub` `:2126` | KIT | `rolhek-developer`, `rolhek.test.ts` |
+| 23 | Gate paths and owner paths, `package.json` scripts | `padtabel.mjs`, `:734-760` | KIT (ruleset + review) | `rolhek-voorreview`, `rolhek-onderhoud` |
+| 24 | Spec status transitions, "built" status | `:536-660` | KIT (S2) | `rolhek-gebouwd-afgeleid`, `rolhek-template-specs` |
+| 25 | Existing-test protection | `:697-720` | KIT (decision 2) | `rolhek-nieuwe-test`, `rolhek-testakkoord-melding` |
+| 26 | `git` write options (`--output`, pager) | `gitWriteOptions` `:2314` | KIT (only guards gate paths) | `rolhek-schrijfgaten` |
+| 27 | Whole-repo `pnpm format`, `new:resource` role check | `wholeRepoFormat` `:1942-1947`, `:1956-1957` | KIT | `rolhek-format-write` |
+| 28 | Kit scripts and runner trust (`pr:merge`, `pr:resolve`, anchors, fresh main) | `kitScript` `:196`, `verse-main.mjs` | KIT; the starter merge script gets one allow rule (decision 5) | `rolhek-pr-merge`, `rolhek-script`, `rolhek-verse-main` |
+| 29 | Lesson-issue route | `ghIssue` `:2645` | KIT (S3) | `rolhek-leerpunt` |
+| 30 | Network-form drift, sandbox placeholders | `decideNetwerkvorm` `:3082`, `sandbox-plaatshouders.mjs` | KIT (cloud tooling) | `rolhek-netwerkvorm-context`, `sandbox-plaatshouders` |
+| 31 | Hooks loaded from `main`, werkstraat, SubagentStop feedback | `zelfladend.mjs`, `werkstraat.mjs` | KIT (decision 1: copy in app) | `rolhek-zelfladend`, `werkstraat` |
+
+Totals: 31 categories, 19 KEEP, 12 KIT.
+
+**Honest size.** The KEEP set needs a real shell tokenizer: categories 11, 12 and 18 are only safe on top of one
+(today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300 lines, git rules (2-7, 13)
+~120, `gh` rules (8-11) ~120, file rules (1, 5, 15-17, 19) ~80, destructive writes (18) ~60, glue and fail-closed
+~40: about **700 lines** (range 550-800), plus a test of ~150 cases copied from the evidence files. That is far
+below today's ~9,500 lines of hook code, but not 150. Cheaper alternative if the owner prefers: drop 18 to the
+cage rule in `CLAUDE.md` (saves ~60) and keep 11-12 strict (refuse rather than parse), which saves ~100 more.
 
 ## 2. App skills
 
