@@ -305,4 +305,23 @@ skills, sandbox) in ≤ 30 lines, as today.
     the two required checks (steps in the workflow header) and recording it in an app ADR. The template's own
     `.github/workflows/codeql.yml` is unchanged.
 
-No open questions remain.
+No open questions remain about the starter as shipped. One design item is open:
+
+## 7. Open design: app extension layer and kit updates (owner request, 17 December 2026)
+
+The starter is exported from the template (`scripts/kit/starter-assemble.mjs`); app-starter is never edited by hand.
+An app starts as a copy and then grows. Today an app cannot take a later kit release without losing its own work:
+nothing separates what the kit owns from what the app adds. The owner asked for modular growth: the kit's skills,
+agents and `CLAUDE.md` are the base, an app builds on top, and an update leaves the app's work intact.
+
+Direction to work out (not decided):
+
+- Two layers, like `src/core`. Kit-owned: `AGENTS.md`, a `CLAUDE.kit.md`, the base skills and agents. App-owned:
+  `CLAUDE.app.md`, `docs/app.md`, `.claude/skills/app-<name>/`, and `docs/app-skills/<skill>.md` as an extension
+  that each base skill reads if present. `CLAUDE.md` only imports both.
+- `.kit/owned.json` in each app: the kit-owned paths with a hash. An app check fails when a kit-owned file is edited,
+  so an app extends instead of editing.
+- `pnpm kit:update`: overwrites only kit-owned files, refuses on a locally edited one, and never touches app files.
+
+Timing: design it together with the factory skills (refactor plan step 5), because the base skills must read their
+extension. It must be done before the first real app is created from app-starter.
