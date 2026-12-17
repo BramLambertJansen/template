@@ -77,8 +77,9 @@ Contract `src/shared/contracts/customers.ts`, every input `.strict()`:
 
 - `customerItem`: `{ id: uuid, name, email: string | null, note: string | null, createdAt: ISO string, updatedAt: ISO string }`.
 - Fields (`customerFields`, shared by create and edit): `name` = string, trimmed, 1 to 200 characters, no control
-  characters (C0, DEL, C1; same rule as the CHECK); `email` = `null` or a valid address (`z.email()`), trimmed, at most
-  `MAX_EMAIL_LENGTH`; `note` = `null` or a string of 1 to 2000 characters. All three keys are required in the input
+  characters (C0, DEL, C1; same rule as the CHECK); `email` = `null` or a string that is trimmed, then a valid address
+  (`z.email()`), then at most `MAX_EMAIL_LENGTH`; `note` = `null` or a string that is trimmed, then 1 to 2000 characters
+  (OV-8). All three keys are required in the input
   (`null` clears an optional field); an empty string for `email` or `note` is `VALIDATION`: the form turns an empty
   field into `null`.
 - `GET /customers`: `defineListSearch` with sort `newest` only, no filters, `q` searches in `name` (`ilike`, as files);
@@ -90,8 +91,11 @@ Contract `src/shared/contracts/customers.ts`, every input `.strict()`:
 - `DELETE /customers/:id`: input `{ id: uuid }`; output `null`.
 
 Path parameter `:id`: always `z.uuid()`; another value is `VALIDATION` before the handler touches the database.
-Error order per request: session → role/permission → MFA → rate limit (core) → `VALIDATION` (contract) → `NOT_FOUND`
-(no own row). A body with an unknown key is `VALIDATION`. No new error codes.
+Error order per request, as the kit does it (`docs/gouden-pad.md`, "Padparameters en foutvolgorde"): session →
+rate limit → `VALIDATION` (contract, also the path parameter) → missing role (`FORBIDDEN`) → permission → MFA
+(`MFA_REQUIRED`) → handler (`NOT_FOUND` for no own row). So a user without a role with a non-uuid `:id` gets
+`VALIDATION`, as does an admin without MFA with an invalid body (customers/AC-15). A body with an unknown key is
+`VALIDATION`. No new error codes.
 
 ## Integration
 
@@ -160,7 +164,8 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
 ## Acceptance criteria
 
 - **customers/AC-1** — Given the permission table, then `customers:read` and `customers:write` are granted to exactly
-  `user` and `admin`, and every other role in the registry is refused. Test: `src/shared/customers-permissions.test.ts` (new)
+  `user` and `admin`, and every other role in the registry is refused (a new test file next to the table test, so the
+  existing `src/shared/permissions.test.ts` stays unchanged). Test: `src/shared/customers-permissions.test.ts` (new)
 - **customers/AC-2** — Given user A with customers and user B, when B lists, then B sees none of A's rows; when B sends
   `PATCH` or `DELETE` for A's id, then `NOT_FOUND` and A's row is unchanged; the same holds for an admin (with MFA)
   against a user's customer. Test: `test/api/customers.int.test.ts` (new)
@@ -168,8 +173,8 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
   `customerItem` with `email` and `note` `null`, and the row belongs to that user; with a valid email and a note, both are
   stored as sent (trimmed). Test: `test/api/customers.int.test.ts` (new)
 - **customers/AC-4** — Given input with an empty or blank name, a name of 201 characters, a control character in the name,
-  an invalid email, an empty email or note string, a note of 2001 characters, a missing key or an unknown key, then
-  `VALIDATION` and nothing is written; a name of 200 and a note of 2000 characters succeed. Test: `src/shared/contracts/customers.test.ts` (new)
+  an invalid email, an empty or blank email or note string, a note of 2001 characters, a missing key or an unknown key,
+  then the contract refuses the input (`VALIDATION`); a name of 200 and a note of 2000 characters pass. Test: `src/shared/contracts/customers.test.ts` (new)
 - **customers/AC-5** — Given more customers than one page, when the user lists, then the rows come newest first
   (`created_at desc, id desc`), `nextCursor` leads to the next page without gaps or duplicates, the last page has
   `nextCursor: null`, and `q` filters on name. Test: `test/api/customers.int.test.ts` (new)
@@ -195,6 +200,12 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
 - **customers/AC-14** — Given the form, when the name is empty or too long, the email invalid or the note too long, then
   the field shows the text of this spec and no request goes out; an empty email or note is sent as `null`.
   Test: `src/web/features/customers/customers-page.test.tsx` (new)
+- **customers/AC-15** — Combined errors follow the kit order: a user without a role with a non-uuid `:id` gets
+  `VALIDATION`; an admin without MFA with an invalid body gets `VALIDATION`; a user without a role with valid input gets
+  `FORBIDDEN`; user B with a valid uuid of A's row gets `NOT_FOUND`; an invalid body (`VALIDATION`) on `POST` writes no
+  row. Test: `test/api/customers.int.test.ts` (new)
+- **customers/AC-16** — Given `CUSTOMER_LIMITS` and `MAX_EMAIL_LENGTH`, then the CHECKs on `public.customers` accept exactly
+  the limit and refuse limit + 1 for name, email and note. Test: `test/datapad/customers-limits.int.test.ts` (new)
 
 ## Edge cases
 
@@ -214,8 +225,12 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
   `PERMISSIE_ORACLE` in `test/security/fixtures.ts`, by the tester.
 - Privacy: exporter `customers` in `src/api/privacy.ts` (R-PRIV-04); row in `docs/operations/privacyregister.md` and in
   `app.retention`.
-- Navigation (`src/web/lib/nav.ts`) and its test; bundle budget per screen (`src/web/bundle-budget.ts`) if the new screen
-  needs an entry.
+- Frozen template oracle in the existing test `test/security/actorsoorten.test.ts` (`BEVROREN_BRON.oracle` and
+  `USER_MAG`): it must stay equal to the live permission source, so it gets `customers:read` and `customers:write`.
+  Reason for changing an existing test (R-TEST-02): the spec adds permissions to the source that test freezes; the
+  files spec did the same.
+- Branded ID `CustomerId` in `src/shared/ids.ts` and `"public.customers.id": "CustomerId"` in `db/ids.json` (as `FileId`).
+- Navigation (`src/web/lib/nav.ts`) and its test.
 - Docs (R-WORK-15): `docs/gouden-pad.md` or the user docs where the files screen is described get the customers screen.
 
 ## Out of scope
@@ -239,4 +254,7 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
 - **OV-3 ✅ decided** — Edit is `PATCH` with all three fields (full replacement), as the simplest form; `null` clears.
 - **OV-4 ✅ decided** — Export: an exporter `customers` as files has `bestanden` (R-PRIV-04); no eraser (cascade).
 - **OV-5 ✅ decided** — Name forbids control characters (as the file name); the note allows them (multi-line text).
+- **OV-7 ✅ decided** — Sort key `newest`, not `nieuwste` as files: a new identifier is English (R-CODE-10).
+- **OV-8 ✅ decided** — Email and note are trimmed before the checks (email: trim, then format, then length; note: trim,
+  then 1 to 2000), so blank is `VALIDATION`; the form maps an empty or blank field to `null`.
 - **OV-6 ✅ decided** — UI texts Dutch and URL `/klanten`, as `/bestanden`, until spec ui-language is built.
