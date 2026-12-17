@@ -192,6 +192,18 @@
     },
     {
       "file": "scripts/kit/new-resource.mjs",
+      "text": "vervallen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/new-resource.mjs",
+      "text": "--rollen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/new-resource.mjs",
       "text": "--rollen is required (e.g. --rollen ",
       "class": "other-track",
       "owner": "phase-8"
