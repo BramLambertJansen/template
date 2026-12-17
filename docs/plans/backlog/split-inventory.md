@@ -109,3 +109,33 @@ Starter manifest gaps (17 December 2026). On the manifest: `scripts/runner.sh`, 
 Leerpunt: `test/scripts/starter-manifest.test.ts` follows only JS imports, not `node <path>` calls inside shell scripts, so a manifest shell script can depend on an unshipped file unseen.
 
 Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
+
+## 6. Assembling the starter
+
+Step 3 tool: `node scripts/kit/starter-assemble.mjs <targetDir> [--force]`. It copies every file of `.kit/starter.json`
+into the target (paths kept), then overlays `starter/` last: `starter/github/**` goes to `.github/**`,
+`starter/hooks/**` to `.claude/hooks/**`, everything else to the same relative path at the root (so
+`starter/docs/gouden-pad.md` replaces `docs/gouden-pad.md`). It refuses a non-empty target without `--force` and a
+target inside this repo, copies nothing outside the manifest and `starter/`, and prints the files copied and overridden.
+Test: `test/scripts/starter-assemble.test.ts`. The starter's CI (`starter/github/workflows/ci.yml`) has one job per
+required check in `starter/github/ruleset.json`; both list only the checks whose scripts ship today.
+
+The manifest has three lists: `files` (single files), `rootFiles` (root config) and `trees` (a directory copied whole
+minus its `exclude` globs: `src/`, `db/`, `e2e/`, `deploy/`, `designs/` and the product test folders). A starter file
+named `x.overlay` lands as `x` (used for `eslint.config.js`, whose KIT-ONLY block the starter drops). Overlays that
+replace a template file: `eslint.config.js`, `scripts/kit/kooi.mjs` (no Dutch flag table), `package.json`,
+`lefthook.yml`. Proof, offline, in a fresh directory: assemble, `git init`, `pnpm install --frozen-lockfile`, then
+`pnpm lint`, `pnpm typecheck` and `pnpm test:unit` must be green (state on 17 December 2026: all three green).
+
+Two overlays are derived, not hand-kept: `scripts/kit/starter-overlays.mjs --write` regenerates `starter/eslint.config.js.overlay`
+and `starter/scripts/kit/kooi.mjs` from the template files, and `test/scripts/starter-overlays.test.ts` fails when they differ.
+`test/security/actorsoorten.test.ts` is excluded from the starter: it reads `.claude/gates.json` (the template's
+frozen-copy safeguard), which an app does not have. The proof above ran lint, typecheck and `test:unit` only; `test:db`,
+`ui:check` and the e2e suite were not run (they need the compose stack, which the proof sandbox does not have).
+
+
+The assembled output is not usable under Claude Code until the guard hook lands (PR #1468, `starter/hooks/guard.mjs`):
+`starter/.claude/settings.json` registers `.claude/hooks/guard.mjs` with `onFailure: block`, so without the file every tool
+call in an assembled app is refused. The assembler refuses symlinks on every manifest path, tree root and `starter/`
+root, and with `--force` on any existing path it would write to in the target; the target is compared by real path, so a
+link into the repo does not get past the inside-repo check.

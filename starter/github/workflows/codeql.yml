@@ -1,0 +1,46 @@
+# CodeQL (framework §6, roadmap part 4): static analysis of the TypeScript and the workflows, on every PR, on main and
+# weekly (new queries also hit code that does not change). Free for public repos; a private app needs
+# GitHub Advanced Security or switches this workflow off (ADR per app). Actions on full SHA; Renovate updates them.
+name: codeql
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "29 5 * * 1"
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  # With the event in it, a push to main does not cancel the weekly run (and vice versa).
+  group: codeql-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: codeql (${{ matrix.language }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    # Permissions at job level replace read-all entirely; actions: read is needed in private repos.
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}

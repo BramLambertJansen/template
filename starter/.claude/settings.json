@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Read(./**/*secret*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Bash(git push origin main)",
+      "Bash(git push origin main *)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push * +main)",
+      "Bash(git push * +main *)",
+      "Bash(git push * main *)",
+      "Bash(git push *refs/heads/main)",
+      "Bash(git push *refs/heads/main *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git * --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n)",
+      "Bash(git -c core.hooksPath*)",
+      "Bash(git config core.hooksPath*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh api */merge*)",
+      "Bash(gh api */auto*merge*)",
+      "Bash(gh api *mergePullRequest*)",
+      "Bash(gh api *mergeBranch*)",
+      "Bash(gh api *PullRequestAutoMerge*)",
+      "Bash(gh api *enqueuePullRequest*)",
+      "Bash(gh pr review*)",
+      "Bash(gh api */statuses*)",
+      "Bash(gh api */check-runs*)",
+      "Bash(gh api *pulls/*/reviews*)",
+      "Bash(LEFTHOOK=0 *)",
+      "Bash(LEFTHOOK_EXCLUDE=*)",
+      "Bash(docker *)"
+    ],
+    "disableBypassPermissionsMode": "disable",
+    "ask": [
+      "Bash(pnpm add *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm i *)",
+      "Bash(pnpm update *)",
+      "Bash(pnpm up *)",
+      "Bash(pnpm upgrade *)",
+      "Bash(pnpm remove *)",
+      "Bash(pnpm rm *)",
+      "Bash(pnpm uninstall *)",
+      "Bash(pnpm un *)",
+      "Bash(sed -i *)",
+      "Bash(perl -pi *)",
+      "Edit(.github/**)",
+      "Edit(.claude/hooks/**)",
+      "Edit(.claude/settings.json)",
+      "Edit(package.json)",
+      "Edit(pnpm-lock.yaml)"
+    ],
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push origin HEAD)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm test:unit)",
+      "Bash(pnpm test:unit *)",
+      "Bash(pnpm check:catalogus)",
+      "Bash(pnpm check:secdef)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "pnpm test:db *",
+      "pnpm ui:check *",
+      "pnpm db:generate *",
+      "git commit *",
+      "git push origin HEAD",
+      "gh api *"
+    ],
+    "filesystem": {
+      "denyRead": ["~/.ssh", "~/.aws", "./**/*secret*"],
+      "allowRead": ["./.env.example"]
+    },
+    "network": {
+      "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com"]
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

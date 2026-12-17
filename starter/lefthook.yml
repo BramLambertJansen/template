@@ -1,0 +1,30 @@
+# Git hooks of the app. scripts/bootstrap.sh installs them (`pnpm exec lefthook install`).
+# Skipping (--no-verify, LEFTHOOK=0) is forbidden; CI runs the same checks.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      glob: "*"
+      run: pnpm exec prettier --ignore-unknown --check {staged_files}
+    - name: lint
+      glob: "*.{ts,tsx,js,mjs}"
+      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+    - name: secrets
+      run: mise exec -- betterleaks git -c scripts/kit/betterleaks.toml --pre-commit --staged --redact --no-banner --ignore-gitleaks-allow
+
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: node scripts/kit/commit-msg.mjs {1}
+
+pre-push:
+  jobs:
+    - name: lint
+      run: pnpm lint
+    - name: typecheck
+      run: pnpm typecheck
+    - name: test-unit
+      run: pnpm test:unit
+    # Only a warning; `|| true` so that even a missing script never blocks the push.
+    - name: main-achterstand
+      run: node scripts/kit/main-achterstand.mjs || true
