@@ -155,14 +155,15 @@ cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Spl
 ## 5. Lean gate
 
 - **pre-commit**: prettier, eslint on staged files, betterleaks (as `lefthook.yml:3-13`).
-- **commit-msg**: conventional commit (small inline regex instead of `scripts/kit/commit-msg.mjs`).
+- **commit-msg**: conventional commit via `scripts/kit/commit-msg.mjs` (already on the starter manifest).
 - **pre-push**: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`; no scoping logic (`gate-push.mjs` stays in the kit).
 - **CI**: the pre-push set plus a new small `check:house` script (replaces ratchet for the app: runs
   `dependencyViolations` from `depcruise.mjs` for layers and `pgTapVormViolations` from `check-policies.mjs`),
   `check:migrations`, `check:secdef`, `check:catalogus`, `test:db` (with `check-policies`), `ui:check` (e2e + axe),
   `check:snapshot`, and the security suite `test/security`.
-- **Manifest (S4)**: `scripts/kit/depcruise.mjs`, `scripts/kit/check-migrations.mjs`, `scripts/kit/betterleaks.toml` and
-  `commit-msg.mjs` (or its inline replacement) must join `.kit/starter.json` before step 3.
+- **Manifest (S4)**: `scripts/kit/betterleaks.toml`, `commit-msg.mjs` and `main-achterstand.mjs` are already on
+  `.kit/starter.json`; `scripts/kit/depcruise.mjs` and `scripts/kit/check-migrations.mjs` must still join it before
+  step 3.
 - **Out**: `ratchet.mjs` and everything else it imports (check-docs, language, glossary, bilingual table, schaduw,
   ac-toets, old R-ids, rename map, suppression ledger). Suppressions are already blocked by the shipped ESLint product
   rules; their messages lose R-ids in the starter.
