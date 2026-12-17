@@ -54,7 +54,7 @@ Product tests and configs into factory code:
 | `test/security/fixtures.ts:51,558` | `new-resource.mjs` edits a marker in this file; reads `templates/migratie.sql.tmpl` | Generator, templates and fixtures move as one unit |
 | `e2e/ontwerp-meten.spec.ts:14` | `scripts/kit/ontwerp-meten.mjs` | Design track (open point O21) |
 | `eslint.config.js:7,297,380,444,487` | `rails/eslint/klassen-kit.mjs`, `kooi`, `feiten`, `ac-dekking` | Move the rules to the house; reword messages |
-| `lefthook.yml:13,18,27`, `mise.toml:7` | `betterleaks.toml`, `commit-msg.mjs`, `main-achterstand.mjs` | House: move |
+| ~~`lefthook.yml:13,18,27`, `mise.toml:7`~~ | ~~`betterleaks.toml`, `commit-msg.mjs`, `main-achterstand.mjs`~~ | Resolved: both scripts import only `node:` modules, so they are house code; the two scripts, `scripts/kit/betterleaks.toml` and the tests `commit-msg.test.ts` and `main-achterstand.test.ts` are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts`; `lefthook.yml` and `mise.toml` stay untouched |
 | `.dependency-cruiser.mjs:1-2` | `test/rails/depcruise.test.ts`, `ratchet.mjs` | New lean ratchet |
 | `.github/workflows/ci.yml:65,69` | `check:docs`, `leespad` | Drop from the starter's CI |
 | `.github/workflows/guard.yml:67` | `check-core.mjs` fetches the template | Point at the kit's published core |
