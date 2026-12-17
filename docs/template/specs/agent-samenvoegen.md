@@ -138,7 +138,9 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   already an owner path, so there only a second reason is added. An unreadable list gives only the reason of AC-3.
   `specStatusGeraakt` is in `scripts/kit/merge-door.mjs`, which imports only built-in Node modules and
   `rails/hooks/lib/padtabel.mjs` (so that `feiten.mjs pad` also works without the toolchain). Test:
-  `test/scripts/merge-specstatus.test.ts`
+  `test/scripts/merge-specstatus.test.ts`. (Temporary exception, owner decision 2026-12-17: before 2027-01-01 00:00 UTC
+  `pnpm pr:merge` does not refuse on this AC or on an owner path; see `docs/operations/agent-doorloop.md`, "Temporary
+  exception".)
 - **agent-samenvoegen/AC-13** — Who merges, per path: `node scripts/kit/feiten.mjs pad <pad>` appends to the existing line
   `, merge eigenaar` or `, merge hoofdsessie`, using the same function as the merge script (`beschermdPad`, moved to
   `scripts/kit/merge-door.mjs`; the merge script still exports it). Everything comes from the path table in the worktree
