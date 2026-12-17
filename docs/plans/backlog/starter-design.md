@@ -298,4 +298,11 @@ skills, sandbox) in ≤ 30 lines, as today.
     (`Bash|Edit|...|mcp__.*`) does not include the harness tools; the guard handles them anyway, as a broader matcher
     (for example a user-level hook) can send them to it.
 
+12. CodeQL off by default (17 December 2026): apps are private repos, and CodeQL uploads on a private repo need GitHub
+    Advanced Security (paid); without it the `codeql` jobs fail. `starter/github/workflows/codeql.yml` therefore has only
+    a `workflow_dispatch` trigger (no `push`, `pull_request` or `schedule`), and `starter/github/ruleset.json` requires
+    no codeql check. An app switches it on by enabling GHAS or making the repo public, then restoring the triggers and
+    the two required checks (steps in the workflow header) and recording it in an app ADR. The template's own
+    `.github/workflows/codeql.yml` is unchanged.
+
 No open questions remain.
