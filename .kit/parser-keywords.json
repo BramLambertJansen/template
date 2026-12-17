@@ -3900,6 +3900,26 @@
       "literal": "scripts/db-generate.sh",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
+    },
+    {
+      "literal": "koppeling-via-poort",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "poort-zonder-http",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testing-alleen-in-tests",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uitgaande-client-alleen-in-core",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
     }
   ]
 }

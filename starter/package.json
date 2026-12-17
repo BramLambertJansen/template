@@ -29,6 +29,7 @@
     "lint": "node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0",
     "typecheck": "tsc -b",
     "check:catalogus": "node scripts/kit/catalogus.mjs",
+    "check:layers": "depcruise src --config .dependency-cruiser.mjs",
     "check:secdef": "node scripts/kit/check-secdef.mjs",
     "check:migrations": "node scripts/kit/check-migrations.mjs",
     "check:snapshot": "scripts/check-snapshot.sh",

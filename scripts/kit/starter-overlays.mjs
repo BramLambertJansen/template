@@ -4,6 +4,7 @@
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
+//   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (the layer rules of an app; without the kit-only rules and comments)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
 // Regenerate: node scripts/kit/starter-overlays.mjs --write
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,6 +19,7 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: 'scripts/kit/templates/spec.md.tmpl', overlay: 'starter/scripts/kit/templates/spec.md.tmpl' },
   { source: 'scripts/db-generate.sh', overlay: 'starter/scripts/db-generate.sh' },
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
+  { source: '.dependency-cruiser.mjs', overlay: 'starter/.dependency-cruiser.mjs' },
 ]);
 
 const ESLINT_HEADER =
@@ -207,12 +209,67 @@ export function deriveCheckSnapshotOverlay(source) {
   return shellHeader(cut, 'check-snapshot.sh');
 }
 
+/** The kit-only rules of `.dependency-cruiser.mjs`: they guard kit modules (testing helpers, outbound client, ports). */
+const DEPCRUISE_KIT_RULES = [
+  'uitgaande-client-alleen-in-core',
+  'testing-alleen-in-tests',
+  'koppeling-via-poort',
+  'poort-zonder-http',
+];
+
+/** Removes the rule object named `name` (from its `{` to its `},`); throws unless it exists once. @param {string[]} lines @param {string} name @param {string} file */
+function dropRule(lines, name, file) {
+  const at = onlyLine(lines, (line) => line === `      name: '${name}',`, { what: `rule ${name}`, file });
+  const end = lines.findIndex((line, index) => index > at && line === '    },');
+  if (lines[at - 1] !== '    {' || end === -1) throw new Error(`${file}: rule ${name} has an unexpected shape`);
+  return [...lines.slice(0, at - 1), ...lines.slice(end + 1)];
+}
+
+/** @param {string} source the template .dependency-cruiser.mjs @returns {string} */
+export function deriveDependencyCruiserOverlay(source) {
+  const file = '.dependency-cruiser.mjs';
+  const head = source.slice(0, Math.max(source.indexOf('const WEB ='), 0));
+  const text = applyCuts(
+    source,
+    [
+      [
+        head,
+        '// Layers and zones of the app (`pnpm check:layers`): every violation fails, there is no baseline.\n' +
+          '// Starter overlay of .dependency-cruiser.mjs, derived by scripts/kit/starter-overlays.mjs.\n',
+      ],
+      [
+        '// The test modules in core (spec koppelingsvorm, spec schillen): only from tests, and the factory may use the fake\n' +
+          '// partner.\n' +
+          "const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\\\.ts|web/ui/testing\\\\.tsx)$';\n" +
+          'const TESTING_VAN = `\\\\.test\\\\.tsx?$|${TESTING}`;\n\n',
+        '',
+      ],
+      ['the app passes what core needs as an argument (ADR 0040).', 'the app passes what core needs as an argument.'],
+      [
+        "comment:\n        'Web imports nothing from the API, not even types: the contracts are in src/shared/contracts (ADR 0040).',",
+        "comment: 'Web imports nothing from the API, not even types: the contracts are in src/shared/contracts.',",
+      ],
+      [
+        ' A job builds its own queries next to its code, like a route (spec mail-outbox, part B); privacy runs app.delete_account in the tx of the request (spec privacy, part C).',
+        '',
+      ],
+      [
+        'reads only the switch in the tx; spec koppelingsregister) and testing.ts',
+        'reads only the switch in the tx) and testing.ts',
+      ],
+    ],
+    file,
+  );
+  return DEPCRUISE_KIT_RULES.reduce((acc, name) => dropRule(acc, name, file), text.split('\n')).join('\n');
+}
+
 const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
   'scripts/kit/kooi.mjs': deriveKooiOverlay,
   'scripts/kit/templates/spec.md.tmpl': deriveSpecSkeletonOverlay,
   'scripts/db-generate.sh': deriveDbGenerateOverlay,
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,
+  '.dependency-cruiser.mjs': deriveDependencyCruiserOverlay,
 };
 
 /** The derived text for each overlay: `{ overlay, text }`. @param {string} [repo] */
