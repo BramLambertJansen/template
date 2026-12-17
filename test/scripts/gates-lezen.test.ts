@@ -37,6 +37,15 @@ describe('gates-lezen', () => {
     expect(isTemplateGates(tekst, ['onderhoud', 'maintenance'])).toBe(viaPadtabel(tekst));
   });
 
+  test.each(['{"paden":{},"paths":{}}', '{"onderhoud":{"repository":"a/b"},"paden":{},"paths":{}}'])(
+    'intended difference: both names of another key are not unreadable for the reader (%s)',
+    (tekst) => {
+      expect(viaPadtabel(tekst)).toBe(true);
+      const verwacht = tekst.includes('onderhoud');
+      expect(isTemplateGates(tekst, ['onderhoud', 'maintenance'])).toBe(verwacht);
+    },
+  );
+
   test('onderhoudVan stays the form the reader accepts', () => {
     expect(onderhoudVan({ repository: 'a/b' })).toStrictEqual({ repository: 'a/b' });
   });
@@ -63,6 +72,6 @@ describe('gates-lezen', () => {
       uit = error instanceof Error ? error : new Error(String(error));
     }
     if (typeof verwacht === 'string') expect(uit).toBe(verwacht);
-    else expect(uit).toBeInstanceOf(Error);
+    else expect(uit instanceof Error ? uit.message : uit).toBe(verwacht.message);
   });
 });

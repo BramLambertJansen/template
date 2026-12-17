@@ -395,8 +395,8 @@ function wijzigingenSinds(root, commit) {
 
 /**
  * The template itself has `onderhoud.repository` (or `maintenance.repository`) in `.claude/gates.json` (`pnpm app:init`
- * removes that line). An unreadable file, also with both names of one key, counts as the template: then the exception
- * does not apply.
+ * removes that line). An unreadable or invalid file, or one with both names of the maintenance key, counts as the
+ * template: then the exception does not apply. Both names of another key do not (see scripts/kit/gates-lezen.mjs).
  * @param {string} root
  */
 function isTemplate(root) {

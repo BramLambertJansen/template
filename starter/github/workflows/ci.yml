@@ -25,12 +25,11 @@ jobs:
       matrix:
         check: [lint, typecheck, test:unit, check:secdef, check:catalogus, check:migrations]
     steps:
-      # Full history (0) only for the checks that compare with origin/main which migrations were added (check:migrations,
-      # check:snapshot, scripts/kit/basis.mjs); a shallow checkout has no base and they fail closed. The text '0' is true
-      # in an expression, the number 0 is not.
+      # Full history (0) only for check:migrations, which compares with origin/main which migrations were added; a
+      # shallow checkout has no base and it fails closed. The text '0' is true in an expression, the number 0 is not.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: ${{ (matrix.check == 'check:migrations' || matrix.check == 'check:snapshot') && '0' || '1' }}
+          fetch-depth: ${{ matrix.check == 'check:migrations' && '0' || '1' }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -61,12 +60,12 @@ jobs:
       matrix:
         check: [test:db, ui:check, check:snapshot]
     steps:
-      # Full history (0) only for the checks that compare with origin/main which migrations were added (check:migrations,
-      # check:snapshot, scripts/kit/basis.mjs); a shallow checkout has no base and they fail closed. The text '0' is true
-      # in an expression, the number 0 is not.
+      # Full history (0) only for check:snapshot, which compares with origin/main which migrations were added
+      # (scripts/kit/basis.mjs); a shallow checkout has no base and it fails closed. The text '0' is true in an
+      # expression, the number 0 is not.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: ${{ (matrix.check == 'check:migrations' || matrix.check == 'check:snapshot') && '0' || '1' }}
+          fetch-depth: ${{ matrix.check == 'check:snapshot' && '0' || '1' }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
