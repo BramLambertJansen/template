@@ -21,6 +21,7 @@
     "Read(./rails/**/*secret*)",
     "Read(./scripts/**/*secret*)",
     "Read(./src/**/*secret*)",
+    "Read(./starter/**/*secret*)",
     "Read(./test/**/*secret*)",
     "Read(~/.ssh/**)",
     "Read(~/.aws/**)",
