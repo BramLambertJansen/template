@@ -385,7 +385,7 @@ function basisVan(argv, cwd, ref) {
  * Measures one side: scenarios, measurements and units.
  * @param {string} cwd @param {string | undefined} ref @param {ReturnType<import('./leespad-feiten.mjs').werkmapCode>} code
  */
-async function meet(cwd, ref, code) {
+export async function meet(cwd, ref, code) {
   const bestanden = paden(cwd, ref);
   const lees = await lezing(cwd, ref, bestanden);
   const eenheden = eenhedenPerSoort(bestanden, lees.lees);
