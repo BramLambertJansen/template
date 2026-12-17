@@ -163,7 +163,27 @@ function padenVanBestand(item) {
  * a crash and never a merge.
  * @param {Api} api @param {{ repo: string, nummer: number, mainSha: string, gates: unknown }} doel @returns {string[]}
  */
-export function padRedenen(api, { repo, nummer, mainSha, gates }) {
+export function padRedenen(api, doel) {
+  const { onleesbaar, beschermd } = padOordeel(api, doel);
+  return [...onleesbaar, ...beschermd];
+}
+
+// TEMPORARY EXCEPTION (owner decision of 2026-12-17, in chat): until repo split step 3 is done, at the latest on this
+// date, the main session may land any PR, also one with an owner path or a changed spec status line. Date-checked: from
+// this date on the normal rules apply again, with no code change. Only `main()` passes `nu`; without it the rules stay strict.
+export const TIJDELIJK_TOT = '2027-01-01';
+
+/** True while the temporary exception holds. @param {Date | undefined} nu */
+export function tijdelijkActief(nu) {
+  return nu !== undefined && nu.getTime() < Date.parse(`${TIJDELIJK_TOT}T00:00:00Z`);
+}
+
+/**
+ * Splits the path check into `onleesbaar` (never lifted) and `beschermd` (owner path or spec status line).
+ * @param {Api} api @param {{ repo: string, nummer: number, mainSha: string, gates: unknown }} doel
+ * @returns {{ onleesbaar: string[], beschermd: string[] }}
+ */
+function padOordeel(api, { repo, nummer, mainSha, gates }) {
   try {
     const tabel = samengevoegd(gates, appBestand(api, { repo, sha: mainSha }));
     const bestanden = alle(api, `repos/${repo}/pulls/${String(nummer)}/files`);
@@ -171,22 +191,27 @@ export function padRedenen(api, { repo, nummer, mainSha, gates }) {
     const geraakt = [...new Set(paden)].filter((bestand) => beschermdPad(bestand, tabel, repo));
     // AC-12 (decision B1): the status line of a spec is always an owner decision, also in an app.
     const specs = [...new Set(bestanden.filter(specStatusGeraakt).map((item) => padenVanBestand(item)[0] ?? ''))];
-    return [
-      ...(geraakt.length === 0 ? [] : [`touches a protected path (${genoemd(geraakt)}): the owner lands it`]),
-      ...(specs.length === 0 ? [] : [`changes the status line of a spec (${genoemd(specs)}): the owner lands it`]),
-    ];
+    return {
+      onleesbaar: [],
+      beschermd: [
+        ...(geraakt.length === 0 ? [] : [`touches a protected path (${genoemd(geraakt)}): the owner lands it`]),
+        ...(specs.length === 0 ? [] : [`changes the status line of a spec (${genoemd(specs)}): the owner lands it`]),
+      ],
+    };
   } catch {
-    return [NIET_TE_LEZEN];
+    return { onleesbaar: [NIET_TE_LEZEN], beschermd: [] };
   }
 }
 
 /**
  * The conditions of ADR 0069 point 3 and ADR 0093 point 3: mode, PR, path check, checks on the head, green main; no reasons
  * means merging. An unreadable or missing mode on main counts as `eigenaar`: never a crash, never a merge.
- * @param {Api} api @param {{ repo: string, nummer: number, head: string }} doel
- * @returns {{ redenen: string[] }}
+ * `nu` (only passed by `main()`) switches on the temporary exception (TIJDELIJK_TOT): the protected-path and spec-status
+ * reasons then move to `notities`; every other reason stays.
+ * @param {Api} api @param {{ repo: string, nummer: number, head: string, nu?: Date }} doel
+ * @returns {{ redenen: string[], notities?: string[] }} `notities` only when the temporary exception was used
  */
-export function beoordeelMerge(api, { repo, nummer, head }) {
+export function beoordeelMerge(api, { repo, nummer, head, nu }) {
   if (!SHA.test(head)) return { redenen: ['no valid local HEAD'] };
   const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) return { redenen: ['the tip of main cannot be read'] };
@@ -195,9 +220,12 @@ export function beoordeelMerge(api, { repo, nummer, head }) {
     return { redenen: ['the mode on main is not "niet-kritiek": the owner lands it'] };
   const vereist = requiredChecks(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/decisions.json' }));
   const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
+  const padUitkomst = padOordeel(api, { repo, nummer, mainSha, gates });
+  const uitzondering = tijdelijkActief(nu) && padUitkomst.beschermd.length > 0;
   const redenen = [
     ...prRedenen(pull, { repo, head }),
-    ...padRedenen(api, { repo, nummer, mainSha, gates }),
+    ...padUitkomst.onleesbaar,
+    ...(uitzondering ? [] : padUitkomst.beschermd),
     ...checkRedenen(alle(api, `repos/${repo}/commits/${head}/check-runs`, 'check_runs'), { names: vereist, sha: head }),
     // filter=all: also earlier attempts of a restarted check, so that a red first attempt stays visible (without a filter
     // GitHub gives only the last attempt per name; mainRedenen picks the last itself and looks at earlier red ones).
@@ -206,7 +234,11 @@ export function beoordeelMerge(api, { repo, nummer, head }) {
       sha: mainSha,
     }),
   ];
-  return { redenen };
+  if (!uitzondering) return { redenen };
+  const notities = padUitkomst.beschermd.map(
+    (r) => `TEMPORARY EXCEPTION until ${TIJDELIJK_TOT} (owner decision of 2026-12-17) lifted: ${r}`,
+  );
+  return { redenen, notities };
 }
 
 /** The conditions of `beoordeelMerge`; an empty list means merging. @param {Api} api @param {{ repo: string, nummer: number, head: string }} doel */
@@ -257,8 +289,9 @@ function main() {
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
   if (authority === null) throw new Error('No readable trusted base');
   const repo = authority.repository;
-  const { redenen } = beoordeelMerge(gh, { repo, nummer, head });
+  const { redenen, notities = [] } = beoordeelMerge(gh, { repo, nummer, head, nu: new Date() });
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
+  for (const regel of notities) console.log(regel);
   execFileSync(
     'gh',
     [

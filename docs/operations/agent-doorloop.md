@@ -307,6 +307,16 @@ voorbehoud van runnerchecks" with the checks in a code block: the terminal block
 An approval with a reservation is no approval of exactly the head: then the owner merges, after the terminal block,
 never the main session with `pnpm pr:merge` (spec ci-bewijs).
 
+### Temporary exception: the main session lands owner-path PRs
+
+Owner decision of 17 Dec 2026 (in chat): until repo split step 3 is done, at the latest 2027-01-01, the main session may
+land any PR with `pnpm pr:merge`, including a PR that touches an owner path or the status line of a spec. This lifts only
+those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` in `scripts/kit/pr-merge.mjs`, tested in
+`test/scripts/pr-merge-tijdelijk.test.ts`); the mode, the PR state (open, not draft, base main, no fork, head is the local
+HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The script
+prints a `TEMPORARY EXCEPTION` line per lifted reason. From 2027-01-01 the normal rules (R-REPO-01) apply again without a
+code change; remove the exception code and this section once repo split step 3 is done.
+
 The targeted feedback follows ADR 0057. The trusted
 hook loader uses main; a branch activates no new rights. The live ruleset and strict build proof from that
 ADR are separate follow-up work and are not declared built or active by this hook change; the GitHub App from
