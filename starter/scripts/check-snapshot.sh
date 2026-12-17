@@ -33,14 +33,14 @@ hernoemingen="$(node scripts/kit/migratie-volgorde.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
   while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"
-  herstel="record the intended end result in a new migration (docs/nieuwe-app.md, \"Een template-update binnenhalen\")"
+  herstel="record the intended end result in a new migration"
   rm -rf .runner-output/volgorde
   mkdir -p .runner-output/volgorde
   cp .runner-output/gen/schema.snapshot.stabiel.sql .runner-output/volgorde/versievolgorde.sql
   rm -rf .runner-output/gen
   if ! scripts/runner.sh gen-volgorde "$@" || [[ ! -f .runner-output/gen/schema.snapshot.sql ]]; then
     # dbmate does not reach a later migration: it stops at the failing migration, also in production (lesson #810).
-    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is not on main yet, give it a newer timestamp; if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)." >&2
+    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is not on main yet, give it a newer timestamp; if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out." >&2
     exit 1
   fi
   grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/volgorde/binnenkomst.sql

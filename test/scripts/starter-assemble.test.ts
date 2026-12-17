@@ -213,6 +213,7 @@ describe('the real repo', () => {
       ['the Dutch golden-path heading', /Padparameters/, ['"Padparameters en foutvolgorde"']],
       ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)']],
       ['framework §', /framework\s§/, ['framework §6']],
+      ['docs/nieuwe-app.md', /nieuwe-app/, ['(docs/nieuwe-app.md, error table)']],
     ];
     for (const rel of ['scripts/kit/templates/spec.md.tmpl', 'scripts/db-generate.sh', 'scripts/check-snapshot.sh']) {
       const text = readFileSync(path.join(target, rel), 'utf8');

@@ -177,6 +177,8 @@ export function deriveCheckSnapshotOverlay(source) {
     [
       [' (gate:slow, framework §6)', ' (gate:slow)'],
       [' (spec template-update, AC-7)', ''],
+      [' (docs/nieuwe-app.md, \\"Een template-update binnenhalen\\")', ''],
+      [' (docs/nieuwe-app.md, error table)', ''],
       [
         '  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then\n' +
           '    print_generated\n' +
