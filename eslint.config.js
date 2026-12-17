@@ -28,7 +28,7 @@ const ruleNames = [
   'bestandskiezer',
   'klassen',
   'afwezigheid',
-  'ac-sjabloon',
+  'ac-sjabloon', // KIT-ONLY (S2): the starter drops this entry with its rule below
   'negatieve-tabel',
   'kooi',
   'korte-ref',
@@ -377,7 +377,7 @@ const railConfigs = [
     WEB,
     ['src/core/web/ui/**', 'src/web/ui/**'],
     'No raw <button>, <input>, <select>, <textarea>, <dialog> or <a> outside the UI kit: use a component from ' +
-      "'#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If none fits, propose a variant (framework §7).",
+      "'#web/ui/…' (the exports of src/web/ui/index.ts). If none fits, propose a variant (framework §7).",
     [
       `JSXOpeningElement[name.name=${ELEMENTS}]`,
       `CallExpression[callee.name='createElement'][arguments.0.value=${ELEMENTS}]`,
@@ -475,6 +475,8 @@ const railConfigs = [
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
     ],
   ),
+  // KIT-ONLY (repo split, S2): the AC coverage (ac-dekking) stays in the kit, so the starter drops this rule and its
+  // 'ac-sjabloon' entry in ruleNames. Block runs from here to the matching END marker.
   // AC names (lesson #1285): the AC coverage reads `<ns>/AC-n` as a literal in the source of a test file. A test or
   // describe name built as `<ns>/AC-${n}` stays green at run time but the AC silently stops counting as covered.
   // Not covered: a name built elsewhere and passed as a variable, or with `+`; a literal number behind a variable
@@ -491,6 +493,7 @@ const railConfigs = [
       `CallExpression[callee.type='CallExpression']:matches([callee.callee.object.name=${TESTFUNCTIE}], [callee.callee.object.object.name=${TESTFUNCTIE}]) > TemplateLiteral.arguments > TemplateElement[tail=false][value.raw=/[/]AC-$/]`,
     ],
   ),
+  // END KIT-ONLY (ac-sjabloon)
   // Negative table (lesson #401): all rows gave `false`, but the shared base was already false itself, so that
   // removing a guarded condition left everything green. A table that demands false per row goes via
   // expectNegativeTable, which first proves that the base is true.
