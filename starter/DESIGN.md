@@ -15,35 +15,28 @@ mistakes early; it is not what makes the app safe.
 
 ## 1. Thin guard hook (`starter/hooks/guard.mjs`, size in section 1b)
 
-One PreToolUse hook for Bash, Edit, Write, MultiEdit and NotebookEdit. The refusals below hold for every agent; the only
-role logic is the tester and reviewer checks after the table. Tokenizes a
-Bash command with a tokenizer trimmed from `shell.mjs` (section 1b); anything it cannot parse (`eval`, `$(…)` as
-command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as `rails/hooks/rolhek.mjs:25-32`.
+One PreToolUse hook for Bash, Edit, Write, MultiEdit, NotebookEdit and `mcp__*` (the MCP matcher is needed for #19).
+The KEEP rows of section 1b are the list to build from; they hold for every agent, except the two role checks below
+(tester, reviewer). Bash is read with a tokenizer trimmed from `shell.mjs`; anything it cannot parse (`eval`, `$(…)`
+as command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as `rails/hooks/rolhek.mjs:25-32`.
+Where today's role gate asks the main session (#4), the starter hook asks the user (`ask`), for every agent.
 
-| Refusal in the starter | Based on (`rails/hooks/lib/rolhek.mjs` unless noted) |
-|---|---|
-| Edit/Write of `.env`, `.env.*` (except `.env.example` read) and Bash that names them | `.claude/settings.json:6-9`, sandbox `denyRead` (`:162-166`); the hook adds the Bash path, which settings miss |
-| `--no-verify`, `commit -n`, `LEFTHOOK=…`, `core.hooksPath` (config or `-c`), any `GIT_CONFIG_*`/`GIT_DIR`-style env (also via `export`) | `gitForbidden` `:2270-2273`, `forbidden` `:1931-1932`, `:1938-1940` (`GIT_ENV`), `setsHooksPath` `:2517` |
-| Moving the trusted base: `git update-ref`/`config` on `refs/remotes/origin/*` or `remote.origin.*`; only `git fetch` may | `movesTrustedBase` `:2429`, `TRUSTED_CONFIG` `:2416`, `:2274-2275` (minimal subset) |
-| Push to `main`, force-push (`-f`, `--force*`, `+ref`), delete `main` | `pushesMain` `:2526`, `forcePushes` `:2543`, `deletesMain` `:2377` |
-| Edit of a generated file (`db/schema.snapshot.sql`, `src/api/db/schema.ts`, router tree) | `decideFile` `:509-511`; list hard-coded in the hook, not from `gates.json` |
-| Edit of a migration that exists on `origin/main`; fails closed (every existing migration counts) when `origin/main` is unreadable | `decideFile` `:513-517` (`git cat-file -e origin/main:<path>`, `'zonder-origin'` at `:515`) |
-| `gh pr merge`, auto-merge, `gh pr review`, labels, the same via `gh api` (merge, reviews, labels), `gh alias set`, unknown `gh` groups | `ghForbidden` `:2841-2862` |
-| Setting `CI=` locally | `forbidden` `:1933-1934` |
-| `git alias` with `!` | `gitForbidden` `:2279-2280` |
-
-**Tester check (~30 lines).** Role from the payload's `agent_type` (as `roleOf` `:394-397`, which reads it at `:120`).
-For `tester` only: Edit, Write, MultiEdit and NotebookEdit outside the test paths are refused, and so are Bash write
-forms with a target outside them (`>`/`>>` redirects, `tee`, `sed -i`, `cp`/`mv` destination). Test paths are a
+**Tester check (~50 lines).** Role from the payload's `agent_type` (as `roleOf` `:394-397`, which reads it at `:120`).
+For `tester` only: Edit, Write, MultiEdit and NotebookEdit outside the test paths are refused. Bash is an allow-list,
+not a block-list (a block-list misses `node -e`, `perl -pi`, `git apply`, `dd of=`, `git diff --output`): the
+reviewer's read list plus the test runners (`pnpm exec vitest run`, `pnpm test:unit`, `pnpm test:db`,
+`pnpm exec playwright test`) and `mkdir`, `cp`, `mv`, `rm` with every path inside the test paths; output redirects
+only to a test path; anything else is refused. Test paths are a
 hard-coded list equal to today's `testpaden` (`.claude/gates.json:95`: `**/*.test.*`, `**/*.spec.*`, `e2e/**`,
 `db/tests/**`, `test/**`). Based on `decideByRole` `:729-731` (write rights per role), reduced to this one role.
 
 **Reviewer check (~80 lines, owner decision on #20).** Its `tools` list already excludes Edit and Write; the hook makes
 its Bash read-only too. For `reviewer` only: Bash passes when every segment is a program on a short read list
 (`git log|diff|show|status|grep|ls-files|blame`, `cat`, `head`, `tail`, `wc`, `ls`, `grep`, `rg`) with no output
-redirect, no `-o`/`--output`-style write option and no `.env` path; anything else is refused. A simplified form of
-today's list (`REVIEWER_COMMANDS` `:1438`, `reviewerBash` `:1881`). Architect, developer and docs have no hook limits
-beyond the table.
+redirect, no `-o`/`--output`-style write option, no option that starts a program (`rg --pre`/`--pre-glob`,
+`git grep -O`/`--open-files-in-pager`, `--ext-diff`, `--textconv`) and no `.env` path; anything else is refused.
+A simplified form of today's list (`REVIEWER_COMMANDS` `:1438`, `reviewerBash` `:1881`, the `rg --pre` warning at
+`:210`, `-O` at `:2320`). Architect, developer and docs have no hook limits beyond section 1b.
 
 What stays in the kit, and why, is in the refusal table (section 1b).
 
@@ -52,7 +45,7 @@ Known gap, accepted: Bash writes (`sed -i`, `>`) to a migration or generated fil
 checks, owner review) is the real merge boundary (decision 6).
 
 The starter ships `.claude/settings.json` with the hook registration, the `.env`/secret deny list and the sandbox
-block (`settings.json:5-29`, `:162-166`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
+block (permissions deny `settings.json:5-29`, sandbox `denyRead`/`allowRead` from `:162`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
 `CLAUDE.md` keeps one line on that.
 
 Tests: one table-driven `guard.test.mjs`, filled from the evidence tests named in section 1b, no corpus.
@@ -66,7 +59,7 @@ whose cases the starter test copies.
 
 | # | Category | Source | Verdict | Evidence tests |
 |---|---|---|---|---|
-| 1 | Secrets and `.env`: read, edit, Bash naming them; token release (`git credential`, `gh auth token`) | `settings.json:6-29`, `subagentTokens` `:2146` | KEEP (all agents) | `test/rails/sandbox-settings.test.ts`, `rolhek-lezen` |
+| 1 | Secrets and `.env`: read, edit, Bash naming them; token release (`git credential`, `gh auth token`) | `settings.json:6-29`, `subagentTokens` `:2146` | KEEP (all agents; deliberately wider than today, where token release is refused for subagents only) | `test/rails/sandbox-settings.test.ts`, `rolhek-lezen` |
 | 2 | Hook skipping: `--no-verify`, `commit -n`, `LEFTHOOK=`, `core.hooksPath` | `:1931`, `:2270-2273` | KEEP | `rolhek.test.ts:218-219`, `rolhek-onderhoud` |
 | 3 | Git config or directory via env (`GIT_CONFIG_*`, `GIT_DIR`, also `export`) | `:1938-1940` | KEEP | `rolhek-vertrouwde-basis-env` |
 | 4 | Config that persists a program (`core.pager`, `core.fsmonitor`, …) | `gitPersistsProgram` `:2476` | KEEP (ask) | `rolhek-git-config` |
@@ -91,7 +84,7 @@ whose cases the starter test copies.
 | 23 | Gate paths and owner paths, `package.json` scripts | `padtabel.mjs`, `:734-760` | KIT (ruleset + review) | `rolhek-voorreview`, `rolhek-onderhoud` |
 | 24 | Spec status transitions, "built" status | `:536-660` | KIT (S2) | `rolhek-gebouwd-afgeleid`, `rolhek-template-specs` |
 | 25 | Existing-test protection | `:697-720` | KIT (decision 2) | `rolhek-nieuwe-test`, `rolhek-testakkoord-melding` |
-| 26 | `git` write options (`--output`, pager) | `gitWriteOptions` `:2314` | KIT (only guards gate paths) | `rolhek-schrijfgaten` |
+| 26 | `git` write options (`--output`, pager) | `gitWriteOptions` `:2314` | KIT for other roles; tester and reviewer are covered by their allow-lists (17, 20) | `rolhek-schrijfgaten` |
 | 27 | Whole-repo `pnpm format`, `new:resource` role check | `wholeRepoFormat` `:1942-1947`, `:1956-1957` | KIT | `rolhek-format-write` |
 | 28 | Kit scripts and runner trust (`pr:merge`, `pr:resolve`, anchors, fresh main) | `kitScript` `:196`, `verse-main.mjs` | KIT; the starter merge script gets one allow rule (decision 5) | `rolhek-pr-merge`, `rolhek-script`, `rolhek-verse-main` |
 | 29 | Lesson-issue route | `ghIssue` `:2645` | KIT (S3) | `rolhek-leerpunt` |
@@ -102,8 +95,9 @@ Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 202
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
 only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300
-lines, git rules (2-7, 13) ~120, `gh` rules (8-11) ~120, file rules (1, 5, 15-17, 19) ~80, destructive writes (18)
-~60, reviewer check (20) ~80, glue and fail-closed ~40: about **800 lines** (range 650-900), plus a test of ~170
+lines, git rules (2-4, 6-7, 13, 14) ~120, `gh` rules (8-11) ~120, file rules (1, 5, 15, 16, 19) ~80, tester check
+(17) ~50, destructive writes (18) ~60, reviewer check (20) ~80, unparsable forms (12), glue and fail-closed ~40: about
+**850 lines** (range 700-950), plus a test of ~170
 cases copied from the evidence files. That is far below today's ~9,500 lines of hook code, but not 150. The cheaper
 variant (drop 18, refuse instead of parse for 11-12) was declined.
 
@@ -133,7 +127,9 @@ Routes (framework §8, app variant), chosen by the main session and stated in th
 - **Full** (new feature, page, route, permission, migration): architect writes the spec, reviewer reviews the spec,
   developer builds with tests first, reviewer reviews the code.
 - **Risk** (auth, permissions, RLS, money, integrations): as full, but the tester writes the tests before the developer
-  builds, and the owner approves the PR (the merge script refuses it, decision 5).
+  builds, and the owner approves the PR. The merge script enforces this only for migration and permission changes
+  (decision 5, CODEOWNERS in decision 6); for other risk PRs (auth, money, integrations) the reviewer and the PR route
+  say so and the main session does not merge them.
 
 Guarding: each agent prompt states its step and hand-off; the reviewer checks the route was followed (spec present, tests
 before code, tester commits first for risk work); CI and the merge rule do the rest. Only the tester and reviewer boundaries are in
@@ -179,12 +175,16 @@ cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Spl
 2. Existing tests: agents may edit them; the hook does not refuse. The reviewer flags every changed or deleted test.
 5. Merging in an app: the main session merges a PR without a migration or permission change, through a small starter
    merge script that the hook allows (it still refuses `gh pr merge` and merges via `gh api`); every other PR goes to
-   the owner.
-6. GitHub ruleset: part of the starter setup, as a script or doc shipped with the starter (no push to `main`, required
-   checks, owner review for PRs the merge script refuses).
+   the owner. The script checks the diff of the head commit and merges with that `sha` (match-head-commit), so a
+   later push cannot slip in.
+6. GitHub ruleset: part of the starter setup, as a script or doc shipped with the starter: no push to `main`, required
+   checks, and "require review from code owners" with a `CODEOWNERS` file naming the owner for `db/migrations/**`,
+   `src/shared/permissions.ts`, the merge script, `.claude/**` (guard hook, settings, agents) and `.github/**`. That
+   makes the owner boundary a GitHub rule: the main session cannot complete such a PR even with an edited script,
+   while PRs outside those paths need no review.
 
 7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
-   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds only the tester check.
+   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds the tester check (extended by decision 8 with the reviewer check).
 
 8. Refusal table (section 1b): approved with #20 (reviewer Bash read-only) moved to KEEP: 20 KEEP, 11 KIT; full
    variant. Building waits for the owner's go-ahead.
