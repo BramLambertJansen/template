@@ -449,26 +449,6 @@
     },
     {
       "file": "scripts/kit/feiten-tekst.mjs",
-      "text": "(onbekend)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "text": "componenten",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "text": "onbekend",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "text": "laag ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/feiten-tekst.mjs",
       "text": "; ontbreekt = no building block: stop, skill nieuwe-koppeling",
       "class": "other-track",
       "owner": "phase-8"

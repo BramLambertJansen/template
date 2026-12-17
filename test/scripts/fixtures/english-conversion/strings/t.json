@@ -3266,7 +3266,7 @@
     },
     {
       "file": "test/ui/componenttokens-catalogus.test.ts",
-      "text": "app-thema/AC-7: feiten.mjs tokens --json gives every component token laag, component and standaard",
+      "text": "app-thema/AC-7: scripts/tokens.mjs --json gives every component token laag, component and standaard",
       "class": "other-track",
       "owner": "phase-7"
     },

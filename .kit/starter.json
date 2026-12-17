@@ -3,13 +3,16 @@
   "files": [
     "scripts/admin-create.mjs",
     "scripts/dev.mjs",
+    "scripts/integration-switch.mjs",
     "scripts/poorten.mjs",
     "scripts/seed.mjs",
+    "scripts/tokens.mjs",
     "scripts/kit/check-policies.mjs",
     "scripts/kit/check-secdef.mjs",
     "scripts/kit/kooi.mjs",
     "test/auth/roles.int.test.ts",
     "test/datapad/policies.int.test.ts",
+    "test/integrations/script.int.test.ts",
     "test/setup/vermogen.ts",
     "test/support/env-pairs.ts"
   ],
