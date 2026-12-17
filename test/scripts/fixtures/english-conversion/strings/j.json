@@ -193,8 +193,7 @@
     {
       "file": "scripts/kit/new-resource.mjs",
       "text": "vervallen",
-      "class": "other-track",
-      "owner": "phase-8"
+      "class": "parsed-dutch"
     },
     {
       "file": "scripts/kit/new-resource.mjs",

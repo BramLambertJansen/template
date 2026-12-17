@@ -18,7 +18,7 @@ It holds for the product, not for the tooling around it.
   `test/outbound`, `test/audit` and `test/isolatie` have no coupling at all. The other product tests touch the
   factory in about ten places, all small (section 3).
 - **The tooling is one knot.** `ratchet.mjs` (behind `gate:fast`, pre-push and CI) imports about ten factory modules;
-  13 house and ecosystem scripts import the Dutch/English word table `rails/hooks/lib/bilingual.mjs`; five import
+  12 house and ecosystem scripts import the Dutch/English word table `rails/hooks/lib/bilingual.mjs`; five import
   `padtabel.mjs`; the hooks load `rails/hooks/*` from `main` of the same remote (ADR 0045); `gates.json`,
   `settings.json` and `check-core.mjs` carry the template's identity.
 - **Consequence:** porting today's ecosystem (role gate, werkstraat, ratchet, check-docs) into the starter means
@@ -63,7 +63,7 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 
 - `ratchet.mjs:16-31` imports `ac-toets`, `blame-ignore-revs`, `check-docs`, `check-language`, `doc-refs`,
   `bilingual-table`, `glossary`, `old-rids`, `parser-keywords`, `rename-map`, `schaduw`.
-- `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `new-resource`, `check-new-resource`, `check-schillen`,
+- `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `check-new-resource`, `check-schillen`,
   `check-toolchain`, `reviewpakket`, `geheugen`, `bewaking`, `kooi`, `codeowners`, `recepten`, `woordtabel`.
 - `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
 - (`dev.mjs` → `nieuwe-app.mjs` for the ports: resolved, it imports `scripts/poorten.mjs`; a test keeps that copy equal

@@ -11,6 +11,7 @@ describe('new-resource: the fixed copies equal the shared word table', () => {
     expect(SPEC_STATUS_PAIRS.map(([dutch, english]) => [dutch, english])).toStrictEqual(
       conceptOf('specStatus').pairs.map(([dutch, english]) => [dutch, english]),
     );
+    expect(conceptOf('specStatus').variants ?? []).toStrictEqual([]);
   });
 
   test('the flag pair equals the newResourceFlags concept', () => {
@@ -18,6 +19,7 @@ describe('new-resource: the fixed copies equal the shared word table', () => {
     expect([...ROLLEN_FLAG]).toStrictEqual([...(pairs[0] ?? [])]);
     expect(pairs).toHaveLength(1);
     expect(booleans ?? []).toStrictEqual([]);
+    expect(conceptOf('newResourceFlags').variants ?? []).toStrictEqual([]);
   });
 });
 
