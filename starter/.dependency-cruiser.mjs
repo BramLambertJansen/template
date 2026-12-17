@@ -8,6 +8,11 @@ const QUERY_BUILDER = 'node_modules/drizzle-orm/(index|pg-core/index|pg-core)\\.
 const DATABASE =
   '(^|node_modules/)(pg|pg-[^/]+|postgres|drizzle-orm|kysely|@prisma/[^/]+|@supabase/[^/]+|@neondatabase/[^/]+)(/|$)';
 
+// The test modules in core: only from tests, and the factory may use the fake
+// partner.
+const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\.ts|web/ui/testing\\.tsx)$';
+const TESTING_VAN = `\\.test\\.tsx?$|${TESTING}`;
+
 /** @satisfies {import('dependency-cruiser').IConfiguration} */
 const config = {
   forbidden: [
@@ -72,6 +77,38 @@ const config = {
         path: '^src/core/api/db/',
         pathNot: '^src/core/api/db/(index|testing|types|audit|integration-switch)\\.ts$',
       },
+    },
+    {
+      name: 'uitgaande-client-alleen-in-core',
+      comment:
+        'The building blocks of the outbound client (outbound/create.ts, client.ts, config.ts) and of the registry client (integrations/client.ts, reading.ts) only inside src/core/api: the app makes a client through the registry (integrations.client), so that hosts have one source and the switch always applies.',
+      severity: 'error',
+      from: { pathNot: '^src/core/api/' },
+      to: { path: '^src/core/api/(outbound/(create|client|config)|integrations/(client|reading))\\.ts$' },
+    },
+    {
+      name: 'testing-alleen-in-tests',
+      comment:
+        'src/core/api/auth/testing.ts (cheap password hash), src/core/api/db/testing.ts (own pools, injected transactions), src/core/api/outbound/testing.ts (fake partner), src/core/api/integrations/testing.ts (contract test factory with vitest and test reading) and src/core/web/ui/testing.tsx (contract test of a shell with vitest and Testing Library) only from test files or from each other. This rule keeps vitest and the test reading out of production code; deploy/ is outside the cruise.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: TESTING_VAN },
+      to: { path: TESTING },
+    },
+    {
+      name: 'koppeling-via-poort',
+      comment:
+        'A route knows only port.ts of an integration; adapter.ts and schemas.ts stay behind the port. The port comes through ctx.services.',
+      severity: 'error',
+      from: { path: '^src/api/routes/' },
+      to: { path: '^src/api/integrations/[^/]+/(adapter|schemas)\\.ts$' },
+    },
+    {
+      name: 'poort-zonder-http',
+      comment:
+        'port.ts describes the integration in domain terms: no import from outbound or integrations in core, and not from adapter.ts or schemas.ts (otherwise the shape of the partner leaks through z.infer to the route).',
+      severity: 'error',
+      from: { path: '^src/api/integrations/[^/]+/port\\.ts$' },
+      to: { path: '^(src/core/api/(outbound|integrations)/|src/api/integrations/[^/]+/(adapter|schemas)\\.ts$)' },
     },
     {
       name: 'niet-oplosbaar',

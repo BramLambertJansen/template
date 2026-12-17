@@ -4,7 +4,7 @@
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
-//   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (the layer rules of an app; without the kit-only rules and comments)
+//   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
 // Regenerate: node scripts/kit/starter-overlays.mjs --write
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -209,23 +209,7 @@ export function deriveCheckSnapshotOverlay(source) {
   return shellHeader(cut, 'check-snapshot.sh');
 }
 
-/** The kit-only rules of `.dependency-cruiser.mjs`: they guard kit modules (testing helpers, outbound client, ports). */
-const DEPCRUISE_KIT_RULES = [
-  'uitgaande-client-alleen-in-core',
-  'testing-alleen-in-tests',
-  'koppeling-via-poort',
-  'poort-zonder-http',
-];
-
-/** Removes the rule object named `name` (from its `{` to its `},`); throws unless it exists once. @param {string[]} lines @param {string} name @param {string} file */
-function dropRule(lines, name, file) {
-  const at = onlyLine(lines, (line) => line === `      name: '${name}',`, { what: `rule ${name}`, file });
-  const end = lines.findIndex((line, index) => index > at && line === '    },');
-  if (lines[at - 1] !== '    {' || end === -1) throw new Error(`${file}: rule ${name} has an unexpected shape`);
-  return [...lines.slice(0, at - 1), ...lines.slice(end + 1)];
-}
-
-/** @param {string} source the template .dependency-cruiser.mjs @returns {string} */
+/** All rules stay (their `from` is app code and the guarded modules ship in the starter); only spec, ADR and R-id wording is cut. @param {string} source the template .dependency-cruiser.mjs @returns {string} */
 export function deriveDependencyCruiserOverlay(source) {
   const file = '.dependency-cruiser.mjs';
   const head = source.slice(0, Math.max(source.indexOf('const WEB ='), 0));
@@ -237,13 +221,7 @@ export function deriveDependencyCruiserOverlay(source) {
         '// Layers and zones of the app (`pnpm check:layers`): every violation fails, there is no baseline.\n' +
           '// Starter overlay of .dependency-cruiser.mjs, derived by scripts/kit/starter-overlays.mjs.\n',
       ],
-      [
-        '// The test modules in core (spec koppelingsvorm, spec schillen): only from tests, and the factory may use the fake\n' +
-          '// partner.\n' +
-          "const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\\\.ts|web/ui/testing\\\\.tsx)$';\n" +
-          'const TESTING_VAN = `\\\\.test\\\\.tsx?$|${TESTING}`;\n\n',
-        '',
-      ],
+      [' (spec koppelingsvorm, spec schillen): only from tests', ': only from tests'],
       ['the app passes what core needs as an argument (ADR 0040).', 'the app passes what core needs as an argument.'],
       [
         "comment:\n        'Web imports nothing from the API, not even types: the contracts are in src/shared/contracts (ADR 0040).',",
@@ -257,10 +235,23 @@ export function deriveDependencyCruiserOverlay(source) {
         'reads only the switch in the tx; spec koppelingsregister) and testing.ts',
         'reads only the switch in the tx) and testing.ts',
       ],
+      ['the switch always applies (spec koppelingsregister).', 'the switch always applies.'],
+      [' (cheap password hash, spec test-password-hashing)', ' (cheap password hash)'],
+      [' (fake partner, R-EXC-07)', ' (fake partner)'],
+      [
+        ' (contract test factory with vitest and test reading, spec koppelingsvorm)',
+        ' (contract test factory with vitest and test reading)',
+      ],
+      [
+        ' (contract test of a shell with vitest and Testing Library, spec schillen)',
+        ' (contract test of a shell with vitest and Testing Library)',
+      ],
+      [' stay behind the port (spec koppelingsvorm). The port', ' stay behind the port. The port'],
+      ['leaks through z.infer to the route; spec koppelingsvorm).', 'leaks through z.infer to the route).'],
     ],
     file,
   );
-  return DEPCRUISE_KIT_RULES.reduce((acc, name) => dropRule(acc, name, file), text.split('\n')).join('\n');
+  return text;
 }
 
 const DERIVE = {

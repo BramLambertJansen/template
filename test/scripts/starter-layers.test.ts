@@ -11,28 +11,24 @@ const REPO = path.join(import.meta.dirname, '../..');
 const read = (rel: string): string => readFileSync(path.join(REPO, rel), 'utf8');
 const source = read('.dependency-cruiser.mjs');
 const overlay = read('starter/.dependency-cruiser.mjs');
+const ruleNames = (text: string): string[] => [...text.matchAll(/^ {6}name: '([^']+)',$/gm)].map((m) => m[1] ?? '');
 
 describe('the starter layer config', () => {
-  test('keeps the app layer rules and drops the kit-only rules', () => {
-    for (const name of ['core-niet-naar-app', 'web-niet-naar-api', 'shared-alleen-shared', 'db-alleen-via-index']) {
-      expect(overlay, name).toContain(`name: '${name}'`);
-    }
-    for (const name of ['uitgaande-client-alleen-in-core', 'testing-alleen-in-tests', 'koppeling-via-poort']) {
-      expect(overlay, name).not.toContain(name);
-    }
-    expect(overlay).not.toContain('poort-zonder-http');
+  test('has exactly the rules of the template config', () => {
+    expect(ruleNames(overlay).length).toBeGreaterThan(0);
+    expect(ruleNames(overlay)).toEqual(ruleNames(source));
   });
 
-  test('has no kit-only wording', () => {
-    expectAbsent(overlay, /ADR \d|ratchet|baseline\.json|\bspec [a-z]|framework|koppelingsvorm|TESTING/, {
+  test('has no spec, ADR, R-id or ratchet wording', () => {
+    expectAbsent(overlay, /ADR \d|R-[A-Z]+-\d|ratchet|baseline\.json|\bspec [a-z]|framework|koppelingsvorm/, {
       recognizes: [
         'ADR 0040',
+        'R-EXC-07',
         'the ratchet',
         'baseline.json',
         'spec mail-outbox',
         'framework §2',
         'koppelingsvorm',
-        'TESTING_VAN',
       ],
     });
   });
@@ -55,36 +51,48 @@ describe('the derivation fails loudly when the template no longer matches', () =
 
   test.each([
     ['the header', 'const WEB =', 'const WEB_ ='],
-    ['the TESTING constants', 'const TESTING_VAN =', 'const OTHER ='],
-    ['an ADR comment', 'the app passes what core needs as an argument (ADR 0040).', 'x'],
+    ['the testing modules comment', ' (spec koppelingsvorm, spec schillen): only from tests', 'x'],
+    ['the core comment', 'the app passes what core needs as an argument (ADR 0040).', 'x'],
     ['the web comment', 'the contracts are in src/shared/contracts (ADR 0040).', 'x'],
     ['the mail-outbox comment', '(spec mail-outbox, part B)', 'x'],
-    ['the registry comment', 'spec koppelingsregister) and testing.ts', 'x'],
-    ['a kit-only rule', "name: 'koppeling-via-poort',", "name: 'other',"],
+    ['the integration switch comment', 'spec koppelingsregister) and testing.ts', 'x'],
+    ['the outbound client comment', 'the switch always applies (spec koppelingsregister).', 'x'],
+    ['the auth testing comment', ' (cheap password hash, spec test-password-hashing)', 'x'],
+    ['the fake partner comment', ' (fake partner, R-EXC-07)', 'x'],
+    ['the contract factory comment', ' (contract test factory with vitest and test reading, spec koppelingsvorm)', 'x'],
+    ['the shell test comment', ' (contract test of a shell with vitest and Testing Library, spec schillen)', 'x'],
+    ['the port comment', ' stay behind the port (spec koppelingsvorm). The port', 'x'],
+    ['the port rule comment', 'leaks through z.infer to the route; spec koppelingsvorm).', 'x'],
   ])('without %s', (_name, anchor, by) => {
     expect(source).toContain(anchor);
     expect(() => deriveDependencyCruiserOverlay(source.replace(anchor, by))).toThrow(/\.dependency-cruiser\.mjs/);
   });
 
-  test('a kit-only rule that appears twice is refused', () => {
-    expect(() => deriveDependencyCruiserOverlay(`${source}\n      name: 'poort-zonder-http',`)).toThrow(
-      /expected exactly one rule/,
-    );
+  test('a cut that matches twice is refused too', () => {
+    const twice = `${source}\n// the app passes what core needs as an argument (ADR 0040).`;
+
+    expect(() => deriveDependencyCruiserOverlay(twice)).toThrow(/found 2/);
   });
 });
 
-describe('pnpm check:layers on a small app', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+describe('check:layers on a small app', () => {
+  const roots: string[] = [];
   afterAll(() => {
-    rmSync(root, { recursive: true, force: true });
+    for (const root of roots) rmSync(root, { recursive: true, force: true });
   });
 
-  function put(rel: string, text: string): void {
-    mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-    writeFileSync(path.join(root, rel), text);
+  /** A fresh root per test, with the given files. */
+  function fixture(files: Record<string, string>): string {
+    const root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+    roots.push(root);
+    for (const [rel, text] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      writeFileSync(path.join(root, rel), text);
+    }
+    return root;
   }
 
-  function run(): { status: number | null; out: string } {
+  function run(root: string): { status: number | null; out: string } {
     const bin = path.join(REPO, 'node_modules/.bin/depcruise');
     const result = spawnSync(bin, ['src', '--config', path.join(REPO, 'starter/.dependency-cruiser.mjs')], {
       cwd: root,
@@ -93,25 +101,70 @@ describe('pnpm check:layers on a small app', () => {
     return { status: result.status, out: result.stdout + result.stderr };
   }
 
-  test('accepts web code that imports shared, and refuses src/web -> src/api', () => {
-    put('src/shared/x.ts', 'export const x = 1;\n');
-    put('src/api/handler.ts', 'export const handler = 2;\n');
-    put('src/web/ok.ts', "import { x } from '../shared/x.ts';\nexport const ok = x;\n");
+  const API = { 'src/api/handler.ts': 'export const handler = 2;\n' };
 
-    expect(run().status).toBe(0);
+  test('accepts web code that imports shared', () => {
+    const root = fixture({
+      'src/shared/x.ts': 'export const x = 1;\n',
+      'src/web/ok.ts': "import { x } from '../shared/x.ts';\nexport const ok = x;\n",
+    });
 
-    put('src/web/bad.ts', "import { handler } from '../api/handler.ts';\nexport const bad = handler;\n");
-    const refused = run();
+    expect(run(root).status).toBe(0);
+  });
+
+  test('refuses src/web -> src/api', () => {
+    const root = fixture({
+      ...API,
+      'src/web/bad.ts': "import { handler } from '../api/handler.ts';\nexport const bad = handler;\n",
+    });
+    const refused = run(root);
 
     expect(refused.status).not.toBe(0);
     expect(refused.out).toContain('web-niet-naar-api');
   });
 
   test('refuses src/shared -> src/web', () => {
-    put('src/shared/leak.ts', "import { ok } from '../web/ok.ts';\nexport const leak = ok;\n");
-    const refused = run();
+    const root = fixture({
+      'src/web/ok.ts': 'export const ok = 1;\n',
+      'src/shared/leak.ts': "import { ok } from '../web/ok.ts';\nexport const leak = ok;\n",
+    });
+    const refused = run(root);
 
     expect(refused.status).not.toBe(0);
     expect(refused.out).toContain('shared-alleen-shared');
+  });
+
+  test('refuses src/core -> app code', () => {
+    const root = fixture({
+      ...API,
+      'src/core/api/c.ts': "import { handler } from '../../api/handler.ts';\nexport const c = handler;\n",
+    });
+    const refused = run(root);
+
+    expect(refused.status).not.toBe(0);
+    expect(refused.out).toContain('core-niet-naar-app');
+  });
+
+  test('refuses production code that imports a testing module, and accepts a test file', () => {
+    const testing = { 'src/core/api/db/testing.ts': 'export const pool = 1;\n' };
+    const production = fixture({
+      ...testing,
+      'src/api/prod.ts': "import { pool } from '../core/api/db/testing.ts';\nexport const prod = pool;\n",
+    });
+    const test_ = fixture({
+      ...testing,
+      'src/api/prod.test.ts': "import { pool } from '../core/api/db/testing.ts';\nexport const prod = pool;\n",
+    });
+    const refused = run(production);
+
+    expect(refused.status).not.toBe(0);
+    expect(refused.out).toContain('testing-alleen-in-tests');
+    expect(run(test_).status).toBe(0);
+  });
+
+  test('exits non-zero in a root without src', () => {
+    const root = fixture({});
+
+    expect(run(root).status).not.toBe(0);
   });
 });
