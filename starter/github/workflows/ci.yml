@@ -1,5 +1,5 @@
 # The app's CI: the required checks of .github/ruleset.json, one job per check; the job name is the check name. Derived from the
-# template's ci.yml, keeping only what ships in the starter. check:house, check:migrations, check:snapshot and test:security
+# template's ci.yml, keeping only what ships in the starter. check:house and test:security
 # join here (and in ruleset.json) when their scripts ship. Actions on full SHA; Renovate updates them.
 name: ci
 
@@ -23,10 +23,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [lint, typecheck, test:unit, check:secdef, check:catalogus]
+        check: [lint, typecheck, test:unit, check:secdef, check:catalogus, check:migrations]
     steps:
+      # Full history (0) only for check:migrations, which compares with origin/main which migrations were added; a
+      # shallow checkout has no base and it fails closed. The text '0' is true in an expression, the number 0 is not.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: ${{ matrix.check == 'check:migrations' && '0' || '1' }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -55,10 +58,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [test:db, ui:check]
+        check: [test:db, ui:check, check:snapshot]
     steps:
+      # Full history (0) only for check:snapshot, which compares with origin/main which migrations were added
+      # (scripts/kit/basis.mjs); a shallow checkout has no base and it fails closed. The text '0' is true in an
+      # expression, the number 0 is not.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: ${{ matrix.check == 'check:snapshot' && '0' || '1' }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:

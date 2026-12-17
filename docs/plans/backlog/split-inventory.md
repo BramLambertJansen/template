@@ -65,7 +65,7 @@ Tooling into factory code (only matters if today's ecosystem is ported):
   `bilingual-table`, `glossary`, `old-rids`, `parser-keywords`, `rename-map`, `schaduw`.
 - `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `check-new-resource`, `check-schillen`,
   `check-toolchain`, `reviewpakket`, `geheugen`, `bewaking`, `kooi`, `codeowners`, `recepten`, `woordtabel`.
-- `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
+- `padtabel.mjs` by `check-core`, `draai-proef`, `pr-merge`, `pr-verify`.
 - (`dev.mjs` → `nieuwe-app.mjs` for the ports: resolved, it imports `scripts/poorten.mjs`; a test keeps that copy equal
   to the one in `nieuwe-app.mjs`, which must stay self-contained.)
 - `feiten.mjs:60` → `leespad.mjs`; `feiten-secties.mjs:8` → `check-roadmap.mjs`; `feiten-tekst.mjs:4` →
@@ -100,10 +100,9 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 
 Starter manifest gaps (17 December 2026). On the manifest: `scripts/runner.sh`, `db-generate.sh`, `db-introspect.mjs` and `db/schema-source.mjs` (the last two run by the `gen-schema` service in `compose.yaml`; they import only `node:`, `pg`, `prettier`). Open:
 
-- `scripts/check-snapshot.sh` is not on the manifest: its normal path runs `node scripts/kit/migratie-volgorde.mjs`, so `check:snapshot` would always fail in an app. It joins when `migratie-volgorde.mjs` and `check-migrations.mjs` (padtabel, check-core, `.claude/gates.json`) are decoupled.
-- `runner.sh`: the `gen-volgorde` suite also calls `migratie-volgorde.mjs`; the other suites do not.
-- `db-generate.sh --from-pr` calls `snapshot-van-ci.mjs` (kit tooling) and points to `docs/operations/agent-doorloop.md`; drop that branch in the starter copy.
-- `check-migrations.mjs` itself (design §5) and `depcruise.mjs`.
+- Resolved: `check-migrations.mjs`, `migratie-volgorde.mjs`, `check-snapshot.sh` and their helpers `basis.mjs`, `postgres-tokens.mjs` and the new import-free `gates-lezen.mjs` (reads `onderhoud`/`template` of `.claude/gates.json`; kept equal to padtabel by `test/scripts/gates-lezen.test.ts`) are on the manifest; `check:migrations` and `check:snapshot` are in the starter scripts, CI and ruleset. Without a `.claude/gates.json` an app counts as the template for the migration check (strict, no exception).
+- `db-generate.sh --from-pr` calls `snapshot-van-ci.mjs` (kit tooling) and points to `docs/operations/agent-doorloop.md`; drop that branch in the starter copy. The same goes for the `--van-pr` hint in the `check-snapshot.sh` failure message (line 46).
+- `depcruise.mjs`.
 - Trimmed `docs/specs/_template.md`, `_mini.md` and `docs/adr/_template.md` (they mention ratchet and ADR numbers).
 
 Leerpunt: `test/scripts/starter-manifest.test.ts` follows only JS imports, not `node <path>` calls inside shell scripts, so a manifest shell script can depend on an unshipped file unseen.
