@@ -71,6 +71,12 @@ and the measurements of chapters, rulebook, specs, ADRs, rules, skills and opera
 never red). `pnpm meting --trend` compares CI red and review rounds over the last ten merged PRs with
 the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
 
+`pnpm meting:tokens [<directory>] [--json]` shows tokens per role (sessions, calls, input plus cache creation, cache read,
+output, share, minimum, average and maximum context per call, models), the total with the cache-read share of input and
+the top tool calls of the main session (`scripts/kit/meting-tokens.mjs`). It reads only the local Claude Code transcripts
+in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.
+The default directory follows the worktree root; for sessions started elsewhere pass the directory.
+
 Checks in shadow (R-PRIN-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` gives per rule of
 `.kit/schaduw.json` the hits (metrics records `Schaduw`, `schaduwRegel` in `rails/hooks/lib/meting.mjs`), keys, sessions and
 the end date (`scripts/kit/meting-schaduw.mjs`); the other counts ignore those records. `pnpm ratchet` reports hits of
