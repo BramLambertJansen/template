@@ -1,0 +1,1575 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { decide } from '../../starter/hooks/guard.mjs';
+
+// Starter guard hook (docs/plans/backlog/starter-design.md §1, §1b): one refusal test and one allowed-case test per KEEP
+// row (#1-#20). The hook decides on a payload and an environment; here the environment is fake, so no git repository is
+// needed (the entry point is covered once at the end).
+const env = {
+  root: '/repo',
+  cwd: '/repo',
+  tmp: '/tmp/t',
+  migrations: () => ['db/migrations/20260101000000_init.sql'],
+  branch: () => 'feat/x',
+};
+
+function verdict(tool: string, input: Record<string, unknown>, role?: string) {
+  const out = decide({ tool_name: tool, tool_input: input, ...(role === undefined ? {} : { agent_type: role }) }, env);
+  if (out.deny.length > 0) return 'deny';
+  return out.ask.length > 0 ? 'ask' : 'allow';
+}
+
+const bash = (command: string, role?: string) => verdict('Bash', { command }, role);
+const edit = (file_path: string, role?: string) => verdict('Edit', { file_path }, role);
+
+type Row = { n: number; name: string; no: string[]; yes: string[] };
+
+const BASH_ROWS: Row[] = [
+  {
+    n: 1,
+    name: 'secrets and .env in Bash, token release',
+    no: [
+      'cat .env',
+      'grep KEY .env.local',
+      'cat < .env',
+      'cp x config/secrets.json',
+      'cat ~/.ssh/id_rsa',
+      'git credential fill',
+      'gh auth token',
+      'gh auth status --show-token',
+    ],
+    yes: ['cat .env.example', 'cat src/shared/permissions.ts', 'gh auth status', 'rg secret src'],
+  },
+  {
+    n: 2,
+    name: 'hook skipping',
+    no: [
+      'git commit --no-verify -m x',
+      'git push --no-verify',
+      'git commit -n -m x',
+      'git commit -nm x',
+      'LEFTHOOK=0 git commit -m x',
+      'git -c core.hooksPath=/dev/null commit -m x',
+      'git config core.hooksPath /dev/null',
+    ],
+    yes: ['git commit -m x', 'git commit -F msg.txt', 'git config --get core.hooksPath'],
+  },
+  {
+    n: 3,
+    name: 'git config or directory via env',
+    no: [
+      'GIT_CONFIG_COUNT=1 git status',
+      'GIT_DIR=/x git status',
+      'export GIT_DIR=/x',
+      'env GIT_CONFIG_GLOBAL=/x git log',
+      'git --git-dir=/x status',
+      // GIT_PAGER=cat moved to allowed (m1: it only turns the pager off); any other GIT_* stays refused
+      'GIT_PAGER=less git log',
+    ],
+    yes: ['git status', 'GIT_PAGER=cat git log'],
+  },
+  {
+    n: 5,
+    name: 'writes into .git',
+    no: ['cp x .git/hooks/pre-commit', 'echo x > .git/config', 'chmod +x .git/hooks/pre-push', 'ln -s a .git/hooks/b'],
+    yes: ['cat .git/HEAD', 'ls .git/hooks', 'git add .gitignore'],
+  },
+  {
+    n: 6,
+    name: 'moving the trusted base',
+    no: [
+      'git update-ref refs/remotes/origin/main HEAD',
+      'git remote set-url origin x',
+      'git config remote.origin.url x',
+      'git fetch origin x:main',
+      'git branch -f main HEAD',
+      'git branch -D main',
+    ],
+    yes: ['git fetch origin', 'git remote -v', 'git branch -D feat/x', 'git branch -f feat/x main'],
+  },
+  {
+    n: 7,
+    name: 'push to main, force-push, delete main',
+    no: [
+      'git push origin main',
+      'git push origin HEAD:main',
+      'git push origin HEAD:refs/heads/main',
+      'git push --force origin feat/x',
+      'git push -f',
+      'git push origin +feat/x',
+      'git push origin --delete main',
+      'git push origin :main',
+      'gh api -X DELETE repos/o/r/git/refs/heads/main',
+      'gh api repos/o/r/contents/x.txt -X PUT -f message=x',
+    ],
+    yes: [
+      'git push -u origin feat/x',
+      'git push origin HEAD',
+      'gh api repos/o/r/pulls/1',
+      'gh api repos/o/r/git/refs/heads/main',
+    ],
+  },
+  {
+    n: 8,
+    name: 'merge and auto-merge via gh',
+    no: [
+      'gh pr merge 1',
+      'gh pr merge 1 --auto',
+      'gh api -X PUT repos/o/r/pulls/1/merge',
+      "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+      'gh pr create --title "merge it" --body x',
+      'echo "gh pr view" ; echo merge',
+    ],
+    yes: [
+      'gh pr view 1',
+      'gh pr checks 1',
+      "gh api graphql -f query='query { viewer { login } }'",
+      'git merge-base HEAD origin/main',
+    ],
+  },
+  {
+    n: 9,
+    name: 'approve, review comments, statuses',
+    no: [
+      'gh pr review 1 --approve',
+      'gh pr review 1 --comment -b x',
+      'gh api repos/o/r/pulls/1/reviews -f event=APPROVE',
+      'gh api repos/o/r/pulls/1/comments -f body=x',
+      'gh api repos/o/r/statuses/abc -f state=success',
+    ],
+    yes: [
+      'gh pr comment 1 --body x',
+      'gh api repos/o/r/pulls/1/comments',
+      'gh api repos/o/r/issues/1/comments -f body=x',
+    ],
+  },
+  {
+    n: 10,
+    name: 'labels on PRs',
+    no: [
+      'gh pr edit 1 --add-label x',
+      'gh pr create --title t --body b --label x',
+      'gh pr edit 1 --remove-label=x',
+      'gh api repos/o/r/issues/1/labels -f labels[]=x',
+    ],
+    yes: ['gh pr list --label x', 'gh pr create --title t --body b', 'gh pr edit 1 --title t'],
+  },
+  {
+    n: 11,
+    name: 'hidden gh: alias, unknown group, glob, variable',
+    no: [
+      'gh alias set m "pr merge"',
+      'gh extension install x',
+      'alias g=gh',
+      '/usr/bin/gh pr merge 1',
+      'xargs gh pr merge 1',
+      'g? pr view 1',
+      '$GH pr view 1',
+      'env gh pr merge 1',
+      'find . -exec gh pr merge 1 \\;',
+    ],
+    yes: ['/usr/bin/gh pr view 1', 'echo gh', 'rg gh src'],
+  },
+  {
+    n: 12,
+    name: 'unparsable commands fail closed',
+    no: [
+      'eval "ls"',
+      'sh -c "ls"',
+      'bash -lc ls',
+      'env -S "ls -l"',
+      'echo $(cat x)',
+      'echo `ls`',
+      'ls <(cat x)',
+      'cat <<EOF\n$(ls)\nEOF',
+      'echo "unterminated',
+    ],
+    yes: ['bash scripts/x.sh', "cat <<'EOF'\n$(ls)\nEOF", "echo '$(ls)'"],
+  },
+  {
+    n: 13,
+    name: 'git alias with ! or --config-env',
+    no: ['git config alias.x "!sh"', 'git -c alias.x=!sh x', 'git --config-env=core.pager=EV log'],
+    yes: ['git log --oneline'],
+  },
+  {
+    n: 14,
+    name: 'CI set locally',
+    no: ['CI=1 pnpm test:unit', 'export CI=true', 'env CI=1 pnpm lint'],
+    yes: ['pnpm test:unit', 'NODE_ENV=ci pnpm lint'],
+  },
+  {
+    n: 15,
+    name: 'generated files (also heredoc)',
+    no: [
+      'echo x > src/web/routeTree.gen.ts',
+      'cat > db/schema.snapshot.sql <<EOF\nx\nEOF',
+      'sed -i s/a/b/ src/api/db/schema.ts',
+      'rm src/api/db/schema.ts',
+      'tee src/web/routeTree.gen.ts',
+    ],
+    yes: ['cat db/schema.snapshot.sql', 'git add db/schema.snapshot.sql', 'cp db/schema.snapshot.sql /tmp/t/x.sql'],
+  },
+  {
+    n: 16,
+    name: 'committed migrations',
+    no: [
+      'echo x >> db/migrations/20260101000000_init.sql',
+      'rm db/migrations/20260101000000_init.sql',
+      'sed -i s/a/b/ db/migrations/20260101000000_init.sql',
+      'rm db/migrations/*.sql',
+      'mv db/migrations/20260101000000_init.sql x',
+      'rm -rf db',
+      'git rm db/migrations/20260101000000_init.sql',
+    ],
+    yes: [
+      'echo x > db/migrations/20270101000000_new.sql',
+      'cat db/migrations/20260101000000_init.sql',
+      'ls db/migrations',
+    ],
+  },
+  {
+    n: 18,
+    name: 'destructive writes outside the worktree',
+    no: [
+      'rm -rf ..',
+      'rm -rf /',
+      'rm -rf ~/x',
+      'rm -rf $HOME/x',
+      'find / -delete',
+      'find .. -name x -delete',
+      'tar -xf a.tar -C /etc',
+      'tar -xPf a.tar',
+      'unzip a.zip -d /etc',
+      'echo x > /etc/hosts',
+      'cp x ~/.bashrc',
+      'dd if=x of=/dev/sda',
+    ],
+    yes: [
+      'rm -rf dist',
+      'rm -rf $TMPDIR/x',
+      'tar -xf a.tar -C out',
+      'cp x /tmp/t/y',
+      'echo x > /dev/null',
+      'rm /tmp/t/x',
+    ],
+  },
+];
+
+describe('Bash refusals (#1-#16, #18)', () => {
+  for (const row of BASH_ROWS) {
+    test(`#${String(row.n)} ${row.name}: refused`, () => {
+      for (const c of row.no) expect({ c, v: bash(c) }).toEqual({ c, v: 'deny' });
+    });
+    test(`#${String(row.n)} ${row.name}: allowed cases`, () => {
+      for (const c of row.yes) expect({ c, v: bash(c) }).toEqual({ c, v: 'allow' });
+    });
+  }
+});
+
+describe('#4 config that persists a program asks', () => {
+  test('refusal: asks the user, does not deny', () => {
+    for (const c of [
+      'git config core.pager "less -F"',
+      'git config core.fsmonitor x',
+      'git -c core.pager=x log',
+      'git config filter.x.clean x',
+      'git config alias.st status',
+      'git config credential.helper store',
+    ]) {
+      expect({ c, v: bash(c) }).toEqual({ c, v: 'ask' });
+    }
+  });
+  test('allowed case: reading config and plain settings do not ask', () => {
+    for (const c of ['git config --get core.pager', 'git config --list', 'git config user.email a@b.c'])
+      expect({ c, v: bash(c) }).toEqual({ c, v: 'allow' });
+  });
+});
+
+describe('file tools (#1, #5, #15, #16, #17)', () => {
+  test('#1 secrets: refused for Read, Edit and Grep', () => {
+    expect(verdict('Read', { file_path: '/repo/.env' })).toBe('deny');
+    expect(edit('/repo/.env.local')).toBe('deny');
+    expect(verdict('Grep', { pattern: 'x', path: '/repo/config/secrets.json' })).toBe('deny');
+  });
+  test('#1 secrets: allowed case', () => {
+    expect(verdict('Read', { file_path: '/repo/.env.example' })).toBe('allow');
+    expect(edit('/repo/src/web/app.tsx')).toBe('allow');
+  });
+  test('#5 .git: refused', () => {
+    expect(edit('/repo/.git/hooks/pre-commit')).toBe('deny');
+  });
+  test('#5 .git: allowed case', () => {
+    expect(edit('/repo/.gitignore')).toBe('allow');
+  });
+  test('#15 generated files: refused', () => {
+    expect(edit('/repo/db/schema.snapshot.sql')).toBe('deny');
+    expect(edit('src/web/routeTree.gen.ts')).toBe('deny');
+  });
+  test('#15 generated files: allowed case', () => {
+    expect(edit('/repo/db/schema.md')).toBe('allow');
+  });
+  test('#16 committed migration: refused', () => {
+    expect(edit('/repo/db/migrations/20260101000000_init.sql')).toBe('deny');
+  });
+  test('#16 committed migration: a new migration is allowed', () => {
+    expect(edit('/repo/db/migrations/20270101000000_new.sql')).toBe('allow');
+  });
+  test('#16 without origin/main every existing migration counts as committed (env decides)', () => {
+    const closed = { ...env, migrations: () => ['db/migrations/a.sql', 'db/migrations/b.sql'] };
+    const out = decide({ tool_name: 'Write', tool_input: { file_path: 'db/migrations/b.sql' } }, closed);
+    expect(out.deny.length).toBeGreaterThan(0);
+  });
+  test('#17 tester: file tools only in test paths (Edit, Write, MultiEdit, NotebookEdit)', () => {
+    for (const tool of ['Edit', 'Write', 'MultiEdit'])
+      expect(verdict(tool, { file_path: '/repo/src/api/x.ts' }, 'tester')).toBe('deny');
+    expect(verdict('NotebookEdit', { notebook_path: '/repo/src/x.ipynb' }, 'tester')).toBe('deny');
+    expect(edit('/repo/docs/a.md', 'tester')).toBe('deny');
+  });
+  test('#17 tester: allowed case in test paths', () => {
+    for (const p of [
+      '/repo/src/api/x.test.ts',
+      '/repo/e2e/a.ts',
+      '/repo/db/tests/a.sql',
+      '/repo/test/security/a.ts',
+      '/repo/src/web/b.spec.tsx',
+    ])
+      expect({ p, v: edit(p, 'tester') }).toEqual({ p, v: 'allow' });
+  });
+  test('#17 other roles are not limited by the tester check', () => {
+    expect(edit('/repo/src/api/x.ts', 'developer')).toBe('allow');
+  });
+});
+
+describe('#17 tester Bash allow-list', () => {
+  const no = [
+    'sed -i s/a/b/ src/api/x.ts',
+    'node -e "1"',
+    'perl -pi -e s/a/b/ src/x.ts',
+    'git apply p.diff',
+    'dd of=src/x.ts',
+    'echo x > src/x.ts',
+    'rm src/x.ts',
+    'cp a.txt src/x.ts',
+    'git diff --output=src/x.ts',
+    'pnpm install',
+    'pnpm exec vitest run --outputFile=src/r.json',
+    'git add .',
+    'git commit -am x',
+    'CI=1 pnpm test:unit',
+  ];
+  const yes = [
+    'pnpm exec vitest run src/a.test.ts',
+    'pnpm test:unit',
+    'pnpm test:db',
+    'pnpm exec playwright test e2e/a.ts',
+    'git diff',
+    'cat src/x.ts | head -5',
+    'mkdir test/new',
+    'cp test/a.ts test/b.ts',
+    'mv test/a.ts test/b.ts',
+    'rm test/b.ts',
+    'cat a.txt > test/a.txt',
+    'git add test/a.ts',
+    'git commit -m "test: x"',
+    'rg x src 2>&1',
+  ];
+  test('refused', () => {
+    for (const c of no) expect({ c, v: bash(c, 'tester') }).toEqual({ c, v: 'deny' });
+  });
+  test('allowed', () => {
+    for (const c of yes) expect({ c, v: bash(c, 'tester') }).toEqual({ c, v: 'allow' });
+  });
+});
+
+describe('#19 MCP file-write tools', () => {
+  test('refused: file writes and merges', () => {
+    for (const t of [
+      'mcp__github__create_or_update_file',
+      'mcp__github__push_files',
+      'mcp__fs__write_file',
+      'mcp__fs__edit_file',
+      'mcp__github__merge_pull_request',
+    ])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'deny' });
+  });
+  test('allowed case: read-only tools', () => {
+    for (const t of ['mcp__github__get_file_contents', 'mcp__github__list_pull_requests', 'mcp__fs__read_file'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
+  });
+});
+
+describe('#20 reviewer Bash is read-only', () => {
+  const no = [
+    'git commit -m x',
+    'git push',
+    'echo x > a.txt',
+    'cat a > b',
+    'git diff --output=x',
+    'git log --ext-diff',
+    'git show --textconv x',
+    'git grep -O less x',
+    'git grep --open-files-in-pager=less x',
+    'git -c core.pager=x log',
+    'rg --pre ./x y',
+    'rg --pre-glob "*.x" --pre y z',
+    'rg -z x',
+    'pnpm test:unit',
+    'sed -n 1p a',
+    'node a.js',
+    'FOO=1 cat a',
+    'env cat a',
+    'cat .env',
+    'git show origin/main:.env',
+    'ls; rm a',
+    'cat a | tee b',
+    'git branch -D x',
+  ];
+  const yes = [
+    'git log --oneline -5',
+    'git diff origin/main...HEAD',
+    'git show HEAD:src/a.ts',
+    'git status',
+    'git grep -n x',
+    'git ls-files src',
+    'git blame a.ts',
+    'cat a.ts',
+    'head -5 a.ts',
+    'tail -5 a.ts',
+    'wc -l a.ts',
+    'ls src',
+    'grep -rn x src',
+    'rg -n x src',
+    'rg -o x src 2>/dev/null',
+    'git diff | head -20',
+    'git log && git status',
+  ];
+  test('refused', () => {
+    for (const c of no) expect({ c, v: bash(c, 'reviewer') }).toEqual({ c, v: 'deny' });
+  });
+  test('allowed', () => {
+    for (const c of yes) expect({ c, v: bash(c, 'reviewer') }).toEqual({ c, v: 'allow' });
+  });
+  test('file tools are refused too', () => {
+    expect(edit('/repo/src/a.ts', 'reviewer')).toBe('deny');
+  });
+});
+
+// Review round 1: forms that bypassed the first version. Every case here failed before the fix.
+type Case = { no: string[]; yes: string[]; role?: string };
+const BYPASSES: Record<string, Case> = {
+  '1 cd, pushd and git -C': {
+    no: [
+      'cd / && rm -rf home/user/x',
+      'pushd .. && rm -rf x',
+      'cd $X && rm -rf y',
+      'git -C ../other clean -fdx',
+      'git -C /etc rm x',
+    ],
+    yes: ['cd src && rm -rf dist', 'git -C src status', 'cd test && cat a.txt'],
+  },
+  '2 indirect execution': {
+    no: [
+      'find . -exec rm -rf / \\;',
+      "find . -exec sh -c 'x' \\;",
+      'echo / | xargs rm -rf',
+      'find -L .. -delete',
+      'find -H / -delete',
+      'watch rm -rf /',
+      'busybox rm -rf /',
+      'flock l rm -rf /',
+      'script -c ls',
+      'su -c ls',
+      "git rebase -x 'touch p' main",
+      'git rebase --exec=x main',
+    ],
+    yes: ['find . -name x -exec cat {} \\;', 'echo a | xargs cat', 'find -L . -name x', 'git rebase main'],
+  },
+  '3 git option abbreviations': {
+    no: ['git commit --no-ver -m x', 'git push --no-v', 'git push --mir', 'git push --al'],
+    yes: ['git commit --no-edit', 'git push --follow-tags origin feat/x'],
+  },
+  '4 git config subcommand form': {
+    no: [
+      'git config set core.hooksPath /dev/null',
+      'git config set remote.origin.url x',
+      "git config set alias.x '!sh'",
+      'git config edit',
+      'git config --edit',
+      'git config unset core.hooksPath',
+    ],
+    yes: ['git config get core.pager', 'git config list', 'git config set user.name x'],
+  },
+  '5 gh api forms': {
+    no: [
+      'gh api --method=PUT repos/o/r/contents/x',
+      'gh api -XPUT repos/o/r/git/refs/heads/main',
+      'gh api graphql -F query=@q.graphql',
+      'gh api graphql --input q.json',
+      'gh api graphql -f query="$Q"',
+      "gh api graphql -f query='x($o: String)'",
+    ],
+    yes: ["gh api graphql -f query='query($o: String!) { viewer { login } }'", 'gh api --method=GET repos/o/r/pulls'],
+  },
+  '7 tester target-directory forms': {
+    role: 'tester',
+    no: [
+      'cp --target-directory=src/api test/server.ts',
+      'cp -t src/api test/a.ts',
+      'cp -tsrc/api test/a.ts',
+      'cp -rt src/api test/a.ts',
+    ],
+    yes: ['cp --target-directory=test/x test/a.ts', 'cp -t test/x test/a.ts'],
+  },
+  '8 git credential helpers': {
+    no: ['git credential-store get', 'git credential-cache get'],
+    yes: ['git status'],
+  },
+  '9 git push --repo': {
+    no: ['git push --repo=origin main', 'git push --repo origin HEAD:main', 'git push --all', 'git push --mirror'],
+    yes: ['git push --repo=origin feat/x'],
+  },
+  '10 hidden gh through arguments': {
+    no: ['pnpm exec g? pr x', 'npx $G pr x', 'pnpm exec g[h] pr x'],
+    yes: ['pnpm exec vitest run', 'npx tsc'],
+  },
+  '12 tester git add and commit': {
+    role: 'tester',
+    no: [
+      'git add -u',
+      'git add -A',
+      'git add .',
+      'git add',
+      'git add --pathspec-from-file=f',
+      'git add --pathspec-from',
+      'git add src/x.ts',
+      'git commit -- src/x.ts',
+      'git commit -a -m x',
+      'git commit --all -m x',
+      'git commit --al -m x',
+      'git commit --pathspec-from-file=f',
+    ],
+    yes: ['git add test/a.ts', 'git commit -m "test: x"', 'git commit -m x -- test/a.ts', 'git add -- test/a.ts'],
+  },
+  '13 gh admin actions': {
+    no: [
+      'gh repo delete x',
+      'gh repo edit --visibility public',
+      'gh repo rename y',
+      'gh repo archive x',
+      'gh workflow disable x',
+      'gh workflow enable x',
+      'gh release delete v1',
+      'gh api -X PATCH repos/o/r -f private=false',
+      'gh api -X DELETE repos/o/r',
+    ],
+    yes: ['gh repo view', 'gh workflow view x', 'gh release view v1', 'gh api repos/o/r'],
+  },
+  '14 secrets through globs and bare names': {
+    no: [
+      'cat .env*',
+      'cat .en?',
+      'cat .e[n]v',
+      'cat secret.txt',
+      'cat ~/.config/gh/hosts.yml',
+      'cat id_*',
+      'cat **/.env.*',
+    ],
+    yes: ['cat *', 'cat *.json', 'rg secret src', 'cat src/*.ts'],
+  },
+};
+
+describe('review bypasses (round 1)', () => {
+  for (const [name, c] of Object.entries(BYPASSES)) {
+    test(`${name}: refused`, () => {
+      for (const cmd of c.no) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'deny' });
+    });
+    test(`${name}: allowed cases`, () => {
+      for (const cmd of c.yes) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'allow' });
+    });
+  }
+  test('6 file tools: any .git segment, also the common dir of a linked worktree', () => {
+    for (const p of ['/repo/.git/hooks/pre-commit', '/other/.git/hooks/pre-commit', '/repo/.git/config']) {
+      expect({ p, v: edit(p) }).toEqual({ p, v: 'deny' });
+    }
+  });
+  test('1 tester: cd to a non-test directory then writing', () => {
+    expect(bash('cd src && cat a > test/setup.ts', 'tester')).toBe('deny');
+    expect(bash('cd test && cat a > setup.ts', 'tester')).toBe('allow');
+  });
+  test('14 Grep glob parameter and Glob pattern', () => {
+    expect(verdict('Grep', { pattern: 'x', glob: '.env*' })).toBe('deny');
+    expect(verdict('Glob', { pattern: '**/.env*' })).toBe('deny');
+    expect(verdict('Glob', { pattern: '**/*.ts' })).toBe('allow');
+    expect(verdict('Grep', { pattern: 'x', glob: '*.ts' })).toBe('allow');
+  });
+  test('9, 10 MCP review and label tools are refused, reads and comments are not', () => {
+    const no = [
+      'mcp__github__pull_request_review_write',
+      'mcp__github__create_pull_request_review',
+      'mcp__github__issue_write',
+      'mcp__github__add_labels',
+      'mcp__github__create_commit_status',
+    ];
+    for (const t of no) expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'deny' });
+    for (const t of ['mcp__github__pull_request_read', 'mcp__github__list_issues'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
+  });
+  test('15 unknown tool names and non-string input fail closed', () => {
+    expect(verdict('Frobnicate', {})).toBe('deny');
+    expect(verdict('', {})).toBe('deny');
+    expect(verdict('Bash', { command: 5 })).toBe('deny');
+    expect(verdict('Edit', {})).toBe('deny');
+  });
+  test('15 migrations are read once per run', () => {
+    let calls = 0;
+    const counted = {
+      ...env,
+      migrations: () => {
+        calls += 1;
+        return ['db/migrations/a.sql'];
+      },
+    };
+    decide({ tool_name: 'Bash', tool_input: { command: 'rm db/migrations/a.sql; rm db/migrations/b.sql' } }, counted);
+    expect(calls).toBe(1);
+  });
+});
+
+// Review round 2: shell grammar and fail-closed parsing. Every case here failed before the fix.
+type Case2 = { no: string[]; yes: string[]; ask?: string[]; role?: string };
+const ROUND2: Record<string, Case2> = {
+  'B1 line continuation and empty words': {
+    no: ['git \\\n  push --force origin feat/x', '\\\n rm -rf /', 'git "" push --force origin feat/x', '"" rm -rf /'],
+    yes: ['git \\\n  status', 'ls \\\n  src'],
+  },
+  'B2 cd that may not apply': {
+    no: [
+      '(cd / && rm -rf home)',
+      'cd src || rm -rf dist',
+      'cd src; rm -rf dist',
+      'cd src & rm -rf dist',
+      'cd src\nrm -rf dist',
+      'cd src | rm -rf dist',
+      'CDPATH=/ cd x && rm -rf y',
+      'pushd +1 && rm -rf x',
+      'popd && rm -rf x',
+      'cd -P src && rm -rf dist',
+      'cd src && (rm -rf dist)',
+    ],
+    yes: ['cd src && rm -rf dist', 'cd src && cd .. && rm -rf dist', '(cd src; ls)', 'cd src; ls'],
+  },
+  'B3 wrapper option tables': {
+    no: [
+      'ionice -c 3 rm -rf /',
+      'timeout --kill-after 5 10 rm -rf /',
+      'stdbuf -o L rm -rf /',
+      'flock -w 5 l rm -rf /',
+      'echo / | xargs --max-args 1 rm -rf',
+      'sudo -E rm -rf /',
+      'nice --weird rm -rf /',
+      'sudo -s',
+      'nohup --weird rm -rf /',
+      'parallel rm ::: /',
+      'time -o x rm -rf /',
+    ],
+    yes: ['timeout 10 cat x', 'nice -n 5 cat x', 'echo a | xargs -n 1 cat', 'env -i cat x', 'timeout -s KILL 10 cat x'],
+  },
+  'B4 find and destructive globs': {
+    // `rm -rf dist/*` and `rm *.log` ask (round 4 m1: a glob that matches nothing protected and stays inside the worktree)
+    no: ["find . -path './.git/*' -delete", 'rm -rf .g*', 'rm -rf *', 'rm -rf db/m*', 'rm -rf ./*'],
+    ask: [
+      'rm -rf dist/*',
+      'rm *.log',
+      'find . -delete',
+      'find db -delete',
+      'find src -exec rm {} \\;',
+      'find . -exec rm {} \\;',
+      'find . -name x -delete',
+    ],
+    yes: ['find dist -delete', 'find dist -exec rm {} \\;', 'find . -name x -exec cat {} \\;'],
+  },
+  'B5 gh api endpoint forms': {
+    no: [
+      "gh api /graphql -f query='mutation { x }'",
+      "gh api https://api.github.com/graphql -f query='mutation { x }'",
+      'gh api REPOS/o/r/GIT/refs/heads/main -X PATCH -f sha=x',
+      'gh api -X PUT repos/o/r/$P',
+      'gh api -X PUT repos/o/r/*',
+      'gh api -X DELETE /repos/o/r/git/refs/heads/main',
+      // moved from yes to no: gh refuses a `$` word even for a GET (rule 3)
+      'gh api -X GET repos/o/$R',
+    ],
+    yes: ['gh api /repos/o/r/pulls', "gh api /graphql -f query='query { viewer { login } }'"],
+  },
+  'B6 help.autocorrect': {
+    no: [
+      'git -c help.autocorrect=immediate status',
+      'git config help.autocorrect 1',
+      'git config set help.autocorrect 1',
+    ],
+    yes: ['git config get help.autocorrect'],
+  },
+  'm1 more programs git runs': {
+    no: [],
+    ask: [
+      'git config pager.log x',
+      'git config mergetool.x.cmd y',
+      'git config difftool.x.cmd y',
+      'git config interactive.diffFilter x',
+      'git config core.alternateRefsCommand x',
+    ],
+    yes: ['git config user.name x'],
+  },
+  'm2 checkout -B and switch -C on main': {
+    no: [
+      'git checkout -B main',
+      'git switch -C main',
+      'git checkout -B main origin/x',
+      'git switch --force-create main',
+    ],
+    yes: ['git checkout -b feat/x', 'git switch -C feat/y', 'git checkout main'],
+  },
+  'm3 push destinations that resolve to main': {
+    no: [
+      'git push origin HEAD:heads/main',
+      'git push origin +HEAD:heads/main',
+      'git push origin :refs/heads/main',
+      'git push origin HEAD:refs/heads/main',
+    ],
+    yes: ['git push origin HEAD:heads/feat/x', 'git push origin HEAD:feat/main-x'],
+  },
+  'm5 tester paths': {
+    role: 'tester',
+    no: ['cat a > .github/x.test.ts', 'cat a > db/migrations/x.test.sql', 'cat a > .claude/hooks/x.test.js'],
+    yes: ['cat a > test/x.ts'],
+  },
+  'm6 tester git -C': {
+    role: 'tester',
+    no: ['git -C ../other add test/a.ts', 'git -C src add test/a.ts'],
+    yes: ['git -C test add a.ts'],
+  },
+  'm7 case-insensitive protected names': {
+    no: ['echo x > .Git/config', 'echo x > DB/Schema.snapshot.sql', 'rm DB/Migrations/20260101000000_init.sql'],
+    yes: ['echo x > docs/Notes.md'],
+  },
+};
+
+describe('review bypasses (round 2)', () => {
+  for (const [name, c] of Object.entries(ROUND2)) {
+    test(`${name}: refused`, () => {
+      for (const cmd of c.no) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'deny' });
+    });
+    test(`${name}: asks`, () => {
+      for (const cmd of c.ask ?? []) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'ask' });
+    });
+    test(`${name}: allowed cases`, () => {
+      for (const cmd of c.yes) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'allow' });
+    });
+  }
+  test('B2 an inherited or assigned CDPATH refuses cd next to a write', () => {
+    const out = decide(
+      { tool_name: 'Bash', tool_input: { command: 'cd src && rm -rf dist' } },
+      { ...env, cdpath: '/x' },
+    );
+    expect(out.deny.length).toBeGreaterThan(0);
+  });
+  test('m4 MCP: labels input, unknown write-looking tools ask, comments pass; reads stay allowed', () => {
+    expect(verdict('mcp__github__create_issue', { labels: ['x'] })).toBe('deny');
+    expect(verdict('mcp__github__list_issues', { labels: ['x'] })).toBe('deny');
+    // changed: an unknown write-looking tool asks (was deny); add_issue_comment passes (owner decision, was deny)
+    for (const t of ['mcp__x__frobnicate_set_thing', 'mcp__x__remove_member'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'ask' });
+    for (const t of ['mcp__github__add_issue_comment', 'mcp__github__create_pull_request'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
+    // round 4 B6: `frobnicate` moved to ask (not a read verb); read verbs stay allowed
+    expect(verdict('mcp__x__frobnicate', {})).toBe('ask');
+    for (const t of ['mcp__x__get_dataset', 'mcp__github__search_code'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
+  });
+  test('m5 tester file tools: not under .github, .claude or db/migrations', () => {
+    for (const p of [
+      '/repo/.github/workflows/a.test.ts',
+      '/repo/db/migrations/x.test.sql',
+      '/repo/.claude/hooks/a.spec.js',
+    ])
+      expect({ p, v: edit(p, 'tester') }).toEqual({ p, v: 'deny' });
+  });
+  test('m7 file tools: .git in any case', () => {
+    expect(edit('/repo/.GIT/hooks/pre-commit')).toBe('deny');
+    expect(edit('/repo/DB/schema.snapshot.sql')).toBe('deny');
+  });
+});
+
+// Review round 3 and the allow-list rebuild: the hook decides by what it knows, so a command word it does not know asks,
+// and a word it cannot read literally is refused for git, gh and every writer. Every case failed on the deny-list.
+const ROUND3: Record<string, Case2> = {
+  'S1 shell keywords': {
+    no: [
+      'while :; do git push --force origin main; break; done',
+      '! rm -rf db/migrations',
+      'if true; then rm -rf db/migrations; fi',
+      '{ git push --force origin main; }',
+      'for f in a; do git push --force origin main; done',
+      'until false; do rm -rf db/migrations; done',
+      'case x in x) git push --force origin main ;; esac',
+      '(( x = 1 )); git push origin feat/x',
+      '[[ -f a ]] && git push --force origin main',
+      'coproc git push --force origin main',
+    ],
+    ask: ['while :; do sleep 1; done', 'if [ -f a ]; then echo x; fi', 'for f in a b; do echo $f; done'],
+    yes: ['[ -f a ]', 'git status && echo ok'],
+  },
+  'S2 line continuation inside quotes and CR': {
+    no: [
+      'git push origin "ma\\\nin"',
+      'git push origin ma\\\nin',
+      'git "pu\\\nsh" --force origin feat/x',
+      'git \\\r\n push --force origin main',
+      'git push origin main\r\n',
+    ],
+    yes: ['git commit -m "a\\\nb"'.replace('git commit -m "a\\\nb"', 'git status')],
+  },
+  'S3 non-literal words in git, gh and writers': {
+    no: [
+      'B=--no-verify; git commit $B -m x',
+      'git commit $"--no-verify" -m x',
+      'git commit --no-v* -m x',
+      'git push origin ma[i]n',
+      'git push origin {main,x}',
+      'gh pr merge $N',
+      'gh pr view {1,2}',
+      'rm -rf $X',
+      'cp x $D/y',
+      'cat a > $F',
+    ],
+    yes: ["git commit -m 'cost $5 and *'", 'rm -rf $TMPDIR/x', 'cp a.txt ${TMPDIR}/b.txt', 'cat $X', 'echo "$X" "*"'],
+  },
+  'S4 assignments in any form': {
+    no: [
+      'LEFTHOOK+=0 git commit -m x',
+      'export LEFTHOOK+=0',
+      'TMPDIR=/home; rm -rf $TMPDIR/user',
+      'HOME=$TMPDIR git commit -m x',
+      'XDG_CONFIG_HOME=/x git status',
+      'CDPATH=/ ; cd x && rm -rf y',
+      'PATH=/x:$PATH ls',
+      'GH_TOKEN=x gh pr view 1',
+    ],
+    // round 4 B5: a name outside the allow-list asks (it was refused before, or allowed on a launcher)
+    ask: ['read CDPATH', 'unset CDPATH', 'FOO=1 git status', 'FOO=1 rm -rf dist', 'FOO=1 pnpm lint'],
+    yes: ['NODE_ENV=test pnpm test:unit'],
+  },
+  'S5 builtins that assign or run a text later': {
+    no: [
+      "trap 'git push --force origin main' EXIT",
+      "alias g='git push --force origin main'",
+      "mapfile -C 'git push origin main' -c 1 a < f",
+      'read CDPATH; cd src && rm -rf dist',
+      'set -x; git status',
+      'let x=1; rm -rf dist',
+      'printf -v CDPATH x; rm -rf dist',
+    ],
+    ask: ["trap 'echo x' EXIT", 'let x=1', 'set -x', 'printf -v X y'],
+    yes: ['printf x', 'echo x'],
+  },
+  'S6 globs and braces that reach protected names': {
+    no: [
+      'cp evil .gi[!x]/hooks/pre-commit',
+      'cp evil .gi?/hooks/pre-commit',
+      'rm -rf .{g..h}it',
+      'echo x > .gi[!x]/hooks/pre-commit',
+      'cat .*',
+      'cat .{e..f}nv',
+      'cat .e[!x]v',
+    ],
+    yes: ['cat *', 'cat *.*', 'cat src/*.ts', 'ls .'],
+  },
+  'S7 a directory target counts as everything under it': {
+    // round 4 m1: `cp x db/migrations/` and `cp -t db/migrations x` moved to allowed (x lands as a new file there);
+    // the directory itself counts only with -r
+    no: [
+      'cp -r x db/migrations/',
+      'cp -r src/. .',
+      'cp -rt db/migrations x',
+      'git rm -r db/migrations',
+      'git checkout origin/main -- db/migrations',
+      'find . -exec cp x {} \\;',
+      'find db -exec cp x {} \\;',
+      'ln -s db/migrations m',
+      'ln -s .git/hooks h',
+      'mv db/migrations/ x',
+    ],
+    yes: ['git checkout -b feat/y', 'git restore --staged a.txt', 'find src -name x -exec cat {} \\;', 'ln -s a b'],
+  },
+  'S8 push forms': {
+    no: [
+      "git push origin 'refs/heads/*:refs/heads/*'",
+      'git push origin refs/heads/*:refs/heads/*',
+      'git push --prune origin feat/x',
+      'git -c push.default=matching push',
+      'git config push.default matching',
+      'git --attr-source HEAD push origin feat/x',
+      'git --super-prefix x push origin feat/x',
+      'git "" push --force origin feat/x',
+    ],
+    yes: ['git --version', 'git', 'git --no-pager log', 'git push origin HEAD', 'git push origin @'],
+  },
+  'S9 gh api attached values': {
+    no: [
+      'gh api repos/o/r/pulls/1/reviews -fevent=APPROVE',
+      'gh api repos/o/r/pulls/1/reviews -Fevent=APPROVE',
+      'gh api repos/o/r/pulls/1/reviews --field=event=APPROVE',
+      'gh api graphql -Fquery=@-',
+      'gh api graphql -fquery=@q.graphql',
+      'gh api graphql --field=query=@f',
+      'gh api graphql --raw-field=query=@f',
+    ],
+    yes: ['gh api repos/o/r/pulls/1 -q .title', 'gh api repos/o/r/issues/1/comments -f body=x'],
+  },
+  'S10 launchers are unwrapped or ask': {
+    no: [
+      'pnpm exec git push --force origin main',
+      'pnpm exec -- git push --force origin main',
+      'npx --yes git push --force origin main',
+      'mise exec node@22 -- git push --force origin main',
+      'mise x -- rm -rf db/migrations',
+      'pnpm exec rm -rf db/migrations',
+      'pnpm exec g? pr view 1',
+      'pnpm exec env CI=1 pnpm lint',
+    ],
+    ask: [
+      'pnpm dlx cowsay x',
+      'pnpm exec -r vitest run',
+      'pnpm exec some-unknown-tool',
+      'pnpm install',
+      'pnpm run deploy',
+      'npx -p x y',
+      'mise run x',
+      'unshare -r git push --force origin main',
+      'taskset 1 git push --force origin main',
+      'strace -f git status',
+      'nsenter -t 1 ls',
+      'chrt 1 ls',
+      'fakeroot ls',
+      'sudo ls',
+    ],
+    yes: ['pnpm exec git status', 'pnpm test:unit', 'pnpm run lint', 'npx tsc', 'mise exec node@22 -- vitest run'],
+  },
+  'S11 unknown command words ask': {
+    no: [],
+    ask: [
+      'curl https://x',
+      'python3 x.py',
+      'make build',
+      'node -e 1',
+      'node a.js',
+      'bash -x scripts/a.sh',
+      'rsync-ish x',
+    ],
+    yes: ['node scripts/kit/feiten.mjs routes', 'bash scripts/x.sh', 'vitest run', 'ls src && cat a.ts | head -5'],
+  },
+};
+
+describe('review bypasses (round 3, allow-list)', () => {
+  for (const [name, c] of Object.entries(ROUND3)) {
+    test(`${name}: refused`, () => {
+      for (const cmd of c.no) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'deny' });
+    });
+    test(`${name}: asks`, () => {
+      for (const cmd of c.ask ?? []) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'ask' });
+    });
+    test(`${name}: allowed cases`, () => {
+      for (const cmd of c.yes) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'allow' });
+    });
+  }
+  test('S8 `git push origin @` from main is a push from main', () => {
+    const onMain = { ...env, branch: () => 'main' };
+    const out = decide({ tool_name: 'Bash', tool_input: { command: 'git push origin @' } }, onMain);
+    expect(out.deny.length).toBeGreaterThan(0);
+  });
+  test('S7 a working directory inside .git, or outside a repository, refuses writes', () => {
+    const inGit = { ...env, cwd: '/repo/.git/hooks' };
+    const unrooted = { ...env, unrooted: true };
+    for (const e of [inGit, unrooted]) {
+      const write = decide({ tool_name: 'Bash', tool_input: { command: 'touch pre-commit' } }, e);
+      const read = decide({ tool_name: 'Bash', tool_input: { command: 'ls' } }, e);
+      expect({ write: write.deny.length > 0, read: read.deny.length }).toEqual({ write: true, read: 0 });
+    }
+  });
+  test('S7 a symlink inside the worktree is judged by where it leads', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'guard-')));
+    mkdirSync(join(root, 'db/migrations'), { recursive: true });
+    mkdirSync(join(root, '.git/hooks'), { recursive: true });
+    writeFileSync(join(root, 'db/migrations/20260101000000_init.sql'), 'x');
+    symlinkSync(join(root, 'db/migrations'), join(root, 'm'));
+    symlinkSync(join(root, '.git/hooks'), join(root, 'h'));
+    symlinkSync('/etc', join(root, 'e'));
+    const real = { ...env, root, cwd: root, tmp: join(root, 'tmp') };
+    const run = (command: string) => decide({ tool_name: 'Bash', tool_input: { command } }, real).deny.length > 0;
+    expect(['rm m/20260101000000_init.sql', 'cp x h/pre-commit', 'echo x > e/hosts', 'cp -r x m/'].map(run)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(run('echo x > fresh.txt')).toBe(false);
+    rmSync(root, { recursive: true, force: true });
+  });
+  test('S7 an existing directory as target counts as everything under it', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'guard-')));
+    mkdirSync(join(root, 'db/migrations'), { recursive: true });
+    const real = { ...env, root, cwd: root, tmp: join(root, 'tmp') };
+    const out = decide({ tool_name: 'Bash', tool_input: { command: 'cp -r x db/migrations' } }, real);
+    expect(out.deny.length).toBeGreaterThan(0);
+    rmSync(root, { recursive: true, force: true });
+  });
+});
+
+// Fix round 4 (owner decisions of 17 December 2026): the allow-list ASKS on anything not clearly safe and refuses only
+// the KEEP rows and clearly dangerous forms. Every blocking case here failed before the round.
+const ROUND4: Record<string, Case2> = {
+  'B2 git and gh under xargs, parallel and find -exec': {
+    no: [
+      'echo a | xargs git status',
+      'echo a | xargs gh pr view',
+      'xargs -n1 git log',
+      'find . -exec git status \\;',
+      'find . -exec gh pr view 1 \\;',
+      'find . -exec env git log \\;',
+      'echo x | parallel git status',
+    ],
+    ask: [],
+    yes: ['echo a | xargs cat', 'find . -name x -exec cat {} \\;', 'git status'],
+  },
+  'B3 git subcommand allow-list': {
+    no: [
+      'git bisect run ./x',
+      'git submodule foreach ls',
+      'git submodule --quiet foreach ls',
+      'git filter-branch x',
+      'git difftool -x ls',
+      'git difftool --extcmd=ls',
+      'git grep -O less x',
+      'git grep --open-files-in-pager=less x',
+      'git fetch --upload-pack=x origin',
+      'git push --receive-pack=x origin HEAD',
+      'git ls-remote --exec=x origin',
+      'git clone -u x y',
+      'git clone --upload-pack=x y',
+      'git diff --output=x',
+      'git log --ext-diff',
+      'git show --textconv x',
+      'rg --pre ./x y',
+      'rg --pre-glob "*.x" --pre y z',
+      'rg -z x',
+      'rg --hostname-bin x y',
+    ],
+    ask: [
+      'git cherry-pick abc',
+      'git worktree add x',
+      'git apply p.diff',
+      'git bundle create x',
+      'git archive HEAD',
+      'git reflog expire',
+      'git merge x',
+      'git gc',
+      'git submodule update',
+      'git clone x',
+      'git send-email x',
+    ],
+    yes: [
+      'git log',
+      'git diff HEAD',
+      'git add a.txt',
+      'git switch feat/x',
+      'git checkout -b y',
+      'git stash',
+      'git stash list',
+      'git reset HEAD~1',
+      'git restore a.txt',
+      'git rm a.txt',
+      'git mv a.txt b.txt',
+      'git merge-base HEAD origin/main',
+      'git rebase main',
+      'git fetch origin',
+      'git pull',
+      'git rev-list HEAD',
+      'git describe',
+      'git tag v1',
+      'git ls-remote origin',
+      'git symbolic-ref --short HEAD',
+      'git grep -n x',
+    ],
+  },
+  'B3 sed e, w and W': {
+    no: [
+      "sed '1e date' a",
+      "sed -n 'e' a",
+      "sed 's/a/b/e' a",
+      "sed -e 's/a/b/ge' a",
+      "sed --expression='1e id' a",
+      "sed -n -e p -e 'w /etc/x' a",
+      "sed -n 'w .git/hooks/x' a",
+      "sed 'w /etc/x' a",
+      "sed -n '1w db/migrations/20260101000000_init.sql' a",
+      "sed 's/a/b/w db/schema.snapshot.sql' a",
+      "sed -n '/x/W src/web/routeTree.gen.ts' a",
+    ],
+    ask: ['sed -f s.sed a', "sed 'k' a", "sed -n 'w' a"],
+    yes: [
+      "sed -n 'w out.txt' a",
+      "sed 's/a/b/w /dev/stdout' a",
+      "sed -n '1,3p' a",
+      "sed 's/a/b/g;s/c/d/' a",
+      "sed -n '/x/{p;q}' a",
+      "sed ':a;N;$!ba;s/\\n/ /g' a",
+      "sed -n 's/e/x/p' a",
+      "sed '1a hello e' a",
+    ],
+  },
+  'B3 tar and rsync options that run a program ask': {
+    no: [],
+    ask: [
+      'tar -xf a.tar --to-command=cat',
+      'tar -cf a.tar -I zstd x',
+      'tar --use-compress-program=x -cf a.tar x',
+      'tar -cf a.tar --checkpoint=1 --checkpoint-action=exec=ls x',
+      'rsync -e ssh a b',
+      'rsync --rsh=ssh a b',
+      'rsync --rsync-path=x a b',
+      'rsync -ae ssh a b',
+    ],
+    yes: ['tar -czf a.tgz src', 'rsync -a src/ out/', 'rsync -n a b'],
+  },
+  'B4 dev tools: options outside the table ask': {
+    no: [],
+    ask: [
+      'vitest run --coverage',
+      'vitest run --outputFile=x',
+      'vitest -c x',
+      'tsc --outDir x',
+      'tsc --outFile x',
+      'tsc --unknownflag',
+      'vite build --outDir x',
+      'vite build --emptyOutDir',
+      'vite build -o x',
+      'eslint -o out.txt .',
+      'eslint --output-file x .',
+      'eslint --fix .',
+      'prettier -c x',
+      'prettier --config x .',
+      'prettier --write .',
+      'playwright test --output x',
+      'playwright test --config=x',
+    ],
+    yes: [
+      'vitest run',
+      'vitest run --reporter=dot src/a.test.ts',
+      'tsc --noEmit',
+      'tsc -p tsconfig.json --noEmit',
+      'eslint .',
+      'eslint --max-warnings 0 .',
+      'prettier --check .',
+      'playwright test --project=chromium',
+      'vite build',
+    ],
+  },
+  'B4 pnpm scripts with extra arguments ask': {
+    no: [],
+    ask: ['pnpm test:unit --update', 'pnpm run lint src/a.ts', 'pnpm lint --fix', 'pnpm test:unit src/a.test.ts'],
+    yes: ['pnpm test:unit', 'pnpm run lint', 'pnpm typecheck'],
+  },
+  'B5 environment assignments': {
+    no: [
+      'GIT_PAGER=less git log',
+      'GIT_EDITOR=x git commit',
+      'LD_PRELOAD=x ls',
+      'DYLD_INSERT_LIBRARIES=x ls',
+      'npm_config_registry=x pnpm lint',
+      'PNPM_HOME=x pnpm lint',
+      'BASH_FUNC_foo=x ls',
+      'IFS=x ls',
+      'GH_TOKEN=x gh pr view 1',
+      'PATH=/x ls',
+      'HOME=/x ls',
+      'TMPDIR=/x ls',
+      'CDPATH=/ ls',
+      'XDG_CONFIG_HOME=/x ls',
+      'LEFTHOOK=0 git status',
+      'GIT_DIR=x git status',
+      'NODE_OPTIONS=--require=x ls',
+      'BASH_ENV=x ls',
+      'export HOME=/x',
+    ],
+    ask: [
+      'FOO=1 pnpm lint',
+      'CIRCLE=1 pnpm lint',
+      'EDITOR=vim git status',
+      'PAGER=less git log',
+      'NODE_ENV=$X pnpm lint',
+      'export FOO=1',
+      'declare -x FOO=1',
+    ],
+    yes: [
+      'NODE_ENV=test pnpm test:unit',
+      'FORCE_COLOR=0 pnpm lint',
+      'NO_COLOR=1 pnpm lint',
+      'DEBUG=x pnpm lint',
+      'TZ=UTC pnpm test:unit',
+      'LANG=C ls',
+      'LC_ALL=C ls',
+      'GIT_PAGER=cat git log',
+      'PAGER=cat git log',
+      'NODE_ENV=test git status',
+      'export TZ=UTC',
+    ],
+  },
+  'B6 gh api issue and pull request endpoints': {
+    no: [
+      'gh api -X PATCH repos/o/r/issues/1 -f labels[]=x',
+      'gh api -X PATCH repos/o/r/issues/1 -flabels[]=x',
+      'gh api -X PATCH repos/o/r/pulls/1 -f labels=x',
+      'gh api repos/o/r/issues/1 -F labels[]=x',
+      'gh api -X PATCH repos/o/r/issues/1 --input body.json',
+      'gh api -X PATCH repos/o/r/pulls/1 --input x.json',
+      'gh api -X POST repos/o/r/pulls/comments/5/replies -f body=x',
+      'gh api repos/o/r/pulls/1/comments/5/replies -f body=x',
+    ],
+    yes: [
+      'gh api -X PATCH repos/o/r/issues/1 -f title=x',
+      'gh api -X PATCH repos/o/r/pulls/1 -f body=x',
+      'gh api repos/o/r/issues/1',
+      'gh api repos/o/r/issues/1/comments -f body=x',
+    ],
+  },
+  'm1 directory targets are judged by what lands in them': {
+    no: [
+      'cp 20260101000000_init.sql db/migrations/',
+      'cp routeTree.gen.ts src/web/',
+      'mv x db/migrations/20260101000000_init.sql',
+      'mv src/web/routeTree.gen.ts x/',
+      'cp -r src/. .',
+      'install -t src/web routeTree.gen.ts',
+      'ln -s x .git/hooks/',
+      'mv x .git/',
+      'cp x ../',
+      'rm -rf *',
+      'rm .*',
+      'rm -rf /*',
+      'rm -rf ../*',
+      'rm src/web/routeTree.*',
+      'rm -rf $X',
+    ],
+    ask: [
+      'rm *.log',
+      'rm -rf dist/*',
+      'sed -i s/a/b/ src/*.ts',
+      'touch src/*.ts',
+      'rm {a,b}',
+      'git commit -m "cost $5"',
+      'git commit --message="a $b"',
+      'git commit -am "a $b"',
+      'git clean -fd',
+      'git clean -fdx src',
+      'git clean -fX src',
+      'git clean -f -x src',
+    ],
+    yes: [
+      'cp x src/',
+      'mv x src/web/',
+      'cp x db/migrations/',
+      'cp -t src x',
+      'ln -s x src/web/',
+      'git log @{u}',
+      'git log HEAD@{1}',
+      'git stash show stash@{0}',
+      'git diff @{upstream}',
+      "git commit -m 'cost $5'",
+      'git commit -F msg.txt',
+      'git clean -fd src',
+      'git clean -n',
+      'git clean -nd',
+    ],
+  },
+  'm3 hook and settings files ask': {
+    no: [],
+    ask: [
+      'echo x > .claude/hooks/guard.mjs',
+      'cp x .claude/settings.json',
+      'echo x > .claude/settings.local.json',
+      'rm -rf .claude/hooks',
+      'rm .claude/hooks/a.mjs',
+      'sed -i s/a/b/ .claude/hooks/x.mjs',
+      'rm -rf .claude',
+    ],
+    yes: ['echo x > .claude/agents/a.md', 'cat .claude/settings.json', 'ls .claude/hooks'],
+  },
+};
+
+describe('fix round 4 (allow-list: ask, refuse only what is clearly dangerous)', () => {
+  for (const [name, c] of Object.entries(ROUND4)) {
+    test(`${name}: refused`, () => {
+      for (const cmd of c.no) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'deny' });
+    });
+    test(`${name}: asks`, () => {
+      for (const cmd of c.ask ?? []) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'ask' });
+    });
+    test(`${name}: allowed cases`, () => {
+      for (const cmd of c.yes) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'allow' });
+    });
+  }
+  test('m3 file tools: .claude/hooks and settings ask, other .claude files do not', () => {
+    for (const p of [
+      '/repo/.claude/hooks/guard.mjs',
+      '/repo/.claude/settings.json',
+      '/repo/.claude/settings.local.json',
+    ])
+      expect({ p, v: edit(p) }).toEqual({ p, v: 'ask' });
+    expect(edit('/repo/.claude/agents/a.md')).toBe('allow');
+  });
+  test('m4 file tools outside the worktree are refused like Bash #18', () => {
+    for (const tool of ['Edit', 'Write', 'MultiEdit']) {
+      expect(verdict(tool, { file_path: '/etc/hosts' })).toBe('deny');
+      expect(verdict(tool, { file_path: '/home/x/.bashrc' })).toBe('deny');
+      expect(verdict(tool, { file_path: '../other/a.ts' })).toBe('deny');
+      expect(verdict(tool, { file_path: '/tmp/t/a.ts' })).toBe('allow');
+    }
+    expect(verdict('NotebookEdit', { notebook_path: '/etc/a.ipynb' })).toBe('deny');
+  });
+  test('m5 `node scripts/...` resolves against the repo root, not the working directory', () => {
+    const run = (cwd: string, command: string) => {
+      const out = decide({ tool_name: 'Bash', tool_input: { command } }, { ...env, cwd });
+      return out.deny.length > 0 ? 'deny' : out.ask.length > 0 ? 'ask' : 'allow';
+    };
+    expect(run('/repo', 'node scripts/kit/feiten.mjs routes')).toBe('allow');
+    expect(run('/repo/src', 'node scripts/kit/feiten.mjs routes')).toBe('ask');
+    expect(run('/repo/src', 'node ../scripts/x.mjs')).toBe('ask');
+    expect(run('/repo', 'cd src && node scripts/x.mjs')).toBe('ask');
+  });
+  test('B6 MCP: read verbs and the explicit passes allow, everything else asks, refusals stay', () => {
+    const allow = [
+      'mcp__x__get_thing',
+      'mcp__x__list_things',
+      'mcp__x__search_code',
+      'mcp__x__read_stuff',
+      'mcp__x__view_job',
+      'mcp__x__fetch_url',
+      'mcp__x__find_x',
+      'mcp__x__describe_table',
+      'mcp__x__show_x',
+      'mcp__github__pull_request_read',
+      'mcp__github__create_pull_request',
+      'mcp__github__update_pull_request',
+      'mcp__github__add_issue_comment',
+    ];
+    const ask = [
+      'mcp__x__execute_command',
+      'mcp__x__run_workflow',
+      'mcp__github__rerun_failed_jobs',
+      'mcp__github__cancel_workflow_run',
+      'mcp__x__dispatch_event',
+      'mcp__x__trigger_build',
+      'mcp__x__query_db',
+      'mcp__x__run_search',
+      'mcp__x__execute_query',
+      'mcp__github__actions_run_trigger',
+    ];
+    for (const t of allow) expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
+    for (const t of ask) expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'ask' });
+    for (const t of ['mcp__github__issue_write', 'mcp__github__merge_pull_request', 'mcp__fs__write_file'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'deny' });
+  });
+});
+
+// Landing review of round 4: four blockers and the minors. Every case here failed before.
+const ROUND5: Record<string, Case2> = {
+  '1 git pathspec magic': {
+    no: [
+      'git rm :/db/migrations/20260101000000_init.sql',
+      "git restore ':(top)db/migrations/20260101000000_init.sql'",
+      'git checkout -- :/db/schema.snapshot.sql',
+      'git mv :/a b',
+      'git rm --pathspec-from-file=f',
+      'git restore --pathspec-from-file f',
+    ],
+    ask: [],
+    yes: ['git rm a.txt', 'git restore a.txt'],
+  },
+  '2 gh label flags': {
+    no: [
+      'gh pr create --title t --body b -lbug',
+      'gh pr edit 1 -dl bug',
+      'gh issue create -l bug',
+      'gh issue edit 1 -lbug',
+    ],
+    ask: [],
+    yes: ['gh pr create --title t --body b', 'gh pr list -l bug'],
+  },
+  '3 git config worktree, bare and --file': {
+    no: [
+      'git -c core.worktree=/x status',
+      'git -c core.bare=true status',
+      'git config core.bare true',
+      'git config set core.worktree /x',
+      'git config --file .git/hooks/x core.foo bar',
+      'git config -f /etc/x a.b c',
+      'git config --file=/etc/x a.b c',
+    ],
+    ask: [],
+    yes: ['git config --file /tmp/t/x a.b c', 'git config --file /etc/x --list', 'git config --get core.bare'],
+  },
+  '4 gh download and clone targets': {
+    no: [
+      'gh release download -O /etc/x',
+      'gh release download --dir ../x',
+      'gh run download -D /etc',
+      'gh run download --dir=.git/hooks',
+      'gh release download --output=/etc/x',
+      'gh repo clone o/r /etc/x',
+      'gh release download -O.git/x',
+    ],
+    ask: [],
+    yes: [
+      'gh release download -O out.zip',
+      'gh run download -D $TMPDIR/x',
+      'gh repo clone o/r',
+      'gh repo clone o/r out',
+    ],
+  },
+  '6 environment and token leaks ask': {
+    no: [],
+    ask: [
+      'env',
+      'export',
+      'export -p',
+      'declare -p',
+      'cat /proc/self/environ',
+      'cat /proc/*/environ',
+      'echo $GITHUB_TOKEN',
+      'echo "$API_KEY"',
+      'echo $DB_PASSWORD',
+      'echo ${MY_SECRET}',
+    ],
+    yes: ['echo $HOME', 'echo "$X"', 'cat /proc/cpuinfo'],
+  },
+  // Verification round: any path argument of restore and checkout counts as everything under it again (prefix match);
+  // only the exact forms that restore the whole tree ask. The ref heuristic of the landing round was bypassable.
+  '9 restore and checkout with a path are destructive': {
+    no: [
+      'git restore --source=origin/main db/migrations',
+      'git restore -s HEAD db',
+      'git checkout origin/main -- db/migrations',
+      'git checkout origin/main db/migrations',
+      'git restore db/migrations/20260101000000_init.sql',
+      'git checkout HEAD~3 -q -- db/migrations',
+      'git checkout HEAD~3 --ours -- db',
+      'git restore -WsHEAD~3 db/migrations',
+      'git restore --so=HEAD~3 db/migrations',
+      'git restore src',
+      'git checkout -- src',
+    ],
+    ask: ['git restore .', 'git restore -- .', 'git checkout -- .'],
+    yes: ['git checkout feat/x', 'git restore --staged a.txt'],
+  },
+  '11 gh repo clone': {
+    no: ['gh repo clone o/r /etc/x'],
+    ask: [
+      'gh repo clone -u up o/r /etc/x',
+      'gh repo clone o/r -- --separate-git-dir=/etc/x',
+      'gh repo clone o/r out -- -x',
+    ],
+    yes: ['gh repo clone o/r', 'gh repo clone o/r out'],
+  },
+  '12 git config --file abbreviated': {
+    no: ['git config --fil /etc/x a.b c', 'git config --fil=/etc/x a.b c', 'git config --file /etc/x a.b c'],
+    ask: [],
+    yes: ['git config --fil /tmp/t/x a.b c'],
+  },
+  '13 git pathspecs are globs even when quoted': {
+    no: [
+      "git rm -r 'db/m*'",
+      "git checkout HEAD~3 -- '*.sql'",
+      "git rm 'db/migrations/2026*'",
+      "git restore --source=HEAD 'db/?igrations'",
+    ],
+    ask: [],
+    yes: ["git rm 'a*.txt'", "git rm 'src/*.log'"],
+  },
+  '10 pnpm dev, gh text values, repo sync': {
+    no: [],
+    ask: [
+      'gh pr create --title "a $b" --body x',
+      'gh pr create --title t --body "x $y"',
+      'gh pr comment 1 --body "cost $5"',
+      'gh repo sync --force',
+    ],
+    yes: ['pnpm dev', "gh pr create --title t --body 'cost $5'", 'gh repo sync'],
+  },
+};
+
+describe('landing review fixes', () => {
+  for (const [name, c] of Object.entries(ROUND5)) {
+    test(`${name}: refused`, () => {
+      for (const cmd of c.no) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'deny' });
+    });
+    test(`${name}: asks`, () => {
+      for (const cmd of c.ask ?? []) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'ask' });
+    });
+    test(`${name}: allowed cases`, () => {
+      for (const cmd of c.yes) expect({ cmd, v: bash(cmd, c.role) }).toEqual({ cmd, v: 'allow' });
+    });
+  }
+});
+
+describe('MCP (round 3)', () => {
+  test('file writes are refused, also camelCase names', () => {
+    for (const t of [
+      'mcp__fs__writeFile',
+      'mcp__github__createOrUpdateFile',
+      'mcp__fs__editFile',
+      'mcp__fs__moveFile',
+      'mcp__fs__create_directory',
+      'mcp__github__delete_file',
+    ])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'deny' });
+  });
+  test('PR create and comments pass, review, label and status tools are refused', () => {
+    for (const t of ['mcp__github__create_pull_request', 'mcp__github__add_issue_comment', 'mcp__github__getFile'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
+    for (const t of ['mcp__github__submit_pending_pull_request_review', 'mcp__github__addLabels'])
+      expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'deny' });
+  });
+  test('a secret path in any string input is refused, other text is not', () => {
+    expect(verdict('mcp__fs__read_file', { path: '/repo/.env' })).toBe('deny');
+    expect(verdict('mcp__fs__read_multiple_files', { paths: ['a.ts', '.env.local'] })).toBe('deny');
+    expect(verdict('mcp__x__get', { nested: { uri: 'file:///repo/.ssh/id_rsa' } })).toBe('deny');
+    expect(verdict('mcp__fs__read_file', { path: '/repo/README.md' })).toBe('allow');
+    expect(verdict('mcp__github__add_issue_comment', { body: 'we read .env at boot' })).toBe('allow');
+  });
+});
+
+describe('entry point', () => {
+  const run = (payload: unknown) =>
+    spawnSync('node', ['starter/hooks/guard.mjs'], { input: JSON.stringify(payload), encoding: 'utf8' });
+  test('a refusal is exit 2 with the reason on stderr', () => {
+    const r = run({ tool_name: 'Bash', tool_input: { command: 'git push origin main' }, cwd: process.cwd() });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('guard:');
+  });
+  test('an allowed command is silent exit 0', () => {
+    const r = run({ tool_name: 'Bash', tool_input: { command: 'git status' }, cwd: process.cwd() });
+    expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 0, stdout: '' });
+  });
+  test('ask is JSON on stdout with exit 0', () => {
+    const r = run({ tool_name: 'Bash', tool_input: { command: 'git config core.pager x' }, cwd: process.cwd() });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('"permissionDecision":"ask"');
+  });
+  test('an internal error fails closed (exit 2)', () => {
+    const r = spawnSync('node', ['starter/hooks/guard.mjs'], { input: 'not json', encoding: 'utf8' });
+    expect(r.status).toBe(2);
+  });
+});

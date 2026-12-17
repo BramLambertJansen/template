@@ -18,7 +18,8 @@ mistakes early; it is not what makes the app safe.
 One PreToolUse hook for Bash, Edit, Write, MultiEdit, NotebookEdit and `mcp__*` (the MCP matcher is needed for #19).
 The KEEP rows of section 1b are the list to build from; they hold for every agent, except the two role checks below
 (tester, reviewer). Bash is read with a tokenizer trimmed from `shell.mjs`; anything it cannot parse (`eval`, `$(…)`
-as command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as `rails/hooks/rolhek.mjs:25-32`.
+as command word, `sh -c`, a carriage return) is refused. The hook is an allow-list (decision 11): a command word that is
+not on it asks. Fails closed: an internal error is exit 2, as `rails/hooks/rolhek.mjs:25-32`.
 Where today's role gate asks the main session (#4), the starter hook asks the user (`ask`), for every agent.
 
 **Tester check (~50 lines).** Role from the payload's `agent_type` (as `roleOf` `:394-397`, which reads it at `:120`).
@@ -40,15 +41,86 @@ A simplified form of today's list (`REVIEWER_COMMANDS` `:1438`, `reviewerBash` `
 
 What stays in the kit, and why, is in the refusal table (section 1b).
 
-Known gap, accepted: Bash writes (`sed -i`, `>`) to a migration or generated file are not parsed; CI catches them
-(`check:migrations`, `check:snapshot`). The hook is a first line; the GitHub ruleset (no push to `main`, required
-checks, owner review) is the real merge boundary (decision 6).
+Built: `starter/hooks/guard.mjs`, tests in `test/starter/guard.test.ts` (one refusal test and one allowed-case test per
+KEEP row, plus one table per review round). Choices beyond the table: `Read`, `Grep` and `Glob` are checked for secrets
+too (#1); Edit, Write, MultiEdit and NotebookEdit outside the worktree are refused like #18, and a write under
+`.claude/hooks/` or to `.claude/settings*.json` asks; the tester allow-list also admits `git add <test paths>` and
+`git commit` without `-a` (the risk route needs the tester to commit first); `gh api graphql` mutations are refused as
+a whole; `gh` groups outside `pr issue run repo release search workflow api auth browse status` are refused (#11).
+
+What the hook is, honestly (decision 11). It is a best-effort first line, not a complete filter: bash can express the
+same action in more ways than any parser here reads, and three review rounds each found new ones. So the hook is an
+allow-list with an ask fallback. It refuses the KEEP rows and the clearly dangerous forms; anything it does not
+recognise as safe asks the user, and a false positive asks rather than refuses.
+
+- A command word must be on a fixed list (read tools, `pnpm`/`node` scripts by name, `git`, `gh`, the file writers
+  `cp mv mkdir rm rmdir touch tee sed ln chmod` and a few more). Any other program asks. Shell keywords (`while`, `!`,
+  `{`, `case`, `((`, `[[`) and builtins that assign or run text later (`trap`, `alias`, `let`, `mapfile`, `read`,
+  `set`) ask; next to `git`, `gh`, a writer or a launcher they are refused.
+- `git` has its own subcommand list (read commands, `add commit switch checkout stash reset restore rm mv rebase clean
+  fetch pull push`, `merge-base`, `tag`); another subcommand asks. `git bisect run`, `submodule foreach`,
+  `filter-branch`, `difftool -x`, `grep -O`, `--upload-pack`, `--receive-pack`, `--exec`, `clone -u`, `--output`,
+  `--ext-diff`, `--textconv` and `rg --pre`/`-z` are refused in every role. `git` and `gh` are refused under `xargs`,
+  `parallel` and as a `find -exec` body.
+- Launchers that run their arguments (`pnpm exec`, `npx`, `mise exec`, `env`, `nice`, `timeout`, `xargs`, `sudo`) are
+  unwrapped with an exact option table and the inner command is checked as if typed alone; an option the table does
+  not know refuses (wrappers) or asks (`pnpm`, `npx`, `mise`). A `pnpm` script by name with extra arguments asks. Dev
+  tools (`vitest playwright tsc eslint prettier vite`) pass with the options of a small table; any other option asks,
+  and `--outDir`, `--emptyOutDir`, `-o`, `--output*`, `--outFile`, `--config` and `-c` always ask.
+- `git`, `gh` and redirect targets refuse a word with `$`, a glob, a brace (as `{a,b}` or `{1..3}`; `@{u}` and
+  `HEAD@{1}` are plain) or a line continuation. A writer refuses `$` and asks for a glob in a path that matches nothing
+  protected and stays in the worktree (`rm *.log`, `rm -rf dist/*`); the one variable a writer may name is a leading
+  `$TMPDIR`. A `$` in the value of `-m`/`--message` asks (use single quotes or `-F`).
+- Environment assignments: `NODE_ENV`, `FORCE_COLOR`, `NO_COLOR`, `DEBUG`, `TZ`, `LANG`, `LC_*`, `GIT_PAGER=cat` and
+  `PAGER=cat` pass, any other name asks, and the names that change what git, the shell, a path or a loaded library
+  means (`TMPDIR`, `HOME`, `XDG_*`, `CDPATH`, `GIT_*`, `LEFTHOOK*`, `PATH`, `IFS`, `GH_*`, `LD_*`, `DYLD_*`,
+  `npm_config_*`, `PNPM_*`, `BASH_FUNC_*`, `BASH_ENV`, `NODE_OPTIONS`) are refused in every form.
+- Paths are resolved with symlinks followed (the part that exists) before the protected and outside checks. `cp`,
+  `mv`, `ln`, `install` and `rsync` into a directory are judged by `<dir>/<basename(source)>`; the directory itself
+  counts as everything under it only with `-r`/`-a`. `sed` scripts are read command by command: an `e` command or flag
+  is refused, the file of `w`/`W` is a write target, a script the reader cannot follow asks. `tar` and `rsync` options
+  that run a program ask. In a working directory inside `.git` (or outside a repository) writes are refused.
+- A commit message with `$(cat <<'EOF' ...)` is a command substitution and is refused; use `git commit -F <file>`.
+- MCP: file-write tools and GitHub review, label and status tools are refused; creating a PR and commenting pass; a
+  tool with a read verb (`get list search read view fetch find describe show`) passes unless its name also says `run`, `execute`,
+  `trigger` or `dispatch` (`query` is no read verb: it can run SQL); every other tool asks (`execute_command`,
+  `run_workflow`, `rerun_*`, `cancel_*`, `dispatch_*`). String inputs of every MCP tool are
+  checked for secret paths.
+
+Known gaps, accepted (nothing here is a completeness claim):
+
+- Scripts the agent wrote: `node scripts/x.mjs` and `bash scripts/x.sh` run whatever the script does; the hook only
+  checks that the path is a repo script under `scripts/`, resolved from the repo root.
+- Unmodelled exec forms: programs on the list can still start others the table does not know (`find -exec` bodies are
+  read, `awk`, `perl`, `ruby` and `dd` only by their `-i`/`of=` forms, `tsc` and `vite build` write what their config
+  says). Options are matched by spelling; a program started through a git alias or config key the guard did not see
+  set is not seen.
+- KIT row #26: `git diff --output` is refused in the spelled forms (also abbreviated); a file written through any other
+  git mechanism is not seen.
+- Recursive reads that reach `.env` (`grep -r x .`, `rg x`, `find . -exec cat {} +`) are not caught by name.
+- `git apply` and `patch` read their target paths from a patch (stdin or a file); `git apply` asks, the paths are not
+  judged.
+- MCP issue creation is refused: the issue tool of the GitHub server (`issue_write`) also sets labels, so a lesson
+  issue cannot be created through MCP until the owner decides on a narrower rule.
+- Archive members on extraction: `tar -x`, `unzip` and the like are judged by their `-C`/`-d` directory, not by the
+  paths inside the archive.
+- Scripts that pass by name (`pnpm test`, `lint`, `typecheck`, `build`, `check`, `dev` and their `:suffix` forms, also
+  `lint:fix`) run whatever `package.json` says; the hook does not read it.
+- Test runners (`vitest`, `playwright`, `pnpm test:unit`) run code the agent wrote.
+- The `gh` label check matches any single-dash word that contains an `l` (`-lbug`, `-dl bug`, but also `-lorem` as a
+  value), so it can refuse a harmless `gh pr create` or `gh pr edit`; refusing is the safe side.
+- A command the user approves at an `ask` is no longer checked.
+
+Because the hook refuses or asks about what it cannot read, some harmless commands are refused or asked too. The hard
+boundary is the sandbox, CI (`check:migrations`, `check:snapshot`) and the GitHub ruleset (no push to `main`,
+required checks, owner review, decision 6), not this file.
 
 The starter ships `.claude/settings.json` with the hook registration, the `.env`/secret deny list and the sandbox
 block (permissions deny `settings.json:5-29`, sandbox `denyRead`/`allowRead` from `:162`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
 `CLAUDE.md` keeps one line on that.
 
-Tests: one table-driven `guard.test.mjs`, filled from the evidence tests named in section 1b, no corpus.
+Tests: one table-driven `test/starter/guard.test.ts` (the unit project only picks up `.test.ts`), filled from the
+evidence tests named in section 1b, no corpus.
 
 ## 1b. Role-gate refusal table (owner approves before building)
 
@@ -100,6 +172,11 @@ lines, git rules (2-4, 6-7, 13, 14) ~120, `gh` rules (8-11) ~120, file rules (1,
 **850 lines** (range 700-950), plus a test of ~170
 cases copied from the evidence files. That is far below today's ~9,500 lines of hook code, but not 150. The cheaper
 variant (drop 18, refuse instead of parse for 11-12) was declined.
+
+Real size after the allow-list rebuild and two review rounds: 2,346 lines in `starter/hooks/guard.mjs` and 1,543 lines
+and 222 tests in `test/starter/guard.test.ts`. It grew because an allow-list needs an option table per launcher, dev
+tool and git subcommand, a sed reader, glob matching and per-program write targets, none of which a deny-list of the
+KEEP rows needed.
 
 ## 2. App skills
 
@@ -203,5 +280,9 @@ skills, sandbox) in ≤ 30 lines, as today.
     PAT scoped to the repo only, without the Workflows permission; the owner is the sole code owner and approves
     owner-path PRs (GitHub does not count an author's own approval). Setup detail:
     `starter/docs/landing-boundary.md`.
+11. Guard hook model (17 December 2026, after three review rounds with new bypasses each): the hook is an allow-list
+    with an ask fallback, not a deny-list (section 1). It refuses the KEEP rows and clearly dangerous forms, asks about
+    anything it does not recognise as safe, and prefers ask to refuse for a false positive. Its known gaps are named in
+    section 1; it makes no claim to be complete.
 
 No open questions remain.
