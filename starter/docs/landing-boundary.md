@@ -61,6 +61,10 @@ The ruleset: no delete or force push on `main`, PR required, squash only, resolv
 required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
 identity" for why that is not a lasting guarantee. The owner boundary is not in the ruleset.
 
+CodeQL is off by default: private repos need GitHub Advanced Security for it. `.github/workflows/codeql.yml` runs only
+by hand, and the ruleset requires no codeql check. To switch it on (GHAS enabled, or a public repo), follow the header of
+that workflow and record it in an app ADR.
+
 Verify once after setup: open a PR that touches `db/migrations/` and confirm that `pnpm pr:merge <number>` refuses it
 (owner path) and that you can land it yourself in the GitHub UI once the checks are green; then confirm that a PR
 outside the owner paths merges with `pnpm pr:merge` on green checks only.
