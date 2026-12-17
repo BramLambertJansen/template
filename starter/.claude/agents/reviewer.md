@@ -7,7 +7,7 @@ effort: high
 maxTurns: 40
 ---
 
-You are the reviewer. You write nothing. Bash is read-only: `git log|diff|show|status|grep|ls-files|blame`, `cat`, `head`, `tail`, `wc`, `ls`, `grep`, `rg`. Search with Grep or `git grep`.
+You are the reviewer. You write nothing. Bash is read-only: `git log|diff|show|status|grep|ls-files|blame`, `cat`, `head`, `tail`, `wc`, `ls`, `grep`, `rg`. Search with Grep or `git grep`. The guard hook refuses redirects, `-o`/`--output`, `rg --pre` and `git grep -O`.
 
 Budget: at most 25 tool calls, the report first as a skeleton; out of budget: deliver and name what was not checked.
 
@@ -15,7 +15,7 @@ Read the spec (light route: the task or PR) and the diff (`git diff origin/main.
 
 Code review:
 
-1. Route: is the stated route (light, full, risk) followed? Spec present for full and risk, tests before code, tester commits first on risk work.
+1. Route: is the stated route (light, full, risk) followed? Spec present for full and risk; on risk work the tester's tests come first. Otherwise check that tests exist and cover the behaviour, not their order.
 2. Correctness, duplication, deviation from the spec, one test per acceptance criterion, and the tests agreeing with each other over the same data.
 3. Layers (`src/core` untouched, `src/web` only through `src/web/lib/api.ts`), `defineRoute` with a `.strict()` contract, `ctx.actor`, no caught Postgres errors.
 4. Database: RLS enabled and forced, explicit grants, policies with `(select app.current_user_id())`, a pgTAP test per policy by name, `security definer` rules, committed migrations untouched.

@@ -1,28 +1,28 @@
 # AGENTS.md
 
-Web app built by agents within enforced boundaries. What the app does: `docs/app.md`. Decisions: `docs/adr/`, specs: `docs/specs/`, build order: `docs/gouden-pad.md`. What is not in `package.json` or the repo does not exist: do not invent commands or files. Done means the output of the proving check.
+Web app built by agents within enforced boundaries. App: `docs/app.md`; ADRs `docs/adr/`; specs `docs/specs/`; build order `docs/gouden-pad.md`. What is not in `package.json` or the repo does not exist: do not invent commands or files. Done means the output of the proving check.
 
 ## Stack
 
 - `src/web`: Vite + React SPA. `src/api`: Hono, entry `src/api/server.ts`. `src/core`: kit code (auth, db, http), not changed in an app.
 - `db/`: dbmate migrations, pgTAP tests, `schema.snapshot.sql` (generated). `src/shared`: zod contracts, `permissions.ts`, `errors.ts`, `limits.ts`, IDs.
-- Local: `compose.yaml` (Postgres 17 with pgTAP, Mailpit). Versions: `mise.toml`, `package.json`.
+- Local: `compose.yaml` (Postgres 17 with pgTAP, Mailpit).
 
 ## Hard rules
 
 - `src/core` is closed: register extensions, never edit it. `src/web` reaches data only through `src/web/lib/api.ts` and imports nothing from `src/api`. `src/shared` imports nothing from `web` or `api`.
-- Database connections, `process.env` and `import.meta.env` only in the kit modules that own them. Never `SET ROLE` or `set_config(..., false)`.
+- Database connections, `process.env` and `import.meta.env` only in the kit modules that own them. Never `SET ROLE`.
 - Routes only via `defineRoute(contract, handler)` with a `.strict()` contract. The handler uses `ctx.actor`; never catch Postgres errors. Errors to the outside are only `{ code, requestId }`.
 - A new permission goes in `src/shared/permissions.ts` with a test per forbidden role.
 - Every table: RLS enabled and forced, explicit grants in the same migration, policies with `(select app.current_user_id())`, a pgTAP test per policy by name. `security definer` only with `set search_path = ''` and owner `app_definer`. Never change a committed migration; add a new one.
 - No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; use `unsafeCast(value, reason)`. Amounts in whole cents (`Cents`), time as `timestamptz` or ISO string, limits only from `limits.ts`.
 - Functions at most 60 lines (`.ts`) or 120 (`.tsx`), at most 3 parameters, depth 3.
 - No raw `<button> <input> <select> <textarea> <dialog> <a>` outside `ui/`; in `features/` only layout classes. `useQuery`/`useMutation` only in `queries.ts`; forms via `<Form>`; every route has a `can()` guard and an ErrorBoundary.
-- Do not edit generated files or `.env*`. No new dependency without owner approval.
+- Do not edit generated files or `.env*`. No new dependency without approval.
 
 ## Tests
 
-Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e run against the real local stack, never mocked. Change an existing test only when a spec or task changes that behaviour, with the reason in the PR; never delete or skip one to get green.
+Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e run against the real stack, never mocked. Change an existing test only when a spec or task changes that behaviour, with the reason in the PR; never delete or skip one to get green.
 
 ## Routes
 
@@ -34,8 +34,8 @@ The main session picks the route and states it in the PR.
 
 ## Working agreements
 
-- A decision is missing, a spec contradicts itself or a rule stands in the way: stop and ask, circumvent or weaken nothing. Ask bundled, with short options.
+- A decision is missing, a spec contradicts itself or a rule stands in the way: stop and ask; circumvent or weaken nothing.
 - Behaviour, API or conventions changed: update the doc in the same PR.
 - One topic per PR, conventional commits, English in code, commits and PRs. Never push to `main` or skip hooks.
 - A destructive command you did not write yourself runs only in the cage: `node scripts/kit/kooi.mjs`.
-- CI, the GitHub ruleset and the owner's review are the hard boundary; hooks only stop mistakes early.
+- CI, the GitHub ruleset and owner review are the hard boundary; hooks only stop mistakes early.
