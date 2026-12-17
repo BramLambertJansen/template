@@ -163,7 +163,7 @@ skills, sandbox) in ≤ 30 lines, as today.
   `check:migrations`, `check:secdef`, `check:catalogus`, `test:db` (with `check-policies`), `ui:check` (e2e + axe),
   `check:snapshot`, and the security suite `test/security`.
 - **Manifest (S4)**: `scripts/kit/betterleaks.toml`, `commit-msg.mjs` and `main-achterstand.mjs` are already on
-  `.kit/starter.json`; `scripts/runner.sh`, `scripts/db-generate.sh` and `scripts/check-snapshot.sh` have joined it. `scripts/kit/depcruise.mjs` and
+  `.kit/starter.json`; `scripts/runner.sh`, `scripts/db-generate.sh`, `scripts/db-introspect.mjs` and `scripts/db/schema-source.mjs` have joined it; `check-snapshot.sh` waits for `migratie-volgorde.mjs`. `scripts/kit/depcruise.mjs` and
   `scripts/kit/check-migrations.mjs` must still join before step 3; `check-migrations.mjs` (with `migratie-volgorde.mjs`, which
   the two snapshot scripts call) imports `rails/hooks/lib/padtabel.mjs`, `check-core.mjs` and reads `.claude/gates.json`, so it
   needs decoupling first. `starter/docs/gouden-pad.md` is the app version of the golden path (overlays `docs/gouden-pad.md`).

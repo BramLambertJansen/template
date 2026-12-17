@@ -17,8 +17,12 @@ writing; if a target already exists, nothing is written.
    `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
    `src/web/routes.test.tsx`) and to the security declaration (`test/security/resources.ts`, `test/security/fixtures.ts`).
    Apply those with a reason in the PR.
-3. **Tests and handlers:** per the route in the PR: tests first (pgTAP per policy, integration, e2e), then the handlers.
-   A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed migration.
+3. **A new resource is risk work** (new table, permission and routes): full route, the tester writes the tests first (pgTAP
+   per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
+   `test/security/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
+   then. A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed
+   migration. Besides the files above the generator also touches `docs/operations/privacyregister.md`, `src/shared/ids.ts`
+   and `db/ids.json`, `src/shared/limits.ts` and `src/web/copy/ui.ts`; review those changes too.
 
 ## Steps
 

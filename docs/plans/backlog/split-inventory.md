@@ -98,6 +98,14 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
 | S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest (a list of starter files plus a test that fails when one imports factory code); the physical move waits for step 3, creating the starter. Built: `.kit/starter.json`, guarded by `test/scripts/starter-manifest.test.ts` |
 
-Starter manifest gaps (17 December 2026): `scripts/runner.sh`, `db-generate.sh` and `check-snapshot.sh` are on the manifest. Open: `check-migrations.mjs` and `migratie-volgorde.mjs` (padtabel, check-core, gates.json), the `--from-pr` branch of `db-generate.sh` (`snapshot-van-ci.mjs`, kit tooling), trimmed `docs/specs/_template.md`, `_mini.md` and `docs/adr/_template.md` (mention ratchet and ADR numbers).
+Starter manifest gaps (17 December 2026). On the manifest: `scripts/runner.sh`, `db-generate.sh`, `db-introspect.mjs` and `db/schema-source.mjs` (the last two run by the `gen-schema` service in `compose.yaml`; they import only `node:`, `pg`, `prettier`). Open:
+
+- `scripts/check-snapshot.sh` is not on the manifest: its normal path runs `node scripts/kit/migratie-volgorde.mjs`, so `check:snapshot` would always fail in an app. It joins when `migratie-volgorde.mjs` and `check-migrations.mjs` (padtabel, check-core, `.claude/gates.json`) are decoupled.
+- `runner.sh`: the `gen-volgorde` suite also calls `migratie-volgorde.mjs`; the other suites do not.
+- `db-generate.sh --from-pr` calls `snapshot-van-ci.mjs` (kit tooling) and points to `docs/operations/agent-doorloop.md`; drop that branch in the starter copy.
+- `check-migrations.mjs` itself (design §5) and `depcruise.mjs`.
+- Trimmed `docs/specs/_template.md`, `_mini.md` and `docs/adr/_template.md` (they mention ratchet and ADR numbers).
+
+Leerpunt: `test/scripts/starter-manifest.test.ts` follows only JS imports, not `node <path>` calls inside shell scripts, so a manifest shell script can depend on an unshipped file unseen.
 
 Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
