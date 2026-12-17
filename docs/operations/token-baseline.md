@@ -69,7 +69,7 @@ is measured separately. In a terminal on the laptop, in the template repository:
 ```
 
 Expected: step 2 lists the main checkout and each worktree that held a session; repeat step 3 per directory, with `<n>`
-counting up. Each file holds a table per role. The history is not split into product and factory: before the factory
+counting up. Each file holds a JSON object with a `roles` array. The history is not split into product and factory: before the factory
 route exists every session is mixed.
 
 ## Results
