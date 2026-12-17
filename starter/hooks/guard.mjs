@@ -3,7 +3,9 @@
 // the merge boundary) plus two role checks (the tester writes only tests, the reviewer only reads).
 // Best-effort first line, built as an ALLOW-LIST: a Bash command word that is not on the list asks the user, launchers
 // are unwrapped or ask, and git, gh and every writer refuse a word the guard cannot read literally (`$`, glob, brace,
-// line continuation). The hard boundary is the sandbox, CI and the GitHub ruleset, not this file.
+// line continuation). GitHub does not enforce the owner boundary:
+// this hook and the merge script stop mistakes; the owner reviewing and landing owner-path PRs in the GitHub UI is the
+// real control.
 // deny -> exit 2 with the reason on stderr; ask -> JSON `ask` on stdout, exit 0; otherwise silent exit 0.
 // Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20) is the KEEP set of the design.
 import { execFileSync } from 'node:child_process';

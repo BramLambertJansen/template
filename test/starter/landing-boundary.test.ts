@@ -406,9 +406,19 @@ describe('ruleset', () => {
     const checks = foreign.rules.find((r) => r.parameters?.['required_status_checks'] !== undefined);
     const list = checks?.parameters?.['required_status_checks'];
     if (Array.isArray(list)) list[0] = { context: 'lint', integration_id: 1 };
-    expect(rulesetProblems(foreign)).toHaveLength(1);
+    expect(rulesetProblems(foreign)).toEqual(['every check needs integration_id 15368 (GitHub Actions)']);
     expect(rulesetProblems({ rules: [] }).length).toBeGreaterThan(2);
     expect(rulesetProblems({})).toEqual(['rules is missing']);
+  });
+
+  test('a ruleset that requires code owner review is refused: it would block every owner-path PR', () => {
+    const review = structuredClone(RULESET);
+    const rule = review.rules.find((r) => r.parameters?.['require_code_owner_review'] !== undefined);
+    if (rule?.parameters) rule.parameters['require_code_owner_review'] = true;
+    const problems = rulesetProblems(review);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('require_code_owner_review must not be true');
+    expect(problems[0]).toContain('every owner-path PR would be blocked');
   });
 
   test('apply creates when absent and updates when present, never calling real gh', () => {

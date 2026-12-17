@@ -1,6 +1,6 @@
 # Landing boundary (app setup)
 
-Who may land what in an app, and how GitHub enforces it (starter design section 6, decisions 5, 6 and 9).
+Who may land what in an app, and what actually enforces it (starter design section 6, decisions 5, 6, 9 and 10).
 
 - **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`, auth,
   integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`,
@@ -26,22 +26,26 @@ GitHub does not count a PR author's own approval. With the agent acting as the o
 review would block every owner-path PR forever, and `bypass_actors` stays empty. So the ruleset does not require code
 owner review.
 
-How owner paths stay protected:
+GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
 
 - `pnpm pr:merge` refuses a PR that touches a path in `.github/CODEOWNERS` or its fixed floor (see "The merge script").
 - The guard hook refuses merges through `gh`, whether by the PR command or the API.
-- `CODEOWNERS` stays: it marks the owner paths for the merge script, and GitHub still requests the owner's review for
-  visibility.
+- `CODEOWNERS` stays: it marks the owner paths for the merge script.
+- Landing an owner-path PR: the owner reviews it, then merges it in the GitHub UI (squash).
 
-How the owner lands an owner-path PR: review it, then merge it yourself in the GitHub UI (squash).
+Remaining risk, stated plainly:
 
-Remaining risk: the agent holds the owner's credentials, so GitHub itself no longer enforces the owner boundary. Only
-the hook, the merge script and CI do. The agent could therefore land an owner-path PR by going around them. The
-fine-grained token without the Workflows permission is also gone, so a push that changes `.github/workflows/*` is no
-longer refused by GitHub, and a workflow on a branch could post fake green check runs as GitHub Actions (app 15368). A
-PR outside the owner paths is only as safe as CI and review of its code. Keep deploy secrets in environments limited
-to `main`, with the owner as required reviewer; the repository holds no repository-level Actions secrets, and workflows
-that run PR code keep a read-only `GITHUB_TOKEN` (no `checks: write`).
+1. The agent can edit its local copy of `scripts/kit/pr-merge.mjs` (the guard does not protect it) and land an
+   owner-path PR. The script and the hook catch mistakes; they are not a boundary.
+2. The agent has the owner's admin rights. It can change or delete the ruleset, so "`bypass_actors` stays empty" holds
+   only until someone edits it. The guard hook refuses `gh api` calls to `rulesets`, but that is a mistake catcher too.
+3. The agent can push a change to `.github/workflows/*` (the fine-grained token without the Workflows permission is
+   gone), and a workflow on a branch could post fake green check runs as GitHub Actions (app 15368).
+4. Deploy secrets in environments limited to `main` with a required reviewer no longer work as a control: the
+   reviewer would be the agent's own account. Do not count on it. The repository holds no repository-level Actions
+   secrets, and workflows that run PR code keep a read-only `GITHUB_TOKEN` (no `checks: write`), but both are settings
+   the agent could change.
+5. A PR outside the owner paths is only as safe as CI and review of its code.
 
 ## Setup (owner, once)
 
@@ -54,8 +58,8 @@ that run PR code keep a read-only `GITHUB_TOKEN` (no `checks: write`).
    another bad line shows up here.
 
 The ruleset: no delete or force push on `main`, PR required, squash only, resolved conversations and the listed checks
-required, with zero required approvals and no code owner review. `bypass_actors` stays empty. The owner boundary is
-not in the ruleset: see "Agent identity".
+required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
+identity" for why that is not a lasting guarantee. The owner boundary is not in the ruleset.
 
 Verify once after setup: open a PR that touches `db/migrations/` and confirm that `pnpm pr:merge <number>` refuses it
 (owner path) and that you can land it yourself in the GitHub UI once the checks are green; then confirm that a PR
