@@ -47,7 +47,7 @@ function feitenTokenItems(): Record<string, unknown>[] {
     .filter((item: unknown): item is Record<string, unknown> => typeof item === 'object' && item !== null);
 }
 
-test('app-thema/AC-7: feiten.mjs tokens --json gives every component token laag, component and standaard', () => {
+test('app-thema/AC-7: scripts/tokens.mjs --json gives every component token laag, component and standaard', () => {
   const items = feitenTokenItems();
   const actual = DECLARATIONS.map(({ token }) => {
     const item = items.find((candidate) => candidate['token'] === token);
