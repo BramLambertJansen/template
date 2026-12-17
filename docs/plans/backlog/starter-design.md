@@ -280,6 +280,11 @@ skills, sandbox) in ≤ 30 lines, as today.
 11. Guard hook model (17 December 2026, after three review rounds with new bypasses each): the hook is an allow-list
     with an ask fallback, not a deny-list (section 1). It refuses the KEEP rows and clearly dangerous forms, asks about
     anything it does not recognise as safe, and prefers ask to refuse for a false positive. Its known gaps are named in
-    section 1; it makes no claim to be complete.
+    section 1; it makes no claim to be complete. Harness tools that cannot write files or run commands
+    (`ReadNotifications`, `AskUserQuestion`, `Task*`, `Skill`, `Agent`, ...: `HARNESS_TOOLS` in `starter/hooks/guard.mjs`)
+    and the `mcp__claude-code-remote__` session tools (`send_message`, `send_later`, `subscribe_pr_activity`) pass; a
+    non-mcp tool name the guard does not know asks (it was refused, which bricked app sessions). The settings matcher
+    (`Bash|Edit|...|mcp__.*`) does not include the harness tools; the guard handles them anyway, as a broader matcher
+    (for example a user-level hook) can send them to it.
 
 No open questions remain.
