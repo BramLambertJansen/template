@@ -228,6 +228,18 @@ describe('starter CI', () => {
   });
 });
 
+describe('starter CodeQL (off by default)', () => {
+  test('codeql.yml has only a manual trigger and the ruleset names no codeql check', () => {
+    const codeql = readFileSync(path.join(REAL_REPO, 'starter/github/workflows/codeql.yml'), 'utf8');
+    const ruleset = readFileSync(path.join(REAL_REPO, 'starter/github/ruleset.json'), 'utf8');
+    const on = /^on:\n((?: {2}.*\n|\n)+)/m.exec(codeql)?.[1] ?? '';
+    const triggers = [...on.matchAll(/^ {2}([a-z_]+):/gm)].map((m) => m[1]);
+
+    expect(triggers).toEqual(['workflow_dispatch']);
+    expect(ruleset.toLowerCase()).not.toContain('codeql');
+  });
+});
+
 describe('trees and rootFiles', () => {
   function treeRepo(): string {
     const repo = tmp();

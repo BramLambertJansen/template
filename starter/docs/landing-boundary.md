@@ -55,6 +55,10 @@ required, and `require_code_owner_review` with zero required approvals. There is
 PR outside the owner paths needs no review, while a PR on an owner path cannot complete without the owner, even with an
 edited script. `bypass_actors` stays empty.
 
+CodeQL is off by default: private repos need GitHub Advanced Security for it. `.github/workflows/codeql.yml` runs only
+by hand, and the ruleset requires no codeql check. To switch it on (GHAS enabled, or a public repo), follow the header of
+that workflow and record it in an app ADR.
+
 Verify once after setup: open a PR that touches `db/migrations/` and confirm GitHub blocks completion until the owner
 approves (from the owner's account, not the agent's), and that a PR outside the owner paths is mergeable with green checks only. Zero required approvals combined with
 code owner review is the expected GitHub behaviour (review only where an owner path is touched); if GitHub instead

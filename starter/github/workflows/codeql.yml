@@ -1,14 +1,18 @@
-# CodeQL (framework §6, roadmap part 4): static analysis of the TypeScript and the workflows, on every PR, on main and
-# weekly (new queries also hit code that does not change). Free for public repos; a private app needs
-# GitHub Advanced Security or switches this workflow off (ADR per app). Actions on full SHA; Renovate updates them.
+# CodeQL: OFF by default in the app starter (owner decision 17 December 2026, docs/plans/backlog/starter-design.md
+# section 6, decision 12). Apps are private repos, and a CodeQL upload on a private repo needs GitHub Advanced
+# Security (paid); without it the jobs fail. So this file has only a manual `workflow_dispatch` trigger and
+# the ruleset requires no codeql check.
+#
+# To switch it on: enable GHAS for the repo, or make the repo public. Then, in this order:
+#   1. Add the triggers back under `on:` (copy from the template's own `.github/workflows/codeql.yml`):
+#      `push` on `main`, `pull_request`, and the weekly `schedule`.
+#   2. Add `codeql (javascript-typescript)` and `codeql (actions)` as required checks in `.github/ruleset.json`
+#      (context names equal to the job names below, integration_id 15368) and run `node scripts/github-ruleset.mjs`.
+#   3. Record it in an app ADR.
+# Actions on full SHA; Renovate updates them.
 name: codeql
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: "29 5 * * 1"
   workflow_dispatch:
 
 permissions: read-all
