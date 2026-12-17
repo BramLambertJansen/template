@@ -30,6 +30,10 @@ export function rulesetProblems(payload) {
   const bypass = field(payload, 'bypass_actors');
   if (!Array.isArray(bypass) || bypass.length > 0) problems.push('bypass_actors must be an empty list');
   if (field(payload, 'enforcement') !== 'active') problems.push('enforcement must be active');
+  if (field(payload, 'target') !== 'branch') problems.push('target must be branch');
+  const include = field(field(field(payload, 'conditions'), 'ref_name'), 'include');
+  if (!Array.isArray(include) || include.length === 0) problems.push('conditions.ref_name.include must not be empty');
+  if (rule('pull_request') === undefined) problems.push('rule pull_request is missing');
   for (const type of ['deletion', 'non_fast_forward'])
     if (rule(type) === undefined) problems.push(`rule ${type} is missing`);
   const review = field(rule('pull_request'), 'parameters');
@@ -50,14 +54,14 @@ export function parseArgs(args) {
 
 /**
  * Creates or updates the ruleset `main`. `run(args, input)` calls `gh` and returns stdout.
- * @param {(args: string[], input?: string) => string} run @param {{ repo: string, payload: unknown }} doel
+ * @param {(args: string[], input?: string) => string} run @param {{ repo: string, payload: unknown }} options
  * @returns {string} what was done
  */
 export function applyRuleset(run, { repo, payload }) {
   const problems = rulesetProblems(payload);
   if (problems.length > 0) throw new Error(`Ruleset refused:\n${problems.map((p) => `- ${p}`).join('\n')}`);
   const body = JSON.stringify(payload);
-  const id = run(['api', `repos/${repo}/rulesets`, '--jq', '.[] | select(.name == "main") | .id']).trim();
+  const id = run(['api', '--paginate', `repos/${repo}/rulesets`, '--jq', '.[] | select(.name == "main") | .id']).trim();
   if (!/^\d*$/.test(id)) throw new Error(`Unexpected answer when searching for ruleset main: ${id}`);
   if (id === '') {
     run(['api', '-X', 'POST', `repos/${repo}/rulesets`, '--input', '-'], body);

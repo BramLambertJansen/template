@@ -3,7 +3,7 @@
 Who may land what in an app, and how GitHub enforces it (starter design section 6, decisions 5, 6 and 9).
 
 - **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`, auth,
-  integrations, money paths, `.claude/**`, `.github/**`, the merge script and the ruleset setup.
+  integrations, money paths, `package.json`, `.claude/**`, `.github/**`, the merge script and the ruleset setup.
 - **Main session lands:** every other PR, with `pnpm pr:merge <number>` (`scripts/kit/pr-merge.mjs`).
 
 ## Files and where they go
@@ -14,6 +14,17 @@ Who may land what in an app, and how GitHub enforces it (starter design section 
 | `github/ruleset.json` | `.github/ruleset.json` |
 | `scripts/github-ruleset.mjs` | `scripts/github-ruleset.mjs` |
 | `scripts/kit/pr-merge.mjs` | `scripts/kit/pr-merge.mjs`, plus package script `"pr:merge": "node scripts/kit/pr-merge.mjs"` |
+
+## Agent identity (machine user)
+
+Setup requires a separate GitHub account for the agent, a machine user. The agent must not work under the owner's
+account: GitHub does not count an author's own approval, so with the owner as author and sole code owner, a PR on an
+owner path could never be approved and never land. The app records this choice in an ADR.
+
+1. Create a second GitHub account for the agent (a machine user, not a GitHub App).
+2. Invite it as a collaborator on the repo with write access (not admin).
+3. Log the agent's `gh` in with that account; the agent pushes branches and opens PRs as it.
+4. The owner stays the sole code owner and approves owner-path PRs; the ruleset (code owner review, no bypass) is unchanged.
 
 ## Setup (owner, once)
 
@@ -29,7 +40,7 @@ PR outside the owner paths needs no review, while a PR on an owner path cannot c
 edited script. `bypass_actors` stays empty.
 
 Verify once after setup: open a PR that touches `db/migrations/` and confirm GitHub blocks completion until the owner
-approves, and that a PR outside the owner paths is mergeable with green checks only. Zero required approvals combined with
+approves (from the owner's account, not the agent's), and that a PR outside the owner paths is mergeable with green checks only. Zero required approvals combined with
 code owner review is the expected GitHub behaviour (review only where an owner path is touched); if GitHub instead
 asks every PR for review, set the count in `ruleset.json` back and report it.
 
@@ -39,7 +50,7 @@ asks every PR for review, set the count in `ruleset.json` back and report it.
 refuses (exit 1, one line per reason) when:
 
 - the PR is not open, is a draft, has a base other than `main`, comes from a fork, or its head is not the local `HEAD`;
-- GitHub's `mergeable_state` is not `clean` (red or missing checks, missing review, behind, conflicts);
+- GitHub's `mergeable_state` is not `clean` (red or missing checks, missing review, conflicts);
 - a required check of the ruleset on `main` has no successful latest run on the head;
 - a changed file (or the old name of a rename) matches a CODEOWNERS pattern on the tip of `main`, or the fixed floor in
   the script (migrations, permissions, CODEOWNERS, ruleset, the script itself, `.claude/`); the floor holds even if the
@@ -50,4 +61,6 @@ Otherwise it squashes with the head SHA as condition, so a later push cannot sli
 green; CI on `main` is followed after the merge. Tests: `test/starter/landing-boundary.test.ts` (a fake `api`, no real
 GitHub calls).
 
-The guard hook allows this script and still refuses `gh pr merge` and merges through `gh api` (refusal table row 28).
+Later step (the guard hook lands in another lane): the hook will allow this script and still refuse `gh pr merge` and merges through `gh api` (refusal table row 28).
+
+Without a ruleset on `main` the script refuses every merge: it reads the required checks from the ruleset, and an empty list is a refusal.
