@@ -49,7 +49,7 @@ Product tests and configs into factory code:
 | ~~`test/support/env-pairs.ts:1`, `env-pairs.test.ts:2`~~ | ~~`rails/hooks/lib/bilingual.mjs`~~ | Resolved: fixed pairs in the helper; `test/scripts/env-pairs-table.test.ts` keeps them equal to the table |
 | `test/datapad/policies.int.test.ts:3` | `scripts/kit/check-policies.mjs` | House: stays put for now, on the starter manifest with `check-secdef` (S4) |
 | ~~`test/integrations/script.int.test.ts:8,142`~~ | ~~`scripts/integration-switch.mjs`~~ | Resolved: the script imports only `node:util` and `pg`, so it is house code; script and test are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts` |
-| `test/auth/roles.int.test.ts:81,110,131,148` | `seed.mjs`, `admin-create.mjs` | House: move |
+| ~~`test/auth/roles.int.test.ts:81,110,131,148`~~ | ~~`seed.mjs`, `admin-create.mjs`~~ | Resolved: both scripts import only `pg`, `node:util` and `src/`, so they are house code; scripts and test are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts` |
 | ~~`test/ui/componenttokens-catalogus.test.ts:38`~~ | ~~`scripts/kit/feiten.mjs tokens`~~ | Resolved: the token listing is `scripts/tokens.mjs` (node: imports only); `feiten.mjs tokens` imports it; `test/scripts/tokens-module.test.ts` keeps both views equal |
 | `test/security/fixtures.ts:51,558` | `new-resource.mjs` edits a marker in this file; reads `templates/migratie.sql.tmpl` | Generator, templates and fixtures move as one unit |
 | `e2e/ontwerp-meten.spec.ts:14` | `scripts/kit/ontwerp-meten.mjs` | Design track (open point O21) |

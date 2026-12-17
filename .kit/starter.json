@@ -1,13 +1,16 @@
 {
   "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file reaches factory code. Add a file here when a decoupling PR frees it.",
   "files": [
+    "scripts/admin-create.mjs",
     "scripts/dev.mjs",
     "scripts/integration-switch.mjs",
     "scripts/poorten.mjs",
+    "scripts/seed.mjs",
     "scripts/tokens.mjs",
     "scripts/kit/check-policies.mjs",
     "scripts/kit/check-secdef.mjs",
     "scripts/kit/kooi.mjs",
+    "test/auth/roles.int.test.ts",
     "test/datapad/policies.int.test.ts",
     "test/integrations/script.int.test.ts",
     "test/setup/vermogen.ts",
