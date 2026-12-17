@@ -3,7 +3,7 @@
 **17 December 2026 · Design only, nothing is built.** Step 2 of `docs/plans/backlog/split-inventory.md` §4, decision S1:
 the starter gets a new lean ecosystem; the role gate, werkstraat and ratchet stay in the kit. Token levers from
 `docs/plans/backlog/framework-refactor-review.md` §5 (cheap builders, about 2 KB always-loaded text, detail in skills)
-set the budgets below. `starter/` is a staging folder; nothing in the template reads it.
+set the budgets below. The `starter/` paths below are planned; the folder is created at step 3.
 
 Principle: the app gets the full agent street (architect, developer, reviewer, tester; docs optional) and all three
 routes of framework §8, but the routes are guarded by agent prompts, the reviewer, CI and the merge rule, not by
