@@ -34,7 +34,7 @@ app's data; the owner merge and CI cover them in an app.
 
 Known gap, accepted: Bash writes (`sed -i`, `>`) to a migration or generated file are not parsed; CI catches them
 (`check:migrations`, `check:snapshot`). The hook is a first line; the GitHub ruleset (no push to `main`, required
-checks, owner review) is the real merge boundary (question 6).
+checks, owner review) is the real merge boundary (decision 6).
 
 The starter ships `.claude/settings.json` with the hook registration, the `.env`/secret deny list and the sandbox
 block (`settings.json:5-29`, `:162-166`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
@@ -93,15 +93,19 @@ PR, owner merges · stop-and-ask triggers · where detail lives (skills, `docs/g
   ac-toets, old R-ids, rename map, suppression ledger). Suppressions are already blocked by the shipped ESLint product
   rules; their messages lose R-ids in the starter.
 
-## 6. Open questions for the owner
+## 6. Owner decisions (17 December 2026)
 
-1. Guard hook location: (a) `.claude/hooks/guard.mjs` in the app, versioned with it; (b) loaded from the kit repo per
-   release tag.
-2. Edits to existing tests: (a) allowed, the reviewer checks; (b) the hook refuses them for the builder (breaks the
-   "no roles in the hook" principle above).
+1. Guard hook location: a copy in the app (`.claude/hooks/guard.mjs`), versioned there; no runtime fetch from the kit.
+   Updates arrive through a kit release and a PR in the app.
+2. Existing tests: agents may edit them; the hook does not refuse (no roles). The reviewer flags every changed or
+   deleted test.
+5. Merging in an app: the main session merges a PR without a migration or permission change, through a small starter
+   merge script that the hook allows (it still refuses `gh pr merge` and merges via `gh api`); every other PR goes to
+   the owner.
+6. GitHub ruleset: part of the starter setup, as a script or doc shipped with the starter (no push to `main`, required
+   checks, owner review for PRs the merge script refuses).
+
+## 7. Open questions for the owner
+
 3. Agent instructions: (a) `CLAUDE.md` only; (b) `AGENTS.md` plus a thin `CLAUDE.md`, as today.
 4. Skill language and names: (a) keep Dutch names (`migratie`, …); (b) rename to English (`migration`, `new-route`, …).
-5. Who merges in an app: (a) always the owner; (b) the main session for PRs without migrations or permissions (needs
-   a small starter merge script; the hook then allows only that script).
-6. GitHub ruleset: (a) part of the starter setup (a documented `gh api` step in `app:init`); (b) left to the owner per
-   app.
