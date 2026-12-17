@@ -50,6 +50,7 @@ const CODE = [
   'scripts/**/*.{mjs,js,ts}',
   'rails/**/*.mjs',
   '.claude/hooks/**/*.mjs',
+  'starter/**/*.mjs',
   'test/**/*.ts',
   'e2e/**/*.ts',
 ];
