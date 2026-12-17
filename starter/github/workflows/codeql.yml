@@ -4,10 +4,17 @@
 # the ruleset requires no codeql check.
 #
 # To switch it on: enable GHAS for the repo, or make the repo public. Then, in this order:
-#   1. Add the triggers back under `on:` (copy from the template's own `.github/workflows/codeql.yml`):
-#      `push` on `main`, `pull_request`, and the weekly `schedule`.
+#   1. Replace the `on:` block with these triggers:
+#        on:
+#          push:
+#            branches: [main]
+#          pull_request:
+#          schedule:
+#            - cron: "29 5 * * 1"
+#          workflow_dispatch:
 #   2. Add `codeql (javascript-typescript)` and `codeql (actions)` as required checks in `.github/ruleset.json`
-#      (context names equal to the job names below, integration_id 15368) and run `node scripts/github-ruleset.mjs`.
+#      (context names equal to the job names below, integration_id 15368) and run
+#      `node scripts/github-ruleset.mjs <owner>/<repo>`.
 #   3. Record it in an app ADR.
 # Actions on full SHA; Renovate updates them.
 name: codeql
@@ -18,7 +25,7 @@ on:
 permissions: read-all
 
 concurrency:
-  # With the event in it, a push to main does not cancel the weekly run (and vice versa).
+  # (Once switched on:) with the event in it, a push to main does not cancel the weekly run (and vice versa).
   group: codeql-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
