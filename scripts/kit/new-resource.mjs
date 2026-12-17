@@ -15,11 +15,20 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { unpluginRouterGeneratorFactory } from '@tanstack/router-plugin';
 import * as prettier from 'prettier';
-import { canonical, dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { roles } from '../../src/shared/roles.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const TEMPLATES = path.join(import.meta.dirname, 'templates');
+// Fixed copies of what this generator reads from the shared word table (rails/hooks/lib/bilingual.mjs): the generator
+// imports no factory code (split inventory S4). test/scripts/new-resource-table.test.ts keeps both equal to the table.
+/** @type {readonly (readonly [dutch: string, english: string])[]} */
+export const SPEC_STATUS_PAIRS = [
+  ['voorstel', 'proposed'],
+  ['goedgekeurd', 'approved'],
+  ['vervallen', 'withdrawn'],
+];
+/** @type {readonly [dutch: string, english: string]} */
+export const ROLLEN_FLAG = ['--rollen', '--roles'];
 // Plural, kebab-case, English, without inflection (OV-5); the table name with suffixes stays under 63 characters.
 const NAAM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_NAAM = 40;
@@ -64,7 +73,7 @@ export function fase(spec, naam) {
   if (spec === null) return 'skelet';
   const status = /^status:\s*(\S+)/m.exec(spec)?.[1];
   // An English status reads as its Dutch word (spec english-conversion-expand/AC-8); an unknown one keeps its raw word.
-  const woord = canonical('specStatus', status ?? '');
+  const woord = SPEC_STATUS_PAIRS.find(([dutch, english]) => status === dutch || status === english)?.[0];
   if (woord === 'goedgekeurd') return 'bouw';
   if (woord === 'voorstel')
     throw new NewResourceError(
@@ -662,16 +671,21 @@ function verslag(p, proef) {
 
 /**
  * The arguments with `--roles` in its Dutch form `--rollen`, also as `--roles=<list>` (AC-19, AC-35); both names is a
- * usage error.
+ * usage error. Words after a bare `--` are left as they are.
  * @param {readonly string[]} argv
  * @returns {string[]}
  */
-function dutchArgs(argv) {
-  try {
-    return dutchFlags('new-resource.mjs', argv, ['newResourceFlags']);
-  } catch (error) {
-    throw new NewResourceError(error instanceof Error ? error.message : String(error));
-  }
+export function dutchArgs(argv) {
+  const [dutch, english] = ROLLEN_FLAG;
+  const end = argv.indexOf('--');
+  const head = end === -1 ? argv : argv.slice(0, end);
+  /** @param {string} arg */
+  const flagOf = (arg) => arg.split('=')[0] ?? arg;
+  const given = head.map(flagOf);
+  if (given.includes(dutch) && given.includes(english))
+    throw new NewResourceError(`new-resource.mjs: flag "${dutch}" and "${english}" both given`);
+  const mapped = head.map((arg) => (flagOf(arg) === english ? `${dutch}${arg.slice(english.length)}` : arg));
+  return [...mapped, ...(end === -1 ? [] : argv.slice(end))];
 }
 
 /** @param {readonly string[]} argv */

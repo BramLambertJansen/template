@@ -18,7 +18,7 @@ It holds for the product, not for the tooling around it.
   `test/outbound`, `test/audit` and `test/isolatie` have no coupling at all. The other product tests touch the
   factory in about ten places, all small (section 3).
 - **The tooling is one knot.** `ratchet.mjs` (behind `gate:fast`, pre-push and CI) imports about ten factory modules;
-  13 house and ecosystem scripts import the Dutch/English word table `rails/hooks/lib/bilingual.mjs`; five import
+  12 house and ecosystem scripts import the Dutch/English word table `rails/hooks/lib/bilingual.mjs`; five import
   `padtabel.mjs`; the hooks load `rails/hooks/*` from `main` of the same remote (ADR 0045); `gates.json`,
   `settings.json` and `check-core.mjs` carry the template's identity.
 - **Consequence:** porting today's ecosystem (role gate, werkstraat, ratchet, check-docs) into the starter means
@@ -51,7 +51,7 @@ Product tests and configs into factory code:
 | ~~`test/integrations/script.int.test.ts:8,142`~~ | ~~`scripts/integration-switch.mjs`~~ | Resolved: the script imports only `node:util` and `pg`, so it is house code; script and test are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts` |
 | ~~`test/auth/roles.int.test.ts:81,110,131,148`~~ | ~~`seed.mjs`, `admin-create.mjs`~~ | Resolved: both scripts import only `pg`, `node:util` and `src/`, so they are house code; scripts and test are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts` |
 | ~~`test/ui/componenttokens-catalogus.test.ts:38`~~ | ~~`scripts/kit/feiten.mjs tokens`~~ | Resolved: the token listing is `scripts/tokens.mjs` (node: imports only); `feiten.mjs tokens` imports it; `test/scripts/tokens-module.test.ts` keeps both views equal |
-| `test/security/fixtures.ts:51,558` | `new-resource.mjs` edits a marker in this file; reads `templates/migratie.sql.tmpl` | Generator, templates and fixtures move as one unit |
+| ~~`test/security/fixtures.ts:51,558`~~ | ~~`new-resource.mjs` edits a marker in this file; reads `templates/migratie.sql.tmpl`~~ | Resolved: `new-resource.mjs` holds fixed copies of the `specStatus` pairs and the `--rollen`/`--roles` flag (`SPEC_STATUS_PAIRS`, `ROLLEN_FLAG`, `dutchArgs`) and imports no factory code, `test/scripts/new-resource-table.test.ts` keeps them equal to the word table. Generator, its templates, `test/security/fixtures.ts` and the generator's house tests (`test/rails/new-resource*.test.ts`, except `new-resource-spec-vorm`, which reads `check-docs`) are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts`. Open: `check-new-resource.mjs` still imports `bilingual.mjs` and stays factory |
 | `e2e/ontwerp-meten.spec.ts:14` | `scripts/kit/ontwerp-meten.mjs` | Design track (open point O21) |
 | ~~`eslint.config.js:7,297,380,444,487`~~ | ~~`rails/eslint/klassen-kit.mjs`, `kooi`, `feiten`, `ac-dekking`~~ | Resolved: `klassen-kit.mjs` imports nothing, and `scripts/kit/kooi.mjs` is already on the manifest, so `eslint.config.js`, `klassen-kit.mjs` and `test/rails/eslint-klassen-kit.test.ts` are on the starter manifest (S4). The `elementen` message no longer names `feiten.mjs`. The `ac-sjabloon` rule (names `ac-dekking`) is a marked KIT-ONLY block in `eslint.config.js` (S2): the starter drops that block and its `ruleNames` entry. Open: the `klassen` message still names `feiten.mjs componenten` because `klassenrail/AC-10` pins it verbatim; rewording needs a spec change. Also still in `eslint.config.js`, matching nothing in the starter: the factory globs (`rails/**/*.mjs`, `.claude/hooks/**/*.mjs`), the `korte-ref` scope (`rails/**`, `scripts/kit/**`, exception `rails/hooks/lib/verse-main.mjs`) and the ignores (`.claude/worktrees/`, `test/rails/fixtures/`); step 3 drops or trims them |
 | ~~`lefthook.yml:13,18,27`, `mise.toml:7`~~ | ~~`betterleaks.toml`, `commit-msg.mjs`, `main-achterstand.mjs`~~ | Resolved: both scripts import only `node:` modules, so they are house code; the two scripts, `scripts/kit/betterleaks.toml` and the tests `commit-msg.test.ts` and `main-achterstand.test.ts` are on the starter manifest (S4), guarded by `test/scripts/starter-manifest.test.ts`; `lefthook.yml` and `mise.toml` stay untouched |
@@ -63,7 +63,7 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 
 - `ratchet.mjs:16-31` imports `ac-toets`, `blame-ignore-revs`, `check-docs`, `check-language`, `doc-refs`,
   `bilingual-table`, `glossary`, `old-rids`, `parser-keywords`, `rename-map`, `schaduw`.
-- `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `new-resource`, `check-new-resource`, `check-schillen`,
+- `bilingual.mjs` is imported by `gate-fast`, `pr-verify`, `check-new-resource`, `check-schillen`,
   `check-toolchain`, `reviewpakket`, `geheugen`, `bewaking`, `kooi`, `codeowners`, `recepten`, `woordtabel`.
 - `padtabel.mjs` by `check-core`, `check-migrations`, `draai-proef`, `pr-merge`, `pr-verify`.
 - (`dev.mjs` → `nieuwe-app.mjs` for the ports: resolved, it imports `scripts/poorten.mjs`; a test keeps that copy equal

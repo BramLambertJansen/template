@@ -67,6 +67,16 @@
       "class": "document"
     },
     {
+      "literal": "vervallen",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--rollen",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "cli"
+    },
+    {
       "literal": "gebouwd",
       "file": "rails/hooks/lib/document-state.mjs",
       "class": "document"

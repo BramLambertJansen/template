@@ -23,12 +23,29 @@
     "scripts/kit/geheugen.mjs",
     "scripts/kit/kooi.mjs",
     "scripts/kit/main-achterstand.mjs",
+    "scripts/kit/new-resource.mjs",
+    "scripts/kit/templates/contract.ts.tmpl",
+    "scripts/kit/templates/migratie.sql.tmpl",
+    "scripts/kit/templates/page.tsx.tmpl",
+    "scripts/kit/templates/queries.ts.tmpl",
+    "scripts/kit/templates/route.ts.tmpl",
+    "scripts/kit/templates/spec.md.tmpl",
+    "scripts/kit/templates/web-route.tsx.tmpl",
     "test/auth/roles.int.test.ts",
     "test/datapad/policies.int.test.ts",
     "test/integrations/script.int.test.ts",
+    "test/rails/new-resource.test.ts",
+    "test/rails/new-resource-anker.test.ts",
+    "test/rails/new-resource-contract-limit.test.ts",
+    "test/rails/new-resource-id.test.ts",
+    "test/rails/new-resource-lijst.test.ts",
+    "test/rails/new-resource-lijstvorm.test.ts",
+    "test/rails/new-resource-oracle.test.ts",
+    "test/rails/new-resource-security.test.ts",
     "test/rails/eslint-klassen-kit.test.ts",
     "test/scripts/commit-msg.test.ts",
     "test/scripts/main-achterstand.test.ts",
+    "test/security/fixtures.ts",
     "test/setup/git-env.ts",
     "test/setup/skip-reporter.ts",
     "test/setup/tmp-root.ts",
@@ -40,6 +57,46 @@
       "file": "scripts/kit/kooi.mjs",
       "import": "rails/hooks/lib/bilingual.mjs",
       "reason": "Lazy import in the CLI only (Dutch and English flag names); the module functions that tests use do not load it. Accepted in S4; resolved when the starter gets English-only flags."
+    },
+    {
+      "file": "scripts/kit/new-resource.mjs",
+      "import": "scripts/kit/${n.naam}.ts",
+      "reason": "Generated text, not an import: a string the generator writes into the new resource (its own contract index import)."
+    },
+    {
+      "file": "scripts/kit/new-resource.mjs",
+      "import": "scripts/kit/routes/${n.naam}.ts",
+      "reason": "Generated text, not an import: a string the generator writes into src/api/app.ts."
+    },
+    {
+      "file": "test/rails/new-resource.test.ts",
+      "import": "test/rails/routes/invoices.ts",
+      "reason": "Not an import: an assertion on the text the generator writes into src/api/app.ts."
+    },
+    {
+      "file": "scripts/kit/templates/contract.ts.tmpl",
+      "import": "scripts/kit/ids.ts",
+      "reason": "Generated text, not an import: the template is data that the generator writes into the new resource, where this path resolves from its final location."
+    },
+    {
+      "file": "scripts/kit/templates/contract.ts.tmpl",
+      "import": "scripts/kit/limits.ts",
+      "reason": "Generated text, not an import: the template is data that the generator writes into the new resource, where this path resolves from its final location."
+    },
+    {
+      "file": "scripts/kit/templates/contract.ts.tmpl",
+      "import": "scripts/kit/templates/kit.ts",
+      "reason": "Generated text, not an import: the template is data that the generator writes into the new resource, where this path resolves from its final location."
+    },
+    {
+      "file": "scripts/kit/templates/page.tsx.tmpl",
+      "import": "scripts/kit/templates/queries.ts",
+      "reason": "Generated text, not an import: the template is data that the generator writes into the new resource, where this path resolves from its final location."
+    },
+    {
+      "file": "scripts/kit/templates/route.ts.tmpl",
+      "import": "scripts/kit/kit.ts",
+      "reason": "Generated text, not an import: the template is data that the generator writes into the new resource, where this path resolves from its final location."
     }
   ]
 }
