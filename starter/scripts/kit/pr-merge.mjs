@@ -1,0 +1,275 @@
+// `pnpm pr:merge <nr>`: the only route by which the main session lands a PR in an app (starter design section 6,
+// decisions 5 and 9). Everything is read through GitHub's REST API; every missing condition gives its own line and
+// exit 1 without a write. Only when everything holds: squash with the head SHA as condition, so a later push cannot
+// slip in. The conditions: the PR itself (open, no draft, base main, no fork, head equals the local HEAD, GitHub
+// says `clean`), the required checks of the ruleset green on the head, and no changed file on an owner path.
+// Owner paths: the patterns of .github/CODEOWNERS on the tip of main plus a fixed floor below, so an edited
+// CODEOWNERS in the PR itself cannot lift the refusal. The GitHub ruleset (code owner review) is the real boundary;
+// this script is the second line and never reads the ruleset's bypass or approvals.
+import { Buffer } from 'node:buffer';
+import { execFileSync } from 'node:child_process';
+
+const SHA = /^[0-9a-f]{40}$/;
+const MAX_PAGES = 10;
+const GITHUB_ACTIONS = 15368;
+const MAX_NAMED = 5;
+
+/** Always the owner's, whatever CODEOWNERS says (patterns as in CODEOWNERS). */
+export const FLOOR = [
+  '/db/migrations/',
+  '/src/shared/permissions.ts',
+  '/package.json',
+  '/pnpm-lock.yaml',
+  '/pnpm-workspace.yaml',
+  '/.npmrc',
+  '/mise.toml',
+  '/scripts/kit/pr-merge.mjs',
+  '/scripts/github-ruleset.mjs',
+  '/.github/',
+  '/.claude/',
+];
+
+/** @typedef {(endpoint: string) => unknown} Api */
+
+/** @param {unknown} value @param {...string} keys */
+function at(value, ...keys) {
+  return keys.reduce((current, key) => {
+    if (typeof current !== 'object' || current === null) return undefined;
+    return Object.entries(current).find(([name]) => name === key)?.[1];
+  }, value);
+}
+
+/** @param {unknown} value */
+const text = (value) => (typeof value === 'string' ? value : '');
+
+/** @param {string} glob @returns {string} a regular expression source for one gitignore-style piece */
+function globSource(glob) {
+  let out = '';
+  for (let i = 0; i < glob.length; i += 1) {
+    const char = glob.charAt(i);
+    if (char === '*' && glob.charAt(i + 1) === '*') {
+      const slash = glob.charAt(i + 2) === '/';
+      out += slash ? '(?:.*/)?' : '.*';
+      i += slash ? 2 : 1;
+    } else if (char === '*') out += '[^/]*';
+    else if (char === '?') out += '[^/]';
+    else out += char.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  return out;
+}
+
+/**
+ * A CODEOWNERS pattern as a regular expression: a leading slash anchors it, a pattern without a slash matches at
+ * any depth, a trailing slash (or a name that is a directory) matches everything below it.
+ * @param {string} pattern @returns {RegExp}
+ */
+export function patternRegex(pattern) {
+  const anchored = pattern.startsWith('/') || pattern.slice(0, -1).includes('/');
+  const body = pattern.replace(/^\//, '').replace(/\/$/, '');
+  const prefix = anchored ? '^' : '^(?:.*/)?';
+  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`);
+}
+
+/**
+ * The patterns of a CODEOWNERS file that name an owner. Deliberately stricter than GitHub: a line without an owner
+ * does not un-own a path, so no line can lift the refusal. @param {string} content @returns {RegExp[]}
+ */
+export function ownedPatterns(content) {
+  const lines = content
+    .split('\n')
+    .map((line) => line.replace(/\s#.*$/, '').trim())
+    .filter((line) => line !== '' && !line.startsWith('#'))
+    .map((line) => line.split(/\s+/));
+  return lines.filter((parts) => parts.length > 1).map(([pattern]) => patternRegex(pattern ?? ''));
+}
+
+/**
+ * The files that are on an owner path. @param {string[]} files @param {{ codeowners: string }} options
+ * @returns {string[]}
+ */
+export function ownerFiles(files, { codeowners }) {
+  const owned = [...ownedPatterns(codeowners), ...FLOOR.map(patternRegex)];
+  return files.filter((file) => owned.some((regex) => regex.test(file)));
+}
+
+/** @param {string[]} paths */
+function named(paths) {
+  const more = paths.length - MAX_NAMED;
+  return paths.slice(0, MAX_NAMED).join(', ') + (more > 0 ? `, and ${String(more)} more` : '');
+}
+
+/**
+ * The PR itself. @param {unknown} raw @param {{ repo: string, head: string }} options @returns {string[]}
+ */
+export function prReasons(raw, { repo, head }) {
+  const reasons = [];
+  if (text(at(raw, 'state')) !== 'open') reasons.push('the PR is not open');
+  if (at(raw, 'draft') !== false) reasons.push('the PR is a draft');
+  if (text(at(raw, 'base', 'ref')) !== 'main') reasons.push('the base is not main');
+  if (text(at(raw, 'head', 'repo', 'full_name')) !== repo) reasons.push('the head is not in this repository (fork)');
+  const prHead = text(at(raw, 'head', 'sha'));
+  if (prHead !== head)
+    reasons.push(`the head of the PR (${prHead.slice(0, 7)}) is not the local HEAD (${head.slice(0, 7)})`);
+  const state = text(at(raw, 'mergeable_state'));
+  if (state !== 'clean') reasons.push(`GitHub says the PR is not clean (mergeable_state: ${state || 'unknown'})`);
+  return reasons;
+}
+
+/**
+ * The required checks of the ruleset, the union over all required_status_checks rules in the effective rules on main. Empty means unreadable or missing.
+ * @param {unknown} rules @returns {string[]}
+ */
+export function requiredChecks(rules) {
+  if (!Array.isArray(rules)) return [];
+  const lists = rules
+    .filter((item) => at(item, 'type') === 'required_status_checks')
+    .map((rule) => at(rule, 'parameters', 'required_status_checks'));
+  const names = lists.flatMap((list) => (Array.isArray(list) ? list.map((check) => text(at(check, 'context'))) : []));
+  return [...new Set(names.filter((name) => name !== ''))];
+}
+
+/**
+ * Every required check has a latest run (from GitHub Actions only, like the ruleset) on the head that ended in success. @param {unknown[]} runs
+ * @param {{ names: string[] }} options @returns {string[]}
+ */
+export function checkReasons(runs, { names }) {
+  if (names.length === 0) return ['the required checks of the ruleset on main are empty or unreadable'];
+  const bad = names.filter((name) => {
+    const own = runs.filter((run) => at(run, 'name') === name && at(run, 'app', 'id') === GITHUB_ACTIONS);
+    const latest = own.toSorted((a, b) => Number(at(b, 'id')) - Number(at(a, 'id')))[0];
+    return latest === undefined || at(latest, 'status') !== 'completed' || at(latest, 'conclusion') !== 'success';
+  });
+  return bad.length === 0 ? [] : [`required checks not green on the head: ${bad.join(', ')}`];
+}
+
+/** @param {unknown} item @returns {string[]} filename and, for a rename, the previous name */
+function namesOf(item) {
+  const name = at(item, 'filename');
+  const previous = at(item, 'previous_filename');
+  if (typeof name !== 'string' || name === '') throw new Error('file without filename');
+  if (previous === undefined) return [name];
+  if (typeof previous !== 'string' || previous === '') throw new Error('previous_filename is no text');
+  return [name, previous];
+}
+
+/** All pages of a list; `key` when the items sit under a field. @param {Api} api @param {string} endpoint @param {string} [key] */
+function pages(api, endpoint, key) {
+  /** @type {unknown[]} */
+  const items = [];
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const join = endpoint.includes('?') ? '&' : '?';
+    const answer = api(`${endpoint}${join}per_page=100&page=${String(page)}`);
+    const part = key === undefined ? answer : at(answer, key);
+    if (!Array.isArray(part)) throw new Error(`GitHub answer is no list: ${endpoint}`);
+    items.push(...part);
+    if (part.length < 100) return items;
+  }
+  throw new Error(`Too many items: ${endpoint}`);
+}
+
+/**
+ * The path check: the files of the PR (all pages, also old names of a rename) against CODEOWNERS on the tip of
+ * main and the floor. Any unreadable input gives a reason, never a crash and never a merge.
+ * @param {Api} api @param {{ repo: string, prNumber: number, mainSha: string }} options @returns {string[]}
+ */
+export function pathReasons(api, { repo, prNumber, mainSha }) {
+  try {
+    const answer = api(`repos/${repo}/contents/.github/CODEOWNERS?ref=${mainSha}`);
+    const codeowners = Buffer.from(text(at(answer, 'content')), 'base64').toString('utf8');
+    if (codeowners.trim() === '') throw new Error('empty CODEOWNERS');
+    const items = pages(api, `repos/${repo}/pulls/${String(prNumber)}/files`);
+    const total = Number(at(api(`repos/${repo}/pulls/${String(prNumber)}`), 'changed_files'));
+    if (!Number.isInteger(total) || items.length < total) throw new Error('file list incomplete');
+    const touched = ownerFiles([...new Set(items.flatMap(namesOf))], { codeowners });
+    return touched.length === 0 ? [] : [`touches an owner path (${named(touched)}): the owner lands it`];
+  } catch {
+    return ['the files of the PR or CODEOWNERS on main cannot be read: the owner lands it'];
+  }
+}
+
+/**
+ * All conditions; no reasons means merging. @param {Api} api @param {{ repo: string, prNumber: number, head: string }} options
+ * @returns {{ reasons: string[] }}
+ */
+export function judgeMerge(api, { repo, prNumber, head }) {
+  if (!SHA.test(head)) return { reasons: ['no valid local HEAD'] };
+  /** @type {string} */
+  let mainSha;
+  /** @type {unknown} */
+  let pull;
+  try {
+    mainSha = text(at(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+    pull = api(`repos/${repo}/pulls/${String(prNumber)}`);
+  } catch {
+    return { reasons: ['GitHub cannot be read: the tip of main or the PR'] };
+  }
+  if (!SHA.test(mainSha)) return { reasons: ['the tip of main cannot be read'] };
+  /** @type {string[]} */
+  let names;
+  /** @type {unknown[]} */
+  let runs;
+  try {
+    names = requiredChecks(pages(api, `repos/${repo}/rules/branches/main`));
+  } catch {
+    names = [];
+  }
+  try {
+    runs = pages(api, `repos/${repo}/commits/${head}/check-runs`, 'check_runs');
+  } catch {
+    return { reasons: ['the check runs on the head cannot be read'] };
+  }
+  const reasons = [
+    ...prReasons(pull, { repo, head }),
+    ...pathReasons(api, { repo, prNumber, mainSha }),
+    ...checkReasons(runs, { names }),
+  ];
+  return { reasons };
+}
+
+/** @param {string[]} args @returns {number} */
+export function numberFrom(args) {
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error('Usage: pnpm pr:merge <number>');
+  return Number(args[0]);
+}
+
+/** @param {string} endpoint @returns {unknown} */
+function gh(endpoint) {
+  try {
+    return JSON.parse(execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+  } catch (error) {
+    throw new Error(`GitHub cannot be read: ${endpoint}`, { cause: error });
+  }
+}
+
+/** @param {...string} args */
+function git(...args) {
+  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+}
+
+/** The `gh` arguments of the squash; `sha` is the head that was checked. @param {{ repo: string, prNumber: number, head: string }} options @returns {string[]} */
+export function mergeArgs({ repo, prNumber, head }) {
+  const put = ['api', '-X', 'PUT', `repos/${repo}/pulls/${String(prNumber)}/merge`];
+  return [...put, '-f', 'merge_method=squash', '-f', `sha=${head}`];
+}
+
+function main() {
+  const prNumber = numberFrom(process.argv.slice(2));
+  const url = git('remote', 'get-url', 'origin');
+  const match = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/.exec(url);
+  if (match === null) throw new Error('origin is not a GitHub repository');
+  const repo = match[1] ?? '';
+  const head = git('rev-parse', 'HEAD');
+  const { reasons } = judgeMerge(gh, { repo, prNumber, head });
+  if (reasons.length > 0) throw new Error(`No merge:\n${reasons.map((r) => `- ${r}`).join('\n')}`);
+  execFileSync('gh', mergeArgs({ repo, prNumber, head }), { stdio: ['ignore', 'pipe', 'inherit'] });
+  console.log(`PR #${String(prNumber)} merged at ${head}. Report PR and SHA in the thread and follow the CI on main.`);
+}
+
+if (import.meta.main) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}

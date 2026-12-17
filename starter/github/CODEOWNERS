@@ -1,0 +1,29 @@
+# Landing boundary of the app (starter design section 6, decisions 5, 6 and 9).
+# Copied to .github/CODEOWNERS by the app setup. Replace @OWNER with the GitHub handle of the owner.
+# Only the paths below need the owner: the ruleset requires review from code owners, and there is deliberately no
+# catch-all `*` line, so every other PR needs no review and the main session lands it with `pnpm pr:merge`.
+# The merge script reads this file on main and refuses a PR that touches any of these paths, plus a fixed floor
+# of its own (migrations, permissions, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, mise.toml, both scripts, .github/, .claude/). Every floor entry must also be a line here.
+
+# Database: migrations and the RLS boundary.
+/db/migrations/                        @OWNER
+# Permissions.
+/src/shared/permissions.ts             @OWNER
+# Auth.
+/src/core/api/auth/                    @OWNER
+# Integrations (partner routes and external services).
+/src/core/api/integrations/            @OWNER
+/src/core/api/http/partner-route.ts    @OWNER
+/src/api/integrations/                 @OWNER
+# Money: add the paths the app ADR names (code that handles Cents, payments, invoices); `pnpm app:init` asks for them.
+# Example: /src/api/payments/          @OWNER
+# The landing boundary itself.
+/package.json                          @OWNER
+/pnpm-lock.yaml                        @OWNER
+/pnpm-workspace.yaml                   @OWNER
+/.npmrc                                @OWNER
+/mise.toml                             @OWNER
+/scripts/kit/pr-merge.mjs              @OWNER
+/scripts/github-ruleset.mjs            @OWNER
+/.claude/                              @OWNER
+/.github/                              @OWNER
