@@ -1,5 +1,5 @@
 ---
-status: proposed # proposed | approved | withdrawn; the architect sets the status in the proposal, the owner's merge is the decision
+status: proposed # proposed | approved | withdrawn; set approved in the PR that builds it; proposed only for a parked proposal (see the spec skill)
 namespace: <resource>
 template: mini
 ---
@@ -22,8 +22,8 @@ content; if a heading does not apply, write "n/a — reason". If an answer is mi
 |---|---|---|---|
 
 For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
-call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria; see "Padparameters
-en foutvolgorde" in `docs/gouden-pad.md`. Without routes: "n/a — reason".
+call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria; see "Path parameters
+and error order" in `docs/gouden-pad.md`. Without routes: "n/a — reason".
 
 ## Copy the shape of
 
