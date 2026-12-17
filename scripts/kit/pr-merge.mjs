@@ -7,6 +7,8 @@
 // owner merges; that also holds for a PR that touches the status line of a spec (AC-12). GitHub no longer makes that distinction (no code-owner review in the ruleset): this
 // script is a safety net there, no boundary, and does not check the ruleset. It does not read the description: that
 // the owner merges on `geen test:`, `meting:`, `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2, revised in #696).
+// TEMPORARY EXCEPTION (owner decision 2026-12-17, before 2027-01-01 00:00 UTC, see TIJDELIJK_TOT): the owner-path and
+// spec-status refusals are lifted when `main()` passes `nu`; every other condition stays (docs/operations/agent-doorloop.md).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
