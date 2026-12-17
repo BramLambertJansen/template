@@ -1455,16 +1455,48 @@ const ROUND5: Record<string, Case2> = {
     ],
     yes: ['echo $HOME', 'echo "$X"', 'cat /proc/cpuinfo'],
   },
-  '9 restore and checkout are destructive only from a ref': {
+  // Verification round: any path argument of restore and checkout counts as everything under it again (prefix match);
+  // only the exact forms that restore the whole tree ask. The ref heuristic of the landing round was bypassable.
+  '9 restore and checkout with a path are destructive': {
     no: [
       'git restore --source=origin/main db/migrations',
       'git restore -s HEAD db',
       'git checkout origin/main -- db/migrations',
       'git checkout origin/main db/migrations',
       'git restore db/migrations/20260101000000_init.sql',
+      'git checkout HEAD~3 -q -- db/migrations',
+      'git checkout HEAD~3 --ours -- db',
+      'git restore -WsHEAD~3 db/migrations',
+      'git restore --so=HEAD~3 db/migrations',
+      'git restore src',
+      'git checkout -- src',
+    ],
+    ask: ['git restore .', 'git restore -- .', 'git checkout -- .'],
+    yes: ['git checkout feat/x', 'git restore --staged a.txt'],
+  },
+  '11 gh repo clone': {
+    no: ['gh repo clone o/r /etc/x'],
+    ask: [
+      'gh repo clone -u up o/r /etc/x',
+      'gh repo clone o/r -- --separate-git-dir=/etc/x',
+      'gh repo clone o/r out -- -x',
+    ],
+    yes: ['gh repo clone o/r', 'gh repo clone o/r out'],
+  },
+  '12 git config --file abbreviated': {
+    no: ['git config --fil /etc/x a.b c', 'git config --fil=/etc/x a.b c', 'git config --file /etc/x a.b c'],
+    ask: [],
+    yes: ['git config --fil /tmp/t/x a.b c'],
+  },
+  '13 git pathspecs are globs even when quoted': {
+    no: [
+      "git rm -r 'db/m*'",
+      "git checkout HEAD~3 -- '*.sql'",
+      "git rm 'db/migrations/2026*'",
+      "git restore --source=HEAD 'db/?igrations'",
     ],
     ask: [],
-    yes: ['git restore .', 'git checkout -- .', 'git restore src', 'git checkout -- src', 'git checkout feat/x'],
+    yes: ["git rm 'a*.txt'", "git rm 'src/*.log'"],
   },
   '10 pnpm dev, gh text values, repo sync': {
     no: [],

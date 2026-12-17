@@ -107,6 +107,8 @@ Known gaps, accepted (nothing here is a completeness claim):
 - Scripts that pass by name (`pnpm test`, `lint`, `typecheck`, `build`, `check`, `dev` and their `:suffix` forms, also
   `lint:fix`) run whatever `package.json` says; the hook does not read it.
 - Test runners (`vitest`, `playwright`, `pnpm test:unit`) run code the agent wrote.
+- The `gh` label check matches any single-dash word that contains an `l` (`-lbug`, `-dl bug`, but also `-lorem` as a
+  value), so it can refuse a harmless `gh pr create` or `gh pr edit`; refusing is the safe side.
 - A command the user approves at an `ask` is no longer checked.
 
 Because the hook refuses or asks about what it cannot read, some harmless commands are refused or asked too. The hard

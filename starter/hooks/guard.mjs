@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, under?: boolean }} Word */
+/** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, under?: boolean, pathspec?: boolean }} Word */
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
@@ -597,6 +597,16 @@ function globSource(p) {
   return source;
 }
 
+/** A git pathspec glob: `*` and `?` also match a slash. @param {string} pattern @returns {RegExp} */
+function pathspecRegex(pattern) {
+  try {
+    const source = globSource(pattern).replaceAll('[^/]*', '.*').replaceAll('[^/]', '.');
+    return new RegExp(`^${source}$`, 'i');
+  } catch {
+    return /./;
+  }
+}
+
 /** @param {string} pattern @returns {RegExp} */
 function globRegex(pattern) {
   try {
@@ -608,10 +618,10 @@ function globRegex(pattern) {
 
 /**
  * Why writing to this path is refused, or null. `destructive`: a parent directory counts too (rm, mv).
- * @param {{ text: string, glob: boolean, destructive: boolean }} target @param {Env} env
+ * @param {{ text: string, glob: boolean, destructive: boolean, pathspec?: boolean }} target @param {Env} env
  * @returns {string | null}
  */
-function protectedReason({ text, glob, destructive }, env) {
+function protectedReason({ text, glob, destructive, pathspec = false }, env) {
   const rel = relOf(text, env);
   const low = rel.toLowerCase();
   if (rel.startsWith('..') || isAbsolute(rel)) return null;
@@ -626,17 +636,18 @@ function protectedReason({ text, glob, destructive }, env) {
       ? `${hit} is a committed migration: never change it, make a new one (#16)`
       : `${hit} is generated: run the script that makes it (#15)`;
   }
-  if (glob) return globReason(rel, files, destructive);
+  if (glob) return globReason(rel, files, { destructive, pathspec });
   return destructive && rel === '' ? '.git and the whole worktree are not removed (#5)' : null;
 }
 
 /**
  * A glob matching a protected file; a destructive glob (rm, mv) also counts when it can match a directory above
  * one or `.git` (`rm -rf *`, `rm -rf .g*`, `rm -rf db/m*`).
- * @param {string} rel @param {string[]} files @param {boolean} destructive
+ * A git pathspec (`pathspec`) is expanded by git itself, where `*` also matches a slash.
+ * @param {string} rel @param {string[]} files @param {{ destructive: boolean, pathspec: boolean }} mode
  */
-function globReason(rel, files, destructive) {
-  const re = globRegex(rel);
+function globReason(rel, files, { destructive, pathspec }) {
+  const re = pathspec ? pathspecRegex(rel) : globRegex(rel);
   const above = files.flatMap((p) =>
     p
       .split('/')
@@ -892,6 +903,8 @@ function cleanRule(words, out) {
 /** Pathspec magic (`:/db/...`, `:(top)...`) and `--pathspec-from-file` hide the paths from the checks. @param {{ sub: string, words: string[] }} g @param {Out} out */
 function gitPathspecRules({ sub, words }, out) {
   if (!GIT_PATH_WRITERS.has(sub)) return;
+  if ((sub === 'checkout' || sub === 'restore') && wholeTree(words))
+    out.ask.push(`git ${sub} on the whole tree discards every local change: confirm`);
   if (words.some((a) => a.startsWith(':') || isLong(a, '--pathspec-from-file', 6)))
     out.deny.push(`git ${sub} with pathspec magic (:...) or --pathspec-from-file hides the paths (#12)`);
 }
@@ -941,7 +954,9 @@ function branchTouchesMain(words, pos) {
 
 /** The positional words of `git config`, its subcommand form (`set`, `get`, ...) and whether it only reads. @param {string[]} words */
 function configShape(words) {
-  const pos = words.filter((a, i) => !a.startsWith('-') && !CONFIG_VALUE_FLAGS.has(words[i - 1] ?? ''));
+  const valueOf = (/** @type {string} */ prev) =>
+    CONFIG_VALUE_FLAGS.has(prev) || (!prev.includes('=') && isLong(prev, '--file', 5));
+  const pos = words.filter((a, i) => !a.startsWith('-') && !valueOf(words[i - 1] ?? ''));
   const form = ['set', 'unset', 'get', 'list', 'edit', 'rename-section', 'remove-section'].includes(pos[0] ?? '')
     ? (pos[0] ?? '')
     : '';
@@ -956,10 +971,10 @@ export function configFileTargets(rest) {
   const words = rest.map((w) => w.t);
   if (configShape(words).reading) return [];
   return rest.flatMap((w, i) => {
-    const eq = /^--file=(.*)$/.exec(w.t);
-    if (eq !== null) return [{ ...w, t: eq[1] ?? '' }];
+    const long = isLong(w.t, '--file', 5);
+    if (long && w.t.includes('=')) return [{ ...w, t: w.t.slice(w.t.indexOf('=') + 1) }];
     const next = rest[i + 1];
-    if ((w.t === '--file' || w.t === '-f') && next !== undefined) return [next];
+    if ((long || w.t === '-f') && next !== undefined) return [next];
     return /^-f.+/.test(w.t) ? [{ ...w, t: w.t.slice(2) }] : [];
   });
 }
@@ -1111,6 +1126,15 @@ function ghPrRules({ group, action, a }, out) {
     out.deny.push('labels are not set by the agent (#10)');
 }
 
+/** `repo clone` passes only <owner/repo> and a directory; `repo sync --force` asks. @param {{ group: string, action: string, a: string[], plain: string[] }} g @param {Out} out */
+function ghRepoRules({ group, action, a, plain }, out) {
+  if (group !== 'repo') return;
+  if (action === 'clone' && (a.some((x) => x.startsWith('-')) || plain.length > 4))
+    out.ask.push('gh repo clone passes only <owner/repo> and a directory: confirm any option or text after --');
+  if (action === 'sync' && a.includes('--force'))
+    out.ask.push('gh repo sync --force overwrites the branch it syncs: confirm');
+}
+
 /** @param {Word[]} words words after `gh` @param {Out} out */
 export function ghRules(words, out) {
   const a = words.map((w) => w.t);
@@ -1124,8 +1148,7 @@ export function ghRules(words, out) {
   if (GH_ADMIN.test(`${group}:${action}`)) out.deny.push(`gh ${group} ${action} changes the repository itself`);
   if (a.some((x) => x === '--auto' || x === '--admin')) out.deny.push('auto-merge is refused (#8)');
   ghPrRules({ group, action, a }, out);
-  if (group === 'repo' && action === 'sync' && a.includes('--force'))
-    out.ask.push('gh repo sync --force overwrites the branch it syncs: confirm');
+  ghRepoRules({ group, action, a, plain }, out);
   if (group === 'auth' && !(action === 'status' && !a.some((x) => /^(-t|--show-token)$/.test(x))))
     out.deny.push('gh auth releases or changes tokens (#1)');
   if (group === 'api') ghApi(words.slice(words.findIndex((w) => w.t === 'api')), out);
@@ -1374,21 +1397,19 @@ function sedInfo(args) {
   return all;
 }
 
+/** The whole-tree restores that ask instead of being judged: `git restore .`, `git restore -- .`, `git checkout -- .`. @param {string[]} words */
+function wholeTree(words) {
+  return (words.length === 1 && words[0] === '.') || (words.length === 2 && words[0] === '--' && words[1] === '.');
+}
+
 /**
- * Whether a git path writer reaches everything under the paths it names. `git rm` and `git mv` do; `git clean` removes
- * untracked files only; `git checkout` and `git restore` do only when they take the files from a ref or a source
- * (`--source=`, `-s`, `<ref> --`, `<ref> <path>`), otherwise they judge the exact paths.
+ * Whether a git path writer reaches everything under the paths it names: all of them do (a prefix match), except
+ * `git clean` (untracked files only) and the exact whole-tree restores, which ask.
  * @param {string} sub @param {Word[]} rest
  */
 function gitDestructive(sub, rest) {
   if (sub === 'clean') return false;
-  if (sub !== 'checkout' && sub !== 'restore') return true;
-  const words = rest.map((w) => w.t);
-  const dashes = words.indexOf('--');
-  const branching = words.some((a) => /^-[a-zA-Z]*[bBcC]$|^--orphan/.test(a));
-  const named = words.filter((a) => !a.startsWith('-')).length;
-  const refThenPath = dashes > 0 ? !(words[dashes - 1] ?? '-').startsWith('-') : dashes < 0 && named >= 2;
-  return words.some((a) => /^--source(=|$)|^-s/.test(a)) || (refThenPath && !branching);
+  return !((sub === 'checkout' || sub === 'restore') && wholeTree(rest.map((w) => w.t)));
 }
 
 /** The files and directories `gh release download`, `gh run download` (-O, --output, -D, --dir) and `gh repo clone` write. @param {Word[]} args @returns {Word[]} */
@@ -1434,7 +1455,11 @@ function programTargets(cmd, { pos, inPlace }) {
   if (p !== 'git') return [];
   const { sub, rest } = parseGit(cmd);
   if (sub === 'config') return configFileTargets(rest);
-  return GIT_PATH_WRITERS.has(sub) ? rest.filter((w) => !w.t.startsWith('-')) : [];
+  const paths = rest.filter((w) => !w.t.startsWith('-'));
+  // git expands a pathspec itself, so a quoted `*?[` is a glob too
+  return GIT_PATH_WRITERS.has(sub)
+    ? paths.map((w) => ({ ...w, glob: w.glob || /[*?[]/.test(w.t), pathspec: true }))
+    : [];
 }
 
 /** @param {string} t @returns {Word} */
@@ -1528,7 +1553,7 @@ function checkTarget({ word, destructive, ask }, env, out) {
     return void out.deny.push(`${word.t} is outside the worktree: destructive writes stay inside it (#18)`);
   const sensitive = sensitiveReason(word.t, destructive, env);
   if (sensitive !== null) out.ask.push(sensitive);
-  const why = protectedReason({ text: word.t, glob: word.glob, destructive }, env);
+  const why = protectedReason({ text: word.t, glob: word.glob, destructive, pathspec: word.pathspec === true }, env);
   if (why === null) return;
   const inGit = /^\.git(\/|$)/i.test(relOf(word.t, env));
   if (ask && !inGit) out.ask.push(`find on ${word.t} can delete protected files (${why}): confirm`);
