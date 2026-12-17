@@ -149,20 +149,22 @@ Budget: each prompt ≤ 30 lines (architect ≤ 40); `omitClaudeMd` where the pr
 Outline: what the app is (pointer to `docs/app.md`) · stack in 4 lines · hard rules in one list (layers, `defineRoute`,
 RLS, no `as`/`any`, cents, no raw HTML controls, tests next to code) · the three routes in 6 lines with the agent per
 step (detail in the agent prompts) · merge rule (decision 5) · stop-and-ask triggers · destructive commands in the
-cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Split into `AGENTS.md` plus a thin
-`CLAUDE.md` is open (question 3).
+cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Split (decision 3): these neutral rules
+go in `AGENTS.md` (the budget above); `CLAUDE.md` imports it and adds only Claude Code specifics (hooks, agents,
+skills, sandbox) in ≤ 30 lines, as today.
 
 ## 5. Lean gate
 
 - **pre-commit**: prettier, eslint on staged files, betterleaks (as `lefthook.yml:3-13`).
-- **commit-msg**: conventional commit (small inline regex instead of `scripts/kit/commit-msg.mjs`).
+- **commit-msg**: conventional commit via `scripts/kit/commit-msg.mjs` (already on the starter manifest).
 - **pre-push**: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`; no scoping logic (`gate-push.mjs` stays in the kit).
 - **CI**: the pre-push set plus a new small `check:house` script (replaces ratchet for the app: runs
   `dependencyViolations` from `depcruise.mjs` for layers and `pgTapVormViolations` from `check-policies.mjs`),
   `check:migrations`, `check:secdef`, `check:catalogus`, `test:db` (with `check-policies`), `ui:check` (e2e + axe),
   `check:snapshot`, and the security suite `test/security`.
-- **Manifest (S4)**: `scripts/kit/depcruise.mjs`, `scripts/kit/check-migrations.mjs`, `scripts/kit/betterleaks.toml` and
-  `commit-msg.mjs` (or its inline replacement) must join `.kit/starter.json` before step 3.
+- **Manifest (S4)**: `scripts/kit/betterleaks.toml`, `commit-msg.mjs` and `main-achterstand.mjs` are already on
+  `.kit/starter.json`; `scripts/kit/depcruise.mjs` and `scripts/kit/check-migrations.mjs` must still join it before
+  step 3.
 - **Out**: `ratchet.mjs` and everything else it imports (check-docs, language, glossary, bilingual table, schaduw,
   ac-toets, old R-ids, rename map, suppression ledger). Suppressions are already blocked by the shipped ESLint product
   rules; their messages lose R-ids in the starter.
@@ -172,6 +174,9 @@ cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Spl
 1. Guard hook location: a copy in the app (`.claude/hooks/guard.mjs`), versioned there; no runtime fetch from the kit.
    Updates arrive through a kit release and a PR in the app.
 2. Existing tests: agents may edit them; the hook does not refuse. The reviewer flags every changed or deleted test.
+3. Agent instructions: apps get both `AGENTS.md` (neutral rules) and `CLAUDE.md` (Claude Code additions), as today.
+4. Skill names: English in the starter: `migration`, `new-route`, `new-screen`, `new-integration`, `spec` (section 2
+   still names today's Dutch sources).
 5. Merging in an app: the main session merges a PR without a migration or permission change, through a small starter
    merge script that the hook allows (it still refuses `gh pr merge` and merges via `gh api`); every other PR goes to
    the owner. The script checks the diff of the head commit and merges with that `sha` (match-head-commit), so a
@@ -181,19 +186,14 @@ cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Spl
    `src/shared/permissions.ts`, the merge script, `.claude/**` (guard hook, settings, agents) and `.github/**`. That
    makes the owner boundary a GitHub rule: the main session cannot complete such a PR even with an edited script,
    while PRs outside those paths need no review.
+7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
+   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds the tester check (extended by
+   decision 8 with the reviewer check).
+8. Refusal table (section 1b): approved with #20 (reviewer Bash read-only) moved to KEEP: 20 KEEP, 11 KIT; full
+   variant. Building waits for the owner's go-ahead.
 9. Risk paths in `CODEOWNERS` (extends decision 6): the owner's review is also required on auth, money and
    integration paths: `src/core/api/auth/**`, `src/core/api/integrations/**`, `src/core/api/http/partner-route.ts`,
    `src/api/integrations/**`, and the money paths the app ADR names (code that handles `Cents`, payments, invoices;
    `app:init` asks for them). The merge script refuses the same path list, so it and the ruleset agree.
 
-7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
-   full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds the tester check (extended by
-   decision 8 with the reviewer check).
-
-8. Refusal table (section 1b): approved with #20 (reviewer Bash read-only) moved to KEEP: 20 KEEP, 11 KIT; full
-   variant. Building waits for the owner's go-ahead.
-
-## 7. Open questions for the owner
-
-3. Agent instructions: (a) `CLAUDE.md` only; (b) `AGENTS.md` plus a thin `CLAUDE.md`, as today.
-4. Skill language and names: (a) keep Dutch names (`migratie`, …); (b) rename to English (`migration`, `new-route`, …).
+No open questions remain.
