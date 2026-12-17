@@ -1,0 +1,164 @@
+# Golden path: a feature through every layer
+
+The build order for the app. The route (light, full, risk) is stated in the PR; this path describes the full work. Order:
+first the approved spec, then from database to screen. Each step points to the file that demonstrates it; copy from the
+account management feature (`src/api/routes/accounts.ts` and friends).
+
+## Start with `pnpm new:resource <name>`
+
+For a resource with an owner per row. Name: plural, kebab-case, English (`invoices`). `--dry-run` shows the plan without
+writing; if a target already exists, nothing is written.
+
+1. **Without a spec:** `pnpm new:resource <name>` creates `docs/specs/<name>.md` (status `proposed`) with the derived
+   routes, permissions and policies. Roles, fields, visibility and texts are open questions at the top, under an
+   `OV-1 ⚠ open` line that blocks `approved` until the owner answers them.
+2. **Spec `approved`:** `pnpm new:resource <name> --roles user,admin` creates contract, migration, route with handlers
+   that return 501, queries, list page, route file and menu item, and registers the permissions `<name>:read` and
+   `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
+   `src/web/routes.test.tsx`) and to the security declaration (`test/security/resources.ts`, `test/security/fixtures.ts`).
+   Apply those with a reason in the PR.
+3. **Tests and handlers:** per the route in the PR: tests first (pgTAP per policy, integration, e2e), then the handlers.
+   A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed migration.
+
+## Steps
+
+1. **Spec** with status `approved`: `docs/specs/<name>.md` from `docs/specs/_template.md` (routes, error codes, texts, ACs,
+   test plan).
+2. **Migration** with RLS (enabled and forced), explicit grants and policies using `(select app.current_user_id())`, or a
+   view owned by `app_definer`. pgTAP per policy by name: `db/tests/`. A new function gets a line in
+   `db/tests/functies.sql`. `db/tests/schrijfbaarheid.sql` guards mandatory insert fields and read visibility for deletes
+   by `app_definer`: a trigger as an insert source or a newly detected delete table needs an executed probe there. A new
+   table also registers in `app.retention`.
+3. **Generate the schema**: `pnpm db:generate` (snapshot and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
+4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
+5. **Contract** (zod, `.strict()`): `src/shared/contracts/<name>.ts`, included in `src/shared/contracts/index.ts`. GET and
+   DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`, and the
+   first path segment is never `health`, `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or
+   `createApp` throws.
+6. **Integration tests** before the handler (disallowed role, role with the beheer flag without MFA, invalid input, ACs):
+   `test/api/<name>.int.test.ts` with the test kit (`beginTestDb`, `asUser`). For a new or widened permission the tester
+   writes them (risk route); otherwise the developer writes them first.
+7. **Route** with `defineRoute` and `tx`: `src/api/routes/<name>.ts`, included in `src/api/app.ts`. Anything outside the
+   database goes through `ctx.services` (`src/api/services.ts`). A list route decodes the cursor with `decodeListCursor`
+   and makes `q` fit for `ilike` with `containsPattern`, both from `#core/api/route/list-query.ts`.
+8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate):
+   `src/web/features/<name>/queries.ts`.
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`: `src/web/features/<name>/`. A list
+   with search and sorting in the search params uses `defineListSearch`, `useListSearch`, `uniqueById` and `ListToolbar`;
+   a list with "Meer laden" is `DataTable` with `loadMore` inside `AsyncView` with `refresh` (shape:
+   `src/web/features/files/files-page.tsx`). A plain `Table` only for a fixed table without pagination.
+10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
+    `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
+11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/accounts.spec.ts`).
+
+Evidence per PR: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:db` and `pnpm ui:check`, or the CI result on
+the right SHA.
+
+## Path parameters and error order
+
+In the spec, record for every path parameter (such as `:id`) the allowed shape, the shared zod schema in the contract, the
+error code and the moment of validation. A body schema alone does not cover a path parameter. The shape follows the
+domain: a UUID for a UUID resource, no UUID assumption for a Better Auth ID. A type brand proves no shape validation
+(`brandedId` in `src/core/shared/ids.ts` only checks length), so name the schema that really checks the shape. Check
+separators and encoded input such as `..%2F..%2Fx` against it. `new:resource` already validates `:id` with
+`z.uuid().pipe(<Name>Id)`.
+
+The error order of the kit, after the general HTTP middleware: session, rate limit, contract validation, missing role,
+permission, MFA, handler and output validation (sources: `routeHandler` in `src/core/api/http/create-app.ts`,
+`createWithUser` in `src/core/api/db/with-user.ts`, `check` in `src/core/shared/can.ts`). A new preliminary step must not
+silently change it. Put combined errors in the ACs; a test per error does not prove the order:
+
+| Situations occurring together | Expected outcome |
+|---|---|
+| No valid session, invalid path parameter and external service unreachable | `UNAUTHENTICATED` |
+| Valid session, rate limit exceeded and invalid path parameter | `RATE_LIMITED` |
+| Valid session, within rate limit, invalid path parameter and external service unreachable | `VALIDATION`; external call not made |
+| Valid input, missing or disallowed role and external service unreachable | `FORBIDDEN` |
+| Valid input, admin role without the required MFA and external service unreachable | `MFA_REQUIRED` |
+
+## Transaction boundary
+
+The handler and output validation run inside one `withUser` transaction (`routeHandler`, `src/core/api/route/kit.ts`). The
+handler gets `ctx.tx` and never opens a second transaction. An error from the handler or output validation aborts the
+transaction: changes and audit roll back, so saving a change and then throwing an `AppError` does not work. A call through
+`ctx.services` also happens inside that transaction.
+
+For an external call between two database steps use `defineRoute(contract, handler, { prepare })`
+(`src/core/api/http/prepare-route.ts`, example `complete` in `src/api/routes/files.ts`): `prepare` runs without a
+transaction, after the rate limit and input validation but before role, permission and MFA, may only read, and its error
+only surfaces at `ctx.prepared()` in the handler. A `GET` runs read-only: no `ctx.audit`, no writes; an audited read is a
+`POST`. `ctx.afterCommit` and `ctx.afterRollback` schedule effects after the transaction; keep them small and idempotent,
+or queue the work for a background job. A partner call is not possible from the handler or `afterCommit`; use
+`definePartnerRoute` (`src/core/api/http/partner-route.ts`), where `load` checks existence and owner before the call.
+
+## Integration with an external service
+
+Follow the skill `new-integration`: classify the integration on six properties, write an app ADR that names the partner
+and a spec with the section "Integration". Building blocks: registry and switch (`pnpm integration:switch`), the outbound
+client with timeout, retries and schema check (`src/core/api/outbound`), secrets in env with `secret()`, and
+`definePartnerRoute` with `rateLimit: 'duur'`. Add a contract test (`describeContract`) per integration.
+
+## Files
+
+The example is `/bestanden`: uploading, listing, downloading and deleting your own documents. The key `storage_key` follows
+from `id` (never input), a row has a status (`pending` until `complete`), and there is `complete` and `download` instead of
+`PATCH`.
+
+- Migration and queue: `db/migrations/*_files.sql` (column grants, policies `files_*`, trigger `files_enqueue_deletion`);
+  pgTAP in `db/tests/files.sql`.
+- Routes: `src/api/routes/files.ts`. Every handler first calls `ctx.services.files.ensureAvailable()`; type and size are
+  checked against `FILE_LIMITS` in `src/shared/limits.ts`.
+- Screen: `src/web/features/files/` (upload in one mutation: start, upload to the signed URL, `complete`).
+- Linking a file to a resource of your own: a column `file_id uuid references public.files (id)`, and the route checks that
+  the file belongs to the same owner and is `ready` (RLS returns no row for someone else's file: `NOT_FOUND`).
+
+## Own data in the export and on deletion
+
+`GET /api/me/export` returns `kern` from `app.export_me()` and under `app` the output of every registered exporter. An app
+table with personal data adds one: `defineExporter({ name, output, run })` (`src/core/api/privacy/index.ts`, example
+`filesExporter` in `src/api/privacy.ts`), registered in `privacy.exporters` in `src/api/privacy.ts`. `run(tx, userId)` filters
+explicitly on `userId`; the output must pass `output`. Test with two users that the export of A holds no row of B
+(`test/api/me-export.int.test.ts`).
+
+`DELETE /api/accounts/:id` runs `app.delete_account` and then every registered eraser in the same transaction. Data with a
+foreign key to `better_auth."user"` disappears through the cascade; an eraser is only for data without one: `defineEraser({
+name, run })` in `privacy.erasers`. `run` calls a `security definer` function (owner `app_definer`) that itself requires
+`app.is_mfa_admin()` and refuses while the account still exists. If an eraser throws, everything rolls back.
+
+## Background job
+
+A periodic job runs in the core runner without changing `src/core`. Define a `JobDefinition`
+(`src/core/api/jobs/runner.ts`) with a `name`, a `key` from 100 up (1 to 99 is core) and optionally `intervalSeconds`; add
+it to `appJobs` in `src/api/jobs/index.ts`. `run({ withJob, signal, log })` gets a `tx` as `app_jobs` per batch. That role
+has no table rights, only `execute` on functions of class `job`: read and write through a `security definer` function in a
+new migration, `grant execute … to app_jobs`, and a line with class `job` in `db/tests/functies.sql`. One batch per
+`withJob` call, idempotent; stop starting batches once `signal.aborted` is set (`drainBatches` does that); log only through
+`log`. Mail from an app job does not exist yet: ask the owner. Tests: a unit test of `run` with a fake `withJob` and an
+integration test as `app_jobs` (example: `src/api/jobs/files.ts` with `test/jobs/files-delete-blobs.int.test.ts`).
+
+## Adding or removing a role
+
+`user` and `admin` are fixed; `beheer: true` requires an MFA session for every permission of the role. The registry lives
+in code and in the table `app.roles`, and both must match. Adding, in one PR:
+
+1. Migration: `select app.register_role('planner', false);`, then `pnpm db:generate`. The name matches
+   `^[a-z][a-z0-9_]*$`, at most 32 characters.
+2. `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, same flag as the migration.
+3. The role on every permission it gets in `src/shared/permissions.ts` (also `me:read` for a web role).
+4. A line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`).
+5. Tests: a test per disallowed role for every permission (`src/shared/permissions.test.ts`); the role in
+   `PERMISSIE_ORACLE` (and `MFA_ROLLEN` for a beheer role) in `test/security/fixtures.ts`; `pnpm test:db`.
+
+Removing goes the other way round: first give the holders another role (`app.assign_role`), then remove the role from the
+permissions, seed account, `roleLabels` and `src/shared/roles.ts`, and add a migration with
+`select app.unregister_role('planner');`. If code and database drift apart, access is denied rather than granted.
+
+## A second shell
+
+A part of the app with its own layout gets its own layout route and shell. Choose `SidebarShell` or `TopbarShell`
+(`src/core/web/ui/`); a shell of your own on `ShellFrame` needs the owner's approval and a contract test
+(`shellContract(MyShell, { props })` from `#core/web/ui/testing.tsx`). The layout route is `src/web/routes/_<name>.tsx`
+with `beforeLoad: guard(…)` and the layout component (shape: `src/web/routes/_app.tsx`); screens are child routes in
+`src/web/routes/_<name>/`. Give the shell its own navigation list in `src/web/lib/nav.ts`, filtered with `visibleNavItems`,
+and an e2e spec with `scanAxe` at 375 and 1280 px (shape: `e2e/shell.spec.ts`). `pnpm check:schillen` guards the shell
+rules.

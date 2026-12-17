@@ -98,4 +98,6 @@ Tooling into factory code (only matters if today's ecosystem is ported):
 | S3 | Lessons from apps | Filed as issues in the kit repo; the factory handles them per release |
 | S4 | House code under `scripts/kit/` (`kooi.mjs`, `check-policies.mjs`, `check-secdef.mjs`) | Not moved or split now: they import no factory code (apart from a lazy table import in the `kooi` CLI). They go on the starter manifest (a list of starter files plus a test that fails when one imports factory code); the physical move waits for step 3, creating the starter. Built: `.kit/starter.json`, guarded by `test/scripts/starter-manifest.test.ts` |
 
+Starter manifest gaps (17 December 2026): `scripts/runner.sh`, `db-generate.sh` and `check-snapshot.sh` are on the manifest. Open: `check-migrations.mjs` and `migratie-volgorde.mjs` (padtabel, check-core, gates.json), the `--from-pr` branch of `db-generate.sh` (`snapshot-van-ci.mjs`, kit tooling), trimmed `docs/specs/_template.md`, `_mini.md` and `docs/adr/_template.md` (mention ratchet and ADR numbers).
+
 Still open: `check-docs` (does the starter get a small docs check?), `ruleset-controle`, and which sections of `framework.md` and `dod.md` an app keeps, with stable anchors.
