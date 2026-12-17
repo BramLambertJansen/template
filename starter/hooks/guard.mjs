@@ -2121,6 +2121,42 @@ const MCP_REVIEW =
   /review[_-]?write|(create|submit|add|update|delete|dismiss|resolve)[_-](\w+[_-])?(review|review[_-]comment|status)|issue[_-]write|label|commit[_-]status/i;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const READ_TOOLS = new Set(['Read', 'Grep', 'Glob']);
+// Harness tools that neither write files nor run commands (a subagent is guarded by its own hook). They pass; any
+// other unknown non-mcp tool asks, so a new harness tool never bricks a session but a human sees it.
+const HARNESS_TOOLS = new Set([
+  'ReadNotifications',
+  'AskUserQuestion',
+  'TaskCreate',
+  'TaskUpdate',
+  'TaskGet',
+  'TaskList',
+  'TaskStop',
+  'TodoWrite',
+  'ToolSearch',
+  'Skill',
+  'WebFetch',
+  'WebSearch',
+  'SendMessage',
+  'ListAgents',
+  'WrapUp',
+  'MarkChapter',
+  'ExitPlanMode',
+  'EnterPlanMode',
+  'Monitor',
+  'PushNotification',
+  'SendUserFile',
+  'ScheduleWakeup',
+  'CronCreate',
+  'CronDelete',
+  'CronList',
+  'ReportFindings',
+  'Agent',
+  'EnterWorktree',
+  'ExitWorktree',
+]);
+// Session-management tools of the cloud harness server: they message sessions or subscribe to PR events, no file or command.
+const HARNESS_MCP =
+  /^mcp__claude-code-remote__(send_message|send_later|subscribe_pr_activity|unsubscribe_pr_activity)$/;
 
 /** @param {unknown} v @returns {Record<string, unknown> | null} */
 function asRecord(v) {
@@ -2264,6 +2300,7 @@ function mcpName(tool) {
 function checkMcp(tool, input, out) {
   const name = mcpName(tool);
   const words = name.split(/[_-]+/);
+  const passes = MCP_PASSES.test(name) || HARNESS_MCP.test(tool);
   if (MCP_REVIEW.test(name))
     out.deny.push('MCP review, status and label tools are refused: the agent does not review or label (#9, #10)');
   const fileWrite =
@@ -2272,9 +2309,8 @@ function checkMcp(tool, input, out) {
   if (fileWrite) out.deny.push('MCP file writes skip the git hooks: use Edit or Write (#19)');
   else if (words.includes('merge'))
     out.deny.push('MCP merge tools are refused: the merge goes through the merge script (#8)');
-  else if (!MCP_PASSES.test(name) && words.some((w) => MCP_OTHER_WRITES.has(w)))
-    out.ask.push(`MCP tool ${name} writes: confirm`);
-  else if (!MCP_PASSES.test(name) && (!words.some((w) => MCP_READ.has(w)) || words.some((w) => MCP_RUNS.has(w))))
+  else if (!passes && words.some((w) => MCP_OTHER_WRITES.has(w))) out.ask.push(`MCP tool ${name} writes: confirm`);
+  else if (!passes && (!words.some((w) => MCP_READ.has(w)) || words.some((w) => MCP_RUNS.has(w))))
     out.ask.push(`MCP tool ${name} is not a read tool the guard knows: confirm`);
   if (['labels', 'label'].some((k) => filled(input[k]))) out.deny.push('MCP tools do not set labels (#10)');
   // A path-like string (no spaces) in any input: reading `.env` through another server is still reading it (#1).
@@ -2299,7 +2335,9 @@ export function decide(payload, base) {
   else if (EDIT_TOOLS.has(tool))
     checkFileTool({ path: str(input, 'file_path') || str(input, 'notebook_path'), role }, env, out);
   else if (READ_TOOLS.has(tool)) checkReadTool(tool, input, out);
-  else out.deny.push(`unknown tool ${tool === '' ? '(none)' : tool}: refused, the guard fails closed`);
+  else if (HARNESS_TOOLS.has(tool)) return out;
+  else if (tool === '') out.deny.push('tool call without a tool name: refused');
+  else out.ask.push(`unknown tool ${tool}: confirm`);
   return out;
 }
 
