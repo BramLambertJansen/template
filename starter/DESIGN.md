@@ -7,8 +7,8 @@ set the budgets below. `starter/` is a staging folder; nothing in the template r
 
 Principle: the app gets the full agent street (architect, developer, reviewer, tester; docs optional) and all three
 routes of framework §8, but the routes are guarded by agent prompts, the reviewer, CI and the merge rule, not by
-today's role gate. The hook guards what an app cannot undo (secrets, history, schema, hooks) plus one role check (the
-tester writes only tests). No path table, no Dutch/English word table, no `feiten.mjs`.
+today's role gate. The hook guards what an app cannot undo (secrets, history, schema, hooks) plus two role checks (the
+tester writes only tests, the reviewer only reads). No path table, no Dutch/English word table, no `feiten.mjs`.
 
 **Hard boundary from day one:** CI, the GitHub ruleset and the owner merge. The hook is a first line that stops
 mistakes early; it is not what makes the app safe.
@@ -16,8 +16,8 @@ mistakes early; it is not what makes the app safe.
 ## 1. Thin guard hook (`starter/hooks/guard.mjs`, size in section 1b)
 
 One PreToolUse hook for Bash, Edit, Write, MultiEdit and NotebookEdit. The refusals below hold for every agent; the only
-role logic is the tester check after the table. Tokenizes a
-Bash command with a small splitter (`;`, `&&`, `||`, `|`, env prefixes); anything it cannot parse (`eval`, `$(…)` as
+role logic is the tester and reviewer checks after the table. Tokenizes a
+Bash command with a tokenizer trimmed from `shell.mjs` (section 1b); anything it cannot parse (`eval`, `$(…)` as
 command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as `rails/hooks/rolhek.mjs:25-32`.
 
 | Refusal in the starter | Based on (`rails/hooks/lib/rolhek.mjs` unless noted) |
@@ -36,9 +36,14 @@ command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as
 For `tester` only: Edit, Write, MultiEdit and NotebookEdit outside the test paths are refused, and so are Bash write
 forms with a target outside them (`>`/`>>` redirects, `tee`, `sed -i`, `cp`/`mv` destination). Test paths are a
 hard-coded list equal to today's `testpaden` (`.claude/gates.json:95`: `**/*.test.*`, `**/*.spec.*`, `e2e/**`,
-`db/tests/**`, `test/**`). Based on `decideByRole` `:729-731` (write rights per role), reduced to this one role. The
-reviewer is read-only through its `tools` list, not through the hook; architect, developer and docs have no hook
-limits beyond the table.
+`db/tests/**`, `test/**`). Based on `decideByRole` `:729-731` (write rights per role), reduced to this one role.
+
+**Reviewer check (~80 lines, owner decision on #20).** Its `tools` list already excludes Edit and Write; the hook makes
+its Bash read-only too. For `reviewer` only: Bash passes when every segment is a program on a short read list
+(`git log|diff|show|status|grep|ls-files|blame`, `cat`, `head`, `tail`, `wc`, `ls`, `grep`, `rg`) with no output
+redirect, no `-o`/`--output`-style write option and no `.env` path; anything else is refused. A simplified form of
+today's list (`REVIEWER_COMMANDS` `:1438`, `reviewerBash` `:1881`). Architect, developer and docs have no hook limits
+beyond the table.
 
 What stays in the kit, and why, is in the refusal table (section 1b).
 
@@ -80,7 +85,7 @@ whose cases the starter test copies.
 | 17 | Tester writes only in test paths (Edit and Bash) | `decideByRole` `:729-731` | KEEP (one role) | `rolhek-railgaten`, `werkstraat-tester-rol` |
 | 18 | Destructive writes outside the worktree (`rm -rf ..`, `find / -delete`, archives) | `treeRoot` `:1422`, `archiefViaBash` `:1360` | KEEP | `rolhek-schrijfgaten`, `rolhek-archief-bash`, `rolhek-indirect-writes` |
 | 19 | MCP file-write tools (skip lefthook) | `decide` `:127` | KEEP | `rolhek-netwerkvorm-vervolg` |
-| 20 | Reviewer Bash read list | `:1438-1900` | KIT (read-only via `tools`) | `rolhek-lezen`, `rolhek-reviewer-opties` |
+| 20 | Reviewer Bash read list (simplified) | `:1438-1900` | KEEP (owner decision) | `rolhek-lezen`, `rolhek-reviewer-opties` |
 | 21 | Write rights of other roles, unknown agent = strictest | `:729`, `roleOf` `:394` | KIT | `rolhek-beslisroute`, `rolhek-onbekende-rol` |
 | 22 | Subagent-only refusals (push, rebase, `reset --hard`, `gh issue`, formatting) | `:2283-2286`, `subagentGitHub` `:2126` | KIT | `rolhek-developer`, `rolhek.test.ts` |
 | 23 | Gate paths and owner paths, `package.json` scripts | `padtabel.mjs`, `:734-760` | KIT (ruleset + review) | `rolhek-voorreview`, `rolhek-onderhoud` |
@@ -93,14 +98,14 @@ whose cases the starter test copies.
 | 30 | Network-form drift, sandbox placeholders | `decideNetwerkvorm` `:3082`, `sandbox-plaatshouders.mjs` | KIT (cloud tooling) | `rolhek-netwerkvorm-context`, `sandbox-plaatshouders` |
 | 31 | Hooks loaded from `main`, werkstraat, SubagentStop feedback | `zelfladend.mjs`, `werkstraat.mjs` | KIT (decision 1: copy in app) | `rolhek-zelfladend`, `werkstraat` |
 
-Totals: 31 categories, 19 KEEP, 12 KIT.
+Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
 
-**Honest size.** The KEEP set needs a real shell tokenizer: categories 11, 12 and 18 are only safe on top of one
-(today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300 lines, git rules (2-7, 13)
-~120, `gh` rules (8-11) ~120, file rules (1, 5, 15-17, 19) ~80, destructive writes (18) ~60, glue and fail-closed
-~40: about **700 lines** (range 550-800), plus a test of ~150 cases copied from the evidence files. That is far
-below today's ~9,500 lines of hook code, but not 150. Cheaper alternative if the owner prefers: drop 18 to the
-cage rule in `CLAUDE.md` (saves ~60) and keep 11-12 strict (refuse rather than parse), which saves ~100 more.
+**Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
+only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300
+lines, git rules (2-7, 13) ~120, `gh` rules (8-11) ~120, file rules (1, 5, 15-17, 19) ~80, destructive writes (18)
+~60, reviewer check (20) ~80, glue and fail-closed ~40: about **800 lines** (range 650-900), plus a test of ~170
+cases copied from the evidence files. That is far below today's ~9,500 lines of hook code, but not 150. The cheaper
+variant (drop 18, refuse instead of parse for 11-12) was declined.
 
 ## 2. App skills
 
@@ -131,7 +136,7 @@ Routes (framework §8, app variant), chosen by the main session and stated in th
   builds, and the owner approves the PR (the merge script refuses it, decision 5).
 
 Guarding: each agent prompt states its step and hand-off; the reviewer checks the route was followed (spec present, tests
-before code, tester commits first for risk work); CI and the merge rule do the rest. Only the tester boundary is in
+before code, tester commits first for risk work); CI and the merge rule do the rest. Only the tester and reviewer boundaries are in
 the hook (section 1).
 
 | Agent | Model, tools | Prompt keeps | Prompt drops |
@@ -180,6 +185,9 @@ cage · where detail lives (skills, `docs/gouden-pad.md`, `.claude/rules/`). Spl
 
 7. Agent street: the app gets architect, developer, reviewer and tester (docs optional) and all three routes (light,
    full, risk), guarded by prompts, reviewer, CI and the merge rule; the hook adds only the tester check.
+
+8. Refusal table (section 1b): approved with #20 (reviewer Bash read-only) moved to KEEP: 20 KEEP, 11 KIT; full
+   variant. Building waits for the owner's go-ahead.
 
 ## 7. Open questions for the owner
 
