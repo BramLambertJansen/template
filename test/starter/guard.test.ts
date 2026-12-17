@@ -618,8 +618,8 @@ describe('review bypasses (round 1)', () => {
     for (const t of ['mcp__github__pull_request_read', 'mcp__github__list_issues'])
       expect({ t, v: verdict(t, {}) }).toEqual({ t, v: 'allow' });
   });
-  test('15 unknown tool names and non-string input fail closed', () => {
-    expect(verdict('Frobnicate', {})).toBe('deny');
+  test('15 unknown tool names ask; empty names and non-string input fail closed', () => {
+    expect(verdict('Frobnicate', {})).toBe('ask');
     expect(verdict('', {})).toBe('deny');
     expect(verdict('Bash', { command: 5 })).toBe('deny');
     expect(verdict('Edit', {})).toBe('deny');
