@@ -1,9 +1,16 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { deriveEslintOverlay, deriveKooiOverlay, derivedOverlays } from '../../scripts/kit/starter-overlays.mjs';
+import {
+  deriveCheckSnapshotOverlay,
+  deriveDbGenerateOverlay,
+  deriveEslintOverlay,
+  deriveKooiOverlay,
+  deriveSpecSkeletonOverlay,
+  derivedOverlays,
+} from '../../scripts/kit/starter-overlays.mjs';
 
-// Two starter overlays are template files with a small cut (scripts/kit/starter-overlays.mjs). They must equal the derivation.
+// The starter overlays are template files with a small cut (scripts/kit/starter-overlays.mjs). They must equal the derivation.
 const REPO = path.join(import.meta.dirname, '../..');
 const REGENERATE =
   'The template file changed: run `node scripts/kit/starter-overlays.mjs --write` and commit the overlay.';
@@ -32,6 +39,13 @@ describe('starter overlays do not drift from the template', () => {
     expect(overlay).not.toContain('bilingual');
     expect(overlay).not.toContain('dutchFlags');
     expect(overlay).toContain('const argv = ruw;');
+  });
+
+  test('the shell overlays keep the shebang first and the executable bit', () => {
+    for (const rel of ['starter/scripts/db-generate.sh', 'starter/scripts/check-snapshot.sh']) {
+      expect(readFileSync(path.join(REPO, rel), 'utf8').startsWith('#!/usr/bin/env bash\n'), rel).toBe(true);
+      expect(statSync(path.join(REPO, rel)).mode & 0o111, rel).not.toBe(0);
+    }
   });
 
   describe('the derivation fails loudly when the template no longer matches', () => {
@@ -70,6 +84,60 @@ describe('starter overlays do not drift from the template', () => {
     ])('kooi: without %s', (_name, anchor) => {
       expect(kooi).toContain(anchor);
       expect(() => deriveKooiOverlay(kooi.replace(anchor, 'x'))).toThrow(/scripts\/kit\/kooi\.mjs/);
+    });
+
+    const spec = readFileSync(path.join(REPO, 'scripts/kit/templates/spec.md.tmpl'), 'utf8');
+    const dbGenerate = readFileSync(path.join(REPO, 'scripts/db-generate.sh'), 'utf8');
+    const checkSnapshot = readFileSync(path.join(REPO, 'scripts/check-snapshot.sh'), 'utf8');
+
+    const derivations: [string, { source: string; anchor: string; derive: (text: string) => string }][] = [
+      [
+        'the golden-path heading',
+        { source: spec, anchor: 'Padparameters en foutvolgorde', derive: deriveSpecSkeletonOverlay },
+      ],
+      [
+        'the ratchet sentence',
+        {
+          source: spec,
+          anchor: 'otherwise `pnpm ratchet` is red (spec ac-toets, AC-7).',
+          derive: deriveSpecSkeletonOverlay,
+        },
+      ],
+      [
+        'the --van-pr case',
+        {
+          source: dbGenerate,
+          anchor: 'exec node scripts/kit/snapshot-van-ci.mjs "$@"',
+          derive: deriveDbGenerateOverlay,
+        },
+      ],
+      [
+        'the docker hint',
+        { source: dbGenerate, anchor: 'docs/operations/agent-doorloop.md', derive: deriveDbGenerateOverlay },
+      ],
+      [
+        'the hint of the failure message',
+        { source: checkSnapshot, anchor: 'pnpm db:generate --van-pr <nr>)." >&2', derive: deriveCheckSnapshotOverlay },
+      ],
+    ];
+
+    test.each(derivations)('spec skeleton and shell scripts: without %s', (_name, { source, anchor, derive }) => {
+      expect(source).toContain(anchor);
+      expect(() => derive(source.replace(anchor, 'x'))).toThrow();
+    });
+
+    test('check-snapshot: a dump comment after the fail=0 line is refused', () => {
+      const swapped = checkSnapshot
+        .replace('fail=0\n', '@@\n')
+        .replace('# Lessons #1079 and #1047', 'fail=0\n# Lessons #1079 and #1047');
+
+      expect(() => deriveCheckSnapshotOverlay(swapped)).toThrow(/scripts\/check-snapshot\.sh/);
+    });
+
+    test('check-snapshot: a missing dump comment is refused', () => {
+      expect(() => deriveCheckSnapshotOverlay(checkSnapshot.replace('# Lessons #1079 and #1047', '# x'))).toThrow(
+        /dump comment start/,
+      );
     });
 
     test('kooi: an anchor that occurs twice is refused too', () => {

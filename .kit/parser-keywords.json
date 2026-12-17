@@ -3870,6 +3870,36 @@
       "literal": "const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
+    },
+    {
+      "literal": "\n  (`node scripts/kit/feiten.mjs componenten`)",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (docs/nieuwe-app.md, \\\"Een template-update binnenhalen\\\")",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (docs/nieuwe-app.md, error table)",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\"Padparameters en foutvolgorde\"",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "db-generate.sh",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/db-generate.sh",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
     }
   ]
 }
