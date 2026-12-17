@@ -29,6 +29,7 @@
           { "context": "check:secdef", "integration_id": 15368 },
           { "context": "check:catalogus", "integration_id": 15368 },
           { "context": "check:migrations", "integration_id": 15368 },
+          { "context": "check:layers", "integration_id": 15368 },
           { "context": "test:db", "integration_id": 15368 },
           { "context": "ui:check", "integration_id": 15368 },
           { "context": "check:snapshot", "integration_id": 15368 },

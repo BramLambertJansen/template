@@ -1,0 +1,132 @@
+// Layers and zones of the app (`pnpm check:layers`): every violation fails, there is no baseline.
+// Starter overlay of .dependency-cruiser.mjs, derived by scripts/kit/starter-overlays.mjs.
+const WEB = '^src/(core/)?web/';
+const API = '^src/(core/)?api/';
+const SHARED = '^src/(core/)?shared/';
+// The query builder of Drizzle without a driver: the main entry and pg-core (also as a fixture stub with pg-core.js).
+const QUERY_BUILDER = 'node_modules/drizzle-orm/(index|pg-core/index|pg-core)\\.(d\\.)?[cm]?[jt]s$';
+const DATABASE =
+  '(^|node_modules/)(pg|pg-[^/]+|postgres|drizzle-orm|kysely|@prisma/[^/]+|@supabase/[^/]+|@neondatabase/[^/]+)(/|$)';
+
+// The test modules in core: only from tests, and the factory may use the fake
+// partner.
+const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\.ts|web/ui/testing\\.tsx)$';
+const TESTING_VAN = `\\.test\\.tsx?$|${TESTING}`;
+
+/** @satisfies {import('dependency-cruiser').IConfiguration} */
+const config = {
+  forbidden: [
+    {
+      name: 'geen-cycles',
+      comment: 'No cyclic imports: they hide a layer that does not belong there.',
+      severity: 'error',
+      from: {},
+      to: { circular: true },
+    },
+    {
+      name: 'core-niet-naar-app',
+      comment: 'src/core never imports app code; the app passes what core needs as an argument.',
+      severity: 'error',
+      from: { path: '^src/core/' },
+      to: { path: '^src/(api|web|shared)/' },
+    },
+    {
+      name: 'web-niet-naar-api',
+      comment: 'Web imports nothing from the API, not even types: the contracts are in src/shared/contracts.',
+      severity: 'error',
+      from: { path: WEB },
+      to: { path: API },
+    },
+    {
+      name: 'api-niet-naar-web',
+      comment: 'The API imports nothing from the frontend.',
+      severity: 'error',
+      from: { path: API },
+      to: { path: WEB },
+    },
+    {
+      name: 'shared-alleen-shared',
+      comment: 'Shared code (both zones) imports nothing from web or api.',
+      severity: 'error',
+      from: { path: SHARED },
+      to: { path: '^src/(core/)?(web|api)/' },
+    },
+    {
+      name: 'database-alleen-in-core-db',
+      comment:
+        'Only src/core/api/db (and src/core/api/auth for Better Auth) uses a database driver or SDK; src/api, src/core/api/jobs and src/core/api/privacy only the query builder.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: ['^src/core/api/(db|auth)/', '^src/api/', '^src/core/api/(jobs|privacy)/'] },
+      to: { path: DATABASE },
+    },
+    {
+      name: 'api-alleen-querybouwer',
+      comment:
+        "src/api, src/core/api/jobs and src/core/api/privacy use only the query builder of Drizzle ('drizzle-orm', 'drizzle-orm/pg-core') with the tx from withUser or withJob; no driver or connection.",
+      severity: 'error',
+      from: { path: '^src/(api|core/api/(jobs|privacy))/' },
+      to: { path: DATABASE, pathNot: QUERY_BUILDER },
+    },
+    {
+      name: 'db-alleen-via-index',
+      comment:
+        'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx) and testing.ts in tests: no pool or driver.',
+      severity: 'error',
+      from: { pathNot: '^src/core/api/db/' },
+      to: {
+        path: '^src/core/api/db/',
+        pathNot: '^src/core/api/db/(index|testing|types|audit|integration-switch)\\.ts$',
+      },
+    },
+    {
+      name: 'uitgaande-client-alleen-in-core',
+      comment:
+        'The building blocks of the outbound client (outbound/create.ts, client.ts, config.ts) and of the registry client (integrations/client.ts, reading.ts) only inside src/core/api: the app makes a client through the registry (integrations.client), so that hosts have one source and the switch always applies.',
+      severity: 'error',
+      from: { pathNot: '^src/core/api/' },
+      to: { path: '^src/core/api/(outbound/(create|client|config)|integrations/(client|reading))\\.ts$' },
+    },
+    {
+      name: 'testing-alleen-in-tests',
+      comment:
+        'src/core/api/auth/testing.ts (cheap password hash), src/core/api/db/testing.ts (own pools, injected transactions), src/core/api/outbound/testing.ts (fake partner), src/core/api/integrations/testing.ts (contract test factory with vitest and test reading) and src/core/web/ui/testing.tsx (contract test of a shell with vitest and Testing Library) only from test files or from each other. This rule keeps vitest and the test reading out of production code; deploy/ is outside the cruise.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: TESTING_VAN },
+      to: { path: TESTING },
+    },
+    {
+      name: 'koppeling-via-poort',
+      comment:
+        'A route knows only port.ts of an integration; adapter.ts and schemas.ts stay behind the port. The port comes through ctx.services.',
+      severity: 'error',
+      from: { path: '^src/api/routes/' },
+      to: { path: '^src/api/integrations/[^/]+/(adapter|schemas)\\.ts$' },
+    },
+    {
+      name: 'poort-zonder-http',
+      comment:
+        'port.ts describes the integration in domain terms: no import from outbound or integrations in core, and not from adapter.ts or schemas.ts (otherwise the shape of the partner leaks through z.infer to the route).',
+      severity: 'error',
+      from: { path: '^src/api/integrations/[^/]+/port\\.ts$' },
+      to: { path: '^(src/core/api/(outbound|integrations)/|src/api/integrations/[^/]+/(adapter|schemas)\\.ts$)' },
+    },
+    {
+      name: 'niet-oplosbaar',
+      comment: 'Every import must be resolvable; otherwise no layer rule sees it.',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { couldNotResolve: true },
+    },
+  ],
+  options: {
+    doNotFollow: { path: 'node_modules' },
+    tsPreCompilationDeps: true,
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['types', 'import', 'node', 'default'],
+      extensions: ['.ts', '.tsx', '.js', '.mjs'],
+    },
+  },
+};
+
+export default config;
