@@ -214,10 +214,20 @@ describe('the real repo', () => {
       ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)']],
       ['framework §', /framework\s§/, ['framework §6']],
       ['docs/nieuwe-app.md', /nieuwe-app/, ['(docs/nieuwe-app.md, error table)']],
+      ['check-docs', /check-docs/, ['`check-docs` checks the']],
+      ['feiten.mjs', /feiten/, ['node scripts/kit/feiten.mjs componenten']],
+      ['the table-pattern review', /table-pattern review/, ['(table-pattern review, B2)']],
+      ['Wat standhoudt', /Wat standhoudt/, ['rows under `Wat standhoudt` and']],
+      ['print_generated', /print_generated/, ['print_generated()', '    print_generated']],
+      ['a lesson number', /lesson #\d+/, ['(lesson #810)']],
     ];
     for (const rel of ['scripts/kit/templates/spec.md.tmpl', 'scripts/db-generate.sh', 'scripts/check-snapshot.sh']) {
       const text = readFileSync(path.join(target, rel), 'utf8');
-      for (const [, pattern, forms] of kitOnly) expectAbsent(text, pattern, { recognizes: forms });
+      for (const [name, pattern, forms] of kitOnly) {
+        expect(() => {
+          expectAbsent(text, pattern, { recognizes: forms });
+        }, `${rel}: ${name}`).not.toThrow();
+      }
     }
     expect(readFileSync(path.join(target, 'scripts/kit/templates/spec.md.tmpl'), 'utf8')).toContain(
       '"Path parameters and error order"',

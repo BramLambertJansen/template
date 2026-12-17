@@ -43,11 +43,11 @@ function replaceOnce(text, [part, by], file) {
   return text.replace(part, () => by);
 }
 
-/** The index of the only line that satisfies `test`; throws unless there is exactly one. @param {string[]} lines @param {(line: string) => boolean} test @param {string} what */
-function onlyLine(lines, test, what) {
+/** The index of the only line that satisfies `test`; throws unless there is exactly one. @param {string[]} lines @param {(line: string) => boolean} test @param {{ what: string, file: string }} where */
+function onlyLine(lines, test, { what, file }) {
   const found = lines.flatMap((line, index) => (test(line) ? [index] : []));
   if (found.length !== 1 || found[0] === undefined) {
-    throw new Error(`eslint.config.js: expected exactly one ${what}, found ${String(found.length)}`);
+    throw new Error(`${file}: expected exactly one ${what}, found ${String(found.length)}`);
   }
   return found[0];
 }
@@ -55,15 +55,23 @@ function onlyLine(lines, test, what) {
 /** @param {string} source the template eslint.config.js @returns {string} */
 export function deriveEslintOverlay(source) {
   const lines = source.split('\n');
-  const start = onlyLine(lines, (line) => line.includes('// KIT-ONLY (repo split, S2)'), 'KIT-ONLY start marker');
-  const end = onlyLine(lines, (line) => line.includes('// END KIT-ONLY (ac-sjabloon)'), 'KIT-ONLY end marker');
+  const start = onlyLine(lines, (line) => line.includes('// KIT-ONLY (repo split, S2)'), {
+    what: 'KIT-ONLY start marker',
+    file: 'eslint.config.js',
+  });
+  const end = onlyLine(lines, (line) => line.includes('// END KIT-ONLY (ac-sjabloon)'), {
+    what: 'KIT-ONLY end marker',
+    file: 'eslint.config.js',
+  });
   if (end <= start) throw new Error('eslint.config.js: the KIT-ONLY end marker comes before its start marker');
-  const entry = onlyLine(
-    lines,
-    (line) => line.includes("'ac-sjabloon',") && line.includes('KIT-ONLY'),
-    "'ac-sjabloon' ruleNames entry",
-  );
-  const constant = onlyLine(lines, (line) => line.startsWith('const TESTFUNCTIE ='), 'const TESTFUNCTIE line');
+  const entry = onlyLine(lines, (line) => line.includes("'ac-sjabloon',") && line.includes('KIT-ONLY'), {
+    what: "'ac-sjabloon' ruleNames entry",
+    file: 'eslint.config.js',
+  });
+  const constant = onlyLine(lines, (line) => line.startsWith('const TESTFUNCTIE ='), {
+    what: 'const TESTFUNCTIE line',
+    file: 'eslint.config.js',
+  });
   const kept = lines.filter((_, index) => index !== entry && index !== constant && (index < start || index > end));
   return ESLINT_HEADER + kept.join('\n');
 }
@@ -169,14 +177,19 @@ export function deriveDbGenerateOverlay(source) {
 export function deriveCheckSnapshotOverlay(source) {
   const file = 'scripts/check-snapshot.sh';
   const lines = source.split('\n');
-  const start = onlyLine(lines, (line) => line.startsWith('# Lessons #1079 and #1047'), 'dump comment start');
-  const end = onlyLine(lines, (line) => line === 'fail=0', 'fail=0 line');
+  const start = onlyLine(lines, (line) => line.startsWith('# Lessons #1079 and #1047'), {
+    what: 'dump comment start',
+    file,
+  });
+  const end = onlyLine(lines, (line) => line === 'fail=0', { what: 'fail=0 line', file });
+  if (end <= start) throw new Error(`${file}: the dump comment comes after the fail=0 line`);
   const text = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
   const cut = applyCuts(
     text,
     [
       [' (gate:slow, framework §6)', ' (gate:slow)'],
       [' (spec template-update, AC-7)', ''],
+      [' (lesson #810)', ''],
       [' (docs/nieuwe-app.md, \\"Een template-update binnenhalen\\")', ''],
       [' (docs/nieuwe-app.md, error table)', ''],
       [

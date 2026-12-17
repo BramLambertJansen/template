@@ -126,6 +126,14 @@ describe('starter overlays do not drift from the template', () => {
       expect(() => derive(source.replace(anchor, 'x'))).toThrow();
     });
 
+    test('check-snapshot: a dump comment after the fail=0 line is refused', () => {
+      const swapped = checkSnapshot
+        .replace('fail=0\n', '@@\n')
+        .replace('# Lessons #1079 and #1047', 'fail=0\n# Lessons #1079 and #1047');
+
+      expect(() => deriveCheckSnapshotOverlay(swapped)).toThrow(/scripts\/check-snapshot\.sh/);
+    });
+
     test('check-snapshot: a missing dump comment is refused', () => {
       expect(() => deriveCheckSnapshotOverlay(checkSnapshot.replace('# Lessons #1079 and #1047', '# x'))).toThrow(
         /dump comment start/,
