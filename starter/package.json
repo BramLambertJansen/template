@@ -30,6 +30,8 @@
     "typecheck": "tsc -b",
     "check:catalogus": "node scripts/kit/catalogus.mjs",
     "check:secdef": "node scripts/kit/check-secdef.mjs",
+    "check:migrations": "node scripts/kit/check-migrations.mjs",
+    "check:snapshot": "scripts/check-snapshot.sh",
     "test:unit": "vitest run --project unit --project web",
     "test:db": "scripts/runner.sh db",
     "test:e2e": "playwright test",

@@ -12,10 +12,9 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
-import { templateUrl } from './check-core.mjs';
 import { downRegel, statements, upDeel } from './check-secdef.mjs';
+import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
 export const DIR = 'db/migrations';
@@ -402,15 +401,7 @@ function wijzigingenSinds(root, commit) {
  */
 function isTemplate(root) {
   try {
-    /** @type {unknown} */
-    const ruw = nederlandseGates(JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8')));
-    const onderhoud = typeof ruw === 'object' && ruw !== null && 'onderhoud' in ruw ? ruw.onderhoud : undefined;
-    return (
-      typeof onderhoud === 'object' &&
-      onderhoud !== null &&
-      'repository' in onderhoud &&
-      typeof onderhoud.repository === 'string'
-    );
+    return isTemplateGates(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'), ['onderhoud', 'maintenance']);
   } catch {
     return true;
   }
