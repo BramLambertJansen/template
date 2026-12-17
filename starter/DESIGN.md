@@ -17,19 +17,28 @@ command word, `sh -c`) is refused. Fails closed: an internal error is exit 2, as
 | Refusal in the starter | Based on (`rails/hooks/lib/rolhek.mjs` unless noted) |
 |---|---|
 | Edit/Write of `.env`, `.env.*` (except `.env.example` read) and Bash that names them | `.claude/settings.json:6-9`, sandbox `denyRead` (`:162-166`); the hook adds the Bash path, which settings miss |
-| `--no-verify`, `commit -n`, `LEFTHOOK=…`, `core.hooksPath` (config or `-c`) | `gitForbidden` `:2270-2273`, `forbidden` `:1931-1932`, `setsHooksPath` `:2517` |
+| `--no-verify`, `commit -n`, `LEFTHOOK=…`, `core.hooksPath` (config or `-c`), any `GIT_CONFIG_*`/`GIT_DIR`-style env (also via `export`) | `gitForbidden` `:2270-2273`, `forbidden` `:1931-1932`, `:1938-1940` (`GIT_ENV`), `setsHooksPath` `:2517` |
+| Moving the trusted base: `git update-ref`/`config` on `refs/remotes/origin/*` or `remote.origin.*`; only `git fetch` may | `movesTrustedBase` `:2429`, `TRUSTED_CONFIG` `:2416`, `:2274-2275` (minimal subset) |
 | Push to `main`, force-push (`-f`, `--force*`, `+ref`), delete `main` | `pushesMain` `:2526`, `forcePushes` `:2543`, `deletesMain` `:2377` |
 | Edit of a generated file (`db/schema.snapshot.sql`, `src/api/db/schema.ts`, router tree) | `decideFile` `:509-511`; list hard-coded in the hook, not from `gates.json` |
-| Edit of a migration that exists on `origin/main` | `decideFile` `:513-517` (`git cat-file -e origin/main:<path>`) |
-| `gh pr merge`, auto-merge, `gh pr review`, labels via `gh` | `ghForbidden` `:2849-2866` (subset: merge, review, label) |
+| Edit of a migration that exists on `origin/main`; fails closed (every existing migration counts) when `origin/main` is unreadable | `decideFile` `:513-517` (`git cat-file -e origin/main:<path>`, `'zonder-origin'` at `:515`) |
+| `gh pr merge`, auto-merge, `gh pr review`, labels, the same via `gh api` (merge, reviews, labels), `gh alias set`, unknown `gh` groups | `ghForbidden` `:2841-2862` |
 | Setting `CI=` locally | `forbidden` `:1933-1934` |
 | `git alias` with `!` | `gitForbidden` `:2279-2280` |
 
-Stays in the kit: role split (main session vs subagent, reviewer read list `:1531-1900`), gate paths and owner paths
-(`padtabel.mjs`), spec status transitions (`:536-660`), existing-test protection (`:697-720`), trusted-base checks
-(`movesTrustedBase`), MCP write routes, network-form drift, glob-to-`gh` heuristics, `pnpm format` whole-repo ask,
+Stays in the kit: role split (main session vs subagent, reviewer read list from `REVIEWER_COMMANDS` `:1438`), gate
+paths and owner paths (`padtabel.mjs`), spec status transitions (`:536-660`), existing-test protection (`:697-720`),
+the full trusted-base logic beyond the subset above, MCP write routes, network-form drift, glob-to-`gh` heuristics, `pnpm format` whole-repo ask,
 `new:resource` role check, werkstraat and SubagentStop feedback. Rationale: they protect the factory's process, not an
 app's data; the owner merge and CI cover them in an app.
+
+Known gap, accepted: Bash writes (`sed -i`, `>`) to a migration or generated file are not parsed; CI catches them
+(`check:migrations`, `check:snapshot`). The hook is a first line; the GitHub ruleset (no push to `main`, required
+checks, owner review) is the real merge boundary (question 6).
+
+The starter ships `.claude/settings.json` with the hook registration, the `.env`/secret deny list and the sandbox
+block (`settings.json:5-29`, `:162-166`), and keeps `kooi.mjs` (on the manifest) for destructive experiments; the app
+`CLAUDE.md` keeps one line on that.
 
 Tests: one table-driven `guard.test.mjs` (~40 cases, allowed and refused), no corpus.
 
@@ -73,18 +82,26 @@ PR, owner merges · stop-and-ask triggers · where detail lives (skills, `docs/g
 
 - **pre-commit**: prettier, eslint on staged files, betterleaks (as `lefthook.yml:3-13`).
 - **commit-msg**: conventional commit (small inline regex instead of `scripts/kit/commit-msg.mjs`).
-- **pre-push**: `pnpm lint`, `pnpm typecheck`, `pnpm test` (unit); no scoping logic (`gate-push.mjs` stays in the kit).
-- **CI**: the pre-push set plus `depcruise` (layers), `check:migrations`, `check:secdef`, `test:db` (with
-  `check-policies`), `ui:check` (e2e + axe), `check:snapshot`, and the security suite `test/security`.
-- **Out**: `ratchet.mjs` and everything it imports apart from `pgTapVormViolations` and `dependencyViolations`
-  (check-docs, language, glossary, bilingual table, schaduw, ac-toets, old R-ids, rename map, suppression ledger).
-  Suppressions are already blocked by ESLint (`R-CODE-04` rules ship with the product rules).
+- **pre-push**: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`; no scoping logic (`gate-push.mjs` stays in the kit).
+- **CI**: the pre-push set plus a new small `check:house` script (replaces ratchet for the app: runs
+  `dependencyViolations` from `depcruise.mjs` for layers and `pgTapVormViolations` from `check-policies.mjs`),
+  `check:migrations`, `check:secdef`, `check:catalogus`, `test:db` (with `check-policies`), `ui:check` (e2e + axe),
+  `check:snapshot`, and the security suite `test/security`.
+- **Manifest (S4)**: `scripts/kit/depcruise.mjs`, `scripts/kit/check-migrations.mjs`, `scripts/kit/betterleaks.toml` and
+  `commit-msg.mjs` (or its inline replacement) must join `.kit/starter.json` before step 3.
+- **Out**: `ratchet.mjs` and everything else it imports (check-docs, language, glossary, bilingual table, schaduw,
+  ac-toets, old R-ids, rename map, suppression ledger). Suppressions are already blocked by the shipped ESLint product
+  rules; their messages lose R-ids in the starter.
 
 ## 6. Open questions for the owner
 
 1. Guard hook location: (a) `.claude/hooks/guard.mjs` in the app, versioned with it; (b) loaded from the kit repo per
    release tag.
-2. Edits to existing tests: (a) allowed, the reviewer checks; (b) the hook refuses them for the builder (needs roles).
+2. Edits to existing tests: (a) allowed, the reviewer checks; (b) the hook refuses them for the builder (breaks the
+   "no roles in the hook" principle above).
 3. Agent instructions: (a) `CLAUDE.md` only; (b) `AGENTS.md` plus a thin `CLAUDE.md`, as today.
 4. Skill language and names: (a) keep Dutch names (`migratie`, …); (b) rename to English (`migration`, `new-route`, …).
-5. Who merges in an app: (a) always the owner; (b) the main session for PRs without migrations or permissions.
+5. Who merges in an app: (a) always the owner; (b) the main session for PRs without migrations or permissions (needs
+   a small starter merge script; the hook then allows only that script).
+6. GitHub ruleset: (a) part of the starter setup (a documented `gh api` step in `app:init`); (b) left to the owner per
+   app.
