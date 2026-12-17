@@ -3845,6 +3845,31 @@
       "literal": "✗ (.+) (?:not reachable|niet bereikbaar)",
       "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "document"
+    },
+    {
+      "literal": "    refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);\n",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "'ac-sjabloon' ruleNames entry",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "'ac-sjabloon',",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "// END KIT-ONLY (ac-sjabloon)",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
     }
   ]
 }

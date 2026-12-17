@@ -1,0 +1,239 @@
+// node scripts/kit/starter-assemble.mjs <targetDir> [--force]: assembles the starter repo (repo split step 3,
+// docs/plans/backlog/starter-design.md). Copies every file of `.kit/starter.json` into the target (paths kept), then
+// overlays `starter/` last: `starter/github/**` -> `.github/**`, `starter/hooks/**` -> `.claude/hooks/**`, everything
+// else under `starter/` -> the same relative path at the root (a trailing `.overlay` is dropped). The manifest lists `files`, `rootFiles` and `trees`
+// (a directory copied whole, minus its `exclude` globs). Refuses a non-empty target without --force and a target
+// inside this repo. Nothing outside the manifest and `starter/` is copied. Built-ins only.
+import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const MANIFEST = '.kit/starter.json';
+const STARTER = 'starter';
+// Overlay prefixes under starter/: the first matching prefix is replaced by its target.
+const REMAP = /** @type {const} */ ([
+  ['github/', '.github/'],
+  ['hooks/', '.claude/hooks/'],
+]);
+
+export class AssembleError extends Error {}
+
+/** Where a file under `starter/` lands, relative to the target root. @param {string} rel path below starter/ */
+export function overlayTarget(rel) {
+  // `x.overlay` lands as `x`: a file that tools would otherwise pick up in place (eslint.config.js) keeps a neutral name.
+  if (rel.endsWith('.overlay')) return overlayTarget(rel.slice(0, -'.overlay'.length));
+  for (const [from, to] of REMAP) {
+    if (rel.startsWith(from)) return to + rel.slice(from.length);
+  }
+  return rel;
+}
+
+/** lstat that returns null when the path does not exist. @param {string} file */
+function lstatOrNull(file) {
+  try {
+    return lstatSync(file);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) return null;
+    throw error;
+  }
+}
+
+/**
+ * Refuses a symlink on any segment of `rel` below `root` (every segment that exists). Returns the lstat of the last
+ * segment, or null when the path does not exist.
+ * @param {string} root @param {string} rel
+ */
+function lstatNoSymlink(root, rel) {
+  let current = root;
+  let stat = null;
+  for (const segment of rel.split('/')) {
+    current = path.join(current, segment);
+    stat = lstatOrNull(current);
+    if (stat === null) return null;
+    if (stat.isSymbolicLink()) throw new AssembleError(`${path.relative(root, current)} is a symlink`);
+  }
+  return stat;
+}
+
+/** @param {string} rel a manifest path @param {string} repo */
+function checkManifestPath(rel, repo) {
+  const normal = path.posix.normalize(rel);
+  if (path.isAbsolute(rel) || normal.startsWith('..') || normal !== rel) {
+    throw new AssembleError(`manifest path "${rel}" is not a clean relative path inside the repo`);
+  }
+  if (!lstatNoSymlink(repo, rel)?.isFile()) throw new AssembleError(`manifest file "${rel}" does not exist`);
+}
+
+/** Glob to RegExp: `**` any depth, `*` within a segment, `?` one character. @param {string} glob */
+export function globToRegExp(glob) {
+  const body = glob
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '\uE001')
+    .replace(/\*\*/g, '\uE002')
+    .replace(/\*/g, '[^/]*')
+    .replace(/\?/g, '[^/]')
+    .replace(/\uE001/g, '(?:.*/)?')
+    .replace(/\uE002/g, '.*');
+  return new RegExp(`^${body}$`);
+}
+
+/** @param {unknown} list @param {string} name @returns {string[]} */
+function stringList(list, name) {
+  if (list === undefined) return [];
+  if (!Array.isArray(list) || list.some((f) => typeof f !== 'string')) {
+    throw new AssembleError(`${MANIFEST}: "${name}" must be a list of strings`);
+  }
+  return list;
+}
+
+/** The trees of the manifest: `{ path, exclude }`, checked. @param {unknown} trees @param {string} repo */
+function manifestTrees(trees, repo) {
+  if (trees === undefined) return [];
+  if (!Array.isArray(trees)) throw new AssembleError(`${MANIFEST}: "trees" must be a list`);
+  return trees.map((tree) => {
+    const dir = typeof tree?.path === 'string' ? tree.path : '';
+    const normal = path.posix.normalize(dir);
+    if (dir === '' || path.isAbsolute(dir) || normal.startsWith('..') || normal !== dir || dir.endsWith('/')) {
+      throw new AssembleError(`manifest tree "${dir}" is not a clean relative directory inside the repo`);
+    }
+    if (!lstatNoSymlink(repo, dir)?.isDirectory()) throw new AssembleError(`manifest tree "${dir}" does not exist`);
+    return { dir, exclude: stringList(tree.exclude, `trees[${dir}].exclude`).map(globToRegExp) };
+  });
+}
+
+/** Every file of the manifest: `files`, `rootFiles` and the trees, repo-relative, deduplicated and sorted. @param {string} repo @returns {string[]} */
+export function manifestFiles(repo) {
+  const parsed = JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8'));
+  const listed = [...stringList(parsed?.files, 'files'), ...stringList(parsed?.rootFiles, 'rootFiles')];
+  for (const rel of listed) checkManifestPath(rel, repo);
+  const found = new Set(listed);
+  for (const { dir, exclude } of manifestTrees(parsed?.trees, repo)) {
+    for (const rel of walk(path.join(repo, dir), path.join(repo))) {
+      if (!exclude.some((re) => re.test(rel))) found.add(rel);
+    }
+  }
+  return [...found].sort();
+}
+
+/** Regular files below `dir`, as paths relative to it, sorted; a symlink is refused. @param {string} dir @returns {string[]} */
+function walk(dir, base = dir) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) throw new AssembleError(`${path.relative(base, full)} is a symlink`);
+    if (entry.isDirectory() && entry.name === 'node_modules') continue;
+    if (entry.isDirectory()) found.push(...walk(full, base));
+    else found.push(path.relative(base, full).split(path.sep).join('/'));
+  }
+  return found.sort();
+}
+
+/**
+ * What goes where. `copy` are manifest files; `overlay` are starter/ files with their target path.
+ * @param {string} repo
+ * @returns {{ copy: string[], overlay: { from: string, to: string }[] }}
+ */
+export function plan(repo) {
+  const copy = manifestFiles(repo);
+  const root = path.join(repo, STARTER);
+  const files = lstatNoSymlink(repo, STARTER) === null ? [] : walk(root);
+  const overlay = files.map((rel) => ({ from: `${STARTER}/${rel}`, to: overlayTarget(rel) }));
+  return { copy, overlay };
+}
+
+/** The real path of `file`, or of its nearest existing parent plus the missing rest. @param {string} file */
+function realpathOfNearest(file) {
+  const missing = [];
+  let current = file;
+  while (lstatOrNull(current) === null) {
+    missing.unshift(path.basename(current));
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return path.join(realpathSync(current), ...missing);
+}
+
+/** True when `child` is `parent` or below it, compared by path segments (`..foo` is a sibling). @param {string} parent @param {string} child */
+function isInside(parent, child) {
+  const rel = path.relative(parent, child);
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
+}
+
+/** @param {string} target @param {string} repo @param {boolean} force */
+function checkTarget(target, repo, force) {
+  if (isInside(realpathSync(repo), realpathOfNearest(target))) {
+    throw new AssembleError(`target ${target} is inside the repo ${repo}`);
+  }
+  const stat = lstatOrNull(target);
+  if (stat === null) return;
+  if (stat.isSymbolicLink()) throw new AssembleError(`target ${target} is a symlink`);
+  if (!stat.isDirectory()) throw new AssembleError(`target ${target} is not a directory`);
+  if (readdirSync(target).length > 0 && !force) {
+    throw new AssembleError(`target ${target} is not empty (use --force to write into it)`);
+  }
+}
+
+/** Refuses a symlink at any existing path the assembly would write to (file or parent directory). @param {string} target @param {string[]} destinations */
+function checkDestinations(target, destinations) {
+  for (const rel of destinations) {
+    const stat = lstatNoSymlink(target, rel);
+    if (stat?.isDirectory()) throw new AssembleError(`${rel} exists in the target as a directory`);
+  }
+}
+
+/** @param {{ repo: string, target: string }} roots @param {string} from @param {string} to */
+function copyOne({ repo, target }, from, to) {
+  const dest = path.join(target, to);
+  mkdirSync(path.dirname(dest), { recursive: true });
+  copyFileSync(path.join(repo, from), dest);
+}
+
+/**
+ * Assembles the starter into `target`.
+ * @param {string} target
+ * @param {{ force?: boolean, repo?: string }} [options]
+ * @returns {{ copied: number, overridden: string[], overlaid: number, total: number }}
+ */
+export function assemble(target, options = {}) {
+  const repo = path.resolve(options.repo ?? REPO);
+  const dir = path.resolve(target);
+  const { copy, overlay } = plan(repo);
+  checkTarget(dir, repo, options.force === true);
+  checkDestinations(dir, [...copy, ...overlay.map(({ to }) => to)]);
+  mkdirSync(dir, { recursive: true });
+  const roots = { repo, target: dir };
+  for (const rel of copy) copyOne(roots, rel, rel);
+  const manifest = new Set(copy);
+  const overridden = overlay.filter(({ to }) => manifest.has(to)).map(({ to }) => to);
+  for (const { from, to } of overlay) copyOne(roots, from, to);
+  const total = new Set([...copy, ...overlay.map(({ to }) => to)]).size;
+  return { copied: copy.length, overridden, overlaid: overlay.length, total };
+}
+
+function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { force: { type: 'boolean' } } });
+  const [target] = positionals;
+  if (target === undefined || positionals.length > 1) {
+    console.error('usage: node scripts/kit/starter-assemble.mjs <targetDir> [--force]');
+    process.exit(2);
+  }
+  try {
+    const result = assemble(target, { force: values.force === true });
+    console.log(`starter assembled into ${path.resolve(target)}`);
+    console.log(`  ${String(result.copied)} manifest files copied`);
+    console.log(
+      `  ${String(result.overlaid)} starter/ files overlaid, ${String(result.overridden.length)} of them override a manifest file`,
+    );
+    for (const file of result.overridden) console.log(`    overridden: ${file}`);
+    console.log(`  ${String(result.total)} files in total`);
+  } catch (error) {
+    if (!(error instanceof AssembleError)) throw error;
+    console.error(`starter-assemble: ${error.message}`);
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

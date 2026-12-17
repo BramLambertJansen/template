@@ -13,7 +13,9 @@ writing; if a target already exists, nothing is written.
    routes, permissions and policies. Roles, fields, visibility and texts are open questions at the top, under an
    `OV-1 ⚠ open` line that blocks `approved` until the owner answers them.
 2. **Spec `approved`:** `pnpm new:resource <name> --roles user,admin` creates contract, migration, route with handlers
-   that return 501, queries, list page, route file and menu item, and registers the permissions `<name>:read` and
+   that return 501, queries, list page, route file and menu item (`src/shared/contracts/<name>.ts`,
+   `db/migrations/<timestamp>_<name>.sql`, `src/api/routes/<name>.ts`, `src/web/features/<name>/queries.ts`,
+   `src/web/features/<name>/<name>-page.tsx`, `src/web/routes/_app/<name>.tsx`), and registers the permissions `<name>:read` and
    `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
    `src/web/routes.test.tsx`) and to the security declaration (`test/security/resources.ts`, `test/security/fixtures.ts`).
    Apply those with a reason in the PR.

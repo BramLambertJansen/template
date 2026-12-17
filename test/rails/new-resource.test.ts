@@ -279,7 +279,10 @@ test('the route tree without Vite equals the committed one (same options as vite
 });
 
 test('docs/gouden-pad.md names every file of the file plan (OV-3b)', () => {
-  const pad = readFileSync('docs/gouden-pad.md', 'utf8');
+  // The starter's golden path writes the placeholders in English (`<name>`, `<timestamp>`); the plan uses the Dutch ones.
+  const pad = readFileSync('docs/gouden-pad.md', 'utf8')
+    .replaceAll('<name>', '<naam>')
+    .replaceAll('<timestamp>', '<tijdstempel>');
   const plan = bestandsplan(namen('<naam>'), '<tijdstempel>');
 
   expect(pad).toContain('pnpm new:resource');

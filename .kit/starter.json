@@ -1,21 +1,16 @@
 {
-  "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file reaches factory code. Add a file here when a decoupling PR frees it.",
+  "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file reaches factory code. Add a file here when a decoupling PR frees it. `trees` are directories copied whole minus their `exclude` globs, `rootFiles` are single files at the root; both are scanned like `files`.",
   "files": [
+    "docs/operations/privacyregister.md",
     "eslint.config.js",
     "playwright.config.ts",
-    "vite.config.ts",
-    "vitest.config.ts",
     "rails/eslint/klassen-kit.mjs",
     "scripts/admin-create.mjs",
-    "scripts/dev.mjs",
-    "scripts/integration-switch.mjs",
-    "scripts/poorten.mjs",
-    "scripts/runner.sh",
     "scripts/db-generate.sh",
     "scripts/db-introspect.mjs",
     "scripts/db/schema-source.mjs",
-    "scripts/seed.mjs",
-    "scripts/tokens.mjs",
+    "scripts/dev.mjs",
+    "scripts/integration-switch.mjs",
     "scripts/kit/betterleaks.toml",
     "scripts/kit/catalogus-graph.ts",
     "scripts/kit/catalogus-index.ts",
@@ -35,10 +30,14 @@
     "scripts/kit/templates/route.ts.tmpl",
     "scripts/kit/templates/spec.md.tmpl",
     "scripts/kit/templates/web-route.tsx.tmpl",
+    "scripts/poorten.mjs",
+    "scripts/runner.sh",
+    "scripts/seed.mjs",
+    "scripts/tokens.mjs",
     "test/auth/roles.int.test.ts",
     "test/datapad/policies.int.test.ts",
     "test/integrations/script.int.test.ts",
-    "test/rails/new-resource.test.ts",
+    "test/rails/eslint-klassen-kit.test.ts",
     "test/rails/new-resource-anker.test.ts",
     "test/rails/new-resource-contract-limit.test.ts",
     "test/rails/new-resource-id.test.ts",
@@ -46,7 +45,7 @@
     "test/rails/new-resource-lijstvorm.test.ts",
     "test/rails/new-resource-oracle.test.ts",
     "test/rails/new-resource-security.test.ts",
-    "test/rails/eslint-klassen-kit.test.ts",
+    "test/rails/new-resource.test.ts",
     "test/scripts/commit-msg.test.ts",
     "test/scripts/main-achterstand.test.ts",
     "test/security/fixtures.ts",
@@ -54,7 +53,101 @@
     "test/setup/skip-reporter.ts",
     "test/setup/tmp-root.ts",
     "test/setup/vermogen.ts",
-    "test/support/env-pairs.ts"
+    "test/support/env-pairs.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "rootFiles": [
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "mise.toml",
+    "tsconfig.base.json",
+    "tsconfig.json",
+    "tsconfig.node.json",
+    "tsconfig.web.json",
+    "compose.yaml",
+    "Dockerfile",
+    ".dockerignore",
+    ".gitignore",
+    ".gitattributes",
+    ".editorconfig",
+    ".prettierrc.json",
+    ".prettierignore",
+    ".env.example",
+    "osv-scanner.toml",
+    "eslint-suppressions.json",
+    "playwright.smoke.config.ts",
+    "renovate.json"
+  ],
+  "trees": [
+    {
+      "path": "src",
+      "exclude": []
+    },
+    {
+      "path": "db",
+      "exclude": []
+    },
+    {
+      "path": "deploy",
+      "exclude": []
+    },
+    {
+      "path": "designs",
+      "exclude": []
+    },
+    {
+      "path": "e2e",
+      "exclude": ["e2e/ontwerp-meten.spec.ts"]
+    },
+    {
+      "path": "test/api",
+      "exclude": []
+    },
+    {
+      "path": "test/audit",
+      "exclude": []
+    },
+    {
+      "path": "test/auth",
+      "exclude": []
+    },
+    {
+      "path": "test/datapad",
+      "exclude": []
+    },
+    {
+      "path": "test/integrations",
+      "exclude": []
+    },
+    {
+      "path": "test/isolatie",
+      "exclude": []
+    },
+    {
+      "path": "test/jobs",
+      "exclude": []
+    },
+    {
+      "path": "test/outbound",
+      "exclude": []
+    },
+    {
+      "path": "test/security",
+      "exclude": ["test/security/actorsoorten.test.ts"]
+    },
+    {
+      "path": "test/setup",
+      "exclude": []
+    },
+    {
+      "path": "test/support",
+      "exclude": []
+    },
+    {
+      "path": "test/ui",
+      "exclude": []
+    }
   ],
   "exceptions": [
     {

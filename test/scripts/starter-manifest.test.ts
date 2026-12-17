@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { manifestFiles, overlayTarget } from '../../scripts/kit/starter-assemble.mjs';
 
 // Repo split, decision S4 (docs/plans/backlog/split-inventory.md): `.kit/starter.json` lists the files that go to the
 // starter while they still live in this repo. This test fails when a listed file reaches factory code: a repo file under
@@ -15,14 +16,16 @@ const FABRIEK = [/^rails\//, /^scripts\/kit\//, /^\.claude\//, /^\.kit\//, /^tes
 const S4 = ['scripts/kit/check-policies.mjs', 'scripts/kit/check-secdef.mjs', 'scripts/kit/kooi.mjs'];
 
 type Uitzondering = { file: string; import: string; reason: string };
-type Manifest = { files: string[]; exceptions: Uitzondering[] };
+// `alle` is every file of the manifest: `files`, `rootFiles` and the expanded `trees` (absent in the check's own fixtures).
+type Manifest = { files: string[]; exceptions: Uitzondering[]; alle?: string[] };
 type Lezer = (file: string) => string | null;
 
 function leesManifest(): Manifest {
-  return unsafeCast<Manifest>(
+  const manifest = unsafeCast<Manifest>(
     JSON.parse(readFileSync(path.join(REPO, MANIFEST), 'utf8')),
     '.kit/starter.json has files and exceptions',
   );
+  return { ...manifest, alle: manifestFiles(REPO) };
 }
 
 // One read, no exists check first: a missing file or a directory (ENOENT, EISDIR) reads as null.
@@ -50,7 +53,11 @@ function doelen(file: string, bron: string): string[] {
 
 // The manifest itself goes to the starter with the files it lists, so reading it is no factory import.
 function isFabriek(doel: string, manifest: Manifest): boolean {
-  return doel !== MANIFEST && FABRIEK.some((patroon) => patroon.test(doel)) && !manifest.files.includes(doel);
+  return (
+    doel !== MANIFEST &&
+    FABRIEK.some((patroon) => patroon.test(doel)) &&
+    !(manifest.alle ?? manifest.files).includes(doel)
+  );
 }
 
 /**
@@ -98,6 +105,43 @@ describe('starter manifest (repo split, S4)', () => {
 
   test.each(leesManifest().files)('%s reaches no factory code', (file) => {
     expect(fabrieksImports(file, manifest)).toStrictEqual([]);
+  });
+
+  test('the files of trees and rootFiles are all scanned for factory code', () => {
+    const alle = manifest.alle ?? [];
+    expect(alle.length).toBeGreaterThan(manifest.files.length);
+    for (const file of manifest.files) expect(alle, file).toContain(file);
+    const gevonden = alle
+      .filter((file) => /\.(ts|tsx|mjs|js|cjs|mts)$/.test(file))
+      .flatMap((file) => fabrieksImports(file, manifest));
+    expect(gevonden).toStrictEqual([]);
+  });
+});
+
+// The code files of starter/ by the path they get in the assembled starter (`x.overlay` lands as `x`), with their source.
+function starterCode(): Map<string, string> {
+  const root = path.join(REPO, 'starter');
+  const map = new Map<string, string>();
+  for (const rel of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+    const posix = rel.split(path.sep).join('/');
+    if (/\.(ts|tsx|mjs|js|cjs|mts)(\.overlay)?$/.test(posix)) map.set(overlayTarget(posix), `starter/${posix}`);
+  }
+  return map;
+}
+
+describe('starter overlays reach no factory code', () => {
+  const manifest = leesManifest();
+  const code = starterCode();
+  const metOverlays: Manifest = { ...manifest, alle: [...(manifest.alle ?? []), ...code.keys()] };
+  // Relative imports of an overlay resolve from the path it gets in the assembled starter.
+  const lezer: Lezer = (file) => lees(code.get(file) ?? file);
+
+  test('the overlay code files are found', () => {
+    expect([...code.keys()]).toStrictEqual(expect.arrayContaining(['eslint.config.js', 'scripts/kit/kooi.mjs']));
+  });
+
+  test.each([...code.keys()])('%s', (file) => {
+    expect(fabrieksImports(file, metOverlays, lezer)).toStrictEqual([]);
   });
 });
 

@@ -1,0 +1,110 @@
+# The app's CI: the required checks of .github/ruleset.json, one job per check; the job name is the check name. Derived from the
+# template's ci.yml, keeping only what ships in the starter. check:house, check:migrations, check:snapshot and test:security
+# join here (and in ruleset.json) when their scripts ship. Actions on full SHA; Renovate updates them.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: read-all
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The fast checks, no database: a matrix whose job name is the check name.
+  fast:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, typecheck, test:unit, check:secdef, check:catalogus]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: node pnpm
+      # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
+      # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache.
+      - id: pnpm-store
+        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.pad }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm "$SCRIPT"
+        env:
+          SCRIPT: ${{ matrix.check }}
+
+  # pgTAP and integration tests (test:db) and e2e with axe (ui:check) against a fresh compose stack in the runner
+  # (scripts/runner.sh), so the RLS invariants are a hard boundary in CI, not only locally. Each has its own stack.
+  slow:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [test:db, ui:check]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: node pnpm
+      - id: pnpm-store
+        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.pad }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm "$SCRIPT"
+        env:
+          SCRIPT: ${{ matrix.check }}
+      # Playwright traces and screenshots on a red e2e; the runner writes them to .runner-output.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runner-output-${{ strategy.job-index }}
+          path: .runner-output/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Betterleaks: what lefthook blocks locally can still come in via --no-verify or another machine.
+  # On a PR the commits of that PR, otherwise the history of HEAD. Always with scripts/kit/betterleaks.toml; inline allows do not count.
+  secrets:
+    name: secrets
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: betterleaks
+      - run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            betterleaks git -c scripts/kit/betterleaks.toml --log-opts "origin/main..HEAD" --redact --no-banner --ignore-gitleaks-allow
+          else
+            betterleaks git -c scripts/kit/betterleaks.toml --log-opts "HEAD" --redact --no-banner --ignore-gitleaks-allow
+          fi
+        env:
+          EVENT: ${{ github.event_name }}
