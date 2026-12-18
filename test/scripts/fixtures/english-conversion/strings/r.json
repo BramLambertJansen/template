@@ -3419,6 +3419,12 @@
     },
     {
       "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "<<< snapshot-van-ci eind ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
       "text": "<<< snapshot-van-ci eind db/schema.snapshot.sql\\n",
       "class": "other-track",
       "owner": "phase-8"
@@ -3438,6 +3444,12 @@
     {
       "file": "test/scripts/snapshot-cloudroute.test.ts",
       "text": ">>> snapshot-van-ci",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": ">>> snapshot-van-ci begin ",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3474,6 +3486,12 @@
     {
       "file": "test/scripts/snapshot-cloudroute.test.ts",
       "text": "snapshot-van-ci",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "snapshot-van-ci b64 ",
       "class": "other-track",
       "owner": "phase-8"
     },

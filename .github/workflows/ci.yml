@@ -67,6 +67,9 @@ jobs:
       # (ADR 0070 point 3, meting-stuurt/AC-3). No extra rights.
       - if: always() && matrix.deel == 'checks'
         run: pnpm leespad
+      # Metrics, never red: the factory budget against .kit/budget.json (report only until decision D1).
+      - if: always() && matrix.deel == 'checks'
+        run: pnpm check:budget
 
   # The mandatory check gate:fast: green only when every shard succeeded (like gate:slow).
   gate-fast:

@@ -77,6 +77,12 @@ the top tool calls of the main session (`scripts/kit/meting-tokens.mjs`). It rea
 in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.
 The default directory follows the worktree root; for sessions started elsewhere pass the directory.
 
+`pnpm check:budget [--json] [--write]` compares the factory with `.kit/budget.json`: factory size, counts and agent model and
+effort, with product size shown for information only (`scripts/kit/budget.mjs`). Reading budgets are not recorded there:
+`pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). Report only (`BLOCKING` in `scripts/kit/budget.mjs`, exit 0 even on an
+error) until decision D1; values only go down, so raising one is an owner decision. It writes to the job summary like leespad,
+in a non-blocking step of `.github/workflows/ci.yml`.
+
 Checks in shadow (R-PRIN-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` gives per rule of
 `.kit/schaduw.json` the hits (metrics records `Schaduw`, `schaduwRegel` in `rails/hooks/lib/meting.mjs`), keys, sessions and
 the end date (`scripts/kit/meting-schaduw.mjs`); the other counts ignore those records. `pnpm ratchet` reports hits of
@@ -406,11 +412,13 @@ the role gate refuses. `pnpm db:generate` then reports this route (`scripts/db-g
 1. Commit the migration (with its pgTAP tests) and push with `git push origin HEAD`.
 2. Wait with `pnpm pr:verify <nr> --watch` until `gate:slow (check:snapshot)` is red. On a difference,
    `scripts/check-snapshot.sh` in CI prints both files in full between `>>> snapshot-van-ci begin <pad> sha256=…` and
-   `<<< snapshot-van-ci eind <pad>`. The mismatch message follows both blocks on stdout in CI so GitHub cannot
-   interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:40`).
+   `<<< snapshot-van-ci eind <pad>`, as numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`): the Actions log
+   interleaves stdout and stderr per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), and the reader keeps only
+   the prefixed lines. The mismatch message follows both blocks on stdout in CI so GitHub cannot
+   interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:48`).
 3. Run `pnpm db:generate --van-pr <nr>` as a separate command (outside the sandbox, like `pr:verify`). The script
    (`scripts/kit/snapshot-van-ci.mjs`) demands that the PR head is your `HEAD` and that `db/migrations` is clean. It reads the job log
-   via `gh api`, strips the timestamps and checks the sha256. Then it writes only those two paths.
+   via `gh api`, strips the timestamps, decodes the base64 lines and checks the sha256. Then it writes only those two paths.
 4. Commit and push them. The green `check:snapshot` in the next round is the evidence.
 
 For a PR, CI builds the merge of your branch with `main`, so the printed files belong to that merge. If `main` has
