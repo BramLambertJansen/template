@@ -233,6 +233,30 @@ mechanical. English is applied to what remains, in this step or right after.
 Not now: codebase-memory-mcp (lower answer quality in one study, background daemon), rtk (no measured gain on the
 bill). Ponytail's −45% tokens is self-reported; an independent run found about −10% cost.
 
+### 5.1 Ponytail pilot (measure before widening)
+
+Hypothesis: Ponytail's "shortest and easiest route" cuts the amount of code and tokens per task. Today the plan uses
+it only selectively (`/ponytail-review`, `/ponytail-debt`, `/ponytail-audit`, the ladder in `build`; always-on modes
+are in "Not", section 6.2). The pilot decides whether that changes.
+
+- **Setup:** 3 to 5 representative template tasks (for example a small route, a screen, a migration with tests,
+  a limited fix). Each runs twice from the same `origin/main` commit, in separate worktrees: baseline, and with
+  Ponytail on (lite first, then full if lite shows an effect). Install session-only, pinned, telemetry off, no change
+  to the shipped tree.
+- **Measure per run:** total tokens from `/usage` (cache reads included, per lever 4; tokens only, no dollars),
+  diff size in lines (production code and tests apart), whether `pnpm` checks pass first time, number of review
+  findings by the `reviewer`, number of correction rounds.
+- **Also:** `/ponytail-audit` on one folder (the factory folder, step 3), compared against what a manual cleanup list
+  would flag.
+- **Decision rule (proposal, the owner sets the numbers before the first run):** adopt a mode for the factory route
+  only if tokens or diff size drop clearly and checks, review findings and rules (R-CODE, R-LAYER) do not get worse.
+  A saving that costs more review findings or weakens a gate is a no.
+- **Risk to watch:** "shortest route" must not bypass the golden path (`defineRoute`, `<Form>`, kit components) or
+  skip tests; any such run counts as a fail for that mode.
+- **Outcome:** a short result note in this plan, then one of: stay selective (today), switch a mode on for the factory
+  route, or drop it. No always-on mode in the shipped tree without an owner decision (R-PRIN-08).
+- **Where it fits:** before step 3 (cleanup), so the audit result can rank it; independent of the repo split.
+
 ## 6. External repos and skill route
 
 ### 6.1 The rule (O9, O22, O23)
