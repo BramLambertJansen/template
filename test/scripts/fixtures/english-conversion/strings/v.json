@@ -710,7 +710,7 @@
     },
     {
       "file": "scripts/check-snapshot.sh",
-      "text": "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm db:generate --van-pr <nr>).",
+      "text": "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>).",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -884,7 +884,7 @@
     },
     {
       "file": "scripts/db-generate.sh",
-      "text": "✗ db:generate: docker is not reachable here (the runner needs it). In a cloud session: commit and push the\" \\\n    \"migration, wait for the red gate:slow (check:snapshot) and then run pnpm db:generate --van-pr <nr>\" \\\n    \"(docs/operations/agent-doorloop.md, \\\"Migratie in de cloud\\\").",
+      "text": "✗ db:generate: docker is not reachable here (the runner needs it). In a cloud session: commit and push the\" \\\n    \"migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)\" \\\n    \"(docs/operations/agent-doorloop.md, \\\"Migratie in de cloud\\\").",
       "class": "other-track",
       "owner": "phase-8"
     },

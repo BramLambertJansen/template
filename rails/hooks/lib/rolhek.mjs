@@ -187,6 +187,9 @@ const KIT_SCRIPTS = [
   kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)', vorm: 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)' }),
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
   kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
+  // Cloud route for the generated schema files: reads the CI job log and writes only the two generated files after a sha256
+  // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
+  kitScript({ naam: 'snapshot', bron: 'ADR 0102', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0102)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
 ];
 
 /**
@@ -3051,7 +3054,7 @@ const MCP_SCHRIJVEN_REDEN = 'Push with `git push origin HEAD` as a separate comm
 const NETWERK_SANDBOX =
   'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
 // These prefixes have their own rule (`decideKitScript`).
-const NETWERK_EIGEN_REGEL = new Set(['pnpm pr:merge', 'pnpm pr:resolve', 'pnpm pr:log']);
+const NETWERK_EIGEN_REGEL = new Set(['pnpm pr:merge', 'pnpm pr:resolve', 'pnpm pr:log', 'pnpm pr:snapshot']);
 const GH_DELETE_VORM = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
 // Substitution, process substitution or heredoc/herestring: then the command matches no pattern.
 const NETWERK_ONZEKER = /\$\(|`|<\(|>\(|<</;

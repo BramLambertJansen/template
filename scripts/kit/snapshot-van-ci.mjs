@@ -28,11 +28,10 @@ const LOG_ZIEN = 'read the cause in the job log (main session: pnpm pr:log <nr>)
 /** @typedef {import('./pr-log.mjs').Api} Api */
 /** @typedef {Record<string, string>} Bestanden */
 
-/** The PR number, or an error with the usage line. @param {readonly string[]} args */
-export function argumenten(args) {
+/** The PR number, or an error with the usage line. @param {readonly string[]} args @param {string} [gebruik] */
+export function argumenten(args, gebruik = 'pnpm db:generate --van-pr <nummer>') {
   const [nummer] = args;
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? ''))
-    throw new Error('Usage: pnpm db:generate --van-pr <nummer>');
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? '')) throw new Error(`Usage: ${gebruik}`);
   return Number(nummer);
 }
 
@@ -169,9 +168,9 @@ function ghExec(endpoint) {
   });
 }
 
-function main() {
+/** Fetches both files for the PR from CI and writes them in the working directory (shared by db:generate --van-pr and pr:snapshot). @param {number} nummer */
+export function haalEnSchrijf(nummer) {
   const root = process.cwd();
-  const nummer = argumenten(process.argv.slice(2));
   const repository = repositoryName(gitText(root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim();
   if (repository === null || head === undefined)
@@ -187,7 +186,7 @@ function main() {
 
 if (import.meta.main)
   try {
-    main();
+    haalEnSchrijf(argumenten(process.argv.slice(2)));
   } catch (error) {
     console.error(`✗ db:generate --van-pr: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

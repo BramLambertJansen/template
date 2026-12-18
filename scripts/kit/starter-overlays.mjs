@@ -165,7 +165,7 @@ export function deriveDbGenerateOverlay(source) {
       ],
       [
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
-          '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm db:generate --van-pr <nr>" \\\n' +
+          '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)" \\\n' +
           '    "(docs/operations/agent-doorloop.md, \\"Migratie in de cloud\\")." >&2',
         '(the runner needs it). Start docker and run pnpm db:generate again." >&2',
       ],
@@ -202,7 +202,7 @@ export function deriveCheckSnapshotOverlay(source) {
           '  fi\n',
         '',
       ],
-      [' (without docker, in a cloud session: pnpm db:generate --van-pr <nr>)', ''],
+      [' (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>)', ''],
     ],
     file,
   );
