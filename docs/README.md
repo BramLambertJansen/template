@@ -7,6 +7,8 @@ This template is meant for building web apps with coding agents. The documentati
 | You want to… | Read |
 |---|---|
 | Understand what the template contains | [README](../README.md) |
+| Know the parts, the routes and the terms we use | [How it works](how-it-works.md) |
+| Follow the framework refactor | [Refactor plan](plans/backlog/framework-refactor.md), the only living plan |
 | Start the local environment | [Running locally](../README.md#running-locally) |
 | Set up or repair a cloud environment for Claude Code | [Cloud environment](ENVIRONMENT.md) |
 | Have a new app created | [Start instruction for coding agents](../START-NIEUWE-APP.md) → [setup playbook](nieuwe-app.md); the start instruction describes the order, the playbook the execution |

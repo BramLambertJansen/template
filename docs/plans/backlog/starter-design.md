@@ -1,6 +1,11 @@
 # Starter ecosystem: design
 
-**17 December 2026 · Design only, nothing is built.** Step 2 of `docs/plans/backlog/split-inventory.md` §4, decision S1:
+> **Built; reference (18 December 2026).** The starter described here is built and frozen until decision D1 lands
+> (D15). Sizes below may be out of date: count with `git grep -c -e '' -- starter/hooks/guard.mjs`. Open proposals in
+> `docs/plans/backlog/framework-refactor.md` §3: P2 changes decision 11, P4 reopens decision 10, P3 adds a floor check
+> next to decision 2.
+
+**17 December 2026 · Written as a design before the build.** Step 2 of `docs/plans/backlog/split-inventory.md` §4, decision S1:
 the starter gets a new lean ecosystem; the role gate, werkstraat and ratchet stay in the kit. Token levers from
 `docs/plans/backlog/framework-refactor-review.md` §5 (cheap builders, about 2 KB always-loaded text, detail in skills)
 set the budgets below. The `starter/` paths below are planned; the folder is created at step 3.

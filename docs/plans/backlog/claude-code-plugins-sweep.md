@@ -1,5 +1,8 @@
 # Claude Code plugins: sweep of trusted options
 
+> **Frozen record (18 December 2026).** Evidence only; do not act on this file. The plan and its decisions are in
+> `docs/plans/backlog/framework-refactor.md`.
+
 **16 December 2026.** Research only. Part A reports what is out there, without reference to our plan. Part B compares
 it with the decisions in `framework-refactor-review.md`.
 

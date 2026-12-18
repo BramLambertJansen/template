@@ -1,10 +1,10 @@
 # Token baseline
 
-Refactor rollout step 3 (`docs/plans/backlog/framework-refactor.md` §6, §9 R1/R21, §10). This page holds the fixed
-baseline task, how it is measured, and today's numbers. The budget check (its own PR) and the canary (D5, a mini-app in a clean
-copy) are separate parts of step 3. It sets no targets: D3 is decided after R1.
+The proof of the framework refactor (`docs/plans/backlog/framework-refactor.md`, stage E). This page holds the fixed
+baseline task, how it is measured, and today's numbers. The canary (D5, proposed form P5: this brief in a freshly
+assembled starter) is separate. Targets are proposed in the plan's §5 and decided as D3.
 
-## What can be measured where (R21)
+## What can be measured where
 
 - **A cloud session can measure itself.** Claude Code writes the transcript of the running session, and of each
   subagent with its role, under `~/.claude/projects/<start directory, non-alphanumerics as "-">/` in the container.
@@ -101,7 +101,7 @@ accepted task. The spec, migration and pgTAP test were pushed. The rest of the b
 
 Total 34.9M tokens, of which 96 % are cache reads. The main session uses 57 %. Rounds: 2 spec reviews, 0 code reviews. CI
 runs: 2, both red. Owner questions: 0 asked by design, 3 that the run would have asked. There were also 2 permission
-prompts (`pnpm db:generate`, `pnpm pr:log`) that stopped the unattended run for hours (plan C13 and R16). Run 1 got the brief before the `meting:tokens` directory fix. After the brief the run
+prompts (`pnpm db:generate`, `pnpm pr:log`) that stopped the unattended run for hours (plan goal 5, vision V10). Run 1 got the brief before the `meting:tokens` directory fix. After the brief the run
 also tried to land the PR, and had to be stopped.
 
 Defects in the route that this run found, to fix before the next run:
@@ -147,7 +147,7 @@ How far these numbers represent the route: only as proof that it can end green, 
   large context. That inflates its cache reads, and with them the total.
 - Run 1's dead ends (the blocked schema route, the build set aside, the restore) are included.
 - The owner approved two prompts in run 1 and the lead session stepped in twice (stop the landing, continue after the fix),
-  so the run was not unattended (plan C13).
+  so the run was not unattended (plan goal 5).
 - Green CI and five code reviews say the feature works; nobody outside the run judged its quality. The review left seven
   non-blocking findings, one a workaround in a feature screen for a focus bug in the core dialog.
 
@@ -202,6 +202,6 @@ an extra argument (the role gate).
 Defects found by this run, for the cleanup round:
 
 6. The `ask` rules for `pnpm new:resource`, `pnpm pr:snapshot` and `pnpm pr:log` stop an unattended run (plan
-   Appendix B, item 13, which names `new:resource` and `pr:log`).
+   stage B1).
 7. In the shallow cloud clone the pre-push gate is red on `blame-ignore-revs`; `git fetch --unshallow origin main` fixed it.
 8. A session cannot report its own permission prompts, so a measured run needs the lead session to read them from its events.

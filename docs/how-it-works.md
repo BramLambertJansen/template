@@ -1,0 +1,117 @@
+# How it works
+
+**Status: living.** This page names the parts of the template, how one piece of work runs, and the terms we use for
+them, so that the owner and every agent mean the same thing. It describes what is on `main` today. A term that is decided
+but not built yet says so in the table. Change this page in the same PR as the change it describes. Decisions behind the
+terms are in `docs/plans/backlog/framework-refactor.md` §3; the binding rules are in `docs/framework.md`. Dutch words
+from the history are translated in `docs/glossary.md`.
+
+## The parts
+
+| Part | What it is | Where |
+|---|---|---|
+| **Template** | This repository: the product, the agent setup and the factory together. After the split it is called the **kit** | the whole repo |
+| **Product** | The code an app runs and the checks that protect it | `src/`, `db/`, `e2e/`, `deploy/`, `designs/`, product tests |
+| **Core** | The part of the product the template owns. An app extends it and never edits it | `src/core/` |
+| **App code** | The part of the product an app owns | `src/api/`, `src/web/`, `src/shared/` |
+| **Agent setup** | What makes agents build the right way: instructions, agents, skills, rules, hooks, settings | `AGENTS.md`, `CLAUDE.md`, `.claude/` |
+| **Factory** | What exists only to maintain the template itself | most of `scripts/kit/`, `rails/`, `docs/template/`, `test/hooks/`, `test/rails/`, `test/docs/` |
+| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Frozen until decision D1 lands | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
+| **App** | A repository made from the starter. None exists yet | — |
+
+## Who does what
+
+| Who | Does | Model |
+|---|---|---|
+| **Owner** | Decides what is built, approves the plain-language part, lands PRs on owner paths | — |
+| **Consultant** | Talks with the owner, asks every decision up front, picks the route, directs the subagents, ships. In Claude Code terms it is the *main session* | the session's model |
+| **Architect** | Writes specs and ADRs when asked | Opus, high |
+| **Developer** | Builds against the spec and the tests | Sonnet, medium |
+| **Tester** | Writes failing tests before the build, only in test paths, only on risk work | Sonnet, medium |
+| **Reviewer** | Reviews spec or diff with a clean context; reads only | Opus, high |
+| **Docs** | Larger docs restructuring, on request | Sonnet, low |
+
+The agent files are in `.claude/agents/`. No agent reviews its own work.
+
+## How one piece of work runs
+
+1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself.
+2. **Route.** The consultant picks the route and says why.
+3. **Spec.** Full work gets a spec (`docs/specs/_template.md`) with acceptance criteria; the reviewer reviews it before
+   the build.
+4. **Tests first.** On risk work the tester writes them; otherwise the developer does.
+5. **Build.** The developer builds until the tests pass.
+6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs` and hands the result to a fresh reviewer.
+7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
+8. **Merge.** A PR with an owner path, or one that changes the status line of a spec, goes to the owner. Any other PR
+   the consultant merges with `pnpm pr:merge <nr>`.
+9. **Learn.** A generic problem becomes a lesson issue.
+
+## Routes
+
+The routes decide which steps run. **Today** the binding rules are `docs/framework.md` §8 (R-WORK-03 to R-WORK-05):
+
+| Today | When | What happens |
+|---|---|---|
+| **light** | A limited fix or small adjustment within existing behavior | The developer writes a failing test when behavior changes, fixes it, a fresh reviewer reviews |
+| **full** | A new feature, page, interaction, route, permission, migration, and anything beyond the light limit | Spec and spec review, tests first, developer, fresh review |
+| **risk work** (part of full) | Auth and permissions, data isolation, money, concurrency, migrations on existing rows, dependencies, integrations, security | As full, plus a separate tester before the developer |
+| **critical work** (any route) | A path the path table marks for a decision, every ADR, a changed migration | The owner lands the PR |
+
+**Decided, not built** (D16, stage F of the refactor plan): the routes become **lite**, **full** and **ultra**, for app
+and factory work alike. lite replaces light, and the consultant builds instead of the developer. ultra covers at least
+today's risk work and critical work (proposal P14): a separate tester, the challenge questions, review on the strongest
+model, and the owner lands every ultra PR. Until the rename PR lands, the table above applies.
+
+## Safeguards, hardest first
+
+| Safeguard | Role | Where |
+|---|---|---|
+| **GitHub ruleset** and **owner merge** | The boundary: no push to `main`, required checks, the owner lands owner paths | GitHub settings |
+| **CI** | Runs every required check on the PR | `.github/workflows/` |
+| **Sandbox** | Limits what a Bash command can read, write and reach | `.claude/settings.json` |
+| **Git hooks** | Format, lint and secret scan on commit; conventional commit message; `pnpm gate:push` on push | `lefthook.yml` |
+| **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/rolhek.mjs` (loaded by `.claude/hooks/rolhek.mjs`) |
+| **Guard** | The starter's in-session safety net, smaller than the role gate | `starter/hooks/guard.mjs` |
+| **Floor** | The outcomes that never weaken, each proven by named tests. Not built yet: decision D1 adds the list | `.kit/floor.json` (not yet built) |
+
+## Learning and measuring
+
+| Term | Meaning |
+|---|---|
+| **Lesson** | A GitHub issue with label `leerpunt`: what went wrong, a generic reproduction, the proposed place to fix it |
+| **Retro** | The end of every run: what cost the most, what was missing at the start, what would have prevented it. Step 8 of `opleveren` exists as the lesson step; the retro form is not built yet (plan P7) |
+| **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted |
+| **Baseline run** | The fixed brief "manage customers", run in a fresh cloud session and measured (`docs/operations/token-baseline.md`) |
+| **Canary** | The baseline brief run in a freshly assembled starter, to prove apps did not get worse. Not built yet (plan P5) |
+| **Fixed load** | The tokens in the context before any work: system prompt, tools, skill and MCP listings, always-loaded files |
+| **Lead session** | A session that supervises another run, such as a baseline run |
+
+## Terms
+
+| Term | Meaning | Not to be confused with |
+|---|---|---|
+| **owner** | The person who decides what is built and lands owner paths | "PO", "user" (`user` is an app role) |
+| **consultant** | Our name for the main session (D18) | "orchestrator" (not used), a subagent |
+| **main session** | The Claude Code term for the consultant; used in code, the role gate and the rulebook | — |
+| **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer, docs | an ad-hoc research agent, which only reads and never counts as review |
+| **handover** | What a subagent gets: goal, spec, paths, open choices, check results (R-WORK-14) | "context packet", "werkpakket" (not used) |
+| **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
+| **mini spec** | The short spec form for functional UI in the template (`docs/specs/_mini.md`) | — |
+| **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
+| **route** | Which steps a piece of work runs: today light or full (with risk work), decided lite, full or ultra | "track", "tier" (not used) |
+| **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |
+| **gate path** | A path the role gate guards per role when writing | owner path, a CI gate |
+| **path table** | The list of paths with their write level and who merges | `.claude/gates.json` |
+| **gate** | A bundle of checks: `pnpm gate:fast`, `pnpm gate:slow`, `pnpm gate:push` | role gate, gate path |
+| **role gate** | The template's in-session hook that refuses actions per role | guard, a CI gate |
+| **guard** | The starter's in-session hook | role gate |
+| **floor** | The safety outcomes that never weaken | a single check or mechanism |
+| **skill** | A loadable instruction for one kind of task (`.claude/skills/`) | an agent |
+| **build skill** | A skill that builds one kind of thing: `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`. Proposed name (plan P13) | recipes |
+| **recipes** | The command card for git, `gh` and CI (`docs/operations/recepten.md`) | build skills |
+| **golden path** | The standard way to build a feature in this stack (`docs/gouden-pad.md`) | — |
+| **workflow** | A CI workflow file, or the Claude Code Workflow tool. Proposed (plan P12); the glossary still translates `werkstraat` as workflow | the routes, the way of working |
+| **cage** | Where a destructive or untrusted command runs (`node scripts/kit/kooi.mjs`) | a worktree, which is no boundary |
+| **runner check** | A check that runs in a container through `scripts/runner.sh`, locally as in CI | a CI job |
+| **starter manifest** | The list of files the starter ships (`.kit/starter.json`), guarded by `test/scripts/starter-manifest.test.ts` | — |
