@@ -77,6 +77,12 @@ the top tool calls of the main session (`scripts/kit/meting-tokens.mjs`). It rea
 in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.
 The default directory follows the worktree root; for sessions started elsewhere pass the directory.
 
+`pnpm check:budget [--json] [--write]` compares the factory with `.kit/budget.json`: factory size, counts and agent model and
+effort, with product size shown for information only (`scripts/kit/budget.mjs`). Reading budgets are not recorded there:
+`pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). Report only (`BLOCKING` in `scripts/kit/budget.mjs`, exit 0 even on an
+error) until decision D1; values only go down, so raising one is an owner decision. It writes to the job summary like leespad,
+in a non-blocking step of `.github/workflows/ci.yml`.
+
 Checks in shadow (R-PRIN-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` gives per rule of
 `.kit/schaduw.json` the hits (metrics records `Schaduw`, `schaduwRegel` in `rails/hooks/lib/meting.mjs`), keys, sessions and
 the end date (`scripts/kit/meting-schaduw.mjs`); the other counts ignore those records. `pnpm ratchet` reports hits of
