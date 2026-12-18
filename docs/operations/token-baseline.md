@@ -156,12 +156,11 @@ Further defect from this run:
 5. The local Playwright version differs from the CI image, so an end-to-end failure shows only in CI.
 
 Status before the next fresh run: 1 fixed in #1485. 2 half: the `db:generate` prompt is replaced by `pnpm pr:snapshot`
-in #1488 (ADR 0119); the `pr:log` prompt is not explained, because the role gate already released exactly that form
-(ADR 0102) before run 1, so the next run records the form, the directory and the source of every prompt (run 3 below
-explains it). 3 in #1490 (the
-developer writes the skeleton first). 4 in the delivery skill (a PR that never lands stops after the CI loop). 5 by the
-section "E2E in the cloud" in `docs/operations/agent-doorloop.md` (the CI jobs `gate:slow (ui:check …)` are the e2e
-evidence in the cloud).
+in #1488 (ADR 0119); the `pr:log` prompt was not explained then, because the role gate already released exactly that
+form (ADR 0102) before run 1, so the next run records the form, the directory and the source of every prompt (run 3
+below explains it). 3 in #1490 (the developer writes the skeleton first). 4 in the delivery skill (a PR that never lands
+stops after the CI loop). 5 by the section "E2E in the cloud" in `docs/operations/agent-doorloop.md` (the CI jobs
+`gate:slow (ui:check …)` are the e2e evidence in the cloud).
 
 Run 3, 18 December 2026 (draft PR #1494, not merged): **green on 58f3d204**, the first clean accepted task and
 the reference for the post-cleanup run. A fresh cloud session on a fresh branch got the brief verbatim, plus one note:
@@ -191,7 +190,7 @@ Permission prompts: three, and each stopped the unattended run until the owner a
 came from an `ask` rule in the project settings (source `projectSettings`), not from the role gate:
 
 - `pnpm new:resource customers --rollen user,admin`, which blocked the run for about an hour;
-- `pnpm pr:snapshot 1494` at 12:25, about six minutes;
+- `pnpm pr:snapshot 1494` at 12:25, under seven minutes;
 - `pnpm pr:log 1494` at 12:56, the exact form the role gate releases (ADR 0102).
 
 This explains the open `pr:log` prompt of run 1 (defect 2): an `ask` rule in `.claude/settings.json` prompts even where
