@@ -1379,6 +1379,11 @@
     },
     {
       "file": "scripts/kit/snapshot-van-ci.mjs",
+      "text": "snapshot-van-ci b64",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/snapshot-van-ci.mjs",
       "text": "✗ db:generate --van-pr: ",
       "class": "other-track",
       "owner": "phase-8"
