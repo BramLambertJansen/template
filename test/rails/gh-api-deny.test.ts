@@ -61,6 +61,9 @@ const NOT_COVERED: string[] = [
   'gh api "repos/{owner}/{repo}/commits/abc1234/check-runs" --jq .total_count',
   'gh api --paginate "repos/{owner}/{repo}/commits/abc1234/check-runs" --jq \'.check_runs[] | {name, conclusion}\'',
   'gh api "repos/{owner}/{repo}/check-runs/1" --jq .conclusion',
+  // A write whose field value contains check-runs, not its endpoint (review finding B1).
+  'gh api "repos/{owner}/{repo}/pulls" -f title=x -f head=fix/narrow-check-runs-deny -f base=main',
+  'gh api "repos/{owner}/{repo}/issues/5/comments" -f body="the check-runs read works"',
 ];
 
 describe('gh api deny rules (agent-recepten/AC-9)', () => {

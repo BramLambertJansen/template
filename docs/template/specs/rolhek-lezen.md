@@ -112,7 +112,8 @@ n/a — no UI. The refusal message names the rule and the allowed options.
 | `gh api --jq '.env' …` by the reviewer | refused: `env` as a separate word (false positive for a field with that name, AC-21) | n/a |
 | `gh api … --jq 'select(. != null)'`, `'.[] \| . as $x'` by a subagent | refused by `SHELL_TRICKS` on the raw text (` . ` after a space or `(`), accepted false positive (R-ROLE-11; choice of the main session, the owner merge decides); write `select(.!=null)`; see "Known gaps in the role gate" | n/a |
 | `gh api "…/actions/jobs/<n>/logs" \| head -n 50` by the reviewer | refused: with `gh` only one segment (`rawForbidden`, cloud-netwerkvorm/AC-4); read the log without a pipe, the Bash tool saves long output, read it with the Read tool | n/a |
-| `gh api "repos/{owner}/{repo}/pulls/5/reviews"`, `…/commits/<sha>/check-runs` | refused by `permissions.deny` in Claude Code; not in AC-21 | n/a |
+| `gh api "repos/{owner}/{repo}/pulls/5/reviews"` | refused by `permissions.deny` in Claude Code; not in AC-21 | n/a |
+| `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` by the reviewer | refused by the role gate: not in AC-21 (`permissions.deny` refuses only writes to `check-runs`, owner decision 2026-12-18) | n/a |
 | `gh issue view 5 --web` | refused (starts a browser) | n/a |
 | `gh issue view 5 --comments --web` | refused (`--comments` has no value, `--web` is not in the list) | n/a |
 | `-nO…`, `-C3`, `-efoo` with a git option | refused unless exactly in the list; `-O` in a cluster also for every role | n/a |
