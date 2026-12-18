@@ -53,7 +53,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 ## Reuse and UX
 
 - Components: n/a — command line. Reuse `KIT_SCRIPTS`, `decideKitScript`, `werkmapRoots`, `ankerVerouderd`; one new helper
-  `scripts/kit/github-rest.mjs` for calls, file rules and the error line. The helper and every new script import only
+  `scripts/kit/github-rest.mjs` (new) for calls, file rules and the error line. The helper and every new script import only
   `node:` modules and files under `scripts/` and `rails/` (`node_modules` is outside the anchor check).
 - Forms (`<file>`: a path without spaces or shell characters; `<nr>`, `<id>`: `[1-9]\d{0,19}`; `<branch>`: passes
   `git check-ref-format --branch`, not `main`): `pnpm pr:create <title-file> <body-file> [<branch>]` (head: `<branch>`, else
@@ -161,7 +161,7 @@ Measurement PR:
   scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` and a file there read through `--input`;
   `actions/jobs/<id>/logs` following its redirect; POST `issues`, its POST comment and PATCH closed as duplicate with the
   `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
-  `test/docs/github-rest-meting.test.ts` (new)
+  `test/docs/github-rest-meting.test.ts`
 
 Build PR a:
 
