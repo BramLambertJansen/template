@@ -77,7 +77,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
   - No root-copy message exists: an excluded command sees `TMPDIR=/tmp`, not the sandbox's directory, so a copy from another
     root cannot take its files from there (measurement, `docs/operations/github-rest-meting.md`). Each script has a fixed
-    REST, MCP or UI step, never terminal work for the owner:
+    REST, MCP or terminal step (the local `pr:create` step is the one terminal command of the owner, by owner decision):
     - `pr:create`, in the cloud (`CLAUDE_CODE_REMOTE=true`): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. Open the PR with mcp__github__create_pull_request (owner <owner>, repo <repo>, head
       <branch>, base main), title and body the content of <title-file> and <body-file>; the owner confirms the permission
@@ -85,15 +85,15 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
       `head` the checked-out branch and no `draft: true`; the permission prompt stays.
     - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
-      no unchanged copy can run. The owner opens the PR on GitHub from branch <branch> (Pull requests, New pull request),
-      title and body the content of <title-file> and <body-file>.`
+      no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --head <branch>
+      --base main --title "$(cat <title-file>)" --body-file <body-file>; it prints the PR URL.`
     - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log read with
       --allow-escape-sequences, saved under $TMPDIR, read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
     - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
 - Owner principles (ADR 0120): stable first (one named fallback where a measurement shows a form cannot work everywhere); no
-  terminal work for the owner; one toolbox. Every owner action of this route is a click:
+  terminal work for the owner, except the local fallback of `pr:create` (owner decision, 2026-12-18); one toolbox. Every other owner action of this route is a click:
 
   | When | Where | What the owner clicks |
   |---|---|---|
@@ -101,7 +101,6 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | The moment build PR a lands | GitHub, Settings → Rules → Rulesets → the `main` ruleset | clear "Require conversation resolution before merging", Save |
   | Measurement: no bot review on the scratch PR within 15 minutes | the scratch PR, Reviewers | request the repository's review bot |
   | Cloud fallback of `pr:create` | the permission prompt in the Claude Code session | Allow |
-  | Local fallback of `pr:create` | GitHub, Pull requests | New pull request from the branch, title and body pasted |
   | The measurement concludes `stop` | the measurement PR | read the conclusion; the decision follows in chat |
 
 - Toolbox card: `docs/operations/recepten.md` is the single card with every GitHub action an agent needs (open a PR, read
@@ -184,7 +183,7 @@ Build PR a:
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message, verbatim
   with values filled in: the message of that script in the branch-fallback list (for `pr:create`: the cloud or the local message by
-  `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message asks the owner for terminal work; every refusal ends with the card line. Test:
+  `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. Test:
   `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs, then it posts one non-draft PR with that head and base
