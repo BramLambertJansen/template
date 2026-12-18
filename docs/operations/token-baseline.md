@@ -111,3 +111,46 @@ Defects in the route that this run found, to fix before the next run:
 3. Test-first does not fit the hooks: the pre-commit lint blocks tests committed before their implementation, and the
    pre-push gate checks the working tree.
 4. The delivery skill pushes toward landing even when the brief says the PR never lands.
+
+Run 2, 18 December 2026 (draft PR #1486, closed without merge): **green**, the first accepted task. It continued the
+session of run 1 after defect 1 was fixed (#1485), so its numbers include run 1 and it is not a clean run: the next
+fresh run is the reference. Continuation message, condensed:
+
+> The cloud schema route is fixed on main (PR #1485). Please continue the baseline run: merge origin/main into your
+> feat/customers worktree; restore your work if it is not in the tree; commit what passes the hooks, push, and open a NEW
+> draft PR so CI runs and `gate:slow (check:snapshot)` goes red; run `pnpm db:generate --van-pr <new PR number>`, commit
+> the generated files, and continue until the draft PR is green. Hard limits: do NOT mark the PR ready, do NOT merge, do
+> NOT run pr:merge. If a permission prompt blocks you, say which command it was and wait. At the end, run
+> `pnpm meting:tokens ~/.claude/projects/-home-user-template --json` and send the result with the PR number, the number
+> of CI rounds and the review rounds.
+
+| Role | Calls | Input + cache creation | Cache read | Output |
+|---|---|---|---|---|
+| main | 269 | 592,910 | 60,574,367 | 105,005 |
+| developer | 56 | 325,736 | 7,180,131 | 35,768 |
+| tester | 43 | 433,571 | 6,344,110 | 61,826 |
+| reviewer | 50 | 549,832 | 2,832,526 | 46,636 |
+| **total** | 418 | 1,902,049 | 76,931,134 | 249,235 |
+
+Total 79.1M tokens, of which 97.6 % are cache reads. The main session uses 77.5 %, the developer 9.5 %, the tester 8.6 %
+and the reviewer 4.3 %. Rounds: 2 spec reviews and 5 code reviews (1 full, 4 on the fix diff). CI runs: 7 (2 on #1482, 5 on
+#1486), so not first-time-right. Owner questions the run would have asked: 4. Two are fixed (defect 1, and the transcript
+directory for `meting:tokens`); one is defect 3 (the build had to be set aside before the first push on the cloud migration
+route); one is new: local Playwright 1.63 against 1.65.1 in the CI image hid a dialog focus bug until CI. Permission
+prompts: two, a `gh api` read of check runs (denied, not retried) and a PR subscription; neither blocked the run.
+
+How far these numbers represent the route: only as proof that it can end green, not as a baseline figure.
+
+- The developer and tester rows equal run 1 exactly: in run 2 neither ran again. The main session made the CI fixes itself
+  (36 edits, 216 Bash calls), which the route gives to the developer. The split per role is therefore distorted.
+- The main session kept one context across both runs (average 227K tokens, at most 366K per call), so every call re-read a
+  large context. That inflates its cache reads, and with them the total.
+- Run 1's dead ends (the blocked schema route, the build set aside, the restore) are included.
+- The owner approved two prompts in run 1 and the lead session stepped in twice (stop the landing, continue after the fix),
+  so the run was not unattended (plan C13).
+- Green CI and five code reviews say the feature works; nobody outside the run judged its quality. The review left seven
+  non-blocking findings, one a workaround in a feature screen for a focus bug in the core dialog.
+
+Further defect from this run:
+
+5. The local Playwright version differs from the CI image, so an end-to-end failure shows only in CI.
