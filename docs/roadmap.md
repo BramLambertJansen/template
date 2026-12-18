@@ -408,7 +408,8 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
 - [ ] **Owner command blocks: a check for numbers and prompt characters.** R-WORK-21 says the commands for the user go bare in
   the block (one per line, no numbers, no prompt characters), but nothing enforces it: `docs/operations/token-baseline.md` still
   had numbered lines in a block until #1504. **Work:** a docs check that walks the code blocks of the normative documents
-  (`scripts/kit/recept-rolhek.mjs` already does that for recipes) and reports a line that starts with `1.` or a prompt character (`$`, `>`).
+  (`splitsBlokken` in `scripts/kit/recept-rolhek.mjs` already does that for the agent instructions) and reports a numbered line
+  (`1.`, `2.`, …) or a prompt character (`$`, `>`).
   Needs its own spec and a clear scope for blocks that show output or code instead of commands. **Done when:** a block with a
   numbered or prompt-prefixed command line fails the check with file and line, and the repo is green (test).
   trigger: review of #1504 (docs finding 2) and owner decision 2026-12-18 ("maak er een roadmap-item voor aan")
