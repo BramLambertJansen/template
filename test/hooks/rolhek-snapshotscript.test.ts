@@ -7,7 +7,7 @@ import { padNiveau, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as runner from '../../rails/hooks/lib/runner-authority.mjs';
 
-// Cloud route without a prompt (owner decision, floor change; ADR 0102 anchor check): `pnpm pr:snapshot <nr>` fetches the
+// Cloud route without a prompt (owner decision, floor change; ADR 0119, anchor check as ADR 0102): `pnpm pr:snapshot <nr>` fetches the
 // generated schema files from the job log. Same rules as `pnpm pr:log <nr>`, mirrored from rolhek-logscript.test.ts.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -44,9 +44,9 @@ function verdict(command: string, opties: Opties = {}) {
 }
 
 const REDEN_BASIS =
-  'pnpm pr:snapshot only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0102)';
-const REDEN_SUBAGENT = 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0102)';
-const REDEN_VORM = 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0102)';
+  'pnpm pr:snapshot only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0119)';
+const REDEN_SUBAGENT = 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)';
+const REDEN_VORM = 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)';
 
 describe('role gate on pnpm pr:snapshot', () => {
   test.each(['pnpm pr:snapshot 12', '  pnpm  pr:snapshot 7 '])(

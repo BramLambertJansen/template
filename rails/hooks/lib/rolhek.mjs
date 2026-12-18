@@ -187,9 +187,9 @@ const KIT_SCRIPTS = [
   kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)', vorm: 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)' }),
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
   kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
-  // Cloud route for the generated schema files: reads the CI job log and writes only the two generated files after a sha256
+  // ADR 0119: not read only (writes the two generated files, symlink-safe), but the same anchor check as `log`. Reads the CI job log and writes only the two generated files after a sha256
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
-  kitScript({ naam: 'snapshot', bron: 'ADR 0102', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0102)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
+  kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit' }),
 ];
 
 /**

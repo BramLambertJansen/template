@@ -8,7 +8,7 @@
 import { execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, lstatSync, mkdirSync, openSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gitText, repositoryName } from '../../rails/hooks/lib/authority-context.mjs';
 import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
@@ -148,13 +148,47 @@ export function haalSnapshot(api, { repository, nummer, head }) {
   return bestanden;
 }
 
-/** Writes the generated files, only on the two fixed paths. @param {string} root @param {Bestanden} bestanden */
+/**
+ * Every segment of `pad` below `root` must be a real directory (the last one a regular file); a symlink or another type is
+ * refused, a missing segment is fine. Runs outside the sandbox without a prompt, so a symlink must not redirect the write.
+ * @param {string} root @param {string} pad
+ */
+function eisGeenSymlink(root, pad) {
+  const delen = pad.split('/');
+  for (let index = 1; index <= delen.length; index += 1) {
+    const deel = delen.slice(0, index).join('/');
+    let info;
+    try {
+      info = lstatSync(path.join(root, deel));
+    } catch {
+      return;
+    }
+    const goed = index === delen.length ? info.isFile() : info.isDirectory();
+    if (!goed)
+      throw new Error(
+        `${deel} is a symlink or not a regular ${index === delen.length ? 'file' : 'directory'}: nothing written`,
+      );
+  }
+}
+
+/** Writes the generated files, only on the two fixed paths, never through a symlink. @param {string} root @param {Bestanden} bestanden */
 export function schrijfSnapshot(root, bestanden) {
+  for (const pad of GEGENEREERD) eisGeenSymlink(root, pad);
+  const echteRoot = realpathSync(root);
   for (const pad of GEGENEREERD) {
     const inhoud = bestanden[pad];
     if (inhoud === undefined) continue;
     mkdirSync(path.dirname(path.join(root, pad)), { recursive: true });
-    writeFileSync(path.join(root, pad), inhoud);
+    eisGeenSymlink(root, pad);
+    const doel = path.join(echteRoot, pad);
+    if (path.relative(echteRoot, realpathSync(path.dirname(doel))).startsWith('..'))
+      throw new Error(`${pad} resolves outside the working tree: nothing written`);
+    const fd = openSync(doel, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o644);
+    try {
+      writeFileSync(fd, inhoud);
+    } finally {
+      closeSync(fd);
+    }
   }
 }
 

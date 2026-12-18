@@ -56,9 +56,10 @@ test('deny and ask stay unchanged next to the targeted new allows', () => {
   expect(permissions['ask']).toEqual(boundaries['ask']);
 });
 
-// cloud-pr-route/AC-1: the seven runner exceptions plus the four commands of the cloud route (ADR 0061, revised).
+// cloud-pr-route/AC-1: the nine runner exceptions plus the five commands of the cloud route (ADR 0061, revised).
 // Changed by spec cloud-pr-route (R-TEST-02): the boundary changes on purpose; the comparison with the fixture stays.
 // CHANGED (spec ci-log, ADR 0102 point 2, R-TEST-02): `pnpm pr:log *` is added, under the same anchor test.
+// CHANGED (owner decision, ADR 0119 point 3, R-TEST-02): `pnpm pr:snapshot *` is added, under the same anchor test.
 const RUNNER = [
   'pnpm pr:merge *',
   'pnpm pr:resolve *',
