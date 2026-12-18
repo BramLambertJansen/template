@@ -42,22 +42,26 @@ own style (`countLines`, `collect`, `report`, `render`, `--json`).
 - Components: n/a — command line.
 - Scope: only main-session transcripts (`<dir>/<session>.jsonl`), not subagent files, and in them only lines with
   `isSidechain` not true.
+- Where: `countLines(role, lines, seen)` also fills a mix on the role, with the run-wide `seen` set that `collect` already
+  passes; `report` reads only the `main` role's mix, as it does for `mainTopTools`. A `tool_result` in history that a
+  resumed session copies into a new file is counted once per `tool_use_id` over the run (a second sighting adds nothing).
 - Calls: one call per assistant message id with usage, the first line of that id, model `<synthetic>` skipped, exactly as
   `countLines` counts them.
 - Results: every `tool_result` block in a `user` line. Size: UTF-8 bytes (`Buffer.byteLength`) of its text, a string or
   the sum of its `text` parts; other parts (images) count 0. Weight: size × the number of calls after it in the same
   file, up to the next line with `type` `system` and `subtype` `compact_boundary`; a result after the last call weighs 0.
 - Source key, from the `tool_use` with the same id (seen anywhere earlier in the file):
-  - `Bash`: the first word of `command` after leading `NAME=value` words; for `pnpm`, `node`, `git` and `gh` the first two
+  - `Bash`: the first word of `command` after leading words matching `^[A-Za-z_][A-Za-z0-9_]*=`; for `pnpm`, `node`, `git` and `gh` the first two
     words: `Bash <words>`; empty command: `Bash`.
-  - `Read`: `Read <first two segments>` of `file_path` relative to the line's `cwd`; one segment: that segment; outside
+  - `Read`: `Read <first two segments>` of `file_path` relative to the `cwd` of the line that holds the `tool_use`; one segment: that segment; outside
     `cwd` or no `cwd`: the file name; no `file_path`: `Read`.
   - `Agent` or `Task`: `Agent <subagent_type>`, without it `Agent`. `Skill`: `Skill <skill>`, without it `Skill`.
   - Any other tool: its name. No matching `tool_use`: `unknown`.
 - Fixed load (system prompt, listings, attachments) is not in the mix; `Min ctx` already shows it.
 - Text output, after the tool-call line: a blank line, then `Main context mix (share of re-read bytes):` and at most 10
-  rows `<share>% <key> (<n> results, <KB> KB)`; with no tool results: `Main context mix: none`. Share: one decimal as
-  `percent()`; KB: `bytes / 1000` rounded to a whole number. Order: weight descending, then key ascending. With all weights
+  rows `<share>% <key> (<n> results, <KB> KB)`; with no tool results: `Main context mix: none`. Share:
+  `percent(weight, total weight)` (so `12%`, `12.5%`); KB: `bytes / 1000` rounded to a whole number. Order: weight
+  descending, then key in code-unit order (`<`, not `localeCompare`). With all weights
   0 the rows show `0%`.
 - JSON: `mainContextMix`, every key as `{ key, results, bytes, weight, share }` in the same order.
 - Focus order and keyboard: n/a — no UI.
@@ -99,13 +103,20 @@ temporary directory.
 - `scripts/kit/meting-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
   `test/rails/meting-tokens.test.ts`.
 - `docs/operations/token-baseline.md`, "How it is measured": a row for the context mix.
-- `docs/plans/backlog/framework-refactor.md` B3: the owner's text of 2026-12-18 in the same PR.
+- `docs/operations/agent-doorloop.md:74`–`:77`: the list of what `pnpm meting:tokens` shows names the context mix.
+- `docs/plans/backlog/framework-refactor.md`: the owner's text of 2026-12-18 in the same PR (B3, the developer
+  comparison in stage E, and the §5 targets: tokens per accepted task as the token target, the consultant share
+  reported only). It is the plan context of this measurement, so it is one topic.
+- The existing test "JSON output has the documented shape" (`test/rails/meting-tokens.test.ts:111`) gains
+  `mainContextMix`; the reason goes in the PR (R-TEST-02).
 
 ## Out of scope
 
 - Fixed load (plan B2); script output (plan P15, B6); the developer comparison (plan stage E).
 - Tokens instead of bytes: the mix is a relative measure of transcript text.
 - Changing skills or agents.
+- github-route/AC-19 (GitHub calls and their result bytes): built later in the same script; it reuses this
+  `tool_use`/`tool_result` pairing, and its lines follow the mix.
 
 ## Test plan
 
