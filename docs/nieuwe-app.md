@@ -132,7 +132,7 @@ Stop when all of this is true, not earlier:
   `~/.local/bin/mise exec node@<versie> -- node ~/setup/nieuwe-app.mjs …`, never `mise exec node --` without a version.
 - **Ask only for missing intake.** Ask for the app name and a short description of purpose and audience; do not repeat answers already given.
   Other settings follow *Standaardwaarden*, unless the owner deviates. Product details come only with the first feature spec.
-- **One owner step at a time.** Give the terminal or place, numbered steps, the expected result and "Typ klaar als dit gelukt is;
+- **One owner step at a time.** Give the terminal or place, numbered steps in the text (commands bare in the block), the expected result and "Typ klaar als dit gelukt is;
   plak bij een fout de melding, zonder geheimen." Stop and wait. Do not give the next owner task yet.
 - **Klaar is no evidence.** After the reply, check the outcome. If you cannot read it yourself, ask for the relevant output or
   observation, without secrets. Only then tick it off. On an error you stay at the current phase; do not repeat a successful installation.
