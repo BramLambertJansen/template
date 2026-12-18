@@ -575,6 +575,21 @@ Verify each one under C6 first.
     in the brief issue (D12, "From brief to spec"), so spec and work come in one PR everywhere: the spec in the first
     commit, and the owner merge stays the decision. Also touches `lane.mjs` (ADR 0079) and the reviewer's spec review
     mode, which blocks critical work without a prior decision PR. Owner proposal, 18 December 2026.
+13. One GitHub route, chosen for performance (owner decision, 18 December 2026). Today the route differs by runtime:
+    `gh` porcelain and GraphQL are refused in the cloud, the GitHub MCP tools are present in some sessions only (the
+    SessionStart hook still names `mcp__github__create_pull_request`), `Bash(gh api */check-runs*)` in `deny` also blocks
+    reads, and the role gate refuses the kit scripts from a worktree. The target:
+    - every recurring GitHub action is a kit script that returns only the conclusion: the existing `pr:verify`,
+      `pr:log`, `pr:merge`, `pr:resolve` and `pr:snapshot`, plus `pr:create` (draft, body from a file), `pr:ready` and
+      `issue:leerpunt`; the role gate checks one fixed form per script, also from a worktree, under the anchor check;
+    - under the scripts and for ad-hoc reads: `gh api` (REST) with `--jq` and only the fields needed; no `gh` porcelain,
+      no GraphQL, no GitHub MCP (fixed context per session, unfilterable payloads);
+    - `deny` blocks only writes to `check-runs` and `statuses`, not reads; the `ask` rules for `pnpm new:resource` and
+      `pnpm pr:log` go (baseline run 3 stopped an hour on `new:resource`; an `ask` rule seems to prompt even where the
+      role gate releases the command);
+    - an ADR revises R-SEC-09 and replaces ADR 0078 and 0101 on this point; settings, role gate, hook texts and
+      `docs/operations/recepten.md` follow in the same PR (owner paths, the owner lands it). Measure with
+      `pnpm meting:tokens`: baseline run 3 against the run after the cleanup.
 
 ## Appendix C. Claude Code setup advice, two lenses
 
