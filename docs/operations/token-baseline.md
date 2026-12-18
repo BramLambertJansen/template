@@ -101,10 +101,10 @@ accepted task. The spec, migration and pgTAP test were pushed. The rest of the b
 
 Total 34.9M tokens, of which 96 % are cache reads. The main session uses 57 %. Rounds: 2 spec reviews, 0 code reviews. CI
 runs: 2, both red. Owner questions: 0 asked by design, 3 that the run would have asked. There were also 2 permission
-prompts (`pnpm db:generate`, `pnpm pr:log`) that stopped the unattended run for hours (C13, R16). After the brief the run
+prompts (`pnpm db:generate`, `pnpm pr:log`) that stopped the unattended run for hours (plan C13 and R16). Run 1 got the brief before the `meting:tokens` directory fix. After the brief the run
 also tried to land the PR, and had to be stopped.
 
-Defects in the route that this run found, which a next run needs fixed:
+Defects in the route that this run found, to fix before the next run:
 
 1. The cloud route for generated schema files (`db:generate --from-pr`) fails on the checksum.
 2. Project settings ask for permission on `pnpm db:generate` and `pnpm pr:log`, so a planned run is not unattended.
