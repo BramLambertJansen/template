@@ -87,6 +87,7 @@ Still in force unless a row above or an accepted proposal changes them: O1–O25
 | P12 | "Workflow" is used only for a CI workflow file and the Claude Code Workflow tool. The agent process is called "the routes", the whole "the way of working". Changes the frozen glossary row `werkstraat → workflow` | "Workflow" means three different things today |
 | P13 | The skills that build one kind of thing (`migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`) are "build skills". "Recipes" stays the command card `docs/operations/recepten.md` (`feiten.mjs recepten`) | "Recipe" means both today |
 | P14 | The ultra route covers at least today's risk work (R-WORK-04) and critical work (R-WORK-05); lite covers at most today's light limit (R-WORK-03) | Renaming must not lower the rigor of any path |
+| P15 | What a script can do, a script does. A step with a fixed input and a checkable answer moves from agent prose to a script that returns only the conclusion (pass or fail, file, line). Each such script has a test. The model keeps intake, specs, building, review judgment and reading the retro. First candidate: `pr:preflight`, which checks every changed file against the path table and prints one line per owner path | A script costs no tokens per run and gives every agent the same answer. #1499 changed an owner path (`docs/operations/token-baseline.md`) unnoticed, which a preflight would have shown; a fixed script output also tells an agent what to do next without reading prose |
 
 No protection is lost by this plan. The role gate (`rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`) and the
 starter guard stay until P9 merges them into one engine with a kit profile and an app profile, each passing every test of
@@ -122,6 +123,15 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 4. The tester fails before CI: a light local database check or faster CI feedback per test.
 5. Cost in dollars per run, and a split per model, in `pnpm meting:tokens`; add `pnpm meting --branch` to the baseline
    protocol so prompts and CI rounds come from the events (defect 8).
+6. If P15 is accepted, scripts instead of model steps, in this order. New: `pr:preflight`, every changed file against the
+   path table, one line per owner path; it reuses `beschermdPad` in `scripts/kit/merge-door.mjs` (shared by
+   `pr-merge.mjs` and `feiten.mjs pad`), or `feiten.mjs pad` takes several paths (today it silently handles only the
+   first). Changed: `pr:verify --watch` prints only changes and the final result (`scripts/kit/pr-verify.mjs` prints the
+   whole check block every 10 s round; one session showed about 40 near-identical blocks, not measured); `pr:log` returns
+   only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
+   `reviewpakket.mjs`, which already reports a missing spec, so the reviewer keeps its attention for judgment. The local
+   test check before CI is B4. `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
+   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Rule: a script prints a conclusion, not a log.
 
 **C. Floor** (the D1 PR; the owner lands it; before any removal):
 
@@ -241,7 +251,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 9 | Duplicates across `framework.md`, `AGENTS.md`, `.claude/rules/` and `docs/dod.md` | G |
 | 10 | Tests that pin wording instead of behavior | G |
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
-| 12 | One GitHub route: kit scripts that return only the conclusion (`pr:create`, `pr:ready`, `issue:leerpunt` next to today's), `gh api` REST with `--jq` underneath, no porcelain, GraphQL or GitHub MCP; an ADR revises R-SEC-09 and replaces ADR 0078 and 0101 on this point | F |
+| 12 | One GitHub route: kit scripts that return only the conclusion (`pr:create`, `pr:cleanup`, `pr:ready`, `issue:leerpunt` next to today's), `gh api` REST with `--jq` underneath, no porcelain, GraphQL or GitHub MCP; an ADR revises R-SEC-09 and replaces ADR 0078 and 0101 on this point | F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
 
 ## 10. Risks
