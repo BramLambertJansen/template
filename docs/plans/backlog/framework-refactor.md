@@ -79,7 +79,7 @@ Still in force unless a row above or an accepted proposal changes them: O1–O25
 | P4 | Reopen decision 10: the agent's GitHub token has no Administration or Workflows permission | Closes residual risks (b) and (c) of decision 10. Not verified that a cloud session can use such a token |
 | P5 | Canary = the baseline brief, run in an app made by `scripts/kit/starter-assemble.mjs` in a clean directory | One artifact instead of five names (canary, mini-app, example app, R11, ST-09). `docs/nieuwe-app.md:570` forbids an example app in the template |
 | P6 | Do not build the kind guard, `check:mode` or `.kit/routing.json` (none exists). Rewrite C11 of the 15 December proposal as V8 in §8 | Existing parts already do the job: the starter manifest draws the product/factory boundary; model and effort live in agent frontmatter |
-| P7 | The learning loop is the core of the system. Every run records cost (tokens, dollars) and quality (first-time-right, CI rounds, review findings, prompts, owner questions) and ends with a `Retro` heading in the PR (the four O10 questions, written in `opleveren` step 8). The consultant groups repeats and turns them into changes in the lowest form (remove, check, skill, agent text). The next run is the test: a change that does not improve cost or quality is reverted. A skill change goes to the owner with its measured gain | The goal is agents that keep getting cheaper and better. Heavy guards (held-out sets, verifier sessions, lockfiles) wait until there are apps and more runs to learn from |
+| P7 | The learning loop is the core of the system. Every run records cost (tokens) and quality (first-time-right, CI rounds, review findings, prompts, owner questions) and ends with a `Retro` heading in the PR (the four O10 questions, written in `opleveren` step 8). The consultant groups repeats and turns them into changes in the lowest form (remove, check, skill, agent text). The next run is the test: a change that does not improve cost or quality is reverted. A skill change goes to the owner with its measured gain | The goal is agents that keep getting cheaper and better. Heavy guards (held-out sets, verifier sessions, lockfiles) wait until there are apps and more runs to learn from |
 | P8 | The reviewer stays on Opus, high effort | 4.4 % of run 3 tokens; quality of review guards the floor |
 | P9 | One guard engine, two rule sets, without losing any protection. The kit and every app keep a guard (owner, 18 December 2026). In stage G the role gate and the starter guard become one shared engine (shell parser, the rules that hold everywhere: secrets, hook skipping, push to `main`, writes outside the worktree, unparsable commands) with two profiles. **Kit profile**: more room, factory paths and floor files may change on the ultra route after the challenge questions. **App profile**: stricter, core locked, no factory files, floor paths only through the owner. Condition: every refusal of both guards stays in its profile. Proof: every existing role-gate and guard test (`test/hooks/`, `test/starter/guard.test.ts`) runs green against its profile before the old code goes; a test shows the app profile refuses what the kit profile allows; the owner lands the merge PR | Owner: one guard encouraged "as long as we lose nothing"; guards in kit and app, the kit may do more and an app less. One engine avoids double maintenance and rules that drift apart |
 | P10 | This plan file stays in the repo until stage E, then moves to issues (D12) | Cloud agents read repo files at no cost; `gh` GraphQL is refused there |
@@ -121,8 +121,11 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
    unused MCP servers, connectors and plugins, and give subagents narrow `tools`. Re-measure `Min ctx`.
-3. Small consultant context: agent and skill text so that the consultant directs while subagents read logs and fix CI;
-   cap test and log output; compact at phase ends.
+3. Small consultant context: scripts return the conclusion (B6, if P15 is accepted: `pr:log` only cause and line), so
+   the consultant fixes CI itself without a handover; until then a subagent may read a long log and return the cause; cap test and log output; compact at phase ends, after which the consultant picks up
+   from the context packet (§7) like any helper. A subagent only for isolation (`reviewer`, `tester`), parallel work or
+   a large read whose conclusion is enough. A CI fix is tightly coupled to what was just built: a fresh subagent pays
+   the fixed load again and rebuilds that context.
 4. The tester fails before CI: a light local database check or faster CI feedback per test.
 5. A split per model in `pnpm meting:tokens` (cost in dollars, step 1d, is dropped by owner decision of 2026-12-18:
    tokens are enough); add `pnpm meting --branch` to the baseline
@@ -155,6 +158,19 @@ mode; the lesson-evidence bot. Each PR states the floor test count before and af
 D10. Run 4's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. If
 budget is left, run the canary (P5) as the first measurement for apps.
 
+**Developer comparison** (in or right after run 4). Hypothesis, after Anthropic's Applied AI guidance of 22 October
+2026 to fold subagents into one loop with skills (only secondary coverage found, e.g.
+https://i10x.ai/news/anthropic-single-agent-loop-subagents-guidance): on the full route the consultant builds with the
+build skills as cheaply and as well as a separate `developer`. 3 to 5 full tasks, each run twice from the same
+`origin/main` commit: consultant builds, and consultant plus `developer`. Per run: tokens per accepted task, checks green
+first time, `reviewer` findings, correction rounds and the consultant's average context. Decision rule, numbers set by
+the owner before the first run: fold only if tokens drop clearly and the rest does not get worse. Folding is not only
+an efficiency choice: the role gate refuses the developer specs, existing tests and review gate paths (R-ROLE-01,
+R-TEST-02), and R-WORK-04, R-WORK-10, R-WORK-11 and R-WORK-17 name the role. So the owner decides the fold under
+"No protection is lost" (end of §3), with a test that whoever builds still cannot change existing tests or specs. `reviewer` and `tester`
+stay out of this comparison: their separation is the protection (role gate, `tools`, R-ROLE-05). `architect` and
+`docs` follow the same test afterwards; folding `architect` in an app changes R-WORK-03 and needs the owner.
+
 After 1 January:
 
 - **Ponytail pilot** (before G, so its audit can rank the cleanup). Hypothesis: Ponytail's "shortest route" cuts code and
@@ -183,14 +199,16 @@ After 1 January:
 | Permission prompts after the brief | 3 | 0 |
 | Interventions by a lead session or the owner | 1 | 0 |
 | CI runs until green | 3 | ≤ 2 |
-| Consultant share of tokens | 73.3 % | ≤ 55 % |
+| Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
 | Fixed load | about 94K | set after the `/context` dump (B2) |
-| Cost per accepted task | not measured | ≤ 60 % of run 3, once B5 measures it |
+| Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of run 3 (about 27.8M) |
 | Floor | — | floor test count not lower; no floor file removed; negative security tests green |
 
-The token total is reported, not targeted. One run is n=1 (run 2 and run 3 differed by 33M tokens), so the targets carry
-margin. Token work stops when run 4 meets every target. On 1 January scope is cut (split, English, pruning above the
+The consultant share, and the total of a run that does not end green, are reported, not targeted. A share target
+rewards moving work to a subagent even when the total rises (each helper re-reads the fixed load), so the token target
+is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
+run 3 differed by 33M tokens), so the targets carry margin. Token work stops when run 4 meets every target. On 1 January scope is cut (split, English, pruning above the
 floor, learning machinery), never floor work.
 
 ## 6. Token levers, ranked by measured share
@@ -199,7 +217,7 @@ floor, learning machinery), never floor work.
 |---|---|---|
 | Remove the `ask` rules (B1; first part done) | Largest in time | Run 3 waited more than an hour on prompts |
 | Fixed load (B2) | Large | About 94K re-read on every consultant call |
-| Small consultant context (B3) | Large | 73.3 % of tokens, average context 251K |
+| Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens |
 | Tester fails before CI (B4) | Medium | Each CI round costs 15–20 minutes and a consultant fix loop |
 | `omitClaudeMd`, shorter always-loaded files | Small, about 2 % | 12,465 bytes is about 3.3K tokens per call |
 | Recipes instead of exploring | Unknown until measured | The hour on `new:resource` was the prompt, not a missing recipe |
@@ -209,7 +227,7 @@ floor, learning machinery), never floor work.
 | Planned | Use instead |
 |---|---|
 | Canary, mini-app, example app | The baseline brief in an assembled starter (P5) |
-| `werkpakket`, context packets | `scripts/kit/reviewpakket.mjs` with a role option; the handover of R-WORK-14 |
+| `werkpakket`, context packets | `scripts/kit/reviewpakket.mjs` with a role option, for a helper's handover (R-WORK-14) and for the consultant after a compaction (B3) |
 | Explorer agent | The built-in Explore subagent; an unknown agent type already gets read-only rights (`rolhek.mjs:397-400`) |
 | `fresh-reviewer` | The `reviewer` agent with `reviewpakket` |
 | Retro, learning log | Step 8 of `opleveren` (today the lesson step), reshaped into the retro with the four O10 questions |
