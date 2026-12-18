@@ -34,7 +34,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 |---|---|
 | Run 3 (reference): 46.3M tokens, 96.4 % cache reads; consultant (main session) 73.3 % with an average context of 251K | `docs/operations/token-baseline.md`, run 3 |
 | Fixed load at the first call of a cloud session: about 94K tokens; its composition is not measured | same file, static load |
-| Three `ask` rules stopped run 3, about an hour on `new:resource`; `pnpm pr:merge` has one too | `.claude/settings.json:87-92`; the `pr:snapshot` rule was added on 17 December (`f29ca031`) |
+| Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Five of six CI failures in run 3 were test defects; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | No floor list, no vision page; `check:budget` cannot block | no `.kit/floor.json`; `scripts/kit/budget.mjs:16` `BLOCKING = false` |
 | The factory still grows unseen: 79 ADRs against 78 in the budget | `.kit/budget.json`; ADR 0119 |
@@ -100,19 +100,19 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
 
 **A. Done.** Agent models and effort (`b7907b4a`); `pnpm meting:tokens` (`679e0fc6`); report-only `check:budget`
 (`2fab74af`); baseline runs 1–3, run 3 the reference; starter v1 assembled and proven offline for lint, typecheck and
-unit tests.
+unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` removed (#1498, `02b9b322`).
 
 **B. Unattended and cheap** (before 1 January):
 
-1. Settings (owner path): remove the `ask` rules for `pnpm new:resource`, `pnpm pr:log` and `pnpm pr:snapshot`. The role
-   gate already releases `pr:log` and `pr:snapshot` in their exact form from the consultant at the repo root
-   (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`); the `ask` rules prompt
-   anyway. Also let the role gate release the kit scripts from a worktree under the same anchor check: this loosens one
-   rule, so it comes with a test that the protection holds and the owner's approval.
-   Keep the `ask` rules on hooks, settings, `.github/` and the gate files. Keep the `deny` on `check-runs`: a glob cannot
-   tell a read from a write; reads go through `pnpm pr:verify`. With P11 accepted, the `ask` on `pnpm pr:merge` goes in
-   the same PR. Update the pinned fixture of
-   `test/rails/claude-sandbox-werkstraat.test.ts`.
+1. Settings (owner path). **First part done:** the `ask` rules for `pnpm new:resource`, `pnpm pr:log` and
+   `pnpm pr:snapshot` are gone (#1498, `02b9b322`, 18 December), with the pinned fixture and ADR 0102 and 0119 updated.
+   The role gate already releases `pr:log` and `pr:snapshot` in their exact form from the consultant at the repo root
+   (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`). **Still open:** let the
+   role gate release the kit scripts from a worktree under the same anchor check (this loosens one rule, so it comes
+   with a test that the protection holds and the owner's approval), and, with P11 accepted, remove the `ask` on
+   `pnpm pr:merge`. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. Keep the `deny` on
+   `check-runs`: a glob cannot tell a read from a write; reads go through `pnpm pr:verify`. Update the pinned fixture of
+   `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
    unused MCP servers, connectors and plugins, and give subagents narrow `tools`. Re-measure `Min ctx`.
 3. Small consultant context: agent and skill text so that the consultant directs while subagents read logs and fix CI;
@@ -167,7 +167,7 @@ floor, learning machinery), never floor work.
 
 | Lever | Expected gain | Why |
 |---|---|---|
-| Remove the `ask` rules (B1) | Largest in time | Run 3 waited more than an hour on prompts |
+| Remove the `ask` rules (B1; first part done) | Largest in time | Run 3 waited more than an hour on prompts |
 | Fixed load (B2) | Large | About 94K re-read on every consultant call |
 | Small consultant context (B3) | Large | 73.3 % of tokens, average context 251K |
 | Tester fails before CI (B4) | Medium | Each CI round costs 15–20 minutes and a consultant fix loop |
