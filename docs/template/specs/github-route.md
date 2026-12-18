@@ -77,7 +77,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
   - No root-copy message exists: an excluded command sees `TMPDIR=/tmp`, not the sandbox's directory, so a copy from another
     root cannot take its files from there (measurement, `docs/operations/github-rest-meting.md`). Each script has a fixed
-    REST, MCP or terminal step (the local `pr:create` step is the one terminal command of the owner, by owner decision):
+    REST, MCP, UI or terminal step (the local `pr:create` step is the one terminal command of the owner, by owner decision):
     - `pr:create`, in the cloud (`CLAUDE_CODE_REMOTE=true`): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. Open the PR with mcp__github__create_pull_request (owner <owner>, repo <repo>, head
       <branch>, base main), title and body the content of <title-file> and <body-file>; the owner confirms the permission
@@ -85,8 +85,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
       `head` the checked-out branch and no `draft: true`; the permission prompt stays.
     - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
-      no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --head <branch>
-      --base main --title "$(cat <title-file>)" --body-file <body-file>; it prints the PR URL.`
+      no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --repo <owner>/<repo>
+      --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'; it prints the PR URL. The owner command
+      skips the file rules.`
     - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log read with
       --allow-escape-sequences, saved under $TMPDIR, read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
@@ -254,7 +255,7 @@ Build PR b:
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
   `gh pr (create|ready|view|diff|checks|list|status)`, `gh run (view|list|watch)`, `gh repo view`, `api graphql` or a `gh`
   argument list starting with `'pr'` or `'run'`, except the test's allowlist of lines that name a form as refused or not a
-  route (today `.claude/skills/opleveren/SKILL.md:33`, `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
+  route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33`, `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
   `:652`, `rails/hooks/lib/rolhek-lezers.mjs:13`, `scripts/kit/meting-trend.mjs:89`); the cloud start line names
   `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-21** — Given `docs/operations/recepten.md` parsed as a table, then every replaced-forms row marked b

@@ -50,7 +50,7 @@ that worked becomes a card row, otherwise a missing-recipe lesson.
    main session, from the session root or a worktree root that the root's `git worktree list` names. The check trusts no git
    data of the worktree, skips replace objects, grafts, commit-graph, fsmonitor and hooks, and compares files by content
    hash against the merge-base tree; it is never relaxed for a changed checked file. Fallback: each script has one fixed REST,
-   MCP or UI step (spec); a copy from a separate session root lapses (revised 2026-12-18): `pr:create` uses MCP
+   MCP, UI or terminal step (spec); a copy from a separate session root lapses (revised 2026-12-18): `pr:create` uses MCP
    `create_pull_request` in the cloud, which the role gate does not refuse there for the main session (the permission
    prompt stays), and locally the owner runs one `gh pr create` command in a terminal (owner decision, the one exception to "clicks only"), and `issue:leerpunt` puts the lesson in the PR body, filed after landing.
 5. **Inputs from files, repository fixed.** No PR or issue text on the command line; files are read once under the file
