@@ -6,6 +6,7 @@ in dezelfde kopie, één suite voor beide
 
 Revised: 2026-11-03 (#469): gewijzigd door [0073](0073-een-proefkopie-per-pr.md) punt 9
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-18: the findings of the table pattern review (a file in the removed review folder) moved into Consequences; no change in decision
 
 Supersedes 0016.
 Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).
@@ -27,7 +28,7 @@ independent of the builder. The choices OV-1 to OV-7 came from the owner (2026-1
    `ctx.services`, new components, generated files and reading from `better_auth`; those follow from the spec.
 2. **`NOT_IMPLEMENTED`** (was 0016 OV-1). 501 is a base error code in core.
 3. **Table pattern reviewed first** (was 0016 OV-1). The pattern with `owner_id` only went into the templates after one full
-   security review ([tabelpatroon](../../reviews/2026-10-10-tabelpatroon.md)).
+   security review (2026-10-10; findings under Consequences).
 4. **Two phases next to the spec requirement** (was 0016 OV-2). Without a spec it only creates the spec skeleton (`status: voorstel`,
    with derived routes, permissions and policies; roles and texts as open questions). On `voorstel` it refuses; on `goedgekeurd`
    it creates the rest. It reads the status only locally from the file.
@@ -66,6 +67,42 @@ independent of the builder. The choices OV-1 to OV-7 came from the owner (2026-1
 
 - Every run that adds a permission changes `src/shared/permissions.test.ts`; the PR names that change with a reason.
 - The table pattern is in every resource of every app; an error in it is everywhere.
+- The table-pattern review (security review of 2026-10-10 on PostgreSQL 17; its file is removed, the labels below are the
+  ones the templates and the invariant cite). A1 to A3 and B2 to B6 went into the generator templates (#52); B1 is the invariant.
+  - **A1, A2** Table-wide insert and update grants let a client set `id` (a duplicate key answers 409: an existence
+    oracle across owners) and change `id` or `created_at` of its own row (a forged order, broken references). So
+    `scripts/kit/templates/migratie.sql.tmpl` grants only `select, delete` on the table, and insert and update only per
+    column of the spec, never `id`, `owner_id` or `created_at`.
+  - **A3** The generator makes no fields, so `app_authenticated` has no insert or update right until the spec's
+    migration adds the columns and their grants. A policy without a right gives `permission denied`; a right without a
+    policy gives silent 0 rows. The generator writes all four policies, so a forgotten policy is caught by B1.
+  - **B1** The invariant `pg_temp.eigenaartabellen()` in `db/tests/invarianten.sql` guards this for every table with
+    `owner_id`: no insert or update grant on those three columns, the four policies `to app_authenticated`, and an index
+    that starts with `owner_id`.
+  - **B2** An admin role with `<name>:read` still sees only its own rows through RLS. The spec skeleton asks whether an
+    admin sees rows of others; if so a separate `<name>_select_admin` policy with `(select app.is_mfa_admin())`, never
+    `using (true)`.
+  - **B3** `on delete cascade` is the default (right for privacy, wrong for data with a retention duty); the skeleton asks
+    what happens to the rows when the account goes.
+  - **B4** A list has a fixed maximum page size (`queries.ts` and the list contract); a list without a limit is API4.
+  - **B5** `force row level security` also binds the owner: a seed or data migration as `app_migrator` sees 0 rows.
+    The generator makes no seed; a later one goes through a security definer function.
+  - **B6** `owner_id` is `text` (like `better_auth."user".id`); `id` is `uuid` with `gen_random_uuid()`, branded in
+    `db/ids.json`.
+  - **What holds** (`Wat standhoudt` in the original review; observed on PostgreSQL 17; the minimum for the tester's pgTAP per policy, each assert starting with
+    the policy name, A1 and A2 as `throws_ok … '42501'`):
+    - reading, changing or deleting a row of another owner affects 0 rows and raises nothing (policy `using`);
+    - an insert with another owner's `owner_id` and an `update … set owner_id` that gives the row away both raise
+      `42501` (policy `with check`); an unknown `owner_id` gives `42501` before any foreign-key error, so no oracle;
+    - without an actor (`app.user_id` empty) nothing is visible and an insert fails;
+    - `api_user` without `set local role` gets `permission denied for schema public` (noinherit);
+    - `TRUNCATE` by `app_authenticated` is refused (also in `invarianten.sql`);
+    - deleting a user through `auth_service` removes the rows (`on delete cascade`; referential integrity ignores RLS);
+    - the select policy plans as an InitPlan on `(select app.current_user_id())` with an index scan on `owner_id`;
+    - a 501 handler is reached only by a caller with the right, in the order session, input, role, permission.
+  - Open, low: `create-app.ts` validates input before the role and permission check, so a signed-in user without the
+    right gets `VALIDATION` (400) instead of `FORBIDDEN` (403) and can probe a route's input schema. No change without
+    owner approval; the contracts are public in `src/shared` anyway.
 - The diff guard is the real boundary for what the script writes (was 0016 context 4).
 - The file plan, the flags and the steps are in `docs/gouden-pad.md`, not in this ADR. Later extensions of the
   output follow from specs: the declaration for the security suite as a printed change

@@ -354,7 +354,7 @@ Afgevinkte items die onder `## Volgende` van de roadmap stonden, letterlijk over
   tussen weigeren en melden. De toets op effect die dit voor subagents dekte, is vervallen (ADR 0091):
   aanvaard risico; op een beschermd pad weigert de padtoets van het mergescript en voegt de eigenaar samen (vangnet, ADR 0093), elders ziet alleen de review van de diff het.
   aanleiding: #260 (eigenaarbesluit: als item opnemen; de developer schreef `.claude/**`, `.github/**`, `scripts/**` en `rails/**` via een Python-script, de reviewer zag alleen ADR-nummerwijzigingen)
-- [x] **Overnameplan golf 1: agents leveren altijd en goedkoop.** Uit [het overnameplan](reviews/2026-11-18-overnameplan-agentic.md) §3:
+- [x] **Overnameplan golf 1: agents leveren altijd en goedkoop.** Uit het overnameplan §3:
   YAML-quotes en een frontmatter-parsetest voor agents en skills, een skillrouter in de developer, een budget voor toolcalls met
   skelet eerst, geen geneste Agent-tool voor bouwers, een reviewpakket per range, en weigeringen en tokens per rol in de meting-store.
   Elk punt een eigen PR. **Klaar als:** de parsetest is rood op een niet-gequote description, het reviewpakket bestaat en de meting-store legt weigeringen en tokens per rol vast (tokens: afgesplitst naar het roadmap-item "Tokens per rol in de meting-store", OV-2); de doelcijfers staan in §8 van het plan.

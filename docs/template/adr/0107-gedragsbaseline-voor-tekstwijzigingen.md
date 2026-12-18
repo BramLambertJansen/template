@@ -5,7 +5,7 @@ Status: accepted
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) point 4 and [0078](0078-leerlus-met-bewijs.md) point 2. Threshold: A4
-(changes two accepted ADRs). Trigger: [takeover plan](../../reviews/2026-11-18-overnameplan-agentic.md) §6, row 4d.
+(changes two accepted ADRs). Trigger: takeover plan §6, row 4d.
 Proposal by the architect at the request of the main session (2026-11-22); the merge by the owner is the decision.
 
 ## Context

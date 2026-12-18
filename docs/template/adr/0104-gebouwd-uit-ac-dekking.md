@@ -9,7 +9,7 @@ Changes [0054](0054-gebouwd-in-de-bouw-pr.md) points 1, 3 and 5, [0080](0080-spe
 [0046](0046-werkstraat-en-beslisroute.md) points 5, 6 and 10 and [0089](0089-templateregime.md) point 8; the
 rule text of R-WORK-07, R-WORK-08 and R-DOC-10 follows in the build PR (R-DOC-10). Threshold: A3 (the trigger of rules 6, 7 and
 14 of `check-docs` and of the roadmap id rule changes, the report `vergeten-gebouwd` is dropped) and A4. Adoption plan wave 4a
-([§6](../../reviews/2026-11-18-overnameplan-agentic.md)); proposal of the architect, the merge by the owner is the decision.
+(§6); proposal of the architect, the merge by the owner is the decision.
 
 ## Context
 

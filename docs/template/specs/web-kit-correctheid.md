@@ -9,7 +9,7 @@ scope: functionele-ui
 
 ## Goal
 
-Fix four errors from the review of 1 December 2026 (WP14, `docs/reviews/2026-12-01-solidificeren-bevindingen.md`:
+Fix four errors from the review of 1 December 2026 (WP14, the removed review `2026-12-01-solidificeren-bevindingen` (git history):
 `nested-main-in-shell`, `confirmdialog-error-handling-per-caller`, `infinite-list-error-wipes-table`,
 `hardcoded-dutch-in-core-ui`), so that an agent gets the right pattern from the kit instead of rediscovering it per
 screen.

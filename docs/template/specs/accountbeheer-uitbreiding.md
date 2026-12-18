@@ -6,7 +6,7 @@ namespace: accounts
 # Account management, extension: blocking, revoking an invitation, reset link and recovery codes
 
 > Approved by the agent under the owner's mandate (2026-10-11). Every open question is decided according to the recommendation
-> with it; see `docs/reviews/2026-10-11-keuzes-agent.md`. The owner has confirmed this (2026-11-23).
+> with it; see the removed review `2026-10-11-keuzes-agent` (git history). The owner has confirmed this (2026-11-23).
 
 Leave out no heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 

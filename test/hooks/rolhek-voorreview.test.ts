@@ -179,7 +179,7 @@ describe('other roles: write access unchanged', () => {
     { agent: 'reviewer', file: 'docs/adr/0099-x.md', expected: 'deny' },
     { agent: 'docs', file: 'docs/adr/0099-x.md', expected: 'deny' },
     { agent: 'docs', file: 'docs/roadmap.md', expected: 'deny' },
-    { agent: 'docs', file: 'docs/reviews/x.md', expected: 'allow' },
+    { agent: 'docs', file: 'docs/operations/x.md', expected: 'allow' },
   ])('$agent writes $file → $expected', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent))).toBe(expected);
   });
