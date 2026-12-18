@@ -163,7 +163,8 @@ Design decisions:
   says so. Phase 9 replaces the guard with the strict language check. One exception: `CHANGELOG.md` (deel T) has no
   verbatim file, because `app:init` rewrites it in an app with a start line that stays Dutch until phase 6, so no list
   holds in both copies; the part test holds it to no Dutch line in the template and to the `app:init` form in an app.
-- D17 frozen history: `docs/reviews/*.md` and `docs/roadmap-archief.md` keep their Dutch text byte for byte below a new
+- D17 frozen history (2026-12-18: `docs/reviews/` was removed with cleanup item 4 of the framework refactor, and AC-20,
+  which guarded these summaries, was removed with it by owner decision; only the archive remains): `docs/reviews/*.md` and `docs/roadmap-archief.md` keep their Dutch text byte for byte below a new
   section `## Summary (English)` right below the title, of at most 15 lines, that says what the document is, its date
   and its main outcome; the Dutch body is listed in no verbatim file, because these files are already exceptions of the
   language check (`EXCEPTIONS`, `scripts/kit/check-language.mjs:28-29`). The summary of the archive holds no line that

@@ -10,7 +10,7 @@ An ADR because it makes a check lighter (A3): a small review finding no longer h
 way of working in `docs/operations/review-checklists.md`. Changes [0059](0059-leerlus-van-app-naar-template.md)
 point 1: what a "failed correction attempt" is (point 6). ADR 0046 point 25 (the reviewer sees fixes after the review
 again) and the CI loop stay. Threshold: A3 and A4. Wave 4b of the adoption plan
-(`docs/reviews/2026-11-18-overnameplan-agentic.md` §6). Proposal of the main session; the merge by the owner is the decision.
+(the removed review `2026-11-18-overnameplan-agentic` (git history) §6). Proposal of the main session; the merge by the owner is the decision.
 
 ## Context
 

@@ -319,11 +319,11 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   a status contract for all five agents, enforced by the SubagentStop hook (also for architect and docs), the review report as a schema
   with AC table, `Niet getoetst:` and noise filter, and the security review in the same shape. **Done when:** the hook refuses a final message without
   status, and reviewerStop requires the AC table.
-  trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§4; lessons #683, #688; PR #596)
+  trigger: the removed review `2026-11-18-overnameplan-agentic` (git history) (§4; lessons #683, #688; PR #596)
 - [ ] **Takeover plan wave 3: green means something.** Takeover plan §5: an evidence line per AC
   with the exact test title in check-docs, trigger and outcome per new AC, BASE_ROOD/IN_BRANCH in `pr:verify`, and a report
   "0 tests touched" in the Stop hook. **Done when:** every point has a check with failing fixtures.
-  trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§5; lessons #793, #678, #758)
+  trigger: the removed review `2026-11-18-overnameplan-agentic` (git history) (§5; lessons #793, #678, #758)
 - [x] **Takeover plan wave 4: decision PRs that revise ADRs.** Takeover plan §6:
   deriving `gebouwd` from merge facts (ADR 0054, ADR 0080, ADR 0062, R-WORK-08), a bounded fix loop (stop rule in CLAUDE.md,
   framework §8), shadow mode with a threshold named in advance (ADR 0091, ADR 0071 point 6) and a behavior baseline for
@@ -404,31 +404,11 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   Close it fail-closed: refuse every `execute` in a `do` block of a migration, with its own spec (extension of spec
   `migratiepoorten`, "Bekende grenzen"). Until then the runtime invariant guards the end state (RLS on and forced).
   **Done when:** a migration with `do $$ begin execute …; end $$;` fails in `check:migrations` with file, line and allowed form.
-  trigger: `docs/reviews/2026-12-01-solidificeren.md` (WP5), review finding B1 in #1077 and owner decision 2026-12-01 ("nu niet, roadmap-item")
+  trigger: the removed review `2026-12-01-solidificeren` (git history) (WP5), review finding B1 in #1077 and owner decision 2026-12-01 ("nu niet, roadmap-item")
 
 ## Parked
 
 Deliberately not yet, until the named trigger is there (P1). Nothing disappears: every item is listed with its scope.
-
-- [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
-  (React 19, Vite 8, Tailwind 4, zod 4, Hono 4, Better Auth). Free tier with a free API key (1,000 calls a month per the vendor's
-  pricing page; anonymous use is rate-limited); paid plans exist, so the limit is a cost risk to check. **Work:** register it in
-  `.mcp.json`, version pinned (R-SEC-09), keep the key out of git (R-SEC-05); owner approval for the dependency (R-SEC-06).
-  **Done when:** an agent session answers a question about a pinned library from Context7 and the config passes the role gate.
-  trigger: owner decision 2026-12-18 (automation recommendations)
-  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
-- [ ] **Playwright MCP (agent drives a browser while building a screen).** Lets the agent open the dev stack, click and read the page or
-  take a screenshot during the `nieuw-scherm` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
-  R-RUNNER-03 and the sandbox allow it; then register it in `.mcp.json`, version pinned (R-SEC-09), with owner approval for the
-  dependency (R-SEC-06). **Done when:** an agent session checks a built screen in the browser through the MCP, within the sandbox rules.
-  trigger: owner decision 2026-12-18 (automation recommendations)
-  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
-- [ ] **Investigate a `nieuw-test` skill.** Hypothesis: a skill that encodes where each test kind lives (unit, `*.int.test.ts`, `e2e/`)
-  and the test per forbidden role (R-TEST-03) makes agent output more consistent. **Work:** measure first: count review findings and Stop-hook
-  failures caused by misplaced or missing tests over recent PRs; build the skill only if that count is meaningful (R-PRIN-08).
-  **Done when:** the investigation reports the count and a build or drop recommendation to the owner.
-  trigger: owner decision 2026-12-18 (automation recommendations)
-  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
 
 - [ ] **Toasts: other follow-up.** Reachable under an open modal `Dialog` (inert: not read aloud, close button unreachable); the messages on
   `CenteredCard` screens exist since the spec schillen (`ToastProvider` renders them); tone classes in a CVA recipe instead of copied from `Notice`, so that the
@@ -464,7 +444,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   back when: ST-09 is done
 - [ ] **ST-07 (P1) — screen patterns and design system, rest.** List pattern (#92, #114) and toasts (#129) are built. **Work:** record reusable
   recipes for list/detail/form, empty/loading/error/forbidden, confirming and success/error feedback; inventory missing
-  component variants from the trial app (candidates from `docs/reviews/2026-10-14-ui-expansion-review.md`, "Andere gaten": progress and
+  component variants from the trial app (candidates from the removed review `2026-10-14-ui-expansion-review` (git history), "Andere gaten": progress and
   skeleton next to `AsyncView`, tooltip only as a supplement and file input); keep document title and focus behavior on new AppShell mounts. **Dependencies:** ConfirmDialog;
   concrete needs from ST-09. **Done when:** patterns in catalog and examples; keyboard, focus and aria-live tested in substance; axe at 375
   and 1280 px without exceptions; no double mutation in busy state; ConfirmDialog documents retries after errors; app variants need no
@@ -549,7 +529,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   and settings, with conflicts only in files recorded in advance as expected; a report with exact checks, manual work and improvement PRs
   back to the template. A demo in this repo alone does not count.
   Prepared: the security suite that will run along with the trial app (spec `security-suite`, `gebouwd`; evidence `test/rails/security-suite-echt.test.ts`).
-  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (P1, decision 1)
+  trigger: the removed review `2026-10-15-principes-inventaris` (git history) (P1, decision 1)
   trigger: #321 (reproducible initial measurement of lessons in the ST-09 protocol)
   trigger: #319 (playbook list of required checks equal to the ruleset payload)
   trigger: #338 (check before branch switches that can touch protected sandbox paths)
@@ -560,7 +540,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
 - [ ] **ST-14 (P1) — clean up documentation and build remnants** (assignment step 5). Goal: a repo with which people and agents build apps without
   reconstructing the framework's build process; clear Dutch about how things work now; building with agents stays the starting point.
-  **Done:** README, changelog, reading guide and the first inventory (docs and roadmap, `docs/reviews/2026-10-15-principes-inventaris.md`).
+  **Done:** README, changelog, reading guide and the first inventory (docs and roadmap, the removed review `2026-10-15-principes-inventaris` (git history)).
   **Open:** category C of that inventory (D-3 to D-16: framework line 4, §10 Meten, AGENTS.md status, DoD, `.claude/rules/web.md`,
   agent-doorloop, CHANGELOG, README), plus code comments, user and mail texts, scripts, agent instructions and GitHub templates.
   Every change on a protected path needs its own owner approval. GitHub: fill in a short description and topics and check the
@@ -592,7 +572,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   changelog fragments (design and owner choices 2026-10-23) and then reread per section (done in the build PR of spec
   `template-release`: `[Unreleased]` cut as release `0.2.0` and the fragments built; rereading per section stays open); (2) reorganise `docs/operations/agent-doorloop.md` (~60 KB):
   nine test files, the skills `opleveren` and `spec` and `meting.mjs` pin text or headings, so only with owner approval per test
-  (R-TEST-02); likewise `docs/nieuwe-app.md` (980 lines) and `START-NIEUWE-APP.md`, with evidence that starting a new app keeps working; (3) `docs/reviews/` (12 files) a
+  (R-TEST-02); likewise `docs/nieuwe-app.md` (980 lines) and `START-NIEUWE-APP.md`, with evidence that starting a new app keeps working; (3) `docs/reviews/` (12 files; removed 2026-12-18) a
   destination per ST-14 inventory; (4) duplicate blocks in `.github/workflows` (mise version in 11 places, bubblewrap in 2, the SHA check block in `guard.yml` three times;
   the mise blocks differ in `install_args`, `if` and `working_directory`, so the composite action gets parameters) via a composite action,
   with required check names unchanged; every change in `.github/workflows` goes to the owner separately (gate path) and `guard.yml` only via a
@@ -603,7 +583,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   (b) six superfluous `.gitkeep` files in folders with other tracked files, all in protected paths (`.claude/agents`, `.claude/hooks`,
   `.claude/skills`, `.github/workflows`, `scripts`, `src/core/web/ui`); the empty-folder markers in `.github/settings`, `deploy`, `designs` and
   `src/api/domain` stay.
-  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (category C, decision 1)
+  trigger: the removed review `2026-10-15-principes-inventaris` (git history) (category C, decision 1)
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
 
 ## Decisions

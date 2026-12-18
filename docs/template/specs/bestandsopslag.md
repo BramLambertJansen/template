@@ -41,7 +41,7 @@ every app reuses instead of inventing it again.
 
 ## Data changes (with grants)
 
-**Part B**, one new migration, table pattern from `docs/reviews/2026-10-10-tabelpatroon.md`:
+**Part B**, one new migration, table pattern from the removed review `2026-10-10-tabelpatroon` (git history):
 
 - **`public.files`**:
   - `id uuid not null default gen_random_uuid() primary key` (brand `FileId` in `db/ids.json`);

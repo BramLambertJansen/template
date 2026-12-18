@@ -3280,7 +3280,7 @@
   "deferred": [
     {
       "file": "test/docs/english-docs-history.test.ts",
-      "reason": "removed with docs/reviews/ (framework refactor cleanup item 4); drop this entry when the base commit moves past it",
+      "reason": "removed with docs/reviews/ (framework refactor cleanup item 4); the base commit is pinned, so drop this entry when the part tests go (cleanup item 1)",
       "ac": {
         "ns": "english-conversion-strings",
         "ac": 26

@@ -10,7 +10,7 @@ namespace: migratiepoorten
 What the database rules promise (R-DB-05, R-DB-07, R-DB-08, R-DB-09, R-DB-14), the existing checks also enforce when a
 migration or test goes around the check: via a new schema, a `-- migrate:down` section, a temporary `no force`, a
 policy name in a comment, a search_path list or an unqualified name after a comma or `using`. Background: review
-`docs/reviews/2026-12-01-solidificeren.md` (WP4 and WP5), cross-checked findings with file and line.
+the removed review `2026-12-01-solidificeren` (git history) (WP4 and WP5), cross-checked findings with file and line.
 
 This is a stricter check (risk work: RLS and data isolation, R-WORK-04); under R-PRIN-09 and ADR 0046 point 4 that needs
 no ADR. Full route: this spec with spec review, a separate tester before the developer, independent review,
