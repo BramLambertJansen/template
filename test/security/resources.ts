@@ -92,6 +92,10 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'GET /files/:id/download': { scope: 'eigenaar', resource: 'files', actie: 'read' },
   'POST /files/:id/complete': { scope: 'eigenaar', resource: 'files', actie: 'update' },
   'DELETE /files/:id': { scope: 'eigenaar', resource: 'files', actie: 'delete' },
+  'GET /customers': { scope: 'eigenaar', resource: 'customers', actie: 'list' },
+  'POST /customers': { scope: 'eigenaar', resource: 'customers', actie: 'create' },
+  'PATCH /customers/:id': { scope: 'eigenaar', resource: 'customers', actie: 'update' },
+  'DELETE /customers/:id': { scope: 'eigenaar', resource: 'customers', actie: 'delete' },
 };
 
 // File storage (spec bestandsopslag, "Also affects"): a row is only visible in list and download once it is `ready`,
@@ -154,6 +158,18 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
       update: { label: 'securitytest-changed' },
     },
     lijst: 'GET /probes',
+  },
+  // customers (spec customers, pnpm new:resource): q searches in name, so name is the first text value of both samples.
+  customers: {
+    tabel: 'public.customers',
+    rol: 'user',
+    sample: {
+      create: { name: 'securitytest-a', email: 'securitytest-a@test.local', note: 'securitytest note a' },
+      createTweede: { name: 'securitytest-b%_', email: 'securitytest-b@test.local', note: 'securitytest note b' },
+      spoof: { name: 'securitytest-spoof', email: 'securitytest-spoof@test.local', note: 'securitytest note spoof' },
+      update: { name: 'securitytest-changed', email: 'securitytest-changed@test.local', note: 'securitytest changed' },
+    },
+    lijst: 'GET /customers',
   },
 };
 
