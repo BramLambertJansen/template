@@ -433,6 +433,15 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   dependency (R-SEC-06). **Done when:** an agent session checks a built screen in the browser through the MCP, within the sandbox rules.
   trigger: owner decision 2026-12-18 (automation recommendations)
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+- [ ] **Docs-only feedback hook.** The Stop hook only checks changed `.ts`, `.tsx`, `.mjs` and `.js` files
+  (`rails/hooks/lib/werkstraat.mjs`, `feedback`), so a change to only `docs/roadmap.md` or a `.sql` file gets no local check and a
+  mistake shows up in CI. **Work:** a PostToolUse check that runs `pnpm check:roadmap` when `docs/roadmap.md` is edited, in `postEdit`
+  next to the Prettier and ESLint step; decide whether other docs checks belong there too. The hooks run from `main` of the remote
+  (ADR 0045 point 3), so the change only takes effect after it lands, and a hook change needs owner review. **Done when:** editing
+  `docs/roadmap.md` with a broken item reports the `check:roadmap` error in the same session (test in `test/hooks/werkstraat.test.ts`).
+  Worth building only if docs errors regularly first show up in CI (R-PRIN-08).
+  trigger: owner decision 2026-12-18 (hooks research)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
 - [ ] **Investigate a `nieuw-test` skill.** Hypothesis: a skill that encodes where each test kind lives (unit, `*.int.test.ts`, `e2e/`)
   and the test per forbidden role (R-TEST-03) makes agent output more consistent. **Work:** measure first: count review findings and Stop-hook
   failures caused by misplaced or missing tests over recent PRs; build the skill only if that count is meaningful (R-PRIN-08).
