@@ -154,3 +154,8 @@ How far these numbers represent the route: only as proof that it can end green, 
 Further defect from this run:
 
 5. The local Playwright version differs from the CI image, so an end-to-end failure shows only in CI.
+
+Status before the next fresh run: 1 fixed in #1485; 2 in #1488 (`pnpm pr:snapshot`, ADR 0119; `pnpm pr:log` released by
+the role gate); 3 in #1490 (the developer writes the skeleton first); 4 in the delivery skill (a PR that never lands stops
+after the CI loop); 5 by the section "E2E in the cloud" in `docs/operations/agent-doorloop.md` (CI `ui:check` is the e2e
+evidence in the cloud).
