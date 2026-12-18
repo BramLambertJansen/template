@@ -166,10 +166,12 @@ function teksten(waarde: unknown): string[] {
 describe('ci-log/AC-9 configuration', () => {
   const settings = sectie(JSON.parse(readFileSync('.claude/settings.json', 'utf8')));
 
-  // Spec re-check B-1: in ask, like pr:merge and pr:resolve; the role gate releases it when the anchor check holds.
-  test('ci-log/AC-9: .claude/settings.json has Bash(pnpm pr:log *) in permissions.ask and not in allow', () => {
+  // CHANGED (owner decision 2026-12-18, plan Appendix B item 13, R-TEST-02): no longer in ask. An ask rule prompts even
+  // where the role gate releases the command (baseline run 3); every other form still prompts, outside the sandbox and
+  // not in allow.
+  test('ci-log/AC-9: .claude/settings.json has Bash(pnpm pr:log *) neither in permissions.ask nor in allow', () => {
     const permissies = sectie(settings['permissions']);
-    expect(teksten(permissies['ask'])).toContain('Bash(pnpm pr:log *)');
+    expect(teksten(permissies['ask'])).not.toContain('Bash(pnpm pr:log *)');
     expect(teksten(permissies['allow'])).not.toContain('Bash(pnpm pr:log *)');
   });
 
