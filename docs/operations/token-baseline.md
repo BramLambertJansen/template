@@ -60,13 +60,18 @@ command, and labelled as factory work in its report.
 Only needed when the owner works locally as well. The command has no date filter: it reads every transcript still on
 disk, which is up to 30 days (Claude Code deletes older ones, setting `cleanupPeriodDays`), not the 14 days R1 names.
 Each start directory has its own transcript directory, so a session started in a worktree under `.claude/worktrees/`
-is measured separately. In a terminal on the laptop, in the template repository:
+is measured separately. In a terminal on the laptop, in the template repository, run steps 1 to 3 (step 4 is not a
+command):
+
+1. Update the repository.
+2. List the transcript directories of the template.
+3. Measure one directory from step 2, with `<n>` counting up.
+4. Upload the files from step 3 to the lead session.
 
 ```
-1. git pull
-2. ls ~/.claude/projects | grep template
-3. pnpm meting:tokens ~/.claude/projects/<one directory from step 2> --json > ~/token-history-<n>.json
-4. Upload the files from step 3 to the lead session.
+git pull
+ls ~/.claude/projects | grep template
+pnpm meting:tokens ~/.claude/projects/<one directory from step 2> --json > ~/token-history-<n>.json
 ```
 
 Expected: step 2 lists the main checkout and each worktree that held a session; repeat step 3 per directory, with `<n>`
@@ -206,5 +211,6 @@ Defects found by this run, for the cleanup round:
 7. In the shallow cloud clone the pre-push gate is red on `blame-ignore-revs`; `git fetch --unshallow origin main` fixed it.
 8. A session cannot report its own permission prompts, so a measured run needs the lead session to read them from its events.
 
-Status before run 4: 6 fixed on 2026-12-18, the four `ask` rules are gone from `.claude/settings.json` (plan stage B1,
-ADR 0102 and 0119 revised).
+Status before run 4: 6 fixed on 2026-12-18, the four `ask` rules are gone from `.claude/settings.json` (plan stage B1
+step 1a, #1498; ADR 0102 and 0119 revised). The `check-runs` deny, which refused the `gh api` read of run 3, is narrowed
+to writes (plan stage B1 step 1b, #1501).

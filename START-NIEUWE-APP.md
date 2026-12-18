@@ -56,7 +56,7 @@ This template contains no chosen trial app or app data. Only when the owner orde
 | Agent and browser | Check the runtime boundaries; browser, login and MFA check following the playbook | Executor and result recorded; checks not done stay open |
 | Wrap-up | Location, URLs, evidence, limitations and the opening task for the new session in the app folder | Stop; feature work starts in that new session |
 
-**One owner task at a time:** name the terminal or place, give numbered steps and the expected result. End with
+**One owner task at a time:** name the terminal or place, give numbered steps in the text (commands bare in one block, no numbers) and the expected result. End with
 "Typ klaar als dit gelukt is; plak bij een fout de melding, zonder geheimen." Stop and wait. After the reply, verify the
 outcome, or ask for the missing output. "Klaar" is a signal to resume, not evidence and not a task for new features.
 
