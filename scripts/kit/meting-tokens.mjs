@@ -8,7 +8,7 @@
 // word(s), Read directory, Agent type, other tool name), weighted by the calls after the result up to the next
 // `compact_boundary`; sidechain lines are skipped and a tool_use_id is counted once per run.
 // Baseline for the token levers in docs/plans/backlog/framework-refactor-review.md section 5.
-// Tested in test/rails/meting-tokens.test.ts.
+// Tested in test/rails/meting-tokens.test.ts and test/rails/meting-tokens-mix.test.ts.
 import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -125,7 +125,8 @@ function readKey(filePath, cwd) {
   const name = path.basename(filePath);
   if (typeof cwd !== 'string' || cwd === '') return `Read ${name}`;
   const relative = path.relative(cwd, path.resolve(cwd, filePath));
-  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) return `Read ${name}`;
+  if (relative === '' || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))
+    return `Read ${name}`;
   return `Read ${relative.split(path.sep).slice(0, 2).join('/')}`;
 }
 

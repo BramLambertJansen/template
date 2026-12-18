@@ -133,19 +133,61 @@ test('context-mix/AC-3 uses only main transcripts and reports none without resul
 });
 
 test('context-mix/AC-4 lists at most 10 rows in text and all keys in JSON, 0% when all weights are 0', () => {
-  const lines: string[] = [];
-  for (let i = 0; i < 12; i += 1) {
-    lines.push(asst(`a${String(i)}`, [use(`t${String(i)}`, `Tool${String(i).padStart(2, '0')}`, {})]));
-    lines.push(res(`t${String(i)}`, 'x'.repeat(i < 2 ? 5 : 10)));
-  }
-  lines.push(asst('end'));
+  // Weight = bytes x 1 trailing call. `b` is inserted before `C` with equal weight: code-unit order puts `C` first.
+  const sizes: [string, number][] = [
+    ['L1', 1],
+    ['b', 7],
+    ['C', 7],
+    ['T8', 10],
+    ['T7', 20],
+    ['T6', 30],
+    ['T5', 40],
+    ['T4', 50],
+    ['T3', 60],
+    ['T2', 70],
+    ['T1', 80],
+    ['L2', 2],
+  ];
+  const lines = [
+    asst(
+      'a',
+      sizes.map(([name], i) => use(`t${String(i)}`, name, {})),
+    ),
+    ...sizes.map(([, bytes], i) => res(`t${String(i)}`, 'x'.repeat(bytes))),
+    asst('end'),
+  ];
   const data = report(collect(writeDir(lines)));
-  expect(data.mainContextMix).toHaveLength(12);
+  expect(data.mainContextMix.map((m) => m.key)).toStrictEqual([
+    'T1',
+    'T2',
+    'T3',
+    'T4',
+    'T5',
+    'T6',
+    'T7',
+    'T8',
+    'C',
+    'b',
+    'L2',
+    'L1',
+  ]);
   const text = render(data);
+  expect(text).toMatch(/Main context mix \(share of re-read bytes\):\n/);
   const rows = text.split('\n').filter((l) => /^\d+(\.\d)?% /.test(l));
   expect(rows).toHaveLength(10);
-  expect(text).toMatch(/Main context mix \(share of re-read bytes\):\n/);
-  expect(rows[0]).toMatch(/^\d+(\.\d)?% Tool\d\d \(1 results, 0 KB\)$/);
+  for (const row of rows) expect(row).toMatch(/^\d+(\.\d)?% \S+ \(1 results, 0 KB\)$/);
+  expect(rows.map((row) => row.split(' ')[1])).toStrictEqual([
+    'T1',
+    'T2',
+    'T3',
+    'T4',
+    'T5',
+    'T6',
+    'T7',
+    'T8',
+    'C',
+    'b',
+  ]);
   const zero = render(report(collect(writeDir([asst('a', [use('t', 'Bash', { command: 'ls' })]), res('t', 'abc')]))));
   expect(zero).toMatch(/^0% Bash ls \(1 results, 0 KB\)$/m);
 });
