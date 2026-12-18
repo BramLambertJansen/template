@@ -20,6 +20,8 @@ then from database to screen. Each step points to the file that demonstrates it.
 
 For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, English (`invoices`). Only the main session
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
+Worked example: `customers` (spec `docs/specs/customers.md`), made with this generator and finished with create and edit dialogs
+(`src/web/features/customers/customer-dialog.tsx`: one `Dialog` with `<Form>` for both) and a delete through `ConfirmDialog`.
 
 1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `voorstel`) with the derived routes,
    permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `goedgekeurd` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
