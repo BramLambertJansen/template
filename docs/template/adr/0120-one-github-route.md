@@ -2,6 +2,13 @@
 
 Status: accepted
 
+Revised: 2026-12-18 (measurement, PR #1513, `docs/operations/github-rest-meting.md`): point 3, a thread is outdated when its
+root has `subject_type` `line` and `line` null (`position` is not read; it was 1 on an outdated comment); point 4, files
+come only from the worktree (`git ls-files`), never from `TMPDIR` (an excluded command sees `/tmp`, not the sandbox's
+directory), so the root-copy fallback lapses and one fallback per script remains; point 2, reads may carry
+`--allow-escape-sequences`, without which `gh` refuses a failed log. Not revised: the cloud column and the `Bot` row of the
+measurement are open and are measured again before build PR a.
+
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a
 hardened anchor check; a refusal for every role of exactly the forms in the replaced-forms table (point 8). Replaces on
@@ -41,9 +48,8 @@ that worked becomes a card row, otherwise a missing-recipe lesson.
 4. **Hardened anchor check, also from a worktree.** The role gate releases a kit script only in its exact form, only for the
    main session, from the session root or a worktree root that the root's `git worktree list` names. The check trusts no git
    data of the worktree, skips replace objects, grafts, commit-graph, fsmonitor and hooks, and compares files by content
-   hash against the merge-base tree; it is never relaxed for a changed checked file. Fallback: the same command from a
-   separate session root; where none exists (cloud, or the session root is that worktree), each script has one fixed REST,
-   MCP or UI step (spec): `pr:create` uses MCP `create_pull_request`, which the role gate does not refuse there for the main
+   hash against the merge-base tree; it is never relaxed for a changed checked file. Fallback: each script has one fixed REST,
+   MCP or UI step (spec), in every state; a copy from a separate session root lapses (revised 2026-12-18): `pr:create` uses MCP `create_pull_request`, which the role gate does not refuse there for the main
    session (the permission prompt stays), and `issue:leerpunt` puts the lesson in the PR body, filed after landing.
 5. **Inputs from files, repository fixed.** No PR or issue text on the command line; files are read once under the file
    rules, without a word check. The repository comes from the anchor.

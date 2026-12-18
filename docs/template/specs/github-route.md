@@ -44,7 +44,7 @@ percent-encoded; bodies as JSON on `--input -`. A 404 in the last column is a re
 | GET | `repos/{repo}/pulls/comments/{id}` | pr:reply | `{in_reply_to_id, pull_request_url, user.type}` | not a bot thread |
 | GET | `repos/{repo}/pulls/{n}` | pr:reply | `{state, base.ref}` | not an open PR |
 | POST | `repos/{repo}/pulls/{n}/comments/{id}/replies` | pr:reply | `.html_url` | — |
-| GET | `repos/{repo}/pulls/{n}/comments` (`per_page=100`, ≤ 10 pages) | pr:merge | `{id, in_reply_to_id, user.type, user.id, subject_type, line, position, created_at, html_url}` | — |
+| GET | `repos/{repo}/pulls/{n}/comments` (`per_page=100`, ≤ 10 pages) | pr:merge | `{id, in_reply_to_id, user.type, user.id, subject_type, line, created_at, html_url}` | — |
 
 ## Copy the shape of
 
@@ -60,8 +60,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   the checked-out branch; base `main`) · `pnpm pr:reply <nr> <id> <body-file>` (answers the thread of root comment `<id>`).
 - Thread rule of `pr:merge` (ADR 0120 point 3): comments are grouped by root (`in_reply_to_id`); a thread passes when its root
   has `user.type` `Bot` and either a later comment, after the last bot comment, comes from a `user.id` in `leerpunt.accounts`
-  of `.claude/gates.json` (answered), or the root has `subject_type` `line` with `line` and `position` null (outdated). Any
-  other account is no answer; a file-level comment is never outdated. The read is the last one before the merge call. Its
+  of `.claude/gates.json` (answered), or the root has `subject_type` `line` with `line` null (outdated; `position` is
+  not read: the measurement found it 1 on an outdated comment, `docs/operations/github-rest-meting.md`). Any other account is
+  no answer; a file-level comment is never outdated (it reports `line` 1). The read is the last one before the merge call. Its
   reason line: `review threads open: <k>, first <url> (root <id>): answer with pnpm pr:reply <nr> <id> <body-file>`.
 - Anchor check (root and worktree alike): the gitdir is the admin directory that the root's `git worktree list --porcelain`
   names; its `gitdir` file and `<worktree>/.git` must point to each other. Every git call runs as `git --git-dir=<admin>
@@ -74,19 +75,17 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
 - Branch fallback (ADR 0120 point 4), when a checked file differs; the check is never relaxed. Messages, verbatim, each
   ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
-  - Separate session root: `<script> is refused in this worktree: <file> differs from the anchor, so this copy does not
-    run. Run the same command from the session root <root>, with title and body files under $TMPDIR; pr:create there takes
-    the branch: pnpm pr:create <title-file> <body-file> <branch>.` The root copy runs only when the root passes its own check.
-  - No separate root (`CLAUDE_CODE_REMOTE=true`, or the session root is this worktree), each a fixed REST, MCP or UI step,
-    never terminal work for the owner:
+  - One state, whether or not a separate session root exists: the measurement found that an excluded command does not see
+    the sandbox's `TMPDIR`, so a root copy cannot read the files of this worktree and there is no root-copy message. Each
+    script has a fixed REST, MCP or UI step, never terminal work for the owner:
     - `pr:create`: `pr:create is refused here: <file> differs from the anchor and no unchanged copy can run. Open the PR
       with mcp__github__create_pull_request (owner <owner>, repo <repo>, head <branch>, base main), title and body the
       content of <title-file> and <body-file>; the owner confirms the permission prompt.` The role gate does not refuse that
       tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048` for `push_files`), for the main session in
       this state with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
       `draft: true`; the permission prompt stays.
-    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around
-      ##[error].`
+    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log read with
+      --allow-escape-sequences, saved under $TMPDIR, read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
     - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
@@ -106,8 +105,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   each row with the exact form, what it prints and the roles that may run it. The session-start line and every refusal
   point to it; agents and skills name the card instead of repeating forms. Failed logs: job ids from
   `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '[.check_runs[] | select(.conclusion=="failure") | {id, name}]'`
-  (an Actions check-run id is its job id); `gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs"` saved under `$TMPDIR`,
-  then read only around `##[error]` (as `docs/operations/recepten.md` advises today).
+  (an Actions check-run id is its job id); `gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/<id>/logs"`
+  (without the flag `gh` refuses a log with terminal escape sequences, measured), saved under `$TMPDIR`, then read only around
+  `##[error]` (as `docs/operations/recepten.md` advises today).
 - Unknown-task row on the card, verbatim: `Task not on this card: find the REST endpoint and read with gh api "<endpoint>"
   --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked:
   add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson
@@ -115,7 +115,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   wrong row fails.
 - Free reads (main session, ADR 0120 point 2): the role gate allows, without a prompt, a `gh api` call that the existing
   parser judges a read (`apiMutates` false, `rolhek.mjs:2979`: method GET, no `-f`, `-F`, `--field`, `--raw-field`,
-  `--input`), whose only options are `--paginate`, `--jq` and `-q` with a filter under the rolhek-lezen/AC-21 filter rules
+  `--input`), whose only options are `--paginate`, `--allow-escape-sequences`, `--jq` and `-q` with a filter under the rolhek-lezen/AC-21 filter rules
   (no `env`, `$ENV`, `input`, …), and whose endpoint is `repos/{owner}/{repo}/…`, `repos/<authority.repository>/…`,
   `repos/<template.repository>/…` or `search/issues?q=repo:<one of these>+…`, with no host, `..` or `%`. Anything else gets
   the existing default. Settings: `gh api *` stays in `excludedCommands` (outside the sandbox), the allow rule
@@ -138,11 +138,10 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | `gh issue …`, GitHub MCP issue tools | spec issue-leerpunt | c |
 
 - File rules (helper, before any call): the path is listed by the hardened `git ls-files --cached --others
-  --exclude-standard`, or lies in the realpath of a set `TMPDIR` that is not `/`, `/tmp`, `/var/tmp`, `$HOME` or an ancestor
-  of `$HOME`; name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
+  --exclude-standard` (a file of the worktree, untracked and not ignored, outside `scripts/` and `rails/`); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
   `nlink` 1, read from that descriptor. Title: one trailing newline stripped, one non-empty line ≤ 256 characters, no control
-  characters. Body: UTF-8, ≤ 65,536 bytes. No word check. If the measurement shows that an excluded command does not see the
-  sandbox's `TMPDIR` or cannot read a file there, the `TMPDIR` branch lapses and the no-root messages replace the root copy.
+  characters. Body: UTF-8, ≤ 65,536 bytes. No word check. A path under `TMPDIR` is never accepted: the measurement showed that an excluded command sees
+  `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-meting.md`).
 - Output, verbatim, one line ≤ 512 bytes. Success on stdout, exit 0: `PR #<n> <url>` · `reply on #<n> <url>`. Refusal on
   stderr, exit 1: the line from Edge cases. GitHub error on stderr, exit 2: `<script>: GitHub <status> on <METHOD> <path
   template>`. Unexpected error, exit 2: `<script>: failed (<error name>)`.
@@ -180,9 +179,8 @@ Build PR a:
   refused with that row's card rows verbatim. Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message for its state, verbatim
-  with values filled in: with a separate session root the root-copy message, and the same command from that root (passing
-  its check) is allowed; with `CLAUDE_CODE_REMOTE=true` or the session root being that worktree, the message of that script
-  in the no-root list; no message asks the owner for terminal work; every refusal ends with the card line. Test:
+  with values filled in: the message of that script in the branch-fallback list, with or without a separate session
+  root (no root-copy message exists); no message asks the owner for terminal work; every refusal ends with the card line. Test:
   `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs, then it posts one non-draft PR with that head and base
@@ -191,7 +189,7 @@ Build PR a:
   on the remote ref, or an open PR from the branch, then `pr:create` makes no write call, prints the Edge-case line and exits
   1. Test: `test/scripts/pr-create.test.ts` (new)
 - **github-route/AC-8** — Given a file argument that is or passes through a link, has `nlink` 2, lies under `.git/`, is
-  ignored, is named `.env*` or `*secret*`, lies in `/tmp` without `TMPDIR`, or in a `TMPDIR` equal to `$HOME` or an ancestor,
+  ignored, is named `.env*` or `*secret*`, lies under `/tmp` or any `TMPDIR`, or elsewhere outside the files of the worktree,
   or is a title with a second line, a control character or over 256 characters, or a body over 65,536 bytes, then no call is
   made and the file-rule line is printed; a title with one trailing newline is accepted. Test:
   `test/scripts/github-rest.test.ts` (new)
@@ -232,9 +230,9 @@ Build PR b:
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
   both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
-  no-root state of AC-5 with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
+  branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
   `draft: true`, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
-  check, a separate session root that passes, or another value, then it is refused with the `pnpm pr:create` card row.
+  check, or another value, then it is refused with the `pnpm pr:create` card row.
   Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
@@ -262,7 +260,7 @@ Build PR b:
   `.claude/skills/*/SKILL.md` hold no `gh api "repos/` form and name the card where they mention GitHub. Test:
   `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-22** (risk) — Given the main session, then a `gh api` read under the free-reads rule (also with
-  `--paginate`, `--jq`, a `search/issues` query and `CLAUDE_CODE_REMOTE=true`) gets an allow from the role gate; given the
+  `--paginate`, `--allow-escape-sequences`, `--jq`, a `search/issues` query and `CLAUDE_CODE_REMOTE=true`) gets an allow from the role gate; given the
   same call with `-X POST`, `--method PATCH`, `-f`, `-F`, `--field`, `--raw-field`, `--input`, `-H`, `--hostname`, a filter
   with `env` or `$ENV`, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
@@ -311,7 +309,9 @@ Build PR b:
    `docs/operations/github-rest-meting.md` (AC-1), run locally and in the cloud. Outdatedness is measured on the agent's own
    comments, independent of the bot. The `Bot` row needs a bot review (owner click if none comes); still none: recorded as
    not measured, the check resting on GitHub's documented `user.type` (`Bot` for app and bot accounts, login ending in
-   `[bot]`). Outcome: every other row passes → PR a; any refused or off → stop, ADR 0120 returns to the owner. `pr:merge`
+   `[bot]`). First run (2026-12-18, PR #1513): `stop`, local only. The ADR 0120 revisions that answer its findings are
+   applied here; before PR a the recipe is run again in a cloud session with a second outdated comment and the bot step
+   (15 minutes, owner click), and `build follows` needs every row of that run to pass. Outcome: every other row passes → PR a; any refused or off → stop, ADR 0120 returns to the owner. `pr:merge`
    (`PUT`, `pr-merge.mjs:297`–`:310`) is not measured (a test merge lands on `main`): the first real cloud `pr:merge` is
    the measurement; if refused, landing from the cloud stays with the owner, recorded in `token-baseline.md` and
    `ENVIRONMENT.md`.

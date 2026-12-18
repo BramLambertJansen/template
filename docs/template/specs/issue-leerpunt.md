@@ -65,7 +65,7 @@ github-route).
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
   `gh issue list`, `ls` or `--search` → the search read; `gh issue view`, `status` → the view read; `gh issue create`,
   `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:leerpunt` form.
-- No-root state (spec github-route, branch fallback: a checked file differs and there is no separate session root): the
+- No-root state (spec github-route, branch fallback: a checked file differs; the only fallback state since the 2026-12-18 revision of ADR 0120): the
   refusal reads, verbatim, `issue:leerpunt is refused here: <file> differs from the anchor and no unchanged copy can run.
   Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:leerpunt create
   <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recepten.md.` No MCP and no owner step;
@@ -123,7 +123,7 @@ github-route).
 | Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
 | Evidence 404, unmerged or not in `main` | `issue:leerpunt: <reference> is not on main` | exit 1 |
-| A checked file differs and no separate session root | the no-root message of Reuse and UX (lesson in the PR body) | refusal |
+| A checked file differs | the no-root message of Reuse and UX (lesson in the PR body) | refusal |
 | Other GitHub error or timeout | `issue:leerpunt: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
 ## Also affects
