@@ -103,6 +103,22 @@ function DeleteDialog({
   );
 }
 
+// The dialog returns the focus to its opener natively; when that fails (CI: after Esc the focus was on body), the page
+// does it: the element that had the focus at opening gets it back, only if nothing else has it.
+function useReturnFocus() {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    remember: () => {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    },
+    restore: () => {
+      requestAnimationFrame(() => {
+        if (document.activeElement === null || document.activeElement === document.body) opener.current?.focus();
+      });
+    },
+  };
+}
+
 // After a delete: when the dialog is closed and the list updated, the focus goes to the table or the empty state.
 function useFocusAfterDelete(empty: boolean) {
   const table = useRef<HTMLDivElement>(null);
@@ -140,6 +156,7 @@ interface DialogState {
 export function CustomersPage() {
   const customers = useCustomers();
   const me = useMe();
+  const returnFocus = useReturnFocus();
   const canWrite = me.data !== undefined && can(actorFromMe(me.data), 'customers:write');
   const writeActions: RowActionProps = canWrite
     ? {
@@ -148,6 +165,7 @@ export function CustomersPage() {
           <RowActions
             customer={customer}
             onEdit={(picked) => {
+              returnFocus.remember();
               setForm({ open: true, customer: picked });
             }}
             onDelete={setDeleting}
@@ -168,6 +186,7 @@ export function CustomersPage() {
           canWrite ? (
             <Button
               onClick={() => {
+                returnFocus.remember();
                 setForm({ open: true, customer: null });
               }}
             >
@@ -209,6 +228,7 @@ export function CustomersPage() {
         customer={form.customer}
         onOpenChange={(open) => {
           setForm((current) => ({ ...current, open }));
+          if (!open) returnFocus.restore();
         }}
       />
       <DeleteDialog

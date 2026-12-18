@@ -70,11 +70,15 @@ export const customersListRoute = defineRoute(customersListContract, async ({ in
   };
 });
 
+// Raw SQL with only the granted columns: the Drizzle insert names every column (id, owner_id, the times) as
+// `default`, and the column grants refuse that (42501). The same form as POST /files.
 export const createCustomerRoute = defineRoute(createCustomerContract, async ({ input, tx }) => {
-  const [row] = await tx
-    .insert(customers)
-    .values({ name: input.name, email: input.email, note: input.note })
-    .returning(customerColumns);
+  const result = await tx.execute(sql`
+    insert into public.customers (name, email, note)
+    values (${input.name}, ${input.email}, ${input.note})
+    returning id::text as id, name, email, note,
+              to_json(created_at) #>> '{}' as "createdAt", to_json(updated_at) #>> '{}' as "updatedAt"`);
+  const [row] = result.rows;
   if (row === undefined) throw new AppError('INTERNAL_ERROR');
   return toItem(row);
 });

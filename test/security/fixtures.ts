@@ -281,8 +281,10 @@ export function verplichteVelden(route: AppRoute): string[] {
 
 // A value that is never valid for the field. In a query string everything is text: a string cannot have a wrong type
 // there (no value), the other types get nonsense.
+// A nullable field (null clears it) is judged by its inner type: null is valid, a wrong type stays wrong.
 function onjuisteWaarde(naam: string, veld: z.core.$ZodType, method: Method): { readonly waarde: unknown } | null {
-  const type = kern(veld)._zod.def.type;
+  const binnen = kern(veld);
+  const type = (binnen instanceof z.ZodNullable ? kern(binnen.unwrap()) : binnen)._zod.def.type;
   if (!['string', 'number', 'boolean', 'enum', 'literal'].includes(type)) {
     throw new Error(`${SAMPLE_BOODSCHAP} (field '${naam}', type '${type}')`);
   }
