@@ -81,7 +81,7 @@
           "pnpm db:generate"
         ],
         "cloud": [
-          "pnpm db:generate --van-pr <nr>",
+          "pnpm pr:snapshot <nr>",
           "gate:slow (check:snapshot)"
         ]
       },
