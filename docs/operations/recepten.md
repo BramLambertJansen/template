@@ -57,8 +57,9 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   later.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
-  `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*/check-runs*` and `*pulls/*/reviews*`. A read filter such as
-  `--jq .merged_at` or `select(.event == "merged")` and a word in a title or body no longer fall under them
+  `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*pulls/*/reviews*`, and for `check-runs` only the write
+  forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
+  `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
 - A log of a job can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
 - On a red e2e test in `pnpm ui:check`, Playwright keeps a `trace.zip` and a screenshot per red test in
@@ -69,8 +70,8 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   card therefore uses `gh api`, which runs outside the sandbox, locally and in the cloud (`sandbox.excludedCommands`).
 - A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
   own read list (`rails/hooks/lib/rolhek.mjs`), in the cloud with the `gh api` read recipes of this card: endpoint in
-  quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` and
-  `check-runs`: `permissions.deny` refuses those.
+  quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` (`permissions.deny`
+  refuses it) and not `check-runs` (not on the reviewer's read list; the CI result comes from `actions/runs`).
 - Put `Invariance:` in the final Git trailer block after a blank line. The invariance check reads that block only,
   so a mention in an earlier paragraph neither supplies a missing trailer nor duplicates a real one.
 - Bringing in `main`: a bare `git merge origin/main` makes the commit inside the sandbox, and in the cloud the signing then

@@ -221,6 +221,10 @@ describe('Bash: always forbidden', () => {
     { name: 'label gate-wijziging', command: 'gh pr edit 12 --add-label gate-wijziging' },
     { name: 'gh api setting a status', command: 'gh api repos/o/r/statuses/abc -f state=success' },
     { name: 'gh api review', command: 'gh api -X POST repos/o/r/pulls/1/reviews' },
+    // permissions.deny refuses only the separate-word write forms of check-runs since 2026-12-18; the role gate also
+    // covers a cluster such as -iX (review finding on fix/narrow-check-runs-deny).
+    { name: 'gh api creating a check run', command: 'gh api repos/o/r/check-runs -f name=x' },
+    { name: 'gh api check run in a cluster', command: 'gh api -iXPOST repos/o/r/check-runs' },
     {
       name: 'graphql mutation',
       command: "gh api graphql -f query='mutation { addPullRequestReview(input: {}) { clientMutationId } }'",

@@ -150,7 +150,8 @@ describe('agent-recepten: the card', () => {
   });
 
   test('agent-recepten/AC-4: a form that permissions.deny covers gives a report', async () => {
-    const cmd = 'gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count';
+    // CHANGED (owner decision 2026-12-18, R-TEST-02): reads of check-runs are no longer denied; statuses still are.
+    const cmd = 'gh api "repos/{owner}/{repo}/commits/<sha>/statuses" --jq length';
     const fout = await found({ 'docs/operations/recepten.md': kaart(`\`${cmd}\``) });
     expect(fout.map((v) => v.message)).toStrictEqual([
       `docs/operations/recepten.md:5: \`${cmd}\` is in permissions.deny of .claude/settings.json`,

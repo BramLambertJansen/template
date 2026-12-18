@@ -113,8 +113,9 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    with a test that the protection holds and the owner's approval), and, with P11 accepted, remove the `ask` on
    `pnpm pr:merge`, in the same PR that adds the new refusals to `scripts/kit/pr-merge.mjs` (floor files, deleted tests,
    changes to settings, hooks or workflows); today it refuses only an owner path and a spec status line, so the `ask`
-   stays until then. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. Keep the `deny` on
-   `check-runs`: a glob cannot tell a read from a write; reads go through `pnpm pr:verify`. Update the pinned fixture of
+   stays until then. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. The `deny` on
+   `check-runs` covers only the write forms of `gh api` (owner decision 2026-12-18, Appendix B item 13); the role gate
+   refuses every mutating call, also in a flag cluster. Update the pinned fixture of
    `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
    unused MCP servers, connectors and plugins, and give subagents narrow `tools`. Re-measure `Min ctx`.
