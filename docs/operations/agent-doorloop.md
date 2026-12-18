@@ -529,6 +529,16 @@ on a throwaway runner. No `--sta-wijzigingen-toe`, local `CI=true`, Docker call 
 `gate:slow` runs database, UI and snapshot checks on every PR. Report infrastructure failures with output; do not
 by default ask the owner to run safely executable tests themselves after all.
 
+### E2E in the cloud
+
+Without docker a cloud session cannot start the `ui-runner` image (`compose.yaml`, the Playwright version of
+`@playwright/test`), so `pnpm ui:check` does not run there. The browser that comes with the cloud container belongs to a
+different Playwright version: a run with it is no evidence and can hide a failure (baseline run 2: the container's 1.63
+against 1.65.1 in the image hid a dialog focus bug until CI, `docs/operations/token-baseline.md`). The evidence for `e2e/`
+and screen work in the cloud is CI on the head: `gate:slow (ui:check 1/2)` and `gate:slow (ui:check 2/2)`. Push, wait with
+`pnpm pr:verify <nr> --watch`, and on red read the log with `pnpm pr:log <nr>` (`gh api` only as the fallback) and the
+traces and screenshots in the artifact `runner-output-<n>` before you fix.
+
 ## Branch switches in a sandbox
 
 A clean worktree does not prove that a branch switch can be carried out. The Claude Code sandbox, for example, cannot write
