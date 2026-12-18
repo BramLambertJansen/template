@@ -1,5 +1,5 @@
 ---
-status: approved # proposed | approved | withdrawn — only the owner sets approved; built follows from the AC coverage (ADR 0104)
+status: approved # proposed | approved | withdrawn — the main session sets the intended status, the owner merge is the decision (R-WORK-08); built follows from the AC coverage (ADR 0104)
 namespace: customers
 ---
 
@@ -9,6 +9,8 @@ Built from the skeleton of `pnpm new:resource customers` (ADR 0047). The spec li
 reads it only there (`scripts/kit/new-resource.mjs:552`). Risk work (a new permission, R-WORK-04): spec by the main session
 without architect and without ADR (task brief), separate tester before the developer, independent reviewer. Where the brief is
 silent, the option closest to the existing `files` resource (spec bestandsopslag) is chosen and named under "Open questions".
+Critical: yes (data isolation, R-WORK-05, when in doubt critical); in the template spec, code and tests go in one PR and the owner
+approves that PR. This PR stays a draft and never lands (task brief).
 
 ## Open questions
 
@@ -19,7 +21,8 @@ All decisions come from the task brief or follow the `files` resource; nothing i
 - **OV-2 ✅ decided** — Fields (brief): `name` required, 1 to `MAX_CUSTOMER_NAME_LENGTH` = 200 characters after trimming;
   `email` optional, a valid address up to `MAX_EMAIL_LENGTH` (254, core) after trimming; `note` optional, up to
   `MAX_CUSTOMER_NOTE_LENGTH` = 2000 characters. All three are set on create and on update. An empty `email` or `note` (`''`)
-  and `null` are both stored as `null`. Characters are counted as zod `.max` counts them (UTF-16 code units); the CHECKs in
+  and `null` are both stored as `null`; an `email` of only spaces is empty after trimming and so also `null`. The `note` is not
+  trimmed (only exactly `''` becomes `null`). Characters are counted as zod `.max` counts them (UTF-16 code units); the CHECKs in
   the database use `char_length` (code points) with the same numbers and are therefore never stricter.
 - **OV-3 ✅ decided** — Admin: no extra rights; an admin sees and changes only their own customers (brief), like files OV-10.
   No policy `customers_select_admin`.
@@ -34,7 +37,8 @@ All decisions come from the task brief or follow the `files` resource; nothing i
 - **OV-7 ✅ decided** — Like files (OV-14): no audit of create, update or delete; no quota per user (files has one because of
   storage cost; the rate limit covers abuse here); default rate-limit categories (`lezen` for GET, `schrijven` otherwise).
 - **OV-8 ✅ decided** — Like files (OV-15): the customers are in the GDPR export (`GET /api/me/export`) through an exporter
-  `customers` in `src/api/privacy.ts`.
+  `customers` in `src/api/privacy.ts`. Deviation from `filesExporter` (name `bestanden`, Dutch keys): the exporter name and the keys
+  (`name`, `email`, `note`, `createdAt`) are English (R-CODE-10).
 - **OV-9 ✅ decided** — Screen path `/customers` and file names as the generator makes them; texts Dutch (R-WEB-05; UI text
   switches language in its own phase). Field names in the contract English (`name`, `email`, `note`, `createdAt`), like
   `fileItem`.
@@ -53,6 +57,7 @@ confirmation, and never see or touch the customers of someone else.
 | anonymous | nothing (`UNAUTHENTICATED`) | nothing | |
 | `user` | list, create, edit, delete (`customers:read`, `customers:write`) | nothing: `NOT_FOUND`, never `FORBIDDEN` (no existence oracle) | |
 | `admin` | as `user`, with MFA | nothing (OV-3) | without MFA: `MFA_REQUIRED` |
+| signed in without a role (or a role outside the registry) | nothing (`FORBIDDEN`) | nothing | `can.ts`, missing role |
 
 ## Data changes (with grants)
 
@@ -65,7 +70,8 @@ One new migration, table pattern from `docs/reviews/2026-10-10-tabelpatroon.md` 
   - `email text`, CHECK `email is null or char_length(email) between 1 and 254` (= `MAX_EMAIL_LENGTH`);
   - `note text`, CHECK `note is null or char_length(note) between 1 and 2000` (= `MAX_CUSTOMER_NOTE_LENGTH`);
   - `created_at timestamptz not null default now()`;
-  - index on `(owner_id, created_at desc, id desc)` (owner and cursor, like `files`) instead of the generator index on `owner_id` alone.
+  - index `customers_owner_created_idx` on `(owner_id, created_at desc, id desc)` (owner and cursor, like
+    `files_owner_created_idx`) instead of the generator index on `owner_id` alone.
 - RLS enabled and forced. Policies `to app_authenticated`, each with `owner_id = (select app.current_user_id())`:
   `customers_select_own`, `customers_insert_own` (with check), `customers_update_own` (using and with check), `customers_delete_own`.
 - Grants to `app_authenticated`: `select, delete` on the table; `insert (name, email, note)`; `update (name, email, note)`.
@@ -100,7 +106,9 @@ Plus the fixed codes of every route (`UNAUTHENTICATED`, `FORBIDDEN`, `MFA_REQUIR
   | Situations occurring together | Expected outcome |
   |---|---|
   | No session and invalid `:id` | `UNAUTHENTICATED` |
+  | `user` session, rate limit exceeded and invalid `:id` | `RATE_LIMITED` |
   | `user` session and invalid `:id` | `VALIDATION` |
+  | Session without a role and a valid input | `FORBIDDEN` |
   | Admin without MFA and a valid `:id` of someone else | `MFA_REQUIRED` (not `NOT_FOUND`) |
   | Admin without MFA and an invalid body | `VALIDATION` (validation comes before MFA) |
   | `user` and a valid `:id` of someone else | `NOT_FOUND` |
@@ -183,13 +191,14 @@ n/a — no external service.
 - **customers/AC-6** — Given an own customer, when the owner `DELETE`s it, then 200, it is gone from the list, and a second `DELETE`
   or a `PATCH` on that id gives `NOT_FOUND`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-7** — Given users A and B and a customer of A, when B lists, `PATCH`es or `DELETE`s, then B's list holds no customer
-  of A (only B's own rows from AC-1), and `PATCH` and `DELETE` on A's id give the same status and code (`NOT_FOUND`) as an unknown id,
+  of A (it holds only rows that B created), and `PATCH` and `DELETE` on A's id give the same status and code (`NOT_FOUND`) as an unknown id,
   and A's customer is unchanged. The same holds for an admin with MFA as B. Test: `test/api/customers.int.test.ts`
 - **customers/AC-8** — Given no session, then all four routes give `UNAUTHENTICATED`; given an admin without MFA, then all four give
   `MFA_REQUIRED`, also with a valid id of someone else; `customers:read` and `customers:write` belong to exactly `user` and `admin`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-9** — Given the combined cases of "Error order", then each gives the expected code from that table (`UNAUTHENTICATED`
-  without session and invalid id; `VALIDATION` for `abc` and `..%2F..%2Fx` with a session; `VALIDATION` for an admin without MFA with an
-  invalid body). Test: `test/api/customers.int.test.ts`
+  without session and invalid id; `RATE_LIMITED` with an exceeded rate limit and an invalid id; `VALIDATION` for `abc` and
+  `..%2F..%2Fx` with a session; `FORBIDDEN` for a session without a role and a valid input; `VALIDATION` for an admin without MFA
+  with an invalid body). Test: `test/api/customers.int.test.ts`
 - **customers/AC-10** — Given the database, then each policy (`customers_select_own`, `customers_insert_own`, `customers_update_own`,
   `customers_delete_own`) holds: B sees, changes and deletes 0 rows of A; an insert with the `owner_id` of someone else gives `42501`;
   `app_authenticated` has no insert or update privilege on `id`, `owner_id` or `created_at`; the CHECKs refuse a name of 201, an email
@@ -225,7 +234,8 @@ n/a — no external service.
   policy (`db/tests/customers.sql`), the table pattern and the `app.retention` invariant (`db/tests/invarianten.sql`);
   `db/schema.snapshot.sql` and `src/api/db/schema.ts` regenerated (in the cloud through `pnpm pr:snapshot`).
 - **Security suite** (tester): `test/security/resources.ts` with `routeClassificatie` `GET /customers` → `list`, `POST /customers` →
-  `create`, `PATCH /customers/:id` → `update`, `DELETE /customers/:id` → `delete` (scope `eigenaar`), samples with `createTweede`;
+  `create`, `PATCH /customers/:id` → `update`, `DELETE /customers/:id` → `delete` (scope `eigenaar`), with the samples the suite
+  demands: `spoof` (create route), `update` (update route), `createTweede` (`name` first, with `%` and `_` in it);
   `PERMISSIE_ORACLE` lines in `test/security/fixtures.ts`.
 - **Permissions**: `src/shared/permissions.ts` (owner path) and the test per forbidden role in `src/shared/permissions.test.ts`;
   menu per role in `src/web/routes.test.tsx` (existing tests: change printed by the generator, reason in the PR).
