@@ -1,0 +1,75 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, expect, test } from 'vitest';
+import { snapshotBlokken } from '../../scripts/kit/snapshot-van-ci.mjs';
+
+// Root cause of "The sha256 of db/schema.snapshot.sql does not match the job log" (PR #1482, job 154943660630): the
+// Actions log interleaves stdout and stderr of a step per line, so a foreign line (there `[ELIFECYCLE] Command failed
+// with exit code 1.`, from pnpm on stderr) landed inside the printed file, before the end marker. The plain-text block
+// cannot tell a foreign line from content. The blocks are therefore printed as numbered base64 lines that the reader
+// picks out of the log, whatever is mixed in between.
+const root = path.join(import.meta.dirname, '../..');
+const dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+const SNAPSHOT = [
+  '--',
+  '-- PostgreSQL database dump',
+  '',
+  "CHECK (name !~ '[\\u0001-\\u001f]'),",
+  '\twith a tab, trailing space ',
+  '::not-a-command::',
+  '##[group]looks like a workflow command',
+  'a secret-looking *** value',
+  'x'.repeat(5000),
+  '',
+  '',
+].join('\n');
+const TS = 'export const a = 1;\n';
+
+function printed(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-interleave-'));
+  dirs.push(dir);
+  mkdirSync(path.join(dir, 'scripts/kit'), { recursive: true });
+  mkdirSync(path.join(dir, 'fixture'));
+  mkdirSync(path.join(dir, 'db'));
+  mkdirSync(path.join(dir, 'src/api/db'), { recursive: true });
+  writeFileSync(
+    path.join(dir, 'scripts/check-snapshot.sh'),
+    readFileSync(path.join(root, 'scripts/check-snapshot.sh')),
+  );
+  writeFileSync(
+    path.join(dir, 'scripts/runner.sh'),
+    '#!/bin/bash\nmkdir -p .runner-output/gen\ncp fixture/schema.snapshot.sql .runner-output/gen/\ncp fixture/schema.ts .runner-output/gen/\n',
+  );
+  chmodSync(path.join(dir, 'scripts/runner.sh'), 0o755);
+  writeFileSync(path.join(dir, 'scripts/kit/migratie-volgorde.mjs'), '');
+  writeFileSync(path.join(dir, 'fixture/schema.snapshot.sql'), SNAPSHOT);
+  writeFileSync(path.join(dir, 'fixture/schema.ts'), TS);
+  writeFileSync(path.join(dir, 'db/schema.snapshot.sql'), 'old\n');
+  writeFileSync(path.join(dir, 'src/api/db/schema.ts'), 'old\n');
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir, stdio: 'ignore' });
+  const result = spawnSync('bash', ['scripts/check-snapshot.sh'], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { HOME: dir, PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`, GITHUB_ACTIONS: 'true' },
+  });
+  return result.stdout;
+}
+
+test('foreign lines inside the printed blocks and masked tokens do not break the round trip', () => {
+  const lines = printed().split('\n');
+  const begin = lines.findIndex((line) => line.startsWith('>>> snapshot-van-ci begin db/schema.snapshot.sql'));
+  const eind = lines.findIndex((line) => line.startsWith('<<< snapshot-van-ci eind db/schema.snapshot.sql'));
+  const middle = Math.floor((begin + eind) / 2);
+  lines.splice(eind, 0, '[ELIFECYCLE] Command failed with exit code 1.');
+  lines.splice(middle, 0, '##[warning]interleaved');
+  lines.splice(begin + 1, 0, 'stderr noise');
+  const log = lines.map((line) => `2026-12-18T06:13:05.3222447Z ${line}`).join('\n');
+
+  expect(snapshotBlokken(log)).toStrictEqual({ 'db/schema.snapshot.sql': SNAPSHOT, 'src/api/db/schema.ts': TS });
+});

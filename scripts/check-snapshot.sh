@@ -16,7 +16,7 @@ grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snaps
 
 # Lessons #1079 and #1047: only in CI and only on a difference every generated file in full in the job log, exactly as
 # `pnpm db:generate` writes it (without \restrict, with the version lines), between markers with sha256. A cloud session without
-# docker fetches them with `pnpm db:generate --van-pr <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands makes sure a line
+# docker fetches them (as numbered base64 lines) with `pnpm db:generate --van-pr <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands makes sure a line
 # from a file that starts with `::` does not become a workflow command.
 print_generated() {
   local token pad bron
@@ -27,8 +27,10 @@ print_generated() {
     bron=.runner-output/gen/schema.ts
     [[ "$pad" == db/schema.snapshot.sql ]] && bron=.runner-output/gen/schema.snapshot.db-generate.sql
     echo ">>> snapshot-van-ci begin $pad sha256=$(sha256sum < "$bron" | cut -d' ' -f1)"
-    cat "$bron"
-    [[ -s "$bron" && "$(tail -c1 "$bron")" != "" ]] && echo
+    # Every line of the file as numbered base64 with a fixed prefix: the Actions log interleaves stdout and stderr of a step
+    # per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), so the reader keeps only prefixed lines. Base64 also
+    # survives secret masking, `##[`, tabs and trailing spaces.
+    base64 -w 76 "$bron" | awk -v pad="$pad" '{ print "snapshot-van-ci b64 " pad " " NR - 1 " " $0 }'
     echo "<<< snapshot-van-ci eind $pad"
   done
   echo "::$token::"

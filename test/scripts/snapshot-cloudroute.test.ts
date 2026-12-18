@@ -108,13 +108,18 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     const result = run(dir, ['scripts/check-snapshot.sh'], true);
 
     expect(result.status).not.toBe(0);
+    const blok = (pad: string): { hash: string; inhoud: string } => {
+      const regels = result.stdout.split('\n');
+      const begin = regels.findIndex((regel) => regel.startsWith(`>>> snapshot-van-ci begin ${pad} sha256=`));
+      const eind = regels.indexOf(`<<< snapshot-van-ci eind ${pad}`);
+      const chunks = regels.slice(begin + 1, eind).map((regel) => regel.replace(`snapshot-van-ci b64 ${pad} `, ''));
+      expect(chunks.map((chunk) => Number(chunk.split(' ')[0]))).toStrictEqual(chunks.map((_, index) => index));
+      const inhoud = Buffer.from(chunks.map((chunk) => chunk.split(' ')[1]).join(''), 'base64').toString('utf8');
+      return { hash: regels[begin]?.split('sha256=')[1] ?? '', inhoud };
+    };
     const verwacht = ZONDER_RESTRICT(snapshot);
-    expect(result.stdout).toContain(
-      `>>> snapshot-van-ci begin db/schema.snapshot.sql sha256=${sha256(verwacht)}\n${verwacht}<<< snapshot-van-ci eind db/schema.snapshot.sql\n`,
-    );
-    expect(result.stdout).toContain(
-      `>>> snapshot-van-ci begin src/api/db/schema.ts sha256=${sha256(TS_GEN)}\n${TS_GEN}<<< snapshot-van-ci eind src/api/db/schema.ts\n`,
-    );
+    expect(blok('db/schema.snapshot.sql')).toStrictEqual({ hash: sha256(verwacht), inhoud: verwacht });
+    expect(blok('src/api/db/schema.ts')).toStrictEqual({ hash: sha256(TS_GEN), inhoud: TS_GEN });
     expect(result.stderr).toBe('');
     expect(result.stdout.split('<<< snapshot-van-ci eind src/api/db/schema.ts').at(1)).toContain(
       'pnpm db:generate --van-pr',
