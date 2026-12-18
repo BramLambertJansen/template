@@ -153,7 +153,8 @@ budget is left, run the canary (P5) as the first measurement for apps.
 After 1 January:
 
 - **F. Way of working.** Rename routes and roles (D16, D18) in the rulebook, starter and glossary. Intake becomes step 0 of
-  the `spec` skill. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the starter
+  the `spec` skill; the parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
+  is in `docs/plans/backlog/counsil/` and is part of that step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the starter
   extension layer (starter-design §7). Finish all of this before the first real app.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces.
@@ -199,6 +200,7 @@ floor, learning machinery), never floor work.
 | Evals and trigger tuning | The installed `skill-creator`; skill size and description length as counts in `check:budget` |
 | Separate brief format | A short plain-language part plus the spec draft; the spec's open questions are the readiness check |
 | `owned.json` and `kit:update` | `starter-assemble` `plan()` as the owned-file list, plus a diff against the app's `template-v*` tag |
+| Intake council | Pattern of `github.com/hex/claude-council` (MIT) as a read-only skill with intake roles, not the plugin: `docs/plans/backlog/counsil/` |
 | Consultant tone (V14) | A Claude Code output style |
 | Context share in the status line (O25) | A few lines in `rails/hooks/lib/statusregel.mjs` |
 
