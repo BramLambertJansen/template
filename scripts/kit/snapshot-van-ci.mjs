@@ -51,29 +51,26 @@ function kandidaten(binnen, pad) {
     .filter((regel) => regel.startsWith(voorvoegsel))
     .map((regel) => regel.slice(voorvoegsel.length).split(' '));
   if (delen.length > 0) {
-    const gesorteerd = delen.sort((a, b) => Number(a[0]) - Number(b[0]));
-    const aaneengesloten = gesorteerd.every(
-      ([nummer, tekst], index) => Number(nummer) === index && tekst !== undefined,
-    );
-    return aaneengesloten
-      ? [Buffer.from(gesorteerd.map(([, tekst]) => tekst).join(''), 'base64').toString('utf8')]
-      : [];
+    const gesorteerd = delen.sort((x, y) => Number(x[0]) - Number(y[0]));
+    if (!gesorteerd.every(([nummer, tekst], index) => Number(nummer) === index && tekst !== undefined))
+      throw new Error(
+        `The base64 lines of ${pad} in the job log have a gap or a duplicate: nothing written; ${LOG_ZIEN}`,
+      );
+    return [Buffer.from(gesorteerd.map(([, tekst]) => tekst).join(''), 'base64').toString('utf8')];
   }
   const kaal = binnen.join('\n');
   return [`${kaal}\n`, kaal];
 }
 
 /**
- * One block from the begin line: the content checked against the sha256 (with a final newline as cat prints it, or without
- * when the file had none). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
+ * One block from the begin line: the content checked against the sha256 (base64 lines, or in an older log the plain lines with
+ * and without a final newline). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
  * @returns {{ inhoud: string, eind: number }}
  */
 function blokVanaf(regels, begin, kop) {
   const eind = regels.indexOf(`${EIND}${kop.pad}`, begin + 1);
   if (eind === -1) throw new Error(`No end marker for ${kop.pad} in the job log; ${LOG_ZIEN}`);
-  const inhoud = [...kandidaten(regels.slice(begin + 1, eind), kop.pad)].find(
-    (kandidaat) => sha256(kandidaat) === kop.hash,
-  );
+  const inhoud = kandidaten(regels.slice(begin + 1, eind), kop.pad).find((kandidaat) => sha256(kandidaat) === kop.hash);
   if (inhoud === undefined)
     throw new Error(`The sha256 of ${kop.pad} does not match the job log: nothing written; ${LOG_ZIEN}`);
   return { inhoud, eind };

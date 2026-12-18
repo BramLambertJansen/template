@@ -1,4 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { Buffer } from 'node:buffer';
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -72,4 +74,30 @@ test('foreign lines inside the printed blocks and masked tokens do not break the
   const log = lines.map((line) => `2026-12-18T06:13:05.3222447Z ${line}`).join('\n');
 
   expect(snapshotBlokken(log)).toStrictEqual({ 'db/schema.snapshot.sql': SNAPSHOT, 'src/api/db/schema.ts': TS });
+});
+
+function b64Log(pad: string, text: string, order: (lines: string[]) => string[]): string {
+  const hash = createHash('sha256').update(text).digest('hex');
+  const chunks = (
+    Buffer.from(text)
+      .toString('base64')
+      .match(/.{1,16}/gu) ?? []
+  ).map((chunk, index) => `snapshot-van-ci b64 ${pad} ${String(index)} ${chunk}`);
+  return [`>>> snapshot-van-ci begin ${pad} sha256=${hash}`, ...order(chunks), `<<< snapshot-van-ci eind ${pad}`].join(
+    '\n',
+  );
+}
+
+test('shuffled base64 lines still parse', () => {
+  const pad = 'db/schema.snapshot.sql';
+  const log = b64Log(pad, SNAPSHOT, (lines) => lines.toReversed());
+  expect(snapshotBlokken(log)).toStrictEqual({ [pad]: SNAPSHOT });
+});
+
+test('a gap or a duplicate in the numbered lines is rejected with its own message', () => {
+  const pad = 'db/schema.snapshot.sql';
+  const gap = b64Log(pad, SNAPSHOT, (lines) => lines.filter((_, index) => index !== 1));
+  const duplicate = b64Log(pad, SNAPSHOT, (lines) => [...lines, lines[0] ?? '']);
+  expect(() => snapshotBlokken(gap)).toThrow(/gap or a duplicate/u);
+  expect(() => snapshotBlokken(duplicate)).toThrow(/gap or a duplicate/u);
 });

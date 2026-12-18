@@ -30,7 +30,7 @@ print_generated() {
     # Every line of the file as numbered base64 with a fixed prefix: the Actions log interleaves stdout and stderr of a step
     # per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), so the reader keeps only prefixed lines. Base64 also
     # survives secret masking, `##[`, tabs and trailing spaces.
-    base64 -w 76 "$bron" | awk -v pad="$pad" '{ print "snapshot-van-ci b64 " pad " " NR - 1 " " $0 }'
+    base64 < "$bron" | fold -w 76 | awk -v pad="$pad" '{ print "snapshot-van-ci b64 " pad " " NR - 1 " " $0 }'
     echo "<<< snapshot-van-ci eind $pad"
   done
   echo "::$token::"
