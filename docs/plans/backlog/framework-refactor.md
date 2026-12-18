@@ -121,8 +121,11 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
    unused MCP servers, connectors and plugins, and give subagents narrow `tools`. Re-measure `Min ctx`.
-3. Small consultant context: agent and skill text so that the consultant directs while subagents read logs and fix CI;
-   cap test and log output; compact at phase ends.
+3. Small consultant context: scripts return the conclusion (P15, `pr:log` only cause and line), so the consultant fixes
+   CI itself without a handover; cap test and log output; compact at phase ends, after which the consultant picks up
+   from the context packet (§7) like any helper. A subagent only for isolation (`reviewer`, `tester`), parallel work or
+   a large read whose conclusion is enough. A CI fix is tightly coupled to what was just built: a fresh subagent pays
+   the fixed load again and rebuilds that context.
 4. The tester fails before CI: a light local database check or faster CI feedback per test.
 5. A split per model in `pnpm meting:tokens` (cost in dollars, step 1d, is dropped by owner decision of 2026-12-18:
    tokens are enough); add `pnpm meting --branch` to the baseline
@@ -155,6 +158,15 @@ mode; the lesson-evidence bot. Each PR states the floor test count before and af
 D10. Run 4's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. If
 budget is left, run the canary (P5) as the first measurement for apps.
 
+**Developer comparison** (in or right after run 4). Hypothesis, after Anthropic's guidance to fold subagents into one
+loop with skills: on the full route the consultant builds with the build skills as cheaply and as well as a separate
+`developer`. Run the same full task twice from one `origin/main` commit: consultant builds, and consultant plus
+`developer`. Per run: tokens per accepted task, checks green first time, `reviewer` findings, correction rounds and the
+consultant's average context. Fold `developer` into the consultant only if tokens drop and the rest does not get worse;
+keep it if the consultant's context then degrades the work. `reviewer` and `tester` stay out of this comparison: their
+separation is enforcement (role gate, `tools`, R-ROLE-05), not efficiency. `architect` and `docs` follow the same test
+afterwards; folding `architect` in an app changes R-WORK-03 and needs the owner.
+
 After 1 January:
 
 - **Ponytail pilot** (before G, so its audit can rank the cleanup). Hypothesis: Ponytail's "shortest route" cuts code and
@@ -183,13 +195,15 @@ After 1 January:
 | Permission prompts after the brief | 3 | 0 |
 | Interventions by a lead session or the owner | 1 | 0 |
 | CI runs until green | 3 | ≤ 2 |
-| Consultant share of tokens | 73.3 % | ≤ 55 % |
+| Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
 | Fixed load | about 94K | set after the `/context` dump (B2) |
-| Cost per accepted task | not measured | ≤ 60 % of run 3, once B5 measures it |
+| Tokens per accepted task (the main token target) | not measured | ≤ 60 % of run 3, once B5 measures it |
 | Floor | — | floor test count not lower; no floor file removed; negative security tests green |
 
-The token total is reported, not targeted. One run is n=1 (run 2 and run 3 differed by 33M tokens), so the targets carry
+The token total and the consultant share are reported, not targeted. A share target rewards moving work to a
+subagent even when the total rises (each helper re-reads the fixed load), so the target is tokens per accepted task.
+One run is n=1 (run 2 and run 3 differed by 33M tokens), so the targets carry
 margin. Token work stops when run 4 meets every target. On 1 January scope is cut (split, English, pruning above the
 floor, learning machinery), never floor work.
 
