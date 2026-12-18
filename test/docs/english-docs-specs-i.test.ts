@@ -29,7 +29,7 @@ const list = (...numbers: number[]): string[] => numbers.map((n) => `AC-${String
 /** The file list of deel I (D7) and, per spec, the AC ids built at the base (an AC built later is no change). */
 const BUILT_AT_BASE: Readonly<Record<string, readonly string[]>> = {
   'docs/template/specs/eigen-account.md': ids(1, 15),
-  'docs/template/specs/english-conversion-docs.md': list(1, 2, 3, 18, 20, 22, 23, 24),
+  'docs/template/specs/english-conversion-docs.md': list(1, 2, 3, 18, 22, 23, 24),
   'docs/template/specs/english-conversion-expand.md': ids(1, 45),
   'docs/template/specs/english-conversion-rulebook.md': [...ids(1, 9), ...list(11, 12), ...ids(14, 21)],
   'docs/template/specs/english-conversion-tools.md': ids(1, 34),

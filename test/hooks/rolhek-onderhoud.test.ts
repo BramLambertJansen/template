@@ -241,7 +241,7 @@ describe('B3: unchanged, also in onderhoud', () => {
     { agent: 'architect', file: 'docs/adr/0099-x.md', expected: 'allow' },
     { agent: 'docs', file: 'scripts/kit/x.mjs', expected: 'deny' },
     { agent: 'docs', file: 'docs/framework.md', expected: 'deny' },
-    { agent: 'docs', file: 'docs/reviews/x.md', expected: 'allow' },
+    { agent: 'docs', file: 'docs/operations/x.md', expected: 'allow' },
   ])('B3: $agent writes $file: $expected (write access)', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent), true)).toBe(expected);
   });

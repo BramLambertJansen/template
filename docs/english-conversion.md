@@ -265,6 +265,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
+- [ ] english-conversion-strings/AC-26: deferred entry for `test/docs/english-docs-history.test.ts`, removed on 2026-12-18
+      together with `docs/reviews/` (cleanup item 4 of the framework refactor); part T lists it as deferred until its
+      base commit moves past it, then this line and the entry go.
 - [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`
       (`test/docs/english-docs-changelog.test.ts`).
 - [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`

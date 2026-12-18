@@ -6,6 +6,7 @@ in dezelfde kopie, één suite voor beide
 
 Revised: 2026-11-03 (#469): gewijzigd door [0073](0073-een-proefkopie-per-pr.md) punt 9
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-18: the findings of the table pattern review (a file in the removed review folder) moved into Consequences; no change in decision
 
 Supersedes 0016.
 Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).
@@ -27,7 +28,7 @@ independent of the builder. The choices OV-1 to OV-7 came from the owner (2026-1
    `ctx.services`, new components, generated files and reading from `better_auth`; those follow from the spec.
 2. **`NOT_IMPLEMENTED`** (was 0016 OV-1). 501 is a base error code in core.
 3. **Table pattern reviewed first** (was 0016 OV-1). The pattern with `owner_id` only went into the templates after one full
-   security review ([tabelpatroon](../../reviews/2026-10-10-tabelpatroon.md)).
+   security review (2026-10-10; findings under Consequences).
 4. **Two phases next to the spec requirement** (was 0016 OV-2). Without a spec it only creates the spec skeleton (`status: voorstel`,
    with derived routes, permissions and policies; roles and texts as open questions). On `voorstel` it refuses; on `goedgekeurd`
    it creates the rest. It reads the status only locally from the file.
@@ -66,6 +67,23 @@ independent of the builder. The choices OV-1 to OV-7 came from the owner (2026-1
 
 - Every run that adds a permission changes `src/shared/permissions.test.ts`; the PR names that change with a reason.
 - The table pattern is in every resource of every app; an error in it is everywhere.
+- What the security review of the pattern (2026-10-10, PostgreSQL 17) found, and where it lives now:
+  - Table-wide insert and update grants let a client set `id` (a duplicate key answers 409: an existence oracle across
+    owners) and `created_at` (a forged order). So `scripts/kit/templates/migratie.sql.tmpl` grants only `select, delete`
+    on the table, and insert and update only per column of the spec, never `id`, `owner_id` or `created_at`.
+  - The invariant `pg_temp.eigenaartabellen()` in `db/tests/invarianten.sql` guards this for every table with `owner_id`: no
+    insert or update grant on those three columns, the four policies `to app_authenticated`, and an index that starts
+    with `owner_id`.
+  - Held without change: rows of other owners are invisible, an insert or update with a foreign `owner_id` gives `42501`
+    (the policy fails before any foreign-key check, so no oracle), no actor sees nothing, and deleting a user cascades.
+  - Spec questions the skeleton asks: may an admin see other owners' rows (then a separate `<name>_select_admin` policy with
+    `(select app.is_mfa_admin())`, never `using (true)`), and what happens to the rows when the account is deleted
+    (cascade is the default; retention duty needs another choice).
+  - `force row level security` also binds the owner: a seed or data migration as `app_migrator` sees 0 rows. The generator
+    makes no seed; a later one goes through a security definer function.
+  - Open, low: `create-app.ts` validates input before the role and permission check, so a signed-in user without the right
+    gets `VALIDATION` (400) instead of `FORBIDDEN` (403) and can probe a route's input schema. No change without owner
+    approval; the contracts are public in `src/shared` anyway.
 - The diff guard is the real boundary for what the script writes (was 0016 context 4).
 - The file plan, the flags and the steps are in `docs/gouden-pad.md`, not in this ADR. Later extensions of the
   output follow from specs: the declaration for the security suite as a printed change

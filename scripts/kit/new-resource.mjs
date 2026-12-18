@@ -1,7 +1,7 @@
 // pnpm new:resource <naam> (ADR 0047; OV-n below is 0016 OV-n): a resource along the golden path, in two phases (OV-2).
 //  - Without docs/specs/<naam>.md: only the spec skeleton (status voorstel). With status voorstel: refuse.
 //  - With an approved spec (with --rollen): workflow step 2 (framework §8, OV-1b): contract, handlers that return 501,
-//    migration with the table pattern (docs/reviews/2026-10-10-tabelpatroon.md), branded ID, queries, screen, route, menu item
+//    migration with the table pattern (ADR 0047), branded ID, queries, screen, route, menu item
 //    and texts. No tests: the tester writes those.
 // It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
 // applies it with Edit and names it with a reason in the PR (OV-4). It does write permissions.ts and app.ts: they are

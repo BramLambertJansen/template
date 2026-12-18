@@ -4,9 +4,9 @@ Elaboration of [framework.md](framework.md) §12: what is open, in which order a
 checkbox, the spec status and the PR number, never in a date or in prose. Only tick a box with evidence (PR number, test path or check name;
 `pnpm check:roadmap` enforces it). One place per item: `ST-nn` is the label of an agent task from the starter assessment
 (P0 necessary for a safe base, P1 for a reusable and proven starter, P2 optional on a trigger).
-Structure and order follow ADR 0046 and [the inventory](reviews/2026-10-15-principes-inventaris.md).
+Structure and order follow ADR 0046 and the inventory.
 Phases 0 and 1 belong in the template; phase 2 feeds improvements back to the template; phase 3 is per app.
-Reviews: [2026-10-09 foundation](reviews/2026-10-09-fundering.md), [2026-10-09 framework](reviews/2026-10-09-framework.md).
+The earlier reviews (2026-10-09 foundation and framework) are in git history.
 
 **Way of working per item:** read AGENTS.md, the relevant ADRs and specs and begin with the facts (`node scripts/kit/feiten.mjs`);
 follow [the DoD](dod.md) and the workflow from [the framework](framework.md) §8. First look for existing implementations and open PRs: extend,
@@ -66,7 +66,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   **Dependencies:** ADR 0043; audit for admin actions; relevant steps from ADR 0050.
   **Done when:** real-stack e2e per flow; forbidden role and admin without MFA refused; last-admin race test; backup code single-use, also under
   parallel use; revoked or expired links do not work. Each part gets separate evidence.
-  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
+  trigger: the principles inventory of 2026-10-15, B-11 (#158; file removed)
 - [x] **ST-03 (P0) — background jobs: runner, cleanup and mail outbox** (phase 1, part 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in the API process,
   own role `app_jobs`, outbox without token; decisions confirmed by the owner). Cleanup of expired sessions, invitations and
   rate-limit rows, and mail via an outbox, each with an integration test.
@@ -140,7 +140,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   **Dependencies:** ST-16; decision PR with ADR (A1: contract between zones) that revises R-LAYER-01, R-DB-12 with ADR 0042 and R-WEB-05, then spec and build.
   **Done when:** HTTP paths, contracts, error codes and texts unchanged; existing contract and integration tests green; core imports no app code;
   the browser bundle contains no API code; a template update in the trial app does not conflict in account files.
-  trigger: `docs/reviews/2026-11-06-herbouw.md` (§4.3, owner decision 2026-11-06)
+  trigger: the rebuild review §4.3, owner decision 2026-11-06 (file removed; added in commit 39e4148b, ST-16 and ST-17 in `docs/roadmap-archief.md`)
 - [ ] **ST-01 (P0) — actually activate GitHub protection** (phase 1, part 6). GitHub only allows work on `main` via a PR
   with green required checks. Built: `scripts/github-ruleset.sh` with `test/scripts/github-ruleset.test.ts` (#104), `guard.yml` with only the job
   `check-core` (R-CI-07; the diff guard is gone, ADR 0089 point 5) and CODEOWNERS (generated from the path table) and PR template.
@@ -161,10 +161,10 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   (spec release-versie, #724, #729); the footer of every shell shows them (addendum release-versie, AC-11 to AC-14; evidence
   `src/core/web/ui/shell-build-info.test.tsx`, `src/core/web/lib/api-client-build-info.test.ts`, `src/web/features/layout/build-info-pad.test.ts`, `e2e/shell.spec.ts`). The
   version strategy itself belongs to ST-12 (Parked).
-  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
+  trigger: the principles inventory of 2026-10-15, B-11 (#158; file removed)
 - [ ] **`/.well-known/security.txt` and `LICENSE`** (proprietary, no open-source licence): both wait for a value from the owner
   (contact address per app; licence text).
-  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
+  trigger: the principles inventory of 2026-10-15, B-11 (#158; file removed)
 - [ ] **`gate:fast` final** (phase 1, part 4): settle which checks the final `gate:fast` contains (now a growing list in `scripts/kit/gates.mjs`); `gate:slow` is built (#38), squawk is under Parked.
   trigger: `scripts/kit/gates.mjs`
 - [ ] **A bug that slips through in an app first becomes a check or rule in the template** (with fixture), then gets fixed in the app (phase 2; ongoing, P5).
@@ -178,7 +178,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   release commit; the smoke test proves login, reading and closed browser data access; a backup has been restored in a separate environment with measured
   data loss and recovery time. Production approval stays with the owner.
   **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): `check-release-ci` before and after the build: commit is the head of `main` with green CI, production also staging; `check-deployment-schema`: production schema covers code; both fail closed (was in R-REL-02). With CAPTCHA, `script-src` and `frame-src` get the CAPTCHA domain (was in R-SEC-04).
-  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-6: decided not to park)
+  trigger: the principles inventory of 2026-10-15, B-6: decided not to park (#158; file removed)
 - [ ] **ST-10a (P1) — backup and recovery as a fixed building block** ([ADR 0108](template/adr/0108-back-up-en-herstel.md),
   spec `back-up-en-herstel`, both proposed). The "backup and recovery" part of ST-10, to be built separately before a provider ADR.
   **Work:** part A (role `app_backup`, follow-up SQL after recovery, `deploy/backup.env`, image and service in `deploy/backup/`
@@ -315,21 +315,21 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   decision PR. **Done when:** `pnpm meting` shows tokens per role, also for background runs, so that the target from §8 of the plan
   (< 120k tokens per review) is measurable.
   trigger: `docs/template/specs/agents-leveren.md` (OV-2, owner decision 2026-11-19: split)
-- [ ] **Takeover plan wave 2: fixed shape for hand-off and review.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §4:
+- [ ] **Takeover plan wave 2: fixed shape for hand-off and review.** Takeover plan §4:
   a status contract for all five agents, enforced by the SubagentStop hook (also for architect and docs), the review report as a schema
   with AC table, `Niet getoetst:` and noise filter, and the security review in the same shape. **Done when:** the hook refuses a final message without
   status, and reviewerStop requires the AC table.
   trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§4; lessons #683, #688; PR #596)
-- [ ] **Takeover plan wave 3: green means something.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §5: an evidence line per AC
+- [ ] **Takeover plan wave 3: green means something.** Takeover plan §5: an evidence line per AC
   with the exact test title in check-docs, trigger and outcome per new AC, BASE_ROOD/IN_BRANCH in `pr:verify`, and a report
   "0 tests touched" in the Stop hook. **Done when:** every point has a check with failing fixtures.
   trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§5; lessons #793, #678, #758)
-- [x] **Takeover plan wave 4: decision PRs that revise ADRs.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §6:
+- [x] **Takeover plan wave 4: decision PRs that revise ADRs.** Takeover plan §6:
   deriving `gebouwd` from merge facts (ADR 0054, ADR 0080, ADR 0062, R-WORK-08), a bounded fix loop (stop rule in CLAUDE.md,
   framework §8), shadow mode with a threshold named in advance (ADR 0091, ADR 0071 point 6) and a behavior baseline for
   text changes to agents and skills (ADR 0059). Each point first as a decision PR; the build follows after the merge by the owner. **Done when:** each of 4a–4d has a merged or closed decision PR.
   Merged: #906 (ADR 0104, 4a), #907 (ADR 0105, 4b), #908 (ADR 0106, 4c) and #909 (ADR 0107, 4d); the build is in the items below.
-  trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; owner question 2026-11-18)
+  trigger: the takeover plan of 2026-11-18, §6 (review file removed, see git history; owner question 2026-11-18)
 - [x] **Build ADR 0104: `gebouwd` follows from the AC coverage.** Per the "Consequences" of the ADR: one shared derivation for
   `check-docs`, `check-roadmap`, `feiten` and the role gate; rule 6 as a ratchet; `vergeten-gebouwd` gone; the conversion of
   existing `status: gebouwd`; R-WORK-07, R-WORK-08 and R-DOC-10. **Done when:** the "Done when" of ADR 0104 holds.
@@ -410,6 +410,26 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
 
 Deliberately not yet, until the named trigger is there (P1). Nothing disappears: every item is listed with its scope.
 
+- [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
+  (React 19, Vite 8, Tailwind 4, zod 4, Hono 4, Better Auth). Free tier with a free API key (1,000 calls a month per the vendor's
+  pricing page; anonymous use is rate-limited); paid plans exist, so the limit is a cost risk to check. **Work:** register it in
+  `.mcp.json`, version pinned (R-SEC-09), keep the key out of git (R-SEC-05); owner approval for the dependency (R-SEC-06).
+  **Done when:** an agent session answers a question about a pinned library from Context7 and the config passes the role gate.
+  trigger: owner decision 2026-12-18 (automation recommendations)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+- [ ] **Playwright MCP (agent drives a browser while building a screen).** Lets the agent open the dev stack, click and read the page or
+  take a screenshot during the `nieuw-scherm` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
+  R-RUNNER-03 and the sandbox allow it; then register it in `.mcp.json`, version pinned (R-SEC-09), with owner approval for the
+  dependency (R-SEC-06). **Done when:** an agent session checks a built screen in the browser through the MCP, within the sandbox rules.
+  trigger: owner decision 2026-12-18 (automation recommendations)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+- [ ] **Investigate a `nieuw-test` skill.** Hypothesis: a skill that encodes where each test kind lives (unit, `*.int.test.ts`, `e2e/`)
+  and the test per forbidden role (R-TEST-03) makes agent output more consistent. **Work:** measure first: count review findings and Stop-hook
+  failures caused by misplaced or missing tests over recent PRs; build the skill only if that count is meaningful (R-PRIN-08).
+  **Done when:** the investigation reports the count and a build or drop recommendation to the owner.
+  trigger: owner decision 2026-12-18 (automation recommendations)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+
 - [ ] **Toasts: other follow-up.** Reachable under an open modal `Dialog` (inert: not read aloud, close button unreachable); the messages on
   `CenteredCard` screens exist since the spec schillen (`ToastProvider` renders them); tone classes in a CVA recipe instead of copied from `Notice`, so that the
   contrast test covers them; convert existing `Notice` messages after a mutation (`name-section.tsx`, `sessions-section.tsx`, `row-actions.tsx`) with
@@ -426,13 +446,13 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   and destructive actions tested; generation passes gates and build; dry run shows all write targets, including the route tree; a failure leaves no
   half-generated resource behind.
   back when: ST-09 is done
-- [ ] **Takeover plan: follow-up on the measurement of ST-09.** From [the takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §6 (after the
+- [ ] **Takeover plan: follow-up on the measurement of ST-09.** From the takeover plan §6 (after the
   table): detection of weakened tests (first in shadow mode), a silent test reporter, a local friction report from the transcripts
   and possibly read roles without Bash (ADR 0087). The figures of ST-09 decide which of the four become an item of their own.
   An eval harness with paid runs belongs there too, as a successor to the behavior baseline in the session (ADR 0107 point 8,
   spec `gedragsbaseline`); that needs its own ADR.
   back when: ST-09 is done
-- [ ] **Rebuild: reduce local safeguards where a hard equivalent exists** ([rebuild](reviews/2026-11-06-herbouw.md) §5, steps 2–4).
+- [ ] **Rebuild: reduce local safeguards where a hard equivalent exists** (rebuild §5, steps 2–4).
   Step 1 (a GitHub App of its own) lapses through ADR 0093 and the effect test through ADR 0091. With that the precondition of the
   reduction lapses too: the agent works permanently under the owner account and the role gate stays (ADR 0093 point 6), so role gate rules without a hard
   equivalent (merging or reviewing as owner, deleting tests) stay local. Open: an ADR that reduces only the local controls from

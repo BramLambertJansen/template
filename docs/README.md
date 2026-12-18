@@ -39,8 +39,6 @@ This template is meant for building web apps with coding agents. The documentati
 
 Architecture decisions are in [template/adr/](template/adr/) and, for an app, in [adr/](adr/). A decision or spec with status `voorstel` describes intended work and is not yet permission to build. The agent procedure describes [the scope of core UI in the template](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) and [how you establish approval and build status](operations/agent-doorloop.md#finishing-the-pr-and-statuses).
 
-In [reviews/](reviews/) you find earlier findings and how they were handled. If an old review differs from the current rule in the framework, a decision or a spec, consult the change history.
-
 ## Working with agents
 
 [AGENTS.md](../AGENTS.md) is the starting point for every coding agent. For Claude Code, [CLAUDE.md](../CLAUDE.md) and the rules, skills, roles and hooks under `.claude/` come on top of that. Other runtimes do not run those hooks automatically. In case of a difference the [framework](framework.md) applies (R-DOC-03).

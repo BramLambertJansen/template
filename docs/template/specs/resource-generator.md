@@ -5,7 +5,7 @@ namespace: resource-generator
 
 # Resource generator: UUID id, anchor per list, one list pattern
 
-Work package WP7 from the [review of 1 December 2026](../../reviews/2026-12-01-solidificeren.md), findings
+Work package WP7 from the review of 1 December 2026, findings
 `generator-id-geen-uuid`, `generator-anker-laatste-lijst`, `kopieer-vorm-alleen-accounts`, `two-list-table-patterns` and the
 template part of `infinite-list-error-wipes-table`. On 1 December 2026 the owner left decision B6 (DataTable as the default list) to
 the main session ("doe wat het beste is voor de template, stabiliteit eerst"); the merge of this PR is the decision.

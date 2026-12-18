@@ -26,7 +26,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
 2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
    - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
-     [the security review](reviews/2026-10-10-tabelpatroon.md); a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
+     the security review in ADR 0047; a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
      `src/web/features/<naam>/queries.ts`, `src/web/features/<naam>/<naam>-page.tsx`, `src/web/routes/_app/<naam>.tsx`
      (and `src/web/routeTree.gen.ts` regenerated);
    - changed: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (created if it is missing) and `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
