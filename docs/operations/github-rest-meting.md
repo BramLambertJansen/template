@@ -7,7 +7,7 @@ bodies from files under the sandbox's `$TMPDIR` via `--input`. The agent is the 
 
 **Environment:** Ubuntu on WSL2, `gh` logged in as the owner account, session root and worktree both outside the cloud
 (`CLAUDE_CODE_REMOTE` unset). Scratch PR #1509 (branch `scratch/github-rest-meting`), scratch lessons #1510 (target) and
-#1511 (closed as duplicate of #1510). All three are closed or left closed and nothing of them is merged.
+#1511 (closed as duplicate of #1510). All three are closed (#1510 as not planned) and nothing of them is merged.
 
 ## Recipe
 
@@ -34,6 +34,8 @@ Each step is one call. `{repo}` is `BramLambertJansen/template`; `<file>` lives 
    `{"state":"closed","state_reason":"duplicate"}`; then `gh api "repos/{repo}/actions/runs?event=issues"` for the
    `leerpunt-check` run (workflow `leerpunt`, job `leerpunt-check`).
 10. `gh api -X PATCH "repos/{repo}/pulls/<n>" --input <file>` with `{"state":"closed"}`.
+11. Clean up: `gh api -X PATCH "repos/{repo}/issues/<target>" --input <file>` with
+    `{"state":"closed","state_reason":"not_planned"}`, then read `state` of the PR and of both lessons.
 
 ## Results
 
@@ -46,16 +48,16 @@ not). Local = this machine. Cloud = a cloud session of Claude Code.
 | 2 | POST `pulls/{n}/comments`, line 2 | 2xx, pass: `subject_type` `line`, `line` 2 | not measured |
 | 2 | POST `pulls/{n}/comments`, line 3 | 2xx, pass: `subject_type` `line`, `line` 3 | not measured |
 | 2 | POST `pulls/{n}/comments`, `subject_type` `file` | 2xx, pass: `subject_type` `file`, but `line` 1 and `position` 1 | not measured |
-| 4 | GET `pulls/{n}/comments` after the push: `line` and `position` null only on the changed line | **fail**: changed line has `line` null but `position` **1** (`original_position` 2); unchanged line `line` 3, `position` 3; file comment `line` 1, `position` 1 | not measured |
+| 4 | GET `pulls/{n}/comments` after the push: `line` and `position` null only on the changed line | **fail**: the third comment is still `subject_type` `file`, but the changed line has `line` null but `position` **1** (`original_position` 2); unchanged line `line` 3, `position` 3; file comment `line` 1, `position` 1 | not measured |
 | 5 | POST reply on own comment, `user.id` in `leerpunt.accounts` | 2xx, pass: `user.id` 282014853 | not measured |
-| 6 | `user.type` `Bot` on a bot review comment | not measured: no bot comment on the scratch PR within the 15 minutes (own comments: `user.type` `User`); rests on GitHub's documented `user.type` | not measured |
+| 6 | `user.type` `Bot` on a bot review comment | not measured: no bot review was requested and the scratch PR was closed after about 5 minutes, not the 15 the spec asks for; the owner click of the spec was not done (own comments: `user.type` `User`); rests on GitHub's documented `user.type` | not measured |
 | 7 | `env.TMPDIR` of `gh api` against `echo $TMPDIR` | **differs**: shell `/tmp/claude-1000`, `gh api` `/tmp` | not measured |
 | 7 | file under the sandbox `TMPDIR` read through `--input` | pass: all bodies above were read | not measured |
-| 8 | GET `actions/jobs/{id}/logs` following its redirect | pass: 40.6 KB log of job 155490663121; plain `gh api` refuses a log with terminal escape sequences, `--allow-escape-sequences` is needed | not measured |
+| 8 | GET `actions/jobs/{id}/logs` following its redirect | pass only with `--allow-escape-sequences`: 40.6 KB log of job 155490663121; the spec form without the flag fails (`the response contains terminal escape sequences`) | not measured |
 | 9 | POST `issues` (target #1510, duplicate #1511) | 2xx, pass | not measured |
 | 9 | POST `issues/{n}/comments` | 2xx, pass | not measured |
 | 9 | PATCH `issues/{n}` closed as duplicate | 2xx, pass: `state` `closed`, `state_reason` `duplicate` | not measured |
-| 9 | `leerpunt-check` run conclusion after the close | pass: run 50397619814 `success` (an earlier run of the same issue was `cancelled` by the workflow's concurrency group) | not measured |
+| 9 | `leerpunt-check` run conclusion after the close | pass: run 50397619814 `success` (an earlier run of the same issue was `cancelled` by the concurrency group; both lessons carry `leerpunt-onvolledig`, as the bodies only imitate the template fields) | not measured |
 | 10 | PATCH `pulls/{n}` closed | 2xx, pass: `state` `closed`, `merged` false | not measured |
 
 ## Findings
@@ -75,5 +77,9 @@ not). Local = this machine. Cloud = a cloud session of Claude Code.
 - **Cloud not measured.** This run had no cloud session, so every cloud cell is open. Spec: run "locally and in the cloud".
 
 ## Conclusion
+
+This record is partial: the cloud column and the `Bot` row are open, so `build follows` is not possible from it. Local step 4
+fails, so the conclusion is `stop`; ADR 0120 returns to the owner (Test plan 1). A later measurement that includes the cloud
+replaces the open cells.
 
 stop

@@ -47,6 +47,10 @@ describe('github-route/AC-1: measurement record', () => {
     expect(recept).toContain('actions/jobs/<id>/logs');
     expect(recept).toContain('"state_reason":"duplicate"');
     expect(recept).toContain('gh api -X PATCH "repos/{repo}/pulls/<n>" --input');
+    expect(recept).toContain("--jq 'env.TMPDIR'");
+    expect(recept).toContain('gh api -X POST "repos/{repo}/issues" --input');
+    expect(recept).toContain('issues/<dup>/comments');
+    expect(recept).toContain('commits/<sha>/check-runs');
   });
 
   test('github-route/AC-1: every step has a row with a local and a cloud result', () => {
@@ -62,12 +66,18 @@ describe('github-route/AC-1: measurement record', () => {
     const conclusie = sectie(tekst, 'Conclusion')
       .split('\n')
       .map((regel) => regel.trim())
-      .filter((regel) => regel !== '' && !regel.startsWith('##'));
+      .filter((regel) => regel === 'build follows' || regel === 'stop');
 
     expect(conclusie).toHaveLength(1);
-    expect(['build follows', 'stop']).toContain(conclusie[0]);
 
-    const afwijking = rijen.some((cellen) => /\*\*(fail|differs)\*\*/.test(cellen[2] ?? ''));
+    const afwijking = rijen.some((cellen) => /\b(fail|differs|refused)\b/i.test(cellen[2] ?? ''));
     if (afwijking) expect(conclusie[0]).toBe('stop');
+  });
+
+  test('github-route/AC-1: not measured cells are allowed only under a stop conclusion', () => {
+    const open = rijen.some((cellen) => cellen.slice(2).some((cel) => cel.startsWith('not measured')));
+    const stop = /\nstop\n/.test(sectie(tekst, 'Conclusion'));
+
+    if (open) expect(stop).toBe(true);
   });
 });
