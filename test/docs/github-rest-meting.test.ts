@@ -70,7 +70,10 @@ describe('github-route/AC-1: measurement record', () => {
 
     expect(conclusie).toHaveLength(1);
 
-    const afwijking = rijen.some((cellen) => /\b(fail|differs|refused)\b/i.test(cellen[2] ?? ''));
+    // The TMPDIR comparison is recorded, not judged (github-route/AC-1 after the 2026-12-18 revision): a difference there is a finding.
+    const afwijking = rijen
+      .filter((cellen) => !(cellen[1] ?? '').includes('`env.TMPDIR`'))
+      .some((cellen) => /\b(fail|differs|refused)\b/i.test(cellen[2] ?? ''));
     if (afwijking) expect(conclusie[0]).toBe('stop');
   });
 

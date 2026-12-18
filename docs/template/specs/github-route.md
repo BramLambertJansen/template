@@ -75,15 +75,18 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
 - Branch fallback (ADR 0120 point 4), when a checked file differs; the check is never relaxed. Messages, verbatim, each
   ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
-  - One state, whether or not a separate session root exists: the measurement found that an excluded command does not see
-    the sandbox's `TMPDIR`, so a root copy cannot read the files of this worktree and there is no root-copy message. Each
-    script has a fixed REST, MCP or UI step, never terminal work for the owner:
-    - `pr:create`: `pr:create is refused here: <file> differs from the anchor and no unchanged copy can run. Open the PR
-      with mcp__github__create_pull_request (owner <owner>, repo <repo>, head <branch>, base main), title and body the
-      content of <title-file> and <body-file>; the owner confirms the permission prompt.` The role gate does not refuse that
-      tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048` for `push_files`), for the main session in
-      this state with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
-      `draft: true`; the permission prompt stays.
+  - No root-copy message exists: an excluded command sees `TMPDIR=/tmp`, not the sandbox's directory, so a copy from another
+    root cannot take its files from there (measurement, `docs/operations/github-rest-meting.md`). Each script has a fixed
+    REST, MCP or UI step, never terminal work for the owner:
+    - `pr:create`, in the cloud (`CLAUDE_CODE_REMOTE=true`): `pr:create is refused here: <file> differs from the anchor and
+      no unchanged copy can run. Open the PR with mcp__github__create_pull_request (owner <owner>, repo <repo>, head
+      <branch>, base main), title and body the content of <title-file> and <body-file>; the owner confirms the permission
+      prompt.` The role gate does not refuse that tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048`
+      for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
+      `head` the checked-out branch and no `draft: true`; the permission prompt stays.
+    - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
+      no unchanged copy can run. The owner opens the PR on GitHub from branch <branch> (Pull requests, New pull request),
+      title and body the content of <title-file> and <body-file>.`
     - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log read with
       --allow-escape-sequences, saved under $TMPDIR, read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
@@ -98,6 +101,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | The moment build PR a lands | GitHub, Settings → Rules → Rulesets → the `main` ruleset | clear "Require conversation resolution before merging", Save |
   | Measurement: no bot review on the scratch PR within 15 minutes | the scratch PR, Reviewers | request the repository's review bot |
   | Cloud fallback of `pr:create` | the permission prompt in the Claude Code session | Allow |
+  | Local fallback of `pr:create` | GitHub, Pull requests | New pull request from the branch, title and body pasted |
   | The measurement concludes `stop` | the measurement PR | read the conclusion; the decision follows in chat |
 
 - Toolbox card: `docs/operations/recepten.md` is the single card with every GitHub action an agent needs (open a PR, read
@@ -138,7 +142,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | `gh issue …`, GitHub MCP issue tools | spec issue-leerpunt | c |
 
 - File rules (helper, before any call): the path is listed by the hardened `git ls-files --cached --others
-  --exclude-standard` (a file of the worktree, untracked and not ignored, outside `scripts/` and `rails/`); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
+  --exclude-standard` (a file of the worktree; the title and body files are untracked and not ignored, so they show in `git status`: the card says to keep them out of commits); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
   `nlink` 1, read from that descriptor. Title: one trailing newline stripped, one non-empty line ≤ 256 characters, no control
   characters. Body: UTF-8, ≤ 65,536 bytes. No word check. A path under `TMPDIR` is never accepted: the measurement showed that an excluded command sees
   `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-meting.md`).
@@ -155,10 +159,10 @@ Measurement PR:
   `gh api` call per step, bodies from files under the sandbox's `$TMPDIR` via `--input`, all on a scratch PR and a scratch
   lesson, never a real PR) and, for local and cloud, a row with HTTP status and pass or fail for: POST `pulls`; three POST
   `pulls/{n}/comments` by the agent (a line it then changes, an unchanged line, `subject_type: "file"`); after the push,
-  GET `pulls/{n}/comments` with `line`/`position` null only on the changed line and `subject_type` `file` on the third; POST
+  GET `pulls/{n}/comments` with `line` null (`position` is recorded, not judged) only on the changed line and `subject_type` `file` on the third; POST
   a reply on its own comment with its `user.id` in `leerpunt.accounts`; `user.type` `Bot` on a bot review comment of the
-  scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` and a file there read through `--input`;
-  `actions/jobs/<id>/logs` following its redirect; POST `issues`, its POST comment and PATCH closed as duplicate with the
+  scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` (recorded, a difference is a finding, not a failure) and a
+  file there read through `--input`; `actions/jobs/<id>/logs` following its redirect, with `--allow-escape-sequences`; POST `issues`, its POST comment and PATCH closed as duplicate with the
   `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
   `test/docs/github-rest-meting.test.ts`
 
@@ -178,9 +182,9 @@ Build PR a:
   message and every subagent the subagent message; given a form of the replaced-forms table marked a, then every role is
   refused with that row's card rows verbatim. Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
-  or a host file, then the role gate refuses a kit script there with the branch-fallback message for its state, verbatim
-  with values filled in: the message of that script in the branch-fallback list, with or without a separate session
-  root (no root-copy message exists); no message asks the owner for terminal work; every refusal ends with the card line. Test:
+  or a host file, then the role gate refuses a kit script there with the branch-fallback message, verbatim
+  with values filled in: the message of that script in the branch-fallback list (for `pr:create`: the cloud or the local message by
+  `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message asks the owner for terminal work; every refusal ends with the card line. Test:
   `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs, then it posts one non-draft PR with that head and base
@@ -230,9 +234,9 @@ Build PR b:
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
   both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
-  branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
+  cloud (`CLAUDE_CODE_REMOTE=true`) in the branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
   `draft: true`, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
-  check, or another value, then it is refused with the `pnpm pr:create` card row.
+  check, a local session, or another value, then it is refused with the `pnpm pr:create` card row.
   Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
@@ -278,7 +282,7 @@ Build PR b:
 | PR 404, closed or base not `main` | `pr:reply: #<n> is not an open PR on main` | exit 1 |
 | Comment 404, a reply, other PR or not a bot | `pr:reply: <id> is not a bot thread of #<n>` | exit 1 |
 | An open thread at `pr:merge` | the reason line of Reuse and UX; the owner merges | exit 1 |
-| A checked file differs in a worktree | the branch-fallback message for the state (Reuse and UX) | refusal |
+| A checked file differs in a worktree | the branch-fallback message (Reuse and UX) | refusal |
 | Other GitHub error or timeout | `<script>: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
 ## Also affects

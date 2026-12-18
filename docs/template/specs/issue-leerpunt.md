@@ -65,7 +65,7 @@ github-route).
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
   `gh issue list`, `ls` or `--search` → the search read; `gh issue view`, `status` → the view read; `gh issue create`,
   `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:leerpunt` form.
-- No-root state (spec github-route, branch fallback: a checked file differs; the only fallback state since the 2026-12-18 revision of ADR 0120): the
+- No-root state (spec github-route, branch fallback: a checked file differs; no separate session root is tried since the 2026-12-18 revision of ADR 0120): the
   refusal reads, verbatim, `issue:leerpunt is refused here: <file> differs from the anchor and no unchanged copy can run.
   Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:leerpunt create
   <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recepten.md.` No MCP and no owner step;
