@@ -89,7 +89,7 @@ independent of the builder. The choices OV-1 to OV-7 came from the owner (2026-1
     The generator makes no seed; a later one goes through a security definer function.
   - **B6** `owner_id` is `text` (like `better_auth."user".id`); `id` is `uuid` with `gen_random_uuid()`, branded in
     `db/ids.json`.
-  - **What holds** (observed on PostgreSQL 17; the minimum for the tester's pgTAP per policy, each assert starting with
+  - **What holds** (`Wat standhoudt` in the original review; observed on PostgreSQL 17; the minimum for the tester's pgTAP per policy, each assert starting with
     the policy name, A1 and A2 as `throws_ok … '42501'`):
     - reading, changing or deleting a row of another owner affects 0 rows and raises nothing (policy `using`);
     - an insert with another owner's `owner_id` and an `update … set owner_id` that gives the row away both raise

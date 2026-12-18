@@ -163,10 +163,11 @@ Design decisions:
   says so. Phase 9 replaces the guard with the strict language check. One exception: `CHANGELOG.md` (deel T) has no
   verbatim file, because `app:init` rewrites it in an app with a start line that stays Dutch until phase 6, so no list
   holds in both copies; the part test holds it to no Dutch line in the template and to the `app:init` form in an app.
-- D17 frozen history (2026-12-18: `docs/reviews/` was removed with cleanup item 4 of the framework refactor, and AC-20,
-  which guarded these summaries, was removed with it by owner decision; only the archive remains): `docs/reviews/*.md` and `docs/roadmap-archief.md` keep their Dutch text byte for byte below a new
+- D17 frozen history: `docs/roadmap-archief.md` keeps its Dutch text byte for byte below a new
   section `## Summary (English)` right below the title, of at most 15 lines, that says what the document is, its date
-  and its main outcome; the Dutch body is listed in no verbatim file, because these files are already exceptions of the
+  and its main outcome. The 15 files of `docs/reviews/` were part of this until the folder was removed on 2026-12-18
+  (cleanup item 4 of the framework refactor); on the same day one link to a removed review left the archive body and
+  its hash in the base fixture was re-pinned. The Dutch body is listed in no verbatim file, because this file is already an exception of the
   language check (`EXCEPTIONS`, `scripts/kit/check-language.mjs:28-29`). The summary of the archive holds no line that
   `scripts/kit/roadmap-herijking.mjs:39-56` reads (`### Fase <n>`, a line starting with `Herijking fase`).
 - D18 budgets and shrink: no R-DOC-01 target is raised and no baseline key is added; `docs/operations/review-checklists.md`
@@ -406,6 +407,10 @@ Deel O to W — the other docs
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
   leespad test replaces the English `## Next` heading; the heading assertion is red on the Dutch base. Test:
   `test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`
+- **english-conversion-docs/AC-20** — Given `docs/roadmap-archief.md` at the head, when the part test runs, then a
+  section `## Summary (English)` of at most 15 lines follows the title, the detector classes none of its units as Dutch,
+  the rest of the file is byte-equal to the base (hash re-pinned on 2026-12-18), and the summary holds no `### Fase`
+  heading and no line starting with `Herijking fase`. Test: `test/docs/english-docs-history.test.ts`
 - **english-conversion-docs/AC-21** — Given `docs/template-changelog.md` at the head, when the tests run, then
   `## [Unreleased]` holds exactly one English line that names `docs/template-changelog.d/`, every version heading is
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and

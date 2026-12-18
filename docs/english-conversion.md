@@ -236,8 +236,8 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
       (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
       `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`
       (deel F to R and T to W, the part tests listed below, guard `test/docs/rulebook-english.test.ts`).
-- [x] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top
-      (deel S; `docs/reviews/` and its test `test/docs/english-docs-history.test.ts` were removed on 2026-12-18).
+- [x] `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top (deel S; `docs/reviews/` was
+      removed on 2026-12-18, cleanup item 4 of the framework refactor).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
@@ -263,12 +263,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel P: the other `docs/operations/*.md` (`test/docs/english-docs-operations-p.test.ts`).
 - [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
 - [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
-- [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
-      (`test/docs/english-docs-history.test.ts`, removed on 2026-12-18 with `docs/reviews/`; the archive summary is no
-      longer guarded; english-conversion-docs/AC-20 was removed from the spec by owner decision).
-- [ ] english-conversion-strings/AC-26: deferred entry for `test/docs/english-docs-history.test.ts`, removed on 2026-12-18
-      together with `docs/reviews/` (cleanup item 4 of the framework refactor); part T lists it as deferred, because its
-      base commit is pinned; this line and the entry go when the part tests go (cleanup item 1).
+- [x] Deel S: English summary of `docs/roadmap-archief.md` (`test/docs/english-docs-history.test.ts`; it guarded the
+      15 files of `docs/reviews/` too until that folder was removed on 2026-12-18).
 - [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`
       (`test/docs/english-docs-changelog.test.ts`).
 - [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`

@@ -52,6 +52,7 @@
     "test/docs/english-docs-changelog.test.ts",
     "test/docs/english-docs-environment.test.ts",
     "test/docs/english-docs-guides-u.test.ts",
+    "test/docs/english-docs-history.test.ts",
     "test/docs/english-docs-operations-o.test.ts",
     "test/docs/english-docs-operations-p.test.ts",
     "test/docs/english-docs-roadmap.test.ts",
@@ -468,6 +469,12 @@
       {
         "ns": "english-conversion-docs",
         "ac": 22
+      }
+    ],
+    "test/docs/english-docs-history.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 20
       }
     ],
     "test/docs/english-docs-operations-o.test.ts": [
@@ -1586,6 +1593,35 @@
       "text": "docs/deel-u/normen-rows.json",
       "class": "other-track",
       "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/docs/deel-s/base.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "docs/roadmap-archief.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "english-conversion-docs/AC-20: the summary copies no phase heading or herijking line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "the fixture holds docs/roadmap-archief.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-history.test.ts",
+      "text": "Herijking fase",
+      "class": "quote"
     },
     {
       "file": "test/docs/english-docs-operations-o.test.ts",
@@ -3277,14 +3313,5 @@
       "owner": "phase-8"
     }
   ],
-  "deferred": [
-    {
-      "file": "test/docs/english-docs-history.test.ts",
-      "reason": "removed with docs/reviews/ (framework refactor cleanup item 4); the base commit is pinned, so drop this entry when the part tests go (cleanup item 1)",
-      "ac": {
-        "ns": "english-conversion-strings",
-        "ac": 26
-      }
-    }
-  ]
+  "deferred": []
 }

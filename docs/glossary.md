@@ -1,7 +1,7 @@
 # Glossary
 
 Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-english-as-repository-language.md). The list is
-permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/reviews/`, `docs/roadmap-archief.md`). It
+permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/roadmap-archief.md`). It
 only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
 
 Spelling: American English, for example *color*, *behavior*, *catalog*; decided 2026-12-08. This also changes the English
