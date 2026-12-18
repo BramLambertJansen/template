@@ -73,7 +73,7 @@ create index customers_owner_created_idx on public.customers (owner_id, created_
 Common to every route (core): `UNAUTHENTICATED`, `FORBIDDEN` (no role), `MFA_REQUIRED` (admin without MFA),
 `RATE_LIMITED`; rate limit `lezen` for GET, `schrijven` for the rest.
 
-Contract `src/shared/contracts/customers.ts` (new), every input `.strict()`:
+Contract `src/shared/contracts/customers.ts`, every input `.strict()`:
 
 - `customerItem`: `{ id: uuid, name, email: string | null, note: string | null, createdAt: ISO string, updatedAt: ISO string }`.
 - Fields (`customerFields`, shared by create and edit): `name` = string, trimmed, 1 to 200 characters, no control
@@ -164,48 +164,49 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
 ## Acceptance criteria
 
 - **customers/AC-1** — Given the permission table, then `customers:read` and `customers:write` are granted to exactly
-  `user` and `admin`, and every other role in the registry is refused (a new test file next to the table test, so the
-  existing `src/shared/permissions.test.ts` stays unchanged). Test: `src/shared/customers-permissions.test.ts` (new)
+  `user` and `admin`, and every other role in the registry is refused (a new test file; the existing table test
+  `src/shared/permissions.test.ts` checks the whole table, so it gets the two names too, reason R-TEST-02: this spec
+  adds them, as spec bestandsopslag did). Test: `src/shared/customers-permissions.test.ts`
 - **customers/AC-2** — Given user A with customers and user B, when B lists, then B sees none of A's rows; when B sends
   `PATCH` or `DELETE` for A's id, then `NOT_FOUND` and A's row is unchanged; the same holds for an admin (with MFA)
-  against a user's customer. Test: `test/api/customers.int.test.ts` (new)
+  against a user's customer. Test: `test/api/customers.int.test.ts`
 - **customers/AC-3** — Given a signed-in user, when they create a customer with only a name, then the response is a
   `customerItem` with `email` and `note` `null`, and the row belongs to that user; with a valid email and a note, both are
-  stored as sent (trimmed). Test: `test/api/customers.int.test.ts` (new)
+  stored as sent (trimmed). Test: `test/api/customers.int.test.ts`
 - **customers/AC-4** — Given input with an empty or blank name, a name of 201 characters, a control character in the name,
   an invalid email, an empty or blank email or note string, a note of 2001 characters, a missing key or an unknown key,
-  then the contract refuses the input (`VALIDATION`); a name of 200 and a note of 2000 characters pass. Test: `src/shared/contracts/customers.test.ts` (new)
+  then the contract refuses the input (`VALIDATION`); a name of 200 and a note of 2000 characters pass. Test: `src/shared/contracts/customers.test.ts`
 - **customers/AC-5** — Given more customers than one page, when the user lists, then the rows come newest first
   (`created_at desc, id desc`), `nextCursor` leads to the next page without gaps or duplicates, the last page has
-  `nextCursor: null`, and `q` filters on name. Test: `test/api/customers.int.test.ts` (new)
+  `nextCursor: null`, and `q` filters on name. Test: `test/api/customers.int.test.ts`
 - **customers/AC-6** — Given an own customer, when the user edits it, then the three fields are replaced (`null` clears
-  email and note), `updatedAt` moves forward and `createdAt` stays. Test: `test/api/customers.int.test.ts` (new)
+  email and note), `updatedAt` moves forward and `createdAt` stays. Test: `test/api/customers.int.test.ts`
 - **customers/AC-7** — Given an own customer, when the user deletes it, then the response is `null` and the row is gone; a
-  second delete gives `NOT_FOUND`. Test: `test/api/customers.int.test.ts` (new)
-- **customers/AC-8** — Given an `:id` that is not a uuid, when `PATCH` or `DELETE` comes, then `VALIDATION`. Test: `test/api/customers.int.test.ts` (new)
+  second delete gives `NOT_FOUND`. Test: `test/api/customers.int.test.ts`
+- **customers/AC-8** — Given an `:id` that is not a uuid, when `PATCH` or `DELETE` comes, then `VALIDATION`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-9** — Given a user without a role, then every customers route gives `FORBIDDEN`; an admin without MFA
-  gets `MFA_REQUIRED`; without a session `UNAUTHENTICATED`. Test: `test/api/customers.int.test.ts` (new)
+  gets `MFA_REQUIRED`; without a session `UNAUTHENTICATED`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-10** — Given the table `public.customers`, then RLS is enabled and forced, each of the four policies
   limits to the own rows, `app_authenticated` cannot insert or update `id`, `owner_id` or `created_at`, and the CHECKs
   refuse a name of 0 or 201 characters, a control character, an email of 255 characters and a note of 2001 characters.
   Test: `db/tests/customers.sql`
 - **customers/AC-11** — Given an account with customers, when an admin deletes the account through `DELETE /api/accounts/:id`,
-  then its customers are gone and the customers of other accounts remain. Test: `test/api/customers.int.test.ts` (new)
+  then its customers are gone and the customers of other accounts remain. Test: `test/api/customers.int.test.ts`
 - **customers/AC-12** — Given a user with customers, when they call `GET /api/me/export`, then the exporter `customers`
   holds exactly their own customers (name, email, note, createdAt, updatedAt), oldest first, and none of another user.
-  Test: `test/api/customers.int.test.ts` (new)
+  Test: `test/api/customers.int.test.ts`
 - **customers/AC-13** — Given the screen `/klanten`, then a user sees the list with the texts of this spec, can add a
   customer through the dialog, edit it, and delete it only after confirming; an empty list shows the empty state; axe
-  finds no violations at 375 and 1280 px. Test: `e2e/customers.spec.ts` (new)
+  finds no violations at 375 and 1280 px. Test: `e2e/customers.spec.ts`
 - **customers/AC-14** — Given the form, when the name is empty or too long, the email invalid or the note too long, then
   the field shows the text of this spec and no request goes out; an empty email or note is sent as `null`.
-  Test: `src/web/features/customers/customers-page.test.tsx` (new)
+  Test: `src/web/features/customers/customers-page.test.tsx`
 - **customers/AC-15** — Combined errors follow the kit order: a user without a role with a non-uuid `:id` gets
   `VALIDATION`; an admin without MFA with an invalid body gets `VALIDATION`; a user without a role with valid input gets
   `FORBIDDEN`; user B with a valid uuid of A's row gets `NOT_FOUND`; an invalid body (`VALIDATION`) on `POST` writes no
-  row. Test: `test/api/customers.int.test.ts` (new)
+  row. Test: `test/api/customers.int.test.ts`
 - **customers/AC-16** — Given `CUSTOMER_LIMITS` and `MAX_EMAIL_LENGTH`, then the CHECKs on `public.customers` accept exactly
-  the limit and refuse limit + 1 for name, email and note. Test: `test/datapad/customers-limits.int.test.ts` (new)
+  the limit and refuse limit + 1 for name, email and note. Test: `test/datapad/customers-limits.int.test.ts`
 
 ## Edge cases
 

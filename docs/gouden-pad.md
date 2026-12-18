@@ -148,6 +148,14 @@ deleting your own documents. It differs from `new:resource` on three points: the
   form schema `upload-schema.ts` lives in the feature, because a `File` is not JSON). The file field is `Input` with
   `type="file"` in a `Field` (FormField requires a text value).
 
+## Customers
+
+The example of a plain owner-scoped CRUD with a list, create, edit and delete is `/klanten` (spec [customers](template/specs/customers.md)),
+the same shape as files without storage: `db/migrations/20261217120000_customers.sql` (column grants, policies `customers_*`),
+`src/shared/contracts/customers.ts` (`customerFields` shared by create and edit, all keys required, `null` clears),
+`src/api/routes/customers.ts` (`.returning()`, 0 rows is `NOT_FOUND`), exporter `customers` in `src/api/privacy.ts` and the
+screen `src/web/features/customers/` (one dialog for create and edit; the form schema maps an empty email or note to `null`).
+
 **Linking a file to a resource of your own** (OV-12): give the table of that resource a column
 `file_id uuid references public.files (id)` (with `on delete set null` or `cascade`, according to the spec) and check in
 the route that the file belongs to the same owner and is `ready` (a `select` on `public.files` under RLS returns no row for someone

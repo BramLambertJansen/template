@@ -1354,6 +1354,29 @@ CREATE TABLE better_auth.verification (
 ALTER TABLE better_auth.verification OWNER TO app_migrator;
 
 --
+-- Name: customers; Type: TABLE; Schema: public; Owner: app_migrator
+--
+
+CREATE TABLE public.customers (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    owner_id text DEFAULT app.current_user_id() NOT NULL,
+    name text NOT NULL,
+    email text,
+    note text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT customers_email_length CHECK (((email IS NULL) OR ((char_length(email) >= 1) AND (char_length(email) <= 254)))),
+    CONSTRAINT customers_name_length CHECK (((char_length(name) >= 1) AND (char_length(name) <= 200))),
+    CONSTRAINT customers_name_no_control CHECK ((name !~ '[\u0001-\u001f\u007f-\u009f]'::text)),
+    CONSTRAINT customers_note_length CHECK (((note IS NULL) OR ((char_length(note) >= 1) AND (char_length(note) <= 2000))))
+);
+
+ALTER TABLE ONLY public.customers FORCE ROW LEVEL SECURITY;
+
+
+ALTER TABLE public.customers OWNER TO app_migrator;
+
+--
 -- Name: files; Type: TABLE; Schema: public; Owner: app_migrator
 --
 
@@ -1529,6 +1552,14 @@ ALTER TABLE ONLY better_auth.verification
 
 
 --
+-- Name: customers customers_pkey; Type: CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.customers
+    ADD CONSTRAINT customers_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: files files_pkey; Type: CONSTRAINT; Schema: public; Owner: app_migrator
 --
 
@@ -1624,6 +1655,13 @@ CREATE INDEX verification_identifier_idx ON better_auth.verification USING btree
 
 
 --
+-- Name: customers_owner_created_idx; Type: INDEX; Schema: public; Owner: app_migrator
+--
+
+CREATE INDEX customers_owner_created_idx ON public.customers USING btree (owner_id, created_at DESC, id DESC);
+
+
+--
 -- Name: files_owner_created_idx; Type: INDEX; Schema: public; Owner: app_migrator
 --
 
@@ -1702,6 +1740,14 @@ ALTER TABLE ONLY better_auth.session
 
 ALTER TABLE ONLY better_auth."twoFactor"
     ADD CONSTRAINT "twoFactor_userId_fkey" FOREIGN KEY ("userId") REFERENCES better_auth."user"(id) ON DELETE CASCADE;
+
+
+--
+-- Name: customers customers_owner_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.customers
+    ADD CONSTRAINT customers_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES better_auth."user"(id) ON DELETE CASCADE;
 
 
 --
@@ -1928,6 +1974,40 @@ CREATE POLICY roles_definer_update ON app.roles FOR UPDATE TO app_definer USING 
 --
 
 CREATE POLICY roles_select_authenticated ON app.roles FOR SELECT TO app_authenticated USING ((( SELECT app.current_user_id() AS current_user_id) IS NOT NULL));
+
+
+--
+-- Name: customers; Type: ROW SECURITY; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customers customers_delete_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY customers_delete_own ON public.customers FOR DELETE TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: customers customers_insert_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY customers_insert_own ON public.customers FOR INSERT TO app_authenticated WITH CHECK ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: customers customers_select_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY customers_select_own ON public.customers FOR SELECT TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: customers customers_update_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY customers_update_own ON public.customers FOR UPDATE TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id))) WITH CHECK ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
 
 
 --
@@ -2608,6 +2688,41 @@ GRANT DELETE ON TABLE better_auth.verification TO app_definer;
 --
 
 GRANT SELECT(value) ON TABLE better_auth.verification TO app_definer;
+
+
+--
+-- Name: TABLE customers; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT SELECT,DELETE ON TABLE public.customers TO app_authenticated;
+
+
+--
+-- Name: COLUMN customers.name; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(name),UPDATE(name) ON TABLE public.customers TO app_authenticated;
+
+
+--
+-- Name: COLUMN customers.email; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(email),UPDATE(email) ON TABLE public.customers TO app_authenticated;
+
+
+--
+-- Name: COLUMN customers.note; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(note),UPDATE(note) ON TABLE public.customers TO app_authenticated;
+
+
+--
+-- Name: COLUMN customers.updated_at; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT UPDATE(updated_at) ON TABLE public.customers TO app_authenticated;
 
 
 --

@@ -92,6 +92,11 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'GET /files/:id/download': { scope: 'eigenaar', resource: 'files', actie: 'read' },
   'POST /files/:id/complete': { scope: 'eigenaar', resource: 'files', actie: 'update' },
   'DELETE /files/:id': { scope: 'eigenaar', resource: 'files', actie: 'delete' },
+  // Customers (spec customers): own customers per user; a foreign id gives NOT_FOUND.
+  'GET /customers': { scope: 'eigenaar', resource: 'customers', actie: 'list' },
+  'POST /customers': { scope: 'eigenaar', resource: 'customers', actie: 'create' },
+  'PATCH /customers/:id': { scope: 'eigenaar', resource: 'customers', actie: 'update' },
+  'DELETE /customers/:id': { scope: 'eigenaar', resource: 'customers', actie: 'delete' },
 };
 
 // File storage (spec bestandsopslag, "Also affects"): a row is only visible in list and download once it is `ready`,
@@ -144,6 +149,17 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
     },
     lijst: 'GET /files',
     afronden: bestandAfronden,
+  },
+  // Spec customers: all three fields are required in every input (null clears); the searched field (name) comes first.
+  customers: {
+    tabel: 'public.customers',
+    sample: {
+      create: { name: 'securitytest-a', email: 'a@example.com', note: 'note a' },
+      createTweede: { name: 'securitytest-b%_', email: null, note: null },
+      spoof: { name: 'securitytest-spoof', email: null, note: null },
+      update: { name: 'securitytest-changed', email: null, note: null },
+    },
+    lijst: 'GET /customers',
   },
   security_probes: {
     tabel: 'public.security_probes',
@@ -199,8 +215,12 @@ export const generatorProbeRouteClassificatie: Readonly<Record<string, RouteKlas
 // derivable. fixtures.sampleFor points here ("voeg sample toe aan test/security/resources.ts"). Every test gets its sample
 // via sampleVoor (also routes.int.test.ts, AC-2 to AC-7), so an entry here holds for the whole suite.
 // POST /files: sizeBytes is a positive integer; the derivation from the schema can make 0 of it.
+// POST and PATCH /customers: email and note are required but nullable; the derivation knows no nullable field.
+const customerSample = { name: 'securitytestdata', email: null, note: null };
 export const routeSamples: Readonly<Record<string, RouteSample>> = {
   'POST /files': { params: {}, invoer: bestand('securitytest.pdf') },
+  'POST /customers': { params: {}, invoer: customerSample },
+  'PATCH /customers/:id': { params: { id: '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b' }, invoer: customerSample },
 };
 
 // The declared sample for the route, otherwise the derived one (sampleFor). The samples map is only for tests of this

@@ -72,7 +72,7 @@ export const copy = {
     // Spec accountbeheer-uitbreiding: the same page through a reset link (`/uitnodiging?soort=reset`).
     resetTitle: 'Nieuw wachtwoord instellen',
   },
-  nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
+  nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden', customers: 'Klanten' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
@@ -217,6 +217,44 @@ export const copy = {
       required: 'Kies een bestand.',
       submit: 'Uploaden',
       cancel: 'Annuleren',
+    },
+  },
+  // Spec customers, "Reuse and UX": all texts verbatim.
+  customers: {
+    title: 'Klanten',
+    add: 'Klant toevoegen',
+    name: 'Naam',
+    email: 'E-mailadres',
+    createdAt: 'Toegevoegd op',
+    // Heading of the column with the row buttons; for screen readers only.
+    actions: 'Acties',
+    noEmail: '—',
+    empty: 'Je hebt nog geen klanten.',
+    edit: 'Bewerken',
+    delete: 'Verwijderen',
+    more: 'Meer laden',
+    loadingMore: 'Meer klanten laden…',
+    added: 'Klant toegevoegd.',
+    saved: 'Klant opgeslagen.',
+    deleted: 'Klant verwijderd.',
+    deleteDialog: {
+      title: 'Klant verwijderen?',
+      description: (naam: string) => `"${naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.`,
+    },
+    dialog: {
+      createTitle: 'Klant toevoegen',
+      editTitle: 'Klant bewerken',
+      name: 'Naam',
+      email: 'E-mailadres (optioneel)',
+      note: 'Notitie (optioneel)',
+      submit: 'Opslaan',
+      cancel: 'Annuleren',
+    },
+    errors: {
+      nameEmpty: 'Vul een naam in.',
+      nameTooLong: 'De naam mag maximaal 200 tekens zijn.',
+      emailInvalid: 'Vul een geldig e-mailadres in.',
+      noteTooLong: 'De notitie mag maximaal 2000 tekens zijn.',
     },
   },
   inviteDialog: {

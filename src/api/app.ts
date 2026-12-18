@@ -32,6 +32,12 @@ import {
   sessionsListRoute,
 } from './routes/me.ts';
 import {
+  createCustomerRoute,
+  customersListRoute,
+  deleteCustomerRoute,
+  updateCustomerRoute,
+} from './routes/customers.ts';
+import {
   completeFileRoute,
   deleteFileRoute,
   downloadFileRoute,
@@ -65,6 +71,10 @@ export const routes = [
   filesListRoute,
   downloadFileRoute,
   deleteFileRoute,
+  customersListRoute,
+  createCustomerRoute,
+  updateCustomerRoute,
+  deleteCustomerRoute,
 ] as const;
 
 export interface BuildAppConfig {
