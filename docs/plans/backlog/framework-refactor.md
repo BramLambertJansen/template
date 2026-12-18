@@ -566,7 +566,8 @@ Verify each one under C6 first.
 11. Factory ADRs and specs in `docs/template/`: fold them into the constitution and the factory route, or move them out of what ships (R19).
 12. The separate decision PR for critical work in an app (R-WORK-05 convention, ADR 0062). The owner approves the "what"
     in the brief issue (D12, "From brief to spec"), so spec and work come in one PR everywhere: the spec in the first
-    commit, and the owner merge stays the decision. Owner proposal, 18 December 2026.
+    commit, and the owner merge stays the decision. Also touches `lane.mjs` (ADR 0079) and the reviewer's spec review
+    mode, which blocks critical work without a prior decision PR. Owner proposal, 18 December 2026.
 
 ## Appendix C. Claude Code setup advice, two lenses
 
