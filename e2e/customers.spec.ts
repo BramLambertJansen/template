@@ -203,8 +203,9 @@ test('customers/AC-13: editing a customer deleted in the meantime gives a toast 
 
   await editDialog(page).getByRole('button', { name: 'Opslaan', exact: true }).click();
 
+  // An error toast is announced right away: role alert, not status (src/core/web/ui/toast.tsx).
   await expect(
-    page.getByRole('status').filter({ hasText: 'Deze pagina of dit item bestaat niet (meer).' }),
+    page.getByRole('alert').filter({ hasText: 'Deze pagina of dit item bestaat niet (meer).' }),
   ).toBeVisible();
   await expect(rowOf(page, 'Verdwenen')).toHaveCount(0);
 });
