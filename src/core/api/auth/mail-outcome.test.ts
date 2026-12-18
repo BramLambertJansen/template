@@ -23,9 +23,18 @@ function smtpFailure(): Promise<void> {
 }
 
 // Everything a logger would show of an error: message, name, cause, stack and a JSON rendering.
+// The file location in a stack frame carries the checkout path, which can hold one of the words below (lesson #1491).
+// Only that location goes, and only on `at` lines; the header line and function names stay in the check.
+function withoutFrameLocation(line: string): string {
+  if (!/^\s+at /.test(line)) return line;
+  const inParentheses = line.replace(/\(.+:\d+:\d+\)$/, '(<location>)');
+  return inParentheses === line ? line.replace(/^(\s+at ).+:\d+:\d+$/, '$1<location>') : inParentheses;
+}
+
 function visibleText(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
-  return [error.name, error.message, String(error.cause), error.stack ?? '', JSON.stringify(error)].join('\n');
+  const stack = (error.stack ?? '').split('\n').map(withoutFrameLocation).join('\n');
+  return [error.name, error.message, String(error.cause), stack, JSON.stringify(error)].join('\n');
 }
 
 async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
