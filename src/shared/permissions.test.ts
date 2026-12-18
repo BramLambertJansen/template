@@ -17,6 +17,9 @@ const expected: Record<string, readonly string[]> = {
   // Spec bestandsopslag (part B): the own files; user and admin (the admin with MFA, like every admin role).
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],
+  // Spec customers (customers/AC-8): the own customers; user and admin (the admin with MFA), no extra admin rights.
+  'customers:read': ['user', 'admin'],
+  'customers:write': ['user', 'admin'],
 };
 
 const entries = Object.entries(expected).flatMap(([permission, allowed]) =>

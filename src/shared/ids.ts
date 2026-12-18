@@ -6,3 +6,6 @@ import { brandedId } from '#core/shared/ids.ts';
 // File storage (spec bestandsopslag, part B): public.files.id.
 export const FileId = brandedId('FileId');
 export type FileId = z.infer<typeof FileId>;
+
+export const CustomersId = brandedId('CustomersId');
+export type CustomersId = z.infer<typeof CustomersId>;

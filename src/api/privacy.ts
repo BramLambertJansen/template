@@ -33,5 +33,17 @@ export const filesExporter = defineExporter({
       .orderBy(asc(files.createdAt), asc(files.id)),
 });
 
+// Spec customers OV-8: English exporter name and keys. Stub: the query (select from public.customers, explicit filter on
+// userId, order created_at, id) follows after the tests, when src/api/db/schema.ts has the table.
+const customer = z
+  .object({ name: z.string(), email: z.string().nullable(), note: z.string().nullable(), createdAt: z.string() })
+  .strict();
+
+export const customersExporter = defineExporter({
+  name: 'customers',
+  output: z.array(customer),
+  run: () => Promise.resolve([]),
+});
+
 // No eraser: every template table has a foreign key with cascade to better_auth."user".
-export const privacy: PrivacyConfig = { exporters: [filesExporter], erasers: [] };
+export const privacy: PrivacyConfig = { exporters: [filesExporter, customersExporter], erasers: [] };

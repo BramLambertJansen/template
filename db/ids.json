@@ -6,6 +6,7 @@
     "app.audit_log.target_id": null,
     "app.audit_log.request_id": null,
     "app.mail_outbox.id": null,
-    "public.files.id": "FileId"
+    "public.files.id": "FileId",
+    "public.customers.id": "CustomersId"
   }
 }

@@ -19,6 +19,9 @@ export const permissions = definePermissions(roles, {
   // Spec bestandsopslag (part B): the user's own files; an admin sees no files of someone else (OV-10).
   'files:read': { roles: ['user', 'admin'] },
   'files:write': { roles: ['user', 'admin'] },
+  // customers (spec docs/specs/customers.md, pnpm new:resource).
+  'customers:read': { roles: ['user', 'admin'] },
+  'customers:write': { roles: ['user', 'admin'] },
 });
 
 export type Permission = (typeof permissions.names)[number];

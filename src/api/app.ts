@@ -38,6 +38,12 @@ import {
   filesListRoute,
   startFileRoute,
 } from './routes/files.ts';
+import {
+  customersListRoute,
+  customersCreateRoute,
+  customersUpdateRoute,
+  customersDeleteRoute,
+} from './routes/customers.ts';
 import type { AppServices } from './services.ts';
 
 // Composition root of the app (ADR 0040): routes, role registry, error codes and what server.ts supplies (auth,
@@ -65,6 +71,10 @@ export const routes = [
   filesListRoute,
   downloadFileRoute,
   deleteFileRoute,
+  customersListRoute,
+  customersCreateRoute,
+  customersUpdateRoute,
+  customersDeleteRoute,
 ] as const;
 
 export interface BuildAppConfig {
