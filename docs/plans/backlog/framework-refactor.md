@@ -1,6 +1,7 @@
 # Framework refactor
 
-**Status: living plan, the only one.** Revised 18 December 2026 at `ed419170`. Decisions are in §3, terms in
+**Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9217`, after a six-lens review (13 agents), the open
+lessons and issues, and an owner decision round (§3, "Decided 18 December"). Decisions are in §3, terms in
 `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. These documents are frozen records: read
 them for evidence, act on this file:
 
@@ -35,9 +36,9 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | Run 3 (reference): 46.3M tokens, 96.4 % cache reads; consultant (main session) 73.3 % with an average context of 251K | `docs/operations/token-baseline.md`, run 3 |
 | Fixed load at the first call of a cloud session: about 94K tokens; its composition is not measured | same file, static load |
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
-| Five of six CI failures in run 3 were test defects; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
+| One of the three CI runs in run 3 was red, with five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | No floor list, no vision page; `check:budget` cannot block | no `.kit/floor.json`; `scripts/kit/budget.mjs:16` `BLOCKING = false` |
-| The factory still grows unseen: 79 ADRs against 78 in the budget | `.kit/budget.json`; ADR 0119 |
+| The factory still grows unseen: 80 ADRs and 131 specs against 78 and 129 in the budget | `.kit/budget.json`; ADR 0120 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven offline with lint, typecheck and unit tests only; `test:db`, e2e and the security suite not run | `split-inventory.md` §6 |
 | The roadmap still puts English first and freezes all other work | `docs/roadmap.md`, Now |
@@ -46,30 +47,42 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 
 | ID | Decision | Status |
 |---|---|---|
-| D1 | Adopt the vision page (§8) and `.kit/floor.json`, which lists the tests that prove each floor outcome. On merge, R-PRIN-09/10 hold only for the floor and `check:budget` blocks, with an exemption for additions to the floor | **Open.** Stage C; the owner lands it |
-| D2 | The agent merges its own factory PRs | Open; proposal P11 |
-| D3 | Targets | Open; proposal in §5 |
+| D1 | Adopt the vision page (§8) and `.kit/floor.json`, which lists the tests that prove each floor outcome. On merge, R-PRIN-09/10 hold only for the floor and `check:budget` blocks, with an exemption for additions to the floor | **Accepted** 18 December 2026. The CI check compares the list of floor tests, not only their count (lesson #1521: a guard test vanished with its folder). Stage C; the owner lands it |
+| D2 | The agent merges its own factory PRs | **Accepted, narrow** 18 December 2026 (P11). Most factory paths are owner paths and stay owner-landed; plan-only PRs land by the agent |
+| D3 | Targets | **Accepted** 18 December 2026: §5, per task in the three-task measurement set (D21), with a cap of two measurement rounds |
 | D4 | Pause the English conversion | Accepted. Tooling removal in stage D |
 | D5 | A canary proves that apps did not get worse | Accepted; form in P5 |
-| D6 | Clean up until the targets are met | Replaced by the stop rule in §5 once D3 is decided |
+| D6 | Clean up until the targets are met | Replaced by the stop rule in §5 and the cap in D21 (18 December 2026) |
 | D7 | The consultant picks model and effort per task | Accepted and built as agent frontmatter (`b7907b4a`); no routing file |
 | D8 | Agents apply tested skill changes below the floor | Assumed; P7 proposes owner approval instead |
 | D9 | The retro lives in the PR description | Assumed; P7 |
-| D10 | Model of the consultant | Open. Decide after run 4 |
+| D10 | Model of the consultant | **Trial** from 18 December 2026: consultant on Sonnet, Opus for review, specs and ultra work, measured in the measurement set (D21). It becomes the default when quality holds. The owner decides after the last round |
 | D11 | An app sharpens its own skills in an app layer | Assumed; starter-design §7 |
 | D12 | Roadmap, plans and briefs move to GitHub Issues | Accepted; P10 keeps this file until stage E |
 | D13 | The framework is not built with the framework | Accepted; P6 drops the kind guard |
 | D14 | Design track | Later, as its own brief |
-| D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after 1 January | **Accepted** 18 December 2026 |
+| D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after stage E | **Accepted** 18 December 2026; the 1 January date is replaced by the round cap in D21 (owner decision, 18 December 2026) |
 | D16 | Routes are **lite / full / ultra** for app and factory work (confirms O18). They replace light/full/risk work and every other set. lite: small fix or text, no floor path, the consultant builds, one fresh reviewer. full: a new feature, skill, check or recipe, a spec or plan first, a failing test first, builder then reviewer. ultra: a floor path, challenge questions, a separate tester, review on the strongest model, the owner lands it. The rulebook, starter and glossary keep today's names until stage F renames them in one owner PR | **Accepted** 18 December 2026 |
 | D17 | Part names: **template**, **starter**, **app**; inside the template: **product**, **agent setup**, **factory**. After the split the template is called the **kit**. "House", "ecosystem" and "building site" are no longer used | **Accepted** 18 December 2026 |
 | D18 | Our own name for the main session is the **consultant**. "Main session" stays the Claude Code term in code, the role gate and the rulebook | **Accepted** 18 December 2026 |
 | D19 | `docs/how-it-works.md` is the living concept page, in English. `docs/glossary.md` stays the Dutch-to-English bridge | **Accepted** 18 December 2026 |
+| D20 | External tools may run once, outside the shipped tree. Conditions: pinned, release at least 7 days old (as `minimumReleaseAge`), no hooks, no telemetry, nothing written to `package.json`, `.claude/` or the tree, a report as the only output. Such a run is neither a dependency (R-SEC-06) nor a cage case (R-TOOL-03). `dependency-cruiser` is not external: it is already a dependency. Codex has no role gate, so it only reads. Auto mode does not override deny rules, the role gate, the sandbox or owner paths, and earns no credit for the zero-prompt target | **Accepted** 18 December 2026; the owner records the exception in the same PR |
+| D21 | Measurement set: three fixed tasks, lite, full and ultra (the customers brief). Each has its own starting measurement (at least two runs, run 2 excluded because it continued run 1) and a pass rule per target set before the first run. Target: at most 60 % of its own starting value. One full run in an assembled starter belongs to the stop condition. After F and G, lite and full run again. **Cap: two rounds.** After round two the owner decides | **Accepted** 18 December 2026; the lite and full briefs are written in `token-baseline.md` first |
+| D22 | A spec only for ultra work. Full work gets a brief of at most 20 lines in the PR; behaviour lives in tests. Specs of built features leave the shipped tree (candidate 7) | **Accepted** 18 December 2026; applies from stage F |
+| D23 | One guard engine with two profiles stays the goal (P9), but the hard core only: secrets, push to `main`, hook skipping, writes outside the worktree, unparsable commands. Every other refusal is judged on proven catches from the measurement logs, each with a corpus test that the protection holds | **Accepted** 18 December 2026, replaces the "lose nothing" wording of P9 |
+| D24 | For now the owner is the only user. The app profile of the guard and the starter keep a lower ambition until a second user exists; the floor stays whole | **Accepted** 18 December 2026 |
+| D25 | `TIJDELIJK_TOT = '2027-01-01'` (`scripts/kit/pr-merge.mjs`, R-REPO-01) is not extended. From 1 January the owner lands every PR on an owner path, so factory work is prepared in bundles and landed per stage part | **Accepted** 18 December 2026 |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
 
-**Open proposals**, each with a recommendation for the owner:
+**Decided 18 December 2026.** Accepted as written: P1, P2, P3 (list check, see D1), P5, P7 (the owner approves each skill
+change with its measured gain; eval tools only when a skill changes), P10, P12, P13, P14, P15. P11 is accepted narrowly
+(D2). P9 is accepted with the hard-core wording of D23. P6 (do not build the kind guard, `check:mode` or
+`.kit/routing.json`), P8 (reviewer stays on Opus, high effort) and P4 (test a narrow token first) were not answered by the
+owner and are assumed as written. The table below keeps the reasons.
+
+**Proposals**, with the reason for each:
 
 | ID | Proposal | Why |
 |---|---|---|
@@ -103,7 +116,7 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
 (`2fab74af`); baseline runs 1–3, run 3 the reference; starter v1 assembled and proven offline for lint, typecheck and
 unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` removed (#1498, `02b9b322`).
 
-**B. Unattended and cheap** (before 1 January):
+**B. Unattended and cheap** (no date; the cap in D21 applies; the agent prepares each part, the owner lands it per part):
 
 1. Settings (owner path). **Step 1a done:** the `ask` rules for `pnpm new:resource`, `pnpm pr:log` and
    `pnpm pr:snapshot` are gone (#1498, `02b9b322`, 18 December), with the pinned fixture and ADR 0102 and 0119 updated.
@@ -138,24 +151,46 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
    `reviewpakket.mjs`, which already reports a missing spec, so the reviewer keeps its attention for judgment. The local
    test check before CI is B4. `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
-   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided in
-   ADR 0120, that ADR, and the spec `github-route` (decision PR in progress on branch `docs/adr-github-route`): a
-   measurement PR first, then build PRs a, b and c, ahead of stage F. Rule: a script prints a conclusion, not a log.
+   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided: ADR 0120
+   is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
+   revised in #1519). Open: measure the cloud column and the `Bot` row again, then build PRs a, b and c (`pr:create`,
+   `pr:reply` in place of `pr:resolve`, `issue:leerpunt`), ahead of stage F. `pr:ready` does not exist; `pr:cleanup` and
+   `pr:preflight` are in no spec yet. Rule: a script prints a conclusion, not a log.
+7. **B4 is a spike with a go or no-go**, not a build. First sort the five test defects of run 3 by suite, to see whether a
+   local database would have caught them. A local Postgres in a cloud setup script needs Postgres 17 (Ubuntu 24.04 ships
+   16), a source host on the allowlist, pgbouncer and the hba configuration, and an ADR that revises ADR 0044 and
+   R-RUNNER-01 and R-RUNNER-03. Otherwise choose faster per-test CI feedback. The `ask` rules for `test:db`, `ui:check`,
+   `gate:slow`, `db:generate` and `check:snapshot` all need Docker, so removing them wins nothing in the cloud: do not count
+   them toward the zero-prompt target.
+8. **Hands-off cloud package** (lessons): triage #1381 and its children; #1118 (the role gate refuses read-only `gh api`)
+   through the specs `rolhek-lezen` AC-21 and `rolhek-herstel` AC-1; #1503, #1127, #1225, #1250, #1099, #1508, #1491 and
+   #1455 each get a recipe, a script or one role-gate rule with a corpus test. Add a lockfile diff to `reviewpakket.mjs`
+   (#1440) and a head check to `pr:merge` for #1517.
+9. **Docs-only CI lane** (owner PR, gate change). A docs-only PR runs about 16 jobs today. The lane must fail closed: the
+   aggregators `gate-slow` and `new-resource` fail on `skipped`, so a classifier job feeds them; docs are executable input
+   (`check-docs` reads `docs/operations/recepten.md`), so `docs/operations/**` is never skipped.
 
 **C. Floor** (the D1 PR; the owner lands it; before any removal):
 
 - the vision page (§8);
 - `.kit/floor.json` with the proving tests per outcome, including ones that live in folders marked for pruning (the
   supply chain pins are asserted in `test/rails/claude-sandbox-werkstraat.test.ts`);
-- a CI check that the floor test count does not drop;
+- a CI check and a `pr-merge` check that the list of floor tests loses no entry (a count alone misses a guard test that
+  vanishes with its folder, lesson #1521); this also closes the starter gap (P3);
 - `check:budget` blocking, with additions to the floor exempt;
 - the roadmap's Now points at this plan (owner path).
 
 **D. Cleanup round 1:** only what taxes every PR or moves a target: English-conversion tooling and its fixtures; shadow
-mode; the lesson-evidence bot. Each PR states the floor test count before and after.
+mode; the lesson-evidence bot. Each PR states the floor test list before and after. Candidate 1 starts with a floor-first
+classification: `bilingual.mjs` is imported by the role gate, and lessons #1347, #1237 and #1171 describe check gaps in
+guards that stay. The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
+`doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`) and leaves frozen history alone. The open
+lessons from the conversion (about 26) and the tracking issues #1382, #1383 and #1387 are closed as not planned by the
+owner after this stage, each with a one-line reason.
 
-**E. Proof:** baseline run 4, the last capped run, after B–D. Compare it with run 3 against §5. Then decide D3 and
-D10. Run 4's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. If
+**E. Proof:** the measurement set (D21) after B–D, at most two rounds. Compare each task with its own starting
+measurement against §5. After round two the owner decides: adjust, continue or finish. D10 (model of the consultant) is
+tried in these rounds. Run 4's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. If
 budget is left, run the canary (P5) as the first measurement for apps.
 
 **Developer comparison** (in or right after run 4). Hypothesis, after Anthropic's Applied AI guidance of 22 October
@@ -171,7 +206,7 @@ R-TEST-02), and R-WORK-04, R-WORK-10, R-WORK-11 and R-WORK-17 name the role. So 
 stay out of this comparison: their separation is the protection (role gate, `tools`, R-ROLE-05). `architect` and
 `docs` follow the same test afterwards; folding `architect` in an app changes R-WORK-03 and needs the owner.
 
-After 1 January:
+After stage E:
 
 - **Ponytail pilot** (before G, so its audit can rank the cleanup). Hypothesis: Ponytail's "shortest route" cuts code and
   tokens per task; today it is used only selectively (review §6.2). 3 to 5 representative template tasks (a small route,
@@ -185,12 +220,15 @@ After 1 January:
   selective, switch a mode on for factory work, or drop it. No always-on mode in the shipped tree without an owner
   decision (R-PRIN-08).
 - **F. Way of working.** Rename routes and roles (D16, D18) in the rulebook, starter and glossary. Intake becomes step 0 of
-  the `spec` skill; the parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
+  the `spec` skill (a spec only for ultra work, D22); the parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
   is in `docs/plans/backlog/counsil/` and is part of that step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the starter
   extension layer (starter-design §7). Finish all of this before the first real app.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces.
-- **H. Split, English, issues.** Two repos, English for what remains, open items to issues (D12).
+- **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
+  skills and agents; the update channel `docs/template-changelog.md` is replaced here, not in G), English for what
+  remains, open items to issues (D12), with a label and title convention first (all titles English, R-CODE-10). After F
+  and G, run lite and full again so that the renames and the guard merge cannot undo the gains.
 
 ## 5. Targets and stop rule (proposal for D3)
 
@@ -208,8 +246,9 @@ After 1 January:
 The consultant share, and the total of a run that does not end green, are reported, not targeted. A share target
 rewards moving work to a subagent even when the total rises (each helper re-reads the fixed load), so the token target
 is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
-run 3 differed by 33M tokens), so the targets carry margin. Token work stops when run 4 meets every target. On 1 January scope is cut (split, English, pruning above the
-floor, learning machinery), never floor work.
+run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
+each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
+every target or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
 
 ## 6. Token levers, ranked by measured share
 
@@ -277,18 +316,18 @@ Each one is checked under V5 first and keeps the floor tests green.
 
 | # | Candidate | Stage |
 |---|---|---|
-| 1 | English-conversion tooling: `.kit/parser-keywords.json`, `.kit/language-words.json`, `.kit/rename-map.json`, `check:language`, `check:invariance`, the per-part string tests | D |
+| 1 | English-conversion tooling: `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json`, `.kit/language-words.json`, `.kit/rename-map.json`, `check:language`, `check:invariance`, the per-part string tests; floor-first classification first (stage D) | D |
 | 2 | Shadow mode (R-PRIN-13) | D |
 | 3 | The lesson-evidence bot (`leerpunt-bewijs`) | D |
-| 4 | `docs/reviews/`: move what a rule cites into that rule, delete the rest | G |
-| 5 | `docs/template-changelog.md`: move to GitHub releases | G |
+| 4 | `docs/reviews/`: **done** in #1520. Left: the dead references (see stage D) | D |
+| 5 | The app update channel (`docs/template-changelog.md`, `template-release.mjs`, `template-status.mjs`, check-docs rule 19): replace it, with an ADR that revises ADR 0094 and a proof that an app still updates. Not a document move | H |
 | 6 | `docs/roadmap.md` and the archive: open items to issues (D12) | H |
 | 7 | Specs of built features whose ACs live in tests; factory ADRs and specs out of what ships (R19) | G |
 | 8 | The R-id ledger (R-DOC-07) | G |
 | 9 | Duplicates across `framework.md`, `AGENTS.md`, `.claude/rules/` and `docs/dod.md` | G |
 | 10 | Tests that pin wording instead of behavior | G |
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
-| 12 | One GitHub route: kit scripts that return only the conclusion (`pr:create`, `pr:cleanup`, `pr:ready`, `issue:leerpunt` next to today's), `gh api` REST with `--jq` underneath, no porcelain, GraphQL or GitHub MCP; an ADR revises R-SEC-09 and replaces ADR 0078 and 0101 on this point | F |
+| 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` and `pr:preflight` are in no spec yet | B, then F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
 
 ## 10. Risks
@@ -296,7 +335,8 @@ Each one is checked under V5 first and keeps the floor tests green.
 | Risk | Mitigation |
 |---|---|
 | A cleanup removes a check that guarded the floor | Stage C before any removal; each removal PR states the floor test count before and after |
-| Deadline pressure creates new debt | §5 stop rule: scope is cut on 1 January, never floor work |
+| Measuring never ends, or costs more than it saves | D21: at most two rounds, then the owner decides; floor work is never cut |
+| The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part; plan-only PRs still land by the agent |
 | The starter is used before stage F closes its floor gap | The starter stays frozen (D15); no real app before stage F |
 | Run 4 is used before the cleanup and nothing is left to compare | Run 4 only after B–D (stage E) |
 | Merging the two guards loses a refusal, or the app gets the kit's room | P9: each profile runs every test of the guard it replaces before old code goes; the app profile is tested to refuse what the kit profile allows; the owner lands it |
