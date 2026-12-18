@@ -205,3 +205,6 @@ Defects found by this run, for the cleanup round:
    Appendix B, item 13, which names `new:resource` and `pr:log`).
 7. In the shallow cloud clone the pre-push gate is red on `blame-ignore-revs`; `git fetch --unshallow origin main` fixed it.
 8. A session cannot report its own permission prompts, so a measured run needs the lead session to read them from its events.
+
+Status before run 4: 6 fixed on 2026-12-18, the four `ask` rules are gone from `.claude/settings.json` (cleanup step 1a,
+ADR 0102 and 0119 revised).

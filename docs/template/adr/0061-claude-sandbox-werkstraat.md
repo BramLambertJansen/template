@@ -20,6 +20,9 @@ PR's en CI-runs via `gh` ophaalt; niet in `allow`, dus volgens de permissieregel
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-18: changed by [0119](0119-pr-snapshot-outside-the-sandbox.md) point 3, point 5: `pnpm pr:snapshot *` also runs
 outside the sandbox, in `ask`, and the role gate releases only exactly `pnpm pr:snapshot <nr>` under the anchor check
+Revised: 2026-12-18: point 5, `pnpm pr:log *` and `pnpm pr:snapshot *` are no longer in `ask` (revisions of
+[0102](0102-pr-log-buiten-de-sandbox.md) point 2 and [0119](0119-pr-snapshot-outside-the-sandbox.md) point 3); they stay
+outside the sandbox and out of `allow`
 
 Threshold: A3, making agent permissions explicit and widening them in a targeted way. Elaboration: [spec](../specs/claude-sandbox-werkstraat.md).
 
