@@ -704,6 +704,12 @@
     },
     {
       "file": "scripts/check-snapshot.sh",
+      "text": "{ print \"snapshot-van-ci b64 \" pad \" \" NR - 1 \" \" $0 }",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
       "text": "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm db:generate --van-pr <nr>).",
       "class": "other-track",
       "owner": "phase-8"
