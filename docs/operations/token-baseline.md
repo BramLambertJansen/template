@@ -161,3 +161,39 @@ in #1488 (ADR 0119); the `pr:log` prompt is not explained, because the role gate
 developer writes the skeleton first). 4 in the delivery skill (a PR that never lands stops after the CI loop). 5 by the
 section "E2E in the cloud" in `docs/operations/agent-doorloop.md` (the CI jobs `gate:slow (ui:check …)` are the e2e
 evidence in the cloud).
+
+Run 3, 18 December 2026 (draft PR #1494, closed without merge): **green on 58f3d204**, the first clean accepted task and
+the reference for the post-cleanup run. A fresh cloud session on a fresh branch got the brief verbatim, plus one note:
+record the form, the directory and the source of every permission prompt. No lead step-ins besides two prompt approvals.
+
+| Role | Calls | Input + cache creation | Cache read | Output |
+|---|---|---|---|---|
+| main | 135 | 498,799 | 33,396,935 | 62,981 |
+| tester | 45 | 564,272 | 5,776,182 | 58,258 |
+| developer | 46 | 373,062 | 3,522,886 | 29,180 |
+| reviewer | 35 | 227,014 | 1,752,570 | 36,076 |
+| **total** | 261 | 1,663,147 | 44,448,573 | 186,495 |
+
+Total 46.3M tokens, of which 96.4 % are cache reads. The main session uses 73.3 % (average context 251K tokens, at most
+352K per call), the tester 13.8 %, the developer 8.5 % and the reviewer 4.4 %. Rounds: 1 spec review (one blocking
+finding, seven small, all resolved before the build) and 2 code reviews (full, then the fix diff; no blocking findings).
+CI runs: 3. The first ran on the test commit before the build and was red by design; it also served `pnpm pr:snapshot`.
+The second, on the build, was red on five test defects and one build defect (focus not back on the opener after Escape).
+The third was green. So the run was not first-time-right. Owner questions: 0.
+
+Fixes that held: 1 (`pr:snapshot` made the schema files from CI), 3 (tests committed before the build, untouched by the
+developer), 4 (the run stopped at the green draft) and 5 (the e2e focus defect showed in CI, as documented, and was fixed).
+
+Permission prompts: two, and both stopped the unattended run until the owner approved them in that session. Both came
+from an `ask` rule in the project settings (source `projectSettings`), not from the role gate. The first was
+`pnpm new:resource customers --rollen user,admin` and stood about an hour. The second was `pnpm pr:log 1494`, the exact
+form the role gate releases. This explains the unexplained `pr:log` prompt of run 1: an `ask` rule in
+`.claude/settings.json` prompts even where the role gate allows. The run's own report says no prompt appeared: a session
+does not see a prompt that is shown to the owner, so the lead session recorded both from the run's events. Two refusals
+were not worked around: a `gh api` read of check runs (a `deny` rule) and `pnpm pr:log` with an extra argument (the role gate).
+
+Defects found by this run, for the cleanup round:
+
+6. The `ask` rules for `pnpm new:resource` and `pnpm pr:log` stop an unattended run (plan Appendix B, item 13).
+7. In the shallow cloud clone the pre-push gate is red on `blame-ignore-revs`; `git fetch --unshallow origin main` fixed it.
+8. A session cannot report its own permission prompts, so a measured run needs the lead session to read them from its events.
