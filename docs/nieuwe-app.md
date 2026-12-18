@@ -132,7 +132,7 @@ Stop when all of this is true, not earlier:
   `~/.local/bin/mise exec node@<versie> -- node ~/setup/nieuwe-app.mjs …`, never `mise exec node --` without a version.
 - **Ask only for missing intake.** Ask for the app name and a short description of purpose and audience; do not repeat answers already given.
   Other settings follow *Standaardwaarden*, unless the owner deviates. Product details come only with the first feature spec.
-- **One owner step at a time.** Give the terminal or place, numbered steps, the expected result and "Typ klaar als dit gelukt is;
+- **One owner step at a time.** Give the terminal or place, numbered steps in the text (commands bare in the block), the expected result and "Typ klaar als dit gelukt is;
   plak bij een fout de melding, zonder geheimen." Stop and wait. Do not give the next owner task yet.
 - **Klaar is no evidence.** After the reply, check the outcome. If you cannot read it yourself, ask for the relevant output or
   observation, without secrets. Only then tick it off. On an error you stay at the current phase; do not repeat a successful installation.
@@ -143,8 +143,8 @@ Stop when all of this is true, not earlier:
   - This also applies after the setup; see [AGENTS.md](../AGENTS.md#working-agreements).
 - **Fixed end of the setup.** After the checks from Phase 9 comes the done message from Phase 10. The new app window is then opened and checked. App work starts in a clean session from that app folder; do not take over the setup or test session and do not start a feature, ADR or spec in it.
 - **Take over commands in one go.** For each step, say which terminal and working directory are needed and what the user sees or reports back afterwards.
-  - Bundle everything that can run in a row in one copyable code block with the correct shell; split only for interaction, verification or another terminal.
-  - No commands to run in running text and no prompt characters.
+  - Bundle everything that can run in a row in one code block with the correct shell, the commands bare: one per line, no numbers, no prompt characters. Numbers and explanation stay in the text around the block. Split only for interaction, verification or another terminal.
+  - No commands to run in running text.
   - Replace known placeholders with the real values.
   - This also applies to error handling and work after the setup; see [AGENTS.md](../AGENTS.md#working-agreements).
 - **If something fails:** read the error, look in the table at the bottom, say in one sentence what you try now. After two failed attempts at the same thing: stop and report.

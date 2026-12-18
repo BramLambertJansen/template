@@ -60,13 +60,18 @@ command, and labelled as factory work in its report.
 Only needed when the owner works locally as well. The command has no date filter: it reads every transcript still on
 disk, which is up to 30 days (Claude Code deletes older ones, setting `cleanupPeriodDays`), not the 14 days R1 names.
 Each start directory has its own transcript directory, so a session started in a worktree under `.claude/worktrees/`
-is measured separately. In a terminal on the laptop, in the template repository:
+is measured separately. In a terminal on the laptop, in the template repository, run steps 1 to 3 (step 4 is not a
+command):
+
+1. Update the repository.
+2. List the transcript directories of the template.
+3. Measure one directory from step 2, with `<n>` counting up.
+4. Upload the files from step 3 to the lead session.
 
 ```
-1. git pull
-2. ls ~/.claude/projects | grep template
-3. pnpm meting:tokens ~/.claude/projects/<one directory from step 2> --json > ~/token-history-<n>.json
-4. Upload the files from step 3 to the lead session.
+git pull
+ls ~/.claude/projects | grep template
+pnpm meting:tokens ~/.claude/projects/<one directory from step 2> --json > ~/token-history-<n>.json
 ```
 
 Expected: step 2 lists the main checkout and each worktree that held a session; repeat step 3 per directory, with `<n>`
