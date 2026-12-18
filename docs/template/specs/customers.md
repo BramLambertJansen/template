@@ -73,7 +73,7 @@ create index customers_owner_created_idx on public.customers (owner_id, created_
 Common to every route (core): `UNAUTHENTICATED`, `FORBIDDEN` (no role), `MFA_REQUIRED` (admin without MFA),
 `RATE_LIMITED`; rate limit `lezen` for GET, `schrijven` for the rest.
 
-Contract `src/shared/contracts/customers.ts`, every input `.strict()`:
+Contract `src/shared/contracts/customers.ts` (new), every input `.strict()`:
 
 - `customerItem`: `{ id: uuid, name, email: string | null, note: string | null, createdAt: ISO string, updatedAt: ISO string }`.
 - Fields (`customerFields`, shared by create and edit): `name` = string, trimmed, 1 to 200 characters, no control
@@ -188,7 +188,7 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
 - **customers/AC-10** — Given the table `public.customers`, then RLS is enabled and forced, each of the four policies
   limits to the own rows, `app_authenticated` cannot insert or update `id`, `owner_id` or `created_at`, and the CHECKs
   refuse a name of 0 or 201 characters, a control character, an email of 255 characters and a note of 2001 characters.
-  Test: `db/tests/customers.sql` (new)
+  Test: `db/tests/customers.sql`
 - **customers/AC-11** — Given an account with customers, when an admin deletes the account through `DELETE /api/accounts/:id`,
   then its customers are gone and the customers of other accounts remain. Test: `test/api/customers.int.test.ts` (new)
 - **customers/AC-12** — Given a user with customers, when they call `GET /api/me/export`, then the exporter `customers`
