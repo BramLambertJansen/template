@@ -63,6 +63,7 @@ const RUNNER = [
   'pnpm pr:merge *',
   'pnpm pr:resolve *',
   'pnpm pr:log *',
+  'pnpm pr:snapshot *',
   'pnpm test:db *',
   'pnpm ui:check *',
   'pnpm gate:slow *',
