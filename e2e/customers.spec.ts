@@ -33,8 +33,10 @@ async function addViaUi(page: Page, fields: { name: string; email?: string; note
   if (fields.email !== undefined) await dialog.getByLabel('E-mailadres').fill(fields.email);
   if (fields.note !== undefined) await dialog.getByLabel('Notitie').fill(fields.note);
   await dialog.getByRole('button', { name: 'Opslaan', exact: true }).click();
-  await expect(toast(page, 'Klant toegevoegd.')).toBeVisible();
+  // An earlier identical toast can still be on screen (visible for a few seconds): the newest one is the last.
+  await expect(toast(page, 'Klant toegevoegd.').last()).toBeVisible();
   await expect(dialog).toBeHidden();
+  await expect(rowOf(page, fields.name)).toBeVisible();
 }
 
 test('customers/AC-14: een user voegt een klant toe, bewerkt hem, annuleert het verwijderen en verwijdert hem daarna, met de toasts en de lege staat', async ({

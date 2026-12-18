@@ -8,7 +8,9 @@ import {
   MAX_CUSTOMER_NAME_LENGTH,
   MAX_CUSTOMER_NOTE_LENGTH,
   MAX_EMAIL_LENGTH,
+  RATE_LIMITS,
 } from '../../src/shared/limits.ts';
+import { accountsSearch } from '../../src/shared/contracts/accounts.ts';
 import { check, permissions } from '../../src/shared/permissions.ts';
 import { roles } from '../../src/shared/roles.ts';
 import { required } from '../auth/harness.ts';
@@ -148,13 +150,28 @@ describe('customers/AC-1: create', { timeout: LANG }, () => {
   });
 });
 
+// A syntactically valid address of MAX_EMAIL_LENGTH + 1 characters (short local part, domain labels of at most 63).
+function tooLongEmail(): string {
+  const domainLength = MAX_EMAIL_LENGTH + 1 - 'a@'.length;
+  const labels: string[] = [];
+  let left = domainLength;
+  while (left > 0) {
+    const size = Math.min(63, left > 64 ? 63 : left);
+    labels.push('d'.repeat(size));
+    left -= size + 1;
+  }
+  const email = `a@${labels.join('.')}`;
+  if (email.length !== MAX_EMAIL_LENGTH + 1) throw new Error(`test helper: ${String(email.length)} characters`);
+  return email;
+}
+
 describe('customers/AC-2: input', { timeout: LANG }, () => {
   test.each([
     ['an empty name', { name: '' }],
     ['a name of only spaces', { name: '   ' }],
     ['a name of 201 characters', { name: 'a'.repeat(MAX_CUSTOMER_NAME_LENGTH + 1) }],
     ['an invalid email address', { name: 'Acme', email: 'not-an-email' }],
-    ['an email address above MAX_EMAIL_LENGTH', { name: 'Acme', email: `${'a'.repeat(MAX_EMAIL_LENGTH)}@acme.test` }],
+    ['an email address above MAX_EMAIL_LENGTH', { name: 'Acme', email: tooLongEmail() }],
     ['a note of 2001 characters', { name: 'Acme', note: 'a'.repeat(MAX_CUSTOMER_NOTE_LENGTH + 1) }],
     ['a missing name', { email: 'info@acme.test' }],
     ['an extra key id', { name: 'Acme', id: UUID }],
@@ -258,14 +275,10 @@ describe('customers/AC-3: pagination', { timeout: LANG }, () => {
 
   test('customers/AC-3: a cursor from another list (the accounts list) gives VALIDATION', async () => {
     const user = await newUser();
-    const admin = await adminMfa();
-    const accounts = await call(admin, 'GET /api/accounts?limit=1');
-    expect(accounts.status).toBe(200);
-    const { nextCursor } = z.object({ nextCursor: z.string().nullable() }).parse(await accounts.json());
-    expect(nextCursor).not.toBeNull();
+    const foreign = accountsSearch.encodeCursor('newest', ['2026-01-01T00:00:00.000Z', UUID]);
 
     await expectFailure(
-      await call(user, `GET /api/customers?cursor=${encodeURIComponent(nextCursor ?? '')}`),
+      await call(user, `GET /api/customers?cursor=${encodeURIComponent(foreign)}`),
       400,
       'VALIDATION',
     );
@@ -498,8 +511,7 @@ describe('customers/AC-9: error order', { timeout: LANG }, () => {
     const user = await newUser();
     // Every request counts, also a refused one (spec rate-limit/AC-4): after the write limit the next one is blocked
     // before validation.
-    const limit = 60;
-    for (let i = 0; i < limit; i += 1) {
+    for (let i = 0; i < RATE_LIMITS.schrijven; i += 1) {
       expect((await call(user, 'PATCH /api/customers/abc', { name: 'x' })).status).toBe(400);
     }
 

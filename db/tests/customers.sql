@@ -260,9 +260,9 @@ select is(pg_temp.rows_as('c-a', $$update public.customers set note = repeat('a'
 select is(pg_temp.scalar_as('c-b', $$select count(*)::text from public.customers where name = 'pgtap-b-one'$$), '1',
   'customers_select_own: B still has their customer before the account of B goes');
 delete from better_auth."user" where id = 'c-b';
-select is((select count(*)::integer from public.customers where owner_id = 'c-b'), 0,
-  'public.customers: the customers of an account go with it (on delete cascade)');
-select is((select count(*)::integer from public.customers where owner_id = 'c-a' and name = 'pgtap-a-two'), 1,
+select is(pg_temp.scalar_as('c-b', $$select count(*)::text from public.customers where owner_id = 'c-b'$$), '0',
+  'public.customers: the customers of an account go with it (on delete cascade; counted as the former owner, who saw 1 row before)');
+select is(pg_temp.scalar_as('c-a', $$select count(*)::text from public.customers where name = 'pgtap-a-two'$$), '1',
   'public.customers: the customers of another account stay when an account is deleted');
 select is(
   pg_temp.scalar_role('app_definer', $$select r.purger || '|' || coalesce(r.time_column, 'null') || '|' || coalesce(r.keep::text, 'null')

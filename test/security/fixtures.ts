@@ -200,9 +200,12 @@ function padSleutels(path: string): string[] {
   return [...path.matchAll(/:([A-Za-z0-9_]+)/g)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));
 }
 
-// From optional/default/pipe the actual schema layer under the wrappers.
+// From optional/nullable/default/pipe the actual schema layer under the wrappers (nullable: the nullish fields of
+// spec customers OV-2, where '', null and omitted all mean null).
 function kern(field: z.core.$ZodType): z.core.$ZodType {
-  if (field instanceof z.ZodOptional || field instanceof z.ZodDefault) return kern(field.unwrap());
+  if (field instanceof z.ZodOptional || field instanceof z.ZodNullable || field instanceof z.ZodDefault) {
+    return kern(field.unwrap());
+  }
   if (field instanceof z.ZodPipe) return kern(field.def.in);
   return field;
 }
