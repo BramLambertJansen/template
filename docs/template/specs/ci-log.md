@@ -109,9 +109,10 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 ### Configuration and documents
 
-- `.claude/settings.json`: `Bash(pnpm pr:log *)` in `permissions.ask` (directly after `pr:resolve`, like the other kit
-  scripts: the role gate allows it without a prompt if the anchor check holds; until the anchor knows the rule, the prompt
-  is the boundary), `pnpm pr:log *` in `sandbox.excludedCommands`;
+- `.claude/settings.json`: `Bash(pnpm pr:log *)` neither in `permissions.ask` nor in `allow` (owner decision
+  2026-12-18: an `ask` rule prompts even where the role gate allows the command; the role gate allows it if the anchor
+  check holds, every other form prompts because it runs outside the sandbox), `pnpm pr:log *` in
+  `sandbox.excludedCommands`;
   `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` and `RUNNER` in `test/rails/claude-sandbox-werkstraat.test.ts`
   follow.
 - `.claude/gates.json`: `scripts/kit/pr-log.mjs` with decision `besluit-pr` (like `pr-merge.mjs` and `pr-resolve.mjs`);
@@ -152,7 +153,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   Test: `test/hooks/rolhek-logscript.test.ts`
 - **ci-log/AC-8** — `trustedKitScript` is no without a base; `trustedMerge` is no with another mode, even if
   `trustedKitScript` is yes. Test: `test/hooks/rolhek-logscript.test.ts`
-- **ci-log/AC-9** — `.claude/settings.json` has `Bash(pnpm pr:log *)` in `ask` and not in `allow`, and `pnpm pr:log *` in
+- **ci-log/AC-9** — `.claude/settings.json` has `Bash(pnpm pr:log *)` neither in `ask` nor in `allow`, and `pnpm pr:log *` in
   `excludedCommands`;
   `package.json` has the script; `.claude/gates.json` gives `scripts/kit/pr-log.mjs` decision `besluit-pr`. Test:
   `test/hooks/rolhek-logscript.test.ts`

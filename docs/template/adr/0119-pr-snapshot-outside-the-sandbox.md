@@ -2,6 +2,10 @@
 
 Status: proposed
 
+Revised: 2026-12-18: point 3, `pnpm pr:snapshot *` is no longer in `permissions.ask` (owner decision, plan
+`framework-refactor` Appendix B item 13): an `ask` rule prompts even where the role gate allows the command. It stays in
+`sandbox.excludedCommands` and out of `allow`, so every form the role gate does not allow still prompts
+
 Changes [0061](0061-claude-sandbox-werkstraat.md) point 5 (one more command outside the sandbox) and
 [0069](0069-agent-merge-niet-kritiek.md) point 4 (the anchor check also applies to this script, without the mode), along the
 lines of [0102](0102-pr-log-buiten-de-sandbox.md). Threshold: A3 (a new command outside the sandbox that writes files) and A4.
