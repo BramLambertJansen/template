@@ -584,12 +584,27 @@ Verify each one under C6 first.
       `issue:leerpunt`; the role gate checks one fixed form per script, also from a worktree, under the anchor check;
     - under the scripts and for ad-hoc reads: `gh api` (REST) with `--jq` and only the fields needed; no `gh` porcelain,
       no GraphQL, no GitHub MCP (fixed context per session, unfilterable payloads);
-    - `deny` blocks only writes to `check-runs` and `statuses`, not reads; the `ask` rules for `pnpm new:resource` and
-      `pnpm pr:log` go (baseline run 3 stopped an hour on `new:resource`; an `ask` rule seems to prompt even where the
-      role gate releases the command);
+    - `deny` blocks only writes to `check-runs` and `statuses`, not reads; the `ask` rules for `pnpm new:resource`,
+      `pnpm pr:snapshot` and `pnpm pr:log` go (baseline run 3 stopped on all three, about an hour on `new:resource`; an
+      `ask` rule prompts even where the role gate releases the command, `docs/operations/token-baseline.md`, run 3);
     - an ADR revises R-SEC-09 and replaces ADR 0078 and 0101 on this point; settings, role gate, hook texts and
       `docs/operations/recepten.md` follow in the same PR (owner paths, the owner lands it). Measure with
       `pnpm meting:tokens`: baseline run 3 against the run after the cleanup.
+14. Levers from baseline run 3 (owner decision, 18 December 2026; numbers in `docs/operations/token-baseline.md`).
+    Run 3 was green after about 2.5 hours, more than an hour of it waiting on prompts. It used 46.3M tokens, 96.4 % of
+    them cache reads, and the main session used 73.3 %: 135 calls re-read an average context of 251K, about 94K of
+    which is fixed load. Of six CI failures, five were test defects. In this order:
+    1. Remove the `ask` rules (item 13): the largest gain in time, at almost no cost.
+    2. Lower the fixed load and keep the main context small: shorter always-loaded files, fewer tools and listings, and
+       the main session only directs while subagents do the reading and copying. This is the largest gain in tokens
+       and cost.
+    3. Let the tester fail before CI. In the cloud there is no `test:db`, so every test defect costs a CI round of
+       15–20 minutes: faster CI feedback per test or a light local database check.
+    4. Measure cost in dollars per run next to tokens. A cache read costs about a tenth of plain input, so the token
+       total overstates cost (run 3: about $12 in the session events before its fix round). This needs `meting:tokens`
+       to report cost.
+    5. For D3, set targets on: 0 permission prompts, the main-session share, CI rounds until green, and cost per
+       accepted task. The token total itself is no target.
 
 ## Appendix C. Claude Code setup advice, two lenses
 
