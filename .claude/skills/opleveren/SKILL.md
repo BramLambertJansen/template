@@ -55,7 +55,8 @@ Facts now:
 ## Merging
 
 If the task says the PR never lands (a draft that is closed afterwards, such as the baseline task in
-`docs/operations/token-baseline.md`), stop after the CI loop: keep the draft, skip this section and "Cleanup", and report.
+`docs/operations/token-baseline.md`), stop after the CI loop: keep the draft, skip this section and "Cleanup" except its step 8 (lesson), and report the PR
+number, head SHA, CI and review rounds and the output the task asks for.
 
 A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`) or changes the status line of a
 spec is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work

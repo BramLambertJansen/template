@@ -429,15 +429,6 @@ the tables of `main` end up in your snapshot.
 The script refuses, and then writes nothing, if the job is green or still running. It also refuses if the log has no blocks:
 then the check failed for another reason, such as the second build in order of arrival. Then read the job log.
 
-### E2E in the cloud
-
-Without docker a cloud session cannot start the `ui-runner` image (`compose.yaml`, the Playwright version of
-`@playwright/test`), so `pnpm ui:check` does not run there. The browser that comes with the cloud container belongs to a
-different Playwright version: a run with it is no evidence and can hide a failure (baseline run 2: local 1.63 against the
-image hid a dialog focus bug until CI, `docs/operations/token-baseline.md`). The evidence for `e2e/` and screen work in
-the cloud is the CI job `ui:check` on the head: push, read it with `pnpm pr:verify <nr> --watch`, and on red read the job
-log (`gh api`) before you fix.
-
 The explicit sandbox auto-allow and targeted command permissions replace no substantive permission,
 source code restrictions, checks or owner merge. A local or managed Claude setting can be stricter than the
 shared project setting; report the actual refusal and its source, without assuming that a repo edit lifts it.
@@ -537,6 +528,16 @@ With changed scripts, compose, package or other host configuration the main sess
 on a throwaway runner. No `--sta-wijzigingen-toe`, local `CI=true`, Docker call or weakened host check.
 `gate:slow` runs database, UI and snapshot checks on every PR. Report infrastructure failures with output; do not
 by default ask the owner to run safely executable tests themselves after all.
+
+### E2E in the cloud
+
+Without docker a cloud session cannot start the `ui-runner` image (`compose.yaml`, the Playwright version of
+`@playwright/test`), so `pnpm ui:check` does not run there. The browser that comes with the cloud container belongs to a
+different Playwright version: a run with it is no evidence and can hide a failure (baseline run 2: the container's 1.63
+against 1.65.1 in the image hid a dialog focus bug until CI, `docs/operations/token-baseline.md`). The evidence for `e2e/`
+and screen work in the cloud is CI on the head: `gate:slow (ui:check 1/2)` and `gate:slow (ui:check 2/2)`. Push, wait with
+`pnpm pr:verify <nr> --watch`, and on red read the log with `pnpm pr:log <nr>` (`gh api` only as the fallback) and the
+traces and screenshots in the artifact `runner-output-<n>` before you fix.
 
 ## Branch switches in a sandbox
 
