@@ -16,7 +16,7 @@ const FILES: Record<string, string> = {
   'e2e/support/login.ts': 'export const login = 1;\n',
   'vitest.config.ts': 'export default {};\n',
   'docs/framework.md': '# Framework\n',
-  'docs/reviews/x.md': '# x\n',
+  'docs/operations/x.md': '# x\n',
 };
 
 function run(payload: unknown) {
@@ -181,7 +181,7 @@ describe('WS-02: the docs role writes no gate paths', () => {
     { file: 'docs/adr/0001-x.md', expected: 'deny' },
     { file: 'docs/specs/a.md', expected: 'deny' },
     { file: 'docs/nieuwe-app.md', expected: 'deny' },
-    { file: 'docs/reviews/x.md', expected: 'allow' },
+    { file: 'docs/operations/x.md', expected: 'allow' },
     { file: 'docs/operations/runbook.md', expected: 'allow' },
     { file: 'docs/README.md', expected: 'allow' },
     { file: 'docs/gouden-pad.md', expected: 'allow' },

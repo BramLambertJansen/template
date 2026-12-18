@@ -1,11 +1,13 @@
-// Guard for deel S of the spec english-conversion-docs (AC-20, decision D17): the 15 files of docs/reviews/ and
-// docs/roadmap-archief.md stay Dutch history and each gains one English summary block right after its title.
+// Guard for deel S of the spec english-conversion-docs (AC-20, decision D17): docs/roadmap-archief.md stays Dutch
+// history and gains one English summary block right after its title. The 15 files of docs/reviews/ were guarded here
+// too until that folder was removed on 2026-12-18 (cleanup item 4 of the framework refactor).
 //
 // Shape of a converted file: line 1 the title (unchanged), a blank line, `## Summary (English)`, a blank line, 1-15
 // content lines of English prose or list, a blank line, then the original file from its line 3 onward byte for byte.
-// The fixture test/scripts/fixtures/english-conversion/docs/deel-s/base.json holds, per file at base b5cfa15, the line
-// count and the sha256 of the whole content. Removing the inserted block from the head must give back that sha256.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// The fixture test/scripts/fixtures/english-conversion/docs/deel-s/base.json holds the line count and the sha256 of the
+// whole content at base b5cfa15; the hash was re-pinned on 2026-12-18 for the one line of the archive that linked a
+// removed review. Removing the inserted block from the head must give back that sha256.
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -44,8 +46,8 @@ function contentLines(base: Base): string[] {
 }
 
 describe('english-conversion-docs/AC-20 (D17): the base fixture', () => {
-  test('english-conversion-docs/AC-20: the fixture names the 15 review files and the roadmap archive', () => {
-    expect(BASES).toHaveLength(16);
+  test('english-conversion-docs/AC-20: the fixture names the roadmap archive', () => {
+    expect(BASES).toHaveLength(1);
     expect(BASES.map((base) => base.path)).toContain(ARCHIVE);
   });
 
@@ -53,20 +55,6 @@ describe('english-conversion-docs/AC-20 (D17): the base fixture', () => {
     expect(BASES.filter((base) => !existsSync(path.join(ROOT, base.path))).map((base) => base.path)).toEqual([]);
   });
 
-  test('english-conversion-docs/AC-20: every file of docs/reviews/ is in the fixture', () => {
-    const onDisk = readdirSync(path.join(ROOT, 'docs/reviews'))
-      .filter((name) => name.endsWith('.md'))
-      .map((name) => `docs/reviews/${name}`);
-    const named = BASES.map((base) => base.path);
-    expect(onDisk.filter((file) => !named.includes(file))).toEqual([]);
-  });
-
-  test('english-conversion-docs/AC-20: every file of docs/reviews/ holds the summary heading on line 3', () => {
-    const missing = readdirSync(path.join(ROOT, 'docs/reviews'))
-      .filter((name) => name.endsWith('.md'))
-      .filter((name) => headLines(`docs/reviews/${name}`)[2] !== HEADING);
-    expect(missing).toEqual([]);
-  });
 });
 
 describe('english-conversion-docs/AC-20 (D17): the summary block of each file', () => {

@@ -6,7 +6,7 @@ namespace: lijstpagina
 # List page: search, filter and sort in the URL
 
 > Approved by the agent under the owner's mandate (2026-10-11). Every open question was decided according to the
-> recommendation given with it; see `docs/reviews/2026-10-11-keuzes-agent.md`. The owner confirmed this (2026-11-23).
+> recommendation given with it; see the removed review `2026-10-11-keuzes-agent` (git history). The owner confirmed this (2026-11-23).
 
 Omit no heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 

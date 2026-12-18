@@ -6,7 +6,7 @@ namespace: rate-limit
 # Rate limit for app routes in `defineRoute`
 
 > Approved by the agent under the owner's mandate (2026-10-11). Each open question is decided following the recommendation
-> with it; see `docs/reviews/2026-10-11-keuzes-agent.md`. The owner has confirmed this (2026-11-23).
+> with it; see the removed review `2026-10-11-keuzes-agent` (git history). The owner has confirmed this (2026-11-23).
 
 Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 

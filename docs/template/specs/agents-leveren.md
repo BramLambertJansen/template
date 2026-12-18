@@ -9,7 +9,7 @@ namespace: agents-leveren
 
 Every subagent run delivers a report within a fixed budget, the workflow reads valid front matter, the developer loads the
 right skill, the reviewer gets its input in one file, and `pnpm meting` shows refusals, runs and tool calls per role
-(tokens per role follow in a decision PR of their own, OV-2), so that the goals from §8 of the [takeover plan](../../reviews/2026-11-18-overnameplan-agentic.md) become measurable (roadmap
+(tokens per role follow in a decision PR of their own, OV-2), so that the goals from §8 of the takeover plan become measurable (roadmap
 "Overnameplan golf 1"; lessons #792, #676, #664).
 
 ## Roles and who sees what

@@ -41,7 +41,7 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 
 ## App logic
 
-From `docs/reviews/2026-10-19-review-regressions.md` (R2, R3, R5, R9): app logic that slipped through.
+From the removed review `2026-10-19-review-regressions` (git history) (R2, R3, R5, R9): app logic that slipped through.
 
 - Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/gouden-pad.md`) and an error in it leaves a recoverable state.
 - Uniqueness, money or status transition: a race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).

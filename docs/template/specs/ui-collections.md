@@ -8,7 +8,7 @@ namespace: ui-collections
 ## Goal
 
 Extend the template with Accordion, List/ListItem, DescriptionList and Combobox/FormComboboxField, as the first tranche
-of the [UI build proposal](../../reviews/2026-10-14-ui-expansion-review.md). On 2026-10-14 the owner asked to add Combobox
+of the UI build proposal. On 2026-10-14 the owner asked to add Combobox
 and to start building. The choices below form the concrete proposal; the status and the mandate only become
 active through the evidence procedure of ADR 0027. Build branch: `codex/ui-collections`.
 

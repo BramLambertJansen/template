@@ -5,9 +5,9 @@ namespace: rolhek-weigerroute
 
 # Role gate and workflow: every refusal shows the route, the tester stop blocks only on its own files
 
-Work packages WP9b and WP10 from `docs/reviews/2026-12-01-solidificeren.md` (theme T5). Findings:
+Work packages WP9b and WP10 from the removed review `2026-12-01-solidificeren` (git history) (theme T5). Findings:
 `kale-glob-gh-weigering`, `reviewer-feiten-absolute-path`, `verouderde-hookcommentaren` (hook side) and `tester-stop-lus`
-from `docs/reviews/2026-12-01-solidificeren-bevindingen.md`, plus the friction around the name of a kit script as a path.
+from the removed review `2026-12-01-solidificeren-bevindingen` (git history), plus the friction around the name of a kit script as a path.
 
 ## Goal
 

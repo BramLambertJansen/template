@@ -27,7 +27,7 @@ Threshold: A3, making agent permissions explicit and widening them in a targeted
 
 The owner wants Claude Code on Ubuntu/WSL to run pnpm, ordinary commits, feature branch pushes and PR creation without
 recurring owner tasks. The friction was measured earlier in
-[the study of 13 October](../../reviews/2026-10-13-wrijving.md) (S-1, G-3). This is the trigger from framework §1.
+the study of 13 October (S-1, G-3). This is the trigger from framework §1.
 
 The current mise selection `pnpm = "11"` gives 11.28.5 locally, while `packageManager` prescribes 11.28.2.
 A targeted bwrap trial with only the own temporary directory writable gave a SQLite warning with 11.28.5 during

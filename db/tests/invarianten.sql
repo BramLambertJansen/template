@@ -99,7 +99,7 @@ create function pg_temp.rechten_voor_public() returns setof text language sql st
   order by 1
 $$;
 
--- Table pattern with owner_id (docs/reviews/2026-10-10-tabelpatroon.md, B1; ADR 0047), for every table in public with
+-- Table pattern with owner_id (ADR 0047, Consequences), for every table in public with
 -- that column: no insert or update privilege for app_authenticated on id, owner_id or created_at (A1/A2: otherwise the
 -- client picks the id or the owner itself), a policy for select, insert, update and delete to app_authenticated (A3: a
 -- privilege without a policy silently gives 0 rows), and an index with owner_id first (each policy filters on it).
