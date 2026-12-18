@@ -242,8 +242,10 @@ Build PR b:
 - **github-route/AC-19** — Given a session transcript, then `pnpm meting:tokens` reports per run the number of GitHub calls
   (Bash commands starting with `gh` or `pnpm pr:`/`pnpm issue:`, and MCP tools of a GitHub server) and the bytes of their
   results, the number of role-gate refusals of a GitHub form and of repeated GitHub attempts (the same command again after a
-  failure), apart from the totals, and prints `GitHub safety net: <k> refusals or retries (threshold 3)` when `k` > 3. Test:
-  `test/rails/meting-tokens.test.ts`
+  failure), apart from the totals, and prints `GitHub safety net: <k> refusals or retries (threshold 3)` when `k` > 3. It
+  counts the same for git forms (Bash commands starting with `git`), apart from the GitHub counts, lists per run each
+  refused or repeated form with the run date, and prints `Git forms: <k> refusals or retries (threshold 3)` when `k` > 3;
+  that line only informs the owner (OV-18), it triggers no action by itself. Test: `test/rails/meting-tokens.test.ts`
 - **github-route/AC-20** — Given `AGENTS.md`, `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`,
   `.claude/rules/*.md`, `docs/ENVIRONMENT.md`, `docs/operations/*.md`, `scripts/kit/*.mjs` and `rails/hooks/lib/*.mjs`
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
@@ -330,3 +332,7 @@ Build PR b:
 
 - **OV-1 to OV-17 ✅ decided** (owner, 2026-12-18) — as recorded in ADR 0120 and above; OV-17: free REST reads for the main
   session, the unknown-task row with learning, and the safety net.
+- **OV-18 open** — Git forms: when the `Git forms` line of AC-19 shows more than 3 refusals or retries in a run, the main
+  session asks the owner whether to add git rows to the card (`docs/operations/recepten.md`) or give git a route of its own;
+  until then the card gets git rows only when a PR touches the card anyway. Origin: measurement PR #1513, about three git
+  refusals in one run (counted from memory).
