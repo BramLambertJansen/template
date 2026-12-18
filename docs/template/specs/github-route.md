@@ -16,11 +16,10 @@ and in the cloud, also from a worktree.
 
 ## Roles and who sees what
 
-`pr:create`: main session only. Existing scripts keep their roles (`pr:verify` unchanged; `pr:log`, `pr:snapshot`,
-`pr:merge` and `pr:reply`, formerly `pr:resolve`, main session). Ad hoc reads: `gh api` REST with `--jq`. The forms of the
-replaced-forms table are refused for every role, the main session included (ADR 0120 point 8); `gh alias list` and
-`gh version` stay (no API call). The reviewer reads CI with `check-runs` and failed logs with `actions/jobs/<id>/logs`
-(rolhek-lezen/AC-21). GitHub MCP: only `create_pull_request`, only for the main session, only in the fallback of Reuse and UX.
+`pr:create`, `pr:reply` (formerly `pr:resolve`), `pr:log`, `pr:snapshot`, `pr:merge`: main session; `pr:verify`
+unchanged. Ad hoc reads: the main session reads freely through `gh api` REST on its own repository (free reads, Reuse
+and UX); subagents keep their read lists, the reviewer rolhek-lezen/AC-21. Writes only through the kit scripts. Replaced
+forms: refused for every role. GitHub MCP: only `create_pull_request`, main session, in the fallback of Reuse and UX.
 
 ## Data changes (with grants)
 
@@ -73,61 +72,77 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   path: `mise.local.toml`, `mise.*.toml`, `.mise.toml`, `.mise.local.toml`, `.mise.*.toml`, `.tool-versions`,
   `.config/mise.toml`, `.config/mise/config.toml`, `.config/mise/conf.d/*.toml`, `mise/config.toml`, `.mise/config.toml`.
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
-- Branch fallback (ADR 0120 point 4), when a checked file differs; the check is never relaxed. Messages, verbatim:
-  - A separate session root exists: `<script> is refused in this worktree: <file> differs from the anchor, so this copy does
-    not run. Run the same command from the session root <root>, with title and body files under $TMPDIR; pr:create there
-    takes the branch: pnpm pr:create <title-file> <body-file> <branch>.` The root copy is released only when the root passes
-    its own check; the branch's files never run.
-  - No separate root (`CLAUDE_CODE_REMOTE=true`, or the session root is this worktree), `pr:create`: `pr:create is refused
-    here: <file> differs from the anchor and no unchanged copy can run. Open the PR with mcp__github__create_pull_request
-    (owner <owner>, repo <repo>, head <branch>, base main), title and body the content of <title-file> and <body-file>; the
-    owner confirms the prompt.` The role gate releases that tool only for the main session, only in this state, and only
-    with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no `draft: true`.
-  - No separate root, another script, a fixed REST or UI step and never terminal work for the owner: `pr:log` →
-    `… Read the failed job with gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs".`; `pr:merge`, `pr:reply` → `… The
-    owner lands this PR on GitHub.`; `pr:snapshot` → `… Put the schema change in a PR of its own, without this change
-    (one topic per PR).`
-  - Every refusal message of this route, the fallback and replaced-forms messages included, ends with
-    `All GitHub forms: docs/operations/recepten.md.`
-- Owner principles (ADR 0120): stable first, the same form locally and in the cloud, and where a measurement shows it
-  cannot be, exactly one named fallback; no terminal work for the owner; one reachable toolbox. The complete list of owner
-  actions of this route, each a click:
+- Branch fallback (ADR 0120 point 4), when a checked file differs; the check is never relaxed. Messages, verbatim, each
+  ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
+  - Separate session root: `<script> is refused in this worktree: <file> differs from the anchor, so this copy does not
+    run. Run the same command from the session root <root>, with title and body files under $TMPDIR; pr:create there takes
+    the branch: pnpm pr:create <title-file> <body-file> <branch>.` The root copy runs only when the root passes its own check.
+  - No separate root (`CLAUDE_CODE_REMOTE=true`, or the session root is this worktree), each a fixed REST, MCP or UI step,
+    never terminal work for the owner:
+    - `pr:create`: `pr:create is refused here: <file> differs from the anchor and no unchanged copy can run. Open the PR
+      with mcp__github__create_pull_request (owner <owner>, repo <repo>, head <branch>, base main), title and body the
+      content of <title-file> and <body-file>; the owner confirms the permission prompt.` The role gate does not refuse that
+      tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048` for `push_files`), for the main session in
+      this state with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
+      `draft: true`; the permission prompt stays.
+    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around
+      ##[error].`
+    - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
+    - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
+    - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
+- Owner principles (ADR 0120): stable first (one named fallback where a measurement shows a form cannot work everywhere); no
+  terminal work for the owner; one toolbox. Every owner action of this route is a click:
 
   | When | Where | What the owner clicks |
   |---|---|---|
   | Every PR of this spec, and a PR whose thread or path check `pr:merge` refuses | the PR on GitHub | Merge pull request |
   | The moment build PR a lands | GitHub, Settings → Rules → Rulesets → the `main` ruleset | clear "Require conversation resolution before merging", Save |
-  | Measurement: no bot review on the scratch PR within 15 minutes | the scratch PR on GitHub, Reviewers | request the repository's review bot |
+  | Measurement: no bot review on the scratch PR within 15 minutes | the scratch PR, Reviewers | request the repository's review bot |
   | Cloud fallback of `pr:create` | the permission prompt in the Claude Code session | Allow |
-  | The measurement concludes `stop` | the measurement PR on GitHub | read the conclusion; the decision on ADR 0120 follows in chat |
+  | The measurement concludes `stop` | the measurement PR | read the conclusion; the decision follows in chat |
 
 - Toolbox card: `docs/operations/recepten.md` is the single card with every GitHub action an agent needs (open a PR, read
-  CI, read threads and their root ids, reply, land, the branch fallback; lessons from spec issue-leerpunt), each row with the
-  exact form, what it prints and the roles that may run it. The session-start line and every refusal message point to it;
-  agents and skills name the card instead of repeating forms.
-- Replaced forms (ADR 0120 point 8): the role gate refuses each form for every role, the main session included, with the
-  replacement verbatim; the PR column says which build PR adds the refusal.
+  CI and failed logs, read threads and their root ids, reply, land, the branch fallback; lessons from spec issue-leerpunt),
+  each row with the exact form, what it prints and the roles that may run it. The session-start line and every refusal
+  point to it; agents and skills name the card instead of repeating forms. Failed logs: job ids from
+  `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '[.check_runs[] | select(.conclusion=="failure") | {id, name}]'`
+  (an Actions check-run id is its job id); `gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs"` saved under `$TMPDIR`,
+  then read only around `##[error]` (as `docs/operations/recepten.md` advises today).
+- Unknown-task row on the card, verbatim: `Task not on this card: find the REST endpoint and read with gh api "<endpoint>"
+  --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked:
+  add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson
+  of kind missing recipe.` The card grows from use; `docs:recept-rolhek` checks every card form against the role gate, so a
+  wrong row fails.
+- Free reads (main session, ADR 0120 point 2): the role gate allows, without a prompt, a `gh api` call that the existing
+  parser judges a read (`apiMutates` false, `rolhek.mjs:2979`: method GET, no `-f`, `-F`, `--field`, `--raw-field`,
+  `--input`), whose only options are `--paginate`, `--jq` and `-q` with a filter under the rolhek-lezen/AC-21 filter rules
+  (no `env`, `$ENV`, `input`, …), and whose endpoint is `repos/{owner}/{repo}/…`, `repos/<authority.repository>/…`,
+  `repos/<template.repository>/…` or `search/issues?q=repo:<one of these>+…`, with no host, `..` or `%`. Anything else gets
+  the existing default. Settings: `gh api *` stays in `excludedCommands` (outside the sandbox), the allow rule
+  `Bash(gh api repos/BramLambertJansen/template/pulls*)` (`.claude/settings.json:165`, it also matches writes) goes, no
+  `gh api` allow rule is added, and the denies on `merge`, `statuses`, `check-runs` writes and `pulls/*/reviews` stay.
+- Replaced forms (ADR 0120 point 8): the role gate refuses each form for every role, the main session included; the message
+  holds the replacement's card row verbatim (the full form with `--jq` is on the card). PR: the build PR that adds it.
 
-  | Replaced form | Replacement in the message | PR |
+  | Replaced form | Replacement (card row) | PR |
   |---|---|---|
-  | `pnpm pr:resolve …`, GraphQL `resolveReviewThread` | `pnpm pr:reply <nr> <id> <body-file>`; root ids: `gh api "repos/{owner}/{repo}/pulls/<n>/comments" --jq '[.[] \| select(.in_reply_to_id == null and .user.type == "Bot") \| {id, path, line}]'` | a |
-  | `gh pr view <n>` | `gh api "repos/{owner}/{repo}/pulls/<n>" --jq '{state, title, body, sha: .head.sha, merged_at, merge_commit_sha}'` | b |
-  | `gh pr view <n> --comments` | `gh api "repos/{owner}/{repo}/issues/<n>/comments" --jq '[.[].body]'` | b |
+  | `pnpm pr:resolve …`, GraphQL `resolveReviewThread` | `pnpm pr:reply <nr> <id> <body-file>`; root-id read on `pulls/<n>/comments` | a |
+  | `gh pr view <n>` | read on `pulls/<n>` incl. `merged_at`, `merge_commit_sha` | b |
+  | `gh pr view <n> --comments` | read on `issues/<n>/comments` | b |
   | `gh pr diff` | `git diff origin/main...HEAD` | b |
-  | `gh pr checks`, `gh run view`, `gh run list`, `gh run watch` | main session `pnpm pr:verify <nr>` (`--watch` to wait); reviewer `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '[.check_runs[].conclusion]'` | b |
-  | `gh run view --log-failed` | main session `pnpm pr:log <nr>`; reviewer `gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs"` | b |
-  | `gh pr list`, `gh pr status` | `gh api "repos/{owner}/{repo}/pulls" --jq '[.[].number]'` | b |
-  | `gh pr create`, `mcp__github__create_pull_request` outside the fallback | `pnpm pr:create <title-file> <body-file>` | b |
-  | `gh repo view` | `gh api "repos/{owner}/{repo}" --jq '{name, default_branch}'` | b |
-  | `gh issue view`, `list`, `ls`, `status`, `create`, `comment`, `edit`, `close`; GitHub MCP issue tools | the forms of spec issue-leerpunt (Reuse and UX) | c |
+  | `gh pr checks`, `gh run view`, `gh run list`, `gh run watch` | main session `pnpm pr:verify <nr>` (`--watch`); reviewer read on `commits/<sha>/check-runs` | b |
+  | `gh run view --log-failed` | main session `pnpm pr:log <nr>`; reviewer the failed-log read | b |
+  | `gh pr list`, `gh pr status` | read on `pulls` | b |
+  | `gh pr create`, `create_pull_request` outside the fallback | `pnpm pr:create <title-file> <body-file>` | b |
+  | `gh repo view` | read on `repos/{owner}/{repo}` | b |
+  | `gh issue …`, GitHub MCP issue tools | spec issue-leerpunt | c |
 
 - File rules (helper, before any call): the path is listed by the hardened `git ls-files --cached --others
   --exclude-standard`, or lies in the realpath of a set `TMPDIR` that is not `/`, `/tmp`, `/var/tmp`, `$HOME` or an ancestor
   of `$HOME`; name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
   `nlink` 1, read from that descriptor. Title: one trailing newline stripped, one non-empty line ≤ 256 characters, no control
-  characters. Body: UTF-8, ≤ 65,536 bytes. No word check. If the measurement (AC-1) shows that an excluded command does not
-  see the sandbox's `TMPDIR` or cannot read a file there, the `TMPDIR` branch lapses: only listed files pass, and the
-  root-copy fallback gives way to the no-root messages above.
+  characters. Body: UTF-8, ≤ 65,536 bytes. No word check. If the measurement shows that an excluded command does not see the
+  sandbox's `TMPDIR` or cannot read a file there, the `TMPDIR` branch lapses and the no-root messages replace the root copy.
 - Output, verbatim, one line ≤ 512 bytes. Success on stdout, exit 0: `PR #<n> <url>` · `reply on #<n> <url>`. Refusal on
   stderr, exit 1: the line from Edge cases. GitHub error on stderr, exit 2: `<script>: GitHub <status> on <METHOD> <path
   template>`. Unexpected error, exit 2: `<script>: failed (<error name>)`.
@@ -137,12 +152,16 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 
 Measurement PR:
 
-- **github-route/AC-1** — Given `docs/operations/github-rest-meting.md` after the measurement, then it holds the recipe of
-  Test plan 1 and a results table with, for local and cloud, one row per call of that recipe with HTTP status and pass or
-  fail, the comparison rows made by the agent (`subject_type` `line` with `line`/`position` null on the changed line, `line`
-  set on an unchanged one; a file-level bot comment; `user.type` `Bot`; `user.id` of the reply in `leerpunt.accounts`; `leerpunt-check` on the duplicate
-  closing; `TMPDIR` seen by an excluded command against the sandbox's, and a file there read by it) and one conclusion line
-  `build follows` or `stop`. Test: `test/docs/github-rest-meting.test.ts` (new)
+- **github-route/AC-1** — Given `docs/operations/github-rest-meting.md` after the measurement, then it holds its recipe (one
+  `gh api` call per step, bodies from files under the sandbox's `$TMPDIR` via `--input`, all on a scratch PR and a scratch
+  lesson, never a real PR) and, for local and cloud, a row with HTTP status and pass or fail for: POST `pulls`; three POST
+  `pulls/{n}/comments` by the agent (a line it then changes, an unchanged line, `subject_type: "file"`); after the push,
+  GET `pulls/{n}/comments` with `line`/`position` null only on the changed line and `subject_type` `file` on the third; POST
+  a reply on its own comment with its `user.id` in `leerpunt.accounts`; `user.type` `Bot` on a bot review comment of the
+  scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` and a file there read through `--input`;
+  `actions/jobs/<id>/logs` following its redirect; POST `issues`, its POST comment and PATCH closed as duplicate with the
+  `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
+  `test/docs/github-rest-meting.test.ts` (new)
 
 Build PR a:
 
@@ -158,13 +177,12 @@ Build PR a:
 - **github-route/AC-4** (risk) — Given another form that starts `pr:create` or `pr:reply` (an argument extra or missing, a
   title as argument, a pipe or chain, `node scripts/kit/pr-create.mjs`, `env pnpm …`), then the main session gets the form
   message and every subagent the subagent message; given a form of the replaced-forms table marked a, then every role is
-  refused with that row's replacement verbatim, the root-id read included. Test: `test/hooks/rolhek-github-route.test.ts` (new)
+  refused with that row's card rows verbatim. Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message for its state, verbatim
   with values filled in: with a separate session root the root-copy message, and the same command from that root (passing
-  its check) is allowed; with `CLAUDE_CODE_REMOTE=true` or the session root being that worktree, the MCP message for
-  `pr:create` and the fixed message per script for `pr:log`, `pr:merge`, `pr:reply` and `pr:snapshot`; no message asks the
-  owner for terminal work, and every refusal of this route ends with the card line. Test:
+  its check) is allowed; with `CLAUDE_CODE_REMOTE=true` or the session root being that worktree, the message of that script
+  in the no-root list; no message asks the owner for terminal work; every refusal ends with the card line. Test:
   `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs, then it posts one non-draft PR with that head and base
@@ -196,33 +214,36 @@ Build PR a:
 - **github-route/AC-13** — Given `scripts/kit/github-rest.mjs`, `pr-create.mjs` and `pr-reply.mjs`, then every import is a
   `node:` module or a relative path under `scripts/` or `rails/`. Test: `test/scripts/github-rest.test.ts` (new)
 - **github-route/AC-14** (risk) — Given `.claude/settings.json` and `starter/.claude/settings.json`, then `excludedCommands`
-  holds `pnpm pr:create *` and `pnpm pr:reply *` and no `pnpm pr:resolve` entry, neither is in `allow` or `ask`;
+  holds `pnpm pr:create *` and `pnpm pr:reply *`, neither is in `allow` or `ask`, and no list names `pnpm pr:resolve`;
   `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh`, `starter/github/ruleset.json` and
   `scripts/kit/ruleset-controle.mjs` set `required_review_thread_resolution` false; no file of the AC-20 set names
   `pr:resolve` or `pr-resolve`. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
-  `pr:create` (both forms), `pr:reply`, `pr:merge`, the root-id read, the replaced-forms rows marked a and the three
-  branch-fallback cases, each with the exact form as in this spec, what it prints and the roles that may run it; the
+  `pr:create` (both forms), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
+  and the branch-fallback cases, each with the exact form as in this spec, what it prints and the roles that may run it; the
   session-start line names the card. Test: `test/docs/github-route-docs.test.ts` (new)
 
 Build PR b:
 
 - **github-route/AC-16** (risk) — Given a form of the replaced-forms table marked b, or a GitHub MCP tool other than
   `create_pull_request` in the fallback of AC-17 (issue tools: spec issue-leerpunt), from the main session, a subagent or
-  the reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with that row's replacement verbatim, while
+  the reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with that row's card rows verbatim, while
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
   both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts` (new)
-- **github-route/AC-17** (risk) — Given `mcp__github__create_pull_request` from the main session in the no-root state of
-  AC-5 with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no `draft: true`,
-  then it is released; given a subagent, a passing anchor check, a separate session root that passes, or another value,
-  then it is refused with the `pnpm pr:create` replacement. Test: `test/hooks/rolhek-github-route.test.ts` (new)
+- **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
+  no-root state of AC-5 with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
+  `draft: true`, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
+  check, a separate session root that passes, or another value, then it is refused with the `pnpm pr:create` card row.
+  Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
   `test/hooks/rolhek-lezen.test.ts`
 - **github-route/AC-19** — Given a session transcript, then `pnpm meting:tokens` reports per run the number of GitHub calls
   (Bash commands starting with `gh` or `pnpm pr:`/`pnpm issue:`, and MCP tools of a GitHub server) and the bytes of their
-  results, apart from the totals. Test: `test/rails/meting-tokens.test.ts`
+  results, the number of role-gate refusals of a GitHub form and of repeated GitHub attempts (the same command again after a
+  failure), apart from the totals, and prints `GitHub safety net: <k> refusals or retries (threshold 3)` when `k` > 3. Test:
+  `test/rails/meting-tokens.test.ts`
 - **github-route/AC-20** — Given `AGENTS.md`, `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`,
   `.claude/rules/*.md`, `docs/ENVIRONMENT.md`, `docs/operations/*.md`, `scripts/kit/*.mjs` and `rails/hooks/lib/*.mjs`
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
@@ -230,12 +251,19 @@ Build PR b:
   argument list starting with `'pr'` or `'run'`, except the test's allowlist of lines that name a form as refused or not a
   route (today `.claude/skills/opleveren/SKILL.md:33`, `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
   `:652`, `rails/hooks/lib/rolhek-lezers.mjs:13`, `scripts/kit/meting-trend.mjs:89`); the cloud start line names
-  `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5 with both messages. Test:
-  `test/docs/github-route-docs.test.ts` (new)
+  `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-21** — Given `docs/operations/recepten.md` parsed as a table, then every replaced-forms row marked b
-  has a row with its replacement form verbatim, what it prints and its roles; and `.claude/agents/*.md` and
+  has its card rows with the exact form, what it prints and its roles; the card holds the unknown-task row verbatim; skill
+  `opleveren` names adding a needed form to the card or filing a missing-recipe lesson; and `.claude/agents/*.md` and
   `.claude/skills/*/SKILL.md` hold no `gh api "repos/` form and name the card where they mention GitHub. Test:
   `test/docs/github-route-docs.test.ts` (new)
+- **github-route/AC-22** (risk) — Given the main session, then a `gh api` read under the free-reads rule (also with
+  `--paginate`, `--jq`, a `search/issues` query and `CLAUDE_CODE_REMOTE=true`) gets an allow from the role gate; given the
+  same call with `-X POST`, `--method PATCH`, `-f`, `-F`, `--field`, `--raw-field`, `--input`, `-H`, `--hostname`, a filter
+  with `env` or `$ENV`, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
+  refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
+  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route.test.ts` (new),
+  `test/rails/claude-sandbox-werkstraat.test.ts`
 
 ## Edge cases
 
@@ -253,76 +281,52 @@ Build PR b:
 
 ## Also affects
 
-- `docs/framework.md`: PR a: R-ROLE-08 (`:206`, no `pr:resolve` exception), the known gaps of `pr:resolve` (`:276`),
-  R-ROLE-10 (kit rows, worktree release), R-WORK-12 (0098); PR b: R-ROLE-10 (refusal table), R-ROLE-11, R-ROLE-12 and
-  R-SEC-09 for PRs and CI, R-WORK-13, R-TOOL-02; PR c: R-ROLE-07 and the final R-SEC-09 (spec issue-leerpunt). `AGENTS.md`
-  "External services via their CLI …" and `CLAUDE.md` "Sandbox and role gate" in b.
-- `rails/hooks/lib/rolhek.mjs`: `KIT_SCRIPTS` (`:185`), the root-only release (`:335`), `NETWERK_EIGEN_REGEL` (`:3057`,
-  rows for the new scripts), the `pr:resolve` row renamed, the refusal messages of the table, the MCP fallback release,
-  `SUBAGENT_GH` (`:2114`) narrowed to `alias list` and `version`, `REVIEWER_COMMANDS` `:1447`–`:1449`, `REVIEWER_READS`
-  `:1461`–`:1465`, `check-runs` in `API_PADEN` (`:1641`); `runner-authority.mjs` (`HOST_FILES` `:7`, comments `:11` and
-  `:105`, `unchangedFrom`, `trustedKitScript`), `authority-context.mjs`, `rolhek-context.mjs`; `werkstraat.mjs:482` (status
-  line from REST) and `:533` (cloud start line).
-- `scripts/kit/pr-resolve.mjs` renamed to `pr-reply.mjs` and rewritten (the cloud stop `:29`–`:35` goes), `pr-merge.mjs`
-  (thread rule; comment `:280`), `check-docs.mjs:1482`, `meting-tokens.mjs` (`:112`), `meting.mjs`, `meting-trend.mjs`;
-  `required_review_thread_resolution` in `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
-  `scripts/kit/ruleset-controle.mjs:27` and spec `nieuwe-app-script`; both settings files, `mcpLezen`, `package.json`.
-- Texts: skill `opleveren` `:4` (allowed-tools), `:33`–`:40`, `:70`–`:77`, `:91` and the branch fallback;
-  `docs/operations/st-09-praktijkproef.md:137`–`:138`; `docs/operations/recepten.md`, `agent-doorloop.md`, `ENVIRONMENT.md`.
-- PR a adds a template changelog fragment in `docs/template-changelog.d/` for apps: `required_review_thread_resolution`
-  goes false, `pr:resolve` becomes `pr:reply`, and the owner switches the ruleset.
-- `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119. Specs with their tests: `botgesprekken-sluiten`,
-  `reviewer-opties` AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten`.
-- Checks: `docs:recept-rolhek`, `check-docs` (spec `zonder-prompt`), the pinned settings fixture; no migration or resource.
+- `docs/framework.md`: a: R-ROLE-08 (`:206`), `:276`, R-ROLE-10, R-WORK-12; b: R-ROLE-10, R-ROLE-11, R-ROLE-12, R-SEC-09,
+  R-WORK-13, R-TOOL-02, `AGENTS.md`, `CLAUDE.md`; c: spec issue-leerpunt.
+- `rails/hooks/lib/rolhek.mjs` (`:185`, `:335`, `:2114`, `:1447`–`:1449`, `:1461`–`:1465`, `:1641`, `:3057`), `runner-authority.mjs`
+  (`:7`, `:11`, `:105`), `authority-context.mjs`, `rolhek-context.mjs`, `werkstraat.mjs:482` and `:533`.
+- `scripts/kit/pr-resolve.mjs` → `pr-reply.mjs` (cloud stop `:29`–`:35` goes), `pr-merge.mjs` (`:280`), `check-docs.mjs:1482`,
+  `meting-tokens.mjs:112`, `meting.mjs`, `meting-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
+  `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; both settings files, `mcpLezen`, `package.json`.
+- Texts: skill `opleveren` `:4`, `:33`–`:40`, `:70`–`:77`, `:91`, fallback, cleanup step and the learning rule (a needed
+  form onto the card, else a missing-recipe lesson); `recepten.md` (the card, unknown-task row),
+  `agent-doorloop.md`, `ENVIRONMENT.md`, `st-09-praktijkproef.md:137`–`:138`; a fragment in `docs/template-changelog.d/`
+  for apps (PR a).
+- `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
+  AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
+- Checks: `docs:recept-rolhek`, `check-docs`, the pinned settings fixture; no migration or resource.
 
 ## Out of scope
 
-- `issue:leerpunt` and the lesson forms (spec issue-leerpunt); CI jobs that use GraphQL with the workflow token.
-- `pr:cleanup`, `pr:preflight` (own specs); the output of `pr:verify`, `pr:log`, `pr:snapshot` and the existing lines of
-  `pr:merge` (plan B6); the `ask` on `pnpm pr:merge` (P11); `pr:log` for the developer (plan B3).
+- `issue:leerpunt` (spec issue-leerpunt); CI jobs that use GraphQL with the workflow token; `pr:cleanup`, `pr:preflight`;
+  the output of the existing scripts (plan B6); the `ask` on `pnpm pr:merge` (P11); `pr:log` for the developer (plan B3).
 
 ## Test plan
 
-1. **Measurement PR, before any build.** A recipe, not a script: a script would itself need the role-gate row, settings
-   entry and anchor check that PR a adds; the recipe adds no script, its only code is the AC-1 doc test. The main session
-   writes it in `docs/operations/github-rest-meting.md` and runs it locally and in a cloud session, one `gh api` call per
-   step, body files written under the sandbox's `$TMPDIR` and passed with `--input`: push branch `measure/rest-<runtime>`
-   with one scratch file; POST `pulls` (title `scratch: REST measurement, do not merge`); wait for the bot's review on that
-   PR (none within 15 minutes: the owner click of the owner-actions table; still none: incomplete, which counts as stop);
-   POST a reply on that scratch PR's bot thread only; push a change to the commented line and GET `pulls/{n}/comments`. The
-   agent compares by construction, without the owner: a bot comment on the line it changed must come back with `line` and
-   `position` null, one on an unchanged line with `line` set, a file-level one with `subject_type` `file`. Read `TMPDIR` as
-   an excluded command with `gh api "repos/{owner}/{repo}" --jq 'env.TMPDIR'` against `echo $TMPDIR`; POST `issues` (one
-   scratch lesson), POST its comment `duplicaat van #<m>` with `m` an open lesson, PATCH it closed as duplicate and read the
-   `leerpunt-check` run with `gh api "repos/{owner}/{repo}/actions/runs?event=issues" --jq '.workflow_runs[0].conclusion'`; PATCH the scratch PR closed and delete its branch. All pass: PR a follows; any refused or off: stop, ADR
-   0120 returns to the owner. `pr:merge` (`PUT …/pulls/{n}/merge`, `pr-merge.mjs:297`–`:310`) is not measured, because a test merge would
-   land on `main`: the first real cloud `pr:merge` is that measurement; if refused, landing from the cloud stays with the
-   owner, recorded in `docs/operations/token-baseline.md` and `docs/ENVIRONMENT.md`; nothing else depends on it.
-2. **Build PRs in order**, each with stubs of its new modules (final signatures) before its tests, the risk ACs written
-   first by the tester and red against `main`; script tests use a stubbed `gh` on `PATH`, no network; AC-3 and AC-5 use real
-   worktrees with forged git data. PR a is opened with today's route; b and c with `pr:create` via the branch fallback.
+1. **Measurement PR first**: a recipe, not a script (that would need what PR a adds), written and recorded in
+   `docs/operations/github-rest-meting.md` (AC-1), run locally and in the cloud. Outdatedness is measured on the agent's own
+   comments, independent of the bot. The `Bot` row needs a bot review (owner click if none comes); still none: recorded as
+   not measured, the check resting on GitHub's documented `user.type` (`Bot` for app and bot accounts, login ending in
+   `[bot]`). Outcome: every other row passes → PR a; any refused or off → stop, ADR 0120 returns to the owner. `pr:merge`
+   (`PUT`, `pr-merge.mjs:297`–`:310`) is not measured (a test merge lands on `main`): the first real cloud `pr:merge` is
+   the measurement; if refused, landing from the cloud stays with the owner, recorded in `token-baseline.md` and
+   `ENVIRONMENT.md`.
+2. **Build PRs in order**, stubs before tests, risk ACs first and red against `main`; a stubbed `gh` on `PATH`, no network;
+   AC-3 and AC-5 on real worktrees with forged git data. PR a opens with today's route, b and c via the branch fallback.
 
    | PR | ACs | Owner action (owner-actions table) |
    |---|---|---|
    | Measurement | AC-1 | land it; on `stop`: decide on ADR 0120 |
    | a | AC-2 to AC-15 | land it and, the same moment, the ruleset click; otherwise GitHub refuses every `pr:merge` |
-   | b | AC-16 to AC-21 | land it |
+   | b | AC-16 to AC-22 (free reads in b: they replace the porcelain reads b removes, so read power never drops) | land it |
    | c | spec issue-leerpunt | land it; then baseline run 4 |
 
 3. After c: baseline run 4 with `pnpm meting:tokens` against run 3 (`docs/operations/token-baseline.md`), GitHub calls and
-   their result bytes apart (AC-19); run 3 is recounted if its transcripts still exist.
+   their result bytes apart (AC-19); run 3 is recounted if its transcripts still exist. Safety net from run 4 on: more than
+   3 GitHub refusals or retries in a run → the main session asks the owner whether to bring back the GitHub MCP read tools
+   as a second route.
 
 ## Open questions
 
-- **OV-1 ✅ decided** — No GraphQL: `pr:reply` answers via REST, `pr:merge` guards the threads (answered or outdated), the
-  ruleset drops conversation resolution; the residual risks are accepted.
-- **OV-2 to OV-10 ✅ decided** — Normal PR; cloud REST measured first; no label setting; no new refusals (bounded by OV-13);
-  later scripts only a spec; `pr:log` main session; no word check; porcelain reads go.
-- **OV-11 ✅ decided** — The output budget of the existing scripts goes to plan item B6.
-- **OV-12 ✅ decided** — `pr:resolve` is renamed to `pr:reply`; the old name keeps no release.
-- **OV-13 ✅ decided** — The replaced-forms table is refused for every role, naming the replacement (ADR 0120 point 8).
-- **OV-14 ✅ decided** — One REST route; a measurement PR first, then build PRs a, b, c; `issue:leerpunt` in its own spec.
-- **OV-15 ✅ decided** — Without a separate session root, `pr:create` falls back to `mcp__github__create_pull_request`,
-  the one MCP exception.
-- **OV-16 ✅ decided** — Owner principles: stable first, no terminal work for the owner (only the clicks of the
-  owner-actions table), one toolbox card `docs/operations/recepten.md`.
+- **OV-1 to OV-17 ✅ decided** (owner, 2026-12-18) — as recorded in ADR 0120 and above; OV-17: free REST reads for the main
+  session, the unknown-task row with learning, and the safety net.

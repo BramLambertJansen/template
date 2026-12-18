@@ -65,6 +65,11 @@ github-route).
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
   `gh issue list`, `ls` or `--search` → the search read; `gh issue view`, `status` → the view read; `gh issue create`,
   `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:leerpunt` form.
+- No-root state (spec github-route, branch fallback: a checked file differs and there is no separate session root): the
+  refusal reads, verbatim, `issue:leerpunt is refused here: <file> differs from the anchor and no unchanged copy can run.
+  Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:leerpunt create
+  <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recepten.md.` No MCP and no owner step;
+  the cleanup step of skill `opleveren` files every `## Lesson (to file)` section of a landed PR with that command.
 - Owner principles of spec github-route apply: the same form locally and in the cloud, no terminal work for the owner
   (this PR adds no owner action besides landing it), and every form above on the card `docs/operations/recepten.md`.
 - Output, verbatim, one line ≤ 512 bytes. Success on stdout, exit 0: `lesson #<n> <url>` · `comment on #<n> <url>` ·
@@ -76,11 +81,11 @@ github-route).
 
 - **issue-leerpunt/AC-1** (risk) — Given the main session under the anchor check of github-route/AC-2, then the exact
   `issue:leerpunt` forms are allowed and other forms get the messages of github-route/AC-4; both settings files hold
-  `pnpm issue:leerpunt *` in `excludedCommands`, not in `allow` or `ask`. Test: `test/hooks/rolhek-github-route.test.ts`
-  (new), `test/rails/claude-sandbox-werkstraat.test.ts`
+  `pnpm issue:leerpunt *` in `excludedCommands`, not in `allow` or `ask`. Test: `test/hooks/rolhek-github-route.test.ts`,
+  `test/rails/claude-sandbox-werkstraat.test.ts`
 - **issue-leerpunt/AC-2** (risk) — Given each replaced form of Reuse and UX, from the main session, a subagent or the
   reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with its replacement verbatim. Test:
-  `test/hooks/rolhek-github-route.test.ts` (new)
+  `test/hooks/rolhek-github-route.test.ts`
 - **issue-leerpunt/AC-3** — Given `create`, then it posts one issue to `template.repository` with labels exactly
   `["leerpunt"]` and prints only `lesson #<n> <url>`. Test: `test/scripts/issue-leerpunt.test.ts` (new)
 - **issue-leerpunt/AC-4** — Given `comment`, `update`, `close-duplicate` or `close-resolved` on a number that gives 404, is a
@@ -98,11 +103,16 @@ github-route).
   `rails/`. Test: `test/scripts/issue-leerpunt.test.ts` (new)
 - **issue-leerpunt/AC-8** — Given the file set of github-route/AC-20, then no line matches `mcp__github__` (outside the
   fallback of github-route/AC-17), `gh issue (create|comment|edit|close|view|list|status)` or a `gh` argument list starting
-  with `'issue'`, except the allowlist of that AC. Test: `test/docs/github-route-docs.test.ts` (new)
+  with `'issue'`, except the allowlist of that AC. Test: `test/docs/github-route-docs.test.ts`
 - **issue-leerpunt/AC-9** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for the five
-  `issue:leerpunt` forms, the search read and the view read, each with the exact form of Reuse and UX, what it prints and
-  the roles that may run it; every refusal of AC-1 and AC-2 ends with `All GitHub forms: docs/operations/recepten.md.`
-  Test: `test/docs/github-route-docs.test.ts` (new)
+  `issue:leerpunt` forms, the search read, the view read and the no-root lesson route, each with the exact form of Reuse and
+  UX, what it prints and the roles that may run it; every refusal of AC-1, AC-2 and AC-10 ends with
+  `All GitHub forms: docs/operations/recepten.md.` Test: `test/docs/github-route-docs.test.ts`
+- **issue-leerpunt/AC-10** (risk) — Given `issue:leerpunt` in the no-root state of github-route/AC-5, then the role gate
+  refuses it with the no-root message of Reuse and UX verbatim, which names no MCP tool and no owner step; and skill
+  `opleveren` names, in its cleanup step, filing each `## Lesson (to file)` section of a landed PR with
+  `pnpm issue:leerpunt create <title-file> <body-file>`. Test: `test/hooks/rolhek-github-route.test.ts`,
+  `test/docs/github-route-docs.test.ts`
 
 ## Edge cases
 
@@ -113,6 +123,7 @@ github-route).
 | Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
 | Evidence 404, unmerged or not in `main` | `issue:leerpunt: <reference> is not on main` | exit 1 |
+| A checked file differs and no separate session root | the no-root message of Reuse and UX (lesson in the PR body) | refusal |
 | Other GitHub error or timeout | `issue:leerpunt: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
 ## Also affects
@@ -120,7 +131,7 @@ github-route).
 - `docs/framework.md`: R-ROLE-07 (the `gh issue` releases go) and the final R-SEC-09 wording (ADR 0120 point 9).
 - `rails/hooks/lib/rolhek.mjs` (the `gh issue` releases, the refusal messages of row c, `KIT_SCRIPTS`,
   `NETWERK_EIGEN_REGEL`); both settings files; `mcpLezen` (issue tools); `package.json`.
-- Texts: skill `opleveren` `:121`–`:139`, `docs/operations/recepten.md:39`–`:41`, `docs/ENVIRONMENT.md`,
+- Texts: skill `opleveren` `:121`–`:139` and its cleanup step (filing `## Lesson (to file)` after landing), `docs/operations/recepten.md:39`–`:41`, `docs/ENVIRONMENT.md`,
   `docs/operations/agent-doorloop.md:502`, `docs/operations/st-09-praktijkproef.md:137`–`:138`.
 - Specs with their tests: `leerlus` AC-7, `leerlus-bewijs` AC-11 to AC-15 (`test/rails/leerpunt-settings.test.ts`,
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts`); `Revised:` lines on ADR 0078, 0101, 0109.
@@ -139,3 +150,5 @@ github-route).
 ## Open questions
 
 - **OV-1 ✅ decided** — Own spec for build PR c (owner, 2026-12-18); no label setting besides `leerpunt` at creation.
+- **OV-2 ✅ decided** — In the no-root state the lesson goes into the PR body and is filed after landing; no MCP, no owner
+  step (owner, 2026-12-18).
