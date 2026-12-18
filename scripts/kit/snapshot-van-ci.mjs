@@ -6,6 +6,7 @@
 // `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"). The role gate refuses `gh api … > bestand`: that is why
 // this script reads the log itself and writes only the two generated paths.
 import { execFileSync } from 'node:child_process';
+import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,6 +22,7 @@ export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
 const BEGIN = /^>>> snapshot-van-ci begin (\S+) sha256=([0-9a-f]{64})$/;
 const EIND = '<<< snapshot-van-ci eind ';
+const B64 = 'snapshot-van-ci b64';
 const LOG_ZIEN = 'read the cause in the job log (main session: pnpm pr:log <nr>)';
 
 /** @typedef {import('./pr-log.mjs').Api} Api */
@@ -38,15 +40,37 @@ export function argumenten(args) {
 const sha256 = (tekst) => createHash('sha256').update(tekst).digest('hex');
 
 /**
- * One block from the begin line: the content checked against the sha256 (with a final newline as cat prints it, or without
- * when the file had none). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
+ * The possible contents of a block. With numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`) only those lines
+ * count, in order of number: foreign lines that the Actions log interleaves (stderr, `##[…]`) cannot corrupt it. Without them
+ * (a log from before this format) the plain lines, with and without the final newline.
+ * @param {readonly string[]} binnen @param {string} pad @returns {string[]}
+ */
+function kandidaten(binnen, pad) {
+  const voorvoegsel = `${B64} ${pad} `;
+  const delen = binnen
+    .filter((regel) => regel.startsWith(voorvoegsel))
+    .map((regel) => regel.slice(voorvoegsel.length).split(' '));
+  if (delen.length > 0) {
+    const gesorteerd = delen.sort((x, y) => Number(x[0]) - Number(y[0]));
+    if (!gesorteerd.every(([nummer, tekst], index) => Number(nummer) === index && tekst !== undefined))
+      throw new Error(
+        `The base64 lines of ${pad} in the job log have a gap or a duplicate: nothing written; ${LOG_ZIEN}`,
+      );
+    return [Buffer.from(gesorteerd.map(([, tekst]) => tekst).join(''), 'base64').toString('utf8')];
+  }
+  const kaal = binnen.join('\n');
+  return [`${kaal}\n`, kaal];
+}
+
+/**
+ * One block from the begin line: the content checked against the sha256 (base64 lines, or in an older log the plain lines with
+ * and without a final newline). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
  * @returns {{ inhoud: string, eind: number }}
  */
 function blokVanaf(regels, begin, kop) {
   const eind = regels.indexOf(`${EIND}${kop.pad}`, begin + 1);
   if (eind === -1) throw new Error(`No end marker for ${kop.pad} in the job log; ${LOG_ZIEN}`);
-  const kaal = regels.slice(begin + 1, eind).join('\n');
-  const inhoud = [`${kaal}\n`, kaal].find((kandidaat) => sha256(kandidaat) === kop.hash);
+  const inhoud = kandidaten(regels.slice(begin + 1, eind), kop.pad).find((kandidaat) => sha256(kandidaat) === kop.hash);
   if (inhoud === undefined)
     throw new Error(`The sha256 of ${kop.pad} does not match the job log: nothing written; ${LOG_ZIEN}`);
   return { inhoud, eind };
