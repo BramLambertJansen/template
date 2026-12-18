@@ -1,5 +1,8 @@
 # Framework refactor: review and plan
 
+> **Frozen record (18 December 2026).** Evidence and owner decisions O1–O25 only; do not act on its steps. The living
+> plan, its stages and the decision register are in `docs/plans/backlog/framework-refactor.md`.
+
 **16 December 2026 · Review of `framework-refactor.md` (15 December draft), updated with the owner's answers of the
 same day.** Research only; nothing is built. Measured at `1f7803fc`. Sources: the repo at HEAD, the GitHub API (last
 90 days), the official Claude Code docs, nine external repos, and two runs of the `claude-code-setup` recommender (one

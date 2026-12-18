@@ -1,5 +1,8 @@
 # Split inventory: starter repo and kit repo
 
+> **Frozen record (18 December 2026).** Evidence and decisions S1–S4 only; the starter is frozen until decision D1 lands
+> (D15). The living plan is `docs/plans/backlog/framework-refactor.md`.
+
 **16 December 2026 · Checkpoint for step 4 of `framework-refactor-review.md`.** Research only; nothing is moved. Three
 read-only research agents classified the repo at `origin/main`; counts come from file names and grep, not full reads,
 so treat sizes as estimates.
