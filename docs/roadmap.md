@@ -418,6 +418,28 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
 
 Deliberately not yet, until the named trigger is there (P1). Nothing disappears: every item is listed with its scope.
 
+- [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
+  (React 19, Vite 8, Tailwind 4, zod 4, Hono 4, Better Auth). It belongs with the dependency update process: Renovate is already in
+  place, but there is no stable, proven way yet to roll dependency updates through, and the docs lookup is only worth it once the
+  pinned versions move on a reliable rhythm. Free tier with a free API key (1,000 calls a month per the vendor's pricing page;
+  anonymous use is rate-limited); paid plans exist, so the limit is a cost risk to check. **Work:** register it in `.mcp.json`,
+  version pinned (R-SEC-09), keep the key out of git (R-SEC-05); owner approval for the dependency (R-SEC-06).
+  **Done when:** an agent session answers a question about a pinned library from Context7 and the config passes the role gate.
+  trigger: owner decision 2026-12-18 (automation recommendations)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`) and a stable dependency update process with Renovate exists
+- [ ] **Playwright MCP (agent drives a browser while building a screen).** Lets the agent open the dev stack, click and read the page or
+  take a screenshot during the `nieuw-scherm` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
+  R-RUNNER-03 and the sandbox allow it; then register it in `.mcp.json`, version pinned (R-SEC-09), with owner approval for the
+  dependency (R-SEC-06). **Done when:** an agent session checks a built screen in the browser through the MCP, within the sandbox rules.
+  trigger: owner decision 2026-12-18 (automation recommendations)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+- [ ] **Investigate a `nieuw-test` skill.** Hypothesis: a skill that encodes where each test kind lives (unit, `*.int.test.ts`, `e2e/`)
+  and the test per forbidden role (R-TEST-03) makes agent output more consistent. **Work:** measure first: count review findings and Stop-hook
+  failures caused by misplaced or missing tests over recent PRs; build the skill only if that count is meaningful (R-PRIN-08).
+  **Done when:** the investigation reports the count and a build or drop recommendation to the owner.
+  trigger: owner decision 2026-12-18 (automation recommendations)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+
 - [ ] **Toasts: other follow-up.** Reachable under an open modal `Dialog` (inert: not read aloud, close button unreachable); the messages on
   `CenteredCard` screens exist since the spec schillen (`ToastProvider` renders them); tone classes in a CVA recipe instead of copied from `Notice`, so that the
   contrast test covers them; convert existing `Notice` messages after a mutation (`name-section.tsx`, `sessions-section.tsx`, `row-actions.tsx`) with
