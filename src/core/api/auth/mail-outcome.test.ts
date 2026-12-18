@@ -23,9 +23,14 @@ function smtpFailure(): Promise<void> {
 }
 
 // Everything a logger would show of an error: message, name, cause, stack and a JSON rendering.
+// The file locations in a stack frame carry the checkout path, which can hold one of the words below (lesson #1491).
+// Only those locations go; function names and the message stay in the check.
+const FRAME_LOCATION = /(?:file:\/\/)?(?:[A-Za-z]:)?[\\/][^\s()]*:\d+:\d+/g;
+
 function visibleText(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
-  return [error.name, error.message, String(error.cause), error.stack ?? '', JSON.stringify(error)].join('\n');
+  const stack = (error.stack ?? '').replace(FRAME_LOCATION, '<location>');
+  return [error.name, error.message, String(error.cause), stack, JSON.stringify(error)].join('\n');
 }
 
 async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
