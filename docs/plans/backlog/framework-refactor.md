@@ -157,6 +157,17 @@ budget is left, run the canary (P5) as the first measurement for apps.
 
 After 1 January:
 
+- **Ponytail pilot** (before G, so its audit can rank the cleanup). Hypothesis: Ponytail's "shortest route" cuts code and
+  tokens per task; today it is used only selectively (review §6.2). 3 to 5 representative template tasks (a small route,
+  a screen, a migration with tests, a limited fix), each run twice from the same `origin/main` commit in separate
+  worktrees: baseline, and with Ponytail lite (full only if lite shows an effect). Session-only install, pinned, telemetry
+  off, no change to the shipped tree. Per run: tokens (`pnpm meting:tokens`), diff lines (code and tests apart), checks
+  green first time, `reviewer` findings, correction rounds. Plus `/ponytail-audit` on one folder against the manual list
+  of §9. Decision rule, numbers set by the owner before the first run: adopt a mode for factory work only if tokens or
+  diff size drop clearly and checks, findings and rules (R-CODE, R-LAYER) do not get worse; a run that bypasses the
+  golden path (`defineRoute`, `<Form>`, kit components) or skips tests fails that mode. Outcome in this file: stay
+  selective, switch a mode on for factory work, or drop it. No always-on mode in the shipped tree without an owner
+  decision (R-PRIN-08).
 - **F. Way of working.** Rename routes and roles (D16, D18) in the rulebook, starter and glossary. Intake becomes step 0 of
   the `spec` skill; the parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
   is in `docs/plans/backlog/counsil/` and is part of that step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the starter
