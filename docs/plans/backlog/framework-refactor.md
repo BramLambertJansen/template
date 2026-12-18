@@ -135,8 +135,9 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
    `reviewpakket.mjs`, which already reports a missing spec, so the reviewer keeps its attention for judgment. The local
    test check before CI is B4. `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
-   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c is decided in ADR 0120 and the spec `github-route` (decision PR in
-   progress on branch `docs/adr-github-route`): a measurement PR first, then build PRs a, b and c. Rule: a script prints a conclusion, not a log.
+   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided in
+   ADR 0120, that ADR, and the spec `github-route` (decision PR in progress on branch `docs/adr-github-route`): a
+   measurement PR first, then build PRs a, b and c, ahead of stage F. Rule: a script prints a conclusion, not a log.
 
 **C. Floor** (the D1 PR; the owner lands it; before any removal):
 
