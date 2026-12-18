@@ -21,8 +21,8 @@ asked every time, and the first baseline run (`docs/operations/token-baseline.md
    red job through `gh api` without a writing option, checks the sha256 of each file and writes only
    `db/schema.snapshot.sql` and `src/api/db/schema.ts`. `db:generate --van-pr` keeps working and keeps asking.
 2. **No write through a link.** Before it writes, the script refuses when a target or one of its parent directories is a
-   symlink or anything other than a regular file or directory, and it writes without following links. The anchor check
-   covers the code, not the targets it writes to.
+   symlink or anything other than a regular file or directory, checks that the real path stays inside the repository and
+   opens the file without following a link. The anchor check covers the code, not the targets it writes to.
 3. **Outside the sandbox, under the anchor check.** `pnpm pr:snapshot *` goes into `sandbox.excludedCommands` and into
    `permissions.ask`, like `pr:log`. The role gate lets only exactly `pnpm pr:snapshot <nummer>` through without a prompt,
    only for the main session, from the repo root, with scripts, rails and host files equal to the anchor and no `gh`,
@@ -43,6 +43,9 @@ asked every time, and the first baseline run (`docs/operations/token-baseline.md
 - Accepted risk: content from the CI log of the own branch lands in two generated files. The sha256 only proves that the
   content arrived whole, not where it came from; the files are generated, CI regenerates and compares them
   (`check:snapshot`), and the owner merge stays the boundary.
+- Accepted residual risk: a process running at the same moment can swap a parent directory for a link between the check
+  and the open, and an existing target that is a hard link is written through. Both need a process of the own branch
+  that already runs; `git commit` (lefthook) already runs branch code outside the sandbox (0061).
 - Window: as with 0102, until a session has an anchor with this change, the role gate does not know `pnpm pr:snapshot` and
   the rule in `ask` gives a prompt.
 - R-TOOL-02 names the command.
