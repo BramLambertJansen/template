@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AppError } from '#core/api/errors.ts';
 import { containsPattern, decodeListCursor } from '#core/api/route/list-query.ts';
+import { assert } from '#core/shared/assert.ts';
 import {
   customersCreateContract,
   customersDeleteContract,
@@ -67,7 +68,7 @@ export const customersCreateRoute = defineRoute(customersCreateContract, async (
     values (${input.name}, ${input.email}, ${input.note})
     returning id::text as id`);
   const [inserted] = z.array(z.object({ id: z.uuid() })).parse(result.rows);
-  if (inserted === undefined) throw new AppError('NOT_FOUND');
+  assert(inserted !== undefined, 'insert returned no row');
   return { id: CustomersId.parse(inserted.id) };
 });
 

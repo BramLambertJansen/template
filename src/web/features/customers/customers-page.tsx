@@ -39,6 +39,9 @@ function DeleteDialog({
 }) {
   const remove = useDeleteCustomers();
   const toast = useToast();
+  // Keep the last customer's name for the text while the dialog closes (customer is already null then).
+  const lastName = useRef('');
+  if (customer !== null) lastName.current = customer.name;
   return (
     <ConfirmDialog
       open={customer !== null}
@@ -46,7 +49,7 @@ function DeleteDialog({
         if (!open) onClose();
       }}
       title={copy.customers.deleteDialog.title}
-      description={copy.customers.deleteDialog.description(customer?.name ?? '')}
+      description={copy.customers.deleteDialog.description(lastName.current)}
       confirmLabel={copy.customers.delete}
       busy={remove.isPending}
       error={remove.error}
@@ -85,6 +88,22 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
+// Gives the focus back to the button that opened the create/edit dialog; the native restore is not reliable
+// when the dialog was opened with the keyboard (spec customers, "Reuse and UX").
+function useRestoreOpenerFocus() {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    remember: (element: HTMLElement) => {
+      opener.current = element;
+    },
+    restore: () => {
+      requestAnimationFrame(() => {
+        if (opener.current?.isConnected === true) opener.current.focus();
+      });
+    },
+  };
+}
+
 interface DialogState {
   readonly open: boolean;
   readonly customer: CustomersItem | null;
@@ -96,6 +115,7 @@ export function CustomersPage() {
   const [deleting, setDeleting] = useState<CustomersItem | null>(null);
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
   const focus = useFocusAfterDelete(query.data !== undefined && rows.length === 0);
+  const opener = useRestoreOpenerFocus();
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,7 +123,8 @@ export function CustomersPage() {
         title={copy.customers.title}
         actions={
           <Button
-            onClick={() => {
+            onClick={(event) => {
+              opener.remember(event.currentTarget);
               setEditing({ open: true, customer: null });
             }}
           >
@@ -133,7 +154,8 @@ export function CustomersPage() {
                 <Inline gap="sm">
                   <Button
                     variant="ghost"
-                    onClick={() => {
+                    onClick={(event) => {
+                      opener.remember(event.currentTarget);
                       setEditing({ open: true, customer: item });
                     }}
                   >
@@ -165,6 +187,7 @@ export function CustomersPage() {
         customer={editing.customer}
         onOpenChange={(open) => {
           setEditing((state) => ({ ...state, open }));
+          if (!open) opener.restore();
         }}
       />
       <DeleteDialog
