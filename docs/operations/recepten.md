@@ -26,7 +26,7 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
 | Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same |
-| Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm db:generate --van-pr <nr>` (after a red `gate:slow (check:snapshot)`) |
+| Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
 | State and head of a PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
 | Is the PR merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
 | Review comments | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | same |

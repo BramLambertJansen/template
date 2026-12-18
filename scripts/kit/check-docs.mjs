@@ -1479,7 +1479,7 @@ function codeownersViolations(ruw, tekst, appGlobs) {
 
 /**
  * `merge` (ADR 0069; stays until ADR 0089 point 9): the mode is `eigenaar` or `niet-kritiek`; `pnpm pr:merge`,
- * `pnpm pr:resolve` (ADR 0098) and the role gate read it; `pnpm pr:log` (ADR 0102) uses the anchor check without the mode.
+ * `pnpm pr:resolve` (ADR 0098) and the role gate read it; `pnpm pr:log` (ADR 0102) and `pnpm pr:snapshot` (ADR 0119) use the anchor check without the mode.
  * @param {string} text
  * @returns {Violation[]}
  */

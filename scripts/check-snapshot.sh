@@ -16,7 +16,7 @@ grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snaps
 
 # Lessons #1079 and #1047: only in CI and only on a difference every generated file in full in the job log, exactly as
 # `pnpm db:generate` writes it (without \restrict, with the version lines), between markers with sha256. A cloud session without
-# docker fetches them (as numbered base64 lines) with `pnpm db:generate --van-pr <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands makes sure a line
+# docker fetches them (as numbered base64 lines) with `pnpm pr:snapshot <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands makes sure a line
 # from a file that starts with `::` does not become a workflow command.
 print_generated() {
   local token pad bron
@@ -45,7 +45,7 @@ if [[ "$fail" -ne 0 ]]; then
     # Keep the diagnostic on the same stream so Actions cannot insert it inside a snapshot block (#1395).
     exec 2>&1
   fi
-  echo "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm db:generate --van-pr <nr>)." >&2
+  echo "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>)." >&2
   exit 1
 fi
 

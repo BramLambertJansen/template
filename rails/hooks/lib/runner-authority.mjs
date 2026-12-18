@@ -8,7 +8,7 @@ export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.n
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
   'vitest.config.ts', 'playwright.config.ts', 'vite.config.ts'];
 
-// `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and `pnpm pr:log` (ADR 0102) follow the script line in
+// `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and `pnpm pr:log` (ADR 0102) and `pnpm pr:snapshot` (ADR 0119) follow the script line in
 // package.json and load their script in scripts/kit/ with imports from scripts/ and rails/: those files plus the host
 // files must equal the anchor.
 export const MERGE_FILES = [...HOST_FILES, 'rails'];
@@ -69,7 +69,7 @@ function mergeMode(text) {
 }
 
 /**
- * A kit script under the anchor check without a prompt (ADR 0069 point 4, without the mode; `pnpm pr:log`, ADR 0102): no
+ * A kit script under the anchor check without a prompt (ADR 0069 point 4, without the mode; `pnpm pr:log`, ADR 0102, and `pnpm pr:snapshot`, ADR 0119): no
  * gh, git or node in `node_modules/.bin` and `MERGE_FILES` unchanged. Without a base (null) the answer is no.
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [basis]

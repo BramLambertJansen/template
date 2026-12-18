@@ -65,6 +65,7 @@
     "pr:merge": "node scripts/kit/pr-merge.mjs",
     "pr:resolve": "node scripts/kit/pr-resolve.mjs",
     "pr:log": "node scripts/kit/pr-log.mjs",
+    "pr:snapshot": "node scripts/kit/pr-snapshot.mjs",
     "app:init": "node scripts/kit/app-init.mjs",
     "gate:fast": "node scripts/kit/gate-fast.mjs",
     "gate:push": "node scripts/kit/gate-push.mjs",

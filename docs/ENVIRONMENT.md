@@ -161,7 +161,7 @@ The [agent workflow](operations/agent-doorloop.md#development-and-runner-checks)
 PR write rights; main push, force, skipping hooks, PR merge and self-review stay refused. The existing local
 merge of main and safe task branch cleanup stay available. No Git allowWrite or writable global
 pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git push origin HEAD`, `gh api *`,
-`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, and `pnpm pr:log *` under the anchor test (ADR 0061 and 0102; see
+`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, and `pnpm pr:log *` and `pnpm pr:snapshot *` under the anchor test (ADR 0061, 0102 and 0119; see
 [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
 boundary (accepted residual risk). That also applies to `pnpm meting`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which

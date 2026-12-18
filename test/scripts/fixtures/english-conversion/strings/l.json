@@ -1624,7 +1624,7 @@
     },
     {
       "file": "rails/hooks/lib/werkstraat.mjs",
-      "text": "`pnpm db:generate --van-pr <nr>` (docs/operations/agent-doorloop.md, \"Migratie in de cloud\"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).",
+      "text": "`pnpm pr:snapshot <nr>` (or `pnpm db:generate --van-pr <nr>`, which asks) (docs/operations/agent-doorloop.md, \"Migratie in de cloud\"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).",
       "class": "other-track",
       "owner": "phase-8"
     },

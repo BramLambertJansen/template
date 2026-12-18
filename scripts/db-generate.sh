@@ -16,7 +16,7 @@ case "${1:-}" in
 esac
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "✗ db:generate: docker is not reachable here (the runner needs it). In a cloud session: commit and push the" \
-    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm db:generate --van-pr <nr>" \
+    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)" \
     "(docs/operations/agent-doorloop.md, \"Migratie in de cloud\")." >&2
   exit 1
 fi

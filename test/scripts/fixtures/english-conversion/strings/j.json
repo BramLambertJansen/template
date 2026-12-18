@@ -1373,7 +1373,7 @@
     },
     {
       "file": "scripts/kit/snapshot-van-ci.mjs",
-      "text": "Usage: pnpm db:generate --van-pr <nummer>",
+      "text": "pnpm db:generate --van-pr <nummer>",
       "class": "other-track",
       "owner": "phase-8"
     },
