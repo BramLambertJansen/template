@@ -105,8 +105,10 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 
 **B. Unattended and cheap** (before 1 January):
 
-1. Settings (owner path). **First part done:** the `ask` rules for `pnpm new:resource`, `pnpm pr:log` and
+1. Settings (owner path). **Step 1a done:** the `ask` rules for `pnpm new:resource`, `pnpm pr:log` and
    `pnpm pr:snapshot` are gone (#1498, `02b9b322`, 18 December), with the pinned fixture and ADR 0102 and 0119 updated.
+   **Step 1b done:** the `check-runs` deny is narrowed to the write forms of `gh api` and anchored on `/check-runs`, in
+   the starter too (#1501).
    The role gate already releases `pr:log` and `pr:snapshot` in their exact form from the consultant at the repo root
    (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`). **Still open:** let the
    role gate release the kit scripts from a worktree under the same anchor check (this loosens one rule, so it comes
@@ -114,7 +116,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    `pnpm pr:merge`, in the same PR that adds the new refusals to `scripts/kit/pr-merge.mjs` (floor files, deleted tests,
    changes to settings, hooks or workflows); today it refuses only an owner path and a spec status line, so the `ask`
    stays until then. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. The `deny` on
-   `check-runs` covers only the write forms of `gh api` (owner decision 2026-12-18, Appendix B item 13); the role gate
+   `check-runs` covers only the write forms of `gh api` (owner decision 2026-12-18); the role gate
    refuses every mutating call, also in a flag cluster. Update the pinned fixture of
    `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
@@ -122,7 +124,8 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 3. Small consultant context: agent and skill text so that the consultant directs while subagents read logs and fix CI;
    cap test and log output; compact at phase ends.
 4. The tester fails before CI: a light local database check or faster CI feedback per test.
-5. Cost in dollars per run, and a split per model, in `pnpm meting:tokens`; add `pnpm meting --branch` to the baseline
+5. A split per model in `pnpm meting:tokens` (cost in dollars, step 1d, is dropped by owner decision of 2026-12-18:
+   tokens are enough); add `pnpm meting --branch` to the baseline
    protocol so prompts and CI rounds come from the events (defect 8).
 6. If P15 is accepted, scripts instead of model steps, in this order. New: `pr:preflight`, every changed file against the
    path table, one line per owner path; it reuses `beschermdPad` in `scripts/kit/merge-door.mjs` (shared by
@@ -132,7 +135,9 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
    `reviewpakket.mjs`, which already reports a missing spec, so the reviewer keeps its attention for judgment. The local
    test check before CI is B4. `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
-   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Rule: a script prints a conclusion, not a log.
+   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided in
+   ADR 0120, that ADR, and the spec `github-route` (decision PR in progress on branch `docs/adr-github-route`): a
+   measurement PR first, then build PRs a, b and c, ahead of stage F. Rule: a script prints a conclusion, not a log.
 
 **C. Floor** (the D1 PR; the owner lands it; before any removal):
 
