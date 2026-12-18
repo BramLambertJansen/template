@@ -87,6 +87,7 @@ Still in force unless a row above or an accepted proposal changes them: O1–O25
 | P12 | "Workflow" is used only for a CI workflow file and the Claude Code Workflow tool. The agent process is called "the routes", the whole "the way of working". Changes the frozen glossary row `werkstraat → workflow` | "Workflow" means three different things today |
 | P13 | The skills that build one kind of thing (`migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`) are "build skills". "Recipes" stays the command card `docs/operations/recepten.md` (`feiten.mjs recepten`) | "Recipe" means both today |
 | P14 | The ultra route covers at least today's risk work (R-WORK-04) and critical work (R-WORK-05); lite covers at most today's light limit (R-WORK-03) | Renaming must not lower the rigor of any path |
+| P15 | What a script can do, a script does. A step with a fixed input and a checkable answer moves from agent prose to a script that returns only the conclusion (pass or fail, file, line). Each such script has a test. The model keeps intake, specs, building, review judgment and reading the retro. First candidate: `pr:preflight`, which checks every changed file against the path table and prints one line per owner path | A script costs no tokens per run and gives every agent the same answer. The owner path I missed in #1499 shows the need; the same structure tells agents what to do |
 
 No protection is lost by this plan. The role gate (`rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`) and the
 starter guard stay until P9 merges them into one engine with a kit profile and an app profile, each passing every test of
@@ -122,6 +123,11 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 4. The tester fails before CI: a light local database check or faster CI feedback per test.
 5. Cost in dollars per run, and a split per model, in `pnpm meting:tokens`; add `pnpm meting --branch` to the baseline
    protocol so prompts and CI rounds come from the events (defect 8).
+6. Scripts instead of model steps (P15), in this order: `pr:preflight` (every changed file against the path table, one
+   line per owner path); `pr:verify --watch` printing only changes and the final result (a run showed about 40 near-identical
+   blocks); `pr:create` and `pr:cleanup` returning only the conclusion (cleanup candidate 12); `pr:log` returning only
+   cause and line; a local test check before CI; mechanical review checks (spec present, tests before code, changed or
+   deleted tests flagged) so the reviewer keeps its attention for judgment. Rule: a script prints a conclusion, not a log.
 
 **C. Floor** (the D1 PR; the owner lands it; before any removal):
 
