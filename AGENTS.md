@@ -56,7 +56,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 
 ## Working agreements
 
-- Commands for the user: numbered steps (terminal, worktree, expected outcome, known values filled in), in a row in one copyable block; split only for interaction, verification or another terminal; not in running text, no prompt characters (R-WORK-21).
+- Commands for the user: numbers, terminal, worktree, outcome in the text; commands bare in one block, one per line, no numbers or prompt characters; split only for interaction, verification or another terminal; never in running text (R-WORK-21).
 - If a decision is missing: ask, no assumption (R-WORK-20). Ask right away via the question prompt (concrete, short options, bundled, apart from explanation); without a question tool: say so and ask the question separately; no confirmation for permitted work (R-WORK-21).
 - Behavior, API, configuration or conventions changed: the doc goes along in the same PR, briefly with `bestand:regel` (R-WORK-15).
 - New feature/page/interaction, migration, route or permission: spec (app: architect; template: main session, architect at the request of the owner or main session; for risk work the main session proposes it to the owner), after spec review build in the same PR; reuse a fitting spec; a separate tester only for risk work, also light (R-WORK-03); critical work: the owner approves the PR, in an app first a decision PR (R-WORK-04, R-WORK-05, R-WORK-07).

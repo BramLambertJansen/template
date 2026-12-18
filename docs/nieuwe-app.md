@@ -143,8 +143,8 @@ Stop when all of this is true, not earlier:
   - This also applies after the setup; see [AGENTS.md](../AGENTS.md#working-agreements).
 - **Fixed end of the setup.** After the checks from Phase 9 comes the done message from Phase 10. The new app window is then opened and checked. App work starts in a clean session from that app folder; do not take over the setup or test session and do not start a feature, ADR or spec in it.
 - **Take over commands in one go.** For each step, say which terminal and working directory are needed and what the user sees or reports back afterwards.
-  - Bundle everything that can run in a row in one copyable code block with the correct shell; split only for interaction, verification or another terminal.
-  - No commands to run in running text and no prompt characters.
+  - Bundle everything that can run in a row in one code block with the correct shell, the commands bare: one per line, no numbers, no prompt characters. Numbers and explanation stay in the text around the block. Split only for interaction, verification or another terminal.
+  - No commands to run in running text.
   - Replace known placeholders with the real values.
   - This also applies to error handling and work after the setup; see [AGENTS.md](../AGENTS.md#working-agreements).
 - **If something fails:** read the error, look in the table at the bottom, say in one sentence what you try now. After two failed attempts at the same thing: stop and report.
