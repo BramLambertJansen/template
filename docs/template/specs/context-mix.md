@@ -76,18 +76,18 @@ temporary directory.
   `subagent_type`, and their `tool_result` blocks (one with a non-ASCII character, one with an image part), when the mix
   is reported, then it holds one row per key as in Reuse and UX (`Bash pnpm pr:verify`, `Bash git grep`, `Bash sed`,
   `Read docs/operations`, `Read <file name>`, `Agent reviewer`, `Agent`) with the right `results`, `bytes` and `weight`,
-  in the order of Reuse and UX, and the shares add up to 100 within rounding. Test: `test/rails/meting-tokens.test.ts`
+  in the order of Reuse and UX, and the shares add up to 100 within rounding. Test: `test/rails/meting-tokens-mix.test.ts`
 - **context-mix/AC-2** — Given an assistant message id repeated over three lines, a `<synthetic>` message and an assistant
   line with `isSidechain` true after a result, then each counts as Reuse and UX says (one call, none, none) in that
   result's weight; given a result before a `compact_boundary` line, then its weight counts only the calls before that
-  line; given a result without a matching `tool_use`, then its key is `unknown`. Test: `test/rails/meting-tokens.test.ts`
+  line; given a result without a matching `tool_use`, then its key is `unknown`. Test: `test/rails/meting-tokens-mix.test.ts`
 - **context-mix/AC-3** — Given a directory with a main transcript and a subagent transcript that both hold tool results,
   then `collect` and `report` put only the main transcript's results in `mainContextMix`; given transcripts without tool
   results, then the text output holds `Main context mix: none` and the JSON an empty array. Test:
-  `test/rails/meting-tokens.test.ts`
+  `test/rails/meting-tokens-mix.test.ts`
 - **context-mix/AC-4** — Given main tool results with 12 keys, two of them with equal weight, then the text output lists
   exactly 10 rows in the row form and order of Reuse and UX, and the JSON lists all 12; given results that all weigh 0,
-  then the rows show `0%`. Test: `test/rails/meting-tokens.test.ts`
+  then the rows show `0%`. Test: `test/rails/meting-tokens-mix.test.ts`
 
 ## Edge cases
 
@@ -101,7 +101,7 @@ temporary directory.
 ## Also affects
 
 - `scripts/kit/meting-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
-  `test/rails/meting-tokens.test.ts`.
+  `test/rails/meting-tokens-mix.test.ts` (new file: the developer does not edit an existing test file).
 - `docs/operations/token-baseline.md`, "How it is measured": a row for the context mix.
 - `docs/operations/agent-doorloop.md:74`–`:77`: the list of what `pnpm meting:tokens` shows names the context mix.
 - `docs/plans/backlog/framework-refactor.md`: the owner's text of 2026-12-18 in the same PR (B3, the developer

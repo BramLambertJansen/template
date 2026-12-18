@@ -48,6 +48,7 @@ Brief, given verbatim as the session's first message:
 |---|---|
 | Tokens per role: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run |
 | Tokens per accepted task | The sum over all roles, for a run that ends green; a run that does not end green is reported, not counted |
+| What fills the main context | The "Main context mix" of `pnpm meting:tokens`: tool-result bytes per source, weighted by how often each is re-read (context-mix spec) |
 | Rounds | Review rounds and CI runs until green, from the PR |
 | Owner questions | Questions the session asks; the brief allows none, so each one is a defect in the brief or the route |
 | First-time-right | Green on the first CI run, yes or no |

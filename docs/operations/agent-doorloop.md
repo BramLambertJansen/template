@@ -73,7 +73,8 @@ the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
 
 `pnpm meting:tokens [<directory>] [--json]` shows tokens per role (sessions, calls, input plus cache creation, cache read,
 output, share, minimum, average and maximum context per call, models), the total with the cache-read share of input and
-the top tool calls of the main session (`scripts/kit/meting-tokens.mjs`). It reads only the local Claude Code transcripts
+the top tool calls of the main session and the main context mix (which tool results fill the context, weighted by how often
+they are re-read; `scripts/kit/meting-tokens.mjs`). It reads only the local Claude Code transcripts
 in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.
 The default directory follows the worktree root; for sessions started elsewhere pass the directory.
 

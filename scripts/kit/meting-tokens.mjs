@@ -4,14 +4,19 @@
 // `~/.claude/projects/<repo root with every non-alphanumeric character replaced by "-">`. Read-only, local files only,
 // no hook and no network. One message id can repeat over several transcript lines with the same usage: usage is counted
 // once per id (taken from the first line of that id), tool_use blocks on every line. Broken JSON lines and the model `<synthetic>` (no call, no context) are skipped.
+// Main context mix (docs/template/specs/context-mix.md): for the main role, tool_result bytes per source key (Bash first
+// word(s), Read directory, Agent type, other tool name), weighted by the calls after the result up to the next
+// `compact_boundary`; sidechain lines are skipped and a tool_use_id is counted once per run.
 // Baseline for the token levers in docs/plans/backlog/framework-refactor-review.md section 5.
 // Tested in test/rails/meting-tokens.test.ts.
+import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { veld } from './veld.mjs';
 
 const TOP_TOOLS = 12;
+const MIX_ROWS = 10;
 const MAIN_ROLE = 'main';
 const UNKNOWN_ROLE = 'unknown';
 const SYNTHETIC = '<synthetic>';
@@ -26,7 +31,8 @@ Tokens per role from local Claude Code transcripts (no hook, no network).
 
 /**
  * @typedef {{ sessions: number, calls: number, input: number, cacheCreation: number, cacheRead: number, output: number,
- *   minContext: number, maxContext: number, contextSum: number, tools: Map<string, number>, models: Map<string, number> }} Role
+ *   minContext: number, maxContext: number, contextSum: number, tools: Map<string, number>, models: Map<string, number>,
+ *   mix: Map<string, { results: number, bytes: number, weight: number }> }} Role
  */
 
 /** Claude Code's directory name for a project root. @param {string} root @param {string} [home] */
@@ -48,6 +54,7 @@ function newRole() {
     contextSum: 0,
     tools: new Map(),
     models: new Map(),
+    mix: new Map(),
   };
 }
 
@@ -77,14 +84,14 @@ function bump(map, key) {
   map.set(key, (map.get(key) ?? 0) + 1);
 }
 
-/** @param {Role} role @param {unknown} message */
+/** @param {Role} role @param {unknown} message @returns {boolean} whether a call was counted */
 function countUsage(role, message) {
   const usage = veld(message, 'usage');
   const input = num(veld(usage, 'input_tokens'));
   const creation = num(veld(usage, 'cache_creation_input_tokens'));
   const read = num(veld(usage, 'cache_read_input_tokens'));
   const model = String(veld(message, 'model') ?? UNKNOWN_ROLE);
-  if (model === SYNTHETIC) return;
+  if (model === SYNTHETIC) return false;
   role.calls += 1;
   role.input += input;
   role.cacheCreation += creation;
@@ -95,29 +102,139 @@ function countUsage(role, message) {
   role.maxContext = Math.max(role.maxContext, context);
   role.contextSum += context;
   bump(role.models, model);
+  return true;
+}
+
+const SHELL_WORDS = new Set(['pnpm', 'node', 'git', 'gh']);
+
+/** @param {unknown} command */
+function bashKey(command) {
+  const words = String(command ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word !== '');
+  while (words.length > 0 && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0] ?? '')) words.shift();
+  const first = words[0];
+  if (first === undefined) return 'Bash';
+  return `Bash ${SHELL_WORDS.has(first) ? words.slice(0, 2).join(' ') : first}`;
+}
+
+/** @param {unknown} filePath @param {unknown} cwd */
+function readKey(filePath, cwd) {
+  if (typeof filePath !== 'string' || filePath === '') return 'Read';
+  const name = path.basename(filePath);
+  if (typeof cwd !== 'string' || cwd === '') return `Read ${name}`;
+  const relative = path.relative(cwd, path.resolve(cwd, filePath));
+  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) return `Read ${name}`;
+  return `Read ${relative.split(path.sep).slice(0, 2).join('/')}`;
+}
+
+/** Source key of a tool_use block. @param {unknown} block @param {unknown} cwd */
+function sourceKey(block, cwd) {
+  const name = String(veld(block, 'name') ?? UNKNOWN_ROLE);
+  const input = veld(block, 'input');
+  /** @param {string} label @param {string} field */
+  const labelled = (label, field) => {
+    const value = veld(input, field);
+    return typeof value === 'string' && value !== '' ? `${label} ${value}` : label;
+  };
+  if (name === 'Bash') return bashKey(veld(input, 'command'));
+  if (name === 'Read') return readKey(veld(input, 'file_path'), cwd);
+  if (name === 'Agent' || name === 'Task') return labelled('Agent', 'subagent_type');
+  if (name === 'Skill') return labelled('Skill', 'skill');
+  return name;
+}
+
+/** UTF-8 bytes of a tool_result's text. @param {unknown} content */
+function resultBytes(content) {
+  if (typeof content === 'string') return Buffer.byteLength(content);
+  if (!Array.isArray(content)) return 0;
+  return content.reduce((sum, part) => {
+    const text = veld(part, 'text');
+    return sum + (typeof text === 'string' ? Buffer.byteLength(text) : 0);
+  }, 0);
+}
+
+/** @typedef {{ uses: Map<string, string>, pending: { key: string, bytes: number, at: number }[], calls: number }} FileState */
+
+/** @param {unknown} line @returns {unknown[]} */
+function blocksOf(line) {
+  const content = veld(veld(line, 'message'), 'content');
+  return Array.isArray(content) ? content : [];
+}
+
+/** Remembers the source key of every tool_use of an assistant line. @param {FileState} file @param {unknown} line */
+function recordUses(file, line) {
+  for (const block of blocksOf(line)) {
+    const id = veld(block, 'id');
+    if (veld(block, 'type') === 'tool_use' && typeof id === 'string') {
+      file.uses.set(id, sourceKey(block, veld(line, 'cwd')));
+    }
+  }
+}
+
+/** Books the pending results with their weight and starts a new compaction segment. @param {Role} role @param {FileState} file */
+function flushMix(role, file) {
+  for (const { key, bytes, at } of file.pending) {
+    const entry = role.mix.get(key) ?? { results: 0, bytes: 0, weight: 0 };
+    entry.results += 1;
+    entry.bytes += bytes;
+    entry.weight += bytes * (file.calls - at);
+    role.mix.set(key, entry);
+  }
+  file.pending = [];
+  file.calls = 0;
+}
+
+/** @param {FileState} file @param {unknown} line @param {Set<string>} seen */
+function recordResults(file, line, seen) {
+  for (const block of blocksOf(line)) {
+    if (veld(block, 'type') !== 'tool_result') continue;
+    const id = veld(block, 'tool_use_id');
+    if (typeof id === 'string') {
+      if (seen.has(`result:${id}`)) continue;
+      seen.add(`result:${id}`);
+    }
+    const key = typeof id === 'string' ? file.uses.get(id) : undefined;
+    file.pending.push({ key: key ?? UNKNOWN_ROLE, bytes: resultBytes(veld(block, 'content')), at: file.calls });
+  }
+}
+
+/** Counts one assistant line; returns whether it was a counted call. @param {Role} role @param {unknown} line @param {Set<string>} seen */
+function countAssistant(role, line, seen) {
+  const message = veld(line, 'message');
+  if (typeof veld(message, 'usage') !== 'object') return false;
+  for (const block of blocksOf(line)) {
+    if (veld(block, 'type') === 'tool_use') bump(role.tools, String(veld(block, 'name') ?? UNKNOWN_ROLE));
+  }
+  const id = veld(message, 'id');
+  if (typeof id === 'string') {
+    if (seen.has(id)) return false;
+    seen.add(id);
+  }
+  return countUsage(role, message);
 }
 
 /**
- * Adds the parsed lines of one transcript (one session) to a role. `seen` holds the counted message ids; share one set
- * per run so a resumed session that copies history into a new file is not counted twice.
+ * Adds the parsed lines of one transcript (one session) to a role. `seen` holds the counted message ids and tool result
+ * ids; share one set per run so a resumed session that copies history into a new file is not counted twice.
  * @param {Role} role @param {readonly unknown[]} lines @param {Set<string>} [seen]
  */
 export function countLines(role, lines, seen = new Set()) {
   role.sessions += 1;
+  /** @type {FileState} */
+  const file = { uses: new Map(), pending: [], calls: 0 };
   for (const line of lines) {
-    const message = veld(line, 'message');
-    if (veld(line, 'type') !== 'assistant' || typeof veld(message, 'usage') !== 'object') continue;
-    const content = veld(message, 'content');
-    for (const block of Array.isArray(content) ? content : []) {
-      if (veld(block, 'type') === 'tool_use') bump(role.tools, String(veld(block, 'name') ?? UNKNOWN_ROLE));
+    const type = veld(line, 'type');
+    const main = veld(line, 'isSidechain') !== true;
+    if (type === 'system' && veld(line, 'subtype') === 'compact_boundary') flushMix(role, file);
+    else if (type === 'user' && main) recordResults(file, line, seen);
+    else if (type === 'assistant') {
+      if (main) recordUses(file, line);
+      if (countAssistant(role, line, seen) && main) file.calls += 1;
     }
-    const id = veld(message, 'id');
-    if (typeof id === 'string') {
-      if (seen.has(id)) continue;
-      seen.add(id);
-    }
-    countUsage(role, message);
   }
+  flushMix(role, file);
 }
 
 /** @param {string} file */
@@ -208,7 +325,17 @@ export function report(roles) {
     roles: perRole,
     total: { tokens: total, cacheReadShareOfInput: percent(cacheRead, inputAll) },
     mainTopTools: tools.slice(0, TOP_TOOLS).map(([name, count]) => ({ name, count })),
+    mainContextMix: contextMix(roles.get(MAIN_ROLE)),
   };
+}
+
+/** Rows of the main context mix, heaviest first. @param {Role | undefined} role */
+function contextMix(role) {
+  const entries = role === undefined ? [] : [...role.mix.entries()];
+  const total = entries.reduce((sum, [, e]) => sum + e.weight, 0);
+  return entries
+    .map(([key, e]) => ({ key, results: e.results, bytes: e.bytes, weight: e.weight, share: percent(e.weight, total) }))
+    .sort((a, b) => b.weight - a.weight || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
 /** @param {number | null} n */
@@ -232,6 +359,9 @@ export function render(data) {
       `| ${r.role} | ${String(r.sessions)} | ${String(r.calls)} | ${mega(r.inputAndCacheCreation)} | ${mega(r.cacheRead)} | ${kilo(r.output)} | ${String(r.share)}% | ${kilo(r.minContext)} | ${kilo(r.averageContext)} | ${kilo(r.maxContext)} | ${r.models.join(', ')} |`,
   );
   const tools = data.mainTopTools.map((t) => `${t.name} ${String(t.count)}`).join(', ');
+  const mix = data.mainContextMix
+    .slice(0, MIX_ROWS)
+    .map((m) => `${String(m.share)}% ${m.key} (${String(m.results)} results, ${(m.bytes / 1000).toFixed(0)} KB)`);
   return `${[
     ...header,
     ...rows,
@@ -239,6 +369,8 @@ export function render(data) {
     `Total tokens ${mega(data.total.tokens)}; cache-read share of input ${String(data.total.cacheReadShareOfInput)}%`,
     '',
     `Main session tool calls: ${tools === '' ? 'none' : tools}`,
+    '',
+    ...(mix.length === 0 ? ['Main context mix: none'] : ['Main context mix (share of re-read bytes):', ...mix]),
   ].join('\n')}\n`;
 }
 
