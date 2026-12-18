@@ -9,8 +9,9 @@ copy) are separate parts of step 3. It sets no targets: D3 is decided after R1.
 - **A cloud session can measure itself.** Claude Code writes the transcript of the running session, and of each
   subagent with its role, under `~/.claude/projects/<start directory, non-alphanumerics as "-">/` in the container.
   `pnpm meting:tokens` (`scripts/kit/meting-tokens.mjs`) reads it and reports tokens per role. Run it as the last step
-  of the session, from the directory the session started in, or pass that directory explicitly: from a worktree the
-  default directory is the worktree's own and holds nothing. The container and its transcripts are gone when the
+  of the session, from the directory the session started in, or pass the transcript directory explicitly (in a cloud
+  session `~/.claude/projects/-home-user-template`, not the repository path): from a worktree the default directory is
+  the worktree's own and holds nothing. The container and its transcripts are gone when the
   session is reclaimed.
 - **History of cloud sessions is lost.** Past cloud containers keep no transcripts, so a look-back covers only sessions
   on the owner's laptop. Those are measured with the owner block below.
@@ -38,7 +39,7 @@ Brief, given verbatim as the session's first message:
 > never lands, so no owner approval is needed. Do not ask the owner anything else: every decision is in this brief;
 > where it is silent, choose the option closest to the existing `files` resource and record it in the spec. A stop
 > because a fix would weaken a rule, check, hook or test still applies; report it as an owner question. Stop when the
-> draft PR is green, then run `pnpm meting:tokens <directory the session started in> --json` and put the output in the
+> draft PR is green, then run `pnpm meting:tokens ~/.claude/projects/-home-user-template --json` and put the output in the
 > PR description.
 
 ## How it is measured
@@ -85,4 +86,28 @@ route exists every session is mixed.
 
 ### Baseline task run
 
-Not run yet. The run follows once this page is on `main`.
+Run 1, 17–18 December 2026 (draft PR #1482, closed without merge): **blocked, not green**, so it does not count as an
+accepted task. The spec, migration and pgTAP test were pushed. The rest of the build was not, because the generated
+`db/schema.snapshot.sql` and `src/api/db/schema.ts` could not be made in the cloud: there is no Docker, and
+`pnpm db:generate --from-pr` failed twice with a checksum mismatch against the job log.
+
+| Role | Calls | Input + cache creation | Cache read | Output |
+|---|---|---|---|---|
+| main | 100 | 313,620 | 19,452,018 | 45,415 |
+| developer | 56 | 325,736 | 7,180,131 | 35,768 |
+| tester | 43 | 433,571 | 6,344,110 | 61,826 |
+| reviewer | 14 | 72,902 | 664,281 | 13,008 |
+| **total** | 213 | 1,145,829 | 33,640,540 | 156,017 |
+
+Total 34.9M tokens, of which 96 % are cache reads. The main session uses 57 %. Rounds: 2 spec reviews, 0 code reviews. CI
+runs: 2, both red. Owner questions: 0 asked by design, 3 that the run would have asked. There were also 2 permission
+prompts (`pnpm db:generate`, `pnpm pr:log`) that stopped the unattended run for hours (C13, R16). After the brief the run
+also tried to land the PR, and had to be stopped.
+
+Defects in the route that this run found, which a next run needs fixed:
+
+1. The cloud route for generated schema files (`db:generate --from-pr`) fails on the checksum.
+2. Project settings ask for permission on `pnpm db:generate` and `pnpm pr:log`, so a planned run is not unattended.
+3. Test-first does not fit the hooks: the pre-commit lint blocks tests committed before their implementation, and the
+   pre-push gate checks the working tree.
+4. The delivery skill pushes toward landing even when the brief says the PR never lands.
