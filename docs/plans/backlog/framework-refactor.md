@@ -34,7 +34,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 |---|---|
 | Run 3 (reference): 46.3M tokens, 96.4 % cache reads; consultant (main session) 73.3 % with an average context of 251K | `docs/operations/token-baseline.md`, run 3 |
 | Fixed load at the first call of a cloud session: about 94K tokens; its composition is not measured | same file, static load |
-| Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask | `.claude/settings.json` `permissions.ask`; baseline run 3 |
+| Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Five of six CI failures in run 3 were test defects; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | No floor list, no vision page; `check:budget` cannot block | no `.kit/floor.json`; `scripts/kit/budget.mjs:16` `BLOCKING = false` |
 | The factory still grows unseen: 79 ADRs against 78 in the budget | `.kit/budget.json`; ADR 0119 |
@@ -110,7 +110,9 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`). **Still open:** let the
    role gate release the kit scripts from a worktree under the same anchor check (this loosens one rule, so it comes
    with a test that the protection holds and the owner's approval), and, with P11 accepted, remove the `ask` on
-   `pnpm pr:merge`. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. Keep the `deny` on
+   `pnpm pr:merge`, in the same PR that adds the new refusals to `scripts/kit/pr-merge.mjs` (floor files, deleted tests,
+   changes to settings, hooks or workflows); today it refuses only an owner path and a spec status line, so the `ask`
+   stays until then. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. Keep the `deny` on
    `check-runs`: a glob cannot tell a read from a write; reads go through `pnpm pr:verify`. Update the pinned fixture of
    `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
