@@ -53,7 +53,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 ## Reuse and UX
 
 - Components: n/a — command line. Reuse `KIT_SCRIPTS`, `decideKitScript`, `werkmapRoots`, `ankerVerouderd`; one new helper
-  `scripts/kit/github-rest.mjs` for calls, file rules and the error line. The helper and every new script import only
+  `scripts/kit/github-rest.mjs` (new) for calls, file rules and the error line. The helper and every new script import only
   `node:` modules and files under `scripts/` and `rails/` (`node_modules` is outside the anchor check).
 - Forms (`<file>`: a path without spaces or shell characters; `<nr>`, `<id>`: `[1-9]\d{0,19}`; `<branch>`: passes
   `git check-ref-format --branch`, not `main`): `pnpm pr:create <title-file> <body-file> [<branch>]` (head: `<branch>`, else
@@ -161,7 +161,7 @@ Measurement PR:
   scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` and a file there read through `--input`;
   `actions/jobs/<id>/logs` following its redirect; POST `issues`, its POST comment and PATCH closed as duplicate with the
   `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
-  `test/docs/github-rest-meting.test.ts` (new)
+  `test/docs/github-rest-meting.test.ts`
 
 Build PR a:
 
@@ -242,8 +242,12 @@ Build PR b:
 - **github-route/AC-19** — Given a session transcript, then `pnpm meting:tokens` reports per run the number of GitHub calls
   (Bash commands starting with `gh` or `pnpm pr:`/`pnpm issue:`, and MCP tools of a GitHub server) and the bytes of their
   results, the number of role-gate refusals of a GitHub form and of repeated GitHub attempts (the same command again after a
-  failure), apart from the totals, and prints `GitHub safety net: <k> refusals or retries (threshold 3)` when `k` > 3. Test:
-  `test/rails/meting-tokens.test.ts`
+  failure), apart from the totals, and prints `GitHub safety net: <k> refusals or retries (threshold 3)` when `k` > 3. For
+  git forms (Bash commands starting with `git`) it counts only role-gate refusals and repeated attempts, apart from the
+  GitHub counts, lists per run each refused or repeated form with the run date (the earliest transcript timestamp of the
+  run), and prints `Git forms: <k> refusals or retries (threshold 3)` when `k` > 3; the line changes nothing by itself, the
+  follow-up is OV-18. From run 4 on, like the GitHub count; the list is copied into the run's record in
+  `docs/operations/token-baseline.md`. Test: `test/rails/meting-tokens.test.ts`
 - **github-route/AC-20** — Given `AGENTS.md`, `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`,
   `.claude/rules/*.md`, `docs/ENVIRONMENT.md`, `docs/operations/*.md`, `scripts/kit/*.mjs` and `rails/hooks/lib/*.mjs`
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
@@ -330,3 +334,8 @@ Build PR b:
 
 - **OV-1 to OV-17 ✅ decided** (owner, 2026-12-18) — as recorded in ADR 0120 and above; OV-17: free REST reads for the main
   session, the unknown-task row with learning, and the safety net.
+- **OV-18 ✅ decided** (owner, 2026-12-18) — Git forms: no git route and no git rows now; they are counted (AC-19). The
+  card gets git rows only when a PR touches the card anyway. Trigger: the `Git forms` line shows more than 3 refusals or
+  retries in a run, then the main session asks the owner whether to add git rows to the card (`docs/operations/recepten.md`)
+  or give git a route of its own. Recommendation: card rows first, a route of its own only if the counts stay above 3 with
+  the rows in place. Origin: measurement PR #1513, about three git refusals in one run (counted from memory).
