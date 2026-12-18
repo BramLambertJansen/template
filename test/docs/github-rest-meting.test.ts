@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+
+// github-route/AC-1: the measurement record holds its recipe, a row per measured step for local and cloud, and one
+// conclusion line that agrees with the rows (any failed or differing local row means `stop`).
+const DOC = 'docs/operations/github-rest-meting.md';
+
+/** The section under `## <kop>` up to the next level-2 heading. */
+function sectie(tekst: string, kop: string): string {
+  const start = tekst.indexOf(`\n## ${kop}\n`);
+  if (start === -1) throw new Error(`heading "## ${kop}" is missing`);
+  const einde = tekst.indexOf('\n## ', start + 1);
+  return tekst.slice(start, einde === -1 ? undefined : einde);
+}
+
+const tekst = readFileSync(DOC, 'utf8');
+const rijen = sectie(tekst, 'Results')
+  .split('\n')
+  .filter((regel) => regel.startsWith('| ') && !regel.startsWith('| Step') && !regel.startsWith('|---'))
+  .map((regel) => regel.split('|').slice(1, -1).map((cel) => cel.trim()));
+
+const STAPPEN = [
+  'POST `pulls`',
+  'line 2',
+  'line 3',
+  '`subject_type` `file`',
+  'GET `pulls/{n}/comments` after the push',
+  'POST reply on own comment',
+  '`user.type` `Bot`',
+  '`env.TMPDIR`',
+  'file under the sandbox `TMPDIR`',
+  'GET `actions/jobs/{id}/logs`',
+  'POST `issues`',
+  'POST `issues/{n}/comments`',
+  'PATCH `issues/{n}` closed as duplicate',
+  '`leerpunt-check` run conclusion',
+  'PATCH `pulls/{n}` closed',
+];
+
+describe('github-route/AC-1: measurement record', () => {
+  test('github-route/AC-1: the recipe has one gh api call per step, bodies via --input', () => {
+    const recept = sectie(tekst, 'Recipe');
+
+    expect(recept).toContain('gh api -X POST "repos/{repo}/pulls" --input');
+    expect(recept).toContain('gh api -X POST "repos/{repo}/pulls/<n>/comments" --input');
+    expect(recept).toContain('/replies" --input');
+    expect(recept).toContain('actions/jobs/<id>/logs');
+    expect(recept).toContain('"state_reason":"duplicate"');
+    expect(recept).toContain('gh api -X PATCH "repos/{repo}/pulls/<n>" --input');
+  });
+
+  test('github-route/AC-1: every step has a row with a local and a cloud result', () => {
+    for (const stap of STAPPEN) {
+      const rij = rijen.find((cellen) => cellen[1]?.includes(stap));
+      expect(rij, `row for ${stap}`).toBeDefined();
+      expect(rij?.[2], `local result of ${stap}`).not.toBe('');
+      expect(rij?.[3], `cloud result of ${stap}`).not.toBe('');
+    }
+  });
+
+  test('github-route/AC-1: one conclusion line, build follows or stop, agreeing with the local rows', () => {
+    const conclusie = sectie(tekst, 'Conclusion')
+      .split('\n')
+      .map((regel) => regel.trim())
+      .filter((regel) => regel !== '' && !regel.startsWith('##'));
+
+    expect(conclusie).toHaveLength(1);
+    expect(['build follows', 'stop']).toContain(conclusie[0]);
+
+    const afwijking = rijen.some((cellen) => /\*\*(fail|differs)\*\*/.test(cellen[2] ?? ''));
+    if (afwijking) expect(conclusie[0]).toBe('stop');
+  });
+});
