@@ -400,6 +400,7 @@ Measure tokens per accepted task, per role, with product and factory separate. S
 | `handoff` instead of auto-compaction | Medium in long runs | Medium |
 | Stable always-loaded prefix for prompt caching | Unknown (R4) | Unknown |
 | Hooks inject no text into the context | Unknown (R5) | Unknown |
+| CI scoped to the changed paths: a PR runs only the jobs its paths need (a docs PR runs no database or e2e jobs). The full CI stays on `main` and on every PR that touches the factory; a red `main` stops other work (owner, 18 December 2026) | Medium: shorter waits per CI round | Medium |
 
 ## 7. Guardrails
 
@@ -496,13 +497,19 @@ itself runs under today's rules; it cannot use a route that does not exist yet.
 1. Decision PR: the constitution, R-PRIN-09/10 limited to the floor, and `.kit/floor.json`.
 2. `check:mode` and the kind guard in the role gate; the developer model to `sonnet`; the factory route page; the
    prompt classes from R16/R17 as allow, deny and sandbox rules. Nothing is removed in this step.
-3. The baseline (R1); `check:budget` at today's values; the canary once.
+3. The baseline (R1); `check:budget` at today's values; the canary once. The baseline task
+   (`docs/operations/token-baseline.md`) runs at most twice more: one fresh run before the cleanup, once the defects
+   from runs 1 and 2 are fixed, and one after it, to compare. More runs only when the lead session shows they will find
+   enough to fix (owner, 18 December 2026).
 4. Cleanup rounds through Appendix B, each one net-negative. Per round: cheap proxies only. The canary runs once at the
    end of the cleanup, and once halfway if a round changed agent files or skills.
 5. The routing table, the explorer and `fresh-reviewer` agents, the learning log, the own skills of section 5, and
    evals for every skill. Each part deletes the text it replaces.
 6. The first release gated by the canary and the drift review.
 7. ST-09.
+8. Last: a pass through every open GitHub issue of the template. After the cleanup it is clearer which are still
+   needed: close what the refactor made moot, with the reason, and rewrite the rest as briefs (D12) (owner, 18 December
+   2026).
 
 ## Appendix A. Constitution (for D1)
 
