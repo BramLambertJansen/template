@@ -4,8 +4,8 @@ import { check, permissions } from './permissions.ts';
 import { roles } from './roles.ts';
 
 // Spec customers (customers/AC-1): customers:read and customers:write are granted to exactly user and admin (the admin
-// with MFA, like every admin role); every other role in the registry is refused. A separate file next to the table test,
-// so src/shared/permissions.test.ts stays unchanged.
+// with MFA, like every admin role); every other role in the registry is refused. A separate file next to the table test
+// src/shared/permissions.test.ts, which gets the two names as well.
 const CUSTOMER_PERMISSIONS = ['customers:read', 'customers:write'] as const;
 const ALLOWED = ['user', 'admin'];
 

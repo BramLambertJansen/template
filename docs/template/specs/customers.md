@@ -207,6 +207,9 @@ Closest resource in shape (not in the golden path): `src/api/routes/files.ts`, `
   row. Test: `test/api/customers.int.test.ts`
 - **customers/AC-16** — Given `CUSTOMER_LIMITS` and `MAX_EMAIL_LENGTH`, then the CHECKs on `public.customers` accept exactly
   the limit and refuse limit + 1 for name, email and note. Test: `test/datapad/customers-limits.int.test.ts`
+- **customers/AC-17** — Given an actor with `customers:read` but without `customers:write`, when they open `/klanten`, then
+  the list shows, without the add, edit and delete buttons and without the actions column.
+  Test: `src/web/features/customers/customers-read-only.test.tsx`
 
 ## Edge cases
 

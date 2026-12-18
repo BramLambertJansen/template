@@ -200,7 +200,9 @@ test('customers/AC-13: editing a customer deleted in the meantime gives a toast 
 
   await editDialog(page).getByRole('button', { name: 'Opslaan', exact: true }).click();
 
-  await expect(page.getByRole('status').filter({ hasText: /./ })).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Deze pagina of dit item bestaat niet (meer).' }),
+  ).toBeVisible();
   await expect(rowOf(page, 'Verdwenen')).toHaveCount(0);
 });
 

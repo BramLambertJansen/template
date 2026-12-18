@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { z } from 'zod';
 import { ApiError } from '#core/web/lib/api-client.ts';
 import { format } from '#core/web/lib/format.ts';
 import type { customerItem } from '#shared/contracts/customers.ts';
+import { can } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
+import { actorFromMe } from '#web/lib/session.ts';
 import {
   AsyncView,
   Button,
@@ -16,6 +18,7 @@ import {
   useToast,
   type DataTableColumn,
 } from '#web/ui/index.ts';
+import { useMe } from '../session/queries.ts';
 import { CustomerDialog } from './customer-dialog.tsx';
 import { useCustomers, useDeleteCustomer } from './queries.ts';
 
@@ -122,15 +125,36 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
+// The actions column of DataTable: both props or neither (its props are a union).
+type RowActionProps =
+  | { readonly rowActions: (customer: CustomerItem) => ReactNode; readonly actionsLabel: string }
+  | { readonly rowActions?: never; readonly actionsLabel?: never };
+
 interface DialogState {
   readonly open: boolean;
   readonly customer: CustomerItem | null;
 }
 
 // /klanten (spec customers): own customers with loading, empty and error through AsyncView; create and edit in one
-// dialog; delete after confirmation.
+// dialog; delete after confirmation. Create, edit and delete only with customers:write (spec, "Screen").
 export function CustomersPage() {
   const customers = useCustomers();
+  const me = useMe();
+  const canWrite = me.data !== undefined && can(actorFromMe(me.data), 'customers:write');
+  const writeActions: RowActionProps = canWrite
+    ? {
+        actionsLabel: copy.customers.actions,
+        rowActions: (customer) => (
+          <RowActions
+            customer={customer}
+            onEdit={(picked) => {
+              setForm({ open: true, customer: picked });
+            }}
+            onDelete={setDeleting}
+          />
+        ),
+      }
+    : {};
   const [form, setForm] = useState<DialogState>({ open: false, customer: null });
   const [deleting, setDeleting] = useState<CustomerItem | null>(null);
   const rows = customers.data?.pages.flatMap((page) => page.items) ?? [];
@@ -141,13 +165,15 @@ export function CustomersPage() {
       <PageHeader
         title={copy.customers.title}
         actions={
-          <Button
-            onClick={() => {
-              setForm({ open: true, customer: null });
-            }}
-          >
-            {copy.customers.add}
-          </Button>
+          canWrite ? (
+            <Button
+              onClick={() => {
+                setForm({ open: true, customer: null });
+              }}
+            >
+              {copy.customers.add}
+            </Button>
+          ) : null
         }
       />
       <AsyncView
@@ -166,16 +192,7 @@ export function CustomersPage() {
               rows={data.pages.flatMap((page) => page.items)}
               getRowId={(customer) => customer.id}
               columns={columns}
-              actionsLabel={copy.customers.actions}
-              rowActions={(customer) => (
-                <RowActions
-                  customer={customer}
-                  onEdit={(picked) => {
-                    setForm({ open: true, customer: picked });
-                  }}
-                  onDelete={setDeleting}
-                />
-              )}
+              {...writeActions}
               loadMore={{
                 hasMore: customers.hasNextPage,
                 loading: customers.isFetchingNextPage,
