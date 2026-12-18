@@ -103,8 +103,9 @@ function DeleteDialog({
   );
 }
 
-// The dialog returns the focus to its opener natively; when that fails (CI: after Esc the focus was on body), the page
-// does it: the element that had the focus at opening gets it back, only if nothing else has it.
+// The native <dialog> should return the focus to its opener, but in CI (Playwright 1.65 Chromium) it did not after Esc
+// (customers/AC-13). As focusAfterDialog on /accounts: the element that had the focus at opening gets it back in the
+// next frame, when the dialog is closed and the page no longer inert; an opener that left the DOM does nothing.
 function useReturnFocus() {
   const opener = useRef<HTMLElement | null>(null);
   return {
@@ -113,7 +114,7 @@ function useReturnFocus() {
     },
     restore: () => {
       requestAnimationFrame(() => {
-        if (document.activeElement === null || document.activeElement === document.body) opener.current?.focus();
+        if (opener.current?.isConnected === true) opener.current.focus();
       });
     },
   };

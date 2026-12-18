@@ -195,7 +195,10 @@ test('customers/AC-13: editing a customer deleted in the meantime gives a toast 
   const id = list.items[0]?.id ?? '';
   expect(id).not.toBe('');
   await rowOf(page, 'Verdwenen').getByRole('button', { name: 'Bewerken' }).click();
-  const gone = await page.request.delete(`/api/customers/${id}`);
+  // A write needs the CSRF headers (origin and content type), as the API client sends them.
+  const gone = await page.request.delete(`/api/customers/${id}`, {
+    headers: { origin: new URL(page.url()).origin, 'content-type': 'application/json' },
+  });
   expect(gone.status()).toBe(200);
 
   await editDialog(page).getByRole('button', { name: 'Opslaan', exact: true }).click();
