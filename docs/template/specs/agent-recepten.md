@@ -87,9 +87,11 @@ Below the table:
   later.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a single word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
-  `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*/check-runs*` and `*pulls/*/reviews*`. A read filter such as
-  `--jq .merged_at` or `select(.event == "merged")` and a word in a title or body no longer fall under them
-  (agent-recepten/AC-9). The role gate stays the first boundary; do not try to get around either.
+  `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*pulls/*/reviews*`, and for `check-runs` only the write
+  forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field` or `--input` before, between or after the endpoint; owner
+  decision 2026-12-18). A read filter such as `--jq .merged_at` or `select(.event == "merged")`, a read of check runs and a
+  word in a title or body no longer fall under them (agent-recepten/AC-9). The role gate stays the first boundary; do not
+  try to get around either.
 - A job log can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
 - `gh pr …` and `gh issue …` do not work in the cloud (GraphQL); `gh run view` does not work inside the sandbox (#679). The card
   therefore uses `gh api`, which runs outside the sandbox locally and in the cloud.
@@ -185,7 +187,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   `| Push | \`git push -u origin HEAD\` |` and `| Force | nooit |` (the `|` is a sentence boundary). Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-4** — Given a card with a row whose cell Cloud contains "nooit `git push -u origin HEAD`", when
   `check-docs` runs, then a message (the card has no exception); a cell with
-  `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count` and `Bash(gh api */check-runs*)` in
+  `gh api "repos/{owner}/{repo}/commits/<sha>/statuses" --jq length` and `Bash(gh api */statuses*)` in
   `permissions.deny` gives "is in permissions.deny of .claude/settings.json". Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-5** — Given a card with `gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'`, when
   `check-docs` runs, then the message "put an endpoint with {owner} or {repo} in quotes"; with the endpoint in

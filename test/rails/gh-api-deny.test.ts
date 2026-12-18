@@ -35,6 +35,18 @@ const COVERED: string[] = [
   ]),
   'gh api -X POST "repos/{owner}/{repo}/statuses/abc1234" -f state=success',
   'gh api -X POST "repos/{owner}/{repo}/check-runs" -f name=x',
+  // Owner decision 2026-12-18 (plan Appendix B item 13): only writes to check-runs are refused; every write form of gh
+  // api, before, between or after the endpoint.
+  'gh api "repos/{owner}/{repo}/check-runs" -X POST -f name=x',
+  'gh api --method POST "repos/{owner}/{repo}/check-runs"',
+  'gh api "repos/{owner}/{repo}/check-runs" --method=POST',
+  'gh api -XPATCH "repos/{owner}/{repo}/check-runs/1"',
+  'gh api "repos/{owner}/{repo}/check-runs" -f name=x',
+  'gh api -F name=x "repos/{owner}/{repo}/check-runs"',
+  'gh api --paginate -F name=x "repos/{owner}/{repo}/check-runs"',
+  'gh api "repos/{owner}/{repo}/check-runs" --field name=x',
+  'gh api "repos/{owner}/{repo}/check-runs" --raw-field name=x',
+  'gh api --input body.json "repos/{owner}/{repo}/check-runs"',
   'gh api -X POST "repos/{owner}/{repo}/pulls/1/reviews" -f event=APPROVE',
 ];
 
@@ -45,6 +57,10 @@ const NOT_COVERED: string[] = [
   'gh api --paginate "repos/{owner}/{repo}/issues/1/events" --jq \'.[] | select(.event == "merged")\'',
   'gh api "repos/{owner}/{repo}/pulls/1" --jq .auto_merge',
   'gh api "repos/{owner}/{repo}/commits/abc1234/status"',
+  // Reads of check runs are allowed (owner decision 2026-12-18, plan Appendix B item 13).
+  'gh api "repos/{owner}/{repo}/commits/abc1234/check-runs" --jq .total_count',
+  'gh api --paginate "repos/{owner}/{repo}/commits/abc1234/check-runs" --jq \'.check_runs[] | {name, conclusion}\'',
+  'gh api "repos/{owner}/{repo}/check-runs/1" --jq .conclusion',
 ];
 
 describe('gh api deny rules (agent-recepten/AC-9)', () => {
