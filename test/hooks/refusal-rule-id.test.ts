@@ -47,9 +47,22 @@ interface RefusalRules {
 }
 
 // Dynamic import inside the tests: a missing module or export fails that test on an assertion path, not the whole file.
+// A missing module or export is not a crash: it becomes an empty list and helpers that fail the assertion.
+const missing = (name: string) => (): never => expect.fail(`refusal-rules.mjs does not export ${name}`);
+
 async function rules(): Promise<RefusalRules> {
-  const mod: unknown = await import(/* @vite-ignore */ new URL(RULES_MODULE, import.meta.url).href);
-  return unsafeCast<RefusalRules>(mod, 'refusal-rules.mjs exports the names fixed in the header of this test');
+  const mod: unknown = await import(/* @vite-ignore */ new URL(RULES_MODULE, import.meta.url).href).catch(
+    (): unknown => ({}),
+  );
+  const found = unsafeCast<Partial<RefusalRules>>(mod, 'refusal-rules.mjs exports the names fixed in the header');
+  return {
+    RULES: found.RULES ?? {},
+    RULE_IDS: found.RULE_IDS ?? [],
+    refuse: found.refuse ?? missing('refuse'),
+    mergeRefusals: found.mergeRefusals ?? missing('mergeRefusals'),
+    amendLast: found.amendLast ?? missing('amendLast'),
+    ruleIdsOf: found.ruleIdsOf ?? missing('ruleIdsOf'),
+  };
 }
 
 const empty = (): Decision => ({ deny: [], ask: [], context: [] });
@@ -66,6 +79,7 @@ describe('refusal-rule-id/AC-1 the closed list of rule ids', () => {
 
   test('refusal-rule-id/AC-1 RULES gives every id a one-line English description, and RULE_IDS equals the keys', async () => {
     const { RULES, RULE_IDS } = await rules();
+    expect(RULE_IDS.length).toBeGreaterThan(1);
     expect(Object.keys(RULES)).toStrictEqual([...RULE_IDS]);
     for (const id of RULE_IDS) {
       const text = RULES[id];
@@ -85,7 +99,9 @@ describe('refusal-rule-id/AC-1 the closed list of rule ids', () => {
 
   test('refusal-rule-id/AC-1 refuse() with an id outside the list is a type error (the id parameter derives from the list)', () => {
     // The union type derives from the list in refusal-rules.mjs (JSDoc), so `pnpm typecheck` refuses an unknown id.
-    const source = readFileSync(path.join(root, 'rails/hooks/lib/refusal-rules.mjs'), 'utf8');
+    const file = path.join(root, 'rails/hooks/lib/refusal-rules.mjs');
+    expect(existsSync(file), 'rails/hooks/lib/refusal-rules.mjs exists').toBe(true);
+    const source = readFileSync(file, 'utf8');
     expect(source).toMatch(/@typedef\s*\{[^}]*typeof\s+RULE_IDS[^}]*\}\s*\w+|keyof\s+typeof\s+RULES/);
   });
 });
