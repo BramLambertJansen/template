@@ -35,9 +35,10 @@ n/a — no external service.
 - `scripts/kit/check-storage-adapters.mjs` — reads test files through the TypeScript AST (`ts.createSourceFile`,
   `ts.forEachChild`), as R-CODE-01 requires; `floor.mjs` is a kit script, not loaded by the guard or a hook, so it may
   use the parser.
-- `rails/hooks/lib/testteller.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_FUNCTIES`): the same words count as a
-  skip here. `testteller` itself is not reused: it drops string literals, so it cannot read titles, and it lives on a
-  hook path.
+- `rails/hooks/lib/testteller.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_SUITE`, `SKIP_FUNCTIES`) is the
+  starting point; deviations: `skipIf`/`runIf` and `only` keep a title present (OV-3), and a runtime `ctx.skip()` or a
+  bare `skip(` inside a test body is not read (edge row). `testteller` itself is not reused: it drops string literals,
+  so it cannot read titles, and it lives on a hook path.
 
 ## Reuse and UX
 
@@ -56,13 +57,15 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
   missing, extra or misordered outcome, an unknown top-level key, an empty list, a bad path, a file twice in one outcome,
   a duplicate title, a `.ts` entry without titles and a `.sql` entry with titles.
   Test: `test/rails/floor-list.test.ts` (new)
-- **floor-list/AC-2** — Given a list and a reader (`floorViolations(list, read)`, `read(file)` returns the text or
-  `null`), when a listed file is missing, then the result holds `<outcome>: <file>: file missing`; for a `.sql` file
+- **floor-list/AC-2** — Given a list and a reader (`floorViolations(list, read)` in `scripts/kit/floor-tests.mjs`,
+  `read(file)` returns the text or `null`; `scripts/kit/floor.mjs` imports only Node built-ins, so tickets 09 and 24 can
+  load it from a guard entry, `scripts/kit/guard-imports.mjs`), when a listed file is missing, then the result holds `<outcome>: <file>: file missing`; for a `.sql` file
   only its existence counts. For a `.ts`/`.tsx` file the text is parsed with the TypeScript AST; a title is present
   when it equals the cooked value of the first argument (a string literal or a template literal without `${…}`) of a
   call whose callee chain starts at `test`, `it`, `describe` or `suite` (also through `.each(…)`, `.for(…)`,
   `.concurrent`, `.sequential`, `.only`, `.skipIf(…)`, `.runIf(…)`), otherwise `<outcome>: <file>: test "<title>"
-  missing`. A title counts as missing when it is switched off unconditionally: `.skip`, `.todo` or `.fixme` in its own
+  missing`. A title counts as missing when it is switched off unconditionally: `.skip`, `.todo`, `.fixme` or `.fails`
+  (an inverted test passes when its assertion fails) in its own
   chain, a call to `xit`, `xtest` or `xdescribe`, or an enclosing `describe`/`suite` call that is switched off that way.
   A conditional skip (`.skipIf(…)`, `.runIf(…)`) does not count as missing (owner, OV-3). A title with regex characters
   (`%s`, `(`, `.`) or an escaped quote compares on the cooked value, never as a pattern. A valid list gives an empty
@@ -88,6 +91,8 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 | An integration file (`*.int.test.ts`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
 | A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here | n/a |
 | `floor-list.test.ts` itself is deleted | not caught by this ticket; the CI list check of ticket 24 catches it | n/a |
+| `ctx.skip()` or a bare `skip(` at run time inside a listed test | not caught (no static form); the skip reporter makes a skipped test red in CI (`test/setup/skip-reporter.ts`) | n/a |
+| The same title twice in one file, or a listed `describe` title whose tests are deleted | not caught: titles count per file. Prefer a unique `test`/`it` title when choosing an entry | n/a |
 | A title is renamed (for example by the English conversion) | red until the same PR updates `.kit/floor.json`; the owner lands it | n/a |
 | `.kit/floor.json` is deleted | the test is red (read error), not silently green | n/a |
 
@@ -95,10 +100,10 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 
 `docs/how-it-works.md` (the Floor row: no longer "not built yet"), the ticket
 `docs/plans/backlog/framework-refactor-tickets/08-floor-list.md` (checkboxes). Ticket 09 (`pr:merge` refuses floor
-files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs`. A rename of
-test titles, for example by the English-conversion tooling (specs `english-conversion-strings`,
-`english-conversion-tools`), turns this test red: such a PR updates `.kit/floor.json` too, and the owner lands it. The
-new files raise `factory.files` in `pnpm check:budget`; that check only reports today, and the D1 exemption for floor
+files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs` (and,
+when they read titles, `scripts/kit/floor-tests.mjs`). A rename of test titles, for example by the English-conversion
+tooling (specs `english-conversion-strings`, `english-conversion-tools`), turns this test red: such a PR updates
+`.kit/floor.json` too, and the owner lands it. The new files raise `factory.files` in `pnpm check:budget`; that check only reports today, and the D1 exemption for floor
 additions is ticket 24.
 
 ## Out of scope
@@ -116,8 +121,8 @@ additions is ticket 24.
 Fixture tests in `test/rails/floor-list.test.ts` for AC-1 (missing, extra and misordered outcome, unknown top-level key,
 `$comment` allowed, empty list, bad path, file twice in one outcome, duplicate title, `.ts` entry without titles, `.sql`
 entry with titles, valid list) and AC-2 (missing file, `.sql` file present, missing title, title through `.each`,
-`.skip`, `.todo`, `.fixme`, `xit`, enclosing `describe.skip`, `.skipIf` present, regex characters, escaped quote, a
-string that is not a call title, valid list); AC-3 runs both functions on the real file and tree. The tester writes the test first (risk work, R-WORK-04); it is red until `scripts/kit/floor.mjs` and
+`.skip`, `.todo`, `.fixme`, `.fails`, `xit`, enclosing `describe.skip`, `.skipIf` present, regex characters, escaped
+quote, a string that is not a call title, valid list); AC-3 runs both functions on the real file and tree. The tester writes the test first (risk work, R-WORK-04); it is red until `scripts/kit/floor.mjs` and
 `.kit/floor.json` exist. The PR lists the floor tests per outcome.
 
 ## Open questions
