@@ -276,7 +276,8 @@ After stage E:
   `.kit/owned.json` and its check; the fixture proof test; the verifier fetched from the kit tag; `pnpm kit:update`; then
   `issue:leerpunt` with the body linter and the lesson route from an app (first verify that an app session can write to
   the kit repo), and cut step 8 of `opleveren` from about 60 to about 20 lines. The report over extensions waits for two
-  real apps. Finish all of this before the first real app, except that report.
+  real apps. Finish all of this before the first real app, except that report. Work out the skills, roles, skill route
+  and the external-source rule of §10 here.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces.
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
@@ -383,8 +384,70 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
 | 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` and `pr:preflight` are in no spec yet | B, then F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
+| 14 | Legacy process docs: `docs/operations/agent-doorloop.md` (about 60 KB; nine tests and the skills `opleveren` and `spec` pin its text), `docs/nieuwe-app.md` (about 1,000 lines) and `START-NIEUWE-APP.md`. Rewrite them around the routes and the starter, with proof that starting an app still works | TBD, after F |
+| 15 | Old names left after D16 and D18: light/full/risk work, "werkstraat", Dutch skill names (`opleveren`, `nieuw-scherm`, …), `rails/` as a folder name; one rename PR in F, Dutch identifiers in code wait for H | F, H |
+| 16 | `docs/english-conversion.md`, ADR 0116 and the specs `english-conversion-*`: frozen or withdrawn once D4 holds, so no agent still reads them as binding | D |
+| 17 | `docs/roadmap-archief.md` and the closed roadmap items: out of the tree with D12 | H |
+| 18 | ST-14 remnants (roadmap): duplicate blocks in `.github/workflows` (a composite action), superfluous `.gitkeep` files in protected folders | TBD, G |
+| 19 | Skills and agents nobody uses (count from `meting` and the retros), and skill text longer than the budget in `check:budget` | G |
 
-## 10. Risks
+## 10. Way of working: skills, roles, routes and external sources (TBD)
+
+Not decided, recorded here so it is not lost. Source: `framework-refactor-review.md` §6 (frozen record; O9, O15, O18,
+O22, O23) and `starter-design.md` §2–§3. Each row is worked out in stage F, measured against §5, and decided by the
+owner.
+
+**Routes** (decided in D16): lite, full and ultra. Open: the skill route per step and route below.
+
+**Roles** (TBD). Today: consultant (main session, D18), `architect`, `developer`, `tester`, `reviewer`, `docs`.
+
+- **Fold or keep:** the developer comparison (stage E) decides whether `developer` folds into the consultant; `architect`
+  and `docs` follow.
+- **Kept:** `reviewer` and `tester` stay separate (R-ROLE-05).
+- **Missing role:** a read-only explorer; today the built-in Explore agent covers it (§7).
+
+**Own way-of-working skills** (TBD; O9: how we work is always our own, built from principles of external sources, each
+with a credit, evals and a trigger test):
+
+| Skill | Built from (review §6.3) | Status |
+|---|---|---|
+| `intake` (step 0 of `spec`, F) | Pocock `grilling`, Superpowers brainstorming, EGM readiness check, BMAD size threshold; intake council draft in `docs/plans/backlog/counsil/` | TBD |
+| `brief` | Pocock `to-spec`, `to-tickets` | TBD; overlaps D22 (brief of at most 20 lines) |
+| `build` | Superpowers TDD, Ponytail ladder | TBD; depends on the developer comparison |
+| `review` | Anthropic per-finding validation, Pocock axes, EGM citations; plus the `Signals` block (D29) | TBD |
+| `deliver` | today `opleveren`; Superpowers verification-before-completion | TBD; step 8 shrinks (F) |
+| `debug` | Superpowers systematic debugging | TBD |
+| `retro` and `skill-sharpen` | Superpowers `writing-skills`, Anthropic `skill-creator`, Pocock `writing-for-agents`; the friction record (D28) | TBD; P7 |
+| Build skills (P13) | today `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component` | Kept; renamed in F |
+
+**Skill route** (TBD; review §6.4 as the starting draft):
+
+| Step | lite | full | ultra |
+|---|---|---|---|
+| Intake | short | yes | with challenge questions |
+| Plan | in the PR | brief (D22) | spec |
+| Build | consultant with a build skill | failing test first | tester first, then builder |
+| Review | one fresh reviewer | reviewer with the Signals block | reviewer on the strongest model and a security scan; the owner lands it |
+| Deliver and learn | `deliver`, `retro` | `deliver`, `retro` | `deliver`, `retro` |
+
+**Learning from external repos** (TBD; O9, O22, O23):
+
+- The rule: how we work is our own. Technical knowledge (stack, APIs, vendor integrations, security scanning) may come
+  from vendor-published or validated plugins. Anthropic plugins are welcome as building blocks.
+- Admission check (review §6.1): known publisher and licence; pinned; auto-update off; always-on context cost checked;
+  MCP read-only; no SessionStart injection or telemetry; no trigger overlap with our own skills.
+- Approved list v1 (review §6.2):
+  - candidates: `typescript-lsp`, `context7`, `claude-security`, Trail of Bits auditors, `pr-review-toolkit`,
+    `skill-creator`, vendor plugins per integration;
+  - trial: `hookify`, `security-guidance`;
+  - later: `plugin-dev`;
+  - measured pilots: `graphify` (D20), Ponytail.
+- How we keep learning: a periodic sweep of external repos and the plugin marketplace
+  (`claude-code-plugins-sweep.md` is the first one), each idea rated by the lowest form that holds and adopted only
+  with a measured gain. The frequency is TBD, once per release (O14).
+- Cloud sessions take plugins from the claude.ai settings, so the owner enables the approved list there too.
+
+## 11. Risks
 
 | Risk | Mitigation |
 |---|---|
