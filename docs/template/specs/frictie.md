@@ -59,7 +59,6 @@ before or after its `Refusal` lines.
   `tool` and `id`; `PostToolUse` and `PostToolUseFailure` need `id`; a line that is not valid JSON, misses a needed field
   or has another `e` is ignored. The branch filter applies only to `Refusal` lines; retries are matched within the same
   session file. A missing directory (or `opslagmap` null) gives zero everywhere. Test: `test/scripts/frictie.test.ts`
-  (new)
 - **frictie/AC-2** — A fixture event log gives the expected result for each case: refusals of two rules by two roles; a
   refusal followed by a passed retry with the same role and key (one candidate), with the refused call's own
   `PreToolUse` written after its `Refusal` line; one refused call with two reasons followed by one passed retry (two
@@ -67,10 +66,10 @@ before or after its `Refusal` lines.
   `PreToolUse` lines of that role (no candidate); a refusal with key `''` followed by a passed call with key `''` and a
   refused Edit followed by a passed `Read` of the same path (no candidate); one rule, role and key refused three times (one
   stop row) and one twice (no stop row); `Refusal` lines of another branch do not count. Test:
-  `test/scripts/frictie.test.ts` (new)
+  `test/scripts/frictie.test.ts`
 - **frictie/AC-3** — `frictieTekst(result, branch)` prints at most 15 lines, in this form (a section without rows is left
   out; each section shows at most the number of rows given and then one line `  … <n> more`, where `<n>` is the number of
-  rows not shown):
+  rows not shown). Test: `test/scripts/frictie.test.ts`
 
   ```text
   frictie <branch>: <n> gate refusals (one per reason), <c> candidates, <s> stop rows
@@ -83,17 +82,17 @@ before or after its `Refusal` lines.
   ```
 
   An empty key prints as `(no key)`. A test with many rules, candidates and stop rows proves the 15-line limit and the
-  `… <n> more` lines; without refusals the output is the single header line. Test: `test/scripts/frictie.test.ts` (new)
+  `… <n> more` lines; without refusals the output is the single header line.
 - **frictie/AC-4** — The command reads only the local metrics directory: `opslagmap(cwd, env)` (so `METING_DIR` works;
   null gives the zero header and exit 0); `--branch <name>` picks the branch, otherwise the current branch (`branch` of
   `rails/hooks/lib/meting.mjs`); `--help` prints a short explanation: the numbers are for the `## Retro` heading,
   candidates are only candidates, a stop row is a signal, and these are role-gate refusals, not the upper bound of
   `pnpm meting`. An unknown option or `--branch` without a value exits 1 with one line on stderr. A static test on the
   source finds no import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`.
-  Test: `test/scripts/frictie.test.ts` (new)
+  Test: `test/scripts/frictie.test.ts`
 - **frictie/AC-5** — `docs/operations/agent-doorloop.md` ("Metingen lezen") names the command, what it counts, that the
   output goes into the `## Retro` heading, and how its gate refusals differ from the refusals (upper bound) of
-  `pnpm meting --pr-tabel`. Test: `test/scripts/frictie.test.ts` (new)
+  `pnpm meting --pr-tabel`. Test: `test/scripts/frictie.test.ts`
 
 Out of scope: filling the `## Retro` heading (ticket 06), the `Signals` block (ticket 22), a `pnpm` script (that would
 change `package.json`), splitting rule groups, and a `tool` or `tool_use_id` field on the `Refusal` line (that changes a

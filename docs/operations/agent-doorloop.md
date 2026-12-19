@@ -60,6 +60,13 @@ file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.m
 error records `internal-error`. It writes nothing for ask, allow or context, nor without a storage directory, and a failed
 write changes no verdict. `pnpm meting` skips these lines: they count nowhere in the overview.
 
+`node scripts/kit/frictie.mjs [--branch <naam>]` reads those `Refusal` lines of one branch (default: the current branch)
+and prints at most 15 lines: refusals per rule and role (one per reason), candidates (a retry of the same role and key that
+went through within the next three tool calls; a Bash key is only a prefix, so it stays a candidate) and stop rows (the
+same rule, role and key three times or more, a signal for the stop rule of `opleveren`). The output goes into the `## Retro`
+heading of the PR. These are gate refusals of the role gate; the refusals in `pnpm meting --pr-tabel` are an upper bound
+over all refusals of a session and count differently, so do not compare the two numbers (spec `frictie`).
+
 `prompts` counts received `PermissionRequest` events (permission requests; that is what the text output calls them), not tasks or
 messages from the owner.
 `UserPromptSubmit` counts for `eigenaarberichten`, where the first message of the session is the task and does not count.
