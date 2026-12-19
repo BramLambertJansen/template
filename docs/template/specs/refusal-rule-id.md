@@ -38,41 +38,57 @@ n/a — no routes.
 ## Acceptance criteria
 
 - **refusal-rule-id/AC-1** — `rails/hooks/lib/refusal-rules.mjs` holds the closed list of rule ids: each id matches
-  `^[a-z][a-z0-9-]{1,47}$`, is unique and has a one-line English description. There is one id per rule group (a function
-  or block of the role gate that refuses, for example committed migration, generated file, existing test, git command, gh
-  command, hidden command word), plus `internal-error`. The list is the only place an id is defined; a JSDoc type derived
-  from it makes an unknown id a `pnpm typecheck` error. Test: `test/hooks/refusal-rule-id.test.ts` (new)
-- **refusal-rule-id/AC-2** — Given any decision of `decide()` with deny reasons, then the decision carries for each deny
-  reason exactly one rule id from the list, and the deny reasons themselves (text and order) are what they were. The test
-  runs the attack corpus, the path corpus and at least one case per rule id, and fails on a deny reason without an id, with
-  more than one id, or with an id outside the list. Every id on the list except `internal-error` is produced by at least
-  one case. Test: `test/hooks/refusal-rule-id.test.ts` (new)
-- **refusal-rule-id/AC-3** — No role-gate code adds a deny reason without an id: the role-gate modules
-  (`rails/hooks/lib/rolhek.mjs` and every module that fills a deny list for it) add deny reasons only through the one
-  helper that takes an id. The test reads those modules and fails on any other write to a deny list. Test:
+  `^[a-z][a-z0-9-]{1,47}$`, is unique and has a one-line English description. There is one id per rule group: a direct
+  refusal site in `decide()` and its helpers is one group, and a producer function that returns a list of reasons
+  (`gitForbidden`, `ghForbidden`, `rawForbidden`, `indirectForbidden`, …) is one group, with its return type staying
+  `string[]`; plus `internal-error`. The list is the only place an id is defined; the id parameter of the helpers in AC-3
+  has the union type derived from it, so `pnpm typecheck` refuses an unknown id. Test: `test/hooks/refusal-rule-id.test.ts`
+  (new)
+- **refusal-rule-id/AC-2** — The id is carried beside the decision, not in it: `Decision` and the `ZelfBesluit` of
+  `rails/hooks/lib/zelfladend.mjs` keep exactly the fields they have now, and `ruleIdsOf(decision)` in
+  `refusal-rules.mjs` returns one id per deny reason, in the order of `decision.deny` (a side table keyed by the decision
+  object). Given any decision of `decide()` with deny reasons, `ruleIdsOf` gives exactly one listed id per reason. A merge
+  that drops a duplicate text keeps the id of the first occurrence; text appended to a reason (the route of
+  `overnameRoute`) keeps its id. The test runs the attack corpus (`test/hooks/rolhek-aanvalscorpus.ts`), the path corpus
+  (`test/hooks/rolhek-padcorpus.ts`) and at least one case per rule id, and fails on a reason without an id, a length
+  mismatch, or an id outside the list; every id except `internal-error` is produced by at least one case. That the deny
+  texts and their order did not change is proven by the existing role-gate tests, which stay unchanged and green. Test:
+  `test/hooks/refusal-rule-id.test.ts` (new)
+- **refusal-rule-id/AC-3** — Outside `refusal-rules.mjs`, the role-gate modules (`rails/hooks/lib/rolhek.mjs`,
+  `rails/hooks/lib/zelfladend.mjs` and any other module that fills a deny list for the role gate) change a deny list only
+  through three helpers: `refuse(decision, id, ...reasons)` adds reasons with an id, `mergeRefusals(from, to)` moves
+  reasons with their ids and drops duplicate texts in the current order (for `perMap` and the tree walk), and
+  `amendLast(decision, text)` appends text to the last reason (for `overnameRoute`). The test reads those modules and
+  fails on `.deny.push`, `.deny.unshift`, `.deny.splice`, `.deny[…] =`, `.deny =` and a computed-key `[…].push` on a
+  decision object; a self-test with a small fixture per form shows the detector catches each. Test:
   `test/hooks/refusal-rule-id.test.ts` (new)
 - **refusal-rule-id/AC-4** — Given a deny verdict, when the role gate runs as a process, then it appends to the metrics
   file of the session (`bestand(payload, env)` of `rails/hooks/lib/meting.mjs`) one JSON line per deny reason with exactly
-  the fields `t`, `e` (`"Refusal"`), `s`, `b`, `a`, `k` (the same key as the metrics hook) and `r` (the rule id); never the
-  reason text, the command or file content. An ask, allow or context-only verdict writes nothing; without a storage
-  directory nothing is written. Test: `test/hooks/refusal-rule-id.test.ts` (new)
-- **refusal-rule-id/AC-5** — A record that cannot be written (directory not writable, path is a file) changes nothing:
-  exit code, stdout and stderr are the same as with a writable directory, for deny, ask, allow and context-only. Test:
+  the fields `t`, `e` (`"Refusal"`), `s`, `b`, `a`, `k` (the same key as `sleutel` of the metrics hook) and `r` (the rule
+  id); never the reason text, command arguments beyond the key, or file content. An ask, allow or context-only verdict
+  writes nothing; without a storage directory nothing is written. Tests set `METING_DIR` to a temporary directory. Test:
   `test/hooks/refusal-rule-id.test.ts` (new)
-- **refusal-rule-id/AC-6** — When the role gate fails internally after reading a valid payload, it still exits 2 with the
-  same message on stderr and records one line with `r` = `internal-error`. Test: `test/hooks/refusal-rule-id.test.ts`
-  (new)
-- **refusal-rule-id/AC-7** — A `Refusal` line changes no number of `pnpm meting` (prompts, refusals, turns, owner messages,
-  pushes, lead time, per key, per mode, per role, subagents): the overview of a metrics directory with and without such
-  lines is equal, also with `--json`. Test: `test/hooks/refusal-rule-id.test.ts` (new)
-- **refusal-rule-id/AC-8** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md` (the role
-  gate records a refusal with a rule id and never stores content; a failed record changes no verdict) and the help text of
-  `scripts/kit/meting.mjs` where it lists the metrics records. The rulebook does not grow by more than one sentence. Test:
+- **refusal-rule-id/AC-5** — The recorder never throws (its own try/catch). A record that cannot be written (directory
+  not writable, path is a file) changes nothing: exit code, stdout and stderr are the same as with a writable directory,
+  for deny, ask, allow, context-only and an internal error. Test: `test/hooks/refusal-rule-id.test.ts` (new)
+- **refusal-rule-id/AC-6** — When the role gate fails internally after reading a valid payload (trigger: a temporary git
+  repo without a readable `.claude/gates.json`, so `rolhekContext` throws), it still exits 2 with the same
+  `rolhek: internal error, so refused: …` message and records one line with `r` = `internal-error` in `METING_DIR`.
+  Test: `test/hooks/refusal-rule-id.test.ts` (new)
+- **refusal-rule-id/AC-7** — `parse` in `scripts/kit/meting.mjs` skips a `Refusal` line as it skips `Schaduw`, and the help
+  text says so. A `Refusal` line changes no number of `pnpm meting` (prompts, refusals, turns, owner messages, pushes, lead
+  time and CI window, per branch, per key, per mode, per role, subagents): the overview of a metrics directory with and
+  without such lines is equal, also with `--json`. Test: `test/hooks/refusal-rule-id.test.ts` (new)
+- **refusal-rule-id/AC-8** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md:278` (the
+  role gate records a refusal with a rule id and never stores content; a failed record changes no verdict), the metrics
+  section of `docs/operations/agent-doorloop.md` ("Metingen lezen": the `Refusal` record and its writer) and the help text
+  of `scripts/kit/meting.mjs`. The test checks that each of the three names `Refusal` or the rule id. Test:
   `test/hooks/refusal-rule-id.test.ts` (new)
 
-Out of scope: `scripts/kit/frictie.mjs` (ticket 04), counting or printing refusals per rule, any change to a refusal
-message or verdict, and `.kit/floor.json`, `scripts/kit/floor*.mjs` and `docs/how-it-works.md` (ticket 08 runs in
-parallel). Existing tests are not renamed, moved, changed or deleted.
+Out of scope: `scripts/kit/frictie.mjs` (ticket 04), counting or printing refusals per rule, a `tool_use_id` on the line
+(add it in ticket 04 if a join with `PreToolUse` needs it), any change to a refusal message or verdict, and
+`.kit/floor.json`, `scripts/kit/floor*.mjs` and `docs/how-it-works.md` (ticket 08 runs in parallel). Existing tests are
+not renamed, moved, changed or deleted. Review note: the rulebook grows by at most one sentence.
 
 ## Reuse and UX
 
