@@ -230,7 +230,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   is empty if `.reviewpakket/` is ignored). Test: `test/scripts/reviewpakket.test.ts`
 - **agents-leveren/AC-15** — Given the same repo, with in the diff a changed `docs/template/specs/a.md` (example), a changed
   `src/a.ts` (example) and a changed `pnpm-lock.yaml`, when the package is made, then the headings are in this order:
-  `# Review package feat/x @ <sha7>`, the line `Base: <sha7 van de merge-base>`, `## Spec`, `## Log`, `## Stat` and `## Diff`.
+  `# Review package feat/x @ <sha7>`, the line `Base: <sha7 van de merge-base>`, `## Spec`, `## Signals` (spec `signals`), `## Log`, `## Stat` and `## Diff`.
   Under `## Spec` is `docs/template/specs/a.md`, without a spec in the diff the line `no spec in the diff`, with `--spec <pad>`
   that path. `## Log` equals `git log --oneline <basis>..HEAD` and `## Stat` equals `git diff --stat <basis>..HEAD`. `## Diff`
   contains the diff of `src/a.ts` (example) and not that of `pnpm-lock.yaml`, but does contain the line
