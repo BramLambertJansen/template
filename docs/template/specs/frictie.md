@@ -42,7 +42,8 @@ before or after its `Refusal` lines.
 - A **refusal** is a `Refusal` line (spec `refusal-rule-id`) with `r`, `a`, `k` and `b` as strings, counted when `b` is
   the branch. One refused call with several deny reasons gives one refusal per reason; the header says so.
 - A **candidate** is a refusal with a non-empty key other than `buiten-repo` for which one of the next three `PreToolUse`
-  lines of the same role `a` has the same key `k`, a tool other than `Read`, `Grep` or `Glob` (reading cannot redo a
+  lines of the same role `a` (skipping the first following one with the same key and no Post line: the refused call
+  itself) has the same key `k`, a tool other than `Read`, `Grep` or `Glob` (reading cannot redo a
   refused action), and a `PostToolUse` or `PostToolUseFailure` line with its `id` (the retry went through). One passed
   retry closes every earlier refusal of the same session, role and key that it qualifies for, and each refusal counts at
   most once. The refused call itself never counts: it has no `PostToolUse`. Known limit: a Bash key is only a prefix
@@ -97,7 +98,6 @@ before or after its `Refusal` lines.
 Out of scope: filling the `## Retro` heading (ticket 06), the `Signals` block (ticket 22), a `pnpm` script (that would
 change `package.json`), splitting rule groups, and a `tool` or `tool_use_id` field on the `Refusal` line (that changes a
 gate path; the window, the excluded keys and the excluded read tools keep false candidates low without it).
-
 
 ## Reuse and UX
 
