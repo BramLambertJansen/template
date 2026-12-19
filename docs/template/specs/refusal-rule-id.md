@@ -60,7 +60,7 @@ n/a — no routes.
   `amendLast(decision, text)` appends text to the last reason (for `overnameRoute`). Each merge site keeps its dedup rule
   of today: `perMap` drops duplicates only within `from` (as `new Set(besluit.deny)` at `rolhek.mjs:1085`), the tree walk
   also skips texts already in `to` (`againstTarget: true`, as at `rolhek.mjs:1413`). The `[key]` loop of the tree walk
-  becomes explicit calls for deny, ask and context. The test reads those modules and fails on `.deny.push`,
+  becomes one `mergeRefusals` call that moves deny (with ids), ask and context in that order with the same dedup rule. The test reads those modules and fails on `.deny.push`,
   `.deny.unshift`, `.deny.splice`, `.deny[…] =`, `.deny =` and any computed-key `[…].push`; a self-test with a small
   fixture per form shows the detector catches each. Test:
   `test/hooks/refusal-rule-id.test.ts`

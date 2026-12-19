@@ -199,7 +199,7 @@ const GEVALLEN: readonly Geval[] = [
   { groep: 'built status', payload: write('docs/specs/z.md', 'status: gebouwd\n') },
   { groep: 'stale branch start', payload: bash('git switch -c x origin/main') },
   { groep: 'expanded argument, subagent', payload: bash('curl $URL', 'developer') },
-  { groep: 'gh glob', payload: bash('gh*') },
+  { groep: 'gh glob, bare word', payload: bash('gh*') },
   { groep: 'git env', payload: bash('export GIT_DIR=x') },
   { groep: 'indirect command', payload: bash('echo a | xargs git status') },
 ];
@@ -306,6 +306,8 @@ describe('refusal-rule-id/AC-2 the id is carried beside the decision', () => {
       if (ids.length !== decision.deny.length)
         fouten.push(`${label}: ${String(ids.length)} ids for ${String(decision.deny.length)} reasons`);
       else if (ids.some((id) => !lijst.has(id))) fouten.push(`${label}: id outside the list: ${ids.join(',')}`);
+      // decide() never crashes here, so internal-error can only be a padded missing id.
+      else if (ids.includes('internal-error')) fouten.push(`${label}: internal-error from decide(): ${ids.join(',')}`);
     }
     expect(fouten.slice(0, 20)).toStrictEqual([]);
   });
@@ -399,7 +401,12 @@ describe('refusal-rule-id/AC-2 the id is carried beside the decision', () => {
     const to: Decision = { deny: [], ask: ['q0'], context: [] };
     mergeRefusals(from, to, { againstTarget: true });
     expect(to.deny).toStrictEqual([]);
-    expect(to.ask.includes('q0')).toBe(true);
+    expect(to.ask).toStrictEqual(['q0', 'q']);
+    expect(to.context).toStrictEqual(['c']);
+    const to2: Decision = { deny: [], ask: ['q'], context: [] };
+    mergeRefusals(from, to2, { againstTarget: false });
+    expect(to2.ask).toStrictEqual(['q', 'q']);
+    expect(to2.context).toStrictEqual(['c']);
   });
 
   test('refusal-rule-id/AC-2 amendLast appends text to the last reason and keeps its id (the overnameRoute)', async () => {
@@ -572,8 +579,12 @@ describe('refusal-rule-id/AC-4 the role gate records one Refusal line per deny r
     expect(result.status).toBe(2);
     // Two deny reasons here (push to main, push by a subagent): one line per reason (OV-3), each with the role.
     const rollen = refusals(dir).map((l) => l['a']);
-    expect(rollen.length).toBeGreaterThan(0);
-    expect(new Set(rollen)).toStrictEqual(new Set(['developer']));
+    expect(rollen).toStrictEqual(
+      result.stderr
+        .trim()
+        .split('\n')
+        .map(() => 'developer'),
+    );
   });
 
   test('refusal-rule-id/AC-4 one line per deny reason, ids in the order of the reasons', async () => {
@@ -755,7 +766,7 @@ function winkelMet(metRefusal: boolean): string {
   ];
   const extra = metRefusal
     ? [
-        { ...base, e: 'Refusal', k: 'git push', r: 'git-forbidden' },
+        { ...base, e: 'Refusal', k: 'git push', r: 'git-command' },
         { ...base, a: 'developer', e: 'Refusal', k: 'src/a.ts', r: 'internal-error' },
         { ...base, a: 'developer', e: 'Refusal', k: 'src/a.ts', r: 'internal-error' },
       ]
