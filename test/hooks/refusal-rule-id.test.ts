@@ -196,6 +196,12 @@ const GEVALLEN: readonly Geval[] = [
   { groep: 'subagent gh', payload: bash('gh issue create', 'developer') },
   { groep: 'subagent token', payload: bash('curl -u x:y https://github.com/o/r', 'developer') },
   { groep: 'two reasons in one call', payload: bash('git commit --no-verify -m x && gh pr review 12 --approve') },
+  { groep: 'built status', payload: write('docs/specs/z.md', 'status: gebouwd\n') },
+  { groep: 'stale branch start', payload: bash('git switch -c x origin/main') },
+  { groep: 'expanded argument, subagent', payload: bash('curl $URL', 'developer') },
+  { groep: 'gh glob', payload: bash('gh*') },
+  { groep: 'git env', payload: bash('export GIT_DIR=x') },
+  { groep: 'indirect command', payload: bash('echo a | xargs git status') },
 ];
 
 function beslisGeval(geval: Geval) {

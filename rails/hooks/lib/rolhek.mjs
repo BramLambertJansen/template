@@ -14,6 +14,7 @@ import { automaticRunner } from './runner-authority.mjs';
 import { isCoreUiSource, testChangeRisk } from './functional-ui.mjs';
 import { staleBranchStart } from './verse-main.mjs';
 import { zelfladend } from './zelfladend.mjs';
+import { amendLast, mergeRefusals, refuse } from './refusal-rules.mjs';
 import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, templateVan } from './padtabel.mjs';
 
 /**
@@ -125,14 +126,14 @@ export function decide(payload, ctx) {
     : { ...ctx, authority: null, onbekendeRol: !SUBAGENT_ROLES.has(namedRole) };
   if (tool.startsWith('mcp__')) {
     // Spec cloud-netwerkvorm (Ontwerp punt 3): an MCP file write tool skips lefthook, also when it is in mcpLezen.
-    if (MCP_SCHRIJVEN.test(tool)) gate(decision, role, MCP_SCHRIJVEN_REDEN);
+    if (MCP_SCHRIJVEN.test(tool)) gate(decision, { role, id: 'mcp-not-read-only' }, MCP_SCHRIJVEN_REDEN);
     decideMcp({ tool, role }, context, decision);
   } else if (tool === 'Bash') {
     const command = field(input, 'command');
     decideBash({ command, role, feiten: leesFeiten(command, context) }, context, decision);
     // Before the automatic runner allow and decidePrMerge: a deny of the network form wins (spec cloud-netwerkvorm, punt 2).
     decideNetwerkvorm(command, ctx, decision);
-    if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) decision.deny.push('The agent never bypasses the host check of the runner; for changed rail work use the CI runner');
+    if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) refuse(decision, 'runner-bypass', 'The agent never bypasses the host check of the runner; for changed rail work use the CI runner');
     if (ctx.cwd === ctx.root && automaticRunner(command) && decision.ask.length + decision.deny.length === 0 && runnerIsTrusted(ctx))
       decision.allow = true;
     decidePrMerge({ command, role }, ctx, decision);
@@ -160,7 +161,7 @@ function overnameRoute({ command, role }, decision) {
   const laatste = decision.deny.length - 1;
   if (role !== 'developer' || laatste < 0) return;
   const raakt = netwerkSegmenten(command).map(netwerkKern).some(({ programma, sub }) => programma === 'git' && OVERNAME_SUBS.has(sub));
-  if (raakt) decision.deny[laatste] = `${decision.deny[laatste] ?? ''}; ${OVERNAME_ROUTE}`;
+  if (raakt) amendLast(decision, OVERNAME_ROUTE);
 }
 
 /**
@@ -329,13 +330,13 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   const exact = script.exact.test(tekst);
   if (!exact && !startKitScript(command, script)) return;
   const route = alsBestandsnaam(command, script) ? `. ${KIT_ROUTE}` : '';
-  if (role !== 'hoofdsessie') decision.deny.push(`${script.subagent}${route}`);
-  else if (!exact) decision.deny.push(`${script.vorm}${route}`);
+  if (role !== 'hoofdsessie') refuse(decision, 'kit-script', `${script.subagent}${route}`);
+  else if (!exact) refuse(decision, 'kit-script', `${script.vorm}${route}`);
   else if (decision.deny.length + decision.ask.length > 0) return;
   else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) decision.allow = true;
   else {
     const achter = ctx.cwd === ctx.root && ankerLooptAchter(ctx, script.vertrouwd);
-    decision.deny.push(achter ? `${script.basis}. ${ANKER_ACHTER}` : script.basis);
+    refuse(decision, 'kit-script', achter ? `${script.basis}. ${ANKER_ACHTER}` : script.basis);
   }
 }
 
@@ -422,12 +423,12 @@ function objectField(value, key) {
 /**
  * A gate the owner may let through: `ask` for the main session, `deny` for a subagent.
  * @param {Decision} decision
- * @param {string} role
+ * @param {{ role: string, id: import('./refusal-rules.mjs').RuleId }} who `id`: the rule id of the deny branch
  * @param {string} reason
  */
-function gate(decision, role, reason) {
+function gate(decision, { role, id }, reason) {
   if (role === 'hoofdsessie') decision.ask.push(reason);
-  else decision.deny.push(reason);
+  else refuse(decision, id, reason);
 }
 
 /**
@@ -439,7 +440,7 @@ function gate(decision, role, reason) {
  */
 function decideMcp({ tool, role }, ctx, decision) {
   if (ctx.config.mcpLezen.includes(tool)) return;
-  gate(decision, role, `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`);
+  gate(decision, { role, id: 'mcp-not-read-only' }, `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`);
 }
 
 // ---------- files ----------
@@ -452,7 +453,7 @@ function decideMcp({ tool, role }, ctx, decision) {
 function decideEdit({ tool, input, role }, ctx, decision) {
   const file = field(input, 'file_path') || field(input, 'notebook_path');
   if (inGitMap(file)) {
-    decision.deny.push(gitMapMelding(file));
+    refuse(decision, 'git-dir-write', gitMapMelding(file));
     return;
   }
   ctx = scopedContext(ctx, file);
@@ -510,13 +511,13 @@ function decideFile({ rel, change, role }, ctx, decision) {
   const { config } = ctx;
   const matches = (/** @type {readonly string[]} */ globs) => globs.some((glob) => globMatch(glob, rel));
   if (matches(config.gegenereerd)) {
-    decision.deny.push(`${rel} is generated: run the script that makes it (pnpm db:generate, the router plugin)`);
+    refuse(decision, 'generated-file', `${rel} is generated: run the script that makes it (pnpm db:generate, the router plugin)`);
     return;
   }
   const committed = matches(config.migraties) ? ctx.committed(rel) : false;
   if (committed !== false) {
     const hint = committed === 'zonder-origin' ? ' (origin/main and the anchor unreadable, so every existing migration counts as committed: run git fetch origin)' : '';
-    decision.deny.push(`${rel} is a committed migration: never change it, make a new one (AGENTS.md)${hint}`);
+    refuse(decision, 'committed-migration', `${rel} is a committed migration: never change it, make a new one (AGENTS.md)${hint}`);
     return;
   }
   // A4 and the transition compare with main (the trusted base); only without authority is the worktree the fallback.
@@ -533,20 +534,20 @@ function decideFile({ rel, change, role }, ctx, decision) {
     (isHerschrijving(rel, basis, change.after) || adrMetEigenaarstatusWeg(rel, basis, change));
   const archiefWeg = isArchief(rel) && change.kind === 'delete';
   if (!a4Toegestaan && (['a4', 'herzien'].includes(overgang?.uitslag ?? '') || archiefWeg || adrMetEigenaarstatusWeg(rel, basis, change))) {
-    decision.deny.push(`${rel}: ${A4_MELDING}`);
+    refuse(decision, 'adr-revision', `${rel}: ${A4_MELDING}`);
     return;
   }
   // ADR 0104: built follows from the AC coverage on main; a "gebouwd" line that is not literally in the base is refused
   // by the role gate for every role, before every decision and before "status uit main" (gebouwd-zonder-nummer/AC-20).
   if (nieuweGebouwdRegel(rel, change, basis)) {
-    decision.deny.push(`${rel}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`);
+    refuse(decision, 'built-status', `${rel}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`);
     return;
   }
   // ADR 0046 point 6: the architect and the main session write the owner status in the proposal; the owner's merge decides.
   const eigenaarstatus = beslisrol && (a4Toegestaan || ['besluit', 'vrij'].includes(overgang?.uitslag ?? ''));
   if (!eigenaarstatus && statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decision)) return;
   if (role === 'developer' && developerSpec(rel, change, basis)) {
-    decision.deny.push(`${rel}: the developer writes no spec; the architect does that (R-WORK-07, ADR 0068 point 4)`);
+    refuse(decision, 'developer-spec', `${rel}: the developer writes no spec; the architect does that (R-WORK-07, ADR 0068 point 4)`);
     return;
   }
   // Lesson #887: existing is what is on the tip of origin/main or the anchor; a new test file on the branch is not.
@@ -605,16 +606,16 @@ function statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decisi
   const nextDocument = documentInfo(rel, change.after ?? '');
   const geweigerd = overgang?.uitslag === 'geweigerd' ? geweigerdeSpecOvergang(rel, basis, nextDocument) : null;
   if (geweigerd !== null) {
-    decision.deny.push(geweigerd);
+    refuse(decision, 'spec-status', geweigerd);
     return true;
   }
   if (ctx.authority != null && nextDocument !== null && !['voorstel', 'voorgesteld'].includes(nextDocument.status) &&
     !canRecordStatus({ file: rel, text: change.after ?? '' }, ctx.authority)) {
-    decision.deny.push(`${rel}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`);
+    refuse(decision, 'spec-status', `${rel}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`);
     return true;
   }
   if (!['hoofdsessie', 'architect'].includes(role) && approvesSpec(rel, change, ctx)) {
-    decision.deny.push(`${rel}: only the architect and the main session write status approved (ADR 0046 point 6)`);
+    refuse(decision, 'spec-status', `${rel}: only the architect and the main session write status approved (ADR 0046 point 6)`);
     return true;
   }
   return false;
@@ -643,7 +644,7 @@ function recordedStatus({ rel, change, role }, ctx, decision) {
   const next = documentInfo(rel, change.after);
   if (old === null || next === null || before === change.after || old.digest !== next.digest) return false;
   if (!['hoofdsessie', 'developer', 'architect'].includes(role) || !canRecordStatus({ file: rel, text: change.after }, ctx.authority)) {
-    decision.deny.push(`${rel}: this status transition has no valid decision from the trusted base`);
+    refuse(decision, 'spec-status', `${rel}: this status transition has no valid decision from the trusted base`);
   } else decision.context.push(`Status from main: ${rel}: the same status and content as on main`);
   return true;
 }
@@ -705,17 +706,17 @@ function existingTest({ rel, change, role }, ctx, decision) {
   const helper = !TEST_FILES.some((glob) => globMatch(glob, rel));
   // Before the classification as test file: a fixture named `*.test.*` also stays locked (WS-02 follow-up).
   if (LOCKED_HELPERS.some((glob) => globMatch(glob, rel))) {
-    gate(decision, role, `${rel} is a fixture or setup: change or delete it only with approval of the owner (WS-02)`);
+    gate(decision, { role, id: 'existing-test' }, `${rel} is a fixture or setup: change or delete it only with approval of the owner (WS-02)`);
   } else if (change.kind === 'delete') {
-    gate(decision, role, testakkoord(`${rel} is an existing test: delete it only with approval of the owner (AGENTS.md)${fetch}`, role));
+    gate(decision, { role, id: 'existing-test' }, testakkoord(`${rel} is an existing test: delete it only with approval of the owner (AGENTS.md)${fetch}`, role));
   } else if (risk === 'skip') {
-    gate(decision, role, testakkoord(`${rel}: skip a test only with approval of the owner (AGENTS.md)`, role));
+    gate(decision, { role, id: 'existing-test' }, testakkoord(`${rel}: skip a test only with approval of the owner (AGENTS.md)`, role));
   } else if (risk === 'removed') {
-    gate(decision, role, testakkoord(`${rel}: remove test cases only with approval of the owner (AGENTS.md)`, role));
+    gate(decision, { role, id: 'existing-test' }, testakkoord(`${rel}: remove test cases only with approval of the owner (AGENTS.md)`, role));
   } else if (helper) {
     decision.context.push(`${rel}: helper file changed: name it with the reason in the PR (AGENTS.md, framework §8).`);
   } else if (role === 'developer') {
-    decision.deny.push(`${rel} is an existing test: the developer does not change it; the main session does that when a spec or task changes the behaviour, the tester after approval of the owner when it seems wrong (R-TEST-02, ADR 0068 point 4)${fetch}`);
+    refuse(decision, 'existing-test', `${rel} is an existing test: the developer does not change it; the main session does that when a spec or task changes the behaviour, the tester after approval of the owner when it seems wrong (R-TEST-02, ADR 0068 point 4)${fetch}`);
   } else {
     decision.context.push(`${rel} is an existing test: name the change with the reason in the PR (AGENTS.md, framework §8)${fetch}.`);
   }
@@ -731,13 +732,13 @@ function decideByRole({ rel, change, role }, ctx, decision) {
   const allowed = config.schrijfrecht[role];
   if (role !== 'hoofdsessie' && role !== 'developer') {
     if (!(allowed ?? []).some((glob) => globMatch(glob, rel)))
-      decision.deny.push(`role ${role} may not write ${rel} (schrijfrecht in .claude/gates.json)`);
+      refuse(decision, 'role-write-right', `role ${role} may not write ${rel} (schrijfrecht in .claude/gates.json)`);
     return;
   }
   const keys = config.jsonGates[rel];
   if (keys !== undefined) {
     if (jsonKeysChanged(keys, ctx.read(rel), change.after))
-      gate(decision, role, `${rel}: ${keys.join(', ')} is a gate; changing it needs approval of the owner`);
+      gate(decision, { role, id: 'gate-path' }, `${rel}: ${keys.join(', ')} is a gate; changing it needs approval of the owner`);
     return;
   }
   // Tests (adding is free) and specs (the agent writes them; the check guards goedgekeurd) are no gate for writing.
@@ -754,7 +755,7 @@ function decideByRole({ rel, change, role }, ctx, decision) {
     decision.context.push(`${rel} is a gate path (framework §10, maintenance mode ADR 0045): name it in the PR (owner review)`);
   else if (melding)
     decision.context.push(`${rel} is a gate path (framework §10): name it in the PR (owner review, ADR 0046 point 28)`);
-  else gate(decision, role, `${rel} is a gate path (framework §10): changing it needs approval of the owner`);
+  else gate(decision, { role, id: 'gate-path' }, `${rel} is a gate path (framework §10): changing it needs approval of the owner`);
 }
 
 /**
@@ -816,9 +817,9 @@ function gitMapMelding(file) {
  * @param {Decision} decision
  */
 function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(command), onzeker = false }, ctx, decision) {
-  decision.deny.push(...rawForbidden(command, { role, onzeker, plek: { cwd: ctx.cwd, root: ctx.root, feiten } }));
-  decision.deny.push(...staleBranchStart(command));
-  decision.deny.push(...reviewerOperatoren(command, role));
+  refuse(decision, 'raw-command', ...rawForbidden(command, { role, onzeker, plek: { cwd: ctx.cwd, root: ctx.root, feiten } }));
+  refuse(decision, 'stale-branch-start', ...staleBranchStart(command));
+  refuse(decision, 'reviewer-operators', ...reviewerOperatoren(command, role));
   // The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
   for (const inner of substitutions(command)) decideBash({ command: inner, role, feiten, tmpdirVrij, onzeker: true }, ctx, decision);
   const setsGhEnv = zetGhOmgeving(parseCommands(command));
@@ -838,7 +839,7 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
     for (const target of targets.writes) bashTarget({ file: target, kind: 'write', role }, ctx, decision);
     for (const target of targets.deletes) bashTarget({ file: target, kind: 'delete', role }, ctx, decision);
     const eigenDoelen = targets.indexOnly === true ? parsed.redirects : targets.writes;
-    decision.deny.push(...archiefViaBash(argv, { writes: eigenDoelen, redirects: parsed.redirects.length }, ctx));
+    refuse(decision, 'archive-immutable', ...archiefViaBash(argv, { writes: eigenDoelen, redirects: parsed.redirects.length }, ctx));
     for (const target of targets.trees ?? []) treeTarget({ file: target, kind: 'write', role }, ctx, decision);
     for (const target of targets.deletes) treeTarget({ file: target, kind: 'delete', role }, ctx, decision);
   }
@@ -870,18 +871,18 @@ function vangnetten({ parsed, argv, variabel }, role, decision) {
   // same segment.
   const expandedArg = argv.slice(1).some((word) => variabel.includes(word));
   if (expandedArg && GH_SUBCOMMAND.test(parsed.words.join(' ')))
-    decision.deny.push('a variable word next to a gh subcommand (pr, api, run …) is forbidden, for every role');
+    refuse(decision, 'gh-variable-word', 'a variable word next to a gh subcommand (pr, api, run …) is forbidden, for every role');
   // Allowlist: with an expanded argument only a program that itself starts no command or network call is allowed.
   if (expandedArg && !EXPANSION_SAFE.has(programName(argv[0] ?? ''))) {
     const melding = `\`${argv[0] ?? ''}\` with an expanded argument ($, backtick): the role gate does not see what runs`;
     if (role === 'hoofdsessie') decision.ask.push(melding);
-    else decision.deny.push(`subagent: ${melding}`);
+    else refuse(decision, 'expanded-argument', `subagent: ${melding}`);
   }
-  if (ghGlob !== undefined) decision.deny.push(`\`${ghGlob}\` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. ${GLOB_ROUTE}`);
+  if (ghGlob !== undefined) refuse(decision, 'gh-glob', `\`${ghGlob}\` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. ${GLOB_ROUTE}`);
   if (hidden !== null)
-    decision.deny.push(`a command word that is not literal (\`${hidden}\`) is forbidden, for every role`);
+    refuse(decision, 'hidden-command', `a command word that is not literal (\`${hidden}\`) is forbidden, for every role`);
   if (envSplitsString(parsed.words))
-    decision.deny.push('env -S/--split-string turns text into a new command that the role gate does not see; forbidden, for every role');
+    refuse(decision, 'hidden-command', 'env -S/--split-string turns text into a new command that the role gate does not see; forbidden, for every role');
 }
 
 /**
@@ -1082,9 +1083,7 @@ function perMap(mappen, toets, decision) {
   /** @type {Decision} */
   const besluit = { deny: [], ask: [], context: [] };
   for (const cwd of mappen) toets(cwd, besluit);
-  decision.deny.push(...new Set(besluit.deny));
-  decision.ask.push(...new Set(besluit.ask));
-  decision.context.push(...new Set(besluit.context));
+  mergeRefusals(besluit, decision, { againstTarget: false });
 }
 
 // Options of env that take the next word as value (`-u NAAM`, `-C MAP`, `--unset NAAM`, `--chdir MAP`, `--argv0 X`).
@@ -1338,7 +1337,7 @@ function gitZeker(args, plek) {
  */
 function bashTarget({ file, kind, role }, ctx, decision) {
   if (inGitMap(file)) {
-    decision.deny.push(gitMapMelding(file));
+    refuse(decision, 'git-dir-write', gitMapMelding(file));
     return;
   }
   ctx = scopedContext(ctx, file);
@@ -1400,7 +1399,7 @@ function treeTarget({ file, kind, role }, ctx, decision) {
   /** @type {Decision} */
   const found = { deny: [], ask: [], context: [] };
   for (const rel of ctx.files(resolved)) {
-    if (isArchief(rel)) found.deny.push(`${rel}: ${ARCHIEF_MELDING}`);
+    if (isArchief(rel)) refuse(found, 'archive-immutable', `${rel}: ${ARCHIEF_MELDING}`);
     if (found.deny.length > 0) break;
     if (!globs.some((glob) => globMatch(glob, rel)) && documentKind(rel) === null) continue;
     // After a question only what always refuses still counts (generated, committed migration): reading every file costs too much time.
@@ -1409,9 +1408,7 @@ function treeTarget({ file, kind, role }, ctx, decision) {
   }
   const meer = found.context.length - MAX_TREE_MELDINGEN;
   if (meer > 0) found.context = [...found.context.slice(0, MAX_TREE_MELDINGEN), `… and ${String(meer)} more messages under ${file}`];
-  for (const key of /** @type {const} */ (['deny', 'ask', 'context'])) {
-    for (const message of found[key]) if (!decision[key].includes(message)) decision[key].push(message);
-  }
+  mergeRefusals(found, decision, { againstTarget: true });
 }
 
 const MAX_TREE_MELDINGEN = 5;
@@ -1882,11 +1879,11 @@ function werkmapInRepo(cwd, root) {
  * @param {Decision} decision
  */
 function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten }, decision) {
-  if (pathWrappers.length > 0) decision.deny.push(`reviewer: a path wrapper (\`${pathWrappers[0] ?? ''}\`) is forbidden; framework §8`);
+  if (pathWrappers.length > 0) refuse(decision, 'reviewer-read-list', `reviewer: a path wrapper (\`${pathWrappers[0] ?? ''}\`) is forbidden; framework §8`);
   if (assignments.length > 0)
-    decision.deny.push(`reviewer: no variable before the command (\`${(assignments[0] ?? '').split('=')[0] ?? ''}\`); framework §8`);
+    refuse(decision, 'reviewer-read-list', `reviewer: no variable before the command (\`${(assignments[0] ?? '').split('=')[0] ?? ''}\`); framework §8`);
   const refusal = reviewerRefusal(argv, { parsed, cwd, root, feiten });
-  if (refusal !== null) decision.deny.push(refusal);
+  if (refusal !== null) refuse(decision, 'reviewer-read-list', refusal);
 }
 
 /**
@@ -1932,32 +1929,32 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
   const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?=/.test(word));
-  if (lefthook !== undefined) decision.deny.push(`${lefthook}: skipping git hooks is forbidden (AGENTS.md)`);
+  if (lefthook !== undefined) refuse(decision, 'lefthook-skip', `${lefthook}: skipping git hooks is forbidden (AGENTS.md)`);
   if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI=/.test(word)))
-    decision.deny.push('The agent does not set CI locally; this can bypass the host check of the runner');
-  if (program === 'git') decision.deny.push(...gitForbidden(args, { role, branch: ctx.branch }));
+    refuse(decision, 'runner-bypass', 'The agent does not set CI locally; this can bypass the host check of the runner');
+  if (program === 'git') refuse(decision, 'git-command', ...gitForbidden(args, { role, branch: ctx.branch }));
   if (program === 'git' && role === 'hoofdsessie') decision.ask.push(...gitPersistsProgram(args));
   // For every program (also pnpm test:db or bash scripts/runner.sh), and also `export NAAM` or `declare -x NAAM=…`.
   const gitEnv = [...assignments, ...(ENV_EXPORTERS.has(program) ? args : [])].find((word) => GIT_ENV.test(word));
   if (gitEnv !== undefined)
-    decision.deny.push(`${gitEnv.split('=')[0] ?? ''}: git configuration or directory via the environment can move the trusted base (ADR 0046)`);
-  if (program === 'gh') decision.deny.push(...ghForbidden(args, expanded));
+    refuse(decision, 'git-env', `${gitEnv.split('=')[0] ?? ''}: git configuration or directory via the environment can move the trusted base (ADR 0046)`);
+  if (program === 'gh') refuse(decision, 'gh-command', ...ghForbidden(args, expanded));
   if (wholeRepoFormat(program, args)) {
     const melding = 'pnpm format writes the whole repository, including gate paths; use targeted formatting' +
       ' (also `node scripts/kit/format-check.mjs --write` and `pnpm format:check --write`)';
     if (role === 'hoofdsessie') decision.ask.push(melding);
-    else decision.deny.push(melding);
+    else refuse(decision, 'format-whole-repo', melding);
   }
-  decision.deny.push(...indirectForbidden(program, args, role));
+  refuse(decision, 'indirect-command', ...indirectForbidden(program, args, role));
   if (role !== 'hoofdsessie' && (['eval', 'source', '.'].includes(program) ||
     (SHELLS.has(program) && !args.some((arg) => !arg.startsWith('-')))))
-    decision.deny.push(`subagent: ${program} runs text that the role gate does not see (eval, source, shell without a script file)`);
+    refuse(decision, 'subagent-eval', `subagent: ${program} runs text that the role gate does not see (eval, source, shell without a script file)`);
   if (role !== 'hoofdsessie') {
     const command = { program, args, expanded };
-    decision.deny.push(...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, ctx));
+    refuse(decision, 'subagent-command', ...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, ctx));
   }
   if (role !== 'hoofdsessie' && isNewResource(program, args))
-    decision.deny.push('pnpm new:resource: only the main session (ADR 0047 point 6); what it writes, the role gate does not see');
+    refuse(decision, 'new-resource', 'pnpm new:resource: only the main session (ADR 0047 point 6); what it writes, the role gate does not see');
 }
 
 // Shell keywords that are no program; that is why `{` and `[` are not under the glob rule.
@@ -2649,15 +2646,15 @@ function ghIssue(argv, { role, ctx, setsGhEnv }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
   if (verborgenGhIssue(program, args)) {
-    gate(decision, role, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; use a separate gh command (ADR 0059)`);
+    gate(decision, { role, id: 'gh-issue' }, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; use a separate gh command (ADR 0059)`);
     return;
   }
   const alias = program === 'gh' && role !== 'hoofdsessie' ? ghAliasReden(args) : '';
-  if (alias !== '') decision.deny.push(alias);
+  if (alias !== '') refuse(decision, 'gh-issue', alias);
   const action = program === 'gh' ? ghIssueAction(args) : '';
   if (action === '') return;
   if (role !== 'hoofdsessie') {
-    decision.deny.push(`subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
+    refuse(decision, 'gh-issue', `subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
     return;
   }
   // Spec template-repo AC-3: the target is `template.repository`, in the template and in an app (ADR 0059); no fallback.
@@ -3101,7 +3098,7 @@ function decideNetwerkvorm(command, ctx, decision) {
     const ontbreekt = lokaal === undefined ? [] : groep.map(({ tekst }) => tekst).filter((tekst) => !lokaal.includes(tekst));
     const drift = ontbreekt.length === 0 ? '' : `; ${netwerkDrift(ontbreekt)}`;
     const deels = kernen.length > 1 ? `; ${NETWERK_DEELS}` : '';
-    decision.deny.push(`${netwerkReden(sleutel, groep, verwijdert)}${drift}${deels}`);
+    refuse(decision, 'network-form', `${netwerkReden(sleutel, groep, verwijdert)}${drift}${deels}`);
   }
 }
 
