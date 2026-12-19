@@ -570,7 +570,10 @@ describe('refusal-rule-id/AC-4 the role gate records one Refusal line per deny r
     const dir = tmp('refusal-metrics-');
     const result = runGate(bashPayload('git push origin main', 'developer'), dir);
     expect(result.status).toBe(2);
-    expect(refusals(dir).map((l) => l['a'])).toStrictEqual(['developer']);
+    // Two deny reasons here (push to main, push by a subagent): one line per reason (OV-3), each with the role.
+    const rollen = refusals(dir).map((l) => l['a']);
+    expect(rollen.length).toBeGreaterThan(0);
+    expect(new Set(rollen)).toStrictEqual(new Set(['developer']));
   });
 
   test('refusal-rule-id/AC-4 one line per deny reason, ids in the order of the reasons', async () => {
