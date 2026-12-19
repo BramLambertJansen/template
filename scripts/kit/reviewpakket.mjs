@@ -6,14 +6,13 @@
 // Refs are validated before use (no leading `-`, no shell characters, `git rev-parse --verify`); git always runs via
 // execFileSync without a shell. Tested in test/scripts/reviewpakket.test.ts.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 
-/** The package folder; `pnpm pr:merge` reads it for the head check (agent-samenvoegen/AC-16). */
-export const MAP = '.reviewpakket';
+const MAP = '.reviewpakket';
 // Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
 const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/CODEOWNERS'];
 const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;
@@ -162,6 +161,15 @@ function pakket(root, b, opties) {
     ...diffRegels(root, range, gewijzigd),
     '',
   ].join('\n');
+}
+
+/** The names in the package folder of `root`; `[]` on any read error (agent-samenvoegen/AC-16). @param {string} root @returns {string[]} */
+export function pakketNamen(root) {
+  try {
+    return readdirSync(path.join(root, MAP));
+  } catch {
+    return [];
+  }
 }
 
 /** The branch part of a package name; the head check of `pnpm pr:merge` uses it too (agent-samenvoegen/AC-15). @param {string} branch */

@@ -1,9 +1,9 @@
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { hardeRedenen, landRedenen, reviewRedenen, TIJDELIJK_TOT } from '../../scripts/kit/pr-merge.mjs';
-import { branchVan, pakketSlug } from '../../scripts/kit/reviewpakket.mjs';
+import { branchVan, pakketNamen, pakketSlug } from '../../scripts/kit/reviewpakket.mjs';
 import { nieuw } from '../rails/padtabel-kit';
 
 // Spec agent-samenvoegen AC-14 (hard refusals), AC-15 (head check, lesson #1517) and AC-16 (landRedenen), with the edge
@@ -420,5 +420,59 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     const uit = land(wereld([wijzig('.github/x')]), { nu: undefined, pakketten: [] });
     expect(uit.redenen).toContain(hookReden('.github/x'));
     expect(uit.redenen).toContain(GEEN_PAKKET);
+  });
+});
+
+describe('agent-samenvoegen/AC-16: pakketNamen', () => {
+  const tijdelijk = () => mkdtempSync(path.join(tmpdir(), 'pakketnamen-'));
+
+  test('no .reviewpakket folder gives an empty list', () => {
+    expect(pakketNamen(tijdelijk())).toEqual([]);
+  });
+
+  test('.reviewpakket as a file gives an empty list', () => {
+    const root = tijdelijk();
+    writeFileSync(path.join(root, '.reviewpakket'), 'not a folder');
+    expect(pakketNamen(root)).toEqual([]);
+  });
+
+  test('a folder gives exactly its file names', () => {
+    const root = tijdelijk();
+    mkdirSync(path.join(root, '.reviewpakket'));
+    for (const naam of ['a-1234567.md', 'a-1234567-fix-abcdef0.md', 'notes.txt'])
+      writeFileSync(path.join(root, '.reviewpakket', naam), 'x');
+    expect(pakketNamen(root).toSorted()).toEqual(['a-1234567-fix-abcdef0.md', 'a-1234567.md', 'notes.txt']);
+  });
+});
+
+describe('agent-samenvoegen/AC-16: landRedenen when the tip of main read throws', () => {
+  test('it does not throw: thrown message, AC-14 unreadable reason, then AC-15 reason', () => {
+    const w = wereld(SCHOON);
+    w[`repos/${REPO}/branches/main`] = new Error('boom: main unreachable');
+    expect(land(w, { pakketten: [] }).redenen).toEqual(['boom: main unreachable', ONLEESBAAR, GEEN_PAKKET]);
+  });
+
+  test('with a matching package only the thrown message and the AC-14 reason remain', () => {
+    const w = wereld(SCHOON);
+    w[`repos/${REPO}/branches/main`] = new Error('boom: main unreachable');
+    expect(land(w).redenen).toEqual(['boom: main unreachable', ONLEESBAAR]);
+  });
+});
+
+describe('agent-samenvoegen/AC-15: reviewRedenen with an invalid head', () => {
+  test.each([
+    ['', 'feat-x-.md'],
+    ['abc', 'feat-x-abc.md'],
+    ['abc1234', 'feat-x-abc1234.md'],
+  ])('head %j is refused although %s is listed', (head, naam) => {
+    expect(reviewRedenen(head, 'feat/x', [naam])).toEqual([
+      `no review package for the head ${head.slice(0, 7)} on feat/x: review this head first (#1517)`,
+    ]);
+  });
+});
+
+describe('agent-samenvoegen/AC-14: hardeRedenen with a malformed previous_filename', () => {
+  test.each([[42], [{}], [['a']], [true], ['']])('previous_filename %j gives only the unreadable reason', (vorige) => {
+    expect(hard([{ filename: 'src/web/x.ts', previous_filename: vorige, status: 'renamed' }])).toEqual([ONLEESBAAR]);
   });
 });

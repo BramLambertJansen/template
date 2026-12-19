@@ -11,13 +11,11 @@
 // spec-status refusals are lifted when `main()` passes `nu`; every other condition stays (docs/operations/agent-doorloop.md).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { floorShape } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
-import { branchVan, MAP as PAKKET_MAP, pakketSlug } from './reviewpakket.mjs';
+import { branchVan, pakketNamen, pakketSlug } from './reviewpakket.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
@@ -276,7 +274,8 @@ export function reviewRedenen(head, branch, namen) {
   const begin = `${pakketSlug(branch)}-${head.slice(0, 7)}`;
   const past = (/** @type {string} */ naam) =>
     naam.startsWith(begin) && /^(-fix-[0-9a-f]{7})?\.md$/.test(naam.slice(begin.length));
-  if (namen.some(past)) return [];
+  // An invalid head never matches, also when this function runs on its own.
+  if (SHA.test(head) && namen.some(past)) return [];
   return [`no review package for the head ${head.slice(0, 7)} on ${branch}: review this head first (#1517)`];
 }
 
@@ -300,7 +299,14 @@ function hardeRedenenVan(api, { repo, nummer }) {
  * @returns {{ redenen: string[], notities?: string[] }}
  */
 export function landRedenen(api, { repo, nummer, head, nu, branch, pakketten }) {
-  const basis = beoordeelMerge(api, nu === undefined ? { repo, nummer, head } : { repo, nummer, head, nu });
+  /** @type {{ redenen: string[], notities?: string[] }} */
+  let basis;
+  try {
+    basis = beoordeelMerge(api, nu === undefined ? { repo, nummer, head } : { repo, nummer, head, nu });
+  } catch (error) {
+    // A thrown read (e.g. of the tip of main) still lets AC-14 and AC-15 speak (AC-16).
+    basis = { redenen: [error instanceof Error ? error.message : String(error)] };
+  }
   const redenen = [
     ...basis.redenen,
     ...hardeRedenenVan(api, { repo, nummer }),
@@ -385,15 +391,6 @@ export function gh(endpoint) {
 export function nummerUit(args, script = 'pr:merge') {
   if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error(`Usage: pnpm ${script} <nummer>`);
   return Number(args[0]);
-}
-
-/** The names in `.reviewpakket/` of the worktree; `[]` on any read error (AC-16). @param {string} root @returns {string[]} */
-function pakketNamen(root) {
-  try {
-    return readdirSync(path.join(root, PAKKET_MAP));
-  } catch {
-    return [];
-  }
 }
 
 function main() {
