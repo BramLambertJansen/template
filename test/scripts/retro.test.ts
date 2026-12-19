@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { frictie, frictieTekst } from '../../scripts/kit/frictie.mjs';
 import { omgevingFouten, sessieVensters } from '../../scripts/kit/meting.mjs';
 import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
-import { expectAbsent } from '../support/absence.ts';
+import ts from 'typescript';
 import { envWith } from '../support/env-pairs.ts';
 
 // Spec retro (docs/template/specs/retro.md), AC-1 to AC-6: the `## Retro` block from script numbers.
@@ -298,13 +298,45 @@ describe('retro/AC-4 the command', () => {
   });
 
   test('retro/AC-4 the source imports no process, network or dns module and calls no fetch', () => {
-    const source = readFileSync(script, 'utf8');
-    expectAbsent(source, /['"](node:)?(child_process|net|http|https|dns)['"]/, {
-      recognizes: ["'node:child_process'", '"node:net"', "'http'", '"https"', "'dns'", "'child_process'"],
-    });
-    expectAbsent(source, /\bfetch\(/, { recognizes: ['fetch(url)', 'await fetch('] });
+    // Through the AST (R-CODE-01): any string or template literal naming the module (import, import(), require()) and any
+    // call of `fetch`, whatever the spacing; comments do not count. The fixtures prove the check recognizes each form.
+    for (const forbidden of [
+      "import { spawn } from 'node:child_process';",
+      'const m = await import(`node:net`);',
+      "const h = require('http');",
+      "export * from 'https';",
+      "import dns from 'node:dns';",
+      'await fetch (url);',
+      'await globalThis.fetch(url);',
+    ])
+      expect(forbiddenUses(forbidden), forbidden).not.toEqual([]);
+    expect(forbiddenUses("// 'node:http' and fetch(url) in a comment\nconst x = 'nethttp';")).toEqual([]);
+    expect(forbiddenUses(readFileSync(script, 'utf8'))).toEqual([]);
   });
 });
+
+const FORBIDDEN_MODULES = new Set(['child_process', 'net', 'http', 'https', 'dns']);
+
+/** Module literals and `fetch` calls in a source, through the TypeScript AST. */
+function forbiddenUses(text: string): string[] {
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      if (FORBIDDEN_MODULES.has(node.text.replace(/^node:/, ''))) found.push(node.text);
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const name = ts.isIdentifier(callee)
+        ? callee.text
+        : ts.isPropertyAccessExpression(callee)
+          ? callee.name.text
+          : '';
+      if (name === 'fetch') found.push('fetch()');
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile('source.mjs', text, ts.ScriptTarget.Latest, true));
+  return found;
+}
 
 describe('retro/AC-5 meting.mjs runs only as the entry point', () => {
   test('retro/AC-5 importing it prints nothing and calls no gh', () => {
@@ -332,8 +364,10 @@ describe('retro/AC-6 the documentation', () => {
   test('retro/AC-6 agent-doorloop names the command, what it reads and that whole branch sessions count', () => {
     const doc = readFileSync(path.join(root, 'docs/operations/agent-doorloop.md'), 'utf8');
     expect(doc).toContain('node scripts/kit/retro.mjs');
-    expect(doc).toMatch(/whole branch sessions/);
-    expect(doc).toContain('agent-meting');
+    const paragraph = doc.split('\n\n').find((part) => part.startsWith('`node scripts/kit/retro.mjs')) ?? '';
+    expect(paragraph).toMatch(/whole branch sessions/);
+    expect(paragraph).toContain('agent-meting');
+    expect(paragraph).toContain('transcripts');
   });
 
   test('retro/AC-6 opleveren step 8 names the command and `## Retro`', () => {

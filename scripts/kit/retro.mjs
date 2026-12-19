@@ -7,7 +7,7 @@ import { frictie, frictieTekst } from './frictie.mjs';
 import { ghRunTijden, omgevingFouten, sessieVensters } from './meting.mjs';
 import { collect, defaultDirectory, mega, modelTable, report } from './meting-tokens.mjs';
 
-/** @typedef {{ van: number, tot: number } | null} Venster */
+/** @typedef {import('./meting.mjs').Venster} Venster */
 /** @typedef {(branch: string) => (number | undefined)[] | null} RunTijden */
 
 /**
