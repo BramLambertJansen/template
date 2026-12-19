@@ -631,5 +631,39 @@ function dutchArgs() {
   }
 }
 
-const argv = dutchArgs();
-if (argv !== null) main(argv);
+if (import.meta.main) {
+  const argv = dutchArgs();
+  if (argv !== null) main(argv);
+}
+
+/**
+ * The branch sessions of `branch` with their window (first `t` on the branch to the last `t` + 60 minutes; null without
+ * a time), in code-unit order of the session id. A session counts when `parse` reads at least one line of it on the branch.
+ * @param {string | null} dir @param {string} branch @returns {Map<string, Venster>}
+ */
+export function sessieVensters(dir, branch) {
+  /** @type {Map<string, Venster>} */
+  const vensters = new Map();
+  const perSessie = lees(dir);
+  for (const sessie of [...perSessie.keys()].sort()) {
+    const lijst = (perSessie.get(sessie) ?? []).filter((r) => r.b === branch);
+    if (lijst.length > 0) vensters.set(sessie, venster(lijst));
+  }
+  return vensters;
+}
+
+/**
+ * The `createdAt` times (ms, undefined when invalid) of the CI runs of a branch, one call per branch; null on an error,
+ * timeout or invalid output (the same call and options as `ghCi`).
+ * @param {Record<string, string | undefined>} env
+ * @returns {(branch: string) => (number | undefined)[] | null}
+ */
+export function ghRunTijden(env) {
+  const opties = ghOpties(env);
+  /** @type {Map<string, (number | undefined)[] | null>} */
+  const cache = new Map();
+  return (branch) => {
+    if (!cache.has(branch)) cache.set(branch, runs(opties, branch)?.map((r) => r.t) ?? null);
+    return cache.get(branch) ?? null;
+  };
+}
