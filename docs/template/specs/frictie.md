@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: frictie
 template: mini
 ---
