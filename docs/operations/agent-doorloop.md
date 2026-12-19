@@ -330,7 +330,10 @@ Owner decision of 17 Dec 2026 (in chat): until repo split step 3 is done, and in
 the main session may land any PR with `pnpm pr:merge`, including a PR that touches an owner path or the status line of a
 spec. This lifts only those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` in `scripts/kit/pr-merge.mjs`, tested in
 `test/scripts/pr-merge-tijdelijk.test.ts`); the mode, the PR state (open, not draft, base main, no fork, head is the local
-HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The script
+HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The hard
+refusals (a floor file, a deleted test file, anything under `.claude/`, `.github/` or `rails/hooks/`, a lefthook file) and
+the head check (a review package in `.reviewpakket/` for exactly this head) are never lifted (spec agent-samenvoegen,
+AC-14 to AC-16, ticket 09). The script
 prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to runner checks" (above) still means the owner
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;
 remove the exception code and this section once repo split step 3 is done.
