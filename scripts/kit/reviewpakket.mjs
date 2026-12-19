@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 
-const MAP = '.reviewpakket';
+/** The package folder; `pnpm pr:merge` reads it for the head check (agent-samenvoegen/AC-16). */
+export const MAP = '.reviewpakket';
 // Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
 const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/CODEOWNERS'];
 const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;

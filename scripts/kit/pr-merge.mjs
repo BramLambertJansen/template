@@ -17,7 +17,7 @@ import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { floorShape } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
-import { branchVan, pakketSlug } from './reviewpakket.mjs';
+import { branchVan, MAP as PAKKET_MAP, pakketSlug } from './reviewpakket.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
@@ -390,7 +390,7 @@ export function nummerUit(args, script = 'pr:merge') {
 /** The names in `.reviewpakket/` of the worktree; `[]` on any read error (AC-16). @param {string} root @returns {string[]} */
 function pakketNamen(root) {
   try {
-    return readdirSync(path.join(root, '.reviewpakket'));
+    return readdirSync(path.join(root, PAKKET_MAP));
   } catch {
     return [];
   }
