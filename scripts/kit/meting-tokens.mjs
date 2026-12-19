@@ -1,4 +1,4 @@
-// Tokens per role from local Claude Code transcripts: `pnpm meting:tokens [<directory>] [--json] [--help]`.
+// Tokens per role and model from local Claude Code transcripts: `pnpm meting:tokens [<directory>] [--json] [--help]`.
 // Reads `<dir>/<session>.jsonl` (main session) and `<dir>/<session>/subagents/agent-<id>.jsonl` with
 // `agent-<id>.meta.json` (`agentType` is the role; without meta the role is "unknown"). Default directory:
 // `~/.claude/projects/<repo root with every non-alphanumeric character replaced by "-">`. Read-only, local files only,
@@ -7,8 +7,9 @@
 // Main context mix (docs/template/specs/context-mix.md): for the main role, tool_result bytes per source key (Bash first
 // word(s), Read directory, Agent type, other tool name), weighted by the calls after the result up to the next
 // `compact_boundary`; sidechain lines are skipped and a tool_use_id is counted once per run.
+// Per role, one row per model (calls, input plus cache creation, cache read, output; spec tokens-per-model).
 // Baseline for the token levers in docs/plans/backlog/framework-refactor-review.md section 5.
-// Tested in test/rails/meting-tokens.test.ts and test/rails/meting-tokens-mix.test.ts.
+// Tested in test/rails/meting-tokens.test.ts, meting-tokens-mix.test.ts and meting-tokens-model.test.ts.
 import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -23,7 +24,7 @@ const SYNTHETIC = '<synthetic>';
 
 const HELP = `Usage: pnpm meting:tokens [<directory>] [--json] [--help]
 
-Tokens per role from local Claude Code transcripts (no hook, no network).
+Tokens per role and model from local Claude Code transcripts (no hook, no network).
   <directory>  Transcript directory; default ~/.claude/projects/<repo root with non-alphanumerics as "-">.
   --json       Machine-readable output.
   --help       This explanation.
@@ -32,7 +33,8 @@ Tokens per role from local Claude Code transcripts (no hook, no network).
 /**
  * @typedef {{ sessions: number, calls: number, input: number, cacheCreation: number, cacheRead: number, output: number,
  *   minContext: number, maxContext: number, contextSum: number, tools: Map<string, number>, models: Map<string, number>,
- *   mix: Map<string, { results: number, bytes: number, weight: number }> }} Role
+ *   mix: Map<string, { results: number, bytes: number, weight: number }>, perModel: Map<string, ModelTokens> }} Role
+ * @typedef {{ calls: number, inputAndCacheCreation: number, cacheRead: number, output: number }} ModelTokens
  */
 
 /** Claude Code's directory name for a project root. @param {string} root @param {string} [home] */
@@ -55,6 +57,7 @@ function newRole() {
     tools: new Map(),
     models: new Map(),
     mix: new Map(),
+    perModel: new Map(),
   };
 }
 
@@ -92,11 +95,18 @@ function countUsage(role, message) {
   const read = num(veld(usage, 'cache_read_input_tokens'));
   const model = String(veld(message, 'model') ?? UNKNOWN_ROLE);
   if (model === SYNTHETIC) return false;
+  const output = num(veld(usage, 'output_tokens'));
   role.calls += 1;
   role.input += input;
   role.cacheCreation += creation;
   role.cacheRead += read;
-  role.output += num(veld(usage, 'output_tokens'));
+  role.output += output;
+  const entry = role.perModel.get(model) ?? { calls: 0, inputAndCacheCreation: 0, cacheRead: 0, output: 0 };
+  entry.calls += 1;
+  entry.inputAndCacheCreation += input + creation;
+  entry.cacheRead += read;
+  entry.output += output;
+  role.perModel.set(model, entry);
   const context = input + creation + read;
   role.minContext = Math.min(role.minContext, context);
   role.maxContext = Math.max(role.maxContext, context);
@@ -293,6 +303,19 @@ function percent(part, whole) {
   return whole === 0 ? 0 : Math.round((1000 * part) / whole) / 10;
 }
 
+/** Rows per model of a role: calls descending, then model in code-unit order. @param {Role} role */
+function perModelRows(role) {
+  return [...role.perModel.entries()]
+    .map(([model, t]) => ({
+      model,
+      calls: t.calls,
+      inputAndCacheCreation: t.inputAndCacheCreation,
+      cacheRead: t.cacheRead,
+      output: t.output,
+    }))
+    .sort((a, b) => b.calls - a.calls || (a.model < b.model ? -1 : a.model > b.model ? 1 : 0));
+}
+
 /**
  * The report from counted roles: per role and in total.
  * @param {ReadonlyMap<string, Role>} roles
@@ -319,6 +342,7 @@ export function report(roles) {
         maxContext: withContext ? r.maxContext : null,
         averageContext: withContext ? Math.round(r.contextSum / r.calls) : null,
         models: [...r.models.keys()],
+        perModel: perModelRows(r),
       };
     });
   const tools = [...(roles.get(MAIN_ROLE)?.tools ?? new Map()).entries()].sort((a, b) => b[1] - a[1]);
@@ -359,6 +383,12 @@ export function render(data) {
     (r) =>
       `| ${r.role} | ${String(r.sessions)} | ${String(r.calls)} | ${mega(r.inputAndCacheCreation)} | ${mega(r.cacheRead)} | ${kilo(r.output)} | ${String(r.share)}% | ${kilo(r.minContext)} | ${kilo(r.averageContext)} | ${kilo(r.maxContext)} | ${r.models.join(', ')} |`,
   );
+  const modelRows = data.roles.flatMap((r) =>
+    r.perModel.map(
+      (m) =>
+        `| ${r.role} | ${m.model} | ${String(m.calls)} | ${mega(m.inputAndCacheCreation)} | ${mega(m.cacheRead)} | ${kilo(m.output)} |`,
+    ),
+  );
   const tools = data.mainTopTools.map((t) => `${t.name} ${String(t.count)}`).join(', ');
   const mix = data.mainContextMix
     .slice(0, MIX_ROWS)
@@ -366,6 +396,11 @@ export function render(data) {
   return `${[
     ...header,
     ...rows,
+    '',
+    'Tokens per model:',
+    '| Role | Model | Calls | Input+create | Cache read | Output |',
+    '|---|---|---|---|---|---|',
+    ...modelRows,
     '',
     `Total tokens ${mega(data.total.tokens)}; cache-read share of input ${String(data.total.cacheReadShareOfInput)}%`,
     '',

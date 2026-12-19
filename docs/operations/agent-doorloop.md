@@ -85,7 +85,8 @@ never red). `pnpm meting --trend` compares CI red and review rounds over the las
 the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
 
 `pnpm meting:tokens [<directory>] [--json]` shows tokens per role (sessions, calls, input plus cache creation, cache read,
-output, share, minimum, average and maximum context per call, models), the total with the cache-read share of input and
+output, share, minimum, average and maximum context per call, models), per role one row per model (calls, input plus
+cache creation, cache read, output; `Tokens per model:` and `perModel` in `--json`), the total with the cache-read share of input and
 the top tool calls of the main session and the main context mix (which tool results fill the context, weighted by how often
 they are re-read; `scripts/kit/meting-tokens.mjs`). It reads only the local Claude Code transcripts
 in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.

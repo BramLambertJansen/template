@@ -8,11 +8,17 @@ assembled starter) is separate. Targets are proposed in the plan's §5 and decid
 
 - **A cloud session can measure itself.** Claude Code writes the transcript of the running session, and of each
   subagent with its role, under `~/.claude/projects/<start directory, non-alphanumerics as "-">/` in the container.
-  `pnpm meting:tokens` (`scripts/kit/meting-tokens.mjs`) reads it and reports tokens per role. Run it as the last step
+  `pnpm meting:tokens` (`scripts/kit/meting-tokens.mjs`) reads it and reports tokens per role and, within a role, per
+  model (so a role that ran on two models is split). Run it as the last step
   of the session, from the directory the session started in, or pass the transcript directory explicitly (in a cloud
   session `~/.claude/projects/-home-user-template`, not the repository path): from a worktree the default directory is
   the worktree's own and holds nothing. The container and its transcripts are gone when the
   session is reclaimed.
+- **Permission prompts and CI rounds come from the metrics store.** `pnpm meting --branch <branch>` counts permission
+  prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`) from `gh run list` over the
+  session's time window (`onbekend` without `gh`). The store lives in the container, so run it at the end of the session
+  like `meting:tokens`. The verbatim brief below names only `meting:tokens` and changes in ticket 02; until then the lead
+  session runs `pnpm meting --branch <branch>` after the run.
 - **History of cloud sessions is lost.** Past cloud containers keep no transcripts, so a look-back covers only sessions
   on the owner's laptop. Those are measured with the owner block below.
 - **The fixed load** (system prompt, tools, MCP and skill listings, always-loaded files) shows as the context of the first
@@ -46,10 +52,11 @@ Brief, given verbatim as the session's first message:
 
 | Measure | Source |
 |---|---|
-| Tokens per role: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run |
+| Tokens per role and model: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run (`perModel` per role) |
 | Tokens per accepted task | The sum over all roles, for a run that ends green; a run that does not end green is reported, not counted |
 | What fills the main context | The "Main context mix" of `pnpm meting:tokens`: tool-result bytes per source, weighted by how often each is re-read (context-mix spec) |
-| Rounds | Review rounds and CI runs until green, from the PR |
+| Rounds | CI rounds from `pnpm meting --branch <branch>` (`ci-rondes`); review rounds from `pnpm meting --pr-tabel --branch <branch>` |
+| Permission prompts | `pnpm meting --branch <branch>` (`permissievragen`, from the hook events), run at the end of the session |
 | Owner questions | Questions the session asks; the brief allows none, so each one is a defect in the brief or the route |
 | First-time-right | Green on the first CI run, yes or no |
 
