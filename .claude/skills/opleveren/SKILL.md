@@ -72,7 +72,9 @@ spec is merged by the owner with the button on GitHub: open the PR under their a
    `pnpm pr:resolve <nr>` closes every answered and outdated bot thread (ADR 0098). The owner closes every other open thread.
    In the cloud (`CLAUDE_CODE_REMOTE=true`) `pr:resolve` does not work, because GitHub GraphQL is blocked there; the script stops
    with that message. There the owner also closes the answered bot threads.
-4. `pnpm pr:merge <nr>` checks mode, paths and mandatory checks via GitHub and names what is missing; GitHub itself refuses
+4. `pnpm pr:merge <nr>` checks mode, paths and mandatory checks via GitHub and names what is missing. It always refuses a
+   floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
+   without a review package in `.reviewpakket/`: package the last fix first (spec agent-samenvoegen AC-14 to AC-16). GitHub itself refuses
    an open thread at the merge (ruleset). Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
    loopt nog", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a

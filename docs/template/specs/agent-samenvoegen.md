@@ -174,7 +174,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`pakketSlug`, exported
   from `scripts/kit/reviewpakket.mjs`, which also names its files with it) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
-  another branch or a missing folder gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
+  another branch, a missing folder or an invalid head (not 40 hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
   `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
@@ -184,7 +184,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   the list unreadable, as in AC-3. `main()` passes as `branch` the output of `branchVan` (exported from
   `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
-  error. The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
+  error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
   active. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 
 ## Edge cases
@@ -250,7 +250,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - Not: `rails/hooks/lib/rolhek.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
 - AC-14 to AC-16 (ticket 09 of the framework refactor, guard part; owner decisions 2026-12-19): `scripts/kit/pr-merge.mjs`
   (imports `scripts/kit/floor.mjs` and `scripts/kit/reviewpakket.mjs`), `scripts/kit/reviewpakket.mjs` (exports
-  `branchVan` and `pakketSlug`; its output does not change), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
+  `branchVan`, `pakketSlug` and `pakketNamen`; its output does not change), `.claude/skills/opleveren/SKILL.md` (step 4,
+  owner approval 2026-12-19), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
   lifted), `AGENTS.md` and `docs/framework.md` R-REPO-01 (the temporary exception no longer covers "any PR"), the AC-12
   parenthetical above, ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of
   `beoordeelMerge` do not change: the new refusals are in `hardeRedenen` and `reviewRedenen`, combined in `landRedenen`.
