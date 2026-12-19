@@ -50,7 +50,10 @@ Facts now:
 8. Run `pnpm meting --trend` and `pnpm leespad`. Put every "let op" line (the trend: a real step up in review rounds
    or CI red; `pnpm leespad`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
-   `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRIN-07).
+   `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRIN-07). Fill the `## Retro` heading of the PR
+   description with the output of `node scripts/kit/retro.mjs --branch <branch>` (tokens per role and model, role-gate
+   refusals, retries and CI rounds; spec `retro`), not from memory; run it at the end of the session, because the
+   metrics and transcripts are local.
 
 ## Merging
 

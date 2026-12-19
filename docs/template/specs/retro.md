@@ -70,12 +70,12 @@ Criteria.
   transcripts for `s1`, `S9` (repeating one message id of `s1`), `s3` and `s5`, plus a reviewer subagent of `s1`, then the
   sessions are `S9`, `s1`, `s4` in that order (code-unit order; first-seen order and `localeCompare` both give `s1`
   first), the tokens hold `s1`, `S9` and the reviewer subagent, the repeated id counts once, and nothing of `s3` or `s5`
-  counts. Test: `test/scripts/retro.test.ts` (new)
+  counts. Test: `test/scripts/retro.test.ts`
 - **retro/AC-2** — Given an injected `runTijden` and two branch sessions with distinct times whose windows overlap, a run
   inside the overlap counts once, a run inside only one window counts once, and a run outside every window does not count
   (expected 2); given `runTijden` returning null, then `unknown`; given no branch session, then `unknown`. Test:
-  `test/scripts/retro.test.ts` (new)
-- **retro/AC-3** — `retroTekst(result, branch)` prints exactly this block, in this order:
+  `test/scripts/retro.test.ts`
+- **retro/AC-3** — `retroTekst(result, branch)` prints exactly this block, in this order (Test: `test/scripts/retro.test.ts`):
 
   ````text
   ## Retro
@@ -108,7 +108,7 @@ Criteria.
   session (run with transcripts present, so `collect` gets an empty set, never no set): `0 sessions`, only the table
   header, `Total tokens 0.00M`,
   `CI rounds: unknown` and the single friction header line. The output holds no `$` sign and not the word `cost` in any
-  letter case (owner decision 18 December 2026). Test: `test/scripts/retro.test.ts` (new)
+  letter case (owner decision 18 December 2026). Test: `test/scripts/retro.test.ts`
 - **retro/AC-4** — The command parses as `frictie.mjs`: `--branch <name>` picks the branch (an empty value or one that
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
   `rails/hooks/lib/meting.mjs`); `--transcripts <dir>` picks the transcript directory with the same value rule, otherwise
@@ -122,15 +122,15 @@ Criteria.
   `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METING_DIR`,
   `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` finds no
   import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`. Test:
-  `test/scripts/retro.test.ts` (new)
+  `test/scripts/retro.test.ts`
 - **retro/AC-5** — `scripts/kit/meting.mjs` runs its command only as the entry point (`import.meta.main`; both the
   `dutchArgs()` call and `main` move under the guard), so importing it prints nothing and calls no `gh`: a child process that only imports it, with a fake `METING_GH` that writes a log
   file, prints nothing and leaves no log file. Its existing tests stay unchanged and green. Test:
-  `test/scripts/retro.test.ts` (new)
+  `test/scripts/retro.test.ts`
 - **retro/AC-6** — Step 8 of the CI loop in `.claude/skills/opleveren/SKILL.md` names
   `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description, and the
   skill's `allowed-tools` holds `Bash(node scripts/kit/retro.mjs *)`; `docs/operations/agent-doorloop.md` ("Metingen
-  lezen") names the command, what it reads and that whole branch sessions count. Test: `test/scripts/retro.test.ts` (new)
+  lezen") names the command, what it reads and that whole branch sessions count. Test: `test/scripts/retro.test.ts`
 
 Edge cases (covered by the ACs above):
 
