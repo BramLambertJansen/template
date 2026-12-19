@@ -2,6 +2,7 @@
 // (`.git/**`, the hook stubs, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`). A write there can switch off
 // the role gate itself; that is why it checks these paths up front, on every word of the command.
 import path from 'node:path';
+import { refuse } from './refusal-rules.mjs';
 import { gitSubcommand, globTekstRegex, programName } from './shell.mjs';
 
 // Reading without writing; `sed` only without `-i`/`--in-place` (AC-3).
@@ -338,7 +339,7 @@ function zonderOmhulsel(argv, ctx) {
  */
 function weiger(melding, role, besluit) {
   if (role === 'hoofdsessie') besluit.ask.push(melding);
-  else besluit.deny.push(`subagent: ${melding}`);
+  else refuse(besluit, 'self-loading-path', `subagent: ${melding}`);
 }
 
 /**
@@ -365,7 +366,7 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
   const git = gitWerkmapZonderPaden(argv, ctx);
   if (git === null) return;
   if (role !== 'hoofdsessie')
-    besluit.deny.push(`subagent: git ${git} writes the worktree, self-loading paths too; only with explicit paths outside the self-loading list (spec rolhek-vooraf AC-3)`);
+    refuse(besluit, 'self-loading-path', `subagent: git ${git} writes the worktree, self-loading paths too; only with explicit paths outside the self-loading list (spec rolhek-vooraf AC-3)`);
   else if (argv.slice(2).some((woord) => !woord.startsWith('-') && kanZelfladendRaken(woord, ctx)))
     besluit.ask.push(`git ${git} with a directory above self-loading paths or a glob may write them back (spec rolhek-vooraf AC-3)`);
 }
@@ -390,13 +391,13 @@ export function zelfladend({ argv: ruw, redirects, role, ruim = false }, basisCt
     const gitDoel = [...redirects, ...schrijfWoorden(argv)]
       .flatMap((woord) => [woord, ...woord.split(SCHEIDING)])
       .some((deel) => deel.split('/').some((stuk) => stukRegex(stuk, ruim).test('.git')));
-    if (gitDoel) besluit.deny.push(`${melding}; a target with .git is forbidden, for every role (R-ROLE-03)`);
+    if (gitDoel) refuse(besluit, 'git-dir-write', `${melding}; a target with .git is forbidden, for every role (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
   for (const rel of doelen([...redirects, ...schrijfWoorden(argv)], ctx)) {
     const melding = `${rel} is a self-loading path (spec rolhek-vooraf AC-3): Claude Code, git or pnpm loads it itself, bypassing the role gate`;
     // A glob that bash makes match `.git` (`.gi[t]`, `.gi[[:alpha:]]`) also falls under `.git/**` (AC-3, #618).
-    if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) besluit.deny.push(`${melding}; forbidden, for every role (R-ROLE-03)`);
+    if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) refuse(besluit, 'git-dir-write', `${melding}; forbidden, for every role (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
   for (const doel of mapDoelen(argv).filter((kandidaat) => bovenZelfladend(kandidaat, ctx)))

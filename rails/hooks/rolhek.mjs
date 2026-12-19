@@ -3,20 +3,47 @@
 // Fails closed: an internal error is exit 2 (a hook that crashes may let nothing through). What a text heuristic does not
 // catch, only the review of the diff sees; on a protected path the path check of the merge script refuses (safety net,
 // R-ROLE-10, ADR 0093).
-import { readFileSync } from 'node:fs';
+// Every deny is also recorded as a `Refusal` line per reason in the metrics file of the session (spec refusal-rule-id):
+// only the rule id and the key, never the text. The recorder swallows every error and changes no verdict.
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { decide } from './lib/rolhek.mjs';
 import { rolhekContext } from './lib/rolhek-context.mjs';
 import { uitvoer } from './lib/rolhek-uitvoer.mjs';
+import { bestand, refusalRegel } from './lib/meting.mjs';
+import { ruleIdsOf } from './lib/refusal-rules.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
+
+/**
+ * One `Refusal` line per rule id in the metrics file of the session; nothing without ids or without a storage directory.
+ * @param {unknown} payload
+ * @param {readonly string[]} ids
+ */
+function recordRefusals(payload, ids) {
+  try {
+    const file = bestand(payload, process.env);
+    if (file === null || ids.length === 0) return;
+    const now = new Date();
+    mkdirSync(path.dirname(file), { recursive: true });
+    appendFileSync(file, ids.map((id) => `${JSON.stringify(refusalRegel(payload, id, now))}\n`).join(''));
+  } catch {
+    // The record never changes the verdict.
+  }
+}
+
+/** The payload as soon as it is read, so that the internal-error path can record too. @type {{ payload: unknown }} */
+const read = { payload: undefined };
 
 function main() {
   /** @type {unknown} */
   const payload = JSON.parse(readFileSync(0, 'utf8'));
+  read.payload = payload;
   const cwd = payloadCwd(payload);
   // Not CLAUDE_PROJECT_DIR but the git root of cwd: see lib/root.mjs.
   const root = projectRoot(cwd);
   const decision = decide(payload, rolhekContext(root, cwd));
   const { exitCode, stdout, stderr } = uitvoer(decision);
+  if (exitCode !== 0) recordRefusals(payload, ruleIdsOf(decision));
   if (stderr !== '') process.stderr.write(stderr);
   if (stdout !== '') process.stdout.write(stdout);
   if (exitCode !== 0) process.exit(exitCode);
@@ -25,6 +52,7 @@ function main() {
 try {
   main();
 } catch (error) {
+  if (read.payload !== undefined) recordRefusals(read.payload, ['internal-error']);
   process.stderr.write(
     `rolhek: internal error, so refused: ${error instanceof Error ? error.message : String(error)}\n`,
   );
