@@ -8,6 +8,8 @@
 // word(s), Read directory, Agent type, other tool name), weighted by the calls after the result up to the next
 // `compact_boundary`; sidechain lines are skipped and a tool_use_id is counted once per run.
 // Per role, one row per model (calls, input plus cache creation, cache read, output; spec tokens-per-model).
+// `collect(dir, sessions)` counts only the transcripts of a session set (scripts/kit/retro.mjs, spec retro); `modelTable`
+// and `mega` are shared with that block.
 // Baseline for the token levers in docs/plans/backlog/framework-refactor-review.md section 5.
 // Tested in test/rails/meting-tokens.test.ts, meting-tokens-mix.test.ts and meting-tokens-model.test.ts.
 import { Buffer } from 'node:buffer';
@@ -272,11 +274,13 @@ function jsonlIn(dir) {
 }
 
 /**
- * Counts every transcript in a directory per role.
+ * Counts every transcript in a directory per role; with `sessions` only the transcripts named `<id>.jsonl` for an id in
+ * the set (and their `subagents/`).
  * @param {string} dir
+ * @param {ReadonlySet<string>} [sessions]
  * @returns {Map<string, Role>}
  */
-export function collect(dir) {
+export function collect(dir, sessions) {
   /** @type {Map<string, Role>} */
   const roles = new Map();
   /** @type {Set<string>} */
@@ -287,7 +291,8 @@ export function collect(dir) {
     roles.set(name, role);
     return role;
   };
-  for (const file of jsonlIn(dir)) {
+  const files = jsonlIn(dir).filter((file) => sessions === undefined || sessions.has(file.replace(/\.jsonl$/, '')));
+  for (const file of files) {
     countLines(roleFor(MAIN_ROLE), readLines(path.join(dir, file)), seen);
     const sub = path.join(dir, file.replace(/\.jsonl$/, ''), 'subagents');
     for (const agent of jsonlIn(sub)) {
@@ -368,9 +373,20 @@ function kilo(n) {
   return n === null ? '-' : `${(n / 1000).toFixed(0)}K`;
 }
 
-/** @param {number} n */
-function mega(n) {
+/** Millions with two decimals. @param {number} n */
+export function mega(n) {
   return `${(n / 1e6).toFixed(2)}M`;
+}
+
+/** Header, separator and one row per role and model of the `Tokens per model:` table. @param {ReturnType<typeof report>} data */
+export function modelTable(data) {
+  const rows = data.roles.flatMap((r) =>
+    r.perModel.map(
+      (m) =>
+        `| ${r.role} | ${m.model} | ${String(m.calls)} | ${mega(m.inputAndCacheCreation)} | ${mega(m.cacheRead)} | ${kilo(m.output)} |`,
+    ),
+  );
+  return ['| Role | Model | Calls | Input+create | Cache read | Output |', '|---|---|---|---|---|---|', ...rows];
 }
 
 /** Markdown text of a report. @param {ReturnType<typeof report>} data */
@@ -383,12 +399,6 @@ export function render(data) {
     (r) =>
       `| ${r.role} | ${String(r.sessions)} | ${String(r.calls)} | ${mega(r.inputAndCacheCreation)} | ${mega(r.cacheRead)} | ${kilo(r.output)} | ${String(r.share)}% | ${kilo(r.minContext)} | ${kilo(r.averageContext)} | ${kilo(r.maxContext)} | ${r.models.join(', ')} |`,
   );
-  const modelRows = data.roles.flatMap((r) =>
-    r.perModel.map(
-      (m) =>
-        `| ${r.role} | ${m.model} | ${String(m.calls)} | ${mega(m.inputAndCacheCreation)} | ${mega(m.cacheRead)} | ${kilo(m.output)} |`,
-    ),
-  );
   const tools = data.mainTopTools.map((t) => `${t.name} ${String(t.count)}`).join(', ');
   const mix = data.mainContextMix
     .slice(0, MIX_ROWS)
@@ -398,9 +408,7 @@ export function render(data) {
     ...rows,
     '',
     'Tokens per model:',
-    '| Role | Model | Calls | Input+create | Cache read | Output |',
-    '|---|---|---|---|---|---|',
-    ...modelRows,
+    ...modelTable(data),
     '',
     `Total tokens ${mega(data.total.tokens)}; cache-read share of input ${String(data.total.cacheReadShareOfInput)}%`,
     '',
