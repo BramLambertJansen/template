@@ -79,23 +79,23 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
   exactly the rows `model-a` (2 calls), `model-b` (1 call) and `unknown` (1 call), in that order (not the first-seen order),
   no row for `model-z` or `<synthetic>`, each row with the input plus cache creation, cache read and output of its own
   messages (`a1` counted once, from its first line), and the rows sum to the main role's totals. Test:
-  `test/rails/meting-tokens-model.test.ts` (new)
+  `test/rails/meting-tokens-model.test.ts`
 - **tokens-per-model/AC-2** — Given a directory with that main transcript, a developer subagent transcript on `model-b` and
   a reviewer subagent transcript with one message on `model-b` and then one on `Model-C` (subagent message ids not used in
   the main transcript, since `seen` is shared over the run), when `collect` and `report` run,
   then the developer's `perModel` holds only its own `model-b` row, the main role's rows are those of AC-1, and the
   reviewer's rows are `Model-C`, then `model-b` (equal calls, code-unit order; first-seen order and `localeCompare` both
-  give the reverse). Test: `test/rails/meting-tokens-model.test.ts` (new)
+  give the reverse). Test: `test/rails/meting-tokens-model.test.ts`
 - **tokens-per-model/AC-3** — Given the directory of AC-2 with token numbers chosen so that every cell of the per-model
   table differs as rendered (at least 1M for input plus cache creation and cache read, at least 1K for output), when the text output is
   rendered, then after the role table it holds the line `Tokens per model:`, the header of Reuse and UX and exactly the
   expected rows, per role and model in the order of Reuse and UX with the number format of the role table; and neither the
   text nor the JSON output holds a `$` sign or the word `cost` in any letter case. Test:
-  `test/rails/meting-tokens-model.test.ts` (new)
+  `test/rails/meting-tokens-model.test.ts`
 - **tokens-per-model/AC-4** — Given the directory of AC-2, when the JSON output is produced, then every role has
   `perModel` directly after `models`, and every row has exactly the keys `model`, `calls`, `inputAndCacheCreation`,
   `cacheRead`, `output` in that order. The top-level shape stays pinned by the existing test
-  (`test/rails/meting-tokens.test.ts:115`). Test: `test/rails/meting-tokens-model.test.ts` (new)
+  (`test/rails/meting-tokens.test.ts:115`). Test: `test/rails/meting-tokens-model.test.ts`
 
 ## Edge cases
 
