@@ -62,7 +62,8 @@ write changes no verdict. `pnpm meting` skips these lines: they count nowhere in
 
 `node scripts/kit/frictie.mjs [--branch <naam>]` reads those `Refusal` lines of one branch (default: the current branch)
 and prints at most 15 lines: refusals per rule and role (one per reason), candidates (a retry of the same role and key that
-went through within the next three tool calls; a Bash key is only a prefix, so it stays a candidate) and stop rows (the
+went through within the next three `PreToolUse` lines of the same role, not counting the refused call itself; a Bash key
+is only a prefix, so it stays a candidate) and stop rows (the
 same rule, role and key three times or more, a signal for the stop rule of `opleveren`). The output goes into the `## Retro`
 heading of the PR. These are gate refusals of the role gate; the refusals in `pnpm meting --pr-tabel` are an upper bound
 over all refusals of a session and count differently, so do not compare the two numbers (spec `frictie`).

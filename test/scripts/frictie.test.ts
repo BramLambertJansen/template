@@ -4,8 +4,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { frictie, frictieTekst } from '../../scripts/kit/frictie.mjs';
-import { expectAbsent } from '../support/absence.ts';
+import ts from 'typescript';
+import { branch, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { envWith } from '../support/env-pairs.ts';
+import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec frictie (docs/template/specs/frictie.md), AC-1 to AC-5: the friction record over the local metrics directory.
 const root = process.cwd();
@@ -98,6 +100,15 @@ describe('frictie/AC-1 result shape and ordering', () => {
     expect(result.candidates).toEqual([{ r: 'r1', a: 'dev', k: 'git push' }]);
   });
 
+  test('frictie/AC-1 required fields per line type: no tool, no id and no role-less retry close a refusal', () => {
+    const noTool = { t: stamp(), e: 'PreToolUse', s: 's1', a: 'dev', k: 'git push', id: 'i1' };
+    expect(one([refusal('dev', 'git push', 'r1'), noTool, post('i1')]).candidates).toEqual([]);
+    const withTool = pre('dev', 'git push', 'i2');
+    const noId = { t: stamp(), e: 'PostToolUse', s: 's1', a: 'dev' };
+    expect(one([refusal('dev', 'git push', 'r1'), withTool, noId]).candidates).toEqual([]);
+    expect(one([refusal('dev', 'git push', 'r1'), withTool, post('i2')]).candidates).toHaveLength(1);
+  });
+
   test('frictie/AC-1 a missing directory or null gives zero everywhere', () => {
     const zero = { refusals: 0, perRuleRole: [], candidates: [], stopRows: [] };
     expect(frictie(null, 'feat-x')).toEqual(zero);
@@ -174,8 +185,10 @@ describe('frictie/AC-2 fixture cases', () => {
     expect(one([refusal('dev', 'buiten-repo', 'r1'), pre('dev', 'buiten-repo', 'a'), post('a')]).candidates).toEqual(
       [],
     );
+    const refusedEdit = preTool('Edit')('dev', 'src/a.ts', 'edit');
     expect(
-      one([refusal('dev', 'src/a.ts', 'r1'), preTool('Read')('dev', 'src/a.ts', 'a'), post('a')]).candidates,
+      one([refusal('dev', 'src/a.ts', 'r1'), refusedEdit, preTool('Read')('dev', 'src/a.ts', 'a'), post('a')])
+        .candidates,
     ).toEqual([]);
     const reads = one([
       refusal('dev', 'src/a.ts', 'r1'),
@@ -270,6 +283,27 @@ describe('frictie/AC-3 text', () => {
   });
 });
 
+const FORBIDDEN = new Set(['child_process', 'net', 'http', 'https', 'dns'].flatMap((name) => [name, `node:${name}`]));
+
+/** Forbidden module specifiers (static and dynamic imports) and `fetch` calls in a source, read from its syntax tree. */
+function forbiddenUses(source: string): string[] {
+  const file = ts.createSourceFile('x.mjs', source, ts.ScriptTarget.Latest, true);
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) found.push(node.moduleSpecifier.text);
+    if (ts.isCallExpression(node)) {
+      const first = node.arguments[0];
+      if (node.expression.kind === ts.SyntaxKind.ImportKeyword && first !== undefined && ts.isStringLiteral(first)) {
+        found.push(first.text);
+      }
+      if (ts.isIdentifier(node.expression) && node.expression.text === 'fetch') found.push('fetch');
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return found.filter((name) => name === 'fetch' || FORBIDDEN.has(name));
+}
+
 function run(args: string[], env: Record<string, string | undefined>, cwd = root) {
   return spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', env: envWith(process.env, env) });
 }
@@ -290,37 +324,59 @@ describe('frictie/AC-4 command', () => {
     expect(out.stdout).toBe('frictie feat-y: 0 gate refusals (one per reason), 0 candidates, 0 stop rows\n');
   });
 
+  test('frictie/AC-4 without --branch the current branch is used', () => {
+    const out = run([], { METING_DIR: tmp() });
+    expect(out.status).toBe(0);
+    expect(out.stdout.split('\n')[0]).toMatch(new RegExp(`^frictie ${branch(repoRoot(root))}: 0 gate refusals`));
+  });
+
   test('frictie/AC-4 --help explains the numbers', () => {
     const out = run(['--help'], {});
     expect(out.status).toBe(0);
     expect(out.stdout).toMatch(/Retro/);
     expect(out.stdout).toMatch(/candidate/i);
     expect(out.stdout).toMatch(/signal/i);
+    expect(out.stdout).toMatch(/role-gate/);
+    expect(out.stdout).toMatch(/upper bound/);
     expect(out.stdout).toMatch(/pnpm meting/);
   });
 
   test('frictie/AC-4 an unknown option or --branch without a value exits 1 with one stderr line', () => {
+    const dir = tmp();
+    expectNegativeTable({
+      base: ['--branch', 'feat-y'],
+      check: (args) => run(args, { METING_DIR: dir }).status === 0,
+      cases: [
+        { name: 'an unknown option', change: (base) => [...base, '--nope'] },
+        { name: '--branch without a value', change: () => ['--branch'] },
+        { name: '--branch followed by an option', change: () => ['--branch', '--help'] },
+      ],
+    });
     for (const args of [['--nope'], ['--branch'], ['--branch', '--help']]) {
-      const out = run(args, {});
-      expect(out.status).toBe(1);
+      const out = run(args, { METING_DIR: dir });
       expect(out.stderr.trimEnd().split('\n')).toHaveLength(1);
       expect(out.stderr.length).toBeGreaterThan(1);
     }
   });
 
-  test('frictie/AC-4 the source imports no process, network module or fetch', () => {
-    const source = readFileSync(script, 'utf8');
-    expectAbsent(source, /node:(child_process|net|http|https|dns)/, {
-      recognizes: ['node:child_process', 'node:net', 'node:http', 'node:https', 'node:dns'],
-    });
-    expectAbsent(source, /\bfetch\(/, { recognizes: ['fetch(', 'await fetch(url)'] });
+  test('frictie/AC-4 the source imports no process or network module and calls no fetch', () => {
+    expect(forbiddenUses(readFileSync(script, 'utf8'))).toEqual([]);
+  });
+
+  test('frictie/AC-4 the helper detects a forbidden import, a dynamic import and a fetch call', () => {
+    expect(forbiddenUses("import http from 'node:http';")).toEqual(['node:http']);
+    expect(forbiddenUses("import { exec } from 'child_process';")).toEqual(['child_process']);
+    expect(forbiddenUses("const m = await import('node:net');")).toEqual(['node:net']);
+    expect(forbiddenUses("await fetch('https://example.test');")).toEqual(['fetch']);
+    expect(forbiddenUses("import path from 'node:path';")).toEqual([]);
   });
 });
 
 describe('frictie/AC-5 documentation', () => {
   test('frictie/AC-5 "Metingen lezen" names the command, the Retro heading and the difference with pnpm meting --pr-tabel', () => {
     const doc = readFileSync(path.join(root, 'docs/operations/agent-doorloop.md'), 'utf8');
-    const section = doc.slice(doc.indexOf('## Metingen lezen'));
+    const from = doc.slice(doc.indexOf('## Metingen lezen') + 1);
+    const section = from.split('\n## ')[0] ?? '';
     expect(section).toContain('node scripts/kit/frictie.mjs');
     expect(section).toContain('## Retro');
     expect(section).toMatch(/upper bound/);
