@@ -168,13 +168,13 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `scripts/kit/floor.mjs`) gives only `the files of the PR or the floor list on main cannot be read: the owner lands it`.
   A PR without such a path gives no reason. (b) looks at whole files only: a test case removed or skipped inside a file
   that stays is left to the role gate (R-ROLE-03) and the review, because reading test cases from a patch would be a
-  regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts` (new)
+  regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
   `namen` (the file names in `.reviewpakket/` in the worktree) holds `<slug>-<head7>.md` or `<slug>-<head7>-fix-<sha7>.md`,
   with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`pakketSlug`, exported
   from `scripts/kit/reviewpakket.mjs`, which also names its files with it) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
-  another branch or a missing folder gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts` (new)
+  another branch or a missing folder gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
   `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
@@ -185,7 +185,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error. The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
-  active. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts` (new)
+  active. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 
 ## Edge cases
 

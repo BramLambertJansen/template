@@ -63,8 +63,8 @@ function commitVan(cwd, ref) {
   }
 }
 
-/** @param {string} cwd */
-function branchVan(cwd) {
+/** The short branch name, `detached` when there is none; `pnpm pr:merge` uses it too (agent-samenvoegen/AC-16). @param {string} cwd */
+export function branchVan(cwd) {
   try {
     return git(cwd, ['symbolic-ref', '--short', '-q', 'HEAD']).trim() || 'detached';
   } catch {
@@ -163,9 +163,14 @@ function pakket(root, b, opties) {
   ].join('\n');
 }
 
+/** The branch part of a package name; the head check of `pnpm pr:merge` uses it too (agent-samenvoegen/AC-15). @param {string} branch */
+export function pakketSlug(branch) {
+  return branch.replace(/[^A-Za-z0-9._-]/g, '-');
+}
+
 /** @param {string} root @param {{ head: string, sinds: string | null }} b */
 function bestandsnaam(root, b) {
-  const branch = branchVan(root).replace(/[^A-Za-z0-9._-]/g, '-');
+  const branch = pakketSlug(branchVan(root));
   const fix = b.sinds === null ? '' : `-fix-${b.sinds.slice(0, 7)}`;
   return `${MAP}/${branch}-${b.head.slice(0, 7)}${fix}.md`;
 }
