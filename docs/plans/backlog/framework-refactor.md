@@ -57,7 +57,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D8 | Agents apply tested skill changes below the floor | Assumed; P7 proposes owner approval instead |
 | D9 | The retro lives in the PR description | Assumed; P7 |
 | D10 | Model of the consultant | **Trial** from 18 December 2026: consultant on Sonnet, Opus for review, specs and ultra work, measured in the measurement set (D21). It becomes the default when quality holds. The owner decides after the last round |
-| D11 | An app sharpens its own skills in an app layer | Assumed; starter-design §7 |
+| D11 | An app sharpens its own skills in an app layer | Accepted 18 December 2026 as D26 (extension files, `docs/app-skills/`, `.claude/skills/app-<name>/`) |
 | D12 | Roadmap, plans and briefs move to GitHub Issues | Accepted; P10 keeps this file until stage E |
 | D13 | The framework is not built with the framework | Accepted; P6 drops the kind guard |
 | D14 | Design track | Later, as its own brief |
@@ -72,6 +72,11 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D23 | One guard engine with two profiles stays the goal (P9), but the hard core only: secrets, push to `main`, hook skipping, writes outside the worktree, unparsable commands. Every other refusal is judged on proven catches from the measurement logs, each with a corpus test that the protection holds | **Accepted** 18 December 2026, replaces the "lose nothing" wording of P9 |
 | D24 | For now the owner is the only user. The app profile of the guard and the starter keep a lower ambition until a second user exists; the floor stays whole | **Accepted** 18 December 2026 |
 | D25 | `TIJDELIJK_TOT = '2027-01-01'` (`scripts/kit/pr-merge.mjs`, R-REPO-01) is not extended. From 1 January the owner lands every PR on an owner path, so factory work is prepared in bundles and landed per stage part | **Accepted** 18 December 2026 |
+| D26 | Modular foundation. Protected: `src/core`, `docs/template` and the floor files. One manifest `.kit/owned.json` (path to hash), emitted by `starter-assemble.mjs` `plan()`, replaces the hard-coded `ZONES` in `scripts/kit/check-core.mjs:19-22`; the verifier runs from the kit tag, as `check-core` fetches template `main` today, so an app-local copy proves nothing. `.kit/**` is an owner path. Skills, agents and `CLAUDE.kit.md` are the kit base; an app extends them with `CLAUDE.app.md`, `docs/app-skills/<skill>.md` and `.claude/skills/app-<name>/`, which may add or narrow steps and never lift a rule. `pnpm kit:update <tag>` overwrites only kit-owned files, opens a PR, refuses on a locally edited kit file or a path collision and never touches app files. Proof: a fixture test where an app edit of a protected file fails, and an update that changes zero app files. Starter-born apps share no git history with the kit, so for them the merge route does not work and `kit:update` is the route | **Accepted** 18 December 2026; replaces the open design in `starter-design.md` §7; built in stage F, before the first real app |
+| D27 | When an app needs something the foundation cannot do (a missing extension point), the agent stops, uses no patch on core, and files a lesson in the kit. When a kit update meets an app edit of a kit-owned file, the update blocks; only the owner may force it (`--take-kit`), and forcing files a lesson automatically ("why did the app want this?") | **Accepted** 18 December 2026 |
+| D28 | Friction record. The role gate stores a fixed rule id (a closed list, no free text) with every refusal. `scripts/kit/frictie.mjs` (or a `--pr-tabel` option of `meting.mjs`) prints at most 15 lines: refusals per rule and role, retries after a refusal (labelled "candidate"), the same refusal three times (the stop rule of `opleveren`). The numbers go into the `## Retro` heading of the PR, because the event log is local and a cloud container loses it | **Accepted** 18 December 2026; the rule-id change touches a floor file, so it is a small owner PR with a test |
+| D29 | Circumvention signals. `reviewpakket.mjs` gets a `Signals` block: growth of `eslint-suppressions.json`, changes to `.kit/*.json` baselines, added `.skip`/`.only`/`.todo`, removed `expect`, deleted tests, edits to workflow, lint, vitest, tsconfig and gates files, a refused command followed by a similar one. The reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. A real circumvention blocks the PR until the owner approves it in the PR. The block does not replace the review (R-WORK-17, R-ROLE-05); the manual evasion list in `docs/operations/review-checklists.md` goes only after the signals exist | **Accepted** 18 December 2026 |
+| D30 | Apps send lessons to the kit. The app agent files a `leerpunt` issue in the kit repo through REST. A body linter in `issue:leerpunt` refuses app names, foreign URLs, emails, secrets, paths and stack traces and names the rule without echoing the match. New fields: where it got stuck, which check was bypassed, rounds, tokens (pre-filled from `pnpm meting --json`). Dedupe: refuse on a matching open lesson and comment instead. Fallback when the token cannot write to the kit: a `## Lesson (to file)` block in the app PR body. Open: verify that an app session can write to the kit repo before building. A report over app-owned layers ("two apps wrote the same extension") is built only after two real apps exist | **Accepted** 18 December 2026 |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -111,6 +116,48 @@ approval per rule.
 ## 4. Stages
 
 Every PR is one revert away and keeps the floor tests green. Stage letters follow the execution order.
+
+**Order of work (18 December 2026).** Five dependencies fix the order:
+
+- Measure only with instruments in place.
+- Change levers only after a starting measurement.
+- Delete only once guards are in place.
+- Build the module manifest only on the floor list.
+- Build the app lesson route only on `issue:leerpunt`.
+
+1. **Owner PR 0:** `docs/roadmap.md` "Now", the lite and full briefs with pass rules in `token-baseline.md`, and the D20
+   exception text. The owner lands #1202 and #1203.
+2. **Instruments (B10, B5):**
+   - the rule id on refusals (owner PR);
+   - `frictie.mjs`;
+   - the split per model in `meting:tokens`;
+   - the `## Retro` heading filled from script numbers.
+
+   Without these, the starting measurements have no friction data to compare against.
+3. **Starting measurements (D21):** at least two runs per brief, with the instruments on.
+4. **Stage B levers:**
+   - B1 and P11;
+   - B2 fixed load;
+   - B6 scripts, including build PRs a, b and c of `github-route`;
+   - the hands-off cloud package;
+   - the B4 spike;
+   - the docs-only CI lane.
+
+   The tool exploration (D20) runs alongside and ranks §9.
+5. **Guards before removal:**
+   - the `Signals` block for the reviewer (D29);
+   - stage C (`.kit/floor.json` with the list check, `check:budget` blocking, vision page).
+6. **Stage D cleanup**, with the signals and the floor list in place.
+7. **Stage E:** the measurement set, at most two rounds.
+8. **Stage F:**
+   - the routes;
+   - the retro loop;
+   - the modular foundation (D26, D27);
+   - the app lesson route (D30, on top of `issue:leerpunt`).
+9. **Stage G**, then **stage H**.
+
+Until 1 January the temporary exception of R-REPO-01 still lets the main session land owner-path PRs; after that
+(D25) the owner lands them. So the small owner PRs of steps 1 and 2 go first.
 
 **A. Done.** Agent models and effort (`b7907b4a`); `pnpm meting:tokens` (`679e0fc6`); report-only `check:budget`
 (`2fab74af`); baseline runs 1–3, run 3 the reference; starter v1 assembled and proven offline for lint, typecheck and
@@ -169,6 +216,9 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 9. **Docs-only CI lane** (owner PR, gate change). A docs-only PR runs about 16 jobs today. The lane must fail closed: the
    aggregators `gate-slow` and `new-resource` fail on `skipped`, so a classifier job feeds them; docs are executable input
    (`check-docs` reads `docs/operations/recepten.md`), so `docs/operations/**` is never skipped.
+10. **Friction and circumvention record** (D28, D29): the rule-id enum on refusal events (small owner PR with a test), then
+    `scripts/kit/frictie.mjs`, then the `Signals` block in `reviewpakket.mjs`, then the reviewer line. The `## Retro`
+    heading of the PR carries the numbers. Measure per run: refusals per rule, retries per branch, signals answered.
 
 **C. Floor** (the D1 PR; the owner lands it; before any removal):
 
@@ -221,8 +271,12 @@ After stage E:
   decision (R-PRIN-08).
 - **F. Way of working.** Rename routes and roles (D16, D18) in the rulebook, starter and glossary. Intake becomes step 0 of
   the `spec` skill (a spec only for ultra work, D22); the parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
-  is in `docs/plans/backlog/counsil/` and is part of that step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the starter
-  extension layer (starter-design §7). Finish all of this before the first real app.
+  is in `docs/plans/backlog/counsil/` and is part of that step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the modular
+  foundation in this order (D26 to D28, D30): the layer list in `.kit/starter.json` and the `CLAUDE.app.md` import;
+  `.kit/owned.json` and its check; the fixture proof test; the verifier fetched from the kit tag; `pnpm kit:update`; then
+  `issue:leerpunt` with the body linter and the lesson route from an app (first verify that an app session can write to
+  the kit repo), and cut step 8 of `opleveren` from about 60 to about 20 lines. The report over extensions waits for two
+  real apps. Finish all of this before the first real app, except that report.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces.
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
