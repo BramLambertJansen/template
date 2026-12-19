@@ -55,6 +55,11 @@ Use `pnpm meting --help` for the count definitions and `--sessie <id>` or `--bra
 The metrics hook is for Claude Code; in other runtimes no metrics data arise from it by themselves. The metrics files
 are outside git tracking in `<git common dir>/agent-meting/`, also with worktrees; `METING_DIR` (or `METRICS_DIR`) picks another directory.
 
+The role gate (`rails/hooks/rolhek.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
+file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.mjs`, never text or content; an internal
+error records `internal-error`. It writes nothing for ask, allow or context, nor without a storage directory, and a failed
+write changes no verdict. `pnpm meting` skips these lines: they count nowhere in the overview.
+
 `prompts` counts received `PermissionRequest` events (permission requests; that is what the text output calls them), not tasks or
 messages from the owner.
 `UserPromptSubmit` counts for `eigenaarberichten`, where the first message of the session is the task and does not count.
