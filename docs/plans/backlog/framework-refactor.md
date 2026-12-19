@@ -1,7 +1,8 @@
 # Framework refactor
 
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`, after a six-lens review (13 agents), the open
-lessons and issues, and an owner decision round (§3, "Decided 18 December"). Decisions are in §3, terms in
+lessons and issues, and an owner decision round (§3, "Decided 18 December"). Updated 19 December 2026 with a second
+round (§3, "Decided 19 December") and a work list in `framework-refactor-tickets/`. Decisions are in §3, terms in
 `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. These documents are frozen records: read
 them for evidence, act on this file:
 
@@ -22,6 +23,9 @@ The owner keeps hitting usage limits and full context windows. In order:
    tests, review of risk work, required checks.
 4. A system that learns from every run, mainly by sharpening its skills.
 5. Hands-off runs: after intake, a planned run shows zero permission prompts.
+6. Learn from others: borrow principles and patterns from proven external sources (Pocock, Superpowers, Ponytail,
+   graphify and new ones), measured against our own targets, and adopt only what gives a measured gain. How we work
+   stays our own (O9). Goal 6 never outweighs goals 1 to 5.
 
 Principles (O12, O14): nothing gets worse, measured on outcomes, not mechanisms. The current design is not the truth. Build
 only what is needed, change surgically, write no prose an agent does not act on.
@@ -59,7 +63,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D10 | Model of the consultant | **Trial** from 18 December 2026: consultant on Sonnet, Opus for review, specs and ultra work, measured in the measurement set (D21). It becomes the default when quality holds. The owner decides after the last round |
 | D11 | An app sharpens its own skills in an app layer | Accepted 18 December 2026 as D26 (extension files, `docs/app-skills/`, `.claude/skills/app-<name>/`) |
 | D12 | Roadmap, plans and briefs move to GitHub Issues | Accepted; P10 keeps this file until stage E |
-| D13 | The framework is not built with the framework | Accepted; P6 drops the kind guard |
+| D13 | One toolset, two profiles (V13). Kit and app share routes, skills and one guard; the kit profile has more rights, the app profile fewer. The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work goes ultra and the owner lands it | Accepted; P6 drops the kind guard. Reworded 19 December 2026 from "the framework is not built with the framework" |
 | D14 | Design track | Later, as its own brief |
 | D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after stage E | **Accepted** 18 December 2026; the 1 January date is replaced by the round cap in D21 (owner decision, 18 December 2026) |
 | D16 | Routes are **lite / full / ultra** for app and factory work (confirms O18). They replace light/full/risk work and every other set. lite: small fix or text, no floor path, the consultant builds, one fresh reviewer. full: a new feature, skill, check or recipe, a spec or plan first, a failing test first, builder then reviewer. ultra: a floor path, challenge questions, a separate tester, review on the strongest model, the owner lands it. The rulebook, starter and glossary keep today's names until stage F renames them in one owner PR | **Accepted** 18 December 2026 |
@@ -86,6 +90,22 @@ change with its measured gain; eval tools only when a skill changes), P10, P12, 
 (D2). P9 is accepted with the hard-core wording of D23. P6 (do not build the kind guard, `check:mode` or
 `.kit/routing.json`), P8 (reviewer stays on Opus, high effort) and P4 (test a narrow token first) were not answered by the
 owner and are assumed as written. The table below keeps the reasons.
+
+**Decided 19 December 2026** (owner, intake round with the `grilling` pattern):
+
+- P4 is dropped: the agent keeps its current GitHub rights; a cloud session cannot narrow the Claude GitHub App's rights
+  per permission.
+- B4 is a small spike: sort the five run-3 test defects by suite for a go or no-go on an early CI job for changed and
+  new tests. The local-Postgres option is dropped.
+- D23 replaces P9 (the hard core is fixed; other refusals prove themselves in the measurement logs).
+- `.kit/floor.json` comes ahead of P11, so the landing script can refuse floor files; the rest of stage C stays in step 5.
+- Developer comparison: fold only when tokens per accepted task drop by at least 20 % and first-time-green, `reviewer`
+  findings and correction rounds are no worse (margin one per task); then the owner decides separately.
+- Ponytail pilot: adopt a mode for factory work only when tokens or diff lines drop by at least 20 % and checks,
+  findings and R-CODE/R-LAYER rules are no worse; bypassing the golden path fails the mode.
+- Goal 6 (learn from others) added; one external sweep per measurement round (§10).
+- D13 and V13 reworded to "one toolset, two profiles".
+- The conversion lessons stay open until stage D (ticket 25). Lessons outside the plan get ticket 29.
 
 **Proposals**, with the reason for each:
 
@@ -155,6 +175,9 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
    - the modular foundation (D26, D27);
    - the app lesson route (D30, on top of `issue:leerpunt`).
 9. **Stage G**, then **stage H**.
+
+The work list is `docs/plans/backlog/framework-refactor-tickets/`: one file per ticket with its blocking tickets, in
+this order. Work the frontier (every ticket whose blockers are done).
 
 Until 1 January the temporary exception of R-REPO-01 still lets the main session land owner-path PRs; after that
 (D25) the owner lands them. So the small owner PRs of steps 1 and 2 go first.
@@ -358,8 +381,9 @@ every target or after two rounds (D21), never later without the owner. Scope is 
 > **V11** Agent text is plain, short English. Delete what does not change behavior.
 > **V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed only on measured
 > gain.
-> **V13** The framework is not built with the framework. The factory follows the same routes (lite, full, ultra) with
-> its own small checks; floor files change only on the ultra route after the challenge questions.
+> **V13** One set of routes, skills and guard for kit and app. The kit profile has more rights, the app profile fewer.
+> The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work
+> (guard, checks, the landing script, floor files) goes through the ultra route, and the owner lands it.
 > **V14** The consultant speaks without jargon, short and to the point. Tone is a setting; a setting never changes
 > what it does.
 >
@@ -412,12 +436,13 @@ with a credit, evals and a trigger test):
 
 | Skill | Built from (review §6.3) | Status |
 |---|---|---|
-| `intake` (step 0 of `spec`, F) | Pocock `grilling`, Superpowers brainstorming, EGM readiness check, BMAD size threshold; intake council draft in `docs/plans/backlog/counsil/` | TBD |
-| `brief` | Pocock `to-spec`, `to-tickets` | TBD; overlaps D22 (brief of at most 20 lines) |
+| `intake` (step 0 of `spec`, F) | Pocock `grilling`, Superpowers brainstorming, EGM readiness check, BMAD size threshold; intake council draft in `docs/plans/backlog/counsil/`; lesson #1145 (a completeness list needs an independent check) | TBD; `grilling` used as the bridge until then (19 December 2026) |
+| `brief` | Pocock `to-spec`, `to-tickets` (used for `framework-refactor-tickets/`), `handoff` | TBD; overlaps D22 (brief of at most 20 lines) |
 | `build` | Superpowers TDD, Ponytail ladder | TBD; depends on the developer comparison |
-| `review` | Anthropic per-finding validation, Pocock axes, EGM citations; plus the `Signals` block (D29) | TBD |
+| `review` | Anthropic per-finding validation, Pocock `code-review` (standards and spec axes side by side), EGM citations; plus the `Signals` block (D29); lesson #1208 (a comparison rule must handle a pure addition, removal and reordering) | TBD |
 | `deliver` | today `opleveren`; Superpowers verification-before-completion | TBD; step 8 shrinks (F) |
-| `debug` | Superpowers systematic debugging | TBD |
+| `debug` | Superpowers systematic debugging, Pocock `diagnosing-bugs` | TBD |
+| Modular foundation (D26) | Pocock `codebase-design` (deep modules, seams) for the kit-owned boundary and the extension points | Input, not a skill |
 | `retro` and `skill-sharpen` | Superpowers `writing-skills`, Anthropic `skill-creator`, Pocock `writing-for-agents`; the friction record (D28) | TBD; P7 |
 | Build skills (P13) | today `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component` | Kept; renamed in F |
 
@@ -445,7 +470,10 @@ with a credit, evals and a trigger test):
   - measured pilots: `graphify` (D20), Ponytail.
 - How we keep learning: a periodic sweep of external repos and the plugin marketplace
   (`claude-code-plugins-sweep.md` is the first one), each idea rated by the lowest form that holds and adopted only
-  with a measured gain. The frequency is TBD; once per release is the first proposal.
+  with a measured gain. Frequency (owner, 19 December 2026): once per measurement round, so the next round tests each
+  idea; the first is ticket 31. graphify runs once under D20 in ticket 30. In stage F each own skill gets a short
+  "what we borrow and why" line with the credit, plus an eval that it beats working without it; Superpowers and Pocock
+  get no separate pilot.
 - Cloud sessions take plugins from the claude.ai settings, so the owner enables the approved list there too.
 
 ## 11. Risks

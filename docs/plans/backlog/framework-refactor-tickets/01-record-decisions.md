@@ -12,6 +12,7 @@ session reads one file to know what is decided and what comes next.
 - [ ] §3 records: P4 dropped; B4 a small spike without the local-Postgres option; D23 in place of P9; the thresholds for
       the developer comparison and the Ponytail pilot; the floor list ahead of P11; D13 and V13 reworded to "one
       toolset, two profiles"
+- [ ] §1 gets goal 6, learn from others; §10 sets the sweep rhythm to once per measurement round
 - [ ] §4 links this folder as the work list
 - [ ] §10 lists the Pocock sources `codebase-design`, `diagnosing-bugs`, `code-review`, `handoff`, and lessons #1208 and
       #1145 as input for `review` and `intake`
