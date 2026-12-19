@@ -11,6 +11,6 @@ test no longer exists. Pulled forward out of stage C so that ticket 09 can refus
 
 **Source:** D1, P3, lesson #1521
 
-- [ ] Every floor outcome of §1 goal 3 has at least one listed test, including tests in folders marked for pruning
-- [ ] A test fails when a listed test file or test name is missing
+- [x] Every floor outcome of §1 goal 3 has at least one listed test, including tests in folders marked for pruning
+- [x] A test fails when a listed test file or test name is missing
 - [ ] Closes #1521 only together with ticket 24 (the list check in CI and `pr-merge`)
