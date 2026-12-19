@@ -82,8 +82,8 @@ model, and the owner lands every ultra PR. Until the rename PR lands, the table 
 | **Lesson** | A GitHub issue with label `leerpunt`: what went wrong, a generic reproduction, the proposed place to fix it |
 | **Retro** | The end of every run: what cost the most, what was missing at the start, what would have prevented it. Step 8 of `opleveren` exists as the lesson step; the retro form is not built yet (plan P7) |
 | **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted |
-| **Baseline run** | The fixed brief "manage customers", run in a fresh cloud session and measured (`docs/operations/token-baseline.md`) |
-| **Canary** | The baseline brief run in a freshly assembled starter, to prove apps did not get worse. Not built yet (plan P5) |
+| **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session and measured against the pass rules (`docs/operations/token-baseline.md`) |
+| **Canary** | The ultra brief run in a freshly assembled starter; one green canary belongs to the stop condition of the token work, to prove apps did not get worse. Not built yet (plan P5) |
 | **Fixed load** | The tokens in the context before any work: system prompt, tools, skill and MCP listings, always-loaded files |
 | **Lead session** | A session that supervises another run, such as a baseline run |
 
