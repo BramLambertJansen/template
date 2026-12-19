@@ -36,3 +36,4 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 | 26 | Remove shadow mode | 23, 24 | 6 |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 |
 | 28 | Measurement set round 1 and developer comparison | 09–27 | 7 |
+| 29 | Live lessons outside the plan | 28 | after 7 |
