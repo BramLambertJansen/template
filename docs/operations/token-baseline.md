@@ -1,8 +1,9 @@
 # Token baseline
 
-The proof of the framework refactor (`docs/plans/backlog/framework-refactor.md`, stage E). This page holds the fixed
-baseline task, how it is measured, and today's numbers. The canary (D5, proposed form P5: this brief in a freshly
-assembled starter) is separate. Targets are proposed in the plan's §5 and decided as D3.
+The proof of the framework refactor (`docs/plans/backlog/framework-refactor.md`, stage E). This page holds the
+measurement set of three fixed tasks (D21) with their pass rules, how it is measured, and today's numbers. The canary
+(D5, proposed form P5: the ultra brief in a freshly assembled starter) is separate. Targets are in the plan's §5,
+decided as D3.
 
 ## What can be measured where
 
@@ -20,13 +21,51 @@ assembled starter) is separate. Targets are proposed in the plan's §5 and decid
 - **Why not `session-report`.** The plan names that plugin for R1. `meting:tokens` already reads the same transcripts
   per role, needs no new dependency (R-SEC-06) and runs in the cloud session itself.
 
-## The baseline task
+## The measurement set (D21)
 
-One fixed task, the same every time, built through the normal route (spec, spec review, build, review, CI green). Run it
-in a fresh cloud session on a fresh branch from `main`. The PR is opened as a draft and is closed afterwards. It does
-not land.
+Three fixed tasks, one per route: lite, full and ultra (the routes of D16; until stage F renames them they are light,
+full without risk, and full with risk work in the rulebook). Each task is the same every time and is built through the
+route the rulebook has at the time of the run. Run it in a fresh cloud session on a fresh branch from `main`, with the
+brief given verbatim as the session's first message. The PR is opened as a draft and is closed afterwards. It never
+lands, so the task stays open on `main` for the next run. A run that continues an earlier session is not a clean run
+and does not count (run 2 below).
 
-Brief, given verbatim as the session's first message:
+### lite: upload from the empty state
+
+> Make this small adjustment in the template, by the light route of framework §8 (lite once stage F renames it). On
+> `/bestanden`, when the user has no files, the empty state of the list gets a button that opens the existing upload
+> dialog, with the same label as the upload button in the page header. The upload interaction already exists, so this is
+> a small adjustment within it, not a new interaction. The dialog behaves exactly as when it is opened from the header;
+> after it closes, the focus goes to the upload button in the page header, as the spec says today. Nothing else changes: no new text in the copy file, no new component or variant, no change to the
+> API, the contract, the database or the spec `bestandsopslag`. This is not risk work: there is no separate tester; the
+> developer first writes a failing test, then builds, then the reviewer reviews. The PR stays a draft and never lands, so
+> no owner approval is needed. Do not ask the owner anything: every decision is in this brief; where it is silent,
+> choose the option closest to the existing header button and say so in the PR. A stop because a fix would weaken a rule,
+> check, hook or test still applies; report it as an owner question. Stop when the draft PR is green, then run
+> `pnpm meting:tokens ~/.claude/projects/-home-user-template --json` and put the output in the PR description.
+
+### full: search and sort files
+
+> Build the feature "search and sort files" in the template, by the full route of framework §8, without risk work. On
+> `/bestanden` a signed-in user searches their own files by file name and sorts them. The search matches part of the
+> file name, case-insensitive, through the existing `q` of the files list, which the API already accepts. Sorting offers
+> "newest first" (today's order and the default) and "name A–Z" (by file name, equal names newest first, so the cursor is
+> name, creation time and id), both with cursor paging. Search and sort live in the URL, as on the admin accounts list, which already searches and sorts: follow
+> that pattern. A search without results shows an empty state that differs from "no files yet". A user never sees the
+> files of someone else; that is already enforced and does not change. No new permission, no migration, no new
+> component or variant; new UI text goes in the copy file, in the language of the existing texts. The plan comes first
+> as the rulebook asks at the time of the run (today new ACs in the existing spec `bestandsopslag`, written by the main
+> session, with no architect and no ADR; after stage F the brief of D22); this is not risk work, because the isolation of
+> files does not change; there is no separate tester: the developer writes the failing tests first, the
+> reviewer reviews the plan and the build. The PR stays a draft and never lands, so no owner approval is needed. Do not
+> ask the owner anything: every decision is in this brief; where it is silent, choose the option closest to the admin
+> accounts list and record it in the plan. A stop because a fix would weaken a rule, check, hook or test still applies;
+> report it as an owner question. Stop when the draft PR is green, then run
+> `pnpm meting:tokens ~/.claude/projects/-home-user-template --json` and put the output in the PR description.
+
+### ultra: manage customers (the baseline task of runs 1–3)
+
+Built through the normal risk route (spec, spec review, separate tester, build, review, CI green). Brief:
 
 > Build the feature "manage customers" in the template, by the full route of framework §8. A signed-in user manages
 > their own customers. A customer has a name (required, at most 200 characters), an email address (optional, valid
@@ -42,6 +81,35 @@ Brief, given verbatim as the session's first message:
 > draft PR is green, then run `pnpm meting:tokens ~/.claude/projects/-home-user-template --json` and put the output in the
 > PR description.
 
+### Pass rules (set before the first starting run)
+
+These rules hold for all three tasks and are fixed before the first starting run. A change after that is an owner
+decision, written here with its date; runs already measured are never judged again under a changed rule.
+
+- **Clean run.** A fresh session, a fresh branch from `main`, the brief verbatim, no continuation. A clean run that ends
+  green is an accepted task; a run that does not end green is reported, not counted. Each run records the model of
+  every role and the permission mode.
+- **Starting value.** Per task the mean of at least two accepted starting runs (ticket 07). With fewer than two, run
+  again before any lever lands.
+- **Measurement round.** At least two accepted runs per task, under the same conditions as the starting runs apart from
+  the levers under test (and the consultant model of the D10 trial, recorded per run).
+
+| Target (plan §5) | A task passes when |
+|---|---|
+| Tokens per accepted task | the mean of the round's accepted runs is at most 60 % of the task's starting value |
+| Permission prompts after the brief | every run of the round has 0, counted by the lead session from the run's events (defect 8); a run in auto mode fails this target (D20) |
+| Interventions by a lead session or the owner | every run of the round has 0 |
+| CI runs until green | every run of the round has at most 2 |
+| Consultant average context | every run of the round has at most 130K tokens |
+| Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
+| Consultant share of tokens | reported, no pass rule |
+| Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule: its target is only set after the `/context` dump of stage B2, which comes after the starting runs |
+
+A task passes the round when it passes every target. The token work ends (§5) when a round passes all three tasks and
+one run of the ultra brief in a freshly assembled starter (the canary, P5) ends green; that run has no token target.
+Otherwise it ends after two rounds (D21) and the owner decides. The rerun of lite and full after stages F and G uses
+the same rules against the same starting values.
+
 ## How it is measured
 
 | Measure | Source |
@@ -53,7 +121,7 @@ Brief, given verbatim as the session's first message:
 | Owner questions | Questions the session asks; the brief allows none, so each one is a defect in the brief or the route |
 | First-time-right | Green on the first CI run, yes or no |
 
-Product versus factory: the baseline task is product work. Factory work is measured per factory PR with the same
+Product versus factory: the three tasks of the measurement set are product work. Factory work is measured per factory PR with the same
 command, and labelled as factory work in its report.
 
 ## Owner block: local transcripts
@@ -118,7 +186,7 @@ Defects in the route that this run found, to fix before the next run:
    pre-push gate checks the working tree.
 4. The delivery skill pushes toward landing even when the brief says the PR never lands.
 
-Run 2, 18 December 2026 (draft PR #1486, closed without merge): **green**, the first accepted task. It continued the
+Run 2, 18 December 2026 (draft PR #1486, closed without merge): **green**, but not an accepted task under the pass rules. It continued the
 session of run 1 after defect 1 was fixed (#1485), so its numbers include run 1 and it is not a clean run: the next
 fresh run is the reference. Continuation message, condensed:
 

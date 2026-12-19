@@ -17,13 +17,17 @@ are optional. An existing script or ADR does not prove that the capability is co
 
 ## Now
 
-At most three open items (`check:roadmap`); number 1 is evidence before extension (P1); until the conversion to English is done, it goes first (ADR 0116).
+At most three open items (`check:roadmap`); number 1 is evidence before extension (P1); until stage E of the framework refactor closes, the refactor goes first (plan D15).
 
-- [ ] **R-CODE-10 consequent: English conversion** (phase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
-  Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
-  evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Other work is frozen
-  until phase 9, apart from emergency fixes; ST-09 and ST-14 are parked until then.
-  trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
+- [ ] **Framework refactor: cheaper and unattended, floor intact** (phase 1; [the plan](plans/backlog/framework-refactor.md),
+  order of work in its §4; work list: [the tickets](plans/backlog/framework-refactor-tickets/README.md)). Stages B–E first:
+  instruments, starting measurements of the three-task measurement set (D21, briefs and pass rules in
+  [the token baseline](operations/token-baseline.md)), the cheap levers, guards before removal, cleanup, proof; at most
+  two measurement rounds, then the owner decides. Floor work is never cut. The English conversion is paused (D4) and
+  comes after stage E (D15).
+  **Done when:** a measurement round meets every target of the plan's §5 for each task and one canary (P5) ends green, or
+  the owner decides after round two.
+  trigger: owner decisions of 18 December 2026, recorded in `docs/plans/backlog/framework-refactor.md` §3
 - [x] **ST-11 storage (P1) — file storage as a port** (spec `bestandsopslag`, approved; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
   **Work:** the three parts of the spec, each its own PR: A (port, route kit with `prepare`, local adapter, `check:storage-adapters`),
   B (migration `public.files`, routes, `/bestanden`), C (cleanup via the runner). Risk work with a separate tester.
@@ -417,6 +421,14 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
 ## Parked
 
 Deliberately not yet, until the named trigger is there (P1). Nothing disappears: every item is listed with its scope.
+
+- [ ] **R-CODE-10 consequent: English conversion** (phase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
+  Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
+  evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Paused by the
+  owner (framework refactor plan D4); the freeze of other work no longer applies, and stage D removes the conversion
+  tooling (plan §9 item 1), so what remains after stage E is planned again then (stage H). ST-09 and ST-14 stay parked until phase 9.
+  trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
+  back when: stage E of the framework refactor closes (`docs/plans/backlog/framework-refactor.md`, D15)
 
 - [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
   (React 19, Vite 8, Tailwind 4, zod 4, Hono 4, Better Auth). It belongs with the dependency update process: Renovate is already in
