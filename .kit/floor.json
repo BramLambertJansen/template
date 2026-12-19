@@ -28,7 +28,12 @@
     "authorization": [
       {
         "file": "src/core/shared/can.test.ts",
-        "titles": ["can() (framework §6, ADR 0040)"]
+        "titles": [
+          "can() (framework §6, ADR 0040)",
+          "zonder actor: UNAUTHENTICATED",
+          "een rol zonder de permissie: FORBIDDEN",
+          "een admin zonder MFA: MFA_REQUIRED, ook voor een permissie die users ook hebben"
+        ]
       },
       {
         "file": "src/shared/permissions.test.ts",

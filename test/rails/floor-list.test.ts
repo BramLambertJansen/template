@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { floorViolations } from '../../scripts/kit/floor-tests.mjs';
@@ -58,7 +59,21 @@ describe('floor-list/AC-1: shape of the floor list', () => {
   test('floor-list/AC-1: a misordered outcome is reported', () => {
     const swapped = [...ORDER.slice(0, 2).reverse(), ...ORDER.slice(2)];
     const outcomes = Object.fromEntries(swapped.map((name) => [name, [SQL]]));
-    expect(shapeText({ outcomes })).toMatch(/authentication|authorization/);
+    expect(shapeText({ outcomes })).toContain('out of order');
+  });
+
+  test('floor-list/AC-1: a list without outcomes is red', () => {
+    expect(shapeText({})).toContain('outcomes');
+    expect(shapeText({ $comment: 'only a comment' })).toContain('outcomes');
+  });
+
+  test('floor-list/AC-1: an entry without a file is named', () => {
+    expect(shapeText(listWith({ secrets: [{ titles: ['t'] }] }))).toContain('needs a file');
+    expect(shapeText(listWith({ secrets: [{}] }))).toContain('needs a file');
+  });
+
+  test('floor-list/AC-1: a $comment that is not a string is named', () => {
+    expect(shapeText({ $comment: 1, ...listWith({}) })).toContain('$comment');
   });
 
   test('floor-list/AC-1: an unknown top-level key is named', () => {
@@ -107,6 +122,15 @@ describe('floor-list/AC-1: shape of the floor list', () => {
 
   test('floor-list/AC-1: a value that is not an object gives errors', () => {
     expect(floorShape(null).length).toBeGreaterThan(0);
+  });
+
+  test('floor-list/AC-1: floor.mjs imports only Node built-ins, so a guard entry can load it', () => {
+    const source = readFileSync(path.join(REPO, 'scripts/kit/floor.mjs'), 'utf8');
+    const file = ts.createSourceFile('floor.mjs', source, ts.ScriptTarget.Latest, true);
+    const specifiers = file.statements.flatMap((s) =>
+      ts.isImportDeclaration(s) && ts.isStringLiteral(s.moduleSpecifier) ? [s.moduleSpecifier.text] : [],
+    );
+    expect(specifiers.filter((s) => !s.startsWith('node:'))).toEqual([]);
   });
 });
 
@@ -188,6 +212,25 @@ describe('floor-list/AC-2: floor tests exist in the files', () => {
 
   test('floor-list/AC-2: a template literal without substitutions works', () => {
     expect(violationsFor(['plain'], 'test(`plain`, () => {});')).toEqual([]);
+  });
+
+  test('floor-list/AC-2: describe.each, test.for and test.sequential register a title', () => {
+    expect(violationsFor(['d %s'], "describe.each([[1]])('d %s', () => {});")).toEqual([]);
+    expect(violationsFor(['f %s'], "test.for([[1]])('f %s', () => {});")).toEqual([]);
+    expect(violationsFor(['seq'], "test.sequential('seq', () => {});")).toEqual([]);
+  });
+
+  test('floor-list/AC-2: a skip two suites up and describe.skip.each count as missing', () => {
+    const nested = "describe.skip('a', () => { describe('b', () => { test('deep', () => {}); }); });";
+    expect(violationsFor(['deep'], nested)).toEqual(missing('deep'));
+    expect(violationsFor(['e %s'], "describe.skip.each([[1]])('e %s', () => {});")).toEqual(missing('e %s'));
+  });
+
+  test('floor-list/AC-2: a .tsx file is parsed with JSX', () => {
+    const file = 'src/web/sample.test.tsx';
+    const list = listWith({ secrets: [tsEntry(['renders'], file)] });
+    const src = "test('renders', () => { render(<Button>Go</Button>); });";
+    expect(floorViolations(list, reader({ [SQL.file]: '', [file]: src }))).toEqual([]);
   });
 
   test('floor-list/AC-2: a string that is not a call title is not a title', () => {

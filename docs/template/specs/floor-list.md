@@ -33,8 +33,8 @@ n/a — no external service.
 - `scripts/kit/budget.mjs` with `test/rails/budget.test.ts` — a pure function over a `.kit/*.json` file, a shape test
   on the real file and fixture tests on the function.
 - `scripts/kit/check-storage-adapters.mjs` — reads test files through the TypeScript AST (`ts.createSourceFile`,
-  `ts.forEachChild`), as R-CODE-01 requires; `floor.mjs` is a kit script, not loaded by the guard or a hook, so it may
-  use the parser.
+  `ts.forEachChild`), as R-CODE-01 requires; `floor-tests.mjs` is a kit script, not loaded by the guard or a hook, so
+  it may use the parser (`floor.mjs` stays on Node built-ins).
 - `rails/hooks/lib/testteller.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_SUITE`, `SKIP_FUNCTIES`) is the
   starting point; deviations: `skipIf`/`runIf` and `only` keep a title present (OV-3), and a runtime `ctx.skip()` or a
   bare `skip(` inside a test body is not read (edge row). `testteller` itself is not reused: it drops string literals,
@@ -91,6 +91,8 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 | An integration file (`*.int.test.ts`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
 | A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here | n/a |
 | `floor-list.test.ts` itself is deleted | not caught by this ticket; the CI list check of ticket 24 catches it | n/a |
+| A tagged-template `test.each` (`` test.each`…`('<title>' ``) | not read: the title counts as missing (red, never silently green); list another title | n/a |
+| `test.skipIf(true)('<title>'` with a literal condition | present, like any conditional skip (OV-3) | n/a |
 | `ctx.skip()` or a bare `skip(` at run time inside a listed test | not caught (no static form); the skip reporter makes a skipped test red in CI (`test/setup/skip-reporter.ts`) | n/a |
 | The same title twice in one file, or a listed `describe` title whose tests are deleted | not caught: titles count per file. Prefer a unique `test`/`it` title when choosing an entry | n/a |
 | A title is renamed (for example by the English conversion) | red until the same PR updates `.kit/floor.json`; the owner lands it | n/a |
