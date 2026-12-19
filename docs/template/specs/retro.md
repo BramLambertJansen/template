@@ -128,9 +128,9 @@ Criteria.
   file, prints nothing and leaves no log file. Its existing tests stay unchanged and green. Test:
   `test/scripts/retro.test.ts`
 - **retro/AC-6** — Step 8 of the CI loop in `.claude/skills/opleveren/SKILL.md` names
-  `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description, and the
-  skill's `allowed-tools` holds `Bash(node scripts/kit/retro.mjs *)`; `docs/operations/agent-doorloop.md` ("Metingen
-  lezen") names the command, what it reads and that whole branch sessions count. Test: `test/scripts/retro.test.ts`
+  `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description;
+  `docs/operations/agent-doorloop.md` ("Metingen lezen") names the command, what it reads and that whole branch sessions
+  count. Test: `test/scripts/retro.test.ts`
 
 Edge cases (covered by the ACs above):
 
@@ -160,8 +160,10 @@ n/a — no database; reads the local metrics log and transcripts only.
 - `scripts/kit/meting-tokens.mjs` (`collect` with an optional session set, exported `modelTable` and `mega`, header
   comment); `scripts/kit/meting.mjs` (`sessieVensters`, `ghRunTijden`, the `import.meta.main` guard).
 - `.kit/parser-keywords.json` for every Dutch parser literal `retro.mjs` compares (such as `onbekend`).
-- `.claude/skills/opleveren/SKILL.md` step 8 and `allowed-tools` (skill path: the main session edits it with Edit with
-  the owner's approval, given 19 December 2026; the owner lands the PR).
+- `.claude/skills/opleveren/SKILL.md` step 8 (skill path: the main session edits it with Edit with the owner's approval,
+  given 19 December 2026; the owner lands the PR). Adding `Bash(node scripts/kit/retro.mjs *)` to the skill's
+  `allowed-tools` widens a permission; auto mode refused that edit, so it is a follow-up for the owner, not part of this
+  spec (without it, step 8 asks before it runs the command).
 - `docs/operations/agent-doorloop.md`, "Metingen lezen"; a changelog fragment in `docs/template-changelog.d/`.
 
 ## Open questions
