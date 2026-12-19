@@ -327,7 +327,7 @@ now runs targeted checks; the check on the git root from the payload is kept.
 ### Temporary exception: the main session lands owner-path PRs
 
 Owner decision of 17 Dec 2026 (in chat): until repo split step 3 is done, and in any case only before 2027-01-01 00:00 UTC,
-the main session may land any PR with `pnpm pr:merge`, including a PR that touches an owner path or the status line of a
+the main session may land a PR with `pnpm pr:merge`, including a PR that touches an owner path or the status line of a
 spec. This lifts only those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` in `scripts/kit/pr-merge.mjs`, tested in
 `test/scripts/pr-merge-tijdelijk.test.ts`); the mode, the PR state (open, not draft, base main, no fork, head is the local
 HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The hard

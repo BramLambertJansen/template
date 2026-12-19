@@ -171,16 +171,19 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts` (new)
 - **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
   `namen` (the file names in `.reviewpakket/` in the worktree) holds `<slug>-<head7>.md` or `<slug>-<head7>-fix-<sha7>.md`,
-  with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (the name of
-  `scripts/kit/reviewpakket.mjs`) and `<head7>` the first seven characters of `head`; otherwise
+  with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`pakketSlug`, exported
+  from `scripts/kit/reviewpakket.mjs`, which also names its files with it) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
   another branch or a missing folder gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts` (new)
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
   `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
   that tip once each; an unreadable tip or a read error gives the unreadable reason of AC-14. `beoordeelMerge` keeps its
-  own reads and does not change, so that its tests stay as they are. `main()` passes as `branch` the output of
-  `git rev-parse --abbrev-ref HEAD` and as `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
+  own reads and does not change, so that its tests stay as they are. The reasons of AC-14 and AC-15 are added also when
+  `beoordeelMerge` stops early (invalid HEAD, unreadable tip, wrong mode). In AC-14 a list item without `filename` makes
+  the list unreadable, as in AC-3. `main()` passes as `branch` the output of `branchVan` (exported from
+  `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
+  `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error. The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
   active. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts` (new)
 
@@ -216,7 +219,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | A test case removed or skipped inside a test file that stays | not caught by AC-14 (b); the role gate (R-ROLE-03) and the review remain | n/a |
 | A floor test file deleted | two reasons: a floor file (a) and a deleted test (b) | n/a |
 | A helper that a floor test imports is changed | not caught: only the listed files count; a broken floor test turns CI red | n/a |
-| Running from another worktree than the PR branch | refused by AC-3 (head is not the local HEAD) and AC-15 (no package for that head) | n/a |
+| Running from another worktree than the PR branch | refused by AC-8 (head is not the local HEAD) and AC-15 (no package for that head) | n/a |
 
 ## Also affects
 
@@ -246,7 +249,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - `.claude/gates.json`: only the `$comment` (what `merge` and `CODEOWNERS` mean). The path table itself does not change.
 - Not: `rails/hooks/lib/rolhek.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
 - AC-14 to AC-16 (ticket 09 of the framework refactor, guard part; owner decisions 2026-12-19): `scripts/kit/pr-merge.mjs`
-  (imports `scripts/kit/floor.mjs`), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
+  (imports `scripts/kit/floor.mjs` and `scripts/kit/reviewpakket.mjs`), `scripts/kit/reviewpakket.mjs` (exports
+  `branchVan` and `pakketSlug`; its output does not change), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
   lifted), `AGENTS.md` and `docs/framework.md` R-REPO-01 (the temporary exception no longer covers "any PR"), the AC-12
   parenthetical above, ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of
   `beoordeelMerge` do not change: the new refusals are in `hardeRedenen` and `reviewRedenen`, combined in `landRedenen`.
