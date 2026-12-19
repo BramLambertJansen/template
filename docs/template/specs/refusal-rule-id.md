@@ -41,7 +41,7 @@ n/a — no routes.
   `^[a-z][a-z0-9-]{1,47}$`, is unique and has a one-line English description. There is one id per rule group: a direct
   refusal site in `decide()` and its helpers is one group, and a producer function that returns a list of reasons
   (`gitForbidden`, `ghForbidden`, `rawForbidden`, `indirectForbidden`, …) is one group, with its return type staying
-  `string[]`; plus `internal-error`. The list is the only place an id is defined; the id parameter of the helpers in AC-3
+  `string[]`; direct sites that refuse for the same reason may share an id; plus `internal-error`. The list is the only place an id is defined; the id parameter of the helpers in AC-3
   has the union type derived from it, so `pnpm typecheck` refuses an unknown id. Test: `test/hooks/refusal-rule-id.test.ts`
   (new)
 - **refusal-rule-id/AC-2** — The id is carried beside the decision, not in it: `Decision` and the `ZelfBesluit` of
@@ -56,11 +56,14 @@ n/a — no routes.
   `test/hooks/refusal-rule-id.test.ts` (new)
 - **refusal-rule-id/AC-3** — Outside `refusal-rules.mjs`, the role-gate modules (`rails/hooks/lib/rolhek.mjs`,
   `rails/hooks/lib/zelfladend.mjs` and any other module that fills a deny list for the role gate) change a deny list only
-  through three helpers: `refuse(decision, id, ...reasons)` adds reasons with an id, `mergeRefusals(from, to)` moves
-  reasons with their ids and drops duplicate texts in the current order (for `perMap` and the tree walk), and
-  `amendLast(decision, text)` appends text to the last reason (for `overnameRoute`). The test reads those modules and
-  fails on `.deny.push`, `.deny.unshift`, `.deny.splice`, `.deny[…] =`, `.deny =` and a computed-key `[…].push` on a
-  decision object; a self-test with a small fixture per form shows the detector catches each. Test:
+  through three helpers: `refuse(decision, id, ...reasons)` adds reasons with an id,
+  `mergeRefusals(from, to, { againstTarget })` moves reasons with their ids in their current order, and
+  `amendLast(decision, text)` appends text to the last reason (for `overnameRoute`). Each merge site keeps its dedup rule
+  of today: `perMap` drops duplicates only within `from` (as `new Set(besluit.deny)` at `rolhek.mjs:1085`), the tree walk
+  also skips texts already in `to` (`againstTarget: true`, as at `rolhek.mjs:1413`). The `[key]` loop of the tree walk
+  becomes explicit calls for deny, ask and context. The test reads those modules and fails on `.deny.push`,
+  `.deny.unshift`, `.deny.splice`, `.deny[…] =`, `.deny =` and any computed-key `[…].push`; a self-test with a small
+  fixture per form shows the detector catches each. Test:
   `test/hooks/refusal-rule-id.test.ts` (new)
 - **refusal-rule-id/AC-4** — Given a deny verdict, when the role gate runs as a process, then it appends to the metrics
   file of the session (`bestand(payload, env)` of `rails/hooks/lib/meting.mjs`) one JSON line per deny reason with exactly
@@ -72,7 +75,7 @@ n/a — no routes.
   not writable, path is a file) changes nothing: exit code, stdout and stderr are the same as with a writable directory,
   for deny, ask, allow, context-only and an internal error. Test: `test/hooks/refusal-rule-id.test.ts` (new)
 - **refusal-rule-id/AC-6** — When the role gate fails internally after reading a valid payload (trigger: a temporary git
-  repo without a readable `.claude/gates.json`, so `rolhekContext` throws), it still exits 2 with the same
+  repo without `.claude/gates.json` in the trusted base, so `rolhekContext` throws), it still exits 2 with the same
   `rolhek: internal error, so refused: …` message and records one line with `r` = `internal-error` in `METING_DIR`.
   Test: `test/hooks/refusal-rule-id.test.ts` (new)
 - **refusal-rule-id/AC-7** — `parse` in `scripts/kit/meting.mjs` skips a `Refusal` line as it skips `Schaduw`, and the help
