@@ -1632,6 +1632,16 @@
       "class": "document"
     },
     {
+      "literal": "buiten-repo",
+      "file": "scripts/kit/frictie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "buiten-repo",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
       "literal": "    permissievragen per modus",
       "file": "scripts/kit/meting.mjs",
       "class": "document"
