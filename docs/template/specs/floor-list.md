@@ -56,7 +56,7 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
   outcome. `floorShape(value)` in `scripts/kit/floor.mjs` returns the shape errors (empty when valid) and names a
   missing, extra or misordered outcome, an unknown top-level key, an empty list, a bad path, a file twice in one outcome,
   a duplicate title, a `.ts` entry without titles and a `.sql` entry with titles.
-  Test: `test/rails/floor-list.test.ts` (new)
+  Test: `test/rails/floor-list.test.ts`
 - **floor-list/AC-2** — Given a list and a reader (`floorViolations(list, read)` in `scripts/kit/floor-tests.mjs`,
   `read(file)` returns the text or `null`; `scripts/kit/floor.mjs` imports only Node built-ins, so tickets 09 and 24 can
   load it from a guard entry, `scripts/kit/guard-imports.mjs`), when a listed file is missing, then the result holds `<outcome>: <file>: file missing`; for a `.sql` file
@@ -70,12 +70,12 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
   A conditional skip (`.skipIf(…)`, `.runIf(…)`) does not count as missing (owner, OV-3). A title with regex characters
   (`%s`, `(`, `.`) or an escaped quote compares on the cooked value, never as a pattern. A valid list gives an empty
   result.
-  Test: `test/rails/floor-list.test.ts` (new)
+  Test: `test/rails/floor-list.test.ts`
 - **floor-list/AC-3** — Given the real `.kit/floor.json` and the working tree, then `floorShape` and `floorViolations`
   are both empty, so `pnpm test:unit` is red when a listed test file or title is deleted, renamed or switched off
   unconditionally. The list includes the supply-chain pin `supplychain and refusal of a deviating install stay intact`
   in `test/rails/claude-sandbox-werkstraat.test.ts` (a folder marked for pruning).
-  Test: `test/rails/floor-list.test.ts` (new)
+  Test: `test/rails/floor-list.test.ts`
 
 ## Edge cases
 

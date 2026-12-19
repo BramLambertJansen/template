@@ -1,0 +1,234 @@
+{
+  "$comment": "Floor outcomes (plan docs/plans/backlog/framework-refactor.md §1 goal 3, D1, V4) and the tests that prove them. test/rails/floor-list.test.ts is red when a listed file or title is gone (spec floor-list). Owner path: the owner lands every change.",
+  "outcomes": {
+    "authentication": [
+      {
+        "file": "test/auth/cookie-attributen.int.test.ts",
+        "titles": [
+          "the Set-Cookie of a real sign-in has __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ and no Domain",
+          "a session row that disappears from the database makes the next get-session invalid right away"
+        ]
+      },
+      {
+        "file": "test/auth/session-policy.int.test.ts",
+        "titles": [
+          "get-session does not extend an absolutely expired session and returns null",
+          "get-session returns no session or token for a blocked account and clears the cookie"
+        ]
+      },
+      {
+        "file": "test/auth/auth.int.test.ts",
+        "titles": [
+          "MFA and session_strength (framework §6, ADR 0043)",
+          "a wrong code gives no session",
+          "an unknown email address and a wrong password give the same error"
+        ]
+      }
+    ],
+    "authorization": [
+      {
+        "file": "src/core/shared/can.test.ts",
+        "titles": ["can() (framework §6, ADR 0040)"]
+      },
+      {
+        "file": "src/shared/permissions.test.ts",
+        "titles": ["the table holds exactly the expected permissions"]
+      },
+      {
+        "file": "test/security/routes.int.test.ts",
+        "titles": [
+          "security/AC-1: every route from routes is iterated by AC-2 to AC-6; the number of iterations is routes.length",
+          "security/AC-2: %s without a cookie gives 401 UNAUTHENTICATED { code, requestId }",
+          "security/AC-4: %s on %s gives 403 FORBIDDEN and the handler did not run",
+          "security/AC-5: %s on %s gives 403 MFA_REQUIRED and the handler did not run"
+        ]
+      }
+    ],
+    "data-isolation": [
+      {
+        "file": "db/tests/invarianten.sql"
+      },
+      {
+        "file": "db/tests/security.sql"
+      },
+      {
+        "file": "test/security/ownership.int.test.ts",
+        "titles": [
+          "security/AC-8: on every owner table B touches 0 rows with select, update and delete and the row of A stays unchanged",
+          "security/AC-9: every owner route of the real registry gets the A-against-B tests with real accounts and cookies"
+        ]
+      },
+      {
+        "file": "test/datapad/policies.int.test.ts",
+        "titles": ["every RLS policy has a pgTAP test that names it"]
+      },
+      {
+        "file": "test/rails/check-policies.test.ts",
+        "titles": ["a policy without an assert by name fails; with an assert it does not"]
+      }
+    ],
+    "secrets": [
+      {
+        "file": "test/rails/sandbox-settings.test.ts",
+        "titles": [
+          "the boundary stays: sandbox mandatory, no escape, credentials and .env shielded",
+          "every tracked directory and the root are covered by a *secret* refusal"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-lezen.test.ts",
+        "titles": ["rolhek-lezen/AC-11: $command → deny"]
+      },
+      {
+        "file": "test/rails/ci-scan.test.ts",
+        "titles": [
+          "on a PR only the commits of that PR, with its own config and without inline allows",
+          "ci-bewijs/AC-4: every line with betterleaks git in the job has --log-opts"
+        ]
+      },
+      {
+        "file": "src/core/api/http/hardening.test.ts",
+        "titles": ["an error in a route returns 500 with only code and requestId"]
+      },
+      {
+        "file": "src/core/api/http/safe-error-log.test.ts",
+        "titles": ["no email address, SQL, stack, detail or cause in any argument"]
+      },
+      {
+        "file": "test/security/routes.int.test.ts",
+        "titles": [
+          "security/AC-7: every error response from AC-2 to AC-6 is exactly { code, requestId } with requestId equal to X-Request-Id"
+        ]
+      }
+    ],
+    "supply-chain": [
+      {
+        "file": "test/rails/claude-sandbox-werkstraat.test.ts",
+        "titles": [
+          "supplychain and refusal of a deviating install stay intact",
+          "install form stays on ask and does not enter allow: %s",
+          "allow holds no pnpm install form and no broad node or pnpm rule"
+        ]
+      },
+      {
+        "file": "test/scripts/dependency-readiness.test.ts",
+        "titles": ["%s: refuses before the work command and keeps the installation byte-equal"]
+      },
+      {
+        "file": "test/rails/toolchain-workflow.test.ts",
+        "titles": ["toolchain-bewaking/AC-10: runner, action pins and mise as in dependency-achterstand"]
+      }
+    ],
+    "negative-security-tests": [
+      {
+        "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+        "titles": [
+          "rolhek-aanvalscorpus/AC-1 bases: decide refuses every base row for each of its roles, with the fragment of the rule",
+          "rolhek-aanvalscorpus/AC-2 form $naam",
+          "rolhek-aanvalscorpus/AC-2 the number of tested cases equals forms × bases × roles"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+        "titles": ["rolhek-aanvalscorpus/AC-2 form { b; }: a group around a git ban does not release the refusal"]
+      },
+      {
+        "file": "test/security/ownership.int.test.ts",
+        "titles": [
+          "security/AC-11: every route of the registry is in routeClassificatie and every owner table in resources"
+        ]
+      },
+      {
+        "file": "test/rails/security-suite-echt.test.ts",
+        "titles": ["%s: no skip or todo", "%s: no mocked API or database"]
+      },
+      {
+        "file": "test/security/suite-contract.int.test.ts",
+        "titles": ["suitecontract/AC-8: select and delete by B stay: a too broad select and delete policy is still red"]
+      }
+    ],
+    "review-of-risk-work": [
+      {
+        "file": "test/hooks/werkstraat.test.ts",
+        "titles": ["subagent-stop", "reviewer: without the report heading block, with the heading done"]
+      },
+      {
+        "file": "test/hooks/werkstraat-script.test.ts",
+        "titles": ["reviewer without a report: blocks via decision block"]
+      },
+      {
+        "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+        "titles": [
+          "agent-samenvoegen/AC-3: a protected path gives exactly the reason with that path",
+          "agent-samenvoegen/AC-3: renaming a protected path to a free path is protected (previous_filename)"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-pr-merge.test.ts",
+        "titles": [
+          "main session, not trusted (mode or files differ): deny with the reason",
+          "mode eigenaar or without a base: not trusted"
+        ]
+      },
+      {
+        "file": "test/rails/check-docs-padtabel.test.ts",
+        "titles": [
+          "row %s is missing: red (padtabel/AC-10)",
+          "the real CODEOWNERS is the derivation from the path table and the Edit ask exactly the derived altijdVragen (padtabel/AC-7)"
+        ]
+      },
+      {
+        "file": "test/rails/check-docs-voorreview.test.ts",
+        "titles": ["CODEOWNERS follows the path table: a gate outside the Edit ask must be in it"]
+      }
+    ],
+    "required-checks": [
+      {
+        "file": "test/scripts/github-ruleset.test.ts",
+        "titles": [
+          "samenhang-checks-rollen/AC-1 the ruleset sets exactly requiredChecks",
+          "samenhang-checks-rollen/AC-1 every workflow job is in requiredChecks or deliberately not mandatory, and vice versa",
+          "the check catches a payload with a missing check"
+        ]
+      },
+      {
+        "file": "test/scripts/ruleset-controle.test.ts",
+        "titles": [
+          "nieuwe-app-script/AC-19 another list requiredChecks gives CHECKS with the missing name",
+          "nieuwe-app-script/AC-19 a ruleset equal to the payload of scripts/github-ruleset.sh gives an empty list"
+        ]
+      },
+      {
+        "file": "test/rails/vereiste-checks.test.ts",
+        "titles": [
+          "vereiste-checks/AC-1 gates.mjs exports vereisteChecks with exactly the checks from requiredChecks, in order",
+          "vereiste-checks/AC-1 the comparison catches a missing, an extra and a swapped check"
+        ]
+      },
+      {
+        "file": "test/scripts/pr-merge.test.ts",
+        "titles": ["agent-samenvoegen/AC-8 pr:merge", "%s"]
+      },
+      {
+        "file": "test/rails/gate-fast.test.ts",
+        "titles": ["each fast gate runs exactly once", "a red gate does not stop the others"]
+      },
+      {
+        "file": "test/rails/gate-slow.test.ts",
+        "titles": ["gate:slow runs exactly the slow gates from the registry, in that order"]
+      },
+      {
+        "file": "test/hooks/pr-evidence.test.ts",
+        "titles": [
+          "checkProgress: real evidence for the current PR commit",
+          "all required checks must be completed and green on exactly this SHA",
+          "a missing required check stays pending"
+        ]
+      },
+      {
+        "file": "test/hooks/built-evidence.test.ts",
+        "titles": ["an empty list of required checks cannot yield a green validation"]
+      }
+    ]
+  }
+}

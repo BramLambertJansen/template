@@ -2,20 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { floorViolations } from '../../scripts/kit/floor-tests.mjs';
+import { FLOOR_OUTCOMES, floorShape } from '../../scripts/kit/floor.mjs';
 
 // scripts/kit/floor.mjs and floor-tests.mjs: the shape of .kit/floor.json and the check that every listed floor test
 // file and title still exists (spec floor-list).
-
-// The kit modules are loaded by a computed path so this file compiles before they exist; it then fails on the import.
-type Shape = { FLOOR_OUTCOMES: string[]; floorShape: (value: unknown) => string[] };
-type Tests = { floorViolations: (list: unknown, read: (file: string) => string | null) => string[] };
-const KIT = path.join(import.meta.dirname, '../../scripts/kit');
-const loadKit = (name: string): Promise<unknown> => import(path.join(KIT, name));
-const shapeMod = unsafeCast<Shape>(await loadKit('floor.mjs'), 'typing a kit module that is plain JavaScript');
-const testsMod = unsafeCast<Tests>(await loadKit('floor-tests.mjs'), 'typing a kit module that is plain JavaScript');
-const { FLOOR_OUTCOMES, floorShape } = shapeMod;
-const { floorViolations } = testsMod;
 
 const REPO = path.join(import.meta.dirname, '../..');
 const ORDER = [
