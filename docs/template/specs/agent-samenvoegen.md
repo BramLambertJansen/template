@@ -174,7 +174,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`pakketSlug`, exported
   from `scripts/kit/reviewpakket.mjs`, which also names its files with it) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
-  another branch, a missing folder or an invalid head (not 40 hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
+  another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
   `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
