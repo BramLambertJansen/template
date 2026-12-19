@@ -32,6 +32,12 @@ n/a — no external service.
 
 - `scripts/kit/budget.mjs` with `test/rails/budget.test.ts` — a pure function over a `.kit/*.json` file, a shape test
   on the real file and fixture tests on the function.
+- `scripts/kit/check-storage-adapters.mjs` — reads test files through the TypeScript AST (`ts.createSourceFile`,
+  `ts.forEachChild`), as R-CODE-01 requires; `floor.mjs` is a kit script, not loaded by the guard or a hook, so it may
+  use the parser.
+- `rails/hooks/lib/testteller.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_FUNCTIES`): the same words count as a
+  skip here. `testteller` itself is not reused: it drops string literals, so it cannot read titles, and it lives on a
+  hook path.
 
 ## Reuse and UX
 
@@ -40,24 +46,32 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 
 ## Acceptance criteria
 
-- **floor-list/AC-1** — Given `.kit/floor.json`, then it has a key `outcomes` with exactly these eight keys, in this
-  order: `authentication`, `authorization`, `data-isolation`, `secrets`, `supply-chain`, `negative-security-tests`,
-  `review-of-risk-work`, `required-checks`; each holds at least one entry `{ "file": <path>, "titles": [<title>, …] }`
-  with at least one title, no duplicate title within an entry, and a `file` that is relative to the repo root, without
-  `..`, and ends in `.ts`, `.tsx` or `.sql`. `floorShape(value)` in `scripts/kit/floor.mjs` returns the shape errors
-  (empty when valid) and names a missing, extra or misordered outcome, an empty list and a bad path.
+- **floor-list/AC-1** — Given `.kit/floor.json`, then it has only the top-level keys `$comment` (optional string) and
+  `outcomes`; `outcomes` has exactly these eight keys, in this order: `authentication`, `authorization`,
+  `data-isolation`, `secrets`, `supply-chain`, `negative-security-tests`, `review-of-risk-work`, `required-checks`; each
+  holds at least one entry. An entry for a `.ts` or `.tsx` file is `{ "file": <path>, "titles": [<title>, …] }` with at
+  least one title and no duplicate title; an entry for a `.sql` file is `{ "file": <path> }` without titles. A `file` is
+  relative to the repo root, without `..` or a leading `/`, ends in `.ts`, `.tsx` or `.sql`, and occurs at most once per
+  outcome. `floorShape(value)` in `scripts/kit/floor.mjs` returns the shape errors (empty when valid) and names a
+  missing, extra or misordered outcome, an unknown top-level key, an empty list, a bad path, a file twice in one outcome,
+  a duplicate title, a `.ts` entry without titles and a `.sql` entry with titles.
   Test: `test/rails/floor-list.test.ts` (new)
 - **floor-list/AC-2** — Given a list and a reader (`floorViolations(list, read)`, `read(file)` returns the text or
-  `null`), when a listed file is missing, then the result holds `<outcome>: <file>: file missing`; when a title does not
-  occur in the file as a complete string literal (between `'`, `"` or `` ` ``), then `<outcome>: <file>: test "<title>"
-  missing`; a title whose literal follows directly on `.skip(` or `.todo(` (spaces allowed) counts as missing; a
-  title with regular-expression characters (`%s`, `(`, `.`) matches only literally; a valid list gives an empty result.
+  `null`), when a listed file is missing, then the result holds `<outcome>: <file>: file missing`; for a `.sql` file
+  only its existence counts. For a `.ts`/`.tsx` file the text is parsed with the TypeScript AST; a title is present
+  when it equals the cooked value of the first argument (a string literal or a template literal without `${…}`) of a
+  call whose callee chain starts at `test`, `it`, `describe` or `suite` (also through `.each(…)`, `.for(…)`,
+  `.concurrent`, `.sequential`, `.only`, `.skipIf(…)`, `.runIf(…)`), otherwise `<outcome>: <file>: test "<title>"
+  missing`. A title counts as missing when it is switched off unconditionally: `.skip`, `.todo` or `.fixme` in its own
+  chain, a call to `xit`, `xtest` or `xdescribe`, or an enclosing `describe`/`suite` call that is switched off that way.
+  A conditional skip (`.skipIf(…)`, `.runIf(…)`) does not count as missing (owner, OV-3). A title with regex characters
+  (`%s`, `(`, `.`) or an escaped quote compares on the cooked value, never as a pattern. A valid list gives an empty
+  result.
   Test: `test/rails/floor-list.test.ts` (new)
 - **floor-list/AC-3** — Given the real `.kit/floor.json` and the working tree, then `floorShape` and `floorViolations`
-  are both empty, so `pnpm test:unit` is red when a listed test file or title is deleted, renamed or skipped. The list
-  includes the supply-chain pin `supplychain and refusal of a deviating install stay intact` in
-  `test/rails/claude-sandbox-werkstraat.test.ts` (a folder marked for pruning) and, under `required-checks`, this guard
-  test itself.
+  are both empty, so `pnpm test:unit` is red when a listed test file or title is deleted, renamed or switched off
+  unconditionally. The list includes the supply-chain pin `supplychain and refusal of a deviating install stay intact`
+  in `test/rails/claude-sandbox-werkstraat.test.ts` (a folder marked for pruning).
   Test: `test/rails/floor-list.test.ts` (new)
 
 ## Edge cases
@@ -66,9 +80,14 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 |---|---|---|
 | The same file under two outcomes | allowed; each entry is checked on its own | n/a |
 | A title from `test.each` with `%s` or `$name` | listed as the literal template string; it matches literally | n/a |
-| `test.skip('<title>'` or `describe.todo("<title>"` | the title counts as missing | n/a |
+| `test.skip('<title>'`, `xit('<title>'` or the test inside `describe.skip(…)` | the title counts as missing | n/a |
+| `test.skipIf(cond)('<title>'` or `.runIf(…)` | present: a capability skip still runs in CI (OV-3) | n/a |
 | A title inside a template literal with `${…}` | not supported: list a plain title instead | n/a |
-| An integration or pgTAP file (`*.int.test.ts`, `db/tests/*.sql`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
+| A title with an escaped quote (`'it\'s'`) | compared on the cooked value (`it's`) | n/a |
+| A row name inside a `test.each` table, not a call title | not a title: list the `test.each` title instead | n/a |
+| An integration file (`*.int.test.ts`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
+| A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here | n/a |
+| `floor-list.test.ts` itself is deleted | not caught by this ticket; the CI list check of ticket 24 catches it | n/a |
 | A title is renamed (for example by the English conversion) | red until the same PR updates `.kit/floor.json`; the owner lands it | n/a |
 | `.kit/floor.json` is deleted | the test is red (read error), not silently green | n/a |
 
@@ -76,7 +95,11 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 
 `docs/how-it-works.md` (the Floor row: no longer "not built yet"), the ticket
 `docs/plans/backlog/framework-refactor-tickets/08-floor-list.md` (checkboxes). Ticket 09 (`pr:merge` refuses floor
-files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs`.
+files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs`. A rename of
+test titles, for example by the English-conversion tooling (specs `english-conversion-strings`,
+`english-conversion-tools`), turns this test red: such a PR updates `.kit/floor.json` too, and the owner lands it. The
+new files raise `factory.files` in `pnpm check:budget`; that check only reports today, and the D1 exemption for floor
+additions is ticket 24.
 
 ## Out of scope
 
@@ -90,12 +113,18 @@ files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) impo
 
 ## Test plan
 
-Fixture tests in `test/rails/floor-list.test.ts` for AC-1 and AC-2 (missing, extra and misordered outcome, empty list,
-bad path, missing file, missing title, skipped title, regex characters, valid list); AC-3 runs both functions on the real
-file and tree. The tester writes the test first (risk work, R-WORK-04); it is red until `scripts/kit/floor.mjs` and
+Fixture tests in `test/rails/floor-list.test.ts` for AC-1 (missing, extra and misordered outcome, unknown top-level key,
+`$comment` allowed, empty list, bad path, file twice in one outcome, duplicate title, `.ts` entry without titles, `.sql`
+entry with titles, valid list) and AC-2 (missing file, `.sql` file present, missing title, title through `.each`,
+`.skip`, `.todo`, `.fixme`, `xit`, enclosing `describe.skip`, `.skipIf` present, regex characters, escaped quote, a
+string that is not a call title, valid list); AC-3 runs both functions on the real file and tree. The tester writes the test first (risk work, R-WORK-04); it is red until `scripts/kit/floor.mjs` and
 `.kit/floor.json` exist. The PR lists the floor tests per outcome.
 
 ## Open questions
 
 - **OV-1 ✅ decided** — Route: full, risk work, separate tester, no architect (owner, 2026-12-19).
 - **OV-2 ✅ decided** — Granularity: file plus test titles, not only files (owner, 2026-12-19).
+- **OV-3 ✅ decided** — A conditional skip (`skipIf`, `runIf`) keeps a floor test present; only an unconditional skip
+  counts as missing (owner, 2026-12-19).
+- **OV-4 ✅ decided** — pgTAP files: only the file is checked, no titles; titles per assertion can follow later
+  (owner, 2026-12-19).
