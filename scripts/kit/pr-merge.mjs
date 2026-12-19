@@ -13,7 +13,9 @@ import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
+import { floorShape } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
+import { branchVan, pakketNamen, pakketSlug } from './reviewpakket.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
@@ -171,7 +173,7 @@ export function padRedenen(api, doel) {
 }
 
 // TEMPORARY EXCEPTION (owner decision of 2026-12-17, in chat): until repo split step 3 is done, at the latest on this
-// date, the main session may land any PR, also one with an owner path or a changed spec status line. Date-checked: from
+// date, the main session may land a PR also with an owner path or a changed spec status line. Date-checked: from
 // this date on the normal rules apply again, with no code change. Only `main()` passes `nu`; without it the rules stay strict.
 export const TIJDELIJK_TOT = '2027-01-01';
 
@@ -203,6 +205,114 @@ function padOordeel(api, { repo, nummer, mainSha, gates }) {
   } catch {
     return { onleesbaar: [NIET_TE_LEZEN], beschermd: [] };
   }
+}
+
+const ONLEESBAAR_VLOER = 'the files of the PR or the floor list on main cannot be read: the owner lands it';
+/** The floor files themselves (spec floor-list), next to the files the list names. */
+const VLOER_EIGEN = ['.kit/floor.json', 'scripts/kit/floor.mjs', 'scripts/kit/floor-tests.mjs'];
+const KERN_BESTANDEN = new Set(['lefthook.yml', 'lefthook-local.yml']);
+const KERN_MAPPEN = ['.claude/', '.github/', 'rails/hooks/'];
+
+/** A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL under db/tests/. @param {string} bestand */
+function isTestbestand(bestand) {
+  const laatste = bestand.split('/').at(-1) ?? '';
+  return /\.(test|spec)\./.test(laatste) || (bestand.startsWith('db/tests/') && laatste.endsWith('.sql'));
+}
+
+/** Settings, hooks or workflows (AC-14 c). @param {string} bestand */
+const kernPad = (bestand) => KERN_BESTANDEN.has(bestand) || KERN_MAPPEN.some((map) => bestand.startsWith(map));
+
+/** The files the floor list protects, with the floor files themselves; throws on an invalid list. @param {unknown} lijst */
+function vloerBestanden(lijst) {
+  if (lijst === null || floorShape(lijst).length > 0) throw new Error('floor list unreadable');
+  const uitkomsten = Object.values(veld(lijst, 'outcomes') ?? {});
+  const genoemdInLijst = uitkomsten.flatMap((entries) =>
+    Array.isArray(entries) ? entries.map((entry) => tekst(veld(entry, 'file'))) : [],
+  );
+  return new Set([...VLOER_EIGEN, ...genoemdInLijst]);
+}
+
+/** The test path that a file deletes (AC-14 b), or null. @param {unknown} item */
+function verwijderdeTest(item) {
+  const [naam = '', vorige = ''] = padenVanBestand(item);
+  const status = veld(item, 'status');
+  if (status === 'removed') return isTestbestand(naam) ? naam : null;
+  if (status === 'renamed' && isTestbestand(vorige) && !isTestbestand(naam)) return vorige;
+  return null;
+}
+
+/**
+ * Hard refusals (spec agent-samenvoegen AC-14): floor files, deleted tests, settings, hooks or workflows. Pure; the
+ * temporary exception never lifts them (AC-16). Any invalid input gives one reason, never a crash.
+ * @param {unknown[] | null} bestanden the files of the PR @param {unknown} vloer `.kit/floor.json` on main
+ * @returns {string[]}
+ */
+export function hardeRedenen(bestanden, vloer) {
+  try {
+    if (bestanden === null) throw new Error('file list unreadable');
+    const beschermd = vloerBestanden(vloer);
+    const paden = [...new Set(bestanden.flatMap(padenVanBestand))];
+    const vloerGeraakt = paden.filter((bestand) => beschermd.has(bestand));
+    const weg = [...new Set(bestanden.map(verwijderdeTest).filter((bestand) => bestand !== null))];
+    const kern = paden.filter(kernPad);
+    return [
+      ...(vloerGeraakt.length === 0 ? [] : [`touches a floor file (${genoemd(vloerGeraakt)}): the owner lands it`]),
+      ...(weg.length === 0 ? [] : [`deletes a test (${genoemd(weg)}): the owner lands it`]),
+      ...(kern.length === 0 ? [] : [`changes settings, hooks or workflows (${genoemd(kern)}): the owner lands it`]),
+    ];
+  } catch {
+    return [ONLEESBAAR_VLOER];
+  }
+}
+
+/**
+ * Head check (spec agent-samenvoegen AC-15, lesson #1517): a review package of exactly this head on this branch.
+ * @param {string} head @param {string} branch @param {string[]} namen the file names in `.reviewpakket/`
+ * @returns {string[]}
+ */
+export function reviewRedenen(head, branch, namen) {
+  const begin = `${pakketSlug(branch)}-${head.slice(0, 7)}`;
+  const past = (/** @type {string} */ naam) =>
+    naam.startsWith(begin) && /^(-fix-[0-9a-f]{7})?\.md$/.test(naam.slice(begin.length));
+  // An invalid head never matches, also when this function runs on its own.
+  if (SHA.test(head) && namen.some(past)) return [];
+  return [`no review package for the head ${head.slice(0, 7)} on ${branch}: review this head first (#1517)`];
+}
+
+/** The AC-14 reasons of a PR, read once from the tip of main. @param {Api} api @param {{ repo: string, nummer: number }} doel */
+function hardeRedenenVan(api, { repo, nummer }) {
+  try {
+    const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+    if (!SHA.test(mainSha)) return [ONLEESBAAR_VLOER];
+    const vloer = bestandOp(api, { repo, sha: mainSha, bestand: '.kit/floor.json' });
+    return hardeRedenen(alle(api, `repos/${repo}/pulls/${String(nummer)}/files`), vloer);
+  } catch {
+    return [ONLEESBAAR_VLOER];
+  }
+}
+
+/**
+ * What `main()` runs (spec agent-samenvoegen AC-16): `beoordeelMerge`, then the hard refusals and the head check, which
+ * the temporary exception never lifts. Also added when `beoordeelMerge` stops early.
+ * @param {Api} api
+ * @param {{ repo: string, nummer: number, head: string, nu?: Date, branch: string, pakketten: string[] }} doel
+ * @returns {{ redenen: string[], notities?: string[] }}
+ */
+export function landRedenen(api, { repo, nummer, head, nu, branch, pakketten }) {
+  /** @type {{ redenen: string[], notities?: string[] }} */
+  let basis;
+  try {
+    basis = beoordeelMerge(api, nu === undefined ? { repo, nummer, head } : { repo, nummer, head, nu });
+  } catch (error) {
+    // A thrown read (e.g. of the tip of main) still lets AC-14 and AC-15 speak (AC-16).
+    basis = { redenen: [error instanceof Error ? error.message : String(error)] };
+  }
+  const redenen = [
+    ...basis.redenen,
+    ...hardeRedenenVan(api, { repo, nummer }),
+    ...reviewRedenen(head, branch, pakketten),
+  ];
+  return basis.notities === undefined ? { redenen } : { redenen, notities: basis.notities };
 }
 
 /**
@@ -291,7 +401,14 @@ function main() {
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
   if (authority === null) throw new Error('No readable trusted base');
   const repo = authority.repository;
-  const { redenen, notities = [] } = beoordeelMerge(gh, { repo, nummer, head, nu: new Date() });
+  const { redenen, notities = [] } = landRedenen(gh, {
+    repo,
+    nummer,
+    head,
+    nu: new Date(),
+    branch: branchVan(root),
+    pakketten: pakketNamen(root),
+  });
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   for (const regel of notities) console.log(regel);
   execFileSync(

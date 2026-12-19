@@ -139,8 +139,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `specStatusGeraakt` is in `scripts/kit/merge-door.mjs`, which imports only built-in Node modules and
   `rails/hooks/lib/padtabel.mjs` (so that `feiten.mjs pad` also works without the toolchain). Test:
   `test/scripts/merge-specstatus.test.ts`. (Temporary exception, owner decision 2026-12-17: before 2027-01-01 00:00 UTC
-  `pnpm pr:merge` does not refuse on this AC or on an owner path; see `docs/operations/agent-doorloop.md`, "Temporary
-  exception".)
+  `pnpm pr:merge` does not refuse on this AC or on an owner path; AC-14 and AC-15 still refuse; see
+  `docs/operations/agent-doorloop.md`, "Temporary exception".)
 - **agent-samenvoegen/AC-13** — Who merges, per path: `node scripts/kit/feiten.mjs pad <pad>` appends to the existing line
   `, merge eigenaar` or `, merge hoofdsessie`, using the same function as the merge script (`beschermdPad`, moved to
   `scripts/kit/merge-door.mjs`; the merge script still exports it). Everything comes from the path table in the worktree
@@ -152,6 +152,40 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `payments/x.ts` (example) `merge hoofdsessie`, `src/core/x.ts` (example) and `db/migrations/1_x.sql` (example)
   `merge eigenaar`. The level reads nothing from GitHub; the merge script on `main` stays leading. Test:
   `test/scripts/feiten-pad-merge.test.ts`
+- **agent-samenvoegen/AC-14** — Hard refusals (ticket 09, P11): `hardeRedenen(bestanden, vloer)` in
+  `scripts/kit/pr-merge.mjs` is pure: `bestanden` is the file list of the PR (`null` when unreadable), `vloer` the parsed
+  `.kit/floor.json` of the tip of main (`null` when missing or not JSON). It gives one reason per kind, each with at most
+  five paths as in AC-3:
+  (a) a path (`filename` or `previous_filename`) that is `.kit/floor.json`, `scripts/kit/floor.mjs`,
+  `scripts/kit/floor-tests.mjs` or a `file` in the floor list on main: `touches a floor file (<paden>): the owner lands
+  it`;
+  (b) a file with `status` `removed` whose `filename` is a test file (a last path segment with `.test.` or `.spec.`, or a
+  `.sql` file under `db/tests/`), or `status` `renamed` whose `previous_filename` is a test file and whose `filename` is
+  not: `deletes a test (<paden>): the owner lands it`;
+  (c) a path that is `lefthook.yml` or `lefthook-local.yml`, or lies under `.claude/`, `.github/` or `rails/hooks/`:
+  `changes settings, hooks or workflows (<paden>): the owner lands it`.
+  An unreadable file list (`null`), a floor list that is `null` or has shape errors (`floorShape` of
+  `scripts/kit/floor.mjs`) gives only `the files of the PR or the floor list on main cannot be read: the owner lands it`.
+  A PR without such a path gives no reason. (b) looks at whole files only: a test case removed or skipped inside a file
+  that stays is left to the role gate (R-ROLE-03) and the review, because reading test cases from a patch would be a
+  regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts`
+- **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
+  `namen` (the file names in `.reviewpakket/` in the worktree) holds `<slug>-<head7>.md` or `<slug>-<head7>-fix-<sha7>.md`,
+  with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`pakketSlug`, exported
+  from `scripts/kit/reviewpakket.mjs`, which also names its files with it) and `<head7>` the first seven characters of `head`; otherwise
+  `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
+  another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
+- **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
+  the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
+  `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
+  that tip once each; an unreadable tip or a read error gives the unreadable reason of AC-14. `beoordeelMerge` keeps its
+  own reads and does not change, so that its tests stay as they are. The reasons of AC-14 and AC-15 are added also when
+  `beoordeelMerge` stops early (invalid HEAD, unreadable tip, wrong mode). In AC-14 a list item without `filename` makes
+  the list unreadable, as in AC-3. `main()` passes as `branch` the output of `branchVan` (exported from
+  `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
+  `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
+  error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
+  active. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 
 ## Edge cases
 
@@ -176,6 +210,16 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | Spec renamed within `docs/specs/`, no change | not touched (AC-12) | n/a |
 | App PR that only sets `status: gebouwd` to `goedgekeurd`, sets a spec back to `voorstel` or only changes `# #<PR>` | touched: the owner merges (AC-12) | n/a |
 | Mode `eigenaar` or no `merge` in the worktree | `feiten.mjs pad`: always `merge eigenaar (modus)` (AC-13) | n/a |
+| A floor test renamed to another test name | touches a floor file via `previous_filename` (AC-14 a) | n/a |
+| A test file renamed to another test file | not a deleted test (AC-14 b); the path check decides | n/a |
+| A test deleted while the temporary exception is active | refused all the same (AC-16) | n/a |
+| A commit pushed after the review package | the package names an older head: refused until a fixdiff package of the new head exists (AC-15) | n/a |
+| A review package made but no review run | not caught: the package proves the head was packaged, not reviewed; the reviewer's SubagentStop gate and the owner's sample remain (owner decision 2026-12-19) | n/a |
+| Two heads with the same first seven characters | counted as the same head; the merge itself passes the full SHA (`sha=`), so GitHub still refuses another head | n/a |
+| A test case removed or skipped inside a test file that stays | not caught by AC-14 (b); the role gate (R-ROLE-03) and the review remain | n/a |
+| A floor test file deleted | two reasons: a floor file (a) and a deleted test (b) | n/a |
+| A helper that a floor test imports is changed | not caught: only the listed files count; a broken floor test turns CI red | n/a |
+| Running from another worktree than the PR branch | refused by AC-8 (head is not the local HEAD) and AC-15 (no package for that head) | n/a |
 
 ## Also affects
 
@@ -204,6 +248,15 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   to this spec.
 - `.claude/gates.json`: only the `$comment` (what `merge` and `CODEOWNERS` mean). The path table itself does not change.
 - Not: `rails/hooks/lib/rolhek.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
+- AC-14 to AC-16 (ticket 09 of the framework refactor, guard part; owner decisions 2026-12-19): `scripts/kit/pr-merge.mjs`
+  (imports `scripts/kit/floor.mjs` and `scripts/kit/reviewpakket.mjs`), `scripts/kit/reviewpakket.mjs` (exports
+  `branchVan`, `pakketSlug` and `pakketNamen`; its output does not change), `.claude/skills/opleveren/SKILL.md` (step 4,
+  owner approval 2026-12-19), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
+  lifted), `AGENTS.md` and `docs/framework.md` R-REPO-01 (the temporary exception no longer covers "any PR"), the AC-12
+  parenthetical above, ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of
+  `beoordeelMerge` do not change: the new refusals are in `hardeRedenen` and `reviewRedenen`, combined in `landRedenen`.
+  Not in this PR: removing the `ask` rule on `pnpm pr:merge` in `.claude/settings.json`; that is a lever and waits for
+  the starting measurements (ticket 07).
 - AC-12 and AC-13 (WP2 of the review of 2026-12-01): `scripts/kit/merge-door.mjs` (new), `scripts/kit/pr-merge.mjs`,
   `scripts/kit/feiten.mjs`. Existing tests that change because AC-13 lengthens the output of `feiten.mjs pad` (R-TEST-02):
   the expectations with `toBe` in `test/scripts/app-padtabel-feiten.test.ts` get `, merge …` at the end; nothing else.
