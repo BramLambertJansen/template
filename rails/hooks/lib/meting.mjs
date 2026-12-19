@@ -186,6 +186,20 @@ export function schaduwRegel(payload, controle, nu) {
 }
 
 /**
+ * A refusal of the role gate (spec refusal-rule-id): `{t,e:"Refusal",s,b,a,k,r}`, with `k` the key of the tool call from
+ * the same payload and `r` the rule id (rails/hooks/lib/refusal-rules.mjs); never the reason text or content.
+ * @param {unknown} payload
+ * @param {string} regelId
+ * @param {Date} nu
+ */
+export function refusalRegel(payload, regelId, nu) {
+  const p = record(payload);
+  const tool = text(p['tool_name']);
+  const k = tool === undefined ? '' : sleutel(tool, record(p['tool_input']), payloadCwd(payload));
+  return { ...basisVelden(p, 'Refusal', nu), k, r: regelId };
+}
+
+/**
  * One metrics line `{t,e,s,b,a,m,tool,id,k,tc}` (`m` only with a valid permission_mode; `tc` only for a PostToolUse of
  * Agent or Task with a valid count), or null for an event that is not measured.
  * @param {unknown} payload

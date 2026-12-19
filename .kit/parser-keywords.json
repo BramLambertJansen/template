@@ -877,6 +877,11 @@
       "class": "document"
     },
     {
+      "literal": "./lib/meting.mjs",
+      "file": "rails/hooks/rolhek.mjs",
+      "class": "document"
+    },
+    {
       "literal": "toolchain-herstel",
       "file": "rails/hooks/werkstraat.mjs",
       "class": "document"
