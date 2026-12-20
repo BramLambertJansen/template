@@ -165,14 +165,14 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 
 ## Also affects
 
-`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs`, `scripts/kit/leesbudget.mjs`,
+`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/leesbudget.mjs`,
 `scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs`,
 `scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
 "let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
 `test/scripts/ratchet-modules-los.test.ts` (the new module), the existing tests of the revised ACs (among others
 `test/rails/ac-toets.test.ts` with `acToetsMeldingen`, `test/rails/leesbudget.test.ts`, `test/rails/krimp-op-normen.test.ts`,
-`test/rails/onderdrukkingen-ratchet.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/schaduw-register.test.ts`
-and `test/rails/schaduw-termijn.test.ts` with `{ ci }`, the migration tests of template-update), the specs with
+`test/rails/onderdrukkingen-ratchet.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/schaduw-register.test.ts` (withdrawn)
+and `test/rails/schaduw-termijn.test.ts` (withdrawn) with `{ ci }`, the migration tests of template-update), the specs with
 revised ACs, `docs/operations/agent-doorloop.md` (without `origin/main` the ratchet is red), a changelog fragment.
 `check:secdef`, `test:db`, `test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 

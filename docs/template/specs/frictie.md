@@ -28,7 +28,7 @@ n/a — no routes.
 
 ## Copy the shape of
 
-- `scripts/kit/meting-schaduw.mjs` — a pure overview over the metrics directory for one record kind, filtered by branch, with
+- `scripts/kit/meting-schaduw.mjs` (withdrawn) — a pure overview over the metrics directory for one record kind, filtered by branch, with
   a separate text function
 - `rails/hooks/lib/meting.mjs` — `opslagmap` for the directory and `branch` for the current branch
 - `test/hooks/meting.test.ts` — a temporary metrics directory with fixture lines

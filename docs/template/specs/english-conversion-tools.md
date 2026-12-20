@@ -168,11 +168,9 @@ n/a — no external service; all tools read the local git repository only.
 
 - `scripts/kit/onderdrukkingen.mjs` — comparison against the merge-base without a baseline file, renames carried via
   `leesHernoemingen` (line 161); the shape of the deel B ratchet after the shadow decision.
-- `scripts/kit/schaduw.mjs` — register row, `MAX_DAGEN`, `ALTIJD_HARD`, the `inTemplate` guard (line 64); the runner
-  contract of the deel B shadow runner and the template-only guard of every new channel.
 - `scripts/kit/ac-toets.mjs` — a strict channel limited to added lines against the merge-base; the shape of deel E.
 - `scripts/kit/normen.mjs` — `leesLijst` and `doelProbleem` (line 152) for the `old → new` alias lines of deel A.
-- `test/rails/schaduw-kit.ts` — temporary git repos with a merge-base for the range tests of deel B, C and D.
+- `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repos with a merge-base for the range tests of deel B, C and D.
 - `test/support/absence.ts` — recognises/allows pairs per pattern (lesson #402) for the corpus of deel B.
 - `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of every new ratchet module.
 

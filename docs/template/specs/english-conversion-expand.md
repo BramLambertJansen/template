@@ -375,7 +375,7 @@ name. They replace the hand-written stand-ins of the tester. The tests never cal
 - `rails/hooks/lib/ac-dekking.mjs` — `eigenaarStatus` as the one spec-status normaliser that several readers share
   (line 76); deel B and C route every status reader through one such function.
 - `rails/hooks/lib/padtabel.mjs` — `PADEN_NAAST_OUD`: an old and a new key side by side is an error (D8, deel F).
-- `test/rails/schaduw-kit.ts` — temporary git repos with a merge-base for the base/head runs of G2.
+- `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repos with a merge-base for the base/head runs of G2.
 - `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of the new ratchet module of deel A.
 
 ## Reuse and UX

@@ -495,7 +495,7 @@ describe('gate-basis/AC-10: a git error is never read as a dirty worktree', { ti
 describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   const GATES = [
     'ac-toets.mjs',
-    'schaduw.mjs',
+    // CHANGED (spec schaduwmodus-weg, gate-basis/AC-7 rewritten): schaduw.mjs is gone.
     'leesbudget.mjs',
     'onderdrukkingen.mjs',
     'check-roadmap.mjs',

@@ -52,10 +52,10 @@ parts.
 
 ## Acceptance criteria
 
-- **schaduwmodus-weg/AC-1** — Given the repo after the build, when you look for `scripts/kit/schaduw.mjs`,
-  `scripts/kit/meting-schaduw.mjs`, `.kit/schaduw.json`, `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md`,
-  `docs/template/specs/schaduwmodus.md`, `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`,
-  `test/rails/schaduw-kit.ts`, `test/rails/meting-schaduw.test.ts`, `test/scripts/pr-verify-shadow.test.ts` and the
+- **schaduwmodus-weg/AC-1** — Given the repo after the build, when you look for `scripts/kit/schaduw.mjs` (withdrawn),
+  `scripts/kit/meting-schaduw.mjs` (withdrawn), `.kit/schaduw.json`, `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md`,
+  `docs/template/specs/schaduwmodus.md`, `test/rails/schaduw-register.test.ts` (withdrawn), `test/rails/schaduw-termijn.test.ts` (withdrawn),
+  `test/rails/schaduw-kit.ts` (withdrawn), `test/rails/meting-schaduw.test.ts` (withdrawn), `test/scripts/pr-verify-shadow.test.ts` (withdrawn) and the
   verbatim fixtures `docs__template__adr__0106-schaduwmodus-met-tijdgrens.md.json` and
   `docs__template__specs__schaduwmodus.md.json`, then none of them exists. The shared repo kit lives on as
   `test/rails/repo-kit.ts` without `SCHADUW_MODULE`, `SchaduwModule`, `laad`, `DREMPEL`, `controle`,
@@ -136,7 +136,7 @@ parts.
   - `test/docs/english-docs-specs-m.test.ts`: the `schaduwmodus` row goes.
   - The verbatim fixtures of the rulebook that pin changed text: `docs__framework.md.json`, `docs__normen-vervallen.md.json`,
     and the `0071` and `0091` ADR fixtures.
-  - Every importer of `test/rails/schaduw-kit.ts`: only the import path changes, to `test/rails/repo-kit.ts`.
+  - Every importer of `test/rails/schaduw-kit.ts` (withdrawn): only the import path changes, to `test/rails/repo-kit.ts`.
   - English-conversion fixtures that a test resolves against the repo and that name a removed file or string (for example
     `test/scripts/fixtures/english-conversion/docs/deel-e/fixture.json` and `strings/p.json`). Each changes only if its
     test turns red, and the PR names each forced change. Everything else in those fixtures is ticket 25.

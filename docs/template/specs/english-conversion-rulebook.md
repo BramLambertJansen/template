@@ -196,7 +196,7 @@ n/a — no external service. The G3 back-translator is a subagent of the same ru
 - `scripts/kit/glossary.mjs` — reading tracked files from the repository root and returning `file:line` violations.
 - `scripts/kit/check-docs.mjs` — `linkViolations` (:742-752) for the relative link reader; deel A reads the fragment
   that it cuts off.
-- `test/rails/schaduw-kit.ts` — temporary git repositories with a merge-base for the base/head cases of deel A.
+- `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repositories with a merge-base for the base/head cases of deel A.
 - `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of a new ratchet module.
 
 ## Reuse and UX
