@@ -1,5 +1,5 @@
 ---
-soort: gewijzigd
+kind: changed
 ---
 
 - The `reviewer` agent answers every non-zero line of the `## Signals` block with `Omzeiling: geen` or

@@ -90,7 +90,9 @@ const CHECKLIST_HEADINGS = [
   'Docs and instructions',
 ].map((name) => `## ${name}`);
 const CHECKLIST_CAP = 4600;
-const LESSONS = ['#395', '#396', '#399', '#401', '#402', '#409', '#410', '#411', '#412'];
+// CHANGED (reviewer-signals/AC-5): #410 lived only in the Tests bullet with the manual evasion list, which goes now
+// that the review package has signals (D29); the rail testChangeRisk keeps its own tests.
+const LESSONS = ['#395', '#396', '#399', '#401', '#402', '#409', '#411', '#412'];
 
 function checklistProblems(text: string): string[] {
   const found: string[] = [];

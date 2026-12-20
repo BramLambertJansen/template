@@ -57,26 +57,25 @@ not repeat that the signals do not replace the review; the checklist line says i
   step 6 (steps 1 to 6 keep their numbers), with exactly this text (155 bytes with its newline; the cuts free 142 and
   17 bytes were free, so `reviewer.md` ends at 3896 bytes):
   ``7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).``
-  Test: `test/rails/reviewer-signals.test.ts` (new)
+  Test: `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-2** — The signals step holds the words `blocking`, `owner` and `PR` (a `signal file:line`
-  answer is blocking until the owner approves it in the PR). Test: `test/rails/reviewer-signals.test.ts` (new)
+  answer is blocking until the owner approves it in the PR). Test: `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-3** — The checklist has exactly one signals line; it holds the literals
   `` `Omzeiling: geen` ``, `` `signal file:line` ``, ``spec `signals` `` (where non-zero is defined), `unreadable`,
   `unknown`, `blocking`, `owner`, `PR comment or review` and `` `pnpm pr:merge` ``: a real circumvention stays blocking
   until the owner approves it in a PR comment or review, and the main session runs `pnpm pr:merge` only after that.
-  Test: `test/rails/reviewer-signals.test.ts` (new)
+  Test: `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-4** — The signals line says the signals do not replace the review and names `R-WORK-17` or
-  `R-ROLE-05`. Test: `test/rails/reviewer-signals.test.ts` (new)
+  `R-ROLE-05`. Test: `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-5** — The manual evasion list is gone from the checklist: it holds none of the literals
   `Spot as a skip yourself`, `testChangeRisk`, `testvoorwaarde.mjs`, `test.extend`, `net equal count` and `#424`. Test:
-  `test/rails/reviewer-signals.test.ts` (new)
+  `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-6** — In the paragraph on the review package in `docs/operations/agent-doorloop.md` (the one
   signals/AC-13 finds), the sentence "The reviewer judges every non-zero line." is replaced by one that says the reviewer
   answers every non-zero line with `` `Omzeiling: geen` `` or `` `signal file:line` `` (R-WORK-15); the words signals/AC-13
   pins (counts … not findings, `refused then retried`, `frictie.mjs`) stay. Test: `test/rails/reviewer-signals.test.ts`
-  (new)
 - **reviewer-signals/AC-7** — `.claude/agents/reviewer.md` no longer holds `REVIEWER_COMMANDS`, `normen-vervallen.md` or
-  `style: lint` (the cuts above). Test: `test/rails/reviewer-signals.test.ts` (new)
+  `style: lint` (the cuts above). Test: `test/rails/reviewer-signals.test.ts`
 
 AC-5 and AC-7 are absence tests: they run via `expectAbsent` (`rails/afwezigheid`, #402). Without the step-2 clause the
 reviewer walks the Docs list for a `normen-vervallen.md` or heading change when it classes that diff as Docs; the Docs
