@@ -54,7 +54,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D1 | Adopt the vision page (§8) and `.kit/floor.json`, which lists the tests that prove each floor outcome. On merge, R-PRIN-09/10 hold only for the floor and `check:budget` blocks, with an exemption for additions to the floor | **Accepted** 18 December 2026. The CI check compares the list of floor tests, not only their count (lesson #1521: a guard test vanished with its folder). Stage C; the owner lands it |
 | D2 | The agent merges its own factory PRs | **Accepted, narrow** 18 December 2026 (P11). Most factory paths are owner paths and stay owner-landed; plan-only PRs land by the agent. The `ask` rule on the merge script goes only together with the new refusals in `pr-merge.mjs` (stage B, B1) |
 | D3 | Targets | **Accepted** 18 December 2026: §5, per task in the three-task measurement set (D21), with a cap of two measurement rounds |
-| D4 | Pause the English conversion | Accepted. Tooling removal in stage D |
+| D4 | Pause the English conversion | Accepted. The tooling stays until stage H (owner, 20 December 2026), rather than being removed in stage D and rebuilt later; ticket 25 is paused |
 | D5 | A canary proves that apps did not get worse | Accepted; form in P5 |
 | D6 | Clean up until the targets are met | Replaced by the stop rule in §5 and the cap in D21 (18 December 2026) |
 | D7 | The consultant picks model and effort per task | Accepted and built as agent frontmatter (`b7907b4a`); no routing file |
@@ -105,7 +105,7 @@ owner and are assumed as written. The table below keeps the reasons.
   findings and R-CODE/R-LAYER rules are no worse; bypassing the golden path fails the mode.
 - Goal 6 (learn from others) added; one external sweep per measurement round (§10).
 - D13 and V13 reworded to "one toolset, two profiles".
-- The conversion lessons stay open until stage D (ticket 25). Lessons outside the plan get ticket 29.
+- The conversion lessons stay open until stage H (ticket 25, paused). Lessons outside the plan get ticket 29.
 
 **Proposals**, with the reason for each:
 
@@ -253,8 +253,9 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 - `check:budget` blocking, with additions to the floor exempt;
 - the roadmap's Now points at this plan (owner path).
 
-**D. Cleanup round 1:** only what taxes every PR or moves a target: English-conversion tooling and its fixtures; shadow
-mode; the lesson-evidence bot. Each PR states the floor test list before and after. Candidate 1 starts with a floor-first
+**D. Cleanup round 1:** only what taxes every PR or moves a target: shadow mode; the lesson-evidence bot. The
+English-conversion tooling and its fixtures (ticket 25) moved to stage H (D4, owner, 20 December 2026); the rest of this
+paragraph about them applies there. Each PR states the floor test list before and after. Candidate 1 starts with a floor-first
 classification: `bilingual.mjs` is imported by the role gate, and lessons #1347, #1237 and #1171 describe check gaps in
 guards that stay. The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
 `doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
@@ -306,7 +307,7 @@ After stage E:
   replaces.
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
   skills and agents; the update channel `docs/template-changelog.md` is replaced here, not in G), English for what
-  remains, open items to issues (D12), with a label and title convention first (all titles English, R-CODE-10). After F
+  remains (with ticket 25: reuse or remove the conversion tooling), open items to issues (D12), with a label and title convention first (all titles English, R-CODE-10). After F
   and G, run lite and full again so that the renames and the guard merge cannot undo the gains.
 
 ## 5. Targets and stop rule (D3)
@@ -396,10 +397,10 @@ Each one is checked under V5 first and keeps the floor tests green.
 
 | # | Candidate | Stage |
 |---|---|---|
-| 1 | English-conversion tooling: `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json`, `.kit/language-words.json`, `.kit/rename-map.json`, `check:language`, `check:invariance`, the per-part string tests; floor-first classification first (stage D) | D |
+| 1 | English-conversion tooling: `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json`, `.kit/language-words.json`, `.kit/rename-map.json`, `check:language`, `check:invariance`, the per-part string tests; floor-first classification first (moved from stage D, D4) | H |
 | 2 | Shadow mode (R-PRIN-13) | D |
 | 3 | The lesson-evidence bot (`leerpunt-bewijs`) | D |
-| 4 | `docs/reviews/`: **done** in #1520. Left: the dead references (see stage D) | D |
+| 4 | `docs/reviews/`: **done** in #1520. Left: the dead references (see stage D; with ticket 25) | H |
 | 5 | The app update channel (`docs/template-changelog.md`, `template-release.mjs`, `template-status.mjs`, check-docs rule 19): replace it, with an ADR that revises ADR 0094 and a proof that an app still updates. Not a document move | H |
 | 6 | `docs/roadmap.md` and the archive: open items to issues (D12) | H |
 | 7 | Specs of built features whose ACs live in tests; factory ADRs and specs out of what ships (R19) | G |
@@ -411,7 +412,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
 | 14 | Legacy process docs: `docs/operations/agent-doorloop.md` (about 60 KB; nine tests and the skills `opleveren` and `spec` pin its text), `docs/nieuwe-app.md` (about 1,160 lines) and `START-NIEUWE-APP.md`. Rewrite them around the routes and the starter, with proof that starting an app still works | TBD, after F |
 | 15 | Old names left after D16 and D18: light/full/risk work, "werkstraat", Dutch skill names (`opleveren`, `nieuw-scherm`, …), `rails/` as a folder name; one rename PR in F, Dutch identifiers in code wait for H | F, H |
-| 16 | `docs/english-conversion.md`, ADR 0116 and the specs `english-conversion-*`: frozen or withdrawn once D4 holds, so no agent still reads them as binding | D |
+| 16 | `docs/english-conversion.md`, ADR 0116 and the specs `english-conversion-*`: frozen or withdrawn once D4 holds, so no agent still reads them as binding | H |
 | 17 | `docs/roadmap-archief.md` and the closed roadmap items: out of the tree with D12 | H |
 | 18 | ST-14 remnants (roadmap): duplicate blocks in `.github/workflows` (a composite action), superfluous `.gitkeep` files in protected folders | TBD, G |
 | 19 | Skills and agents nobody uses (count from `meting` and the retros), and skill text longer than the budget in `check:budget` | G |

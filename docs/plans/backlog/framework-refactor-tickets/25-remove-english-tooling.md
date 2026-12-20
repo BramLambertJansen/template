@@ -7,7 +7,9 @@ docs frozen, and the floor list is unchanged.
 
 **Lands:** the owner where owner paths are touched
 
-**Status:** ready-for-agent
+**Status:** paused until stage H (owner, 20 December 2026). The tooling stays in place
+rather than being removed now and rebuilt for the English work in stage H. Back when: the English conversion restarts
+in stage H; that stage reuses or removes the tooling.
 
 **Source:** stage D, cleanup candidates 1, 4 and 16; lessons #1347, #1237, #1171 (guards that stay)
 
