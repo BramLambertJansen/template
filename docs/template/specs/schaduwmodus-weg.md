@@ -60,16 +60,16 @@ parts.
   `docs__template__specs__schaduwmodus.md.json`, then none of them exists. The shared repo kit lives on as
   `test/rails/repo-kit.ts` without `SCHADUW_MODULE`, `SchaduwModule`, `laad`, `DREMPEL`, `controle`,
   `echteRegisterRijen`, `echteRegisterSpecs` and `zonder`, and no tracked file imports `schaduw-kit`. Test:
-  `test/rails/schaduwmodus-weg.test.ts` (new)
+  `test/rails/schaduwmodus-weg.test.ts`
 - **schaduwmodus-weg/AC-2** — Given the ratchet module, when you import it, then `strikt` has no key `schaduw-register`
   or `schaduw-termijn`, `meldingen` has no key `schaduw-termijn` or `schaduw`, there is no export `schaduw`, and no key of
-  `checks`, `strikt` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts` (new)
+  `checks`, `strikt` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts`
 - **schaduwmodus-weg/AC-3** — Given a green ratchet whose output holds a line that starts with `schaduw: `, when
   `gate:fast` reports, then that line is not shown, and the `⚠ ` lines are still shown. Test:
   `test/rails/gate-fast-waarschuwing.test.ts`
 - **schaduwmodus-weg/AC-4** — Given the module `scripts/kit/pr-verify.mjs`, when you import it, then it has no export
   `shadowReport`, `shadowLines` or `gateFastParts`, and its source neither imports nor calls `jobLog`. Test:
-  `test/rails/schaduwmodus-weg.test.ts` (new)
+  `test/rails/schaduwmodus-weg.test.ts`
 - **schaduwmodus-weg/AC-5** — Given a template with no `.kit/schaduw.json`, when `brengUit` runs, then the release goes
   through. Given a template where that file holds a row, then the release also goes through and the file is not read.
   Test: `test/scripts/template-release.test.ts`
@@ -77,10 +77,10 @@ parts.
   it. `pnpm meting --json` is still allowed. Test: `test/hooks/rolhek-lezen.test.ts`
 - **schaduwmodus-weg/AC-7** — Given `docs/framework.md`, when you read it, then it defines no `R-PRIN-13`, and
   `docs/normen-vervallen.md` has the line `- R-PRIN-13 → geschrapt: shadow mode removed (framework-refactor stage D, ADR 0106 deleted)`
-  under `## docs/framework.md`. Test: `test/rails/schaduwmodus-weg.test.ts` (new)
+  under `## docs/framework.md`. Test: `test/rails/schaduwmodus-weg.test.ts`
 - **schaduwmodus-weg/AC-8** — Given `rails/hooks/lib/meting.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
   them, then `meting.mjs` has no export `schaduwRegel`, and the shared word table has no concept `shadowEvent` and no flag
-  `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts` (new)
+  `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts`
 
 ## Edge cases
 

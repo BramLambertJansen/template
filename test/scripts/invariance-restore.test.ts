@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { git } from '../rails/schaduw-kit.ts';
+import { git } from '../rails/repo-kit.ts';
 import { cleanUp, commit, makeRepo, rev, runCli } from './invariance-kit.ts';
 
 afterEach(cleanUp);

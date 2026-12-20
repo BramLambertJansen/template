@@ -17,7 +17,7 @@ import { KINDS, renameMapViolations } from '../../scripts/kit/rename-map.mjs';
 import { maakPakket } from '../../scripts/kit/reviewpakket.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { cli as metingCli, fixture as metingFixture } from '../rails/meting-semantiek-kit.ts';
-import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
+import { GATES_TEMPLATE } from '../rails/repo-kit.ts';
 import { draaiRulesetScript, ruimGhStubOp } from './helpers/gh-stub.ts';
 import {
   draai as nieuweAppDraai,

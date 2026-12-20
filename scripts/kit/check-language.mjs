@@ -1,10 +1,11 @@
-// Shadow runner `check-language` of `pnpm ratchet` (spec english-conversion-tools, deel B; ADR 0116, criterion D1). It
+// `check-language` (spec english-conversion-tools, deel B; ADR 0116, criterion D1), no longer a runner of `pnpm ratchet`
+// (shadow mode is removed; this module goes with the English-conversion tooling). It
 // counts Dutch text units per directory and reports a directory whose count rose against the merge-base. A unit is a
 // Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges each
 // (scripts/kit/language-detector.mjs). Until phase 9 the count leaves out file names, strings in test files and strings
 // of at most two words (AC-39, shadow adjustment 2026-12-16); the extractor still reports them. The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
 // follows the size of the change; `pnpm check:language` (check-language-cli.mjs) counts every tracked file. Only in the
-// template: an app returns nothing. While in shadow the rulebook does not name the check (R-PRIN-10).
+// template: an app returns nothing.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';

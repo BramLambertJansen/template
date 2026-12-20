@@ -158,8 +158,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   `package.json` has the script; `.claude/gates.json` gives `scripts/kit/pr-log.mjs` decision `besluit-pr`. Test:
   `test/hooks/rolhek-logscript.test.ts`
 
-- **ci-log/AC-10** — Given a job log refused for terminal escapes, both the red job reader and the shadow report
-  retry that log once with `--allow-escape-sequences`, preserve ANSI colors and prevent other terminal commands
+- **ci-log/AC-10** — Changed by spec schaduwmodus-weg (the shadow report is gone): given a job log refused for terminal
+  escapes, the red job reader retries that log once with `--allow-escape-sequences`, preserve ANSI colors and prevent other terminal commands
   from reaching the terminal. Plain logs need one read with the same filtering. JSON calls and
   unrelated failures (even those naming the flag) never use the flag.
   A failed retry keeps the existing unreadable-log outcome. Test: `test/scripts/ci-job-log.test.ts`

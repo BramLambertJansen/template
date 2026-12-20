@@ -440,63 +440,20 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
   });
 });
 
-// --- schaduwmodus/AC-10: a filled registry refuses the release (ADR 0106 point 8) ------------------------------------
-
-const SCHADUW_REGEL = {
-  naam: 'trial',
-  soort: 'hook',
-  spec: 'docs/template/specs/x.md',
-  rids: ['R-WEB-01'],
-  start: '2026-11-20',
-  eind: '2026-12-01',
-  drempel: { hard: 'a', aanpassen: 'b', verwijderen: 'c' },
-  aangepast: 0,
-};
-
-describe('schaduwmodus/AC-10: template:release refuses a filled shadow registry', () => {
-  test('schaduwmodus/AC-10: with a check in .kit/schaduw.json it refuses without changing anything; with [] the release goes through', () => {
+// CHANGED (spec schaduwmodus-weg, owner approval 2026-12-20): schaduwmodus/AC-10 and AC-18 (the release refused a filled
+// or broken .kit/schaduw.json) are gone with shadow mode; the release no longer reads that file.
+describe('schaduwmodus-weg/AC-5: template:release does not read .kit/schaduw.json', () => {
+  test.each([
+    ['without the file', undefined],
+    ['with a filled register', '[{"naam":"trial"}]\n'],
+    ['with a register that is no JSON list', '{'],
+  ])('schaduwmodus-weg/AC-5: %s the release goes through', (_naam, inhoud) => {
     const root = template();
-    schrijf(root, {
-      '.kit/schaduw.json': `${JSON.stringify([SCHADUW_REGEL, { ...SCHADUW_REGEL, naam: 'second' }])}\n`,
-    });
-    const voor = mapInhoud(root);
+    if (inhoud !== undefined) schrijf(root, { '.kit/schaduw.json': inhoud });
 
-    const geweigerd = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
-
-    expect(geweigerd.uit).toContain(
-      '✗ template:release: .kit/schaduw.json holds 2 check(s) (trial, second); an app gets no check in shadow, take the decision first (ADR 0106 point 8)',
-    );
-    expect(geweigerd.status, geweigerd.uit).toBe(1);
-    expect(mapInhoud(root)).toStrictEqual(voor);
-    expect(lees(root, CHANGELOG)).toBe(ORIGINEEL);
-    expect(lees(root, VERSIE_BESTAND)).toBe(versieTekst('0.2.0'));
-
-    schrijf(root, { '.kit/schaduw.json': '[]\n' });
     const door = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+
     expect(door.status, door.uit).toBe(0);
     expect(lees(root, VERSIE_BESTAND)).toBe(versieTekst('0.3.0'));
-  });
-});
-
-// --- schaduwmodus/AC-18: a registry that is not a JSON list refuses the release (B-9) --------------------------------
-
-describe('schaduwmodus/AC-18: template:release refuses a registry that is no JSON list', () => {
-  test.each([
-    ['an object', '{}\n'],
-    ['invalid JSON', '{'],
-  ])('schaduwmodus/AC-18: with %s in .kit/schaduw.json it refuses and everything stays unchanged', (_naam, inhoud) => {
-    const root = template();
-    schrijf(root, { '.kit/schaduw.json': inhoud });
-    const voor = mapInhoud(root);
-
-    const geweigerd = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
-
-    expect(geweigerd.uit).toContain(
-      '✗ template:release: .kit/schaduw.json is no JSON list; fix the registry before the release (ADR 0106 point 8)',
-    );
-    expect(geweigerd.status, geweigerd.uit).toBe(1);
-    expect(mapInhoud(root)).toStrictEqual(voor);
-    expect(lees(root, CHANGELOG)).toBe(ORIGINEEL);
-    expect(lees(root, VERSIE_BESTAND)).toBe(versieTekst('0.2.0'));
   });
 });

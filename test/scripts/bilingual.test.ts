@@ -16,7 +16,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { alternation, canonical, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { bilingualTableViolations } from '../../scripts/kit/bilingual-table.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { GATES_APP, GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
+import { GATES_APP, GATES_TEMPLATE } from '../rails/repo-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 

@@ -3,7 +3,7 @@
 // beyond the prefix, file content or secrets. Tested in test/hooks/meting.test.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical, envValue } from './bilingual.mjs';
+import { envValue } from './bilingual.mjs';
 import { payloadCwd } from './root.mjs';
 
 const TOOL_EVENTS = new Set(['PreToolUse', 'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure']);
@@ -165,24 +165,6 @@ function basisVelden(p, e, nu) {
     b: branchFromHead(findRepo(payloadCwd(p))?.head),
     a: text(p['agent_type']) ?? 'hoofdsessie',
   };
-}
-
-/**
- * A hit of a check in shadow (spec schaduwmodus, ADR 0106): `{t,e:"Schaduw",s,b,a,c,k}`, with `c` the name of the check
- * and `k` the key of the tool call from the same payload, never content. Null for an invalid check or a payload that is
- * itself called `Schaduw` or `Shadow` (EVENTS stays for hook payloads; english-conversion-expand/AC-25).
- * @param {unknown} payload
- * @param {unknown} controle
- * @param {Date} nu
- */
-export function schaduwRegel(payload, controle, nu) {
-  if (typeof controle !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(controle)) return null;
-  const p = record(payload);
-  const event = p['hook_event_name'];
-  if (typeof event === 'string' && canonical('shadowEvent', event) !== undefined) return null;
-  const tool = text(p['tool_name']);
-  const k = tool === undefined ? '' : sleutel(tool, record(p['tool_input']), payloadCwd(payload));
-  return { ...basisVelden(p, 'Schaduw', nu), c: controle, k };
 }
 
 /**

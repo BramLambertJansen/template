@@ -15,7 +15,6 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { checkEnv } from '../../rails/hooks/lib/check-env.mjs';
 import { meldingOpdracht } from '../../rails/hooks/lib/melding.mjs';
-import { schaduwRegel } from '../../rails/hooks/lib/meting.mjs';
 import { anker } from '../../rails/hooks/lib/objecten.mjs';
 import { toolchainHerstel } from '../../rails/hooks/lib/toolchain-herstel.mjs';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
@@ -168,8 +167,7 @@ function store(kind: 'dutch' | 'english'): string {
   const records = [
     { ...base, e: 'UserPromptSubmit' },
     { ...base, e: 'PreToolUse', tool: 'Bash', id: 'tool-1', k: 'git status' },
-    { ...base, e: names.shadowEvent, c: 'some-check', k: 'git push' },
-    { ...base, e: names.shadowEvent, c: 'some-check', k: 'pnpm test' },
+    // CHANGED (spec schaduwmodus-weg): no shadow records any more; shadow mode is gone.
     { ...base, e: 'Stop' },
   ];
   writeFileSync(path.join(dir, `${METRICS.session}.jsonl`), `${records.map((r) => JSON.stringify(r)).join('\n')}\n`);
@@ -188,7 +186,8 @@ function meting(dir: string, ...args: string[]): string {
 }
 
 describe('english-conversion-expand/AC-25: metrics records', () => {
-  test('english-conversion-expand/AC-25: scripts/kit/meting.mjs counts a "Shadow" record nowhere, like "Schaduw", and reads "main-session" like "hoofdsessie"', () => {
+  // CHANGED (spec schaduwmodus-weg): the "Shadow" record part of this case went with shadow mode.
+  test('english-conversion-expand/AC-25: scripts/kit/meting.mjs reads "main-session" like "hoofdsessie"', () => {
     const dutch = meting(store('dutch'), '--json');
     const english = meting(store('english'), '--json');
 
@@ -204,38 +203,8 @@ describe('english-conversion-expand/AC-25: metrics records', () => {
     expect(meting(store('english'))).toBe(meting(store('dutch')));
   });
 
-  test('english-conversion-expand/AC-25: scripts/kit/meting-schaduw.mjs (--schaduw) counts "Shadow" records like "Schaduw" records', () => {
-    const dutch = meting(store('dutch'), '--schaduw', '--json');
-    const english = meting(store('english'), '--schaduw', '--json');
-
-    expect(english).toBe(dutch);
-    const rows = unsafeCast<{ schaduw: { naam: string; treffers: number }[] }>(
-      JSON.parse(english),
-      'meting --schaduw --json has a schaduw array',
-    ).schaduw;
-    expect(rows.find((row) => row.naam === 'some-check')?.treffers, 'both English hits are counted').toBe(2);
-  });
-
-  test('english-conversion-expand/AC-25: rails/hooks/lib/meting.mjs writes no shadow record for a payload that is itself called Shadow', () => {
-    const now = new Date(METRICS.time);
-    const cwd = tmp('expand-metrics-payload-');
-    for (const event of [METRICS.dutch.shadowEvent, METRICS.english.shadowEvent])
-      expect(schaduwRegel({ hook_event_name: event, session_id: 's-1', cwd }, 'some-check', now), event).toBeNull();
-  });
-
-  test('english-conversion-expand/AC-25: a "Shadow" record never counts as a hook event in the overview totals', () => {
-    const only = (kind: 'dutch' | 'english'): string => {
-      const dir = tmp('expand-metrics-only-shadow-');
-      const base = { t: METRICS.time, s: METRICS.session, b: METRICS.branch, a: METRICS[kind].mainRole };
-      writeFileSync(
-        path.join(dir, `${METRICS.session}.jsonl`),
-        `${JSON.stringify({ ...base, e: METRICS[kind].shadowEvent, c: 'some-check', k: 'git push' })}\n`,
-      );
-      return meting(dir, '--json');
-    };
-
-    expect(only('english')).toBe(only('dutch'));
-  });
+  // REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the cases for `--schaduw`, `schaduwRegel` and the
+  // "Shadow" record went with shadow mode.
 });
 
 describe('english-conversion-expand/AC-25: KIT_NOTIFY beside KIT_MELDING', () => {

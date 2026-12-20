@@ -97,9 +97,9 @@ n/a — no UI. Literal texts (`<…>` is filled in):
   reporter prints one `⚠ skipped` line when there is at least one such test: with the reason from the setup if `kooi` is missing,
   without the part "because the cage cannot start here (…)" if `kooi` is present. Test: `test/setup/vermogen.test.ts`
 - **tests-naar-vermogen/AC-7** — In CI with a missing cage the global setup fails with the CI message and no test runs. Test: `test/setup/vermogen.test.ts`
-- **tests-naar-vermogen/AC-8** — Changed by spec schaduwmodus (AC-21): under every green gate, `gate:fast` shows the output
-  lines that start with `⚠` and a space, or with `schaduw: `, before the list; a green gate without such lines shows nothing
-  extra. Was: only the lines that start with `⚠` and a space. Test: `test/rails/gate-fast-waarschuwing.test.ts`
+- **tests-naar-vermogen/AC-8** — Changed by spec schaduwmodus-weg (shadow mode is gone): under every green gate, `gate:fast`
+  shows the output lines that start with `⚠` and a space before the list; a green gate without such lines shows nothing
+  extra. Test: `test/rails/gate-fast-waarschuwing.test.ts`
 - **tests-naar-vermogen/AC-9** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: On the head of the build PR the CI jobs `gate:fast (test-1)`, `gate:fast (test-2)`,
   `check:new-resource (test-1)` and `check:new-resource (test-2)` are green with AC-6 active and 0 skipped tests; that also proves
   that `describe.skipIf(!bashAanwezig)` in `test/hooks/shell-glob-klasse-bash.test.ts` and the four `test.skipIf(IS_ROOT)` in

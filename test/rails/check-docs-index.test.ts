@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsKrimp, docsMeldingen, docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { maakRepo, RATCHET, ruimOp } from './schaduw-kit.ts';
+import { maakRepo, RATCHET, ruimOp } from './repo-kit.ts';
 
 // Spec gate-basis (docs/template/specs/gate-basis.md), AC-8 and AC-9: check-docs reads the tracked files with
 // `git ls-files -z` and on an unstaged delete gives a readable result instead of a stack trace. Temporary git repos,
@@ -87,7 +87,7 @@ describe('gate-basis/AC-9: a tracked .md file that was deleted with rm', { timeo
 
   /** A template repo with origin/main and `docs/notities.md` tracked and committed, then deleted with `rm`. */
   function metVerwijderdeNotities(): string {
-    const dir = maakRepo({ register: [], extraBestanden: { [WEG]: '# Notes\n\nText.\n' } });
+    const dir = maakRepo({ extraBestanden: { [WEG]: '# Notes\n\nText.\n' } });
     expect(git(dir, 'ls-files', WEG)).toBe(WEG);
     rmSync(path.join(dir, WEG));
     expect(git(dir, 'status', '--porcelain')).toBe(`D ${WEG}`);

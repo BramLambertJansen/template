@@ -4,11 +4,8 @@
 // eslint-suppressions.json with `pnpm lint:prune`, in which no pair (file, lint rule) may rise (strict,
 // spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `meldingen` ("let op",
 // stdout and the summary of the CI job, never another exit code) and `strikt` (always red, never goes into the baseline, not even with --update).
-// Strict are among others the shrink check, the suppressions ratchet, `ac-toets` (a new or changed AC names
-// its test file after `Toets:`) and shadow mode (ADR 0106, scripts/kit/schaduw.mjs): `schaduw-register` (the schema
-// of .kit/schaduw.json) and `schaduw-termijn` (end date against the commit date of HEAD, executors). A check in
-// shadow has an executor in the map `schaduw` below; it runs once per run and reports its hits in
-// `meldingen` as `schaduw: <naam>: <treffer>`. The green line also names the strict modules. Without a comparison base
+// Strict are among others the shrink check, the suppressions ratchet and `ac-toets` (a new or changed AC names
+// its test file after `Toets:`). The green line also names the strict modules. Without a comparison base
 // (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/basis.mjs, spec gate-basis).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
@@ -16,7 +13,6 @@ import { ongetracktMelding } from './ac-dekking.mjs';
 import { acToetsUitGit } from './ac-toets.mjs';
 import { blameIgnoreViolations } from './blame-ignore-revs.mjs';
 import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
-import { checkLanguage } from './check-language.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
@@ -28,21 +24,10 @@ import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdruk
 import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
-import { registerViolations, termijnMeldingen, termijnViolations, trefferMeldingen } from './schaduw.mjs';
 
 const BASELINE = '.kit/baseline.json';
 
 /** @typedef {{ key: string, message: string }} Violation */
-
-/**
- * Executors of checks in shadow (spec schaduwmodus): key = `naam` in .kit/schaduw.json. Empty as long as the registry
- * is empty; an executor returns exactly `{ treffers: string[] }`, anything else is a skip and strictly red.
- * @type {Record<string, () => Promise<{ treffers: string[] }>>}
- */
-export const schaduw = {
-  // Dutch text units per directory may not rise against the merge-base (spec english-conversion-tools, deel B).
-  'check-language': () => checkLanguage(process.cwd()),
-};
 
 /** @type {Record<string, () => Promise<Violation[]>>} */
 export const checks = {
@@ -62,10 +47,6 @@ export const strikt = {
   'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
   // A new or changed AC names its test file (spec ac-toets).
   'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd())),
-  // The shadow registry has the shape from the spec and is not extended (spec schaduwmodus).
-  'schaduw-register': () => Promise.resolve(registerViolations(process.cwd())),
-  // No check in shadow after its end date or without a complete executor (spec schaduwmodus).
-  'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
   // Each SHA in .git-blame-ignore-revs is full, single, commented and on main (spec english-conversion-tools, deel D).
@@ -90,8 +71,6 @@ export const meldingen = {
   'check-docs': () => docsMeldingen(process.cwd()),
   'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
   ongetrackt: () => Promise.resolve([ongetracktMelding(process.cwd())].filter((m) => m !== null)),
-  'schaduw-termijn': () => termijnMeldingen(process.cwd()),
-  schaduw: () => trefferMeldingen(process.cwd(), schaduw),
 };
 
 /**

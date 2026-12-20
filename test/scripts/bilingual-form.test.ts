@@ -17,7 +17,7 @@ import { bilingualTableViolations } from '../../scripts/kit/bilingual-table.mjs'
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
-import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
+import { GATES_TEMPLATE } from '../rails/repo-kit.ts';
 
 // Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion/expand');

@@ -1,7 +1,7 @@
 // Shared helpers for the deel B tests of docs/template/specs/english-conversion-tools.md (language-detector.test.ts and
 // check-language.test.ts); not a test itself. The modules are built after these tests, so they are loaded dynamically: a
 // missing module or export is a failed assertion with a clear message, not an import error (pattern of `laad()` in
-// test/rails/schaduw-kit.ts).
+// test/rails/repo-kit.ts).
 //
 // API PINNED HERE (all .mjs, ES modules, synchronous unless stated; `line` is 1-based, 0 for a path unit)
 //
@@ -66,7 +66,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { git } from '../rails/schaduw-kit.ts';
+import { git } from '../rails/repo-kit.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 export const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion');

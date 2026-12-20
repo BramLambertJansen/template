@@ -55,8 +55,7 @@ shield is no reason to skip: that test fails. A project without this setup makes
   with `Failing tests:` and one line per failing test, at most 20 (`scripts/kit/gate-fast.mjs:142`, lesson #957). With a
   red gate the line `✗ gate:fast red: …` and that block are also at the top, so that a truncated output (the pre-push in the
   cloud) still shows the cause (`scripts/kit/gate-fast.mjs:134`, lesson #1000). Under a green gate, `gate:fast` also
-  shows the shadow hits (`schaduw: <naam>: <treffer>`, ADR 0106) of the ratchet, next to the `⚠ ` lines (spec
-  schaduwmodus, AC-21).
+  shows the `⚠ ` lines (spec tests-naar-vermogen, AC-8).
 - **Red in CI** (`GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`, `test/setup/vermogen.ts:17`):
   if the cage cannot start, the setup fails and no test runs (`test/setup/vermogen.ts:29`); each skipped or
   todo test in `unit` and `web` gives `✗ skipped in CI: <bestand> > <naam>; in CI no test is skipped (ADR 0088)` and an

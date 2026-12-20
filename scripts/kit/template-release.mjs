@@ -2,8 +2,7 @@
 // a release section directly under the [Unreleased] block of docs/template-changelog.md, sets TEMPLATE_VERSION to the new
 // version and removes the processed fragments. Only in the template (`onderhoud` in .claude/gates.json). The script
 // does not commit, push or tag: the main session makes the release PR, the owner tags the squash commit as `template-vx.y.z`.
-// Usage: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. On an error: exit 1 and no file changed. A filled
-// `.kit/schaduw.json` refuses the release (spec schaduwmodus, ADR 0106 point 8).
+// Usage: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. On an error: exit 1 and no file changed.
 //
 // This file is also the one parser of release headings (`releasesUit`) and of fragments (`fragmentFout`, `leesFragment`)
 // for check-docs, check:docs-drift and template:status. Importing does nothing; the CLI runs only when the script itself
@@ -11,7 +10,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
-import { nederlandseGates, nederlandseSchaduwRegel, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { nederlandseGates, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENT_MAP = 'docs/template-changelog.d';
@@ -47,7 +46,6 @@ function beideSleutels(tekst) {
   return vormen.length > 1 ? `key "${vormen.join('" and "')}" both present` : null;
 }
 const GATES = '.claude/gates.json';
-const SCHADUW_REGISTER = '.kit/schaduw.json';
 const LEESMIJ = 'README.md';
 const FRAGMENT_NAAM = /^[a-z0-9][a-z0-9-]*\.md$/;
 const RELEASEKOP = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
@@ -379,36 +377,6 @@ function toetsVersie(versie, huidig, fragmenten) {
 }
 
 /**
- * An app gets no check in shadow (spec schaduwmodus, ADR 0106 point 8): throws when `.kit/schaduw.json` holds one or more
- * rows, or when it is no JSON list (B-9). A missing registry or `[]` lets the release through; `pnpm ratchet`
- * (schaduw-register) checks the shape of the rows.
- * @param {string} root
- */
-function weigerSchaduw(root) {
-  const bestand = path.join(root, SCHADUW_REGISTER);
-  if (!existsSync(bestand)) return;
-  const geenLijst = `${SCHADUW_REGISTER} is no JSON list; fix the registry before the release (ADR 0106 point 8)`;
-  const tekst = readFileSync(bestand, 'utf8');
-  /** @type {unknown} */
-  let regels;
-  try {
-    regels = JSON.parse(tekst);
-  } catch {
-    throw new Error(geenLijst);
-  }
-  if (!Array.isArray(regels)) throw new Error(geenLijst);
-  if (regels.length === 0) return;
-  const namen = regels.map((regel, index) => {
-    const { regel: nederlands } = nederlandseSchaduwRegel(regel);
-    const naam = typeof nederlands === 'object' && nederlands !== null ? Reflect.get(nederlands, 'naam') : undefined;
-    return typeof naam === 'string' ? naam : `#${String(index)}`;
-  });
-  throw new Error(
-    `${SCHADUW_REGISTER} holds ${String(regels.length)} check(s) (${namen.join(', ')}); an app gets no check in shadow, take the decision first (ADR 0106 point 8)`,
-  );
-}
-
-/**
  * Assembles the release and writes only when everything holds: the changelog, TEMPLATE_VERSION and the removal of the fragments.
  * @param {string} root
  * @param {readonly string[]} argv
@@ -417,7 +385,6 @@ function weigerSchaduw(root) {
 export function brengUit(root, argv) {
   const { versie, datum } = argumenten(dutchFlags('template-release.mjs', argv, ['templateReleaseFlags']));
   if (!isTemplate(root)) throw new Error(`only in the template: ${GATES} has no onderhoud (this is an app)`);
-  weigerSchaduw(root);
   const versieTekst = readFileSync(path.join(root, VERSIE_BESTAND), 'utf8');
   const fragmenten = leesFragmenten(root);
   toetsVersie(versie, versieUit(versieTekst), fragmenten);

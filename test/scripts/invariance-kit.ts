@@ -1,6 +1,6 @@
 // Shared helpers for the deel C tests of docs/template/specs/english-conversion-tools.md (the invariance CLI); no test itself.
 // The modules are loaded dynamically, so a missing module or export is a failed assertion with a clear message, not an
-// import error (pattern `laad()` of test/rails/schaduw-kit.ts).
+// import error (pattern `laad()` of test/rails/repo-kit.ts).
 //
 // API pinned by the deel C tests
 // ------------------------------
@@ -116,7 +116,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { git } from '../rails/schaduw-kit.ts';
+import { git } from '../rails/repo-kit.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 export const CHECKS_MODULE = path.join(ROOT, 'scripts/kit/invariance-checks.mjs');

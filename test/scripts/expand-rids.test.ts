@@ -19,7 +19,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { expectNegativeTable } from '../support/negative-table.ts';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import {
   acItems,
@@ -31,17 +30,7 @@ import {
 import { acTekstViolations } from '../../scripts/kit/ac-tekst.mjs';
 import { dutchRid, readRenameMap, ridPrefixEntries } from '../../scripts/kit/rename-map.mjs';
 import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
-import {
-  GATES_APP,
-  GATES_TEMPLATE,
-  SCHADUW_MODULE,
-  controle,
-  git,
-  laad,
-  maakRepo,
-  ruimOp,
-  tekst,
-} from '../rails/schaduw-kit.ts';
+import { GATES_APP, GATES_TEMPLATE, git, maakRepo, ruimOp } from '../rails/repo-kit.ts';
 import { resolveRuleId, ruleId } from '../support/rule-ids.ts';
 import { cleanUp, commit, makeRepo, rangeFromBase, runCli, type RenameEntry } from './invariance-kit.ts';
 
@@ -468,170 +457,8 @@ describe('english-conversion-expand/AC-30: invariance B1 maps R-id prefixes', ()
   });
 });
 
-// --- AC-38: altijdHard canonicalises the constant and the input ---------------------------------------------------------
-
-interface HardList {
-  voorvoegsels: string[];
-  ids: string[];
-}
-interface HardCases {
-  before: HardList;
-  after: HardList;
-  pairs: { single: [string, string]; prefix: [string, string] };
-  single: { old: string; new: string; notHardOld: string; notHardNew: string };
-  prefix: { old: string; new: string };
-  unmapped: { old: string; new: string };
-  register: { ids: string[]; message: string };
-}
-const HARD = unsafeCast<HardCases>(
-  JSON.parse(
-    readFileSync(path.join(import.meta.dirname, 'fixtures/english-conversion/expand/deel-k/altijd-hard.json'), 'utf8'),
-  ),
-  'fixture altijd-hard.json has the shape of HardCases',
-);
-interface HardInput {
-  rid: string;
-  aliases: Map<string, string>;
-}
-type AltijdHard = (rid: string, aliases?: Map<string, string>, lijst?: HardList) => boolean;
-async function loadAltijdHard(): Promise<AltijdHard> {
-  const mod = unsafeCast<Record<string, unknown>>(
-    await import(pathToFileURL(SCHADUW_MODULE).href),
-    'the module namespace is read by export name',
-  );
-  expect(typeof mod['altijdHard'], 'schaduw.mjs exports altijdHard').toBe('function');
-  return unsafeCast<AltijdHard>(mod['altijdHard'], 'altijdHard(rid, aliases, lijst) is pinned by AC-38');
-}
-const [SINGLE_A, SINGLE_B] = HARD.pairs.single;
-const [PREFIX_A, PREFIX_B] = HARD.pairs.prefix;
-/** The same alias pairs in both directions: English to Dutch (as existing callers pass them) and Dutch to English. */
-const DIRECTIONS: [string, Map<string, string>][] = [
-  [
-    'English to Dutch',
-    new Map([
-      [SINGLE_B, SINGLE_A],
-      [PREFIX_B, PREFIX_A],
-    ]),
-  ],
-  [
-    'Dutch to English',
-    new Map([
-      [SINGLE_A, SINGLE_B],
-      [PREFIX_A, PREFIX_B],
-    ]),
-  ],
-];
-
-describe('english-conversion-expand/AC-38: altijdHard canonicalises the constant and the input', () => {
-  describe.each(DIRECTIONS)('aliases given %s', (_direction, aliases) => {
-    test('english-conversion-expand/AC-38: constant in the old form, single id cited in the new form', async () => {
-      const altijdHard = await loadAltijdHard();
-      expect(altijdHard(HARD.single.new, aliases, HARD.before)).toBe(true);
-      expect(altijdHard(HARD.single.old, aliases, HARD.before)).toBe(true);
-    });
-
-    test('english-conversion-expand/AC-38: constant in the new form, single id cited in the old form', async () => {
-      const altijdHard = await loadAltijdHard();
-      expect(altijdHard(HARD.single.old, aliases, HARD.after)).toBe(true);
-      expect(altijdHard(HARD.single.new, aliases, HARD.after)).toBe(true);
-    });
-
-    test('english-conversion-expand/AC-38: constant in the old form, prefix id cited in the new form', async () => {
-      const altijdHard = await loadAltijdHard();
-      expect(altijdHard(HARD.prefix.new, aliases, HARD.before)).toBe(true);
-      expect(altijdHard(HARD.prefix.old, aliases, HARD.before)).toBe(true);
-    });
-
-    test('english-conversion-expand/AC-38: constant in the new form, prefix id cited in the old form', async () => {
-      const altijdHard = await loadAltijdHard();
-      expect(altijdHard(HARD.prefix.old, aliases, HARD.after)).toBe(true);
-      expect(altijdHard(HARD.prefix.new, aliases, HARD.after)).toBe(true);
-    });
-
-    // Each base is hard (check is true); each row changes one condition and the id turns not hard.
-    const LISTS = [
-      {
-        name: 'the old form',
-        list: HARD.before,
-        hard: HARD.single.old,
-        unmapped: HARD.unmapped.old,
-        otherUnmapped: HARD.unmapped.new,
-      },
-      {
-        name: 'the new form',
-        list: HARD.after,
-        hard: HARD.single.new,
-        unmapped: HARD.unmapped.new,
-        otherUnmapped: HARD.unmapped.old,
-      },
-    ];
-
-    test.each(LISTS)(
-      'english-conversion-expand/AC-38: with the constant in $name an id that is not hard stays false',
-      async ({ list, hard }) => {
-        const altijdHard = await loadAltijdHard();
-        expectNegativeTable<HardInput>({
-          base: { rid: hard, aliases },
-          check: (input) => altijdHard(input.rid, input.aliases, list),
-          cases: [
-            { name: 'an id not listed, old form', change: (b) => ({ ...b, rid: HARD.single.notHardOld }) },
-            { name: 'an id not listed, new form', change: (b) => ({ ...b, rid: HARD.single.notHardNew }) },
-          ],
-        });
-      },
-    );
-
-    test.each(LISTS)(
-      'english-conversion-expand/AC-38: with the constant in $name the other form of an unmapped prefix stays false',
-      async ({ list, unmapped, otherUnmapped }) => {
-        const altijdHard = await loadAltijdHard();
-        expectNegativeTable<HardInput>({
-          base: { rid: unmapped, aliases },
-          check: (input) => altijdHard(input.rid, input.aliases, list),
-          cases: [
-            { name: 'the other form of a prefix without an alias', change: (b) => ({ ...b, rid: otherUnmapped }) },
-          ],
-        });
-      },
-    );
-  });
-
-  test.each([
-    { name: 'old', list: HARD.before, other: HARD.single.new },
-    { name: 'new', list: HARD.after, other: HARD.single.old },
-  ])(
-    'english-conversion-expand/AC-38: with the constant in the $name form the other form is hard only with an alias',
-    async ({ list, other }) => {
-      const altijdHard = await loadAltijdHard();
-      expectNegativeTable<HardInput>({
-        base: { rid: other, aliases: DIRECTIONS[0]?.[1] ?? new Map<string, string>() },
-        check: (input) => altijdHard(input.rid, input.aliases, list),
-        cases: [{ name: 'no aliases at all', change: (b) => ({ ...b, aliases: new Map<string, string>() }) }],
-      });
-    },
-  );
-
-  describe('the shadow register', () => {
-    const states: State[] = ['planned', 'both', 'new-only'];
-    const map = (state: State): string =>
-      mapText([
-        { kind: 'rid-prefix', old: PREFIX_A, new: PREFIX_B, state },
-        { kind: 'rid-prefix', old: SINGLE_A, new: SINGLE_B, state },
-      ]);
-
-    test.each(states.flatMap((state) => HARD.register.ids.map((rid) => [state, rid] as const)))(
-      'english-conversion-expand/AC-38: with the rid-prefix entry in state %s a shadow row citing %s is refused',
-      async (state, rid) => {
-        const { registerViolations } = await laad();
-        const dir = maakRepo({
-          extraBestanden: { '.kit/rename-map.json': map(state) },
-          register: [controle({ rids: [rid] })],
-        });
-        expect(tekst(await registerViolations(dir))).toContain(withId(HARD.register.message, rid));
-      },
-    );
-  });
-});
+// REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the AC-38 cases for altijdHard and the shadow
+// register went with scripts/kit/schaduw.mjs.
 
 // --- AC-42 (D26): a renamed R-id in a spec is no change against the merge-base --------------------------------------------
 

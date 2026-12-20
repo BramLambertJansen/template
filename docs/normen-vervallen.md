@@ -95,3 +95,4 @@ R-id is never reused. `check-docs` checks it (ADR 0067, spec krimp-op-normen); t
 - R-WERK-23 → R-WORK-23
 - R-WERK-24 → R-WORK-24
 - R-WERK-25 → R-WORK-25
+- R-PRIN-13 → geschrapt: shadow mode removed (framework-refactor stage D, ADR 0106 deleted)

@@ -12,8 +12,8 @@
 // The red cases build a Dutch base from the head text with the pairs of the shared word table, so this file quotes no
 // Dutch prose (it would raise `pnpm check:language` for test/docs; see english-docs-ui.test.ts).
 //
-// The status comment: nine specs carry a numeric comment (`# #715`) that is pinned literally. The three specs with the
-// long template comment (schaduwmodus, schillen, stijlladder) carry the same comment as docs/specs/_template.md; it is
+// The status comment: nine specs carry a numeric comment (`# #715`) that is pinned literally. The two specs with the
+// long template comment (schillen, stijlladder) carry the same comment as docs/specs/_template.md; it is
 // pinned by its length and sha256 so this file holds no Dutch sentence (D9: a legacy comment stays byte-equal).
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -86,7 +86,7 @@ const INFO: readonly SpecInfo[] = [
   { name: 'route-valkuilen', word: 'approved', comment: '', built: range(1, 9), withdrawn: [] },
   { name: 'samenhang-checks-rollen', word: 'approved', comment: ' # #443', built: [1, 2, 4, 5], withdrawn: [] },
   { name: 'sandbox-plaatshouders', word: 'approved', comment: '', built: range(1, 5), withdrawn: [] },
-  { name: 'schaduwmodus', word: 'approved', comment: null, built: range(1, 21), withdrawn: [] },
+  // CHANGED (spec schaduwmodus-weg): the schaduwmodus row went with the deleted spec; D7 now holds 13 specs here.
   { name: 'schillen', word: 'approved', comment: null, built: range(1, 19), withdrawn: [] },
   { name: 'security-suite', word: 'approved', comment: '', built: [...range(1, 14), 16], withdrawn: [15] },
   { name: 'semantische-tokens', word: 'approved', comment: ' # #353', built: range(1, 22), withdrawn: [] },
@@ -283,8 +283,8 @@ function toDutch(text: string): string {
 }
 
 describe('english-conversion-docs/AC-14: the specs of deel M against the pinned form', () => {
-  test('english-conversion-docs/AC-14: the fixed list holds exactly the 14 specs of D7, in byte order, and each exists', () => {
-    expect(INFO).toHaveLength(14);
+  test('english-conversion-docs/AC-14: the fixed list holds exactly the 13 remaining specs of D7, in byte order, and each exists', () => {
+    expect(INFO).toHaveLength(13);
     expect(NAMES).toEqual([...NAMES].sort());
     for (const name of NAMES) expect(existsSync(path.join(ROOT, fileOf(name))), name).toBe(true);
   });

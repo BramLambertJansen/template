@@ -89,7 +89,7 @@ export function parsePullRequest(raw) {
 }
 
 /**
- * The log of a GitHub Actions job as text (spec schaduwmodus/AC-22); for Actions the check-run id is the job id.
+ * The log of a GitHub Actions job as text; for Actions the check-run id is the job id.
  * @param {string} repository @param {number} jobId @returns {string}
  */
 export function jobLog(repository, jobId) {

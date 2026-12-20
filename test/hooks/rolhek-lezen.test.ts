@@ -80,7 +80,7 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     'pnpm leespad --json',
     'pnpm leespad --ref origin/main',
     'pnpm leespad --json --ref origin/main',
-    // pnpm meting: flags --json --pr-tabel --trend --schaduw --help, with value --branch --sessie
+    // pnpm meting: flags --json --pr-tabel --trend --help, with value --branch --sessie (--schaduw is gone: spec schaduwmodus-weg)
     'pnpm meting',
     'pnpm meting --json',
     'pnpm meting --pr-tabel',
@@ -88,22 +88,21 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     'pnpm meting --help',
     'pnpm meting --branch feat/x',
     'pnpm meting --sessie abc-123',
-    // schaduwmodus/AC-20: --schaduw since spec schaduwmodus B-11
-    'pnpm meting --schaduw',
-    'pnpm meting --schaduw --json',
-    'pnpm meting --schaduw --branch feat/x',
     'pnpm meting --json --branch claude/rolhek-lezen --sessie s_01:x',
   ])('allowed: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 
-  test('schaduwmodus/AC-20: the reviewer may run pnpm meting --schaduw, also with --json or --branch <name>', () => {
+  // CHANGED (spec schaduwmodus-weg, owner approval 2026-12-20): schaduwmodus/AC-20 allowed --schaduw; shadow mode is gone,
+  // so the read form no longer holds the flag.
+  test('schaduwmodus-weg/AC-6: the reviewer may no longer run pnpm meting --schaduw; pnpm meting --json stays allowed', () => {
     for (const command of [
       'pnpm meting --schaduw',
       'pnpm meting --schaduw --json',
       'pnpm meting --schaduw --branch feat/x',
     ])
-      expect(verdict(command, REVIEWER), command).toBe('allow');
+      expect(verdict(command, REVIEWER), command).toBe('deny');
+    expect(verdict('pnpm meting --json', REVIEWER)).toBe('allow');
   });
 
   test('english-conversion-tools/AC-8: the reviewer may run pnpm check:language as a read form', () => {
@@ -330,7 +329,7 @@ describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () =>
     { command: 'pnpm leespad --write', opties: ['--json', '--ref'] },
     {
       command: 'pnpm meting --write',
-      opties: ['--json', '--pr-tabel', '--trend', '--schaduw', '--help', '--branch', '--sessie'],
+      opties: ['--json', '--pr-tabel', '--trend', '--help', '--branch', '--sessie'], // CHANGED: no --schaduw (spec schaduwmodus-weg)
     },
   ])('$command: the refusal names the allowed options', ({ command, opties }) => {
     const melding = run(command, REVIEWER).deny.join('\n');

@@ -1,7 +1,5 @@
 // Overview of the metrics hook (ADR 0046 point 36): `pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--trend] [--help]`.
 // `--trend` (ADR 0065 point 4): the quality trend over twenty merged PRs, see scripts/kit/meting-trend.mjs.
-// `--schaduw` (ADR 0106): hits per check in shadow mode, see scripts/kit/meting-schaduw.mjs; metrics records `Schaduw`
-// count in no other count at all.
 // Reads `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR/METRICS_DIR or `<git common dir>/agent-meting`) and
 // counts per session and per branch: prompts (permission requests; that is also their name in the text output) per path
 // or command prefix and per mode (`m`, missing → unknown), refusals, turns, owner messages after the
@@ -14,8 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
-import { opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
-import { schaduwOverzicht, schaduwTekst } from './meting-schaduw.mjs';
+import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
 
 /**
@@ -36,16 +33,13 @@ const UUR = 60 * 60 * 1000;
 /** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Regel} r */
 const subagent = (r) => r.tool === 'Agent' || r.tool === 'Task';
 
-const HELP = `Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--schaduw] [--trend] [--help]
+const HELP = `Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--trend] [--help]
 
   --json           The same counts as JSON.
   --sessie <id>    Only this session.
   --branch <naam>  Only this branch within each session.
   --pr-tabel       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm leespad),
                    lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.
-  --schaduw        Per check in .kit/schaduw.json (ADR 0106): "schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies,
-                   eind <eind>", also at 0; a check in the store without a register line gets "(not in register)".
-                   With --branch only that branch, with --json as JSON. Schaduw measurement lines count nowhere else.
   --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): "let op:
                    <maat> rose" when CI red or review rounds (local measurement data; without data unknown) are higher
                    on average over the last ten than over the ten before. Fewer than twenty: too little data.
@@ -66,8 +60,8 @@ Count definitions (only received and stored Claude Code events):
   Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.
   A Read or Edit refusal by a deny rule gives no hook event and so does not count (Claude Code 2.1.312).
   A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.
-  Refusal lines (one per refusal of the role gate, with a rule id from rails/hooks/lib/refusal-rules.mjs) are skipped like
-  Schaduw lines: they count nowhere in this overview.
+  Refusal lines (one per refusal of the role gate, with a rule id from rails/hooks/lib/refusal-rules.mjs) are skipped:
+  they count nowhere in this overview.
   The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.
   weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.
   subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
@@ -102,9 +96,7 @@ function parse(lijn, sessie) {
     if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) return null;
     const r = new Map(Object.entries(waarde));
     const e = r.get('e');
-    // A hit of a check in shadow mode (`Schaduw` or `Shadow`) is no hook event: only --schaduw counts it (spec schaduwmodus;
-    // english-conversion-expand/AC-25).
-    if (typeof e !== 'string' || canonical('shadowEvent', e) !== undefined) return null;
+    if (typeof e !== 'string') return null;
     // A `Refusal` line (rule id per refusal of the role gate, spec refusal-rule-id) is no hook event either: it counts nowhere.
     if (e === 'Refusal') return null;
     const id = r.get('id');
@@ -566,16 +558,9 @@ function opties(args) {
   return {
     json: args.includes('--json'),
     prTabel: args.includes('--pr-tabel'),
-    schaduw: args.includes('--schaduw'),
     sessie: waarde('--sessie'),
     branch: waarde('--branch'),
   };
-}
-
-/** `--schaduw`: the hits per check in shadow mode (spec schaduwmodus). @param {string | null} dir @param {ReturnType<typeof opties>} args */
-function schaduw(dir, args) {
-  const rijen = schaduwOverzicht(dir, repoRoot(process.cwd()) ?? process.cwd(), args.branch);
-  process.stdout.write(args.json ? `${JSON.stringify({ schaduw: rijen }, null, 2)}\n` : schaduwTekst(rijen));
 }
 
 /** @param {readonly string[]} argv */
@@ -596,10 +581,6 @@ function main(argv) {
     const prs = prsUitGh(ghOpties(process.env), reviewrondesPerBranch(dir));
     const t = prs === null ? null : trend(prs);
     process.stdout.write(args.json ? `${JSON.stringify({ trend: t }, null, 2)}\n` : trendTekst(t));
-    return;
-  }
-  if (args.schaduw) {
-    schaduw(dir, args);
     return;
   }
   if (args.prTabel) {

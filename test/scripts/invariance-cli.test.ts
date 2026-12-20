@@ -7,7 +7,7 @@ import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { git } from '../rails/schaduw-kit.ts';
+import { git } from '../rails/repo-kit.ts';
 import {
   cleanUp,
   commit,
