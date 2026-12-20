@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 import { nieuw } from '../rails/padtabel-kit';
@@ -71,7 +73,26 @@ const NEEDS_APPROVAL = (circumventions: string) =>
 const NO_APPROVAL = NEEDS_APPROVAL('refused then retried src/a.ts:12');
 
 const reasons = (packageText: string | null, body: string | null, reviews: unknown[]) =>
-  call('signalReasons', packageText, body, reviews, { head: HEAD, approver: APPROVER });
+  call('signalReasons', packageText, body, { reviews, head: HEAD, approver: APPROVER });
+
+describe('signal-answers/AC-9: signalReasons, call shape', () => {
+  test('signal-answers/AC-9: three parameters, none of them a rest parameter (R-CODE-02)', async () => {
+    const loaded: unknown = await import(MODULE);
+    const fn = isRecord(loaded) ? loaded['signalReasons'] : undefined;
+    expect(typeof fn, 'pr-merge.mjs exports signalReasons').toBe('function');
+    expect(typeof fn === 'function' ? fn.length : -1).toBe(3);
+
+    const source = ts.createSourceFile(MODULE, readFileSync(MODULE, 'utf8'), ts.ScriptTarget.Latest, true);
+    const declaration = source.statements.find(
+      (statement): statement is ts.FunctionDeclaration =>
+        ts.isFunctionDeclaration(statement) && statement.name?.text === 'signalReasons',
+    );
+    expect(declaration, 'signalReasons is a function declaration').toBeDefined();
+    const parameters = declaration?.parameters ?? [];
+    expect(parameters).toHaveLength(3);
+    expect(parameters.some((parameter) => parameter.dotDotDotToken !== undefined)).toBe(false);
+  });
+});
 
 describe('signal-answers/AC-9: signalReasons, no reason', () => {
   test('signal-answers/AC-9: a null package gives no reason (agent-samenvoegen/AC-15 refuses then)', async () => {

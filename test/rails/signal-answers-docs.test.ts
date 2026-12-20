@@ -56,6 +56,22 @@ describe('signal-answers/AC-11: the PR template', () => {
   });
 });
 
+describe('signal-answers/AC-11: review-checklists', () => {
+  const line =
+    (sectionOf(read('docs/operations/review-checklists.md'), '## Way of working') ?? '')
+      .split('\n')
+      .find((text) => text.includes('`## Signals`')) ?? '';
+
+  test('signal-answers/AC-11: the Way of working signals line is found', () => {
+    expect(line).not.toBe('');
+  });
+
+  test('signal-answers/AC-11: a circumvention waits for the approving review on the head, not for a PR comment or review', () => {
+    expect(line).toContain('approving review on the head');
+    expect(line).not.toContain('PR comment or review');
+  });
+});
+
 describe('signal-answers/AC-11: agent-doorloop', () => {
   const paragraph =
     read('docs/operations/agent-doorloop.md')

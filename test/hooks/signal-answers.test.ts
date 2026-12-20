@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
@@ -405,5 +406,49 @@ describe('signal-answers/AC-4: pickPackage', () => {
     ];
 
     expect(await pick(entries)).toBe('b-x.md');
+  });
+});
+
+// AC-12: readHeadPackage(dir, branch, head) reads the package of the head from a folder (fixtures in a temporary folder).
+describe('signal-answers/AC-12: readHeadPackage', () => {
+  const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
+  const NAME = 'feat-x-abcdef1.md';
+  const FIX_NAME = 'feat-x-abcdef1-fix-1234567.md';
+  const read = (dir: string) => call('readHeadPackage', dir, 'feat/x', HEAD);
+  const tempDir = () => mkdtempSync(path.join(tmpdir(), 'signal-answers-pkg-'));
+
+  test('signal-answers/AC-12: a folder that does not exist gives null', async () => {
+    expect(await read(path.join(tempDir(), 'missing'))).toBeNull();
+  });
+
+  test('signal-answers/AC-12: a folder without a package of this head gives null', async () => {
+    const dir = tempDir();
+    writeFileSync(path.join(dir, 'feat-x-1111111.md'), 'other head');
+    writeFileSync(path.join(dir, 'other-abcdef1.md'), 'other branch');
+    writeFileSync(path.join(dir, 'notes.txt'), 'noise');
+
+    expect(await read(dir)).toBeNull();
+    expect(await read(tempDir())).toBeNull();
+  });
+
+  test('signal-answers/AC-12: of two packages of the head with different times the newer is returned as { name, text }', async () => {
+    const dir = tempDir();
+    writeFileSync(path.join(dir, NAME), 'older text');
+    writeFileSync(path.join(dir, FIX_NAME), 'newer text');
+    utimesSync(path.join(dir, NAME), 1_700_000_000, 1_700_000_000);
+    utimesSync(path.join(dir, FIX_NAME), 1_700_000_500, 1_700_000_500);
+
+    expect(await read(dir)).toEqual({ name: FIX_NAME, text: 'newer text' });
+
+    utimesSync(path.join(dir, NAME), 1_700_001_000, 1_700_001_000);
+
+    expect(await read(dir)).toEqual({ name: NAME, text: 'older text' });
+  });
+
+  test('signal-answers/AC-12: a directory named as the only package gives undefined (unreadable)', async () => {
+    const dir = tempDir();
+    mkdirSync(path.join(dir, NAME));
+
+    expect(await read(dir)).toBeUndefined();
   });
 });
