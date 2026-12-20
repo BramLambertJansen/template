@@ -43,15 +43,17 @@ Steps:
    against "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, including combined error cases.
 5. Open decisions go in "Open questions": `⚠ open` without a recommendation (blocks `approved`), otherwise with `Recommendation:`. Fill in no assumption; ask the owner.
 6. Closing check:
-   - the paths in "Copy the shape of" exist (`pnpm ratchet`);
-   - route, permission, table and error code names are the same across the whole spec;
-   - every path parameter has a shape and contract schema; invalid input reaches no external call;
-   - a pre-step hides no role or MFA error; combined errors have an expected error code and test;
-   - every acceptance criterion can fail and names after `Test:` the test file that names its id (`pnpm ratchet`, ac-toets);
+   - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
+   - define each path parameter's shape and contract schema. Reject invalid input before external calls;
+   - pre-steps preserve role and MFA errors. Test combined errors against the expected code;
+   - each AC can fail. Its `Test:` file names its ID (`pnpm ratchet`, ac-toets);
+   - flag any AC that expands a skill's `allowed-tools`. Claude Code auto mode can refuse this even with chat approval.
+     Before building, confirm with the owner who can edit the frontmatter (lesson #1537);
    - an AC with a prohibition or absence ("no", "without", "never") about the same output as another AC names the exception with the id of that AC, for example "no row of B, except A's own rows from AC-5" (lesson #1081);
-   - every claim about existing behaviour the spec leans on (script, cage, hook, check) names `bestand:regel` and has been read against the code; a text or search pattern in an AC has been run on the current repo before the review, and the AC names the real hits (`bestand:regel`) as a recognized or allowed example (lesson #1005);
+   - verify claims about scripts, cages, hooks and checks against code and cite `bestand:regel`. Before review, run
+     each AC's text or search pattern on the repo. Cite actual hits (`bestand:regel`) in the AC as recognized or allowed examples (lesson #1005);
    - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, a permission test per forbidden role;
-   - a new module gets, before the tests, a stub with the final signatures, which the developer puts in place after the spec review: a test fails on an assertion, not on an import or type error (`.claude/agents/tester.md` point 4; lesson #677);
+   - after spec review, the developer stubs new modules with final signatures before tests so assertions can fail (`.claude/agents/tester.md` point 4, lesson #677);
    - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
    - for an integration (skill `nieuwe-koppeling`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Integration", only the app ADR names the partner;
    - no `⚠ open` with `approved`: resolve the question with the owner first, or give it a `Recommendation:`.
