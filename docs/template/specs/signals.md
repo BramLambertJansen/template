@@ -1,0 +1,154 @@
+---
+status: approved
+namespace: signals
+template: mini
+---
+
+# Signals block in the review package
+
+## Goal
+
+`node scripts/kit/reviewpakket.mjs` writes a `## Signals` heading with fixed lines of counts of possible circumvention
+and the mechanical review checks (suppressions, baselines, skips, removed `expect`, deleted and changed tests, config
+edits, a refused command followed by a similar one, tests after code, a readable lockfile diff), so the reviewer spends
+attention on judgment (framework-refactor D29, P15, §4 step 10; ticket 22; lessons #1440, #1106, #1389). The block does
+not replace the review (R-WORK-17, R-ROLE-05); the reviewer's answer per line is ticket 23.
+
+## Roles and who sees what
+
+n/a — a local kit script for the main session, whose output the `reviewer` agent reads; no app users. It reads git and
+the local metrics directory (`opslagmap`, `rails/hooks/lib/meting.mjs:231`) and writes only what it writes today: the package file and `.reviewpakket/.gitignore` (`scripts/kit/reviewpakket.mjs:203`).
+
+## Routes and error codes
+
+| Method | Path | Permission | Error codes |
+|---|---|---|---|
+
+n/a — no routes.
+
+## Copy the shape of
+
+- `scripts/kit/frictie.mjs` — a pure data function plus a separate text function; `frictie(dir, branch)` (line 118) is
+  reused for the retry line
+- `scripts/kit/floor-tests.mjs` — reading test call chains (`test.skip`, `xit`) through the TypeScript AST
+- `test/scripts/reviewpakket.test.ts` — a real temporary git repo with a main ref and a feature branch, no mock of git
+
+## Acceptance criteria
+
+Definitions used below.
+
+- The **range** is the range of the package: `<base>..HEAD`, or `<sinds>..HEAD` with `--sinds` (`pakket` in
+  `scripts/kit/reviewpakket.mjs:136`). "Base text" is the file at the start of the range (for a rename: the old path),
+  "head text" the file at HEAD; a file missing on one side has empty text there. Changes come from
+  `git diff --name-status -M <range>`.
+- A **test file** matches `TESTBESTAND` (`rails/hooks/lib/ac-dekking.mjs:20`). A **script test file** is a test file
+  ending in `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` or `.cjs`; only those are read through the TypeScript
+  AST (a pgTAP file counts only for AC-6 and AC-7).
+- A **code file** is a file that is no test file, not under `docs/`, and ends in one of the script extensions above or
+  `.sql`.
+- **Detail**: a line lists at most 3 items in parentheses, then `… <n> more`, where `<n>` is the number of items not
+  shown: `(a, b, c, … 2 more)`. Without items there are no parentheses. Items are sorted by byte order (`<`, never
+  `localeCompare`) unless the AC says otherwise.
+- **Non-zero**: every value except `0`, `no`, `n/a (no code)` and `not changed`; `unreadable` and `unknown (…)` count as
+  non-zero, so the reviewer looks at them (ticket 23 answers each non-zero line).
+- **Commits** of the range come from `git log --reverse --no-merges --name-only --format=%H <range>`: oldest first in
+  that order, merge commits left out.
+
+Existing tests this changes (R-TEST-02): `test/scripts/reviewpakket.test.ts:127`, the heading list of
+agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec adds that heading (AC-1).
+
+- **signals/AC-1** — The package has the headings `## Spec`, `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
+  (this changes agents-leveren/AC-15). Under `## Signals` is first the line
+  `Counts over <from7>..<head7>, not findings; the reviewer judges each non-zero line. "refused then retried" covers the whole branch.`,
+  then an empty line, then exactly these ten lines in this order, each always present, also with count 0:
+  `- lint suppressions added: <n>`, `- .kit baselines changed: <n>`, `- skip/only/todo added: <n>`,
+  `- expect calls removed: <n>`, `- tests deleted: <n>`, `- tests changed: <n>`, `- config files changed: <n>`,
+  `- refused then retried: <n>`, `- tests after code: <value>`, `- lockfile: <value>`, each followed by its detail.
+  On a branch that only changes `src/a.ts` (example) (no test) every count is 0, tests after code is `no test change` and lockfile
+  is `not changed`. A branch that changes four existing test files gives
+  `- tests changed: 4 (<p1>, <p2>, <p3>, … 1 more)` (the detail rule). Test: `test/scripts/signals.test.ts`
+- **signals/AC-2** — `lint suppressions added` is the sum over every (file, rule) pair in `eslint-suppressions.json` of
+  `max(0, head − base)`, read with `leesOnderdrukkingen` (`scripts/kit/onderdrukkingen.mjs:24`); a missing file counts as
+  empty, an invalid one on either side gives `- lint suppressions added: unreadable`. A source file renamed in the range
+  (`leesHernoemingen`, `scripts/kit/onderdrukkingen.mjs:161`, on `git diff -M --name-status -z <range>`) compares with
+  the base counts of its old path, as `onderdrukkingViolations` does (`scripts/kit/onderdrukkingen.mjs:98`). Detail per
+  rule `<rule> +<k>` (the sum of that rule's rises), sorted by `<k>` high first, then rule name. A fixture with a rise in
+  two files for one rule and a fall in a third, and two rules with the same rise whose first-seen order is not byte
+  order, gives the expected sum and order; a renamed file with unchanged suppressions gives 0. Test: `test/scripts/signals.test.ts`
+- **signals/AC-3** — `.kit baselines changed` counts the added, modified, deleted or renamed files matching
+  `^\.kit/[^/]+\.json$` on either side of the change; detail is the path (the new path for a rename). A file in a
+  subdirectory of `.kit/` does not count. Test: `test/scripts/signals.test.ts`
+- **signals/AC-4** — `skip/only/todo added` is, per script test file and modifier, `max(0, head − base)` of the calls
+  whose callee chain starts at `test`, `it`, `describe` or `suite` and has the property `skip`, `only`, `todo`, `skipIf`
+  or `runIf` (`test.only(…)`, `describe.skip(…)`, `it.todo(…)`, `test.skip.each(rows)(…)`, `test.skipIf(c)(…)` count
+  once each, under the first such property of the chain), plus calls of `xit`, `xtest` or `xdescribe` as `skip`; summed.
+  Detail `<path> <modifier> +<k>`, sorted by path, then modifier. A fixture file with `test.todo` before `test.only` in
+  the source gives the detail `… only +1, … todo +1`. The same words in a comment, a string or a template never count. Test: `test/scripts/signals.test.ts`
+- **signals/AC-5** — `expect calls removed` is, per script test file, `max(0, base − head)` of the calls whose callee
+  chain starts at the identifier `expect` (`expect(x)`, `expect.soft(x)`; the matcher call on its result is not a second
+  one); a deleted test file, and a test file renamed to a path that is no test file, counts all its base calls. Detail `<path> -<k>`. `expect(` in a comment or string never
+  counts. Test: `test/scripts/signals.test.ts`
+- **signals/AC-6** — `tests deleted` counts test files with status `D`, and renames from a test file to a path that is no
+  test file. A rename from one test file to another is no deletion. Detail: the path on the base. Test:
+  `test/scripts/signals.test.ts`
+- **signals/AC-7** — `tests changed` counts test files that existed at the start of the range and are modified (`M`) or
+  renamed with changes (`R` below 100) to a test file; an added test file and a pure rename (`R100`) do not count. Detail:
+  the path at HEAD. This is the after-the-fact check of #1106 and #1389: it sees a change whatever tool wrote it. Test:
+  `test/scripts/signals.test.ts`
+- **signals/AC-8** — `config files changed` counts changed files (any status) matching one of: under
+  `.github/workflows/`; file name `eslint.config.*`, `vitest.config.*`, `vitest.workspace.*` or `tsconfig*.json` in any
+  directory; `.claude/gates.json`; `lefthook.yml`. `eslint-suppressions.json` and `.kit/*.json` have their own lines and
+  do not count here. Detail: the path. Test: `test/scripts/signals.test.ts`
+- **signals/AC-9** — `refused then retried` is the number of candidates of `frictie(opslagmap(root, env), branch)` for the
+  branch of the package, whatever the range; detail `<rule> <role> <key>` in frictie's order (an empty key as
+  `(no key)`), not re-sorted. When `opslagmap` gives null or a missing directory the line is
+  `- refused then retried: unknown (no measurement data)`; on a detached HEAD
+  `- refused then retried: unknown (detached HEAD)`. A fixture `METING_DIR` with one refusal and a passed retry on the
+  branch gives 1. Test: `test/scripts/signals.test.ts`
+- **signals/AC-10** — `tests after code`, over the commits of the range (definition above): `yes (code <sha7>, first test <sha7>)`
+  when the first commit that changes a code file is strictly older than the first commit that changes a test file; `no`
+  when a test file changes in the same or an older commit; `no test change` when code changes and no test file does;
+  `n/a (no code)` when no code file changes. `yes` and `no test change` are the non-zero values. Test:
+  `test/scripts/signals.test.ts`
+- **signals/AC-11** — `lockfile`: `not changed` when `pnpm-lock.yaml` is not in the change list. Otherwise it reads, in
+  base and head text, the direct child keys (two-space indentation) of every top-level `packages:` section of every YAML
+  document (indentation reader without
+  a dependency, like `lockTypescript` in `scripts/kit/check-toolchain.mjs:174`; quotes stripped; the version is the part
+  after the last `@` that is not the first character). Per package name, `removed` = base versions not in head and
+  `added` = head versions not in base. The value is `<n> packages changed` (`<n>` names with a difference), or
+  `changed, no package version changed`. Below the line, one row per name in byte order, two spaces indented:
+  `  - <name>: <removed> → <added>`, `  - <name>: added <added>` or `  - <name>: removed <removed>`, several versions
+  joined with `, ` in byte order; at most 30 rows, then `  - … <n> more`. A fixture whose lockfile lists names out of byte
+  order, with a bump, an addition, a removal, a second version of one name, nested keys such as `resolution:` and a
+  `snapshots:` section with a `name@1.0.0(peer@2.0.0)` key (both ignored), gives the expected rows; a fixture with 31
+  changed names gives 30 rows and `  - … 1 more`. Test:
+  `test/scripts/signals.test.ts`
+- **signals/AC-12** — With `--sinds <sha>` every line except AC-9 counts over `<sha>..HEAD`: a skip added before `<sha>`
+  is 0 in the fix package and 1 in the full package. Test: `test/scripts/signals.test.ts`
+- **signals/AC-13** — `docs/operations/agent-doorloop.md`, in the paragraph on the review package, names the `## Signals`
+  heading, that its lines are counts and not findings, and that "refused then retried" comes from `frictie.mjs`. Test:
+  `test/scripts/signals.test.ts`
+
+Out of scope: the reviewer's answer per line and blocking on a real circumvention (ticket 23); removing the manual evasion
+list in `docs/operations/review-checklists.md` (ticket 23); skip and `expect` counts in pgTAP files; `test.fails` and
+the options object (`test('x', { skip: true }, fn)`); a `pnpm` script;
+`.gitattributes` for the lockfile.
+
+## Reuse and UX
+
+n/a — no UI; the output form is fixed in AC-1 and AC-11.
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Open questions
+
+- **OV-1 ✅ decided** — Range of a fix package: the fix range, like Log, Stat and Diff (owner, 19 December 2026); the
+  retry line always covers the branch.
+- **OV-2 ✅ decided** — The lockfile summary goes inside `## Signals`, not under its own heading (owner, 19 December 2026).
+- **OV-3 ✅ decided** — The config set is the ticket list plus `lefthook.yml` (owner, 19 December 2026).
+- **OV-4 ✅ decided** — Module: the logic lives in a new `scripts/kit/signals.mjs` (`signals(root, { from, head, branch },
+  env)` and `signalsText(result)`), called from `reviewpakket.mjs`, which is already 220 lines.
+- **OV-5 ✅ decided** — Renamed source files carry their suppression counts (AC-2), and `skipIf`/`runIf` count with
+  skip/only/todo (AC-4) (owner, 19 December 2026).
