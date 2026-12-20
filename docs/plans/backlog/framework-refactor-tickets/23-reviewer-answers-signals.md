@@ -11,6 +11,6 @@ circumvention blocks the PR until the owner approves it in the PR.
 
 **Source:** D29
 
-- [ ] Reviewer agent text and checklist updated
-- [ ] The manual evasion list goes only now that the signals exist
-- [ ] The block does not replace the review (R-WORK-17, R-ROLE-05)
+- [x] Reviewer agent text and checklist updated
+- [x] The manual evasion list goes only now that the signals exist
+- [x] The block does not replace the review (R-WORK-17, R-ROLE-05)
