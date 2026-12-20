@@ -225,7 +225,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   refusals, turns, owner messages, pushes, lead time and CI window, per branch, per key, per mode, per role, subagents):
   the overview of a metrics directory with and without such lines is equal, also with `--json`. `pnpm retro` still reads
   them (AC-8). `docs/operations/agent-doorloop.md:342` says `pnpm meting` skips them. Test:
-  `test/scripts/meting-signals.test.ts` (new)
+  `test/scripts/meting-signals.test.ts`
 
 ## Edge cases
 
