@@ -9,9 +9,7 @@ import {
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Revoking an invitation in the UI (spec accountbeheer-uitbreiding, accounts/AC-15 and the web part of accounts/AC-19)
-// against the real stack: CSP on, axe at 375 and 1280 px with the menu and dialog open. The API side is in
-// test/api/account-revoke.int.test.ts.
+// accounts/AC-15 and accounts/AC-19: UI revocation with CSP and axe. API: test/api/account-revoke.int.test.ts.
 
 async function axeAtBothWidths(page: Page): Promise<void> {
   for (const width of [375, 1280]) {
@@ -104,6 +102,10 @@ test('accounts/AC-15: filter Status Uitgenodigd met één rij: na intrekken is d
   await inviteViaUi(page, 'Lea Leeg', email);
   await page.getByLabel('Zoeken').fill(email);
   await page.getByLabel('Status', { exact: true }).selectOption({ label: 'Uitgenodigd' });
+  await expect(page).toHaveURL(
+    ({ searchParams }) => searchParams.get('q') === email && searchParams.get('status') === 'uitgenodigd',
+  );
+  await expect(page.getByRole('table')).toHaveAttribute('aria-busy', 'false');
   const row = page.getByRole('row').filter({ hasText: email });
   await expect(row).toHaveCount(1);
 
