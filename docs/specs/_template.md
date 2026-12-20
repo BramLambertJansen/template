@@ -55,12 +55,11 @@ path.
 
 ## Acceptance criteria
 
-End each AC with `Test:` and the test path. Mark missing files `(new)`. A test naming the AC ID makes it built.
-`pnpm ratchet` requires valid paths for new or changed ACs. For built ACs this PR adds or changes, the file must
-exist and name the ID. Remove `(new)` (ac-toets, AC-7). Put CI-only or manual proof in the Test plan.
-
-For sorting, scramble the primary key and reverse the expected order of ties. By score descending then name in
-UTF-16 code unit order, `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
+Every criterion ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` after it as long as it
+does not exist. A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When a test names the id,
+the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,
+otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof is only a CI result or a step in the PR, it is no
+criterion but a line in the Test plan.
 
 - **<namespace>/AC-1** — Given … when … then … Test: `test/<path>.test.ts` (new)
 
