@@ -48,32 +48,46 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
+## Retry a cancelled required job
+
+Find the run for the current PR head SHA. Check cancelled steps and logs.
+
+```sh
+gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | {id, name, steps: [.steps[]? | {name, conclusion}]}'
+```
+
+Main session only, for runner faults. Skip deliberate cancellations and superseded runs.
+GitHub also reruns dependent jobs.
+
+```sh
+gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"
+```
+
+Then run `pnpm pr:verify <nr> --watch`.
+
 ## Why these forms
 
-- `gh` fills in `{owner}` and `{repo}` itself from the remote. Put such an endpoint in quotes: on 21 November 2026, in a
-  cloud session, `gh api repos/{owner}/{repo}/issues/891/events --jq '…'` without quotes gave `HTTP 401` three times and
-  with quotes the answer.
-- A list without `--paginate` gives only the first page (30 items); a `merged` event or a bot comment can come
-  later.
+- Quote endpoints with `{owner}` and `{repo}`. `gh` infers both from the remote. Unquoted requests gave
+  `HTTP 401` in the cloud on 21 November 2026.
+- Use `--paginate` beyond 30 results.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
   `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*pulls/*/reviews*`, and for `check-runs` only the write
   forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
   `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
-- A log of a job can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
-- On a red e2e test in `pnpm ui:check`, Playwright keeps a `trace.zip` and a screenshot per red test in
-  `.runner-output/test-results/` (`playwright.config.ts`, only in the runner); CI uploads that directory as `runner-output-<n>`.
-  An agent does not open the zip: the owner downloads the artifact on the page of the run and opens the trace with
-  `pnpm exec playwright show-trace <pad>/trace.zip`. That way one red run explains a flaky test.
-- `gh pr …` and `gh issue …` do not work in the cloud (GraphQL); `gh run view` does not work inside the sandbox (lesson #679). The
-  card therefore uses `gh api`, which runs outside the sandbox, locally and in the cloud (`sandbox.excludedCommands`).
-- A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
+- Search saved job logs for `##[error]` with Read.
+- For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
+  `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
+  and opens the trace with `pnpm exec playwright show-trace <pad>/trace.zip`.
+- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Cloud GraphQL blocks `gh pr …` and `gh issue …`.
+  The sandbox blocks `gh run view` (lesson #679).
+- Subagents never write to GitHub. They read via `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
   own read list (`rails/hooks/lib/rolhek.mjs`), in the cloud with the `gh api` read recipes of this card: endpoint in
   quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` (`permissions.deny`
   refuses it) and not `check-runs` (not on the reviewer's read list; the CI result comes from `actions/runs`).
-- Put `Invariance:` in the final Git trailer block after a blank line. The invariance check reads that block only,
-  so a mention in an earlier paragraph neither supplies a missing trailer nor duplicates a real one.
+- Put `Invariance:` after a blank line in the final Git trailer block. Only that block counts,
+  so earlier mentions neither supply nor duplicate a trailer.
 - Bringing in `main`: a bare `git merge origin/main` makes the commit inside the sandbox, and in the cloud the signing then
   fails ("failed to write commit object"; measured on 22 November 2026). With `--no-commit` the merge stays in the index
   (with `MERGE_HEAD`) and `git commit -F <bestand>` makes the commit outside the sandbox; the message starts with `Merge ` or follows
