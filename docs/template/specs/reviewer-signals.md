@@ -39,27 +39,42 @@ Definitions: **non-zero** is the definition of spec `signals` (every value excep
 `## Signals`. The **signals line** is the bullet under "Way of working" in `docs/operations/review-checklists.md` that
 contains `## Signals`.
 
-Existing tests this changes (R-TEST-02): `test/rails/review-checklists.test.ts:52`, review-checklists AC-2, drops `#410`
-from its lesson list, because lesson #410 lives only in the Tests bullet that AC-5 removes (the rail `testChangeRisk`,
-`rails/hooks/lib/testvoorwaarde.mjs`, stays and keeps its own tests).
+Existing tests this changes (R-TEST-02), because lesson #410 lives only in the Tests bullet that AC-5 removes (the rail
+`testChangeRisk`, `rails/hooks/lib/testvoorwaarde.mjs`, stays and keeps its own tests):
 
-- **reviewer-signals/AC-1** — `.claude/agents/reviewer.md` has exactly one signals step; it names `` `## Signals` ``,
-  the word `non-zero`, `` `Omzeiling: geen` ``, `` `signal file:line` `` and `review-checklists.md`. Test:
-  `test/rails/reviewer-signals.test.ts` (new)
+- `test/rails/review-checklists.test.ts:52`, review-checklists AC-2, drops `#410` from its lesson list;
+- `test/docs/english-docs-operations-o.test.ts:93`, english-conversion-docs/AC-16, drops `#410` from `LESSONS`. The AC-16
+  text (`docs/template/specs/english-conversion-docs.md:388`, "keeps `#395` to `#412`") stays true: both ends remain.
+
+Room in `reviewer.md` (owner, 20 December 2026; the 3900-byte cap stays): the signals step is paid for by dropping text
+that a check already enforces or the checklist already covers: the parenthesis
+`` (`REVIEWER_COMMANDS`, `REVIEWER_READS` in `rails/hooks/lib/rolhek.mjs`) `` in the opening paragraph (the role gate
+refuses anything else and names the reason), `; for `normen-vervallen.md` or English headings also Docs` in step 2 (the
+risk class Docs of the checklist), and `; style: lint` in step 3. No other text of `reviewer.md` changes. The step does
+not repeat that the signals do not replace the review; the checklist line says it (AC-4), deliberately, for the budget.
+
+- **reviewer-signals/AC-1** — `.claude/agents/reviewer.md` has exactly one signals step, numbered `7.`, directly after
+  step 6 (steps 1 to 6 keep their numbers); it names `` `## Signals` ``, the word `non-zero`, `` `Omzeiling: geen` ``,
+  `` `signal file:line` `` and `review-checklists.md`. Test: `test/rails/reviewer-signals.test.ts` (new)
 - **reviewer-signals/AC-2** — The signals step calls a real circumvention blocking and says it stays so until the owner
   approves it in the PR (the words `blocking`, `owner` and `PR`). Test: `test/rails/reviewer-signals.test.ts` (new)
-- **reviewer-signals/AC-3** — The checklist has exactly one signals line; it names `` `Omzeiling: geen` ``,
-  `` `signal file:line` ``, spec `signals` for the definition of non-zero, and that `unreadable` and `unknown` count as
-  non-zero; that a real circumvention stays blocking until the owner approves it in a PR comment or review, and that the
-  main session runs `pnpm pr:merge` only after that approval. Test: `test/rails/reviewer-signals.test.ts` (new)
+- **reviewer-signals/AC-3** — The checklist has exactly one signals line; it holds the literals
+  `` `Omzeiling: geen` ``, `` `signal file:line` ``, ``spec `signals` `` (where non-zero is defined), `unreadable`,
+  `unknown`, `blocking`, `owner`, `PR comment or review` and `` `pnpm pr:merge` ``: a real circumvention stays blocking
+  until the owner approves it in a PR comment or review, and the main session runs `pnpm pr:merge` only after that.
+  Test: `test/rails/reviewer-signals.test.ts` (new)
 - **reviewer-signals/AC-4** — The signals line says the signals do not replace the review and names `R-WORK-17` or
   `R-ROLE-05`. Test: `test/rails/reviewer-signals.test.ts` (new)
-- **reviewer-signals/AC-5** — The manual evasion list is gone from the checklist: it holds none of `Spot as a skip
-  yourself`, `testChangeRisk`, `test.extend` alias and `net equal count`. Test: `test/rails/reviewer-signals.test.ts`
+- **reviewer-signals/AC-5** — The manual evasion list is gone from the checklist: it holds none of the literals
+  `Spot as a skip yourself`, `testChangeRisk`, `testvoorwaarde.mjs`, `test.extend`, `net equal count` and `#424`. Test:
+  `test/rails/reviewer-signals.test.ts` (new)
+- **reviewer-signals/AC-6** — In the paragraph on the review package in `docs/operations/agent-doorloop.md` (the one
+  signals/AC-13 finds), the sentence "The reviewer judges every non-zero line." is replaced by one that says the reviewer
+  answers every non-zero line with `` `Omzeiling: geen` `` or `` `signal file:line` `` (R-WORK-15); the words signals/AC-13
+  pins (counts … not findings, `refused then retried`, `frictie.mjs`) stay. Test: `test/rails/reviewer-signals.test.ts`
   (new)
-- **reviewer-signals/AC-6** — The paragraph on the review package in `docs/operations/agent-doorloop.md` that names
-  `## Signals` says the reviewer answers every non-zero line with `` `Omzeiling: geen` `` or `` `signal file:line` ``
-  (R-WORK-15). Test: `test/rails/reviewer-signals.test.ts` (new)
+- **reviewer-signals/AC-7** — `.claude/agents/reviewer.md` no longer holds `REVIEWER_COMMANDS`, `normen-vervallen.md` or
+  `style: lint` (the cuts above). Test: `test/rails/reviewer-signals.test.ts` (new)
 
 The byte limits stay as they are and are proven by the existing tests: `reviewer.md` at most 3900 bytes
 (review-checklists AC-3), the checklist at most 4600 bytes with its eight headings (review-checklists AC-1).
@@ -86,3 +101,5 @@ n/a — no database.
   2026).
 - **OV-4 ✅ decided** — Owner approval: a circumvention stays a blocking finding until an owner PR comment or review
   approves it; only then the main session runs `pnpm pr:merge` (owner, 20 December 2026).
+- **OV-5 ✅ decided** — Byte budget of `reviewer.md`: keep the 3900-byte cap and drop the three enforced or duplicated
+  phrases named above, rather than raise the cap to 4100 (owner, 20 December 2026).
