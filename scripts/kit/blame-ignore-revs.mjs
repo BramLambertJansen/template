@@ -29,6 +29,18 @@ function reachable(root, sha, basis) {
 }
 
 /**
+ * The reason for an unreachable SHA; in a shallow clone it names the fix (lesson #1558).
+ * @param {string} root
+ */
+function notReachable(root) {
+  const plain = 'SHA not reachable from the comparison base';
+  const shallow = spawnSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' });
+  return shallow.stdout.trim() === 'true'
+    ? `${plain}: the clone is shallow (git fetch --unshallow origin main)`
+    : plain;
+}
+
+/**
  * The number of parents of a commit; null when git cannot read it.
  * @param {string} root @param {string} sha
  * @returns {number | null}
@@ -79,7 +91,7 @@ export function blameIgnoreViolations(root) {
     seen.add(sha);
     if (!commented) found.push(violation(line, 'missing "# #<PR> <kind>" comment'));
     if (basis === null) found.push(violation(line, 'no comparison base (git fetch origin main)'));
-    else if (!reachable(root, sha, basis)) found.push(violation(line, 'SHA not reachable from the comparison base'));
+    else if (!reachable(root, sha, basis)) found.push(violation(line, notReachable(root)));
     else if ((parentCount(root, sha) ?? 0) > 1)
       found.push(violation(line, 'merge commit: list the mechanical branch commits instead'));
   }
