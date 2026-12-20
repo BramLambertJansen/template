@@ -259,8 +259,9 @@ H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-fir
 guards that stay. The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
 `doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
 `scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
-lessons from the conversion (about 26) and the tracking issues #1382, #1383 and #1387 are closed as not planned by the
-owner after stage H, each with a one-line reason.
+lessons from the conversion (about 26) and the tracking issues #1382, #1383 and #1387 are triaged by the owner in stage
+H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
+tooling it describes.
 
 **E. Proof:** the measurement set (D21) after B–D, at most two rounds. Compare each task with its own starting
 measurement against §5. After round two the owner decides: adjust, continue or finish. D10 (model of the consultant) is
