@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { packageSlug } from '../../rails/hooks/lib/signal-answers.mjs';
 import { signals, signalsText } from './signals.mjs';
 
 const MAP = '.reviewpakket';
@@ -178,10 +179,8 @@ export function pakketNamen(root) {
   }
 }
 
-/** The branch part of a package name; the head check of `pnpm pr:merge` uses it too (agent-samenvoegen/AC-15). @param {string} branch */
-export function pakketSlug(branch) {
-  return branch.replace(/[^A-Za-z0-9._-]/g, '-');
-}
+/** The branch part of a package name (`packageSlug` of rails/hooks/lib/signal-answers.mjs, agent-samenvoegen/AC-15). */
+export const pakketSlug = packageSlug;
 
 /** @param {string} root @param {{ head: string, sinds: string | null }} b */
 function bestandsnaam(root, b) {

@@ -1,7 +1,10 @@
 // `node scripts/kit/retro.mjs [--branch <name>] [--transcripts <dir>] [--help]` (spec retro): the `## Retro` block of a PR
-// from script output: tokens per role and model of the whole branch sessions, CI rounds and the friction of the branch.
+// from script output: tokens per role and model of the whole branch sessions, CI rounds, the Signals answers of the
+// reviewer stops (spec signal-answers/AC-8) and the friction of the branch.
 // Reads the metrics files (rails/hooks/lib/meting.mjs `opslagmap`) and the Claude Code transcripts; writes nothing. The one
 // external call is the `gh run list` of scripts/kit/meting.mjs (`ghRunTijden`). Tested in test/scripts/retro.test.ts.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { branch as currentBranch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { frictie, frictieTekst } from './frictie.mjs';
 import { ghRunTijden, omgevingFouten, sessieVensters } from './meting.mjs';
@@ -23,6 +26,55 @@ function ciRounds(sessions, times) {
   return times.filter((t) => t !== undefined && known.some((w) => t >= w.van && t <= w.tot)).length;
 }
 
+/** @typedef {{ stops: number, n: number, a: number, o: number, withoutPackage: number }} SignalCounts */
+
+/** @param {unknown} value @returns {value is number} */
+const isCount = (value) => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+/**
+ * The counts of one valid `Signals` metrics line of the branch (spec signal-answers/AC-7, AC-8), or null for any other
+ * line: `n`, `ans`, `o`, `p` non-negative integers, `p` 0 or 1, `ans` and `o` at most `n`.
+ * @param {string} text @param {string} branch
+ * @returns {{ n: number, ans: number, o: number, p: number } | null}
+ */
+function signalsEntry(text, branch) {
+  /** @type {unknown} */
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const r = Object.fromEntries(Object.entries(value));
+  const { n, ans, o, p } = r;
+  if (r['e'] !== 'Signals' || r['b'] !== branch) return null;
+  if (!isCount(n) || !isCount(ans) || !isCount(o) || !isCount(p)) return null;
+  return p > 1 || ans > n || o > n ? null : { n, ans, o, p };
+}
+
+/**
+ * The sums of the valid `Signals` lines of a branch over all session files of the metrics directory: `stops` (lines with a
+ * package, `p` 1), over those `n` (non-zero lines), `a` (answered) and `o` (circumvention answers), and `withoutPackage`
+ * (lines with `p` 0). A null or missing directory gives zeros.
+ * @param {string | null} metingDir @param {string} branch
+ * @returns {SignalCounts}
+ */
+export function signalCounts(metingDir, branch) {
+  const sums = { stops: 0, n: 0, a: 0, o: 0, withoutPackage: 0 };
+  if (metingDir === null || !existsSync(metingDir)) return sums;
+  for (const name of readdirSync(metingDir).filter((file) => file.endsWith('.jsonl'))) {
+    const lines = readFileSync(path.join(metingDir, name), 'utf8').split('\n');
+    for (const entry of lines.map((text) => signalsEntry(text, branch))) {
+      if (entry === null) continue;
+      if (entry.p === 0) sums.withoutPackage += 1;
+      else
+        Object.assign(sums, { stops: sums.stops + 1, n: sums.n + entry.n, a: sums.a + entry.ans, o: sums.o + entry.o });
+    }
+  }
+  return sums;
+}
+
 /**
  * The data of the retro block of one branch.
  * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runTijden: RunTijden }} input
@@ -31,12 +83,19 @@ export function retro({ metingDir, transcriptDir, branch, runTijden }) {
   const sessions = sessieVensters(metingDir, branch);
   const tokens = report(collect(transcriptDir, new Set(sessions.keys())));
   const times = sessions.size === 0 ? null : runTijden(branch);
-  return { sessions, report: tokens, friction: frictie(metingDir, branch), ciRounds: ciRounds(sessions, times) };
+  return {
+    sessions,
+    report: tokens,
+    friction: frictie(metingDir, branch),
+    ciRounds: ciRounds(sessions, times),
+    signals: signalCounts(metingDir, branch),
+  };
 }
 
 /** The block for the PR description. @param {ReturnType<typeof retro>} result @param {string} branch */
 export function retroTekst(result, branch) {
   const rounds = result.ciRounds === null ? 'unknown' : String(result.ciRounds);
+  const { signals } = result;
   const lines = [
     '## Retro',
     '',
@@ -49,6 +108,8 @@ export function retroTekst(result, branch) {
     `Total tokens ${mega(result.report.total.tokens)}`,
     '',
     `CI rounds: ${rounds} (gh runs of the branch in the session windows, each run once)`,
+    '',
+    `Signals: ${String(signals.a)} of ${String(signals.n)} non-zero lines answered, ${String(signals.o)} as a circumvention, summed over ${String(signals.stops)} reviewer stops; ${String(signals.withoutPackage)} stops without a package`,
     '',
     '```text',
     frictieTekst(result.friction, branch).replace(/\n$/, ''),
@@ -68,6 +129,8 @@ The block for the \`## Retro\` heading of a PR description, from local measureme
   tokens. --transcripts picks the transcript directory (default ~/.claude/projects/<repo root>).
 - CI rounds: gh runs of the branch created within a session window (first event to last event + 60 minutes), each run
   once; unknown when gh fails or there is no branch session.
+- signals: the answers of the reviewer's stops to the non-zero lines of \`## Signals\` in the review package, summed over the
+  \`Signals\` metrics lines of the branch (a blocked stop and its retry both count); stops without a package are counted apart.
 - friction: the role-gate refusals of the branch (see \`node scripts/kit/frictie.mjs --help\`); candidates are only candidates.
 Put the output under \`## Retro\` in the PR description.
 `;
