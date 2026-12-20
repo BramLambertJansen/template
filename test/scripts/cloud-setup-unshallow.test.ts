@@ -55,10 +55,13 @@ function run(extra: Record<string, string>) {
   };
 }
 
-const FETCH = 'git fetch --unshallow origin main';
+// An explicit refspec, so origin/main is updated also when the clone's fetch refspec does not map main.
+const FETCH = 'git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main';
+// The command the notice names for a person to run by hand.
+const HINT = 'git fetch --unshallow origin main';
 
 describe('cloud-setup/unshallow', () => {
-  test('cloud-setup/unshallow: a shallow clone is unshallowed with git fetch --unshallow origin main', () => {
+  test('cloud-setup/unshallow: a shallow clone is unshallowed with an explicit refspec for origin/main', () => {
     const { status, git } = run({ GIT_SHALLOW: 'true' });
 
     expect(status).toBe(0);
@@ -77,7 +80,7 @@ describe('cloud-setup/unshallow', () => {
 
     expect(status).toBe(0);
     expect(stderr).toContain('! ');
-    expect(stderr).toContain(FETCH);
+    expect(stderr).toContain(HINT);
     expect(aanroepen).toContain('mise install');
   });
 

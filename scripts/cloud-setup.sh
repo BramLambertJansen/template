@@ -31,11 +31,12 @@ if ((${#pakketten[@]} > 0)); then
 fi
 
 # A shallow clone (what a cloud session gets) makes `pnpm ratchet` and the english-docs tests red with unrelated messages
-# (lesson #1558): blame-ignore-revs SHAs are not reachable and the merge-base with origin/main is missing. `origin main`
-# explicitly, because a single-branch clone has no main in its default refspec; this also (re)creates origin/main with its full
+# (lesson #1558): blame-ignore-revs SHAs are not reachable and the merge-base with origin/main is missing. An explicit
+# refspec, because a single-branch clone may not map main in its fetch refspec; so origin/main is (re)created with its full
 # history. No-op when the clone is not shallow. Not fatal: the gates then say what is missing.
 if [[ "$(git rev-parse --is-shallow-repository 2>/dev/null)" == true ]]; then
-  git fetch --unshallow origin main || printf '! shallow clone not unshallowed; run: git fetch --unshallow origin main\n' >&2
+  git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main ||
+    printf '! shallow clone not unshallowed; run: git fetch --unshallow origin main\n' >&2
 fi
 
 # A step that needs the network: on an error a readable diagnosis instead of only the error of the command (set -e).
