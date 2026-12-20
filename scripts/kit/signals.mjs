@@ -16,7 +16,7 @@ import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
 /** @typedef {{ from: string, head: string, lines: SignalLine[] }} SignalsResult */
 /** @typedef {{ from: string, head: string, branch: string }} SignalsRange */
 /** @typedef {{ status: string, score: number, path: string, old: string | null }} Change */
-/** @typedef {{ root: string, range: SignalsRange, env: Record<string, string | undefined>, raw: string, changes: Change[] }} Ctx */
+/** @typedef {{ root: string, range: SignalsRange, env: Record<string, string | undefined>, raw: string, changes: Change[], texts: Texts[] }} Ctx */
 /** @typedef {{ root: string, links: string[] }} Chain links: a property name, or '()' for a call in the callee */
 
 const SUPPRESSIONS_FILE = 'eslint-suppressions.json';
@@ -159,16 +159,22 @@ const expectCount = (text, file) => (file === null ? 0 : callsOf(text, file).fil
 /** `max(0, a - b)`. @param {number} a @param {number} b */
 const rise = (a, b) => Math.max(0, a - b);
 
-/** @param {Ctx} ctx @param {Change} c @returns {{ base: string, head: string, basePath: string | null, headPath: string | null }} */
-function texts(ctx, c) {
+/** @typedef {{ base: string, head: string, basePath: string | null, headPath: string | null }} Texts */
+
+/**
+ * The texts of a change that is read through the AST: base only from a script test file at the start of the range, head
+ * only from a script test file at HEAD; code files are never read.
+ * @param {string} root @param {SignalsRange} range @param {Change} c @returns {Texts}
+ */
+function textsOf(root, range, c) {
   const { base, head } = pathsOf(c);
-  const basePath = base !== null && SCRIPT_FILE.test(base) ? base : null;
+  const basePath = base !== null && isScriptTest(base) ? base : null;
   const headPath = head !== null && isScriptTest(head) ? head : null;
   return {
     basePath,
     headPath,
-    base: basePath === null ? '' : (show(ctx.root, ctx.range.from, basePath) ?? ''),
-    head: headPath === null ? '' : (show(ctx.root, ctx.range.head, headPath) ?? ''),
+    base: basePath === null ? '' : (show(root, range.from, basePath) ?? ''),
+    head: headPath === null ? '' : (show(root, range.head, headPath) ?? ''),
   };
 }
 
@@ -208,8 +214,7 @@ function baselinesLine(ctx) {
 function skipsLine(ctx) {
   /** @type {{ path: string, modifier: string, k: number }[]} */
   const found = [];
-  for (const c of ctx.changes) {
-    const t = texts(ctx, c);
+  for (const t of ctx.texts) {
     if (t.headPath === null) continue;
     const before = modifierCounts(t.base, t.basePath);
     for (const [modifier, n] of modifierCounts(t.head, t.headPath)) {
@@ -229,8 +234,7 @@ function skipsLine(ctx) {
 function expectsLine(ctx) {
   /** @type {{ path: string, k: number }[]} */
   const found = [];
-  for (const c of ctx.changes) {
-    const t = texts(ctx, c);
+  for (const t of ctx.texts) {
     const path = t.headPath ?? (t.basePath !== null && isTest(t.basePath) ? t.basePath : null);
     if (path === null) continue;
     const k = rise(expectCount(t.base, t.basePath), expectCount(t.head, t.headPath));
@@ -257,7 +261,8 @@ function deletedLine(ctx) {
 function changedLine(ctx) {
   const hits = ctx.changes.filter((c) => {
     if (!isTest(c.path)) return false;
-    return c.status === 'M' || c.status === 'T' || (c.old !== null && c.score < 100);
+    if (c.old !== null && !isTest(c.old)) return false;
+    return c.status === 'M' || (c.old !== null && c.score < 100);
   });
   const paths = hits.map((c) => c.path).sort(compare);
   return counted('tests changed', paths.length, paths);
@@ -382,8 +387,9 @@ function lockfileLine(ctx) {
  */
 export function signals(root, range, env) {
   const raw = git(root, ['diff', '--name-status', '-M', '-z', `${range.from}..${range.head}`]);
+  const changes = parseChanges(raw);
   /** @type {Ctx} */
-  const ctx = { root, range, env, raw, changes: parseChanges(raw) };
+  const ctx = { root, range, env, raw, changes, texts: changes.map((c) => textsOf(root, range, c)) };
   const lines = [
     suppressionsLine(ctx),
     baselinesLine(ctx),

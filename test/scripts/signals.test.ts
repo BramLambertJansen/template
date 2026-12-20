@@ -374,9 +374,9 @@ describe('signals/AC-5 expect calls removed', () => {
       'test/e2.test.ts': null,
     });
 
-    const line = lineOf(signalLines(repo), 'expect calls removed');
-    expect(line).toMatch(/^- expect calls removed: 5 \(/);
-    expect(line).toContain('test/e1.test.ts -2, test/e2.test.ts -2');
+    expect(lineOf(signalLines(repo), 'expect calls removed')).toBe(
+      '- expect calls removed: 5 (test/e1.test.ts -2, test/e2.test.ts -2, test/e3.test.ts -1)',
+    );
   });
 
   test('signals/AC-5: the matcher call is no second call, expect( in a comment or string never counts, a rise gives 0', () => {
@@ -426,13 +426,16 @@ describe('signals/AC-7 tests changed', () => {
       'test/c2.test.ts': body('c2'),
       'test/c4.test.ts': body('c4'),
       'src/other.ts': 'export const other = 1;\n',
+      'src/x.ts': body('x'),
     });
+    move(repo, 'src/x.ts', 'test/x.test.ts');
     move(repo, 'test/c2.test.ts', 'test/c3.test.ts');
     move(repo, 'test/c4.test.ts', 'test/c5.test.ts');
     commit(repo, 'test: change', {
       'test/c1.test.ts': 'const c1 = 2;\n',
       'db/tests/q.sql': 'select plan(2);\n',
       'test/c3.test.ts': body('c2').replace('c20 = 0', 'c20 = 99'),
+      'test/x.test.ts': body('x').replace('x0 = 0', 'x0 = 5'),
       'test/new.test.ts': 'const added = 1;\n',
       'src/other.ts': 'export const other = 2;\n',
     });
@@ -561,6 +564,18 @@ describe('signals/AC-9 refused then retried', () => {
     expect(lineOf(signalLines(repo, [], missing), 'refused then retried')).toBe(
       '- refused then retried: unknown (no measurement data)',
     );
+  });
+
+  test('signals/AC-9: both METING_DIR and METRICS_DIR set gives "unknown (no measurement data)"', () => {
+    const { repo } = makeRepo();
+    commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
+    const dir = emptyMetrics();
+    const env = { ...envWith({ ...process.env, ...GIT_ENV }, { METING_DIR: dir }), METRICS_DIR: dir };
+    const out = spawnSync(process.execPath, [SCRIPT], { cwd: repo, encoding: 'utf8', env });
+    expect(out.status).toBe(0);
+    const lines = section(readFileSync(path.join(repo, out.stdout.trim()), 'utf8'), 'Signals').split('\n');
+
+    expect(lineOf(lines, 'refused then retried')).toBe('- refused then retried: unknown (no measurement data)');
   });
 
   test('signals/AC-9: a detached HEAD gives "unknown (detached HEAD)"', () => {
