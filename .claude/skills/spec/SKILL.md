@@ -30,12 +30,12 @@ Steps:
    `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), with `status: approved` (`proposed` only for a deliberately parked proposal).
 2. Every heading of the template stays and has content; a heading that does not apply gets "n/a — reason",
    never omit it (a missing or empty heading in a new or changed spec makes `pnpm ratchet` red, spec
-   spec-koppen). Texts verbatim; acceptance criteria testable: every criterion ends with `Test:` and the test file that
-   names `<namespace>/AC-n`, with `(new)` after it as long as it does not exist; the build PR removes `(new)`, and a built
-   AC with `(new)`, a path that does not exist or a path that does not name the id makes `pnpm ratchet` red (ac-toets/AC-7). If the proof is
-   only a CI result or a step in the PR, it is no criterion: put it in the Test plan (mini spec: the
-   PR description). An AC without such a test is not built and a built AC that loses its test makes `pnpm ratchet` red (ADR 0104); a new or changed AC without a valid `Test:`
-   makes `pnpm ratchet` red at once (spec ac-toets).
+   spec-koppen). Quote texts verbatim. End each testable criterion with `Test:` and the file naming `<namespace>/AC-n`.
+   Append `(new)` for a missing file. In the build PR, the developer leaves the spec unchanged (R-ROLE-01).
+   The main session or architect verifies that the file names the AC ID and removes `(new)` from the spec (R-WORK-08).
+   A test naming the ID makes the AC built. `pnpm ratchet` rejects a new or changed AC without a valid `Test:` and
+   a built AC with `(new)`, a missing file, a missing ID or lost coverage (ac-toets/AC-7, ADR 0104).
+   Put CI-only or PR-step evidence in the Test plan (mini spec: PR description).
 3. "Copy the shape of": per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.
    "Reuse and UX": name the existing components (`node scripts/kit/feiten.mjs componenten`); a new component only with a reason.
 4. "Routes and error codes": reuse existing codes from the facts; a new code gets a text. For every
