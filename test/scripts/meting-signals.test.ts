@@ -1,0 +1,79 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { envWith } from '../support/env-pairs.ts';
+
+// Spec signal-answers AC-14: `pnpm meting` skips a `Signals` line like a `Refusal` line (refusal-rule-id/AC-7).
+
+const root = process.cwd();
+
+function tmp(prefix: string): string {
+  return mkdtempSync(path.join(tmpdir(), prefix));
+}
+
+function winkelMet(metSignals: boolean): string {
+  const dir = tmp('signals-overview-');
+  const base = { t: '2026-12-19T10:00:00.000Z', s: 'sess-g', b: 'feat/x', a: 'hoofdsessie' };
+  const records: Record<string, unknown>[] = [
+    { ...base, e: 'UserPromptSubmit' },
+    { ...base, e: 'PreToolUse', tool: 'Bash', id: 'tool-1', k: 'git status' },
+    { ...base, e: 'PreToolUse', tool: 'Bash', id: 'tool-2', k: 'git push' },
+    { ...base, e: 'PermissionDenied', tool: 'Bash', id: 'tool-2', k: 'git push' },
+    { ...base, a: 'reviewer', e: 'PreToolUse', tool: 'Read', id: 'tool-3', k: 'src/a.ts' },
+    { ...base, e: 'Stop' },
+  ];
+  const extra = metSignals
+    ? [
+        { ...base, t: '2026-12-19T12:30:00.000Z', a: 'reviewer', e: 'Signals', n: 2, ans: 2, o: 0, p: 1 },
+        { ...base, t: '2026-12-19T12:45:00.000Z', s: 'sess-h', a: 'reviewer', e: 'Signals', n: 3, ans: 1, o: 1, p: 1 },
+      ]
+    : [];
+  const alles = [...records.slice(0, 3), ...extra, ...records.slice(3)];
+  writeFileSync(path.join(dir, 'sess-g.jsonl'), `${alles.map((r) => JSON.stringify(r)).join('\n')}\n`);
+  return dir;
+}
+
+function meting(dir: string, ...args: string[]): string {
+  const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+    cwd: tmp('signals-overview-cwd-'),
+    encoding: 'utf8',
+    env: envWith(process.env, { METING_DIR: dir, METING_GH: 'false' }),
+  });
+  expect(result.status, result.stderr).toBe(0);
+  return result.stdout;
+}
+
+describe('signal-answers/AC-14 pnpm meting skips a Signals line like a Refusal line', () => {
+  test('signal-answers/AC-14: the text overview with and without Signals lines is equal', () => {
+    const zonder = meting(winkelMet(false));
+    const met = meting(winkelMet(true));
+    expect(zonder).toContain('feat/x');
+    expect(met).toBe(zonder);
+  });
+
+  test('signal-answers/AC-14: the --json overview with and without Signals lines is equal', () => {
+    const zonder = meting(winkelMet(false), '--json');
+    const met = meting(winkelMet(true), '--json');
+    expect(
+      Object.keys(unsafeCast<Record<string, unknown>>(JSON.parse(zonder), 'overview JSON')).length,
+    ).toBeGreaterThan(0);
+    expect(met).toBe(zonder);
+  });
+
+  test('signal-answers/AC-14: per branch and per session selections are equal too', () => {
+    for (const args of [
+      ['--branch', 'feat/x'],
+      ['--sessie', 'sess-g', '--json'],
+    ]) {
+      expect(meting(winkelMet(true), ...args)).toBe(meting(winkelMet(false), ...args));
+    }
+  });
+
+  test('signal-answers/AC-14: the help text says Signals lines are skipped', () => {
+    const help = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), '--help'], { encoding: 'utf8' }).stdout;
+    expect(help).toContain('Signals');
+  });
+});
