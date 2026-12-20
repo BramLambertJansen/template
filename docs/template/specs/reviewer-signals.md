@@ -87,7 +87,8 @@ The byte limits stay as they are and are proven by the existing tests: `reviewer
 Out of scope (follow-ups): a SubagentStop check that the report answers every non-zero line
 (`reviewerStop` in `rails/hooks/lib/werkstraat.mjs`, with the answer word in the `reviewReport` concept of
 `rails/hooks/lib/bilingual.mjs`); `pnpm pr:merge` refusing a PR with an unapproved circumvention; measuring "signals
-answered" per run (§4 step 10); the English form of the answer word (its own phase, like `## Bevindingen`).
+answered" per run (§4 step 10); the intro line of the block (`scripts/kit/signals.mjs`, signals/AC-1, "the reviewer
+judges each non-zero line") naming the two answers; the English form of the answer word (its own phase, like `## Bevindingen`).
 
 ## Reuse and UX
 

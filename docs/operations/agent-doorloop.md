@@ -329,7 +329,7 @@ uncommitted change is not in it and gives a warning (`scripts/kit/reviewpakket.m
 The `## Signals` heading after `## Spec` has fixed lines that are counts, not findings: suppressions, `.kit` baselines,
 skip/only/todo and removed `expect` calls, deleted and changed tests, changed config files, tests after code and a
 readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers
-every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-15). "refused then retried" comes from
+every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
 `frictie.mjs` and covers the whole branch, also in a fix package.
 A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a
 fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
