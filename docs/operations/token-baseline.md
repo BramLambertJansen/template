@@ -290,3 +290,51 @@ Defects found by this run, for the cleanup round:
 Status before run 4: 6 fixed on 2026-12-18, the four `ask` rules are gone from `.claude/settings.json` (plan stage B1
 step 1a, #1498; ADR 0102 and 0119 revised). The `check-runs` deny, which refused the `gh api` read of run 3, is narrowed
 to writes (plan stage B1 step 1b, #1501).
+
+### lite task run
+
+Run 1, 20 December 2026 (draft PR #1556, closed without merge): **green on 3fde5cdc**, an accepted starting run
+(ticket 07). The lite starting value still needs a second accepted run before any lever lands. A fresh cloud session
+on a fresh branch from `main` got the lite brief verbatim. Models: main and reviewer opus, developer sonnet (no tester,
+light route). Permission mode: default.
+
+| Role | Calls | Input + cache creation | Cache read | Output |
+|---|---|---|---|---|
+| main | 45 | 184,052 | 6,160,543 | 17,726 |
+| developer | 12 | 75,664 | 720,779 | 7,812 |
+| reviewer | 11 | 53,377 | 393,630 | 10,466 |
+| **total** | 68 | 313,093 | 7,274,952 | 36,004 |
+
+Total 7.6M tokens, of which 95.9 % are cache reads, measured right after green. The main session uses 83.5 % (average
+context 141K tokens, above the 130K round target; at most 184K per call; fixed load `Min ctx` 93K), the developer
+10.5 % and the reviewer 6 %. Rounds: 1 code review (approved subject to runner checks, four small findings, none
+blocking). CI: one push, green on its first run, so first-time-right. `pnpm meting --branch` counts 7 `ci-rondes`
+for that one push, because it counts every workflow run (defect 12); by the Rounds row of "How it is measured" as
+written, the run would have 7 rounds. Owner questions: 1, after the brief's stop point (defect 10). Interventions
+before green: 0. After green the owner answered that question and asked about the run in the same session. The
+platform restarted the session's worker once, while the PR waited on CI; the pending `subscribe_pr_activity` prompt
+ended with it as an interrupted tool use. Neither the owner nor a lead session caused that restart.
+
+Permission prompts (`pnpm meting --branch fix/files-empty-upload`, run at the end of the session, so it also covers the
+work after green that the token table leaves out): 3, all in default mode. One was `subscribe_pr_activity` after the
+PR was opened; it stayed unanswered when the worker restarted. One was `unsubscribe_pr_activity` after green. The
+source of the third is not recorded.
+
+After green, the Stop hook (`check:docs-drift`) led the session past the brief's stop point: a changelog fragment made
+`check:budget` red, the session dropped the fragment and asked the owner a question. That work and the follow-up
+conversation are not in the token numbers above.
+
+Defects found by this run, for the cleanup round:
+
+9. The light route says the developer writes the failing test first. The role gate refuses that in an existing test
+   file, and the behaviour change also breaks other existing tests the developer may not touch. This cost up to 5
+   developer refusals (`pnpm meting --pr-tabel`; the retro counts 6 `existing-test` refusals) and one extra hand-off,
+   because the main session wrote the test (#1557).
+10. The Stop hook asks for a doc change after the brief's stop point. The fitting doc, a changelog fragment, makes
+    `check:budget` red because fragments count as factory size. The owner chose to exempt fragments (2026-12-20, #1559).
+11. Defect 7 is still open: the shallow clone made `gate:fast` and the pre-push red until
+    `git fetch --unshallow origin main` (#1558).
+12. `ci-rondes` from `pnpm meting --branch` counts every workflow run on the branch (`scripts/kit/meting.mjs`), not the
+    pushes that ran CI, so the CI-rounds target (at most 2) would fail a run that was green on its first push. Changing
+    how that target is judged is an owner decision (pass rules above). Options: count runs per head SHA in `meting`, or
+    define CI rounds as pushes that ran CI until green.
