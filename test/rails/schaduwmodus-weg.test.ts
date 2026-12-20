@@ -104,6 +104,38 @@ describe('schaduwmodus-weg/AC-7: the rulebook', () => {
   });
 });
 
+// The ACs of spec english-conversion-expand that read the shadow register are changed in place by this spec.
+describe('english-conversion-expand/AC-7, AC-38 and AC-40 as changed by spec schaduwmodus-weg', () => {
+  const definieert = (patroon: string): string => {
+    const gevonden = spawnSync('git', ['grep', '-l', '-E', patroon, '--', 'scripts', 'rails'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    expect(gevonden.status === 0 || gevonden.status === 1, gevonden.stderr).toBe(true);
+    return gevonden.stdout;
+  };
+
+  test('english-conversion-expand/AC-7 and english-conversion-expand/AC-38: no register and no altijdHard or ALTIJD_HARD', () => {
+    expect(['.kit/schaduw.json', 'scripts/kit/schaduw.mjs'].filter((rel) => existsSync(path.join(ROOT, rel)))).toEqual(
+      [],
+    );
+    // The search itself finds a definition: it is run on a name that stays (the positive control).
+    expect(definieert('export (async )?function checkProgress\\b')).toContain('scripts/kit/pr-verify.mjs');
+    expect(definieert('\\b(altijdHard|ALTIJD_HARD)\\b')).toBe('');
+  });
+
+  test('english-conversion-expand/AC-40: no reader of the register, no --schaduw, no weigerSchaduw', () => {
+    expect(existsSync(path.join(ROOT, 'scripts/kit/meting-schaduw.mjs'))).toBe(false);
+    expectAbsent(lees('scripts/kit/template-release.mjs'), /\bweigerSchaduw\b|schaduw\.json/, {
+      recognizes: ['export function weigerSchaduw(', "'.kit/schaduw.json'"],
+    });
+    expectAbsent(lees('scripts/kit/meting.mjs'), /--schaduw|--shadow/, {
+      recognizes: ["'--schaduw'", '--shadow'],
+      allows: ['--sessie'],
+    });
+  });
+});
+
 describe('schaduwmodus-weg/AC-8: metrics and the word table', () => {
   test('schaduwmodus-weg/AC-8: no schaduwRegel, no concept shadowEvent, no flag --schaduw', () => {
     expect(metingLib).toHaveProperty('regel');

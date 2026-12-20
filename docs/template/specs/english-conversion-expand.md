@@ -445,10 +445,9 @@ Deel B — security pairs
   `check-docs` runs, when any role writes it through the role gate, and when `canRecordStatus` checks it, then each
   refuses it as it refuses a new `status: gebouwd` (gebouwd-zonder-nummer/AC-19 and AC-20); `documentInfo` gives no
   valid status for it, and `eigenaarStatus` reads it as no owner status. Test: `test/hooks/expand-security.test.ts`
-- **english-conversion-expand/AC-7** — Given a shadow row in `.kit/schaduw.json` whose `rids` holds `R-ROLE-08`,
-  `R-WORK-09`, `R-LAYER-08` or `R-PRIN-04`, when the schaduw register is checked, then it is refused like
-  `R-ROL-08`, `R-WERK-09`, `R-LAAG-08` and `R-PRINC-04`, because `altijdHard` maps each prefix through the `rid-prefix`
-  entries of `.kit/rename-map.json` whatever their state. Test: `test/hooks/expand-security.test.ts`
+- **english-conversion-expand/AC-7** — Changed by spec schaduwmodus-weg (the shadow register is gone, and with it the
+  R-id check of its rows): `.kit/schaduw.json` and `scripts/kit/schaduw.mjs` do not exist, and no file under `scripts/`
+  or `rails/` defines `altijdHard` or `ALTIJD_HARD`. Test: `test/rails/schaduwmodus-weg.test.ts`
 
 Deel C — statuses everywhere else, concept forms
 
@@ -583,19 +582,19 @@ Deel F — config keys and values
   (`rails/hooks/lib/padtabel.mjs`, `isSchrijven`, `alsRij`): a row with `schrijven: vrij` or `write: free` gets the same
   unknown-value error. `alwaysAsk` and `beforeReview` are values only; the old list keys stay refused by `check-docs`.
   Test: `test/rails/expand-config.test.ts`
-- **english-conversion-expand/AC-17** — Given `.claude/gates.json`, `.claude/gates.app.json`, `.kit/schaduw.json` or a
-  path-table row with both the Dutch and the English name of one key, when it is loaded, then it is an error with the
-  D8 message of Reuse and UX, the row form naming the glob or the shadow name. Test:
+- **english-conversion-expand/AC-17** — Changed by spec schaduwmodus-weg (`.kit/schaduw.json` is gone): given
+  `.claude/gates.json`, `.claude/gates.app.json` or a path-table row with both the Dutch and the English name of one
+  key, when it is loaded, then it is an error with the D8 message of Reuse and UX, the row form naming the glob. Test:
   `test/rails/expand-config.test.ts`
-- **english-conversion-expand/AC-18** — Given `.kit/schaduw.json` with the English keys `name`, `kind`, `end`,
-  `adjusted`, the object key `threshold` with its keys `adjust` and `remove`, and the kind value `lint-rule`, when the
-  register is validated in the three runs of Edge cases "Double run" (working tree against merge-base), then it
-  gives the same result as the Dutch row; the inlined pairs of `padtabel.mjs` equal the table. Test:
-  `test/rails/expand-config.test.ts`
-- **english-conversion-expand/AC-40** — Given `.kit/schaduw.json` with English keys, when `scripts/kit/meting-schaduw.mjs`
-  (keys `naam`, `eind`) and `weigerSchaduw` in `scripts/kit/template-release.mjs` read it, then `pnpm meting --schaduw`
-  lists the same rows and a filled register refuses a release, as for the Dutch file. Test:
-  `test/rails/expand-config.test.ts`
+- **english-conversion-expand/AC-18** — Changed by spec schaduwmodus-weg (the shadow register is gone; its word pairs
+  stay in the shared table until ticket 25 removes them): the shared word table pairs the keys `naam`, `soort`, `eind`,
+  `aangepast`, the object key `drempel` with its keys `aanpassen` and `verwijderen`, and the kind value `lintregel`
+  with `name`, `kind`, `end`, `adjusted`, `threshold`, `adjust`, `remove` and `lint-rule`; the inlined pairs of
+  `padtabel.mjs` equal the table. Test: `test/rails/expand-config.test.ts`
+- **english-conversion-expand/AC-40** — Changed by spec schaduwmodus-weg (the shadow register is gone): no reader of
+  `.kit/schaduw.json` remains; `scripts/kit/meting-schaduw.mjs` does not exist, `pnpm meting` accepts no `--schaduw`
+  or `--shadow`, and `scripts/kit/template-release.mjs` has no `weigerSchaduw`. Test:
+  `test/rails/schaduwmodus-weg.test.ts`
 
 Deel G — CLI flags and subcommands
 
@@ -671,10 +670,9 @@ Deel I — hook reports and agent-read words
   the same result as for `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
   runnerchecks`; these three are the only report forms parsed at stop, each read as a whole-line form in one language
   (`Runner evidence: … groen op …` is not read). Test: `test/hooks/expand-reports.test.ts`
-- **english-conversion-expand/AC-25** — Given metrics records with `Schaduw` or `hoofdsessie` and the English
-  `Shadow` or `main-session`, when `scripts/kit/meting.mjs` and `scripts/kit/meting-schaduw.mjs` read them and
-  `schaduwRegel` in `rails/hooks/lib/meting.mjs` checks a payload, then they give the same result and output with the
-  Dutch key (D2); given `KIT_NOTIFY` or `KIT_MELDING` with `off` or `uit` in any combination,
+- **english-conversion-expand/AC-25** — Changed by spec schaduwmodus-weg (no shadow record any more): given metrics
+  records with `hoofdsessie` and the English `main-session`, when `scripts/kit/meting.mjs` reads them, then it gives
+  the same result and output with the Dutch key (D2); given `KIT_NOTIFY` or `KIT_MELDING` with `off` or `uit` in any combination,
   `rails/hooks/lib/melding.mjs` sends no notification; both `KIT_MELDING` and `KIT_NOTIFY` set, with equal values
   too, is the error `environment: "KIT_MELDING" and "KIT_NOTIFY" both set`, which `melding` writes to stderr while it
   sends nothing. `RAILS_ANKER` stays the only anchor name that `rails/hooks/lib/objecten.mjs`,
@@ -719,10 +717,9 @@ Deel K — R-ids
   maps R-ids inside string and comment tokens through the same entries, so the code part of the rename PR passes; and
   `resolveRuleId` in `test/support/rule-ids.ts` resolves the ids that tests read through the map, so the R-id rename
   PR changes no test (the tests of D17 move to the helper in deel K). Test: `test/scripts/expand-rids.test.ts`
-- **english-conversion-expand/AC-38** — Given `ALTIJD_HARD` in `scripts/kit/schaduw.mjs` written with either the old or
-  the new prefix and a shadow row citing the other form, when the register is checked with the prefix in state
-  `planned`, `both` or `new-only`, then the row is refused, because `altijdHard` canonicalises both the constant and
-  the input through the `rid-prefix` entries in both directions. Test: `test/scripts/expand-rids.test.ts`
+- **english-conversion-expand/AC-38** — Changed by spec schaduwmodus-weg (`ALTIJD_HARD` and `altijdHard` are gone
+  with `scripts/kit/schaduw.mjs`, as AC-7 states): no shadow row is checked against R-id prefixes any more. Test:
+  `test/rails/schaduwmodus-weg.test.ts`
 - **english-conversion-expand/AC-42** — Given a spec whose AC items or `## ` heading lines differ from the merge-base
   only in R-ids renamed through a `rid-prefix` entry of `.kit/rename-map.json` (`R-WERK-07` on the base and
   `R-WORK-07` in the working tree, or the reverse), with the entry in state `planned`, `both` or `new-only`, when

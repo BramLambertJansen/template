@@ -171,13 +171,13 @@ describe('english-conversion-expand/AC-20: --allow-changes is refused as --sta-w
 // --- reviewer read lists -----------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-20: the reviewer read lists give the same answer in English', () => {
-  test('english-conversion-expand/AC-20: the keymap names the reviewer flags --all, --base, --pr-table, --shadow, --session', () => {
+  // CHANGED (spec schaduwmodus-weg): --schaduw/--shadow is gone with shadow mode.
+  test('english-conversion-expand/AC-20: the keymap names the reviewer flags --all, --base, --pr-table, --session', () => {
     expect(pairsOf('factsFlags')).toContainEqual(['--alle', '--all']);
     expect(pairsOf('readPathFlags')).toContainEqual(['--basis', '--base']);
     expect(pairsOf('metricsFlags')).toEqual(
       expect.arrayContaining([
         ['--pr-tabel', '--pr-table'],
-        ['--schaduw', '--shadow'],
         ['--sessie', '--session'],
       ]),
     );
@@ -320,7 +320,8 @@ describe('english-conversion-expand/AC-20: the English allowed set is exactly th
   );
 
   test('english-conversion-expand/AC-20: an unknown flag after a recognised English flag gives the Dutch list message', () => {
-    expect(answer(english('pnpm meting --schaduw --bogus', 'metricsFlags'), 'reviewer').deny).toStrictEqual([
+    // CHANGED (spec schaduwmodus-weg): --pr-tabel instead of the removed --schaduw as the recognised flag.
+    expect(answer(english('pnpm meting --pr-tabel --bogus', 'metricsFlags'), 'reviewer').deny).toStrictEqual([
       message('metingList'),
     ]);
     expect(answer(english('pnpm leespad --basis x --bogus', 'readPathFlags'), 'reviewer').deny).toStrictEqual([

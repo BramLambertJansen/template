@@ -24,7 +24,6 @@
     "scripts/kit/mapindeling.mjs",
     "scripts/kit/markdown.mjs",
     "scripts/kit/merge-door.mjs",
-    "scripts/kit/meting-schaduw.mjs",
     "scripts/kit/meting-trend.mjs",
     "scripts/kit/meting.mjs",
     "scripts/kit/migratie-volgorde.mjs"
@@ -53,7 +52,6 @@
     "scripts/kit/mapindeling.mjs": 9,
     "scripts/kit/markdown.mjs": 3,
     "scripts/kit/merge-door.mjs": 10,
-    "scripts/kit/meting-schaduw.mjs": 7,
     "scripts/kit/meting-trend.mjs": 12,
     "scripts/kit/meting.mjs": 33,
     "scripts/kit/migratie-volgorde.mjs": 15
@@ -93,7 +91,7 @@
     "scripts/kit/gate-fast.mjs": ["AC-19", "AC-35", "AC-4", "AC-8"],
     "scripts/kit/gates.mjs": [],
     "scripts/kit/geheugen.mjs": ["AC-44"],
-    "scripts/kit/github-evidence.mjs": ["schaduwmodus/AC-22"],
+    "scripts/kit/github-evidence.mjs": [],
     "scripts/kit/guard-imports.mjs": [],
     "scripts/kit/kooi.mjs": ["AC-1", "AC-19", "AC-2", "AC-3"],
     "scripts/kit/leerpunt-bewijs.mjs": ["AC-1", "AC-19", "AC-3", "AC-4"],
@@ -122,9 +120,8 @@
     "scripts/kit/mapindeling.mjs": [],
     "scripts/kit/markdown.mjs": [],
     "scripts/kit/merge-door.mjs": ["AC-1", "AC-12", "AC-13", "AC-2"],
-    "scripts/kit/meting-schaduw.mjs": ["english-conversion-expand/AC-25"],
     "scripts/kit/meting-trend.mjs": ["leesbudget/AC-7", "meting-stuurt/AC-2"],
-    "scripts/kit/meting.mjs": ["AC-19", "AC-25", "AC-35", "AC-44", "english-conversion-expand/AC-25"],
+    "scripts/kit/meting.mjs": ["AC-19", "AC-25", "AC-35", "AC-44"],
     "scripts/kit/migratie-volgorde.mjs": ["AC-7"]
   },
   "kept": [
@@ -232,6 +229,12 @@
       "file": "scripts/kit/meting.mjs",
       "text": "* @param {readonly Regel[]} alle @param {string | undefined} filterBranch @param {CiVoor} ciVoor ",
       "class": "commented-code"
+    }
+  ],
+  "removed": [
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
     }
   ]
 }

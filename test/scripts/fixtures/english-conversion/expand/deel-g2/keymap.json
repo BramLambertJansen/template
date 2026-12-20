@@ -22,7 +22,6 @@
       "reader": "scripts/kit/meting.mjs",
       "pairs": [
         ["--sessie", "--session"],
-        ["--schaduw", "--shadow"],
         ["--pr-tabel", "--pr-table"]
       ]
     },

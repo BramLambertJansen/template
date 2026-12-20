@@ -21,7 +21,6 @@
     "scripts/kit/roadmap-herijking.mjs",
     "scripts/kit/ruleset-controle.mjs",
     "scripts/kit/samenvatting.mjs",
-    "scripts/kit/schaduw.mjs",
     "scripts/kit/snapshot-van-ci.mjs",
     "scripts/kit/spec-koppen.mjs",
     "scripts/kit/status-git.mjs",
@@ -90,10 +89,6 @@
       {
         "ns": "ci-bewijs",
         "ac": 7
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 22
       }
     ],
     "scripts/kit/ratchet.mjs": [
@@ -124,12 +119,6 @@
       {
         "ns": "meting-stuurt",
         "ac": 3
-      }
-    ],
-    "scripts/kit/schaduw.mjs": [
-      {
-        "ns": "english-conversion-expand",
-        "ac": 7
       }
     ],
     "scripts/kit/spec-koppen.mjs": [
@@ -262,21 +251,6 @@
       "class": "commented-code"
     },
     {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "* @param {unknown} regel @param {number} index ",
-      "class": "commented-code"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "* @param {Uitvoerders} uitvoerders @param {string} naam ",
-      "class": "commented-code"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "* @param {Uitvoerders} uitvoerders @param {Regel} regel @returns {Promise<Violation[]>} ",
-      "class": "commented-code"
-    },
-    {
       "file": "scripts/kit/snapshot-van-ci.mjs",
       "text": "* @param {string} tekst ",
       "class": "commented-code"
@@ -290,6 +264,12 @@
       "file": "scripts/kit/zonder-prompt.mjs",
       "text": "* @param {string} tekst @returns {Regels | null} ",
       "class": "commented-code"
+    }
+  ],
+  "removed": [
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
     }
   ]
 }

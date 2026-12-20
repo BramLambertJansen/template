@@ -856,10 +856,6 @@
       },
       {
         "ns": "english-conversion-expand",
-        "ac": 38
-      },
-      {
-        "ns": "english-conversion-expand",
         "ac": 42
       },
       {
@@ -6779,11 +6775,6 @@
     },
     {
       "file": "test/scripts/github-evidence-helpers.test.ts",
-      "text": "XYZ schaduw: not a hit\nschaduw: hit",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/github-evidence-helpers.test.ts",
       "text": "ZONDER_BIN",
       "class": "other-track",
       "owner": "phase-7"
@@ -6841,26 +6832,6 @@
       "text": "process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/github-evidence-helpers.test.ts",
-      "text": "schaduw: first",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/github-evidence-helpers.test.ts",
-      "text": "schaduw: hit",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/github-evidence-helpers.test.ts",
-      "text": "schaduw: second",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/github-evidence-helpers.test.ts",
-      "text": "﻿2026-11-30T09:12:00.1Z schaduw: first\r\n2026-11-30T09:12:01Z schaduw: second\r\nother\r\n",
-      "class": "parsed-dutch"
     },
     {
       "file": "test/scripts/github-ruleset-templateregime.test.ts",
@@ -9920,5 +9891,15 @@
       "owner": "phase-7"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "droppedAcIds": [
+    {
+      "file": "test/scripts/expand-rids.test.ts",
+      "ac": {
+        "ns": "english-conversion-expand",
+        "ac": 38
+      },
+      "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    }
+  ]
 }

@@ -23,8 +23,6 @@
     { "concept": "readPathFlags", "command": "pnpm leespad --ref HEAD --basis origin/main", "reviewer": "allow" },
     { "concept": "metricsFlags", "command": "pnpm meting --pr-tabel", "reviewer": "allow" },
     { "concept": "metricsFlags", "command": "pnpm meting --pr-tabel --branch feat/x", "reviewer": "allow" },
-    { "concept": "metricsFlags", "command": "pnpm meting --schaduw", "reviewer": "allow" },
-    { "concept": "metricsFlags", "command": "pnpm meting --schaduw --json --branch feat/x", "reviewer": "allow" },
     { "concept": "metricsFlags", "command": "pnpm meting --sessie abc-123", "reviewer": "allow" },
     {
       "concept": "metricsFlags",
@@ -33,7 +31,7 @@
     },
     { "concept": "metricsFlags", "command": "pnpm meting --sessie", "reviewer": "deny", "message": "metingList" },
     { "concept": "metricsFlags", "command": "pnpm meting --sessie 'a;b'", "reviewer": "deny", "message": "metingList" },
-    { "concept": "metricsFlags", "command": "pnpm meting --sessie --schaduw", "reviewer": "allow" },
+    { "concept": "metricsFlags", "command": "pnpm meting --sessie --pr-tabel", "reviewer": "allow" },
     { "concept": "readPathFlags", "command": "pnpm leespad --basis", "reviewer": "deny", "message": "leespadList" },
     {
       "concept": "readPathFlags",
@@ -60,7 +58,6 @@
     { "concept": "factsFlags", "command": "pnpm meting --alle", "message": "metingList" },
     { "concept": "metricsFlags", "command": "pnpm meting --sinds x", "message": "metingList" },
     { "concept": "metricsFlags", "command": "pnpm leespad --pr-tabel", "message": "leespadList" },
-    { "concept": "metricsFlags", "command": "pnpm leespad --schaduw", "message": "leespadList" },
     { "concept": "metricsFlags", "command": "pnpm leespad --sessie x", "message": "leespadList" },
     { "concept": "factsFlags", "command": "pnpm leespad --alle", "message": "leespadList" },
     {
@@ -68,7 +65,6 @@
       "command": "node scripts/kit/feiten.mjs --basis origin/main",
       "message": "factsList"
     },
-    { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --schaduw", "message": "factsList" },
     { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --sessie x", "message": "factsList" },
     { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --pr-tabel", "message": "factsList" }
   ],
@@ -89,7 +85,7 @@
     ]
   },
   "allowedSets": {
-    "pnpm meting": ["--pr-tabel", "--schaduw", "--sessie"],
+    "pnpm meting": ["--pr-tabel", "--sessie"],
     "pnpm leespad": ["--basis"],
     "node scripts/kit/feiten.mjs": ["--alle"],
     "gh pr list": [],
@@ -107,7 +103,7 @@
     "file": "AGENTS.md",
     "refusedPrefix": "the role gate refuses it: ",
     "dutch": "pnpm test:db --sta-wijzigingen-toe",
-    "allowedOther": ["pnpm meting --schaduw", "pnpm leespad --basis origin/main", "node scripts/kit/feiten.mjs --alle"]
+    "allowedOther": ["pnpm meting --pr-tabel", "pnpm leespad --basis origin/main", "node scripts/kit/feiten.mjs --alle"]
   },
   "labels": {
     "dutch": "leerpunt",

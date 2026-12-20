@@ -215,10 +215,6 @@
       {
         "ns": "english-conversion-expand",
         "ac": 6
-      },
-      {
-        "ns": "english-conversion-expand",
-        "ac": 7
       }
     ],
     "test/hooks/follow-up-kit.ts": [
@@ -1507,32 +1503,7 @@
     },
     {
       "file": "test/hooks/expand-reports.test.ts",
-      "text": "english-conversion-expand/AC-25: scripts/kit/meting.mjs counts a \"Shadow\" record nowhere, like \"Schaduw\", and reads \"main-session\" like \"hoofdsessie\"",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/hooks/expand-reports.test.ts",
       "text": "meting --json maps a session to its counts",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/hooks/expand-reports.test.ts",
-      "text": "english-conversion-expand/AC-25: scripts/kit/meting-schaduw.mjs (--schaduw) counts \"Shadow\" records like \"Schaduw\" records",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/hooks/expand-reports.test.ts",
-      "text": "--schaduw",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/hooks/expand-reports.test.ts",
-      "text": "meting --schaduw --json has a schaduw array",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/hooks/expand-reports.test.ts",
-      "text": "english-conversion-expand/AC-25: rails/hooks/lib/meting.mjs writes no shadow record for a payload that is itself called Shadow",
       "class": "dutch-on-purpose"
     },
     {
@@ -1610,6 +1581,11 @@
     {
       "file": "test/hooks/expand-reports.test.ts",
       "text": "english-conversion-expand/AC-25: toolchain-herstel ignores RAILS_ANCHOR: alone it finds no anchor, beside RAILS_ANKER it changes nothing",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: scripts/kit/meting.mjs reads \"main-session\" like \"hoofdsessie\"",
       "class": "dutch-on-purpose"
     },
     {
@@ -5017,6 +4993,11 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "schaduwmodus-weg/AC-6: the reviewer may no longer run pnpm meting --schaduw; pnpm meting --json stays allowed",
+      "class": "other-track"
+    },
+    {
       "file": "test/hooks/rolhek-logscript.test.ts",
       "text": "../../rails/hooks/lib/rolhek.mjs",
       "class": "other-track",
@@ -5065,5 +5046,15 @@
       "owner": "phase-8"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "droppedAcIds": [
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "ac": {
+        "ns": "english-conversion-expand",
+        "ac": 7
+      },
+      "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    }
+  ]
 }

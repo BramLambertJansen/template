@@ -10,7 +10,8 @@
 //       c. every AC id the file named at the base (stored in the fixture) still named as a whole word, as the AC
 //          coverage reads it (rails/hooks/lib/ac-dekking.mjs). The fixture stores each id split so that, being a file
 //          under `test/`, it never counts as AC coverage itself; the suite joins it back to `<ns>/AC-<n>`.
-//     A listed file that no longer exists fails: removing it goes with a fixture change and its reason (D5, R-TEST-02).
+//     A listed file that no longer exists fails: removing it goes with a fixture change and its reason (D5, R-TEST-02),
+//     an entry `{ file, reason }` in the list `removed` (spec schaduwmodus-weg): not listed, gone at the head.
 // Every test name carries the AC id of its part (`english-conversion-comments/AC-n`). The AC coverage reads the source
 // text of test files (rails/hooks/lib/ac-dekking.mjs), not the names at run time, so each part file passes its whole
 // id as a literal to `registerPartSuite`; the type `PartAc` refuses a bare number.
@@ -110,6 +111,37 @@ export interface Part {
   files: readonly string[];
   kept: readonly Kept[];
   acIds: Readonly<Record<string, unknown>>;
+  /** Files with a Dutch comment at the base that were deleted after it, each with its reason (spec schaduwmodus-weg). */
+  removed: readonly Removed[];
+}
+export interface Removed {
+  file: string;
+  reason: string;
+}
+
+const removedOf = (value: unknown): Removed[] =>
+  (Array.isArray(value) ? value : []).map((entry) => ({
+    file: isRecord(entry) && typeof entry.file === 'string' ? entry.file : '',
+    reason: isRecord(entry) && typeof entry.reason === 'string' ? entry.reason : '',
+  }));
+
+/**
+ * The reasons the removed list of a part does not hold under `root` (spec schaduwmodus-weg, AC-9): each entry has a file
+ * and a reason, is not listed, has no kept entry or AC ids, and is gone at the head. Empty when it holds.
+ */
+export function removedProblems(root: string, part: Part): string[] {
+  return part.removed.flatMap((entry) => {
+    const label = entry.file === '' ? 'a removed entry without a file' : entry.file;
+    return [
+      ...(entry.reason.trim() === '' ? [`${label}: removed without a reason`] : []),
+      ...(part.files.includes(entry.file) ? [`${label}: removed and listed`] : []),
+      ...(part.kept.some((kept) => kept.file === entry.file) ? [`${label}: removed but has a kept entry`] : []),
+      ...(entry.file in part.acIds ? [`${label}: removed but has AC ids`] : []),
+      ...(entry.file !== '' && existsSync(path.join(root, entry.file))
+        ? [`${label}: marked removed but still present at the head`]
+        : []),
+    ];
+  });
 }
 
 /** Read the fixture of a part (`comments/<letter>.json`). */
@@ -124,6 +156,7 @@ export function readPart(letter: string): Part {
       ? unsafeCast<Kept[]>(fixture.kept, 'each entry is checked in the first block')
       : [],
     acIds: isRecord(fixture.acIds) ? fixture.acIds : {},
+    removed: removedOf(fixture.removed),
   };
 }
 
@@ -259,6 +292,11 @@ function registerFixtureBlock(suite: Suite): void {
         expect(typeof entry.text === 'string' && entry.text.length > 0, `${label}: text`).toBe(true);
         expect(CLASSES, `${label}: class outside ${CLASSES.join(', ')}`).toContain(entry.class);
       }
+    });
+
+    // ADDED (spec schaduwmodus-weg, AC-9): a file deleted after the base leaves the list only through `removed`.
+    test(`${ac}: every removed file has a reason, is not listed and is gone at the head`, () => {
+      expect(removedProblems(ROOT, part)).toEqual([]);
     });
   });
 }

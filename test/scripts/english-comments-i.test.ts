@@ -24,6 +24,7 @@ import {
   KEYWORDS,
   namedAcIds as acIdsOf,
   readPart,
+  removedProblems,
   ROOT,
 } from './helpers/english-comments-part.ts';
 
@@ -105,6 +106,11 @@ describe('english-conversion-comments/AC-14: part I against its fixture', () => 
       expect(byteCompare(file, FIRST) >= 0 && byteCompare(file, LAST) <= 0, `${file} is in the range`).toBe(true);
       expect(existsSync(path.join(ROOT, file)), `${file} exists`).toBe(true);
     }
+  });
+
+  // ADDED (spec schaduwmodus-weg, AC-9): a file deleted after the base leaves the list only through `removed`.
+  test('english-conversion-comments/AC-14: every removed file has a reason, is not listed and is gone at the head', () => {
+    expect(removedProblems(ROOT, readPart('i'))).toEqual([]);
   });
 
   test.each(FILES)('english-conversion-comments/AC-14: %s has no Dutch comment outside the kept list', (file) => {

@@ -236,8 +236,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // CHANGED (english-conversion-tools/AC-18): the R-id rename (docs/english-conversion.md) writes R-WORK-09 and
     // R-LAYER-08 in the always-hard list of scripts/kit/schaduw.mjs, so its keywords `werk` and `laag` left the audit;
     // `rol` stays with the prefix R-ROL-. Two keywords fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(58);
-    expect(Object.values(audit.files).flat()).toHaveLength(356);
+    // CHANGED (spec schaduwmodus-weg): shadow mode is removed, so the rows of scripts/kit/schaduw.mjs and
+    // scripts/kit/meting-schaduw.mjs (13 keywords) and the keyword `schaduw` of rails/hooks/lib/meting.mjs,
+    // rails/hooks/lib/rolhek.mjs and scripts/kit/meting.mjs left the audit. Two files and 16 keywords fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(56);
+    expect(Object.values(audit.files).flat()).toHaveLength(340);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
@@ -278,7 +281,8 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
 
   // Audit words that are also English or too common in code to be a Dutch word of the lists. A keyword that holds only
   // such words is Dutch for the scan only through the detector, so it is listed by hand in the keyword file.
-  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'hard', 'in', 'of', 'op', 'open', 'toe', 'trend'];
+  // CHANGED (spec schaduwmodus-weg): `hard` left with the audit row of scripts/kit/schaduw.mjs.
+  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'in', 'of', 'op', 'open', 'toe', 'trend'];
 
   test('english-conversion-tools/AC-18: every audit word is a Dutch word of the lists or a named exception', async () => {
     const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');

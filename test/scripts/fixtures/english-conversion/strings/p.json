@@ -47,7 +47,6 @@
     "test/rails/meting-overzicht.test.ts",
     "test/rails/meting-per-rol.test.ts",
     "test/rails/meting-sandbox-werkstraat.test.ts",
-    "test/rails/meting-schaduw.test.ts",
     "test/rails/meting-semantiek-kit.ts",
     "test/rails/meting-stuurt-leespad.test.ts",
     "test/rails/meting-stuurt.test.ts",
@@ -81,9 +80,6 @@
     "test/rails/roadmap-archive-protection.test.ts",
     "test/rails/samenhang-checks-rollen.test.ts",
     "test/rails/sandbox-settings.test.ts",
-    "test/rails/schaduw-kit.ts",
-    "test/rails/schaduw-register.test.ts",
-    "test/rails/schaduw-termijn.test.ts",
     "test/rails/security-review-skill.test.ts",
     "test/rails/security-suite-echt.test.ts",
     "test/rails/spec-en-bouw.test.ts",
@@ -113,14 +109,6 @@
       {
         "ns": "english-conversion-expand",
         "ac": 18
-      },
-      {
-        "ns": "english-conversion-expand",
-        "ac": 40
-      },
-      {
-        "ns": "english-conversion-expand",
-        "ac": 44
       }
     ],
     "test/rails/expand-document-words.test.ts": [
@@ -799,16 +787,6 @@
         "ac": 44
       }
     ],
-    "test/rails/meting-schaduw.test.ts": [
-      {
-        "ns": "english-conversion-expand",
-        "ac": 44
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 12
-      }
-    ],
     "test/rails/meting-semantiek-kit.ts": [
       {
         "ns": "english-conversion-expand",
@@ -1169,104 +1147,6 @@
       }
     ],
     "test/rails/sandbox-settings.test.ts": [],
-    "test/rails/schaduw-kit.ts": [
-      {
-        "ns": "english-conversion-expand",
-        "ac": 2
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 1
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 15
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 16
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 18
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 8
-      },
-      {
-        "ns": "gate-basis",
-        "ac": 5
-      }
-    ],
-    "test/rails/schaduw-register.test.ts": [
-      {
-        "ns": "gate-basis",
-        "ac": 5
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 1
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 15
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 16
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 17
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 2
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 3
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 4
-      }
-    ],
-    "test/rails/schaduw-termijn.test.ts": [
-      {
-        "ns": "english-conversion-tools",
-        "ac": 8
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 13
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 19
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 5
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 6
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 7
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 8
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 9
-      }
-    ],
     "test/rails/security-review-skill.test.ts": [
       {
         "ns": "english-conversion-rulebook",
@@ -1636,29 +1516,9 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": ".kit/schaduw.json: row \"proef\": ",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
-      "text": "drempel",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
-      "text": "soort",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
       "text": "de",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
-      "text": "lintregel",
-      "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-config.test.ts",
@@ -1686,11 +1546,6 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "Schaduw",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
       "text": ".kit/schaduw.json",
       "class": "other-track",
       "owner": "phase-8"
@@ -1700,16 +1555,6 @@
       "text": "schaduw proef: 1 treffers, 1 sleutels, 1 sessies, eind 2026-11-10\n",
       "class": "other-track",
       "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
-      "text": "naam",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/rails/expand-config.test.ts",
-      "text": "eind",
-      "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-config.test.ts",
@@ -2929,29 +2774,24 @@
     },
     {
       "file": "test/rails/gate-fast-waarschuwing.test.ts",
-      "text": "schaduw: check-language: src/web: +1 (Dutch units in changed files)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/gate-fast-waarschuwing.test.ts",
       "text": "schaduwmodus\u002fAC-21: only lines that start with \"schaduw: \"; other notices of a green gate stay out",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gate-fast-waarschuwing.test.ts",
-      "text": "schaduw-termijn: check-language ends 2026-12-17",
-      "class": "parsed-dutch"
+      "text": "schaduwmodus-weg\u002fAC-3: a \"schaduw: \" line of a green ratchet is not shown; the ⚠ lines still are",
+      "class": "other-track"
     },
     {
       "file": "test/rails/gate-fast-waarschuwing.test.ts",
-      "text": "  schaduw: indented",
-      "class": "parsed-dutch"
+      "text": "ok\nschaduw: check-language: src/web: +1\n",
+      "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/gate-fast-waarschuwing.test.ts",
-      "text": "text schaduw: middle",
-      "class": "parsed-dutch"
+      "text": "schaduw: ",
+      "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/gate-fast.test.ts",
@@ -5748,89 +5588,6 @@
       "owner": "phase-8"
     },
     {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "./schaduw-kit",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "Schaduw",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "hoofdsessie",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": ".kit/schaduw.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "scripts/kit/meting.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduwmodus\u002fAC-12: --schaduw shows a with 2 hits and b with 0",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "--schaduw",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduw a: 2 treffers, 2 sleutels, 2 sessies, eind 2026-11-14",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduw b: 0 treffers, 0 sleutels, 0 sessies, eind 2026-11-20",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduw z:",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduw z: 1 treffers, 1 sleutels, 1 sessies (not in register)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduwmodus\u002fAC-12: pnpm meting without a flag gives the same counts as without the Schaduw lines",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduw a: 2 treffers",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduwmodus\u002fAC-12: the help names --schaduw",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
       "file": "test/rails/meting-semantiek-kit.ts",
       "text": "ref: refs/heads/feat/een\n",
       "class": "other-track",
@@ -8028,567 +7785,6 @@
       "owner": "phase-8"
     },
     {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "scripts/kit/schaduw.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "scripts/kit/schaduw.mjs does not exist: the developer builds it (spec schaduwmodus)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "dynamic import; the shape is in SchaduwModule",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "schaduw.mjs does not export ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "ALTIJD_HARD",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "schaduw.mjs does not export ALTIJD_HARD",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "proef",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": ".kit/schaduw.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "---\nstatus: voorstel\nnamespace: echt\n---\n\n# Echt\n",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "acme/sjabloon",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "# 0116 — Stub\n\nStatus: geaccepteerd\n",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/schaduw-kit.ts",
-      "text": "---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "./schaduw-kit",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "end date later than on the merge-base without raising aangepast; extending with the same check and threshold is not possible (ADR 0106 point 5)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: the schema",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-1: a row without drempel gives the strict violation <naam>:veld drempel",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "drempel",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef:veld drempel",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-1: a row without eind gives <naam>:veld eind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "eind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef:veld eind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: unknown field extra",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: is in the registry twice",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "docs/template/specs/bestaat-niet.md",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: spec docs/template/specs/bestaat-niet.md does not exist",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: spec docs/specs/x.md",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: end date 2026-11-09 lies before the start 2026-11-10",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": ".kit/schaduw.json is missing; an empty registry is []",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": ".kit/schaduw.json is no JSON list",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: the term of 14 days",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: end date 2026-11-16 lies ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "R-ROL-08",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "R-ROL-99",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "R-WERK-09",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "R-LAAG-08",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: ALTIJD_HARD",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef:",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-3: one R-id from ALTIJD_HARD next to an allowed id makes the row red",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: aangepast and extending",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-4: aangepast 2 is a schema error",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "aangepast",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-4: a later end with aangepast at 0 gives exactly one violation",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-4: without a base there is one strict violation geen-basis (GITHUB_ACTIONS=%s)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "geen-basis",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: no base: ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-15: aangepast 0 to 1 with the same threshold is red, with another threshold it is not",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "a lower aangepast",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-15: aangepast 1 on the base and HEAD has %s: already adjusted once",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-15: aangepast 1 on the base and a later end gives only \"already adjusted once\"",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-15: an unchanged row with aangepast 1 is green",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: another threshold without aangepast (B-7)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "threshold differs from the merge-base without raising aangepast; an adjustment raises aangepast (ADR 0106 point 6)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-16: another threshold with aangepast 0 gives exactly one violation",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus\u002fAC-16: the same threshold and the same end with aangepast 0 gives nothing",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduw-register: the spec must be normalized (B-8)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "docs/template/adr/0106-schaduwmodus-met-tijdgrens.md",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "docs/template/specs/../adr/0106-schaduwmodus-met-tijdgrens.md",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-register.test.ts",
-      "text": "proef: spec ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "./schaduw-kit",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: after the end date",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-5: pnpm ratchet is red with exit code 1 when the commit date lies after eind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "✗ schaduw-termijn: proef",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-5: the violation has key <naam> and the message from the spec",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "proef",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-5: a commit date before eind is green, even when the clock is already past eind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-5: an empty repo without a commit is red with \"geen commitdatum van HEAD\"",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": ".kit/schaduw.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "geen commitdatum van HEAD",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: the warning three days before eind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: proef expires on ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-6: at 2026-11-27 there is no message, on eind itself \"0 days left\" with exit 0",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "proef expires on ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: executors",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "lintregel",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "proef: no executor proef in the directory schaduw of the ratchet",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "proef: ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-7: an executor without a registry row is red with key schaduw:<naam>",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw:spook",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "is not in .kit/schaduw.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-8: in the ratchet exactly \"schaduw: a: x\" is in the messages, one run, no strict violation",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": ");\nlet aantal = 0;\nfor (const echt of Object.keys(m.schaduw)) delete m.schaduw[echt];\nm.schaduw.a = () => { aantal += 1; return Promise.resolve({ treffers: ['x'] }); };\nconst regels = [];\nfor (const naam of ['schaduw-termijn', 'schaduw'])\n  for (const melding of await m.meldingen[naam]()) regels.push(naam + ': ' + melding);\nconst strikt = [];\nfor (const naam of ['schaduw-register', 'schaduw-termijn']) strikt.push(...(await m.strikt[naam]()));\nconsole.log(JSON.stringify({ regels, strikt, aantal }));\n",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw: a: x",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: in an app",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-9: without onderhoud no violation, no message and the executors do not run",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: the repo after the build",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-13: strikt holds schaduw-register and schaduw-termijn and every check in .kit/schaduw.json has an executor",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-register",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": ".kit/schaduw.json is missing",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "soort",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "naam",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus\u002fAC-13: a green ratchet ends with a line that also names schaduw-termijn after strict:",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduw-termijn: a duplicate name in the registry (B-10)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
       "file": "test/rails/spec-en-bouw.test.ts",
       "text": "gebouwd-zonder-nummer\u002fAC-13: gebouwd # #<n> without a SHA in its own PR",
       "class": "other-track",
@@ -9465,5 +8661,41 @@
       "owner": "phase-8"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "removed": [
+    {
+      "file": "test/rails/meting-schaduw.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "test/rails/schaduw-kit.ts",
+      "reason": "renamed to test/rails/repo-kit.ts without its shadow helpers (spec schaduwmodus-weg); the new path postdates the base"
+    },
+    {
+      "file": "test/rails/schaduw-register.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "test/rails/schaduw-termijn.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ],
+  "droppedAcIds": [
+    {
+      "file": "test/rails/expand-config.test.ts",
+      "ac": {
+        "ns": "english-conversion-expand",
+        "ac": 40
+      },
+      "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    },
+    {
+      "file": "test/rails/expand-config.test.ts",
+      "ac": {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    }
+  ]
 }

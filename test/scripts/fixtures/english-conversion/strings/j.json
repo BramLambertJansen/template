@@ -22,7 +22,6 @@
     "scripts/kit/roadmap-herijking.mjs",
     "scripts/kit/roadmap-words.mjs",
     "scripts/kit/ruleset-controle.mjs",
-    "scripts/kit/schaduw.mjs",
     "scripts/kit/snapshot-van-ci.mjs",
     "scripts/kit/spec-koppen.mjs",
     "scripts/kit/template-release.mjs",
@@ -110,10 +109,6 @@
       {
         "ns": "ci-bewijs",
         "ac": 8
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 22
       }
     ],
     "scripts/kit/ratchet.mjs": [
@@ -137,12 +132,6 @@
       },
       {
         "ns": "meting-stuurt",
-        "ac": 7
-      }
-    ],
-    "scripts/kit/schaduw.mjs": [
-      {
-        "ns": "english-conversion-expand",
         "ac": 7
       }
     ],
@@ -953,11 +942,6 @@
       "class": "parsed-dutch"
     },
     {
-      "file": "scripts/kit/pr-verify.mjs",
-      "text": "schaduw: ",
-      "class": "parsed-dutch"
-    },
-    {
       "file": "scripts/kit/proef-kopie.mjs",
       "text": "basis",
       "class": "parsed-dutch"
@@ -985,11 +969,6 @@
       "text": "ac-toets",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/ratchet.mjs",
-      "text": "schaduw-register",
-      "class": "parsed-dutch"
     },
     {
       "file": "scripts/kit/ratchet.mjs",
@@ -1201,172 +1180,6 @@
       "class": "parsed-dutch"
     },
     {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "./basis.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": ".kit/schaduw.json",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "lintregel",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "naam",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "soort",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "eind",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "drempel",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "aangepast",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "aanpassen",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "verwijderen",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "schaduw-register",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "R-ROL-",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "geen-lijst",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "onbekend veld ",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "eind voor start",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "altijd hard ",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "al aangepast",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "zelfde drempel",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "drempel zonder aanpassing",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "threshold differs from the merge-base without raising aangepast; an adjustment raises aangepast (ADR 0106 point 6)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "end date later than on the merge-base without raising aangepast; extending with the same check and threshold is not possible (ADR 0106 point 5)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "geen-basis",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": " (spec gate-basis)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": ":geen-lijst",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "geen uitvoerder",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": " in the directory schaduw of the ratchet",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "niet volledig",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "geen commitdatum van HEAD",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "schaduw:",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/schaduw.mjs",
-      "text": "✗ schaduw runs only through the ratchet (channels strict and notices): use `pnpm ratchet`.",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
       "file": "scripts/kit/snapshot-van-ci.mjs",
       "text": "<<< snapshot-van-ci eind ",
       "class": "parsed-dutch"
@@ -1472,11 +1285,6 @@
     },
     {
       "file": "scripts/kit/template-release.mjs",
-      "text": ".kit/schaduw.json",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/template-release.mjs",
       "text": "toegevoegd",
       "class": "parsed-dutch"
     },
@@ -1521,11 +1329,6 @@
       "text": "\"; the only option is --datum",
       "class": "other-track",
       "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/template-release.mjs",
-      "text": "naam",
-      "class": "parsed-dutch"
     },
     {
       "file": "scripts/kit/template-release.mjs",
@@ -1701,5 +1504,21 @@
       "owner": "phase-7"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "removed": [
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ],
+  "droppedAcIds": [
+    {
+      "file": "scripts/kit/pr-verify.mjs",
+      "ac": {
+        "ns": "schaduwmodus",
+        "ac": 22
+      },
+      "reason": "spec schaduwmodus is deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ]
 }

@@ -28,7 +28,7 @@
       "voorstel"
     ],
     "rails/hooks/lib/melding.mjs": ["melding", "uit"],
-    "rails/hooks/lib/meting.mjs": ["meting", "schaduw"],
+    "rails/hooks/lib/meting.mjs": ["meting"],
     "rails/hooks/lib/objecten.mjs": ["anker"],
     "rails/hooks/lib/padtabel.mjs": [
       "altijd",
@@ -49,7 +49,6 @@
       "feiten",
       "goedgekeurd",
       "leerpunt",
-      "schaduw",
       "sessie",
       "sta",
       "tabel",
@@ -223,8 +222,7 @@
     "scripts/kit/leespad-feiten.mjs": ["alle", "begin", "de", "feiten", "hoofdstuk", "met", "taakrelevante"],
     "scripts/kit/leespad.mjs": ["basis", "nieuwe"],
     "scripts/kit/merge-door.mjs": ["altijd", "besluit", "kritiek", "migraties", "niet", "onderhoud", "voor", "vragen"],
-    "scripts/kit/meting-schaduw.mjs": ["eind", "naam", "schaduw"],
-    "scripts/kit/meting.mjs": ["schaduw", "sessie", "tabel"],
+    "scripts/kit/meting.mjs": ["sessie", "tabel"],
     "scripts/kit/new-resource.mjs": ["goedgekeurd", "naam", "tabel", "voorstel"],
     "scripts/kit/nieuwe-app.mjs": [
       "beschrijving",
@@ -246,18 +244,6 @@
     "scripts/kit/recepten.mjs": ["idem", "lokaal", "taak"],
     "scripts/kit/reviewpakket.mjs": ["basis", "gegenereerd", "sinds"],
     "scripts/kit/roadmap-herijking.mjs": ["fase", "herijking", "leespad", "nu", "trend", "volgende"],
-    "scripts/kit/schaduw.mjs": [
-      "aangepast",
-      "aanpassen",
-      "drempel",
-      "eind",
-      "hard",
-      "lintregel",
-      "naam",
-      "rol",
-      "soort",
-      "verwijderen"
-    ],
     "scripts/kit/snapshot-van-ci.mjs": ["begin", "eind"],
     "scripts/kit/spec-koppen.mjs": [
       "acceptatiecriteria",

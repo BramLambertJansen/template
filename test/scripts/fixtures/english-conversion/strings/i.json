@@ -29,7 +29,6 @@
     "scripts/kit/main-achterstand.mjs",
     "scripts/kit/mapindeling.mjs",
     "scripts/kit/merge-door.mjs",
-    "scripts/kit/meting-schaduw.mjs",
     "scripts/kit/meting-trend.mjs",
     "scripts/kit/meting.mjs",
     "scripts/kit/migratie-volgorde.mjs"
@@ -118,12 +117,6 @@
     "scripts/kit/gate-fast.mjs": [],
     "scripts/kit/gates.mjs": [],
     "scripts/kit/geheugen.mjs": [],
-    "scripts/kit/github-evidence.mjs": [
-      {
-        "ns": "schaduwmodus",
-        "ac": 22
-      }
-    ],
     "scripts/kit/glossary.mjs": [],
     "scripts/kit/guard-imports.mjs": [],
     "scripts/kit/invariance-strings.mjs": [
@@ -202,12 +195,6 @@
     "scripts/kit/main-achterstand.mjs": [],
     "scripts/kit/mapindeling.mjs": [],
     "scripts/kit/merge-door.mjs": [],
-    "scripts/kit/meting-schaduw.mjs": [
-      {
-        "ns": "english-conversion-expand",
-        "ac": 25
-      }
-    ],
     "scripts/kit/meting-trend.mjs": [
       {
         "ns": "leesbudget",
@@ -216,12 +203,6 @@
       {
         "ns": "meting-stuurt",
         "ac": 2
-      }
-    ],
-    "scripts/kit/meting.mjs": [
-      {
-        "ns": "english-conversion-expand",
-        "ac": 25
       }
     ],
     "scripts/kit/migratie-volgorde.mjs": []
@@ -560,11 +541,6 @@
     },
     {
       "file": "scripts/kit/gate-fast.mjs",
-      "text": "schaduw: ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/gate-fast.mjs",
       "text": "naam",
       "class": "parsed-dutch"
     },
@@ -587,7 +563,7 @@
     },
     {
       "file": "scripts/kit/gates.mjs",
-      "text": "layers and zones (dependency-cruiser) and docs (check-docs: paths, links, statuses, mirroring, claims \"without a prompt\" against .claude/settings.json, prescribed commands in agent instructions and docs/operations/recepten.md against the role gate, pnpm scripts in agent instructions, framework, dod, golden path and docs/operations/ against package.json) against .kit/baseline.json; strict: no suppression in eslint-suppressions.json rises against the merge-base, no conflict marker in a tracked text file, no changed changelog fragment that is already on the merge-base, every pgTAP file in db/tests in the shape of R-TEST-05, every new or changed AC names its test file after Test:, and an AC the PR builds or changes has an existing Test: path without (new) that names the id (ac-toets), a new or changed spec has every heading of its template with content or \"n/a — reason\" (spec-koppen) and .kit/schaduw.json has the shape from ADR 0106 without an expired end date or skipping executor (schaduw-register, schaduw-termijn); English conversion (specs english-conversion-tools and english-conversion-expand, template only), strict: .kit/rename-map.json has a valid shape (rename-map), each SHA in .git-blame-ignore-revs is full, single, commented and on main (blame-ignore-revs), docs/glossary.md has one translation per Dutch entry, a row per rename-map token and no avoid term in an added line (glossary), every Dutch parser literal of scripts/kit and rails/hooks is in .kit/parser-keywords.json for each file that holds it, and every listed literal still occurs (parser-keywords), every pair of the shared word table in rails/hooks/lib/bilingual.mjs has a glossary row and, for a tied kind, a rename-map entry in state both (bilingual-table), and no added line cites an old R-id once its prefix is in state both or new-only (old-rids); in shadow: Dutch text units per directory do not rise against the merge-base (check-language); without a base (no origin/main or merge-base, scripts/kit/basis.mjs) every strict channel that compares with main is red, locally and in CI; a path in the index that is not on disk is strictly red; notices (never red): among others \"loopt af\" and hits of checks in shadow (schaduw-termijn, schaduw)",
+      "text": "layers and zones (dependency-cruiser) and docs (check-docs: paths, links, statuses, mirroring, claims \"without a prompt\" against .claude/settings.json, prescribed commands in agent instructions and docs/operations/recepten.md against the role gate, pnpm scripts in agent instructions, framework, dod, golden path and docs/operations/ against package.json) against .kit/baseline.json; strict: no suppression in eslint-suppressions.json rises against the merge-base, no conflict marker in a tracked text file, no changed changelog fragment that is already on the merge-base, every pgTAP file in db/tests in the shape of R-TEST-05, every new or changed AC names its test file after Test:, and an AC the PR builds or changes has an existing Test: path without (new) that names the id (ac-toets) and a new or changed spec has every heading of its template with content or \"n/a — reason\" (spec-koppen); English conversion (specs english-conversion-tools and english-conversion-expand, template only), strict: .kit/rename-map.json has a valid shape (rename-map), each SHA in .git-blame-ignore-revs is full, single, commented and on main (blame-ignore-revs), docs/glossary.md has one translation per Dutch entry, a row per rename-map token and no avoid term in an added line (glossary), every Dutch parser literal of scripts/kit and rails/hooks is in .kit/parser-keywords.json for each file that holds it, and every listed literal still occurs (parser-keywords), every pair of the shared word table in rails/hooks/lib/bilingual.mjs has a glossary row and, for a tied kind, a rename-map entry in state both (bilingual-table), and no added line cites an old R-id once its prefix is in state both or new-only (old-rids); without a base (no origin/main or merge-base, scripts/kit/basis.mjs) every strict channel that compares with main is red, locally and in CI; a path in the index that is not on disk is strictly red; notices (never red): those of check-docs, the suppressions and untracked files",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1301,42 +1277,6 @@
       "class": "parsed-dutch"
     },
     {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": "onbekend",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": ".kit/schaduw.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": "naam",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": "eind",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": "No checks in shadow (.kit/schaduw.json is empty) and no Schaduw lines.\n",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": "schaduw ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "text": ", eind ",
-      "class": "parsed-dutch"
-    },
-    {
       "file": "scripts/kit/meting-trend.mjs",
       "text": "onbekend",
       "class": "parsed-dutch"
@@ -1368,11 +1308,6 @@
     {
       "file": "scripts/kit/meting.mjs",
       "text": "onbekend",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/meting.mjs",
-      "text": "Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--schaduw] [--trend] [--help]\n\n  --json           The same counts as JSON.\n  --sessie <id>    Only this session.\n  --branch <naam>  Only this branch within each session.\n  --pr-tabel       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm leespad),\n                   lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.\n  --schaduw        Per check in .kit/schaduw.json (ADR 0106): \"schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies,\n                   eind <eind>\", also at 0; a check in the store without a register line gets \"(not in register)\".\n                   With --branch only that branch, with --json as JSON. Schaduw measurement lines count nowhere else.\n  --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): \"let op:\n                   <maat> rose\" when CI red or review rounds (local measurement data; without data unknown) are higher\n                   on average over the last ten than over the ten before. Fewer than twenty: too little data.\n  --help           This explanation, without reading measurement files or calling gh.\n\nCount definitions (only received and stored Claude Code events):\n  prompts (in text: permissievragen, permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.\n  permissievragen per modus: only permission requests, by their permission_mode; missing = unknown.\n  An empty mode distribution is no evidence of a permission mode, not even at prompts 0.\n  In auto mode a classifier decision is no evidence of a click by the owner.\n  eigenaarberichten (owner messages): UserPromptSubmit after the first message of the session (the task).\n  weigeringen (refusals): PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.\n  PreToolUse and PermissionDenied with the same ID count once together.\n  A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.\n  reviewrondes (--pr-tabel, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.\n  This is an upper bound: running, aborted or incompletely registered calls count too.\n  During pnpm meting the measuring call itself can count; after completion the counter can drop.\n  Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.\n  A Read or Edit refusal by a deny rule gives no hook event and so does not count (Claude Code 2.1.312).\n  A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.\n  Refusal lines (one per refusal of the role gate, with a rule id from rails/hooks/lib/refusal-rules.mjs) are skipped like\n  Schaduw lines: they count nowhere in this overview.\n  The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.\n  weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.\n  subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.\n  beurten (turns): Stop events (an upper bound).\n  pushes: PostToolUse for git push; a trial push does not count.\n  ci-rondes: gh run list per branch, from the first event time to the last event time + 60 minutes.\n  A gh error, timeout or missing time window gives unknown, no zero.\n\nStorage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).\nMore explanation: docs/operations/agent-doorloop.md, \"Metingen lezen\".\n",
       "class": "parsed-dutch"
     },
     {
@@ -1462,7 +1397,36 @@
       "text": "meting.mjs",
       "class": "other-track",
       "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--trend] [--help]\n\n  --json           The same counts as JSON.\n  --sessie <id>    Only this session.\n  --branch <naam>  Only this branch within each session.\n  --pr-tabel       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm leespad),\n                   lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.\n  --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): \"let op:\n                   <maat> rose\" when CI red or review rounds (local measurement data; without data unknown) are higher\n                   on average over the last ten than over the ten before. Fewer than twenty: too little data.\n  --help           This explanation, without reading measurement files or calling gh.\n\nCount definitions (only received and stored Claude Code events):\n  prompts (in text: permissievragen, permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.\n  permissievragen per modus: only permission requests, by their permission_mode; missing = unknown.\n  An empty mode distribution is no evidence of a permission mode, not even at prompts 0.\n  In auto mode a classifier decision is no evidence of a click by the owner.\n  eigenaarberichten (owner messages): UserPromptSubmit after the first message of the session (the task).\n  weigeringen (refusals): PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.\n  PreToolUse and PermissionDenied with the same ID count once together.\n  A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.\n  reviewrondes (--pr-tabel, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.\n  This is an upper bound: running, aborted or incompletely registered calls count too.\n  During pnpm meting the measuring call itself can count; after completion the counter can drop.\n  Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.\n  A Read or Edit refusal by a deny rule gives no hook event and so does not count (Claude Code 2.1.312).\n  A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.\n  Refusal lines (one per refusal of the role gate, with a rule id from rails/hooks/lib/refusal-rules.mjs) are skipped:\n  they count nowhere in this overview.\n  The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.\n  weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.\n  subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.\n  beurten (turns): Stop events (an upper bound).\n  pushes: PostToolUse for git push; a trial push does not count.\n  ci-rondes: gh run list per branch, from the first event time to the last event time + 60 minutes.\n  A gh error, timeout or missing time window gives unknown, no zero.\n\nStorage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).\nMore explanation: docs/operations/agent-doorloop.md, \"Metingen lezen\".\n",
+      "class": "parsed-dutch"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "removed": [
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ],
+  "droppedAcIds": [
+    {
+      "file": "scripts/kit/github-evidence.mjs",
+      "ac": {
+        "ns": "schaduwmodus",
+        "ac": 22
+      },
+      "reason": "spec schaduwmodus is deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "ac": {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      },
+      "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    }
+  ]
 }

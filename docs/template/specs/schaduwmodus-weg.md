@@ -81,6 +81,13 @@ parts.
 - **schaduwmodus-weg/AC-8** — Given `rails/hooks/lib/meting.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
   them, then `meting.mjs` has no export `schaduwRegel`, and the shared word table has no concept `shadowEvent` and no flag
   `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts`
+- **schaduwmodus-weg/AC-9** — Given an English-conversion part fixture whose base still holds a file or an AC id that
+  this removal deletes, when the part helper of `test/scripts/helpers/english-part.ts` judges it, then an entry in
+  `removed` (`{ file, reason }`) covers a file with a Dutch unit at the base that is gone at the head, and an entry in
+  `droppedAcIds` (`{ file, ac, reason }`) stands for an id the file named at the base and no longer names; each is red
+  without a reason, a removed file still present or without a Dutch unit at the base is red, and a dropped id still named
+  or also in `acIds` is red. The comment part helper checks `removed` the same way. Test:
+  `test/scripts/english-part.test.ts`
 
 ## Edge cases
 

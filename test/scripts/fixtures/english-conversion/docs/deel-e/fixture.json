@@ -2,6 +2,12 @@
   "alreadyEnglish": [
     "0116-english-as-repository-language.md"
   ],
+  "removed": [
+    {
+      "file": "0106-schaduwmodus-met-tijdgrens.md",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ],
   "adrs": [
     {
       "file": "0093-agent-onder-eigenaaraccount.md",

@@ -119,10 +119,6 @@
       },
       {
         "ns": "english-conversion-expand",
-        "ac": 25
-      },
-      {
-        "ns": "english-conversion-expand",
         "ac": 44
       }
     ],
@@ -760,11 +756,6 @@
     },
     {
       "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "Schaduw",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
       "text": "KIT_MELDING",
       "class": "parsed-dutch"
     },
@@ -851,11 +842,6 @@
     {
       "file": "rails/hooks/lib/bilingual.mjs",
       "text": "--sessie",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "--schaduw",
       "class": "parsed-dutch"
     },
     {
@@ -1778,5 +1764,15 @@
       "owner": "phase-8"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "droppedAcIds": [
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "ac": {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      },
+      "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    }
+  ]
 }

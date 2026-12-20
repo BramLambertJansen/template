@@ -4,7 +4,10 @@
 // `.` is the repository root and leaves the choice to the part's `inArea` filter),
 // `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac, suffix? }`, the suffix one letter as
 // in `AC-10a`), `kept` (`{ file, text, class,
-// owner? }`) and `deferred` (`{ file, reason, ac: { ns, ac } }`). `partFindings` returns one list per check:
+// owner? }`), `deferred` (`{ file, reason, ac: { ns, ac } }`) and `removed` (`{ file, reason }`, a file deleted after the
+// base: covered at the base, required absent at the head; spec schaduwmodus-weg) and `droppedAcIds` (`{ file, ac, reason }`,
+// an id a listed file named at the base and no longer names: it counts with `acIds` against the base, must be gone at
+// the head and carries a reason; spec schaduwmodus-weg). `partFindings` returns one list per check:
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
 //   b. stale     a kept entry of class parsed-dutch, dutch-on-purpose or quote whose text is no longer a unit of its
 //                file, or an entry with a class outside the set; a gone ui-text or other-track entry is released (D10)
@@ -77,6 +80,15 @@ interface Deferred {
   reason: string;
   ac: AcRef | null;
 }
+interface Removed {
+  file: string;
+  reason: string;
+}
+interface DroppedAc {
+  file: string;
+  ac: AcRef | null;
+  reason: string;
+}
 interface Fixture {
   part: string;
   area: string[];
@@ -85,6 +97,8 @@ interface Fixture {
   acIds: Record<string, AcRef[]>;
   kept: Kept[];
   deferred: Deferred[];
+  removed: Removed[];
+  droppedAcIds: DroppedAc[];
 }
 
 const unitsOf = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, 'JS module without types');
@@ -135,6 +149,12 @@ export function parseFixture(raw: unknown): Fixture {
       file: text(entry.file),
       reason: text(entry.reason),
       ac: acRef(entry.ac),
+    })),
+    removed: records(fixture.removed).map((entry) => ({ file: text(entry.file), reason: text(entry.reason) })),
+    droppedAcIds: records(fixture.droppedAcIds).map((entry) => ({
+      file: text(entry.file),
+      ac: acRef(entry.ac),
+      reason: text(entry.reason),
     })),
   };
 }
@@ -239,15 +259,50 @@ function coverageFindings(root: string, judge: Judge, fixture: Fixture): string[
         return blob.status === 0 && hasDutch(judge, file, blob.stdout);
       }),
   );
-  const covered = new Set([...fixture.files, ...fixture.deferred.map((entry) => entry.file)]);
+  const covered = new Set([
+    ...fixture.files,
+    ...fixture.deferred.map((entry) => entry.file),
+    ...fixture.removed.map((entry) => entry.file),
+  ]);
   return [
     ...[...counted]
       .filter((file) => !covered.has(file))
-      .map((file) => `${file}: Dutch at the base but neither listed nor deferred`),
+      .map((file) => `${file}: Dutch at the base but neither listed, deferred nor removed`),
     ...fixture.files
       .filter((file) => !counted.has(file))
       .map((file) => `${file}: listed but without a Dutch unit or recall hit at the base`),
+    ...removedFindings(root, fixture.removed, counted),
   ];
+}
+
+/**
+ * A removed entry (spec schaduwmodus-weg): a file deleted after the base. It must have had a Dutch unit or recall hit at
+ * the base, must be gone at the head and must carry a reason; nothing is skipped silently.
+ */
+function removedFindings(root: string, removed: readonly Removed[], counted: ReadonlySet<string>): string[] {
+  return removed.flatMap((entry) => {
+    if (entry.reason.trim() === '') return [`${entry.file}: removed without a reason`];
+    if (existsSync(path.join(root, entry.file))) return [`${entry.file}: marked removed but still present at the head`];
+    return counted.has(entry.file) ? [] : [`${entry.file}: removed but without a Dutch unit or recall hit at the base`];
+  });
+}
+
+/**
+ * A dropped AC id (spec schaduwmodus-weg): it belongs to a listed file, is not also in `acIds`, carries a reason and is
+ * no longer named at the head (a dropped id that is still named belongs in `acIds`).
+ */
+function droppedFindings(root: string, fixture: Fixture): string[] {
+  return fixture.droppedAcIds.flatMap((entry) => {
+    if (entry.ac === null) return [`${entry.file}: dropped entry without a readable AC id`];
+    const id = joinAc(entry.ac);
+    if (entry.reason.trim() === '') return [`${entry.file}: ${id} dropped without a reason`];
+    if (!fixture.files.includes(entry.file)) return [`${entry.file}: ${id} dropped for a file that is not listed`];
+    if ((fixture.acIds[entry.file] ?? []).some((kept) => joinAc(kept) === id))
+      return [`${entry.file}: ${id} both in acIds and dropped`];
+    const full = path.join(root, entry.file);
+    const value = existsSync(full) ? readFileSync(full, 'utf8') : '';
+    return wholeWord(id).test(value) ? [`${entry.file}: ${id} marked dropped but still named at the head`] : [];
+  });
 }
 
 /** Check f: each deferred entry has a reason and an unticked checkbox plan line naming its AC id. */
@@ -287,6 +342,7 @@ export function partFindings(root: string, raw: unknown, config: PartConfig): Pa
     findings.lost.push(...head.lost);
     findings.recall.push(...head.recall);
   }
+  findings.lost.push(...droppedFindings(root, fixture));
   findings.stale.push(...staleFindings(root, judge, fixture.kept));
   findings.coverage.push(...coverageFindings(root, judge, fixture));
   findings.deferred.push(...deferredFindings(root, fixture.deferred));
@@ -331,11 +387,13 @@ export function registerStringsPart(options: StringsPartOptions): void {
       expect(fixture.base).toMatch(/^[0-9a-f]{40}$/);
       expect([...fixture.files].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))).toEqual(fixture.files);
       expect(Object.keys(fixture.acIds).filter((file) => !fixture.files.includes(file))).toEqual([]);
+      expect(fixture.removed.filter((entry) => fixture.files.includes(entry.file))).toEqual([]);
     });
     test(`${ac}: the AC ids of each listed file are the ids it named at the base`, () => {
       for (const file of active() ? fixture.files : []) {
         const blob = run(ROOT, ['show', `${fixture.base}:${file}`]);
-        const stored = (fixture.acIds[file] ?? []).map(joinAc).sort();
+        const dropped = fixture.droppedAcIds.filter((entry) => entry.file === file).flatMap((entry) => entry.ac ?? []);
+        const stored = [...(fixture.acIds[file] ?? []), ...dropped].map(joinAc).sort();
         expect(stored, `${file}: acIds of the fixture against the base`).toEqual([...namedAcIds(blob.stdout)].sort());
       }
     });

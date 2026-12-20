@@ -42,7 +42,6 @@
     "test/rails/meting-overzicht.test.ts": 3,
     "test/rails/meting-per-rol.test.ts": 2,
     "test/rails/meting-sandbox-werkstraat.test.ts": 3,
-    "test/rails/meting-schaduw.test.ts": 2,
     "test/rails/meting-stuurt-leespad.test.ts": 8,
     "test/rails/meting-stuurt.test.ts": 6,
     "test/rails/meting-volume.test.ts": 4,
@@ -74,9 +73,6 @@
     "test/rails/roadmap-adr-archief.test.ts": 3,
     "test/rails/samenhang-checks-rollen.test.ts": 3,
     "test/rails/sandbox-settings.test.ts": 13,
-    "test/rails/schaduw-kit.ts": 24,
-    "test/rails/schaduw-register.test.ts": 4,
-    "test/rails/schaduw-termijn.test.ts": 4,
     "test/rails/security-review-skill.test.ts": 5,
     "test/rails/security-suite-echt.test.ts": 3,
     "test/rails/spec-en-bouw.test.ts": 4,
@@ -131,7 +127,6 @@
     "test/rails/meting-overzicht.test.ts",
     "test/rails/meting-per-rol.test.ts",
     "test/rails/meting-sandbox-werkstraat.test.ts",
-    "test/rails/meting-schaduw.test.ts",
     "test/rails/meting-stuurt-leespad.test.ts",
     "test/rails/meting-stuurt.test.ts",
     "test/rails/meting-volume.test.ts",
@@ -163,9 +158,6 @@
     "test/rails/roadmap-adr-archief.test.ts",
     "test/rails/samenhang-checks-rollen.test.ts",
     "test/rails/sandbox-settings.test.ts",
-    "test/rails/schaduw-kit.ts",
-    "test/rails/schaduw-register.test.ts",
-    "test/rails/schaduw-termijn.test.ts",
     "test/rails/security-review-skill.test.ts",
     "test/rails/security-suite-echt.test.ts",
     "test/rails/spec-en-bouw.test.ts",
@@ -743,16 +735,6 @@
         "ac": 9
       }
     ],
-    "test/rails/meting-schaduw.test.ts": [
-      {
-        "ns": "english-conversion-expand",
-        "ac": 44
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 12
-      }
-    ],
     "test/rails/meting-stuurt-leespad.test.ts": [
       {
         "ns": "meting-stuurt",
@@ -1079,104 +1061,6 @@
         "ac": 30
       }
     ],
-    "test/rails/schaduw-kit.ts": [
-      {
-        "ns": "gate-basis",
-        "ac": 5
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 8
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 1
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 16
-      },
-      {
-        "ns": "english-conversion-expand",
-        "ac": 2
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 15
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 18
-      }
-    ],
-    "test/rails/schaduw-register.test.ts": [
-      {
-        "ns": "schaduwmodus",
-        "ac": 1
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 2
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 3
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 4
-      },
-      {
-        "ns": "gate-basis",
-        "ac": 5
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 15
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 16
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 17
-      }
-    ],
-    "test/rails/schaduw-termijn.test.ts": [
-      {
-        "ns": "schaduwmodus",
-        "ac": 5
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 6
-      },
-      {
-        "ns": "english-conversion-tools",
-        "ac": 8
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 7
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 8
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 9
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 13
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 19
-      }
-    ],
     "test/rails/security-review-skill.test.ts": [
       {
         "ns": "english-conversion-rulebook",
@@ -1427,6 +1311,24 @@
       "file": "test/rails/specarchief-check-docs.test.ts",
       "text": "* The link messages (\"wijst naar niets\") about `file`. ",
       "class": "quote"
+    }
+  ],
+  "removed": [
+    {
+      "file": "test/rails/meting-schaduw.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "test/rails/schaduw-kit.ts",
+      "reason": "renamed to test/rails/repo-kit.ts without its shadow helpers (spec schaduwmodus-weg); the new path postdates the base"
+    },
+    {
+      "file": "test/rails/schaduw-register.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "test/rails/schaduw-termijn.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
     }
   ]
 }
