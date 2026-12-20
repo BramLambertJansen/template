@@ -29,8 +29,13 @@ async function call(name: string, ...args: unknown[]): Promise<unknown> {
   }
   expect(typeof exported, `pr-merge.mjs exports ${name}`).toBe('function');
   if (typeof exported !== 'function') return undefined;
-  const result: unknown = Reflect.apply(exported, undefined, args);
-  return result;
+  // A throw (the old call shape cannot destructure the options object) is an assertion failure, not a crash.
+  try {
+    const result: unknown = Reflect.apply(exported, undefined, args);
+    return result;
+  } catch (error) {
+    expect.fail(`${name} threw: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 const PACKAGE = [
