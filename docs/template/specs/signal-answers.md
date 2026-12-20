@@ -153,7 +153,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `ans`), `o` over those, and `withoutPackage` (lines with `p` 0). A null or missing directory gives all zeros. `retro()` returns it as
   `signals`, and `retroTekst` prints, between the `CI rounds:` line and the friction block, an empty line and
   `Signals: <a> of <n> non-zero lines answered, <o> as a circumvention, summed over <stops> reviewer stops; <withoutPackage> stops without a package`
-  so the block reads, from the CI rounds line on:
+  so the block reads, from the CI rounds line on (Test: `test/scripts/retro-signals.test.ts`):
 
   ````text
   CI rounds: <n or unknown> (gh runs of the branch in the session windows, each run once)
