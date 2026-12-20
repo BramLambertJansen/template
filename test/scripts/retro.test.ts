@@ -148,6 +148,7 @@ describe('retro/AC-2 CI rounds', () => {
   });
 });
 
+// CHANGED (signal-answers/AC-8): both blocks gain the Signals line after the CI rounds line.
 const fixtureBlock = (friction: string): string => `## Retro
 
 From \`node scripts/kit/retro.mjs --branch ${B}\`: local measurement data, 3 sessions on the branch (whole sessions with their subagents).
@@ -163,6 +164,8 @@ Tokens per role and model:
 Total tokens 16.32M
 
 CI rounds: 1 (gh runs of the branch in the session windows, each run once)
+
+Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package
 
 \`\`\`text
 ${friction}
@@ -203,6 +206,8 @@ Tokens per role and model:
 Total tokens 0.00M
 
 CI rounds: unknown (gh runs of the branch in the session windows, each run once)
+
+Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package
 
 \`\`\`text
 frictie ${B}: 0 gate refusals (one per reason), 0 candidates, 0 stop rows

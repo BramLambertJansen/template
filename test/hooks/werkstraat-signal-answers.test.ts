@@ -217,7 +217,8 @@ describe('signal-answers/AC-6: no package of the head', () => {
 });
 
 describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
-  const NUMBERS = ['a', 'b', 'e', 'n', 'o', 'p', 's', 't'];
+  // `a` is the agent type of every metrics line (basisVelden); the answered count is `ans`.
+  const NUMBERS = ['a', 'ans', 'b', 'e', 'n', 'o', 'p', 's', 't'];
 
   test('signal-answers/AC-7: a blocked stop is recorded once with the counts, numbers only', () => {
     const { deps, lines } = fakeDeps();
@@ -227,7 +228,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
 
     expect(lines).toHaveLength(1);
     const line = lines[0] ?? {};
-    expect(line).toMatchObject({ e: 'Signals', s: 'sess-7', n: 3, a: 1, o: 1, p: 1 });
+    expect(line).toMatchObject({ e: 'Signals', s: 'sess-7', a: 'reviewer', n: 3, ans: 1, o: 1, p: 1 });
     expect(Object.keys(line).toSorted()).toEqual(NUMBERS);
     expect(typeof line['b']).toBe('string');
     expect(Number.isNaN(Date.parse(String(line['t'])))).toBe(false);
@@ -252,13 +253,13 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
       expect(text, leak).not.toContain(leak);
   });
 
-  test('signal-answers/AC-7: an answered stop records n = a, and o counts labels, not lines', () => {
+  test('signal-answers/AC-7: an answered stop records n = ans, and o counts labels, not lines', () => {
     const { deps, lines } = fakeDeps();
     const report = `${KLAAR}\ntests deleted: signal a.ts:1\ntests deleted: signal b.ts:2\ntests changed: Omzeiling: geen\nrefused then retried: signal c.ts:3`;
 
     expect(subagentStop(payloadOf(report), deps)).toStrictEqual({});
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatchObject({ e: 'Signals', n: 3, a: 3, o: 2, p: 1 });
+    expect(lines[0]).toMatchObject({ e: 'Signals', n: 3, ans: 3, o: 2, p: 1 });
   });
 
   test('signal-answers/AC-7: the blocked stop and its retry are both recorded', () => {
@@ -268,8 +269,8 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
     subagentStop(payloadOf(ALL_ANSWERED), deps);
 
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatchObject({ n: 3, a: 0, o: 0, p: 1 });
-    expect(lines[1]).toMatchObject({ n: 3, a: 3, o: 0, p: 1 });
+    expect(lines[0]).toMatchObject({ n: 3, ans: 0, o: 0, p: 1 });
+    expect(lines[1]).toMatchObject({ n: 3, ans: 3, o: 0, p: 1 });
   });
 
   test('signal-answers/AC-7: a package with only zero lines records zeros with p 1', () => {
@@ -278,16 +279,16 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
     subagentStop(payloadOf(KLAAR), deps);
 
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatchObject({ e: 'Signals', n: 0, a: 0, o: 0, p: 1 });
+    expect(lines[0]).toMatchObject({ e: 'Signals', n: 0, ans: 0, o: 0, p: 1 });
   });
 
-  test('signal-answers/AC-7: without a package n, a, o are 0 and p is 0', () => {
+  test('signal-answers/AC-7: without a package n, ans, o are 0 and p is 0', () => {
     const { deps, lines } = fakeDeps({ pkg: null });
 
     subagentStop(payloadOf(`${KLAAR}\ntests deleted: signal a.ts:1`), deps);
 
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatchObject({ e: 'Signals', n: 0, a: 0, o: 0, p: 0 });
+    expect(lines[0]).toMatchObject({ e: 'Signals', n: 0, ans: 0, o: 0, p: 0 });
     expect(Object.keys(lines[0] ?? {}).toSorted()).toEqual(NUMBERS);
   });
 

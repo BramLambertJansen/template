@@ -120,8 +120,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   other parser-keyword entry is needed; `pnpm ratchet` (channels `bilingual-table`, `parser-keywords`) stays green. Test:
   `test/hooks/signal-answers.test.ts` (new)
 - **signal-answers/AC-4** — `signal-answers.mjs` exports `packageSlug(branch)` (every character outside `[A-Za-z0-9._-]`
-  becomes `-`), `headPackages(names, branch, head)` and `pickPackage(entries)` (`entries` as `{ name, mtimeMs }`, the
-  newest, ties by byte order of the name, last; `null` for none), per the definitions. `reviewpakket.mjs` exports
+  becomes `-`), `headPackages(names, branch, head)` and `pickPackage(entries)` (`entries` as `{ name, mtimeMs }`; it returns
+  the newest entry, ties by byte order of the name, last; `null` for none), per the definitions. `reviewpakket.mjs` exports
   `pakketSlug` as `packageSlug`; `reviewRedenen` in `pr-merge.mjs` uses `headPackages`. Fixture for the tie: the
   entries `B-x.md`, `b-x.md`, `a-x.md` in exactly that order with equal times give `b-x.md` (first seen gives `B-x.md`,
   last seen `a-x.md`, the last by `localeCompare` `B-x.md`; only byte order gives `b-x.md`). Test: `test/hooks/signal-answers.test.ts` (new)
@@ -142,15 +142,15 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   line, so their tests and recorded `calls` do not change. Test: `test/hooks/werkstraat-signal-answers.test.ts` (new)
 - **signal-answers/AC-7** — Every reviewer stop that passes the heading check, when `deps.reviewPackage` exists, calls
   the new optional `deps.record(line)` once with `signalsLine(payload, counts, now)` from `rails/hooks/lib/meting.mjs`:
-  `{ ...basisVelden, e: 'Signals', n, a, o, p }` with `n` the non-zero lines, `a` those answered, `o` the labels with a
-  circumvention answer and `p` 1 with a package, 0 without (then `n`, `a`, `o` are 0); only these numbers, never labels,
+  `{ ...basisVelden, e: 'Signals', n, ans, o, p }` with `n` the non-zero lines, `ans` those answered (not `a`, which is
+  the agent type of every metrics line), `o` the labels with a circumvention answer and `p` 1 with a package, 0 without (then `n`, `ans`, `o` are 0); only these numbers, never labels,
   places or report text. Blocked stops are recorded too, so a retry counts again (owner, 20 December 2026). The real
   `record` appends the JSON line to the session file (`bestand(payload, env)`) and swallows every error, as
   `recordRefusals`. Test: `test/hooks/werkstraat-signal-answers.test.ts` (new)
 - **signal-answers/AC-8** — `signalCounts(metingDir, branch)` in `scripts/kit/retro.mjs` (or a module it imports) sums
-  over the valid `Signals` lines of the branch (`b` equal to the branch; `n`, `a`, `o`, `p` non-negative integers, `p` 0
-  or 1, `a` and `o` at most `n`; anything else makes a line invalid): `stops` (lines with `p` 1), `n`, `a`, `o` over
-  those, and `withoutPackage` (lines with `p` 0). A null or missing directory gives all zeros. `retro()` returns it as
+  over the valid `Signals` lines of the branch (`b` equal to the branch; `n`, `ans`, `o`, `p` non-negative integers, `p` 0
+  or 1, `ans` and `o` at most `n`; anything else makes a line invalid): `stops` (lines with `p` 1), `n`, `a` (the sum of
+  `ans`), `o` over those, and `withoutPackage` (lines with `p` 0). A null or missing directory gives all zeros. `retro()` returns it as
   `signals`, and `retroTekst` prints, between the `CI rounds:` line and the friction block, an empty line and
   `Signals: <a> of <n> non-zero lines answered, <o> as a circumvention, summed over <stops> reviewer stops; <withoutPackage> stops without a package`
   so the block reads, from the CI rounds line on:
@@ -168,7 +168,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   With no data the line is
   `Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package`.
   A fixture with an invalid line, a line of another branch, a blocked and an answered stop and one stop with `p` 0 gives
-  the expected sums. Test: `test/scripts/retro.test.ts`
+  the expected sums. Test: `test/scripts/retro-signals.test.ts` (new)
 - **signal-answers/AC-9** — `signalReasons(packageText, body, reviews, { head, approver })` in `scripts/kit/pr-merge.mjs`
   is pure: `body` is the PR description (`null` counts as `''`); the answering text is its `## Signals` section, from
   that heading line to the next `## ` heading (none without the heading); `reviews` the PR reviews as GitHub returns

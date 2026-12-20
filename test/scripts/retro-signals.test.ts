@@ -44,8 +44,9 @@ const line = ([n, a, o, p]: Counts, over: Record<string, unknown> = {}): Record<
   e: 'Signals',
   s: 's1',
   b: B,
+  a: 'reviewer',
   n,
-  a,
+  ans: a,
   o,
   p,
   ...over,
@@ -73,7 +74,7 @@ function fixtureDir(): string {
     line([1.5, 1, 0, 1]), // invalid: not an integer
     line(['3', 1, 0, 1]), // invalid: n is text
     line([2, 1, 0, true]), // invalid: p is no number
-    { t: 'x', e: 'Signals', s: 's1', b: B, n: 1, a: 1, o: 0 }, // invalid: no p
+    { t: 'x', e: 'Signals', s: 's1', b: B, a: 'reviewer', n: 1, ans: 1, o: 0 }, // invalid: no p
     { e: 'Refusal', s: 's1', b: B, a: 'main', k: 'x', r: 'r-x', n: 5, p: 1 }, // another event
     'not json at all',
     '',
