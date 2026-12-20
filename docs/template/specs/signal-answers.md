@@ -90,6 +90,11 @@ Existing texts and tests this changes (R-TEST-02; the main session changes them,
 - agent-samenvoegen/AC-15 and AC-16 (`docs/template/specs/agent-samenvoegen.md`): AC-15 names `packageSlug` in
   `rails/hooks/lib/signal-answers.mjs`, re-exported as `pakketSlug`; AC-16 gains that `main()` also adds the reasons of
   signal-answers/AC-10. No test of AC-15 or AC-16 changes: `reviewRedenen` and `landRedenen` keep their behaviour.
+- reviewer-signals/AC-3 and OV-4 (`docs/template/specs/reviewer-signals.md:65`, `:108`): the owner's approval of a
+  circumvention is the approving review on the head (AC-11 here, owner, 20 December 2026), no longer "a PR comment or
+  review"; `test/rails/reviewer-signals.test.ts:66` pins the old phrase and gets `approving review on the head`.
+- `test/scripts/fixtures/english-conversion/strings/l.json` keeps the new Dutch parser literals (`Omzeiling: geen`, the
+  `meting.mjs` import paths), so the part L strings test stays green.
 
 Code text that changes with it (no test pins it): the head comment of `scripts/kit/signals.mjs` and the help text of
 `scripts/kit/retro.mjs` (it lists the block lines).
@@ -169,8 +174,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package`.
   A fixture with an invalid line, a line of another branch, a blocked and an answered stop and one stop with `p` 0 gives
   the expected sums. Test: `test/scripts/retro-signals.test.ts`
-- **signal-answers/AC-9** — `signalReasons(packageText, body, reviews, { head, approver })` in `scripts/kit/pr-merge.mjs`
-  is pure: `body` is the PR description (`null` counts as `''`); the answering text is its `## Signals` section, from
+- **signal-answers/AC-9** — `signalReasons(packageText, body, { reviews, head, approver })` in `scripts/kit/pr-merge.mjs`
+  (three parameters, R-CODE-02; no rest parameter) is pure: `body` is the PR description (`null` counts as `''`); the answering text is its `## Signals` section, from
   that heading line to the next `## ` heading (none without the heading); `reviews` the PR reviews as GitHub returns
   them. It gives no reason when `packageText` is `null` (agent-samenvoegen/AC-15 refuses then, with the same matcher) or
   every non-zero line is answered and there is no circumvention answer. Otherwise, in this order:
@@ -189,17 +194,31 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   file list of agent-samenvoegen/AC-3) and `approver` = `eersteGoedkeurder` of `.claude/gates.json` on the tip of main,
   each once. A read error, a PR without a `body` key or with a `body` that is neither a string nor `null`, an unreadable
   review list or no approver gives only
-  `the Signals answers or the reviews of the PR cannot be read: the owner lands it`. `packageText` is the text of the
-  package of the head in the worktree (`headPackages` on `pakketNamen`, `branchVan` and the local head, then
-  `pickPackage`), or `null` without a head package; a head package that cannot be read gives the unreadable reason
-  above. The temporary exception (`TIJDELIJK_TOT`) never lifts these reasons. Any reason: no write
+  `the Signals answers or the reviews of the PR cannot be read: the owner lands it`. `packageText` comes from
+  `readHeadPackage` (AC-12) on `.reviewpakket/` of the worktree, `branchVan` and the local head: its `text`, or `null`
+  without a head package; `undefined` (unreadable) gives the unreadable reason above. The temporary exception (`TIJDELIJK_TOT`) never lifts these reasons. Any reason: no write
   action. Test: `test/scripts/pr-merge-signals.test.ts`
 - **signal-answers/AC-11** — `.github/pull_request_template.md` has a `## Signals` heading after `## Evidence` with a
   comment saying: copy the reviewer's answer per non-zero line of the package, one line each
   (`<label>: Circumvention: none` or `<label>: signal <file>:<line>`; the Dutch form is read too); a circumvention needs
   the owner's approving review on the head first. `docs/operations/agent-doorloop.md`, in the paragraph on the review
   package, says the SubagentStop gate checks the answers and that the main session copies them under `## Signals` in the
-  PR description, which `pnpm pr:merge` checks. Test: `test/rails/signal-answers-docs.test.ts`
+  PR description, which `pnpm pr:merge` checks. `docs/operations/review-checklists.md` ("Way of working") says a
+  circumvention stays blocking until the owner's approving review on the head, as `pnpm pr:merge` checks (it said "a PR
+  comment or review"). Test: `test/rails/signal-answers-docs.test.ts`
+- **signal-answers/AC-12** — `readHeadPackage(dir, branch, head)` in `rails/hooks/lib/signal-answers.mjs` (builtins
+  `node:fs` and `node:path` only) reads the package of the head from the folder `dir`: `{ name, text }`; `null` when
+  `dir` does not exist or holds no head package; `undefined` when `dir` cannot be listed for another reason or the
+  chosen package cannot be stat'ed or read (for example a directory with a package name). `pr-merge.mjs` (AC-10) and the
+  real `reviewPackage` of `rails/hooks/werkstraat.mjs` (AC-5; `undefined` counts as `null` there, so the stop gives the
+  notice of AC-6) both use it; the branch in the hook comes from one helper with the rule of `branchVan`, not a copy.
+  Fixtures in a temporary folder: no folder, a folder without a head package, two head packages with different times
+  (the newer), and a directory named as the only head package (`undefined`). Test: `test/hooks/signal-answers.test.ts`
+- **signal-answers/AC-13** — The real hook, run as `node rails/hooks/werkstraat.mjs subagent-stop` on a temporary git
+  repository with a package of its head in `.reviewpakket/` and `METING_DIR` set to a temporary folder (as
+  `test/hooks/werkstraat-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
+  the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every
+  line is not blocked on signals. Test: `test/hooks/werkstraat-signal-answers-script.test.ts` (new)
 
 ## Edge cases
 

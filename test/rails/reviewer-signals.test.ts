@@ -63,7 +63,8 @@ describe('reviewer-signals/AC-3 the checklist has one signals line with the lite
     'unknown',
     'blocking',
     'owner',
-    'PR comment or review',
+    // CHANGED (spec signal-answers/AC-11): only the owner's approving review on the head counts, as pnpm pr:merge checks.
+    'approving review on the head',
     '`pnpm pr:merge`',
   ])('reviewer-signals/AC-3: the signals line holds %s', (literal) => {
     expect(signalLine).toContain(literal);
