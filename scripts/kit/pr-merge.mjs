@@ -13,11 +13,16 @@
 // spec-status refusals are lifted when `main()` passes `nu`; every other condition stays (docs/operations/agent-doorloop.md).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
-import { answerCheck, headPackages, PACKAGE_DIR, pickPackage } from '../../rails/hooks/lib/signal-answers.mjs';
+import {
+  answerCheck,
+  headPackages,
+  PACKAGE_DIR,
+  readHeadPackage,
+  signalsSection,
+} from '../../rails/hooks/lib/signal-answers.mjs';
 import { eersteGoedkeurder } from './codeowners.mjs';
 import { floorShape } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
@@ -287,18 +292,7 @@ export function reviewRedenen(head, branch, namen) {
   return [`no review package for the head ${head.slice(0, 7)} on ${branch}: review this head first (#1517)`];
 }
 
-const SIGNALS_HEADING = '## Signals';
-const SIGNALS_ONLEESBAAR = 'the Signals answers or the reviews of the PR cannot be read: the owner lands it';
-
-/** The `## Signals` section of a PR description: from the heading line to the next `## ` heading; '' without the heading. @param {string} body */
-function signalsSection(body) {
-  const lines = body.split('\n');
-  const start = lines.findIndex((line) => line.trimEnd() === SIGNALS_HEADING);
-  if (start === -1) return '';
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith('## '));
-  return (end === -1 ? rest : rest.slice(0, end)).join('\n');
-}
+const SIGNALS_UNREADABLE = 'the Signals answers or the reviews of the PR cannot be read: the owner lands it';
 
 /**
  * Whether the owner's deciding review on the head is `APPROVED` (spec signal-answers/AC-9): among the reviews of `approver`
@@ -330,16 +324,13 @@ function ownerApproved(reviews, { head, approver }) {
  * `## Signals` section the answering text; `reviews` the PR reviews as GitHub returns them. No reason without a package (the
  * head check refuses then). (a) unanswered non-zero lines; (b) a circumvention answer without the owner's approving review
  * on the head.
- * The call is `signalReasons(packageText, body, reviews, { head, approver })` (the spec signature has four parameters; the
- * last two are a rest tuple because of the 3-parameter limit, R-CODE-02).
  * @param {string | null} packageText @param {string | null} body
- * @param {[reviews: readonly unknown[], who: { head: string, approver: string }]} rest
+ * @param {{ reviews: readonly unknown[], head: string, approver: string }} who
  * @returns {string[]}
  */
-export function signalReasons(packageText, body, ...rest) {
-  const [reviews, who] = rest;
+export function signalReasons(packageText, body, who) {
   if (packageText === null) return [];
-  const { unanswered, circumventions } = answerCheck(packageText, signalsSection(body ?? ''));
+  const { unanswered, circumventions } = answerCheck(packageText, signalsSection(body ?? '') ?? '');
   const named = circumventions.map(({ label, place }) => `${label} ${place}`).join(', ');
   return [
     ...(unanswered.length === 0
@@ -347,7 +338,7 @@ export function signalReasons(packageText, body, ...rest) {
       : [
           `the PR description does not answer every non-zero line of ## Signals (${unanswered.join(', ')}): copy the reviewer's answers under ## Signals`,
         ]),
-    ...(circumventions.length === 0 || ownerApproved(reviews, who)
+    ...(circumventions.length === 0 || ownerApproved(who.reviews, who)
       ? []
       : [
           `a circumvention (${named}) needs the owner's approving review on the head ${who.head.slice(0, 7)}: the owner approves or lands it`,
@@ -372,28 +363,10 @@ export function signalReasonsFrom(api, { repo, nummer, head, packageText }) {
     const body = veld(pull, 'body');
     const reviews = alle(api, `repos/${repo}/pulls/${String(nummer)}/reviews`);
     const hasBody = typeof pull === 'object' && pull !== null && Object.keys(pull).includes('body');
-    if (approver === null || !hasBody || (body !== null && typeof body !== 'string')) return [SIGNALS_ONLEESBAAR];
-    return signalReasons(packageText, body, reviews, { head, approver });
+    if (approver === null || !hasBody || (body !== null && typeof body !== 'string')) return [SIGNALS_UNREADABLE];
+    return signalReasons(packageText, body, { reviews, head, approver });
   } catch {
-    return [SIGNALS_ONLEESBAAR];
-  }
-}
-
-/**
- * The package of the head in the worktree (spec signal-answers/AC-10): its text, `null` without a head package, and
- * `undefined` when the head package cannot be read (stat or read error).
- * @param {string} root @param {string} branch @param {string} head
- * @returns {string | null | undefined}
- */
-function headPackageText(root, branch, head) {
-  const names = headPackages(pakketNamen(root), branch, head);
-  if (names.length === 0) return null;
-  try {
-    const dir = path.join(root, PACKAGE_DIR);
-    const picked = pickPackage(names.map((name) => ({ name, mtimeMs: statSync(path.join(dir, name)).mtimeMs })));
-    return picked === null ? null : readFileSync(path.join(dir, picked.name), 'utf8');
-  } catch {
-    return undefined;
+    return [SIGNALS_UNREADABLE];
   }
 }
 
@@ -521,11 +494,12 @@ function main() {
   const repo = authority.repository;
   const branch = branchVan(root);
   const land = landRedenen(gh, { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root) });
-  const packageText = headPackageText(root, branch, head);
+  const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
+  const packageText = found === undefined ? undefined : (found?.text ?? null);
   // The Signals reasons (signal-answers/AC-10) come after those of `landRedenen`; the temporary exception never lifts them.
   const redenen = [
     ...land.redenen,
-    ...(packageText === undefined ? [SIGNALS_ONLEESBAAR] : signalReasonsFrom(gh, { repo, nummer, head, packageText })),
+    ...(packageText === undefined ? [SIGNALS_UNREADABLE] : signalReasonsFrom(gh, { repo, nummer, head, packageText })),
   ];
   const notities = land.notities ?? [];
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);

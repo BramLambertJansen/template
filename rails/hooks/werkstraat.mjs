@@ -5,11 +5,11 @@
 // to Claude, the edit stays), on session-start only on stderr; those never block anything. `toolchain-herstel` (ADR 0112)
 // puts every error as a line on stdout, so that it lands in the context of the start, and ends with exit 0 (spec
 // cloud-toolchain-zelfherstel/AC-13).
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { bestand } from './lib/meting.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
-import { headPackages, PACKAGE_DIR, pickPackage } from './lib/signal-answers.mjs';
+import { branchFrom, PACKAGE_DIR, readHeadPackage } from './lib/signal-answers.mjs';
 import { rolhekContext } from './lib/rolhek-context.mjs';
 import { createRun } from './lib/run.mjs';
 import { toolchainHerstel } from './lib/toolchain-herstel.mjs';
@@ -26,17 +26,9 @@ const event = process.argv[2] ?? '';
  */
 function reviewPackage(root, run) {
   try {
-    const symbolic = run('git', ['symbolic-ref', '--short', '-q', 'HEAD']);
-    const branch = symbolic.code === 0 && symbolic.output.trim() !== '' ? symbolic.output.trim() : 'detached';
     const head = run('git', ['rev-parse', 'HEAD']);
     if (head.code !== 0) return null;
-    const dir = path.join(root, PACKAGE_DIR);
-    const entries = headPackages(readdirSync(dir), branch, head.output.trim()).map((name) => ({
-      name,
-      mtimeMs: statSync(path.join(dir, name)).mtimeMs,
-    }));
-    const picked = pickPackage(entries);
-    return picked === null ? null : { name: picked.name, text: readFileSync(path.join(dir, picked.name), 'utf8') };
+    return readHeadPackage(path.join(root, PACKAGE_DIR), branchFrom(run), head.output.trim()) ?? null;
   } catch {
     return null;
   }

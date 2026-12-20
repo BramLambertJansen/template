@@ -3202,7 +3202,7 @@
       "class": "document"
     },
     {
-      "literal": ".reviewpakket",
+      "literal": "reviewpakket.mjs",
       "file": "scripts/kit/reviewpakket.mjs",
       "class": "cli"
     },

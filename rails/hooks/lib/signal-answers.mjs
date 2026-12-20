@@ -2,6 +2,8 @@
 // which of them an answering text (the reviewer's report, or the `## Signals` section of a PR description) answers, and
 // which package belongs to the head. Pure and builtins only, plus the word table: the SubagentStop hook loads only
 // rails/hooks, and the kit scripts (reviewpakket.mjs, pr-merge.mjs) import these pieces from here (R-CODE-01).
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { conceptOf, escape } from './bilingual.mjs';
 
 /** @typedef {{ label: string, value: string }} SignalLine */
@@ -16,9 +18,24 @@ const SIGNALS_HEADING = '## Signals';
 const ZERO_VALUES = new Set(['0', 'no', 'n/a (no code)', 'not changed']);
 const FULL_HEAD = /^[0-9a-f]{40}$/;
 // `signal <place>`: a run of non-space characters, a colon and digits (`signal src/a.ts:12`).
-const CIRCUMVENTION = /\bsignal (\S*:\d+)/;
+const CIRCUMVENTION = /\bsignal (\S+:\d+)/;
 // The fifth `reviewReport` pair, taken by position (spec signal-answers/AC-3): the first four belong to werkstraat.mjs.
 const ANSWER_WORDS = conceptOf('reviewReport').pairs[4] ?? ['', ''];
+
+/**
+ * The `## Signals` section of a text: the lines after the heading line up to the next `## ` heading, joined with `\n`;
+ * null without the heading.
+ * @param {string} text
+ * @returns {string | null}
+ */
+export function signalsSection(text) {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => line.trimEnd() === SIGNALS_HEADING);
+  if (start === -1) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith('## '));
+  return (end === -1 ? rest : rest.slice(0, end)).join('\n');
+}
 
 /**
  * The signal lines of a review package, in order: the lines between `## Signals` and the next `## ` heading that start with
@@ -27,12 +44,7 @@ const ANSWER_WORDS = conceptOf('reviewReport').pairs[4] ?? ['', ''];
  * @returns {SignalLine[]}
  */
 export function signalLines(packageText) {
-  const lines = packageText.split('\n');
-  const start = lines.findIndex((line) => line.trimEnd() === SIGNALS_HEADING);
-  if (start === -1) return [];
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith('## '));
-  return (end === -1 ? rest : rest.slice(0, end)).flatMap((line) => {
+  return (signalsSection(packageText) ?? '').split('\n').flatMap((line) => {
     if (!line.startsWith('- ')) return [];
     const colon = line.indexOf(': ');
     return colon === -1 ? [] : [{ label: line.slice(2, colon), value: line.slice(colon + 2) }];
@@ -130,4 +142,41 @@ export function pickPackage(entries) {
       best = entry;
   }
   return best;
+}
+
+/**
+ * The short branch name of a worktree, `detached` when there is none or the command fails. `run` is injected (the hook and
+ * the kit scripts run git differently) and returns `{ code, output }`.
+ * @param {(command: string, args: readonly string[]) => { code: number, output: string }} run
+ * @returns {string}
+ */
+export function branchFrom(run) {
+  try {
+    const symbolic = run('git', ['symbolic-ref', '--short', '-q', 'HEAD']);
+    return symbolic.code === 0 && symbolic.output.trim() !== '' ? symbolic.output.trim() : 'detached';
+  } catch {
+    return 'detached';
+  }
+}
+
+/**
+ * The package of a head in a folder (spec signal-answers/AC-12): the newest of `headPackages` as `{ name, text }`. `null`
+ * when the folder is missing (ENOENT) or holds no package of the head; `undefined` when the folder cannot be listed for
+ * another reason or the chosen package cannot be stat'ed or read.
+ * @param {string} dir @param {string} branch @param {string} head
+ * @returns {{ name: string, text: string } | null | undefined}
+ */
+export function readHeadPackage(dir, branch, head) {
+  let names;
+  try {
+    names = headPackages(readdirSync(dir), branch, head);
+  } catch (error) {
+    return error instanceof Error && 'code' in error && error.code === 'ENOENT' ? null : undefined;
+  }
+  try {
+    const picked = pickPackage(names.map((name) => ({ name, mtimeMs: statSync(path.join(dir, name)).mtimeMs })));
+    return picked === null ? null : { name: picked.name, text: readFileSync(path.join(dir, picked.name), 'utf8') };
+  } catch {
+    return undefined;
+  }
 }
