@@ -58,7 +58,8 @@ are outside git tracking in `<git common dir>/agent-meting/`, also with worktree
 The role gate (`rails/hooks/rolhek.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
 file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.mjs`, never text or content; an internal
 error records `internal-error`. It writes nothing for ask, allow or context, nor without a storage directory, and a failed
-write changes no verdict. `pnpm meting` skips these lines: they count nowhere in the overview.
+write changes no verdict. `pnpm meting` skips these lines: they count nowhere in the overview. It skips the `Signals`
+lines of the reviewer stop the same way (spec `signal-answers`).
 
 `node scripts/kit/frictie.mjs [--branch <naam>]` reads those `Refusal` lines of one branch (default: the current branch)
 and prints at most 15 lines: refusals per rule and role (one per reason), candidates (a retry of the same role and key that
@@ -333,7 +334,8 @@ readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, s
 every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
 `frictie.mjs` and covers the whole branch, also in a fix package. The SubagentStop gate checks the answers: a report
 that leaves a non-zero line of the package of the head unanswered is blocked, and each reviewer stop is recorded as
-counts (`Signals` line, shown in `## Retro`); without a package of the head it only gives a notice.
+counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without a package of the head it only gives a
+notice.
 The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
 line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
 A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a

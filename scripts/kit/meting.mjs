@@ -62,6 +62,7 @@ Count definitions (only received and stored Claude Code events):
   A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.
   Refusal lines (one per refusal of the role gate, with a rule id from rails/hooks/lib/refusal-rules.mjs) are skipped:
   they count nowhere in this overview.
+  Signals lines (one per reviewer stop, spec signal-answers) are skipped too.
   The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.
   weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.
   subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
@@ -99,6 +100,8 @@ function parse(lijn, sessie) {
     if (typeof e !== 'string') return null;
     // A `Refusal` line (rule id per refusal of the role gate, spec refusal-rule-id) is no hook event either: it counts nowhere.
     if (e === 'Refusal') return null;
+    // A `Signals` line (one per reviewer stop, spec signal-answers AC-14) is no hook event either; `pnpm retro` reads it.
+    if (e === 'Signals') return null;
     const id = r.get('id');
     const m = r.get('m');
     const tc = r.get('tc');
