@@ -20,7 +20,7 @@ const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/C
 const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;
 const GELDIGE_REF = /^[A-Za-z0-9_][A-Za-z0-9._/~^@{}-]*$/;
 const OPTIES = ['--basis', '--sinds', '--spec'];
-const WERKPACKAGE_DIR_MELDING = 'the working tree has uncommitted changes; they are not in the package';
+const WERKMAP_MELDING = 'the working tree has uncommitted changes; they are not in the package';
 
 class Stop extends Error {}
 
@@ -215,7 +215,7 @@ export function maakPakket(argv, cwd) {
 function main(argv) {
   try {
     const { rel, vuil } = maakPakket(argv, process.cwd());
-    if (vuil) process.stderr.write(`reviewpakket: ${WERKPACKAGE_DIR_MELDING}\n`);
+    if (vuil) process.stderr.write(`reviewpakket: ${WERKMAP_MELDING}\n`);
     process.stdout.write(`${rel}\n`);
   } catch (fout) {
     process.stderr.write(`reviewpakket: ${fout instanceof Error ? fout.message : String(fout)}\n`);

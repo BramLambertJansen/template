@@ -53,8 +53,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shape
 n/a — no UI. Layering (R-CODE-01, `test/rails/guard-imports.test.ts`): a hook loads only `rails/hooks`, so the shared
 pieces live in the new `rails/hooks/lib/signal-answers.mjs` and the kit scripts import them from there (as
 `scripts/kit/reviewpakket.mjs` already imports from `rails/hooks/lib`). Moved there: `pakketSlug` (as `packageSlug`;
-`reviewpakket.mjs` keeps exporting `pakketSlug` as that function, so agent-samenvoegen/AC-15 stays true). Reused:
-`branchVan` and `pakketNamen` in `pr-merge.mjs` (unchanged), `eersteGoedkeurder` (`scripts/kit/codeowners.mjs`), the
+`reviewpakket.mjs` keeps exporting `pakketSlug` as that function, so agent-samenvoegen/AC-15 stays true). Also shared
+there: `readHeadPackage` (AC-12), `branchFrom` (the branch rule, which `branchVan` now calls with the same behaviour)
+and `signalsSection` (the section cut of `signalLines` and `pr-merge.mjs`). Reused: `pakketNamen` (unchanged), `eersteGoedkeurder` (`scripts/kit/codeowners.mjs`), the
 `reviewReport` concept (`conceptOf`, `rails/hooks/lib/bilingual.mjs`), `basisVelden` and `bestand` of
 `rails/hooks/lib/meting.mjs`. New identifiers are English (owner, 20 December 2026).
 
