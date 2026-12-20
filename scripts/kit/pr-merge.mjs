@@ -5,17 +5,28 @@
 // Path check (spec agent-samenvoegen): the files of the PR against the path table on the tip of main, combined with
 // `.claude/gates.app.json` when it exists; when one touches a protected path, or the list or the path table cannot be read, the
 // owner merges; that also holds for a PR that touches the status line of a spec (AC-12). GitHub no longer makes that distinction (no code-owner review in the ruleset): this
-// script is a safety net there, no boundary, and does not check the ruleset. It does not read the description: that
-// the owner merges on `geen test:`, `meting:`, `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2, revised in #696).
+// script is a safety net there, no boundary, and does not check the ruleset. It reads the description only for the
+// `## Signals` section (spec signal-answers, AC-9 and AC-10: every non-zero line of the review package answered, a
+// circumvention only with the owner's approving review on the head); that the owner merges on `geen test:`, `meting:`,
+// `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2, revised in #696).
 // TEMPORARY EXCEPTION (owner decision 2026-12-17, before 2027-01-01 00:00 UTC, see TIJDELIJK_TOT): the owner-path and
 // spec-status refusals are lifted when `main()` passes `nu`; every other condition stays (docs/operations/agent-doorloop.md).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
+import {
+  answerCheck,
+  headPackages,
+  PACKAGE_DIR,
+  readHeadPackage,
+  signalsSection,
+} from '../../rails/hooks/lib/signal-answers.mjs';
+import { eersteGoedkeurder } from './codeowners.mjs';
 import { floorShape } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
-import { branchVan, pakketNamen, pakketSlug } from './reviewpakket.mjs';
+import { branchVan, pakketNamen } from './reviewpakket.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
@@ -276,12 +287,87 @@ export function hardeRedenen(bestanden, vloer) {
  * @returns {string[]}
  */
 export function reviewRedenen(head, branch, namen) {
-  const begin = `${pakketSlug(branch)}-${head.slice(0, 7)}`;
-  const past = (/** @type {string} */ naam) =>
-    naam.startsWith(begin) && /^(-fix-[0-9a-f]{7})?\.md$/.test(naam.slice(begin.length));
-  // An invalid head never matches, also when this function runs on its own.
-  if (SHA.test(head) && namen.some(past)) return [];
+  // An invalid head never matches, also when this function runs on its own (`headPackages` gives none then).
+  if (headPackages(namen, branch, head).length > 0) return [];
   return [`no review package for the head ${head.slice(0, 7)} on ${branch}: review this head first (#1517)`];
+}
+
+const SIGNALS_UNREADABLE = 'the Signals answers or the reviews of the PR cannot be read: the owner lands it';
+
+/**
+ * Whether the owner's deciding review on the head is `APPROVED` (spec signal-answers/AC-9): among the reviews of `approver`
+ * (login compared ignoring case) on `head`, without `COMMENTED` and `PENDING`, the one submitted last, on equal times the
+ * later one in the list.
+ * @param {readonly unknown[]} reviews @param {{ head: string, approver: string }} who
+ */
+function ownerApproved(reviews, { head, approver }) {
+  /** @type {unknown} */
+  let deciding;
+  let latest = Number.NEGATIVE_INFINITY;
+  for (const review of reviews) {
+    const state = tekst(veld(review, 'state'));
+    const login = tekst(pad(review, 'user', 'login'));
+    if (login.toLowerCase() !== approver.toLowerCase() || tekst(veld(review, 'commit_id')) !== head) continue;
+    if (state === 'COMMENTED' || state === 'PENDING') continue;
+    const time = Date.parse(tekst(veld(review, 'submitted_at')));
+    const at = Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
+    if (at >= latest) {
+      deciding = review;
+      latest = at;
+    }
+  }
+  return tekst(veld(deciding, 'state')) === 'APPROVED';
+}
+
+/**
+ * The Signals reasons of a PR (spec signal-answers/AC-9). Pure. `body` is the PR description (`null` counts as ''), its
+ * `## Signals` section the answering text; `reviews` the PR reviews as GitHub returns them. No reason without a package (the
+ * head check refuses then). (a) unanswered non-zero lines; (b) a circumvention answer without the owner's approving review
+ * on the head.
+ * @param {string | null} packageText @param {string | null} body
+ * @param {{ reviews: readonly unknown[], head: string, approver: string }} who
+ * @returns {string[]}
+ */
+export function signalReasons(packageText, body, who) {
+  if (packageText === null) return [];
+  const { unanswered, circumventions } = answerCheck(packageText, signalsSection(body ?? '') ?? '');
+  const named = circumventions.map(({ label, place }) => `${label} ${place}`).join(', ');
+  return [
+    ...(unanswered.length === 0
+      ? []
+      : [
+          `the PR description does not answer every non-zero line of ## Signals (${unanswered.join(', ')}): copy the reviewer's answers under ## Signals`,
+        ]),
+    ...(circumventions.length === 0 || ownerApproved(who.reviews, who)
+      ? []
+      : [
+          `a circumvention (${named}) needs the owner's approving review on the head ${who.head.slice(0, 7)}: the owner approves or lands it`,
+        ]),
+  ];
+}
+
+/**
+ * The Signals reasons of `main()` (spec signal-answers/AC-10): reads the PR description, the reviews (all pages) and the
+ * approver (first approver of `.claude/gates.json` on the tip of main), each once. Any read problem gives only the unreadable
+ * reason; never throws.
+ * @param {Api} api @param {{ repo: string, nummer: number, head: string, packageText: string | null }} doel
+ * @returns {string[]}
+ */
+export function signalReasonsFrom(api, { repo, nummer, head, packageText }) {
+  try {
+    const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+    const approver = SHA.test(mainSha)
+      ? eersteGoedkeurder(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }))
+      : null;
+    const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
+    const body = veld(pull, 'body');
+    const reviews = alle(api, `repos/${repo}/pulls/${String(nummer)}/reviews`);
+    const hasBody = typeof pull === 'object' && pull !== null && Object.keys(pull).includes('body');
+    if (approver === null || !hasBody || (body !== null && typeof body !== 'string')) return [SIGNALS_UNREADABLE];
+    return signalReasons(packageText, body, { reviews, head, approver });
+  } catch {
+    return [SIGNALS_UNREADABLE];
+  }
 }
 
 /** The AC-14 reasons of a PR, read once from the tip of main. @param {Api} api @param {{ repo: string, nummer: number }} doel */
@@ -406,14 +492,16 @@ function main() {
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
   if (authority === null) throw new Error('No readable trusted base');
   const repo = authority.repository;
-  const { redenen, notities = [] } = landRedenen(gh, {
-    repo,
-    nummer,
-    head,
-    nu: new Date(),
-    branch: branchVan(root),
-    pakketten: pakketNamen(root),
-  });
+  const branch = branchVan(root);
+  const land = landRedenen(gh, { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root) });
+  const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
+  const packageText = found === undefined ? undefined : (found?.text ?? null);
+  // The Signals reasons (signal-answers/AC-10) come after those of `landRedenen`; the temporary exception never lifts them.
+  const redenen = [
+    ...land.redenen,
+    ...(packageText === undefined ? [SIGNALS_UNREADABLE] : signalReasonsFrom(gh, { repo, nummer, head, packageText })),
+  ];
+  const notities = land.notities ?? [];
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   for (const regel of notities) console.log(regel);
   execFileSync(

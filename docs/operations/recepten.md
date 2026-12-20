@@ -48,38 +48,59 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
+## Retry a cancelled required job
+
+Find the run for the current PR head SHA. Check cancelled steps and logs.
+
+```sh
+gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | {id, name, steps: [.steps[]? | {name, conclusion}]}'
+```
+
+Main session only, for runner faults. Skip deliberate cancellations and superseded runs.
+GitHub also reruns dependent jobs.
+
+```sh
+gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"
+```
+
+Then run `pnpm pr:verify <nr> --watch`.
+
+## Failed CodeQL result (main session only)
+
+Analysis jobs can pass while the CodeQL result fails. Find its check ID on the current PR head, then read the annotations.
+
+```sh
+gh api --paginate "repos/{owner}/{repo}/commits/<volledige-sha>/check-runs" --jq '.check_runs[] | select(.name == "CodeQL" and .conclusion == "failure") | .id'
+```
+
+```sh
+gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq '.[] | {path, start_line, title}'
+```
+
 ## Why these forms
 
-- `gh` fills in `{owner}` and `{repo}` itself from the remote. Put such an endpoint in quotes: on 21 November 2026, in a
-  cloud session, `gh api repos/{owner}/{repo}/issues/891/events --jq '…'` without quotes gave `HTTP 401` three times and
-  with quotes the answer.
-- A list without `--paginate` gives only the first page (30 items); a `merged` event or a bot comment can come
-  later.
+- Quote endpoints with `{owner}` and `{repo}` (inferred from the remote) to avoid cloud `HTTP 401`. Paginate beyond 30 results.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
   `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*pulls/*/reviews*`, and for `check-runs` only the write
   forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
   `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
-- A log of a job can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
-- On a red e2e test in `pnpm ui:check`, Playwright keeps a `trace.zip` and a screenshot per red test in
-  `.runner-output/test-results/` (`playwright.config.ts`, only in the runner); CI uploads that directory as `runner-output-<n>`.
-  An agent does not open the zip: the owner downloads the artifact on the page of the run and opens the trace with
-  `pnpm exec playwright show-trace <pad>/trace.zip`. That way one red run explains a flaky test.
-- `gh pr …` and `gh issue …` do not work in the cloud (GraphQL); `gh run view` does not work inside the sandbox (lesson #679). The
-  card therefore uses `gh api`, which runs outside the sandbox, locally and in the cloud (`sandbox.excludedCommands`).
-- A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
-  own read list (`rails/hooks/lib/rolhek.mjs`), in the cloud with the `gh api` read recipes of this card: endpoint in
-  quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` (`permissions.deny`
-  refuses it) and not `check-runs` (not on the reviewer's read list; the CI result comes from `actions/runs`).
-- Put `Invariance:` in the final Git trailer block after a blank line. The invariance check reads that block only,
-  so a mention in an earlier paragraph neither supplies a missing trailer nor duplicates a real one.
-- Bringing in `main`: a bare `git merge origin/main` makes the commit inside the sandbox, and in the cloud the signing then
-  fails ("failed to write commit object"; measured on 22 November 2026). With `--no-commit` the merge stays in the index
-  (with `MERGE_HEAD`) and `git commit -F <bestand>` makes the commit outside the sandbox; the message starts with `Merge ` or follows
-  conventional commits (for example `Merge origin/main into <branch>`), otherwise the commit-msg hook refuses. No `MERGE_HEAD`
-  (a fast-forward or already up to date): then there is nothing to commit. If a `MERGE_HEAD` already exists after a failed merge,
-  `git commit -F <bestand>` completes it the same way.
+- Search saved job logs for `##[error]` with Read.
+- For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
+  `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
+  and opens the trace with `pnpm exec playwright show-trace <pad>/trace.zip`.
+- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Cloud GraphQL blocks `gh pr …` and `gh issue …`.
+  The sandbox blocks `gh run view` (lesson #679).
+- Subagents only read GitHub via `SUBAGENT_GH` and GET. Reviewers follow `rails/hooks/lib/rolhek.mjs`: in the cloud
+  quote endpoints and use only `--paginate` and `--jq <filter>` (rolhek-lezen/AC-21). Use `actions/runs` for CI.
+  Reviewers cannot read `check-runs` or `pulls/<nr>/reviews`.
+- Put `Invariance:` after a blank line in the final Git trailer block. Only that block counts,
+  so earlier mentions neither supply nor duplicate a trailer.
+- In the cloud, `git merge origin/main` can fail to sign inside the sandbox ("failed to write commit object").
+  Use `git merge --no-commit origin/main`. If `MERGE_HEAD` exists, even after a signing failure, finish outside the
+  sandbox with `git commit -F <bestand>`. Start the message with `Merge ` or use conventional commits. A fast-forward
+  or up-to-date branch needs no commit.
 - Bringing in `main` when `main` changed the same lines of a file the branch also changed (a plan line or AC line that a
   parallel part ticked), so the merge conflicts: after one `git fetch origin main`, first `git checkout origin/main --
   <paden>` and `git commit -F <bestand>` with trailer `Invariance: none`, then, without fetching again, `git merge

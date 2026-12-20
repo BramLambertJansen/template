@@ -5,7 +5,9 @@
 // lint, typecheck, related unit tests and git. The fast gates stay in pre-push (gate:push, scoped) and CI (the whole gate:fast).
 import { conceptOf, escape } from './bilingual.mjs';
 import { claudeVersieMelding } from './claude-versie.mjs';
+import { signalsLine } from './meting.mjs';
 import { globMatch } from './padtabel.mjs';
+import { answerCheck } from './signal-answers.mjs';
 
 /**
  * @typedef {{ code: number, output: string }} RunResult
@@ -14,7 +16,10 @@ import { globMatch } from './padtabel.mjs';
  *   read: (rel: string) => string | null, onthoud?: (sleutel: string) => boolean,
  *   env?: Readonly<Record<string, string | undefined>>,
  *   netwerkvormen?: { anker: readonly string[], lokaal: readonly string[] | undefined } | undefined,
- *   testpaden?: readonly string[] | undefined, root?: string | undefined }} Deps
+ *   testpaden?: readonly string[] | undefined, root?: string | undefined,
+ *   reviewPackage?: () => { name: string, text: string } | null, record?: (line: Record<string, unknown>) => void }} Deps
+ * `reviewPackage`: the review package of the head in `.reviewpakket/` (name and text), `null` without one; without the
+ * function the reviewer stop skips the Signals check (spec signal-answers/AC-6). `record`: appends one metrics line (AC-7).
  * `testpaden`: the test paths from the anchor (spec rolhek-weigerroute); `undefined` if the anchor is unreadable: then the
  * tester stop blocks on every red tsc or eslint (closed). `root`: the worktree root, to make absolute tsc paths relative.
  * `netwerkvormen`: `sandbox.excludedCommands` from the anchor and from the settings in `CLAUDE_PROJECT_DIR` (`lokaal`,
@@ -415,8 +420,55 @@ function bewezen(message, deps) {
   return new Set(RAPPORT.flatMap((vorm) => [...message.matchAll(vorm.bewijs)]).filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
 }
 
+// Spec signal-answers/AC-5 and AC-6: the answer word named in the block message is the English word of the fifth
+// `reviewReport` pair (the reader accepts both); the notice is a systemMessage, never a block.
+const ANSWER_NONE = conceptOf('reviewReport').pairs[4]?.[1] ?? '';
+const NO_PACKAGE_NOTICE =
+  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs before the review).';
+
 /**
- * Reviewer: report with the heading "## Bevindingen"; if the diff touches a runner path, also runner evidence per asked
+ * The Signals check of a reviewer stop (signal-answers/AC-5 to AC-7): without `deps.reviewPackage` nothing happens; with
+ * it one metrics line is recorded and a non-zero line without an answer gives the block reason, no package the notice.
+ * @param {unknown} payload @param {string} message the report @param {Deps} deps
+ * @returns {{ reason: string | null, notice: string | null }}
+ */
+function signalsCheck(payload, message, deps) {
+  if (deps.reviewPackage === undefined) return { reason: null, notice: null };
+  const found = deps.reviewPackage();
+  const check = found === null ? null : answerCheck(found.text, message);
+  const n = check?.nonZero.length ?? 0;
+  const unanswered = check?.unanswered ?? [];
+  /** @type {0 | 1} */
+  const p = found === null ? 0 : 1;
+  const counts = { n, ans: n - unanswered.length, o: check?.circumventions.length ?? 0, p };
+  deps.record?.(signalsLine(payload, counts, new Date()));
+  if (found === null) return { reason: null, notice: NO_PACKAGE_NOTICE };
+  if (unanswered.length === 0) return { reason: null, notice: null };
+  return {
+    reason: `Reviewer: answer every non-zero line of ## Signals in .reviewpakket/${found.name} on its own line: \`<label>: ${ANSWER_NONE}\` or \`<label>: signal <file>:<line>\`. Unanswered: ${unanswered.join(', ')}.`,
+    notice: null,
+  };
+}
+
+/**
+ * The block reason of the runner evidence (spec ci-bewijs/AC-1 to AC-3), or null when the diff asks for none or the
+ * report has it.
+ * @param {string} message @param {Deps} deps
+ * @returns {string | null}
+ */
+function runnerReason(message, deps) {
+  const checks = runnerChecks(deps.changed());
+  if (checks.length === 0) return null;
+  const blok = codeblokken(message);
+  if (RAPPORT.some((vorm) => message.includes(vorm.voorbehoud)) && checks.every((check) => blok.includes(check))) return null;
+  const bewijs = bewezen(message, deps);
+  if (checks.every((check) => bewijs.has(check))) return null;
+  return `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${VOORBEHOUD}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`;
+}
+
+/**
+ * Reviewer: report with the heading "## Bevindingen"; then the answers to the non-zero lines of the Signals block of the
+ * review package (spec signal-answers/AC-5 to AC-7); if the diff touches a runner path, also runner evidence per asked
  * check or the reservation with the checks in a code block (spec ci-bewijs/AC-1 to AC-3).
  * @param {unknown} payload
  * @param {Deps} deps
@@ -426,15 +478,9 @@ function reviewerStop(payload, deps) {
   const message = get(payload, 'last_assistant_message');
   if (typeof message !== 'string' || !RAPPORT.some((vorm) => message.includes(vorm.kop)))
     return block(`Reviewer: end with the report under the heading "${REVIEW_HEADING}" (per finding file:line and the path from input to fault, or "No blocking findings").`);
-  const checks = runnerChecks(deps.changed());
-  if (checks.length === 0) return {};
-  const blok = codeblokken(message);
-  if (RAPPORT.some((vorm) => message.includes(vorm.voorbehoud)) && checks.every((check) => blok.includes(check))) return {};
-  const bewijs = bewezen(message, deps);
-  if (checks.every((check) => bewijs.has(check))) return {};
-  return block(
-    `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${VOORBEHOUD}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`,
-  );
+  const signals = signalsCheck(payload, message, deps);
+  if (signals.reason !== null) return antwoord(signals.reason, null);
+  return antwoord(runnerReason(message, deps), signals.notice);
 }
 
 /**

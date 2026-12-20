@@ -155,8 +155,9 @@ describe('signals/AC-1 the block and its ten lines', () => {
 
     const headings = text.split('\n').filter((line) => line.startsWith('## '));
     expect(headings).toStrictEqual(['## Spec', '## Signals', '## Log', '## Stat', '## Diff']);
+    // CHANGED (signal-answers/AC-1): the intro line names the two answers instead of "judges".
     expect(signalLines(repo)).toStrictEqual([
-      `Counts over ${short(base)}..${short(head)}, not findings; the reviewer judges each non-zero line. "refused then retried" covers the whole branch.`,
+      `Counts over ${short(base)}..${short(head)}, not findings; the reviewer answers each non-zero line with \`Omzeiling: geen\` or \`signal file:line\`. "refused then retried" covers the whole branch.`,
       '',
       '- lint suppressions added: 0',
       '- .kit baselines changed: 0',

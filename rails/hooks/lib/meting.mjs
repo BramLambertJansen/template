@@ -182,6 +182,18 @@ export function refusalRegel(payload, regelId, nu) {
 }
 
 /**
+ * A reviewer stop checked against the Signals block (spec signal-answers/AC-7): `{t,e:"Signals",s,b,a,n,ans,o,p}` with
+ * `n` the non-zero lines, `ans` those answered, `o` the labels with a circumvention answer and `p` 1 with a review package
+ * and 0 without; numbers only, never labels, places or report text.
+ * @param {unknown} payload
+ * @param {{ n: number, ans: number, o: number, p: 0 | 1 }} counts
+ * @param {Date} nu
+ */
+export function signalsLine(payload, { n, ans, o, p }, nu) {
+  return { ...basisVelden(record(payload), 'Signals', nu), n, ans, o, p };
+}
+
+/**
  * One metrics line `{t,e,s,b,a,m,tool,id,k,tc}` (`m` only with a valid permission_mode; `tc` only for a PostToolUse of
  * Agent or Task with a valid count), or null for an event that is not measured.
  * @param {unknown} payload

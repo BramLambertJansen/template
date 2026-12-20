@@ -346,6 +346,8 @@ export const WORDS = Object.freeze({
     ['Runnerbewijs:', 'Runner evidence:'],
     ['groen op', 'green on'],
     ['goedgekeurd onder voorbehoud van runnerchecks', 'approved subject to runner checks'],
+    // Last, as werkstraat.mjs takes the first four by position; the answer word of the Signals block (signal-answers/AC-3).
+    ['Omzeiling: geen', 'Circumvention: none'],
   ]),
   // An issue title, compared as a whole by check-toolchain; the default `word` form, as it is no heading line.
   toolchainIssueTitle: concept([['Toolchain: achterstand of volgende major', 'Toolchain: backlog or next major']]),

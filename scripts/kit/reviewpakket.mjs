@@ -12,9 +12,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { branchFrom, PACKAGE_DIR, packageSlug } from '../../rails/hooks/lib/signal-answers.mjs';
 import { signals, signalsText } from './signals.mjs';
 
-const MAP = '.reviewpakket';
 // Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
 const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/CODEOWNERS'];
 const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;
@@ -67,11 +67,13 @@ function commitVan(cwd, ref) {
 
 /** The short branch name, `detached` when there is none; `pnpm pr:merge` uses it too (agent-samenvoegen/AC-16). @param {string} cwd */
 export function branchVan(cwd) {
-  try {
-    return git(cwd, ['symbolic-ref', '--short', '-q', 'HEAD']).trim() || 'detached';
-  } catch {
-    return 'detached';
-  }
+  return branchFrom((_command, args) => {
+    try {
+      return { code: 0, output: git(cwd, args) };
+    } catch {
+      return { code: 1, output: '' };
+    }
+  });
 }
 
 /** @param {string} root */
@@ -172,28 +174,26 @@ function pakket(root, b, opties) {
 /** The names in the package folder of `root`; `[]` on any read error (agent-samenvoegen/AC-16). @param {string} root @returns {string[]} */
 export function pakketNamen(root) {
   try {
-    return readdirSync(path.join(root, MAP));
+    return readdirSync(path.join(root, PACKAGE_DIR));
   } catch {
     return [];
   }
 }
 
-/** The branch part of a package name; the head check of `pnpm pr:merge` uses it too (agent-samenvoegen/AC-15). @param {string} branch */
-export function pakketSlug(branch) {
-  return branch.replace(/[^A-Za-z0-9._-]/g, '-');
-}
+/** The branch part of a package name (`packageSlug` of rails/hooks/lib/signal-answers.mjs, agent-samenvoegen/AC-15). */
+export const pakketSlug = packageSlug;
 
 /** @param {string} root @param {{ head: string, sinds: string | null }} b */
 function bestandsnaam(root, b) {
   const branch = pakketSlug(branchVan(root));
   const fix = b.sinds === null ? '' : `-fix-${b.sinds.slice(0, 7)}`;
-  return `${MAP}/${branch}-${b.head.slice(0, 7)}${fix}.md`;
+  return `${PACKAGE_DIR}/${branch}-${b.head.slice(0, 7)}${fix}.md`;
 }
 
 /** @param {string} root */
 function werkmapVuil(root) {
   const status = git(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean);
-  return status.some((regel) => !regel.slice(3).startsWith(`${MAP}/`));
+  return status.some((regel) => !regel.slice(3).startsWith(`${PACKAGE_DIR}/`));
 }
 
 /** @param {readonly string[]} argv @param {string} cwd */
@@ -204,9 +204,9 @@ export function maakPakket(argv, cwd) {
   const tekst = pakket(root, b, opties);
   const vuil = werkmapVuil(root);
   const rel = bestandsnaam(root, b);
-  mkdirSync(path.join(root, MAP), { recursive: true });
+  mkdirSync(path.join(root, PACKAGE_DIR), { recursive: true });
   // Also without a line in the repo's .gitignore the directory stays out of git status.
-  writeFileSync(path.join(root, MAP, '.gitignore'), '*\n');
+  writeFileSync(path.join(root, PACKAGE_DIR, '.gitignore'), '*\n');
   writeFileSync(path.join(root, rel), tekst);
   return { rel, vuil };
 }

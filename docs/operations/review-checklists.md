@@ -6,7 +6,7 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 
 - Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
 - If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), then a full review of that part again, as also when the previous sha is no ancestor of HEAD (rebase, amend or force-push). Read the callers of a changed export.
-- Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner approves it in a PR comment or review; only then the main session runs `pnpm pr:merge`. The signals do not replace the review (R-WORK-17, R-ROLE-05).
+- Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner's approving review on the head; only then the main session runs `pnpm pr:merge`. The signals do not replace the review (R-WORK-17, R-ROLE-05).
 - Critical work (R-WORK-05) in an app: spec first in a decision PR; a status transition next to a critical path (path table: `besluit-pr`, `altijdVragen`) is a finding there, without a check (ADR 0089 point 8).
 
 ## Role gate and hooks

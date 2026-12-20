@@ -5,12 +5,12 @@
     "bytes": 4980746
   },
   "factory": {
-    "files": 2039,
-    "bytes": 14670788
+    "files": 2048,
+    "bytes": 14783957
   },
   "counts": {
     "adrs": 81,
-    "specs": 140,
+    "specs": 141,
     "skills": 9,
     "rules": 4,
     "agents": 5,

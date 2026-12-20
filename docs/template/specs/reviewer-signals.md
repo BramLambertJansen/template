@@ -62,8 +62,9 @@ not repeat that the signals do not replace the review; the checklist line says i
   answer is blocking until the owner approves it in the PR). Test: `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-3** — The checklist has exactly one signals line; it holds the literals
   `` `Omzeiling: geen` ``, `` `signal file:line` ``, ``spec `signals` `` (where non-zero is defined), `unreadable`,
-  `unknown`, `blocking`, `owner`, `PR comment or review` and `` `pnpm pr:merge` ``: a real circumvention stays blocking
-  until the owner approves it in a PR comment or review, and the main session runs `pnpm pr:merge` only after that.
+  `unknown`, `blocking`, `owner`, `approving review on the head` and `` `pnpm pr:merge` ``: a real circumvention stays
+  blocking until the owner's approving review on the head (spec signal-answers/AC-11), and the main session runs
+  `pnpm pr:merge` only after that.
   Test: `test/rails/reviewer-signals.test.ts`
 - **reviewer-signals/AC-4** — The signals line says the signals do not replace the review and names `R-WORK-17` or
   `R-ROLE-05`. Test: `test/rails/reviewer-signals.test.ts`
@@ -106,6 +107,8 @@ n/a — no database.
   yourself"; a changed test file always makes "tests changed" non-zero, so the reviewer still looks (owner, 20 December
   2026).
 - **OV-4 ✅ decided** — Owner approval: a circumvention stays a blocking finding until an owner PR comment or review
-  approves it; only then the main session runs `pnpm pr:merge` (owner, 20 December 2026).
+  approves it; only then the main session runs `pnpm pr:merge` (owner, 20 December 2026). Narrowed by spec
+  `signal-answers` (owner, 20 December 2026): only the owner's approving review on the head counts, as `pnpm pr:merge`
+  checks.
 - **OV-5 ✅ decided** — Byte budget of `reviewer.md`: keep the 3900-byte cap and drop the three enforced or duplicated
   phrases named above, rather than raise the cap to 4100 (owner, 20 December 2026).

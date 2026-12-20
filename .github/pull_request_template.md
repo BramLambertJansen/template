@@ -28,6 +28,10 @@ why was it needed, and what does it bring (the gain for the user, the owner or t
 - Changed existing tests, with the reason:
 - R-ids that were withdrawn or whose text changed (`docs/normen-vervallen.md`), or "none":
 
+## Signals
+
+<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>` (the Dutch form is read too). A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both. -->
+
 ## Major checklist
 
 <!-- Only for a major of Node, pnpm or TypeScript (R-PROV-04, ADR 0111); otherwise leave it out. No ADR needed. -->
