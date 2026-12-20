@@ -25,10 +25,15 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
   type App = typeof setup.app;
 
   // Like Browser.send, but any method (PATCH, DELETE) and the browser's cookies and IP: `call(b, 'PATCH /api/me')`.
+  // Pass a custom app to exercise its registered handlers with the same CSRF headers and cookie handling.
   async function callWith(
     browser: Browser,
     route: string,
-    { body, headers: extraHeaders = {} }: { body?: unknown; headers?: Record<string, string> } = {},
+    {
+      app = setup.app,
+      body,
+      headers: extraHeaders = {},
+    }: { app?: App; body?: unknown; headers?: Record<string, string> } = {},
   ): Promise<Response> {
     const [method = 'GET', path = '/'] = route.split(' ');
     const headers = new Headers({
@@ -42,7 +47,7 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
       headers.set('cookie', [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; '));
     }
     const init = { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) };
-    const response = await setup.app.fetch(new Request(`${APP_ORIGIN}${path}`, init));
+    const response = await app.fetch(new Request(`${APP_ORIGIN}${path}`, init));
     for (const line of response.headers.getSetCookie()) {
       const [pair = ''] = line.split(';');
       const index = pair.indexOf('=');
