@@ -275,11 +275,23 @@ describe('floor-gate/AC-3: floorGate', () => {
   });
 
   test('floor-gate/AC-3: a declared drop leaves a violation of the tree as the only error', () => {
-    const body = line(`secrets ${TS_FILE} "b" -- renamed`);
+    const body = [line(`secrets ${TS_FILE} "b" -- renamed`), line('authorization db/tests/x.sql -- replaced')].join(
+      '\n',
+    );
     const missing = (file: string) => (file === 'db/tests/security.sql' ? null : readAll(file));
     const { errors } = floorGate({ base, head, read: missing, body, strict: true });
     expect(joined(errors)).toContain('file missing');
     expect(joined(errors)).not.toContain('dropped from the floor list');
+  });
+
+  test('floor-gate/AC-2: a line with a title never declares a whole-entry drop', () => {
+    const whole = listWith({ secrets: [tsEntry(['a'])] });
+    const without = listWith({});
+    const run = (body: string) => floorGate({ base: whole, head: without, read: readAll, body, strict: true });
+    expect(joined(run(line(`secrets ${TS_FILE} "a" -- why`)).errors)).toContain(
+      `secrets: ${TS_FILE}: dropped from the floor list`,
+    );
+    expect(run(line(`secrets ${TS_FILE} -- why`)).errors).toEqual([]);
   });
 });
 
