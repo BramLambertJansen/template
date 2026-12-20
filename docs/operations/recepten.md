@@ -23,9 +23,8 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
 | Wait for CI | `pnpm pr:verify <nr> --watch` | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
-| Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
-| Inspect cancelled jobs and their steps | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "cancelled") \| {id, name, steps: [.steps[]? \| {name, conclusion}]}'` | same |
-| Retry a required job cancelled by a runner problem on the current PR head (main session only) | `gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"` | same |
+| Failed or cancelled jobs and steps | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure" or .conclusion == "cancelled") \| {id, name, conclusion, steps: [.steps[]? \| {name, conclusion}]}'` | same |
+| Retry a cancelled job (main session only) | `gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
 | Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
@@ -52,33 +51,29 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 
 ## Why these forms
 
-- `gh` fills in `{owner}` and `{repo}` itself from the remote. Put such an endpoint in quotes: on 21 November 2026, in a
-  cloud session, `gh api repos/{owner}/{repo}/issues/891/events --jq '…'` without quotes gave `HTTP 401` three times and
-  with quotes the answer.
-- A list without `--paginate` gives only the first page (30 items); a `merged` event or a bot comment can come
-  later.
+- Quote endpoints containing `{owner}` and `{repo}`. `gh` fills them from the remote. Unquoted requests returned
+  `HTTP 401` in the cloud on 21 November 2026.
+- Without `--paginate`, later events or comments can fall outside the first 30 results.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
   `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*pulls/*/reviews*`, and for `check-runs` only the write
   forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
   `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
-- For a cancelled required job, find the run by the current PR head SHA and check the steps and log for a runner
-  problem such as a stalled checkout. Skip intentional cancellations and superseded runs. Retry the affected job
-  by its job ID, then watch CI again with `pnpm pr:verify <nr> --watch`. GitHub also reruns dependent jobs.
-- A log of a job can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
-- On a red e2e test in `pnpm ui:check`, Playwright keeps a `trace.zip` and a screenshot per red test in
-  `.runner-output/test-results/` (`playwright.config.ts`, only in the runner); CI uploads that directory as `runner-output-<n>`.
-  An agent does not open the zip: the owner downloads the artifact on the page of the run and opens the trace with
-  `pnpm exec playwright show-trace <pad>/trace.zip`. That way one red run explains a flaky test.
-- `gh pr …` and `gh issue …` do not work in the cloud (GraphQL); `gh run view` does not work inside the sandbox (lesson #679). The
-  card therefore uses `gh api`, which runs outside the sandbox, locally and in the cloud (`sandbox.excludedCommands`).
-- A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
+- For a cancelled required job on the current PR head, check steps and logs for a runner fault. Skip intentional
+  cancellations and superseded runs. Retry by job ID (includes dependent jobs), then `pnpm pr:verify <nr> --watch`.
+- Search saved job logs for `##[error]` with Read.
+- For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
+  `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
+  and opens the trace with `pnpm exec playwright show-trace <pad>/trace.zip`.
+- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Cloud GraphQL blocks `gh pr …` and `gh issue …`.
+  The sandbox blocks `gh run view` (lesson #679).
+- Subagents never write to GitHub. They read via `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
   own read list (`rails/hooks/lib/rolhek.mjs`), in the cloud with the `gh api` read recipes of this card: endpoint in
   quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` (`permissions.deny`
   refuses it) and not `check-runs` (not on the reviewer's read list; the CI result comes from `actions/runs`).
-- Put `Invariance:` in the final Git trailer block after a blank line. The invariance check reads that block only,
-  so a mention in an earlier paragraph neither supplies a missing trailer nor duplicates a real one.
+- Put `Invariance:` after a blank line in the final Git trailer block. Only that block counts,
+  so earlier mentions neither supply nor duplicate a trailer.
 - Bringing in `main`: a bare `git merge origin/main` makes the commit inside the sandbox, and in the cloud the signing then
   fails ("failed to write commit object"; measured on 22 November 2026). With `--no-commit` the merge stays in the index
   (with `MERGE_HEAD`) and `git commit -F <bestand>` makes the commit outside the sandbox; the message starts with `Merge ` or follows
