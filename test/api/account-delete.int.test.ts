@@ -562,25 +562,13 @@ function appWith(erasers: PrivacyConfig['erasers']) {
   });
 }
 
-// DELETE against a separate app, with the cookies of an existing browser (like callWith in account-harness.ts).
-function deleteVia(app: ReturnType<typeof appWith>, browser: Browser, id: string): Promise<Response> {
-  const headers = new Headers({
-    'content-type': 'application/json',
-    'sec-fetch-site': 'same-origin',
-    origin: APP_ORIGIN,
-  });
-  headers.set(required('CLIENT_IP_HEADER'), browser.ip);
-  headers.set('cookie', [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; '));
-  return Promise.resolve(app.fetch(new Request(`${APP_ORIGIN}/api/accounts/${id}`, { method: 'DELETE', headers })));
-}
-
 describe('privacy/AC-16: registered erasers', () => {
   test('privacy/AC-16: an eraser cleans up a row without a foreign key after the account is gone (same transaction)', async () => {
     const admin = await mfaAdmin();
     const target = await seededTarget('Eraser');
     expect((await rowsOf(target.userId)).fixture).toBe(1);
 
-    const response = await deleteVia(appWith([fixtureEraser]), admin.browser, target.userId);
+    const response = await t.callWith(admin.browser, DELETE(target.userId), { app: appWith([fixtureEraser]) });
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
     expect(await rowsOf(target.userId)).toMatchObject({ user: 0, fixture: 0, files: 0 });
@@ -594,7 +582,9 @@ describe('privacy/AC-16: registered erasers', () => {
     const target = await seededTarget('Broken');
     const before = await rowsOf(target.userId);
 
-    const response = await deleteVia(appWith([fixtureEraser, kapotteEraser]), admin.browser, target.userId);
+    const response = await t.callWith(admin.browser, DELETE(target.userId), {
+      app: appWith([fixtureEraser, kapotteEraser]),
+    });
     const text = await response.text();
 
     expect(response.status).toBe(500);
