@@ -1,18 +1,15 @@
 # Recipes for git, gh and CI
 
-The commands that work, per runtime: local (Claude Code on your own machine) and in the cloud (claude.ai/code,
-`CLAUDE_CODE_REMOTE=true`). `node scripts/kit/feiten.mjs recepten` shows the column of your own runtime; `--alle` shows both.
-Spec: [agent-recepten](../template/specs/agent-recepten.md). `pnpm ratchet` checks every command here against the role gate and
-`permissions.deny` (`docs:recept-rolhek`).
+Local means Claude Code on your machine, cloud means claude.ai/code (`CLAUDE_CODE_REMOTE=true`).
+`node scripts/kit/feiten.mjs recepten` shows your runtime. Add `--alle` for both. In Cloud, "same" (formerly
+`idem`) repeats Local. Replace placeholders in angle brackets.
 
-Every command is one Bash call: no pipe, `&&` or redirect after it, except the start form of the row "New branch": the
-role gate demands it with `&&` in one call. Placeholders are between `<` and `>`. "same" (formerly `idem`)
-means: equal to Local.
-
-The code blocks in `docs/**` and `.claude/skills/**` also go through the role gate: `test/rails/docs-codeblok-rolhek.test.ts`
-(spec cloud-netwerkvorm/AC-17). A block for the owner's terminal sits directly below the line
-`<!-- terminal: eigenaar -->`; that line is only for such a block, not for an agent command. In a skill it does not help:
-`docs:recept-rolhek` checks the code blocks of every `SKILL.md` without exception.
+Run each command alone. No trailing pipe, redirect or `&&`, except the required `&&` in "New branch".
+`pnpm ratchet` checks the card and every `SKILL.md` code block against the role gate and `permissions.deny`
+(`docs:recept-rolhek`, [agent-recepten](../template/specs/agent-recepten.md)).
+`test/rails/docs-codeblok-rolhek.test.ts` checks blocks in `docs/**` and `.claude/skills/**` (cloud-netwerkvorm/AC-17).
+Place `<!-- terminal: eigenaar -->` immediately above owner-only terminal blocks in docs. This exception never
+applies to agent commands or skills.
 
 | Task | Local | Cloud |
 |---|---|---|
@@ -101,16 +98,18 @@ gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq 
   Use `git merge --no-commit origin/main`. If `MERGE_HEAD` exists, even after a signing failure, finish outside the
   sandbox with `git commit -F <bestand>`. Start the message with `Merge ` or use conventional commits. A fast-forward
   or up-to-date branch needs no commit.
-- Bringing in `main` when `main` changed the same lines of a file the branch also changed (a plan line or AC line that a
-  parallel part ticked), so the merge conflicts: after one `git fetch origin main`, first `git checkout origin/main --
-  <paden>` and `git commit -F <bestand>` with trailer `Invariance: none`, then, without fetching again, `git merge
-  --no-commit origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`, then put the own
-  lines back with Edit and `git commit -F <bestand>`, again `Invariance: none`. A merge commit may not change files
-  beyond its parents (`pnpm check:invariance`: `merge commit changes files beyond its parents`): its tree must be the
-  tree `git merge-tree --write-tree` computes for its parents, so resolving a conflict by hand is such a change, taking
-  one side whole included, while a clean merge of nearby lines from both sides is not (english-conversion-tools AC-31,
-  spec english-conversion-strings, Check rule 5; `scripts/kit/invariance.mjs`). A conflict also stops
-  `bijhalen.mjs main`, so the same first step comes before it.
+- Cloud signing (#1250, main session): automatic commits can fail inside the sandbox. From a clean worktree, use
+  `git cherry-pick --no-commit <sha>` or `git revert --no-commit <sha>` for one ordinary commit. Stop on conflicts.
+  If signing already failed, do not replay staged changes. Check `git status` and `git diff --cached`. Commit only the
+  intended changes with `git commit -F <bestand>` as a standalone command. In another clone, change directory first
+  in a separate call. Avoid `git -C` for signing.
+- If both branches changed the same lines, fetch once with `git fetch origin main`. Take the conflicting files with
+  `git checkout origin/main -- <paden>` and `git commit -F <bestand>` (trailer `Invariance: none`). Without fetching
+  again, run `git merge --no-commit origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`.
+  Restore your edits with Edit and `git commit -F <bestand>` (again `Invariance: none`).
+  Both merge routes require a clean merge. The tree must match `git merge-tree --write-tree` for the parents.
+  Manual resolution, even taking one side, triggers `merge commit changes files beyond its parents`
+  (english-conversion-tools AC-31, english-conversion-strings rule 5, `scripts/kit/invariance.mjs`).
   After restoring the lines, run `pnpm check:invariance origin/main..HEAD`. For files taken whole in the commit
   immediately before the merge, inspect each `review merge recovery` note against the old commit and hunk it names
   (lesson #1406). Restore missing edits and rerun. The check compares added and removed text lines per file, including
