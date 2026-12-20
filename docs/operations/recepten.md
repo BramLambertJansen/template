@@ -23,8 +23,7 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
 | Wait for CI | `pnpm pr:verify <nr> --watch` | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
-| Failed or cancelled jobs and steps | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure" or .conclusion == "cancelled") \| {id, name, conclusion, steps: [.steps[]? \| {name, conclusion}]}'` | same |
-| Retry a cancelled job (main session only) | `gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"` | same |
+| Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
 | Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
@@ -49,19 +48,34 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
+## Retry a cancelled required job
+
+Find the run for the current PR head SHA. Check cancelled steps and logs.
+
+```sh
+gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | {id, name, steps: [.steps[]? | {name, conclusion}]}'
+```
+
+Main session only, for runner faults. Skip deliberate cancellations and superseded runs.
+GitHub also reruns dependent jobs.
+
+```sh
+gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"
+```
+
+Then run `pnpm pr:verify <nr> --watch`.
+
 ## Why these forms
 
-- Quote endpoints containing `{owner}` and `{repo}`. `gh` fills them from the remote. Unquoted requests returned
+- Quote endpoints with `{owner}` and `{repo}`. `gh` infers both from the remote. Unquoted requests gave
   `HTTP 401` in the cloud on 21 November 2026.
-- Without `--paginate`, later events or comments can fall outside the first 30 results.
+- Use `--paginate` beyond 30 results.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
   `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*pulls/*/reviews*`, and for `check-runs` only the write
   forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
   `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
-- For a cancelled required job on the current PR head, check steps and logs for a runner fault. Skip intentional
-  cancellations and superseded runs. Retry by job ID (includes dependent jobs), then `pnpm pr:verify <nr> --watch`.
 - Search saved job logs for `##[error]` with Read.
 - For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
   `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
