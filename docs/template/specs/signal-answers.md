@@ -218,7 +218,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   repository with a package of its head in `.reviewpakket/` and `METING_DIR` set to a temporary folder (as
   `test/hooks/werkstraat-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
   the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every
-  line is not blocked on signals. Test: `test/hooks/werkstraat-signal-answers-script.test.ts` (new)
+  line is not blocked on signals. Test: `test/hooks/werkstraat-signal-answers-script.test.ts`
 
 ## Edge cases
 
