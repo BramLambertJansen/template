@@ -90,7 +90,7 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 | A row name inside a `test.each` table, not a call title | not a title: list the `test.each` title instead | n/a |
 | An integration file (`*.int.test.ts`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
 | A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here | n/a |
-| `floor-list.test.ts` itself is deleted | not caught by this ticket; the CI list check of ticket 24 catches it | n/a |
+| `floor-list.test.ts` itself is deleted | not caught by this ticket; `pnpm check:floor` (spec floor-gate) catches it as a drop | n/a |
 | A tagged-template `test.each` (`` test.each`…`('<title>' ``) | not read: the title counts as missing (red, never silently green); list another title | n/a |
 | `test.skipIf(true)('<title>'` with a literal condition | present, like any conditional skip (OV-3) | n/a |
 | `ctx.skip()` or a bare `skip(` at run time inside a listed test | not caught (no static form); the skip reporter makes a skipped test red in CI (`test/setup/skip-reporter.ts`) | n/a |
@@ -105,8 +105,7 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs` (and,
 when they read titles, `scripts/kit/floor-tests.mjs`). A rename of test titles, for example by the English-conversion
 tooling (specs `english-conversion-strings`, `english-conversion-tools`), turns this test red: such a PR updates
-`.kit/floor.json` too, and the owner lands it. The new files raise `factory.files` in `pnpm check:budget`; that check only reports today, and the D1 exemption for floor
-additions is ticket 24.
+`.kit/floor.json` too, and the owner lands it. The new files do not raise `factory.files` in `pnpm check:budget`: spec floor-gate exempts the floor files and every file the list names.
 
 ## Out of scope
 
