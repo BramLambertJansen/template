@@ -24,6 +24,8 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | Wait for CI | `pnpm pr:verify <nr> --watch` | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
+| Inspect cancelled jobs and their steps | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "cancelled") \| {id, name, steps: [.steps[]? \| {name, conclusion}]}'` | same |
+| Retry a required job cancelled by a runner problem on the current PR head (main session only) | `gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
 | Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
@@ -61,6 +63,9 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
   `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
+- For a cancelled required job, find the run by the current PR head SHA and check the steps and log for a runner
+  problem such as a stalled checkout. Skip intentional cancellations and superseded runs. Retry the affected job
+  by its job ID, then watch CI again with `pnpm pr:verify <nr> --watch`. GitHub also reruns dependent jobs.
 - A log of a job can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
 - On a red e2e test in `pnpm ui:check`, Playwright keeps a `trace.zip` and a screenshot per red test in
   `.runner-output/test-results/` (`playwright.config.ts`, only in the runner); CI uploads that directory as `runner-output-<n>`.
