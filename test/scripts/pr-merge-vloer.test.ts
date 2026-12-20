@@ -476,3 +476,22 @@ describe('agent-samenvoegen/AC-14: hardeRedenen with a malformed previous_filena
     expect(hard([{ filename: 'src/web/x.ts', previous_filename: vorige, status: 'renamed' }])).toEqual([ONLEESBAAR]);
   });
 });
+
+// floor-gate/AC-5: the landing script compares no list of its own; a PR that drops an entry touches .kit/floor.json and a
+// PR that touches the gate itself touches a floor file, so each gets the floor refusal.
+describe('floor-gate/AC-5: hardeRedenen, the floor gate', () => {
+  test('floor-gate/AC-5: a PR that drops an entry (touches .kit/floor.json) gets the floor refusal', () => {
+    expect(hard([wijzig('.kit/floor.json')])).toEqual([vloerReden('.kit/floor.json')]);
+  });
+
+  test('floor-gate/AC-5: a PR that touches scripts/kit/floor-gate.mjs gets the floor refusal', () => {
+    expect(hard([wijzig('scripts/kit/floor-gate.mjs')])).toEqual([vloerReden('scripts/kit/floor-gate.mjs')]);
+  });
+
+  test('floor-gate/AC-5: a drop together with the gate script gets one refusal naming both files', () => {
+    const reden = hard([wijzig('scripts/kit/floor-gate.mjs'), wijzig('.kit/floor.json')]);
+    expect(reden).toHaveLength(1);
+    expect(reden[0]).toContain('scripts/kit/floor-gate.mjs');
+    expect(reden[0]).toContain('.kit/floor.json');
+  });
+});
