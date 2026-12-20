@@ -111,20 +111,20 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   circumvention lines (`signal b.ts:2` first, `signal a.ts:1` second). It gives `nonZero` in package order, `unanswered`
   the fenced one, and two circumventions in package order with the first place of each. `tests changed` answered on a
   line that only names `tests deleted` does not count; an answering text equal to the intro line of AC-1 answers no
-  label. Test: `test/hooks/signal-answers.test.ts` (new)
+  label. Test: `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-3** — The `reviewReport` concept of `rails/hooks/lib/bilingual.mjs` gains the pair
   `['Omzeiling: geen', 'Circumvention: none']` as its last (fifth) pair, because `rails/hooks/lib/werkstraat.mjs` takes
   the first four by position; readers take the new pair by that position. With its words in the reviewer report row of `docs/glossary.md` (`:121`)
   and its entry in `.kit/parser-keywords.json` for `rails/hooks/lib/bilingual.mjs`. Every other file under
   `scripts/kit/` and `rails/hooks/` reads both forms through `conceptOf('reviewReport')` and holds neither literal, so no
   other parser-keyword entry is needed; `pnpm ratchet` (channels `bilingual-table`, `parser-keywords`) stays green. Test:
-  `test/hooks/signal-answers.test.ts` (new)
+  `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-4** — `signal-answers.mjs` exports `packageSlug(branch)` (every character outside `[A-Za-z0-9._-]`
   becomes `-`), `headPackages(names, branch, head)` and `pickPackage(entries)` (`entries` as `{ name, mtimeMs }`; it returns
   the newest entry, ties by byte order of the name, last; `null` for none), per the definitions. `reviewpakket.mjs` exports
   `pakketSlug` as `packageSlug`; `reviewRedenen` in `pr-merge.mjs` uses `headPackages`. Fixture for the tie: the
   entries `B-x.md`, `b-x.md`, `a-x.md` in exactly that order with equal times give `b-x.md` (first seen gives `B-x.md`,
-  last seen `a-x.md`, the last by `localeCompare` `B-x.md`; only byte order gives `b-x.md`). Test: `test/hooks/signal-answers.test.ts` (new)
+  last seen `a-x.md`, the last by `localeCompare` `B-x.md`; only byte order gives `b-x.md`). Test: `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-5** — `reviewerStop`, after the heading check and before the runner evidence of spec `ci-bewijs`,
   reads the package of the head through a new optional `deps.reviewPackage()` returning `{ name, text }` or `null` (the
   real deps in `rails/hooks/werkstraat.mjs` implement it with `headPackages` and `pickPackage` on the worktree root, the
@@ -132,21 +132,21 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   blocks with exactly
   ``Reviewer: answer every non-zero line of ## Signals in .reviewpakket/<name> on its own line: `<label>: Circumvention: none` or `<label>: signal <file>:<line>`. Unanswered: <labels joined with ", ">.``
   (the answer word from the concept). All answered, or no non-zero line: the gate goes on to the runner evidence as
-  before. Test: `test/hooks/werkstraat-signal-answers.test.ts` (new)
+  before. Test: `test/hooks/werkstraat-signal-answers.test.ts`
 - **signal-answers/AC-6** — After the heading check (a report without the heading is blocked as before, without notice),
   without a package of the head (`deps.reviewPackage()` gives `null`) the gate does not block on signals and adds the
   notice (a `systemMessage`, not a block)
   `Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs before the review).`
   next to the outcome of the runner evidence (a runner-evidence block keeps its reason and gets the notice too). `deps`
   without `reviewPackage` (callers from before this spec) skip the signals check without notice and without a metrics
-  line, so their tests and recorded `calls` do not change. Test: `test/hooks/werkstraat-signal-answers.test.ts` (new)
+  line, so their tests and recorded `calls` do not change. Test: `test/hooks/werkstraat-signal-answers.test.ts`
 - **signal-answers/AC-7** — Every reviewer stop that passes the heading check, when `deps.reviewPackage` exists, calls
   the new optional `deps.record(line)` once with `signalsLine(payload, counts, now)` from `rails/hooks/lib/meting.mjs`:
   `{ ...basisVelden, e: 'Signals', n, ans, o, p }` with `n` the non-zero lines, `ans` those answered (not `a`, which is
   the agent type of every metrics line), `o` the labels with a circumvention answer and `p` 1 with a package, 0 without (then `n`, `ans`, `o` are 0); only these numbers, never labels,
   places or report text. Blocked stops are recorded too, so a retry counts again (owner, 20 December 2026). The real
   `record` appends the JSON line to the session file (`bestand(payload, env)`) and swallows every error, as
-  `recordRefusals`. Test: `test/hooks/werkstraat-signal-answers.test.ts` (new)
+  `recordRefusals`. Test: `test/hooks/werkstraat-signal-answers.test.ts`
 - **signal-answers/AC-8** — `signalCounts(metingDir, branch)` in `scripts/kit/retro.mjs` (or a module it imports) sums
   over the valid `Signals` lines of the branch (`b` equal to the branch; `n`, `ans`, `o`, `p` non-negative integers, `p` 0
   or 1, `ans` and `o` at most `n`; anything else makes a line invalid): `stops` (lines with `p` 1), `n`, `a` (the sum of
@@ -168,7 +168,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   With no data the line is
   `Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package`.
   A fixture with an invalid line, a line of another branch, a blocked and an answered stop and one stop with `p` 0 gives
-  the expected sums. Test: `test/scripts/retro-signals.test.ts` (new)
+  the expected sums. Test: `test/scripts/retro-signals.test.ts`
 - **signal-answers/AC-9** — `signalReasons(packageText, body, reviews, { head, approver })` in `scripts/kit/pr-merge.mjs`
   is pure: `body` is the PR description (`null` counts as `''`); the answering text is its `## Signals` section, from
   that heading line to the next `## ` heading (none without the heading); `reviews` the PR reviews as GitHub returns
@@ -183,7 +183,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   later one in the array); none gives reason (b) (owner, 20 December 2026). Fixtures: an approval on an older commit, by
   another login, an approval followed by a `COMMENTED` review (no reason), an approval followed by `CHANGES_REQUESTED`
   (reason), a `DISMISSED` approval (reason), and a pair whose array order and `submitted_at` order disagree. Test:
-  `test/scripts/pr-merge-signals.test.ts` (new)
+  `test/scripts/pr-merge-signals.test.ts`
 - **signal-answers/AC-10** — `main()` of `pr-merge.mjs` adds, after the reasons of `landRedenen`, those of
   `signalReasonsFrom(api, { repo, nummer, head, packageText })`: it reads the PR (`body`), its reviews (all pages, as the
   file list of agent-samenvoegen/AC-3) and `approver` = `eersteGoedkeurder` of `.claude/gates.json` on the tip of main,
@@ -193,13 +193,13 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   package of the head in the worktree (`headPackages` on `pakketNamen`, `branchVan` and the local head, then
   `pickPackage`), or `null` without a head package; a head package that cannot be read gives the unreadable reason
   above. The temporary exception (`TIJDELIJK_TOT`) never lifts these reasons. Any reason: no write
-  action. Test: `test/scripts/pr-merge-signals.test.ts` (new)
+  action. Test: `test/scripts/pr-merge-signals.test.ts`
 - **signal-answers/AC-11** — `.github/pull_request_template.md` has a `## Signals` heading after `## Evidence` with a
   comment saying: copy the reviewer's answer per non-zero line of the package, one line each
   (`<label>: Circumvention: none` or `<label>: signal <file>:<line>`; the Dutch form is read too); a circumvention needs
   the owner's approving review on the head first. `docs/operations/agent-doorloop.md`, in the paragraph on the review
   package, says the SubagentStop gate checks the answers and that the main session copies them under `## Signals` in the
-  PR description, which `pnpm pr:merge` checks. Test: `test/rails/signal-answers-docs.test.ts` (new)
+  PR description, which `pnpm pr:merge` checks. Test: `test/rails/signal-answers-docs.test.ts`
 
 ## Edge cases
 
