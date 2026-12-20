@@ -111,8 +111,12 @@ describe('routes van de app', () => {
   test('files/AC-7: zonder bestanden toont /bestanden de lege staat "Je hebt nog geen bestanden." en de knop "Bestand uploaden"', async () => {
     show('/bestanden', user);
 
-    expect(await screen.findByText('Je hebt nog geen bestanden.')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Bestand uploaden' })).toBeDefined();
+    const emptyText = await screen.findByText('Je hebt nog geen bestanden.');
+    const emptyState = emptyText.parentElement;
+    if (emptyState === null) throw new Error('geen lege staat');
+    // One upload button in the page header and one in the empty state.
+    expect(screen.getAllByRole('button', { name: 'Bestand uploaden' })).toHaveLength(2);
+    expect(within(emptyState).getAllByRole('button', { name: 'Bestand uploaden' })).toHaveLength(1);
   });
 
   test('files/AC-18: anoniem op /bestanden: naar /login met redirect, zonder menu', async () => {

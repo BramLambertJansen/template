@@ -31,7 +31,13 @@ async function openFiles(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Bestanden' })).toBeVisible();
 }
 
-const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true });
+// The page header comes before the list, so its upload button is the first; the empty state has a second one.
+const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true }).first();
+const emptyStateUploadButton = (page: Page) =>
+  page
+    .getByText('Je hebt nog geen bestanden.')
+    .locator('..')
+    .getByRole('button', { name: 'Bestand uploaden', exact: true });
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Bestand uploaden' });
 
 // Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the toast and the dialog to close.
@@ -145,6 +151,20 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
 
   await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'toetsenbord.pdf' })).toBeVisible();
+  await expect(uploadButton(page)).toBeFocused();
+});
+
+test('files/lege-staat: de uploadknop in de lege staat opent de uploaddialoog; na het uploaden staat de focus op de uploadknop in de paginakop', async ({
+  page,
+}) => {
+  await openFiles(page);
+  await emptyStateUploadButton(page).click();
+  await dialog(page).getByLabel('Bestand').setInputFiles(pdf('leeg.pdf', 2048));
+  await dialog(page).getByRole('button', { name: 'Uploaden', exact: true }).click();
+
+  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'leeg.pdf' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bestand uploaden', exact: true })).toHaveCount(1);
   await expect(uploadButton(page)).toBeFocused();
 });
 
