@@ -452,8 +452,9 @@ describe('signals/AC-8 config files changed', () => {
     });
     commit(repo, 'chore: config', {
       '.github/workflows/ci.yml': 'name: ci\n',
-      'eslint.config.js': 'export default [];\n',
-      'packages/x/vitest.config.ts': 'export default {};\n',
+      'eslint.config.js': "import base from './base.js';\nexport default [base, { rules: { semi: 'error' } }];\n",
+      'packages/x/vitest.config.ts':
+        "import { defineConfig } from 'vitest/config';\nexport default defineConfig({});\n",
       'vitest.workspace.ts': null,
       'tsconfig.base.json': '{}\n',
       'apps/y/tsconfig.json': '{}\n',

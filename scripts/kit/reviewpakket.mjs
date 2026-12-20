@@ -1,8 +1,9 @@
 // Review packet (spec agents-leveren, point 1d): `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>]`.
 // Writes one Markdown file with the headings `# Reviewpakket <branch> @ <sha7>`, `Basis:` (or first `Fixdiff sinds:`),
-// `## Spec`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
+// `## Spec`, `## Signals`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
 // the only line on stdout. The base is `git merge-base <--basis|origin/main> HEAD`; with `--sinds`, Log, Stat and Diff run
-// from that commit (re-review). Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
+// from that commit (re-review); `## Signals` (scripts/kit/signals.mjs) holds counts of possible circumvention over the same range.
+// Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
 // Refs are validated before use (no leading `-`, no shell characters, `git rev-parse --verify`); git always runs via
 // execFileSync without a shell. Tested in test/scripts/reviewpakket.test.ts.
 import { execFileSync } from 'node:child_process';
@@ -11,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { signals, signalsText } from './signals.mjs';
 
 const MAP = '.reviewpakket';
 // Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
@@ -147,6 +149,10 @@ function pakket(root, b, opties) {
     '## Spec',
     '',
     ...specRegels(gewijzigd, opties['spec']),
+    '',
+    '## Signals',
+    '',
+    ...signalsText(signals(root, { from: b.van, head: b.head, branch: branchVan(root) }, process.env)),
     '',
     '## Log',
     '',
