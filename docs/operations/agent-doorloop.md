@@ -335,8 +335,9 @@ the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-revi
 uncommitted change is not in it and gives a warning (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).
 The `## Signals` heading after `## Spec` has fixed lines that are counts, not findings: suppressions, `.kit` baselines,
 skip/only/todo and removed `expect` calls, deleted and changed tests, changed config files, tests after code and a
-readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer judges
-every non-zero line. "refused then retried" comes from `frictie.mjs` and covers the whole branch, also in a fix package.
+readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers
+every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
+`frictie.mjs` and covers the whole branch, also in a fix package.
 A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a
 fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
 `docs/operations/review-checklists.md`, "Way of working": there a full review of the touched part follows (R-WORK-11).

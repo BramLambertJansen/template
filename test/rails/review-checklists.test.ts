@@ -47,7 +47,8 @@ describe('review-checklists', () => {
     expect(sectie?.body ?? '').toMatch(/^- \S/m);
   });
 
-  test.each(['#395', '#396', '#399', '#401', '#402', '#409', '#410', '#411', '#412'])(
+  // CHANGED (reviewer-signals/AC-5): #410 lived only in the removed Tests bullet with the manual evasion list (D29).
+  test.each(['#395', '#396', '#399', '#401', '#402', '#409', '#411', '#412'])(
     'review-checklists AC-2: lesson %s occurs',
     (nummer) => {
       expect(existsSync(DOC), `${DOC} is missing`).toBe(true);
