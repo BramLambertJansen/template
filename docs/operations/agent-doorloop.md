@@ -339,7 +339,8 @@ readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, s
 every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
 `frictie.mjs` and covers the whole branch, also in a fix package. The SubagentStop gate checks the answers: a report
 that leaves a non-zero line of the package of the head unanswered is blocked, and each reviewer stop is recorded as
-counts (`Signals` line, shown in `## Retro`); without a package of the head it only gives a notice.
+counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without a package of the head it only gives a
+notice.
 The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
 line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
 A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a

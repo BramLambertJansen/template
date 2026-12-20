@@ -220,6 +220,12 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `test/hooks/werkstraat-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
   the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every
   line is not blocked on signals. Test: `test/hooks/werkstraat-signal-answers-script.test.ts`
+- **signal-answers/AC-14** — `parse` in `scripts/kit/meting.mjs` skips a `Signals` line as it skips a `Refusal` line
+  (refusal-rule-id/AC-7), and the help text says so. A `Signals` line changes no number of `pnpm meting` (prompts,
+  refusals, turns, owner messages, pushes, lead time and CI window, per branch, per key, per mode, per role, subagents):
+  the overview of a metrics directory with and without such lines is equal, also with `--json`. `pnpm retro` still reads
+  them (AC-8). `docs/operations/agent-doorloop.md:342` says `pnpm meting` skips them. Test:
+  `test/scripts/meting-signals.test.ts` (new)
 
 ## Edge cases
 
