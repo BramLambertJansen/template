@@ -233,6 +233,18 @@
       {
         "file": "test/hooks/built-evidence.test.ts",
         "titles": ["an empty list of required checks cannot yield a green validation"]
+      },
+      {
+        "file": "test/rails/floor-gate.test.ts",
+        "titles": [
+          "floor-gate/AC-1: a dropped title is listed with its outcome, file and title",
+          "floor-gate/AC-3: strict, undeclared drops are errors, one line per drop, and no notices",
+          "floor-gate/AC-4: a pull_request run is strict: an undeclared drop exits 1 with the line"
+        ]
+      },
+      {
+        "file": "test/rails/floor-list.test.ts",
+        "titles": ["floor-list/AC-1: a valid list has no shape errors", "floor-list/AC-2: a missing title is named"]
       }
     ]
   }

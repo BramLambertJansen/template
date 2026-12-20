@@ -59,6 +59,18 @@ export const gates = [
       'a new or changed [x] in docs/roadmap.md points to evidence (test path, check name or PR number) and a spec that the PR builds fully (AC coverage, ADR 0104) and that names a roadmap id changes docs/roadmap.md in the same PR, against origin/main (framework §8); if docs/roadmap.md has a heading ## Nu, the structure rules apply too: required headings, at most 3 open items under Nu, terug als: for parked, no dated status prose and aanleiding: for a new open item (ADR 0046)',
     snel: true,
   },
+  {
+    script: 'check:floor',
+    bewaakt:
+      'the floor list .kit/floor.json: shape, every listed test file and title still in the tree, and against the merge-base no entry or title dropped unless the PR body names it on a Floor-drop: line (strict only on a pull_request; a notice elsewhere) (spec floor-gate)',
+    snel: true,
+  },
+  {
+    script: 'check:budget',
+    bewaakt:
+      'the factory budget against .kit/budget.json: in the template a grown factory value (over or new) or an unreadable budget or floor list is red, in an app it only reports; floor files and tests listed in .kit/floor.json are exempt (spec floor-gate, decision D1)',
+    snel: true,
+  },
   { script: 'test:unit', bewaakt: 'unit tests and the fixtures of the rails (test/rails)', snel: true },
   {
     script: 'test:db',
