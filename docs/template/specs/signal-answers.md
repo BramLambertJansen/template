@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: signal-answers
 ---
 
@@ -96,7 +96,9 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 
 - **signal-answers/AC-1** — The intro line under `## Signals` is
   ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.``
-  `scripts/kit/signals.mjs` builds the Dutch answer word from the `reviewReport` concept, not as a literal. Test:
+  `scripts/kit/signals.mjs` builds the Dutch answer word from the `reviewReport` concept, not as a literal. The intro
+  shows the Dutch form because `reviewer.md` does until its English phase; messages to agents (AC-5) and the PR template
+  (AC-11) name the English form, as the existing reviewer messages do; both forms are answers. Test:
   `test/scripts/signals.test.ts`
 - **signal-answers/AC-2** — `rails/hooks/lib/signal-answers.mjs` (new, imports only builtins and `./bilingual.mjs`)
   exports `signalLines(packageText)` (the signal lines in order as `{ label, value }`; `[]` without a `## Signals`
@@ -111,7 +113,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   line that only names `tests deleted` does not count; an answering text equal to the intro line of AC-1 answers no
   label. Test: `test/hooks/signal-answers.test.ts` (new)
 - **signal-answers/AC-3** — The `reviewReport` concept of `rails/hooks/lib/bilingual.mjs` gains the pair
-  `['Omzeiling: geen', 'Circumvention: none']`, with its words in the reviewer report row of `docs/glossary.md` (`:121`)
+  `['Omzeiling: geen', 'Circumvention: none']` as its last (fifth) pair, because `rails/hooks/lib/werkstraat.mjs` takes
+  the first four by position; readers take the new pair by that position. With its words in the reviewer report row of `docs/glossary.md` (`:121`)
   and its entry in `.kit/parser-keywords.json` for `rails/hooks/lib/bilingual.mjs`. Every other file under
   `scripts/kit/` and `rails/hooks/` reads both forms through `conceptOf('reviewReport')` and holds neither literal, so no
   other parser-keyword entry is needed; `pnpm ratchet` (channels `bilingual-table`, `parser-keywords`) stays green. Test:
@@ -119,9 +122,9 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - **signal-answers/AC-4** — `signal-answers.mjs` exports `packageSlug(branch)` (every character outside `[A-Za-z0-9._-]`
   becomes `-`), `headPackages(names, branch, head)` and `pickPackage(entries)` (`entries` as `{ name, mtimeMs }`, the
   newest, ties by byte order of the name, last; `null` for none), per the definitions. `reviewpakket.mjs` exports
-  `pakketSlug` as `packageSlug`; `reviewRedenen` in `pr-merge.mjs` uses `headPackages`. Fixture for the tie: three
-  entries whose first-seen order and `localeCompare` order both differ from byte order (`b-x.md`, `B-x.md`, `a-x.md`
-  pattern with equal times) give the last in byte order. Test: `test/hooks/signal-answers.test.ts` (new)
+  `pakketSlug` as `packageSlug`; `reviewRedenen` in `pr-merge.mjs` uses `headPackages`. Fixture for the tie: the
+  entries `B-x.md`, `b-x.md`, `a-x.md` in exactly that order with equal times give `b-x.md` (first seen gives `B-x.md`,
+  last seen `a-x.md`, the last by `localeCompare` `B-x.md`; only byte order gives `b-x.md`). Test: `test/hooks/signal-answers.test.ts` (new)
 - **signal-answers/AC-5** — `reviewerStop`, after the heading check and before the runner evidence of spec `ci-bewijs`,
   reads the package of the head through a new optional `deps.reviewPackage()` returning `{ name, text }` or `null` (the
   real deps in `rails/hooks/werkstraat.mjs` implement it with `headPackages` and `pickPackage` on the worktree root, the
@@ -188,7 +191,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   review list or no approver gives only
   `the Signals answers or the reviews of the PR cannot be read: the owner lands it`. `packageText` is the text of the
   package of the head in the worktree (`headPackages` on `pakketNamen`, `branchVan` and the local head, then
-  `pickPackage`), or `null`. The temporary exception (`TIJDELIJK_TOT`) never lifts these reasons. Any reason: no write
+  `pickPackage`), or `null` without a head package; a head package that cannot be read gives the unreadable reason
+  above. The temporary exception (`TIJDELIJK_TOT`) never lifts these reasons. Any reason: no write
   action. Test: `test/scripts/pr-merge-signals.test.ts` (new)
 - **signal-answers/AC-11** — `.github/pull_request_template.md` has a `## Signals` heading after `## Evidence` with a
   comment saying: copy the reviewer's answer per non-zero line of the package, one line each
