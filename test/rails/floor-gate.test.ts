@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, assert, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
@@ -16,11 +16,12 @@ import { gates } from '../../scripts/kit/gates.mjs';
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts/kit/floor-gate.mjs');
 // scripts/kit/floor-gate.mjs is loaded dynamically and its results are parsed, so this file compiles and lints
-// before the module exists (it then fails here, on the import, until the developer adds the skeleton).
-const mod: unknown = await import(SCRIPT);
+// before the module exists (each test then fails on an assertion until the developer adds the module).
+const mod: unknown = await import(SCRIPT).catch(() => null);
 function call(name: string, ...args: unknown[]): unknown {
   const fn: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, name) : undefined;
-  if (typeof fn !== 'function') throw new Error(`scripts/kit/floor-gate.mjs does not export ${name}`);
+  if (typeof fn !== 'function')
+    assert.fail(`scripts/kit/floor-gate.mjs does not export ${name} (module missing or incomplete)`);
   return Reflect.apply(fn, undefined, args);
 }
 const dropShape = z.array(z.strictObject({ outcome: z.string(), file: z.string(), title: z.string().optional() }));
