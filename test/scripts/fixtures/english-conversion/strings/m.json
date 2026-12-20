@@ -1396,11 +1396,6 @@
     },
     {
       "file": "test/hooks/expand-cli-gate.test.ts",
-      "text": "--schaduw",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/hooks/expand-cli-gate.test.ts",
       "text": "--sessie",
       "class": "dutch-on-purpose"
     },
@@ -1423,7 +1418,7 @@
     },
     {
       "file": "test/hooks/expand-cli-gate.test.ts",
-      "text": "pnpm meting --schaduw --bogus",
+      "text": "pnpm meting --pr-tabel --bogus",
       "class": "dutch-on-purpose"
     },
     {

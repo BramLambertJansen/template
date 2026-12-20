@@ -4129,16 +4129,6 @@
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
-      "text": "english-conversion-expand/AC-19: --schaduw and --shadow list the shadow rows",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
-      "text": "english-conversion-expand/AC-19: --schaduw and --shadow together behave as --schaduw given twice (D23)",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
       "text": "english-conversion-expand/AC-19: --schrijf and --write together behave as --schrijf given twice (D23), without a stack trace",
       "class": "dutch-on-purpose"
     },
@@ -4279,7 +4269,7 @@
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
-      "text": "english-conversion-expand/AC-19: meting.mjs --sessie, --schaduw and --pr-tabel",
+      "text": "english-conversion-expand/AC-19: meting.mjs --sessie and --pr-tabel",
       "class": "dutch-on-purpose"
     },
     {
