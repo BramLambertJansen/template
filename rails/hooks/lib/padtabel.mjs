@@ -105,7 +105,7 @@ const weergave = (waarde) => (typeof waarde === 'string' ? waarde : JSON.stringi
 
 // English names (spec english-conversion-expand, part F; ADR 0116). The pairs are inlined here because this file has no
 // imports (app:init and check-core load it in a copy); they equal the concepts gatesKey, pathRowKey, writeValue,
-// decisionValue, mergeValue, actorValue, shadowKey, shadowThresholdKey and shadowKind of rails/hooks/lib/bilingual.mjs,
+// decisionValue, mergeValue and actorValue of rails/hooks/lib/bilingual.mjs,
 // which test/rails/expand-config.test.ts checks. A reader turns an English word into the Dutch one before it compares
 // anything (D2); both names of one key is an error that names both (D8). `vrij`/`free` is no row value and is not turned
 // around, so that `free`, like `vrij`, stays an unknown value.
@@ -147,21 +147,6 @@ const MERGE_PAREN = [
 ];
 /** @type {Paren} */
 const ACTEUR_PAREN = [['hoofdsessie', 'main-session']];
-/** @type {Paren} */
-const SCHADUW_SLEUTEL_PAREN = [
-  ['naam', 'name'],
-  ['soort', 'kind'],
-  ['eind', 'end'],
-  ['drempel', 'threshold'],
-  ['aangepast', 'adjusted'],
-];
-/** @type {Paren} */
-const DREMPEL_PAREN = [
-  ['aanpassen', 'adjust'],
-  ['verwijderen', 'remove'],
-];
-/** @type {Paren} */
-const SCHADUW_SOORT_PAREN = [['lintregel', 'lint-rule']];
 
 /** The message of D8 (without a place). @param {string} nederlands @param {string} engels */
 export const beideNamen = (nederlands, engels) => `key "${nederlands}" and "${engels}" both present`;
@@ -234,25 +219,6 @@ export function nederlandseGates(ruw, bestand = '.claude/gates.json') {
   if (heeft(uit, 'schrijfrecht'))
     zet(uit, 'schrijfrecht', hernoemd(veld(uit, 'schrijfrecht'), ACTEUR_PAREN, gooi(`${bestand}: schrijfrecht`)));
   return uit;
-}
-
-/**
- * A row of `.kit/schaduw.json` in the Dutch form: the keys, those of `drempel` and the value of `soort`. `dubbel` is the
- * list of messages for both names of one key (without a place; the reader names the row).
- * @param {unknown} regel @returns {{ regel: unknown, dubbel: string[] }}
- */
-export function nederlandseSchaduwRegel(regel) {
-  /** @type {string[]} */
-  const dubbel = [];
-  /** @param {string} melding */
-  const meld = (melding) => {
-    dubbel.push(melding);
-  };
-  const uit = hernoemd(regel, SCHADUW_SLEUTEL_PAREN, meld);
-  if (!isObject(uit)) return { regel: uit, dubbel };
-  if (heeft(uit, 'drempel')) zet(uit, 'drempel', hernoemd(veld(uit, 'drempel'), DREMPEL_PAREN, meld));
-  if (heeft(uit, 'soort')) zet(uit, 'soort', waardeVan(SCHADUW_SOORT_PAREN, veld(uit, 'soort')));
-  return { regel: uit, dubbel };
 }
 
 /**

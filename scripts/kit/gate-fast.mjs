@@ -78,14 +78,12 @@ function draai(script, args = []) {
 }
 
 /**
- * The output lines that start with `⚠ ` (tests-naar-vermogen AC-8) and the hits of a shadow check, which the ratchet
- * reports as `schaduw: <naam>: <treffer>` (ADR 0106 point 4): a green gate shows nothing else, but these it shows, so
- * the CI log holds the evidence for the shadow decision.
+ * The output lines that start with `⚠ ` (tests-naar-vermogen AC-8): a green gate shows nothing else, but these it shows.
  * @param {string} output
  * @returns {string[]}
  */
 function waarschuwingen(output) {
-  return output.split(/\r?\n/).filter((regel) => regel.startsWith('⚠ ') || regel.startsWith('schaduw: '));
+  return output.split(/\r?\n/).filter((regel) => regel.startsWith('⚠ '));
 }
 
 /**
@@ -120,7 +118,6 @@ export async function gateFast(keuze, run = draai, write = (text) => process.std
  * Prints the results and returns the exit code: on red first a header (summary and failing tests), then the output of the
  * red gates, the ⚠ lines of the green ones, the list and the summary. So a truncated output shows in the header, and a
  * short tail in the closing part, which gates are red.
- * The shadow hits (`schaduw: `) of a green gate are printed with its ⚠ lines (`waarschuwingen`).
  * @param {readonly Uitslag[]} uitslagen
  * @param {string} naam
  * @param {(text: string) => void} write
@@ -136,7 +133,6 @@ function rapporteer(uitslagen, naam, write) {
   if (rood.length > 0) write(`${samenvatting}${testblok}`);
   for (const { script, output } of rood) write(`── ${script} ──\n${output}${output.endsWith('\n') ? '' : '\n'}`);
   // The ⚠ lines of a red gate are already in its output above.
-  // The same holds for the shadow hits of a red gate.
   for (const regel of groen.flatMap(({ output }) => waarschuwingen(output))) write(`${regel}\n`);
   for (const { script, code, seconds } of uitslagen)
     write(`${code === 0 ? '✓' : '✗'} ${script} (${seconds.toFixed(1)} s)\n`);

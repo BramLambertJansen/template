@@ -67,11 +67,7 @@
     ],
     "rails/hooks/lib/functional-ui.mjs": [],
     "rails/hooks/lib/melding.mjs": ["english-conversion-expand/AC-25"],
-    "rails/hooks/lib/meting.mjs": [
-      "codeql-bewaking/AC-4",
-      "english-conversion-expand/AC-25",
-      "english-conversion-expand/AC-44"
-    ],
+    "rails/hooks/lib/meting.mjs": ["codeql-bewaking/AC-4", "english-conversion-expand/AC-44"],
     "rails/hooks/lib/objecten.mjs": [],
     "rails/hooks/lib/padtabel.mjs": [],
     "rails/hooks/lib/root.mjs": [],
@@ -119,11 +115,6 @@
     {
       "file": "rails/hooks/lib/padtabel.mjs",
       "text": "* @param {unknown} waarde @returns {waarde is Besluit} ",
-      "class": "commented-code"
-    },
-    {
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "text": "* @param {string} melding ",
       "class": "commented-code"
     },
     {

@@ -22,7 +22,6 @@
     "test/scripts/pr-verify-diagnostics.test.ts",
     "test/scripts/pr-verify-merged.test.ts",
     "test/scripts/pr-verify-rood.test.ts",
-    "test/scripts/pr-verify-shadow.test.ts",
     "test/scripts/pr-verify-werkmap.test.ts",
     "test/scripts/proef-fixture.ts",
     "test/scripts/proef-kopie.test.ts",
@@ -291,12 +290,6 @@
         "ac": 7
       }
     ],
-    "test/scripts/pr-verify-shadow.test.ts": [
-      {
-        "ns": "schaduwmodus",
-        "ac": 22
-      }
-    ],
     "test/scripts/pr-verify-werkmap.test.ts": [],
     "test/scripts/proef-fixture.ts": [
       {
@@ -479,10 +472,6 @@
       {
         "ns": "schaduwmodus",
         "ac": 10
-      },
-      {
-        "ns": "schaduwmodus",
-        "ac": 18
       },
       {
         "ns": "template-release",
@@ -2550,36 +2539,6 @@
       "owner": "phase-7"
     },
     {
-      "file": "test/scripts/pr-verify-shadow.test.ts",
-      "text": "open",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "test/scripts/pr-verify-shadow.test.ts",
-      "text": "schaduw: ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/pr-verify-shadow.test.ts",
-      "text": "schaduw: a: x",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/pr-verify-shadow.test.ts",
-      "text": "schaduw: b: y",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/pr-verify-shadow.test.ts",
-      "text": "schaduw: old: stale",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
       "file": "test/scripts/pr-verify-werkmap.test.ts",
       "text": "../buiten.md",
       "class": "other-track",
@@ -3634,6 +3593,16 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "schaduwmodus-weg/AC-5: template:release does not read .kit/schaduw.json",
+      "class": "other-track"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "[{\"naam\":\"trial\"}]\n",
+      "class": "dutch-on-purpose"
+    },
+    {
       "file": "test/scripts/template-repo-app-init.test.ts",
       "text": "  \"goedkeurders\": [\"bramlambertjansen\"]\n",
       "class": "other-track",
@@ -4170,5 +4139,21 @@
       "owner": "phase-7"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "removed": [
+    {
+      "file": "test/scripts/pr-verify-shadow.test.ts",
+      "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ],
+  "droppedAcIds": [
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "ac": {
+        "ns": "schaduwmodus",
+        "ac": 18
+      },
+      "reason": "spec schaduwmodus is deleted with shadow mode (spec schaduwmodus-weg)"
+    }
+  ]
 }

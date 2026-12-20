@@ -340,11 +340,12 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   Evidence: `test/rails/ac-dekking.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/check-roadmap-dekking.test.ts`,
   `test/hooks/rolhek-gebouwd-afgeleid.test.ts`.
   trigger: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Consequences)
-- [x] **Build ADR 0106: shadow mode with a time limit.** Registry `.kit/schaduw.json` with schema check, `schaduw-termijn` in
+- [x] **Build ADR 0106: shadow mode with a time limit.** Registry ~~`.kit/schaduw.json`~~ with schema check, `schaduw-termijn` in
   `strikt` and `meldingen` (prefix `schaduw:`), skip in an app, refusal in `template:release`, metrics record `Schaduw` with `pnpm meting --schaduw` and the norm in the
   rulebook. **Done when:** the failing fixtures from the "Consequences" of ADR 0106 are green.
-  Evidence: `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`, checks `schaduw-register` and `schaduw-termijn`.
-  trigger: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Consequences)
+  Shadow mode was removed later (framework-refactor stage D, ticket 26); ADR 0106 and its spec are deleted, git is the history.
+  Evidence: `test/rails/schaduwmodus-weg.test.ts`.
+  trigger: `docs/template/specs/schaduwmodus-weg.md`
 - [x] **Build ADR 0107: behavior baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
   `geen baseline:` and the scenario block; the PR template, the closing sentence in `opleveren`, a recipe and R-WORK-13.
   **Done when:** the "Done when" of ADR 0107 holds. Merged: #914.

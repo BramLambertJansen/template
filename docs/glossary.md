@@ -123,7 +123,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
 | environment `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH`, `METING_GH_TIMEOUT_MS` | `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH`, `METRICS_GH_TIMEOUT_MS` |
 | facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
-| metrics record event `Schaduw` | `Shadow` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
@@ -150,7 +149,7 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `.kit/schaduw.json` keys `naam`, `soort`, `eind`, `drempel`, `aangepast`, `aanpassen`, `verwijderen` | `name`, `kind`, `end`, `threshold`, `adjusted`, `adjust`, `remove` |
 | shadow kind value `lintregel` | `lint-rule` |
 | `feiten.mjs` subcommands `migraties`, `permissies`, `foutcodes`, `koppelingen`, `componenten`, `fase`, `recepten` | `migrations`, `permissions`, `error-codes`, `integrations`, `components`, `phase`, `recipes` |
-| `meting` flags `--sessie`, `--schaduw`, `--pr-tabel` | `--session`, `--shadow`, `--pr-table` |
+| `meting` flags `--sessie`, `--pr-tabel` | `--session`, `--pr-table` |
 | `leespad`/`reviewpakket` flags `--basis`, `--sinds` | `--base`, `--since` |
 | runner flag `--sta-wijzigingen-toe` | `--allow-changes` |
 | flags `--schrijf`, `--deel`, `--bewaar`, `--rollen`, `--zonder-werkmap` | `--write`, `--shard`, `--keep`, `--roles`, `--without-worktree` |

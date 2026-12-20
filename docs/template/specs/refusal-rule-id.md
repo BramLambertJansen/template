@@ -77,8 +77,8 @@ n/a — no routes.
   repo without `.claude/gates.json` in the trusted base, so `rolhekContext` throws), it still exits 2 with the same
   `rolhek: internal error, so refused: …` message and records one line with `r` = `internal-error` in `METING_DIR`.
   Test: `test/hooks/refusal-rule-id.test.ts`
-- **refusal-rule-id/AC-7** — `parse` in `scripts/kit/meting.mjs` skips a `Refusal` line as it skips `Schaduw`, and the help
-  text says so. A `Refusal` line changes no number of `pnpm meting` (prompts, refusals, turns, owner messages, pushes, lead
+- **refusal-rule-id/AC-7** — Changed by spec schaduwmodus-weg (no `Schaduw` record any more): `parse` in
+  `scripts/kit/meting.mjs` skips a `Refusal` line, and the help text says so. A `Refusal` line changes no number of `pnpm meting` (prompts, refusals, turns, owner messages, pushes, lead
   time and CI window, per branch, per key, per mode, per role, subagents): the overview of a metrics directory with and
   without such lines is equal, also with `--json`. Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-8** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md:278` (the

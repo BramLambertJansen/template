@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
+import { GATES_TEMPLATE } from '../rails/repo-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'scripts/kit/parser-keywords.mjs');

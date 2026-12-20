@@ -116,12 +116,6 @@ is named in the PR body on a line `Floor-drop: <outcome> <file> -- <reason>` (ad
 a whole-entry drop needs a line without a title). CI hands the body over as `PR_BODY`; outside a pull request a drop is a
 notice. The line makes a drop visible, it is no consent: the landing script still refuses every floor change.
 
-Checks in shadow (R-PRIN-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` gives per rule of
-`.kit/schaduw.json` the hits (metrics records `Schaduw`, `schaduwRegel` in `rails/hooks/lib/meting.mjs`), keys, sessions and
-the end date (`scripts/kit/meting-schaduw.mjs`); the other counts ignore those records. `pnpm ratchet` reports hits of
-an executor as `schaduw: <naam>: <treffer>` and three days before `eind` `schaduw-termijn: <naam> expires on …`; after `eind`
-(commit date of HEAD) `schaduw-termijn` is strictly red until the decision is merged (`scripts/kit/schaduw.mjs`).
-
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
 - **Against the base.** `pnpm leespad` also measures the base, by default `git merge-base origin/main HEAD`
@@ -640,9 +634,6 @@ SHA count; a failed rerun invalidates an earlier green. Without `--watch` the cu
 With CodeQL the separate `CodeQL` result check of GitHub Advanced Security also counts: a passing analysis job can
 have findings. A red, running or still missing result check gives no green delivery or build evidence.
 With `--watch` wait at most 30 minutes; a deadline is unfinished, after which the agent checks again.
-After green CI, `pr:verify` also prints the shadow hits (`schaduw: <naam>: <treffer>`) from the logs of the `gate:fast`
-parts on the head SHA, or why they are unknown; the exit code stays 0 (spec schaduwmodus/AC-22,
-`scripts/kit/pr-verify.mjs:227`).
 A merged PR stops `pr:verify` with exit 1 and a message with the merge SHA: start new work from `origin/main`
 (spec ci-bewijs/AC-8, `scripts/kit/pr-verify.mjs:162`).
 A changing PR or worktree needs new verification. Only the output of `pr:verify` that the main session

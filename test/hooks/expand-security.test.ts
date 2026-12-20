@@ -10,7 +10,6 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { canRecordStatus, readRegistry } from '../../rails/hooks/lib/task-authority.mjs';
 import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectNegativeTable } from '../support/negative-table';
-import { controle, laad, maakRepo, ruimOp, tekst } from '../rails/schaduw-kit';
 
 // Spec english-conversion-expand, deel B (security pairs): AC-4 role gate, AC-5 documentInfo and readRegistry, AC-6 built,
 // AC-7 shadow register. The Dutch and English test data lives in the fixture files of
@@ -466,55 +465,5 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
   });
 });
 
-// --- AC-7 --------------------------------------------------------------------------------------------------------------
-
-describe(
-  'english-conversion-expand/AC-7: the shadow register refuses the English R-id prefixes',
-  { timeout: 60_000 },
-  () => {
-    afterEach(() => {
-      vi.unstubAllEnvs();
-      ruimOp();
-    });
-
-    async function violationsFor(rid: string, extraBestanden?: Record<string, string>): Promise<string> {
-      const { registerViolations } = await laad();
-      const opzet = extraBestanden === undefined ? {} : { extraBestanden };
-      return tekst(await registerViolations(maakRepo({ ...opzet, register: [controle({ rids: [rid] })] })));
-    }
-
-    test.each(CASES.shadowDutch)(
-      'english-conversion-expand/AC-7: the Dutch control %s must be hard at once',
-      async (rid) => {
-        expect(await violationsFor(rid)).toContain(message('alwaysHard', { id: rid }));
-      },
-    );
-
-    test.each(CASES.shadowEnglish)('english-conversion-expand/AC-7: %s must be hard at once', async (rid) => {
-      expect(await violationsFor(rid)).toContain(message('alwaysHard', { id: rid }));
-    });
-
-    test.each(CASES.shadowEnglish)(
-      'english-conversion-expand/AC-7: %s is refused whatever the state of the rename-map entry',
-      async (rid) => {
-        const real = unsafeCast<{ version: number; entries: Record<string, unknown>[] }>(
-          JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../.kit/rename-map.json'), 'utf8')),
-          'the committed rename map has version and entries',
-        );
-        for (const state of ['both', 'new-only']) {
-          const map = JSON.stringify({ ...real, entries: real.entries.map((entry) => ({ ...entry, state })) });
-          expect(await violationsFor(rid, { '.kit/rename-map.json': map }), state).toContain(
-            message('alwaysHard', { id: rid }),
-          );
-        }
-      },
-    );
-
-    test.each(CASES.shadowAllowed)(
-      'english-conversion-expand/AC-7: the id %s is still allowed in shadow',
-      async (rid) => {
-        expect(await violationsFor(rid)).not.toContain(message('alwaysHard', { id: rid }));
-      },
-    );
-  },
-);
+// REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the AC-7 cases for the shadow register went with
+// scripts/kit/schaduw.mjs.

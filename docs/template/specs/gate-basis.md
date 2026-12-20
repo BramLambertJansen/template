@@ -117,7 +117,7 @@ disk drops out of the list for all rules and gives the strict violation from Reu
   AC without `Toets:`, then `ac-toets` is red for that AC; if the last commit adds an `[x]` without evidence to
   `docs/roadmap.md`, then `check:roadmap` is red; without such a change in the last commit, green. So on main the diff
   gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-7** — None of `scripts/kit/ac-toets.mjs`, `schaduw.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
+- **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-toets.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
   `check-roadmap.mjs`, `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
   `['merge-base'`), and each one that compares against the base
   imports `vergelijkingsbasis` (directly or via `basisVan` from `leesbudget.mjs`). Test: `test/rails/gate-basis.test.ts`
@@ -165,14 +165,14 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 
 ## Also affects
 
-`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs`, `scripts/kit/leesbudget.mjs`,
+`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/leesbudget.mjs`,
 `scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs`,
 `scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
 "let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
 `test/scripts/ratchet-modules-los.test.ts` (the new module), the existing tests of the revised ACs (among others
 `test/rails/ac-toets.test.ts` with `acToetsMeldingen`, `test/rails/leesbudget.test.ts`, `test/rails/krimp-op-normen.test.ts`,
-`test/rails/onderdrukkingen-ratchet.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/schaduw-register.test.ts`
-and `test/rails/schaduw-termijn.test.ts` with `{ ci }`, the migration tests of template-update), the specs with
+`test/rails/onderdrukkingen-ratchet.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/schaduw-register.test.ts` (withdrawn)
+and `test/rails/schaduw-termijn.test.ts` (withdrawn) with `{ ci }`, the migration tests of template-update), the specs with
 revised ACs, `docs/operations/agent-doorloop.md` (without `origin/main` the ratchet is red), a changelog fragment.
 `check:secdef`, `test:db`, `test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 

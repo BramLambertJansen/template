@@ -15,6 +15,9 @@ Language rule before phase 9 (owner, 2026-12-03): the language rule is not stric
 runs in shadow (ADR 0106), and its `hard` decision makes it the per-directory, only-down ratchet. ADR 0116 is clarified
 to say so in the same PR as this spec (the deel A PR); the main session writes that revision.
 
+Changed by spec schaduwmodus-weg (2026-12-20): shadow mode is gone. `check-language` no longer runs in `pnpm ratchet`; it
+stays only as the manual command `pnpm check:language` until ticket 25 removes it. The shadow parts below are history.
+
 The spec is split into six parts. Each part is one PR, owner-merged. The deel A PR carries this spec: the spec lands in
 an earlier commit of that PR than the deel A build (R-WORK-07: spec and build in one PR). The main session sets the
 status in that PR, and the owner's merge of it is the decision (R-WORK-08). Deel B to F each build ACs of this spec in
@@ -165,11 +168,9 @@ n/a — no external service; all tools read the local git repository only.
 
 - `scripts/kit/onderdrukkingen.mjs` — comparison against the merge-base without a baseline file, renames carried via
   `leesHernoemingen` (line 161); the shape of the deel B ratchet after the shadow decision.
-- `scripts/kit/schaduw.mjs` — register row, `MAX_DAGEN`, `ALTIJD_HARD`, the `inTemplate` guard (line 64); the runner
-  contract of the deel B shadow runner and the template-only guard of every new channel.
 - `scripts/kit/ac-toets.mjs` — a strict channel limited to added lines against the merge-base; the shape of deel E.
 - `scripts/kit/normen.mjs` — `leesLijst` and `doelProbleem` (line 152) for the `old → new` alias lines of deel A.
-- `test/rails/schaduw-kit.ts` — temporary git repos with a merge-base for the range tests of deel B, C and D.
+- `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repos with a merge-base for the range tests of deel B, C and D.
 - `test/support/absence.ts` — recognises/allows pairs per pattern (lesson #402) for the corpus of deel B.
 - `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of every new ratchet module.
 
@@ -435,7 +436,7 @@ Deel F — parser keyword scan
 - `package.json` (`besluit-pr`): `check:language` → `node scripts/kit/check-language-cli.mjs` (deel B) and
   `check:invariance` → `node scripts/kit/invariance.mjs` (deel C). `check-docs` compares `pnpm <script>` mentions with
   `package.json`, so docs name them only in the same PR.
-- `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRIN-10).
+- `.kit/schaduw.json`: one row (deel B); removed with shadow mode (spec schaduwmodus-weg).
 - `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F regenerates it with
   `node scripts/kit/parser-keywords.mjs --write`. That adds the Dutch literals the scan finds (the file grows from 116
   to 635 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words

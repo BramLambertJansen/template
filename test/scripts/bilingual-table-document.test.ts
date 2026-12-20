@@ -7,7 +7,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { bilingualTableViolations } from '../../scripts/kit/bilingual-table.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
+import { GATES_TEMPLATE } from '../rails/repo-kit.ts';
 
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion/expand');
 const GLOSSARY_HEAD = readFileSync(path.join(FIXTURES, 'glossary-head.md'), 'utf8');

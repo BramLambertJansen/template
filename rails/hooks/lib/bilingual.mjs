@@ -154,7 +154,7 @@ export const WORDS = Object.freeze({
     ['Fundering', 'Foundation'],
     ["Eigen commando's en valkuilen", 'Own commands and pitfalls'],
   ], { form: 'heading' }),
-  // Deel F: the keys and values of .claude/gates.json, .claude/gates.app.json and .kit/schaduw.json. Read as JSON, never
+  // Deel F: the keys and values of .claude/gates.json and .claude/gates.app.json. Read as JSON, never
   // substituted in prose, so they have a rename-map kind and no form.
   gatesKey: concept([
     ['paden', 'paths'],
@@ -199,9 +199,8 @@ export const WORDS = Object.freeze({
     ['verwijderen', 'remove'],
   ], { kind: 'config-key' }),
   shadowKind: concept([['lintregel', 'lint-rule']], { kind: 'config-value' }),
-  // Deel I: the event value of a shadow record in the metrics store (`e`), the environment name that switches the
-  // desktop notification off and its off value. `RAILS_ANKER` is not here: it moves with the loader in phase 8 (D25).
-  shadowEvent: concept([['Schaduw', 'Shadow']], { kind: 'config-value' }),
+  // Deel I: the environment name that switches the desktop notification off and its off value. `RAILS_ANKER` is not
+  // here: it moves with the loader in phase 8 (D25).
   notifyEnv: concept([['KIT_MELDING', 'KIT_NOTIFY']], { kind: 'config-key' }),
   notifyOff: concept([['uit', 'off']], { kind: 'config-value' }),
   // Deel L: the environment names a person sets for the local planning and the metrics store (D27, AC-44), and the facts
@@ -233,9 +232,8 @@ export const WORDS = Object.freeze({
   ], { kind: 'subcommand' }),
   metricsFlags: concept([
     ['--sessie', '--session'],
-    ['--schaduw', '--shadow'],
     ['--pr-tabel', '--pr-table'],
-  ], { kind: 'cli-flag', booleans: ['--schaduw', '--pr-tabel'] }),
+  ], { kind: 'cli-flag', booleans: ['--pr-tabel'] }),
   readingPathFlags: concept([['--basis', '--base']], { kind: 'cli-flag' }),
   reviewPacketFlags: concept([
     ['--basis', '--base'],

@@ -57,7 +57,7 @@ What must not break, and the phase that handles it.
    `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-check.mjs`, `rails/hooks/lib/rolhek.mjs`); issue titles a job matches
    (`TITEL` in `scripts/kit/check-toolchain.mjs`).
 5. **Config keys:** `.claude/gates.json` (`paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`,
-   `goedkeurders`, `werkmapNegeer`, `leerpunt`, …), `.kit/schaduw.json`, `.kit/baseline.json`, `eslint-suppressions.json`, CODEOWNERS.
+   `goedkeurders`, `werkmapNegeer`, `leerpunt`, …), `.kit/baseline.json`, `eslint-suppressions.json`, CODEOWNERS.
 6. **CLI flags and subcommands:** `--zonder-codeql`, `--datum`, `--trend`, `--alle`, `feiten.mjs pad|hoofdstuk`,
    `werkstraat.mjs toolchain-herstel`, `bijhalen main|volg|terug`.
 7. **API contracts:** `src/shared/contracts/me.ts` (`naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`,
@@ -81,8 +81,8 @@ dropped; the numbers stay).
 - **G gates equally strict.** G1 red fixtures per parser in Dutch and English; after the contract, Dutch input is red, not
   silently ignored. G2 double run during expand: the parser on the corpus and on an English copy gives the same result;
   the copy substitutes only the parsed words from the shared word table (`scripts/kit/g2-copy.mjs`), it is not a machine
-  translation of prose. G3 back-translation by a separate agent, for rulebook files only. Shadow mode (ADR 0106) only for the
-  new `check:language`.
+  translation of prose. G3 back-translation by a separate agent, for rulebook files only. Shadow mode is removed
+  (spec `schaduwmodus-weg`): `check:language` is a manual command, not a runner of the ratchet.
 - **B docs.** B1 per file an equal multiset of code spans, paths, URLs, R-ids, ADR numbers, AC ids and numbers. B2 equal
   structure: headings, list items, table rows. B3 links and anchors resolve. B4 glossary check.
 - **C names.** C1 one machine-readable rename map. C2 external names atomic: first both, then the old one goes. C3 end
@@ -107,8 +107,9 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 - [x] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T): `pnpm check:invariance <base>..<head>`
       (`test/scripts/invariance-cli.test.ts` and the other `test/scripts/invariance-*.test.ts`).
-- [x] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1)
-      (`test/scripts/check-language.test.ts`, `test/scripts/language-detector.test.ts`, shadow runner `check-language`).
+- [x] `check:language` with its own corpus (D3) and a baseline per directory (D1), built as a shadow runner and, since
+      shadow mode was removed (spec `schaduwmodus-weg`), a manual command
+      (`test/scripts/check-language.test.ts`, `test/scripts/language-detector.test.ts`).
 - [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
       check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [x] `.git-blame-ignore-revs` for the mechanical commits (`test/scripts/blame-ignore-revs.test.ts`, check
@@ -131,7 +132,7 @@ gate first). Closed by #1168.
       (`test/scripts/g2-copy.test.ts`, `test/scripts/expand-kit.test.ts`).
 - [x] Config keys (risk map item 5) and CLI flags (item 6) accept both names (`test/rails/expand-config.test.ts`,
       `test/scripts/expand-cli.test.ts`, `test/scripts/expand-kit.test.ts`).
-- [x] `check-docs` rule 10, `ALTIJD_HARD` in `scripts/kit/schaduw.mjs`, invariance B1 and the tests that read the
+- [x] `check-docs` rule 10, invariance B1 and the tests that read the
       rulebook accept old and new R-ids; a strict check refuses old ids (except in the files that keep them on purpose,
       `scripts/kit/old-rids.mjs:14-21`) in new or changed lines (`test/scripts/expand-rids.test.ts`,
       `test/scripts/expand-kit.test.ts`; dry run under "R-id rename").
@@ -493,5 +494,5 @@ and detail in the live functions (18 distinct messages in 22 statements and 1 di
 ## Before phase 1
 
 - Release 0.4.0 (#1132; a minor, because the fragment has update steps, ADR 0094 point 3) with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
-  (owner decision, 2026-12-03). It must happen before phase 1: during the conversion a filled `.kit/schaduw.json`
-  refuses a release.
+  (owner decision, 2026-12-03). It had to happen before phase 1; the release refusal for a filled
+  `.kit/schaduw.json` is gone with shadow mode (spec `schaduwmodus-weg`).

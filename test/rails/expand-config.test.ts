@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -26,18 +26,16 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersTekst, eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 import { onderhoudRepo } from '../../scripts/kit/leerpunt-check.mjs';
 import { beschermdPad, mergeDoor } from '../../scripts/kit/merge-door.mjs';
-import { schaduwOverzicht, schaduwTekst } from '../../scripts/kit/meting-schaduw.mjs';
 import { leesModus, padRedenen } from '../../scripts/kit/pr-merge.mjs';
 import { werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
-import { brengUit, inTemplate, isTemplate } from '../../scripts/kit/template-release.mjs';
+import { inTemplate, isTemplate } from '../../scripts/kit/template-release.mjs';
 import { templateStand } from '../../scripts/kit/template-status.mjs';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
-import { git, laad, maakRepo, ruimOp } from './schaduw-kit';
+import { git, maakRepo, ruimOp } from './repo-kit';
 
 // Spec english-conversion-expand, deel F (config keys and values): AC-16 the readers of .claude/gates.json accept the English
-// names, AC-17 both names of one key in one file or row is an error, AC-18 the shadow register in the three runs of
-// "Double run" and the inlined pairs of padtabel.mjs, AC-40 the two readers of the shadow register outside the ratchet
-// (meting-schaduw.mjs and the release refusal of template-release.mjs). The Dutch and English test data lives in the
+// names, AC-17 both names of one key in one file or row is an error, AC-18 the inlined pairs of padtabel.mjs.
+// REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the shadow-register cases of AC-16, AC-17 and AC-18
+// and all of AC-40 went with shadow mode (scripts/kit/schaduw.mjs, meting-schaduw.mjs, the release refusal). The Dutch and English test data lives in the
 // fixture files of test/scripts/fixtures/english-conversion/expand/deel-f/; the English side is derived from the real Dutch
 // .claude/gates.json with keymap.json, so this file holds no second copy of the word list.
 //
@@ -46,11 +44,9 @@ import { git, laad, maakRepo, ruimOp } from './schaduw-kit';
 //   afgeleid, padNiveau, padenVan, samengevoegd, rijFouten        rails/hooks/lib/padtabel.mjs
 //   rolhekContext(root, cwd).config                               rails/hooks/lib/rolhek-context.mjs (also the source of werkstraat testpaden)
 //   trustedMerge(root, { sha, read })                             rails/hooks/lib/runner-authority.mjs
-//   isTemplate(root), inTemplate(root), brengUit(root, argv)      scripts/kit/template-release.mjs (brengUit runs weigerSchaduw)
+//   isTemplate(root), inTemplate(root)                            scripts/kit/template-release.mjs
 //   isTemplateRepo, driftVanRepo, docsViolations, onderhoudRepo, beschermdPad, mergeDoor, leesModus, padRedenen, werkmapNegeer,
 //   codeownersTekst, eersteGoedkeurder, planAppInit, templateStand, migratieOordeel  the check-* and pr-* modules of scripts/kit
-//   registerViolations, termijnViolations (via laad())            scripts/kit/schaduw.mjs
-//   schaduwOverzicht(dir, root, branch), schaduwTekst(rijen)      scripts/kit/meting-schaduw.mjs
 // Readers that only go through the shared loader (loadConfig) are reached through it: recept-rolhek, werkstraat (its testpaden
 // getter reads rolhekContext), zelfladend, the pr-resolve mode (leesModus). check-roadmap (reads the script's own
 // .claude/gates.json), draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
@@ -101,20 +97,9 @@ interface Cases {
   approver: string;
   worktreeIgnore: string[];
 }
-interface ShadowCase {
-  name: string;
-  base: Json | null;
-  head: Json;
-  violation: boolean;
-}
-interface Shadow {
-  row: Json;
-  cases: ShadowCase[];
-}
 
 const KEYMAP = unsafeCast<KeyMap>(fixture('keymap.json'), 'keymap.json has the shape of KeyMap');
 const CASES = unsafeCast<Cases>(fixture('cases.json'), 'cases.json has the shape of Cases');
-const SHADOW = unsafeCast<Shadow>(fixture('shadow.json'), 'shadow.json has the shape of Shadow');
 const DUTCH_REAL = unsafeCast<Json>(
   JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8')),
   'the committed gates.json is an object',
@@ -357,7 +342,7 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
   // The old list keys stay refused by check-docs; alwaysAsk and beforeReview are values only (no English list key exists).
   test('english-conversion-expand/AC-16: check-docs still refuses the old list key voorReview beside the English path table', async () => {
     const gates = { ...english(DUTCH), voorReview: ['docs/x.md'] };
-    const violations = await docsViolations(maakRepo({ gates: text(gates), register: [] }));
+    const violations = await docsViolations(maakRepo({ gates: text(gates) }));
     expect(violations.map((violation) => violation.message)).toContain(PADEN_NAAST_OUD);
   });
 });
@@ -514,16 +499,6 @@ describe('english-conversion-expand/AC-16: an English-only maintenance key keeps
     expect(stand(englishOnly)).toStrictEqual(control);
     expect(stand(app), 'an app reads differently from the template').not.toStrictEqual(control);
   });
-
-  test('english-conversion-expand/AC-16: the shadow register is checked in the English-only template and skipped in an app', async () => {
-    const { registerViolations } = await laad();
-    const broken = 'not a register';
-    const violations = async (gates: string) =>
-      (await registerViolations(maakRepo({ gates, register: broken }))).map((violation) => violation.key);
-    const control = await violations(dutchGates);
-    expect(control, 'the Dutch template reports the broken register').not.toStrictEqual([]);
-    expect(await violations(englishOnly)).toStrictEqual(control);
-  });
 });
 
 // --- AC-16: the other readers of the keys ---------------------------------------------------------------------------------
@@ -641,7 +616,6 @@ describe('english-conversion-expand/AC-16: check-docs reads the English file as 
       await docsViolations(
         maakRepo({
           gates: text(gates),
-          register: [],
           extraBestanden: withSettings ? { '.claude/settings.json': '{}\n' } : {},
         }),
       )
@@ -800,7 +774,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
 /** Every message a reader gives for a gates file: the violations of check-docs, or the error it threw. */
 async function docsMessages(gates: Json): Promise<string[]> {
   try {
-    return (await docsViolations(maakRepo({ gates: text(gates), register: [] }))).map((violation) => violation.message);
+    return (await docsViolations(maakRepo({ gates: text(gates) }))).map((violation) => violation.message);
   } catch (error) {
     return [error instanceof Error ? error.message : String(error)];
   }
@@ -892,234 +866,4 @@ describe('english-conversion-expand/AC-17: both names of one key is an error nam
       expect(rijFouten({ [dutch]: 'gate', [englishName]: 'gate' })).toContain(both(dutch, englishName));
     },
   );
-
-  test.each(Object.entries(KEYMAP.shadowKeys))(
-    'english-conversion-expand/AC-17: a shadow row with %s beside %s is an error naming the shadow name',
-    async (dutch, englishName) => {
-      const { registerViolations } = await laad();
-      const row = { ...SHADOW.row, [englishName]: SHADOW.row[dutch] };
-      const messages = (await registerViolations(maakRepo({ register: [row] }))).map((violation) => violation.message);
-      expect(
-        messages.some((message) => message.includes(`.kit/schaduw.json: row "proef": ${both(dutch, englishName)}`)),
-        messages.join('\n'),
-      ).toBe(true);
-    },
-  );
-
-  test.each(Object.entries(KEYMAP.shadowThresholdKeys))(
-    'english-conversion-expand/AC-17: a shadow threshold with %s beside %s is an error naming the shadow name',
-    async (dutch, englishName) => {
-      const { registerViolations } = await laad();
-      const threshold = {
-        ...unsafeCast<Json>(SHADOW.row['drempel'], 'the fixture row has a threshold'),
-        [englishName]: 'x',
-      };
-      const row = { ...SHADOW.row, drempel: threshold };
-      const messages = (await registerViolations(maakRepo({ register: [row] }))).map((violation) => violation.message);
-      expect(
-        messages.some((message) => message.includes(`.kit/schaduw.json: row "proef": ${both(dutch, englishName)}`)),
-        messages.join('\n'),
-      ).toBe(true);
-    },
-  );
-});
-
-// --- AC-18: the shadow register in the three runs ------------------------------------------------------------------------
-
-/** The register row with English field names, threshold keys and the kind value included. */
-function englishRowOf(row: Json): Json {
-  return Object.fromEntries(
-    Object.entries(row).map(([key, value]) => {
-      const content =
-        key === 'drempel' && isObject(value)
-          ? Object.fromEntries(
-              Object.entries(value).map(([name, words]) => [KEYMAP.shadowThresholdKeys[name] ?? name, words]),
-            )
-          : key === 'soort' && typeof value === 'string'
-            ? (KEYMAP.shadowValues[value] ?? value)
-            : value;
-      return [KEYMAP.shadowKeys[key] ?? key, content];
-    }),
-  );
-}
-
-/** The row with only one Dutch key (or threshold key) in English, every other word Dutch. */
-function onlyRenamed(row: Json, dutch: string): Json {
-  const threshold = dutch in KEYMAP.shadowThresholdKeys;
-  return Object.fromEntries(
-    Object.entries(row).map(([key, value]) => {
-      if (threshold && key === 'drempel' && isObject(value))
-        return [
-          key,
-          Object.fromEntries(
-            Object.entries(value).map(([name, words]) => [
-              name === dutch ? (KEYMAP.shadowThresholdKeys[name] ?? name) : name,
-              words,
-            ]),
-          ),
-        ];
-      return [key === dutch ? (KEYMAP.shadowKeys[key] ?? key) : key, value];
-    }),
-  );
-}
-
-/** A violation key with the English words of the register fields put back to Dutch, so the runs compare. */
-function canonicalKey(key: string): string {
-  const back = new Map(
-    [...Object.entries(KEYMAP.shadowKeys), ...Object.entries(KEYMAP.shadowThresholdKeys)].map(([dutch, name]) => [
-      name,
-      dutch,
-    ]),
-  );
-  return key.replace(/\b[a-zA-Z]+\b/g, (word) => back.get(word) ?? word);
-}
-
-describe('english-conversion-expand/AC-18: the shadow register in the three runs', { timeout: 60_000 }, () => {
-  const dutchRow = (patch: Json | null): Json | null => (patch === null ? null : { ...SHADOW.row, ...patch });
-
-  async function keysOf(base: Json | null, head: Json, languages: 'dd' | 'ee' | 'de'): Promise<string[]> {
-    const { registerViolations } = await laad();
-    const english = (row: Json | null) => (row === null ? null : englishRowOf(row));
-    const [baseRow, headRow] =
-      languages === 'dd'
-        ? [base, head]
-        : languages === 'ee'
-          ? [english(base), englishRowOf(head)]
-          : [base, englishRowOf(head)];
-    const opzet = {
-      register: [headRow],
-      basis: baseRow === null ? [] : [baseRow],
-    };
-    return (await registerViolations(maakRepo(opzet))).map((violation) => canonicalKey(violation.key)).sort();
-  }
-
-  test.each(SHADOW.cases)('english-conversion-expand/AC-18: $name', async (testCase) => {
-    const base = dutchRow(testCase.base);
-    const head = dutchRow(testCase.head) ?? SHADOW.row;
-    const control = await keysOf(base, head, 'dd');
-    if (testCase.violation) expect(control, 'the Dutch against Dutch control is red').not.toStrictEqual([]);
-    else expect(control, 'the Dutch against Dutch control is green').toStrictEqual([]);
-    expect(await keysOf(base, head, 'ee'), 'English base and English head').toStrictEqual(control);
-    expect(await keysOf(base, head, 'de'), 'Dutch base and English head').toStrictEqual(control);
-  });
-
-  test('english-conversion-expand/AC-18: the English keys, the threshold keys and the lint-rule kind give a green row', async () => {
-    const { registerViolations } = await laad();
-    const row = englishRowOf({ ...SHADOW.row, soort: 'lintregel' });
-    expect(row).toHaveProperty('threshold.adjust');
-    expect(row).toHaveProperty('kind', 'lint-rule');
-    expect((await registerViolations(maakRepo({ register: [row] }))).map((violation) => violation.key)).toStrictEqual(
-      [],
-    );
-  });
-
-  test.each([...Object.keys(KEYMAP.shadowKeys), ...Object.keys(KEYMAP.shadowThresholdKeys)])(
-    'english-conversion-expand/AC-18: a row with only the key %s in English is read as the Dutch row',
-    async (dutch) => {
-      const { registerViolations } = await laad();
-      const row = onlyRenamed(SHADOW.row, dutch);
-      expect(row, 'the key is renamed').not.toStrictEqual(SHADOW.row);
-      expect((await registerViolations(maakRepo({ register: [row] }))).map((violation) => violation.key)).toStrictEqual(
-        [],
-      );
-    },
-  );
-
-  test('english-conversion-expand/AC-18: the term check reads the English end date and the lint-rule kind', async () => {
-    const { termijnViolations } = await laad();
-    const keys = async (row: Json, datum: string) =>
-      (await termijnViolations(maakRepo({ register: [row], datum }), {})).map((violation) => violation.key).sort();
-    const late = '2026-11-12T12:00:00Z';
-    expect(await keys(SHADOW.row, late), 'the Dutch control has expired').toStrictEqual(['proef']);
-    expect(await keys(englishRowOf(SHADOW.row), late)).toStrictEqual(['proef']);
-    const lint = { ...SHADOW.row, soort: 'lintregel' };
-    const early = '2026-11-05T12:00:00Z';
-    expect(await keys(lint, early), 'the Dutch lint rule needs a runner').toStrictEqual(['proef:geen uitvoerder']);
-    expect(await keys(englishRowOf(lint), early)).toStrictEqual(await keys(lint, early));
-  });
-});
-
-// --- AC-40: the readers of the shadow register outside the ratchet -----------------------------------------------------
-
-describe('english-conversion-expand/AC-40: meting-schaduw and the release refusal read the English register', () => {
-  const hit = {
-    t: '2026-11-08T10:00:00.000Z',
-    a: 'hoofdsessie',
-    e: 'Schaduw',
-    s: 's-1',
-    b: 'feat-x',
-    c: 'proef',
-    k: 'git push',
-  };
-  const store = (): string => folder({ 's-1.jsonl': `${JSON.stringify(hit)}\n` });
-  const register = (rows: readonly Json[]): string => folder({ '.kit/schaduw.json': `${JSON.stringify(rows)}\n` });
-  const overview = (rows: readonly Json[]) => {
-    const rijen = schaduwOverzicht(store(), register(rows), undefined);
-    return { rijen, tekst: schaduwTekst(rijen) };
-  };
-
-  test('english-conversion-expand/AC-40: the overview lists the English row as the Dutch row', () => {
-    const dutch = overview([SHADOW.row]);
-    expect(dutch.tekst, 'the Dutch control lists the row').toBe(
-      'schaduw proef: 1 treffers, 1 sleutels, 1 sessies, eind 2026-11-10\n',
-    );
-    expect(overview([englishRowOf(SHADOW.row)])).toStrictEqual(dutch);
-  });
-
-  test('english-conversion-expand/AC-40: the overview reads the name and the end date each in its own language', () => {
-    const dutch = overview([SHADOW.row]);
-    const nameOnly = overview([onlyRenamed(SHADOW.row, 'naam')]);
-    const endOnly = overview([onlyRenamed(SHADOW.row, 'eind')]);
-    expect(nameOnly).toStrictEqual(dutch);
-    expect(endOnly).toStrictEqual(dutch);
-  });
-
-  test('english-conversion-expand/AC-40: pnpm meting --schaduw prints the same lines for the English register', () => {
-    const run = (rows: readonly Json[]) => {
-      const dir = register(rows);
-      mkdirSync(path.join(dir, '.git'));
-      writeFileSync(path.join(dir, '.git/HEAD'), 'ref: refs/heads/feat-x\n');
-      const gh = path.join(folder({ gh: '#!/usr/bin/env node\nprocess.stdout.write("[]");\n' }), 'gh');
-      chmodSync(gh, 0o755);
-      const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/meting.mjs'), '--schaduw'], {
-        cwd: dir,
-        encoding: 'utf8',
-        env: envWith(process.env, { METING_DIR: store(), METING_GH: gh, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
-      });
-      return { status: result.status, stdout: result.stdout };
-    };
-    const dutch = run([SHADOW.row]);
-    expect(dutch.stdout.split('\n')).toContain('schaduw proef: 1 treffers, 1 sleutels, 1 sessies, eind 2026-11-10');
-    expect(run([englishRowOf(SHADOW.row)])).toStrictEqual(dutch);
-  });
-
-  // The release goes through isTemplate first, so the template gates file is Dutch or has only the English maintenance key.
-  const release = (gates: string, rows: readonly Json[] | string): string => {
-    const root = folder({
-      '.claude/gates.json': gates,
-      '.kit/schaduw.json': typeof rows === 'string' ? rows : `${JSON.stringify(rows)}\n`,
-    });
-    try {
-      return brengUit(root, ['2.0.0']);
-    } catch (error) {
-      return error instanceof Error ? error.message : String(error);
-    }
-  };
-  const refusal = '.kit/schaduw.json holds 1 check(s) (proef); an app gets no check in shadow';
-
-  test('english-conversion-expand/AC-40: a filled English register refuses a release as the Dutch one does', () => {
-    expect(release(text(DUTCH), [SHADOW.row]), 'the Dutch control refuses').toContain(refusal);
-    expect(release(text(DUTCH), [englishRowOf(SHADOW.row)])).toContain(refusal);
-  });
-
-  test('english-conversion-expand/AC-40: a filled English register refuses a release in a template with only the English maintenance key', () => {
-    const gates = text(english(DUTCH, { keys: ['onderhoud'], rows: 'none' }));
-    expect(release(gates, [englishRowOf(SHADOW.row)])).toContain(refusal);
-  });
-
-  test('english-conversion-expand/AC-40: an empty register does not refuse the release', () => {
-    const message = release(text(english(DUTCH, { keys: ['onderhoud'], rows: 'none' })), []);
-    expect(message).not.toContain('only in the template');
-    expect(message).not.toContain('check(s)');
-  });
 });

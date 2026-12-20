@@ -8,8 +8,9 @@ Revised: 2026-11-12 (#705): punt 3, 4 en 6: de toets vooraf wordt niet verder ui
 
 Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0091; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Revised: 2026-11-22: gewijzigd door [0106](0106-schaduwmodus-met-tijdgrens.md) punt 1 tot en met 8, punt 6: schaduw is weer een vorm voor een nieuwe controle, met register, drempel vooraf, tijdgrens en verplicht besluit; de schaduwmodus en meetreeks van de toets op effect blijven weg
+Revised: 2026-11-22: gewijzigd door 0106 (deleted, see the line of 2026-12-20) punt 1 tot en met 8, punt 6: schaduw is weer een vorm voor een nieuwe controle, met register, drempel vooraf, tijdgrens en verplicht besluit; de schaduwmodus en meetreeks van de toets op effect blijven weg
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-20: shadow mode is removed and ADR 0106 deleted ([spec schaduwmodus-weg](../specs/schaduwmodus-weg.md)); the change of 2026-11-22 lapses and point 6 again has no shadow form
 
 Changes, in spec rolhek-lezen AC-2 and AC-5, the `--output` ban (from now on on effect); supplements
 [0045](0045-railwerk.md). Threshold: A3 (a check in advance lapses; the control shifts to afterwards) and A4. Worked out in:

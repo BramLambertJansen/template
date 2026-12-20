@@ -11,7 +11,7 @@ describe.each([
   'depcruise',
   'onderdrukkingen',
   'ac-toets',
-  'schaduw',
+  // CHANGED (spec schaduwmodus-weg): 'schaduw' left the list with scripts/kit/schaduw.mjs.
   'rename-map',
   'check-language',
   'blame-ignore-revs',
@@ -37,12 +37,7 @@ describe.each([
   });
 });
 
-test('schaduwmodus/AC-14: schaduw.mjs run on its own gives exit 1 and names pnpm ratchet and schaduw', () => {
-  const result = spawnSync(process.execPath, ['scripts/kit/schaduw.mjs'], { cwd: root, encoding: 'utf8' });
-  expect(result.status).toBe(1);
-  expect(result.stderr).toContain('pnpm ratchet');
-  expect(result.stderr).toContain('schaduw');
-});
+// REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): schaduwmodus/AC-14 went with scripts/kit/schaduw.mjs.
 
 // The exports stay the same and importing gives no message or exit code (the ratchet imports them).
 describe('importing by the ratchet', () => {
@@ -71,7 +66,7 @@ describe('importing by the ratchet', () => {
     ['old-rids', ['oldRidsViolations']],
     // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs.
     ['doc-refs', ['docRefsViolations', 'headingAnchors']],
-    ['schaduw', ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen']],
+    // CHANGED (spec schaduwmodus-weg): the 'schaduw' row went with scripts/kit/schaduw.mjs.
   ])('importing %s stays silent with exit 0 and keeps its exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8' });

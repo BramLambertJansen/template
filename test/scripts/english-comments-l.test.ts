@@ -27,6 +27,7 @@ import {
   type Kept,
   KEYWORDS,
   readPart,
+  removedProblems,
   ROOT,
   wholeWord,
 } from './helpers/english-comments-part.ts';
@@ -111,6 +112,11 @@ describe(`${AC}: the fixture of part L`, () => {
 
   test(`${AC}: every listed file exists in the working tree`, () => {
     expect(FILES.filter((file) => !existsSync(path.join(ROOT, file)))).toEqual([]);
+  });
+
+  // ADDED (spec schaduwmodus-weg, AC-9): a file deleted after the base leaves the list only through `removed`.
+  test(`${AC}: every removed file has a reason, is not listed and is gone at the head`, () => {
+    expect(removedProblems(ROOT, readPart('l'))).toEqual([]);
   });
 
   test(`${AC}: acIds names only listed files and holds well-formed ids`, () => {

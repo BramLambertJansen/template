@@ -16,7 +16,6 @@
   "reviewPackageFlags": [["--basis", "--base"]],
   "metricsFlags": [
     ["--pr-tabel", "--pr-table"],
-    ["--schaduw", "--shadow"],
     ["--sessie", "--session"],
     ["--sinds", "--since"]
   ]

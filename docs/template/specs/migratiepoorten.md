@@ -14,7 +14,7 @@ the removed review `2026-12-01-solidificeren` (git history) (WP4 and WP5), cross
 
 This is a stricter check (risk work: RLS and data isolation, R-WORK-04); under R-PRIN-09 and ADR 0046 point 4 that needs
 no ADR. Full route: this spec with spec review, a separate tester before the developer, independent review,
-owner merge. All checks are hard right away (R-PRIN-13: when in doubt, hard; no shadow).
+owner merge. All checks are hard right away.
 
 ## Roles and who sees what
 

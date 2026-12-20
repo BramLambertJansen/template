@@ -1,7 +1,7 @@
 // Reads real CI evidence on the current PR commit; never makes a check status itself (ADR 0046).
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { checkedCommit, expectedCheckAppId, requiredProofChecks } from '../../rails/hooks/lib/built-evidence.mjs';
-import { pullRequest, checkRuns, jobLog, logLines } from './github-evidence.mjs';
+import { pullRequest, checkRuns } from './github-evidence.mjs';
 import { setTimeout } from 'node:timers/promises';
 import { unchangedHead } from './status-git.mjs';
 import { SANDBOX_LEEG, isNulApparaat } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
@@ -188,64 +188,8 @@ export function roodMelding(nummer) {
   return `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log ${String(nummer)})`;
 }
 
-const GATE_FAST_PART = /^gate:fast \(.+\)$/;
-const SHADOW_PREFIX = 'schaduw: ';
-
-/**
- * The parts of gate:fast on `sha` (spec schaduwmodus/AC-22): per name `gate:fast (<part>)` from GitHub Actions, the
- * latest completed run (highest id), sorted by name.
- * @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {string} sha
- * @returns {{ id: number, name: string }[]}
- */
-export function gateFastParts(checks, sha) {
-  /** @type {Map<string, { id: number, name: string }>} */
-  const latest = new Map();
-  for (const check of checks) {
-    if (!GATE_FAST_PART.test(check.name) || check.headSha !== sha || check.status !== 'completed') continue;
-    if (check.appId !== expectedCheckAppId(check.name)) continue;
-    const known = latest.get(check.name);
-    if (known === undefined || check.id > known.id) latest.set(check.name, { id: check.id, name: check.name });
-  }
-  return [...latest.values()].toSorted((left, right) => left.name.localeCompare(right.name));
-}
-
-/**
- * The shadow-hit lines of a job log, normalised by `logLines`, that start with `schaduw: `.
- * @param {string} log @returns {string[]}
- */
-export function shadowLines(log) {
-  return logLines(log).filter((line) => line.startsWith(SHADOW_PREFIX));
-}
-
-/**
- * The shadow report after green CI (spec schaduwmodus/AC-22): each hit once in log order, or why there is none. Never
- * throws for an unreadable log: the hits are then unknown, and the output says so.
- * @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {string} sha
- * @param {(id: number) => string} readLog
- * @returns {string[]}
- */
-export function shadowReport(checks, sha, readLog) {
-  const parts = gateFastParts(checks, sha);
-  if (parts.length === 0) return [`Shadow hits unknown: no gate:fast part on ${sha}.`];
-  /** @type {string[]} */
-  const unknown = [];
-  const hits = new Set(
-    parts.flatMap((part) => {
-      try {
-        return shadowLines(readLog(part.id));
-      } catch {
-        unknown.push(`Shadow hits unknown: the log of ${part.name} is not readable.`);
-        return [];
-      }
-    }),
-  );
-  if (hits.size === 0 && unknown.length === 0) return ['No shadow hits in the gate:fast log.'];
-  return [...hits, ...unknown];
-}
-
 /**
  * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
- * On green the shadow hits from the log of the parts of gate:fast follow (spec schaduwmodus/AC-22).
  * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
  */
 async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) {
@@ -257,7 +201,6 @@ async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) 
     bewaak();
     console.log(`${kop}\n${progress.lines.join('\n')}`);
     if (progress.state === 'success') {
-      console.log(shadowReport(checks, required.sha, (id) => jobLog(repository, id)).join('\n'));
       return;
     }
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));

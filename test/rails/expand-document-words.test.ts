@@ -18,7 +18,7 @@ import {
 import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
-import { git, maakRepo, ruimOp } from './schaduw-kit';
+import { git, maakRepo, ruimOp } from './repo-kit';
 import { expectNegativeTable } from '../support/negative-table';
 
 // Spec english-conversion-expand, deel D (spec and ADR document words): AC-10 every reader of spec headings, the template key,

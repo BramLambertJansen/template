@@ -7,7 +7,6 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { logLines as evidenceLogLines, ZONDER_BIN } from '../../scripts/kit/github-evidence.mjs';
 import { foutUittreksel } from '../../scripts/kit/pr-log.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
-import { shadowLines } from '../../scripts/kit/pr-verify.mjs';
 
 // Follow-up of PR #1221: github-evidence.mjs is the one home of the job-log normalisation (`logLines`) and of
 // `ZONDER_BIN` (PATH without node_modules/.bin), and its own `gh` reads (`github()`, `jobLog()`) use that PATH.
@@ -204,15 +203,7 @@ describe('github() and jobLog() skip a gh planted in node_modules/.bin', () => {
 });
 
 describe('the log readers use the shared normalisation', () => {
-  const CRLF_LOG = '﻿2026-11-30T09:12:00.1Z schaduw: first\r\n2026-11-30T09:12:01Z schaduw: second\r\nother\r\n';
-
-  test('shadowLines on a CRLF log gives lines without a carriage return', () => {
-    expect(shadowLines(CRLF_LOG)).toStrictEqual(['schaduw: first', 'schaduw: second']);
-  });
-
-  test('shadowLines does not strip a first word that only ends in Z', () => {
-    expect(shadowLines('XYZ schaduw: not a hit\nschaduw: hit')).toStrictEqual(['schaduw: hit']);
-  });
+  // REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the shadowLines cases went with the shadow report.
 
   test('foutUittreksel on a CRLF log gives lines without a carriage return', () => {
     const lines = foutUittreksel('2026-11-30T09:12:00Z a\r\n2026-11-30T09:12:01Z ##[error]boom\r\nb\r\n');

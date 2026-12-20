@@ -592,11 +592,6 @@
       "class": "document"
     },
     {
-      "literal": "Schaduw",
-      "file": "rails/hooks/lib/meting.mjs",
-      "class": "document"
-    },
-    {
       "literal": "agent-meting",
       "file": "rails/hooks/lib/meting.mjs",
       "class": "document"
@@ -683,11 +678,6 @@
     },
     {
       "literal": "--pr-tabel",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--schaduw",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "cli"
     },
@@ -1387,11 +1377,6 @@
       "class": "document"
     },
     {
-      "literal": "schaduw: ",
-      "file": "scripts/kit/gate-fast.mjs",
-      "class": "document"
-    },
-    {
       "literal": "GATE_WEINIG_GEHEUGEN",
       "file": "scripts/kit/geheugen.mjs",
       "class": "document"
@@ -1612,23 +1597,13 @@
       "class": "document"
     },
     {
-      "literal": ".kit/schaduw.json",
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Schaduw",
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "class": "document"
-    },
-    {
       "literal": "eind",
-      "file": "scripts/kit/meting-schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "naam",
-      "file": "scripts/kit/meting-schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -1648,11 +1623,6 @@
     },
     {
       "literal": "--pr-tabel",
-      "file": "scripts/kit/meting.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--schaduw",
       "file": "scripts/kit/meting.mjs",
       "class": "cli"
     },
@@ -1678,11 +1648,6 @@
     },
     {
       "literal": "METING_GH_TIMEOUT_MS",
-      "file": "scripts/kit/meting.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Schaduw",
       "file": "scripts/kit/meting.mjs",
       "class": "document"
     },
@@ -1927,11 +1892,6 @@
       "class": "config"
     },
     {
-      "literal": "schaduw: ",
-      "file": "scripts/kit/pr-verify.mjs",
-      "class": "document"
-    },
-    {
       "literal": "basis",
       "file": "scripts/kit/proef-kopie.mjs",
       "class": "document"
@@ -2012,73 +1972,33 @@
       "class": "document"
     },
     {
-      "literal": ".kit/schaduw.json",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "R-ROL-",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
       "literal": "aangepast",
-      "file": "scripts/kit/schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "aanpassen",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "al aangepast",
-      "file": "scripts/kit/schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "drempel",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "drempel zonder aanpassing",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eind",
-      "file": "scripts/kit/schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "lintregel",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "naam",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schaduw-register",
-      "file": "scripts/kit/schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "soort",
-      "file": "scripts/kit/schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "verwijderen",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "zelfde drempel",
-      "file": "scripts/kit/schaduw.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -2162,22 +2082,12 @@
       "class": "cli"
     },
     {
-      "literal": ".kit/schaduw.json",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
       "literal": "documentatie",
       "file": "scripts/kit/template-release.mjs",
       "class": "document"
     },
     {
       "literal": "gewijzigd",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "naam",
       "file": "scripts/kit/template-release.mjs",
       "class": "document"
     },
@@ -2215,11 +2125,6 @@
       "literal": "\\btrend\\b",
       "file": "scripts/kit/roadmap-herijking.mjs",
       "class": "document"
-    },
-    {
-      "literal": "hard",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "config"
     },
     {
       "literal": "INSTELLINGEN_ONLEESBAAR",
@@ -2412,11 +2317,6 @@
       "class": "document"
     },
     {
-      "literal": "onbekend",
-      "file": "scripts/kit/meting-schaduw.mjs",
-      "class": "document"
-    },
-    {
       "literal": "CI-rood",
       "file": "scripts/kit/meting-trend.mjs",
       "class": "document"
@@ -2439,11 +2339,6 @@
     {
       "literal": "eigenaar",
       "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schaduw-register",
-      "file": "scripts/kit/ratchet.mjs",
       "class": "document"
     },
     {
@@ -2757,16 +2652,6 @@
       "class": "document"
     },
     {
-      "literal": "aangepast",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "aanpassen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "altijdVragen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -2782,17 +2667,7 @@
       "class": "document"
     },
     {
-      "literal": "drempel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "eigenaar",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eind",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2817,22 +2692,12 @@
       "class": "document"
     },
     {
-      "literal": "lintregel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "mcpLezen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "migraties",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "naam",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2862,17 +2727,7 @@
       "class": "document"
     },
     {
-      "literal": "soort",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "testpaden",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "verwijderen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2902,26 +2757,6 @@
       "class": "document"
     },
     {
-      "literal": "aangepast",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "aanpassen",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "drempel",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eind",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "gegenereerd",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
@@ -2942,22 +2777,12 @@
       "class": "document"
     },
     {
-      "literal": "lintregel",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "mcpLezen",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
     },
     {
       "literal": "migraties",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "naam",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
     },
@@ -3037,17 +2862,7 @@
       "class": "document"
     },
     {
-      "literal": "soort",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "testpaden",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "verwijderen",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
     },
@@ -3153,11 +2968,6 @@
     },
     {
       "literal": "--pr-tabel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--schaduw",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
@@ -3754,11 +3564,6 @@
     {
       "literal": "**OV-1 ✅ besloten**",
       "file": "scripts/kit/check-new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Schaduw",
-      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {

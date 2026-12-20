@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
-import { maakRepo, RATCHET, ruimOp } from './schaduw-kit.ts';
+import { maakRepo, RATCHET, ruimOp } from './repo-kit.ts';
 
 // Spec gate-basis (docs/template/specs/gate-basis.md), tests before the build. One shared comparison base for gates:
 //   scripts/kit/basis.mjs  vergelijkingsbasis(root, base = 'refs/remotes/origin/main')
@@ -301,7 +301,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
     ['check-docs (krimp)', 'docs:normen:geen-basis', KRIMP_WAT],
     ['ac-toets', 'docs:ac-toets:geen-basis', 'ac-toets'],
     ['eslint-onderdrukkingen', 'onderdrukkingen:geen-basis', 'the ratchet on eslint-suppressions.json'],
-    ['schaduw-register', 'geen-basis', 'schaduw-register'],
+    // The schaduw-register channel is gone with shadow mode (spec schaduwmodus-weg).
   ];
 
   function draai(dir: string, inCi: boolean) {
@@ -317,7 +317,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
     ['locally', false],
     ['in CI (GITHUB_ACTIONS=true)', true],
   ])('gate-basis/AC-5: %s gives each channel its strict geen-basis violation with <wat>: <fout>', (_naam, inCi) => {
-    const dir = maakRepo({ register: [], zonderOrigin: true });
+    const dir = maakRepo({ zonderOrigin: true });
     const r = draai(dir, inCi);
     expect(r.status).toBe(1);
     for (const [kanaal, sleutel, wat] of KANALEN)
@@ -325,7 +325,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   });
 
   test('gate-basis/AC-5: no message in the ratchet still starts with "let op: geen merge-base"', () => {
-    const dir = maakRepo({ register: [], zonderOrigin: true });
+    const dir = maakRepo({ zonderOrigin: true });
     for (const inCi of [false, true]) {
       const r = draai(dir, inCi);
       expectAbsent(`${r.stdout}\n${r.stderr}`, /let op: geen merge-base/, {
@@ -339,7 +339,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   });
 
   test('gate-basis/AC-5: with origin/main there is no geen-basis violation (control for the red cases)', () => {
-    const dir = maakRepo({ register: [] });
+    const dir = maakRepo();
     const r = draai(dir, false);
     expect(r.stderr).not.toContain('geen-basis');
     expect(r.stderr).not.toContain('no base:');
@@ -495,7 +495,7 @@ describe('gate-basis/AC-10: a git error is never read as a dirty worktree', { ti
 describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   const GATES = [
     'ac-toets.mjs',
-    'schaduw.mjs',
+    // CHANGED (spec schaduwmodus-weg, gate-basis/AC-7 rewritten): schaduw.mjs is gone.
     'leesbudget.mjs',
     'onderdrukkingen.mjs',
     'check-roadmap.mjs',

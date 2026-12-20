@@ -94,11 +94,19 @@ function fixtureTests(): void {
   test('english-conversion-comments/AC-21: a recompute from the base gives exactly the files after the boundary with a Dutch comment and their units', () => {
     const reason = `base commit ${BASE} is not in this repository (shallow clone?); fetch it (fetch-depth 0)`;
     expect(git(['cat-file', '-e', `${BASE}^{commit}`]).status, reason).toBe(0);
+    // CHANGED (spec schaduwmodus-weg, AC-9): a file deleted after the base is in the list `removed`, not in `files`;
+    // it still had a Dutch comment at the base, and it holds no unit count.
+    const removed = part.removed.map((entry) => entry.file);
     const recomputed = recompute(BASE);
-    expect(Object.keys(recomputed), 'the files after the boundary with a Dutch comment at the base').toEqual([
+    expect(
+      removed.filter((file) => !(file in recomputed)),
+      'each removed file had a Dutch comment at the base',
+    ).toEqual([]);
+    const listed = Object.fromEntries(Object.entries(recomputed).filter(([file]) => !removed.includes(file)));
+    expect(Object.keys(listed), 'the files after the boundary with a Dutch comment at the base').toEqual([
       ...part.files,
     ]);
-    expect(recomputed, 'the Dutch comment units per listed file at the base').toEqual(part.fixture.units);
+    expect(listed, 'the Dutch comment units per listed file at the base').toEqual(part.fixture.units);
   }, 120_000);
 }
 

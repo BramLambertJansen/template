@@ -29,6 +29,8 @@ interface Base {
 }
 interface Fixture {
   alreadyEnglish: string[];
+  // ADDED (spec schaduwmodus-weg): an ADR of the list deleted after the base, with its reason.
+  removed?: { file: string; reason: string }[];
   adrs: Base[];
 }
 
@@ -38,7 +40,11 @@ const FIXTURE = unsafeCast<Fixture>(
   'fixture is written for this test',
 );
 const BASES: readonly Base[] = FIXTURE.adrs;
-const FILES: readonly string[] = BASES.map((base) => base.file);
+// CHANGED (spec schaduwmodus-weg): the head checks run over the list without the removed ADRs.
+const REMOVED = FIXTURE.removed ?? [];
+const FILES: readonly string[] = BASES.map((base) => base.file).filter(
+  (file) => !REMOVED.some((entry) => entry.file === file),
+);
 const ALREADY_ENGLISH: readonly string[] = FIXTURE.alreadyEnglish;
 
 const TRANSLATED_TEXT = '2026-12-07: translated to English (ADR 0116, phase 4); no change in decision';
@@ -128,10 +134,18 @@ const WITH_REVISIONS = FILES.find((file) => baseOf(file).revisions.length > 0) ?
 
 describe('english-conversion-docs/AC-6: the ADR heads of part E', () => {
   test('english-conversion-docs/AC-6: the fixed list holds exactly the 24 ADRs of D7, 0093 to 0116', () => {
-    expect(FILES).toHaveLength(24);
-    expect(FILES[0]?.slice(0, 5)).toBe('0093-');
-    expect(FILES[23]).toBe('0116-english-as-repository-language.md');
+    // CHANGED (spec schaduwmodus-weg): the 24 base entries stay; a removed one has a reason and is gone at the head.
+    const all = BASES.map((base) => base.file);
+    expect(all).toHaveLength(24);
+    expect(all[0]?.slice(0, 5)).toBe('0093-');
+    expect(all[23]).toBe('0116-english-as-repository-language.md');
     expect(ALREADY_ENGLISH).toEqual(['0116-english-as-repository-language.md']);
+    expect(REMOVED.map((entry) => entry.file)).toEqual(['0106-schaduwmodus-met-tijdgrens.md']);
+    for (const entry of REMOVED) {
+      expect(all, entry.file).toContain(entry.file);
+      expect(entry.reason.trim(), entry.file).not.toBe('');
+      expect(existsSync(path.join(ADR_DIR, entry.file)), `${entry.file} is gone`).toBe(false);
+    }
     for (const file of FILES) expect(existsSync(path.join(ADR_DIR, file)), file).toBe(true);
   });
 

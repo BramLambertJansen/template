@@ -1470,6 +1470,11 @@
       "class": "dutch-on-purpose"
     },
     {
+      "file": "test/docs/english-docs-adr-e.test.ts",
+      "text": "0106-schaduwmodus-met-tijdgrens.md",
+      "class": "dutch-on-purpose"
+    },
+    {
       "file": "test/docs/english-docs-changelog.test.ts",
       "text": "onderhoud",
       "class": "other-track",

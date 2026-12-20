@@ -102,7 +102,7 @@ export function dekkingTegenBasis(root)    // → { sha, basis: Map | null, nu: 
 sees the same ADR folder on the base as in the worktree.
 
 The merge-base comes from `basisVan` in `scripts/kit/leesbudget.mjs`; `scripts/kit/ac-dekking.mjs` (new) uses it, and `mergeBasis` in
-`scripts/kit/check-docs.mjs` is merged into it. The own variants in `scripts/kit/ac-toets.mjs` and `scripts/kit/schaduw.mjs` stay
+`scripts/kit/check-docs.mjs` is merged into it. The own variants in `scripts/kit/ac-toets.mjs` and `scripts/kit/schaduw.mjs` (withdrawn) stay
 (out of scope). `hernoemd` follows `git diff -M --name-status <basis>` and serves
 only specs: a spec that was under another name on the base is compared with the coverage of that old name.
 A renamed test file does not need `hernoemd`; that is already covered by "a test file names the id". `<spec>` in the

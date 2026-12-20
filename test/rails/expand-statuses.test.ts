@@ -14,7 +14,7 @@ import { approveSkeleton } from '../../scripts/kit/check-new-resource.mjs';
 import { fase } from '../../scripts/kit/new-resource.mjs';
 import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
 import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
-import { git, maakRepo, ruimOp } from './schaduw-kit';
+import { git, maakRepo, ruimOp } from './repo-kit';
 
 // Spec english-conversion-expand, deel C (statuses everywhere else): AC-8 every reader of a spec or ADR status accepts the
 // English word and gives the Dutch result; AC-9 the double run of check-docs and feiten specs on a g2Copy corpus. The Dutch

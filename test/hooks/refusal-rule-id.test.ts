@@ -787,7 +787,8 @@ function meting(dir: string, ...args: string[]): string {
   return result.stdout;
 }
 
-describe('refusal-rule-id/AC-7 pnpm meting skips a Refusal line like a Schaduw line', () => {
+// CHANGED (spec schaduwmodus-weg): the title no longer compares with the removed Schaduw line.
+describe('refusal-rule-id/AC-7 pnpm meting skips a Refusal line', () => {
   test('refusal-rule-id/AC-7 the text overview with and without Refusal lines is equal', () => {
     const zonder = meting(winkelMet(false));
     const met = meting(winkelMet(true));

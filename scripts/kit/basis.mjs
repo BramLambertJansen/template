@@ -5,7 +5,7 @@
 // red, not dirty (AC-10). Without a readable base the
 // function returns a `fout` with the hint `git fetch origin main`: every gate is then red, the same locally and in CI. A
 // first commit without a parent (a new app) has nothing to compare and is green; a shallow clone without a readable
-// parent is not. Used by ac-toets, schaduw, leesbudget (shrink, AC coverage, check-docs), onderdrukkingen, check-roadmap
+// parent is not. Used by ac-toets, leesbudget (shrink, AC coverage, check-docs), onderdrukkingen, check-roadmap
 // and check-migrations; none of those files calls `git merge-base` itself (gate-basis/AC-7).
 import { spawnSync } from 'node:child_process';
 

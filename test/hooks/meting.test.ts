@@ -2,9 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
-import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // The real entry script (rails/hooks/meting.mjs) via stdin; only observes (ADR 0046).
@@ -405,79 +403,5 @@ test('m is logged for a PermissionRequest and for UserPromptSubmit too', () => {
   expect(regels(dir)).toMatchObject([{ m: 'auto' }, { m: 'auto' }]);
 });
 
-// --- schaduwmodus/AC-11: schaduwRegel (spec docs/template/specs/schaduwmodus.md) ---------------------------------------
-
-type SchaduwRegel = (payload: unknown, controle: unknown, nu: Date) => Record<string, unknown> | null;
-
-async function laadSchaduwRegel(): Promise<SchaduwRegel> {
-  const mod: unknown = await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href);
-  const fn: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'schaduwRegel') : undefined;
-  expect(typeof fn, 'rails/hooks/lib/meting.mjs does not export schaduwRegel (spec schaduwmodus)').toBe('function');
-  return (payload, controle, nu) => {
-    const uit: unknown = Reflect.apply(unsafeCast<(...args: unknown[]) => unknown>(fn, 'checked above'), undefined, [
-      payload,
-      controle,
-      nu,
-    ]);
-    return isRecord(uit) ? uit : null;
-  };
-}
-
-const NU = new Date('2026-11-22T10:00:00.000Z');
-
-test('schaduwmodus/AC-11: schaduwRegel gives e Schaduw, c and only the command prefix as k', async () => {
-  const schaduwRegel = await laadSchaduwRegel();
-  const cwd = repo('ref: refs/heads/feat-x\n');
-  const payload = {
-    hook_event_name: 'PostToolUse',
-    session_id: SESSIE,
-    cwd,
-    tool_name: 'Bash',
-    tool_input: { command: 'git push --force origin secret-token-123' },
-  };
-
-  const uit = schaduwRegel(payload, 'trial', NU);
-
-  expect(uit).toEqual({
-    t: NU.toISOString(),
-    e: 'Schaduw',
-    s: SESSIE,
-    b: 'feat-x',
-    a: 'hoofdsessie',
-    c: 'trial',
-    k: 'git push',
-  });
-  expect(JSON.stringify(uit)).not.toContain('secret');
-});
-
-test.each(['', 'Capital', '1starts-with-digit', 'has space', 'a'.repeat(65), 42, null, undefined])(
-  'schaduwmodus/AC-11: an invalid check %j gives null',
-  async (controle) => {
-    const schaduwRegel = await laadSchaduwRegel();
-    const payload = {
-      hook_event_name: 'PostToolUse',
-      session_id: SESSIE,
-      cwd: repo(null),
-      tool_name: 'Bash',
-      tool_input: { command: 'ls' },
-    };
-    expect(schaduwRegel(payload, controle, NU)).toBeNull();
-  },
-);
-
-test('schaduwmodus/AC-11: a payload with hook_event_name Schaduw gives null, also in regel()', async () => {
-  const schaduwRegel = await laadSchaduwRegel();
-  const payload = {
-    hook_event_name: 'Schaduw',
-    session_id: SESSIE,
-    cwd: repo(null),
-    tool_name: 'Bash',
-    tool_input: { command: 'ls' },
-  };
-  expect(schaduwRegel(payload, 'trial', NU)).toBeNull();
-  const lib = unsafeCast<{ regel: (p: unknown, n: Date) => unknown }>(
-    await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href),
-    'dynamic import of the existing export regel',
-  );
-  expect(lib.regel(payload, NU)).toBeNull();
-});
+// REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the schaduwmodus/AC-11 cases for schaduwRegel went
+// with shadow mode.
