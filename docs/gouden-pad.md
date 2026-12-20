@@ -281,12 +281,14 @@ layout component is invisible to it and it reports that as an error; give the ro
    GET and DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`
    (also behind optional/default, in a union or as the input of a pipe), and the first path segment is never `health`,
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
-6. **Integration tests** before the handler (disallowed role, role with the beheer flag without MFA, invalid input, ACs): `test/api/accounts.int.test.ts`
-   with the test kit (`beginTestDb`, `asUser`). For a new or widened permission the separate tester writes them, otherwise the
-   developer first writes them (R-WORK-04).
-7. **Route** with `defineRoute` and `tx`: `src/api/routes/accounts.ts`, included in `src/api/app.ts`. Anything outside the database
-   through `ctx.services`: `src/api/services.ts`. A list route decodes the cursor with `decodeListCursor` and makes `q` fit for `ilike`
-   with `containsPattern`, both from `#core/api/route/list-query.ts`; the lint rule `lijstquery` rejects a copy of your own.
+6. **Integration tests** before the handler: cover disallowed roles, beheer without MFA, invalid input and ACs
+   (`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`). A separate tester writes them for new or widened
+   permissions, otherwise the developer does (R-WORK-04).
+   For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
+   `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
+7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts`, registered in `src/api/app.ts`).
+   Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
+   and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/accounts/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`: `src/web/features/accounts/accounts-page.tsx`,
    `invite-dialog.tsx`. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
@@ -301,4 +303,4 @@ layout component is invisible to it and it reports that as an error; give the ro
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
 11. **E2E** per AC with axe at 375 and 1280 px: `e2e/accounts.spec.ts`.
 
-Evidence per PR: `pnpm gate:fast`, `pnpm test:db` and `pnpm ui:check`. The agent runs the safe runner or collects the actual CI result on the right SHA; see [agent procedure](operations/agent-doorloop.md).
+PR evidence: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check` via the [safe runner or CI on the PR SHA](operations/agent-doorloop.md).
