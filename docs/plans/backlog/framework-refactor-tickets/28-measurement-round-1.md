@@ -3,7 +3,7 @@
 **What to build:** the three measurement tasks run again after stages B to D and are compared, each with its own starting
 measurement, against §5; the developer comparison runs in or right after this round.
 
-**Blocked by:** 09 to 27
+**Blocked by:** 09 to 24, 26 and 27 (ticket 25 is paused until stage H)
 
 **Lands:** the main session (results); the owner decides after round two at the latest (D21)
 
