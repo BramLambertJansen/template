@@ -1170,6 +1170,11 @@
     },
     {
       "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Omzeiling: geen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
       "text": "Toolchain: achterstand of volgende major",
       "class": "parsed-dutch"
     },
@@ -1630,6 +1635,12 @@
     },
     {
       "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": "./meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
       "text": " commits behind origin/main; bring them in before you build (git merge origin/main, never rebase; in the cloud with --no-commit and then git commit -F, see docs/operations/recepten.md).",
       "class": "other-track",
       "owner": "phase-8"
@@ -1733,6 +1744,12 @@
     {
       "file": "rails/hooks/rolhek.mjs",
       "text": "rolhek: internal error, so refused: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/werkstraat.mjs",
+      "text": "./lib/meting.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },

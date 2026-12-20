@@ -59,7 +59,8 @@ agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec 
 
 - **signals/AC-1** — The package has the headings `## Spec`, `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
   (this changes agents-leveren/AC-15). Under `## Signals` is first the line
-  `Counts over <from7>..<head7>, not findings; the reviewer judges each non-zero line. "refused then retried" covers the whole branch.`,
+  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.``
+  (changed by signal-answers/AC-1),
   then an empty line, then exactly these ten lines in this order, each always present, also with count 0:
   `- lint suppressions added: <n>`, `- .kit baselines changed: <n>`, `- skip/only/todo added: <n>`,
   `- expect calls removed: <n>`, `- tests deleted: <n>`, `- tests changed: <n>`, `- config files changed: <n>`,

@@ -92,10 +92,14 @@ Criteria.
 
   CI rounds: <n or unknown> (gh runs of the branch in the session windows, each run once)
 
+  Signals: <a> of <n> non-zero lines answered, <o> as a circumvention, summed over <stops> reviewer stops; <withoutPackage> stops without a package
+
   ```text
   <frictieTekst(friction, branch), without its last newline>
   ```
   ````
+
+  The `Signals:` line comes from signal-answers/AC-8 (changed by that spec).
 
   The table rows, their order (roles in the order of the role table of `report`, cache read descending; models in the
   `perModel` order) and the number format are those of the `Tokens per model:` table of `pnpm meting:tokens`, through
@@ -107,7 +111,7 @@ Criteria.
   (`model-z` with two calls before `model-a` with one, and the `model-a` call first in the transcript). Without a branch
   session (run with transcripts present, so `collect` gets an empty set, never no set): `0 sessions`, only the table
   header, `Total tokens 0.00M`,
-  `CI rounds: unknown` and the single friction header line. The output holds no `$` sign and not the word `cost` in any
+  `CI rounds: unknown`, the all-zero `Signals:` line and the single friction header line. The output holds no `$` sign and not the word `cost` in any
   letter case (owner decision 18 December 2026). Test: `test/scripts/retro.test.ts`
 - **retro/AC-4** — The command parses as `frictie.mjs`: `--branch <name>` picks the branch (an empty value or one that
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
@@ -136,7 +140,7 @@ Edge cases (covered by the ACs above):
 
 | Situation | Behaviour |
 |---|---|
-| No metrics directory, or no line on the branch | 0 sessions, empty table, `CI rounds: unknown`, friction header only, exit 0 |
+| No metrics directory, or no line on the branch | 0 sessions, empty table, `CI rounds: unknown`, an all-zero `Signals:` line, friction header only, exit 0 |
 | A session with only `Refusal` lines on the branch | no branch session (as in `pnpm meting`); its refusals still count in the friction part |
 | A branch session without a transcript file | counted in the sessions, adds no tokens |
 | No transcript directory | as a directory without transcripts: no tokens, exit 0 |

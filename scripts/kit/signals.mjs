@@ -1,13 +1,15 @@
 // Signals block of the review package (spec signals): fixed lines of counts of possible circumvention and of the
 // mechanical review checks (suppressions, baselines, skips, removed `expect`, deleted and changed tests, config edits, a
 // refused command followed by a similar one, tests after code, a readable lockfile diff). Counts, not findings: the
-// reviewer judges each non-zero line. `signals` returns data, `signalsText` the lines of the block; reviewpakket.mjs
-// writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
+// reviewer answers each non-zero line (`Omzeiling: geen` / `Circumvention: none` or `signal <file>:<line>`), which the
+// reviewer's SubagentStop gate and `pnpm pr:merge` check (spec signal-answers). `signals` returns data, `signalsText` the
+// lines of the block; reviewpakket.mjs writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
 // Tested in test/scripts/signals.test.ts.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import ts from 'typescript';
 import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
 import { frictie } from './frictie.mjs';
 import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
@@ -30,6 +32,9 @@ const OFF_ROOTS = new Set(['xit', 'xtest', 'xdescribe']);
 const MODIFIERS = new Set(['skip', 'only', 'todo', 'skipIf', 'runIf']);
 const MAX_ITEMS = 3;
 const MAX_ROWS = 30;
+// The intro names the Dutch answer word (the fifth `reviewReport` pair) because reviewer.md does until its English phase;
+// the readers accept both forms (spec signal-answers/AC-1).
+const ANSWER_NONE = conceptOf('reviewReport').pairs[4]?.[0] ?? '';
 
 /** Byte-order compare. @param {string} a @param {string} b */
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -414,7 +419,7 @@ function detail(items) {
 
 /** The lines of the block under `## Signals`. @param {SignalsResult} result @returns {string[]} */
 export function signalsText(result) {
-  const intro = `Counts over ${result.from.slice(0, 7)}..${result.head.slice(0, 7)}, not findings; the reviewer judges each non-zero line. "refused then retried" covers the whole branch.`;
+  const intro = `Counts over ${result.from.slice(0, 7)}..${result.head.slice(0, 7)}, not findings; the reviewer answers each non-zero line with \`${ANSWER_NONE}\` or \`signal file:line\`. "refused then retried" covers the whole branch.`;
   return [
     intro,
     '',

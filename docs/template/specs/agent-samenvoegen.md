@@ -171,8 +171,9 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
   `namen` (the file names in `.reviewpakket/` in the worktree) holds `<slug>-<head7>.md` or `<slug>-<head7>-fix-<sha7>.md`,
-  with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`pakketSlug`, exported
-  from `scripts/kit/reviewpakket.mjs`, which also names its files with it) and `<head7>` the first seven characters of `head`; otherwise
+  with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`packageSlug` in
+  `rails/hooks/lib/signal-answers.mjs`, exported as `pakketSlug` from `scripts/kit/reviewpakket.mjs`, which also names
+  its files with it; the matcher is `headPackages` there, signal-answers/AC-4) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
   another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
@@ -185,7 +186,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
-  active. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
+  active. `main()` also adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
+  description). Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 
 ## Edge cases
 

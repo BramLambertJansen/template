@@ -5,9 +5,11 @@
 // to Claude, the edit stays), on session-start only on stderr; those never block anything. `toolchain-herstel` (ADR 0112)
 // puts every error as a line on stdout, so that it lands in the context of the start, and ends with exit 0 (spec
 // cloud-toolchain-zelfherstel/AC-13).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { bestand } from './lib/meting.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
+import { branchFrom, PACKAGE_DIR, readHeadPackage } from './lib/signal-answers.mjs';
 import { rolhekContext } from './lib/rolhek-context.mjs';
 import { createRun } from './lib/run.mjs';
 import { toolchainHerstel } from './lib/toolchain-herstel.mjs';
@@ -15,11 +17,45 @@ import { changedFiles, postEdit, sessionStart, stop, subagentStop } from './lib/
 
 const event = process.argv[2] ?? '';
 
-/** @param {string} root */
-function makeDeps(root) {
+/**
+ * The review package of the head (spec signal-answers/AC-5): the newest of the packages of this head on this branch in
+ * `.reviewpakket/`, name and text; null without one and on any read error (then the stop only gives the notice).
+ * @param {string} root
+ * @param {ReturnType<typeof createRun>} run
+ * @returns {{ name: string, text: string } | null}
+ */
+function reviewPackage(root, run) {
+  try {
+    const head = run('git', ['rev-parse', 'HEAD']);
+    if (head.code !== 0) return null;
+    return readHeadPackage(path.join(root, PACKAGE_DIR), branchFrom(run), head.output.trim()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Appends one metrics line to the session file of the payload (as `recordRefusals` in rolhek.mjs); swallows every error.
+ * @param {unknown} payload @param {Record<string, unknown>} line
+ */
+function record(payload, line) {
+  try {
+    const file = bestand(payload, process.env);
+    if (file === null) return;
+    mkdirSync(path.dirname(file), { recursive: true });
+    appendFileSync(file, `${JSON.stringify(line)}\n`);
+  } catch {
+    // A metrics line never blocks a stop.
+  }
+}
+
+/** @param {string} root @param {unknown} payload */
+function makeDeps(root, payload) {
   const run = createRun(root);
   return {
     run,
+    reviewPackage: () => reviewPackage(root, run),
+    record: (/** @type {Record<string, unknown>} */ line) => record(payload, line),
     changed: () => changedFiles(run, (rel) => existsSync(path.join(root, rel))),
     read: (/** @type {string} */ rel) => {
       try {
@@ -103,7 +139,7 @@ function readPayload() {
 /** @param {unknown} payload */
 function handle(payload) {
   const root = projectRoot(payloadCwd(payload), process.cwd());
-  const deps = makeDeps(root);
+  const deps = makeDeps(root, payload);
   switch (event) {
     case 'post-edit':
       return postEdit(payload, { root, deps });

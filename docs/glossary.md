@@ -118,7 +118,7 @@ confirms them with the merge. A term that is still open when its phase starts go
 
 | Dutch | English |
 |---|---|
-| reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
+| reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …`, `Omzeiling: geen` | `## Findings`, `Runner evidence: … green on …`, `Circumvention: none` |
 | reviewer report `goedgekeurd onder voorbehoud van runnerchecks` | `approved subject to runner checks` |
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
 | environment `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH`, `METING_GH_TIMEOUT_MS` | `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH`, `METRICS_GH_TIMEOUT_MS` |

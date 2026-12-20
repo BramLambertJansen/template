@@ -3202,7 +3202,7 @@
       "class": "document"
     },
     {
-      "literal": ".reviewpakket",
+      "literal": "reviewpakket.mjs",
       "file": "scripts/kit/reviewpakket.mjs",
       "class": "cli"
     },
@@ -3914,6 +3914,21 @@
     {
       "literal": "scripts/db-generate.sh",
       "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Omzeiling: geen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".reviewpakket",
+      "file": "rails/hooks/lib/signal-answers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./lib/meting.mjs",
+      "file": "rails/hooks/werkstraat.mjs",
       "class": "document"
     }
   ]
