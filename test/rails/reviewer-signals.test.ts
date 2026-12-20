@@ -99,7 +99,8 @@ describe('reviewer-signals/AC-6 agent-doorloop says the reviewer answers every n
   test('reviewer-signals/AC-6: the review package paragraph names the two answers and drops the old sentence', () => {
     const alinea = doorloop
       .split('\n\n')
-      .find((blok) => blok.includes('node scripts/kit/reviewpakket.mjs') && blok.includes('--sinds'));
+      .find((blok) => blok.includes('node scripts/kit/reviewpakket.mjs') && blok.includes('--sinds'))
+      ?.replace(/\s+/g, ' ');
     expect(alinea).toBeDefined();
     expect(alinea).toContain('answers every non-zero line');
     expect(alinea).toContain('`Omzeiling: geen`');
