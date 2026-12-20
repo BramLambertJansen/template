@@ -39,6 +39,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 | Step | Why |
 |---|---|
 | Install `bubblewrap` and `socat` via `apt-get`, only if they are missing; if that fails, a `!` line and continue | The cage (`scripts/kit/kooi.mjs`, ADR 0072) needs bubblewrap: it runs adopted commands in tests and fails closed without bubblewrap. If the cage cannot start, `gate:fast` skips those tests locally with a `⚠` line; in CI that is red (ADR 0088, `docs/operations/testuitvoering.md`). A cloud session also starts without it; see the startup message under Problemen. |
+| `git fetch --unshallow origin main`, only if the clone is shallow; if that fails, a `!` line and continue | A cloud clone is shallow, which makes `pnpm ratchet` (`blame-ignore-revs`) and the `english-docs-specs` tests red with unrelated messages (lesson #1558). |
 | Fetch `mise` as a release binary from github.com (pinned version) | `mise.run` is not on the allowlist of network access Trusted. |
 | `mise install` | Toolchain from `mise.toml`. |
 | Fallback per missing tool (see Terugval) | The proxy of a cloud session refuses the GitHub API, which `mise install` needs for pnpm, dbmate, betterleaks and osv-scanner. |
