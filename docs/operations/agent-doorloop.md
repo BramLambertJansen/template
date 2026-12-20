@@ -58,7 +58,8 @@ are outside git tracking in `<git common dir>/agent-meting/`, also with worktree
 The role gate (`rails/hooks/rolhek.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
 file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.mjs`, never text or content; an internal
 error records `internal-error`. It writes nothing for ask, allow or context, nor without a storage directory, and a failed
-write changes no verdict. `pnpm meting` skips these lines: they count nowhere in the overview.
+write changes no verdict. `pnpm meting` skips these lines: they count nowhere in the overview. It skips the `Signals`
+lines of the reviewer stop the same way (spec `signal-answers`).
 
 `node scripts/kit/frictie.mjs [--branch <naam>]` reads those `Refusal` lines of one branch (default: the current branch)
 and prints at most 15 lines: refusals per rule and role (one per reason), candidates (a retry of the same role and key that

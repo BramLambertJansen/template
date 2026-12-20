@@ -223,8 +223,9 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - **signal-answers/AC-14** — `parse` in `scripts/kit/meting.mjs` skips a `Signals` line as it skips a `Refusal` line
   (refusal-rule-id/AC-7), and the help text says so. A `Signals` line changes no number of `pnpm meting` (prompts,
   refusals, turns, owner messages, pushes, lead time and CI window, per branch, per key, per mode, per role, subagents):
-  the overview of a metrics directory with and without such lines is equal, also with `--json`. `pnpm retro` still reads
-  them (AC-8). `docs/operations/agent-doorloop.md:342` says `pnpm meting` skips them. Test:
+  the overview of a metrics directory with and without such lines is equal, also with `--json`. `signalCounts` of
+  `pnpm retro` still reads them (AC-8); its session windows and CI window, which go through `parse`, skip them as they
+  skip `Refusal` lines. `docs/operations/agent-doorloop.md:342` says `pnpm meting` skips them. Test:
   `test/scripts/meting-signals.test.ts`
 
 ## Edge cases
