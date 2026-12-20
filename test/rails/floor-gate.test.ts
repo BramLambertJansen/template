@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
@@ -467,6 +467,7 @@ describe('floor-gate/AC-7: the vision page and the two rules', () => {
   };
 
   test('floor-gate/AC-7: docs/vision.md exists, stays under 60 lines and names V1 to V14', () => {
+    expect(existsSync(path.join(ROOT, 'docs/vision.md')), 'docs/vision.md exists').toBe(true);
     const text = read('docs/vision.md');
     expect(text.split('\n').length).toBeLessThan(60);
     for (let n = 1; n <= 14; n += 1) expect(text, `V${String(n)}`).toMatch(new RegExp(`\\bV${String(n)}\\b`));
