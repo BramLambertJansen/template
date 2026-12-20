@@ -58,28 +58,28 @@ n/a: no UI. Gate output has one line per finding:
   for that file under that outcome (titles are then not listed one by one), otherwise `{ outcome, file, title }` per
   title that `head` lacks. A title or entry that is added is no drop. A file that moves to another outcome is a drop
   from the old outcome. Equal lists give `[]`.
-  Test: `test/rails/floor-gate.test.ts` (new)
+  Test: `test/rails/floor-gate.test.ts`
 - **floor-gate/AC-2**: `declaredDrops(body)` reads the lines of a PR body that match
   `Floor-drop: <outcome> <file> -- <reason>` or `Floor-drop: <outcome> <file> "<title>" -- <reason>`, where `<reason>`
   holds at least one non-space character. A line may start with `- ` or `* ` and may end in `\r`; the title is the text
   between the first `"` after the file and the last `"` before ` -- `, so a title may hold `"`. A line without a reason, with an unknown outcome or in another shape declares
   nothing. A drop is declared when a line names its outcome and file and, for a title drop, the same title; a line
-  without a title also declares every title drop of that file under that outcome. `null` or an empty body declares
-  nothing.
-  Test: `test/rails/floor-gate.test.ts` (new)
+  without a title also declares every title drop of that file under that outcome. A line with a title never declares a
+  whole-entry drop (`{ outcome, file }`); that needs a line without a title. `null` or an empty body declares nothing.
+  Test: `test/rails/floor-gate.test.ts`
 - **floor-gate/AC-3**: `floorGate({ base, head, read, body, strict })` returns `{ errors, notices }`. `errors` holds the
   shape errors of `head` (`floorShape`), the violations of `head` against the tree (`floorViolations`) and, when
   `strict` is true, every drop from `floorDrops(base, head)` that `declaredDrops(body)` does not declare. When `strict`
   is false, undeclared drops are in `notices` instead. `base` null (no `.kit/floor.json` on the base) compares
   nothing. A shape error in `base` is an error (the base list cannot be read), never a silent pass.
-  Test: `test/rails/floor-gate.test.ts` (new)
+  Test: `test/rails/floor-gate.test.ts`
 - **floor-gate/AC-4**: `pnpm check:floor` runs `floorGate` on the base from `scripts/kit/basis.mjs`, the
   working-tree list and the tree. It is strict exactly when `GITHUB_EVENT_NAME` is `pull_request`, and it reads the
   body from `PR_BODY`. It exits 1 on any error, also on a base error from `basis.mjs`, a git error, or a missing or
   unparseable `.kit/floor.json` in the working tree, and exits 0 with notices only. It is a fast gate in
   `scripts/kit/gates.mjs`, so `gate:fast` and the pre-push run it. The `gate-fast-part` job in `.github/workflows/ci.yml`
   passes `PR_BODY: ${{ github.event.pull_request.body }}` as an environment variable.
-  Test: `test/rails/floor-gate.test.ts` (new)
+  Test: `test/rails/floor-gate.test.ts`
 - **floor-gate/AC-5**: `.kit/floor.json` lists, under `required-checks`, `test/rails/floor-gate.test.ts` and
   `test/rails/floor-list.test.ts`, each with at least one title, so deleting either test is a drop that the gate
   refuses on a PR. The landing script compares no list of its own: `pnpm pr:merge` already refuses every PR that
@@ -103,7 +103,7 @@ n/a: no UI. Gate output has one line per finding:
   weaken one as a side effect: stop and ask; a stricter check needs no ADR (0046, D1). The "stop and ask" clause keeps
   today's rule for side effects of a fix: V5 covers a deliberate removal, not one hidden in a fix. R-PRIN-10 reads: token
   savings only with numbers; floor tests, negative security cases and independent review do not decrease (0057, D1).
-  Test: `test/rails/floor-gate.test.ts` (new)
+  Test: `test/rails/floor-gate.test.ts`
 
 ## Edge cases
 
