@@ -73,7 +73,7 @@ model, and the owner lands every ultra PR. Until the rename PR lands, the table 
 | **Git hooks** | Format, lint and secret scan on commit; conventional commit message; `pnpm gate:push` on push | `lefthook.yml` |
 | **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/rolhek.mjs` (loaded by `.claude/hooks/rolhek.mjs`) |
 | **Guard** | The starter's in-session safety net, smaller than the role gate | `starter/hooks/guard.mjs` |
-| **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone. The CI list check follows with decision D1 | `.kit/floor.json`, spec `floor-list` |
+| **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone, and `pnpm check:floor` refuses a PR that drops an entry or title unless the PR body names it | `.kit/floor.json`, specs `floor-list`, `floor-gate` |
 
 ## Learning and measuring
 

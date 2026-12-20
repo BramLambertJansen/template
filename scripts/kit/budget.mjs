@@ -2,7 +2,9 @@
 // Measures factory size, product size (informational only), counts and agent models, and compares them with
 // `.kit/budget.json`. Values only go down; raising one is an owner decision. Reading budgets are NOT here: `pnpm leespad`
 // ratchets the route totals (C7) and its AGENTS.md/CLAUDE.md limits cover the always-loaded files.
-// REPORT ONLY until decision D1 (the constitution): exit 0 always, even on an error, see BLOCKING. No targets (D3 open).
+// BLOCKING since decision D1 (spec floor-gate): in the template growth of a factory value (over, new) and any error
+// exit 1; in an app it reports and exits 0 (an app's specs, ADRs and code are never refused). No targets (D3 open).
+// Files that `.kit/floor.json` lists and the floor files themselves are no factory size (see split()).
 // Product size is never reported as over budget and never blocks (C8 budgets only the factory).
 // Tested in test/rails/budget.test.ts.
 import { execFileSync } from 'node:child_process';
@@ -11,13 +13,27 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { manifestFiles } from './starter-assemble.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
+import { inTemplate } from './template-release.mjs';
 
-/** Flip to true when D1 lands: growth of a factory value then fails the check (exit 1) and errors are no longer swallowed. */
-export const BLOCKING = false;
+/** D1 landed: growth of a factory value fails the check (exit 1) in the template, and errors are not swallowed there. */
+export const BLOCKING = true;
 
 export const BUDGET_FILE = '.kit/budget.json';
 /** Tracked files that are generated or the budget itself: not factory size. */
 export const FACTORY_EXCLUDE = new Set(['pnpm-lock.yaml', 'db/schema.snapshot.sql', BUDGET_FILE]);
+const FLOOR_FILE = '.kit/floor.json';
+/** The floor list and the code that checks it: exempt, so adding a floor test or entry never grows the factory. */
+const FLOOR_OWN = [FLOOR_FILE, 'scripts/kit/floor.mjs', 'scripts/kit/floor-tests.mjs', 'scripts/kit/floor-gate.mjs'];
+
+/** The files that `.kit/floor.json` lists; throws when it cannot be read or parsed. @param {string} repo */
+function floorFiles(repo) {
+  const list = JSON.parse(readFileSync(path.join(repo, FLOOR_FILE), 'utf8'));
+  const outcomes = typeof list === 'object' && list !== null ? list.outcomes : undefined;
+  if (typeof outcomes !== 'object' || outcomes === null) throw new Error(`${FLOOR_FILE}: outcomes is missing`);
+  return Object.values(outcomes).flatMap((entries) =>
+    Array.isArray(entries) ? entries.flatMap((e) => (typeof e?.file === 'string' ? [e.file] : [])) : [],
+  );
+}
 /** Generated files: counted nowhere, not even as product. */
 const GENERATED = new Set(['db/schema.snapshot.sql']);
 export const MODEL_RANK = ['haiku', 'sonnet', 'opus'];
@@ -26,7 +42,7 @@ export const EFFORT_RANK = ['low', 'medium', 'high', 'xhigh', 'max'];
 const INFORMATIONAL = /^product\./;
 
 const HELP = `Usage: pnpm check:budget [--json] [--write] [--help]
-  (none)   Table of recorded (.kit/budget.json) against measured values; report only (exit 0).
+  (none)   Table of recorded (.kit/budget.json) against measured values; growth fails (exit 1) in the template, an app only reports (exit 0).
   --json   The comparison as JSON.
   --write  Rewrite .kit/budget.json with the measured values (an owner decision when a value grows).
   --help   This explanation.
@@ -113,7 +129,8 @@ export function split(repo) {
   const manifest = new Set(manifestFiles(repo));
   const shipped = [...tracked].filter((f) => manifest.has(f) || f.startsWith('starter/'));
   const product = new Set(shipped.filter((f) => !GENERATED.has(f)));
-  const factory = [...tracked].filter((f) => !product.has(f) && !FACTORY_EXCLUDE.has(f));
+  const floor = new Set([...FLOOR_OWN, ...floorFiles(repo)]);
+  const factory = [...tracked].filter((f) => !product.has(f) && !FACTORY_EXCLUDE.has(f) && !floor.has(f));
   return { product: [...product].sort(), factory };
 }
 
@@ -202,6 +219,15 @@ function readBudget(repo) {
   return JSON.parse(readFileSync(path.join(repo, BUDGET_FILE), 'utf8'));
 }
 
+/** Blocks only in the template; an unreadable gates.json is no template. @param {string} repo */
+function blocksHere(repo) {
+  try {
+    return BLOCKING && inTemplate(repo);
+  } catch {
+    return false;
+  }
+}
+
 /** @param {string[]} args */
 function run(args) {
   const repo = process.cwd();
@@ -216,7 +242,7 @@ function run(args) {
   if (args.includes('--json')) process.stdout.write(`${JSON.stringify({ blocking: BLOCKING, rows }, null, 2)}\n`);
   else process.stdout.write(`${render(rows).join('\n')}\n`);
   naarSamenvatting('pnpm check:budget (factory budget)', render(rows));
-  if (BLOCKING && failing(rows)) process.exitCode = 1;
+  if (blocksHere(repo) && failing(rows)) process.exitCode = 1;
 }
 
 /** @param {string[]} args */
@@ -229,7 +255,7 @@ function main(args) {
     run(args);
   } catch (error) {
     process.stderr.write(`check:budget: ${error instanceof Error ? error.message : String(error)}\n`);
-    if (BLOCKING) process.exitCode = 1;
+    if (blocksHere(process.cwd())) process.exitCode = 1;
   }
 }
 

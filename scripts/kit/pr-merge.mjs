@@ -209,7 +209,12 @@ function padOordeel(api, { repo, nummer, mainSha, gates }) {
 
 const ONLEESBAAR_VLOER = 'the files of the PR or the floor list on main cannot be read: the owner lands it';
 /** The floor files themselves (spec floor-list), next to the files the list names. */
-const VLOER_EIGEN = ['.kit/floor.json', 'scripts/kit/floor.mjs', 'scripts/kit/floor-tests.mjs'];
+const VLOER_EIGEN = [
+  '.kit/floor.json',
+  'scripts/kit/floor.mjs',
+  'scripts/kit/floor-tests.mjs',
+  'scripts/kit/floor-gate.mjs',
+];
 const KERN_BESTANDEN = new Set(['lefthook.yml', 'lefthook-local.yml']);
 const KERN_MAPPEN = ['.claude/', '.github/', 'rails/hooks/'];
 

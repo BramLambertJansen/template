@@ -104,9 +104,16 @@ The default directory follows the worktree root; for sessions started elsewhere 
 
 `pnpm check:budget [--json] [--write]` compares the factory with `.kit/budget.json`: factory size, counts and agent model and
 effort, with product size shown for information only (`scripts/kit/budget.mjs`). Reading budgets are not recorded there:
-`pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). Report only (`BLOCKING` in `scripts/kit/budget.mjs`, exit 0 even on an
-error) until decision D1; values only go down, so raising one is an owner decision. It writes to the job summary like leespad,
-in a non-blocking step of `.github/workflows/ci.yml`.
+`pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). Since decision D1 it blocks in the template (`BLOCKING` in
+`scripts/kit/budget.mjs`): a factory value that is over or new, or an unreadable budget or floor list, exits 1; in an app it
+only reports (exit 0). Values only go down, so a PR that raises one raises `.kit/budget.json` and is owner-landed. Files
+listed in `.kit/floor.json` and the floor files are exempt. It is a fast gate (`gate:fast`).
+
+`pnpm check:floor` (`scripts/kit/floor-gate.mjs`, spec floor-gate) checks the shape of `.kit/floor.json`, that every listed
+test file and title exists, and, on a pull request, that no entry or title is gone against the merge-base. An intended drop
+is named in the PR body on a line `Floor-drop: <outcome> <file> -- <reason>` (add `"<title>"` after the file for one title;
+a whole-entry drop needs a line without a title). CI hands the body over as `PR_BODY`; outside a pull request a drop is a
+notice. The line makes a drop visible, it is no consent: the landing script still refuses every floor change.
 
 Checks in shadow (R-PRIN-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` gives per rule of
 `.kit/schaduw.json` the hits (metrics records `Schaduw`, `schaduwRegel` in `rails/hooks/lib/meting.mjs`), keys, sessions and
