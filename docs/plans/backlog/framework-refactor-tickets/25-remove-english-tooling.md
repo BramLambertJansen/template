@@ -1,17 +1,16 @@
 # 25: Remove the English-conversion tooling
 
-**What to build:** the paused English conversion (D4) no longer taxes every PR: its tooling and fixtures are gone, its
-docs frozen, and the floor list is unchanged.
+**What to build:** when the English conversion restarts in stage H, its tooling and fixtures are reused or removed, its
+docs frozen where they no longer bind, and the floor list is unchanged.
 
-**Blocked by:** 23, 24
+**Blocked by:** 23, 24, stage H
 
 **Lands:** the owner where owner paths are touched
 
-**Status:** paused until stage H (owner, 20 December 2026). The tooling stays in place
-rather than being removed now and rebuilt for the English work in stage H. Back when: the English conversion restarts
-in stage H; that stage reuses or removes the tooling.
+**Status:** paused until stage H (owner, 20 December 2026). The tooling stays in place rather than being removed now and
+rebuilt for the English work in stage H. Back when: the English conversion restarts in stage H.
 
-**Source:** stage D, cleanup candidates 1, 4 and 16; lessons #1347, #1237, #1171 (guards that stay)
+**Source:** stage H (moved from stage D, D4), cleanup candidates 1, 4 and 16; lessons #1347, #1237, #1171 (guards that stay)
 
 - [ ] Floor-first classification first: what the role gate imports (`bilingual.mjs`) stays or is replaced
 - [ ] Dead `docs/reviews/` references removed; frozen history left alone

@@ -253,15 +253,14 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 - `check:budget` blocking, with additions to the floor exempt;
 - the roadmap's Now points at this plan (owner path).
 
-**D. Cleanup round 1:** only what taxes every PR or moves a target: shadow mode; the lesson-evidence bot. The
-English-conversion tooling and its fixtures (ticket 25) moved to stage H (D4, owner, 20 December 2026); the rest of this
-paragraph about them applies there. Each PR states the floor test list before and after. Candidate 1 starts with a floor-first
-classification: `bilingual.mjs` is imported by the role gate, and lessons #1347, #1237 and #1171 describe check gaps in
+**D. Cleanup round 1:** only what taxes every PR or moves a target: shadow mode; the lesson-evidence bot. Each PR
+states the floor test list before and after. The English-conversion tooling and its fixtures (ticket 25) moved to stage
+H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-first classification: `bilingual.mjs` is imported by the role gate, and lessons #1347, #1237 and #1171 describe check gaps in
 guards that stay. The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
 `doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
 `scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
 lessons from the conversion (about 26) and the tracking issues #1382, #1383 and #1387 are closed as not planned by the
-owner after this stage, each with a one-line reason.
+owner after stage H, each with a one-line reason.
 
 **E. Proof:** the measurement set (D21) after B–D, at most two rounds. Compare each task with its own starting
 measurement against §5. After round two the owner decides: adjust, continue or finish. D10 (model of the consultant) is
@@ -307,7 +306,8 @@ After stage E:
   replaces.
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
   skills and agents; the update channel `docs/template-changelog.md` is replaced here, not in G), English for what
-  remains (with ticket 25: reuse or remove the conversion tooling), open items to issues (D12), with a label and title convention first (all titles English, R-CODE-10). After F
+  remains (with ticket 25: reuse or remove the conversion tooling, see stage D), open items to issues (D12), with a
+  label and title convention first (all titles English, R-CODE-10). After F
   and G, run lite and full again so that the renames and the guard merge cannot undo the gains.
 
 ## 5. Targets and stop rule (D3)

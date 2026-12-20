@@ -32,7 +32,7 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 | 22 | `Signals` block | 03 | 5 |
 | 23 | Reviewer answers every signal | 22 | 5 |
 | 24 | Floor PR, rest of stage C | 08 | 5 |
-| 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24 | H |
+| 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24, stage H | 9 |
 | 26 | Remove shadow mode | 23, 24 | 6 |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 |
 | 28 | Measurement set round 1 and developer comparison | 09–24, 26, 27 | 7 |
