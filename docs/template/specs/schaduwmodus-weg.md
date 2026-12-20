@@ -126,9 +126,12 @@ parts.
   - `tests-naar-vermogen/AC-8`: under a green gate, `gate:fast` shows the `⚠ ` lines, and the "Changed by spec
     schaduwmodus" note goes.
   
-  The English-conversion specs are `proposed`, so AC loss is not checked there (`scripts/kit/check-docs.mjs:331`). Their
-  ACs that name shadow parts (for example `english-conversion-expand/AC-25`) are left for ticket 25. Their tests change
-  only where the removed code forces it.
+  The English-conversion specs are `proposed`, so AC loss is not checked there (`scripts/kit/check-docs.mjs:331`). Where
+  a removed file, test or flag forces it, their ACs are rewritten in place with "Changed by spec schaduwmodus-weg", so
+  every AC keeps a test that holds: `english-conversion-expand/AC-7`, `AC-17`, `AC-18`, `AC-25`, `AC-38` and `AC-40`, and
+  part B of `english-conversion-tools` (`check-language` leaves the ratchet). The rest of those specs, such as the
+  `shadowKey` concepts that `english-conversion-expand/AC-18` still pins, is left for ticket 25. Their tests change only
+  where the removed code forces it.
 - `docs/template/specs/migratiepoorten.md:17`: "(R-PRIN-13: when in doubt, hard; no shadow)" loses the R-id.
 - Tests that exercise shadow code but are not removed as a whole. Each changes only as far as the removal forces, and
   names this spec as the reason (R-TEST-02):

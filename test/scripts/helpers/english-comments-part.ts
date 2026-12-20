@@ -125,15 +125,25 @@ const removedOf = (value: unknown): Removed[] =>
     reason: isRecord(entry) && typeof entry.reason === 'string' ? entry.reason : '',
   }));
 
+/** Whether a file held a Dutch `comment` unit at the base commit of a part (read with `git show` in the repo). */
+const dutchAtBase = (base: string, file: string): boolean => {
+  if (base === '' || file === '') return false;
+  const shown = git(['show', `${base}:${file}`]);
+  return shown.status === 0 && dutchComments(file, shown.stdout).length > 0;
+};
+
 /**
  * The reasons the removed list of a part does not hold under `root` (spec schaduwmodus-weg, AC-9): each entry has a file
- * and a reason, is not listed, has no kept entry or AC ids, and is gone at the head. Empty when it holds.
+ * and a reason, held a Dutch comment at the base, is not listed, has no kept entry or AC ids, and is gone at the head.
+ * Empty when it holds.
  */
 export function removedProblems(root: string, part: Part): string[] {
+  const base = typeof part.fixture.base === 'string' ? part.fixture.base : '';
   return part.removed.flatMap((entry) => {
     const label = entry.file === '' ? 'a removed entry without a file' : entry.file;
     return [
       ...(entry.reason.trim() === '' ? [`${label}: removed without a reason`] : []),
+      ...(dutchAtBase(base, entry.file) ? [] : [`${label}: removed but had no Dutch comment at the base`]),
       ...(part.files.includes(entry.file) ? [`${label}: removed and listed`] : []),
       ...(part.kept.some((kept) => kept.file === entry.file) ? [`${label}: removed but has a kept entry`] : []),
       ...(entry.file in part.acIds ? [`${label}: removed but has AC ids`] : []),

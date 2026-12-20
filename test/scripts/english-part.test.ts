@@ -10,6 +10,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { FIXTURES, GATES_TEMPLATE_MIN, ROOT, cleanup, corpusLines, readJson, tempDir } from './check-language-kit.ts';
+import { type Part, type Removed, isRecord, removedProblems } from './helpers/english-comments-part.ts';
 
 type UnitKind = 'string' | 'testName' | 'comment';
 interface PartConfig {
@@ -447,6 +448,41 @@ describe('schaduwmodus-weg/AC-9: removed files and dropped AC ids', () => {
       both.lost.filter((line) => line.includes('both')),
       JSON.stringify(both),
     ).toHaveLength(1);
+  });
+});
+
+describe('schaduwmodus-weg/AC-9: the comment part helper checks removed the same way', () => {
+  // The comment helper reads the base with `git show` in this repo, so the cases use the real base of comment part J,
+  // where scripts/kit/schaduw.mjs held Dutch comments, and an empty directory as the head where every file is gone.
+  const jFixture = readJson(path.join(FIXTURES, 'comments/j.json'));
+  const jBase = isRecord(jFixture) && typeof jFixture.base === 'string' ? jFixture.base : '';
+  const part = (removed: Removed[], files: string[] = []): Part => ({
+    letter: 'x',
+    fixture: { base: jBase },
+    files,
+    kept: [],
+    acIds: {},
+    removed,
+  });
+  const gone = (): string => tempDir('removed-comments-');
+  const SHADOW = 'scripts/kit/schaduw.mjs';
+
+  test('schaduwmodus-weg/AC-9: a file with a Dutch comment at the base, gone and removed with a reason holds', () => {
+    expect(removedProblems(gone(), part([{ file: SHADOW, reason: 'deleted with shadow mode' }]))).toEqual([]);
+  });
+
+  test('schaduwmodus-weg/AC-9: a removed comment file without a reason, listed or still at the head is red', () => {
+    expect(removedProblems(gone(), part([{ file: SHADOW, reason: ' ' }]))).toHaveLength(1);
+    expect(removedProblems(gone(), part([{ file: SHADOW, reason: 'deleted' }], [SHADOW]))).toHaveLength(1);
+    expect(removedProblems(ROOT, part([{ file: 'package.json', reason: 'deleted' }])).join('\n')).toMatch(
+      /still present at the head/,
+    );
+  });
+
+  test('schaduwmodus-weg/AC-9: a removed comment file without a Dutch comment at the base is red', () => {
+    const problems = removedProblems(gone(), part([{ file: 'package.json', reason: 'deleted' }]));
+    expect(problems.join('\n')).toMatch(/no Dutch comment at the base/);
+    expect(removedProblems(gone(), part([{ file: 'never/was/here.mjs', reason: 'deleted' }]))).toHaveLength(1);
   });
 });
 
