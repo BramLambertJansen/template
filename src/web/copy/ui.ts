@@ -203,6 +203,17 @@ export const copy = {
     delete: 'Verwijderen',
     more: 'Meer laden',
     loadingMore: 'Meer bestanden laden…',
+    // Spec bestandsopslag, part D: search and sort, texts verbatim.
+    search: 'Zoeken',
+    searchHint: 'Zoek op bestandsnaam.',
+    sort: 'Sorteren',
+    sorts: {
+      newest: 'Nieuwste eerst',
+      'name-asc': 'Naam A–Z',
+    },
+    emptyFiltered: 'Geen bestanden gevonden. Pas je zoekopdracht aan.',
+    loading: 'Bezig met laden…',
+    shown: (count: number, more: boolean) => `${String(count)} bestanden getoond.${more ? ' Er zijn er meer.' : ''}`,
     uploaded: 'Bestand geüpload.',
     deleted: 'Bestand verwijderd.',
     deleteDialog: {

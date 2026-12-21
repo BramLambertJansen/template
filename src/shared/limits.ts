@@ -11,6 +11,9 @@ export const ACCOUNTS_PAGE_SIZE = 25;
 export const APP_LIMITS = { ACCOUNTS_PAGE_SIZE } as const;
 export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
 
+// Length of a canonical uuid (spec bestandsopslag, part D): the id part of a cursor on a list of uuid-keyed rows.
+export const UUID_LENGTH = 36;
+
 // Accounts (spec accountbeheer): name on inviting; the email address has the hard limit from core (spec e-maillengte).
 export const MAX_NAME_LENGTH = 100;
 

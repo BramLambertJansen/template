@@ -146,7 +146,9 @@ deleting your own documents. It differs from `new:resource` on three points: the
   adapter. `buildApp({ files })` only passes the limits and the dev route (`src/api/app.ts`).
 - Screen: `src/web/features/files/` (upload in one mutation: start, `uploadFile` to the signed URL, `complete`; the
   form schema `upload-schema.ts` lives in the feature, because a `File` is not JSON). The file field is `Input` with
-  `type="file"` in a `Field` (FormField requires a text value).
+  `type="file"` in a `Field` (FormField requires a text value). The list searches and sorts like the admin accounts
+  list: `filesSearch` (`defineListSearch`, sorts `newest` and `name-asc`) in `src/shared/contracts/files.ts`, the
+  cursor per sort in `filesListRoute`, `ListToolbar` and `validateSearch` on `/bestanden` (spec part D).
 
 **Linking a file to a resource of your own** (OV-12): give the table of that resource a column
 `file_id uuid references public.files (id)` (with `on delete set null` or `cascade`, according to the spec) and check in

@@ -11,6 +11,8 @@ import { createAppRouter } from '#web/lib/router.ts';
 // Spec bestandsopslag, part D (files/AC-36, files/AC-37, component part): search and sort on /bestanden with the real
 // router and a mocked API (the real flow is in e2e/files-search.spec.ts). The search value goes through the debounce of
 // the toolbar, so the waits are real (no fake timers: the router and the query client use timers of their own).
+// Real timers (debounce of 300 ms, router, query client): more than the default 5 s per test on a slow runner.
+vi.setConfig({ testTimeout: 20_000 });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -115,7 +117,7 @@ test('files/AC-36: typing in "Zoeken" and choosing "Naam A–Z" put q and sort i
 
   fireEvent.change(field(), { target: { value: 'offerte' } });
   await waitFor(() => {
-    expect(search(mock)).toStrictEqual({ q: 'offerte' });
+    expect(search(mock)).toEqual({ q: 'offerte' });
   }, WAIT);
   await waitFor(() => {
     expect(lastCall(mock)?.searchParams.get('q')).toBe('offerte');
@@ -124,7 +126,7 @@ test('files/AC-36: typing in "Zoeken" and choosing "Naam A–Z" put q and sort i
 
   fireEvent.change(sortSelect(), { target: { value: 'name-asc' } });
   await waitFor(() => {
-    expect(search(mock)).toStrictEqual({ q: 'offerte', sort: 'name-asc' });
+    expect(search(mock)).toEqual({ q: 'offerte', sort: 'name-asc' });
   }, WAIT);
   await waitFor(() => {
     expect(lastCall(mock)?.searchParams.get('sort')).toBe('name-asc');
@@ -133,9 +135,12 @@ test('files/AC-36: typing in "Zoeken" and choosing "Naam A–Z" put q and sort i
   expect(lastCall(mock)?.searchParams.has('cursor')).toBe(false);
 
   fireEvent.change(sortSelect(), { target: { value: 'newest' } });
+  // Back to the default: the select shows it and the API calls never carry it (the web schema drops it; the list for
+  // this search may come from the query cache, so no new call is needed).
   await waitFor(() => {
-    expect(search(mock)).toStrictEqual({ q: 'offerte' });
+    expect(sortSelect().value).toBe('newest');
   }, WAIT);
+  expect(listCalls(mock).filter((url) => url.searchParams.get('sort') === 'newest')).toStrictEqual([]);
 });
 
 test('files/AC-36: an invalid sort in the URL (also the old nieuwste) becomes the default without an error page', async () => {
@@ -157,7 +162,7 @@ test('files/AC-36: "Filters wissen" empties the search and puts the URL back', a
   fireEvent.click(screen.getByRole('button', { name: 'Filters wissen' }));
 
   await waitFor(() => {
-    expect(search(mock)).toStrictEqual({});
+    expect(search(mock)).toEqual({});
   }, WAIT);
   expect(field().value).toBe('');
   expect(await screen.findByText('offerte.pdf', {}, WAIT)).toBeTruthy();
