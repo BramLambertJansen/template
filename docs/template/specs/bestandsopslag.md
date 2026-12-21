@@ -18,7 +18,7 @@ Build in four parts, each its own PR, in this order:
 | **D — search and sort** | sort `name-asc` next to `nieuwste` in the contract and the list route, search and sort on `/bestanden` in the URL with `ListToolbar`, an own empty state for a search without results | B | AC-34 to AC-38 |
 
 Part C builds on `withJob`, `runJobsOnce`, class `job` and `app.purge_expired` from the spec achtergrondtaken. If that spec changes their names or shape,
-this spec follows through a spec change (decision route). Parts A to C are built and part D is open; an app uses files in production only with
+this spec follows through a spec change (decision route). All four parts are built; an app uses files in production only with
 its own adapter (ADR 0060 Gevolgen).
 
 Part B does not use `pnpm new:resource`: the table (generated key, status), the routes (no `PATCH`, but `complete` and `download`) and the
@@ -194,7 +194,8 @@ migration, error code, component or variant; the isolation of files does not cha
 - **No index**: at most `maxPerUser` (100) rows per owner, so sorting by name within the owner needs none (and no migration).
 - **Web**: `/bestanden` gets `validateSearch: filesSearch.web`; the page reads the search with `useSearch` and
   `filesSearch.web.parse` and updates it with `useListSearch` (search replaces the history entry, a sort is a new entry, the cursor
-  is dropped), exactly as `src/web/features/accounts/accounts-page.tsx`. The search values are in the query key of `useFiles`, with
+  is dropped), as `src/web/features/accounts/accounts-page.tsx`, with one difference: choosing the default sort calls
+  `setSort('')`, so `sort` leaves the URL (`useListSearch` would keep `sort=nieuwste`). The search values are in the query key of `useFiles`, with
   `keepPreviousData`, and `DataTable` gets `busy={files.isPlaceholderData}` (`aria-busy` while the old rows stay, spec lijstpagina);
   every mutation still invalidates `fileKeys.all`. Between the page header and the table comes `ListToolbar`
   without filters; "Filters wissen" (core text) empties the search and keeps the sort. The default sort is not in the URL.
@@ -436,7 +437,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **files/AC-36** — Given `filesSearch`, then the contract loads (the cursor budget of `name-asc` fits `MAX_CURSOR_LENGTH`), a
   `name-asc` cursor for a name of `MAX_FILENAME_LENGTH` characters that all need JSON escaping round-trips through
   `decodeListCursor`, and `filesSearch.web` drops the default sort from the URL and turns an unknown `sort` or a too long `q` into
-  the default. Test: `src/shared/contracts/files-search.test.ts`
+  the default; on the real stack a `name-asc` page that ends on such a name gives a cursor that the route decodes into the next
+  page. Test: `src/shared/contracts/files-search.test.ts`, `test/api/files-search-sort.int.test.ts`
 - **files/AC-37** — Given `/bestanden`, when the user types in "Zoeken" or chooses "Naam A–Z" under "Sorteren", then the URL holds
   `q` and `sort=name-asc` and the list is requested with them; opening `/bestanden?q=offerte&sort=name-asc` shows both values in the
   toolbar and requests the list with them; while the new list loads, the old rows stay with `aria-busy="true"` on the table;

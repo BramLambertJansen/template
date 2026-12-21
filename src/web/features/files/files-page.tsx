@@ -163,7 +163,8 @@ export function FilesPage() {
       />
       <AsyncView
         query={files}
-        isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
+        // Placeholder data belongs to the previous search: no empty text for it, the busy table stays (spec lijstpagina).
+        isEmpty={(data) => !files.isPlaceholderData && data.pages.every((page) => page.items.length === 0)}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>
             <EmptyState title={route.q === undefined ? copy.files.empty : copy.files.emptyFiltered} />

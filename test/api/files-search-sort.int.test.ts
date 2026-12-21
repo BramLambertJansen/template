@@ -3,7 +3,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { encodeCursor } from '../../src/core/shared/cursor.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
-import { MAX_SEARCH_LENGTH } from '../../src/core/shared/limits.ts';
+import { MAX_CURSOR_LENGTH, MAX_FILENAME_LENGTH, MAX_SEARCH_LENGTH } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN } from '../auth/harness.ts';
 import { createSecurityFixtures } from '../security/fixtures.ts';
 import { createLocalFiles } from '../support/files.ts';
@@ -191,5 +191,23 @@ describe('files/AC-35: sort by name', { timeout: LANG }, () => {
       ),
     );
     await expectValidation(await call(user, 'GET /api/files?sort=oldest'));
+  });
+});
+
+describe('files/AC-36: a name-asc cursor at the maximum name length', { timeout: LANG }, () => {
+  test('files/AC-36: a name of MAX_FILENAME_LENGTH characters that all need JSON escaping pages through the route', async () => {
+    const user = await newUser();
+    const longest = `${'"'.repeat(MAX_FILENAME_LENGTH - 4)}.pdf`;
+    expect(longest).toHaveLength(MAX_FILENAME_LENGTH);
+    await seed(user, [longest, 'zulu.pdf']);
+
+    const first = await list(user, '?sort=name-asc&limit=1');
+    expect(names(first)).toStrictEqual([longest]);
+    expect(first.nextCursor).not.toBeNull();
+    expect(first.nextCursor?.length ?? 0).toBeLessThanOrEqual(MAX_CURSOR_LENGTH);
+
+    const second = await list(user, `?sort=name-asc&limit=1&cursor=${encodeURIComponent(first.nextCursor ?? '')}`);
+    expect(names(second)).toStrictEqual(['zulu.pdf']);
+    expect(second.nextCursor).toBeNull();
   });
 });
