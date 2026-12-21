@@ -6,8 +6,10 @@ branch.
 
 **Blocked by:** 07 (a lever changes only after the starting measurement, §4)
 
-**Lands:** this ticket file: the main session. Parts A to D: the owner (`scripts/**`, `.claude/**` and `docs/framework.md`
-are owner paths; check each with `node scripts/kit/feiten.mjs pad <pad>`)
+**Lands:** this ticket file: the main session. Parts A to D: the owner (`scripts/**`, `.claude/**`, `docs/operations/**`
+and `docs/framework.md` are owner paths; check each with `node scripts/kit/feiten.mjs pad <pad>`). The hook changes in B
+and C touch `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because they change
+a tool that guards the work (D13)
 
 **Status:** ready-for-agent once 07 is done
 
@@ -47,10 +49,11 @@ of about 93K; model choice per task (stage E, D10).
 - [ ] `developer` and `tester` write their full report (behaviour per AC, changed paths, check commands with their
   output) to `.reviewpakket/<slug>-rapport-<rol>.md` and return at most five lines: status (`DONE`,
   `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `BLOCKED`), commits, one test line, concerns, report path
-- [ ] A fix round (ADR 0105) appends to the same report; the fresh developer of round 3 reads the report instead of a
-  pasted summary
+- [ ] Fix rounds 1 and 2 (ADR 0105) append to the same report. The fresh developer of round 3 gets only what ADR 0105
+  point 5 allows: the open findings (as a file), the spec with its ACs and the branch, never the report with the
+  earlier attempts
 - [ ] `reviewer` keeps its form: read-only, `## Bevindingen` stays in its message because it is the gate; it gets the
-  paths of brief, report and review package
+  paths of brief, report and review package, uses the report only for check output and judges behaviour from the diff
 - [ ] The SubagentStop hook refuses a `developer` or `tester` end message over five lines or without an existing report
   file (V3: enforce, don't explain), with a test
 - [ ] Verified that writing `.reviewpakket/` causes no role-gate refusal and no permission prompt for `developer` and
@@ -62,8 +65,10 @@ of about 93K; model choice per task (stage E, D10).
   or brief path, HEAD sha, steps done with commits, rulings where the brief is silent (what, why, cost if wrong), open
   findings, next step. Owner decisions stay owner questions (R-WORK-20); a ruling covers only what the brief leaves to
   the agent
-- [ ] The SessionStart hook already runs on `compact` (`.claude/settings.json`); `laden.mjs` prints the ledger path and
-  its next step on that source, and warns when HEAD differs from the ledger's sha
+- [ ] The SessionStart hook already runs on `compact` (`.claude/settings.json`); `sessionStart` in
+  `rails/hooks/werkstraat.mjs`, which does not read the payload's `source` today, prints the ledger path and its next
+  step on that source, and warns when HEAD differs from the ledger's sha. The ledger replaces the consultant's packet
+  of plan §7; the `reviewpakket` role option stays for helpers
 - [ ] Spike: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (present in the installed Claude Code) to compact earlier, near the 130K
   target. Two lite and two full runs: average context, tokens per accepted task, rework after a compaction (repeated
   reads and steps). Adopt only when tokens per accepted task drop and first-time-green and review findings are no worse;
