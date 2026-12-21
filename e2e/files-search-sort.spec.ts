@@ -14,17 +14,19 @@ test.beforeEach(async ({ context }) => {
 
 const pdf = (name: string) => ({ name, mimeType: PDF, buffer: Buffer.alloc(2048, 7) });
 
-// Uploads via the screen: dialog, choose a file, confirm; waits for the toast and the dialog to close.
+const table = (page: Page) => page.getByRole('region', { name: 'Bestanden' });
+
+// Uploads via the screen: dialog, choose a file, confirm; waits for the dialog to close and the row to show. Not the
+// toast: the toast of the previous upload can still be on screen, so "Bestand geüpload." matches twice (files/AC-7
+// covers the toast).
 async function uploadViaUi(page: Page, file: { name: string; mimeType: string; buffer: Buffer }): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Bestand uploaden' });
   await page.getByRole('button', { name: 'Bestand uploaden', exact: true }).click();
   await dialog.getByLabel('Bestand').setInputFiles(file);
   await dialog.getByRole('button', { name: 'Uploaden', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
   await expect(dialog).toBeHidden();
+  await expect(table(page).getByRole('cell', { name: file.name, exact: true })).toBeVisible();
 }
-
-const table = (page: Page) => page.getByRole('region', { name: 'Bestanden' });
 
 async function names(page: Page): Promise<string[]> {
   const cells = await table(page).getByRole('row').locator('td:first-child').allTextContents();
