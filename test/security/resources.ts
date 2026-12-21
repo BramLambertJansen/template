@@ -92,6 +92,11 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'GET /files/:id/download': { scope: 'eigenaar', resource: 'files', actie: 'read' },
   'POST /files/:id/complete': { scope: 'eigenaar', resource: 'files', actie: 'update' },
   'DELETE /files/:id': { scope: 'eigenaar', resource: 'files', actie: 'delete' },
+  // Customers (spec customers): own customers per user; a foreign id gives NOT_FOUND.
+  'GET /customers': { scope: 'eigenaar', resource: 'customers', actie: 'list' },
+  'POST /customers': { scope: 'eigenaar', resource: 'customers', actie: 'create' },
+  'PATCH /customers/:id': { scope: 'eigenaar', resource: 'customers', actie: 'update' },
+  'DELETE /customers/:id': { scope: 'eigenaar', resource: 'customers', actie: 'delete' },
 };
 
 // File storage (spec bestandsopslag, "Also affects"): a row is only visible in list and download once it is `ready`,
@@ -144,6 +149,19 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
     },
     lijst: 'GET /files',
     afronden: bestandAfronden,
+  },
+  // Customers (spec customers, "Also affects"): the searched field `name` first in both samples; createTweede holds % and
+  // _ (security/AC-16). email and note are required keys of the contract (null = none). A created customer is visible
+  // right away, so no `afronden`.
+  customers: {
+    tabel: 'public.customers',
+    sample: {
+      create: { name: 'securitytest-a', email: 'a@securitytest.example', note: null },
+      createTweede: { name: 'securitytest-b%_', email: null, note: 'securitytest note' },
+      spoof: { name: 'securitytest-spoof', email: null, note: null },
+      update: { name: 'securitytest-changed', email: null, note: null },
+    },
+    lijst: 'GET /customers',
   },
   security_probes: {
     tabel: 'public.security_probes',

@@ -44,6 +44,8 @@ export const PERMISSIE_ORACLE = {
   'design-system:read': ['admin'],
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],
+  'customers:read': ['user', 'admin'],
+  'customers:write': ['user', 'admin'],
 } as const satisfies Record<string, readonly Role[]>;
 
 // A kind from actorSoorten(bron): 'geenSessie', 'zonderRol', a role name, or '<rol>Mfa'/'<rol>ZonderMfa' for a role from
