@@ -34,6 +34,10 @@ export const FILE_LIMITS = {
   pageSize: DEFAULT_PAGE_SIZE,
 } as const satisfies FileLimits;
 
+// Customers (spec customers): the CHECKs on public.customers hold the same name and note limits
+// (test/datapad/customers-limits.int.test.ts); the email limit is MAX_EMAIL_LENGTH from core.
+export const CUSTOMER_LIMITS = { nameMax: 200, noteMax: 2000, pageSize: DEFAULT_PAGE_SIZE } as const;
+
 // Cleanup of files (spec bestandsopslag, part C): the job files.delete-blobs claims at most FILE_DELETION_BATCH keys
 // per batch and holds them FILE_DELETION_CLAIM_SECONDS; a key whose delete fails comes back after that lease
 // (files/AC-25). The same values are fixed in app.claim_file_deletions
