@@ -153,6 +153,14 @@ deleting your own documents. It differs from `new:resource` on three points: the
 the route that the file belongs to the same owner and is `ready` (a `select` on `public.files` under RLS returns no row for someone
 else's or a pending file: `NOT_FOUND`). A generator option for this only comes when a second app needs this pattern (ST-06).
 
+## Customers
+
+The example of a plain owner resource is `/klanten` (spec [customers](template/specs/customers.md)): list, create, edit and
+delete your own customers (name, email address, note), next to `/bestanden`. It follows `new:resource` (list, create, `PATCH`,
+`DELETE`, `:id` as `z.uuid().pipe(<Brand>)`), but create and update return the customer and there is one sort. Look at:
+`db/migrations/20261222120000_customers.sql`, `src/shared/contracts/customers.ts`, `src/api/routes/customers.ts`,
+`customersExporter` in `src/api/privacy.ts` and `src/web/features/customers/` (one dialog for add and edit).
+
 ## Own data in the export and on deletion
 
 `GET /api/me/export` (spec [privacy](template/specs/privacy.md), part B; R-PRIV-04) returns `kern` from `app.export_me()` and under

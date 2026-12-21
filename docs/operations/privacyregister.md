@@ -45,6 +45,7 @@ An app table gets a row through the generator (`pnpm new:resource`) and a line h
 | `app.integration_switches` | — | — | app | configuration per integration, no personal data |
 | `app.roles` | — | — | app | registry of roles, no personal data |
 | `public.files` | `upload_expires_at` | unfinished: until it expires; finished: with the account | app | files |
+| `public.customers` | — | with the account | app | own customers of a user; the cascade on the account deletes the rows |
 | `app.file_deletions` | `queued_at` | until the object is gone | app | purging storage |
 | `app.mail_outbox` | `created_at` | 30 days | app | mail outbox |
 | `<app-tabel>` | `<kolom>` | `<termijn>` | app | `<reden>` |
