@@ -8,7 +8,12 @@ import {
 
 // Limits of the app (ADR 0040); never above a hard limit from core (test in limits.test.ts).
 export const ACCOUNTS_PAGE_SIZE = 25;
-export const APP_LIMITS = { ACCOUNTS_PAGE_SIZE } as const;
+// customers (pnpm new:resource): fixed page size of the list (review table pattern, B4).
+export const CUSTOMERS_PAGE_SIZE = 25;
+// Customers (spec customers): field limits, equal to the CHECKs of public.customers (customers/AC-11).
+export const CUSTOMER_NAME_MAX_LENGTH = 200;
+export const CUSTOMER_NOTE_MAX_LENGTH = 2000;
+export const APP_LIMITS = { ACCOUNTS_PAGE_SIZE, CUSTOMERS_PAGE_SIZE } as const;
 export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
 
 // Accounts (spec accountbeheer): name on inviting; the email address has the hard limit from core (spec e-maillengte).

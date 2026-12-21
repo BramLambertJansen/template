@@ -8,7 +8,7 @@ namespace: customers
 Made from the skeleton of `pnpm new:resource customers` (ADR 0047). Risk work (R-WORK-04: two new permissions): for this
 run the main session wrote the spec, without an architect and without an ADR; a separate tester writes the tests before the
 developer, the reviewer checks spec and build. Where the brief is silent, the choice closest to the existing `files`
-resource (spec [bestandsopslag](../template/specs/bestandsopslag.md)) is taken; each such choice is under "Open questions" as
+resource (spec [bestandsopslag](bestandsopslag.md)) is taken; each such choice is under "Open questions" as
 `✅ decided`.
 
 ## Goal

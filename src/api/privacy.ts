@@ -16,6 +16,17 @@ const bestand = z
   })
   .strict();
 
+// Customers (spec customers, OV-7): own rows, oldest first. Skeleton: the query follows once src/api/db/schema.ts has the table.
+const klant = z
+  .object({ naam: z.string(), email: z.string().nullable(), notitie: z.string().nullable(), aangemaakt: z.string() })
+  .strict();
+
+export const customersExporter = defineExporter({
+  name: 'klanten',
+  output: z.array(klant),
+  run: () => Promise.resolve([]),
+});
+
 export const filesExporter = defineExporter({
   name: 'bestanden',
   output: z.array(bestand),
@@ -34,4 +45,4 @@ export const filesExporter = defineExporter({
 });
 
 // No eraser: every template table has a foreign key with cascade to better_auth."user".
-export const privacy: PrivacyConfig = { exporters: [filesExporter], erasers: [] };
+export const privacy: PrivacyConfig = { exporters: [filesExporter, customersExporter], erasers: [] };

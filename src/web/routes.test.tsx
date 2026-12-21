@@ -68,12 +68,12 @@ describe('routes van de app', () => {
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Home');
     const nav = screen.getAllByRole('navigation', { name: 'Hoofdmenu' })[0];
     // Spec bestandsopslag (files/AC-7): since part B every logged-in user also sees "Bestanden", last in
-    // src/web/lib/nav.ts.
+    // src/web/lib/nav.ts. Spec customers (customers/AC-18): "Klanten" follows it.
     expect(
       within(nav ?? document.body)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toStrictEqual(['Home', 'Bestanden']);
+    ).toStrictEqual(['Home', 'Bestanden', 'Klanten']);
     expect(screen.getByRole('button', { name: 'Profielmenu AV' }).textContent).toBe('AV');
   });
 
@@ -93,7 +93,7 @@ describe('routes van de app', () => {
       within(nav ?? document.body)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toStrictEqual(['Home', 'Dashboard', 'Bestanden']);
+    ).toStrictEqual(['Home', 'Dashboard', 'Bestanden', 'Klanten']);
   });
 
   test('files/AC-7: het menu-item "Bestanden" wijst naar /bestanden, voor user en admin, en de pagina heeft de titel "Bestanden"', async () => {

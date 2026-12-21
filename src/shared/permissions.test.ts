@@ -17,6 +17,9 @@ const expected: Record<string, readonly string[]> = {
   // Spec bestandsopslag (part B): the own files; user and admin (the admin with MFA, like every admin role).
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],
+  // Spec customers (customers/AC-9): the own customers; user and admin (the admin with MFA), no other role.
+  'customers:read': ['user', 'admin'],
+  'customers:write': ['user', 'admin'],
 };
 
 const entries = Object.entries(expected).flatMap(([permission, allowed]) =>
@@ -77,6 +80,28 @@ describe('file permissions (files/AC-18)', () => {
       });
       expect(check({ role: 'user', sessionStrength: 'password' }, name)).toStrictEqual({ ok: true });
       expect(check({ role: 'admin', sessionStrength: 'mfa' }, name)).toStrictEqual({ ok: true });
+    },
+  );
+});
+
+// Spec customers (customers/AC-9): exactly user and admin; a role that is not on the permission gets FORBIDDEN. The
+// template registers no third role, so a role outside the table stands in for it (the per-role rows above cover a role
+// that an app registers later).
+describe('customer permissions (customers/AC-9)', () => {
+  test.each(['customers:read', 'customers:write'])(
+    'customers/AC-9: %s holds exactly user and admin, another role FORBIDDEN',
+    (permission) => {
+      const name = permissions.names.find((candidate) => candidate === permission);
+      expect(name, `unknown permission ${permission}`).toBeDefined();
+      if (name === undefined) return;
+
+      const allowed = roles.names.filter((role) => check({ role, sessionStrength: 'mfa' }, name).ok);
+      expect([...allowed].sort()).toStrictEqual(['admin', 'user']);
+      expect(check({ role: 'planner', sessionStrength: 'mfa' }, name)).toStrictEqual({ ok: false, code: 'FORBIDDEN' });
+      expect(check({ role: 'admin', sessionStrength: 'password' }, name)).toStrictEqual({
+        ok: false,
+        code: 'MFA_REQUIRED',
+      });
     },
   );
 });

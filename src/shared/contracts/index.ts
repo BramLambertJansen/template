@@ -26,6 +26,12 @@ import {
   revokeSessionContract,
   sessionsListContract,
 } from './me.ts';
+import {
+  customersListContract,
+  customersCreateContract,
+  customersUpdateContract,
+  customersDeleteContract,
+} from './customers.ts';
 
 // All route contracts of the app; the web client is typed on them (src/web/lib/api.ts).
 export const contracts = [
@@ -51,5 +57,9 @@ export const contracts = [
   filesListContract,
   downloadFileContract,
   deleteFileContract,
+  customersListContract,
+  customersCreateContract,
+  customersUpdateContract,
+  customersDeleteContract,
 ] as const;
 export type Contracts = typeof contracts;
