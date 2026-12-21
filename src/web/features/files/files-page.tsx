@@ -170,11 +170,12 @@ export function FilesPage() {
           </div>
         }
       >
-        {(data) => (
+        {() => (
           <div ref={focus.table} className="flex min-w-0 flex-col">
             <DataTable
               label={copy.files.title}
-              rows={uniqueById(data.pages.flatMap((page) => page.items))}
+              rows={rows}
+              busy={files.isPlaceholderData}
               getRowId={(file) => file.id}
               columns={columns}
               actionsLabel={copy.files.actions}

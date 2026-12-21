@@ -18,7 +18,7 @@ Build in three parts, each its own PR, in this order:
 | **D — search and sort** | sort `name-asc` next to `nieuwste` in `filesSearch`, the name cursor in the list route, search and sort in the URL of `/bestanden` with `ListToolbar`, an own empty state for a search without results | B | AC-34 to AC-39 |
 
 Part C builds on `withJob`, `runJobsOnce`, class `job` and `app.purge_expired` from the spec achtergrondtaken. If that spec changes their names or shape,
-this spec follows through a spec change (decision route). Parts A to C are built; an app uses files in production only with
+this spec follows through a spec change (decision route). All four parts are built; an app uses files in production only with
 its own adapter (ADR 0060 Gevolgen).
 
 Part D adds no permission, migration, component or variant, and does not change who sees which rows: the list stays

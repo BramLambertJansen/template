@@ -11,6 +11,7 @@ import {
   filesListContract,
   filesSearch,
   startFileContract,
+  type FILE_SORTS,
   type fileItem,
 } from '#shared/contracts/files.ts';
 import { FileId } from '#shared/ids.ts';
@@ -30,6 +31,7 @@ import type { AppServices } from '../services.ts';
 export const FILE_LOCK_NAMESPACE = 0x66_69_6c_65;
 
 type FileItem = z.input<typeof fileItem>;
+type FileSort = (typeof FILE_SORTS)[number];
 
 const fileRow = z.object({
   id: z.uuid(),
@@ -141,7 +143,7 @@ const timestamp = z.iso.datetime({ offset: true });
 
 // The rows after the cursor in the order of the sort. name-asc mixes directions (name ascending, then newest first), so
 // the condition is not one row comparison (spec bestandsopslag, part D).
-function afterCursor(input: { readonly sort: 'nieuwste' | 'name-asc'; readonly cursor?: string | undefined }) {
+function afterCursor(input: { readonly sort: FileSort; readonly cursor?: string | undefined }) {
   if (input.sort === 'nieuwste') {
     const from = decodeListCursor(filesSearch, { ...input, sort: 'nieuwste' }, [timestamp, z.uuid()]);
     return from === null
@@ -158,7 +160,7 @@ function afterCursor(input: { readonly sort: 'nieuwste' | 'name-asc'; readonly c
   return sql`(${name} > lower(${from[0]}) or (${name} = lower(${from[0]}) and (${files.createdAt}, ${files.id}) < (${from[1]}::timestamptz, ${from[2]}::uuid)))`;
 }
 
-function nextCursor(sort: 'nieuwste' | 'name-asc', last: FileRow): string {
+function nextCursor(sort: FileSort, last: FileRow): string {
   return filesSearch.encodeCursor(
     sort,
     sort === 'nieuwste' ? [last.createdAt, last.id] : [last.filename, last.createdAt, last.id],

@@ -18,8 +18,11 @@ async function uploadViaUi(page: Page, file: { name: string; mimeType: string; b
   const dialog = page.getByRole('dialog', { name: 'Bestand uploaden' });
   await dialog.getByLabel('Bestand').setInputFiles(file);
   await dialog.getByRole('button', { name: 'Uploaden', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
+  const toast = page.getByRole('status').filter({ hasText: 'Bestand geüpload.' });
+  await expect(toast).toBeVisible();
   await expect(dialog).toBeHidden();
+  // The toast stays a few seconds and is not deduplicated: wait until it is gone, so the next upload proves its own toast.
+  await expect(toast).toHaveCount(0, { timeout: 10_000 });
 }
 
 test('files/AC-39: zoeken op een deel van een naam en dan sorteren op naam toont alleen de treffer, staat in de URL, overleeft herladen en heeft geen axe-schendingen', async ({
