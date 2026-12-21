@@ -257,7 +257,7 @@ test('ciRondes: one onbekend branch makes the session onbekend, the other branch
   });
 });
 
-test('gh gets run list --branch=<branch> --json databaseId,createdAt --limit 200', () => {
+test('gh gets run list --branch=<branch> --json databaseId,createdAt,headSha --limit 200', () => {
   const dir = map({ a: [s('feat/z', 'Stop')] });
   const log = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'args.txt');
   const file = path.join(path.dirname(log), 'gh');
@@ -269,7 +269,7 @@ test('gh gets run list --branch=<branch> --json databaseId,createdAt --limit 200
 
   ciUit({ METING_GH: file }, dir);
 
-  expect(readFileSync(log, 'utf8')).toBe('run list --branch=feat/z --json databaseId,createdAt --limit 200');
+  expect(readFileSync(log, 'utf8')).toBe('run list --branch=feat/z --json databaseId,createdAt,headSha --limit 200');
 });
 
 test('without METING_DIR the overview reads <cwd>/.git/agent-meting', () => {
@@ -326,6 +326,53 @@ test('ciRondes: only runs within the session window (first t to last t + 60 minu
   expect(ciUit({ METING_GH: runs }, dir)).toMatchObject({
     sessies: { a: { ciRondes: 2, branches: { x: { ciRondes: 2 } } } },
   });
+});
+
+test('ciRondes: one round per head SHA, so the workflow runs of one push count once (owner decision 2026-12-21)', () => {
+  const dir = map({
+    a: [
+      s('x', 'UserPromptSubmit', { t: '2026-10-15T10:00:00.000Z' }),
+      s('x', 'Stop', { t: '2026-10-15T10:30:00.000Z' }),
+    ],
+  });
+  const runs = gh({
+    uit: JSON.stringify([
+      { databaseId: 1, createdAt: '2026-10-15T10:05:00Z', headSha: 'aaa' },
+      { databaseId: 2, createdAt: '2026-10-15T10:05:00Z', headSha: 'aaa' },
+      { databaseId: 3, createdAt: '2026-10-15T10:06:00Z', headSha: 'aaa' },
+      { databaseId: 4, createdAt: '2026-10-15T10:20:00Z', headSha: 'bbb' },
+      { databaseId: 5, createdAt: '2026-10-16T10:00:00Z', headSha: 'ccc' },
+    ]),
+  });
+
+  expect(ciUit({ METING_GH: runs }, dir)).toMatchObject({
+    sessies: { a: { ciRondes: 2, branches: { x: { ciRondes: 2 } } } },
+  });
+});
+
+test('ciRondes: a run without a head SHA counts as its own round', () => {
+  const dir = map({ a: [s('x', 'Stop', { t: '2026-10-15T10:00:00.000Z' })] });
+  const runs = gh({
+    uit: JSON.stringify([
+      { databaseId: 1, createdAt: '2026-10-15T10:05:00Z', headSha: 'aaa' },
+      { databaseId: 2, createdAt: '2026-10-15T10:05:00Z', headSha: 'aaa' },
+      { databaseId: 3, createdAt: '2026-10-15T10:06:00Z' },
+    ]),
+  });
+
+  expect(ciUit({ METING_GH: runs }, dir)).toMatchObject({ sessies: { a: { ciRondes: 2 } } });
+});
+
+test('ciRondes: an empty head SHA counts as a run without a head SHA', () => {
+  const dir = map({ a: [s('x', 'Stop', { t: '2026-10-15T10:00:00.000Z' })] });
+  const runs = gh({
+    uit: JSON.stringify([
+      { databaseId: 1, createdAt: '2026-10-15T10:05:00Z', headSha: '' },
+      { databaseId: 2, createdAt: '2026-10-15T10:06:00Z', headSha: '' },
+    ]),
+  });
+
+  expect(ciUit({ METING_GH: runs }, dir)).toMatchObject({ sessies: { a: { ciRondes: 2 } } });
 });
 
 test('ciRondes: runs outside the window do not count, also when the list is otherwise empty', () => {
