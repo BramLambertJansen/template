@@ -72,7 +72,7 @@ export const copy = {
     // Spec accountbeheer-uitbreiding: the same page through a reset link (`/uitnodiging?soort=reset`).
     resetTitle: 'Nieuw wachtwoord instellen',
   },
-  nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
+  nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden', customers: 'Klanten' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
@@ -216,6 +216,37 @@ export const copy = {
       // No text in the spec: the form without a chosen file.
       required: 'Kies een bestand.',
       submit: 'Uploaden',
+      cancel: 'Annuleren',
+    },
+  },
+  // Spec customers, verbatim from the table in "Reuse and UX". The validation messages sit in the contract
+  // (src/shared/contracts/customers.ts), the same texts.
+  customers: {
+    title: 'Klanten',
+    add: 'Klant toevoegen',
+    name: 'Naam',
+    email: 'E-mailadres',
+    note: 'Notitie',
+    createdAt: 'Aangemaakt op',
+    // Heading of the column with the row buttons; for screen readers only.
+    actions: 'Acties',
+    empty: 'Je hebt nog geen klanten.',
+    edit: 'Bewerken',
+    delete: 'Verwijderen',
+    more: 'Meer laden',
+    loadingMore: 'Meer klanten laden…',
+    created: 'Klant toegevoegd.',
+    saved: 'Klant opgeslagen.',
+    deleted: 'Klant verwijderd.',
+    deleteDialog: {
+      title: 'Klant verwijderen?',
+      description: (naam: string) => `"${naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.`,
+    },
+    dialog: {
+      addTitle: 'Klant toevoegen',
+      editTitle: 'Klant bewerken',
+      optional: 'Optioneel.',
+      submit: 'Opslaan',
       cancel: 'Annuleren',
     },
   },
