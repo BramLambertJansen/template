@@ -1073,10 +1073,6 @@
     ],
     "test/rails/check-schillen.test.ts": [
       {
-        "ns": "english-conversion-rulebook",
-        "ac": 16
-      },
-      {
         "ns": "schillen",
         "ac": 11
       },
@@ -1437,6 +1433,16 @@
       }
     ]
   },
+  "droppedAcIds": [
+    {
+      "file": "test/rails/check-schillen.test.ts",
+      "ac": {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      },
+      "reason": "the duplicate test that named it is removed (lesson 1181); pnpm check:schillen proves the nieuw-scherm quote"
+    }
+  ],
   "kept": [
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
@@ -7507,11 +7513,6 @@
       "text": "docs/gouden-pad.md",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/check-schillen.test.ts",
-      "text": "english-conversion-rulebook/AC-16: nieuw-scherm still quotes \"Een tweede schil\" together with docs/gouden-pad.md",
-      "class": "parsed-dutch"
     },
     {
       "file": "test/rails/check-schillen.test.ts",
