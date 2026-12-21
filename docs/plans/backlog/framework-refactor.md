@@ -347,7 +347,7 @@ every target and one canary (P5) ends green, or after two rounds (D21), never la
 | Planned | Use instead |
 |---|---|
 | Canary, mini-app, example app | The baseline brief in an assembled starter (P5) |
-| `werkpakket`, context packets | `scripts/kit/reviewpakket.mjs` with a role option, for a helper's handover (R-WORK-14) and for the consultant after a compaction (B3) |
+| `werkpakket`, context packets | `scripts/kit/reviewpakket.mjs` with a role option for a helper's handover (R-WORK-14); for the consultant after a compaction, a short ledger per branch (B3, ticket 14) |
 | Explorer agent | The built-in Explore subagent; an unknown agent type already gets read-only rights (`rolhek.mjs:397-400`) |
 | `fresh-reviewer` | The `reviewer` agent with `reviewpakket` |
 | Retro, learning log | Step 8 of `opleveren` (today the lesson step), reshaped into the retro with the four O10 questions |
