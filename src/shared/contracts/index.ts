@@ -18,6 +18,12 @@ import {
   startFileContract,
 } from './files.ts';
 import {
+  customersCreateContract,
+  customersDeleteContract,
+  customersListContract,
+  customersUpdateContract,
+} from './customers.ts';
+import {
   confirmEmailContract,
   exportContract,
   meContract,
@@ -51,5 +57,9 @@ export const contracts = [
   filesListContract,
   downloadFileContract,
   deleteFileContract,
+  customersListContract,
+  customersCreateContract,
+  customersUpdateContract,
+  customersDeleteContract,
 ] as const;
 export type Contracts = typeof contracts;

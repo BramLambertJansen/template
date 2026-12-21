@@ -33,5 +33,24 @@ export const filesExporter = defineExporter({
       .orderBy(asc(files.createdAt), asc(files.id)),
 });
 
+// Customers (spec customers, AC-11, OV-6): own customers, oldest first, English keys. Plain SQL with an explicit owner_id
+// filter; the rows go through zod like every other exporter output.
+const customer = z
+  .object({ name: z.string(), email: z.string().nullable(), note: z.string().nullable(), createdAt: z.string() })
+  .strict();
+
+export const customersExporter = defineExporter({
+  name: 'customers',
+  output: z.array(customer),
+  run: async (tx, userId) => {
+    const result = await tx.execute(sql`
+      select name, email, note, to_json(created_at) #>> '{}' as "createdAt"
+      from public.customers
+      where owner_id = ${UserId.parse(userId)}
+      order by created_at asc, id asc`);
+    return z.array(customer).parse(result.rows);
+  },
+});
+
 // No eraser: every template table has a foreign key with cascade to better_auth."user".
-export const privacy: PrivacyConfig = { exporters: [filesExporter], erasers: [] };
+export const privacy: PrivacyConfig = { exporters: [filesExporter, customersExporter], erasers: [] };
