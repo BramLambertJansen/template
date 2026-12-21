@@ -2,14 +2,16 @@
 
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`, after a six-lens review (13 agents), the open
 lessons and issues, and an owner decision round (§3, "Decided 18 December"). Updated 19 December 2026 with a second
-round (§3, "Decided 19 December") and a work list in `framework-refactor-tickets/`. Decisions are in §3, terms in
+round (§3, "Decided 19 December") and a work list in `framework-refactor-tickets/`. Updated 21 December 2026 with the
+own skills plugin (D31–D41, owner interview). Decisions are in §3, terms in
 `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. These documents are frozen records: read
 them for evidence, act on this file:
 
 - `framework-refactor-review.md`: the 16 December review, owner decisions O1–O25, answers to R1–R25;
 - `split-inventory.md`: the starter split, decisions S1–S4;
 - `starter-design.md`: the starter as built, decisions 1–12;
-- `claude-code-plugins-sweep.md`: the plugin survey.
+- `claude-code-plugins-sweep.md`: the plugin survey;
+- `skills-plugin.md`: the own skills plugin, design behind D31–D41.
 
 The 15 December proposal is in git history: `git show ed419170:docs/plans/backlog/framework-refactor.md`.
 
@@ -81,6 +83,17 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D28 | Friction record. The role gate stores a fixed rule id (a closed list, no free text) with every refusal. `scripts/kit/frictie.mjs` (or a `--pr-tabel` option of `meting.mjs`) prints at most 15 lines: refusals per rule and role, retries after a refusal (labelled "candidate"), the same refusal three times (the stop rule of `opleveren`). The numbers go into the `## Retro` heading of the PR, because the event log is local and a cloud container loses it | **Accepted** 18 December 2026; the rule-id change touches a floor file, so it is a small owner PR with a test |
 | D29 | Circumvention signals. `reviewpakket.mjs` gets a `Signals` block: growth of `eslint-suppressions.json`, changes to `.kit/*.json` baselines, added `.skip`/`.only`/`.todo`, removed `expect`, deleted tests, edits to workflow, lint, vitest, tsconfig and gates files, a refused command followed by a similar one. The reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. A real circumvention blocks the PR until the owner approves it in the PR. The block does not replace the review (R-WORK-17, R-ROLE-05); the manual evasion list in `docs/operations/review-checklists.md` goes only after the signals exist | **Accepted** 18 December 2026 |
 | D30 | Apps send lessons to the kit. The app agent files a `leerpunt` issue in the kit repo through REST. A body linter in `issue:leerpunt` refuses app names, foreign URLs, emails, secrets, paths and stack traces and names the rule without echoing the match. New fields: where it got stuck, which check was bypassed, rounds, tokens (pre-filled from `pnpm meting --json`). Dedupe: refuse on a matching open lesson and comment instead. Fallback when the token cannot write to the kit: a `## Lesson (to file)` block in the app PR body. Open: verify that an app session can write to the kit repo before building. A report over app-owned layers ("two apps wrote the same extension") is built only after two real apps exist | **Accepted** 18 December 2026 |
+| D31 | Own skills plugin. One plugin family in `plugins/` (`core`: generic process skills, extractable to other repos later; `kit`: template layer, build skills and agents; `factory`: eval harness, skill-sharpen, upstream sync, proposal triage) replaces the process skills of superpowers, mattpocock-skills, supermatt and agentic-council. The source is in plugin form; `scripts/kit/skills-compose.mjs` (plain code) generates `.claude/skills/` and `.claude/agents/`, and a CI check proves they match, so every session, cloud included, runs the skills of its own branch. The marketplace delivers only once `core` moves to another repo. Design: `skills-plugin.md` | **Accepted** 21 December 2026 (owner interview); built in stage F |
+| D32 | O9 holds for the plugin: process skills are our own, forked from the source text with credit and licence and merged; technical knowledge stays an external dependency. The bar for an own skill is the original it replaces, measured in the eval harness (held-out split, several runs, cost cap), not "better than no skill" | **Accepted** 21 December 2026; sharpens the eval line of §10 |
+| D33 | Upstream. Each forked skill pins its source commit in `plugins/sources.json`. A weekly GitHub Actions cron diffs the sources without a model and opens an `upstream` issue on a change. Judging and adopting stay batched once per measurement round (19 December decision) | **Accepted** 21 December 2026 |
+| D34 | The agent merges its own changes to non-floor skills and agents when the eval shows a gain and a `reviewer` pass approves; a change that makes the next measurement round worse is reverted. Floor skills and agents (`security-review`, `deliver`, `migratie`, `nieuw-route`, `nieuwe-koppeling`, `spec`, `dependency-vetting`, `reviewer`, `tester`), the compose script and its linter, and the eval sets and decision rule stay with the owner. `.claude/gates.json` changes in an owner PR | **Accepted** 21 December 2026; replaces P7's "the owner approves each skill change" for non-floor skills |
+| D35 | Apps never edit a core skill. An app writes its improvement as an extension (`docs/app-skills/<skill>.md`, fixed form, composed into one skill by the script) and files a proposal with its eval result through the D30 route. Accepted: into core, `kit:update` removes the extension. Rejected: the extension stays in that app and the closed issue stops a resend. On a floor step an extension may only add | **Accepted** 21 December 2026; refines D26 |
+| D36 | The plugin holds skills and agents. Guard hooks and settings stay in `.claude/` (plugin hooks run outside the sandbox and a plugin is one switch to disable; D23). Hooks that refuse nothing may live in a plugin | **Accepted** 21 December 2026 |
+| D37 | New work (tickets, lessons, skill proposals, upstream reports) is filed as GitHub issues from now on; this plan stays in the repo until stage H (P10) | **Accepted** 21 December 2026; brings part of D12 forward |
+| D38 | One-off audits (claude-security scan and attack surface, supermatt `improve-architecture`, `improve-tests`, `improve-file-structure`, `claude-automation-recommender`, backend-design `audit`) run once after stage G under D20, as a final check | **Accepted** 21 December 2026 |
+| D39 | New own skills: `context` (fresh session, subagent reads, hand-over packet), `preflight` (run the CI checks for the touched paths before a push), a proof block in `deliver` that lists what was not checked, the eval harness, and `council` (parked draft; default-on in ultra only after a measurement). Mutation testing: not now | **Accepted** 21 December 2026 |
+| D40 | External plugins after the move: `typescript-lsp`, `context7` (local only), `claude-security` (never forked; its always-on hooks go through the admission check) and, in the factory, `skill-creator`. Source plugins are switched off once their skills are replaced; the fixed load is measured before and after | **Accepted** 21 December 2026 |
+| D41 | The template is MIT licensed. `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts and Apache-2.0 notices of the sources | **Accepted** 21 December 2026 (owner delegated the choice); the `LICENSE` file lands in its own PR |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -301,8 +314,9 @@ After stage E:
   `.kit/owned.json` and its check; the fixture proof test; the verifier fetched from the kit tag; `pnpm kit:update`; then
   `issue:leerpunt` with the body linter and the lesson route from an app (first verify that an app session can write to
   the kit repo), and cut step 8 of `opleveren` from about 60 to about 20 lines. The report over extensions waits for two
-  real apps. Finish all of this before the first real app, except that report. Work out the skills, roles, skill route
-  and the external-source rule of §10 here.
+  real apps. Finish all of this before the first real app, except that report. Work out the roles, skill route and the
+  external-source rule of §10 here, and build the own skills plugin in the order of `skills-plugin.md` §8 (D31–D41),
+  starting with the eval harness.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces.
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
@@ -418,11 +432,11 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 18 | ST-14 remnants (roadmap): duplicate blocks in `.github/workflows` (a composite action), superfluous `.gitkeep` files in protected folders | TBD, G |
 | 19 | Skills and agents nobody uses (count from `meting` and the retros), and skill text longer than the budget in `check:budget` | G |
 
-## 10. Way of working: skills, roles, routes and external sources (TBD)
+## 10. Way of working: skills, roles, routes and external sources
 
-Not decided, recorded here so it is not lost. Source: `framework-refactor-review.md` §6 (frozen record; O9, O15, O18,
-O22, O23) and `starter-design.md` §2–§3. Each row is worked out in stage F, measured against §5, and decided by the
-owner.
+Skills are decided in D31–D40; the rest is recorded here so it is not lost. Source: `framework-refactor-review.md` §6
+(frozen record; O9, O15, O18, O22, O23) and `starter-design.md` §2–§3. Each open row is worked out in stage F, measured
+against §5, and decided by the owner.
 
 **Routes** (decided in D16): lite, full and ultra. Open: the skill route per step and route below.
 
@@ -433,20 +447,9 @@ owner.
 - **Kept:** `reviewer` and `tester` stay separate (R-ROLE-05).
 - **Missing role:** a read-only explorer; today the built-in Explore agent covers it (§7).
 
-**Own way-of-working skills** (TBD; O9: how we work is always our own, built from principles of external sources, each
-with a credit, evals and a trigger test):
-
-| Skill | Built from (review §6.3) | Status |
-|---|---|---|
-| `intake` (step 0 of `spec`, F) | Pocock `grilling`, Superpowers brainstorming, EGM readiness check, BMAD size threshold; intake council draft in `docs/plans/backlog/counsil/`; lesson #1145 (a completeness list needs an independent check) | TBD; `grilling` used as the bridge until then (19 December 2026) |
-| `brief` | Pocock `to-spec`, `to-tickets` (used for `framework-refactor-tickets/`), `handoff` | TBD; overlaps D22 (brief of at most 20 lines) |
-| `build` | Superpowers TDD, Ponytail ladder | TBD; depends on the developer comparison |
-| `review` | Anthropic per-finding validation, Pocock `code-review` (standards and spec axes side by side), EGM citations; plus the `Signals` block (D29); lesson #1208 (a comparison rule must handle a pure addition, removal and reordering) | TBD |
-| `deliver` | today `opleveren`; Superpowers verification-before-completion | TBD; step 8 shrinks (F) |
-| `debug` | Superpowers systematic debugging, Pocock `diagnosing-bugs` | TBD |
-| Modular foundation (D26) | Pocock `codebase-design` (deep modules, seams) for the kit-owned boundary and the extension points | Input, not a skill |
-| `retro` and `skill-sharpen` | Superpowers `writing-skills`, Anthropic `skill-creator`, Pocock `writing-for-agents`; the friction record (D28) | TBD; P7 |
-| Build skills (P13) | today `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component` | Kept; renamed in F |
+**Own way-of-working skills** (decided 21 December 2026, D31–D40): the catalogue, its sources, the plugin layout, the
+loops and the eval harness are in `skills-plugin.md` §2–§6. Build skills (P13) move into the `kit` plugin unchanged and
+are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input, not a skill.
 
 **Skill route** (TBD; review §6.4 as the starting draft):
 
@@ -474,9 +477,13 @@ with a credit, evals and a trigger test):
   (`claude-code-plugins-sweep.md` is the first one), each idea rated by the lowest form that holds and adopted only
   with a measured gain. Frequency (owner, 19 December 2026): once per measurement round, so the next round tests each
   idea; the first is ticket 31. graphify runs once under D20 in ticket 30. In stage F each own skill gets a short
-  "what we borrow and why" line with the credit, plus an eval that it beats working without it; Superpowers and Pocock
-  get no separate pilot.
-- Cloud sessions take plugins from the claude.ai settings, so the owner enables the approved list there too.
+  "what we borrow and why" line with the credit, plus an eval that it beats the original it replaces (D32);
+  Superpowers and Pocock get no separate pilot.
+- The external plugins kept after the move are in D40; the rest of the approved list (Trail of Bits, `hookify`,
+  `security-guidance`, `plugin-dev`, the Supabase RLS skill, `claude-md-management`) is still to decide.
+- Forked skills are tracked upstream by D33; the sweep per measurement round stays for new sources.
+- Cloud sessions take plugins from the claude.ai settings, so the owner enables the D40 plugins there too; our own
+  skills need no toggle, because the repo carries them (D31).
 
 ## 11. Risks
 
