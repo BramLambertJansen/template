@@ -14,6 +14,10 @@ export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
 // Accounts (spec accountbeheer): name on inviting; the email address has the hard limit from core (spec e-maillengte).
 export const MAX_NAME_LENGTH = 100;
 
+// Length of a canonical uuid (8-4-4-4-12): the id part in the cursor of the name sort of the files list (spec
+// bestandsopslag, part D). MAX_ID_LENGTH would let a cursor with a name of MAX_FILENAME_LENGTH exceed MAX_CURSOR_LENGTH.
+export const UUID_LENGTH = 36;
+
 // Rate limit per user per window of 60 s (spec rate-limit, OV-1); per category at most the hard limit from core.
 export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 

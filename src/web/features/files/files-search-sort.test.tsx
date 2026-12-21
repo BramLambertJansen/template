@@ -122,7 +122,7 @@ test('files/AC-36: "Filters wissen" is shown while q is set and removes q but ke
   fireEvent.click(screen.getByRole('button', { name: 'Filters wissen' }));
 
   await waitFor(() => {
-    expect(router.state.location.search).toStrictEqual({ sort: 'name-asc' });
+    expect({ ...router.state.location.search }).toStrictEqual({ sort: 'name-asc' });
   });
   expect(await searchField()).toHaveProperty('value', '');
   expect(screen.queryByRole('button', { name: 'Filters wissen' })).toBeNull();

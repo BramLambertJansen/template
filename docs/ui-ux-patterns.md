@@ -42,7 +42,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
 All labels are passed by the caller. Example texts are next to the examples; examples contain exclusively
 local data. New components are exported via the existing app barrel and get reachable catalog targets.
 Multiselect belongs to a later concrete app need. Step forms: `Wizard` ([step form](ui-stappenformulier.md));
-files: the page `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)).
+files: the page `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)), which searches and sorts with `ListToolbar` like the accounts list.
 
 ## Validation
 
