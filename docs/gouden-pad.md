@@ -301,6 +301,8 @@ layout component is invisible to it and it reports that as an error; give the ro
    `Table` only for a fixed table without pagination or load button. The accounts page still builds its table by hand and is no example for this.
 10. **Route** with guard: `src/web/routes/_app/admin/accounts.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
-11. **E2E** per AC with axe at 375 and 1280 px: `e2e/accounts.spec.ts`.
+11. **E2E** per AC with axe at 375 and 1280 px: `e2e/accounts.spec.ts`. After an action that a test repeats, wait for its
+    unique result (the new row, for example), not for a toast: toasts stack, so a strict `getByRole('status')` locator
+    resolves to two elements from the second time on (lesson #1572; shape: `uploadViaUi` in `e2e/files.spec.ts`).
 
 PR evidence: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check` via the [safe runner or CI on the PR SHA](operations/agent-doorloop.md).

@@ -34,12 +34,15 @@ async function openFiles(page: Page): Promise<void> {
 const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true });
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Bestand uploaden' });
 
-// Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the toast and the dialog to close.
+// Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the new row, the toast and the dialog
+// to close. Safe to call several times in one test (lesson #1572): toasts stack, so the toast is not unique after the
+// first upload, but the row of this file is. The toast is checked with `.first()` for that reason.
 async function uploadViaUi(page: Page, file: { name: string; mimeType: string; buffer: Buffer }): Promise<void> {
   await uploadButton(page).click();
   await dialog(page).getByLabel('Bestand').setInputFiles(file);
   await dialog(page).getByRole('button', { name: 'Uploaden', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: file.name })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' }).first()).toBeVisible();
   await expect(dialog(page)).toBeHidden();
 }
 
