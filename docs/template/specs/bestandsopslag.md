@@ -8,7 +8,7 @@ namespace: files
 Do not leave out a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
 Elaboration of [ADR 0060](../adr/0060-bestandsopslag-als-poort.md); trigger lesson #313; storage part of roadmap item ST-11.
-Build in three parts, each its own PR, in this order:
+Build in four parts, each its own PR, in this order:
 
 | Part | Content | Waits for | ACs |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Build in three parts, each its own PR, in this order:
 | **D — search and sort** | search on file name and the sorts "newest first" and "name A–Z" on `GET /api/files` and `/bestanden`, in the URL as on the admin accounts list; no migration, no permission, no component | B | AC-34 to AC-37 |
 
 Part C builds on `withJob`, `runJobsOnce`, class `job` and `app.purge_expired` from the spec achtergrondtaken. If that spec changes their names or shape,
-this spec follows through a spec change (decision route). All three parts are built; an app uses files in production only with
+this spec follows through a spec change (decision route). Parts A to C are built, part D (search and sort) is planned; an app uses files in production only with
 its own adapter (ADR 0060 Gevolgen).
 
 Part B does not use `pnpm new:resource`: the table (generated key, status), the routes (no `PATCH`, but `complete` and `download`) and the
@@ -184,7 +184,8 @@ route (`validateSearch`):
   then `created_at desc, id desc`: equal names newest first). The values follow the accounts list (`newest`, `name-asc`); the
   earlier sole value `nieuwste` goes (a cursor or URL with it gives `VALIDATION` in the API and the default in the web route).
 - Cursor per sort, a cursor of the other sort gives `VALIDATION` (`decodeListCursor`): `newest` → `[createdAt, id]`, `name-asc` →
-  `[filename, createdAt, id]`. The cursor holds the stored `filename`, not `lower(filename)`; the handler compares with
+  `[filename, createdAt, id]`, decoded with `z.string().max(MAX_FILENAME_LENGTH)`, `z.iso.datetime({ offset: true })` and
+  `z.uuid()`. The cursor holds the stored `filename`, not `lower(filename)`; the handler compares with
   `lower(<cursor name>)`. That way the key budget is `MAX_FILENAME_LENGTH`, not twice that (`lower()` can lengthen a character),
   and the id part is the uuid length (new `UUID_LENGTH = 36` in `src/shared/limits.ts`), not `MAX_ID_LENGTH`: with those the `name-asc` cursor fits in `MAX_CURSOR_LENGTH`.
   Because the directions differ, the condition after the cursor is written out:
@@ -258,9 +259,9 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - `src/web/features/accounts/queries.ts` — key factory, mutations that invalidate the list.
 - `src/web/features/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
 - `src/web/features/accounts/invite-dialog.tsx` — form in a `Dialog` through `<Form>` with server errors.
-- `src/web/routes/_app/admin/accounts.tsx` — screen route with `can()` guard and ErrorBoundary; menu item in `src/web/lib/nav.ts`.
+- `src/web/routes/_app/admin/accounts.tsx` — screen route with `can()` guard and ErrorBoundary; menu item in `src/web/lib/nav.ts`;
+  part D: `validateSearch` with the web schema of `defineListSearch`.
 - `e2e/accounts.spec.ts` — e2e per AC with axe at 375 and 1280 px.
-- `src/web/routes/_app/admin/accounts.tsx` — part D: `validateSearch` with the web schema of `defineListSearch`.
 - `src/web/features/accounts/accounts-page.tsx` — part D: `ListToolbar`, `useListSearch`, `uniqueById`, the search values
   parsed again with the web schema, `emptyFiltered` next to `empty`.
 - `src/web/features/accounts/queries.ts` — part D: the search values in the query key, `keepPreviousData`.
@@ -318,16 +319,19 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   | Search field label / hint (part D) | "Zoeken" / "Zoek op bestandsnaam." |
   | Sort label / options (part D) | "Sorteren" / "Nieuwste eerst", "Naam A–Z" |
   | Empty state after a search without results (part D) | "Geen bestanden gevonden. Pas je zoekopdracht aan." |
+  | Status line above the table (part D) | "Bezig met laden…" / "{n} bestanden getoond." plus " Er zijn er meer." |
 
   "Filters wissen" and the chip of the active search come from `ListToolbar` itself.
 - **Search and sort on `/bestanden`** (part D): `ListToolbar` between the page header and the list (search field and sort
   select, no filters), as on the admin accounts list; `useListSearch` writes `q` and `sort` into the URL (the default sort
   stays out of the URL), the route has `validateSearch: filesSearch.web` and the page parses the search values again with that
   schema. A change starts at the first page; the previous rows stay until the answer is there (`keepPreviousData`).
-  `uniqueById` over the pages, as on the accounts list. With a search term the empty state shows the text of a search without
-  results, otherwise "Je hebt nog geen bestanden."; the focus after a delete goes to that empty state as before. Not taken
-  over from the accounts list: the line with the number of rows shown (the brief asks only search and sort, and the page keeps
-  `DataTable` with its own "Meer laden").
+  `uniqueById` over the pages, as on the accounts list. While the previous rows stand in for the new answer
+  (`isPlaceholderData`), `DataTable` gets `busy` and a status line above the table (`Text`, `aria-live="polite"`, as on the
+  accounts list) reads "Bezig met laden…"; otherwise it reads "{n} bestanden getoond." with " Er zijn er meer." when there is
+  a next page. With a search term the empty state shows the text of a search without results, otherwise "Je hebt nog geen
+  bestanden."; the focus after a delete goes to that empty state as before, and placeholder rows do not count as the list for
+  that choice (as `useFocusAfterRevoke` on the accounts list).
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
 - **Focus order and keyboard**: page title → upload button → table (per row download, delete). The dialog puts focus on the
@@ -438,7 +442,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   then `q` and `sort` are in the URL (the default sort is not), the list asks the API with those values from the first page,
   and opening a URL with `q` and `sort=name-asc` shows the field and the select filled and the list searched and sorted; an
   invalid `sort` in the URL becomes the default without an error page; "Filters wissen" empties the search and puts the URL
-  back. Test: `src/web/features/files/files-search.test.tsx` (new)
+  back; while the answer for a new search is loading, the previous rows stay with the table `aria-busy` and the status line
+  "Bezig met laden…", after it "{n} bestanden getoond.". Test: `src/web/features/files/files-search.test.tsx` (new)
 - **files/AC-37** — Given a search term without results, then the page shows "Geen bestanden gevonden. Pas je zoekopdracht
   aan." and not "Je hebt nog geen bestanden."; without files and without a search term it shows "Je hebt nog geen bestanden.";
   `/bestanden` with the toolbar, a search and the sort "Naam A–Z" has no axe violations at 375 and 1280 px and the search and
@@ -498,7 +503,9 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Part D**: `src/shared/contracts/files.ts` (`FILE_SORTS`, `cursorKeys`), `src/shared/limits.ts` (`UUID_LENGTH`),
   `src/api/routes/files.ts` (list handler), `src/web/routes/_app/bestanden.tsx` (`validateSearch`),
   `src/web/features/files/files-page.tsx` and `queries.ts`, `src/web/copy/ui.ts`, `docs/ui-ux-patterns.md` (the files page
-  also searches and sorts). No core, no database, no permission, no change to `test/security/resources.ts`.
+  also searches and sorts), `docs/english-conversion.md` (`FILE_SORTS` leaves the open item), a fragment in
+  `docs/template-changelog.d/` with "Bij een update" (rename `nieuwste` → `newest` in own callers of `GET /api/files`; an
+  old cursor gives `VALIDATION` once). No core, no database, no permission, no change to `test/security/resources.ts`.
 - **Other docs** in the build PRs: `docs/gouden-pad.md` (section "Files", OV-12), a runbook for an app adapter (CORS, conditional
   writes, lifecycle, region), `CHANGELOG.md` with "Bij een update".
 
@@ -529,7 +536,9 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Part C**: integration with `runJobsOnce` (AC-24 to AC-26, AC-28, AC-29, AC-32), with an adapter that can give an error; AC-27 and the
   limits of the claim functions in pgTAP (`db/tests/file_deletions.sql`).
 - **Part D** (no separate tester, not risk work: the isolation of files does not change; the developer writes the failing
-  tests first): integration against the real local stack for AC-34 and AC-35, with a second user whose file names match;
+  tests first): integration against the real local stack for AC-34 and AC-35, with a second user whose file names match,
+  and names that sort the same under every collation (letters only, differing in case, no digits or punctuation before the
+  first difference), since `lower(filename)` sorts by the database collation;
   component test with the real router and a mocked API for AC-36 and AC-37; e2e with axe for AC-37. The existing isolation
   tests (AC-13, the security suite) stay unchanged and green.
 
@@ -574,8 +583,10 @@ OV-17, OV-18 and the dev route outside CSRF and `bodyLimit`; after the second OV
 - **OV-21 ✅ decided** — The contract test suite is exported, and `check:storage-adapters` ties every app adapter to it (ADR 0060 point 2).
 - **OV-23 ✅ decided (part D, by the main session under the brief "search and sort files", 2026-12-21)** — Where the brief
   is silent, the option closest to the admin accounts list: sort values `newest` and `name-asc` (the old `nieuwste` goes),
-  name sort on `lower(filename)`, `ListToolbar` without filters, `keepPreviousData` and `uniqueById`, no line with the number
-  of rows shown. No migration, no permission, no component or variant; texts in `src/web/copy/ui.ts` in Dutch, like the
+  name sort on `lower(filename)`, `ListToolbar` without filters, `keepPreviousData` and `uniqueById`, `busy` and the status
+  line with the number of rows shown (spec review B2: without them the old rows look like the result of the new term). The
+  rename gets a changelog fragment with "Bij een update" and the open item in `docs/english-conversion.md` is narrowed
+  (spec review B1). No migration, no permission, no component or variant; texts in `src/web/copy/ui.ts` in Dutch, like the
   existing texts.
 - **OV-22** — Value of `STORAGE_CALL_TIMEOUT_MS`, the timeout on `stat` in `createFileService`. Recommendation: 5000 ms: ample for one
   metadata call to a provider, short enough not to hold a request on a hanging provider; an overrun becomes
