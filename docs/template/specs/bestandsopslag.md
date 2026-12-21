@@ -182,8 +182,10 @@ costly or unbounded calls (the timeout of `createFileService` bounds `stat`), an
     `lower(filename) > lower(n) or (lower(filename) = lower(n) and (created_at, id) < (c, i))`.
 
   Key budget (`cursorKeys`, spec lijstpagina): `newest` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]` as today; `name-asc`
-  `[MAX_FILENAME_LENGTH, MAX_TIMESTAMP_LENGTH, UUID_LENGTH]`. The contract bounds `filename` at `MAX_FILENAME_LENGTH` UTF-16
-  units and the id is always a uuid (36). With `MAX_ID_LENGTH` or a lower-cased name (up to twice as long, as the accounts list
+  `[MAX_FILENAME_LENGTH, MAX_TIMESTAMP_LENGTH, UUID_LENGTH]`; `decodeListCursor` parses the parts with
+  `z.string().max(MAX_FILENAME_LENGTH)`, `z.iso.datetime({ offset: true })` and `z.uuid()`. The contract bounds `filename` at
+  `MAX_FILENAME_LENGTH` UTF-16 units and the id is always a uuid (36); `newest` keeps `MAX_ID_LENGTH`, so its budget and every
+  cursor already issued stay as they are. With `MAX_ID_LENGTH` or a lower-cased name (up to twice as long, as the accounts list
   budgets) the cursor could exceed `MAX_CURSOR_LENGTH`; `UUID_LENGTH = 36` is a new app limit in `src/shared/limits.ts`.
   The value `nieuwste` is renamed to `newest` (glossary: sort values), as the accounts list did: `sort=nieuwste` and a cursor
   of it give `VALIDATION`. The web URL never holds the default sort, so no shared link breaks. A cursor of the other sort
@@ -292,9 +294,11 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   clears the search and keeps the sort. `useFiles(search)` puts the search in the query key and keeps the previous rows
   while the next answer loads (`keepPreviousData`); `DataTable` gets `busy` meanwhile. A search without results shows `EmptyState`
   with "Geen bestanden gevonden. Pas je zoekopdracht aan."; without a search "Je hebt nog geen bestanden." stays. The sort select
-  offers the two orders of `FILE_SORTS`; the column headers stay unsortable (one way to sort, as on the accounts list). The count line
-  of the accounts list ("… accounts getoond.") is not taken over: `DataTable` already announces its load-more state, and the
-  brief asks for no extra text.
+  offers the two orders of `FILE_SORTS`; the column headers stay unsortable (one way to sort, as on the accounts list). As on the
+  accounts list, a polite live line (`Text size="sm" tone="muted" aria-live="polite"`) above the table says "Bezig met laden…"
+  while the previous rows stand in, and otherwise "{n} bestanden getoond." plus " Er zijn er meer." when there is a next page, so a
+  screen reader hears that the results changed (WCAG 2.2 SC 4.1.3, R-UI-06). The rows go through `uniqueById` as there.
+  Deliberate deviation from the accounts list: equal names break the tie newest first (the brief), not by `id asc`.
 - **All visible text verbatim** (OV-4; screen texts in `src/web/copy/ui.ts`, error texts according to the table at the error codes):
 
   | Place | Text |
@@ -312,6 +316,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   | Search field label / hint (part D) | "Zoeken" / "Zoek op bestandsnaam." |
   | Sort label / options (part D) | "Sorteren" / "Nieuwste eerst", "Naam A–Z" |
   | Empty state of a search without results (part D) | "Geen bestanden gevonden. Pas je zoekopdracht aan." |
+  | Live line above the table (part D) | "Bezig met laden…" / "{n} bestanden getoond." + " Er zijn er meer." |
   | Row buttons | "Downloaden" / "Verwijderen" |
   | Confirmation title | "Bestand verwijderen?" |
   | Confirmation text | ""{naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt." |
@@ -419,17 +424,22 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 
 - **files/AC-34** — Given `ready` files of user A named `Offerte-2026.pdf`, `jaarverslag.pdf` and `50%_korting.pdf`, a `pending`
   file of A named `offerte-concept.pdf` and a `ready` file of user B named `offerte-b.pdf`, when A does `GET /api/files?q=OFFERTE`,
-  then only `Offerte-2026.pdf` comes back; `q=%_` gives only `50%_korting.pdf`; `q=` (blank) gives all three ready files of A; a
-  `q` longer than `MAX_SEARCH_LENGTH` gives `VALIDATION`. Test: `test/api/files-search-sort.int.test.ts`
-- **files/AC-35** — Given ready files of A with names that differ in case and with two or more files of the same name, when A pages
-  through `GET /api/files?sort=name-asc` with `limit=1` and `limit=2`, then every file comes exactly once, ordered by name A–Z
-  without regard to case, equal names newest first, and the order equals the order of one page without a limit; `sort` omitted
+  then only `Offerte-2026.pdf` comes back; `q=%_` gives only `50%_korting.pdf`; given also a ready file of A named `a\b.pdf`,
+  `q=\` gives only that one; `q=` (blank) gives all ready files of A; a `q` longer than `MAX_SEARCH_LENGTH` gives `VALIDATION`.
+  Test: `test/api/files-search-sort.int.test.ts`
+- **files/AC-35** — Given ready files of A with names of ASCII letters that differ in case and with two or more files of the same
+  name, and a ready file of user B whose name would sort among them, when A pages through `GET /api/files?sort=name-asc` with
+  `limit=1` and `limit=2`, then every file of A comes exactly once and B's never, in a fixed expected order written out in the test
+  (name A–Z without regard to case, equal names newest first; no JS `sort` or `localeCompare` as the oracle), equal to the order of
+  one page with the default limit; `sort` omitted
   still gives newest first; `sort=nieuwste` gives `VALIDATION`; a cursor of `newest` with `sort=name-asc` (and the other way)
   gives `VALIDATION`; a `q` with `sort=name-asc` searches and sorts together. Test: `test/api/files-search-sort.int.test.ts`
 - **files/AC-36** — Given `/bestanden`, when the user types in "Zoeken" or picks "Naam A–Z" under "Sorteren", then the URL holds
   `q` and `sort=name-asc` and the list call to `GET /api/files` carries the same values; opening `/bestanden?q=x&sort=name-asc`
   directly shows the field and the select with those values; an invalid `sort` in the URL shows the default "Nieuwste eerst"
-  without an error page; "Filters wissen" removes `q` and keeps `sort`. Test: `src/web/features/files/files-search-sort.test.tsx`
+  without an error page; "Filters wissen" (shown while `q` is set, also without filters) removes `q` and keeps `sort`; after the
+  answer the polite live line reads "{n} bestanden getoond." (with " Er zijn er meer." when there is a next page).
+  Test: `src/web/features/files/files-search-sort.test.tsx`
 - **files/AC-37** — Given a search for which the API returns no files, then the empty state reads "Geen bestanden gevonden. Pas je
   zoekopdracht aan." and not "Je hebt nog geen bestanden."; given no search and no files, then "Je hebt nog geen bestanden."
   stays. Test: `src/web/features/files/files-search-sort.test.tsx`
@@ -483,8 +493,9 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Part D**: `src/shared/contracts/files.ts` (`FILE_SORTS`, `cursorKeys`; owner path), `src/shared/limits.ts` (`UUID_LENGTH`),
   `src/api/routes/files.ts`, `src/web/routes/_app/bestanden.tsx` (`validateSearch`), `src/web/features/files/` (page and
   `queries.ts`), `src/web/copy/ui.ts` (the texts above), a changelog fragment in `docs/template-changelog.d/` (the feature, and the rename
-  `nieuwste` → `newest` in the API). No
-  change to `test/security/resources.ts`: the suite reads the sorts from the contract. No core change.
+  `nieuwste` → `newest` in the API), `docs/gouden-pad.md` and `docs/ui-ux-patterns.md` (one line each that `/bestanden`
+  searches and sorts like the accounts list). No change to `test/security/resources.ts`: the suite calls the list with the default
+  sort and compares sets by id (`test/security/controles.ts`); isolation under `name-asc` paging is covered by AC-35. No core change.
 - **`docs/framework.md` §3** (build PR of part A, by the build or main session): a row "File storage" in the ports table; the rule about a
   direct data API of the provider: for storage only signed URLs from the API, Storage policies, public buckets and listing stay off, and
   the smoke test proves that a browser session without a signed URL reads or writes nothing; a row in the exception table for
