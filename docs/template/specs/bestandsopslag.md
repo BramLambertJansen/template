@@ -15,6 +15,7 @@ Build in three parts, each its own PR, in this order:
 | **A — port, route kit and local adapter** | `FileStorage` and `defineFileStorage` in core, `createFileService` (only source of `STORAGE_UNAVAILABLE`), contract test suite and the check that ties an adapter to it, pre-step in the route kit, local adapter with dev route, hard limits, CSP parameter, `format.bytes`, upload function in the API client, `src/api/env.ts` | spec `goedgekeurd` | AC-1 to AC-6, AC-30, AC-31 (key check) |
 | **B — metadata, routes and screen** | migration `public.files`, `app.file_deletions` and the trigger, permissions, app error codes, contract, routes, `/bestanden`, `Input` variant | A | AC-7 to AC-23, AC-31 (contract) |
 | **C — cleanup** | own migration with the functions of class `job`, job `files.delete-blobs`, expired uploads via `app.purge_expired`, `ServerConfig.jobs` as a function | B, and the spec [achtergrondtaken](achtergrondtaken.md) `goedgekeurd` and its parts C and D built (ST-03) | AC-24 to AC-29, AC-32, AC-33 |
+| **D — search and sort** | search on file name and the sorts "newest first" and "name A–Z" on `GET /api/files` and `/bestanden`, in the URL as on the admin accounts list; no migration, no permission, no component | B | AC-34 to AC-37 |
 
 Part C builds on `withJob`, `runJobsOnce`, class `job` and `app.purge_expired` from the spec achtergrondtaken. If that spec changes their names or shape,
 this spec follows through a spec change (decision route). All three parts are built; an app uses files in production only with
@@ -100,7 +101,7 @@ All routes through `defineRoute`, input `.strict()`, contract in `src/shared/con
 |---|---|---|---|
 | POST | `/api/files` — `{ filename, contentType, sizeBytes }` → `{ id, upload: { url, method, headers }, expiresAt }` | `files:write` | `VALIDATION`, `FILE_TYPE_NOT_ALLOWED`, `FILE_TOO_LARGE`, `FILE_LIMIT_REACHED`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | POST | `/api/files/:id/complete` → file | `files:write` | `NOT_FOUND`, `FILE_UPLOAD_INCOMPLETE`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
-| GET | `/api/files` (cursor) → only `ready` files | `files:read` | `VALIDATION`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
+| GET | `/api/files?q=&sort=&cursor=&limit=` → only `ready` files (part D: search and sort) | `files:read` | `VALIDATION`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | GET | `/api/files/:id/download` → `{ url, expiresAt }` | `files:read` | `NOT_FOUND`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | DELETE | `/api/files/:id` | `files:write` | `NOT_FOUND`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | PUT/GET | `/api/dev/files/:token` (only `APP_ENV=local`/`test`; outside `defineRoute`, login, CSRF and `bodyLimit`; ADR 0060 point 6) | none; signed token | `FORBIDDEN` (403), `ALREADY_EXISTS` (409), `PAYLOAD_TOO_LARGE` (413), `NOT_FOUND` (404) |
@@ -173,6 +174,23 @@ costly or unbounded calls (the timeout of `createFileService` bounds `stat`), an
 - `GET /api/files/:id/download` (no `prepare`): the transaction reads the own `ready` row, then the download URL (synchronous).
 - `DELETE /api/files/:id`: only the database; the trigger puts the key in the queue.
 
+**Search and sort** (part D; pattern of the admin accounts list, spec [lijstpagina](lijstpagina.md)). The list keeps
+`filesSearch` from `defineListSearch`, so `q`, `sort`, `cursor` and `limit` stay one schema for the API (strict) and the web
+route (`validateSearch`):
+- `q`: trimmed, at most `MAX_SEARCH_LENGTH`, matches part of `filename` without regard to case (`ilike` with
+  `containsPattern`, so `%`, `_` and `\` are literal). Unchanged from part B; only the own `ready` rows, as before (RLS and
+  `owner_id = actor`).
+- `sort`: `newest` (default, first in the list, today's order: `created_at desc, id desc`) or `name-asc` (`lower(filename) asc`,
+  then `created_at desc, id desc`: equal names newest first). The values follow the accounts list (`newest`, `name-asc`); the
+  earlier sole value `nieuwste` goes (a cursor or URL with it gives `VALIDATION` in the API and the default in the web route).
+- Cursor per sort, a cursor of the other sort gives `VALIDATION` (`decodeListCursor`): `newest` → `[createdAt, id]`, `name-asc` →
+  `[filename, createdAt, id]`. The cursor holds the stored `filename`, not `lower(filename)`; the handler compares with
+  `lower(<cursor name>)`. That way the key budget is `MAX_FILENAME_LENGTH`, not twice that (`lower()` can lengthen a character),
+  and the id part is the uuid length (new `UUID_LENGTH = 36` in `src/shared/limits.ts`), not `MAX_ID_LENGTH`: with those the `name-asc` cursor fits in `MAX_CURSOR_LENGTH`.
+  Because the directions differ, the condition after the cursor is written out:
+  `lower(filename) > lower(:name) or (lower(filename) = lower(:name) and (created_at, id) < (:createdAt, :id))`.
+- No new index: at most `maxPerUser` (100) rows per owner; the existing index serves `newest`.
+
 **Limits** (OV-1, OV-3, OV-5). Hard limits in `src/core/shared/limits.ts`: `MAX_FILE_BYTES = 26_214_400` (25 MB),
 `MAX_FILE_URL_TTL_SECONDS = 900`, `MAX_FILENAME_LENGTH = 255`. The CHECKs on `public.files` use the same values; a test proves that
 they are equal (as with the audit log). App values in `src/shared/limits.ts` as `FILE_LIMITS`:
@@ -242,6 +260,11 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - `src/web/features/accounts/invite-dialog.tsx` — form in a `Dialog` through `<Form>` with server errors.
 - `src/web/routes/_app/admin/accounts.tsx` — screen route with `can()` guard and ErrorBoundary; menu item in `src/web/lib/nav.ts`.
 - `e2e/accounts.spec.ts` — e2e per AC with axe at 375 and 1280 px.
+- `src/web/routes/_app/admin/accounts.tsx` — part D: `validateSearch` with the web schema of `defineListSearch`.
+- `src/web/features/accounts/accounts-page.tsx` — part D: `ListToolbar`, `useListSearch`, `uniqueById`, the search values
+  parsed again with the web schema, `emptyFiltered` next to `empty`.
+- `src/web/features/accounts/queries.ts` — part D: the search values in the query key, `keepPreviousData`.
+- `src/api/routes/accounts.ts` — part D: cursor per sort with `decodeListCursor` and `encodeCursor`.
 
 ## Reuse and UX
 
@@ -292,6 +315,19 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   | `FILE_UPLOAD_INCOMPLETE` | "De upload is niet afgerond. Probeer het opnieuw." |
   | `FILE_LIMIT_REACHED` | "Je hebt het maximum aantal bestanden bereikt." |
   | `STORAGE_UNAVAILABLE` | "Bestanden zijn nu niet beschikbaar. Probeer het later opnieuw." |
+  | Search field label / hint (part D) | "Zoeken" / "Zoek op bestandsnaam." |
+  | Sort label / options (part D) | "Sorteren" / "Nieuwste eerst", "Naam A–Z" |
+  | Empty state after a search without results (part D) | "Geen bestanden gevonden. Pas je zoekopdracht aan." |
+
+  "Filters wissen" and the chip of the active search come from `ListToolbar` itself.
+- **Search and sort on `/bestanden`** (part D): `ListToolbar` between the page header and the list (search field and sort
+  select, no filters), as on the admin accounts list; `useListSearch` writes `q` and `sort` into the URL (the default sort
+  stays out of the URL), the route has `validateSearch: filesSearch.web` and the page parses the search values again with that
+  schema. A change starts at the first page; the previous rows stay until the answer is there (`keepPreviousData`).
+  `uniqueById` over the pages, as on the accounts list. With a search term the empty state shows the text of a search without
+  results, otherwise "Je hebt nog geen bestanden."; the focus after a delete goes to that empty state as before. Not taken
+  over from the accounts list: the line with the number of rows shown (the brief asks only search and sort, and the page keeps
+  `DataTable` with its own "Meer laden").
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
 - **Focus order and keyboard**: page title → upload button → table (per row download, delete). The dialog puts focus on the
@@ -385,6 +421,29 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   body is in, then 403 `FORBIDDEN`, no object exists under the key and nothing is left behind in the temporary folder.
   Test: `src/core/api/storage/local.test.ts`.
 
+**Part D**
+
+- **files/AC-34** — Given users A and B, each with `ready` files, and a `pending` file of A, when A asks `GET /api/files` with `q`
+  that is part of a file name in another case (for example `FACT` for `factuur-2026.pdf`), then the answer holds exactly the own
+  `ready` files whose name contains `q` without regard to case, in both sorts; never a file of B with a matching name, never the
+  `pending` file; `%` and `_` in `q` match only themselves; a `q` above `MAX_SEARCH_LENGTH` gives `VALIDATION`; without `q`, or
+  with only spaces, all own `ready` files. Test: `test/api/files-search-sort.int.test.ts` (new)
+- **files/AC-35** — Given own `ready` files with names in mixed case and two files with the same name, when A pages with
+  `limit` 2 through `GET /api/files`, then without `sort` (and with `sort=newest`) the order is newest first
+  (`created_at desc, id desc`), as before; with `sort=name-asc` the order is by name without regard to case, and of equal
+  names the newest first; following `nextCursor` gives every file exactly once and the last page has `nextCursor: null`,
+  also combined with `q`; a cursor of the other sort, an unknown `sort` (also the old `nieuwste`) or an unknown field gives
+  `VALIDATION`. Test: `test/api/files-search-sort.int.test.ts` (new)
+- **files/AC-36** — Given `/bestanden`, when the user types in the search field "Zoeken" or chooses "Naam A–Z" under "Sorteren",
+  then `q` and `sort` are in the URL (the default sort is not), the list asks the API with those values from the first page,
+  and opening a URL with `q` and `sort=name-asc` shows the field and the select filled and the list searched and sorted; an
+  invalid `sort` in the URL becomes the default without an error page; "Filters wissen" empties the search and puts the URL
+  back. Test: `src/web/features/files/files-search.test.tsx` (new)
+- **files/AC-37** — Given a search term without results, then the page shows "Geen bestanden gevonden. Pas je zoekopdracht
+  aan." and not "Je hebt nog geen bestanden."; without files and without a search term it shows "Je hebt nog geen bestanden.";
+  `/bestanden` with the toolbar, a search and the sort "Naam A–Z" has no axe violations at 375 and 1280 px and the search and
+  sort work with the keyboard alone. Test: `src/web/features/files/files-search.test.tsx` (new), `e2e/files-search.spec.ts` (new)
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -400,6 +459,9 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 | Provider unreachable at `complete` (`stat`) | row unchanged | `STORAGE_UNAVAILABLE` |
 | User closes the dialog during the upload | upload finishes or aborts; `pending` row expires | — |
 | Local API restarts between start and upload | token invalid (403); `complete` fails; new upload | `FILE_UPLOAD_INCOMPLETE` |
+| Upload or delete while a search is active (part D) | the list is fetched again with the same search and sort; a new file that does not match stays out of view | — |
+| Old URL or cursor with `sort=nieuwste` (part D) | web route: default sort; API: refused | API `VALIDATION` |
+| Search term only of spaces (part D) | trimmed to empty: the whole own list, the term is not in the URL | — |
 
 ## Also affects
 
@@ -433,6 +495,10 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   screen to every app, which are inert without an adapter (`STORAGE_UNAVAILABLE`, no env, no job); (2) the provider ADR and
   dependency approval belong to the app, not to the template; (3) "cleaning up orphaned files" covers objects with a row (queue
   and retention catalog), not a reconciliation of objects without a row (see "Out of scope").
+- **Part D**: `src/shared/contracts/files.ts` (`FILE_SORTS`, `cursorKeys`), `src/shared/limits.ts` (`UUID_LENGTH`),
+  `src/api/routes/files.ts` (list handler), `src/web/routes/_app/bestanden.tsx` (`validateSearch`),
+  `src/web/features/files/files-page.tsx` and `queries.ts`, `src/web/copy/ui.ts`, `docs/ui-ux-patterns.md` (the files page
+  also searches and sorts). No core, no database, no permission, no change to `test/security/resources.ts`.
 - **Other docs** in the build PRs: `docs/gouden-pad.md` (section "Files", OV-12), a runbook for an app adapter (CORS, conditional
   writes, lifecycle, region), `CHANGELOG.md` with "Bij een update".
 
@@ -462,6 +528,10 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **E2E** (`e2e/files.spec.ts`, axe at 375 and 1280 px): AC-7, AC-17, AC-22, plus the error messages of AC-8 and AC-9 in the UI.
 - **Part C**: integration with `runJobsOnce` (AC-24 to AC-26, AC-28, AC-29, AC-32), with an adapter that can give an error; AC-27 and the
   limits of the claim functions in pgTAP (`db/tests/file_deletions.sql`).
+- **Part D** (no separate tester, not risk work: the isolation of files does not change; the developer writes the failing
+  tests first): integration against the real local stack for AC-34 and AC-35, with a second user whose file names match;
+  component test with the real router and a mocked API for AC-36 and AC-37; e2e with axe for AC-37. The existing isolation
+  tests (AC-13, the security suite) stay unchanged and green.
 
 ## Open questions
 
@@ -502,6 +572,11 @@ OV-17, OV-18 and the dev route outside CSRF and `bodyLimit`; after the second OV
   unchanged and the extra empty transaction is a deliberate cost. An error from `prepare` is kept as a value and thrown only through `ctx.prepared()`.
   Making a URL is synchronous local signing (ADR 0060 point 7).
 - **OV-21 ✅ decided** — The contract test suite is exported, and `check:storage-adapters` ties every app adapter to it (ADR 0060 point 2).
+- **OV-23 ✅ decided (part D, by the main session under the brief "search and sort files", 2026-12-21)** — Where the brief
+  is silent, the option closest to the admin accounts list: sort values `newest` and `name-asc` (the old `nieuwste` goes),
+  name sort on `lower(filename)`, `ListToolbar` without filters, `keepPreviousData` and `uniqueById`, no line with the number
+  of rows shown. No migration, no permission, no component or variant; texts in `src/web/copy/ui.ts` in Dutch, like the
+  existing texts.
 - **OV-22** — Value of `STORAGE_CALL_TIMEOUT_MS`, the timeout on `stat` in `createFileService`. Recommendation: 5000 ms: ample for one
   metadata call to a provider, short enough not to hold a request on a hanging provider; an overrun becomes
   `STORAGE_UNAVAILABLE`.
