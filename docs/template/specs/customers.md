@@ -189,7 +189,7 @@ n/a — no external service.
 - **customers/AC-13** — Given `/klanten` at 375 and 1280 px, then no axe violations, and a user creates, edits and deletes a customer
   end to end. Test: `e2e/customers.spec.ts`
 - **customers/AC-14** — Given the roles `user` and `admin`, then `customers:read` and `customers:write` hold for both and for no other
-  role, and the menu item "Klanten" points to `/klanten` for both, last in the menu (after "Bestanden"), and the page has the title
+  role, and the menu item "Klanten" points to `/klanten` for both, directly after "Bestanden" (an item an app adds later may follow it), and the page has the title
   "Klanten". Test: `src/web/features/customers/customers-nav.test.tsx`
 - **customers/AC-15** — Given combined errors on `PATCH /api/customers/:id` and `DELETE /api/customers/:id`, then: no session and an
   invalid `:id` → `UNAUTHENTICATED`; rate limit exceeded and an invalid `:id` → `RATE_LIMITED`; an account without a role and an

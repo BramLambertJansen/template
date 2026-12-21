@@ -202,7 +202,11 @@ function padSleutels(path: string): string[] {
 
 // From optional/default/pipe the actual schema layer under the wrappers.
 function kern(field: z.core.$ZodType): z.core.$ZodType {
-  if (field instanceof z.ZodOptional || field instanceof z.ZodDefault) return kern(field.unwrap());
+  // A nullable field (spec customers: email, note) stays required (undefined is not valid); its core gives the sample
+  // and the wrong value.
+  if (field instanceof z.ZodOptional || field instanceof z.ZodDefault || field instanceof z.ZodNullable) {
+    return kern(field.unwrap());
+  }
   if (field instanceof z.ZodPipe) return kern(field.def.in);
   return field;
 }

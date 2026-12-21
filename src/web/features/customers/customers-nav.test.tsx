@@ -82,7 +82,7 @@ function show(path: string, me: Me) {
 
 describe('customers/AC-14: the menu item and the page title', () => {
   test.each([user, admin])(
-    'customers/AC-14: $role: the menu item "Klanten" points to /klanten and is the last item, after "Bestanden"',
+    'customers/AC-14: $role: the menu item "Klanten" points to /klanten and comes directly after "Bestanden"',
     async (me) => {
       show('/', me);
 
@@ -90,9 +90,11 @@ describe('customers/AC-14: the menu item and the page title', () => {
       const nav = screen.getAllByRole('navigation', { name: 'Hoofdmenu' })[0];
       const links = within(nav ?? document.body).getAllByRole('link');
       const labels = links.map((link) => link.textContent);
-      expect(labels.at(-1)).toBe('Klanten');
-      expect(labels.at(-2)).toBe('Bestanden');
-      expect(links.at(-1)?.getAttribute('href')).toBe('/klanten');
+      // Relative position, not "last": an app that adds a resource puts its item after this one (check:new-resource).
+      const index = labels.indexOf('Klanten');
+      expect(index).toBeGreaterThan(0);
+      expect(labels[index - 1]).toBe('Bestanden');
+      expect(links[index]?.getAttribute('href')).toBe('/klanten');
     },
   );
 
