@@ -392,3 +392,41 @@ agent (#1569). Run 1 used 37.9M tokens and asked the owner whether to rebaseline
 again); run 2 used 23.3M tokens, measured from `~/.claude/projects/-home-user` after the brief's command found
 nothing. The conditions differ from the lite runs, so neither sets the full starting value. "Starting a run" above
 is the fix.
+
+### full task runs
+
+Runs 3 and 4, 21 December 2026 (draft PRs #1573 and #1575, both closed without merge): both **green**, both accepted
+starting runs (ticket 07). Each started by the steps of "Starting a run": `source_url` set, the repository in the
+session's sources, and run 3's first events show the role agents registered and the real `reviewer` and `developer`
+at work. Models: main and reviewer opus, developer sonnet (no tester, not risk work). Permission mode: default.
+
+| Run | Role | Calls | Input + cache creation | Cache read | Output | Share | Average context |
+|---|---|---|---|---|---|---|---|
+| 3 | main | 147 | 337,846 | 36,875,129 | 53,444 | 78.6 % | 253K |
+| 3 | developer | 54 | 167,388 | 7,091,085 | 38,385 | 15.4 % | 134K |
+| 3 | reviewer | 36 | 393,475 | 2,394,515 | 38,434 | 6 % | 77K |
+| 3 | **total** | 237 | | | | | **47,389,701** |
+| 4 | main | 124 | 251,724 | 30,330,310 | 51,868 | 71.7 % | 247K |
+| 4 | developer | 66 | 459,948 | 9,065,321 | 43,018 | 22.4 % | 144K |
+| 4 | reviewer | 28 | 329,591 | 2,149,497 | 41,182 | 5.9 % | 89K |
+| 4 | **total** | 218 | | | | | **42,722,459** |
+
+Cache reads are 98.1 % (run 3) and 97.6 % (run 4) of input. Fixed load `Min ctx` 93K in both. The main session's
+average context (about 250K) is almost twice the 130K round target and the largest single cost.
+
+- **Rounds.** Run 3: 1 spec review plus a fix diff, 1 code review plus 3 fix diffs; CI ran on 3 pushes (`ae0bc143`
+  red on `ui:check`, `507377f4` cancelled when `main` moved, `1e457931` green). Run 4: 2 spec review rounds, a code
+  review, a fix diff and a review of the `main` merge; CI ran on 2 pushes (`d79a2562` red on `ui:check`, `60eba52f`
+  green). Neither is first-time-right; both reds were the same e2e wait on a toast that matched twice after a second
+  upload.
+- **Owner questions.** Both runs kept one owner item in the PR: the `.kit/budget.json` raise for the spec, changelog
+  and doc growth the brief requires (defect 10 again, now for a feature rather than a fragment alone). Run 3 also
+  ended its session on that question; the owner chose not to answer it (no intervention). Interventions before
+  green: 0 in both.
+- **Permission prompts** were not counted from the events for these runs; each run asks at least once for
+  `subscribe_pr_activity` (defect 13).
+- **Other changes the brief did not name.** Both runs added the new Dutch UI rows of the spec to an English-conversion
+  verbatim fixture, because the language guard reads the spec's texts table as one unit.
+
+**Full starting value: 45,056,080 tokens** (the mean of 47,389,701 and 42,722,459). The round target is at most
+27,033,648 tokens (60 %).
