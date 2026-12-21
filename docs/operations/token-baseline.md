@@ -36,6 +36,17 @@ brief given verbatim as the session's first message. The PR is opened as a draft
 lands, so the task stays open on `main` for the next run. A run that continues an earlier session is not a clean run
 and does not count (run 2 below).
 
+**Starting a run.** The lead session starts each run with `create_session` and checks it before it counts:
+
+1. Pass `source_url` (the template repository on GitHub) and `permission_mode` `default`. Without `source_url` the
+   session starts in `/home/user` with no checkout: no toolchain, no hooks, no agents from `.claude/agents/`, and the
+   transcripts land under `~/.claude/projects/-home-user`, so the brief's token command measures nothing (#1569; the
+   two full runs of 21 December 2026 below).
+2. Before it waits, read the new session back with `get_session`: `session_context.sources` names the repository.
+3. A few minutes in, read the run's first events: the SessionStart hook output names the branch and shows no
+   `toolchain missing` or `safeguards inactive`. If it does, stop the run, close its PR and start a new one; the
+   broken run is reported, not counted.
+
 ### lite: upload from the empty state
 
 > Make this small adjustment in the template, by the light route of framework §8 (lite once stage F renames it). On
@@ -366,8 +377,18 @@ Defects 9, 10 and 11 came back in this run. Run 2 made the changelog fragment be
 `.kit/budget.json`, which makes a PR owner-landed (spec `floor-gate` OV-2). New defect:
 
 13. A measured run in a cloud session asks for `subscribe_pr_activity` and `unsubscribe_pr_activity`; the hook lets
-    only read-only MCP through without a prompt (`mcpLezen` in `.claude/gates.json`), so each run has at least one permission prompt and fails the 0-prompts target whatever
-    the levers do.
+    only read-only MCP through without a prompt (`mcpLezen` in `.claude/gates.json`), so each run has at least one
+    permission prompt and fails the 0-prompts target whatever the levers do.
 
 **Lite starting value: 8,356,391 tokens** (the mean of 7,624,049 and 9,088,733). The round target is at most
 5,013,835 tokens (60 %).
+
+### full task runs that do not count
+
+Two runs of the full brief on 21 December 2026 (draft PRs #1567 and #1568, both green, both closed without merge) are
+reported, not counted. The lead session started both without `source_url`, so each began without the toolchain,
+the hooks and the role agents, set itself up partway through, and ran part of the spec review through a general
+agent (#1569). Run 1 used 37.9M tokens and asked the owner whether to rebaseline the factory budget (defect 10
+again); run 2 used 23.3M tokens, measured from `~/.claude/projects/-home-user` after the brief's command found
+nothing. The conditions differ from the lite runs, so neither sets the full starting value. "Starting a run" above
+is the fix.
