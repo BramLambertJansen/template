@@ -324,7 +324,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   "Filters wissen" and the chip of the active search come from `ListToolbar` itself.
 - **Search and sort on `/bestanden`** (part D): `ListToolbar` between the page header and the list (search field and sort
   select, no filters), as on the admin accounts list; `useListSearch` writes `q` and `sort` into the URL (the default sort
-  stays out of the URL), the route has `validateSearch: filesSearch.web` and the page parses the search values again with that
+  stays out of the URL until the user picks it again; then `sort=newest` stays in the URL, as on the admin accounts list,
+  through core `useListSearch.setSort`; the web schema drops it before the API call), the route has `validateSearch: filesSearch.web` and the page parses the search values again with that
   schema. A change starts at the first page; the previous rows stay until the answer is there (`keepPreviousData`).
   `uniqueById` over the pages, as on the accounts list. While the previous rows stand in for the new answer
   (`isPlaceholderData`), `DataTable` gets `busy` and a status line above the table (`Text`, `aria-live="polite"`, as on the
