@@ -35,7 +35,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
      `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
-   - worked example of a generated resource with update (PATCH, `.returning()`, dialog form): `docs/template/specs/customers.md`,
+   - worked example of a generated resource with update (PATCH, `returning`, dialog form): `docs/template/specs/customers.md`,
      `src/api/routes/customers.ts`, `src/web/features/customers/`;
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role). Name both test changes with their reason in the PR;

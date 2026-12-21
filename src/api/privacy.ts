@@ -16,8 +16,8 @@ const bestand = z
   })
   .strict();
 
-// Customers (spec customers, OV-7): own rows, oldest first. Raw SQL because src/api/db/schema.ts is generated and does
-// not know public.customers yet; filters explicitly on owner_id (ADR 0051 point 10).
+// Customers (spec customers, OV-7): own rows, oldest first, rows parsed with zod; filters explicitly on owner_id (ADR
+// 0051 point 10).
 const klant = z
   .object({ naam: z.string(), email: z.string().nullable(), notitie: z.string().nullable(), aangemaakt: z.string() })
   .strict();

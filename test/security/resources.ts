@@ -219,6 +219,12 @@ export const generatorProbeRouteClassificatie: Readonly<Record<string, RouteKlas
 // POST /files: sizeBytes is a positive integer; the derivation from the schema can make 0 of it.
 export const routeSamples: Readonly<Record<string, RouteSample>> = {
   'POST /files': { params: {}, invoer: bestand('securitytest.pdf') },
+  // Every field of the partial update is optional, so the derived sample would be an empty body, which the contract
+  // refuses (VALIDATION) before the role check; the refusals of AC-4 and AC-5 need a valid body.
+  'PATCH /customers/:id': {
+    params: { id: '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b' },
+    invoer: { name: 'securitytest-changed' },
+  },
 };
 
 // The declared sample for the route, otherwise the derived one (sampleFor). The samples map is only for tests of this

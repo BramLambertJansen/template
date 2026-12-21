@@ -14,8 +14,8 @@ import { CustomersId } from '#shared/ids.ts';
 import { defineRoute } from '../kit.ts';
 
 // Resource customers (spec docs/template/specs/customers.md). RLS limits everything to the own rows: a row of someone
-// else is NOT_FOUND, never FORBIDDEN (customers/AC-6). The table is read with raw SQL because src/api/db/schema.ts is
-// generated and does not know public.customers yet (R-REPO-03); every result is parsed with zod.
+// else is NOT_FOUND, never FORBIDDEN (customers/AC-6). Raw SQL with every result parsed by zod (shape: startFileRoute in
+// src/api/routes/files.ts); the list also filters on owner_id explicitly, like filesListRoute.
 const customerRow = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -33,15 +33,15 @@ function toItem(row: CustomerRow) {
 }
 
 // Newest first; q searches in the name; the cursor is the (created_at, id) of the last row of the previous page.
-export const customersListRoute = defineRoute(customersListContract, async ({ input, tx }) => {
+export const customersListRoute = defineRoute(customersListContract, async ({ input, actor, tx }) => {
   const from = decodeListCursor(customersSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [sql`owner_id = ${actor.userId}`];
   if (input.q !== undefined) conditions.push(sql`name ilike ${containsPattern(input.q)}`);
   if (from !== null) conditions.push(sql`(created_at, id) < (${from[0]}::timestamptz, ${from[1]}::uuid)`);
   const result = await tx.execute(sql`
     select id::text as id, name, email, note, to_json(created_at) #>> '{}' as "createdAt"
     from public.customers
-    ${conditions.length === 0 ? sql`` : sql`where ${sql.join(conditions, sql` and `)}`}
+    where ${sql.join(conditions, sql` and `)}
     order by created_at desc, id desc
     limit ${input.limit + 1}`);
   const rows = z.array(customerRow).parse(result.rows);
