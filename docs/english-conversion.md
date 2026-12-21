@@ -460,7 +460,7 @@ Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each; the templa
       `newest|oldest|name-asc|name-desc`, spec lijstpagina AC-24 and AC-7, `test/api/accounts-english-sorts.int.test.ts`.
 - [x] `FILE_SORTS` in `src/shared/contracts/files.ts`: `newest|name-asc` (part D of spec bestandsopslag, files/AC-35,
       `test/api/files-search-sort.int.test.ts`).
-- [ ] The remaining Dutch contract names, out of scope for the two items above (owner, 2026-12-06): `stap: oud|nieuw` and the
+- [ ] The remaining Dutch contract names, out of scope for the items above (owner, 2026-12-06): `stap: oud|nieuw` and the
       path `/me/email/bevestigen` in `me.ts`; the `exportOutput` keys `formaat`/`gemaakt` in `me.ts` and the fields `naam`,
       `grootte`, `aangemaakt` of the exporter `bestanden` in `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this
       track: its keys follow `app.export_me()`, which neither ADR 0117 nor the Database spec covers, so that PR needs a

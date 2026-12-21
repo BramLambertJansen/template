@@ -18,7 +18,7 @@ Build in four parts, each its own PR, in this order:
 | **D — search and sort** | search on file name and the sorts "newest first" and "name A–Z" on `GET /api/files` and `/bestanden`, in the URL as on the admin accounts list; no migration, no permission, no component | B | AC-34 to AC-37 |
 
 Part C builds on `withJob`, `runJobsOnce`, class `job` and `app.purge_expired` from the spec achtergrondtaken. If that spec changes their names or shape,
-this spec follows through a spec change (decision route). Parts A to C are built, part D (search and sort) is planned; an app uses files in production only with
+this spec follows through a spec change (decision route). Parts A to C are built, part D (search and sort) is built with its own tests; an app uses files in production only with
 its own adapter (ADR 0060 Gevolgen).
 
 Part B does not use `pnpm new:resource`: the table (generated key, status), the routes (no `PATCH`, but `complete` and `download`) and the
@@ -329,7 +329,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `uniqueById` over the pages, as on the accounts list. While the previous rows stand in for the new answer
   (`isPlaceholderData`), `DataTable` gets `busy` and a status line above the table (`Text`, `aria-live="polite"`, as on the
   accounts list) reads "Bezig met laden…"; otherwise it reads "{n} bestanden getoond." with " Er zijn er meer." when there is
-  a next page. With a search term the empty state shows the text of a search without results, otherwise "Je hebt nog geen
+  a next page (always the plural, the same pattern as `copy.accounts.shown`). With a search term the empty state shows the text of a search without results, otherwise "Je hebt nog geen
   bestanden."; the focus after a delete goes to that empty state as before, and placeholder rows do not count as the list for
   that choice (as `useFocusAfterRevoke` on the accounts list).
 
@@ -431,23 +431,23 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   that is part of a file name in another case (for example `FACT` for `factuur-2026.pdf`), then the answer holds exactly the own
   `ready` files whose name contains `q` without regard to case, in both sorts; never a file of B with a matching name, never the
   `pending` file; `%` and `_` in `q` match only themselves; a `q` above `MAX_SEARCH_LENGTH` gives `VALIDATION`; without `q`, or
-  with only spaces, all own `ready` files. Test: `test/api/files-search-sort.int.test.ts` (new)
+  with only spaces, all own `ready` files. Test: `test/api/files-search-sort.int.test.ts`
 - **files/AC-35** — Given own `ready` files with names in mixed case and two files with the same name, when A pages with
   `limit` 2 through `GET /api/files`, then without `sort` (and with `sort=newest`) the order is newest first
   (`created_at desc, id desc`), as before; with `sort=name-asc` the order is by name without regard to case, and of equal
   names the newest first; following `nextCursor` gives every file exactly once and the last page has `nextCursor: null`,
   also combined with `q`; a cursor of the other sort, an unknown `sort` (also the old `nieuwste`) or an unknown field gives
-  `VALIDATION`. Test: `test/api/files-search-sort.int.test.ts` (new)
+  `VALIDATION`. Test: `test/api/files-search-sort.int.test.ts`
 - **files/AC-36** — Given `/bestanden`, when the user types in the search field "Zoeken" or chooses "Naam A–Z" under "Sorteren",
   then `q` and `sort` are in the URL (the default sort is not), the list asks the API with those values from the first page,
   and opening a URL with `q` and `sort=name-asc` shows the field and the select filled and the list searched and sorted; an
   invalid `sort` in the URL becomes the default without an error page; "Filters wissen" empties the search and puts the URL
   back; while the answer for a new search is loading, the previous rows stay with the table `aria-busy` and the status line
-  "Bezig met laden…", after it "{n} bestanden getoond.". Test: `src/web/features/files/files-search.test.tsx` (new)
+  "Bezig met laden…", after it "{n} bestanden getoond.". Test: `src/web/features/files/files-search.test.tsx`
 - **files/AC-37** — Given a search term without results, then the page shows "Geen bestanden gevonden. Pas je zoekopdracht
   aan." and not "Je hebt nog geen bestanden."; without files and without a search term it shows "Je hebt nog geen bestanden.";
   `/bestanden` with the toolbar, a search and the sort "Naam A–Z" has no axe violations at 375 and 1280 px and the search and
-  sort work with the keyboard alone. Test: `src/web/features/files/files-search.test.tsx` (new), `e2e/files-search.spec.ts` (new)
+  sort work with the keyboard alone. Test: `src/web/features/files/files-search.test.tsx`, `e2e/files-search.spec.ts`
 
 ## Edge cases
 
