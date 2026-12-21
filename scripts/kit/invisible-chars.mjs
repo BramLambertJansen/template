@@ -1,0 +1,69 @@
+// Invisible code points in source (lesson #1367): an Edit or a heredoc can write a `\u` escape as the literal code point.
+// Format, lint, typecheck and tests stay green, while a reviewer sees nothing, and a bidi control (U+202E) can reorder how
+// a line is displayed. This check reads every tracked text file and fails on a line that holds one of these literally:
+// the bidi embeddings and isolates (U+202A to U+202E, U+2066 to U+2069), zero width space (U+200B), the left-to-right and
+// right-to-left marks (U+200E, U+200F) and word joiner (U+2060). Not covered, because they have honest uses in text and
+// test data: BOM (U+FEFF), zero width joiner and non-joiner (U+200D, U+200C), soft hyphen (U+00AD). Write a covered code
+// point as an escape (`\u200B`) in code, or name it in prose. Channel `strikt` of `pnpm ratchet`: never in the baseline
+// and no exception list.
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+/** @typedef {{ key: string, message: string }} Violation */
+
+const ONZICHTBAAR = /[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069]/u;
+
+/** Bytes git also uses to recognize binary: a NUL at the start. */
+const BINAIR_PROEF = 8000;
+
+/**
+ * Line numbers (from 1) and code points of covered invisible characters.
+ * @param {string} text
+ * @returns {{ line: number, point: string }[]}
+ */
+export function invisibleCharLines(text) {
+  return text.split(/\r?\n/).flatMap((regel, index) => {
+    const treffer = ONZICHTBAAR.exec(regel);
+    if (treffer === null) return [];
+    const punt = treffer[0].codePointAt(0) ?? 0;
+    return [{ line: index + 1, point: `U+${punt.toString(16).toUpperCase().padStart(4, '0')}` }];
+  });
+}
+
+/**
+ * Violations in all tracked text files under `root`.
+ * @param {string} root
+ * @returns {Violation[]}
+ */
+export function invisibleCharViolations(root) {
+  const files = execFileSync('git', ['ls-files', '-z', '--deduplicate'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+    .split('\0')
+    .filter(Boolean);
+  return files.flatMap((file) => {
+    /** @type {Buffer} */
+    let inhoud;
+    try {
+      inhoud = readFileSync(path.join(root, file));
+    } catch (error) {
+      // Only: deleted in the worktree but still tracked, or a directory. Every other read error aborts the check.
+      if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'EISDIR')) return [];
+      throw error;
+    }
+    if (inhoud.subarray(0, BINAIR_PROEF).includes(0)) return [];
+    return invisibleCharLines(inhoud.toString('utf8')).map(({ line, point }) => ({
+      key: `${file}:${String(line)}:${point}`,
+      message: `invisible code point ${point} written literally; use the escape (\\uXXXX) in code (lesson #1367)`,
+    }));
+  });
+}
+
+// Run on its own this file would report nothing and exit with 0; only the ratchet calls the check (lesson #752).
+if (import.meta.main) {
+  console.error('✗ invisible-chars runs only through the ratchet (channel strict): use `pnpm ratchet`.');
+  process.exitCode = 1;
+}
