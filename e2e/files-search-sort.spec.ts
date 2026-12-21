@@ -24,8 +24,9 @@ async function uploadViaUi(page: Page, name: string): Promise<void> {
   await uploadButton(page).click();
   await dialog(page).getByLabel('Bestand').setInputFiles(pdf(name));
   await dialog(page).getByRole('button', { name: 'Uploaden', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
+  // Several uploads in a row leave several toasts; the row in the table is the unique sign (the toast: files/AC-7).
   await expect(dialog(page)).toBeHidden();
+  await expect(page.getByRole('cell', { name, exact: true })).toBeVisible();
 }
 
 // The file names in the table, in the order shown.
