@@ -84,12 +84,12 @@ const lastCall = (mock: Mock) => listCalls(mock).at(-1);
 const search = (mock: Mock): unknown => mock.router.state.location.search;
 function field(): HTMLInputElement {
   const element = screen.getByLabelText('Zoeken');
-  if (!(element instanceof HTMLInputElement)) throw new Error('Zoeken is geen invoerveld');
+  if (!(element instanceof HTMLInputElement)) throw new Error('the search field "Zoeken" is not an input');
   return element;
 }
 function sortSelect(): HTMLSelectElement {
   const element = screen.getByLabelText('Sorteren');
-  if (!(element instanceof HTMLSelectElement)) throw new Error('Sorteren is geen select');
+  if (!(element instanceof HTMLSelectElement)) throw new Error('the sort field "Sorteren" is not a select');
   return element;
 }
 

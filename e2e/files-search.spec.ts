@@ -26,8 +26,9 @@ async function uploadViaUi(page: Page, name: string): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Bestand uploaden' });
   await dialog.getByLabel('Bestand').setInputFiles(pdf(name));
   await dialog.getByRole('button', { name: 'Uploaden', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
   await expect(dialog).toBeHidden();
+  // Wait for the row, not the toast: after a second upload two toasts with the same text can be visible at once.
+  await expect(page.getByRole('region', { name: 'Bestanden' }).getByRole('cell', { name, exact: true })).toBeVisible();
 }
 
 async function axeAtBothWidths(page: Page): Promise<void> {
@@ -35,7 +36,7 @@ async function axeAtBothWidths(page: Page): Promise<void> {
     await page.setViewportSize({ width, height: 900 });
     await scanAxe(page);
     const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
-    expect(overflow, `horizontaal scrollen op ${String(width)} px`).toBeLessThanOrEqual(0);
+    expect(overflow, `horizontal scroll at ${String(width)} px`).toBeLessThanOrEqual(0);
   }
 }
 
@@ -44,7 +45,7 @@ async function names(page: Page): Promise<string[]> {
   return (await cells.allTextContents()).map((text) => text.trim());
 }
 
-test('files/AC-37: zoeken en sorteren werken met alleen het toetsenbord en staan in de URL', async ({ page }) => {
+test('files/AC-37: search and sort work with the keyboard alone and live in the URL', async ({ page }) => {
   const csp = collectCspViolations(page);
   await openFiles(page);
   for (const name of ['zebra.pdf', 'Appel.pdf', 'appra.pdf', 'middel.pdf']) await uploadViaUi(page, name);
@@ -61,7 +62,7 @@ test('files/AC-37: zoeken en sorteren werken met alleen het toetsenbord en staan
 
   // Tab to the sort select, then change it with the arrow key.
   const sort = page.getByLabel('Sorteren');
-  for (let stap = 0; stap < 4; stap += 1) {
+  for (let step = 0; step < 4; step += 1) {
     if ((await sort.and(page.locator(':focus')).count()) === 1) break;
     await page.keyboard.press('Tab');
   }
@@ -80,9 +81,7 @@ test('files/AC-37: zoeken en sorteren werken met alleen het toetsenbord en staan
   expect(csp).toStrictEqual([]);
 });
 
-test('files/AC-37: zonder resultaat staat er "Geen bestanden gevonden. Pas je zoekopdracht aan." en zonder bestanden "Je hebt nog geen bestanden."', async ({
-  page,
-}) => {
+test('files/AC-37: a search without results and a list without files show different empty states', async ({ page }) => {
   await openFiles(page);
   await expect(page.getByText('Je hebt nog geen bestanden.')).toBeVisible();
   await expect(page.getByText('Geen bestanden gevonden. Pas je zoekopdracht aan.')).toHaveCount(0);
@@ -97,7 +96,7 @@ test('files/AC-37: zonder resultaat staat er "Geen bestanden gevonden. Pas je zo
   await expect(page).not.toHaveURL(/q=/);
 });
 
-test('files/AC-37: /bestanden met werkbalk, zoekopdracht en sortering Naam A–Z heeft op 375 en 1280 px geen axe-overtredingen', async ({
+test('files/AC-37: /bestanden with the toolbar, a search and the sort name A-Z has no axe violations at 375 and 1280 px', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
