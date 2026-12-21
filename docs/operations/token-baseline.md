@@ -36,6 +36,17 @@ brief given verbatim as the session's first message. The PR is opened as a draft
 lands, so the task stays open on `main` for the next run. A run that continues an earlier session is not a clean run
 and does not count (run 2 below).
 
+**Starting a run.** The lead session starts each run with `create_session` and checks it before it counts:
+
+1. Pass `source_url` (the template repository on GitHub) and `permission_mode` `default`. Without `source_url` the
+   session starts in `/home/user` with no checkout: no toolchain, no hooks, no agents from `.claude/agents/`, and the
+   transcripts land under `~/.claude/projects/-home-user`, so the brief's token command measures nothing (#1569; the
+   two full runs of 21 December 2026 below).
+2. Before it waits, read the new session back with `get_session`: `session_context.sources` names the repository.
+3. A few minutes in, read the run's first events: the SessionStart hook output names the branch and shows no
+   `toolchain missing` or `safeguards inactive`. If it does, stop the run, close its PR and start a new one; the
+   broken run is reported, not counted.
+
 ### lite: upload from the empty state
 
 > Make this small adjustment in the template, by the light route of framework §8 (lite once stage F renames it). On
@@ -294,7 +305,7 @@ to writes (plan stage B1 step 1b, #1501).
 ### lite task run
 
 Run 1, 20 December 2026 (draft PR #1556, closed without merge): **green on 3fde5cdc**, an accepted starting run
-(ticket 07). The lite starting value still needs a second accepted run before any lever lands. A fresh cloud session
+(ticket 07); with run 2 below it sets the lite starting value. A fresh cloud session
 on a fresh branch from `main` got the lite brief verbatim. Models: main and reviewer opus, developer sonnet (no tester,
 light route). Permission mode: default.
 
@@ -338,3 +349,46 @@ Defects found by this run, for the cleanup round:
     pushes that ran CI, so the CI-rounds target (at most 2) would fail a run that was green on its first push. Changing
     how that target is judged is an owner decision (pass rules above). Options: count runs per head SHA in `meting`, or
     define CI rounds as pushes that ran CI until green.
+
+Run 2, 20 December 2026 (draft PR #1561, closed without merge): **green on 2de6f61e**, an accepted starting run under
+the same conditions as run 1 (the unshallow fix #1562 landed after it). Same brief, models and permission mode as run 1.
+
+| Role | Calls | Input + cache creation | Cache read | Output |
+|---|---|---|---|---|
+| main | 47 | 121,230 | 6,719,936 | 19,133 |
+| developer | 15 | 78,438 | 931,987 | 7,628 |
+| reviewer | 21 | 135,655 | 1,057,301 | 17,425 |
+| **total** | 83 | 335,323 | 8,709,224 | 44,186 |
+
+Total 9.1M tokens, of which 96.3 % are cache reads, measured right after green. The main session uses 75.5 % (average
+context 146K tokens, above the 130K round target; at most 192K per call; fixed load `Min ctx` 93K), the developer
+11.2 % and the reviewer 13.3 %. Rounds: 1 code review (approved subject to runner checks and the owner decision on the
+budget rebaseline below). CI: one push before green, green on its first run, so first-time-right. Lead time 18:27.
+Owner questions in the PR: 2, both kept inside the PR as the brief asks (the spec line on focus return is ambiguous with
+two upload buttons; the `.kit/budget.json` rebaseline). Interventions before green: 0. After green the owner continued
+the same session for other work (#1562); that work is not in the numbers.
+
+Permission prompts, counted by the lead session from the run's events (defect 8): 1 before green, the
+`subscribe_pr_activity` prompt after the PR was opened, which the hook turned into a prompt as "MCP only read-only"; 1 after green,
+`unsubscribe_pr_activity`. Role-gate refusals: 10 (`existing-test` developer 3, `git push` network form main session 3,
+four others).
+
+Defects 9, 10 and 11 came back in this run. Run 2 made the changelog fragment before green, so the PR also rebaselined
+`.kit/budget.json`, which makes a PR owner-landed (spec `floor-gate` OV-2). New defect:
+
+13. A measured run in a cloud session asks for `subscribe_pr_activity` and `unsubscribe_pr_activity`; the hook lets
+    only read-only MCP through without a prompt (`mcpLezen` in `.claude/gates.json`), so each run has at least one
+    permission prompt and fails the 0-prompts target whatever the levers do.
+
+**Lite starting value: 8,356,391 tokens** (the mean of 7,624,049 and 9,088,733). The round target is at most
+5,013,835 tokens (60 %).
+
+### full task runs that do not count
+
+Two runs of the full brief on 21 December 2026 (draft PRs #1567 and #1568, both green, both closed without merge) are
+reported, not counted. The lead session started both without `source_url`, so each began without the toolchain,
+the hooks and the role agents, set itself up partway through, and ran part of the spec review through a general
+agent (#1569). Run 1 used 37.9M tokens and asked the owner whether to rebaseline the factory budget (defect 10
+again); run 2 used 23.3M tokens, measured from `~/.claude/projects/-home-user` after the brief's command found
+nothing. The conditions differ from the lite runs, so neither sets the full starting value. "Starting a run" above
+is the fix.
