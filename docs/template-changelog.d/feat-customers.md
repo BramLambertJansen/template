@@ -3,7 +3,7 @@ soort: toegevoegd
 ---
 
 - Customers (spec `customers`): a signed-in `user` or `admin` keeps a list of their own customers (name, email address,
-  note) on `/klanten`, with the menu item "Klanten" last in the sidebar. New table `public.customers` (RLS forced, column
+  note) on `/klanten`, with the menu item "Klanten" after "Bestanden" in the sidebar. New table `public.customers` (RLS forced, column
   grants, four `customers_*_own` policies, retention row), the permissions `customers:read` and `customers:write` for
   `user` and `admin`, the routes `GET`, `POST`, `PATCH` and `DELETE /api/customers`, the exporter `customers` in
   `GET /api/me/export` and `CustomerId`, `CUSTOMER_LIMITS` and the contract in `src/shared`. It is the plain owner
