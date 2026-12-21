@@ -434,3 +434,43 @@ average context (about 250K) is almost twice the 130K round target and the large
 
 **Full starting value: 45,056,080 tokens** (the mean of 47,389,701 and 42,722,459). The round target is at most
 27,033,648 tokens (60 %).
+
+### ultra task runs
+
+Runs 1 and 2 of the ultra brief, 21 December 2026 (draft PRs #1580 and #1579, both closed without merge): both
+**green**, both accepted starting runs (ticket 07). Each started by the steps of "Starting a run" (`source_url` set,
+the repository in the session's sources). Models: main, reviewer opus; tester, developer sonnet. Permission mode:
+default.
+
+| Run | Role | Calls | Input + cache creation | Cache read | Output | Share | Average context |
+|---|---|---|---|---|---|---|---|
+| 1 | main | 148 | 335,092 | 36,301,376 | 78,648 | 73.8 % | 248K |
+| 1 | tester | 34 | 216,793 | 5,869,687 | 70,813 | 12.4 % | 179K |
+| 1 | developer | 42 | 751,583 | 2,751,003 | 28,535 | 7.1 % | 83K |
+| 1 | reviewer | 47 | 271,830 | 3,045,815 | 46,536 | 6.8 % | 71K |
+| 1 | **total** | 271 | | | | | **49,767,711** |
+| 2 | main | 132 | 275,733 | 32,354,049 | 62,882 | 64.7 % | 247K |
+| 2 | tester | 42 | 204,272 | 7,137,566 | 63,860 | 14.7 % | 175K |
+| 2 | developer | 50 | 733,092 | 6,070,885 | 31,815 | 13.5 % | 136K |
+| 2 | reviewer | 43 | 438,224 | 3,088,344 | 52,124 | 7.1 % | 82K |
+| 2 | **total** | 267 | | | | | **50,512,846** |
+
+Cache reads are 96.8 % (run 1) and 96.7 % (run 2) of input. Fixed load `Min ctx` 93K in both. As in the full runs,
+the main session's average context (about 247K) is the largest cost. Both runs cost more than baseline run 3
+(46.3M) on the same brief.
+
+- **Rounds.** Run 1: 1 spec review, 1 code review, 1 fix diff review; CI ran on 2 pushes (`261247af` red on
+  `gate:slow`: the generated snapshot was missing, the security suite's derived `PATCH` sample was an empty body that
+  the input refine refused before the role check, and an accounts e2e test pinned the menu without the new item;
+  `835f2f4e` green). Run 2: CI ran on 3 pushes (`5c0bb184` red, `737c25c4` cancelled, `651df002` green). Neither is
+  first-time-right.
+- **Owner questions.** Run 1 kept two in the PR: the `.kit/budget.json` raise (defect 10 again) and 9 role-gate
+  refusals that were retried in another form. The owner answered both after green. Run 2 left the budget raise to
+  the owner in the PR. Interventions before green: 0 in both.
+- **Permission prompts** were not counted from the events for these runs; each run asks at least once for
+  `subscribe_pr_activity` (defect 13).
+
+**Ultra starting value: 50,140,279 tokens** (the mean of 49,767,711 and 50,512,846). The round target is at most
+30,084,167 tokens (60 %).
+
+With this, all three tasks have a starting value (ticket 07): lite 8,356,391, full 45,056,080, ultra 50,140,279.
