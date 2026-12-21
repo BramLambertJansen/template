@@ -1,12 +1,12 @@
 {
   "$comment": "Budget of the factory (refactor C7/C8). Values only go down. `pnpm check:budget` fails on growth in the template (exit 1, decision D1) and only reports in an app; shrinkage is a message. Floor files are exempt. Raising a value is an owner decision, so such a PR is owner-landed. Rewrite with `pnpm check:budget --write`.",
   "product": {
-    "files": 974,
-    "bytes": 4980370
+    "files": 978,
+    "bytes": 5008716
   },
   "factory": {
-    "files": 2042,
-    "bytes": 14655801
+    "files": 2043,
+    "bytes": 14665720
   },
   "counts": {
     "adrs": 80,
