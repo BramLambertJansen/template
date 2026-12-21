@@ -166,6 +166,9 @@ const BEVROREN_BRON: Bron = {
     // New permissions from spec bestandsopslag, part B (the frozen copy follows the live template source).
     'files:read': ['user', 'admin'],
     'files:write': ['user', 'admin'],
+    // New permissions from spec customers.
+    'customers:read': ['user', 'admin'],
+    'customers:write': ['user', 'admin'],
   },
   mfaRollen: ['admin'],
 };
@@ -325,9 +328,17 @@ describe('suitecontract/AC-14: verwachteUitkomst follows can() with the source',
 });
 
 describe('suitecontract/AC-14: verwachteUitkomst with the frozen template source equal to a table by hand', () => {
-  // `user` may have only these permissions (the file permissions from spec bestandsopslag, part B are among them);
-  // otherwise every permission is for admin (with MFA) and refuses `user`.
-  const USER_MAG = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
+  // `user` may have only these permissions (the file permissions from spec bestandsopslag, part B and the customer
+  // permissions from spec customers are among them); otherwise every permission is for admin (with MFA) and refuses `user`.
+  const USER_MAG = [
+    'app.use',
+    'me:read',
+    'me:update',
+    'files:read',
+    'files:write',
+    'customers:read',
+    'customers:write',
+  ];
 
   function handTabel(soort: string, permissie: string): Uitkomst {
     if (soort === 'geenSessie') return ONGEAUTHENTICEERD;

@@ -155,47 +155,47 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **customers/AC-1** — Given a `user`, when they create a customer with a valid name, email and note, then the response is the
-  customer with the trimmed name and `createdAt`, and it is the first item of `GET /api/customers`. Test: `test/api/customers.int.test.ts` (new)
+  customer with the trimmed name and `createdAt`, and it is the first item of `GET /api/customers`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-2** — Given a create or update with an empty or whitespace-only name, a name of 201 characters, an invalid email or
   one of 255 characters, a note of 2001 characters or an empty or whitespace-only note, or a field outside the contract (also `ownerId`, `id` in the
   create body, `createdAt`), then `VALIDATION` and no row changes; exactly 200 characters of name and 2000 of note are allowed.
-  Test: `test/api/customers.int.test.ts` (new)
+  Test: `test/api/customers.int.test.ts`
 - **customers/AC-3** — Given 3 customers of A, when A lists with `limit: 2`, then the newest two come first and the `nextCursor` gives
-  the third, without duplicates or gaps; `q` finds a customer by part of the name and treats `%` and `_` literally. Test: `test/api/customers.int.test.ts` (new)
+  the third, without duplicates or gaps; `q` finds a customer by part of the name and treats `%` and `_` literally. Test: `test/api/customers.int.test.ts`
 - **customers/AC-4** — Given an own customer, when the owner updates it with a new name and `email: null`, `note: null`, then the
-  response and the list show the new values and `createdAt` is unchanged. Test: `test/api/customers.int.test.ts` (new)
+  response and the list show the new values and `createdAt` is unchanged. Test: `test/api/customers.int.test.ts`
 - **customers/AC-5** — Given an own customer, when the owner deletes it, then it is no longer in the list; a second `DELETE` gives
-  `NOT_FOUND`. Test: `test/api/customers.int.test.ts` (new)
+  `NOT_FOUND`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-6** — Given users A and B (and an admin with MFA as B) and a customer of A, when B updates or deletes that id, then
   the same HTTP status and code (`NOT_FOUND`) as for an unknown uuid, the row of A is unchanged and B's list does not contain it.
-  Test: `test/api/customers.int.test.ts` (new)
+  Test: `test/api/customers.int.test.ts`
 - **customers/AC-7** — Given valid input, then an account without a role gets `FORBIDDEN` on all four routes, an admin without MFA
   `MFA_REQUIRED`, and a request without a session `UNAUTHENTICATED`; given a `user`, an `:id` that is not a uuid (`abc`, `..%2Fx`)
-  gives `VALIDATION` on `PATCH` and `DELETE`. Test: `test/api/customers.int.test.ts` (new)
+  gives `VALIDATION` on `PATCH` and `DELETE`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-8** — Given the database, then every policy (`customers_select_own`, `customers_insert_own`, `customers_update_own`,
   `customers_delete_own`) is tested by name; B sees, changes and deletes 0 rows of A; an insert with the `owner_id` of someone else
-  gives `42501`; `app_authenticated` has no privilege on `id`, `owner_id`, `created_at`. Test: `db/tests/customers.sql` (new)
+  gives `42501`; `app_authenticated` has no privilege on `id`, `owner_id`, `created_at`. Test: `db/tests/customers.sql`
 - **customers/AC-9** — Given an account with customers, when its `better_auth."user"` row is deleted (cascade, also through
-  `app.delete_account`), then its customers are gone and those of another account remain. Test: `db/tests/customers.sql` (new)
+  `app.delete_account`), then its customers are gone and those of another account remain. Test: `db/tests/customers.sql`
 - **customers/AC-10** — Given the CHECK limits on `public.customers`, then name 200 and note 2000 and email 254 characters are
-  accepted and one more is refused, equal to `CUSTOMER_LIMITS` and `MAX_EMAIL_LENGTH`. Test: `test/datapad/customers-limits.int.test.ts` (new)
+  accepted and one more is refused, equal to `CUSTOMER_LIMITS` and `MAX_EMAIL_LENGTH`. Test: `test/datapad/customers-limits.int.test.ts`
 - **customers/AC-11** — Given A and B with customers, when A requests `GET /api/me/export`, then `app.customers` holds exactly A's
   customers, oldest first, each as `{ name, email, note, createdAt }` (English keys, unlike the Dutch keys of the older exporter
-  `bestanden`; `createdAt` ISO 8601 through `to_json(created_at) #>> '{}'`, `email` and `note` may be `null`), and none of B. Test: `test/api/customers-export.int.test.ts` (new)
+  `bestanden`; `createdAt` ISO 8601 through `to_json(created_at) #>> '{}'`, `email` and `note` may be `null`), and none of B. Test: `test/api/customers-export.int.test.ts`
 - **customers/AC-12** — Given the page `/klanten`, then it shows the empty state without customers, the list with name, email and date
   with customers, creating through the dialog shows the toast "Klant toegevoegd.", editing opens the dialog prefilled and shows
   "Klant opgeslagen.", and deleting asks for confirmation first and then shows "Klant verwijderd."; an empty name, an invalid email
-  or a note that is too long shows the message from "Reuse and UX" before any request. Test: `src/web/features/customers/customers-page.test.tsx` (new)
+  or a note that is too long shows the message from "Reuse and UX" before any request. Test: `src/web/features/customers/customers-page.test.tsx`
 - **customers/AC-13** — Given `/klanten` at 375 and 1280 px, then no axe violations, and a user creates, edits and deletes a customer
-  end to end. Test: `e2e/customers.spec.ts` (new)
+  end to end. Test: `e2e/customers.spec.ts`
 - **customers/AC-14** — Given the roles `user` and `admin`, then `customers:read` and `customers:write` hold for both and for no other
   role, and the menu item "Klanten" points to `/klanten` for both, last in the menu (after "Bestanden"), and the page has the title
-  "Klanten". Test: `src/web/features/customers/customers-nav.test.tsx` (new)
+  "Klanten". Test: `src/web/features/customers/customers-nav.test.tsx`
 - **customers/AC-15** — Given combined errors on `PATCH /api/customers/:id` and `DELETE /api/customers/:id`, then: no session and an
   invalid `:id` → `UNAUTHENTICATED`; rate limit exceeded and an invalid `:id` → `RATE_LIMITED`; an account without a role and an
   invalid `:id` → `VALIDATION`; an admin without MFA and an invalid `:id` → `VALIDATION`; an account without a role and a valid
   unknown uuid → `FORBIDDEN`; an admin without MFA and the id of someone else's customer → `MFA_REQUIRED`; a `user` with the id of
-  someone else's customer → `NOT_FOUND`. Test: `test/api/customers-error-order.int.test.ts` (new)
+  someone else's customer → `NOT_FOUND`. Test: `test/api/customers-error-order.int.test.ts`
 
 ## Edge cases
 

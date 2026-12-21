@@ -217,8 +217,15 @@ export const generatorProbeRouteClassificatie: Readonly<Record<string, RouteKlas
 // derivable. fixtures.sampleFor points here ("voeg sample toe aan test/security/resources.ts"). Every test gets its sample
 // via sampleVoor (also routes.int.test.ts, AC-2 to AC-7), so an entry here holds for the whole suite.
 // POST /files: sizeBytes is a positive integer; the derivation from the schema can make 0 of it.
+// POST and PATCH /customers (spec customers): email and note are required nullable keys; the derivation from the schema
+// has no value for a nullable field.
 export const routeSamples: Readonly<Record<string, RouteSample>> = {
   'POST /files': { params: {}, invoer: bestand('securitytest.pdf') },
+  'POST /customers': { params: {}, invoer: { name: 'securitytest', email: null, note: null } },
+  'PATCH /customers/:id': {
+    params: { id: '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b' },
+    invoer: { name: 'securitytest', email: null, note: null },
+  },
 };
 
 // The declared sample for the route, otherwise the derived one (sampleFor). The samples map is only for tests of this
