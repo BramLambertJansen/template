@@ -186,68 +186,68 @@ n/a — no external service.
 - **customers/AC-1** — Given user A with three customers created in turn and user B with one customer, when A calls `GET
   /api/customers` with `limit=2`, then the first page holds A's two newest customers newest first (`created_at desc, id
   desc`) with a `nextCursor`, the next page with that cursor holds A's oldest customer and `nextCursor: null`, no row
-  appears twice and no row of B appears. Test: `test/api/customers.int.test.ts` (new)
+  appears twice and no row of B appears. Test: `test/api/customers.int.test.ts`
 - **customers/AC-2** — Given user A, when A posts `{ name: "Jansen BV", email: "info@jansen.test", note: "Belt op
   maandag" }`, then the answer is `{ id }`, the row has `owner_id` of A, and the list shows it first with these values;
   when A posts only `{ name }` or `email: null, note: null`, then `email` and `note` are `null`. A name of exactly 200
   characters and a note of exactly 2,000 characters are accepted; surrounding spaces of the name are trimmed. Test:
-  `test/api/customers.int.test.ts` (new)
+  `test/api/customers.int.test.ts`
 - **customers/AC-3** — Given user A, when A posts an empty name, a name of only spaces, a name of 201 characters, an email
   `geen-adres`, an email of 255 characters, a note of 2,001 characters or an unknown field, then the answer is
-  `VALIDATION` and no row is added. Test: `test/api/customers.int.test.ts` (new)
+  `VALIDATION` and no row is added. Test: `test/api/customers.int.test.ts`
 - **customers/AC-4** — Given a customer of A with email and note, when A patches only `{ name }`, then name changes and
   email and note stay; when A patches `{ email: null, note: null }`, then both become `null`; when A patches a body without
   any field, or a field that breaks the rules of AC-3, then the answer is `VALIDATION` and the row stays unchanged. Test:
-  `test/api/customers.int.test.ts` (new)
+  `test/api/customers.int.test.ts`
 - **customers/AC-5** — Given a customer of A, when A deletes it, then the answer is `null` and the row is gone; a second
-  delete of the same id gives `NOT_FOUND`. Test: `test/api/customers.int.test.ts` (new)
+  delete of the same id gives `NOT_FOUND`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-6** — Given a customer of user B, when user A or an admin with MFA patches or deletes it with a valid
   body, then the answer is `NOT_FOUND` and B's row stays unchanged; and the list of the admin holds only the admin's own
-  customers, never one of B (no admin policy). Test: `test/api/customers.int.test.ts` (new)
+  customers, never one of B (no admin policy). Test: `test/api/customers.int.test.ts`
 - **customers/AC-7** — Given user A, when A patches or deletes `/api/customers/abc` or `/api/customers/..%2F..%2Fx`, then
-  the answer is `VALIDATION`. Test: `test/api/customers.int.test.ts` (new)
+  the answer is `VALIDATION`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-8** — Given the combined cases from "Routes and error codes", then: no session and invalid `:id` gives
   `UNAUTHENTICATED`; an admin without MFA and invalid `:id` gives `VALIDATION`; an admin without MFA on every customers
   route with valid input gives `MFA_REQUIRED`, also for a valid `:id` of a row of someone else; a user with a valid `:id`
-  of someone else and an invalid body gives `VALIDATION`. Test: `test/api/customers.int.test.ts` (new)
+  of someone else and an invalid body gives `VALIDATION`. Test: `test/api/customers.int.test.ts`
 - **customers/AC-9** — Given the permission table, then `customers:read` and `customers:write` hold exactly the roles
   `user` and `admin`, and `can()` refuses both for a role that is not on them. Test: `src/shared/permissions.test.ts`
 - **customers/AC-10** — Given the migration, then RLS is enabled and forced on `public.customers`; each policy
   `customers_select_own`, `customers_insert_own`, `customers_update_own` and `customers_delete_own` lets the owner pass
   and stops another user (by name); `app_authenticated` has no insert or update grant on `id`, `owner_id` or `created_at`;
   and the CHECKs refuse an empty name, a name of 201 characters, an email of 255 and a note of 2,001 characters. Test:
-  `db/tests/customers.sql` (new)
+  `db/tests/customers.sql`
 - **customers/AC-11** — Given the CHECK constraints of `public.customers`, then their limits equal
   `CUSTOMER_NAME_MAX_LENGTH`, `MAX_EMAIL_LENGTH` and `CUSTOMER_NOTE_MAX_LENGTH` (R-CODE-07). Test:
-  `test/api/customers-limits.int.test.ts` (new)
+  `test/api/customers-limits.int.test.ts`
 - **customers/AC-12** — Given users A and B each with customers, when an admin deletes the account of A through `DELETE
-  /api/accounts/:id`, then no customer of A remains and the customers of B stay. Test: `test/api/customers-privacy.int.test.ts` (new)
+  /api/accounts/:id`, then no customer of A remains and the customers of B stay. Test: `test/api/customers-privacy.int.test.ts`
 - **customers/AC-13** — Given users A and B each with customers, when A calls `GET /api/me/export`, then `app.klanten`
   holds exactly A's customers with `naam`, `email`, `notitie` and `aangemaakt`, oldest first, and no customer of B. Test:
-  `test/api/customers-privacy.int.test.ts` (new)
+  `test/api/customers-privacy.int.test.ts`
 - **customers/AC-14** — Given a user on `/klanten`, then the page shows the title "Klanten", the button "Klant toevoegen"
   and a table with the columns Naam, E-mailadres and Toegevoegd op ("—" for a customer without email), with "Meer laden"
   when there is a next page; with no customers it shows "Je hebt nog geen klanten.". Test:
-  `src/web/features/customers/customers-page.test.tsx` (new)
+  `src/web/features/customers/customers-page.test.tsx`
 - **customers/AC-15** — Given a user on `/klanten`, when they click "Klant toevoegen", fill in Naam, E-mailadres and
   Notitie and click "Toevoegen", then the create request carries these values (an empty email or note as `null`), the
   toast "Klant toegevoegd." appears, the dialog closes and the list is fetched again; an empty name or an invalid email
   shows "Vul een naam in." or "Vul een geldig e-mailadres in." at the field and sends nothing. Test:
-  `src/web/features/customers/customers-page.test.tsx` (new)
+  `src/web/features/customers/customers-page.test.tsx`
 - **customers/AC-16** — Given a customer in the list, when the user clicks "Bewerken", then the dialog "Klant bewerken"
   shows the current name, email and note; after a change and "Opslaan" the update request carries the fields, emptying
   the email sends `email: null`, the toast "Klant opgeslagen." appears and the list is fetched again; when the update
   answers `NOT_FOUND` (deleted meanwhile), the dialog stays open and shows the error text of `NOT_FOUND`. Test:
-  `src/web/features/customers/customers-page.test.tsx` (new)
+  `src/web/features/customers/customers-page.test.tsx`
 - **customers/AC-17** — Given a customer "Jansen BV" in the list, when the user clicks "Verwijderen", then the dialog
   "Klant verwijderen?" says ""Jansen BV" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt."; "Annuleren"
   sends nothing; "Verwijderen" sends the delete request, shows "Klant verwijderd." and puts the focus on the table, or on
-  the empty state when the list is empty. Test: `src/web/features/customers/customers-page.test.tsx` (new)
+  the empty state when the list is empty. Test: `src/web/features/customers/customers-page.test.tsx`
 - **customers/AC-18** — Given the menu, then "Klanten" is visible for `user` and `admin` and leads to `/klanten`, whose
-  guard lets both roles through. Test: `src/web/features/customers/customers-nav.test.tsx` (new)
+  guard lets both roles through. Test: `src/web/features/customers/customers-nav.test.tsx`
 - **customers/AC-19** — Given a signed-in user in the browser, when they create a customer, edit it and delete it after
   confirmation on `/klanten`, then each step shows its toast and the list follows; `scanAxe` finds nothing at 375 and
-  1280 px, with the list filled and with a dialog open. Test: `e2e/customers.spec.ts` (new)
+  1280 px, with the list filled and with a dialog open. Test: `e2e/customers.spec.ts`
 
 ## Edge cases
 
@@ -276,7 +276,7 @@ n/a — no external service.
 - New files: `src/shared/contracts/customers.ts`, `src/shared/schemas/customer.ts`, `src/api/routes/customers.ts`,
   `src/web/features/customers/` (`queries.ts`, `customers-page.tsx`, the create/edit dialog), migration
   `db/migrations/<tijdstempel>_customers.sql`.
-- Generated files that are adjusted: `src/web/routes/_app/customers.tsx` becomes `src/web/routes/_app/klanten.tsx` (path
+- Generated files that are adjusted: `src/web/routes/_app/customers.tsx` (withdrawn) becomes `src/web/routes/_app/klanten.tsx` (path
   `/klanten`), the nav item gets href `/klanten` and label `copy.nav.customers`, and the generated sort `oudste` goes.
 - `src/api/app.ts` (routes, owner path), `src/shared/contracts/index.ts`, `src/shared/ids.ts`, `src/shared/limits.ts`.
 - `src/api/privacy.ts`: exporter `klanten`.
