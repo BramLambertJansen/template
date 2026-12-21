@@ -16,10 +16,10 @@ decided as D3.
   the worktree's own and holds nothing. The container and its transcripts are gone when the
   session is reclaimed.
 - **Permission prompts and CI rounds come from the metrics store.** `pnpm meting --branch <branch>` counts permission
-  prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`) from `gh run list` over the
-  session's time window (`onbekend` without `gh`). The store lives in the container, so run it at the end of the session
-  like `meting:tokens`. The verbatim brief below names only `meting:tokens` and changes in ticket 02; until then the lead
-  session runs `pnpm meting --branch <branch>` after the run.
+  prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`, one per head SHA) from
+  `gh run list` over the session's time window (`onbekend` without `gh`). The store lives in the container, so run it
+  at the end of the session like `meting:tokens`. The verbatim brief below names only `meting:tokens` and changes in
+  ticket 02; until then the lead session runs `pnpm meting --branch <branch>` after the run.
 - **History of cloud sessions is lost.** Past cloud containers keep no transcripts, so a look-back covers only sessions
   on the owner's laptop. Those are measured with the owner block below.
 - **The fixed load** (system prompt, tools, MCP and skill listings, always-loaded files) shows as the context of the first
@@ -122,6 +122,10 @@ decision, written here with its date; runs already measured are never judged aga
 | Consultant share of tokens | reported, no pass rule |
 | Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule: its target is only set after the `/context` dump of stage B2, which comes after the starting runs |
 
+Owner decision, 2026-12-21 (defect 12): a CI run until green counts once per head SHA. `pnpm meting --branch` now
+counts one `ci-rondes` per distinct head SHA in the session window, so the workflow runs of one push count as one
+round; a run without a head SHA counts on its own. Runs already measured keep the `ci-rondes` they recorded.
+
 A task passes the round when it passes every target. The token work ends (§5) when a round passes all three tasks and
 one run of the ultra brief in a freshly assembled starter (the canary, P5) ends green; that run has no token target.
 Otherwise it ends after two rounds (D21) and the owner decides. The rerun of lite and full after stages F and G uses
@@ -134,7 +138,7 @@ the same rules against the same starting values.
 | Tokens per role and model: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run (`perModel` per role) |
 | Tokens per accepted task | The sum over all roles, for a run that ends green; a run that does not end green is reported, not counted |
 | What fills the main context | The "Main context mix" of `pnpm meting:tokens`: tool-result bytes per source, weighted by how often each is re-read (context-mix spec) |
-| Rounds | CI rounds from `pnpm meting --branch <branch>` (`ci-rondes`); review rounds from `pnpm meting --pr-tabel --branch <branch>` |
+| Rounds | CI rounds from `pnpm meting --branch <branch>` (`ci-rondes`, one per head SHA since 2026-12-21); review rounds from `pnpm meting --pr-tabel --branch <branch>` |
 | Permission prompts | `pnpm meting --branch <branch>` (`permissievragen`, from the hook events), run at the end of the session |
 | Owner questions | Questions the session asks; the brief allows none, so each one is a defect in the brief or the route |
 | First-time-right | Green on the first CI run, yes or no |
@@ -319,10 +323,10 @@ light route). Permission mode: default.
 Total 7.6M tokens, of which 95.9 % are cache reads, measured right after green. The main session uses 83.5 % (average
 context 141K tokens, above the 130K round target; at most 184K per call; fixed load `Min ctx` 93K), the developer
 10.5 % and the reviewer 6 %. Rounds: 1 code review (approved subject to runner checks, four small findings, none
-blocking). CI: one push, green on its first run, so first-time-right. `pnpm meting --branch` counts 7 `ci-rondes`
-for that one push, because it counts every workflow run (defect 12); by the Rounds row of "How it is measured" as
-written, the run would have 7 rounds. Owner questions: 1, after the brief's stop point (defect 10). Interventions
-before green: 0. After green the owner answered that question and asked about the run in the same session. The
+blocking). CI: one push, green on its first run, so first-time-right. `pnpm meting --branch` counted 7 `ci-rondes`
+for that one push, because it then counted every workflow run (defect 12); by the Rounds row of "How it is measured"
+as it was written then, the run would have 7 rounds. Owner questions: 1, after the brief's stop point (defect 10).
+Interventions before green: 0. After green the owner answered that question and asked about the run in the same session. The
 platform restarted the session's worker once, while the PR waited on CI; the pending `subscribe_pr_activity` prompt
 ended with it as an interrupted tool use. Neither the owner nor a lead session caused that restart.
 
@@ -347,8 +351,8 @@ Defects found by this run, for the cleanup round:
     `git fetch --unshallow origin main` (#1558).
 12. `ci-rondes` from `pnpm meting --branch` counts every workflow run on the branch (`scripts/kit/meting.mjs`), not the
     pushes that ran CI, so the CI-rounds target (at most 2) would fail a run that was green on its first push. Changing
-    how that target is judged is an owner decision (pass rules above). Options: count runs per head SHA in `meting`, or
-    define CI rounds as pushes that ran CI until green.
+    how that target is judged is an owner decision (pass rules above). Decided 2026-12-21: one round per head SHA,
+    fixed in `meting`.
 
 Run 2, 20 December 2026 (draft PR #1561, closed without merge): **green on 2de6f61e**, an accepted starting run under
 the same conditions as run 1 (the unshallow fix #1562 landed after it). Same brief, models and permission mode as run 1.
