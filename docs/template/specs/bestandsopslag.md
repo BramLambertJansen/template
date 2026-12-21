@@ -25,12 +25,17 @@ Part D adds no permission, migration, component or variant, and does not change 
 limited to the own `ready` rows (RLS and `owner_id = actor`, AC-13, AC-14). It follows the admin accounts list (spec
 [lijstpagina](lijstpagina.md)); where this brief was silent, these choices were made, each the one closest to that list:
 
-- **Sort values**: `nieuwste` stays the default and keeps its name (an existing API value; the default is not in the URL);
-  the new value is `name-asc`, the name the accounts list uses. Labels "Nieuwste eerst" and "Naam A–Z" as on that list.
+- **Sort values**: `nieuwste` stays the default and keeps its name: renaming `FILE_SORTS` belongs to the API track of the
+  English conversion (spec lijstpagina, `docs/english-conversion.md`), not to this part; until then the enum mixes `nieuwste` and
+  `name-asc`. The new value is `name-asc`, the name the accounts list uses. Labels "Nieuwste eerst" and "Naam A–Z" as on that list.
 - **Name order**: `lower(filename)` ascending in the database's default collation (lijstpagina OV-3), equal names newest first
-  (`created_at` descending, then `id` descending). The cursor is `['name-asc', filename, createdAt, id]` with the file name as
-  stored, and the comparison applies `lower()` on both sides: a cursor with `lower(filename)` could double in length and pass
-  `MAX_CURSOR_LENGTH` (key budget, lesson #444). The id part is budgeted at `UUID_LENGTH` (36), as the path id is always a uuid.
+  (`created_at` descending, then `id` descending). The directions are mixed, so the cursor condition is not one row comparison
+  but `lower(filename) > lower(:name) or (lower(filename) = lower(:name) and (created_at, id) < (:createdAt, :id))`. The cursor is
+  `['name-asc', filename, createdAt, id]` with the file name as stored, decoded with `z.string().min(1).max(MAX_FILENAME_LENGTH)`,
+  `z.iso.datetime({ offset: true })` and `z.uuid()`: a cursor with `lower(filename)` could double in length and pass
+  `MAX_CURSOR_LENGTH` (key budget, lesson #444). Only for `name-asc` the id part is budgeted at a new `UUID_LENGTH` (36) in
+  `src/shared/limits.ts`, as the id is always a uuid; with `MAX_ID_LENGTH` (200) the budget is 4106 and `defineListSearch` throws.
+  `nieuwste` keeps `MAX_ID_LENGTH`.
 - **URL**: `validateSearch: filesSearch.web` on the route, `useListSearch` and `ListToolbar` without filters; typing replaces the
   history entry, a sort is a new entry, "Filters wissen" keeps the sort; an invalid value becomes the default (spec lijstpagina).
 - **List**: the search is in the query key, `keepPreviousData` keeps the rows during a change, `uniqueById` over the pages; no
@@ -413,8 +418,9 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `sort=name-asc` with `limit=2`, then every row comes exactly once, ordered by `lower(filename)` and, for equal names, newest
   first; also together with `q`; without `sort` the order stays newest first. Test: `test/api/files-search-sort.int.test.ts`
 - **files/AC-36** — Given a cursor of `nieuwste` sent with `sort=name-asc` (or the other way round), or a tampered name cursor,
-  then `VALIDATION`; a name cursor for a file name of `MAX_FILENAME_LENGTH` characters that each grow under `lower()` stays within
-  `MAX_CURSOR_LENGTH` and pages on. Test: `test/api/files-search-sort.int.test.ts`
+  then `VALIDATION`; a name cursor for a file name of `MAX_FILENAME_LENGTH` characters pages on, and the worst-case name cursor
+  (every character escaped in JSON, at the declared lengths) stays within `MAX_CURSOR_LENGTH`.
+  Test: `test/api/files-search-sort.int.test.ts`, `src/shared/contracts/files-search.test.ts`
 - **files/AC-37** — Given `/bestanden`, when the user types in "Zoeken" or chooses "Naam A–Z" in "Sorteren", then `q` and `sort` are
   in the URL and the list asks `GET /api/files` with them; opening `/bestanden?q=x&sort=name-asc` fills both fields; an unknown
   `sort` in the URL becomes "Nieuwste eerst" without an error page. Test: `src/web/features/files/files-search.test.tsx`
@@ -464,6 +470,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Other protected paths**: `vite.config.ts`, `src/api/server.ts`, `src/api/env.ts` (new, `FILES_LOCAL_DIR`), `scripts/` and
   `package.json` (`check:storage-adapters`, included in `gate:fast` and the gate registry), `docs/framework.md`, `docs/roadmap.md`, and the
   test files above.
+- **Part D**: `src/shared/contracts/files.ts`, `src/shared/limits.ts` (`UUID_LENGTH`), `src/api/routes/files.ts`,
+  `src/web/routes/_app/bestanden.tsx`, `src/web/features/files/`, `src/web/copy/ui.ts`; no core path.
 - **App**: `src/api/app.ts`, `src/api/services.ts`, `src/shared/permissions.ts`, `src/shared/errors.ts` and `src/web/copy/errors.ts` (four codes),
   `src/shared/limits.ts`, `src/web/copy/ui.ts` (texts, `fileTypeLabels`), `db/ids.json`, `src/web/lib/nav.ts`.
 - **`docs/framework.md` §3** (build PR of part A, by the build or main session): a row "File storage" in the ports table; the rule about a
@@ -502,7 +510,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   the advisory-lock namespace of files differs from that of the jobs.
 - **Security suite**: `files` in `test/security/resources.ts` (see "Also affects").
 - **E2E** (`e2e/files.spec.ts`, axe at 375 and 1280 px): AC-7, AC-17, AC-22, plus the error messages of AC-8 and AC-9 in the UI.
-- **Part D**: integration `test/api/files-search-sort.int.test.ts` (AC-34 to AC-36, with a user B); component test
+- **Part D**: integration `test/api/files-search-sort.int.test.ts` (AC-34 to AC-36, with a user B); unit
+  `src/shared/contracts/files-search.test.ts` (AC-36 key budget); component test
   `src/web/features/files/files-search.test.tsx` with a mocked API client (AC-37, AC-38); e2e `e2e/files-search-sort.spec.ts` (AC-39).
 - **Part C**: integration with `runJobsOnce` (AC-24 to AC-26, AC-28, AC-29, AC-32), with an adapter that can give an error; AC-27 and the
   limits of the claim functions in pgTAP (`db/tests/file_deletions.sql`).
