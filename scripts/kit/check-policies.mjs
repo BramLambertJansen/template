@@ -245,3 +245,39 @@ export function pgTapVormViolations(root) {
     return reden === null ? [] : [{ key: `db/tests/${naam}: ${reden}`, message: PGTAP_MELDING }];
   });
 }
+
+// Plan count (lesson #1100): `select plan(n);` against the pgTAP assertions that start a statement. Notice only: it never
+// fails the ratchet until the count is proven free of false alarms. Only statements that start with a known pgTAP
+// function count, so setup calls such as `select pg_temp.maak_t(...)` or `select count(*)` do not. Known limit: an assertion
+// that produces several rows (`select ok(...) from generate_series(...)`) counts once, so such a file can give a false
+// notice; this is why the check stays a notice.
+const PLAN_N = /^select\s+plan\s*\(\s*(\d+)\s*\)/i;
+const ASSERTIE =
+  /^select\s+(?:ok|is|isnt|matches|imatches|doesnt_match|alike|ialike|unalike|cmp_ok|isa_ok|pass|fail|throws_ok|throws_like|throws_matching|lives_ok|performs_ok|results_eq|results_ne|set_eq|set_ne|bag_eq|bag_ne|is_empty|isnt_empty|row_eq|can|cannot|(?:has|hasnt)_[a-z_]+|[a-z_]+_(?:are|ok)|(?:col|fk|index|function|table|schema|sequence|trigger|policy)_[a-z_]+)\s*\(/i;
+
+/**
+ * The notice for a pgTAP file whose plan differs from its assertion count, or null.
+ * @param {string} tekst
+ * @returns {string | null}
+ */
+function pgTapPlanMelding(tekst) {
+  const regels = pgTapStatements(tekst);
+  const plan = regels.map((regel) => PLAN_N.exec(regel)).find((m) => m !== null);
+  if (plan === undefined || plan === null) return null;
+  const gepland = Number(plan[1]);
+  const geteld = regels.filter((regel) => ASSERTIE.test(regel)).length;
+  return gepland === geteld ? null : `plan(${gepland}) but ${geteld} assertions counted`;
+}
+
+/**
+ * Notices for `<root>/db/tests/*.sql` files whose `plan(n)` differs from the counted assertions; none without that directory.
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function pgTapPlanMeldingen(root) {
+  if (!existsSync(path.join(root, 'db/tests'))) return [];
+  return pgTapBestanden(root).flatMap(({ naam, tekst }) => {
+    const melding = pgTapPlanMelding(tekst);
+    return melding === null ? [] : [`db/tests/${naam}: ${melding}`];
+  });
+}
