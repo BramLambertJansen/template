@@ -8,7 +8,7 @@ namespace: files
 Do not leave out a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
 Elaboration of [ADR 0060](../adr/0060-bestandsopslag-als-poort.md); trigger lesson #313; storage part of roadmap item ST-11.
-Build in three parts, each its own PR, in this order:
+Build in four parts, each its own PR, in this order:
 
 | Part | Content | Waits for | ACs |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Build in three parts, each its own PR, in this order:
 | **D — search and sort** | sort `name-asc` next to `nieuwste` in the contract and the list route, search and sort on `/bestanden` in the URL with `ListToolbar`, an own empty state for a search without results | B | AC-34 to AC-38 |
 
 Part C builds on `withJob`, `runJobsOnce`, class `job` and `app.purge_expired` from the spec achtergrondtaken. If that spec changes their names or shape,
-this spec follows through a spec change (decision route). All three parts are built; an app uses files in production only with
+this spec follows through a spec change (decision route). Parts A to C are built and part D is open; an app uses files in production only with
 its own adapter (ADR 0060 Gevolgen).
 
 Part B does not use `pnpm new:resource`: the table (generated key, status), the routes (no `PATCH`, but `complete` and `download`) and the
@@ -186,13 +186,17 @@ migration, error code, component or variant; the isolation of files does not cha
   FILE_ID_LENGTH]`. Deviation from the accounts list (which puts `lower(naam)` in the cursor): the raw name goes in the cursor and
   the database applies `lower()` to both sides, because `lower()` can lengthen a name and `2 × MAX_FILENAME_LENGTH` does not fit
   `MAX_CURSOR_LENGTH`. The condition is `lower(filename) > lower(:name) or (lower(filename) = lower(:name) and (created_at, id) <
-  (:createdAt, :id))`. `FILE_ID_LENGTH = 36` (the text length of a uuid) is new in `src/shared/limits.ts`; the cursor of
-  `nieuwste` keeps its keys. A cursor of the other sort, or with a part that does not parse, gives `VALIDATION`.
+  (:createdAt, :id))`. `FILE_ID_LENGTH = 36` (the text length of a uuid) is new in `src/shared/limits.ts`: with `MAX_ID_LENGTH`
+  even the raw name does not fit (`maxCursorLength([8, 255, 48, 200])` = 4106 > 4096; with 36 it is 2794), so do not simplify it
+  back. The cursor of `nieuwste` keeps its keys. The decoder parses the name part with `.max(MAX_FILENAME_LENGTH)`, the time with
+  `z.iso.datetime({ offset: true })` and the id with `z.uuid()`; a cursor of the other sort, or with a part that does not parse,
+  gives `VALIDATION`.
 - **No index**: at most `maxPerUser` (100) rows per owner, so sorting by name within the owner needs none (and no migration).
 - **Web**: `/bestanden` gets `validateSearch: filesSearch.web`; the page reads the search with `useSearch` and
   `filesSearch.web.parse` and updates it with `useListSearch` (search replaces the history entry, a sort is a new entry, the cursor
   is dropped), exactly as `src/web/features/accounts/accounts-page.tsx`. The search values are in the query key of `useFiles`, with
-  `keepPreviousData`; every mutation still invalidates `fileKeys.all`. Between the page header and the table comes `ListToolbar`
+  `keepPreviousData`, and `DataTable` gets `busy={files.isPlaceholderData}` (`aria-busy` while the old rows stay, spec lijstpagina);
+  every mutation still invalidates `fileKeys.all`. Between the page header and the table comes `ListToolbar`
   without filters; "Filters wissen" (core text) empties the search and keeps the sort. The default sort is not in the URL.
 - **Empty state**: with a `q` and no rows `EmptyState` with the text for a search without results; without `q` the existing
   "Je hebt nog geen bestanden.". The focus after a delete goes to the empty state as before, whichever text it shows.
@@ -430,8 +434,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   the default. Test: `src/shared/contracts/files-search.test.ts`
 - **files/AC-37** — Given `/bestanden`, when the user types in "Zoeken" or chooses "Naam A–Z" under "Sorteren", then the URL holds
   `q` and `sort=name-asc` and the list is requested with them; opening `/bestanden?q=offerte&sort=name-asc` shows both values in the
-  toolbar and requests the list with them; "Nieuwste eerst" removes `sort` from the URL; "Filters wissen" removes `q` and keeps
-  `sort`. Test: `src/web/features/files/files-search.test.tsx`
+  toolbar and requests the list with them; while the new list loads, the old rows stay with `aria-busy="true"` on the table;
+  "Nieuwste eerst" removes `sort` from the URL; "Filters wissen" removes `q` and keeps `sort`. Test: `src/web/features/files/files-search.test.tsx`
 - **files/AC-38** — Given a search without results, then the page shows "Geen bestanden gevonden. Pas je zoekopdracht aan." and not
   "Je hebt nog geen bestanden."; without files and without `q` it shows "Je hebt nog geen bestanden."; on the real stack, at 375
   and 1280 px without axe violations, a user searches and sorts their uploaded files with the keyboard alone and sees only the
@@ -454,6 +458,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 | Local API restarts between start and upload | token invalid (403); `complete` fails; new upload | `FILE_UPLOAD_INCOMPLETE` |
 | Search or sort changes while "Meer laden" is busy (part D) | the new search starts at the first page; the old cursor is not reused | — |
 | A file is uploaded or deleted between two pages of `name-asc` (part D) | keyset paging: no duplicate and no gap for the rows that stay; a new row before the cursor shows after a refresh | — |
+| Upload while a search is active (part D) | the search stays (as inviting on the accounts list); a new file that does not match `q` is not shown, the toast still confirms the upload | — |
 | Shared URL with an old or unknown `sort` (part D) | the page falls back to "Nieuwste eerst"; the API would give `VALIDATION`, but the web never sends it | — |
 
 ## Also affects
@@ -568,7 +573,9 @@ OV-17, OV-18 and the dev route outside CSRF and `bodyLimit`; after the second OV
 - **OV-23 ✅ decided** (part D, from the brief of the main session; where it is silent, the option closest to the admin accounts
   list): sort values `nieuwste` (unchanged default) and `name-asc`; name sort case-insensitive like `lower(naam)` of the accounts
   list, equal names newest first; the raw name in the cursor (budget, see "Search and sort"); `ListToolbar` without filters and
-  without a count line (the files list keeps the "Meer laden" of `DataTable`); texts in the table at "All visible text verbatim";
+  without a count line (the files list keeps the "Meer laden" of `DataTable`); the empty state of a search has no own
+  "Filters wissen" button, the one in `ListToolbar` does that, as the accounts page does today (spec lijstpagina asks for a
+  button in the empty state; this follows the accounts code); an upload keeps the active search; texts in the table at "All visible text verbatim";
   no index and no migration (at most 100 rows per owner).
 - **OV-22** — Value of `STORAGE_CALL_TIMEOUT_MS`, the timeout on `stat` in `createFileService`. Recommendation: 5000 ms: ample for one
   metadata call to a provider, short enough not to hold a request on a hanging provider; an overrun becomes
