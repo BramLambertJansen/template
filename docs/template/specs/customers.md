@@ -11,8 +11,10 @@ Risk work (a new permission, data isolation; R-WORK-04): full route with a separ
 session writes the spec (no architect, no ADR, per the task brief). Where the brief is silent, the choice closest to the existing
 `files` resource (spec `files`) is made and recorded under "Open questions" as decided.
 
-The resource follows the generator shape of `pnpm new:resource` (list, create, `PATCH`, `DELETE`; no single-row `GET`), built by
-hand: the generator reads only `docs/specs/<name>.md` (app specs), and a template spec lives in `docs/template/specs/` (OV-1).
+The resource takes the route set of `pnpm new:resource` (list, create, `PATCH`, `DELETE`; no single-row `GET`) and the `:id`
+shape, but the output shapes and the single sort of `files` (create and update return the customer, not `{ id }` or `null`; only
+`nieuwste`, no `oudste`). Built by hand: the generator reads only `docs/specs/<name>.md` (app specs), and a template spec lives in
+`docs/template/specs/` (OV-1).
 
 ## Goal
 
@@ -72,15 +74,18 @@ Plus the fixed codes of every route (`UNAUTHENTICATED`, `FORBIDDEN`, `MFA_REQUIR
   microseconds, the same value as in the cursor).
 - `name`: `z.string().trim().min(1, 'Vul een naam in.').max(200, 'Hooguit 200 tekens.')`.
 - `email`: `z.email('Vul een geldig e-mailadres in.').max(MAX_EMAIL_LENGTH).nullable()`; required key, `null` = no address.
-- `note`: `z.string().min(1).max(2000, 'Hooguit 2000 tekens.').nullable()`; required key, `null` = no note.
+- `note`: `z.string().trim().min(1).max(2000, 'Hooguit 2000 tekens.').nullable()`; required key, `null` = no note; an empty or
+  whitespace-only note is `VALIDATION` in the API (the form sends `null` instead).
 - `PATCH` replaces all three fields (no partial update): the edit form always sends the whole customer.
 - Path parameter `id`: `z.uuid().pipe(CustomerId)` (generator shape): another id gives `VALIDATION` before the handler, never a 500 from Postgres.
 - List through `defineListSearch` (rail `lijstquery`): one sort `nieuwste` (`created_at desc, id desc`), no filters, cursor keys
   `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`, `pageSize` `CUSTOMER_LIMITS.pageSize` (= `DEFAULT_PAGE_SIZE`, 25); `q` searches in `name`
   with `containsPattern` (`%` and `_` literal), like the files list.
 
-**Error order** (`docs/gouden-pad.md`, "Padparameters en foutvolgorde"): session → rate limit → role, permission, MFA → input
-(`VALIDATION`) → own row (`NOT_FOUND`). A foreign id and an unknown id give the same status and code.
+**Error order** (`docs/gouden-pad.md`, "Padparameters en foutvolgorde"; `routeHandler` in `src/core/api/http/create-app.ts`):
+session (`UNAUTHENTICATED`) → rate limit (`RATE_LIMITED`) → contract validation of body and `:id` (`VALIDATION`) → missing role
+(`FORBIDDEN`) → permission (`FORBIDDEN`) → MFA (`MFA_REQUIRED`) → handler: own row (`NOT_FOUND`). No preliminary step, no external
+call. A foreign id and an unknown id give the same status and code. Combined cases are AC-15.
 
 **New error codes**: none.
 
@@ -152,7 +157,7 @@ n/a — no external service.
 - **customers/AC-1** — Given a `user`, when they create a customer with a valid name, email and note, then the response is the
   customer with the trimmed name and `createdAt`, and it is the first item of `GET /api/customers`. Test: `test/api/customers.int.test.ts` (new)
 - **customers/AC-2** — Given a create or update with an empty or whitespace-only name, a name of 201 characters, an invalid email or
-  one of 255 characters, a note of 2001 characters or an empty note, or a field outside the contract (also `ownerId`, `id` in the
+  one of 255 characters, a note of 2001 characters or an empty or whitespace-only note, or a field outside the contract (also `ownerId`, `id` in the
   create body, `createdAt`), then `VALIDATION` and no row changes; exactly 200 characters of name and 2000 of note are allowed.
   Test: `test/api/customers.int.test.ts` (new)
 - **customers/AC-3** — Given 3 customers of A, when A lists with `limit: 2`, then the newest two come first and the `nextCursor` gives
@@ -164,8 +169,9 @@ n/a — no external service.
 - **customers/AC-6** — Given users A and B (and an admin with MFA as B) and a customer of A, when B updates or deletes that id, then
   the same HTTP status and code (`NOT_FOUND`) as for an unknown uuid, the row of A is unchanged and B's list does not contain it.
   Test: `test/api/customers.int.test.ts` (new)
-- **customers/AC-7** — Given an account without a role, then all four routes give `FORBIDDEN`; an admin without MFA gets
-  `MFA_REQUIRED`; without a session `UNAUTHENTICATED`; an `:id` that is not a uuid gives `VALIDATION`. Test: `test/api/customers.int.test.ts` (new)
+- **customers/AC-7** — Given valid input, then an account without a role gets `FORBIDDEN` on all four routes, an admin without MFA
+  `MFA_REQUIRED`, and a request without a session `UNAUTHENTICATED`; given a `user`, an `:id` that is not a uuid (`abc`, `..%2Fx`)
+  gives `VALIDATION` on `PATCH` and `DELETE`. Test: `test/api/customers.int.test.ts` (new)
 - **customers/AC-8** — Given the database, then every policy (`customers_select_own`, `customers_insert_own`, `customers_update_own`,
   `customers_delete_own`) is tested by name; B sees, changes and deletes 0 rows of A; an insert with the `owner_id` of someone else
   gives `42501`; `app_authenticated` has no privilege on `id`, `owner_id`, `created_at`. Test: `db/tests/customers.sql` (new)
@@ -174,7 +180,8 @@ n/a — no external service.
 - **customers/AC-10** — Given the CHECK limits on `public.customers`, then name 200 and note 2000 and email 254 characters are
   accepted and one more is refused, equal to `CUSTOMER_LIMITS` and `MAX_EMAIL_LENGTH`. Test: `test/datapad/customers-limits.int.test.ts` (new)
 - **customers/AC-11** — Given A and B with customers, when A requests `GET /api/me/export`, then `app.customers` holds exactly A's
-  customers with name, email, note and created, and none of B. Test: `test/api/customers-export.int.test.ts` (new)
+  customers, oldest first, each as `{ name, email, note, createdAt }` (English keys, unlike the Dutch keys of the older exporter
+  `bestanden`; `createdAt` ISO 8601 through `to_json(created_at) #>> '{}'`, `email` and `note` may be `null`), and none of B. Test: `test/api/customers-export.int.test.ts` (new)
 - **customers/AC-12** — Given the page `/klanten`, then it shows the empty state without customers, the list with name, email and date
   with customers, creating through the dialog shows the toast "Klant toegevoegd.", editing opens the dialog prefilled and shows
   "Klant opgeslagen.", and deleting asks for confirmation first and then shows "Klant verwijderd."; an empty name, an invalid email
@@ -182,7 +189,13 @@ n/a — no external service.
 - **customers/AC-13** — Given `/klanten` at 375 and 1280 px, then no axe violations, and a user creates, edits and deletes a customer
   end to end. Test: `e2e/customers.spec.ts` (new)
 - **customers/AC-14** — Given the roles `user` and `admin`, then `customers:read` and `customers:write` hold for both and for no other
-  role, and the menu item "Klanten" shows for both. Test: `src/web/features/customers/customers-nav.test.tsx` (new)
+  role, and the menu item "Klanten" points to `/klanten` for both, last in the menu (after "Bestanden"), and the page has the title
+  "Klanten". Test: `src/web/features/customers/customers-nav.test.tsx` (new)
+- **customers/AC-15** — Given combined errors on `PATCH /api/customers/:id` and `DELETE /api/customers/:id`, then: no session and an
+  invalid `:id` → `UNAUTHENTICATED`; rate limit exceeded and an invalid `:id` → `RATE_LIMITED`; an account without a role and an
+  invalid `:id` → `VALIDATION`; an admin without MFA and an invalid `:id` → `VALIDATION`; an account without a role and a valid
+  unknown uuid → `FORBIDDEN`; an admin without MFA and the id of someone else's customer → `MFA_REQUIRED`; a `user` with the id of
+  someone else's customer → `NOT_FOUND`. Test: `test/api/customers-error-order.int.test.ts` (new)
 
 ## Edge cases
 
@@ -207,7 +220,10 @@ n/a — no external service.
   `resources.customers` entry (table `public.customers`, samples with `name` first; `createTweede` holds `%` and `_`); the
   permission oracle lines in `test/security/fixtures.ts` if the suite demands them.
 - **Permissions**: `src/shared/permissions.ts` (`customers:read`, `customers:write` for `user` and `admin`); the table-wide test in
-  `src/shared/permissions.test.ts` covers every forbidden role; the menu test `src/web/routes.test.tsx` if it lists items per role.
+  `src/shared/permissions.test.ts` covers every forbidden role automatically. The existing menu test `src/web/routes.test.tsx`
+  lists the items per role exactly (`toStrictEqual`), so it must change: `['Home', 'Bestanden', 'Klanten']` for `user` and
+  `['Home', 'Dashboard', 'Bestanden', 'Klanten']` for `admin`. The main session makes that change with the reason in the PR (R-TEST-02).
+  Menu item: last in `src/web/lib/nav.ts`, permission `customers:read`, icon `Users` from `lucide-react` (already a dependency).
 - **App**: `src/shared/ids.ts` (`CustomerId`), `src/shared/limits.ts` (`CUSTOMER_LIMITS`), `src/shared/contracts/index.ts`,
   `src/api/app.ts`, `src/api/privacy.ts` (exporter `customers`), `src/web/copy/ui.ts`, `src/web/lib/nav.ts`, `src/web/routeTree.gen.ts`
   (generated by the router plugin), `src/web/bundle-budget.ts` if every screen needs a budget entry.
@@ -227,7 +243,8 @@ n/a — no external service.
 
 - **pgTAP** (tester, `db/tests/customers.sql`): AC-8, AC-9; plan before the first `set local role`, `set search_path = tap, public`.
 - **Integration** (tester, real local stack): `test/api/customers.int.test.ts` (AC-1 to AC-7), `test/datapad/customers-limits.int.test.ts`
-  (AC-10), `test/api/customers-export.int.test.ts` (AC-11); per forbidden role and admin without MFA.
+  (AC-10), `test/api/customers-export.int.test.ts` (AC-11), `test/api/customers-error-order.int.test.ts` (AC-15, combined errors);
+  per forbidden role and admin without MFA.
 - **Security suite**: `customers` in `test/security/resources.ts` (A-against-B checks generic).
 - **Unit / component** (Vitest `web`): AC-12, AC-14.
 - **E2E** (`e2e/customers.spec.ts`, axe at 375 and 1280 px): AC-13, in `pnpm ui:check`.
