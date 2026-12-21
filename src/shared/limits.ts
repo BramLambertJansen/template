@@ -17,6 +17,10 @@ export const MAX_NAME_LENGTH = 100;
 // Rate limit per user per window of 60 s (spec rate-limit, OV-1); per category at most the hard limit from core.
 export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 
+// Length of a uuid in text form: the id part of the name cursor of the files list is always a uuid (spec bestandsopslag,
+// part D), so it is budgeted tighter than MAX_ID_LENGTH.
+export const UUID_LENGTH = 36;
+
 // File storage (spec bestandsopslag, "Grenzen"): the values of the app, never above the hard limits from core
 // (createApp then refuses at startup, AC-6). allowedTypes is one example that an app adapts (OV-16).
 // Length of content_type: equal to the CHECK on public.files (test/datapad/files-limits.int.test.ts tests 255 and 256).

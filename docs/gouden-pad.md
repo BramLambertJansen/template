@@ -137,6 +137,8 @@ deleting your own documents. It differs from `new:resource` on three points: the
 
 - Migration and queue: `db/migrations/20261127120000_files.sql` (column grants, policies `files_*`, trigger
   `files_enqueue_deletion` to `app.file_deletions`); pgTAP in `db/tests/files.sql`.
+- List search and sort (part D): like the accounts list, `filesSearch` in `src/shared/contracts/files.ts` (`nieuwste`, `name-asc`
+  with its own name cursor), `filesListRoute`, and `ListToolbar` on the page.
 - Routes: `src/api/routes/files.ts`. Every handler first calls `ctx.services.files.ensureAvailable()` (without an adapter
   `STORAGE_UNAVAILABLE`); the handler checks type and size against `FILE_LIMITS` (`src/shared/limits.ts`), not the contract.
   `complete` uses `prepare` for `stat` outside the transaction and asks for the result only after the own-row check

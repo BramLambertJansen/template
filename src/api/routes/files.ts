@@ -1,4 +1,4 @@
-import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { AppError } from '#core/api/errors.ts';
 import type { Tx } from '#core/api/db/types.ts';
@@ -15,6 +15,7 @@ import {
 } from '#shared/contracts/files.ts';
 import { FileId } from '#shared/ids.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
+import { MAX_FILENAME_LENGTH } from '#core/shared/limits.ts';
 import { files } from '../db/schema.ts';
 import { defineRoute } from '../kit.ts';
 import type { AppServices } from '../services.ts';
@@ -136,10 +137,43 @@ export const completeFileRoute = defineRoute(
   { prepare: statUpload },
 );
 
-// Only ready files of the owner, newest first (files/AC-14); q searches in the file name (defineListSearch).
+const timestamp = z.iso.datetime({ offset: true });
+
+// The rows after the cursor in the order of the sort. name-asc mixes directions (name ascending, then newest first), so
+// the condition is not one row comparison (spec bestandsopslag, part D).
+function afterCursor(input: { readonly sort: 'nieuwste' | 'name-asc'; readonly cursor?: string | undefined }) {
+  if (input.sort === 'nieuwste') {
+    const from = decodeListCursor(filesSearch, { ...input, sort: 'nieuwste' }, [timestamp, z.uuid()]);
+    return from === null
+      ? undefined
+      : sql`(${files.createdAt}, ${files.id}) < (${from[0]}::timestamptz, ${from[1]}::uuid)`;
+  }
+  const from = decodeListCursor(filesSearch, { ...input, sort: 'name-asc' }, [
+    z.string().min(1).max(MAX_FILENAME_LENGTH),
+    timestamp,
+    z.uuid(),
+  ]);
+  if (from === null) return undefined;
+  const name = sql`lower(${files.filename})`;
+  return sql`(${name} > lower(${from[0]}) or (${name} = lower(${from[0]}) and (${files.createdAt}, ${files.id}) < (${from[1]}::timestamptz, ${from[2]}::uuid)))`;
+}
+
+function nextCursor(sort: 'nieuwste' | 'name-asc', last: FileRow): string {
+  return filesSearch.encodeCursor(
+    sort,
+    sort === 'nieuwste' ? [last.createdAt, last.id] : [last.filename, last.createdAt, last.id],
+  );
+}
+
+const orderOf = {
+  nieuwste: [desc(files.createdAt), desc(files.id)],
+  'name-asc': [asc(sql`lower(${files.filename})`), desc(files.createdAt), desc(files.id)],
+} as const;
+
+// Only ready files of the owner, newest first or by name (files/AC-14, AC-35); q searches in the file name
+// (defineListSearch).
 export const filesListRoute = defineRoute(filesListContract, async ({ input, actor, tx, services }) => {
   services.files.ensureAvailable();
-  const from = decodeListCursor(filesSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
   const rows = await tx
     .select(fileColumns)
     .from(files)
@@ -148,21 +182,16 @@ export const filesListRoute = defineRoute(filesListContract, async ({ input, act
         eq(files.ownerId, actor.userId),
         eq(files.status, 'ready'),
         input.q === undefined ? undefined : sql`${files.filename} ilike ${containsPattern(input.q)}`,
-        from === null
-          ? undefined
-          : sql`(${files.createdAt}, ${files.id}) < (${from[0]}::timestamptz, ${from[1]}::uuid)`,
+        afterCursor(input),
       ),
     )
-    .orderBy(desc(files.createdAt), desc(files.id))
+    .orderBy(...orderOf[input.sort])
     .limit(input.limit + 1);
   const page = rows.slice(0, input.limit).map((row) => fileRow.parse(row));
   const last = page.at(-1);
   return {
     items: page.map(toItem),
-    nextCursor:
-      rows.length > input.limit && last !== undefined
-        ? filesSearch.encodeCursor(input.sort, [last.createdAt, last.id])
-        : null,
+    nextCursor: rows.length > input.limit && last !== undefined ? nextCursor(input.sort, last) : null,
   };
 });
 

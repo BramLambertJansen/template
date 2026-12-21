@@ -1,7 +1,9 @@
+import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { format } from '#core/web/lib/format.ts';
-import type { fileItem } from '#shared/contracts/files.ts';
+import { uniqueById, useListSearch } from '#core/web/lib/list-search.ts';
+import { FILE_SORTS, filesSearch, type fileItem } from '#shared/contracts/files.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
   AsyncView,
@@ -10,15 +12,22 @@ import {
   DataTable,
   EmptyState,
   Inline,
+  ListToolbar,
   PageHeader,
   useErrorText,
   useToast,
   type DataTableColumn,
+  type SelectOption,
 } from '#web/ui/index.ts';
 import { useDeleteFile, useDownloadFile, useFiles } from './queries.ts';
 import { UploadDialog } from './upload-dialog.tsx';
 
 type FileItem = z.output<typeof fileItem>;
+
+const sortOptions: readonly SelectOption[] = FILE_SORTS.map((sort) => ({
+  value: sort,
+  label: copy.files.sorts[sort],
+}));
 
 const columns: readonly DataTableColumn<FileItem>[] = [
   { id: 'naam', header: copy.files.name, cell: (file) => file.filename },
@@ -118,10 +127,13 @@ function useFocusAfterDelete(empty: boolean) {
 
 // /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
 export function FilesPage() {
-  const files = useFiles();
+  const list = useListSearch();
+  // The router leaves invalid keys from the URL in place (it merges the search of the parent): clean again before use.
+  const route = filesSearch.web.parse(useSearch({ from: '/_app/bestanden' }));
+  const files = useFiles(route);
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState<FileItem | null>(null);
-  const rows = files.data?.pages.flatMap((page) => page.items) ?? [];
+  const rows = uniqueById(files.data?.pages.flatMap((page) => page.items) ?? []);
   const focus = useFocusAfterDelete(files.data !== undefined && rows.length === 0);
 
   return (
@@ -138,12 +150,23 @@ export function FilesPage() {
           </Button>
         }
       />
+      <ListToolbar
+        searchLabel={copy.files.search}
+        searchHint={copy.files.searchHint}
+        query={route.q ?? ''}
+        onQueryChange={list.setQuery}
+        sortLabel={copy.files.sort}
+        sort={route.sort ?? filesSearch.defaultSort}
+        sortOptions={sortOptions}
+        onSortChange={list.setSort}
+        onClear={list.clear}
+      />
       <AsyncView
         query={files}
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>
-            <EmptyState title={copy.files.empty} />
+            <EmptyState title={route.q === undefined ? copy.files.empty : copy.files.emptyFiltered} />
           </div>
         }
       >
@@ -151,7 +174,7 @@ export function FilesPage() {
           <div ref={focus.table} className="flex min-w-0 flex-col">
             <DataTable
               label={copy.files.title}
-              rows={data.pages.flatMap((page) => page.items)}
+              rows={uniqueById(data.pages.flatMap((page) => page.items))}
               getRowId={(file) => file.id}
               columns={columns}
               actionsLabel={copy.files.actions}

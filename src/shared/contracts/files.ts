@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { pageSchema } from '#core/shared/cursor.ts';
 import { MAX_FILENAME_LENGTH, MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
 import { defineListSearch } from '#core/shared/list-search.ts';
-import { FILE_LIMITS, MAX_FILE_CONTENT_TYPE_LENGTH } from '../limits.ts';
+import { FILE_LIMITS, MAX_FILE_CONTENT_TYPE_LENGTH, UUID_LENGTH } from '../limits.ts';
 import { defineContract } from './kit.ts';
 
 // File storage (spec bestandsopslag, part B): start, complete, list, download and delete own files. The handler checks
@@ -70,13 +70,18 @@ export const completeFileContract = defineContract({
   permission: 'files:write',
 });
 
-// Only ready files, newest first; the cursor is [sort, createdAt, id] of the last row. Via defineListSearch (rail
-// lijstquery): with it the list also knows q (search on file name); limit from 1 to FILE_LIMITS.pageSize.
-export const FILE_SORTS = ['nieuwste'] as const;
+// Only ready files, newest first (default) or by name; the cursor is [sort, createdAt, id] of the last row, for name-asc
+// [sort, filename, createdAt, id] (the name as stored, so at most MAX_FILENAME_LENGTH; the id is always a uuid). Via
+// defineListSearch (rail lijstquery): with it the list also knows q (search on file name); limit from 1 to
+// FILE_LIMITS.pageSize.
+export const FILE_SORTS = ['nieuwste', 'name-asc'] as const;
 export const filesSearch = defineListSearch({
   sorts: FILE_SORTS,
   filters: {},
-  cursorKeys: { nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
+  cursorKeys: {
+    nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
+    'name-asc': [MAX_FILENAME_LENGTH, MAX_TIMESTAMP_LENGTH, UUID_LENGTH],
+  },
   pageSize: FILE_LIMITS.pageSize,
 });
 

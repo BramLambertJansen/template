@@ -199,6 +199,12 @@ export const copy = {
     // Heading of the column with the row buttons; for screen readers only.
     actions: 'Acties',
     empty: 'Je hebt nog geen bestanden.',
+    // Search and sort (spec bestandsopslag, part D).
+    search: 'Zoeken',
+    searchHint: 'Zoek op bestandsnaam.',
+    sort: 'Sorteren',
+    sorts: { nieuwste: 'Nieuwste eerst', 'name-asc': 'Naam A–Z' },
+    emptyFiltered: 'Geen bestanden gevonden. Pas je zoekopdracht aan.',
     download: 'Downloaden',
     delete: 'Verwijderen',
     more: 'Meer laden',
