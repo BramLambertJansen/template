@@ -16,7 +16,8 @@ const bestand = z
   })
   .strict();
 
-// Customers (spec customers, OV-7): own rows, oldest first. Skeleton: the query follows once src/api/db/schema.ts has the table.
+// Customers (spec customers, OV-7): own rows, oldest first. Raw SQL because src/api/db/schema.ts is generated and does
+// not know public.customers yet; filters explicitly on owner_id (ADR 0051 point 10).
 const klant = z
   .object({ naam: z.string(), email: z.string().nullable(), notitie: z.string().nullable(), aangemaakt: z.string() })
   .strict();
@@ -24,7 +25,24 @@ const klant = z
 export const customersExporter = defineExporter({
   name: 'klanten',
   output: z.array(klant),
-  run: () => Promise.resolve([]),
+  run: async (tx, userId) => {
+    const result = await tx.execute(sql`
+      select name, email, note, to_json(created_at) #>> '{}' as "createdAt"
+      from public.customers
+      where owner_id = ${UserId.parse(userId)}
+      order by created_at asc, id asc`);
+    const rows = z
+      .array(
+        z.object({
+          name: z.string(),
+          email: z.string().nullable(),
+          note: z.string().nullable(),
+          createdAt: z.string(),
+        }),
+      )
+      .parse(result.rows);
+    return rows.map((row) => ({ naam: row.name, email: row.email, notitie: row.note, aangemaakt: row.createdAt }));
+  },
 });
 
 export const filesExporter = defineExporter({

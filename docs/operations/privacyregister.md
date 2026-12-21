@@ -47,5 +47,5 @@ An app table gets a row through the generator (`pnpm new:resource`) and a line h
 | `public.files` | `upload_expires_at` | unfinished: until it expires; finished: with the account | app | files |
 | `app.file_deletions` | `queued_at` | until the object is gone | app | purging storage |
 | `app.mail_outbox` | `created_at` | 30 days | app | mail outbox |
-| `public.customers` | — | with the account | app | customers (pnpm new:resource; fill in the reason from the spec) |
+| `public.customers` | — | with the account | app | customers: verdwijnt met het account (owner_id, on delete cascade) |
 | `<app-tabel>` | `<kolom>` | `<termijn>` | app | `<reden>` |
