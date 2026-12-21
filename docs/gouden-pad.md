@@ -147,6 +147,10 @@ deleting your own documents. It differs from `new:resource` on three points: the
 - Screen: `src/web/features/files/` (upload in one mutation: start, `uploadFile` to the signed URL, `complete`; the
   form schema `upload-schema.ts` lives in the feature, because a `File` is not JSON). The file field is `Input` with
   `type="file"` in a `Field` (FormField requires a text value).
+- Search and sort (part D): as on the accounts list. `FILE_SORTS` and `filesSearch` in `src/shared/contracts/files.ts`
+  (`name-asc` cursor `[sort, filename, createdAt, id]`, `FILE_ID_LENGTH` in `src/shared/limits.ts`), keyset condition in
+  `src/api/routes/files.ts:afterCursor`, `ListToolbar` and `useListSearch` in `src/web/features/files/files-page.tsx`, search in the
+  query key of `useFiles` (`queries.ts`).
 
 **Linking a file to a resource of your own** (OV-12): give the table of that resource a column
 `file_id uuid references public.files (id)` (with `on delete set null` or `cascade`, according to the spec) and check in
