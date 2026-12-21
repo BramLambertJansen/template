@@ -16,6 +16,7 @@ import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
 import { pgTapPlanMeldingen, pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
+import { invisibleCharViolations } from './invisible-chars.mjs';
 import { docRefsViolations } from './doc-refs.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
@@ -43,6 +44,8 @@ export const strikt = {
     Promise.resolve(onderdrukkingenUitGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
   // No conflict marker in a tracked text file (lesson #495).
   conflictmarkers: () => Promise.resolve(conflictMarkerViolations(process.cwd())),
+  // No literal bidi control, zero width space or word joiner in a tracked text file (lesson #1367).
+  'invisible-chars': () => Promise.resolve(invisibleCharViolations(process.cwd())),
   // pgTAP files in the shape of R-TEST-05 (spec proza-checks).
   'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
   // A new or changed AC names its test file (spec ac-toets).

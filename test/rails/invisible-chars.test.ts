@@ -1,0 +1,67 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, expect, test } from 'vitest';
+import { invisibleCharLines, invisibleCharViolations } from '../../scripts/kit/invisible-chars.mjs';
+import { strikt } from '../../scripts/kit/ratchet.mjs';
+
+// Lesson #1367: a covered invisible code point written literally in a tracked text file is a strict ratchet violation.
+// Test data is built with String.fromCodePoint, so this file holds no literal invisible code point itself.
+const dirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+const lit = (point: number): string => String.fromCodePoint(point);
+
+test.each([
+  [0x200b, 'U+200B'],
+  [0x200e, 'U+200E'],
+  [0x200f, 'U+200F'],
+  [0x202a, 'U+202A'],
+  [0x202e, 'U+202E'],
+  [0x2060, 'U+2060'],
+  [0x2066, 'U+2066'],
+  [0x2069, 'U+2069'],
+])('a literal %i on line 2 is reported as %s', (point, label) => {
+  expect(invisibleCharLines(`const a = 1;\nconst b = /[${lit(point)}]/;\n`)).toEqual([{ line: 2, point: label }]);
+});
+
+test('BOM, joiners, soft hyphen and ordinary text are not covered', () => {
+  const text = [0xfeff, 0x200c, 0x200d, 0x00ad].map(lit).join(' ') + ' é€😀 \\u200B';
+  expect(invisibleCharLines(text)).toEqual([]);
+});
+
+test('CRLF line endings keep the line number', () => {
+  expect(invisibleCharLines(`a\r\nb\r\n${lit(0x202e)}c\r\n`)).toEqual([{ line: 3, point: 'U+202E' }]);
+});
+
+function repoMet(files: Record<string, string>): string {
+  const root = mkdtempSync(path.join(tmpdir(), 'invisible-chars-'));
+  dirs.push(root);
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  for (const [naam, inhoud] of Object.entries(files)) writeFileSync(path.join(root, naam), inhoud);
+  execFileSync('git', ['add', '--', ...Object.keys(files)], { cwd: root });
+  return root;
+}
+
+test('a tracked file with a covered code point is a violation with file, line and code point', () => {
+  const root = repoMet({ 'a.ts': `ok\n${lit(0x202e)}x\n`, 'b.ts': 'schoon\n' });
+  expect(invisibleCharViolations(root).map((v) => v.key)).toEqual(['a.ts:2:U+202E']);
+});
+
+test('a tracked file without covered code points is green', () => {
+  expect(invisibleCharViolations(repoMet({ 'a.ts': `${lit(0xfeff)}ok\n` }))).toEqual([]);
+});
+
+test('a binary file is skipped', () => {
+  const root = repoMet({ 'a.bin': `\u0000${lit(0x202e)}` });
+  expect(invisibleCharViolations(root)).toEqual([]);
+});
+
+test('the ratchet runs it as a strict channel and the committed tree is green', () => {
+  expect(Object.keys(strikt)).toContain('invisible-chars');
+  expect(invisibleCharViolations(path.resolve(import.meta.dirname, '../..'))).toEqual([]);
+});
