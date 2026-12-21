@@ -320,9 +320,14 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   | `FILE_UPLOAD_INCOMPLETE` | "De upload is niet afgerond. Probeer het opnieuw." |
   | `FILE_LIMIT_REACHED` | "Je hebt het maximum aantal bestanden bereikt." |
   | `STORAGE_UNAVAILABLE` | "Bestanden zijn nu niet beschikbaar. Probeer het later opnieuw." |
-  | Search field (label / hint), part D | "Zoeken" / "Zoek op bestandsnaam." |
-  | Sort (label / options), part D | "Sorteren" / "Nieuwste eerst", "Naam A–Z" |
-  | Empty state of a search without results, part D | "Geen bestanden gevonden. Pas je zoekopdracht aan." |
+
+  Part D adds these texts, verbatim (`copy.files` in `src/web/copy/ui.ts`):
+
+  | Place | Text |
+  |---|---|
+  | Search field (label / hint) | `Zoeken` / `Zoek op bestandsnaam.` |
+  | Sort (label / options) | `Sorteren` / `Nieuwste eerst`, `Naam A–Z` |
+  | Empty state of a search without results | `Geen bestanden gevonden. Pas je zoekopdracht aan.` |
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
 - **Focus order and keyboard**: page title → upload button → search field → sort (→ "Filters wissen" when a search is active;
