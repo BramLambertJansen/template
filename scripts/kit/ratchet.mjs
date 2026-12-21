@@ -13,7 +13,7 @@ import { ongetracktMelding } from './ac-dekking.mjs';
 import { acToetsUitGit } from './ac-toets.mjs';
 import { blameIgnoreViolations } from './blame-ignore-revs.mjs';
 import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
-import { pgTapVormViolations } from './check-policies.mjs';
+import { pgTapPlanMeldingen, pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
 import { docRefsViolations } from './doc-refs.mjs';
@@ -71,6 +71,8 @@ export const meldingen = {
   'check-docs': () => docsMeldingen(process.cwd()),
   'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
   ongetrackt: () => Promise.resolve([ongetracktMelding(process.cwd())].filter((m) => m !== null)),
+  // plan(n) against the counted pgTAP assertions, notice only (lesson #1100).
+  'pgtap-plan': () => Promise.resolve(pgTapPlanMeldingen(process.cwd())),
 };
 
 /**
