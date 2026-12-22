@@ -20,7 +20,7 @@ export const ROOT = path.join(import.meta.dirname, '../..');
 export const CLI = path.join(ROOT, 'scripts/kit/early-tests.mjs');
 const dirs: string[] = [];
 
-export const HEAD = "import { beforeAll, beforeEach, describe, expect, test } from 'vitest';\n";
+export const HEAD = "import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';\n";
 export const WAIT_FILE = `${HEAD}
 test('status waits', () => expect(501, 'NOT_IMPLEMENTED').toBe(200));
 test('thrown waits', () => { throw new Error('got 501 NOT_IMPLEMENTED'); });

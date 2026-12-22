@@ -1,6 +1,7 @@
 # gate:fast and gate:slow on every push to main and every PR (framework §10); check:new-resource as its own job with app:init and generator in one copy (ADR 0047 point 9, ADR 0073);
 # gate:fast, check:new-resource and ui:check in shards side by side, each with a summary job under the mandatory name (ADR 0076);
 # image builds and checks the production image (ADR 0049); secrets runs Betterleaks (PR: its own commits, otherwise the history of HEAD). CodeQL in codeql.yml.
+# early-tests runs the new and changed tests of a PR on their own, not a required check (spec early-tests).
 # osv-scanner in osv.yml, check-core in guard.yml. Actions on full SHA; Renovate updates them.
 name: ci
 

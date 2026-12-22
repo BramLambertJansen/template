@@ -46,10 +46,10 @@ n/a — no external service.
 
 - Reused: Vitest's own `related` selection, the runner with its real Postgres and Mailpit, `test-pgtap`.
 - Final block of a run, verbatim, after Vitest's own output:
+  - `… early-tests: <n> tests wait for the implementation (501 NOT_IMPLEMENTED)`, first and with the same lines;
   - `✗ early-tests: <n> real failures` with one line `  <file> > <test name>: <first line of the error>` each;
   - `✗ early-tests: <n> tests expected a refusal and got 501` with the same lines and the closing line
     `  the guard let the request through, or the handler still has to refuse it: check which`;
-  - `… early-tests: <n> tests wait for the implementation (501 NOT_IMPLEMENTED)`;
   - `✓ early-tests: no real failures in <n> test files`;
   - `✓ early-tests: no new or changed <unit|integration> tests` when there is nothing to run.
 - Fallback line: `early-tests: cannot link <file> to a test; running the whole suite`.
@@ -70,7 +70,7 @@ n/a — no external service.
    split), then the service `early-runner`. That one gets `EARLY_TESTS`: `all`, `none` (only pgTAP changed: green without a
    test) or one file per line; an empty or missing value is red. Nothing is mocked.
 5. **Waiting or real.** The job reads the structured errors of Vitest, never the log. An error only waits for the
-   implementation when *everything received that differs* names the 501 (`501` or `NOT_IMPLEMENTED`): every received line
+   implementation when *everything received that differs* names the 501 (`NOT_IMPLEMENTED`, or a bare `501` when the test expected a status from 200 to 499, so an amount of 501 is real): every received line
    of the diff, so one other problem in a list makes the test real. For a thrown error without a diff the message must
    name `NOT_IMPLEMENTED`. If the test expected a refusal that a guard gives before the handler (400, 401, 403, 413,
    429 or their codes `VALIDATION`, `UNAUTHENTICATED`, `FORBIDDEN`, `MFA_REQUIRED`, ...), in the expected side or in the
@@ -101,9 +101,9 @@ n/a — no external service.
   one waiting and one other error, and a failure without an error. Test: `test/scripts/early-tests.test.ts`
 - **early-tests/AC-6** — Given a real Vitest run, only waiting tests give exit code 0 and the waiting line; one real
   failure, a missed refusal, a failing `beforeAll`, a file that does not load, an unhandled error or a skipped test in `unit`
-  gives an exit code other than 0 and names it. Test: `test/scripts/early-tests.test.ts`
+  gives an exit code other than 0 and names it. Test: `test/scripts/early-tests.test.ts`, `test/scripts/early-tests-run.test.ts`
 - **early-tests/AC-7** — Given a selected file that Vitest does not run, or a run in the container with an empty or missing
-  `EARLY_TESTS`, the exit code is not 0; with `none` it is 0 and no test runs. Test: `test/scripts/early-tests.test.ts`
+  `EARLY_TESTS`, the exit code is not 0; with `none` it is 0 and no test runs. Test: `test/scripts/early-tests.test.ts`, `test/scripts/early-tests-run.test.ts`
 - **early-tests/AC-8** — `scripts/runner.sh early` runs `test-pgtap` and then `early-runner`, the second also after a red
   first, and ends red when one is red; `compose.yaml` passes `EARLY_TESTS` only to `early-runner`, which keeps the
   isolation and all other variables of `runner`. Test: `test/scripts/runner.test.ts`
@@ -119,6 +119,8 @@ n/a — no external service.
 | A deleted test or helper | selects nothing; a test that still imports it is red in the gates | n/a |
 | A handler that must refuse itself (a bad cursor, say) and is not built yet | listed as a missed refusal and red until it is built: safer than hiding an open guard | n/a |
 | A 501 hides a second defect later in the same test | seen only once the route is built; the gates show it then | n/a |
+| A test expects 403, but its `beforeEach` already hits a 501 | waits, so its guard is not checked until the route is built; the gates check it then | n/a |
+| A teardown or reporter of Vitest that fails next to waiting tests | not told apart, Vitest gives one exit code for both; without waiting tests it is red | n/a |
 | A changed e2e file | selected by nothing: needs the build, stays with `ui:check` | n/a |
 | A push to `main` | the job does not run | n/a |
 

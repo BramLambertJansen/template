@@ -103,6 +103,7 @@ describe('early-tests/AC-2: from a changed path to tests (this repository)', () 
       ['test/scripts/gate-push.test.ts'],
       ['test/security/self.int.test.ts'],
       ['db/tests/roles.sql'],
+      ['db/tests/roles.sql', 'test/security/fixtures.ts', 'test/scripts/gate-push.test.ts'],
     ]);
   }, LONG);
 
@@ -123,11 +124,22 @@ describe('early-tests/AC-2: from a changed path to tests (this repository)', () 
   });
 
   test('early-tests/AC-2 a changed test file selects exactly that file, a db/tests file selects pgTAP', () => {
-    expect(results.slice(1)).toStrictEqual([
+    expect(results.slice(1, 4)).toStrictEqual([
       { unit: ['test/scripts/gate-push.test.ts'], int: [], pgtap: false, unlinked: [] },
       { unit: [], int: ['test/security/self.int.test.ts'], pgtap: false, unlinked: [] },
       { unit: [], int: [], pgtap: true, unlinked: [] },
     ]);
+  });
+
+  test('early-tests/AC-2 a helper, a test file and a pgTAP file together select the union', () => {
+    const [fixtures, , , , all] = results;
+
+    expect(all).toStrictEqual({
+      unit: [...z.array(z.string()).parse(fixtures?.unit), 'test/scripts/gate-push.test.ts'].toSorted(),
+      int: fixtures?.int,
+      pgtap: true,
+      unlinked: [],
+    });
   });
 });
 
@@ -213,6 +225,18 @@ describe('early-tests/AC-4: cannot tell is red', () => {
 
       expect(r.code, r.output).not.toBe(0);
       expect(r.output).toContain('origin/main is missing');
+      expect(r.output).not.toContain(nothing);
+    },
+    LONG,
+  );
+
+  test(
+    'early-tests/AC-4 a first commit without a parent: red, never "nothing changed"',
+    async () => {
+      const r = await cli(withBase(project()), 'unit');
+
+      expect(r.code, r.output).not.toBe(0);
+      expect(r.output).toContain('no base');
       expect(r.output).not.toContain(nothing);
     },
     LONG,

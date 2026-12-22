@@ -30,7 +30,7 @@ The last block of the log sorts the failures, so read that first after the tests
 - `real failures`: the test itself is wrong, or the code is. Fix these before the build.
 - `expected a refusal and got 501`: a guard may have let the request through. It can also be a refusal that the handler
   still has to give, such as a bad cursor; then it goes away with the build.
-- `wait for the implementation (501 NOT_IMPLEMENTED)`: expected before the build; these alone keep the job green.
+- `wait for the implementation (501 NOT_IMPLEMENTED)`: expected before the build; with only these the job is green.
 
 The job is not a required check and replaces nothing: `gate:fast` and `gate:slow` still run every test.
 

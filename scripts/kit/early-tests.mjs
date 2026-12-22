@@ -18,7 +18,9 @@ import { vergelijkingsbasis } from './basis.mjs';
 
 const TEST_PATH = /^(?:test|db\/tests)\/|\.test\.tsx?$|(?:^|\/)testing\.tsx?$|\.test-helper\.ts$/;
 const PGTAP = /^db\/tests\//;
-const NOT_BUILT = /\b(?:501|NOT_IMPLEMENTED)\b/;
+const NOT_BUILT = /\bNOT_IMPLEMENTED\b/;
+// A bare 501 is a status only where the test expected a status; otherwise it can be an amount or a count.
+const STATUS = /\b[2-4]\d\d\b/;
 // What a guard answers before the handler runs. A 501 in its place can mean that the guard let the request through.
 const REFUSAL =
   /\b(?:400|401|403|413|429|VALIDATION|UNAUTHENTICATED|FORBIDDEN|MFA_REQUIRED|CSRF_REJECTED|PAYLOAD_TOO_LARGE|RATE_LIMITED)\b/;
@@ -95,8 +97,9 @@ function sides(diff) {
 function judgeOne({ message = '', diff }) {
   const text = stripVTControlCharacters(message);
   const { expected, received } = diff ? sides(diff) : { expected: [], received: [text] };
-  const names = diff ? NOT_BUILT : /\bNOT_IMPLEMENTED\b/;
-  if (received.length === 0 || !received.every((line) => names.test(line))) return 'real';
+  const status = expected.some((line) => STATUS.test(line));
+  const notBuilt = (/** @type {string} */ line) => NOT_BUILT.test(line) || (status && /\b501\b/.test(line));
+  if (received.length === 0 || !received.every(notBuilt)) return 'real';
   return [...expected, ...received].some((line) => REFUSAL.test(line)) ? 'refusal' : 'waiting';
 }
 
@@ -140,13 +143,14 @@ function reportText(report, files) {
   const { real, refusal, waiting } = report;
   return [
     '',
+    ...block(
+      `… early-tests: ${String(waiting.length)} tests wait for the implementation (501 NOT_IMPLEMENTED)`,
+      waiting,
+    ),
     ...block(`✗ early-tests: ${String(real.length)} real failures`, real),
     ...block(`✗ early-tests: ${String(refusal.length)} tests expected a refusal and got 501`, refusal),
     ...(refusal.length > 0
       ? ['  the guard let the request through, or the handler still has to refuse it: check which']
-      : []),
-    ...(waiting.length > 0
-      ? [`… early-tests: ${String(waiting.length)} tests wait for the implementation (501 NOT_IMPLEMENTED)`]
       : []),
     ...(real.length + refusal.length === 0 ? [`✓ early-tests: no real failures in ${String(files)} test files`] : []),
     '',
@@ -177,6 +181,9 @@ async function run(root, project, files) {
   for (const file of filters) if (!ran.has(file)) report.real.push(`${file}: selected but did not run`);
   if (ran.size === 0) report.real.push('no test file ran');
   await vitest.close();
+  // Vitest sets this itself on a red test, but also when a teardown or a reporter fails.
+  const red = report.real.length + report.refusal.length + report.waiting.length > 0;
+  if (!red && process.exitCode) report.real.push(`Vitest ended with exit code ${String(process.exitCode)}, see above`);
   process.stdout.write(reportText(report, ran.size));
   return report.real.length + report.refusal.length > 0 ? 1 : 0;
 }

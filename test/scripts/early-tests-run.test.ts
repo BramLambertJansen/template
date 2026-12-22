@@ -1,3 +1,5 @@
+import { rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import {
   HEAD,
@@ -23,6 +25,7 @@ const HOOK = "expect(501, 'NOT_IMPLEMENTED').toBe(200)";
 const RED: readonly (readonly [name: string, source: string, named: string])[] = [
   ['a failing hook', `beforeAll(() => { throw new Error('seed broke'); });\ntest('t', () => {});`, 'seed broke'],
   ['a beforeAll that fails on a 501', `beforeAll(() => { ${HOOK}; });\ntest('t', () => {});`, 'case.int.test.ts'],
+  ['an afterAll that fails on a 501', `afterAll(() => { ${HOOK}; });\ntest('t', () => {});`, 'case.int.test.ts'],
   ['a file that does not load', "import './missing.ts';\ntest('t', () => {});", 'case.int.test.ts'],
   [
     'an unhandled error',
@@ -115,7 +118,68 @@ describe('early-tests/AC-6: what makes a run red', () => {
   );
 });
 
+describe('early-tests/AC-6: no result is red', () => {
+  test.concurrent(
+    'early-tests/AC-6 a teardown that fails after green tests: red',
+    async ({ expect }) => {
+      const dir = project({ 'test/ok.int.test.ts': `${HEAD}test('ok', () => {});\n` });
+      write(dir, {
+        'teardown.ts': "export function teardown() { throw new Error('teardown broke'); }\n",
+        'vitest.config.ts':
+          "export default { test: { globalSetup: ['./teardown.ts'], projects: [{ test: { name: 'int', include: ['test/*.int.test.ts'] } }] } };\n",
+      });
+
+      const r = await cli(dir, 'int', { env: { EARLY_TESTS: 'all' } });
+
+      expect(r.code, r.output).not.toBe(0);
+      expect(r.output).toContain('teardown broke');
+      expect(r.output).not.toContain('✓ early-tests');
+    },
+    LONG,
+  );
+
+  test.concurrent(
+    'early-tests/AC-7 the whole suite without a single test file: red',
+    async ({ expect }) => {
+      const r = await cli(project(), 'int', { env: { EARLY_TESTS: 'all' } });
+
+      expect(r.code, r.output).not.toBe(0);
+      expect(r.output).not.toContain('✓ early-tests');
+    },
+    LONG,
+  );
+});
+
 describe('early-tests/AC-7: the db part and the runner', () => {
+  test.concurrent.each([
+    [
+      'is missing',
+      (runner: string) => {
+        rmSync(runner);
+      },
+    ],
+    [
+      'is killed',
+      (runner: string) => {
+        writeFileSync(runner, '#!/usr/bin/env bash\nkill -9 $$\n');
+      },
+    ],
+  ])(
+    'early-tests/AC-7 db ends red when the runner %s',
+    async (_name, breakRunner) => {
+      const stub = withStubRunner(project());
+      withBase(stub.dir);
+      write(stub.dir, { 'db/tests/x.sql': 'select 1;\n' });
+      commitAll(stub.dir);
+      breakRunner(path.join(stub.dir, 'scripts/runner.sh'));
+
+      const r = await cli(stub.dir, 'db', stub);
+
+      expect(r.code, r.output).toBe(1);
+    },
+    LONG,
+  );
+
   test.concurrent.each([
     ['only pgTAP', 'db/tests/x.sql', 'early|none'],
     ['one integration test', 'test/new.int.test.ts', 'early|test/new.int.test.ts'],

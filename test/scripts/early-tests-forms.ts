@@ -102,6 +102,8 @@ export const REAL: readonly Case[] = [
   ['run 3: the missing sample (POST)', [SAMPLE]],
   ['run 3: the missing sample (PATCH)', [SAMPLE]],
   ['run 3: the shorter route list, nothing received differs', [SHORTER]],
+  ['an amount of 501 cents instead of 500', [status(500, 501, 'total')]],
+  ['a count of 501 instead of 12', [status(12, 501, 'rows')]],
   ['a list with one 501 and one other problem', [list(OWNER, 'files: B can read the row of A')]],
   ['expects NOT_IMPLEMENTED and gets another code', [strings('NOT_IMPLEMENTED', 'INTERNAL_ERROR')]],
   ['one waiting and one other error', [status(200), status(2, 1, 'count')]],
