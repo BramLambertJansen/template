@@ -8,6 +8,7 @@ Revised: 2026-12-18: point 2, `pnpm pr:log *` is no longer in `permissions.ask` 
 `framework-refactor` Appendix B item 13): an `ask` rule prompts even where the role gate allows the command, which
 stopped baseline run 3. It stays in `sandbox.excludedCommands` and out of `allow`, so every form the role gate does not
 allow still prompts
+Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 4: the hardened anchor check, also from a registered worktree root
 
 Changes [0061](0061-claude-sandbox-werkstraat.md) point 5 (one more command outside the sandbox) and
 [0069](0069-agent-merge-niet-kritiek.md) point 4 (the anchor check also applies to this script, without the mode). Threshold: A3 (a

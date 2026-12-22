@@ -65,21 +65,28 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   not read: the measurement found it 1 on an outdated comment, `docs/operations/github-rest-meting.md`). Any other account is
   no answer; a file-level comment is never outdated (it reports `line` 1). The read is the last one before the merge call. Its
   reason line: `review threads open: <k>, first <url> (root <id>): answer with pnpm pr:reply <nr> <id> <body-file>`.
-- Session root: `CLAUDE_PROJECT_DIR` when it is set, otherwise the git root of the current directory. The role gate takes
-  its root from the current directory (`rails/hooks/lib/root.mjs`), so inside a worktree that is the worktree itself; the
-  worktree list is therefore read from the session root, never from the worktree that asks. The hashes of the merge-base
-  tree are read with the checked reader of `rails/hooks/lib/objecten.mjs`.
-- Anchor check (root and worktree alike): the gitdir is the admin directory that the root's `git worktree list --porcelain`
-  names; its `gitdir` file and `<worktree>/.git` must point to each other. Every git call runs as `git --git-dir=<admin>
+- Session root: `CLAUDE_PROJECT_DIR`; when it is not set, the role gate refuses every kit script. The role gate takes its
+  root from the current directory (`rails/hooks/lib/root.mjs`), so inside a worktree that is the worktree itself; the
+  worktree list is therefore read from the session root, never from the worktree that asks.
+- Trusted tree: the merge-base of the anchor with `HEAD`, reached from the anchor only through commits whose content matches
+  their hash; its trees are read with the same check (as `rails/hooks/lib/objecten.mjs`, batched: the hook has 10 s). A
+  merge-base that is not reached that way: the anchor-check reason.
+- Anchor check (root and worktree alike): the root must be the session root or a root in its `git worktree list
+  --porcelain`. In the main worktree `<root>/.git` is a real directory and is the gitdir. In a linked worktree the gitdir is
+  the one directory under `<common dir>/worktrees/` whose `gitdir` file names `<worktree>/.git`, and that `.git` file must
+  name it back. Every git call runs as `git --git-dir=<admin>
   --work-tree=<worktree> -c core.fsmonitor=false -c core.commitGraph=false -c core.hooksPath=/dev/null` with env
   `GIT_NO_REPLACE_OBJECTS=1` and `GIT_GRAFT_FILE=/dev/null` (as `rails/hooks/lib/objecten.mjs:9`), plus `--no-textconv
   --no-ext-diff` where they apply. Every file under `scripts/`, `rails/` and every host file must exist in the merge-base tree
   with equal `git hash-object --no-filters`; no extra file or link. Host files (`runner-authority.mjs:7`) gain every mise
   path: `mise.local.toml`, `mise.*.toml`, `.mise.toml`, `.mise.local.toml`, `.mise.*.toml`, `.tool-versions`,
-  `.config/mise.toml`, `.config/mise/config.toml`, `.config/mise/conf.d/*.toml`, `mise/config.toml`, `.mise/config.toml`.
+  `.config/mise.toml`, `.config/mise/config.toml`, `.config/mise/conf.d/*.toml`, `mise/config.toml`, `.mise/config.toml`. For a worktree inside
+  the session root these mise paths are also checked in every directory between them, the session root included (mise reads
+  parent directories).
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
 - Branch fallback (ADR 0120 point 4), when a checked file differs in the committed branch (`HEAD` against the merge-base),
-  in the session root and in a worktree alike; a difference that is only on disk gets the anchor-check reason. `<file>` is the
+  in the session root and in a worktree alike; a difference on disk, also next to a committed one, gets the anchor-check
+  reason. The hint that the anchor is behind (`ankerVerouderd`) goes first. `<file>` is the
   first differing path in sorted order; the check is never relaxed. Messages, verbatim, each
   ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
   - No root-copy message exists: an excluded command sees `TMPDIR=/tmp`, not the sandbox's directory, so a copy from another
@@ -183,7 +190,8 @@ Build PR a:
   `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-3** (risk) — Given the same command from a subdirectory, an unregistered directory, a link to a worktree,
   a `.git` file or admin `gitdir` that does not point back, an index reporting clean while a file under `scripts/` differs, an
-  extra or untracked file under `scripts/` or `rails/`, a changed or added mise path, `node_modules/.bin/gh`, a replace ref on
+  extra or untracked file under `scripts/` or `rails/`, no `CLAUDE_PROJECT_DIR`, a forged ancestor commit object that
+  names another parent, a changed or added mise path, `node_modules/.bin/gh`, a replace ref on
   the merge-base, a forged commit-graph or an `info/grafts` file, then the role gate refuses with the anchor-check reason,
   and a `core.fsmonitor` in the worktree config does not run. Test: `test/hooks/rolhek-github-route.test.ts` (new)
 - **github-route/AC-4** (risk) — Given another form that starts `pr:create` or `pr:reply` (an argument extra or missing, a
@@ -228,8 +236,8 @@ Build PR a:
   holds `pnpm pr:create *` and `pnpm pr:reply *`, neither is in `allow` or `ask`, and no list names `pnpm pr:resolve`;
   `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh`, `starter/github/ruleset.json` and
   `scripts/kit/ruleset-controle.mjs` set `required_review_thread_resolution` false; no file of the AC-20 set names
-  `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script while the starter has no role gate and
-  no such script: an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
+  `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script: the starter has no anchor check and
+  no such script, so an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
   `pr:create` (both forms), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
@@ -297,17 +305,17 @@ Build PR b:
 
 ## Also affects
 
-- `docs/framework.md`: a: R-ROLE-08 (`:206`), `:276`, R-ROLE-10, R-WORK-12; b: R-ROLE-10, R-ROLE-11, R-ROLE-12, R-SEC-09,
+- `docs/framework.md`: a1: R-ROLE-10; a2: R-ROLE-08 (`:206`), `:276`, R-WORK-12; b: R-ROLE-10, R-ROLE-11, R-ROLE-12, R-SEC-09,
   R-WORK-13, R-TOOL-02, `AGENTS.md`, `CLAUDE.md`; c: spec issue-leerpunt.
 - `rails/hooks/lib/rolhek.mjs` (`:185`, `:335`, `:2114`, `:1447`–`:1449`, `:1461`–`:1465`, `:1641`, `:3057`), `runner-authority.mjs`
   (`:7`, `:11`, `:105`), `authority-context.mjs`, `rolhek-context.mjs`, `werkstraat.mjs:482` and `:533`.
 - `scripts/kit/pr-resolve.mjs` → `pr-reply.mjs` (cloud stop `:29`–`:35` goes), `pr-merge.mjs` (`:280`), `check-docs.mjs:1482`,
   `meting-tokens.mjs:112`, `meting.mjs`, `meting-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
-  `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; both settings files, `mcpLezen`, `package.json`.
+  `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json` (b: also the starter one), `mcpLezen`, `package.json`.
 - Texts: skill `opleveren` `:4`, `:33`–`:40`, `:70`–`:77`, `:91`, fallback, cleanup step and the learning rule (a needed
   form onto the card, else a missing-recipe lesson); `recepten.md` (the card, unknown-task row),
   `agent-doorloop.md`, `ENVIRONMENT.md`, `st-09-praktijkproef.md:137`–`:138`; a fragment in `docs/template-changelog.d/`
-  for apps (PR a).
+  for apps (PR a1, a2).
 - `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
 - Checks: `docs:recept-rolhek`, `check-docs`, the pinned settings fixture; no migration or resource.
@@ -319,13 +327,13 @@ Build PR b:
 
 ## Test plan
 
-1. **Measurement PR first**: a recipe, not a script (that would need what PR a adds), written and recorded in
+1. **Measurement PR first**: a recipe, not a script (that would need what PR a1 adds), written and recorded in
    `docs/operations/github-rest-meting.md` (AC-1), run locally and in the cloud. Outdatedness is measured on the agent's own
    comments, independent of the bot. The `Bot` row needs a bot review (owner click if none comes); still none: recorded as
    not measured, the check resting on GitHub's documented `user.type` (`Bot` for app and bot accounts, login ending in
    `[bot]`). First run (2026-12-18, PR #1513): `stop`, local only. The ADR 0120 revisions that answer its findings are
-   applied here; before PR a the recipe is run again in a cloud session with a second outdated comment and the bot step
-   (15 minutes, owner click), and `build follows` needs every row of that run to pass. Outcome: every other row passes → PR a; any refused or off → stop, ADR 0120 returns to the owner. `pr:merge`
+   applied here; before PR a1 the recipe is run again in a cloud session with a second outdated comment and the bot step
+   (15 minutes, owner click), and `build follows` needs every row of that run to pass. Outcome: every other row passes → PR a1; any refused or off → stop, ADR 0120 returns to the owner. `pr:merge`
    (`PUT`, `pr-merge.mjs:297`–`:310`) is not measured (a test merge lands on `main`): the first real cloud `pr:merge` is
    the measurement; if refused, landing from the cloud stays with the owner, recorded in `token-baseline.md` and
    `ENVIRONMENT.md`.
@@ -334,8 +342,8 @@ Build PR b:
    a1 covers `pr:create` only: in AC-2 to AC-5 the existing scripts and `pr:create`, in AC-12 to AC-15 the `pr:create` part;
    the `pr:reply` and `pr:resolve` parts, the replaced forms marked a, AC-10, AC-11 and the ruleset setting come with a2,
    which extends the tests of the same ids. In a1 `pr:resolve` keeps its script and shares the anchor check and the message
-   of `pr:merge`. Refusals of `pr:create` end with the card line; the form and subagent messages of the existing scripts keep
-   their text.
+   of `pr:merge`. Every fallback message and every refusal of `pr:create` ends with the card line; the other messages of the existing
+   scripts keep their text.
 
    | PR | ACs | Owner action (owner-actions table) |
    |---|---|---|

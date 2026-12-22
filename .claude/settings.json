@@ -175,6 +175,7 @@
       "pnpm pr:resolve *",
       "pnpm pr:log *",
       "pnpm pr:snapshot *",
+      "pnpm pr:create *",
       "pnpm test:db *",
       "pnpm ui:check *",
       "pnpm gate:slow *",
