@@ -50,8 +50,8 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 ## Reuse and UX
 
-- Existing parts: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs`, `pr-merge.mjs`. No new workflow,
-  permission or dependency.
+- Existing parts: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs` (removed since, spec leerpunt-bewijs-weg),
+  `pr-merge.mjs`. No new workflow, permission or dependency.
 - New option in `Proposed place`, verbatim and first: `Remove or simplify`. In code its own constant
   (`PLEK_SCHRAPPEN`), not in `LADDER`; the options of the template are `[PLEK_SCHRAPPEN, ...LADDER]`.
 - New field after `Proposed place`, not mandatory in the form (GitHub has no conditionally mandatory field),

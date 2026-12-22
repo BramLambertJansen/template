@@ -1102,7 +1102,8 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
    gh pr create --fill --title "chore: template-update template-v<x.y.z>"
    ```
 
-9. The owner merges with **Create a merge commit**, never squash. Expected: the CI on `main` is green.
+9. First check step 10: a removed required check needs the ruleset before this merge. The owner merges with
+   **Create a merge commit**, never squash. Expected: the CI on `main` is green.
 10. If the update changes `requiredChecks` in `.claude/decisions.json`, the owner runs
    `scripts/github-ruleset.sh <owner>/<slug>` again: after the merge for an added check, but before the merge, from a
    checkout of the update branch, for a check that goes together with its job (that job never reports on the update PR,

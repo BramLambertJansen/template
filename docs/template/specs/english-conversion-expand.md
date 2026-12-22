@@ -314,14 +314,12 @@ n/a — no database and no migration. Repository files:
     `migraties`/`migrations`, `permissies`/`permissions`, `foutcodes`/`error-codes`, `koppelingen`/`integrations`,
     `componenten`/`components`, `fase`/`phase`, `recepten`/`recipes`, `koppel`/`connect`, `poorten`/`ports`,
     `db-bewijs`/`db-proof`, `repo-instellingen`/`repo-settings`, `volg`/`follow`, `terug`/`back`,
-    `voorbereiden`/`prepare`, `basis`/`base`, `draai`/`run`; values (`cli-value`) `werkmap`/`worktree` (`--modus`) and
+    (`voorbereiden`, `basis` and `draai` went with `leerpunt-bewijs.mjs`, spec leerpunt-bewijs-weg); values (`cli-value`) `werkmap`/`worktree` (`--modus`) and
     `gen-volgorde`/`gen-order` (runner suite). Collisions checked: `--write`, `--description`, `--since` and `--base`
     exist as English flags of other programs (`parser-keywords.mjs`, `gh repo edit`, git and gh in the role gate);
     concepts are per CLI, so no reader maps another program's flag.
   - deel H concepts (no `kind`): `lessonSection` `Leerpunt`/`Lesson`, `trede`/`step`, `bewijs`/`evidence`;
-    `lessonEvidence` `geen test:`/`no test:`, `meting:`/`metrics:`, `geen baseline:`/`no baseline:`,
-    `zonder`/`without`, `met`/`with`, `ja`/`yes`, `nee`/`no`; `lessonScenario` `Beginstand:`/`Start state:`,
-    `Criterium:`/`Criterion:`; `ownerComment` (`field`) `achterhaald:`/`outdated:`, `duplicaat van`/`duplicate of`,
+    (`lessonEvidence` and `lessonScenario` went with the lesson-evidence job, spec leerpunt-bewijs-weg); `ownerComment` (`field`) `achterhaald:`/`outdated:`, `duplicaat van`/`duplicate of`,
     `opgelost:`/`resolved:`; `issueFormHeading` (`heading`) `Soort`/`Kind`, `Bron`/`Source`, `Kosten`/`Cost`,
     `Generieke reproductie`/`Generic reproduction`, `Voorstel voor de plek`/`Proposed place`,
     `Onderbouwing`/`Rationale`, `Template-SHA van de app`/`Template SHA of the app`, `Eerder`/`Earlier`; `lessonKind`

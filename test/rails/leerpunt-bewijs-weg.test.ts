@@ -42,7 +42,9 @@ describe('leerpunt-bewijs-weg/AC-1: the job and its files', () => {
   test('leerpunt-bewijs-weg/AC-1 no workflow has a job leerpunt-bewijs', () => {
     const workflows = readdirSync(path.join(ROOT, '.github/workflows'));
     expect(workflows).toContain('leerpunt.yml');
-    const metJob = workflows.filter((naam) => /^ {2}leerpunt-bewijs:\s*$/m.test(lees(`.github/workflows/${naam}`)));
+    const metJob = workflows.filter((naam) =>
+      /^(?: {2}leerpunt-bewijs:| {4}name: ['"]?leerpunt-bewijs['"]?)\s*$/m.test(lees(`.github/workflows/${naam}`)),
+    );
     expect(metJob).toStrictEqual([]);
   });
 });

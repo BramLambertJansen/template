@@ -134,7 +134,7 @@ running for one more round.
   There is no new ADR: this withdraws part of an existing decision, and R-CI-05 lets a template PR rewrite it.
 - Withdrawn ACs, by ADR 0078: `leerlus-bewijs/AC-1` to `AC-4`, `gedragsbaseline/AC-1` to `AC-5`, `leerlus-herzien/AC-3` and
   `AC-4`. Rewritten in place: `leerlus-bewijs/AC-7` (only `leerpunt.yml`). In the proposed English-conversion specs:
-  `english-conversion-expand/AC-19` and `AC-21`, and `english-conversion-strings/AC-33`.
+  `english-conversion-expand/AC-19` and `AC-21` (with the word list of its parts G and H), and `english-conversion-strings/AC-33`.
 - Tests, each changed only as far as the removal forces, with this spec as the reason (R-TEST-02). The owner decision covers
   the removed cases:
   - Before `test/scripts/leerpunt-bewijs.test.ts` (withdrawn) goes, its cases for `graphqlData` and for the bounds of the
