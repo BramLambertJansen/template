@@ -12,5 +12,7 @@
 
 - [ ] Contract, permission, query, API client and screen of the list are in `src/core`; the app registers them in its composition roots
 - [ ] Core imports no app code and the browser bundle holds no API code; the layer checks prove it
-- [ ] HTTP path, contract, error codes and texts are unchanged. Existing tests stay green; a test that only moves is named in the PR
+- [ ] The rules `klassen`, `lijstquery`, `hono` and `api-alleen-querybouwer` apply to the module in core, each with a failing fixture
+- [ ] HTTP path, contract, error codes and texts are unchanged. Existing tests stay green; a test that only moves is named in the PR. An app that
+      overrides the texts stays green
 - [ ] What the shape costs in lines and tokens is recorded. If it does not hold, stop and ask the owner before 54

@@ -11,6 +11,7 @@
 **Source:** `../app-updates.md` §3 and §10
 
 - [ ] Renovate in the app opens a PR for a new `template-v*` tag; shown in a trial repository, without a waiting time or weekly schedule
-- [ ] That PR is red in `check:kit`, and the message gives the exact `pnpm kit:update` command
-- [ ] Renovate in an app skips kit-owned files; the starter has its own `renovate.json` for this
+- [ ] That PR is red in `check:kit`, and the message gives the exact `pnpm kit:update` command, to run on a new branch from `main`
+- [ ] Renovate in an app skips kit-owned files and the tied keys in `package.json`; the starter has its own `renovate.json` for this, and a shipped
+      test proves that each key still fits the version in its kit file
 - [ ] The setup steps of an app name switching Renovate on

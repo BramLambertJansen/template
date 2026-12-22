@@ -13,6 +13,11 @@
 - [ ] `check:migrations` lets an older added migration through only when its path and hash are in `.kit/owned.json`; an older one of the app stays refused
 - [ ] Proof with the real build in the runner: a kit migration older than one of the app, with a new core function, gives a green `check:migrations`,
       `check:snapshot` and `test:db`
-- [ ] A kit migration that clashes with one of the app is red in `check:snapshot`, and the message says that the update waits for the kit
+- [ ] The kit has reserved names for new objects and a pattern for migration versions, with a fixed list of the names it already has. `check:migrations` refuses an app
+      migration that uses them and a new kit migration that does not
+- [ ] A kit migration that still clashes is red in `check:snapshot`, in the build in version order as well as in the second one, and the message says that the
+      update waits for the kit
+- [ ] A listed replacement of a kit migration works: an app without the old one takes the new one, an app with the old one keeps it, and a replacement that is
+      not listed is refused
 - [ ] The starter ships the route that takes the generated schema from the CI log, so an update can be finished without docker
 - [ ] The spec `template-update` and its rule in the rulebook follow

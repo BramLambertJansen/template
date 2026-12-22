@@ -12,6 +12,7 @@
 
 - [ ] Two kit releases, both tagged by the owner; the trial repository is assembled again from the first, since that of the
       starter proof (41) has no `.kit/owned.json`
+- [ ] The second release adds a required check, and the live ruleset of the repository has it afterwards
 - [ ] It has its own table, screen, rule and skill extension
 - [ ] Renovate reports the second release; `pnpm kit:update` makes the PR; CI is green; zero app files change, and nothing conflicts in account code (ST-17)
 - [ ] One lesson is filed from that repository and one edited kit file is refused
