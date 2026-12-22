@@ -49,6 +49,9 @@ case "$suite" in
   # pgTAP first: those tests run in a rolled-back transaction and expect the fresh database after the migrations.
   # Even after a red pgTAP, runner runs (the integration tests); the suite then fails with an overview (see the loop at the bottom).
   db) services=(test-pgtap runner) ;;
+  # early: only the new and changed integration tests (EARLY_TESTS, scripts/kit/early-tests.mjs); pgTAP takes seconds, so whole.
+  # Started only by that script, so not in the usage line.
+  early) services=(test-pgtap early-runner) ;;
   ui) services=(ui-runner) ;;
   # Output to .runner-output/gen; scripts/db-generate.sh puts it in place.
   # gen-volgorde (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input dir
@@ -280,16 +283,18 @@ cleanup() {
 trap cleanup EXIT
 compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 pull_images
-# db keeps running after a red service (lesson #1080): pgTAP rolls back every test, so the integration tests get the same
+# db and early keep running after a red service (lesson #1080): pgTAP rolls back every test, so the integration tests get the same
 # fresh database and one CI round shows all errors. gen, gen-volgorde and ui stay fail-fast (gen-schema follows
 # gen-snapshot).
 red=()
 for service in "${services[@]}"; do
   if ! compose run --rm --build "$service"; then
     # First show why (migrations, pooler, Mailpit), only then clean up via the trap.
+    # early-runner ends with its own sorted list of failures; that stays the last thing in the log.
+    if [[ "$service" == "early-runner" ]]; then red+=("$service"); continue; fi
     printf '\n✗ %s failed. Logs of the test services:\n' "$service" >&2
     compose logs --no-color --tail=60 test-db test-migrate test-pooler test-mailpit >&2 || true
-    [[ "$suite" == "db" ]] || exit 1
+    [[ "$suite" == "db" || "$suite" == "early" ]] || exit 1
     red+=("$service")
   fi
 done

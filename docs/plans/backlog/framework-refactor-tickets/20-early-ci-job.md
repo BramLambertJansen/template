@@ -7,10 +7,10 @@ test costs minutes instead of a full CI round.
 
 **Lands:** the owner (workflow file)
 
-**Status:** ready-for-agent
+**Status:** built (spec `early-tests`)
 
 **Source:** B4, owner decision 19 December 2026; limits: token baseline, "B4 spike"
 
-- [ ] Runs changed and new unit and integration tests against the real stack, never mocked
-- [ ] Required gates stay; the job adds, it removes nothing
-- [ ] Fails closed when it cannot work out which tests changed
+- [x] Runs changed and new unit and integration tests against the real stack, never mocked
+- [x] Required gates stay; the job adds, it removes nothing
+- [x] Fails closed when it cannot work out which tests changed
