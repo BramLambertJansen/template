@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import { floorShape } from '../../scripts/kit/floor.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
 
 // Spec floor-gate: `scripts/kit/floor-gate.mjs` (`pnpm check:floor`) refuses a PR whose floor list loses an entry or a
@@ -38,6 +39,8 @@ const ORDER = [
   'negative-security-tests',
   'review-of-risk-work',
   'required-checks',
+  'agent-boundaries',
+  'data-access',
 ];
 const SQL = { file: 'db/tests/security.sql' };
 const TS_FILE = 'test/floor/sample.test.ts';
@@ -295,6 +298,126 @@ describe('floor-gate/AC-3: floorGate', () => {
   });
 });
 
+// The list from before `agent-boundaries` and `data-access`: exactly the first eight outcomes.
+const EIGHT = ORDER.slice(0, 8);
+const NEW_OUTCOMES = ORDER.slice(8);
+const listOf = (names: readonly string[], over: Record<string, Entries> = {}) => ({
+  outcomes: Object.fromEntries(names.map((name) => [name, over[name] ?? [SQL]])),
+});
+const missingOutcome = (name: string) => `floor list: outcome ${name} is missing`;
+
+describe('floor-gate/AC-8: a base with the first eight outcomes', () => {
+  const over = { secrets: [tsEntry(['a', 'b'])] };
+  const eight = listOf(EIGHT, over);
+  const ten = listWith(over);
+  const dropped = listWith({ secrets: [tsEntry(['a'])] });
+  const dropLine = `secrets: ${TS_FILE}: test "b" dropped from the floor list`;
+  const run = (base: unknown, head: unknown, over: { strict: boolean; body?: string }) =>
+    floorGate({ base, head, read: readAll, body: null, ...over });
+
+  test.each([true, false])(
+    'floor-gate/AC-8: strict %s, without a drop there is no error and no notice, the new entries are no drop',
+    (strict) => {
+      expect(run(eight, ten, { strict })).toEqual({ errors: [], notices: [] });
+    },
+  );
+
+  test('floor-gate/AC-8: strict, a drop from one of the eight is the only error', () => {
+    expect(run(eight, dropped, { strict: true })).toEqual({ errors: [dropLine], notices: [] });
+  });
+
+  test('floor-gate/AC-8: not strict, a drop from one of the eight is the only notice', () => {
+    expect(run(eight, dropped, { strict: false })).toEqual({ errors: [], notices: [dropLine] });
+  });
+
+  const swap = (names: readonly string[], at: number) =>
+    names.toSpliced(at, 2, ...names.slice(at, at + 2).toReversed());
+  const [boundaries = '', access = ''] = NEW_OUTCOMES;
+  const refused: { name: string; base: unknown; shows: string[] }[] = [
+    {
+      name: 'only agent-boundaries added',
+      base: listOf([...EIGHT, boundaries]),
+      shows: [missingOutcome(access)],
+    },
+    { name: 'only data-access added', base: listOf([...EIGHT, access]), shows: [missingOutcome(boundaries)] },
+    {
+      name: 'seven of the eight',
+      base: listOf(EIGHT.filter((n) => n !== 'secrets')),
+      shows: [missingOutcome('secrets'), ...NEW_OUTCOMES.map(missingOutcome)],
+    },
+    {
+      name: 'ten with one of the eight missing',
+      base: listOf(ORDER.filter((n) => n !== 'secrets')),
+      shows: [missingOutcome('secrets')],
+    },
+    {
+      name: 'eight plus an unknown outcome',
+      base: listOf([...EIGHT, 'bonus']),
+      shows: ['unknown outcome bonus', ...NEW_OUTCOMES.map(missingOutcome)],
+    },
+    { name: 'ten plus an unknown outcome', base: listOf([...ORDER, 'bonus']), shows: ['unknown outcome bonus'] },
+    {
+      name: 'eight in the wrong order',
+      base: listOf(swap(EIGHT, 0)),
+      shows: ['out of order', ...NEW_OUTCOMES.map(missingOutcome)],
+    },
+    { name: 'the two new outcomes swapped', base: listOf(swap(ORDER, 8)), shows: ['out of order'] },
+    { name: 'no outcomes', base: {}, shows: ['outcomes is missing'] },
+    {
+      name: 'eight with an empty outcome',
+      base: listOf(EIGHT, { secrets: [] }),
+      shows: ['secrets: needs at least one entry', ...NEW_OUTCOMES.map(missingOutcome)],
+    },
+    {
+      name: 'eight with an unknown top-level key',
+      base: { ...listOf(EIGHT), surprise: 1 },
+      shows: ['unknown top-level key surprise', ...NEW_OUTCOMES.map(missingOutcome)],
+    },
+  ];
+  const modes = refused.flatMap((row) => [true, false].map((strict) => ({ ...row, strict })));
+
+  test.each(modes)('floor-gate/AC-8: a base with $name is refused, strict $strict', ({ base, shows, strict }) => {
+    const { errors, notices } = run(base, listWith({}), { strict });
+    expect(notices).toEqual([]);
+    // The head is a valid ten-outcome list, so every error is about the base.
+    expect(errors.filter((l) => !l.startsWith('base '))).toEqual([]);
+    for (const part of shows) expect(joined(errors)).toContain(part);
+  });
+
+  test.each([
+    { from: 'eight', base: eight, strict: true },
+    { from: 'eight', base: eight, strict: false },
+    { from: 'ten', base: ten, strict: true },
+    { from: 'ten', base: ten, strict: false },
+  ])(
+    'floor-gate/AC-8: a head with eight outcomes is a shape error (base $from, strict $strict), also with Floor-drop lines',
+    ({ base, strict }) => {
+      const body = NEW_OUTCOMES.map((name) => line(`${name} ${SQL.file} -- reverted`)).join('\n');
+      const { errors } = run(base, eight, { strict, body });
+      for (const name of NEW_OUTCOMES) expect(errors).toContain(missingOutcome(name));
+    },
+  );
+
+  test('floor-gate/AC-8: floorShape checks against the outcomes it gets, by default the ten', () => {
+    // Reflect.apply, so this file compiles while floorShape still takes one parameter.
+    const shape = (value: unknown, outcomes: readonly string[]) =>
+      z.array(z.string()).parse(Reflect.apply(floorShape, undefined, [value, outcomes]));
+    expect(floorShape(listOf(EIGHT))).toEqual(NEW_OUTCOMES.map(missingOutcome));
+    expect(shape(listOf(EIGHT), EIGHT)).toEqual([]);
+  });
+
+  test.each(NEW_OUTCOMES)('floor-gate/AC-1: an entry dropped from %s is a drop that a line can declare', (name) => {
+    const other = { file: 'db/tests/x.sql' };
+    const base = listWith({ [name]: [SQL, other] });
+    const head = listWith({});
+    expect(run(base, head, { strict: true }).errors).toEqual([`${name}: ${other.file}: dropped from the floor list`]);
+    expect(run(base, head, { strict: true, body: line(`${name} ${other.file} -- replaced`) })).toEqual({
+      errors: [],
+      notices: [],
+    });
+  });
+});
+
 // AC-4: the registry, the package script, ci.yml and the CLI on a temporary git repo.
 describe('floor-gate/AC-4: gate registry, package script and ci.yml', () => {
   test('floor-gate/AC-4: check:floor is a fast gate and gate:fast runs it', () => {
@@ -443,6 +566,16 @@ describe('floor-gate/AC-4: the CLI, node scripts/kit/floor-gate.mjs', () => {
     const r = cli(root, {});
     expect(r.status).toBe(1);
     expect(r.out).toContain('check:floor: authentication: db/tests/b.sql: file missing');
+  });
+});
+
+describe('floor-gate/AC-8: the CLI on an eight-outcome base', () => {
+  test('floor-gate/AC-8: a pull_request run that adds the two outcomes exits 0 without findings', () => {
+    const authentication = FLOOR_FILES.map((file) => ({ file }));
+    const base = `${JSON.stringify(listOf(EIGHT, { authentication }), null, 2)}\n`;
+    const r = cli(repo({ base, head: BOTH }), { GITHUB_EVENT_NAME: 'pull_request' });
+    expect(r.out).not.toContain('check:floor: ');
+    expect(r.status).toBe(0);
   });
 });
 

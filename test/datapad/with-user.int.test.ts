@@ -42,7 +42,7 @@ describe.each(targets)('withUser $name', ({ url: connectionString }) => {
     return rows[0];
   }
 
-  test(`${String(PARALLEL)} concurrent requests each see only their own actor`, async () => {
+  test('concurrent requests each see only their own actor', async () => {
     const seen = await Promise.all(
       Array.from({ length: PARALLEL }, (_, i) =>
         withUser(
