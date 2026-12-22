@@ -72,10 +72,10 @@ n/a — no external service.
 5. **Waiting or real.** The job reads the structured errors of Vitest, never the log. An error only waits for the
    implementation when *everything received that differs* names the 501 (`501` or `NOT_IMPLEMENTED`): every received line
    of the diff, so one other problem in a list makes the test real. For a thrown error without a diff the message must
-   name `NOT_IMPLEMENTED`. If the test expected a refusal that a guard gives before the handler (400, 401, 403, 413, 415,
+   name `NOT_IMPLEMENTED`. If the test expected a refusal that a guard gives before the handler (400, 401, 403, 413,
    429 or their codes `VALIDATION`, `UNAUTHENTICATED`, `FORBIDDEN`, `MFA_REQUIRED`, ...), in the expected side or in the
    sentence that names the 501, it is not waiting but a *missed refusal*: the guard may have let the request through.
-   A test waits only when all its errors wait. Everything else is real: failing hooks with another cause, files that do
+   A test waits only when all its errors wait. Everything else is real: every failing hook (the tests behind it did not run), files that do
    not load, unhandled errors, a skipped test in `unit` or `web`, and every pgTAP failure.
 6. **Result.** Red on at least one real failure or missed refusal, or when a selected file did not run; green when only
    waiting tests are left. The gates keep those red until the implementation is there.
