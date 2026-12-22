@@ -114,6 +114,9 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
      `✗ check:snapshot: generated files differ` (that line is the cause; its other messages point to earlier lines and are not
      recognised). `early-tests` is red by a line `✗ early-tests: `; its closing list is one cause and comes before those of the
      other tools: every such line with the indented lines after it, and of the waiting tests only the line `… early-tests: `.
+     Only the lines after the last `Test Files` line count. It is complete when vitest is red too (otherwise the list points to
+     an error above it, such as a failed teardown) and the lines under each heading equal its number. The `db` part always
+     keeps the excerpt, through `✗ red: early-runner`.
      No red tool: not complete. A line `not ok <n>`, or `✗ red: <services>` with a service other than
      `runner`, is not complete: pgTAP and the integration tests run in one job and both can be red.
      The same holds for any other `✗ check:snapshot:` line and for the `Unhandled` and `✗ skipped in CI:` lines of vitest below, also
@@ -136,7 +139,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
        `<n> failed` plus that of `<n> flaky`, and no line says `not a part of any test` or `<n> interrupted`.
      - vitest and Playwright also show at most 6 difference lines: the lines `- …` and `+ …` after `+ Received` up to the first
        frame or `Call log:`, and the lines `Expected…:` and `Received…:`. `expected [ Array(1) ]` alone names no cause.
-   - **Limits.** A line of a cause is at most 300 characters, then `…`. At most 10 causes per tool, then `… (<n> more)`.
+   - **Limits.** A line of a cause is at most 300 characters, then `…`. At most 10 causes per tool, then `… (<n> more)`; the list of
+     `early-tests` is one cause and stays whole, so a very long one leaves no room for the causes after it.
      `jobLines` returns at most 120 lines, then `… (<n> lines left out)`; the result `excerpt(log)` keeps its own limit.
 
 ### The role gate
@@ -222,12 +226,15 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 - **ci-log/AC-12** — Given real job logs of a red integration test, a red e2e test, a red `check:snapshot`, a red typecheck in
   `check:new-resource` and an aggregator, when `jobLines` runs, then exactly the causes of point 10 (message, difference
   lines and frame per failing test), the one line of `check:snapshot`, and `a part of <x> is <state>`; no log line of a test
-  service. Given a red `early-tests` with 12 real failures, then its closing list with all 12 and then the vitest causes.
+  service. Given a red `early-tests` with 12 real failures, then its closing list with all 12 and then the vitest causes;
+  the same for real output of `early-tests`.
   Test: `test/scripts/ci-cause.test.ts`
 - **ci-log/AC-13** — Given a log with causes that are not complete, when `jobLines` runs, then exactly `excerpt(log)`:
   fewer `FAIL` names than the headings report, a `FAIL` without a message, an unhandled error, `✗ skipped in CI:`, fewer
   eslint findings than reported, `There are suppressions left`, a Playwright error that is `not a part of any test`, a
-  `not ok` line, `✗ red: test-pgtap runner`, `✗ check:snapshot: the build in order of arrival fails`, and another `##[error]` text such as a timeout. In
+  `not ok` line, `✗ red: test-pgtap runner`, `✗ red: early-runner`, `✗ check:snapshot: the build in order of arrival fails`,
+  a closing list of `early-tests` without a red vitest, next to an incomplete vitest or with fewer lines than it reports, and another
+  `##[error]` text such as a timeout. In
   `gate:fast` the script then gives its last 15 non-empty lines with the count line, and `…` and the excerpt follow, so every
   `FAIL` marker of today stays; the same holds when only a script without its own recogniser is red, such as `ratchet`. `✖ 1 problem` with one finding is complete. Given a complete segment and one that is not, then the
   causes, `…` and the excerpt of the other segment. Test: `test/scripts/ci-cause.test.ts`
