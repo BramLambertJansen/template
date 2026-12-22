@@ -11,7 +11,7 @@ and `docs/framework.md` are owner paths; check each with `node scripts/kit/feite
 C touches `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because it changes
 a tool that guards the work (D13)
 
-**Status:** A done; B built, its effort and model trial is open; C starts with the spike
+**Status:** A done; B built, its effort trial is done, the smaller model is open; C starts with the spike
 
 **Source:** B3, §6 (small consultant context), §7 (`werkpakket`, context packets),
 R-WORK-14, ADR 0057. Pattern: Superpowers `subagent-driven-development` (task brief, report file, ledger; MIT; external

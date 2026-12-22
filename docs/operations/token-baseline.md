@@ -533,8 +533,9 @@ tests of the merged PRs. Weighted counts input tokens: cache write 1.25, cache r
 | full, low | 18 of 18 | none | 1.73M | 613K | 14 |
 | full, low, repeat | 18 of 18 | one doc line that belongs to the change, reported | 1.42M | 421K | 12 |
 
-The lite hand-over left out on purpose that two existing tests would break. All three developers found them, left them
-alone and asked. A blind review of the three full builds found nothing blocking and put medium last, by a small margin.
+The lite hand-over said that breaking tests had not been searched for everywhere, not that two existing tests would
+break. All three developers found them, left them alone and asked: medium before building, low after. All three full
+runs also left a red test from the spec commits alone and reported it. A blind review of the three full builds found nothing blocking and put medium last, by a small margin.
 
 **Low passes the trial.** Limits: one medium run per task, so part of the token difference can be chance; the project
 hooks were off; integration and e2e tests did not run; risk work was not tried. The developer is a small part of a
