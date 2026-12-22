@@ -47,7 +47,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   a code owner and the option `--bypass-beheerder` no longer exists; the tests with this AC id test that. The rest
   still holds. Was: Step 2, ruleset script: requires a review by a code owner with zero required approvals, dismisses an
   approval on a new push, does not require an up-to-date branch, and requires exactly `requiredChecks` (also `check-core`,
-  `leerpunt-bewijs`, `codeql (javascript-typescript)` and, until step 3, `document-status`). Without the option `--bypass-beheerder`
+  `leerpunt-bewijs` until spec leerpunt-bewijs-weg, `codeql (javascript-typescript)` and, until step 3, `document-status`). Without the option `--bypass-beheerder`
   `bypass_actors` is empty; the owner uses that option only after AC-6. The test is red on a missing or extra check, on
   a bypass without the option, when the App is in it and on a `bypass_mode` other than `pull_request`.
   Evidence after activation: the owner reads the ruleset with `gh api` and puts the output in the PR.
@@ -146,7 +146,7 @@ classic branch protection) are withdrawn by ADR 0093; the old rows are in git.
   `rails/hooks/lib/document-state.mjs` keeps what `check-docs` and the role gate (until point 9) use (`pnpm docs:status` is
   withdrawn by ADR 0095).
 - Stay: `scripts/kit/document-status.mjs` (withdrawn), through ADR 0095; `status-git.mjs`, `github-evidence.mjs`, `rails/hooks/lib/built-evidence.mjs`,
-  `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`.
+  `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs` (withdrawn).
 - Tests that disappear, only disappearing code: `test/rails/` `agent-merge`, `agent-merge-bytegrens`, `agent-merge-omvang`,
   `diff-guard`, `diff-guard-bytegrens`, `diff-guard-risico`, `lane`, `lane-security`, `lane-status`, `lane-status-a4`,
   `functional-ui-status`, `document-status-lokaal-config`, `archief-guard`, `specarchief-guard`, `spec-en-bouw`,

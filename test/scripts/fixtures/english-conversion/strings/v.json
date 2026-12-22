@@ -9,7 +9,6 @@
     ".github/workflows/ci.yml",
     ".github/workflows/dependency-achterstand.yml",
     ".github/workflows/guard.yml",
-    ".github/workflows/leerpunt-bewijs.yml",
     ".github/workflows/leerpunt.yml",
     "compose.yaml",
     "eslint-suppressions.json",
@@ -304,48 +303,6 @@
     {
       "file": ".github/workflows/dependency-achterstand.yml",
       "text": "dependency-achterstand",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "leerpunt-bewijs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "::notice title=leerpunt-bewijs::the script is not on the base yet: nothing to check",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "voorbereiden",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "$RUNNER_TEMP/leerpunt.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "basis",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "$RUNNER_TEMP/basis",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": ".github/workflows/leerpunt-bewijs.yml",
-      "text": "draai",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1059,5 +1016,11 @@
       "owner": "phase-8"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "removed": [
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    }
+  ]
 }

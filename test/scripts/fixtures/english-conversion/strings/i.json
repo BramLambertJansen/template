@@ -20,7 +20,6 @@
     "scripts/kit/guard-imports.mjs",
     "scripts/kit/invariance-strings.mjs",
     "scripts/kit/kooi.mjs",
-    "scripts/kit/leerpunt-bewijs.mjs",
     "scripts/kit/leerpunt-check.mjs",
     "scripts/kit/leerpunt.mjs",
     "scripts/kit/leesbudget.mjs",
@@ -126,7 +125,6 @@
       }
     ],
     "scripts/kit/kooi.mjs": [],
-    "scripts/kit/leerpunt-bewijs.mjs": [],
     "scripts/kit/leerpunt-check.mjs": [],
     "scripts/kit/leerpunt.mjs": [
       {
@@ -678,59 +676,6 @@
       "owner": "phase-8"
     },
     {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "./leerpunt.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "::error title=leerpunt-bewijs::",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": ".leerpunt-tsconfig.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": ".leerpunt-vitest.json",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "pad",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "soort",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "voorbereiden",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "basis",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "draai",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "usage: leerpunt-bewijs.mjs voorbereiden|plan|basis|draai …",
-      "class": "parsed-dutch"
-    },
-    {
       "file": "scripts/kit/leerpunt-check.mjs",
       "text": "./leerpunt.mjs",
       "class": "other-track",
@@ -896,178 +841,6 @@
       "text": "Leerpunt",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "geen test:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "meting:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "geen baseline:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": " the evidence is \"baseline: …\" or \"geen baseline: <reden>\"",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": \"geen test\" without a reason",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ", not \"geen test:\"",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": \"geen test\" is allowed at step ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": " is not a unit or type test (integration or e2e: \"geen test: <reden>\")",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "zonder",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "met",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "\" belongs only to step Skill, Padregel or AGENTS.md",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": \"geen baseline\" without a reason",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "\" does not have the form zonder <a>/3, met 3/3 (<model>)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": met ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "/3: all three runs with the change must answer ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": zonder 3/3: the scenario does not reproduce; do not change the text, the owner decides on the lesson",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "Beginstand",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "Criterium",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "nee",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "\" in the section ## Leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": scenario does not have exactly one run line for zonder 1-3 and met 1-3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": run lines give zonder ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "/3, met ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "/3; the evidence line says zonder ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": \"meting:\" belongs only to step ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": " the evidence is \"meting: <voor> → <na> (<bron>)\"",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": meting \"",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "\" does not have the form <voor> → <na> (<bron>), with numbers before and after",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": …\" in the section ## Leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": ": is in ## Leerpunt, but the PR does not close it; add \"Closes #",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "groen",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "); if the evidence test imports something that is not on the base yet, put a new helper in the test file itself (spec leerlus-bewijs, lesson #892)",
-      "class": "parsed-dutch"
     },
     {
       "file": "scripts/kit/leerpunt.mjs",
@@ -1409,6 +1182,10 @@
     {
       "file": "scripts/kit/meting-schaduw.mjs",
       "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
     }
   ],
   "droppedAcIds": [

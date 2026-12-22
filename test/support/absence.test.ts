@@ -61,7 +61,7 @@ describe('expectAbsent', () => {
   });
 });
 
-// Lesson #875: `leerpunt-bewijs` counts a failed test as red only if the error is an AssertionError. The
+// Lesson #875: a failed test proves something only if the error is an AssertionError. The
 // absence error is a substantive error; a setup error (broken pattern or examples) stays a plain Error.
 function foutnaam(run: () => void): string {
   try {

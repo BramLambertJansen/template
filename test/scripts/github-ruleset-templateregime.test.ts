@@ -136,9 +136,8 @@ describe('templateregime/AC-2 the review rules of the ruleset', () => {
 
     expect(status).toBe(0);
     // CHANGED (templateregime AC-7, ADR 0089 point 5): `document-status` is no longer a mandatory check.
-    expect(requiredChecks()).toEqual(
-      expect.arrayContaining(['check-core', 'leerpunt-bewijs', 'codeql (javascript-typescript)']),
-    );
+    // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): without `leerpunt-bewijs`.
+    expect(requiredChecks()).toEqual(expect.arrayContaining(['check-core', 'codeql (javascript-typescript)']));
     expect(requiredChecks()).not.toContain('document-status');
     expect(checks(payload).toSorted((a, b) => a.context.localeCompare(b.context))).toStrictEqual(
       requiredChecks()

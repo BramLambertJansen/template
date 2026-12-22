@@ -80,9 +80,6 @@
     { "kind": "subcommand", "old": "repo-instellingen", "new": "repo-settings", "state": "both" },
     { "kind": "subcommand", "old": "volg", "new": "follow", "state": "both" },
     { "kind": "subcommand", "old": "terug", "new": "back", "state": "both" },
-    { "kind": "subcommand", "old": "voorbereiden", "new": "prepare", "state": "both" },
-    { "kind": "subcommand", "old": "basis", "new": "base", "state": "both" },
-    { "kind": "subcommand", "old": "draai", "new": "run", "state": "both" },
     { "kind": "cli-value", "old": "werkmap", "new": "worktree", "state": "both" },
     { "kind": "cli-value", "old": "gen-volgorde", "new": "gen-order", "state": "both" }
   ]

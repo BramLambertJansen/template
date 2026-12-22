@@ -179,7 +179,7 @@ revised ACs, `docs/operations/agent-doorloop.md` (without `origin/main` the ratc
 ## Out of scope
 
 `format:check` and `format` in `package.json` (owner path, decision PR): prettier already fails there with the path in the message.
-`leespad.mjs`, `reviewpakket.mjs`, `leerpunt-bewijs.mjs` and `check-core.mjs`: measurement or their own base argument, not a
+`leespad.mjs`, `reviewpakket.mjs` and `check-core.mjs`: measurement or their own base argument, not a
 gate of this kind. `check-docs-drift.mjs`: only a warning (exit 0) with its own merge-base. An invalid
 `eslint-suppressions.json` on the base (onderdrukkingen-ratchet/AC-3) keeps its behaviour.
 

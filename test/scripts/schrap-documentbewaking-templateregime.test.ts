@@ -96,7 +96,8 @@ describe('templateregime/AC-7 guard.yml', () => {
 });
 
 describe('templateregime/AC-7 requiredChecks', () => {
-  const TIEN = [
+  // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): without `leerpunt-bewijs`.
+  const NEGEN = [
     'gate:fast',
     'gate:slow',
     'secrets',
@@ -106,7 +107,6 @@ describe('templateregime/AC-7 requiredChecks', () => {
     'codeql (javascript-typescript)',
     'codeql (actions)',
     'osv-scanner',
-    'leerpunt-bewijs',
   ];
 
   function requiredChecks(): string[] {
@@ -120,8 +120,8 @@ describe('templateregime/AC-7 requiredChecks', () => {
     expect(requiredChecks()).not.toContain('document-status');
   });
 
-  test('templateregime/AC-7: requiredChecks holds the ten other checks, no more and no fewer', () => {
-    expect([...requiredChecks()].sort()).toEqual([...TIEN].sort());
+  test('templateregime/AC-7: requiredChecks holds the nine other checks, no more and no fewer', () => {
+    expect([...requiredChecks()].sort()).toEqual([...NEGEN].sort());
   });
 });
 
@@ -208,7 +208,7 @@ describe('templateregime/AC-7 pnpm pr:merge without content check', () => {
   const HEAD = 'a'.repeat(40);
   const MAIN = 'b'.repeat(40);
   const ACTIONS = 15368;
-  const VEREIST = ['gate:fast', 'leerpunt-bewijs'];
+  const VEREIST = ['gate:fast', 'secrets'];
   const b64 = (waarde: unknown): string => Buffer.from(JSON.stringify(waarde)).toString('base64');
   type Wereld = Record<string, unknown>;
 
@@ -296,7 +296,7 @@ describe('templateregime/AC-7 pnpm pr:merge without content check', () => {
 
   test('templateregime/AC-7: pr:merge still refuses a required check that is not green', () => {
     const rood = zet(`commits/${HEAD}/check-runs`, {
-      check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('leerpunt-bewijs', HEAD)],
+      check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('secrets', HEAD)],
     });
     expect(redenen(rood)).toMatch(/required checks not green/);
   });

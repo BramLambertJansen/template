@@ -5,6 +5,7 @@ Status: accepted
 Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs` blijft de vorm toetsen; "de PR is niet agent-mergebaar" wordt een afspraak (de eigenaar merget), geen check meer
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 3: the job `leerpunt-bewijs` is removed, the form and the place of the issue are a convention
 
 Changes [0078](0078-leerlus-met-bewijs.md) points 1, 2, 3 and 8 and [0059](0059-leerlus-van-app-naar-template.md) points 1, 2 and 4.
 Threshold: A4 (two accepted ADRs change). Worked out in: [spec leerlus-herzien](../specs/leerlus-herzien.md). Trigger:
@@ -39,9 +40,9 @@ only if it demonstrably helps).
    place the field may be empty. The field, like `Bron` and `Generieke reproductie`, asks for no app code, app data or secrets.
 3. **Closing evidence is a measurement, and the owner merges.** A PR that closes such a lesson puts in `## Leerpunt` the line
    `trede Schrappen of vereenvoudigen; bewijs meting: <voor> → <na> (<bron>)`, with two numbers and a source. The existing
-   tests and mandatory checks stay green; removing or weakening a test stays owner approval (R-TEST-02). The job
-   `leerpunt-bewijs` tests the form and that the issue itself has the place "Schrappen of vereenvoudigen", so that an ordinary fix
-   does not escape the demand "red on the base" through this place. The owner merges (convention, like `geen test:` in 0078 point 2)
+   tests and mandatory checks stay green; removing or weakening a test stays owner approval (R-TEST-02). The issue
+   itself has the place "Schrappen of vereenvoudigen", so that an ordinary fix does not escape the demand "red on the old code"
+   through this place; no check tests that or the form. The owner merges (convention, like `geen test:` in 0078 point 2)
    and checks measurement and takeover.
 4. **Signal in the session.** The closing step of `opleveren` also asks: was there a step, check, hook or instruction that in this
    session noticeably cost time, rounds or tokens without catching anything, or code you read that with the same behaviour can be much shorter

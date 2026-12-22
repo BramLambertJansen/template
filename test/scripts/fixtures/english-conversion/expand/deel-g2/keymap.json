@@ -93,15 +93,6 @@
         ["terug", "back"]
       ]
     },
-    "lessonEvidenceSubcommands": {
-      "kind": "subcommand",
-      "reader": "scripts/kit/leerpunt-bewijs.mjs",
-      "pairs": [
-        ["voorbereiden", "prepare"],
-        ["basis", "base"],
-        ["draai", "run"]
-      ]
-    },
     "pnpmInstallFlags": {
       "kind": "cli-flag",
       "reader": "scripts/kit/pnpm-installeer.mjs",

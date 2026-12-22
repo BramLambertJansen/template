@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// The two workflows of the learning loop with evidence (ADR 0078, spec leerlus-bewijs AC-3 and AC-7): minimal
-// permissions, no token near the PR code, nothing that closes, reopens or edits issues, and no event text in a shell
+// The issue check of the learning loop (ADR 0078, spec leerlus-bewijs AC-7): minimal permissions, no token in the
+// checkout, nothing that closes, reopens or edits issues, and no event text in a shell
 // line.
 const CHECK = readFileSync('.github/workflows/leerpunt.yml', 'utf8');
-const BEWIJS = readFileSync('.github/workflows/leerpunt-bewijs.yml', 'utf8');
+// CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the cases for the evidence job are gone with its
+// workflow; the cases for leerpunt.yml that named AC-3 now name AC-7.
 
 /** The block under a key at a given indentation, up to the next line with that or less indentation. */
 function blok(tekst: string, sleutel: string, inspring: number): string {
@@ -28,22 +29,14 @@ const rechten = (tekst: string) =>
 function stappen(tekst: string): string[] {
   return tekst.split(/\n(?= {6}- )/).slice(1);
 }
-const stap = (tekst: string, naam: string) => stappen(tekst).find((s) => s.includes(`name: ${naam}\n`)) ?? '';
 
 describe('leerlus-bewijs/AC-7 permissions', () => {
   test('leerlus-bewijs/AC-7: issue-check: issues write, plus pull-requests read for closedByPullRequestsReferences', () => {
     expect(rechten(CHECK)).toEqual(['issues: write', 'pull-requests: read']);
   });
 
-  test('leerlus-bewijs/AC-7: evidence job: read only', () => {
-    expect(rechten(BEWIJS)).toEqual(['contents: read', 'pull-requests: read', 'issues: read']);
-  });
-
-  test.each([
-    ['leerpunt.yml', CHECK],
-    ['leerpunt-bewijs.yml', BEWIJS],
-  ])('leerlus-bewijs/AC-7: %s: no permissions per job', (_naam, tekst) => {
-    expectAbsent(tekst, /^ +permissions:/m, {
+  test('leerlus-bewijs/AC-7: leerpunt.yml: no permissions per job', () => {
+    expectAbsent(CHECK, /^ +permissions:/m, {
       recognizes: ['    permissions:', '  permissions:'],
       allows: ['permissions:'],
     });
@@ -52,11 +45,6 @@ describe('leerlus-bewijs/AC-7 permissions', () => {
   test('leerlus-bewijs/AC-7: triggers', () => {
     expect(CHECK).toMatch(/issues:\n\s+types: \[opened, edited, labeled, reopened, closed\]/);
     expect(CHECK).toMatch(/issue_comment:\n\s+types: \[created\]/);
-    expect(BEWIJS).toMatch(/pull_request:\n\s+types: \[opened, synchronize, reopened, edited\]/);
-    expectAbsent(BEWIJS, /^ *pull_request_target:/m, {
-      recognizes: ['  pull_request_target:', 'pull_request_target:'],
-      allows: ['# not `pull_request_target`'],
-    });
   });
 });
 
@@ -84,65 +72,24 @@ describe('leerlus-bewijs/AC-7 nothing closes, reopens or edits', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-3 and AC-7 no token near the PR code', () => {
-  test('leerlus-bewijs/AC-3: no env at workflow or job level', () => {
-    for (const tekst of [BEWIJS, CHECK])
-      expectAbsent(tekst, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
+describe('leerlus-bewijs/AC-7 no token in the environment or the checkout', () => {
+  test('leerlus-bewijs/AC-7: no env at workflow or job level', () => {
+    expectAbsent(CHECK, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 
-  test('leerlus-bewijs/AC-3: only the step voorbereiden has a token', () => {
-    const metToken = stappen(BEWIJS).filter((s) => /TOKEN|secrets\./.test(s));
-    expect(metToken).toHaveLength(1);
-    expect(metToken[0]).toContain('name: voorbereiden\n');
-    for (const naam of ['plan', 'basis', 'install', 'draai']) expect(stap(BEWIJS, naam)).not.toBe('');
-  });
-
-  test.each([
-    ['leerpunt.yml', CHECK],
-    ['leerpunt-bewijs.yml', BEWIJS],
-  ])('leerlus-bewijs/AC-3: %s: checkout without a token and with persist-credentials false', (_naam, tekst) => {
-    const checkouts = stappen(tekst).filter((s) => s.includes('actions/checkout@'));
+  test('leerlus-bewijs/AC-7: leerpunt.yml: checkout without a token and with persist-credentials false', () => {
+    const checkouts = stappen(CHECK).filter((s) => s.includes('actions/checkout@'));
     expect(checkouts.length).toBeGreaterThan(0);
     for (const s of checkouts) {
       expect(s).toContain('persist-credentials: false');
       expectAbsent(s, /token:/, { recognizes: ['token:', '          token: ${{ secrets.X }}'] });
     }
   });
-
-  test('leerlus-bewijs/AC-3: install from its own lockfile without scripts', () => {
-    const install = stap(BEWIJS, 'install');
-    expect(install.match(/pnpm install --frozen-lockfile --ignore-scripts/g)).toHaveLength(2);
-    expect(install).toContain('cd head');
-    expect(install).toContain('cd "$RUNNER_TEMP/basis"');
-  });
-
-  test('leerlus-bewijs/AC-3: the script comes from the base', () => {
-    expect(BEWIJS).toContain('ref: ${{ github.event.pull_request.base.sha }}\n          path: kit');
-    for (const s of stappen(BEWIJS).filter((x) => x.includes('run: node')))
-      expect(s).toContain('node kit/scripts/kit/');
-  });
-});
-
-describe('leerlus-bewijs/AC-3 cage before the evidence runs', () => {
-  // The test setup refuses in CI without a cage (ADR 0088); without this step every evidence run fails (PR #742).
-  test('leerlus-bewijs/AC-3: step kooi installs bubblewrap, checks with the trial of the base and comes before draai', () => {
-    const kooi = stap(BEWIJS, 'kooi');
-    expect(kooi).toContain("if: steps.basis.outputs.runs == 'true'");
-    expect(kooi).toContain('sudo apt-get install -y -q bubblewrap');
-    expect(kooi).toContain('sudo apparmor_parser -r /etc/apparmor.d/bwrap');
-    expect(kooi).toContain('node kit/scripts/kit/kooi.mjs --proef');
-    const namen = stappen(BEWIJS).map((s) => /name: (\S+)\n/.exec(s)?.[1] ?? '');
-    expect(namen.indexOf('kooi')).toBeGreaterThan(namen.indexOf('install'));
-    expect(namen.indexOf('kooi')).toBeLessThan(namen.indexOf('draai'));
-  });
 });
 
 describe('leerlus-bewijs/AC-7 no event text in a shell line', () => {
-  test.each([
-    ['leerpunt.yml', CHECK],
-    ['leerpunt-bewijs.yml', BEWIJS],
-  ])('leerlus-bewijs/AC-7: %s', (_naam, tekst) => {
-    const shell = stappen(tekst)
+  test('leerlus-bewijs/AC-7: leerpunt.yml', () => {
+    const shell = stappen(CHECK)
       .map((s) => s.split(/\n {8}run: /)[1] ?? '')
       .filter((r) => r !== '');
     expect(shell.length).toBeGreaterThan(0);
@@ -151,15 +98,5 @@ describe('leerlus-bewijs/AC-7 no event text in a shell line', () => {
         recognizes: ['${{ github.event.issue.body }}', 'echo "${{ x }}"'],
         allows: ['"$RUNNER_TEMP"'],
       });
-  });
-});
-
-describe('leerlus-bewijs/AC-1 the build PR without a script on the base', () => {
-  test('leerlus-bewijs/AC-1: without a script on the base the job succeeds with a notice; otherwise every step runs', () => {
-    const kit = stap(BEWIJS, 'kit');
-    expect(kit).toContain('if [ -f kit/scripts/kit/leerpunt-bewijs.mjs ]');
-    for (const naam of ['voorbereiden', 'plan', 'basis'])
-      expect(stap(BEWIJS, naam)).toContain("if: steps.kit.outputs.aanwezig == 'true'");
-    for (const naam of ['install', 'draai']) expect(stap(BEWIJS, naam)).toContain("steps.basis.outputs.runs == 'true'");
   });
 });

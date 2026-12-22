@@ -1,8 +1,7 @@
 // Red tests for open point D (#1316), part 3: ONE shared `veld(waarde, sleutel)` in scripts/kit/veld.mjs.
 // Own enumerable entry by key; a non-object or null gives undefined; an inherited key gives undefined (Object.entries).
-// The scripts import it; leerpunt.mjs may re-export it (leerpunt-bewijs.mjs imports `veld` from './leerpunt.mjs'),
-// so the re-export must keep working. check-toolchain.mjs and dependency-achterstand.mjs import it directly, so they
-// do not depend on the lesson loop (repo split, step 1).
+// The scripts import it; leerpunt.mjs may re-export it, and that re-export must keep working. check-toolchain.mjs and
+// dependency-achterstand.mjs import it directly, so they do not depend on the lesson loop (repo split, step 1).
 // The hooks loader unpacks only rails/hooks/, so nothing under rails/hooks may import scripts/kit/veld.mjs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';

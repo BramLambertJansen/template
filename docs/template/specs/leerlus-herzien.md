@@ -25,7 +25,6 @@ spec; the build follows in its own PR once this one is on main.
 | main session | files a removal lesson with a justification; writes the line `evidence metrics:` in a removal PR | merge a removal PR itself |
 | reviewer | may report a part that noticeably costs time, rounds or tokens without catching anything as a finding with `Leerpunt: ja (<soort>)` and place "Remove or simplify"; checks in a removal PR whether the takeover holds | file or close anything (unchanged) |
 | workflow `leerpunt-check` | checks the three parts of `Rationale` for this place | close, reopen, edit the body (unchanged) |
-| CI job `leerpunt-bewijs` | checks the shape of `bewijs meting:`; then runs no test | write anything (unchanged) |
 | routine "Leerpunten voorsorteren" | own bucket, cluster question, the three slowest CI jobs of the week | file, label or comment on anything (unchanged) |
 | owner | merges every removal PR after checking measurement and takeover; counts the returners after ten closed removal lessons | — |
 
@@ -51,8 +50,8 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 ## Reuse and UX
 
-- Existing parts: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs`, `pr-merge.mjs`. No new workflow,
-  permission or dependency.
+- Existing parts: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs` (removed since, spec leerpunt-bewijs-weg),
+  `pr-merge.mjs`. No new workflow, permission or dependency.
 - New option in `Proposed place`, verbatim and first: `Remove or simplify`. In code its own constant
   (`PLEK_SCHRAPPEN`), not in `LADDER`; the options of the template are `[PLEK_SCHRAPPEN, ...LADDER]`.
 - New field after `Proposed place`, not mandatory in the form (GitHub has no conditionally mandatory field),
@@ -83,14 +82,14 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
   that. The order check of `toetsBody` also applies to this field when it is present. For another place the field may be missing, be empty or contain `_No response_`. Table test: all three present (no
   error), each part removed separately, field empty, another place with an empty field (no error).
   Test: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-3** — `leesLeerpuntSectie` reads `bewijs meting: <tekst>` as a measurement. For
+- **leerlus-herzien/AC-3** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: `leesLeerpuntSectie` reads `bewijs meting: <tekst>` as a measurement. For
   `step Remove or simplify`, `regelFout` gives null only if the evidence is a measurement of the shape `<before> → <after> (<source>)` (also
   `->`), where `<before>` and `<after>` each start with a digit and `<source>` is not empty; `onbekend`, a test path or
   `geen test:` for this step is red, and so is a measurement for another step. Besides the labels, the preparatory workflow step of
   the job also fetches the body of each closed lesson; if `Proposed place` of the issue does not say
   `Remove or simplify`, a line with this step is red (`#<nr>: het issue heeft een andere plek`). The job runs
   no test for a measurement. Table test per case. Test: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-4** — A line with `bewijs meting:` gives agent merge `nee` with reason `leerpunt zonder test`, in the
+- **leerlus-herzien/AC-4** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: A line with `bewijs meting:` gives agent merge `nee` with reason `leerpunt zonder test`, in the
   diff guard and in `pr-merge.mjs` when merging (the same parser, as in leerlus-bewijs AC-4); `bewijsPlan` then also sets
   `zonderTest`. Withdrawn for the diff guard and the merge script by ADR 0089 point 5 (ADR 0078 Revised #696): the owner
   merges by agreement. The field `zonderTest` was removed afterwards (lesson #737): nothing outside the tests read it anymore.
@@ -121,7 +120,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 - Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/leerpunt.mjs`, `.claude/skills/opleveren/SKILL.md`,
   `.claude/agents/reviewer.md`, `.github/pull_request_template.md`, `docs/operations/leerpunten-voorsorteren.md`.
-- `scripts/kit/leerpunt-bewijs.mjs` (the preparation fetches the issue body, AC-3).
+- `scripts/kit/leerpunt-bewijs.mjs` (withdrawn) (the preparation fetches the issue body, AC-3).
 - Existing tests that read fields, ladder or line shape verbatim change: `VELDEN`, `LADDER` and the tests on "seven
   fields" in `test/rails/leerpunt-sjabloon.test.ts`, the closing step (sentence test, becomes a structure test per R-TEST-02) and the CLI block in `test/rails/opleveren-skill.test.ts`. The
   merge of this decision PR is the owner approval for that (R-TEST-02), with the reason in the build PR.
@@ -139,7 +138,7 @@ as its own PR.
 Phase 1. The tester writes before the build, red on assertions:
 
 - `test/scripts/leerpunt-check.test.ts` — AC-2 as a table; AC-5 as a regression test (already green on the base).
-- `test/scripts/leerpunt-bewijs.test.ts` — AC-3 and AC-4 with PR descriptions as a table.
+- `test/scripts/leerpunt-bewijs.test.ts` (withdrawn) — AC-3 and AC-4 with PR descriptions as a table.
 - `test/rails/leerpunt-sjabloon.test.ts` — AC-1.
 - `test/rails/opleveren-skill.test.ts` — AC-6 on structure (R-TEST-02): the place `Remove or simplify`, the
   headings `### Proposed place` and directly after it `### Rationale` in the CLI block, the line shape `evidence metrics:`; verbatim only what a machine reads (headings, labels, line shape). An

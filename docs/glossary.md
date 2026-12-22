@@ -47,7 +47,7 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | moet / mag / nooit / alleen | must / may / never / only (never "should" for "moet") |
 | skill `opleveren` | `/ship` |
 | skills `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuw-component`, `nieuwe-koppeling`, `ontwerp-overnemen` | `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design` |
-| label `leerpunt`, check `leerpunt-bewijs` | label `lesson`, check `lesson-evidence` |
+| label `leerpunt` | label `lesson` |
 | R-id prefixes WERK, PRINC, LAAG, ROL, UIT, OPSL, FASE | WORK, PRIN, LAYER, ROLE, EXC, STOR, PHASE (numbers stay) |
 | regelboek | rulebook |
 | gouden pad | golden path |
@@ -156,7 +156,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `nieuwe-app.mjs` subcommands `koppel`, `poorten`, `db-bewijs`, `repo-instellingen` | `connect`, `ports`, `db-proof`, `repo-settings` |
 | `nieuwe-app.mjs` flags `--zichtbaarheid`, `--beschrijving`, `--controleer` | `--visibility`, `--description`, `--check` |
 | `ontwerp-meten.mjs` flags `--naam`, `--uit` | `--name`, `--out` |
-| `leerpunt-bewijs.mjs` steps `voorbereiden`, `basis`, `draai` | `prepare`, `base`, `run` |
 | `pnpm-installeer.mjs` flag `--modus`, value `werkmap` | `--mode`, value `worktree` |
 | runner suite `gen-volgorde` | `gen-order` |
 | `db-generate.sh` flag `--van-pr` | `--from-pr` |

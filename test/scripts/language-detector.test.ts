@@ -243,7 +243,19 @@ describe('english-conversion-tools/AC-19: parsed keywords come from .kit/parser-
     const committed = path.join(ROOT, KEYWORDS_FILE);
     expect(existsSync(committed), `${KEYWORDS_FILE} is not committed yet`).toBe(true);
     const actual = unsafeCast<KeywordFile>(readJson(committed), 'committed file');
-    const dropped = ['Was:', 'Prompt:', 'zonder <a>/3, met <b>/3', '## Bevindingen'];
+    // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the parser of the evidence section is removed with the
+    // lesson-evidence job, so the literals only it held are dropped. AC text holds.
+    const evidenceSection = [
+      '## Leerpunt',
+      'geen test:',
+      'meting:',
+      'baseline:',
+      'geen baseline:',
+      '### Scenario',
+      'Beginstand:',
+      'Criterium:',
+    ];
+    const dropped = ['Was:', 'Prompt:', 'zonder <a>/3, met <b>/3', '## Bevindingen', ...evidenceSection];
     const actualLiterals = new Set(actual.entries.map((item) => item.literal));
     const handLiterals = [...new Set(handList.entries.map((item) => item.literal))];
     expect(actual.version).toBe(1);

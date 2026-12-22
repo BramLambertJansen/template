@@ -116,7 +116,6 @@ export const vereisteChecks = [
   { check: 'codeql (javascript-typescript)', lokaal: null, alleenCi: HELE_CHECK },
   { check: 'codeql (actions)', lokaal: null, alleenCi: HELE_CHECK },
   { check: 'osv-scanner', lokaal: null, alleenCi: HELE_CHECK },
-  { check: 'leerpunt-bewijs', lokaal: null, alleenCi: HELE_CHECK },
 ];
 
 export const BEWIJS = 'pnpm pr:verify <nr> on the head SHA (R-CI-08)';

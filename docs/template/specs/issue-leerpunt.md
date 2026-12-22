@@ -138,7 +138,7 @@ github-route).
 
 ## Out of scope
 
-- CI jobs (`leerpunt-check`, `leerpunt-bewijs`) that use GraphQL with the workflow token; setting other labels.
+- The CI job `leerpunt-check`, which uses GraphQL with the workflow token; setting other labels.
 
 ## Test plan
 

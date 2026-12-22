@@ -110,7 +110,7 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
       'codeql (javascript-typescript)',
       'codeql (actions)',
       'osv-scanner',
-      'leerpunt-bewijs',
+      // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): without `leerpunt-bewijs`.
     ]) {
       expect(rij(check)?.lokaal, check).toBeNull();
       expect(rij(check)?.alleenCi, check).not.toBeNull();

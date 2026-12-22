@@ -6,6 +6,7 @@
 //   acIds  per file, the namespaced AC ids (`<namespace>/AC-<n>`) the file names at the base; a file without one is
 //          left out,
 //   kept   the Dutch comment units that stay, one entry per unit: `{ file, text, class }` with a class of D9.
+//   removed  files deleted after the base, each with its reason (spec leerpunt-bewijs-weg); not in `files`.
 // The checks: no listed file has a Dutch comment unit outside the kept list; every kept entry is still a comment unit of
 // its file with a class of the closed set; every AC id of the fixture is still named in its file; and the file list and
 // AC ids equal what the base yields, read from git so the check holds after the translation.
@@ -17,6 +18,7 @@ import { describe, expect, test } from 'vitest';
 import { extractUnits } from '../../scripts/kit/check-language.mjs';
 import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { readPart, removedProblems } from './helpers/english-comments-part.ts';
 
 const AC = 'english-conversion-comments/AC-27';
 const PART = 'v';
@@ -160,6 +162,11 @@ describe(`${AC}: part ${PART} against its fixture`, () => {
     expect(Object.keys(acIds).filter((file) => !files.includes(file))).toEqual([]);
   });
 
+  // ADDED (spec leerpunt-bewijs-weg): a file deleted after the base leaves the list only through `removed`.
+  test.skipIf(!BASE_AVAILABLE)(`${AC}: every removed file has a reason, is not listed and is gone at the head`, () => {
+    expect(removedProblems(ROOT, readPart(PART))).toEqual([]);
+  });
+
   test.each(FIXTURE_DATA.files)(`${AC}: %s has no Dutch comment unit outside the kept list`, (file) => {
     expect(existsSync(path.join(ROOT, file)), `${file}: listed file is gone; remove it from the fixture (D5)`).toBe(
       true,
@@ -189,6 +196,8 @@ describe(`${AC}: part ${PART} against its fixture`, () => {
 
   test.skipIf(!BASE_AVAILABLE)(`${AC}: files and acIds equal what the area yields at the base`, () => {
     const atBase = areaAtBase(FIXTURE_DATA.base);
+    // CHANGED (spec leerpunt-bewijs-weg): a removed file still had a Dutch comment at the base (checked above), not here.
+    for (const entry of readPart(PART).removed) atBase.delete(entry.file);
     expect(FIXTURE_DATA.files, 'files = area files at the base with a Dutch comment unit').toEqual(
       [...atBase.keys()].sort(byteOrder),
     );

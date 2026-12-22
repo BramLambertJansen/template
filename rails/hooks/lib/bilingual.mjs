@@ -266,11 +266,6 @@ export const WORDS = Object.freeze({
     ['volg', 'follow'],
     ['terug', 'back'],
   ], { kind: 'subcommand' }),
-  lessonEvidenceSubcommands: concept([
-    ['voorbereiden', 'prepare'],
-    ['basis', 'base'],
-    ['draai', 'run'],
-  ], { kind: 'subcommand' }),
   pnpmInstallFlags: concept([['--modus', '--mode']], { kind: 'cli-flag' }),
   pnpmInstallValues: concept([['werkmap', 'worktree']], { kind: 'cli-value' }),
   runnerValues: concept([['gen-volgorde', 'gen-order']], { kind: 'cli-value' }),
@@ -288,19 +283,6 @@ export const WORDS = Object.freeze({
     ['Leerpunt', 'Lesson'],
     ['trede', 'step'],
     ['bewijs', 'evidence'],
-  ]),
-  lessonEvidence: concept([
-    ['geen test:', 'no test:'],
-    ['meting:', 'metrics:'],
-    ['geen baseline:', 'no baseline:'],
-    ['zonder', 'without'],
-    ['met', 'with'],
-    ['ja', 'yes'],
-    ['nee', 'no'],
-  ]),
-  lessonScenario: concept([
-    ['Beginstand:', 'Start state:'],
-    ['Criterium:', 'Criterion:'],
   ]),
   ownerComment: concept([
     ['achterhaald:', 'outdated:'],

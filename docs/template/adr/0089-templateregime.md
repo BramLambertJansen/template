@@ -16,6 +16,7 @@ Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccou
 Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 8: "`gebouwd` in de bouw-PR" vervalt als afspraak; de test per AC op `main` is de bouw; geldt vanaf de bouw-PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 4: the job `leerpunt-bewijs` no longer stays
 
 Changes [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8, [0040](0040-template-app-en-grens-core-app.md) points 4, 8,
 16 and 17, [0045](0045-railwerk.md) points 10, 16, 17, 18, 19, 20, 21, 22 and 24, [0046](0046-werkstraat-en-beslisroute.md) points
@@ -63,7 +64,7 @@ agent environment.
    `/src/`, `/docs/` and `/CHANGELOG.md`), then every glob with a decision other than `agent`. The path table gets rows with decision `eigenaar` for `docs/template/**`
    and for what an agent loads or runs by itself: `**/CLAUDE*.md`, `**/AGENTS*.md`, `**/.*`, `**/.*/**`, `**/*.config.*`,
    `**/package.json` and `**/tsconfig*.json`. The path table stays the single source, also for the write access per role.
-4. **What stays:** the CI checks on code; `check-core`, with `docs/template` as a second zone next to `src/core`; `leerpunt-bewijs`;
+4. **What stays:** the CI checks on code; `check-core`, with `docs/template` as a second zone next to `src/core`;
    in `check-docs` the links, status words, unique numbers per directory, heading number equal to file number, AC→test and the
    heading checks for specs; the path table; the sandbox.
 5. **What disappears**, in template and app, now that the trial succeeded and the ruleset is active: `check-document-status` (A4 with the

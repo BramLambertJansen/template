@@ -58,7 +58,6 @@ interface Cases {
   meting: { sessions: string[]; branch: string; unknownFlag: string };
   leespad: { ref: string; unknownFlag: string };
   reviewPacket: { unknownFlag: string };
-  lessonEvidence: { unknownStep: string; emptyPlan: unknown };
   runner: { unknownSuite: string; migrations: string[] };
   ruleset: { repo: string; unknownFlag: string };
   dbGenerate: { pr: string };
@@ -959,55 +958,6 @@ describe('english-conversion-expand/AC-19: ontwerp-meten.mjs --naam and --uit', 
   });
 });
 
-// --- AC-19 and AC-35: leerpunt-bewijs.mjs ------------------------------------------------------------------------------------------------
-
-describe('english-conversion-expand/AC-19: leerpunt-bewijs.mjs voorbereiden, basis and draai', () => {
-  const [prepareDutch, prepareEnglish] = pair('lessonEvidenceSubcommands', 0);
-  const [baseDutch, baseEnglish] = pair('lessonEvidenceSubcommands', 1);
-  const [runDutch, runEnglish] = pair('lessonEvidenceSubcommands', 2);
-  const evidence = (args: string[], env: Record<string, string> = {}): Out =>
-    node(script('scripts/kit/leerpunt-bewijs.mjs'), args, { cwd: tmp('expand-cli-evidence-'), env });
-
-  /** A plan without runs: `basis` needs no worktree and reports `runs=false`, `draai` has nothing to run. */
-  function plan(): { dir: string; planFile: string; output: string } {
-    const dir = tmp('expand-cli-plan-');
-    const planFile = path.join(dir, 'plan.json');
-    write(dir, 'plan.json', JSON.stringify(CASES.lessonEvidence.emptyPlan));
-    return { dir, planFile, output: path.join(dir, 'output') };
-  }
-
-  test('english-conversion-expand/AC-19: prepare and voorbereiden stop at the same missing variable', () => {
-    const env = { REPO: '', GH_TOKEN: '' };
-    const control = evidence([prepareDutch, 'out.json'], env);
-    expect(control.status).not.toBe(0);
-    expect(control.stderr).toContain('REPO');
-    expect(control.stderr).not.toContain(CASES.lessonEvidence.unknownStep);
-    const result = evidence([prepareEnglish, 'out.json'], env);
-    expect(result.status).toBe(control.status);
-    expect(result.stderr).toContain('REPO');
-  });
-
-  test('english-conversion-expand/AC-19: base and basis report the same output, run and draai the same exit', () => {
-    const { dir, planFile, output } = plan();
-    for (const word of [baseDutch, baseEnglish]) {
-      rmSync(output, { force: true });
-      const result = evidence([word, planFile, dir, path.join(dir, 'base')], { GITHUB_OUTPUT: output });
-      expect(result.status, `${word}: ${result.stderr}`).toBe(0);
-      expect(readFileSync(output, 'utf8'), word).toBe('runs=false\n');
-    }
-    const control = evidence([runDutch, planFile, dir, path.join(dir, 'base')]);
-    expect(control.status, control.stderr).toBe(0);
-    expect(evidence([runEnglish, planFile, dir, path.join(dir, 'base')])).toStrictEqual(control);
-  });
-
-  test('english-conversion-expand/AC-19: an unknown step keeps the Dutch usage error', () => {
-    const control = evidence([CASES.lessonEvidence.unknownStep]);
-    expect(control.status).not.toBe(0);
-    expect(control.stderr).toContain(prepareDutch);
-    expect(control.stderr).toContain(baseDutch);
-  });
-});
-
 // --- AC-19 and AC-35: nieuwe-app.mjs -----------------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags', { timeout: 120_000 }, () => {
@@ -1354,7 +1304,8 @@ describe('english-conversion-expand/AC-19: parser-keywords.json lists the CLI wo
     ['newAppSubcommands', 'scripts/kit/nieuwe-app.mjs', [0, 1, 2, 3]],
     ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', []],
     ['syncSubcommands', 'scripts/kit/bijhalen.mjs', [0, 1]],
-    ['lessonEvidenceSubcommands', 'scripts/kit/leerpunt-bewijs.mjs', [0, 1, 2]],
+    // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the subcommands of leerpunt-bewijs.mjs and their
+    // cases are gone with the script.
   ];
 
   test.each(expected)(

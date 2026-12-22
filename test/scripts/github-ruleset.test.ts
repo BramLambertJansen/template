@@ -40,6 +40,7 @@ const DEELNAMEN = [
   'image (build)',
 ];
 const GITHUB_ACTIONS = 15368;
+// CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): without `leerpunt-bewijs`.
 const OPDRACHT = [
   'gate:fast',
   'gate:slow',
@@ -47,7 +48,6 @@ const OPDRACHT = [
   'image',
   'check:new-resource',
   'check-core',
-  'leerpunt-bewijs',
   'codeql (actions)',
   'codeql (javascript-typescript)',
   'osv-scanner',

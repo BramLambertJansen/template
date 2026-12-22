@@ -297,7 +297,7 @@
       "class": "document"
     },
     {
-      "literal": "meting",
+      "literal": "Meting",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "document"
     },
@@ -352,11 +352,6 @@
       "class": "document"
     },
     {
-      "literal": "## Leerpunt",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
       "literal": "trede",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "github"
@@ -364,11 +359,6 @@
     {
       "literal": "bewijs",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "bewijs",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
       "class": "github"
     },
     {
@@ -384,31 +374,6 @@
     {
       "literal": "bewijs",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen test:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "meting:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "baseline:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen baseline:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "### Scenario",
-      "file": "scripts/kit/leerpunt.mjs",
       "class": "github"
     },
     {
@@ -465,11 +430,6 @@
       "literal": "leerpunt",
       "file": "scripts/kit/leerpunt-check.mjs",
       "class": "document"
-    },
-    {
-      "literal": "zonder\\s+([0-3])\\/3,\\s*met\\s+([0-3])\\/3\\s*\\(\\s*(\\S[^()]*?)\\s*\\)$",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
     },
     {
       "literal": "!`node scripts/kit/feiten",
@@ -1422,41 +1382,6 @@
       "class": "document"
     },
     {
-      "literal": ".leerpunt-tsconfig.json",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": ".leerpunt-vitest.json",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "basis",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "draai",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "pad",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "soort",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "voorbereiden",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "cli"
-    },
-    {
       "literal": "leerpunt-onvolledig",
       "file": "scripts/kit/leerpunt-check.mjs",
       "class": "document"
@@ -1508,11 +1433,6 @@
     },
     {
       "literal": "Voorstel voor de plek",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "groen",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "github"
     },
@@ -2300,11 +2220,6 @@
       "literal": "fout",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "document"
-    },
-    {
-      "literal": "rood",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
     },
     {
       "literal": "zonder-bewijs",
@@ -3102,11 +3017,6 @@
       "class": "document"
     },
     {
-      "literal": "draai",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "gen-volgorde",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3128,11 +3038,6 @@
     },
     {
       "literal": "volg",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorbereiden",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -3197,17 +3102,7 @@
       "class": "cli"
     },
     {
-      "literal": "Beginstand:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Bron",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Criterium:",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -3322,16 +3217,6 @@
       "class": "document"
     },
     {
-      "literal": "ja",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "nee",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "opgelost:",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3347,47 +3232,12 @@
       "class": "document"
     },
     {
-      "literal": "Beginstand",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
       "literal": "Soort",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "github"
     },
     {
-      "literal": "ja",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "nee",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
       "literal": "Soort",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen baseline:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen test:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "meting:",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "github"
     },

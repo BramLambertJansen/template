@@ -14,6 +14,9 @@ created it. Decision: [ADR 0078](../adr/0078-leerlus-met-bewijs.md); step 1 is [
 lessons, 0 with tested closing evidence; 4 of 40 issues without the template; 16 of 40 created outside the role gate (MCP and Codex);
 fixes that themselves produced a new lesson: #424 → #432, #411 → #444, #317 → #334.
 
+Changed by spec [leerpunt-bewijs-weg](leerpunt-bewijs-weg.md) (2026-12-22): the CI job `leerpunt-bewijs` is removed. The section
+`## Lesson`, the issue check and the write routes stay; what is below about the job is history.
+
 This is critical work (every ADR, `.github/`, skills; R-WORK-05): this decision PR contains the ADR and the spec; the build follows in its own PR
 once this one is on main.
 
@@ -23,7 +26,6 @@ once this one is on main.
 |---|---|---|
 | main session | writes the section `## Lesson` in a PR that closes a lesson; files lessons via `gh` or, in the cloud, via the MCP tool for issues | write anything via MCP other than a lesson issue in the template repo |
 | reviewer | checks for `geen test: <reden>` whether the reason holds, and reports that as a finding | file or close anything (unchanged) |
-| CI job `leerpunt-bewijs` (own workflow `leerpunt-bewijs.yml`, `pull_request`) | runs the evidence file against base and head, without a token for the PR code | write anything; run code from the PR with a token or secrets |
 | workflow `leerpunt-check` | sets or removes the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs`, with one comment | close, reopen, edit the body |
 | owner | creates the two labels, merges a change to the workflow file (`.github/**` is a protected path; there is no GitHub App any more, ADR 0093), merges PRs with `geen test` | — |
 
@@ -80,16 +82,16 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 
 ## Acceptance criteria
 
-- **leerlus-bewijs/AC-1** — Which issues a PR closes comes from GitHub itself (GraphQL `closingIssuesReferences`), so every
+- **leerlus-bewijs/AC-1** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Which issues a PR closes comes from GitHub itself (GraphQL `closingIssuesReferences`), so every
   closing keyword GitHub knows (close, closes, closed, fix, fixes, fixed, resolve, resolves, resolved, with or without a
   colon) and a manual link count. A PR that closes an issue with label `leerpunt` this way, without a line `- #n:` in the section `## Leerpunt`, turns the job `leerpunt-bewijs` red with a message naming the missing
   number. A PR without such a reference and without a line in `## Leerpunt` lets the job pass without running anything; a
   line for an issue the PR does not close turns the job red with the way out `Closes #<nr>` (lesson #717). Test:
-  `test/scripts/leerpunt-bewijs.test.ts`
-- **leerlus-bewijs/AC-2** — With `bewijs <testpad>`: the path must be in the PR's diff as an added or changed
+  `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
+- **leerlus-bewijs/AC-2** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: With `bewijs <testpad>`: the path must be in the PR's diff as an added or changed
   `*.test.ts(x)` file outside `*.int.test.ts` and `e2e/`, or for step Type as `*.test-d.ts`. Otherwise red.
-  Test: `test/scripts/leerpunt-bewijs.test.ts`
-- **leerlus-bewijs/AC-3** — The evidence file runs in a temporary copy of the base (merge base) with only that file
+  Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
+- **leerlus-bewijs/AC-3** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: The evidence file runs in a temporary copy of the base (merge base) with only that file
   from the head and must fail there on at least one assertion (vitest result `failed` with an assertion error, not a load or
   import error); it runs on the head and must pass. For step Type: `vitest --typecheck` on the `*.test-d.ts` file fails
   on the base and passes on the head. If it passes on the base, fails there only on loading, or fails on the head: red
@@ -98,8 +100,8 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   `GITHUB_TOKEN` or secret in the env of workflow, job or evidence step, and no `with: token` on checkout
   (`persist-credentials: false`). The token is only in the env of that preparatory step. The base run installs from the base's lockfile, the head run from the head's, both with
   `--ignore-scripts`. A test reads the workflow file and fails on a token in the env of workflow, job or an evidence step, or in `with: token`. Fixtures: a test that also passes on the base, and a test that fails on the base
-  only on an import, both turn the job red. Test: `test/scripts/leerpunt-bewijs.test.ts`
-- **leerlus-bewijs/AC-4** — Changed by ADR 0107 (spec gedragsbaseline AC-5): `geen test: <reden>` is only valid with an
+  only on an import, both turn the job red. Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
+- **leerlus-bewijs/AC-4** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Changed by ADR 0107 (spec gedragsbaseline AC-5): `geen test: <reden>` is only valid with an
   integration or e2e test from the diff, with a non-empty reason; for step Skill, Padregel or AGENTS.md the evidence is
   `baseline:` or `geen baseline: <reden>` and `geen test:` is red. Was: "`geen test: <reden>` is only valid for step
   Skill, Padregel or AGENTS.md, or with an integration or e2e test, with a non-empty reason". Otherwise unchanged: with a non-empty reason; then the job passes and the agent-merge verdict (`diff-guard.mjs`,
@@ -109,7 +111,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   the verdict was `ja` before. The reverse (later `bewijs <pad>`) keeps the verdict at `nee` until the next push: safe. Test: description changed after the verdict
   from `bewijs <pad>` to `geen test: …` gives a refusal.
   Withdrawn for the diff guard and the merge script by ADR 0089 point 5 (ADR 0078 Revised #696): the owner merges as
-  agreed; the job stays as above. Test: `test/scripts/leerpunt-bewijs.test.ts`
+  agreed; the job stays as above. Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
 - **leerlus-bewijs/AC-5** — The workflow `leerpunt-check` on `issues` (opened, edited, labeled, reopened) checks an issue with label
   `leerpunt` against `leerpunt.yml`: every heading present and in order, mandatory fields not empty (`_No response_` counts as empty),
   `Kind` and `Proposed place` exactly one option. On errors: label `leerpunt-onvolledig` and the comment from "Reuse and UX";
@@ -122,10 +124,11 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   (`issue_comment`), it removes the label. An `achterhaald:` from another author does not count. Changed by ADR 0101
   (Revised 2026-11-24): was "from an author with `author_association` OWNER, MEMBER or COLLABORATOR". Test:
   `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-eigenaar.test.ts`
-- **leerlus-bewijs/AC-7** — The workflow has `permissions: issues: write` and nothing else; the job `leerpunt-bewijs` has
-  `contents: read`, `pull-requests: read` and `issues: read`. A test reads both files and fails on any other permission, on
-  any call that closes, reopens or edits the body, and on any `${{ github.event.* }}` in a `run:` line (issue body and
-  PR description only via `env` or a file). Test: `test/rails/leerpunt-workflow.test.ts`
+- **leerlus-bewijs/AC-7** — Changed by spec leerpunt-bewijs-weg: only `leerpunt.yml`; the part about the job `leerpunt-bewijs`
+  is gone. The workflow has `issues: write` and `pull-requests: read` and nothing else, no `env` at workflow or job level, and
+  a checkout without `token:` and with `persist-credentials: false`. A test reads the file and fails on any other permission, on
+  any call that closes, reopens or edits the body, and on any `${{ github.event.* }}` in a `run:` line (issue body only via
+  `env` or a file). Test: `test/rails/leerpunt-workflow.test.ts`
 - **leerlus-bewijs/AC-8** — The skill `opleveren` step 8 names the MCP write path for the cloud (creating with label
   `leerpunt` and the same body, template repo only; since ADR 0101 also updating, closing as duplicate and labels according to
   AC-14; was "creating only") and the section `## Lesson`; `.github/pull_request_template.md` has the
@@ -251,18 +254,14 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| PR closes two lessons | Two lines in `## Leerpunt`; each piece of evidence tested separately | n/a |
-| Line in `## Leerpunt` for an issue the PR does not close (no closing keyword or link) | The job is red with the number and the way out `Closes #<nr>`; without that error no trial ran and the issue stayed open (lesson #717, `bewijsPlan` in `scripts/kit/leerpunt.mjs`) | n/a |
+| PR closes two lessons | Two lines in `## Leerpunt` | n/a |
+| Line in `## Leerpunt` for an issue the PR does not close (no closing keyword or link) | No check reports it (spec leerpunt-bewijs-weg): the issue stays open after the merge and the main session closes it with `opgelost: #<nr>` (AC-20) | n/a |
 | One test proves two lessons | The same path on two lines is allowed | n/a |
-| Evidence test needs a new helper that does not exist on the base | A load error on the base does not count: the job is red with the message "faalt op laden, niet op een assertie"; the helper belongs in the test itself or the builder picks a test that calls the existing code; the message says so too (lesson #892) | n/a |
-| Type test: `tsc` does not start, gives no `error TS` diagnostic or only a configuration error (TS5058, TS5083, TS18003) | Load error, no red evidence (lesson #814, `typeUitslag` in `scripts/kit/leerpunt.mjs`) | n/a |
-| Base cannot load the test file because of a changed configuration | Red with the output; the owner can then let `geen test: <reden>` apply with an owner merge | n/a |
 | Lesson closed via a commit on main without a PR | No closing evidence: label `leerpunt-zonder-bewijs` | n/a |
-| Issue without label `leerpunt` | Workflow and job do nothing | n/a |
+| Issue without label `leerpunt` | The workflow does nothing | n/a |
 | Issue in an app repo (via template merge) | Workflow only runs if `github.repository` equals `onderhoud.repository` | n/a |
 | Body filled in by the GitHub form | Same headings; `_No response_` for `eerder` is fine | n/a |
 | Lesson closed before the build | Not reassessed (ADR 0078, Consequences) | n/a |
-| Fork PR or missing token | Job red with "no access to issue labels"; the owner assesses | n/a |
 | `gh issue edit <nr>` with a number that is a PR | The role gate does not see the difference; the target check (ADR 0101 point 4) is the brake; labels stay deny | n/a |
 | Duplicate refers to a closed lesson | Counts; the target must be a lesson, open or closed | n/a |
 | Duplicate comment placed before closing | Counts; the check reads all comments on `closed` | n/a |
@@ -284,7 +283,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   along because the author now counts by id instead of by `author_association` (R-TEST-02, reason in the PR):
   `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-opgelost.test.ts`;
   a row in which a COLLABORATOR counted flips or gets an id from the list.
-- New: `scripts/kit/leerpunt-bewijs.mjs`, `scripts/kit/leerpunt-check.mjs` (shared template reader), job in
+- New: `scripts/kit/leerpunt-bewijs.mjs` (withdrawn), `scripts/kit/leerpunt-check.mjs` (shared template reader), job in
   own workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
 - Changed: `.claude/skills/opleveren/SKILL.md`, `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
   R-WORK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` and
@@ -316,7 +315,7 @@ closed lessons. Letting the workflow close or reopen. A private channel for rail
 
 Phase 1. The tester writes before the build, red on assertions:
 
-- `test/scripts/leerpunt-bewijs.test.ts` — AC-1 to AC-4 with PR descriptions and diffs as a table; AC-3 with a fixture repo
+- `test/scripts/leerpunt-bewijs.test.ts` (withdrawn) — AC-1 to AC-4 with PR descriptions and diffs as a table; AC-3 with a fixture repo
   in a temporary folder: one test that fails on the base (valid), one that passes on both (red).
 - `test/scripts/leerpunt-check.test.ts` — AC-5 and AC-6 with real issue bodies as a table.
 - `test/rails/leerpunt-workflow.test.ts` — AC-7.

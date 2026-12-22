@@ -63,14 +63,11 @@
     "test/scripts/kooi-soort.test.ts": 3,
     "test/scripts/kooi.test.ts": 15,
     "test/scripts/leerlus-herzien.test.ts": 4,
-    "test/scripts/leerpunt-bewijs.test.ts": 8,
     "test/scripts/leerpunt-check.test.ts": 7,
     "test/scripts/leerpunt-doel-ontbreekt.test.ts": 4,
     "test/scripts/leerpunt-duplicaat.test.ts": 11,
     "test/scripts/leerpunt-eigenaar.test.ts": 15,
     "test/scripts/leerpunt-hint.test.ts": 1,
-    "test/scripts/leerpunt-koppeling.test.ts": 1,
-    "test/scripts/leerpunt-laadfout.test.ts": 1,
     "test/scripts/leerpunt-opgelost.test.ts": 15,
     "test/scripts/main-achterstand.test.ts": 3,
     "test/scripts/merge-specstatus.test.ts": 4,
@@ -137,14 +134,11 @@
     "test/scripts/kooi-soort.test.ts",
     "test/scripts/kooi.test.ts",
     "test/scripts/leerlus-herzien.test.ts",
-    "test/scripts/leerpunt-bewijs.test.ts",
     "test/scripts/leerpunt-check.test.ts",
     "test/scripts/leerpunt-doel-ontbreekt.test.ts",
     "test/scripts/leerpunt-duplicaat.test.ts",
     "test/scripts/leerpunt-eigenaar.test.ts",
     "test/scripts/leerpunt-hint.test.ts",
-    "test/scripts/leerpunt-koppeling.test.ts",
-    "test/scripts/leerpunt-laadfout.test.ts",
     "test/scripts/leerpunt-opgelost.test.ts",
     "test/scripts/main-achterstand.test.ts",
     "test/scripts/merge-specstatus.test.ts",
@@ -842,53 +836,7 @@
       },
       {
         "ns": "leerlus-herzien",
-        "ac": 3
-      },
-      {
-        "ns": "leerlus-herzien",
-        "ac": 4
-      },
-      {
-        "ns": "leerlus-herzien",
         "ac": 5
-      }
-    ],
-    "test/scripts/leerpunt-bewijs.test.ts": [
-      {
-        "ns": "gedragsbaseline",
-        "ac": 1
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 2
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 3
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 4
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 5
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 1
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 2
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 3
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 4
       }
     ],
     "test/scripts/leerpunt-check.test.ts": [
@@ -988,6 +936,20 @@
       "file": "test/scripts/leerpunt-opgelost.test.ts",
       "text": "   beoordeelOpgelost(nummer, bron, haalPr): Promise<'opgelost' | 'zonder-bewijs'>",
       "class": "commented-code"
+    }
+  ],
+  "removed": [
+    {
+      "file": "test/scripts/leerpunt-bewijs.test.ts",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    },
+    {
+      "file": "test/scripts/leerpunt-koppeling.test.ts",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    },
+    {
+      "file": "test/scripts/leerpunt-laadfout.test.ts",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
     }
   ]
 }

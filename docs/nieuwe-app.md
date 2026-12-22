@@ -642,7 +642,7 @@ step fails, the script stops with `✗ … not set: <gh-melding>` and writes not
 **Ruleset on `main` (owner step).** `scripts/github-ruleset.sh` sets the ruleset `main` following framework §10: no delete or force push,
 a mandatory PR without review by a code owner and with 0 required approvals, no bypass, resolved review conversations, merge and squash,
 and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`gate:fast`, `gate:slow`,
-`secrets`, `image`, `check:new-resource`, `check-core`, `leerpunt-bewijs`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). That is `main-dicht` of the template plus resolved conversations and `codeql (javascript-typescript)`.
+`secrets`, `image`, `check:new-resource`, `check-core`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). That is `main-dicht` of the template plus resolved conversations and `codeql (javascript-typescript)`.
 `check-core` guards in an app the boundary around `src/core` and `docs/template` (ADR 0040, ADR 0089); in the template that check is always green.
 `test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this playbook list equal to the ruleset payload.
 Running it again updates the existing ruleset.
@@ -958,7 +958,7 @@ and relevant limitations. The daily commands and the procedure for a template up
 > Draait: Postgres 17 + pgTAP op 127.0.0.1:<pg>, Mailpit op http://127.0.0.1:<mailui>. Migraties toegepast, rollen bewezen.
 > API: http://localhost:<api>; web en beide origins: http://localhost:<web>.
 > Afgedwongen zoals in de template: git-hooks (pre-commit: format, lint, secrets; commit-msg: conventional commits; pre-push: `pnpm gate:fast`, een waarschuwing bij achterstand op `origin/main`), de hooks, sandbox en
-> permissies van Claude Code (`.claude/`), CI (`gate:fast`, `gate:slow`, `secrets`, `image`, `check:new-resource`, `check-core`, `leerpunt-bewijs`, CodeQL, osv-scanner)
+> permissies van Claude Code (`.claude/`), CI (`gate:fast`, `gate:slow`, `secrets`, `image`, `check:new-resource`, `check-core`, CodeQL, osv-scanner)
 > en de ruleset op `main` met die checks verplicht, uitsluitend voor zover hierboven werkelijk gecontroleerd.
 > Browser/login/MFA: <uitvoerder en uitslag, of niet uitgevoerd met reden>.
 >
@@ -1102,9 +1102,13 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
    gh pr create --fill --title "chore: template-update template-v<x.y.z>"
    ```
 
-9. The owner merges with **Create a merge commit**, never squash. Expected: the CI on `main` is green.
-10. If the update changes `requiredChecks` in `.claude/decisions.json` (a check added or removed), the owner runs
-   `scripts/github-ruleset.sh <owner>/<slug>` again after the merge. Expected: the ruleset follows the new list (ADR 0073).
+9. First check step 10: a removed required check needs the ruleset before this merge. The owner merges with
+   **Create a merge commit**, never squash. Expected: the CI on `main` is green.
+10. If the update changes `requiredChecks` in `.claude/decisions.json`, the owner runs
+   `scripts/github-ruleset.sh <owner>/<slug>` again: after the merge for an added check, but before the merge, from a
+   checkout of the update branch, for a check that goes together with its job (that job never reports on the update PR,
+   so the PR would wait forever; all other required checks are green first). Expected: the ruleset follows the new list
+   (ADR 0073).
 
 A red check during a template update:
 
