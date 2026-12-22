@@ -45,6 +45,8 @@ One helper, `scripts/db/database-guard.mjs`, Node built-ins only:
   route, an optional `reason` says why not (added to the refusal), `io` is `{ env, interactive, ask }` (`interactive` a boolean, `ask(question)` a promise of the answer).
 - `guardDatabase({ script, urls, allow, person, reason })` calls it with the real process (`isatty` on stdin and stderr, question on
   stderr), prints `✗ <text>` and exits 1 on a refusal.
+- `checkMailTarget` in the same file uses the host lists for the mail server of `admin:create`: spec [accountbeheer](accountbeheer.md),
+  AC-38 to AC-40.
 
 Hosts: local is `127.0.0.1`, `localhost`, `[::1]` (`.env.example`); test adds `test-db` (`db/test.env`). `test-pooler` and
 the compose service `postgres` are not on the list: no script connects to them.
