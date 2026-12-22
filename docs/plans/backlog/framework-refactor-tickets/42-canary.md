@@ -15,5 +15,6 @@ gives the first number for what work in an app costs; the second, after the leve
       `pnpm meting:tokens`, and neither ships. The lead session counts the tokens with the template's script
 - [ ] The run is recorded with tokens, prompts and CI rounds as the **app starting value** (n=1, a coarse signal)
 - [ ] The first run comes before F2 changes the starter, and does not wait for round 1
-- [ ] After F1 and F2, before the first real app, the same run again: green and not dearer than the starting value beyond a wide margin set beforehand (P20, vision
+- [ ] After F1 and F2, before the first real app, the same run again: green and not dearer than the starting value beyond a wide margin set beforehand, which
+      `docs/operations/token-baseline.md` then records next to "one run" (P20, vision
       V7). It cannot show what stages B to D did to app work, because no app value from before them exists

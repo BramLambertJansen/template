@@ -149,7 +149,7 @@ choices are in tickets 35 to 38, 44 and 45.
 | ID | Decision | Why |
 |---|---|---|
 | P16 | Round 1 keeps the consultant on Opus; the Sonnet trial of D10 moves to round 2 as its only planned change | With every lever and the model changed at once, at two runs per task, nobody can say what helped, so P7 cannot revert what did not |
-| P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. F2 starts now, next to the token work; F1 waits for round 1. F1 and F2 come before the first real app, F3 after it. All of D26 to D43 stays | Stage F is one long stage, and the foundation for the first app would wait for the measurements and the skills plugin |
+| P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. F2 starts now, next to the token work; F1 waits for round 1. The first real app waits for F1 and F2, not for F3; F3, G and H do not wait for an app. All of D26 to D43 stays | Stage F is one long stage, and the foundation for the first app would wait for the measurements and the skills plugin |
 | P20 | The canary is always run, not only "if budget is left" (stage E), because the stop rule of §5 needs it; its first run comes right after ticket 41 and is the starting value for app work; a second run, after F1 and F2 and before the first real app, may not be dearer than that beyond a wide margin set beforehand (n=1 is an alarm, not proof) | The vision refuses a change that makes app work dearer, and nothing measures app work today |
 | P22 | A gate "before the first production data" (ticket 44), separate from "before the first real app" | Backup, monitoring, release and incidents each have a roadmap item, but nothing in the order joins them |
 | P23 | D34 stays the goal. Until stage F has built a safe form for it, the owner also lands non-floor skills and agents | The landing script refuses every change under `.claude/`, and that refusal is part of the floor work. Loosening it for D34 needs its own design and test |
@@ -201,7 +201,7 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
    - the retro loop;
    - the modular foundation (D26, D27);
    - the app lesson route (D30, on top of `issue:leerpunt`).
-9. **Stage G**, then **stage H**. F3 (skills) follows the first real app (P19) and still comes before G.
+9. **Stage G**, then **stage H**. F3 (skills) comes before G, as before; neither waits for a real app (P19).
 
 Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and security gaps in the product) do not wait for
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
@@ -390,7 +390,7 @@ rewards moving work to a subagent even when the total rises (each helper reads i
 is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
-every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
+every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
 
 **130K is not enough by itself** (computed from the starting runs on 22 December 2026). With today's number of calls
 and today's subagent use, 60 % needs a lower average context of the consultant:
