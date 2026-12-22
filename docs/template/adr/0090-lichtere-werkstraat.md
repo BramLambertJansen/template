@@ -5,6 +5,7 @@ Status: accepted
 Revised: 2026-12-01: punt 3, ook een lichte gedragsfix krijgt buiten risicowerk geen aparte tester; de developer schrijft eerst
 de falende test (besluit B3 van de eigenaar in de review van 2026-12-01, R-WORK-03)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Revised: 2026-12-22: point 1, in the template the architect writes every spec except the mini spec (was: the main session,
 the architect on request). Owner decision: the thinking goes into the plan, so the developer can run at low effort
 
