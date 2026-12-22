@@ -10,7 +10,7 @@ Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/ope
 - `starter-design.md`: the starter as built, decisions 1–12;
 - `claude-code-plugins-sweep.md`: the plugin survey;
 - `skills-plugin.md`: the own skills plugin, design behind D31–D43;
-- `app-updates.md`: how an app is built on the kit and gets its updates, design behind D26, D27, D30 and D35 (F2).
+- `app-updates.md`: how an app is built on the kit and gets its updates, design behind D26, D27, D30, D35 and D46 (F2).
 
 The 15 December proposal is in git history: `git show ed419170:docs/plans/backlog/framework-refactor.md`.
 
@@ -99,6 +99,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 | D43 | `intake` covers two owner requests; no extra skills, to limit the fixed load. **Clear instruction:** it rewrites a vague idea into goal, context, scope, constraints and done criteria. It asks for every missing decision and names other assumptions. On request it returns only the instruction, also for use elsewhere; then no plan card, as nothing is built. **Own words:** the plan card (D42) restates the request in the agent's own words, never as a copy, on every route before any code | **Accepted** 22 December 2026 (owner asked for both; one skill is the agent's choice); built in stage F |
 | D44 | The plan does not go backwards. Nothing in it is dropped, narrowed or closed to save work; work may move or get sharper, and dropping a part takes an explicit owner decision | **Accepted** 22 December 2026 (owner) |
 | D45 | ST-17 is done in F2, before the first real app: the account code (login, invitation, own account, account management) moves into core as one module that the app registers. Fixes then reach every app through an update; an app changes theme, texts, menu and paths, not the screens. Design: `app-updates.md` §5 | **Accepted** 22 December 2026 (owner choice); built in tickets 52 to 54 |
+| D46 | The starter has a repository of its own, `BramLambertJansen/app-starter`, as its production version. Every release of the kit is assembled into it through a PR that the owner lands and tags; apps start from it and fetch updates and the check from it, never from the kit. Nobody edits it by hand. This revises one part of D26: the verifier runs from the starter tag, not from the kit tag. Design: `app-updates.md` §13 | **Accepted** 22 December 2026 (owner choice); built in ticket 63 |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -209,7 +210,7 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–62, `app-updates.md` §12).
+- **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
 - **Tokens:** 11, then 14 part C, with 38, 39 and 46; then round 1 (28), then F1.
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
@@ -344,7 +345,7 @@ After stage E:
   starting with the eval harness.
 
   Split (P19). F1: routes, intake, plan card, retro. F2: everything else the first real app needs, `kit:update` and the lesson
-  route included. F3: the skills plugin. The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 62 build it, in the order of
+  route included. F3: the skills plugin. The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 63 build it, in the order of
   its §12. Two things there are conditions for the first real app: the proof of an update from tag N to N+1 with zero changed app files
   (59), and one real update in a real repository (62). **ST-17** is part of F2 (D45): tickets 52 to 54.
 

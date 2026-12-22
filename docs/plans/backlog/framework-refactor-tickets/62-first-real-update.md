@@ -10,7 +10,7 @@
 
 **Source:** `../app-updates.md` §12; P19
 
-- [ ] Two kit releases, both tagged by the owner; the trial repository is assembled again from the first, since that of the
+- [ ] Two releases in the starter repository, both landed and tagged by the owner; the trial repository starts again from the first, since that of the
       starter proof (41) has no `.kit/owned.json`
 - [ ] The second release adds a required check, and the live ruleset of the repository has it afterwards
 - [ ] It has its own table, screen, rule and skill extension
