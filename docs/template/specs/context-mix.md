@@ -74,10 +74,13 @@ own style (`countLines`, `collect`, `report`, `render`, `--json`).
   - Report, each once per `tool_use_id` or, for the last two forms, per line `uuid`: the `tool_result` of a dispatch
     (launch notices included, they are re-read too); a `user` line whose `origin.handback` is true; a task notification (a `user`
     line with `origin.kind` `task-notification` or an `attachment` line with `attachment.type` `queued_command` and
-    `attachment.commandMode` `task-notification`) whose `<tool-use-id>` is a dispatch in the same file. Size: UTF-8 bytes of
+    `attachment.commandMode` `task-notification`) whose `<tool-use-id>` is a dispatch in the same
+    file, also when that block was already counted in another file. A line without a `uuid` always counts; that a resumed
+    session keeps the `uuid` of copied lines is an assumption. Size: UTF-8 bytes of
     the text (`message.content` or `attachment.prompt`). Weight as in the mix.
   - Share: `percent(weight / 4, cache read of the main role)`, with 4 bytes per token as a fixed estimate; 0 without
-    cache reads.
+    cache reads. It runs slightly high (the first call after an item writes it to the cache, yet counts) and slightly low
+    for notifications (the wrapper text around them is not in the transcript line).
   - Text output, after the mix: a blank line, then `Main hand-over: dispatches <n> (<KB> KB, <share>%), reports <n>
     (<KB> KB, <share>%), together <share>% of main cache reads (estimate, 4 bytes per token)` on one line; without dispatches and reports:
     `Main hand-over: none`. KB as in the mix.
@@ -110,12 +113,13 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 - **context-mix/AC-5** — Given a main transcript with an `Agent`, a `Task` and a `SendMessage` block (one with a
   non-ASCII prompt, one in the second line of a repeated message id) and calls after them, when it is reported, then
   `mainHandover.dispatches` holds the count, bytes and weight of Reuse and UX, the call that holds the block does not
-  count in its own weight, a `compact_boundary` ends the weight, and a block id seen in a second file counts once.
+  count in its own weight, a `compact_boundary` ends the weight, a block after the last call weighs 0, and a block id seen in a second file counts once.
   Test: `test/rails/meting-tokens-handover.test.ts` (new)
 - **context-mix/AC-6** — Given a main transcript with the `tool_result` of an `Agent` block, a hand-back line, a task
-  notification of that block as a `user` line and one as an `attachment` line, and a task notification of a `Bash`
-  block, then `mainHandover.reports` counts the first four with their bytes and weight and not the last; a `uuid` seen in a
-  second file counts once; `mainContextMix` is the same as without the hand-back and notification lines.
+  notification of that block as a `user` line and one as an `attachment` line, and task notifications of a `Bash` block,
+  of an unknown id, without an id and in an `attachment` of type `critical_system_reminder`, then `mainHandover.reports`
+  counts only the first four with their bytes and weight; a `uuid` seen in a second file counts once, and a new
+  notification in a second file that repeats the dispatch block counts; `mainContextMix` is the same as without the hand-back and notification lines.
   Test: `test/rails/meting-tokens-handover.test.ts` (new)
 - **context-mix/AC-7** — Given a main transcript with known hand-over weights and cache reads, and a subagent transcript
   with its own `Agent` block, then the shares and the text line are those of Reuse and UX and the subagent's block is not
@@ -138,13 +142,15 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 - `scripts/kit/meting-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
   `test/rails/meting-tokens-mix.test.ts` (new file: the developer does not edit an existing test file).
 - `docs/operations/token-baseline.md`, "How it is measured": a row for the context mix.
-- `docs/operations/agent-doorloop.md:74`–`:77`: the list of what `pnpm meting:tokens` shows names the context mix.
+- `docs/operations/agent-doorloop.md:98`–`:104`: the list of what `pnpm meting:tokens` shows names the context mix.
 - `docs/plans/backlog/framework-refactor.md`: no change; the owner's B3 text, the developer comparison and the §5
   targets landed on `main` separately and are the plan context of this measurement.
 - The existing test "JSON output has the documented shape" (`test/rails/meting-tokens.test.ts:111`) gains
   `mainContextMix`, and with AC-5 to AC-7 `mainHandover`; the reason goes in the PR (R-TEST-02).
 - AC-5 to AC-7: the same script and docs, `test/rails/meting-tokens-handover.test.ts` (new file), the result of the starting
-  runs and the go or no-go for part B in `docs/operations/token-baseline.md`, and a changelog fragment.
+  runs and the go or no-go for part B in `docs/operations/token-baseline.md`, a changelog fragment, part A in the ticket
+  file, and `.kit/budget.json` (the factory grows; the owner lands it). The starting runs left no transcript files: their
+  numbers come once from the session events, with the definitions above, cut at the recorded call count of each run.
 
 ## Out of scope
 
@@ -153,11 +159,11 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 - Parts B to D of ticket 14 (hand-over by file, the ledger).
 - Changing skills or agents.
 - github-route/AC-19 (GitHub calls and their result bytes): built later in the same script; it reuses this
-  `tool_use`/`tool_result` pairing, and its lines follow the mix.
+  `tool_use`/`tool_result` pairing, and its lines follow the hand-over line.
 
 ## Test plan
 
-1. The `developer` writes the tests of AC-1 to AC-4 first with small transcripts, red before the build, then builds.
+1. The `developer` writes the tests of AC-1 to AC-7 first with small transcripts, red before the build, then builds.
 2. Once by hand: `pnpm meting:tokens` on the local transcript directory, the mix (and the hand-over line) in the PR.
 
 ## Open questions
