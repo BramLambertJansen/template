@@ -369,14 +369,14 @@ After stage E:
 | CI runs until green | 3 | ≤ 2 |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
-| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` at the start of ticket 11 | ≤ 80K by `/context`, without messages (79.4K on 22 December 2026); reported, not a pass rule |
+| Fixed load | about 93K (`Min ctx`; 78K after #1626); 99.2K by `/context` at the start of ticket 11 | ≤ 80K by `/context`, without messages (79.4K on 22 December 2026); reported, not a pass rule |
 | Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of the task's own starting value (D21): lite 5.0M, full 27.0M, ultra 30.1M |
 | Floor | — | floor test list not shorter; no floor file removed; negative security tests green |
 
-The consultant share, and the total of a run that does not end green, are reported, not targeted. The fixed load has a
-target that is reported and does not decide a round. A share target
+The consultant share, and the total of a run that does not end green, are reported, not targeted. A share target
 rewards moving work to a subagent even when the total rises (each helper reads its own load again), so the token target
-is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
+is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). The fixed load has a target that
+is reported and does not decide a round. One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
 every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits; the Sonnet trial of D10 then still runs as a separate comparison, unless the owner drops it), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
@@ -394,7 +394,7 @@ So at today's number of calls lite cannot pass without a much smaller fixed load
 about 72 % of its starting value (council, 22 December 2026), so the number of calls is a lever of its own: ticket 46.
 
 A helper is lighter than the consultant: in lite run 1 the reviewer averaged about 41K per call and the developer 66K, below the
-93K the consultant starts with.
+93K the consultant started with before ticket 11.
 
 **Close results.** When the mean of the two accepted runs of a task is between 55 and 65 % of its starting value, a third run
 decides with the mean of all three. A protection is never traded for the last points.

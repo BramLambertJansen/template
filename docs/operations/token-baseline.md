@@ -233,6 +233,23 @@ tools 2.3K, system tools 17K.
 **Target (owner, 22 December 2026): at most 80K**, measured with `/context`, without messages; reported, not a pass rule. These rounds measured tokens only; whether the quality of
 the work holds is for measurement round 1 (ticket 28).
 
+**`Min ctx` again**: a session started with `create_session`, as a measurement run is, began at **78K** (was 93K). This is
+the first call with a one-command prompt, on `main` after #1626 (`pnpm meting:tokens`). A split per part was not
+available for that session.
+
+**Subagents**: `developer`, `tester` and `docs` got a fixed `tools` list (`.claude/agents/`). Each was started with the same
+prompt that only asks for its tool names, so the total is about its starting context (one run each):
+
+| Agent | Before | After |
+|---|---|---|
+| developer (keeps `Skill`) | 38.5K | 32.2K |
+| tester | 38.0K | 20.7K |
+| docs | not measured | 19.8K |
+
+`Skill` brings the skill listing along, which likely explains most of the difference between the developer and the tester.
+
+`AGENTS.md` went from 8,827 to 8,287 bytes, 89.9 % of its budget (#1182). The notice starts at 85 %, so it still shows.
+
 ### Baseline task run
 
 Run 1, 17–18 December 2026 (draft PR #1482, closed without merge): **blocked, not green**, so it does not count as an
