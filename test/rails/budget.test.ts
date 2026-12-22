@@ -539,6 +539,54 @@ describe('budget-per-pr/AC-3: the CLI', () => {
     }
   });
 
+  test.each([
+    ['no frontmatter', 'model: sonnet\neffort: medium\n'],
+    ['no effort', '---\nname: quartz\nmodel: sonnet\n---\n'],
+  ])('budget-per-pr/AC-3: an agent with %s is an error that no line covers', (_name, content) => {
+    const root = pr({ [AGENT]: content });
+    for (const result of [onPr(root), onPr(root, DECLARED), run(root)]) {
+      expect(result.out).toMatch(/^check:budget: quartz: unknown /m);
+      expect(result.status, result.out).toBe(1);
+    }
+  });
+
+  const RAISED = { [AGENT]: agent('opus', 'medium') };
+  const ASK = 'name it in the PR body on a line that starts with Factory-growth: and gives the reason';
+  const SAID = 'the PR body declares it with a Factory-growth: line';
+  const SMALLER = { ...RAISED, [TOOL]: text(1) };
+
+  test('budget-per-pr/AC-3: a raised agent without growth asks for the line and does not read as green', () => {
+    const root = pr(SMALLER);
+    const result = onPr(root);
+    expect(result.out).toContain(`check:budget: an agent is raised; ${ASK}`);
+    expect(result.out).toContain('check:budget: quartz: model sonnet -> opus');
+    expect(result.out).not.toContain('no growth');
+    expect(run(root).out).toContain(`check:budget: notice: an agent is raised; ${ASK}`);
+  });
+
+  test('budget-per-pr/AC-3: with growth there is no separate line for the agent', () => {
+    expect(onPr(pr({ ...RAISED, ...GROWN })).out).not.toContain('an agent is raised');
+  });
+
+  test.each([
+    ['growth', GROWN, `check:budget: factory grows by 10 bytes, 1 files; ${SAID}`],
+    ['a raised agent', SMALLER, `check:budget: an agent is raised; ${SAID}`],
+  ])('budget-per-pr/AC-3: with a declaring body %s is said to be declared', (_name, change, line) => {
+    const result = onPr(pr(change), DECLARED);
+    expect(result.out).toContain(line);
+    expect(result.out).not.toContain(ASK);
+    expect(result.status, result.out).toBe(0);
+  });
+
+  test('budget-per-pr/AC-5: in an app the lines are notices, also on a pull request', () => {
+    const root = pr({ ...GROWN, [AGENT]: agent('gpt', 'high') }, { '.claude/gates.json': '{}' });
+    const { out, status } = onPr(root);
+    expect(out).toContain('check:budget: notice: factory grows by');
+    expect(out).toContain('check:budget: notice: quartz: effort medium -> high');
+    expect(out).toContain('check:budget: notice: quartz: unknown model');
+    expect(status, out).toBe(0);
+  });
+
   test('budget-per-pr/AC-3: the growth and agent lines go to the job summary', () => {
     const root = pr({ ...GROWN, [AGENT]: agent('opus', 'medium') });
     const summary = path.join(root, '.git', 'summary');
@@ -631,6 +679,17 @@ describe('budget-per-pr/AC-4: the line that declares growth', () => {
     expect(declares(readFileSync(path.join(ROOT, '.github/pull_request_template.md'), 'utf8'))).toBe(false);
   });
 
+  test('budget-per-pr/AC-4: the line about a raised agent, used as a body, declares nothing', () => {
+    const root = pr({ [AGENT]: agent('opus', 'medium'), [TOOL]: text(1) });
+    const results = [onPr(root), run(root), onPr(root, DECLARED)];
+    for (const result of results) expect(result.out).toContain('an agent is raised');
+    expectNegativeTable<string | null>({
+      base: DECLARED,
+      check: declares,
+      cases: results.map((result, i) => ({ name: `output ${String(i)}`, change: () => result.out })),
+    });
+  });
+
   test('budget-per-pr/AC-4: the output of the check, used as a body, declares nothing', () => {
     const root = pr({
       ...GROWN,
@@ -709,6 +768,38 @@ describe('budget-per-pr/AC-5: what cannot be read', () => {
     expectUnreadable(root);
   });
 
+  /** Removes the loose object that `rev` names. */
+  function removeObject(root: string, rev: string): void {
+    const found = spawnSync('git', ['rev-parse', rev], { cwd: root, encoding: 'utf8' });
+    const sha = found.stdout.trim();
+    rmSync(path.join(root, '.git/objects', sha.slice(0, 2), sha.slice(2)), { force: true });
+  }
+
+  test.each([
+    ['the floor list, which is read', '.kit/floor.json', 'git cat-file failed'],
+    ['another file, of which only the size is needed', TOOL, 'git ls-tree failed'],
+  ])('budget-per-pr/AC-5: a git error (the object of %s is gone on the base) exits 1', (_name, file, message) => {
+    const root = pr({ [file]: null }, { [file]: file === TOOL ? text(30) : floorList([LISTED, TOOL]) });
+    schrijf(root, file, file === TOOL ? text(31) : floorList([LISTED]));
+    git(root, 'add', '-A');
+    expect(onPr(root, DECLARED).status).toBe(0);
+    removeObject(root, `origin/main:${file}`);
+    const result = onPr(root, DECLARED);
+    expect(result.out).toContain(message);
+    expect(result.status, result.out).toBe(1);
+    refusal(() => factoryGrowth(root, 'worktree'));
+  });
+
+  test('budget-per-pr/AC-5: a file name that is not UTF-8 is an error, never a deleted file', () => {
+    const root = pr({ 'docs/new.md': 'a\n' });
+    const name = Buffer.concat([Buffer.from(path.join(root, 'scripts/bad-')), Buffer.from([0xff])]);
+    writeFileSync(name, text(10));
+    git(root, 'add', '-A');
+    const result = onPr(root, DECLARED);
+    expect(result.out).toContain('not valid UTF-8');
+    expect(result.status, result.out).toBe(1);
+  });
+
   test('budget-per-pr/AC-5: a first commit compares nothing and exits 0', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'budget-pr-first-'));
     tijdelijk.push(root);
@@ -748,4 +839,16 @@ describe('floor-gate/AC-6: check:budget exempts the floor', () => {
   test('floor-gate/AC-6: the same file without a floor entry does grow it', () => {
     expectRed(onPr(pr({ [NEW_FLOOR]: text(10) })), growthLine(10, 1));
   });
+});
+
+test('budget-per-pr/AC-7: preflight prints an unknown model or effort, since CI is red on it', () => {
+  const gatesJson = { '.claude/gates.json': JSON.stringify({ onderhoud: { repository: 'x/y' }, paden: {} }) };
+  const root = pr({ [AGENT]: agent('gpt', 'medium') }, gatesJson);
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/pr-preflight.mjs')], {
+    cwd: root,
+    encoding: 'utf8',
+    env: explicitEnv(root),
+  });
+  expect(r.status, r.stderr).toBe(0);
+  expect(r.stdout).toContain('check:budget: quartz: unknown model');
 });

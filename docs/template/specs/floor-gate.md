@@ -40,7 +40,7 @@ lands it and reads every `Floor-drop:` line first.
   `floorShape` and `floorViolations` and does not parse titles itself.
 - `scripts/kit/check-roadmap.mjs`: a fast gate in `scripts/kit/gates.mjs` that compares with the base from
   `scripts/kit/basis.mjs` (`git show <basis>:<file>`), with `::error::` output in GitHub Actions.
-- `scripts/kit/budget.mjs` with `test/rails/budget.test.ts`: `BLOCKING` flips; `split()` gets the floor exemption.
+- `scripts/kit/budget.mjs` with `test/rails/budget.test.ts`: `countedPaths` holds the floor exemption (spec budget-per-pr).
 
 ## Reuse and UX
 

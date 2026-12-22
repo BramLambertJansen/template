@@ -132,7 +132,9 @@ const opEenRegel = (fout) => (fout instanceof Error ? fout.message : String(fout
 function groei() {
   try {
     const gemeten = factoryGrowth(process.cwd(), 'commit');
-    for (const regel of gemeten === null ? [] : growthLines(gemeten, true)) console.info(`check:budget: ${regel}`);
+    // An unknown model or effort too: CI is red on it.
+    const regels = gemeten === null ? [] : [...growthLines(gemeten, true), ...gemeten.unknown];
+    for (const regel of regels) console.info(`check:budget: ${regel}`);
   } catch (fout) {
     console.error(`pr-preflight: factory growth not measured: ${opEenRegel(fout)}`);
   }

@@ -37,6 +37,8 @@ const RANKINGS = /** @type {const} */ ([
   ['effort', EFFORT_RANK],
 ]);
 const DECLARATION = /^(?:[-*] )?Factory-growth:[ \t]+(\S.*)$/;
+const ASK = 'name it in the PR body on a line that starts with Factory-growth: and gives the reason';
+const DECLARED = 'the PR body declares it with a Factory-growth: line';
 
 const HELP = `Usage: pnpm check:budget [--help]
   Compares the factory with the base (the merge-base with origin/main). In the template, net growth or a raised agent
@@ -147,12 +149,16 @@ function git(root, args, input) {
 }
 
 /**
- * The records `<fields>\t<path>\0` of `ls-tree -z` and `ls-files -z`.
+ * The records `<fields>\t<path>\0` of `ls-tree -z` and `ls-files -z`. Throws on output that is not UTF-8: a name that
+ * cannot be decoded would not be found on disk and would count as deleted.
  * @param {Buffer} out @returns {{ fields: string[], file: string }[]}
  */
 function records(out) {
-  return out
-    .toString('utf8')
+  const text = out.toString('utf8');
+  if (!Buffer.from(text, 'utf8').equals(out)) {
+    throw new Error('git output is not valid UTF-8: a file name cannot be decoded');
+  }
+  return text
     .split('\0')
     .filter(Boolean)
     .map((record) => {
@@ -161,12 +167,17 @@ function records(out) {
     });
 }
 
-/** The files of a commit with their sizes; a submodule has none. @param {string} root @param {string} commit */
+/**
+ * The files of a commit with their sizes; a submodule has none (`-`). Any other non-number (a missing object) is NaN,
+ * which sideOf refuses after the blobs are read.
+ * @param {string} root @param {string} commit
+ */
 function treeEntries(root, commit) {
   return new Map(
     records(git(root, ['ls-tree', '-r', '-l', '-z', commit])).map(({ fields, file }) => {
       const [mode = '', , sha = '', size = ''] = fields;
-      return [file, { mode, sha, size: Number(size) || 0 }];
+      const bytes = /^\d+$/.test(size) ? Number(size) : Number.NaN;
+      return [file, { mode, sha, size: size === '-' ? 0 : bytes }];
     }),
   );
 }
@@ -238,8 +249,11 @@ function sideOf(label, entries, read) {
     const text = read(file);
     return [[name, { model: frontmatterValue(text, 'model'), effort: frontmatterValue(text, 'effort') }]];
   });
+  const sizes = new Map([...entries].map(([file, { size }]) => [file, size]));
+  const sizeless = [...sizes].find(([, size]) => Number.isNaN(size));
+  if (sizeless) throw new Error(`git ls-tree failed: ${label}: no size for ${shown(sizeless[0])}`);
   return {
-    sizes: new Map([...entries].map(([file, { size }]) => [file, size])),
+    sizes,
     manifest: required(MANIFEST_FILE),
     floor: required(FLOOR_FILE),
     agents: Object.fromEntries(agents),
@@ -282,26 +296,31 @@ const grows = ({ bytes, files }) => bytes > 0 || files > 0;
 
 /**
  * The lines about growth and raised agents, without prefix; none when there is neither.
- * @param {Result} result @param {boolean} notice outside a pull request
+ * @param {Result} result @param {boolean} notice outside a pull request or in an app
+ * @param {boolean} [declared] the PR body already has the line
  */
-export function growthLines({ growth, raised }, notice) {
+export function growthLines({ growth, raised }, notice, declared = false) {
   const mark = notice ? 'notice: ' : '';
-  const headline =
-    `${mark}factory grows by ${String(growth.bytes)} bytes, ${String(growth.files)} files; ` +
-    'name it in the PR body on a line that starts with Factory-growth: and gives the reason';
+  const tail = declared ? DECLARED : ASK;
+  const headline = `${mark}factory grows by ${String(growth.bytes)} bytes, ${String(growth.files)} files; ${tail}`;
   const largest = growth.largest.map(({ file, bytes }) => `${shown(file)} +${String(bytes)} bytes`);
-  return [...(grows(growth) ? [headline, ...largest] : []), ...raised.map((line) => `${mark}${line}`)];
+  const alone = raised.length > 0 ? [`${mark}an agent is raised; ${tail}`] : [];
+  return [...(grows(growth) ? [headline, ...largest] : alone), ...raised.map((line) => `${mark}${line}`)];
 }
 
-/** All lines of the check, without prefix. @param {Result | null} result @param {boolean} notice */
-function report(result, notice) {
+/**
+ * All lines of the check, without prefix.
+ * @param {Result | null} result @param {{ strict: boolean, app: boolean, declared: boolean }} context
+ */
+function report(result, { strict, app, declared }) {
   if (result === null) return ['nothing to compare: this is the first commit'];
-  const { growth, unknown } = result;
-  const difference = `no growth: the factory differs by ${String(growth.bytes)} bytes, ${String(growth.files)} files`;
+  const { growth, raised, unknown } = result;
+  const differs = `the factory differs by ${String(growth.bytes)} bytes, ${String(growth.files)} files`;
+  const difference = raised.length > 0 ? differs : `no growth: ${differs}`;
   return [
     ...(grows(growth) ? [] : [difference]),
-    ...growthLines(result, notice),
-    ...unknown,
+    ...growthLines(result, app || !strict, declared),
+    ...unknown.map((line) => (app ? `notice: ${line}` : line)),
     ...growth.uncounted.map((file) => `${shown(file)}: no longer counted but still there; not counted as shrinkage`),
   ];
 }
@@ -313,12 +332,13 @@ function check(root, env) {
   try {
     const strict = env['GITHUB_EVENT_NAME'] === 'pull_request';
     const result = factoryGrowth(root, 'worktree');
-    const lines = report(result, !strict).map((line) => `${PREFIX}${line}`);
+    const declared = declaresGrowth(env['PR_BODY'] ?? null);
+    const lines = report(result, { strict, app: !blocks, declared }).map((line) => `${PREFIX}${line}`);
     process.stdout.write(`${lines.join('\n')}\n`);
     naarSamenvatting('pnpm check:budget (factory growth)', lines);
     if (!blocks || result === null) return;
     const open = strict && (grows(result.growth) || result.raised.length > 0);
-    if (result.unknown.length > 0 || (open && !declaresGrowth(env['PR_BODY'] ?? null))) process.exitCode = 1;
+    if (result.unknown.length > 0 || (open && !declared)) process.exitCode = 1;
   } catch (error) {
     fail(error);
     if (!blocks) process.exitCode = 0;

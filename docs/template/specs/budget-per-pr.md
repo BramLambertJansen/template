@@ -44,10 +44,14 @@ n/a: no UI. Output, each line with the prefix `check:budget: `:
 
 - `factory grows by <n> bytes, <m> files; name it in the PR body on a line that starts with Factory-growth: and gives the reason`
 - the five files that grow most, one per line
+- when an agent is raised and nothing grows: `an agent is raised; name it in the PR body on a line that starts with Factory-growth: and gives the reason`
+- when the body already declares growth, both lines above end in `; the PR body declares it with a Factory-growth: line` instead of asking for it
 - `<agent>: model <old> -> <new>` or `<agent>: effort <old> -> <new>` (`-` for an agent that is not on the base)
 - `<file>: no longer counted but still there; not counted as shrinkage`
-- outside a pull request the growth and agent lines start with `notice: `
-- without growth one line with the difference
+- `<agent>: unknown model "<value>"` or `<agent>: unknown effort "<value>"`
+- outside a pull request the growth and agent lines start with `notice: ` (the lines about an unknown value do not: they
+  are errors); in an app all of them do, the unknown ones included, in every event
+- without growth one line with the difference, which starts with `no growth: ` only when no agent is raised either
 
 The same lines go to the job summary. `--json` and `--write` go; `--help` stays. No output, help text or PR template holds
 a line that itself declares growth.
@@ -80,8 +84,8 @@ a line that itself declares growth.
   Test: `test/rails/budget.test.ts`
 - **budget-per-pr/AC-6**: `.kit/budget.json` is gone, and a PR that changes a file with that name next to documents gets the
   lane `full`. Test: `test/scripts/docs-lane.test.ts`
-- **budget-per-pr/AC-7**: `pnpm pr:preflight` prints the growth and agent lines of the committed head after its landing
-  lines, so the line is in the PR body before the first CI run. An error in this measurement is one line
+- **budget-per-pr/AC-7**: `pnpm pr:preflight` prints the growth and agent lines of the committed head, the ones about an
+  unknown model or effort included, after its landing lines, so the line is in the PR body before the first CI run. An error in this measurement is one line
   on stderr and changes neither the conclusion nor the exit code. When preflight itself fails, nothing is measured. Test: `test/scripts/pr-preflight.test.ts`
 
 ## Edge cases
@@ -117,6 +121,7 @@ a line that itself declares growth.
 
 - A ceiling on the total size: the net growth per PR is visible, the sum over PRs is not limited.
 - The reading budgets (`pnpm leespad`) and the baseline files of the ratchet.
+- Agents in a subfolder of `.claude/agents/`: their model and effort are not compared, the same limit as before.
 
 ## Test plan
 
