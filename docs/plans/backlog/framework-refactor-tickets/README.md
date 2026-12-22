@@ -44,7 +44,7 @@ filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C)
 | 29 | Live lessons outside the plan | 28 | after 7 | waits |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside) | open |
 | 31 | External sweep after measurement round 1 | 28 | after 7 | waits |
-| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | part done, check open |
+| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | open |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | open |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | open |

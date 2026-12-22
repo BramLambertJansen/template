@@ -8,8 +8,8 @@ app talks to the server and the database). This changes the floor definition in 
 
 **Lands:** the owner (`.kit/**` is an owner path; the floor definition is an owner decision)
 
-**Status:** ready-for-human (the two outcomes are built; the production-access check needs owner decisions first).
-**Deadline:** the check exists before the first app has a production database (ticket 44)
+**Status:** ready-for-human (the two outcomes and the database-script check are built; the eight-outcome exception waits
+for the last branch with such a base)
 
 **Source:** owner question on PR #1525 (19 December 2026): agent rules and server/database communication belong in the
 floor; chosen to do this after ticket 08, not inside it.
@@ -38,6 +38,7 @@ Candidate tests (check each title against the file when building; prefer a `test
 - [x] The owner accepts the two outcomes (names and order), and §1 goal 3 of the plan names them
 - [x] Spec `floor-list` AC-1 lists ten outcomes; `FLOOR_OUTCOMES` and the tests follow
 - [x] Each new outcome has at least one listed test with a specific title, and `test/rails/floor-list.test.ts` is green
-- [ ] A check, with a test on the floor list, refuses an agent access to production data or a production database
+- [x] A check, with tests on the floor list, keeps the database scripts away from every database that is not local or
+  test (spec `production-database-guard`; what it does not stop is under Out of scope there)
 - [ ] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a merge-base
       from before these two outcomes landed

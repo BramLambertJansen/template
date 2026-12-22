@@ -14,14 +14,16 @@ import { ENV_EXAMPLE, ROOT, SCRIPT, luister, ruimOp, tijdelijk, vrijePoort } fro
 afterEach(ruimOp);
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
 const POORTEN = path.join(ROOT, 'scripts/poorten.mjs');
+const GUARD = path.join(ROOT, 'scripts/db/database-guard.mjs');
 
 function fixture(envLocal: string | null): { root: string; log: string } {
   expect(existsSync(POORTEN), 'scripts/poorten.mjs exists: dev.mjs imports its isVrij function').toBe(true);
   const root = tijdelijk('dev-');
-  mkdirSync(path.join(root, 'scripts'), { recursive: true });
+  mkdirSync(path.join(root, 'scripts/db'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
   cpSync(DEV, path.join(root, 'scripts/dev.mjs'));
   cpSync(POORTEN, path.join(root, 'scripts/poorten.mjs'));
+  cpSync(GUARD, path.join(root, 'scripts/db/database-guard.mjs'));
   writeFileSync(path.join(root, '.env.example'), ENV_EXAMPLE);
   if (envLocal !== null) writeFileSync(path.join(root, '.env.local'), envLocal);
   const log = path.join(root, 'docker.log');

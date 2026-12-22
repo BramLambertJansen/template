@@ -1,5 +1,6 @@
-// First admin and emergency exit (spec accountbeheer; runbook docs/operations/eerste-admin.md). Works in every
-// environment, for whoever has MIGRATOR_DATABASE_URL. New address: account + invitation mail; existing account: role
+// First admin and emergency exit (spec accountbeheer; runbook docs/operations/eerste-admin.md), for whoever has
+// MIGRATOR_DATABASE_URL. On a database that is not local or test only a person in their own terminal, who types the host
+// name (spec production-database-guard). New address: account + invitation mail; existing account: role
 // admin, optionally clear 2FA and/or a new password link (all sessions then lapse).
 // Usage: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]
 import { parseArgs } from 'node:util';
@@ -9,6 +10,7 @@ import { APP_NAME } from '../src/shared/app.ts';
 import { createAuth, inviteUser, MailSendError, sendCoreMail } from '../src/core/api/auth/index.ts';
 import { runWithMailOutcome } from '../src/core/api/auth/mail-outcome.ts';
 import { createSmtpMailer } from '../src/core/api/mail/smtp.ts';
+import { guardDatabase } from './db/database-guard.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -33,6 +35,16 @@ if (email === undefined || email === '') {
 }
 // After the check above a string, also in the functions below (there the narrowing of email is lost).
 const address = email;
+
+await guardDatabase({
+  script: 'admin:create',
+  urls: {
+    AUTH_DATABASE_URL: process.env['AUTH_DATABASE_URL'],
+    MIGRATOR_DATABASE_URL: process.env['MIGRATOR_DATABASE_URL'],
+  },
+  allow: 'local-and-test',
+  person: true,
+});
 
 const origin = required('APP_ORIGIN');
 const sendMail = createSmtpMailer(required('SMTP_URL'), `no-reply@${new URL(origin).hostname}`);

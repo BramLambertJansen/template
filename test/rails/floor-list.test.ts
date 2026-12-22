@@ -307,6 +307,8 @@ const AC4_FILES = {
     'test/hooks/rolhek-voorreview.test.ts',
     'test/hooks/rolhek-onbekende-rol.test.ts',
     'test/hooks/authority-git.test.ts',
+    'test/scripts/database-guard.test.ts',
+    'test/rails/database-guard-scripts.test.ts',
   ],
   'data-access': ['test/rails/depcruise.test.ts', 'test/rails/eslint.test.ts', 'test/datapad/with-user.int.test.ts'],
 };

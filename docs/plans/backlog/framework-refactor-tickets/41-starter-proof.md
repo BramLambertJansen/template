@@ -11,8 +11,8 @@ security suite green. No agent run is needed, so it can go alongside 28.
 
 **Source:** P5, `../split-inventory.md` §6; review of 22 December 2026 (code reading, no starter was assembled)
 
-- [ ] `pnpm dev` works: `scripts/dev.mjs:97` calls `scripts/db-migrate.sh`, which does not ship. A test covers every
-      script path that a shipped script or `starter/package.json` starts
+- [ ] `pnpm dev` works: `scripts/dev.mjs` calls `scripts/db-migrate.sh`, which does not ship; it joins the manifest
+      together with `scripts/db/migrate.mjs` and its test (spec `production-database-guard`). A test covers every script path that a shipped script or `starter/package.json` starts
 - [ ] CI installs bubblewrap as the template does; without it `test:unit` probably fails
 - [ ] CI builds the production bundle and checks the image; `osv-scanner` is a required check; a test compares the ruleset
       with all starter workflows. What stays out on purpose is in `../split-inventory.md` with its reason

@@ -28,6 +28,9 @@ Must exist:
 - [ ] Staging, a release route and the check on the deployed schema (ST-10)
 - [ ] A runbook for incidents, and one for rotating `AUTH_SECRET`, which also encrypts the TOTP secrets; look first at the
       versioned secrets of Better Auth
-- [ ] Ticket 32: an agent cannot reach production data or a production database
+- [ ] Production passwords never reach the machine of an agent, and the database takes no connection from it. The guard on
+      the database scripts (#1623) is a safety net against accidents, not this boundary (spec `production-database-guard`,
+      "Out of scope")
+- [ ] The first deploy job has its own route for migrations: it has no terminal, and that guard refuses it
 - [ ] Per app: a filled-in privacy register, `security.txt`, and the hosting choices (TLS to the database, the address
       header)

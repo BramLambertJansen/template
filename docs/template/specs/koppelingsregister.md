@@ -77,7 +77,8 @@ integrationClient.call(reading: SwitchReading, request: OutboundRequest): Promis
   3) state off `UPSTREAM_UNAVAILABLE` with one log line `outcome: 'DISABLED'`, `attempt` 0, `status` null; first the client checks the
   path template like the ordinary client (same `OutboundUsageError`, no log line), so that this line never contains a query or secret. Then the ordinary client.
 - **Set without a screen**: `pnpm integration:switch --name <naam> --on|--off`, shape of `scripts/admin-create.mjs`, with
-  `MIGRATOR_DATABASE_URL`; refuses a name outside the registry.
+  `MIGRATOR_DATABASE_URL`; refuses a name outside the registry. On a database that is not local or test only a person in
+  their own terminal, after typing the host name (spec production-database-guard).
 
 ## Integration
 
