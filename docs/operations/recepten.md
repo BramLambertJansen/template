@@ -33,7 +33,7 @@ applies to agent commands or skills.
 | Merge (no owner path, no status line of a spec) | `pnpm pr:merge <nr>` | same |
 | Open PRs | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
 | Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | same |
-| Search lessons (only in the template, where `{owner}/{repo}` equals `template.repository`; in an app cloud session `{owner}/{repo}` points to the app: no cloud form, report that the reconciliation was not possible and leave it to the owner) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
+| Search lessons (a word such as `merge` or a script name: see "Search for a reserved word" in `docs/operations/recepten.md`; only in the template, where `{owner}/{repo}` equals `template.repository`; in an app cloud session `{owner}/{repo}` points to the app: no cloud form, report that the reconciliation was not possible and leave it to the owner) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
 | View an issue (target check before a lesson action; only in the template, see "Search lessons"; in an app cloud session no cloud form: no write action without a target check) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/{owner}/{repo}/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
 | File a lesson | `gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>` | MCP `mcp__github__issue_write` (create, label `leerpunt`, to `template.repository`) |
 | Does the remote branch still exist | `git ls-remote --heads origin <branch>` | same |
@@ -84,8 +84,47 @@ gh api --paginate "repos/{owner}/{repo}/commits/<volledige-sha>/check-runs" --jq
 gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq '.[] | {path, start_line, title}'
 ```
 
+## Search for a reserved word
+
+The role gate reads `merge` at the end of a `gh` command as merging, also in `gh issue list --search`, and a script name
+with a colon as running that script (#1118). Put the word before the qualifiers and write a script name as separate words
+(`pr+log`). These two replace the search rows of the card for such a word, locally and in the cloud:
+
+```sh
+gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[] | {number, title, state}'
+```
+
+```sh
+gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue+is:open+label:leerpunt" --jq '.items[] | {number, title}'
+```
+
+Always quote a URL with `&`. The merge state of a PR is readable with `--jq .mergeable_state` on "State and head of a PR".
+
+## What a helper changed (main session)
+
+The role gate sees Edit, Write and known commands, not what a script writes (#1389, #1106). Before starting a helper that
+writes, and again after its report, run both. Keep the first output and use the same start SHA twice.
+
+```sh
+git status --porcelain --untracked-files=all
+git diff --name-status <start-sha>
+```
+
+The diff covers committed, staged and unstaged changes, the status also untracked files. Compare each path with
+`may change` and with what R-WORK-14 allows besides it:
+
+- New in the second output and allowed: go on. An existing test in the list follows R-TEST-02, whoever wrote it.
+- New and not allowed: do not commit, restore or discard it. Name the path and ask the helper, then the owner.
+- Already in the first output: these lists cannot show whether the helper changed it again, so the author is unclear.
+  Keep it out of the commit and leave it as it is, until the helper or the owner says whose it is.
+
+A refused write comes back with the path and the reason. First decide who may write it, then hand it on. A write that
+went through another tool after a refusal is reported to the reviewer as "refused then retried".
+
 ## Why these forms
 
+- The pre-push stops a push when the branch, HEAD or an outgoing ref moved while the gates ran, or when the pushed branch
+  is not the checked-out commit (#1517, `scripts/kit/push-drift.mjs`). Push again from a worktree nobody else uses.
 - Before staging (#1104), inspect `git diff --cached --name-status`. Adding a path keeps earlier work staged.
   Before signing, review all of `git diff --cached`. Stop on unrelated changes and leave them intact.
   `git diff` shows unstaged edits, even in a staged file.
