@@ -105,6 +105,7 @@ n/a: no UI. Gate output has one line per finding:
   base error, the entries of the two new outcomes are no drop, and a drop from one of the eight is still reported:
   an error when `strict`, otherwise a notice. Every other base stays an error, strict or not: only one of the two new
   outcomes, one of the eight missing, an unknown outcome, a wrong order, no outcomes, or any other shape error. The
+  errors shown for a refused base are those against the ten outcomes, so they also name a missing new outcome. The
   exception holds for `base` only: a `head` with eight outcomes is a shape error. Form: `floorShape(value, outcomes)` in
   `scripts/kit/floor.mjs` takes the expected names as an optional second parameter (default `FLOOR_OUTCOMES`), and that
   file also exports the first eight, from which `FLOOR_OUTCOMES` is built.
@@ -157,8 +158,8 @@ edge row on deleting `floor-list.test.ts` and the budget sentence now point here
 - Titles per pgTAP assertion (floor-list OV-4).
 - The roadmap's Now: it already points at the plan (ticket 02).
 - Which tests prove `agent-boundaries` and `data-access`: spec floor-list AC-4.
-- A check on agent access to production data (last box of ticket 32): own spec and PR.
-- Removing the eight-outcome exception of AC-8 once no open branch has such a base: a later cleanup.
+- A check on agent access to production data (its own box in ticket 32): own spec and PR.
+- Removing the eight-outcome exception of AC-8: a checkbox in ticket 32, once no open branch has such a base.
 
 ## Test plan
 

@@ -38,3 +38,5 @@ Candidate tests (check each title against the file when building; prefer a `test
 - [ ] Spec `floor-list` AC-1 lists ten outcomes; `FLOOR_OUTCOMES` and the tests follow
 - [ ] Each new outcome has at least one listed test with a specific title, and `test/rails/floor-list.test.ts` is green
 - [ ] A check, with a test on the floor list, refuses an agent access to production data or a production database
+- [ ] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a merge-base
+      from before these two outcomes landed

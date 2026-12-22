@@ -50,7 +50,8 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 - **floor-list/AC-1** — Given `.kit/floor.json`, then it has only the top-level keys `$comment` (optional string) and
   `outcomes`; `outcomes` has exactly these ten keys, in this order: `authentication`, `authorization`,
   `data-isolation`, `secrets`, `supply-chain`, `negative-security-tests`, `review-of-risk-work`, `required-checks`,
-  `agent-boundaries`, `data-access` (OV-5); each holds at least one entry. An entry for a `.ts` or `.tsx` file is
+  `agent-boundaries`, `data-access` (last two names and their place: proposed, OV-5); each holds at least one entry. An
+  entry for a `.ts` or `.tsx` file is
   `{ "file": <path>, "titles": [<title>, …] }` with at least one title and no duplicate title; an entry for a
   `.sql` file is `{ "file": <path> }` without titles. A `file` is relative to the repo root, without `..` or a leading
   `/`, ends in `.ts`, `.tsx` or `.sql`, and occurs at most once per outcome. `floorShape(value)` in `scripts/kit/floor.mjs` returns the shape errors (empty when valid) and names a
@@ -76,23 +77,32 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
   unconditionally. The list includes the supply-chain pin `supplychain and refusal of a deviating install stay intact`
   in `test/rails/claude-sandbox-werkstraat.test.ts` (a folder marked for pruning).
   Test: `test/rails/floor-list.test.ts`
-- **floor-list/AC-4** — Given the real `.kit/floor.json`, then `agent-boundaries` and `data-access` hold the entries of
-  the two tables below, and each boundary in the first column has its file listed under that outcome with at least one
-  title. The test checks one file per boundary, not the titles: AC-3 proves that the titles exist, and `check:floor`
-  that none is dropped.
+- **floor-list/AC-4** — Given the real `.kit/floor.json`, then the file of each row in the two tables below is listed
+  under the outcome of that table with at least one title.
   Test: `test/rails/floor-list.test.ts`
+
+The test does not compare titles: the review of the build PR compares them with the tables, AC-3 proves that the listed
+ones exist, and `check:floor` that none is dropped later.
 
 `agent-boundaries` (what an agent may do with `gh` and git, and the write rights per role):
 
 | Boundary | File | Titles |
 |---|---|---|
-| No push to `main`, hook skipping, review or merge; no write outside the role (tester in code, developer in a spec or existing test, reviewer anywhere) | `test/hooks/refusal-rule-id.test.ts` | `refusal-rule-id/AC-2 every targeted case is refused today, so it can carry an id (precondition)` |
+| Main session: no push to `main`, `--no-verify` or other hook skipping, review or merge. No write by the tester in code or by the reviewer in docs | `test/hooks/refusal-rule-id.test.ts` | `refusal-rule-id/AC-2 every targeted case is refused today, so it can carry an id (precondition)` |
+| The developer changes no existing test and no spec status | `test/hooks/rolhek-developer.test.ts` | `samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester`; `samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused` |
+| A subagent does not push, merge, rebase or reset | `test/hooks/rolhek.test.ts` | `subagent: $name forbidden` |
+| A subagent uses `gh` only to read | `test/hooks/rolhek-gh-allowlist.test.ts` | `refused: %s` |
+| A subagent opens no PR, also not via the API | `test/hooks/rolhek-indirect-writes.test.ts` | `%s cannot open a PR or run the broad formatter`; `a subagent cannot reroute PR creation via the API: %s` |
 | No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/rolhek-aanvalscorpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $regel: $commando` |
-| No PR label, review or commit status, for every role | `test/hooks/rolhek-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $rol: $command → deny`; `compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused` |
+| No PR label, review or commit status by the main session, developer, tester, reviewer or an unknown subagent | `test/hooks/rolhek-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $rol: $command → deny`; `compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused` |
 | No git config or alias by a subagent | `test/hooks/rolhek-git-config.test.ts` | `subagent refused: %s` |
 | Write rights per role (tester, architect, docs, reviewer) | `test/hooks/rolhek-voorreview.test.ts` | `$agent writes $file → $expected` |
 | An unknown subagent does not write | `test/hooks/rolhek-onbekende-rol.test.ts` | `%s does not write in src/`; `Bash that writes is refused: %s` |
 | A branch cannot loosen its own role gate | `test/hooks/authority-git.test.ts` | `the real role gate uses the gates from main when a core protection is removed locally` |
+
+Left out of the ticket's candidates: `test/hooks/rolhek-verse-main.test.ts` (a fresh branch start is a way of working, not
+a boundary), `test/hooks/werkstraat-tester-rol.test.ts` (about hook errors, not write rights) and the bare `$name` titles
+of `test/hooks/rolhek.test.ts` (they repeat within the file, so a loss would go unseen).
 
 `data-access` (how the app talks to the server and the database):
 
@@ -117,7 +127,7 @@ AC-2 cannot read. The build PR makes it the plain title above; the test body doe
 | A title with an escaped quote (`'it\'s'`) | compared on the cooked value (`it's`) | n/a |
 | A row name inside a `test.each` table, not a call title | not a title: list the `test.each` title instead | n/a |
 | An integration file (`*.int.test.ts`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
-| A row is removed from a listed `test.each` table (a `rails/fetch` case, a role in the write-rights table) | not caught: the title stays. For the layer rules `every rule has at least one fixture that fails` covers it; elsewhere it is up to the review | n/a |
+| A row is removed from a listed `test.each` table (a `rails/fetch` case, a role in the write-rights table) | not caught: the title stays, so it is up to the review. For the layer rules `every rule has at least one fixture that fails` reads the fixture folder, not the table: it only proves that each rule still in the config fires, so a removed row or rule is up to the review too | n/a |
 | A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here | n/a |
 | `floor-list.test.ts` itself is deleted | not caught by this ticket; `pnpm check:floor` (spec floor-gate) catches it as a drop | n/a |
 | A tagged-template `test.each` (`` test.each`…`('<title>' ``) | not read: the title counts as missing (red, never silently green); list another title | n/a |
@@ -133,7 +143,7 @@ For the outcomes `agent-boundaries` and `data-access` (ticket 32, one build PR):
 (`FLOOR_OUTCOMES`), `.kit/floor.json`, `scripts/kit/floor-gate.mjs` (spec floor-gate AC-8), plan
 `docs/plans/backlog/framework-refactor.md` §1 goal 3 (names the ten outcomes), the ticket
 `docs/plans/backlog/framework-refactor-tickets/32-floor-scope-agents-data-access.md` (first three checkboxes; the
-fourth stays open) and a changelog fragment in `docs/template-changelog.d/`. `docs/how-it-works.md` and `docs/vision.md`
+other two stay open) and a changelog fragment in `docs/template-changelog.d/`. `docs/how-it-works.md` and `docs/vision.md`
 name no outcome or number and stay as they are.
 
 For the list itself (ticket 08): `docs/how-it-works.md` (the Floor row: no longer "not built yet"), the ticket
@@ -150,7 +160,7 @@ tooling (specs `english-conversion-strings`, `english-conversion-tools`), turns 
 - Refusing a PR that touches a floor file in `pr:merge` (ticket 09).
 - The vision page, `check:budget` blocking and the roadmap's Now (rest of stage C, ticket 24).
 - Proving that a listed test passes: that stays with `pnpm test:unit`, `pnpm test:db` and CI.
-- A check that refuses an agent access to production data or a production database (last box of ticket 32): own spec
+- A check that refuses an agent access to production data or a production database (its own box in ticket 32): own spec
   and PR. Until then `agent-boundaries` does not claim it.
 - Gaps found while choosing the list, with no test today: a check that every GitHub action is pinned to a SHA, and a
   dedicated "no self-review" test. They are named in the PR as candidates, not built here.
@@ -172,6 +182,9 @@ AC-4 test:
 - `test/rails/floor-gate.test.ts`: the constant `ORDER` gets the two names (spec floor-gate, Test plan).
 - `test/datapad/with-user.int.test.ts`: only the title from AC-4 changes.
 
+Unchanged: `test/rails/budget.test.ts` (`floorList`) and `test/rails/budget-lessons.test.ts` (`OUTCOMES`) repeat the eight
+names, but feed only `scripts/kit/budget.mjs`, which checks no shape.
+
 None of these titles is on the floor list of `main`, so no `Floor-drop:` line is needed.
 
 ## Open questions
@@ -182,6 +195,7 @@ None of these titles is on the floor list of `main`, so no `Floor-drop:` line is
   counts as missing (owner, 2026-12-19).
 - **OV-4 ✅ decided** — pgTAP files: only the file is checked, no titles; titles per assertion can follow later
   (owner, 2026-12-19).
-- **OV-5 ✅ decided** — Two more outcomes after the eight, in this order: `agent-boundaries` (what an agent may do with
-  `gh` and git, and the write rights per role) and `data-access` (how the app talks to the server and the database)
-  (owner, 2026-12-22, ticket 32).
+- **OV-5 ✅ decided** — Two more outcomes: agent boundaries (what an agent may do with `gh` and git, and the write rights
+  per role) and data access (how the app talks to the server and the database). The owner accepted these two on
+  2026-12-22 (ticket 32), named in words. The key names `agent-boundaries` and `data-access` and their place after the
+  eight are proposed here; the owner confirms them by landing the PR.
