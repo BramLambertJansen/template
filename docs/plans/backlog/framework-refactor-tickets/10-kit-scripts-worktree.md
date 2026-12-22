@@ -11,6 +11,6 @@ same anchor check as from the repo root.
 
 **Source:** B1 "still open"
 
-- [ ] Allowed in their exact form from a worktree of this repo
-- [ ] A test shows a script outside the anchor, or in another form, is still refused
-- [ ] Pinned fixture updated
+- [x] Allowed in their exact form from a worktree of this repo
+- [x] A test shows a script outside the anchor, or in another form, is still refused
+- [x] Pinned fixture updated

@@ -1533,6 +1533,11 @@
       "owner": "phase-7"
     },
     {
+      "file": "rails/hooks/lib/runner-authority.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
       "file": "rails/hooks/lib/task-authority.mjs",
       "text": "gebouwd",
       "class": "parsed-dutch"
@@ -1646,6 +1651,12 @@
     {
       "file": "rails/hooks/lib/werkstraat.mjs",
       "text": "Ask only for task-relevant facts: node scripts/kit/feiten.mjs gates specs fase; componenten only for UI (framework §8).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": "Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recepten.md.",
       "class": "other-track",
       "owner": "phase-8"
     },

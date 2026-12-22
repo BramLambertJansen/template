@@ -141,7 +141,8 @@ No UI and no new visible text.
      `AGENTS.md` (Repo and boundaries, MCP) follows the same text.
 3. **Opening a PR in the cloud goes via `mcp__github__create_pull_request`** (F10), in the shape of the existing
    exception for the lesson issue: the session asks the owner (in Claude Code via the role gate), the owner approves (OV-2). `gh pr create` does not work
-   there (F5, D1). If M2 explains the 401, the REST form from F5 can replace the MCP tool.
+   there (F5, D1). Revised 2026-12-22 (spec github-route, ADR 0120): `pnpm pr:create` is the first route; the MCP tool is its
+   fallback when the branch changes a checked file.
 4. **Reading goes via `gh api` and `pnpm pr:verify`** (F8, F11). `mcpLezen` stays empty: the MCP read tools are then not needed.
 5. **The documentation says what has been measured.** `docs/ENVIRONMENT.md`: `gh` on GraphQL does not work in the cloud, the route
    for commit, push, PR and evidence, the level "Limited" next to "Trusted", and the choice of the environment at startup
@@ -164,8 +165,8 @@ No UI and no new visible text.
 - **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` names under "Problemen" the 401 of `gh` inside the sandbox and the 403 on
   GraphQL with their literal text, describes the route for commit, push, PR and evidence in the cloud, and no longer contains the
   sentence "Geen nieuwe runneruitzondering". Test: `test/docs/cloud-pr-route.test.ts`
-- **cloud-pr-route/AC-4** — `docs/operations/agent-doorloop.md` names `mcp__github__create_pull_request` as the cloud route
-  for a PR, and R-SEC-09 and R-ROLE-12 in `docs/framework.md` name creating a PR in the cloud next to the
+- **cloud-pr-route/AC-4** — `docs/operations/agent-doorloop.md` names `mcp__github__create_pull_request` as the cloud
+  fallback for a PR (first route: `pnpm pr:create`, spec github-route), and R-SEC-09 and R-ROLE-12 in `docs/framework.md` name creating a PR in the cloud next to the
   lesson issue. Test: `test/docs/cloud-pr-route.test.ts`
 
 That `deny`, `ask` and the sandbox flags stay unchanged is already tested by `test/rails/claude-sandbox-werkstraat.test.ts`

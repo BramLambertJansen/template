@@ -152,6 +152,8 @@ const TASKS: readonly Expected[] = [
   ['exact', 'Commit'],
   ['exact', 'Push'],
   ['exact', 'Open a PR'],
+  // CHANGED (github-route/AC-15, R-TEST-02): the card gains the row for a refused `pr:create`; the fixture row follows it.
+  ['prefix', 'Open a PR when the branch changes'],
   ['exact', 'Wait for CI'],
   ['exact', 'Runs of a commit'],
   ['exact', 'Red jobs of a run'],

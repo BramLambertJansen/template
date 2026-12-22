@@ -166,7 +166,7 @@ The [agent workflow](operations/agent-doorloop.md#development-and-runner-checks)
 PR write rights; main push, force, skipping hooks, PR merge and self-review stay refused. The existing local
 merge of main and safe task branch cleanup stay available. No Git allowWrite or writable global
 pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git push origin HEAD`, `gh api *`,
-`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, and `pnpm pr:log *` and `pnpm pr:snapshot *` under the anchor test (ADR 0061, 0102 and 0119; see
+`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
 [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
 boundary (accepted residual risk). That also applies to `pnpm meting`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which
@@ -241,8 +241,9 @@ cat .claude/hooks/.cache/main
 If the two SHAs differ, the anchor lags behind: start or resume the session with network, so that the session start refreshes it
 (without network the old anchor stays, without a message). If they are equal, check whether the branch itself changes one of those paths
 (an owner path: the owner merges), whether there are local or ignored files or a symlink under those paths,
-whether there is a `gh`, `git` or `node` in `node_modules/.bin`, whether `merge` in `.claude/gates.json` in the anchor (so on
-`main`) is still `niet-kritiek`, and whether the command runs from the repo root.
+whether there is a personal `mise.local.toml`, `.tool-versions`, `.pnpmfile.mjs` or `.pnp.cjs` (for a worktree also a mise file in
+a directory above it, so also `~/.config/mise/` when only the worktree lies in the home directory), whether `CLAUDE_PROJECT_DIR` is set, whether there is a `gh`, `git` or `node` in `node_modules/.bin`, whether `merge` in `.claude/gates.json` in the anchor (so on
+`main`) is still `niet-kritiek`, and whether the command runs from the repo root or the root of a registered worktree.
 
 ## Branch name
 
@@ -261,10 +262,10 @@ network form also applies to `pnpm meting`: only as a standalone command, not in
 |---|---|---|
 | Commit | `git commit -F <bestand>` | outside the sandbox; lefthook runs along, never `--no-verify` |
 | Push | `git push origin HEAD` | the narrow form; `deny` and the role gate refuse push to `main` and force |
-| Open PR | `mcp__github__create_pull_request` | `gh pr create` does not work in the cloud (GraphQL); Claude Code asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised) |
+| Open PR | `pnpm pr:create <title-file> <body-file>` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`; `gh pr create` does not work in the cloud (GraphQL). Claude Code then asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised) |
 | Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only; `gh pr …` and `gh issue …` use GraphQL and do not work |
 
-Locally `gh pr create --head <branch> --body-file <bestand>` stays the route (see Daily work). Every action with git,
+Locally `pnpm pr:create` is the same route. Every action with git,
 gh and CI per runtime is in the [recipe card](operations/recepten.md) (`node scripts/kit/feiten.mjs recepten`).
 
 The role gate refuses, locally and in the cloud, for every role a command that hits a pattern from `excludedCommands` but does
@@ -374,7 +375,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)).
 - **`HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API`**: `gh pr …` and
   `gh issue …` use GraphQL, which the GitHub proxy refuses. Read via `gh api` (REST) or `pnpm pr:verify`, open a PR
-  with `mcp__github__create_pull_request`.
+  with `pnpm pr:create`.
 - **`environment-runner code-sign` … `connection refused`, then `fatal: failed to write commit object`**: the commit ran
   inside the sandbox and does not reach the signing service. Check that `git commit *` is in `sandbox.excludedCommands`
   and that the session started on a branch with that rule.

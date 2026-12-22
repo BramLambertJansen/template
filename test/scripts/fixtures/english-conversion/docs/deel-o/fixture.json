@@ -33,8 +33,15 @@
       {
         "task": "PR openen",
         "local": [
-          "gh pr create --head <branch> --base main --title <titel> --body-file <bestand>"
+          "pnpm pr:create <title-file> <body-file>",
+          "pnpm pr:create <title-file> <body-file> <branch>",
+          "PR #<n> <url>"
         ],
+        "cloud": []
+      },
+      {
+        "task": "PR openen als `pnpm pr:create` weigert",
+        "local": [],
         "cloud": [
           "mcp__github__create_pull_request",
           "main"
@@ -71,9 +78,15 @@
       {
         "task": "Log van een job",
         "local": [
-          "gh api \"repos/{owner}/{repo}/actions/jobs/<job-id>/logs\""
+          "gh api \"repos/{owner}/{repo}/actions/jobs/<job-id>/logs\"",
+          "$TMPDIR",
+          "##[error]",
+          "gh",
+          "--allow-escape-sequences"
         ],
-        "cloud": []
+        "cloud": [
+          "gh"
+        ]
       },
       {
         "task": "Gegenereerde schemabestanden na een migratie ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud))",

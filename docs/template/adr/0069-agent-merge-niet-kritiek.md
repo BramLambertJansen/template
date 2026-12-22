@@ -24,6 +24,8 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 4: de ankertoets zonder de modus laat de hoofdsessie ook `pnpm pr:log <nr>` draaien (alleen lezen, geen merge-route)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-18: changed by [0119](0119-pr-snapshot-outside-the-sandbox.md) point 3, point 4: the anchor check without the mode also lets the main session run `pnpm pr:snapshot <nr>` (writes only the two generated schema files, no merge route)
+Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 4, point 4: the anchor check is hardened (no git data of the worktree is trusted)
+and also holds from a registered worktree root
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) points 30, 31, 33, 34 and 35, the sentence "automatic agent merges are dropped" from
 [0057](0057-risicogestuurde-werkstraat.md), in [0064](0064-leesbudget-per-laag.md) "as soon as the GitHub App exists" (R-DOC-09) and in
