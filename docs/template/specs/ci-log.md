@@ -89,7 +89,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 9. **Errors:** an unreadable response, or a response with the wrong shape, gives
    `GitHub cannot be read: <endpoint>` and exit code 1. The script writes nothing
    to GitHub or the disk.
-10. **Cause** (`jobLines(log, excerpt)` in `scripts/kit/ci-cause.mjs` (new), pure, per job; `excerpt` is `foutUittreksel`, passed in
+10. **Cause** (`jobLines(log, excerpt)` in `scripts/kit/ci-cause.mjs`, pure, per job; `excerpt` is `foutUittreksel`, passed in
    so that the two modules do not import each other). Causes only replace the excerpt when they are complete: every tool
    that reports red is recognised, and the number found equals the number the tool itself reports. A tool without its own summary is not
    complete. When in doubt the excerpt stays, so a real error never disappears. ANSI codes are stripped for recognition and
@@ -114,6 +114,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
      `✗ check:snapshot: generated files differ` (that line is the cause; its other messages point to earlier lines and are not
      recognised). No red tool: not complete. A line `not ok <n>`, or `✗ red: <services>` with a service other than
      `runner`, is not complete: pgTAP and the integration tests run in one job and both can be red.
+     The same holds for any other `✗ check:snapshot:` line and for the `Unhandled` and `✗ skipped in CI:` lines of vitest below, also
+     when only another tool reports red by its summary.
    - **Shapes.** A cause of tsc, eslint, vitest or Playwright starts with `<path>:<line>:<column>`; the prefixes
      `/home/runner/work/<x>/<x>/`, `/repo/` and `/tmp/new-resource-<id>/` are dropped. Its further lines are indented by two spaces.
      - tsc: `<path>:<line>:<column> <code>: <message>` from `<path>(<line>,<column>): error <code>: <message>`, then the first two indented
@@ -213,25 +215,25 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 - **ci-log/AC-11** — Given real job logs with a red typecheck and with red unit tests in `gate:fast`, when `jobLines` runs, then
   `red: <scripts>`, `<script>:` and the causes in the shape of "The script" point 10, and no result list, no ANSI codes and no `##[error]` line. Given red lint next to
   a red `check:budget`, then the lint causes, the last lines of `check:budget` with `over budget: …`, `…` and the excerpt. Test:
-  `test/scripts/ci-cause.test.ts` (new)
+  `test/scripts/ci-cause.test.ts`
 - **ci-log/AC-12** — Given real job logs of a red integration test, a red e2e test, a red `check:snapshot`, a red typecheck in
   `check:new-resource` and an aggregator, when `jobLines` runs, then exactly the causes of point 10 (message, difference
   lines and frame per failing test), the one line of `check:snapshot`, and `a part of <x> is <state>`; no log line of a test
-  service. Test: `test/scripts/ci-cause.test.ts` (new)
+  service. Test: `test/scripts/ci-cause.test.ts`
 - **ci-log/AC-13** — Given a log with causes that are not complete, when `jobLines` runs, then exactly `excerpt(log)`:
   fewer `FAIL` names than the headings report, a `FAIL` without a message, an unhandled error, `✗ skipped in CI:`, fewer
   eslint findings than reported, `There are suppressions left`, a Playwright error that is `not a part of any test`, a
   `not ok` line, `✗ red: test-pgtap runner`, `✗ check:snapshot: the build in order of arrival fails`, and another `##[error]` text such as a timeout. In
   `gate:fast` the script then gives its last 15 non-empty lines with the count line, and `…` and the excerpt follow, so every
   `FAIL` marker of today stays; the same holds when only a script without its own recogniser is red, such as `ratchet`. `✖ 1 problem` with one finding is complete. Given a complete segment and one that is not, then the
-  causes, `…` and the excerpt of the other segment. Test: `test/scripts/ci-cause.test.ts` (new)
+  causes, `…` and the excerpt of the other segment. Test: `test/scripts/ci-cause.test.ts`
 - **ci-log/AC-14** — Given 12 failing tests with different errors, a message of 400 characters and 9 difference lines, when
   `jobLines` runs, then 10 causes and `… (2 more)`, the line cut at 300 characters with `…`, and 6 difference lines. Given 7
   tests with one shared error, then one cause with 5 names and `… (2 more tests)`. Given more than 120 lines, then 120 and
-  `… (<n> lines left out)`, with every red script in the first line `red: <scripts>`. Test: `test/scripts/ci-cause.test.ts` (new)
+  `… (<n> lines left out)`, with every red script in the first line `red: <scripts>`. Test: `test/scripts/ci-cause.test.ts`
 - **ci-log/AC-15** — Given a red job with a complete cause, when `leesPr` runs, then it prints that cause under the job. Guard
   (existing behaviour, lesson #1120): given a failed or cancelled run on an older commit and no red run on the head, then it asks
-  only for the runs of the head and reports `No red jobs on <sha>.`. Test: `test/scripts/ci-cause.test.ts` (new)
+  only for the runs of the head and reports `No red jobs on <sha>.`. Test: `test/scripts/ci-cause.test.ts`
 
 ## Edge cases
 
@@ -267,7 +269,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 ## Test plan
 
 The namespace is called `ci-log` and not `pr-log`: the role gate recognizes `pr-log` as the file name of the script (false
-positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts` and `test/scripts/ci-cause.test.ts` (new)
+positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts` and `test/scripts/ci-cause.test.ts`
 (the latter on shortened real job logs in `test/scripts/fixtures/ci-cause/`); the table test of the role gate in
 `test/hooks/rolhek-logscript.test.ts`, by the tester before the build; `pnpm gate:fast` green. In the PR the role gate
 from the anchor does not know the script yet, and the worktree `settings.json` already puts it outside the sandbox (ADR 0102 "Window"); the

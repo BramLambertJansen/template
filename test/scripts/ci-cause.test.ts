@@ -298,6 +298,16 @@ const INCOMPLETE: Mutation[] = [
     'gate-slow-int',
     (l) => insert(l, '✗ red: runner', '✗ skipped in CI: test/b.int.test.ts'),
   ],
+  [
+    'an Unhandled Errors heading next to a complete Playwright failure',
+    'gate-slow-e2e',
+    (l) => insert(l, '1 failed', '⎯⎯ Unhandled Errors ⎯⎯'),
+  ],
+  [
+    'another check:snapshot failure next to a complete Playwright failure',
+    'gate-slow-e2e',
+    (l) => insert(l, '1 failed', '✗ check:snapshot: the build in order of arrival fails'),
+  ],
   ['a not ok line', 'gate-slow-int', (l) => insert(l, '✗ red: runner', 'not ok 3 - customers_select: owner only')],
   ['✗ red: test-pgtap runner', 'gate-slow-int', (l) => swap(l, '✗ red: runner', '✗ red: test-pgtap runner')],
   [

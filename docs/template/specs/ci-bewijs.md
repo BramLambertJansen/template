@@ -151,12 +151,12 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   `gate:slow` stays `missing`, when `watchRound` runs on each with the `states` of the round before, then the lines are `[]`,
   `[]` and `['gate:fast: success']`. A check that goes from `success` back to `in_progress` gives `<check>: pending`;
   `CodeQL: neutral` in a pending round gives no line; a check with `failure` in the first round gives its line at once. `resultLine` gives the
-  three forms. Test: `test/scripts/pr-verify-watch.test.ts` (new)
+  three forms. Test: `test/scripts/pr-verify-watch.test.ts`
 - **ci-bewijs/AC-10** — Given `volgChecks` with `watch` and injected `deps`, when the checks go from pending to green in three rounds,
   then the heading once, one line per check and one `Result: success (<n> required checks)`; with a red check that line,
   `Result: failure` and the message of AC-7 as an error; past the deadline `Result: pending (<checks>)` and the existing error. A
   `bewaak` that throws gives no `Result:` line. `bewaak` still runs twice per round. Without `watch` the heading with the whole
-  block and no `Result:` line. Test: `test/scripts/pr-verify-watch.test.ts` (new)
+  block and no `Result:` line. Test: `test/scripts/pr-verify-watch.test.ts`
 
 ## Edge cases
 

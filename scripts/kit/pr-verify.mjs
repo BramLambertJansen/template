@@ -197,12 +197,37 @@ export function roodMelding(nummer) {
  * @returns {{ states: Map<string, string>, lines: string[] }}
  */
 export function watchRound(previous, progress) {
-  throw new Error(`not implemented: ${String(previous.size)} ${progress.state}`);
+  const states = new Map(progress.lines.map((line) => checkState(line, progress.state === 'pending')));
+  const lines = [...states]
+    .filter(([name, state]) => (previous.get(name) ?? 'pending') !== state)
+    .map(([name, state]) => `${name}: ${state}`);
+  return { states, lines };
+}
+
+const NOG_BEZIG = new Set(['missing', 'queued', 'in_progress', 'waiting', 'requested', 'pending']);
+
+/**
+ * Name and state of a progress line. In a pending round only `success` is settled (CodeQL is `neutral` while its
+ * analysis runs).
+ * @param {string} line @param {boolean} pending
+ * @returns {[string, string]}
+ */
+function checkState(line, pending) {
+  const scheiding = line.lastIndexOf(': ');
+  const state = line.slice(scheiding + 2);
+  const open = pending ? state !== 'success' : NOG_BEZIG.has(state);
+  return [line.slice(0, scheiding), open ? 'pending' : state];
 }
 
 /** The closing line of `--watch` (spec ci-bewijs/AC-9). @param {Progress} progress @returns {string} */
 export function resultLine(progress) {
-  throw new Error(`not implemented: ${progress.state}`);
+  if (progress.state === 'success') return `Result: success (${String(progress.lines.length)} required checks)`;
+  if (progress.state === 'failure') return 'Result: failure';
+  const open = progress.lines
+    .map((line) => checkState(line, true))
+    .filter(([, state]) => state !== 'success')
+    .map(([name]) => name);
+  return `Result: pending (${open.join(', ')})`;
 }
 
 /** @type {VolgDeps} */
@@ -222,17 +247,24 @@ const VOLG_DEPS = {
  */
 export async function volgChecks({ repository, nummer, required, kop, watch, bewaak }, deps = VOLG_DEPS) {
   const deadline = deps.nu() + 30 * 60 * 1000;
+  /** @type {Map<string, string> | null} the states of the round before; null before the first */
+  let states = null;
   while (true) {
     bewaak();
     const checks = deps.lees(repository, required.sha);
     const progress = checkProgress(checks, required);
     bewaak();
-    deps.print(`${kop}\n${progress.lines.join('\n')}`);
-    if (progress.state === 'success') {
-      return;
-    }
+    if (watch) {
+      const round = watchRound(states ?? new Map(), progress);
+      const lines = states === null ? [kop, ...round.lines] : round.lines;
+      if (lines.length > 0) deps.print(lines.join('\n'));
+      states = round.states;
+    } else deps.print(`${kop}\n${progress.lines.join('\n')}`);
+    const klaar = progress.state !== 'pending' || !watch || deps.nu() >= deadline;
+    if (klaar && watch) deps.print(resultLine(progress));
+    if (progress.state === 'success') return;
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));
-    if (!watch || deps.nu() >= deadline) throw new Error('CI is missing or still running; no successful delivery');
+    if (klaar) throw new Error('CI is missing or still running; no successful delivery');
     await deps.wacht();
   }
 }
