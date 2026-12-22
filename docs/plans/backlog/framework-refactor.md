@@ -202,10 +202,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 
 **B. Unattended and cheap** (no date; the cap in D21 applies; the agent prepares each part, the owner lands it per part):
 
-1. Settings (owner path). **Step 1a done:** the `ask` rules for `pnpm new:resource`, `pnpm pr:log` and
-   `pnpm pr:snapshot` are gone (#1498, `02b9b322`, 18 December), with the pinned fixture and ADR 0102 and 0119 updated.
-   **Step 1b done:** the `check-runs` deny is narrowed to the write forms of `gh api` and anchored on `/check-runs`, in
-   the starter too (#1501).
+1. Settings (owner path). **Done:** 1a (see A) and 1b (#1501).
    The role gate already releases `pr:log` and `pr:snapshot` in their exact form from the consultant at the repo root
    (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`). **Still open:** let the
    role gate release the kit scripts from a worktree under the same anchor check (this loosens one rule, so it comes
@@ -223,7 +220,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    from the context packet (§7) like any helper. A subagent only for isolation (`reviewer`, `tester`), parallel work or
    a large read whose conclusion is enough. A CI fix is tightly coupled to what was just built: a fresh subagent pays
    the fixed load again and rebuilds that context.
-4. The tester fails before CI: a light local database check or faster CI feedback per test.
+4. The tester fails before CI: see 7.
 5. A split per model in `pnpm meting:tokens` (cost in dollars, step 1d, is dropped by owner decision of 2026-12-18:
    tokens are enough); add `pnpm meting --branch` to the baseline
    protocol so prompts and CI rounds come from the events (defect 8).
@@ -233,19 +230,16 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    first). Changed: `pr:verify --watch` prints only changes and the final result (`scripts/kit/pr-verify.mjs` prints the
    whole check block every 10 s round; one session showed about 40 near-identical blocks, not measured); `pr:log` returns
    only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
-   `reviewpakket.mjs`, which already reports a missing spec, so the reviewer keeps its attention for judgment. The local
-   test check before CI is B4. `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
+   `reviewpakket.mjs`, which already reports a missing spec.
+   `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
    the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided: ADR 0120
    is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
    revised in #1519). Open: measure the cloud column and the `Bot` row again, then build PRs a, b and c (`pr:create`,
    `pr:reply` in place of `pr:resolve`, `issue:leerpunt`), ahead of stage F. `pr:ready` does not exist; `pr:cleanup` and
    `pr:preflight` are in no spec yet (16 and 18 December; `pr:preflight` is now agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
-7. **B4 is a spike with a go or no-go**, not a build. First sort the five test defects of run 3 by suite, to see whether a
-   local database would have caught them. A local Postgres in a cloud setup script needs Postgres 17 (Ubuntu 24.04 ships
-   16), a source host on the allowlist, pgbouncer and the hba configuration, and an ADR that revises ADR 0044 and
-   R-RUNNER-01 and R-RUNNER-03. Otherwise choose faster per-test CI feedback. The `ask` rules for `test:db`, `ui:check`,
-   `gate:slow`, `db:generate` and `check:snapshot` all need Docker, so removing them wins nothing in the cloud: do not count
-   them toward the zero-prompt target.
+7. **B4: go** (ticket 20). The `ask` rules for
+   `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` need Docker: do not count them toward the
+   zero-prompt target.
 8. **Hands-off cloud package** (lessons): triage #1381 and its children; #1118 (the role gate refuses read-only `gh api`)
    through the specs `rolhek-lezen` AC-21 and `rolhek-herstel` AC-1; #1503, #1127, #1225, #1250, #1099, #1508, #1491 and
    #1455 each get a recipe, a script or one role-gate rule with a corpus test. Add a lockfile diff to `reviewpakket.mjs`
