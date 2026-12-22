@@ -1,6 +1,6 @@
 # Own skills plugin: design record
 
-> **Design record (21 December 2026).** The decisions are D31–D42 in `docs/plans/backlog/framework-refactor.md` §3;
+> **Design record (21 December 2026).** The decisions are D31–D41 in `docs/plans/backlog/framework-refactor.md` §3;
 > act on that file. This file holds the design and the evidence behind them. Built in stage F.
 
 Written after an owner interview (13 questions, 21 December 2026), an inventory of the 19 installed plugins (about 170
@@ -47,7 +47,7 @@ in itself.
 |---|---|---|---|
 | `context` (new) | core | supermatt `handoff` (outside the worktree, carries state); ticket 14 | context |
 | `preflight` (new) | kit | ticket 12; superpowers `verification-before-completion` | CI rounds |
-| `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` as a source of ideas only (3,143 words, aggressive trigger) | intake |
+| `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` as a source of ideas only (3,143 words, aggressive trigger). Ends with the plan card and the route (D42) | intake |
 | `council` | core | parked draft `docs/plans/backlog/counsil/` (pattern of hex/claude-council); supermatt `jury`; agentic-council Skeptic lenses (edge cases, failure modes, STRIDE). Runs on a large or unclear intake; default-on in ultra only after a measurement | intake, review |
 | `plan` | core | superpowers `writing-plans`; supermatt `to-spec`, `to-tickets`, `wayfinder` | intake |
 | `tdd` | core | superpowers and supermatt `tdd`; supermatt `improve-tests` principles ("name the break", cheapest level) | review |

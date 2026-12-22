@@ -3,7 +3,7 @@
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`, after a six-lens review (13 agents), the open
 lessons and issues, and an owner decision round (§3, "Decided 18 December"). Updated 19 December 2026 with a second
 round (§3, "Decided 19 December") and a work list in `framework-refactor-tickets/`. Updated 21 December 2026 with the
-own skills plugin (D31–D41, owner interview). Decisions are in §3, terms in
+own skills plugin (D31–D41, owner interview) and on 22 December 2026 with the plan card (D42). Decisions are in §3, terms in
 `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. These documents are frozen records: read
 them for evidence, act on this file:
 
@@ -94,6 +94,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D39 | New own skills: `context` (fresh session, subagent reads, hand-over packet), `preflight` (run the CI checks for the touched paths before a push), a proof block in `deliver` that lists what was not checked, the eval harness, and `council` (parked draft; default-on in ultra only after a measurement). Mutation testing: not now | **Accepted** 21 December 2026 |
 | D40 | External plugins after the move: `typescript-lsp`, `context7` (local only), `claude-security` (never forked; its always-on hooks go through the admission check) and, in the factory, `skill-creator`. Source plugins are switched off once their skills are replaced; the fixed load is measured before and after | **Accepted** 21 December 2026 |
 | D41 | The template is MIT licensed. `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts and Apache-2.0 notices of the sources | **Accepted** 21 December 2026 (owner delegated the choice); the `LICENSE` file lands in its own PR |
+| D42 | Every intake ends with a **plan card** in the conversation, in the user's language, before the spec and the build. At most five short lines without jargon: what, why it matters, what you will see, what we leave out, what to watch; plus one line with the route and its reason. If the agent does not know why it matters, it asks. lite: two lines (what and why) plus the route, and the agent goes on without waiting. full and ultra: the agent waits for a yes; on ultra the "what to watch" line names what can go wrong. After the yes it works on and returns only when the plan changes or a stop rule applies (R-WORK-20). No Claude Code plan mode: it is read-only, so no spec can be written in it, it does not make a plan understandable, and it stalls an unattended session. **Route:** provisional at the start of the intake (it sets how many questions), final on the card. One rule for changing it: the work sets the minimum route (P14); the user may always go higher, never below the minimum. If the build touches more than expected, the route goes up, never down, and a new full or ultra route gets a new card and a new yes. Someone who wants it lighter makes the plan smaller | **Accepted** 22 December 2026 (owner); built in stage F with the `intake` skill, for every route. Until then `docs/framework.md` §8 applies; the PR that builds it changes R-WORK-21 and its copy in `AGENTS.md` (the card is an exception to "no confirmation for allowed work") and R-WORK-02 (the user may raise the route). **Open, owner decides in stage F:** what counts as the yes in an unattended run (such as the fixed briefs of D21), and what such a run does when the route goes up |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -308,8 +309,10 @@ After stage E:
   selective, switch a mode on for factory work, or drop it. No always-on mode in the shipped tree without an owner
   decision (R-PRIN-08).
 - **F. Way of working.** Rename routes and roles (D16, D18) in the rulebook, starter and glossary. Intake becomes step 0 of
-  the `spec` skill (a spec only for ultra work, D22); the parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
-  is in `docs/plans/backlog/counsil/` and is part of that step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the modular
+  the `spec` skill (a spec only for ultra work, D22) and ends with the plan card (D42). Work out there how the minimum route is
+  read from the expected paths (`feiten.mjs pad`) and the risk list of R-WORK-04, when in doubt the higher route, and
+  checked again on the real diff. The parked draft of an intake council, which the orchestrator can start on an unclear or large idea,
+  is in `docs/plans/backlog/counsil/` and is part of the intake step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the modular
   foundation in this order (D26 to D28, D30): the layer list in `.kit/starter.json` and the `CLAUDE.app.md` import;
   `.kit/owned.json` and its check; the fixture proof test; the verifier fetched from the kit tag; `pnpm kit:update`; then
   `issue:leerpunt` with the body linter and the lesson route from an app (first verify that an app session can write to
@@ -456,6 +459,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 | Step | lite | full | ultra |
 |---|---|---|---|
 | Intake | short | yes | with challenge questions |
+| Plan card (D42) | two lines and the route, no waiting | whole card, wait for a yes | whole card with what can go wrong, wait for a yes |
 | Plan | in the PR | brief (D22) | spec |
 | Build | consultant with a build skill | failing test first | tester first, then builder |
 | Review | one fresh reviewer | reviewer with the Signals block | reviewer on the strongest model and a security scan; the owner lands it |

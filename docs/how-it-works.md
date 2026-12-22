@@ -61,7 +61,9 @@ The routes decide which steps run. **Today** the binding rules are `docs/framewo
 **Decided, not built** (D16, stage F of the refactor plan): the routes become **lite**, **full** and **ultra**, for app
 and factory work alike. lite replaces light, and the consultant builds instead of the developer. ultra covers at least
 today's risk work and critical work (proposal P14): a separate tester, the challenge questions, review on the strongest
-model, and the owner lands every ultra PR. Until the rename PR lands, the table above applies.
+model, and the owner lands every ultra PR. Every intake then ends with a **plan card** (D42): a few plain lines on what
+is built, why it matters and which route it takes; full and ultra wait for a yes. Until the rename PR lands, the table
+above applies.
 
 ## Safeguards, hardest first
 
