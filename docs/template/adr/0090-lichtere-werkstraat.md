@@ -1,10 +1,12 @@
-# 0090 — Lighter workflow: architect on request, tester for risk work, no decision PR in the template
+# 0090 — Lighter workflow: architect for full specs, tester for risk work, no decision PR in the template
 
 Status: accepted
 
 Revised: 2026-12-01: punt 3, ook een lichte gedragsfix krijgt buiten risicowerk geen aparte tester; de developer schrijft eerst
 de falende test (besluit B3 van de eigenaar in de review van 2026-12-01, R-WORK-03)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: point 1, in the template the architect writes every spec except the mini spec (was: the main session,
+the architect on request). Owner decision: the thinking goes into the plan, so the developer can run at low effort
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) (architect, model per spec, decision PR),
 [0057](0057-risicogestuurde-werkstraat.md) and [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (roles in the
@@ -20,8 +22,8 @@ field and the agent files fix the model.
 
 ## Decision
 
-1. **Architect.** In an app the architect writes every spec. In the template the main session writes the spec; the architect
-   comes at the request of the owner or the main session; for risk work the main session proposes it to the owner.
+1. **Architect.** In an app the architect writes every spec. In the template too, except the mini spec (R-WORK-18), which the main
+   session writes. The main session first asks the owner the open decisions and hands the answers over.
 2. **Spec review stays everywhere:** a fresh reviewer checks every spec before building. That is the independent check on the
    design.
 3. **Tester only for risk work**, in template and app, in the full and the light route. Risk work is: auth and authorisation (also a new or
@@ -46,8 +48,8 @@ field and the agent files fix the model.
 
 ## Consequences
 
-- An ordinary feature in the template costs three subagents (spec review, developer, reviewer) instead of five; risk work four
-  or five.
+- An ordinary feature in the template costs four subagents (architect, spec review, developer, reviewer) instead of five, three
+  with a mini spec; risk work five.
 - Accepted risk: tests by the builder can mirror its own approach. The reviewer checks them per acceptance criterion; for
   risk work the separate tester stays.
 - R-WORK-04, R-WORK-05, R-WORK-07 and R-WORK-19 follow this ADR; so do `AGENTS.md`, `CLAUDE.md`, the agent files, the skill `spec`

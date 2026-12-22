@@ -11,8 +11,8 @@ gets no spec. Reuse a fitting existing feature spec; the facts below show only o
 built one on request with `node scripts/kit/feiten.mjs specs --alle` or in `docs/specs/` (template: `docs/template/specs/`). An ADR is only needed at the
 existing decision thresholds.
 
-Who writes (ADR 0090): in an app the architect; in the template the main session, the architect on request; for
-risk work the main session proposes it to the owner.
+Who writes (ADR 0090): in an app the architect; in the template too, except the mini spec: the main session. The main session
+first asks the owner the open decisions and hands the answers over.
 Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests for risk work, otherwise the
 developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
 an app critical work builds only once the spec with status `goedgekeurd` is on main (decision PR, R-WORK-05). The route changes
