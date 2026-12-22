@@ -8,7 +8,7 @@ app talks to the server and the database). This changes the floor definition in 
 
 **Lands:** the owner (`.kit/**` is an owner path; the floor definition is an owner decision)
 
-**Status:** ready-for-human (the owner decides the two outcomes and their names)
+**Status:** ready-for-human (the two outcomes are built; the production-access check needs owner decisions first)
 
 **Source:** owner question on PR #1525 (19 December 2026): agent rules and server/database communication belong in the
 floor; chosen to do this after ticket 08, not inside it.
@@ -34,7 +34,9 @@ Candidate tests (check each title against the file when building; prefer a `test
   (`fetch(` only in the API client) and its test, to be found when building; `test/datapad/with-user.int.test.ts`
   (`withUser` sets the user per request, clean connections).
 
-- [ ] The owner accepts the two outcomes (names and order), and §1 goal 3 of the plan names them
-- [ ] Spec `floor-list` AC-1 lists ten outcomes; `FLOOR_OUTCOMES` and the tests follow
-- [ ] Each new outcome has at least one listed test with a specific title, and `test/rails/floor-list.test.ts` is green
+- [x] The owner accepts the two outcomes (names and order), and §1 goal 3 of the plan names them
+- [x] Spec `floor-list` AC-1 lists ten outcomes; `FLOOR_OUTCOMES` and the tests follow
+- [x] Each new outcome has at least one listed test with a specific title, and `test/rails/floor-list.test.ts` is green
 - [ ] A check, with a test on the floor list, refuses an agent access to production data or a production database
+- [ ] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a merge-base
+      from before these two outcomes landed

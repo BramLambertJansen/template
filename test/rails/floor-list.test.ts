@@ -19,6 +19,8 @@ const ORDER = [
   'negative-security-tests',
   'review-of-risk-work',
   'required-checks',
+  'agent-boundaries',
+  'data-access',
 ];
 const SQL = { file: 'db/tests/security.sql' };
 const TS_FILE = 'test/floor/sample.test.ts';
@@ -34,7 +36,7 @@ const tsEntry = (titles: string[], file = TS_FILE) => ({ file, titles });
 const shapeText = (value: unknown) => floorShape(value).join('\n');
 
 describe('floor-list/AC-1: shape of the floor list', () => {
-  test('floor-list/AC-1: the outcome keys are the eight outcomes in order', () => {
+  test('floor-list/AC-1: the outcome keys are the ten outcomes in order', () => {
     expect(FLOOR_OUTCOMES).toEqual(ORDER);
   });
 
@@ -288,5 +290,34 @@ describe('floor-list/AC-3: the real floor list', () => {
       .parse(readList())
       .outcomes['supply-chain'].find((e) => e.file === 'test/rails/claude-sandbox-werkstraat.test.ts');
     expect(entry?.titles).toContain('supplychain and refusal of a deviating install stay intact');
+  });
+});
+
+// The files of the two tables of AC-4. Titles are not compared here: AC-3 proves that the listed ones exist.
+const AC4_FILES = {
+  'agent-boundaries': [
+    'test/hooks/refusal-rule-id.test.ts',
+    'test/hooks/rolhek-developer.test.ts',
+    'test/hooks/rolhek.test.ts',
+    'test/hooks/rolhek-gh-allowlist.test.ts',
+    'test/hooks/rolhek-indirect-writes.test.ts',
+    'test/hooks/rolhek-aanvalscorpus.test.ts',
+    'test/hooks/rolhek-label.test.ts',
+    'test/hooks/rolhek-git-config.test.ts',
+    'test/hooks/rolhek-voorreview.test.ts',
+    'test/hooks/rolhek-onbekende-rol.test.ts',
+    'test/hooks/authority-git.test.ts',
+  ],
+  'data-access': ['test/rails/depcruise.test.ts', 'test/rails/eslint.test.ts', 'test/datapad/with-user.int.test.ts'],
+};
+const AC4_ROWS = Object.entries(AC4_FILES).flatMap(([outcome, files]) => files.map((file) => ({ outcome, file })));
+const anyOutcomes = z.object({
+  outcomes: z.record(z.string(), z.array(z.object({ file: z.string(), titles: z.array(z.string()).optional() }))),
+});
+
+describe('floor-list/AC-4: the tests of agent-boundaries and data-access', () => {
+  test.each(AC4_ROWS)('floor-list/AC-4: $outcome lists $file with at least one title', ({ outcome, file }) => {
+    const entry = anyOutcomes.parse(readList()).outcomes[outcome]?.find((e) => e.file === file);
+    expect(entry?.titles?.length ?? 0, `${file} under ${outcome}`).toBeGreaterThan(0);
   });
 });

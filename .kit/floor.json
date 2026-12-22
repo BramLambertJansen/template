@@ -246,6 +246,79 @@
         "file": "test/rails/floor-list.test.ts",
         "titles": ["floor-list/AC-1: a valid list has no shape errors", "floor-list/AC-2: a missing title is named"]
       }
+    ],
+    "agent-boundaries": [
+      {
+        "file": "test/hooks/refusal-rule-id.test.ts",
+        "titles": ["refusal-rule-id/AC-2 every targeted case is refused today, so it can carry an id (precondition)"]
+      },
+      {
+        "file": "test/hooks/rolhek-developer.test.ts",
+        "titles": [
+          "samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester",
+          "samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek.test.ts",
+        "titles": ["subagent: $name forbidden"]
+      },
+      {
+        "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+        "titles": ["refused: %s"]
+      },
+      {
+        "file": "test/hooks/rolhek-indirect-writes.test.ts",
+        "titles": [
+          "%s cannot open a PR or run the broad formatter",
+          "a subagent cannot reroute PR creation via the API: %s"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+        "titles": ["rolhek-aanvalscorpus/AC-1 base $regel: $commando"]
+      },
+      {
+        "file": "test/hooks/rolhek-label.test.ts",
+        "titles": [
+          "compacte-kennisbasis-rails/AC-17 $rol: $command → deny",
+          "compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-git-config.test.ts",
+        "titles": ["subagent refused: %s"]
+      },
+      {
+        "file": "test/hooks/rolhek-voorreview.test.ts",
+        "titles": ["$agent writes $file → $expected"]
+      },
+      {
+        "file": "test/hooks/rolhek-onbekende-rol.test.ts",
+        "titles": ["%s does not write in src/", "Bash that writes is refused: %s"]
+      },
+      {
+        "file": "test/hooks/authority-git.test.ts",
+        "titles": ["the real role gate uses the gates from main when a core protection is removed locally"]
+      }
+    ],
+    "data-access": [
+      {
+        "file": "test/rails/depcruise.test.ts",
+        "titles": ["%s → %j", "every rule has at least one fixture that fails"]
+      },
+      {
+        "file": "test/rails/eslint.test.ts",
+        "titles": ["$rule: $name ($file)"]
+      },
+      {
+        "file": "test/datapad/with-user.int.test.ts",
+        "titles": [
+          "concurrent requests each see only their own actor",
+          "after the requests every connection is clean again (current_user = session_user, no user_id)",
+          "api_user without withUser() may do nothing in schema app"
+        ]
+      }
     ]
   }
 }
