@@ -33,13 +33,18 @@ of about 93K; model choice per task (stage E, D10).
 
 ## A. Measure first (no behaviour change)
 
-- [ ] `pnpm meting:tokens` also reports the size of the consultant's dispatch prompts (the `Agent` tool input), next to
+- [x] `pnpm meting:tokens` also reports the size of the consultant's dispatch prompts (the `Agent` tool input), next to
   the existing `Agent <type>` rows of the main context mix
-- [ ] From the starting runs of 07: `Agent <type>` rows plus dispatch size as a share of the consultant's cache reads,
+- [x] From the starting runs of 07: `Agent <type>` rows plus dispatch size as a share of the consultant's cache reads,
   written in the token baseline
-- [ ] Go or no-go for B: under 5 % of the consultant's cache reads, B shrinks to the brief file only
+- [x] Go or no-go for B: under 5 % of the consultant's cache reads, B shrinks to the brief file only. Outcome: 2.1 to
+  2.8 %, so only the brief file (first item of B) stays (`docs/operations/token-baseline.md`, "Hand-over between the main
+  session and its subagents")
 
 ## B. Hand-over by file
+
+After the no-go of part A only the first item is built. The other items, and what D and the risks say about the report
+file, are dropped; the dispatch names the brief path.
 
 - [ ] `reviewpakket.mjs --rol bouwer|tester` writes a brief to `.reviewpakket/` (already git-ignored): goal, spec path
   and AC ids (light: the task), a verbatim block "Constraints and interfaces" (exact values, names, signatures), paths,

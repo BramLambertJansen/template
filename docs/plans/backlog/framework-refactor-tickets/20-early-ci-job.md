@@ -9,7 +9,7 @@ test costs minutes instead of a full CI round.
 
 **Status:** ready-for-agent
 
-**Source:** B4, owner decision 19 December 2026
+**Source:** B4, owner decision 19 December 2026; limits: token baseline, "B4 spike"
 
 - [ ] Runs changed and new unit and integration tests against the real stack, never mocked
 - [ ] Required gates stay; the job adds, it removes nothing
