@@ -54,7 +54,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 ## Reuse and UX
 
 - Components: n/a — command line. Reuse `KIT_SCRIPTS`, `decideKitScript`, `werkmapRoots`, `ankerVerouderd`; one new helper
-  `scripts/kit/github-rest.mjs` (new) for calls, file rules and the error line. The helper and every new script import only
+  `scripts/kit/github-rest.mjs` for calls, file rules and the error line. The helper and every new script import only
   `node:` modules and files under `scripts/` and `rails/` (`node_modules` is outside the anchor check).
 - Forms (`<file>`: a path without spaces or shell characters; `<nr>`, `<id>`: `[1-9]\d{0,19}`; `<branch>`: passes
   `git check-ref-format --branch`, not `main`): `pnpm pr:create <title-file> <body-file> [<branch>]` (head: `<branch>`, else
@@ -71,14 +71,14 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 - Trusted tree: the merge-base of the anchor with `HEAD`, reached from the anchor only through commits whose content matches
   their hash; its trees are read with the same check (as `rails/hooks/lib/objecten.mjs`, batched: the hook has 10 s). A
   merge-base that is not reached that way: the anchor-check reason.
-- Anchor check (root and worktree alike): the root must be the session root or a root in its `git worktree list
-  --porcelain`. In the main worktree `<root>/.git` is a real directory and is the gitdir. In a linked worktree the gitdir is
+- Anchor check (root and worktree alike): the root must be the session root or a registered worktree of its
+  repository, proven through the common directory instead of `git worktree list`. In the main worktree `<root>/.git` is a real directory and is the gitdir. In a linked worktree the gitdir is
   the one directory under `<common dir>/worktrees/` whose `gitdir` file names `<worktree>/.git`, and that `.git` file must
   name it back. Every git call runs as `git --git-dir=<admin>
   --work-tree=<worktree> -c core.fsmonitor=false -c core.commitGraph=false -c core.hooksPath=/dev/null` with env
   `GIT_NO_REPLACE_OBJECTS=1` and `GIT_GRAFT_FILE=/dev/null` (as `rails/hooks/lib/objecten.mjs:9`), plus `--no-textconv
   --no-ext-diff` where they apply. Every file under `scripts/`, `rails/` and every host file must exist in the merge-base tree
-  with equal `git hash-object --no-filters`; no extra file or link. Host files (`runner-authority.mjs:7`) gain every mise
+  with an equal blob hash, computed in the hook without filters; no extra file or link. Host files (`runner-authority.mjs:7`) gain every mise
   path: `mise.local.toml`, `mise.*.toml`, `.mise.toml`, `.mise.local.toml`, `.mise.*.toml`, `.tool-versions`,
   `.config/mise.toml`, `.config/mise/config.toml`, `.config/mise/conf.d/*.toml`, `mise/config.toml`, `.mise/config.toml`. For a worktree inside
   the session root these mise paths are also checked in every directory between them, the session root included (mise reads
@@ -161,7 +161,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   --exclude-standard` (a file of the worktree; the title and body files are untracked and not ignored, so they show in `git status`: the card says to keep them out of commits); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
   `nlink` 1, read from that descriptor. Title: one trailing newline stripped, one non-empty line ≤ 256 characters, no control
   characters. Body: UTF-8, ≤ 65,536 bytes. No word check. A path under `TMPDIR` is never accepted: the measurement showed that an excluded command sees
-  `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-meting.md`).
+  `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-meting.md`). One exception: when `TMPDIR` holds the
+  whole worktree, the other rules alone decide. A call with too few or too many arguments: `pr:create: usage: pnpm pr:create
+  <title-file> <body-file> [<branch>]`, exit 1.
 - Output, verbatim, one line ≤ 512 bytes. Success on stdout, exit 0: `PR #<n> <url>` · `reply on #<n> <url>`. Refusal on
   stderr, exit 1: the line from Edge cases. GitHub error on stderr, exit 2: `<script>: GitHub <status> on <METHOD> <path
   template>`. Unexpected error, exit 2: `<script>: failed (<error name>)`.
@@ -187,36 +189,37 @@ Build PR a:
 - **github-route/AC-2** (risk) — Given the main session in the session root or the root of a worktree from the root's
   `git worktree list` that passes the anchor check, when it runs the exact form of `pr:create`, `pr:log`, `pr:snapshot`, or
   with mode `niet-kritiek` `pr:merge` or `pr:reply`, then the role gate allows it. Test:
-  `test/hooks/rolhek-github-route.test.ts` (new)
+  `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-3** (risk) — Given the same command from a subdirectory, an unregistered directory, a link to a worktree,
   a `.git` file or admin `gitdir` that does not point back, an index reporting clean while a file under `scripts/` differs, an
   extra or untracked file under `scripts/` or `rails/`, no `CLAUDE_PROJECT_DIR`, a forged ancestor commit object that
   names another parent, a changed or added mise path, `node_modules/.bin/gh`, a replace ref on
   the merge-base, a forged commit-graph or an `info/grafts` file, then the role gate refuses with the anchor-check reason,
-  and a `core.fsmonitor` in the worktree config does not run. Test: `test/hooks/rolhek-github-route.test.ts` (new)
+  and a `core.fsmonitor` in the worktree config does not run. A replace ref,
+  commit-graph or graft that would hide a committed difference may get the fallback message of AC-5 instead. Test: `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-4** (risk) — Given another form that starts `pr:create` or `pr:reply` (an argument extra or missing, a
   title as argument, a pipe or chain, `node scripts/kit/pr-create.mjs`, `env pnpm …`), then the main session gets the form
   message and every subagent the subagent message; given a form of the replaced-forms table marked a, then every role is
-  refused with that row's card rows verbatim. Test: `test/hooks/rolhek-github-route.test.ts` (new)
+  refused with that row's card rows verbatim. Test: `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message, verbatim
   with values filled in: the message of that script in the branch-fallback list (for `pr:create`: the cloud or the local message by
   `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. Test:
-  `test/hooks/rolhek-github-route.test.ts` (new)
+  `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs, then it posts one non-draft PR with that head and base
-  `main` and prints only `PR #<n> <url>`. Test: `test/scripts/pr-create.test.ts` (new)
+  `main` and prints only `PR #<n> <url>`. Test: `test/scripts/pr-create.test.ts`
 - **github-route/AC-7** — Given branch `main`, a detached HEAD without `<branch>`, an invalid `<branch>`, a 404 or another SHA
   on the remote ref, or an open PR from the branch, then `pr:create` makes no write call, prints the Edge-case line and exits
-  1. Test: `test/scripts/pr-create.test.ts` (new)
+  1. Test: `test/scripts/pr-create.test.ts`
 - **github-route/AC-8** — Given a file argument that is or passes through a link, has `nlink` 2, lies under `.git/`, is
   ignored, is named `.env*` or `*secret*`, lies under `/tmp` or any `TMPDIR`, or elsewhere outside the files of the worktree,
   or is a title with a second line, a control character or over 256 characters, or a body over 65,536 bytes, then no call is
   made and the file-rule line is printed; a title with one trailing newline is accepted. Test:
-  `test/scripts/github-rest.test.ts` (new)
+  `test/scripts/github-rest.test.ts`
 - **github-route/AC-9** — Given a 4xx, a 5xx or a timeout on any call, except the 404 refusals of AC-7 and AC-10 (last column
   of Integration), then the script stops, prints only `<script>: GitHub <status> on <METHOD> <path template>` and exits 2.
-  Test: `test/scripts/github-rest.test.ts` (new)
+  Test: `test/scripts/github-rest.test.ts`
 - **github-route/AC-10** (risk) — Given `pr:reply <nr> <id> <body-file>` with an open PR on base `main` and a root review
   comment of that PR by a `Bot`, also with `CLAUDE_CODE_REMOTE=true`, then it makes one POST to `…/comments/<id>/replies`
   and prints only `reply on #<nr> <url>`; given a reply comment, another PR's comment, a non-bot root, a 404 or a closed PR,
@@ -229,9 +232,9 @@ Build PR a:
   `test/scripts/pr-merge-gesprekken.test.ts` (new)
 - **github-route/AC-12** — Given `pr:create` or `pr:reply`, then every outcome writes exactly one line of at most 512 bytes
   in a shape from Reuse and UX, and no output holds a response body, JSON or stack trace, also when the stubbed `gh` returns
-  a body with an error message. Test: `test/scripts/github-rest.test.ts` (new)
+  a body with an error message. Test: `test/scripts/github-rest.test.ts`
 - **github-route/AC-13** — Given `scripts/kit/github-rest.mjs`, `pr-create.mjs` and `pr-reply.mjs`, then every import is a
-  `node:` module or a relative path under `scripts/` or `rails/`. Test: `test/scripts/github-rest.test.ts` (new)
+  `node:` module or a relative path under `scripts/` or `rails/`. Test: `test/scripts/github-rest.test.ts`
 - **github-route/AC-14** (risk) — Given `.claude/settings.json`, then `excludedCommands`
   holds `pnpm pr:create *` and `pnpm pr:reply *`, neither is in `allow` or `ask`, and no list names `pnpm pr:resolve`;
   `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh`, `starter/github/ruleset.json` and
@@ -242,7 +245,7 @@ Build PR a:
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
   `pr:create` (both forms), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
   and the branch-fallback cases, each with the exact form as in this spec, what it prints and the roles that may run it; the
-  session-start line names the card. Test: `test/docs/github-route-docs.test.ts` (new)
+  session-start line names the card. Test: `test/docs/github-route-docs.test.ts`
 
 Build PR b:
 
@@ -250,12 +253,12 @@ Build PR b:
   `create_pull_request` in the fallback of AC-17 (issue tools: spec issue-leerpunt), from the main session, a subagent or
   the reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with that row's card rows verbatim, while
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
-  both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts` (new)
+  both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
   cloud (`CLAUDE_CODE_REMOTE=true`) in the branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
   `draft: true`, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
   check, a local session, or another value, then it is refused with the `pnpm pr:create` card row.
-  Test: `test/hooks/rolhek-github-route.test.ts` (new)
+  Test: `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
   `test/hooks/rolhek-lezen.test.ts`
@@ -286,7 +289,7 @@ Build PR b:
   same call with `-X POST`, `--method PATCH`, `-f`, `-F`, `--field`, `--raw-field`, `--input`, `-H`, `--hostname`, a filter
   with `env` or `$ENV`, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
-  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route.test.ts` (new),
+  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route.test.ts`,
   `test/rails/claude-sandbox-werkstraat.test.ts`
 
 ## Edge cases
@@ -342,7 +345,7 @@ Build PR b:
    a1 covers `pr:create` only: in AC-2 to AC-5 the existing scripts and `pr:create`, in AC-12 to AC-15 the `pr:create` part;
    the `pr:reply` and `pr:resolve` parts, the replaced forms marked a, AC-10, AC-11 and the ruleset setting come with a2,
    which extends the tests of the same ids. In a1 `pr:resolve` keeps its script and shares the anchor check and the message
-   of `pr:merge`. Every fallback message and every refusal of `pr:create` ends with the card line; the other messages of the existing
+   of `pr:merge`, with its own name in front. Every fallback message and every refusal of `pr:create` ends with the card line; the other messages of the existing
    scripts keep their text.
 
    | PR | ACs | Owner action (owner-actions table) |

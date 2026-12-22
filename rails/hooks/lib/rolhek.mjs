@@ -33,6 +33,7 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  *   authority?: import('./task-authority.mjs').Authority | null, runnerTrusted?: boolean | (() => boolean),
  *   mergeTrusted?: boolean | (() => boolean), kitTrusted?: boolean | (() => boolean),
  *   ankerVerouderd?: boolean | ((modus: 'merge' | 'kit') => boolean),
+ *   kitFallback?: () => string | undefined, cloud?: boolean,
  *   onbekendeRol?: boolean, onderhoud?: boolean, files?: (rel: string) => string[],
  *   gevolgd?: (paden: readonly string[]) => Set<string>, werkmappen?: () => string[], netwerkvormen?: readonly string[],
  *   lokaleNetwerkvormen?: readonly string[] | undefined }} Ctx
@@ -173,44 +174,78 @@ function runnerIsTrusted(ctx) {
   return value === true;
 }
 
+// Spec github-route: the end of every refusal of this route, and a path or branch without spaces or shell characters.
+const KAART = 'All GitHub forms: docs/operations/recepten.md.';
+const PLAIN_WORD = '(?!-)[\\w./@+-]+';
+
 /**
- * The scripts the main session runs only as exactly `pnpm <script> <nr>`, with the anchor as trusted base:
- * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:resolve` (ADR 0098). Per script the exact form and, as a safety net on
- * the text without `\`, `'` and `"` (as with gh), every other way to start it: the script word anywhere, and the file name
- * next to every program that is no known read program (`/usr/bin/node …`, `sh -c "…"`, `env node …`). False positive (`grep
- * pr:merge package.json`) is accepted on purpose; reading is possible with the read tools.
- * @typedef {{ exact: RegExp, script: RegExp, bestand: RegExp, doelen: string[], subagent: string, vorm: string, basis: string,
- *   vertrouwd: 'merge' | 'kit' }} KitScript
+ * The scripts the main session runs only as exactly `pnpm <script> <args>`, with the anchor as trusted base:
+ * `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and, among others, `pnpm pr:create` (ADR 0120). Per
+ * script the exact form and, as a safety net on the text without `\`, `'` and `"` (as with gh), every other way to start
+ * it: the script word anywhere, and the file name next to every program that is no known read program (`/usr/bin/node …`,
+ * `sh -c "…"`, `env node …`). False positive (`grep pr:merge package.json`) is accepted on purpose; reading is possible
+ * with the read tools.
+ * @typedef {{ ctx: Ctx, args: string[] }} Uitvraag the words after the script word of an exact form
+ * @typedef {{ naam: string, exact: RegExp, script: RegExp, bestand: RegExp, doelen: string[], subagent: string,
+ *   vorm: string, basis: string, kaart: string, vertrouwd: 'merge' | 'kit',
+ *   uitweg: (vraag: Uitvraag) => string | null }} KitScript `kaart`: the end of every refusal; `uitweg`: the step of the
+ *   branch fallback (spec github-route), null when it cannot be given.
  * @type {KitScript[]}
  */
 const KIT_SCRIPTS = [
   kitScript({ naam: 'merge', bron: 'ADR 0069', subagent: 'Only the main session merges via pnpm pr:merge (ADR 0069)', vorm: 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' }),
   kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)', vorm: 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)' }),
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
-  kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
+  kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit',
+    uitweg: () => 'Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around ##[error].' }),
   // ADR 0119: not read only (writes the two generated files, symlink-safe), but the same anchor check as `log`. Reads the CI job log and writes only the two generated files after a sha256
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
-  kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit' }),
+  kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit',
+    uitweg: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),
+  kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>]` (ADR 0120)', vertrouwd: 'kit',
+    args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main$)(?!.*\\.\\.)${PLAIN_WORD})?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
 ];
 
 /**
- * @param {{ naam: string, bron: string, subagent: string, vorm: string, vertrouwd?: 'merge' | 'kit' }} script
+ * @param {{ naam: string, bron: string, subagent: string, vorm: string, vertrouwd?: 'merge' | 'kit', args?: string,
+ *   kaart?: string, uitweg?: KitScript['uitweg'] }} script
  * @returns {KitScript}
  */
-function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge' }) {
+function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge', args = '[1-9]\\d*', kaart = '', uitweg }) {
   const bestand = `pr-${naam}.mjs`;
   const modus = vertrouwd === 'merge' ? 'with mode "niet-kritiek" in the anchor and ' : 'with ';
   return {
-    exact: new RegExp(`^pnpm pr:${naam} [1-9]\\d*$`),
+    naam,
+    exact: new RegExp(`^pnpm pr:${naam} ${args}$`),
     script: new RegExp(`(?:^|[^\\w.-])pr:${naam}(?=$|[^\\w.-])`),
     bestand: new RegExp(vertrouwd === 'merge' ? `pr-${naam}` : `pr-${naam}(?![\\w-])`),
     doelen: [bestand, `pr:${naam}`, `scripts/kit/${bestand}`, `./scripts/kit/${bestand}`],
     subagent,
     vorm,
     basis: `pnpm pr:${naam} only from the repo root, ${modus}scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (${bron})`,
+    kaart,
     vertrouwd,
+    uitweg: uitweg ?? (() => 'The owner lands this PR on GitHub.'),
   };
 }
+
+/**
+ * The fallback of `pr:create` (spec github-route): MCP in the cloud, else one terminal command for the owner. A head that
+ * is not a plain word never goes into that command (git allows `$(…)` in a branch name): then no fallback.
+ * @param {Uitvraag} vraag
+ */
+function createUitweg({ ctx, args }) {
+  const [title = '', body = '', head = ctx.branch ?? ''] = args;
+  const repository = ctx.authority?.repository;
+  if (repository === undefined || head === 'HEAD' || !new RegExp(`^${PLAIN_WORD}$`).test(head)) return null;
+  const [owner = '', repo = ''] = repository.split('/');
+  if (ctx.cloud === true)
+    return `Open the PR with mcp__github__create_pull_request (owner ${owner}, repo ${repo}, head ${head}, base main), ` +
+      `title and body the content of ${title} and ${body}; the owner confirms the permission prompt.`;
+  return `The owner runs in ${ctx.root}, in a terminal: gh pr create --repo ${repository} --head ${head} --base main ` +
+    `--title "$(cat '${title}')" --body-file '${body}'; it prints the PR URL. The owner command skips the file rules.`;
+}
+
 // Only programs that start nothing; `rg --pre`, `less` (LESSOPEN) and a git alias can.
 const PR_MERGE_LEZERS = new Set(['cat', 'head', 'tail', 'grep', 'wc', 'ls', 'diff', 'stat']);
 // `ls-files` and `grep` also only read (spec rolhek-lezen/AC-8: `git ls-files -- 'docs/**'`); `git grep -O` is closed for every role (AC-2).
@@ -330,14 +365,25 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   const exact = script.exact.test(tekst);
   if (!exact && !startKitScript(command, script)) return;
   const route = alsBestandsnaam(command, script) ? `. ${KIT_ROUTE}` : '';
-  if (role !== 'hoofdsessie') refuse(decision, 'kit-script', `${script.subagent}${route}`);
-  else if (!exact) refuse(decision, 'kit-script', `${script.vorm}${route}`);
+  if (role !== 'hoofdsessie') refuse(decision, 'kit-script', `${script.subagent}${route}${script.kaart}`);
+  else if (!exact) refuse(decision, 'kit-script', `${script.vorm}${route}${script.kaart}`);
   else if (decision.deny.length + decision.ask.length > 0) return;
   else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) decision.allow = true;
-  else {
-    const achter = ctx.cwd === ctx.root && ankerLooptAchter(ctx, script.vertrouwd);
-    refuse(decision, 'kit-script', achter ? `${script.basis}. ${ANKER_ACHTER}` : script.basis);
-  }
+  else refuse(decision, 'kit-script', ankerReden(ctx, script, tekst.split(' ').slice(2)));
+}
+
+/**
+ * Why the exact form is not released: the anchor lags behind (that hint goes first), the committed branch changes a
+ * checked file (branch fallback, spec github-route), or else the rule itself.
+ * @param {Ctx} ctx @param {KitScript} script @param {string[]} args
+ */
+function ankerReden(ctx, script, args) {
+  const atRoot = ctx.cwd === ctx.root;
+  if (atRoot && ankerLooptAchter(ctx, script.vertrouwd)) return `${script.basis}. ${ANKER_ACHTER}${script.kaart}`;
+  const file = atRoot ? ctx.kitFallback?.() : undefined;
+  const uitweg = file === undefined ? null : script.uitweg({ ctx, args });
+  if (uitweg === null) return `${script.basis}${script.kaart}`;
+  return `pr:${script.naam} is refused here: ${String(file)} differs from the anchor and no unchanged copy can run. ${uitweg} ${KAART}`;
 }
 
 // Spec rolhek-weigerroute (Ontwerp punt 3): only the text grows, the rule of rolhek-lezen/AC-17 stays.
@@ -3055,7 +3101,7 @@ const MCP_SCHRIJVEN_REDEN = 'Push with `git push origin HEAD` as a separate comm
 const NETWERK_SANDBOX =
   'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
 // These prefixes have their own rule (`decideKitScript`).
-const NETWERK_EIGEN_REGEL = new Set(['pnpm pr:merge', 'pnpm pr:resolve', 'pnpm pr:log', 'pnpm pr:snapshot']);
+const NETWERK_EIGEN_REGEL = new Set(KIT_SCRIPTS.map(({ naam }) => `pnpm pr:${naam}`));
 const GH_DELETE_VORM = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
 // Substitution, process substitution or heredoc/herestring: then the command matches no pattern.
 const NETWERK_ONZEKER = /\$\(|`|<\(|>\(|<</;

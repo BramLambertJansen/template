@@ -3745,6 +3745,11 @@
       "literal": "./lib/meting.mjs",
       "file": "rails/hooks/werkstraat.mjs",
       "class": "document"
+    },
+    {
+      "literal": "All GitHub forms: docs/operations/recepten.md.",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
     }
   ]
 }

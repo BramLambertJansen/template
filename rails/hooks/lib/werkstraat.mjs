@@ -576,7 +576,7 @@ export function doctorKort(uitvoer) {
 
 // Spec cloud-netwerkvorm (Design point 6): the forms that run outside the sandbox in a cloud session.
 const CLOUD_REGEL =
-  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, each as a separate command.';
+  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recepten.md.';
 
 /**
  * Spec rolhek-leerpunten/AC-7 (#962): the anchor patterns missing in the local settings, in anchor order; without a local

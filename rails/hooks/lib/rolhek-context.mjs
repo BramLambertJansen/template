@@ -6,7 +6,7 @@ import { loadConfig } from './rolhek.mjs';
 import { gitText, readAuthority, repositoryName, trustedBase } from './authority-context.mjs';
 import { anker } from './objecten.mjs';
 import { APP_BESTAND } from './padtabel.mjs';
-import { ankerVerouderd, trustedKitScript, trustedMerge, trustedRunner } from './runner-authority.mjs';
+import { ankerVerouderd, kitCheck, mergeModeOn, trustedRunner } from './runner-authority.mjs';
 
 /**
  * @param {string} root
@@ -146,13 +146,14 @@ function onderhoudActief(config, vertrouwd, root) {
 export function rolhekContext(root, cwd) {
   /** @type {boolean | undefined} */
   let trusted;
-  /** @type {boolean | undefined} */
-  let mergeVertrouwd;
-  /** @type {boolean | undefined} */
-  let kitVertrouwd;
+  /** @type {import('./anchor-check.mjs').Verdict | undefined} */
+  let kitVerdict;
   const authority = readAuthority({ root });
   const basis = trustedBase(root, undefined);
   const { config, vertrouwd } = configuratie(root, basis, authority);
+  // Spec github-route: the worktree list is read from the session root; without it every kit script is refused.
+  const sessionRoot = process.env['CLAUDE_PROJECT_DIR'];
+  const kit = () => (kitVerdict ??= sessionRoot ? kitCheck(root, basis, sessionRoot) : { trusted: false });
   return {
     root,
     cwd,
@@ -182,8 +183,11 @@ export function rolhekContext(root, cwd) {
     werkmappen: () => werkmapRoots(root),
     authority,
     runnerTrusted: () => (trusted ??= trustedRunner(root, basis)),
-    mergeTrusted: () => (mergeVertrouwd ??= trustedMerge(root, basis)),
-    kitTrusted: () => (kitVertrouwd ??= trustedKitScript(root, basis)),
+    mergeTrusted: () => mergeModeOn(basis) && kit().trusted,
+    kitTrusted: () => kit().trusted,
+    // Spec github-route, branch fallback: only for the message on a refusal of the anchor check.
+    kitFallback: () => kit().file,
+    cloud: process.env['CLAUDE_CODE_REMOTE'] === 'true',
     // Lesson #888: only for the message on a refusal of the anchor check.
     ankerVerouderd: (/** @type {'merge' | 'kit'} */ modus) => ankerVerouderd(root, basis, modus),
   };

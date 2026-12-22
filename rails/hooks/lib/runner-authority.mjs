@@ -1,16 +1,22 @@
 // Only fixed runner commands with unchanged host code may run without a manual prompt (ADR 0044 point 5).
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { checkAnchor } from './anchor-check.mjs';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
 import { nederlandseGates } from './padtabel.mjs';
 
-export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', 'mise.toml',
+// Every path mise reads its configuration from (spec github-route).
+const MISE_FILES = ['mise.toml', 'mise.local.toml', 'mise.*.toml', '.mise.toml', '.mise.local.toml', '.mise.*.toml',
+  '.tool-versions', '.config/mise.toml', '.config/mise/config.toml', '.config/mise/conf.d/*.toml', 'mise/config.toml',
+  '.mise/config.toml'];
+
+export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', ...MISE_FILES,
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
   'vitest.config.ts', 'playwright.config.ts', 'vite.config.ts'];
 
 // `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and `pnpm pr:log` (ADR 0102) and `pnpm pr:snapshot` (ADR 0119) follow the script line in
 // package.json and load their script in scripts/kit/ with imports from scripts/ and rails/: those files plus the host
-// files must equal the anchor.
+// files must equal the anchor (`pnpm pr:create` too, ADR 0120).
 export const MERGE_FILES = [...HOST_FILES, 'rails'];
 const MERGE_BIN = ['gh', 'git', 'node', 'gh.exe', 'git.exe', 'node.exe'];
 
@@ -68,15 +74,33 @@ function mergeMode(text) {
   }
 }
 
+/** Has the anchor the mode in which `pnpm pr:merge` runs without a prompt? @param {ReturnType<typeof trustedBase>} basis */
+export function mergeModeOn(basis) {
+  return basis !== null && mergeMode(basis.read('.claude/gates.json') ?? '');
+}
+
 /**
- * A kit script under the anchor check without a prompt (ADR 0069 point 4, without the mode; `pnpm pr:log`, ADR 0102, and `pnpm pr:snapshot`, ADR 0119): no
- * gh, git or node in `node_modules/.bin` and `MERGE_FILES` unchanged. Without a base (null) the answer is no.
+ * The anchor check of the kit scripts (spec github-route): no gh, git or node in `node_modules/.bin` and `MERGE_FILES`
+ * equal to the anchor in the session root or one of its worktrees. Without a base (null) the answer is no.
+ * @param {string} root
+ * @param {{ sha: string } | null} basis
+ * @param {string} [sessionRoot]
+ * @returns {import('./anchor-check.mjs').Verdict}
+ */
+export function kitCheck(root, basis, sessionRoot = root) {
+  if (basis === null || eigenBinary(root)) return { trusted: false };
+  return checkAnchor({ root, sessionRoot, anchor: basis.sha, files: MERGE_FILES, parentFiles: MISE_FILES });
+}
+
+/**
+ * A kit script under the anchor check without a prompt (ADR 0069 point 4, without the mode; `pnpm pr:log`, ADR 0102,
+ * `pnpm pr:snapshot`, ADR 0119, and `pnpm pr:create`, ADR 0120).
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [basis]
+ * @param {string} [sessionRoot]
  */
-export function trustedKitScript(root, basis = trustedBase(root, undefined)) {
-  if (basis === null || eigenBinary(root)) return false;
-  return unchangedFrom(root, basis.sha, MERGE_FILES);
+export function trustedKitScript(root, basis = trustedBase(root, undefined), sessionRoot = root) {
+  return kitCheck(root, basis, sessionRoot).trusted;
 }
 
 /** `pnpm run` puts `node_modules/.bin` at the front of PATH; no gh, git or node belongs there (ADR 0069 point 4). @param {string} root */
@@ -86,9 +110,9 @@ function eigenBinary(root) {
 
 /**
  * Lesson #888: does the anchor check refuse only because the anchor lags behind? True when: no own gh, git or node in
- * `node_modules/.bin`, for `merge` the mode `niet-kritiek` in the anchor, `MERGE_FILES` differ from the merge-base with the
- * anchor but equal the one with origin/main, and origin/main is another commit than the anchor. Only for the notice; it
- * never releases anything.
+ * `node_modules/.bin`, for `merge` the mode `niet-kritiek` in the anchor, the anchor check fails against the anchor but
+ * passes against origin/main, and origin/main is another commit than the anchor. Only for the notice; it never releases
+ * anything.
  * @param {string} root
  * @param {{ sha: string, read?: (rel: string) => string | null } | null} basis
  * @param {'merge' | 'kit'} [modus]
@@ -98,7 +122,7 @@ export function ankerVerouderd(root, basis, modus = 'kit') {
   if (modus === 'merge' && !mergeMode(basis.read?.('.claude/gates.json') ?? '')) return false;
   const origin = gitText(root, ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main^{commit}'])?.trim();
   if (origin === undefined || !/^[0-9a-f]{40}$/.test(origin) || origin === basis.sha) return false;
-  return !unchangedFrom(root, basis.sha, MERGE_FILES) && unchangedFrom(root, origin, MERGE_FILES);
+  return !kitCheck(root, basis).trusted && kitCheck(root, { sha: origin }).trusted;
 }
 
 /**
@@ -108,5 +132,5 @@ export function ankerVerouderd(root, basis, modus = 'kit') {
  * @param {ReturnType<typeof trustedBase>} [basis]
  */
 export function trustedMerge(root, basis = trustedBase(root, undefined)) {
-  return basis !== null && mergeMode(basis.read('.claude/gates.json') ?? '') && trustedKitScript(root, basis);
+  return mergeModeOn(basis) && trustedKitScript(root, basis);
 }

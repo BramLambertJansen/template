@@ -443,7 +443,7 @@ push and PR creation belong to the main session. The existing safe branch cleanu
 **In a cloud session** (spec `cloud-pr-route`, ADR 0061 and 0078 revised): `git commit`, `git push origin HEAD`, `gh api` and
 `pnpm pr:verify` run outside the sandbox, locally and in the cloud. Open the PR with `pnpm pr:create <title-file> <body-file>`,
 the same locally and in the cloud (REST; `gh pr create` needs GraphQL, which the GitHub proxy refuses). Only when that is
-refused because the branch changes `scripts/`, `rails/` or a host file: in the cloud `mcp__github__create_pull_request`, with the working branch as `head` and `main` as `base`. Claude
+refused because the branch changes `scripts/`, `rails/` or a host file: in the cloud, open the PR there with `mcp__github__create_pull_request`, with the working branch as `head` and `main` as `base`. Claude
 Code then asks the owner once per PR (measured, F10 of the spec); if the owner does not approve, report that and try no other route. Read the evidence with
 `pnpm pr:verify <nummer>` or `gh api` (REST). Another form (a pipe, redirect or `&&` after it, `git push -u`,
 `pnpm run test:db`) the role gate refuses with the correct form in the reason (spec `cloud-netwerkvorm`,

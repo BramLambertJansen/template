@@ -17,13 +17,13 @@ applies to agent commands or skills.
 | New branch | Check protected paths first ([Starting new work](agent-doorloop.md#starting-new-work)). Then `git fetch origin main && git switch --no-track -c <naam> origin/main`. Verify HEAD and status. | Verify the cloud base first (same section). Keep the platform branch unless the owner approves a new one. With approval, follow the local steps. |
 | Commit | Check staging first (see #1104 below). Run `git commit -F <bestand>` alone. | same |
 | Push | `git push origin HEAD` | same |
-| Open a PR (main session only; push first) | `pnpm pr:create <title-file> <body-file>`, or `pnpm pr:create <title-file> <body-file> <branch>` for a branch that is not checked out; prints `PR #<n> <url>`. The two files are untracked files inside the worktree: keep them out of commits | same |
-| Open a PR when the branch changes `scripts/`, `rails/` or a host file (`pnpm pr:create` is then refused; main session only) | The owner runs, in the worktree: `gh pr create --repo <owner>/<repo> --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`); the owner confirms the prompt |
+| Open a PR | Main session only, after the push: `pnpm pr:create <title-file> <body-file>`, or `pnpm pr:create <title-file> <body-file> <branch>` for a branch that is not checked out; prints `PR #<n> <url>`. The two files are untracked files inside the worktree: keep them out of commits | same |
+| Open a PR when the branch changes `scripts/`, `rails/` or a host file (`pnpm pr:create` is then refused; main session only) | The owner runs the command of the refusal, see [below](#open-a-pr-when-prcreate-is-refused); prints the PR URL | MCP `mcp__github__create_pull_request` (head the working branch, base `main`); the owner confirms the prompt |
 | Wait for CI | `pnpm pr:verify <nr> --watch` | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
-| Log of a job; save it under `$TMPDIR` and read around `##[error]` | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`; only when `gh` refuses its terminal escape sequences: `gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same, always without the flag (`gh` 2.89 does not know it) |
+| Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, saved under `$TMPDIR`, then read around `##[error]`; only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
 | State and head of a PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
 | Is the PR merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
@@ -45,6 +45,16 @@ applies to agent commands or skills.
 | Abort a brought-in merge | `node scripts/kit/bijhalen.mjs terug` | same |
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
+
+## Open a PR when pr:create is refused
+
+Locally, when the branch changes `scripts/`, `rails/` or a host file. The refusal prints this command with its values; the
+owner runs it in the worktree. It skips the file rules and prints the PR URL.
+
+<!-- terminal: eigenaar -->
+```sh
+gh pr create --repo <owner>/<repo> --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'
+```
 
 ## What the owner must land
 
