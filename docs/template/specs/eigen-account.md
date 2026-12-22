@@ -303,7 +303,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     analysis of spec `accountbeheer-uitbreiding` (AC-28) still holds.
   - Docs: spec [accountbeheer](accountbeheer.md) (route table), spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) (reset link),
     `docs/framework.md` R-AUTH-02 and R-AUTH-08, and the verbatim copy of R-AUTH-02 in `.claude/rules/api.md`.
-  - Existing tests that change with this behaviour: `src/core/api/auth/runtime-warning-log.test.ts` (its `Auth` fixture expects
+  - Existing tests that change with this behaviour: `test/api/account-blocking.int.test.ts` (a session made outside a request has version 0,
+    while the first password now raises that of the account), `src/core/api/auth/runtime-warning-log.test.ts` (its `Auth` fixture expects
     `internalAdapter.deleteSessions` in `confirmEmail`) and `test/api/account-delete.int.test.ts` (`seededTarget` expects two sessions after
     enrolling TOTP in one of them).
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).

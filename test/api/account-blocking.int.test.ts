@@ -37,6 +37,12 @@ async function statusOf(admin: Browser, email: string): Promise<string | undefin
 async function ghostBrowser(userId: string, cookieName: string): Promise<Browser> {
   const { internalAdapter } = await t.auth.$context;
   const session = await internalAdapter.createSession(userId);
+  // Outside a request the session gets version 0, while the account already went up at its first password
+  // (eigen-account/AC-29). With the current version only the block can refuse this session.
+  await t.authDb.query(
+    'update session set session_version = u.session_version from "user" u where session.id = $1 and u.id = $2',
+    [session.id, userId],
+  );
   const signature = createHmac('sha256', required('AUTH_SECRET')).update(session.token).digest('base64');
   const browser = new Browser(t.app);
   browser.cookies.set(cookieName, encodeURIComponent(`${session.token}.${signature}`));
