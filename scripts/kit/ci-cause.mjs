@@ -234,7 +234,7 @@ function earlyTests(lines) {
 }
 
 /**
- * In output order: the list of early-tests first, because it splits the real failures from the rest.
+ * In output order: early-tests first, because its list splits off the real failures.
  * @type {{ red: (line: string) => boolean, causes: Recogniser }[]}
  */
 const TOOLS = [
