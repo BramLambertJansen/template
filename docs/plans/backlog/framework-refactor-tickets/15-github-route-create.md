@@ -11,5 +11,5 @@ of the spec `github-route`: `pr:create` and its anchor check.
 
 **Source:** ADR 0120, spec `github-route`, B6 step 1c, cleanup candidate 12
 
-- [ ] Measurement updated in the REST measurement doc
-- [ ] `pr:create` built to the spec's acceptance criteria, with tests
+- [x] Measurement updated in the REST measurement doc
+- [x] `pr:create` built to the spec's acceptance criteria, with tests
