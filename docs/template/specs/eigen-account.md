@@ -49,6 +49,12 @@ address ends everything that was open on the account before it: other sessions, 
   - before `/reset-password`: the token counts only in the body. Better Auth takes `body.token || query.token`, and a token in a URL ends up in
     logs. A body token that is missing or empty → 400 `INVALID_TOKEN`, whatever the query holds; nothing is read or consumed. With a body token
     the query is ignored.
+  - after `/two-factor/verify-totp`, `/two-factor/verify-backup-code` and `/two-factor/disable`: the strength (`mfa`, `mfa`, `password`) and the
+    login registration of ADR 0052 apply only when the endpoint succeeded **and** itself created the session, so
+    `ctx.context.newSession` has another token than the session at the start (or there was none). Better Auth runs after-hooks on an error
+    too, and a session that is due for its hourly refresh gets into `newSession` through the before-hook. Without this condition a wrong
+    code raises such a session to `mfa` (role `user`) or signs an enrolling admin out, and a wrong password on `disable` lowers `mfa`.
+    An existing session is never raised, refreshed or not: `mfa` is for a new session, at login and at enrolment (ADR 0043 point 4).
   - after `/two-factor/verify-totp` (only when it turns TOTP on), `/two-factor/disable` (only when TOTP was on), `/change-password` and
     `/reset-password`, each only on success: end what was open (next section).
 - **`disabledPaths` added** (404, a test per path): `/update-user`, `/update-session`, `/list-sessions`, `/revoke-session`, `/revoke-sessions`,
@@ -87,10 +93,20 @@ left to do and that is no error.
 **After everything else in the after-hook:** first strength and `createdAt` (OV-8), then the login registration of ADR 0052 (`recordLogin`), then
 this. `recordLogin` compares with the version from the start: the other order would refuse an admin who has just enrolled TOTP.
 
-**When it fails:** Better Auth has already committed the change, and that stays. The transaction rolls back as a whole, so version, links and
-other sessions are as they were. The caller gets an error, never a success: from `/api/auth/*` a 500 without a new cookie (the user signs in
-again with the new password or factor), from `/api/me/email/bevestigen` `INTERNAL_ERROR` with the current session intact and without the
-mail to the old address. No automatic retry; recovery is "Alle andere sessies beëindigen" or making a change again (OV-13).
+**When it fails:** Better Auth has already committed the change, and that stays. This transaction rolls back as a whole. What is then still open
+differs per change:
+
+| Change | Already ended by Better Auth | Still open | What the caller gets |
+|---|---|---|---|
+| Password | every other session | waiting logins, reset links | 500, signed out |
+| Reset | every session, and the used link | waiting logins, the other reset links | 500, was not signed in |
+| TOTP on or off | only the old session of the caller | other sessions, waiting logins, reset links | 500, signed out |
+| Email address | nothing | other sessions, waiting logins, reset links | `INTERNAL_ERROR`, current session intact, no mail to the old address |
+
+The database error passes through the after-hook untranslated (no `APIError`); then Better Auth answers with an empty 500 without `Set-Cookie`,
+as it does today when raising the version after a reset fails. So the caller does not get the new session and signs in again with the
+new password or factor. No automatic retry. Recovery is making the change again, or a new reset: every change that succeeds ends all of it.
+"Alle andere sessies beëindigen" is no recovery: it closes no waiting login and no reset link, and that stays so (OV-13).
 
 ## Routes and error codes
 
@@ -204,21 +220,35 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   With an `mfa` session both give 200 without `revokeOtherSessions` in the body; during an unconfirmed enrolment `get-totp-uri` gives 200
   with strength `password`. Test: `test/api/end-open-access.int.test.ts` (new)
 - **eigen-account/AC-20** — Given a user with TOTP and a login in browser B that waits for its second step, when browser A changes the password or
-  confirms step 2 of an email change, then a correct TOTP code or recovery code in B gives 401 `UNAUTHENTICATED`, B has no session and
-  `last_login_at` is unchanged. A login that starts after the change succeeds. Test: `test/api/end-open-access.int.test.ts` (new)
+  confirms step 2 of an email change, then a correct TOTP code in B gives 401 `UNAUTHENTICATED`, B has no session and `last_login_at` is
+  unchanged. The same for a correct recovery code in a separate waiting login. A login that starts after the change succeeds. Test: `test/api/end-open-access.int.test.ts` (new)
 - **eigen-account/AC-21** — Given a user with two open reset links, when they change the password, confirm step 2 of an email change, turn TOTP on
-  or off, or use one of the two links, then no `reset-password:%` row of that user is left and a remaining link gives 400 `INVALID_TOKEN`.
+  or off, or use one of the two links, then no `reset-password:%` row of that user is left and a remaining link gives 400 `INVALID_TOKEN`
+  (an invited account: AC-29).
   Sessions and reset links of another user are unchanged. Test: `test/api/end-open-access.int.test.ts` (new)
 - **eigen-account/AC-22** — Given an open reset link, when `/api/auth/reset-password` gets its token only in the query, or in the query next to an empty
   `token` in the body, then 400 `INVALID_TOKEN`; the link, the password, the sessions and `session_version` are unchanged. The same token in
   the body then gives 200 and raises `session_version`, also with another token in the query. Test: `test/api/end-open-access.int.test.ts` (new)
-- **eigen-account/AC-23** — Given a user with two sessions and an open reset link, when the password change succeeds but ending what was open fails
-  on a lock, then the response is 500 and not 200, the new password works and the old one does not, and `session_version` and the reset link
-  are both unchanged. Test: `test/api/end-open-access-races.int.test.ts` (new)
+- **eigen-account/AC-23** — Given a user with an open reset link, when the password change succeeds but ending what was open fails on a lock, then
+  the response is 500 without `Set-Cookie`, the new password works and the old one does not, and `session_version` and the reset link are
+  both unchanged. Test: `test/api/end-open-access-races.int.test.ts` (new)
 - **eigen-account/AC-24** — Given a transaction that holds a reset-link row of the user, when a password change waits for that row, then the user
   row can still be locked `for no key update nowait`; after the release the change gives 200. Test: `test/api/end-open-access-races.int.test.ts` (new)
 - **eigen-account/AC-25** — Given a session whose version is already behind that of the user, when `endOpenAccess` runs with that session as
   the one that stays, then that session is gone too. Test: `test/api/end-open-access-races.int.test.ts` (new)
+- **eigen-account/AC-26** — Given a session with strength `password` that is due for its refresh, when `/two-factor/verify-totp` gets a wrong code,
+  then 401 `INVALID_CODE` and the session keeps working with strength `password`. For a `user` with TOTP on, for a `user` who is
+  enrolling, and for an admin who is enrolling (who is not signed out). Test: `test/api/second-factor-strength.int.test.ts` (new)
+- **eigen-account/AC-27** — Given a session with strength `mfa` that is due for its refresh, when `/two-factor/disable` gets a wrong password, then
+  400 `INVALID_PASSWORD`, TOTP stays on and the session keeps working with strength `mfa`. Test: `test/api/second-factor-strength.int.test.ts` (new)
+- **eigen-account/AC-28** — Given a user or an admin with TOTP on and an existing session with strength `password`, when `/two-factor/verify-totp` gets a
+  correct code, then 200, the session keeps working and the strength stays `password`, whether the session is due for its refresh or not.
+  Test: `test/api/second-factor-strength.int.test.ts` (new)
+- **eigen-account/AC-29** — Given an invited account with two open invitation links, when one of them sets the first password, then the other gives
+  400 `INVALID_TOKEN`, only the password that was set works, and `session_version` is raised by 1. Test: `test/api/end-open-access.int.test.ts` (new)
+- **eigen-account/AC-30** — Given a user with sessions in browsers A and B and an open reset link, when A confirms step 2 of an email change and ending
+  what was open fails on a lock, then `INTERNAL_ERROR`, the address is changed, A and B keep working, `session_version` and the link are
+  unchanged, and there is no mail "Je e-mailadres is gewijzigd" at the old address. Test: `test/api/end-open-access-races.int.test.ts` (new)
 
 ## Edge cases
 
@@ -240,10 +270,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Turning TOTP off while a login waits for its second step | the code is refused with a 4xx, no session; logging in again needs only the password | `TOTP_NOT_ENABLED` for a TOTP code (Better Auth) |
 | Two changes of the same account at the same time | the later one can end the session of the earlier one too; both browsers may have to sign in again, no old session stays | `UNAUTHENTICATED` |
 | Block or deactivation between the change and ending what was open | the session of the caller ends as well, also after unblocking | `UNAUTHENTICATED` |
-| Login that passed the password check just before the change and creates its session or challenge just after it | accepted race of milliseconds: that login takes the new version and stays; the same as with a reset today. With TOTP on at the password check the code is still asked; otherwise the session has strength `password` | — |
-| Admin's reset link still in the mail outbox (or being sent) during the change | accepted: the link comes into being after the change and works; the mail goes to the address of the account at that moment | — |
-| Two reset links of one account used at the same moment | accepted: both can succeed, the last password counts; no session and no link stays | — |
-| Ending what was open fails after the change | change stays, the rest as it was, error to the caller (see "Ending what was open") | 500 or `INTERNAL_ERROR` |
+| Login that passed the password check just before the change and creates its session or challenge just after it | accepted race of milliseconds (OV-14): that login takes the new version and stays; the same as with a reset today. With TOTP on at the password check the code is still asked; otherwise the session has strength `password` | — |
+| Admin's reset link still in the mail outbox (or being sent) during the change | accepted (OV-14): the link comes into being after the change and works; the mail goes to the address of the account at that moment | — |
+| Two reset links of one account used at the same moment | accepted (OV-14): both can succeed, the last password counts; no session and no link stays | — |
+| Wrong code or wrong password on a session that is due for its refresh | the session is refreshed, its strength does not change | `INVALID_CODE` / `INVALID_PASSWORD` (Better Auth) |
+| Ending what was open fails after the change | change stays, error to the caller; what is still open: table in "Ending what was open" | 500 or `INTERNAL_ERROR` |
 | Session expires while filling in | to `/login` with a message, then back to `/account` | `UNAUTHENTICATED` |
 
 ## Also affects
@@ -258,7 +289,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **English field names (ADR 0116, OV-10):** `src/api/routes/me.ts`, the web (`src/web/features/account/`, `src/web/lib/session.ts`,
   `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests with hand-made `/api/me` responses, e2e and
   `test/security/` follow the contract in the same PR; a changelog fragment with "Bij een update" names the old and new names for an app's own callers.
-- **Ending what was open (AC-16 to AC-25):** `hooks.ts`, `reset-password.ts` (`createResetSessionBump` gives way to the shared mechanism),
+- **Ending what was open and the strength condition (AC-16 to AC-30):** `hooks.ts`, `reset-password.ts` (`createResetSessionBump` gives way to the shared mechanism),
   `profile.ts` (`confirmEmail`), `options.ts` (wiring), `auth.ts` (`endOpenAccess` on `Auth`, like `revokeInvitation`). Risk work and critical
   (auth). No migration, permission, error code or text; so `check:migrations`, `check:secdef`, the pgTAP policies and
   `test/security/resources.ts` stay as they are.
@@ -267,6 +298,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     these two paths without an `mfa` session, must change that: changelog fragment with "Bij een update".
   - Every accepted invitation and reset uses one more connection of the auth pool, after the commit and without another lock, so the
     analysis of spec `accountbeheer-uitbreiding` (AC-28) still holds.
+  - Docs: spec [accountbeheer](accountbeheer.md) (route table), spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) (reset link),
+    `docs/framework.md` R-AUTH-02 and R-AUTH-08, and the verbatim copy of R-AUTH-02 in `.claude/rules/api.md`.
   - Existing tests that change with this behaviour: `src/core/api/auth/runtime-warning-log.test.ts` (its `Auth` fixture expects
     `internalAdapter.deleteSessions` in `confirmEmail`) and `test/api/account-delete.int.test.ts` (`seededTarget` expects two sessions after
     enrolling TOTP in one of them).
@@ -287,12 +320,21 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   `NOT_FOUND`; own session via `DELETE` → `VALIDATION`; session older than 7 days not in the list; AC-12, AC-13 (every newly closed path 404) and
   AC-14; after `change-password` strength and `createdAt` equal to the old ones, no `token`; taken address: only the neutral mail; address taken
   in between → `EMAIL_LINK_INVALID`; AC-15 (English keys, old key `naam` → `VALIDATION`) in `test/api/me-english-fields.int.test.ts`.
-- **Integration, ending what was open:** AC-16 to AC-25 on `createAccountTestApp` with two `Browser`s per account; only in CI for whoever has no
-  Docker. Reset links as rows in `verification` through `authDb`. AC-18 uses three codes of one secret: `ensureTotpMargin` first. AC-23: an app with
+- **Integration, ending what was open:** AC-16 to AC-30 on `createAccountTestApp` with two `Browser`s per account; only in CI for whoever has no
+  Docker. Reset and invitation links as rows in `verification` through `authDb`. AC-18 is a guard: it also passes on the code from before this
+  change; it uses three codes of one secret: `ensureTotpMargin` first. AC-19 sets the strength to `password` through `authDb`, like the
+  test of AC-14. AC-20: one waiting login per kind of code and per change, because the first correct code consumes the challenge; enrolment, the
+  refused code and the login afterwards are three codes, so `ensureTotpMargin` there too. AC-23: an app with
   `lockTimeoutMs` and a second connection that holds the user row `for no key update` (this lets the change itself through and stops only
   step 2, after the links were deleted, so it proves the rollback); release before the checks. AC-24 as part (e) of
-  `test/api/account-revoke.int.test.ts`, but not with `for key share`: that lock goes together with a raised `session_version` and proves nothing. AC-25 calls the function directly. The existing tests on `last_login_at` at enrolment
+  `test/api/account-revoke.int.test.ts`, but not with `for key share`: that lock goes together with a raised `session_version` and proves nothing.
+  AC-25 calls the function directly. AC-30: hold the reset-link row `for update`, not the user row, because the email change itself updates
+  that one. The existing tests on `last_login_at` at enrolment
   (`test/auth/login-tracking.int.test.ts`) guard the order in the after-hook.
+- **Integration, strength (AC-26 to AC-28):** a session is due for its refresh when `"expiresAt"` is less than `SESSION_IDLE_SECONDS -
+  SESSION_REFRESH_SECONDS` away; set it through `authDb` as `test/auth/login-tracking.int.test.ts` does (`ageSession` alone does not do it), and
+  check afterwards that `"updatedAt"` moved, otherwise the test proves nothing. AC-26 and AC-27 fail on the code from before this change; of
+  AC-28 only the refreshed variants do.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
   have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
@@ -316,8 +358,12 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   callers follow the update step in the changelog fragment.
 - **OV-11** — Does a change of the second factor and of the email address also remove open reset links and end waiting logins, or only a password
   change? Recommendation: every change does everything; one mechanism, and the account holder does not have to know which door stays open.
-- **OV-12** — Does the first password through an invitation use the same mechanism, although `session_version` did not rise there before (owner,
-  2026-11-26: only for an account with a credential)? Recommendation: yes; there is no session to lose, and a second invitation link would otherwise
-  still set a new password for up to 7 days after activation.
-- **OV-13** — What does the user see when the change succeeded but ending what was open failed? Recommendation: an error. A success
-  message would say that the other sessions have ended while they have not; logging alone reaches nobody in time.
+- **OV-12 ✅ decided** — The first password through an invitation uses the same mechanism: the other open links of the account lapse
+  (owner, 2026-12-22); that `session_version` goes up too follows from the shared mechanism. This widens the decision of 2026-11-26, which covered only accounts with a credential.
+  Without it a second invitation link could still set a new password for up to 7 days after activation.
+- **OV-13** — What does the user see when the change succeeded but ending what was open failed, and does "Alle andere sessies beëindigen" then also close
+  waiting logins and reset links? Recommendation: an error, and no: a success message would hide what is still open, and making the change again
+  (or a new reset) closes everything.
+- **OV-14** — Do we accept the three races from "Edge cases": a login that passed the password check just before the change, a reset link that is still
+  in the mail outbox during the change, and two reset links used at the same moment? Recommendation: accept; the first and third last milliseconds
+  and the first exists with a reset today; the second goes only to the address of the account, after a request by an admin.

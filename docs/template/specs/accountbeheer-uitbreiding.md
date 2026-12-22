@@ -85,8 +85,10 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   mail and an error (fail-closed); then the reset mail to `/uitnodiging?token=…&soort=reset`. If not: the invitation (7 days) as now.
   Reset mail in core next to the mails of the email change (`src/core/api/mail/`, through `createMailing` with `appName`); without `sendMail` the branch
   with a credential gives an error, no fallback to the invitation. On use `revokeSessionsOnPasswordReset` revokes the sessions, and an after hook on
-  `/reset-password` ends what was open (spec `eigen-account`, "Ending what was open"): it raises `session_version` (owner, 26 November 2026), so that a
-  login attempt that began with the old password (snapshot of ADR 0052) lapses, and removes the other open links of the account. The token
+  `/reset-password` ends what was open (spec `eigen-account`, "Ending what was open"): it raises `session_version`, so that a login attempt
+  that began with the old password (snapshot of ADR 0052) lapses, and removes the other open reset links of the account. The owner decided the
+  raise on 26 November 2026 for accounts that already had a credential, and on 22 December 2026 that the other links also lapse at the first
+  password through an invitation; the raise there follows from the shared mechanism (eigen-account OV-12). The token
   counts only in the body (eigen-account/AC-22). A reset changes only the
   password: TOTP and recovery codes stay, and logging in still asks for the second step afterwards.
   Order in the route like `reinviteRoute`: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then

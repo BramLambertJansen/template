@@ -48,7 +48,8 @@ and there is always a way in (locally seed accounts and a dev role switcher, els
 |---|---|---|---|
 | POST | `/api/auth/sign-in/email` (Better Auth) | public (§3) | `INVALID_CREDENTIALS`, `RATE_LIMITED` |
 | POST | `/api/auth/two-factor/verify-totp` (Better Auth) | half logged in | `INVALID_TOTP`, `RATE_LIMITED` |
-| POST | `/api/auth/two-factor/enable`, `/get-totp-uri` (Better Auth) | logged in | `INVALID_TOTP` |
+| POST | `/api/auth/two-factor/enable` (Better Auth) | logged in | `INVALID_TOTP` |
+| POST | `/api/auth/two-factor/get-totp-uri` (Better Auth) | logged in; with TOTP on an `mfa` session (spec [eigen-account](eigen-account.md), AC-19) | `MFA_REQUIRED`; the rest: spec eigen-account |
 | POST | `/api/auth/reset-password` (Better Auth; accepting an invitation) | public (§3), token | `INVITATION_INVALID`, `VALIDATION` |
 | POST | `/api/auth/sign-out` (Better Auth) | logged in | — |
 | GET | `/api/me` → `{ id, name, email, role, twoFactor }` (`twoFactor` since spec accountbeheer-uitbreiding AC-27; English names since spec eigen-account AC-15) | `me:read` (`user`, `admin`) | `UNAUTHENTICATED`, `MFA_REQUIRED` |
