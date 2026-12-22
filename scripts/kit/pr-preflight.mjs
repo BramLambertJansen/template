@@ -1,7 +1,7 @@
-// Preflight (spec agent-samenvoegen/AC-17): says before the PR exists what the owner must land. It reads the committed
+// Preflight (spec agent-samenvoegen/AC-17): says before the PR exists who lands the change. It reads the committed
 // changes of the branch since the merge base with origin/main, builds items in the shape of `pulls/<nr>/files` and asks
-// the same functions as the merge script, which stays leading. It writes nothing, calls no network and does not apply
-// the temporary exception. Usage, from the repository root: node scripts/kit/pr-preflight.mjs
+// the same functions as the merge script, which stays leading. The first line is the conclusion, then why. It informs and never blocks, writes nothing, calls no network and does not apply the temporary
+// exception. Usage, from the repository root: node scripts/kit/pr-preflight.mjs
 import { execFileSync } from 'node:child_process';
 import { padenVan } from '../../rails/hooks/lib/padtabel.mjs';
 import { isSpecPad, leesPadtabel, mergeDoor, specStatusGeraakt } from './merge-door.mjs';
@@ -81,7 +81,33 @@ function vloerOpMain() {
   }
 }
 
-/** The lines for the owner; throws when origin/main, the merge base or the path table cannot be read. */
+/**
+ * The conclusion and the reasons (AC-17). An owner file is an item with an owner path, a touched spec status line or a
+ * hard refusal; the hard reasons are printed once, over all items.
+ * @param {Item[]} items @param {unknown} tabel @returns {string[]}
+ */
+function verdeling(items, tabel) {
+  const vloer = vloerOpMain();
+  const beoordeeld = items.map((item) => ({
+    item,
+    paden: [item.previous_filename, item.filename]
+      .filter((pad) => pad !== undefined)
+      .filter((pad) => mergeDoor(pad, tabel) === 'eigenaar'),
+    status: specStatusGeraakt(item),
+    hard: hardeRedenen([item], vloer).length > 0,
+  }));
+  const totaal = String(items.length);
+  const vanEigenaar = beoordeeld.filter(({ paden, status, hard }) => paden.length > 0 || status || hard).length;
+  if (vanEigenaar === 0) return [`lands: the main session (${totaal} changed files, none for the owner)`];
+  return [
+    `lands: the owner (${String(vanEigenaar)} of ${totaal} changed files)`,
+    ...beoordeeld.flatMap(({ paden }) => paden.map((pad) => `owner path: ${pad}`)),
+    ...beoordeeld.filter(({ status }) => status).map(({ item }) => `spec status line: ${item.filename}`),
+    ...hardeRedenen(items, vloer),
+  ];
+}
+
+/** The lines on stdout; throws when origin/main, the merge base, the path table or a diff cannot be read. */
 function regels() {
   gitOf(
     ['rev-parse', '--verify', '--quiet', `${BASE}^{commit}`],
@@ -92,17 +118,9 @@ function regels() {
   if (padenVan(tabel) === null) throw new Error('.claude/gates.json: paden is missing');
   const bereik = `${basis}..HEAD`;
   const items = gewijzigd(bereik).map((item) => metPatch(bereik, item));
-  if (items.length === 0) return [];
-  if (leesModus(tabel) !== 'niet-kritiek') return ['merge eigenaar (modus)'];
-  const paden = new Set(items.flatMap((item) => [item.previous_filename, item.filename]));
-  return [
-    ...[...paden]
-      .filter((pad) => pad !== undefined)
-      .filter((pad) => mergeDoor(pad, tabel) === 'eigenaar')
-      .map((pad) => `${pad}: merge eigenaar`),
-    ...items.filter(specStatusGeraakt).map((item) => `${item.filename}: status line of a spec: eigenaar`),
-    ...hardeRedenen(items, vloerOpMain()),
-  ];
+  if (items.length === 0) return ['lands: nothing to land (no committed changes against origin/main)'];
+  if (leesModus(tabel) !== 'niet-kritiek') return ['lands: the owner (mode)'];
+  return verdeling(items, tabel);
 }
 
 try {

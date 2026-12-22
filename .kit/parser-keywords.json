@@ -2352,11 +2352,6 @@
       "class": "document"
     },
     {
-      "literal": "merge eigenaar (modus)",
-      "file": "scripts/kit/pr-preflight.mjs",
-      "class": "document"
-    },
-    {
       "literal": "./recepten.mjs",
       "file": "scripts/kit/recept-rolhek.mjs",
       "class": "cli"
