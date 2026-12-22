@@ -50,7 +50,7 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 - **floor-list/AC-1** — Given `.kit/floor.json`, then it has only the top-level keys `$comment` (optional string) and
   `outcomes`; `outcomes` has exactly these ten keys, in this order: `authentication`, `authorization`,
   `data-isolation`, `secrets`, `supply-chain`, `negative-security-tests`, `review-of-risk-work`, `required-checks`,
-  `agent-boundaries`, `data-access` (last two names and their place: proposed, OV-5); each holds at least one entry. An
+  `agent-boundaries`, `data-access` (last two names and their place: confirmed by landing, OV-5); each holds at least one entry. An
   entry for a `.ts` or `.tsx` file is
   `{ "file": <path>, "titles": [<title>, …] }` with at least one title and no duplicate title; an entry for a
   `.sql` file is `{ "file": <path> }` without titles. A `file` is relative to the repo root, without `..` or a leading
@@ -110,7 +110,7 @@ of `test/hooks/rolhek.test.ts` (they repeat within the file, so a loss would go 
 |---|---|---|
 | Database connections only in core; the web app imports nothing from `src/api` | `test/rails/depcruise.test.ts` | `%s → %j`; `every rule has at least one fixture that fails` |
 | `fetch(` only in the API client (R-WEB-03) | `test/rails/eslint.test.ts` | `$rule: $name ($file)` |
-| The user is set per request and never leaks to the next; without `withUser()` the API role may do nothing | `test/datapad/with-user.int.test.ts` | `concurrent requests each see only their own actor`; `after the requests every connection is clean again (current_user = session_user, no user_id)`; `api_user without withUser() may do nothing in schema app` |
+| The user is set per request, and through PgBouncer no user stays behind on a connection; without `withUser()` the API role may do nothing | `test/datapad/with-user.int.test.ts` | `concurrent requests each see only their own actor`; `after the requests every connection is clean again (current_user = session_user, no user_id)`; `api_user without withUser() may do nothing in schema app` |
 
 The first `with-user` title is today a template literal with a substitution (`${String(PARALLEL)} concurrent …`), which
 AC-2 cannot read. The build PR makes it the plain title above; the test body does not change.

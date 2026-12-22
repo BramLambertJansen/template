@@ -399,11 +399,8 @@ describe('floor-gate/AC-8: a base with the first eight outcomes', () => {
   );
 
   test('floor-gate/AC-8: floorShape checks against the outcomes it gets, by default the ten', () => {
-    // Reflect.apply, so this file compiles while floorShape still takes one parameter.
-    const shape = (value: unknown, outcomes: readonly string[]) =>
-      z.array(z.string()).parse(Reflect.apply(floorShape, undefined, [value, outcomes]));
     expect(floorShape(listOf(EIGHT))).toEqual(NEW_OUTCOMES.map(missingOutcome));
-    expect(shape(listOf(EIGHT), EIGHT)).toEqual([]);
+    expect(floorShape(listOf(EIGHT), EIGHT)).toEqual([]);
   });
 
   test.each(NEW_OUTCOMES)('floor-gate/AC-1: an entry dropped from %s is a drop that a line can declare', (name) => {
