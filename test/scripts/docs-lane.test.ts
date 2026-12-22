@@ -433,3 +433,29 @@ describe('docs-lane/AC-5: errors end without a lane', () => {
     expect(result.output).toBe('');
   });
 });
+
+describe('budget-per-pr/AC-6: the budget file is gone and is no document', () => {
+  test('budget-per-pr/AC-6: .kit/budget.json does not exist', () => {
+    expect(existsSync(path.join(import.meta.dirname, '../..', BUDGET))).toBe(false);
+  });
+
+  test.each([added(BUDGET), changed(BUDGET), deleted(BUDGET)])(
+    'budget-per-pr/AC-6: the file next to a document gives full (%o)',
+    (change) => {
+      expect(classify([changed('docs/a.md'), change])).toStrictEqual({ lane: 'full', line: notDocs(BUDGET) });
+    },
+  );
+
+  test('budget-per-pr/AC-6: the file alone gives full and is named like any other file', () => {
+    expect(classify([changed(BUDGET)])).toStrictEqual({ lane: 'full', line: notDocs(BUDGET) });
+  });
+
+  test('budget-per-pr/AC-6: a branch that deletes the file next to a document: lane=full', () => {
+    const dir = branch();
+    write(dir, 'docs/a.md', 'other\n');
+    rmSync(path.join(dir, 'repo', BUDGET));
+    commit(dir);
+
+    expectDecision(run(dir), 'full', notDocs(BUDGET));
+  });
+});
