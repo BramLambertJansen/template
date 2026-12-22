@@ -459,6 +459,43 @@ const fixtures: Fixture[] = [
     code: `declare const x: string; ${code}`,
     rule: 'rails/afwezigheid',
   })),
+  // The same with a named pattern or an optional chain (lesson #1237).
+  ...[
+    'expect(p.exec(x)?.[0]).toBeUndefined();',
+    'expect(p.exec(x)?.index).toBe(undefined);',
+    'expect(p.exec(x)).toBeNull();',
+    'expect(p.exec(x), "file").toBeNull();',
+    'expect(p.test(x)).toBe(false);',
+    'expect(p.test(x)).toBeFalsy();',
+    'expect(x.match(p)).toBeNull();',
+    'expect(x.match(p)).toEqual(null);',
+    'expect(x.match(p)?.[0]).toBeUndefined();',
+    'expect(x.search(p)).toBe(-1);',
+    'expect(y?.match(p)).toBeUndefined();',
+    'expect(/mandat/i.exec(x)?.[0]).toBeUndefined();',
+    'expect(x.match(/mandat/i)?.[0]).toBeUndefined();',
+    'expect(y?.match(/mandat/i)).toBeUndefined();',
+  ].map((code) => ({
+    name: `afwezigheid/#1237: ${code}`,
+    file: 'test/x.test.ts',
+    code: `declare const x: string; declare const y: string | undefined; const p = /mandat/i; ${code}`,
+    rule: 'rails/afwezigheid',
+  })),
+  ...[
+    "expect(p.exec(x)?.[0]).toBe('mandaat');",
+    "expect(/mandat/i.exec(x)?.[0]).toBe('mandaat');",
+    'expect(p.test(x)).toBe(true);',
+    'expect(x.search(p)).toBe(0);',
+    'expect(p.exec(x)).not.toBeNull();',
+    // A literal or template text as input: a test of the pattern itself.
+    "expect(p.test('taak')).toBe(false);",
+    'expect(p.exec(`${x}taak`)).toBeNull();',
+  ].map((code) => ({
+    name: `afwezigheid/#1237: allowed: ${code}`,
+    file: 'test/x.test.ts',
+    code: `declare const x: string; const p = /mandat/i; ${code}`,
+    rule: null,
+  })),
   ...['src/web/x.test.tsx', 'src/core/api/x.test.ts', 'e2e/x.spec.ts', 'test/hooks/kit.ts'].map((file) => ({
     name: 'afwezigheid/#402: every test file falls under it',
     file,

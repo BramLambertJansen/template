@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { pgTapPlanMeldingen } from '../../scripts/kit/check-policies.mjs';
+import { pgTapPlanMeldingen, pgTapPlanViolations } from '../../scripts/kit/check-policies.mjs';
 import { meldingen, strikt } from '../../scripts/kit/ratchet.mjs';
 
-// Lesson #1100: `select plan(n);` that differs from the number of pgTAP assertions only shows in CI (`test:db`). The
-// check is a notice in `pnpm ratchet` (meldingen), never a violation, until the count is proven free of false alarms.
+// Lesson #1100: `select plan(n);` that differs from the number of pgTAP assertions only shows in CI (`test:db`). A
+// difference is a violation in `pnpm ratchet`; only a file whose assertions select from rows gives a notice.
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -24,19 +24,30 @@ function rootMet(naam: string, body: string): string {
   return root;
 }
 
-test('plan equal to the assertion count gives no notice', () => {
+/** The keys of the violations and the notices for one directory. */
+function planned(root: string): { violations: string[]; notices: string[] } {
+  return { violations: pgTapPlanViolations(root).map(({ key }) => key), notices: pgTapPlanMeldingen(root) };
+}
+
+test('plan equal to the assertion count is green', () => {
   const root = rootMet('goed.sql', "select plan(2);\nselect ok(true, 'a');\nselect is(1, 1, 'b');");
-  expect(pgTapPlanMeldingen(root)).toEqual([]);
+  expect(planned(root)).toEqual({ violations: [], notices: [] });
 });
 
 test('one assertion more than the plan is reported with both numbers', () => {
   const root = rootMet('te-veel.sql', "select plan(1);\nselect ok(true, 'a');\nselect is(1, 1, 'b');");
-  expect(pgTapPlanMeldingen(root)).toEqual(['db/tests/te-veel.sql: plan(1) but 2 assertions counted']);
+  expect(planned(root)).toEqual({
+    violations: ['db/tests/te-veel.sql: plan(1) but 2 assertions counted'],
+    notices: [],
+  });
 });
 
 test('one assertion fewer than the plan is reported', () => {
   const root = rootMet('te-weinig.sql', "select plan(3);\nselect ok(true, 'a');\nselect is(1, 1, 'b');");
-  expect(pgTapPlanMeldingen(root)).toEqual(['db/tests/te-weinig.sql: plan(3) but 2 assertions counted']);
+  expect(planned(root)).toEqual({
+    violations: ['db/tests/te-weinig.sql: plan(3) but 2 assertions counted'],
+    notices: [],
+  });
 });
 
 test('setup selects and the finish call do not count', () => {
@@ -44,7 +55,7 @@ test('setup selects and the finish call do not count', () => {
     'setup.sql',
     "select plan(1);\nselect pg_temp.maak_t('x');\nselect count(*) from app.t;\nselect ok(true, 'a');",
   );
-  expect(pgTapPlanMeldingen(root)).toEqual([]);
+  expect(planned(root)).toEqual({ violations: [], notices: [] });
 });
 
 test('assertions in a comment, a string or a dollar quote do not count', () => {
@@ -52,7 +63,7 @@ test('assertions in a comment, a string or a dollar quote do not count', () => {
     'tekst.sql',
     "select plan(1);\n-- select ok(true, 'weg');\nselect ok($$\nselect ok(true)\n$$ is not null, 'a');",
   );
-  expect(pgTapPlanMeldingen(root)).toEqual([]);
+  expect(planned(root)).toEqual({ violations: [], notices: [] });
 });
 
 test('a multi-line assertion counts once', () => {
@@ -60,17 +71,43 @@ test('a multi-line assertion counts once', () => {
     'meerregelig.sql',
     "select plan(1);\nselect results_eq(\n  'select 1',\n  'select 1',\n  'a'\n);",
   );
-  expect(pgTapPlanMeldingen(root)).toEqual([]);
+  expect(planned(root)).toEqual({ violations: [], notices: [] });
 });
 
 test('without db/tests or a plan there is nothing to report', () => {
   const leeg = mkdtempSync(path.join(tmpdir(), 'pgtap-plan-leeg-'));
   dirs.push(leeg);
-  expect(pgTapPlanMeldingen(leeg)).toEqual([]);
-  expect(pgTapPlanMeldingen(rootMet('zonder-plan.sql', "select ok(true, 'a');"))).toEqual([]);
+  expect(planned(leeg)).toEqual({ violations: [], notices: [] });
+  expect(planned(rootMet('zonder-plan.sql', "select ok(true, 'a');"))).toEqual({ violations: [], notices: [] });
 });
 
-test('the ratchet runs it as a notice and not as a strict violation', () => {
+test.each([
+  ['on the same line', "select ok(g > 0, 'g') from generate_series(1, 3) g;"],
+  ['on a later line', "select ok(\n  g > 0,\n  'g'\n)\nfrom generate_series(1, 3) g;"],
+])('an assertion that selects from rows %s gives a notice instead of a violation', (_name, assertion) => {
+  expect(planned(rootMet('rijen.sql', `select plan(3);\n${assertion}`))).toEqual({
+    violations: [],
+    notices: [
+      'db/tests/rijen.sql: plan(3) but 1 assertions counted; an assertion selects from rows, check the number by hand',
+    ],
+  });
+});
+
+test.each([
+  ['a subquery', 'select is((select count(*) from app.t), 0::bigint);'],
+  ['a text', "select ok(true, 'select 1 from x');"],
+  ['a dollar quote', 'select lives_ok($$ select 1 from app.t; $$);'],
+  ['a comment', 'select ok(true); -- one from many'],
+  ['a setup statement', 'select ok(true);\ninsert into app.t select g from generate_series(1, 3) g;'],
+])('a "from" in %s does not make the count uncertain', (_name, body) => {
+  expect(planned(rootMet('zeker.sql', `select plan(2);\n${body}`))).toEqual({
+    violations: ['db/tests/zeker.sql: plan(2) but 1 assertions counted'],
+    notices: [],
+  });
+});
+
+test('the ratchet runs it as a strict channel and the committed files are green', () => {
+  expect(Object.keys(strikt)).toContain('pgtap-plan');
   expect(Object.keys(meldingen)).toContain('pgtap-plan');
-  expect(Object.keys(strikt)).not.toContain('pgtap-plan');
+  expect(planned(path.resolve(import.meta.dirname, '../..'))).toEqual({ violations: [], notices: [] });
 });

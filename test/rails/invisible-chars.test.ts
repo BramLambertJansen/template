@@ -17,20 +17,32 @@ afterEach(() => {
 const lit = (point: number): string => String.fromCodePoint(point);
 
 test.each([
+  [0x061c, 'U+061C'],
   [0x200b, 'U+200B'],
   [0x200e, 'U+200E'],
   [0x200f, 'U+200F'],
   [0x202a, 'U+202A'],
   [0x202e, 'U+202E'],
   [0x2060, 'U+2060'],
+  [0x2061, 'U+2061'],
+  [0x2065, 'U+2065'],
   [0x2066, 'U+2066'],
   [0x2069, 'U+2069'],
+  [0x206a, 'U+206A'],
+  [0x206f, 'U+206F'],
+  [0xfe00, 'U+FE00'],
+  [0xfe0d, 'U+FE0D'],
+  [0xfff9, 'U+FFF9'],
+  [0xfffb, 'U+FFFB'],
+  [0xe0041, 'U+E0041'],
+  [0xe0100, 'U+E0100'],
+  [0xe01ef, 'U+E01EF'],
 ])('a literal %i on line 2 is reported as %s', (point, label) => {
   expect(invisibleCharLines(`const a = 1;\nconst b = /[${lit(point)}]/;\n`)).toEqual([{ line: 2, point: label }]);
 });
 
-test('BOM, joiners, soft hyphen and ordinary text are not covered', () => {
-  const text = [0xfeff, 0x200c, 0x200d, 0x00ad].map(lit).join(' ') + ' é€😀 \\u200B';
+test('BOM, joiners, soft hyphen, display selectors and ordinary text are not covered', () => {
+  const text = [0xfeff, 0x200c, 0x200d, 0x00ad, 0xfe0e, 0xfe0f].map(lit).join(' ') + ' é€😀 \\u200B';
   expect(invisibleCharLines(text)).toEqual([]);
 });
 

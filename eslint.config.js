@@ -64,6 +64,13 @@ const TEKST_METHODE = '/^(match|search)$/';
 // expect(…) followed by a comparison with a fixed value; assert(…) or assert.ok(…) with a negation.
 const VERGELIJK =
   "CallExpression[callee.property.name=/^(toBe|toEqual|toStrictEqual|toBeNull|toBeFalsy|toBeTruthy|toBeUndefined)$/] > MemberExpression.callee > CallExpression.object[callee.name='expect']";
+// The same comparison with an outcome that means "not found": false, null, undefined or -1.
+const NIET_GEVONDEN =
+  "CallExpression:matches([callee.property.name=/^(toBeNull|toBeUndefined|toBeFalsy)$/], [callee.property.name=/^(toBe|toEqual|toStrictEqual)$/]:matches([arguments.0.value=false], [arguments.0.raw='null'], [arguments.0.type='Identifier'][arguments.0.name='undefined'], [arguments.0.operator='-'])) > MemberExpression.callee > CallExpression.object[callee.name='expect']";
+// A search with a pattern: the literal itself, or a name (`pattern.exec(text)`, `text.match(pattern)`). A named pattern
+// on a literal or template text is a test of the pattern, so that form may.
+const ZOEKT_LITERAL = `:matches([callee.property.name=${REGEX_METHODE}][callee.object.regex], [callee.property.name=${TEKST_METHODE}][arguments.0.regex])`;
+const ZOEKT_NAAM = `:matches([callee.property.name=${REGEX_METHODE}][callee.object.type='Identifier'][arguments.0.type!=/^(Literal|TemplateLiteral)$/], [callee.property.name=${TEKST_METHODE}][arguments.0.type='Identifier'])`;
 const ASSERT = "CallExpression:matches([callee.name='assert'], [callee.property.name='ok'], [callee.name='expect'])";
 // An assertion that the outcome is false: toBe/toEqual/toStrictEqual(false), toBeFalsy(), not.toBe(true), not.toBeTruthy().
 const ONWAAR = [
@@ -474,6 +481,11 @@ const railConfigs = [
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${TEKST_METHODE}][arguments.0.regex]`,
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
+      // The same with a named pattern or an optional chain (lesson #1237): expect(pattern.exec(x)?.[0]).toBeUndefined().
+      // Not covered: `new RegExp(…)` or a function call as the pattern, and `?? null` around the search.
+      `${NIET_GEVONDEN} > CallExpression.arguments${ZOEKT_NAAM}`,
+      `${NIET_GEVONDEN} > ChainExpression.arguments > CallExpression.expression:matches(${ZOEKT_LITERAL}, ${ZOEKT_NAAM})`,
+      `${NIET_GEVONDEN} > ChainExpression.arguments > MemberExpression.expression > CallExpression.object:matches(${ZOEKT_LITERAL}, ${ZOEKT_NAAM})`,
     ],
   ),
   // KIT-ONLY (repo split, S2): the AC coverage (ac-dekking) stays in the kit, so the starter drops this rule and its

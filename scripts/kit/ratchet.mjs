@@ -13,7 +13,7 @@ import { ongetracktMelding } from './ac-dekking.mjs';
 import { acToetsUitGit } from './ac-toets.mjs';
 import { blameIgnoreViolations } from './blame-ignore-revs.mjs';
 import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
-import { pgTapPlanMeldingen, pgTapVormViolations } from './check-policies.mjs';
+import { pgTapPlanMeldingen, pgTapPlanViolations, pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
 import { invisibleCharViolations } from './invisible-chars.mjs';
@@ -44,10 +44,12 @@ export const strikt = {
     Promise.resolve(onderdrukkingenUitGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
   // No conflict marker in a tracked text file (lesson #495).
   conflictmarkers: () => Promise.resolve(conflictMarkerViolations(process.cwd())),
-  // No literal bidi control, zero width space or word joiner in a tracked text file (lesson #1367).
+  // No literal invisible code point in a tracked text file (lesson #1367).
   'invisible-chars': () => Promise.resolve(invisibleCharViolations(process.cwd())),
   // pgTAP files in the shape of R-TEST-05 (spec proza-checks).
   'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
+  // plan(n) equals the counted pgTAP assertions (lesson #1100).
+  'pgtap-plan': () => Promise.resolve(pgTapPlanViolations(process.cwd())),
   // A new or changed AC names its test file (spec ac-toets).
   'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd())),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
@@ -74,7 +76,7 @@ export const meldingen = {
   'check-docs': () => docsMeldingen(process.cwd()),
   'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
   ongetrackt: () => Promise.resolve([ongetracktMelding(process.cwd())].filter((m) => m !== null)),
-  // plan(n) against the counted pgTAP assertions, notice only (lesson #1100).
+  // The same difference in a file whose assertions select from rows: the count is then uncertain.
   'pgtap-plan': () => Promise.resolve(pgTapPlanMeldingen(process.cwd())),
 };
 

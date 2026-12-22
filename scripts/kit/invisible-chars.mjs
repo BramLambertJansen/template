@@ -1,9 +1,12 @@
 // Invisible code points in source (lesson #1367): an Edit or a heredoc can write a `\u` escape as the literal code point.
 // Format, lint, typecheck and tests stay green, while a reviewer sees nothing, and a bidi control (U+202E) can reorder how
 // a line is displayed. This check reads every tracked text file and fails on a line that holds one of these literally:
-// the bidi embeddings and isolates (U+202A to U+202E, U+2066 to U+2069), zero width space (U+200B), the left-to-right and
-// right-to-left marks (U+200E, U+200F) and word joiner (U+2060). Not covered, because they have honest uses in text and
-// test data: BOM (U+FEFF), zero width joiner and non-joiner (U+200D, U+200C), soft hyphen (U+00AD). Write a covered code
+// the bidi controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), zero width space (U+200B), word joiner
+// and the invisible operators (U+2060 to U+2065), the deprecated format characters (U+206A to U+206F), the interlinear
+// annotation marks (U+FFF9 to U+FFFB), the variation selectors except the last two (U+FE00 to U+FE0D, U+E0100 to
+// U+E01EF) and the tag characters (U+E0000 to U+E007F), which can hide a whole sentence. Not covered, because they have
+// honest uses in text and test data: BOM (U+FEFF), zero width joiner and non-joiner (U+200D, U+200C), soft hyphen
+// (U+00AD) and the selectors for text and emoji display (U+FE0E, U+FE0F). Write a covered code
 // point as an escape (`\u200B`) in code, or name it in prose. Channel `strikt` of `pnpm ratchet`: never in the baseline
 // and no exception list.
 import { execFileSync } from 'node:child_process';
@@ -12,7 +15,8 @@ import path from 'node:path';
 
 /** @typedef {{ key: string, message: string }} Violation */
 
-const ONZICHTBAAR = /[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069]/u;
+const ONZICHTBAAR =
+  /[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFFF9-\uFFFB\u{E0000}-\u{E007F}]|[\uFE00-\uFE0D]|[\u{E0100}-\u{E01EF}]/u;
 
 /** Bytes git also uses to recognize binary: a NUL at the start. */
 const BINAIR_PROEF = 8000;
@@ -57,7 +61,7 @@ export function invisibleCharViolations(root) {
     if (inhoud.subarray(0, BINAIR_PROEF).includes(0)) return [];
     return invisibleCharLines(inhoud.toString('utf8')).map(({ line, point }) => ({
       key: `${file}:${String(line)}:${point}`,
-      message: `invisible code point ${point} written literally; use the escape (\\uXXXX) in code (lesson #1367)`,
+      message: `invisible code point ${point} written literally; use the escape (\\uXXXX or \\u{XXXXX}) in code (lesson #1367)`,
     }));
   });
 }
