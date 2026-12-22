@@ -44,6 +44,7 @@ exec "$@"
 const FAKE_DBMATE = `#!/bin/bash
 printf '%s\\n' "$@" > "$STUB/dbmate.args"
 if [[ -v MIGRATOR_DATABASE_URL ]]; then printf '%s' "$MIGRATOR_DATABASE_URL" > "$STUB/dbmate.url"; fi
+if [[ -n "\${FAKE_SIGNAL:-}" ]]; then kill -"$FAKE_SIGNAL" $$; fi
 exit "\${FAKE_EXIT:-0}"
 `;
 
@@ -52,11 +53,13 @@ type Run = {
   fileName?: string;
   args?: string[];
   env?: Record<string, string>;
+  /** `false`: no `dbmate` on PATH. */
+  withDbmate?: boolean;
 };
 
 const line = (value: string) => `MIGRATOR_DATABASE_URL=${value}\n`;
 
-function migrate({ file = line(LOCAL), fileName = 'db.env', args, env = {} }: Run) {
+function migrate({ file = line(LOCAL), fileName = 'db.env', args, env = {}, withDbmate = true }: Run) {
   const root = mkdtempSync(path.join(tmpdir(), 'db-migrate-'));
   folders.push(root);
   const bin = path.join(root, 'bin');
@@ -71,6 +74,7 @@ function migrate({ file = line(LOCAL), fileName = 'db.env', args, env = {} }: Ru
     writeFileSync(path.join(bin, name), source);
     chmodSync(path.join(bin, name), 0o755);
   }
+  if (!withDbmate) rmSync(path.join(bin, 'dbmate'));
   symlinkSync('/bin/bash', path.join(bin, 'bash'));
   symlinkSync('/usr/bin/dirname', path.join(bin, 'dirname'));
   symlinkSync(process.execPath, path.join(bin, 'node'));
@@ -89,6 +93,7 @@ function migrate({ file = line(LOCAL), fileName = 'db.env', args, env = {} }: Ru
   };
   return {
     status: run.status,
+    stdout: run.stdout,
     stderr: run.stderr,
     mise: (read('mise.log') ?? '').split('\n').filter(Boolean),
     // `null`: dbmate never started.
@@ -210,6 +215,30 @@ describe('production-database-guard/AC-7: db-migrate.sh checks the value dbmate 
     const r = migrate({ env: { FAKE_EXIT: '7' } });
     expect(r.mise[0], r.stderr).toMatch(/^exec -- node scripts\/db\/migrate\.mjs /);
     expect(r.status).toBe(7);
+  });
+
+  test('production-database-guard/AC-7 a dbmate ended by a signal gives 128 plus its number', () => {
+    const r = migrate({ env: { FAKE_SIGNAL: 'TERM' } });
+    expect(r.dbmate, r.stderr).not.toBeNull();
+    expect(r.status).toBe(143);
+  });
+
+  test('production-database-guard/AC-7 without dbmate on PATH it says dbmate did not start, without the URL', () => {
+    const r = migrate({ withDbmate: false });
+    expect(r.stderr).toContain('dbmate did not start');
+    expect(r.status).toBe(1);
+    for (const secret of [LOCAL, PASSWORD, 'zanzibar-owner']) expect(`${r.stdout}${r.stderr}`).not.toContain(secret);
+  });
+
+  test.each([
+    { label: 'nothing exported', env: {} },
+    { label: 'the variable exported', env: { MIGRATOR_DATABASE_URL: LOCAL } },
+  ])('production-database-guard/AC-7 a URL as env file argument is refused without an echo: $label', ({ env }) => {
+    const r = migrate({ file: null, args: [url(REMOTE), 'up'], env });
+    expect(r.stderr).toBe('✗ db-migrate refuses: the first argument must be an env file, not a URL\n');
+    expect(r.status).toBe(1);
+    expect(r.dbmate).toBeNull();
+    for (const secret of [REMOTE, PASSWORD, 'zanzibar-owner']) expect(`${r.stdout}${r.stderr}`).not.toContain(secret);
   });
 });
 

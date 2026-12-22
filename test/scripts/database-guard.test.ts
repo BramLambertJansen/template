@@ -386,7 +386,7 @@ function start(script: string, args: string[], env: Record<string, string>) {
 
 type DevRun = {
   local?: Record<string, string> | null;
-  example?: Record<string, string>;
+  example?: Record<string, string> | null;
   exported?: Record<string, string>;
 };
 const VARIABLES = ['DATABASE_URL', 'AUTH_DATABASE_URL', 'JOBS_DATABASE_URL', 'MIGRATOR_DATABASE_URL'] as const;
@@ -401,7 +401,7 @@ function dev({ local = LOCAL_VALUES, example = LOCAL_VALUES, exported = {} }: De
   mkdirSync(path.join(root, 'bin'));
   for (const file of ['scripts/dev.mjs', 'scripts/poorten.mjs', 'scripts/db/database-guard.mjs'])
     cpSync(path.join(ROOT, file), path.join(root, file));
-  writeFileSync(path.join(root, '.env.example'), envFile(example));
+  if (example !== null) writeFileSync(path.join(root, '.env.example'), envFile(example));
   if (local !== null) writeFileSync(path.join(root, '.env.local'), envFile(local));
   const log = path.join(root, 'docker.log');
   writeFileSync(log, '');
@@ -536,6 +536,15 @@ describe('production-database-guard/AC-6: dev, before docker', () => {
   ])('production-database-guard/AC-6 dev goes on to docker with $label', { timeout: 30_000 }, ({ setup }) => {
     const r = dev(setup);
     expect(r.docker, r.stderr).toStrictEqual(['info', 'compose']);
+    expect(r.stderr).not.toContain('refuses:');
+  });
+});
+
+describe('production-database-guard/AC-6: dev without env files', () => {
+  test('production-database-guard/AC-6 dev goes on to docker when neither env file exists', { timeout: 30_000 }, () => {
+    const r = dev({ local: null, example: null });
+    // Only `info`: without .env.example there is nothing to copy, so dev stops before compose.
+    expect(r.docker, r.stderr).toStrictEqual(['info']);
     expect(r.stderr).not.toContain('refuses:');
   });
 });

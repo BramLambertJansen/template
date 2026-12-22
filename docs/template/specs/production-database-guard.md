@@ -105,13 +105,14 @@ Texts, verbatim (`<script>` is `admin:create`, `integration:switch`, `db-migrate
   The guard comes right after the argument check, so before the registry check of `integration-switch` and before docker
   in `dev`. For `dev` the refusal holds for a value from `.env.local`, for one from `.env.example` when `.env.local` is
   missing, and for an exported one in both cases; with only local values and no `.env.local` it goes on to docker,
-  also when `JOBS_DATABASE_URL` is in neither place. Test: `test/scripts/database-guard.test.ts`
+  also when `JOBS_DATABASE_URL` is in neither place or neither file exists. Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-7** — Given `scripts/db-migrate.sh <env file> <command>` with a fake `mise` and `dbmate`
   on `PATH`, then it runs `mise exec -- node scripts/db/migrate.mjs …`, which starts `dbmate` directly, so no mise `[env]`
   can replace the value after the check; `dbmate` gets exactly the checked value: an exported `MIGRATOR_DATABASE_URL` wins over the file (as
   dbmate and `node --env-file` do today), `${VAR}` in the file is not expanded, and `--env-file /dev/null` keeps dbmate
   from reading a file itself. With a refused value `dbmate` never starts. A missing env file is an error only when the
-  variable is not exported; exported but empty counts as exported ("is missing"); a command that starts with `-` is refused. The exit code of `dbmate` is passed on.
+  variable is not exported; exported but empty counts as exported ("is missing"); a command that starts with `-` is refused. The exit code of `dbmate` is passed on (128 plus the number when a signal ended it);
+  without `dbmate` on `PATH` it is 1 with "dbmate did not start". An env file argument with `://` in it is refused without echoing it.
   Test: `test/scripts/db-migrate.test.ts`
 - **production-database-guard/AC-8** — Given all files under `scripts/` and `starter/scripts/`, then those that contain
   `DATABASE_URL` or import `pg` are exactly the scripts in the table plus `scripts/db/migrate.mjs`, and each guarded one
@@ -138,6 +139,8 @@ One build PR; the owner lands it (`scripts/**`, `.kit/**`):
 - `docs/framework.md` R-REL-01, added before `(fw)`: "; the database scripts under `scripts/` refuse a database that is not
   local or test; only `admin:create`, `integration:switch` and `db-migrate.sh` accept another one, after a person types the
   host name in their own terminal (a safety net, spec production-database-guard)".
+- `docs/framework.md` R-DB-07 (and its copy in `.claude/rules/database.md`): "never by hand on production" gets the exception of a
+  person with `scripts/db-migrate.sh` as a step of an approved release.
 - `docs/operations/eerste-admin.md`: the question, a separate terminal, `ssh -t`, and migrations by the same route
   (only `up`, `migrate` and `status`).
 - Specs `accountbeheer` (Roles, and the edge row "`admin:create` does work elsewhere") and `koppelingsregister` ("Set without a
@@ -191,4 +194,5 @@ no test has a real terminal: `scripts/db-migrate.sh` with `db.example.invalid`, 
 - **OV-2 ✅ decided** — Form of that exception, under OV-1: a person types the host name in their own terminal. It does not
   loosen OV-1 for an agent; the owner confirms it by merging.
 - **OV-3** — Recommendation: on another database `db-migrate.sh` allows only `up`, `migrate` and `status`: the exception is about
-  rollout. Built this way; the PR asks the owner as a separate question.
+  rollout. Built this way; the owner is asked as a separate question, together with the
+  exception in R-DB-07.

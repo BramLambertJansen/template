@@ -3,6 +3,7 @@
 // Usage: node scripts/db/migrate.mjs <env file> <command>; called by scripts/db-migrate.sh.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { constants } from 'node:os';
 import { parseEnv } from 'node:util';
 import { guardDatabase } from './database-guard.mjs';
 
@@ -46,12 +47,14 @@ function dbmate(command, url) {
     process.on(signal, () => child.kill(signal));
   }
   child.on('error', (error) => fail(`dbmate did not start: ${error.message}`));
-  child.on('exit', (code) => process.exit(code ?? 1));
+  // Ended by a signal: 128 plus its number, like a shell.
+  child.on('exit', (code, signal) => process.exit(code ?? 128 + (signal === null ? 0 : constants.signals[signal])));
 }
 
 const [envFile = '', command = ''] = process.argv.slice(2);
 // No echo of a refused argument: it could be a flag with a URL in it.
 if (!/^[a-z][a-z-]*$/.test(command)) fail('db-migrate refuses: the command must be a dbmate command, not an option');
+if (envFile.includes('://')) fail('db-migrate refuses: the first argument must be an env file, not a URL');
 const url = migratorUrl(envFile);
 const person = ROLLOUT.includes(command);
 await guardDatabase({

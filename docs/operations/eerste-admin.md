@@ -29,8 +29,9 @@ nothing changes (spec production-database-guard).
 - Over `ssh` it needs a terminal: use `ssh -t`.
 - The URL takes only the parameters `sslmode`, `sslrootcert`, `channel_binding`, `connect_timeout` and
   `application_name`, and a host name, not a remote IPv6 address. Unset `PGHOSTADDR` and `PGSERVICE`.
-- Migrations of that environment go the same way: `scripts/db-migrate.sh <env file> up` (also `migrate` and `status`;
-  every other command is refused there). An exported `MIGRATOR_DATABASE_URL` wins over the file.
+- Migrations go the same way, only as a step of a release (R-REL-01, R-DB-07): staging first, production from a checkout of the
+  release tag that the owner approved, not of the running version. `scripts/db-migrate.sh <env file> up` (also `migrate` and
+  `status`; every other command is refused there). An exported `MIGRATOR_DATABASE_URL` wins over the file.
 
 ## Steps
 
