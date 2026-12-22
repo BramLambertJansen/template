@@ -9,7 +9,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { vergelijkingsbasis } from './basis.mjs';
+import { bestandOpBasis, leesGit, vergelijkingsbasis } from './basis.mjs';
 import { LIJST, REGELBOEK, bindend, normMeldingen, normViolations } from './normen.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -72,17 +72,24 @@ function git(root, args) {
   return r.status === 0 ? r.stdout : null;
 }
 
-/** Bytes per binding document in `ref`. @param {string} root @param {string} ref */
+/**
+ * Bytes per binding document in `ref`. `ls-tree -l` exits 0 with the size `BAD` for a blob it cannot read.
+ * @param {string} root @param {string} ref
+ * @returns {{ grootte: Record<string, number>, fout: string | null }}
+ */
 function grootteIn(root, ref) {
-  const uit = git(root, ['ls-tree', '-r', '-l', '-z', ref]) ?? '';
+  const args = ['ls-tree', '-r', '-l', '-z', ref];
+  const { uit, fout } = leesGit(root, args);
   /** @type {Record<string, number>} */
   const grootte = {};
-  for (const regel of uit.split('\0')) {
+  for (const regel of (uit ?? '').split('\0')) {
     const [kop = '', file = ''] = regel.split('\t');
+    if (!bindend(file)) continue;
     const bytes = Number(kop.trim().split(/\s+/)[3]);
-    if (bindend(file) && Number.isFinite(bytes)) grootte[file] = bytes;
+    if (!Number.isFinite(bytes)) return { grootte, fout: `git ${args.join(' ')} failed: no size for ${file}` };
+    grootte[file] = bytes;
   }
-  return grootte;
+  return { grootte, fout };
 }
 
 /**
@@ -99,9 +106,6 @@ function nu(root, file) {
   return existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), 'utf8') : null;
 }
 
-/** @param {string} root @param {string} basis @param {string} file */
-const toen = (root, basis, file) => git(root, ['show', `${basis}:${file}`]);
-
 /**
  * Without a base (no `origin/main`, no merge-base or a shallow clone) the shrink check, the fragment and changelog
  * retention, the AC coverage and the AC text check nothing against main: red locally and in CI (spec gate-basis/AC-5,
@@ -117,28 +121,40 @@ export function zonderBasis(root) {
 
 /**
  * The shrink check against `git merge-base origin/main HEAD`, with the worktree as the new state (krimp-op-normen/AC-1 to
- * AC-4); never in the baseline.
+ * AC-4); never in the baseline. A failed read of the base is a violation of its own (lesson #1171).
  * @param {string} root @returns {Violation[]}
  */
 export function normenUitGit(root) {
   const basis = basisVan(root);
-  // Without a base only what needs no comparison: the shape of definitions and list (AC-1, AC-4).
-  if (basis === null) {
-    const boek = nu(root, REGELBOEK);
-    const bytes = { oud: {}, nieuw: {} };
-    return normViolations({ boek: { oud: boek, nieuw: boek }, lijst: { oud: null, nieuw: nu(root, LIJST) }, bytes });
+  if (basis === null) return zonderVergelijking(root);
+  const boek = bestandOpBasis(root, basis, REGELBOEK);
+  const lijst = bestandOpBasis(root, basis, LIJST);
+  const oud = grootteIn(root, basis);
+  const fout = boek.fout ?? lijst.fout ?? oud.fout;
+  if (fout !== null) {
+    const message = `shrink check: the merge-base cannot be read; ${fout}`;
+    return [{ key: 'docs:normen:basis-onleesbaar', message }, ...zonderVergelijking(root)];
   }
   const getrackt = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((f) => bindend(f) && nu(root, f) !== null);
   const nieuw = Object.fromEntries(getrackt.map((f) => [f, statSync(path.join(root, f)).size]));
   return normViolations({
-    boek: { oud: toen(root, basis, REGELBOEK), nieuw: nu(root, REGELBOEK) },
-    lijst: { oud: toen(root, basis, LIJST), nieuw: nu(root, LIJST) },
-    bytes: { oud: grootteIn(root, basis), nieuw },
+    boek: { oud: boek.tekst, nieuw: nu(root, REGELBOEK) },
+    lijst: { oud: lijst.tekst, nieuw: nu(root, LIJST) },
+    bytes: { oud: oud.grootte, nieuw },
   });
+}
+
+/** Without a readable base only what needs no comparison: the shape of definitions and list (AC-1, AC-4). @param {string} root */
+function zonderVergelijking(root) {
+  const boek = nu(root, REGELBOEK);
+  const bytes = { oud: {}, nieuw: {} };
+  return normViolations({ boek: { oud: boek, nieuw: boek }, lijst: { oud: null, nieuw: nu(root, LIJST) }, bytes });
 }
 
 /** The notices of krimp-op-normen/AC-6. @param {string} root @returns {string[]} */
 export function normenMeldingenUitGit(root) {
   const basis = basisVan(root);
-  return basis === null ? [] : normMeldingen({ oud: toen(root, basis, REGELBOEK), nieuw: nu(root, REGELBOEK) });
+  if (basis === null) return [];
+  // An unreadable rulebook is reported by `normenUitGit`; here it only means no notice.
+  return normMeldingen({ oud: bestandOpBasis(root, basis, REGELBOEK).tekst, nieuw: nu(root, REGELBOEK) });
 }
