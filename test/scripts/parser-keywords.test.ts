@@ -228,7 +228,8 @@ describe('english-conversion-tools/AC-18: parser-keywords strict channel', () =>
   test('english-conversion-tools/AC-18: the committed .kit/parser-keywords.json matches the real parsers', async () => {
     expect(existsSync(path.join(ROOT, KEYWORDS)), `${KEYWORDS} is not committed yet`).toBe(true);
     expect(await run(ROOT)).toEqual([]);
-  });
+    // Reads every parser of the repo: 6 s alone, above the default 15 s in a full gate:fast run on a slow machine.
+  }, 60_000);
 
   test('english-conversion-tools/AC-18: parser-keywords is a strict channel of the ratchet', () => {
     expect(Object.keys(strikt)).toContain('parser-keywords');

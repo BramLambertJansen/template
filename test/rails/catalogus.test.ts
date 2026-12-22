@@ -17,9 +17,10 @@ function repo(barrel: string, page: string): string {
   return root;
 }
 
+// Reads the whole repo: 6 s alone, above the default 15 s in a full gate:fast run on a slow machine.
 test('the real repo: every discovered UI component and every variant has a reachable example', () => {
   expect(catalogusFouten()).toStrictEqual([]);
-});
+}, 60_000);
 
 test('a component without an example fails, also when it is exported', () => {
   const root = repo(

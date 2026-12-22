@@ -50,13 +50,15 @@ describe('componenten', () => {
     expect(regels.slice(1).every((regel) => regel.startsWith('- ') && !regel.includes('/design-system'))).toBe(true);
     expect(regels.slice(1).some((regel) => / · (true|false)( · |$)/.test(regel))).toBe(false);
     expect(r.stdout).toMatch(/^- Button · publiek · \S+ · variant=[a-z|]+/m);
-  });
+    // This test and the next read the whole repo: 4 to 5 s alone; the next one went above the default 15 s in a full
+    // gate:fast run on a slow machine.
+  }, 60_000);
 
   test('all sections together: no [object Object] anywhere', () => {
     const r = feiten();
 
     expect([r.status, r.stdout.includes('[object Object]')]).toStrictEqual([0, false]);
-  });
+  }, 60_000);
 });
 
 describe('adr', () => {
