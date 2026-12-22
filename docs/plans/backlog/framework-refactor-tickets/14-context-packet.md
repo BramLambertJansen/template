@@ -43,6 +43,9 @@ of about 93K; model choice per task (stage E, D10).
 
 ## B. Hand-over by file
 
+After the no-go of part A only the first item is built. The other items, and what D and the risks say about the report
+file, are dropped; the dispatch names the brief path.
+
 - [ ] `reviewpakket.mjs --rol bouwer|tester` writes a brief to `.reviewpakket/` (already git-ignored): goal, spec path
   and AC ids (light: the task), a verbatim block "Constraints and interfaces" (exact values, names, signatures), paths,
   open choices. Size capped and tested; stdout is only the path, as today

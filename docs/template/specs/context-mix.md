@@ -119,7 +119,7 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
   notification of that block as a `user` line and one as an `attachment` line, and task notifications of a `Bash` block,
   of an unknown id, without an id and in an `attachment` of type `critical_system_reminder`, then `mainHandover.reports`
   counts only the first four with their bytes and weight; a `uuid` seen in a second file counts once, and a new
-  notification in a second file that repeats the dispatch block counts; `mainContextMix` is the same as without the hand-back and notification lines.
+  notification in a second file that repeats the dispatch block counts, as does every line without a `uuid`; `mainContextMix` is the same as without the hand-back and notification lines.
   Test: `test/rails/meting-tokens-handover.test.ts`
 - **context-mix/AC-7** — Given a main transcript with known hand-over weights and cache reads, and a subagent transcript
   with its own `Agent` block, then the shares and the text line are those of Reuse and UX and the subagent's block is not

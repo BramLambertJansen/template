@@ -489,7 +489,7 @@ reads of that cut equal the recorded ones for every run.
 | lite 2 (#1561) | 5 (8 KB, 1 %) | 8 (17 KB, 1.7 %) | 2.7 % |
 | full 3 (#1573) | 7 (12 KB, 0.7 %) | 14 (35 KB, 1.9 %) | 2.6 % |
 | full 4 (#1575) | 7 (12 KB, 0.7 %) | 14 (38 KB, 1.7 %) | 2.4 % |
-| ultra 1 (#1580) | 7 (17 KB, 0.8 %) | 14 (38 KB, 1.7 %) | 2.6 % |
+| ultra 1 (#1580) | 7 (17 KB, 0.8 %) | 14 (38 KB, 1.7 %) | 2.5 % |
 | ultra 2 (#1579) | 8 (17 KB, 0.9 %) | 15 (39 KB, 1.9 %) | 2.8 % |
 
 Dispatches include follow-ups to a running helper (`SendMessage`). Reports count deliveries, so a background helper
@@ -500,5 +500,5 @@ The `Agent <type>` rows of the main context mix alone are too low for this quest
 helpers ran in the background, and those rows then hold only the launch notice of 1,050 bytes.
 
 **No-go for the full part B of ticket 14.** Every run is under the ticket's limit of 5 %, so part B shrinks to the brief
-file. Hand-over by file can save at most this share; the average context of the main session has to come down elsewhere
+file. Hand-over by file can save about this share of the main session's cache reads at most; the average context of the main session has to come down elsewhere
 (part C and the other levers).

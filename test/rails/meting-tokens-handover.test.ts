@@ -45,7 +45,7 @@ function res(id: string, content: string): string {
 
 const compact = JSON.stringify({ type: 'system', subtype: 'compact_boundary' });
 
-function handback(uuid: string, content: string): string {
+function handback(uuid: string | undefined, content: string): string {
   const origin = { kind: 'peer', handback: true, from: 'helper' };
   return JSON.stringify({ type: 'user', isMeta: true, uuid, origin, message: { role: 'user', content } });
 }
@@ -110,13 +110,15 @@ test('context-mix/AC-6 counts launch notices, hand-backs and task notifications 
     res('d1', 'launch'),
     handback('h1', 'repórt'),
     userNotice('n9', 'd1'),
+    handback(undefined, 'x'), // without a uuid every line counts
+    handback(undefined, 'x'),
     asst('z'),
   ];
   const both = measure({ s: lines, t: resumed });
   expect(both.mainHandover.reports).toMatchObject({
-    count: 5,
-    bytes: 6 + 7 + 3 * size,
-    weight: 2 * 6 + 7 + 3 * size,
+    count: 7,
+    bytes: 6 + 7 + 3 * size + 2,
+    weight: 2 * 6 + 7 + 3 * size + 2,
   });
 });
 
