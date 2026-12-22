@@ -7,11 +7,11 @@ re-reads less.
 
 **Lands:** the owner (settings, token baseline)
 
-**Status:** ready-for-human (the owner runs `/context` in a cloud session and hands over the output)
+**Status:** ready-for-human (after the settings land, the owner runs `/context` in a new cloud session and hands over the output)
 
 **Source:** B2, §5, lesson #1182
 
-- [ ] The `/context` dump in the token baseline
+- [x] The `/context` dump in the token baseline
 - [ ] Unused MCP servers, connectors and plugins switched off; subagents get narrow `tools`
 - [ ] `Min ctx` measured again; the fixed-load target filled in in §5
 - [ ] `AGENTS.md` back under 90 % of its byte budget (#1182)
