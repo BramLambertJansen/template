@@ -135,8 +135,25 @@ test('no global pnpm directory made writable or readable in sandbox.filesystem',
   expect(paden.filter((pad) => /pnpm|\.local\/(share|state)|\.cache/i.test(pad) && pad !== '~/.cache/gh')).toEqual([]);
 });
 
-// claude-sandbox-werkstraat/AC-8 (config part): supplychain and verifyDepsBeforeRun stay set byte-equal.
+// claude-sandbox-werkstraat/AC-8 (config part): supplychain and verifyDepsBeforeRun stay set.
 // The real run/exec refusal behaviour is in test/scripts/dependency-readiness.test.ts.
+// CHANGED (spec floor-list/AC-8, ticket 40, R-TEST-02): the expected settings stand here, no longer in the fixture, so
+// a change of the file together with its copy cannot pass. Only whole comment lines and blank lines are left out.
+const PNPM_SETTINGS = [
+  'packages:',
+  '  - "."',
+  'verifyDepsBeforeRun: error',
+  'minimumReleaseAge: 10080',
+  'trustPolicy: no-downgrade',
+  'trustPolicyExclude:',
+  '  - semver@6.3.1',
+  'strictDepBuilds: true',
+  'allowBuilds:',
+  '  lefthook: false',
+  'enableGlobalVirtualStore: false',
+];
+
 test('supplychain and refusal of a deviating install stay intact', () => {
-  expect(readFileSync('pnpm-workspace.yaml', 'utf8')).toBe(boundaries['workspace']);
+  const lines = readFileSync('pnpm-workspace.yaml', 'utf8').split('\n');
+  expect(lines.filter((line) => !/^\s*(?:#|$)/.test(line))).toEqual(PNPM_SETTINGS);
 });

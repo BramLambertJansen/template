@@ -1,0 +1,18 @@
+# 57: App rules and skill extensions
+
+**What to build:** an app adds its own rules and sharpens a kit skill without editing a kit file.
+
+**Blocked by:** 40, 42, 49
+
+**Lands:** the owner (`starter/**`)
+
+**Status:** waits
+
+**Source:** D26, D35; `../app-updates.md` §7
+
+- [ ] `CLAUDE.md` imports `AGENTS.md`, `CLAUDE.kit.md`, `CLAUDE.app.md` and `docs/app.md`; the last two are seed files with an outline
+- [ ] Every kit skill and agent reads `docs/app-skills/<name>.md` when it exists: it may add or narrow, on a floor step only add, never lift a rule. The assembly fails
+      when the line is missing
+- [ ] The release carries the list of adopted extensions, which only grows (§13)
+- [ ] The form of an extension is the one of `../skills-plugin.md` §2, so F3 can compose it without a rewrite
+- [ ] The fixed load of an app does not grow beyond the lines of these files; measured before and after

@@ -9,9 +9,9 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, as a guideline the app track
-first when both need the owner. App: 41, 42, with 40 and 47 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
+first when both need the owner. App: 41, 42, with 40, 49, 50 and 52 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
 Alongside: 16, 17, 30, 34, 35, 37 and 45; 43 and 48 before stage G. F1 and F3 get their tickets after round 1, because the results
-change them; F2 gets them from 47.
+change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 52 can start now, the rest waits for 40 and 42, and 63 for 41.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -54,12 +54,27 @@ change them; F2 gets them from 47.
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
 | 38 | No prompt for following a PR | none | 4, before 28 | **open, owner chooses** |
 | 39 | The instruments count the right thing | none | 4, before 28 | open |
-| 40 | Gaps in the floor list | none | 5, before F2 and G | open |
+| 40 | Gaps in the floor list | none | 5, before F2 and G | built, the owner lands it |
 | 41 | Starter proof | none | now, app track | open |
 | 42 | Canary | 41 | app track, before F2 is built; second run after F1 and F2 | waits |
 | 43 | Close two holes in the guard tests | none | before 9 (G) | open |
 | 44 | Gate before the first production data | stage E (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | open |
 | 46 | Fewer calls on lite | none | 4, before 28 | open |
-| 47 | Design of F2, the starter part | none; the build waits for 40 and 42 | 8 (F2), app track | open |
+| 47 | Design of F2, the starter part | none; the build waits for 40 and 42, except 49, 50 and 52 | 8 (F2), app track | done |
 | 48 | A guard PR shows what shrank | none | before 9 (G), best before F2 is built | open |
+| 49 | A class for every shipped file | none | 8 (F2) | open |
+| 50 | Workflow versions from the template (#1609) | none | 8 (F2) | open |
+| 51 | Kit part and app part in shared files | 40, 42, 49, 52 | 8 (F2) | waits |
+| 52 | Account module in core: decision and spec | none | 8 (F2) | open |
+| 53 | Account list to core | 51, 52 | 8 (F2) | waits |
+| 54 | The other account flows to core | 49, 53 | 8 (F2) | waits |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 8 (F2) | waits |
+| 56 | Landing floor of an app | 40, 55 | 8 (F2) | waits |
+| 57 | App rules and skill extensions | 40, 42, 49 | 8 (F2) | waits |
+| 58 | Kit migrations in an app | 55 | 8 (F2) | waits |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 | 8 (F2) | waits |
+| 60 | Notice of a new kit release | 55 | 8 (F2) | waits |
+| 61 | Lessons from an app | 17, 55 | 8 (F2) | waits |
+| 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |
+| 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |

@@ -3600,6 +3600,21 @@
       "literal": "onderhoud",
       "file": "rails/hooks/lib/runner-authority.mjs",
       "class": "document"
+    },
+    {
+      "literal": "test/hooks/rolhek-aanvalscorpus.ts",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "test/hooks/rolhek-padcorpus.ts",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/pr-merge.mjs",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
     }
   ]
 }

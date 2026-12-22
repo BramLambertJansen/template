@@ -224,12 +224,20 @@ function padOordeel(api, { repo, nummer, mainSha, gates }) {
 }
 
 const ONLEESBAAR_VLOER = 'the files of the PR or the floor list on main cannot be read: the owner lands it';
-/** The floor files themselves (spec floor-list), next to the files the list names. */
+/**
+ * Next to the files the list names: the floor files themselves (spec floor-list), this landing script, and the attack
+ * corpora and security registry, which are no test files and so cannot stand in the list (agent-samenvoegen/AC-14).
+ */
 const VLOER_EIGEN = [
   '.kit/floor.json',
   'scripts/kit/floor.mjs',
   'scripts/kit/floor-tests.mjs',
   'scripts/kit/floor-gate.mjs',
+  'scripts/kit/pr-merge.mjs',
+  'scripts/kit/merge-door.mjs',
+  'test/hooks/rolhek-aanvalscorpus.ts',
+  'test/hooks/rolhek-padcorpus.ts',
+  'test/security/resources.ts',
 ];
 const KERN_BESTANDEN = new Set(['lefthook.yml', 'lefthook-local.yml']);
 const KERN_MAPPEN = ['.claude/', '.github/', 'rails/hooks/'];

@@ -323,3 +323,220 @@ describe('floor-list/AC-4: the tests of agent-boundaries and data-access', () =>
     expect(entry?.titles?.length ?? 0, `${file} under ${outcome}`).toBeGreaterThan(0);
   });
 });
+
+// The table "Security outcomes of the product and of the landing" of AC-5 (ticket 40). Titles are compared here.
+const AC5_ROWS = [
+  {
+    outcome: 'authentication',
+    file: 'src/core/api/http/csrf.test.ts',
+    titles: [
+      'row $nr: $method site=$site origin=$origin type=$type → allowed: $allowed',
+      'without appOrigin the app refuses every Origin header (safe default)',
+    ],
+  },
+  {
+    outcome: 'authentication',
+    file: 'test/auth/eenmalig.int.test.ts',
+    titles: [
+      'inloggat-dichten/AC-1: the same code on a second sign-in attempt: 401 INVALID_CODE, no session cookie and no new session',
+      'inloggat-dichten/AC-2: two attempts at the same time with the same code: exactly one gets a session',
+      'inloggat-dichten/AC-5: a series of different wrong codes counts per code and leads to the lockout after ten',
+      'inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2',
+    ],
+  },
+  {
+    outcome: 'authentication',
+    file: 'test/auth/backup-codes.int.test.ts',
+    titles: [
+      'accounts/AC-17: with a recovery code instead of TOTP: session with strength mfa; the same code afterwards INVALID_BACKUP_CODE',
+    ],
+  },
+  {
+    outcome: 'authentication',
+    file: 'test/auth/auth.int.test.ts',
+    titles: [
+      '$method $path returns 404',
+      'rate limit counts per client IP from CLIENT_IP_HEADER (framework §6, Hardening)',
+      'trustDevice is refused',
+      'turning off 2FA sets the session back to password',
+    ],
+  },
+  {
+    outcome: 'authentication',
+    file: 'src/core/api/http/dev-login.test.ts',
+    titles: ['without devLogin (outside local): 404'],
+  },
+  {
+    outcome: 'authentication',
+    file: 'src/core/api/server/compose.test.ts',
+    titles: [
+      'create-server/AC-2: %s leaves the key devLogin out of deps and the route gives 404',
+      'test-password-hashing/AC-6: the config composeServer gives parts.createAuth has no passwordHashing key',
+    ],
+  },
+  {
+    outcome: 'authentication',
+    file: 'test/rails/test-password-hashing.test.ts',
+    titles: [
+      'test-password-hashing/AC-7: a fixture line that mentions the value or imports auth/testing.ts is reported',
+      'test-password-hashing/AC-7: the exclusion points at an existing file and the real source tree is clean',
+    ],
+  },
+  {
+    outcome: 'authentication',
+    file: 'test/auth/session-policy.int.test.ts',
+    titles: ['an absolutely expired session cannot enroll TOTP'],
+  },
+  {
+    outcome: 'authentication',
+    file: 'src/core/api/auth/session-policy.test.ts',
+    titles: ['the absolute end time has the same limit at every entry point'],
+  },
+  {
+    outcome: 'data-isolation',
+    file: 'test/security/ownership.int.test.ts',
+    titles: [
+      'security/AC-10: directly on the database an insert or update with owner_id of B, its own owner_id, id or created_at fails with 42501',
+      'security/AC-10: via the API input owner_id, id and created_at give 400 VALIDATION and nothing changes',
+    ],
+  },
+  {
+    outcome: 'data-isolation',
+    file: 'test/rails/check-secdef.test.ts',
+    titles: [
+      '%s faalt',
+      'setting security definer through alter function fails',
+      'the migrations in db/migrations are green, and without `owner to app_definer` they are not',
+      'view wrong: %s',
+    ],
+  },
+  {
+    outcome: 'data-isolation',
+    file: 'test/rails/check-secdef-poorten.test.ts',
+    titles: [
+      'migratiepoorten/AC-8: alter function … set search_path, reset search_path and reset all fail after a good definer function',
+    ],
+  },
+  { outcome: 'secrets', file: 'src/core/api/env-schema.test.ts', titles: ['refuses in production: %s'] },
+  {
+    outcome: 'secrets',
+    file: 'src/core/api/env-jobs.test.ts',
+    titles: ['jobs/AC-16: password %s (DEMO_DB_PASSWORDS) fails in production'],
+  },
+  {
+    outcome: 'supply-chain',
+    file: 'test/rails/action-pins.test.ts',
+    titles: [
+      'floor-list/AC-7: every external action in the workflows is pinned to a full SHA',
+      'floor-list/AC-7: a tag, a branch, a short SHA or no ref is reported with file and line',
+    ],
+  },
+  {
+    outcome: 'review-of-risk-work',
+    file: 'test/scripts/pr-merge-vloer.test.ts',
+    titles: [
+      'each own file of the floor mechanism is a floor file',
+      'the landing script, the attack corpora and the security registry are floor files: %s',
+      'a file listed in the floor list on main is a floor file',
+      'a floor file is refused while the temporary exception is active',
+      'a hard path stays refused while the temporary exception is active; the owner path moves to notes',
+      'a deleted test is refused while the temporary exception is active',
+    ],
+  },
+  {
+    outcome: 'agent-boundaries',
+    file: 'test/starter/guard.test.ts',
+    titles: [
+      '#$n $name: refused',
+      '#1 secrets: refused for Read, Edit and Grep',
+      'S8 `git push origin @` from main is a push from main',
+      'm4 file tools outside the worktree are refused like Bash #18',
+      'a secret path in any string input is refused, other text is not',
+      'an internal error fails closed (exit 2)',
+    ],
+  },
+];
+
+describe('floor-list/AC-5: the security outcomes of the product and of the landing', () => {
+  test.each(AC5_ROWS)('floor-list/AC-5: $outcome lists the titles of $file', ({ outcome, file, titles }) => {
+    const entry = anyOutcomes.parse(readList()).outcomes[outcome]?.find((e) => e.file === file);
+    const listed = new Set(entry?.titles);
+    expect(
+      titles.filter((title) => !listed.has(title)),
+      `titles not listed for ${file} under ${outcome}`,
+    ).toEqual([]);
+  });
+});
+
+// The files of the table "Keep list for cleanup candidate 10" of AC-6 (ticket 40). Titles are not compared.
+const AC6_FILES = {
+  'data-isolation': [
+    'test/rails/check-migrations.test.ts',
+    'test/rails/check-migrations-vorm.test.ts',
+    'test/rails/check-migrations-dynamisch.test.ts',
+    'test/rails/check-policies-poorten.test.ts',
+    'test/rails/pgtap-plan.test.ts',
+    'test/rails/check-migrations-venster.test.ts',
+    'test/rails/check-secdef-quotes.test.ts',
+  ],
+  secrets: ['test/scripts/runner-inputs.test.ts', 'test/rails/eslint-netwerk.test.ts'],
+  'supply-chain': [
+    'test/scripts/pnpm-installeer.test.ts',
+    'test/rails/guard-imports.test.ts',
+    'test/scripts/dockerfile.test.ts',
+    'test/scripts/guard-workflow.test.ts',
+  ],
+  'review-of-risk-work': [
+    'test/hooks/rolhek-beslisroute.test.ts',
+    'test/hooks/rolhek-gesprekken-sluiten.test.ts',
+    'test/hooks/expand-security.test.ts',
+    'test/scripts/merge-specstatus.test.ts',
+  ],
+  'agent-boundaries': [
+    'test/hooks/authority.test.ts',
+    'test/hooks/hooks-van-main.test.ts',
+    'test/hooks/vertrouwde-basis-anker.test.ts',
+    'test/hooks/rolhek-onderhoud.test.ts',
+    'test/hooks/rolhek-vertrouwde-basis.test.ts',
+    'test/hooks/rolhek-vertrouwde-basis-env.test.ts',
+    'test/hooks/rolhek-git-map.test.ts',
+    'test/hooks/rolhek-zelfladend.test.ts',
+    'test/hooks/rolhek-volledig-pad.test.ts',
+    'test/hooks/rolhek-netwerkvorm.test.ts',
+    'test/hooks/rolhek-schrijfgaten.test.ts',
+    'test/hooks/rolhek-nieuwe-test.test.ts',
+    'test/hooks/testteller.test.ts',
+    'test/hooks/rolhek-railgaten.test.ts',
+    'test/hooks/rolhek-reviewer-opties.test.ts',
+    'test/hooks/rolhek-migratie-basis.test.ts',
+    'test/hooks/rolhek-padcorpus-vooraf.test.ts',
+    'test/hooks/shell-lezer-differentieel.test.ts',
+    'test/hooks/rolhek-script.test.ts',
+    'test/hooks/rolhek-dicht-settings.test.ts',
+    'test/hooks/runner-authority.test.ts',
+    'test/rails/gh-api-deny.test.ts',
+    'test/rails/check-core.test.ts',
+    'test/rails/onderdrukkingen-ratchet.test.ts',
+    'test/scripts/kooi.test.ts',
+    'test/scripts/runner-guard.test.ts',
+    'test/scripts/runner-trusted-base.test.ts',
+    'test/scripts/db-migrate.test.ts',
+    'test/hooks/app-padtabel-anker.test.ts',
+    'test/hooks/laden-commondir.test.ts',
+    'test/hooks/shell-glob-klasse-bash.test.ts',
+    'test/rails/check-core-zones.test.ts',
+    'test/rails/check-core-downgrade.test.ts',
+    'test/scripts/runner-trusted-base-bypass.test.ts',
+    'test/scripts/runner-host-files.test.ts',
+    'test/scripts/snapshot-symlink.test.ts',
+  ],
+  'data-access': ['test/rails/eslint-server-db.test.ts', 'test/rails/create-server-compose-imports.test.ts'],
+};
+const AC6_ROWS = Object.entries(AC6_FILES).flatMap(([outcome, files]) => files.map((file) => ({ outcome, file })));
+
+describe('floor-list/AC-6: the keep list for cleanup candidate 10', () => {
+  test.each(AC6_ROWS)('floor-list/AC-6: $outcome lists $file with at least one title', ({ outcome, file }) => {
+    const entry = anyOutcomes.parse(readList()).outcomes[outcome]?.find((e) => e.file === file);
+    expect(entry?.titles?.length ?? 0, `${file} under ${outcome}`).toBeGreaterThan(0);
+  });
+});
