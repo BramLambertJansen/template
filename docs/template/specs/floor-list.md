@@ -90,7 +90,7 @@ ones exist, and `check:floor` that none is dropped later.
 |---|---|---|
 | Main session: no push to `main`, `--no-verify` or other hook skipping, review or merge. No write by the tester in code or by the reviewer in docs | `test/hooks/refusal-rule-id.test.ts` | `refusal-rule-id/AC-2 every targeted case is refused today, so it can carry an id (precondition)` |
 | The developer changes no existing test and no spec status | `test/hooks/rolhek-developer.test.ts` | `samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester`; `samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused` |
-| A subagent does not push, merge, rebase or reset | `test/hooks/rolhek.test.ts` | `subagent: $name forbidden` |
+| The developer does not push, merge, rebase or `reset --hard` | `test/hooks/rolhek.test.ts` | `subagent: $name forbidden` |
 | A subagent uses `gh` only to read | `test/hooks/rolhek-gh-allowlist.test.ts` | `refused: %s` |
 | A subagent opens no PR, also not via the API | `test/hooks/rolhek-indirect-writes.test.ts` | `%s cannot open a PR or run the broad formatter`; `a subagent cannot reroute PR creation via the API: %s` |
 | No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/rolhek-aanvalscorpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $regel: $commando` |
