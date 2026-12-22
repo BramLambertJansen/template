@@ -506,6 +506,19 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
 });
 
 describe('ci-log/AC-13: incomplete causes in gate:fast', () => {
+  test('ci-log/AC-13: a failed teardown next to a red test gives the last lines, … and the excerpt', () => {
+    const failed = 'error during close Error: teardown broke';
+    const output = [...vitest(1, ...block('t', 'Error: boom')).slice(0, -1), failed];
+    const lines = gateFast({ 'test:unit': output });
+    expect(causes(lines)).toStrictEqual([
+      'red: test:unit',
+      'test:unit:',
+      ...output.filter((line) => line !== ''),
+      '…',
+      ...excerptOf(lines),
+    ]);
+  });
+
   test('ci-log/AC-13: an incomplete vitest script gives its last 15 lines, … and the excerpt with every FAIL', () => {
     const lines = swap(fixture('gate-fast-unit'), 'Failed Tests 3', '⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯');
     const output = lines

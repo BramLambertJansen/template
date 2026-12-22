@@ -115,12 +115,12 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
      recognised). `early-tests` is red by a line `✗ early-tests: `; its closing list is one cause and comes before those of the
      other tools: every such line with the indented lines after it, and of the waiting tests only the line `… early-tests: `.
      Only the lines after the last `Test Files` line count. It is complete when vitest is red too (otherwise the list points to
-     an error above it, such as a failed teardown) and the lines under each heading, without the closing hint, equal its number. The `db` part always
-     keeps the excerpt, through `✗ red: early-runner`.
+     an error above it, such as a failed teardown) and the lines under each heading, without the closing hint, equal its
+     number. The `db` part always keeps the excerpt, through `✗ red: early-runner`.
      No red tool: not complete. A line `not ok <n>`, or `✗ red: <services>` with a service other than
      `runner`, is not complete: pgTAP and the integration tests run in one job and both can be red.
-     The same holds for any other `✗ check:snapshot:` line and for the `Unhandled`, `error during close` (a failed teardown) and `✗ skipped in CI:` lines of vitest below, also
-     when only another tool reports red by its summary.
+     The same holds for any other `✗ check:snapshot:` line and for the `Unhandled`, `error during close` and
+     `✗ skipped in CI:` lines of vitest below, also when only another tool reports red by its summary.
    - **Shapes.** A cause of tsc, eslint, vitest or Playwright starts with `<path>:<line>:<column>`; the prefixes
      `/home/runner/work/<x>/<x>/`, `/repo/` and `/tmp/new-resource-<id>/` are dropped. Its further lines are indented by two spaces.
      - tsc: `<path>:<line>:<column> <code>: <message>` from `<path>(<line>,<column>): error <code>: <message>`, then the first two indented
@@ -132,7 +132,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
        `❯ … <path>:<line>:<column>`; then the test names, at most 5 and then `… (<n> more tests)`; then the first line of the
        message. Read from the first heading `Failed Suites <n>` or `Failed Tests <n>` to the last `Test Files` line. Complete when every
        block has a message and a frame, the number of different names after `FAIL` equals the sum of `<n>` in those headings, and
-       the output has no line with `Unhandled` and then `Error`, `Errors` or `Rejection`, and none that starts with `✗ skipped in CI:`.
+       the output has no line with `Unhandled` and then `Error`, `Errors` or `Rejection`, and none that starts with `✗ skipped in CI:`
+       or `error during close` (a failed teardown).
      - Playwright: one cause per `<k>) [<project>] › <path>:<line>:<column> › <title>`. First line: the first frame
        `at <path>:<line>:<column>` in that block (without one: the position of the title); then the title; then the first line with
        `Test timeout` and the first with `Error:`. Complete when every block has a message, the number of blocks equals `<n>` of
@@ -233,9 +234,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   fewer `FAIL` names than the headings report, a `FAIL` without a message, an unhandled error, `✗ skipped in CI:`, fewer
   eslint findings than reported, `There are suppressions left`, a Playwright error that is `not a part of any test`, a
   `not ok` line, `✗ red: test-pgtap runner`, `✗ red: early-runner`, `✗ check:snapshot: the build in order of arrival fails`,
-  a failed teardown, an `early-tests` that stopped on its own error, its closing list without a red vitest, next to an incomplete vitest
-  or with fewer lines than it reports, and another
-  `##[error]` text such as a timeout. In
+  a failed teardown, an `early-tests` that stopped on its own error, its closing list without a red vitest, next to an
+  incomplete vitest or with fewer lines than it reports, and another `##[error]` text such as a timeout. In
   `gate:fast` the script then gives its last 15 non-empty lines with the count line, and `…` and the excerpt follow, so every
   `FAIL` marker of today stays; the same holds when only a script without its own recogniser is red, such as `ratchet`. `✖ 1 problem` with one finding is complete. Given a complete segment and one that is not, then the
   causes, `…` and the excerpt of the other segment. Test: `test/scripts/ci-cause.test.ts`

@@ -106,6 +106,8 @@ function vitestBlocks(lines) {
 
 /** @param {string} line */
 function breaksVitest(line) {
+  // Vitest names a failed teardown only here, not in its summary.
+  if (line.startsWith('error during close')) return true;
   const at = line.indexOf('Unhandled');
   return (at >= 0 && /Error|Rejection/.test(line.slice(at))) || line.startsWith('✗ skipped in CI:');
 }
@@ -258,8 +260,6 @@ function unrecognised(line) {
   if (line.startsWith('✗ red: ')) return line.slice('✗ red: '.length).trim() !== 'runner';
   // Another check:snapshot failure points to earlier lines.
   if (line.startsWith('✗ check:snapshot:')) return !line.startsWith(SNAPSHOT_DIFFERS);
-  // Vitest names a failed teardown only here, not in its summary.
-  if (line.startsWith('error during close')) return true;
   return /^\s*not ok \d/.test(line) || breaksVitest(line);
 }
 
