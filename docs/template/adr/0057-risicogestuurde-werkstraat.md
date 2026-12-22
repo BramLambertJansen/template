@@ -13,6 +13,7 @@ Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in dec
 
 Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 2, pre-push runs the fast gates scoped to the branch; CI runs them whole
 Revised: 2026-12-22: point 3, the handover gets fixed headings in the message (R-WORK-14, owner decision, ticket 14 part B)
+Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 2 and "Selective CI is dropped": a docs-only PR runs a short lane, every other PR full CI
 
 Changes the fixed role order from framework §8 and [0046](0046-werkstraat-en-beslisroute.md), the organization condition
 from [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8 and the activation of [0054](0054-gebouwd-in-de-bouw-pr.md).
@@ -34,7 +35,7 @@ needless startup work, not a general guarantee of lead time or token savings.
    migrations, routes and permissions still applies.
 2. **One local full final check.** File feedback and targeted lint, type and test checks stay. The developer stop
    does not repeat a full `gate:fast`; before a push it runs once through the existing pre-push hook. Every PR keeps
-   full CI. There is no reuse of an old green CI status and no generic cache that can skip tests.
+   full CI, except a docs-only PR ([0122](0122-docs-only-ci-lane.md)). There is no reuse of an old green CI status and no generic cache that can skip tests.
    Fixing errors, source changes and invalid check input call for the applicable checks again.
 3. **Context on request.** Every role asks only for task-relevant facts; components only for UI work. What is passed on holds
    the goal, the contract/spec, the changed paths, the choices still open and the exact test results. Raw logs and finished conversations are
@@ -48,7 +49,7 @@ needless startup work, not a general guarantee of lead time or token savings.
 
 ## Alternatives and consequences
 
-Selective CI is dropped: the owner wants full CI. A universal
+Selective CI is dropped: the owner wants full CI (since 0122 with one exception: a docs-only PR). A universal
 content cache and extra permanent registries now bring more maintenance than proven gain. Extra specialists stay
 available when the risk calls for it, without mandatory hand-offs for every small change.
 

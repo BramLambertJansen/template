@@ -20,7 +20,7 @@ ADR 0073 (A4) and a decision PR.
 
 | Role | Does | May not |
 |---|---|---|
-| CI (job `check:new-resource`) | runs `pnpm check:new-resource` on every PR and every push to `main`, always in full | skip steps based on the diff |
+| CI (job `check:new-resource`) | runs `pnpm check:new-resource` on every PR and every push to `main`, in full; on a docs-only PR the part `checks` (spec `docs-lane`) | skip anything else based on the diff |
 | developer / main session | runs `pnpm check:new-resource` locally; `--bewaar` to inspect the copy | skip the check or report a red result as green |
 | owner | merges build PR 1, then applies the ruleset (`scripts/github-ruleset.sh`) and then merges build PR 2; in an app they run the ruleset again at the template update | — |
 
@@ -81,7 +81,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
    script `check:app-init` running unchanged. After that merge the owner applies the ruleset. Build PR 2 (cleanup)
    then removes the job, the script and the CLI of `check-app-init.mjs`. So nowhere does an empty job run that reports green
    without testing.
-8. **Not:** no skipping based on the diff or an earlier result, no cache of results (the pnpm store of the job is allowed: ADR 0096), no `pnpm` in the copy, no network,
+8. **Not:** no skipping based on the diff (except the test halves on a docs-only PR, spec `docs-lane`) or an earlier result, no cache of results (the pnpm store of the job is allowed: ADR 0096), no `pnpm` in the copy, no network,
    no Docker, no write action in the source.
 9. **Cleanup and isolation.** In `finally` and on `SIGINT`/`SIGTERM` (exit 130/143, through `bijSignaal()`) `ruimOp()`
    removes the copy, but only if the path lies directly under `os.tmpdir()` and starts with its own prefix; otherwise

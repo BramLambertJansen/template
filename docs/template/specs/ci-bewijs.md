@@ -10,7 +10,7 @@ namespace: ci-bewijs
 Fewer errors that slip through towards production. A review of work that touches `db/`, `test/security/` or `e2e/`
 no longer ends on "approved" without runner evidence or a reservation (#683, with exactly those paths). The hook tests the
 form of the evidence and the sha, not whether the check really ran green: it is an incentive to give evidence, not enforced
-evidence. CI runs `gate:slow` on every PR, and that is the real evidence. The secrets job on `main` no longer turns red because of someone else's branch (#758). A red
+evidence. CI runs `gate:slow` on every PR except a docs-only one (spec `docs-lane`), and that is the real evidence. The secrets job on `main` no longer turns red because of someone else's branch (#758). A red
 `gate:slow` also shows the failing test with `pnpm pr:log <nr>` (#961).
 
 Measured on `d25dbf8`:

@@ -323,7 +323,7 @@ the tests that need it are skipped there, the pre-push hook is green and shows o
 (ADR 0088, `docs/operations/testuitvoering.md`; before that change the hook refused every push of an agent there, lesson #607).
 Locally green with that line is no evidence for the cage and role gate tests; only CI is, where skipping is red
 (`pnpm pr:verify`). All CI workflows and required checks stay
-unchanged on every PR. Applicable runner checks stay mandatory. A code change or invalid check input
+unchanged on every PR; a docs-only PR runs the short lane (`docs/operations/testuitvoering.md`). Applicable runner checks stay mandatory. A code change or invalid check input
 needs new evidence; no reuse of an old green result or generic cache.
 
 A handover has the fixed headings of R-WORK-14, in the message. Before a review the main session compares the changed files with its `may change`. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
@@ -572,7 +572,7 @@ path is refused. `check-docs` demands that the paths fall under `.claude/` and a
 
 With changed scripts, compose, package or other host configuration the main session uses the existing GitHub CI
 on a throwaway runner. No `--sta-wijzigingen-toe`, local `CI=true`, Docker call or weakened host check.
-`gate:slow` runs database, UI and snapshot checks on every PR. Report infrastructure failures with output; do not
+`gate:slow` runs database, UI and snapshot checks on every PR except a docs-only one: there its green is no evidence for them. Report infrastructure failures with output; do not
 by default ask the owner to run safely executable tests themselves after all.
 
 After pushing a commit with new or changed tests, read the last block of the jobs `early-tests (unit)` and
