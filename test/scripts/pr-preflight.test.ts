@@ -68,18 +68,11 @@ function verwijder(dir: string, bestand: string) {
 
 const preflight = (dir: string) => draai(dir, [process.execPath, SCRIPT]);
 
-/** Exit 0 and exactly these lines on stdout, in any order. */
+/** Exit 0 and exactly these lines on stdout, in this order. */
 function meldt(dir: string, regels: string[]) {
   const uit = preflight(dir);
   expect(uit.status, uit.stderr).toBe(0);
-  expect(uit.stdout.split('\n').toSorted()).toEqual([...regels, ''].toSorted());
-}
-
-/** Exit 0 and no output at all on stdout. */
-function zwijgt(dir: string) {
-  const uit = preflight(dir);
-  expect(uit.status, uit.stderr).toBe(0);
-  expect(uit.stdout).toBe('');
+  expect(uit.stdout).toBe(`${regels.join('\n')}\n`);
 }
 
 /** Exit 1, nothing on stdout and one line with the cause on stderr. */
@@ -91,9 +84,14 @@ function weigert(dir: string, oorzaak: RegExp) {
   expect(uit.stderr).toMatch(oorzaak);
 }
 
-const eigenaar = (pad: string) => `${pad}: merge eigenaar`;
-const statusregel = (pad: string) => `${pad}: status line of a spec: eigenaar`;
+const NIETS = 'lands: nothing to land (no committed changes against origin/main)';
+const vanEigenaar = (m: number, n: number) => `lands: the owner (${String(m)} of ${String(n)} changed files)`;
+const vanHoofdsessie = (n: number) => `lands: the main session (${String(n)} changed files, none for the owner)`;
+const eigenaar = (pad: string) => `owner path: ${pad}`;
+const statusregel = (pad: string) => `spec status line: ${pad}`;
+const zonderEigenaar = (paden: string) => `without the owner: ${paden}`;
 const testWeg = (pad: string) => `deletes a test (${pad}): the owner lands it`;
+const instellingen = (pad: string) => `changes settings, hooks or workflows (${pad}): the owner lands it`;
 
 const INHOUD = Array.from({ length: 12 }, (_, i) => `export const regel${String(i)} = ${String(i)};`).join('\n') + '\n';
 const spec = (status: string, tekst = 'The first text.') =>
@@ -108,40 +106,47 @@ describe('agent-samenvoegen/AC-17: command', () => {
 });
 
 describe('agent-samenvoegen/AC-17: owner paths', () => {
-  test('agent-samenvoegen/AC-17: template, an owner path gets one line and a free path none', () => {
+  test('agent-samenvoegen/AC-17: template, an owner path next to a free path', () => {
     const dir = repo();
     wijzig(dir, { 'src/shared/permissions.ts': INHOUD, 'src/web/x.tsx': INHOUD });
 
-    meldt(dir, [eigenaar('src/shared/permissions.ts')]);
+    meldt(dir, [vanEigenaar(1, 2), eigenaar('src/shared/permissions.ts'), zonderEigenaar('src/web/x.tsx')]);
   });
 
-  test('agent-samenvoegen/AC-17: only free paths print nothing and exit 0', () => {
+  test('agent-samenvoegen/AC-17: only free paths land by the main session and exit 0', () => {
     const dir = repo();
     wijzig(dir, { 'src/web/x.tsx': INHOUD, 'docs/x.md': 'text\n' });
 
-    zwijgt(dir);
+    meldt(dir, [vanHoofdsessie(2)]);
   });
 
   test('agent-samenvoegen/AC-17: renaming a protected path to a free path names only the old path', () => {
     const dir = repo({ 'src/core/x.ts': INHOUD }, { app: true });
     hernoem(dir, 'src/core/x.ts', 'src/x.ts');
 
-    meldt(dir, [eigenaar('src/core/x.ts')]);
+    meldt(dir, [vanEigenaar(1, 1), eigenaar('src/core/x.ts')]);
   });
 
-  test('agent-samenvoegen/AC-17: a rename is still one with diff.renames off', () => {
+  test('agent-samenvoegen/AC-17: a rename between two owner paths is one owner file with a line per path', () => {
+    const dir = repo({ 'src/core/a.ts': INHOUD }, { app: true });
+    hernoem(dir, 'src/core/a.ts', 'src/core/b.ts');
+
+    meldt(dir, [vanEigenaar(1, 1), eigenaar('src/core/a.ts'), eigenaar('src/core/b.ts')]);
+  });
+
+  test('agent-samenvoegen/AC-17: a rename is counted as one item, also with diff.renames off', () => {
     const dir = repo({ 'src/web/x.test.ts': INHOUD }, { app: true });
     git(dir, 'config', 'diff.renames', 'false');
     hernoem(dir, 'src/web/x.test.ts', 'src/web/y.test.ts');
 
-    zwijgt(dir);
+    meldt(dir, [vanHoofdsessie(1)]);
   });
 
   test('agent-samenvoegen/AC-17: a path with a space and a non-ASCII letter is printed as it is', () => {
     const dir = repo({}, { app: true });
     wijzig(dir, { 'src/core/een é.ts': INHOUD });
 
-    meldt(dir, [eigenaar('src/core/een é.ts')]);
+    meldt(dir, [vanEigenaar(1, 1), eigenaar('src/core/een é.ts')]);
   });
 
   test('agent-samenvoegen/AC-17: the app file of the worktree counts in the path table', () => {
@@ -149,31 +154,31 @@ describe('agent-samenvoegen/AC-17: owner paths', () => {
     const dir = repo({ '.claude/gates.app.json': app }, { app: true });
     wijzig(dir, { 'payments/x.ts': INHOUD });
 
-    meldt(dir, [eigenaar('payments/x.ts')]);
+    meldt(dir, [vanEigenaar(1, 1), eigenaar('payments/x.ts')]);
   });
 });
 
 describe('agent-samenvoegen/AC-17: status line of a spec', () => {
-  test('agent-samenvoegen/AC-17: app, a spec with only a text change prints nothing', () => {
+  test('agent-samenvoegen/AC-17: app, a spec with only a text change lands by the main session', () => {
     const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
     wijzig(dir, { 'docs/specs/x.md': spec('voorstel', 'Another text.') });
 
-    zwijgt(dir);
+    meldt(dir, [vanHoofdsessie(1)]);
   });
 
   test('agent-samenvoegen/AC-17: app, a spec with a status change gets the status line', () => {
     const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
     wijzig(dir, { 'docs/specs/x.md': spec('goedgekeurd') });
 
-    meldt(dir, [statusregel('docs/specs/x.md')]);
+    meldt(dir, [vanEigenaar(1, 1), statusregel('docs/specs/x.md')]);
   });
 
-  test('agent-samenvoegen/AC-17: template, a status change gets both the owner line and the status line', () => {
+  test('agent-samenvoegen/AC-17: template, a status change gets the owner path and the status line, counted once', () => {
     const pad = 'docs/template/specs/x.md';
     const dir = repo({ [pad]: spec('voorstel') });
     wijzig(dir, { [pad]: spec('approved') });
 
-    meldt(dir, [eigenaar(pad), statusregel(pad)]);
+    meldt(dir, [vanEigenaar(1, 1), eigenaar(pad), statusregel(pad)]);
   });
 
   test.each([
@@ -184,14 +189,14 @@ describe('agent-samenvoegen/AC-17: status line of a spec', () => {
     if (weg) verwijder(dir, 'docs/specs/x.md');
     else wijzig(dir, { 'docs/specs/x.md': spec('voorstel') });
 
-    meldt(dir, [statusregel('docs/specs/x.md')]);
+    meldt(dir, [vanEigenaar(1, 1), statusregel('docs/specs/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: a spec moved out of the spec folder is named by its new path', () => {
     const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
     hernoem(dir, 'docs/specs/x.md', 'docs/notes/x.md');
 
-    meldt(dir, [statusregel('docs/notes/x.md')]);
+    meldt(dir, [vanEigenaar(1, 1), statusregel('docs/notes/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: a renamed spec with a status change is named by its new path', () => {
@@ -199,21 +204,21 @@ describe('agent-samenvoegen/AC-17: status line of a spec', () => {
     git(dir, 'mv', 'docs/specs/x.md', 'docs/specs/y.md');
     wijzig(dir, { 'docs/specs/y.md': spec('goedgekeurd') });
 
-    meldt(dir, [statusregel('docs/specs/y.md')]);
+    meldt(dir, [vanEigenaar(1, 1), statusregel('docs/specs/y.md')]);
   });
 
-  test('agent-samenvoegen/AC-17: a spec renamed within the spec folder without a change prints nothing', () => {
+  test('agent-samenvoegen/AC-17: a spec renamed within the spec folder without a change lands by the main session', () => {
     const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
     hernoem(dir, 'docs/specs/x.md', 'docs/specs/y.md');
 
-    zwijgt(dir);
+    meldt(dir, [vanHoofdsessie(1)]);
   });
 
   test('agent-samenvoegen/AC-17: a binary change of a spec (no patch) counts as touched', () => {
     const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
     wijzig(dir, { 'docs/specs/x.md': `${spec('voorstel')}\u0000\n` });
 
-    meldt(dir, [statusregel('docs/specs/x.md')]);
+    meldt(dir, [vanEigenaar(1, 1), statusregel('docs/specs/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: an external diff program is not used', () => {
@@ -221,7 +226,7 @@ describe('agent-samenvoegen/AC-17: status line of a spec', () => {
     git(dir, 'config', 'diff.external', 'true');
     wijzig(dir, { 'docs/specs/x.md': spec('goedgekeurd') });
 
-    meldt(dir, [statusregel('docs/specs/x.md')]);
+    meldt(dir, [vanEigenaar(1, 1), statusregel('docs/specs/x.md')]);
   });
 });
 
@@ -230,24 +235,21 @@ describe('agent-samenvoegen/AC-17: hard refusals', () => {
     const dir = repo({ 'src/web/x.test.ts': INHOUD }, { app: true });
     verwijder(dir, 'src/web/x.test.ts');
 
-    meldt(dir, [testWeg('src/web/x.test.ts')]);
+    meldt(dir, [vanEigenaar(1, 1), testWeg('src/web/x.test.ts')]);
   });
 
   test('agent-samenvoegen/AC-17: a test renamed to a non-test names the old path', () => {
     const dir = repo({ 'src/web/x.test.ts': INHOUD }, { app: true });
     hernoem(dir, 'src/web/x.test.ts', 'src/web/x.ts');
 
-    meldt(dir, [testWeg('src/web/x.test.ts')]);
+    meldt(dir, [vanEigenaar(1, 1), testWeg('src/web/x.test.ts')]);
   });
 
-  test('agent-samenvoegen/AC-17: a workflow gives the owner line and the reason of AC-14', () => {
+  test('agent-samenvoegen/AC-17: a workflow gives the owner path and the reason of AC-14', () => {
     const dir = repo({}, { app: true });
     wijzig(dir, { '.github/workflows/x.yml': 'on: push\n' });
 
-    meldt(dir, [
-      eigenaar('.github/workflows/x.yml'),
-      'changes settings, hooks or workflows (.github/workflows/x.yml): the owner lands it',
-    ]);
+    meldt(dir, [vanEigenaar(1, 1), eigenaar('.github/workflows/x.yml'), instellingen('.github/workflows/x.yml')]);
   });
 
   test('agent-samenvoegen/AC-17: the floor list is that of origin/main, not of the worktree or the merge base', () => {
@@ -258,18 +260,18 @@ describe('agent-samenvoegen/AC-17: hard refusals', () => {
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     git(dir, 'switch', '-q', 'werk');
 
-    meldt(dir, [`touches a floor file (${VLOER_TEST}): the owner lands it`]);
+    meldt(dir, [vanEigenaar(1, 1), `touches a floor file (${VLOER_TEST}): the owner lands it`]);
   });
 
   test.each([
     ['missing', null],
     ['not JSON', 'not json'],
     ['of the wrong shape', '{"outcomes":"x"}'],
-  ])('agent-samenvoegen/AC-17: a floor list that is %s gives the unreadable reason', (_naam, vloer) => {
+  ])('agent-samenvoegen/AC-17: a floor list that is %s makes every item an owner file', (_naam, vloer) => {
     const dir = repo({}, { app: true, vloer });
-    wijzig(dir, { 'src/web/x.tsx': INHOUD });
+    wijzig(dir, { 'src/web/x.tsx': INHOUD, 'docs/x.md': 'text\n' });
 
-    meldt(dir, [UNREADABLE]);
+    meldt(dir, [vanEigenaar(2, 2), UNREADABLE]);
   });
 });
 
@@ -280,7 +282,7 @@ describe('agent-samenvoegen/AC-17: what counts as a change', () => {
     schrijf(dir, { 'src/core/x.ts': 'changed\n', 'src/core/y.ts': 'staged\n', 'src/core/new.ts': INHOUD });
     git(dir, 'add', 'src/core/y.ts');
 
-    zwijgt(dir);
+    meldt(dir, [vanHoofdsessie(1)]);
   });
 
   test('agent-samenvoegen/AC-17: changes on origin/main after the merge base do not count', () => {
@@ -291,22 +293,22 @@ describe('agent-samenvoegen/AC-17: what counts as a change', () => {
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     git(dir, 'switch', '-q', 'werk');
 
-    zwijgt(dir);
+    meldt(dir, [vanHoofdsessie(1)]);
   });
 
   test.each([
     ['mode niet-kritiek', {}],
     ['mode eigenaar', { merge: 'eigenaar' }],
     ['no floor list', { vloer: null }],
-  ])('agent-samenvoegen/AC-17: a branch without changes prints nothing (%s)', (_naam, opzet) => {
-    zwijgt(repo({}, opzet));
+  ])('agent-samenvoegen/AC-17: a branch without changes has nothing to land (%s)', (_naam, opzet) => {
+    meldt(repo({}, opzet), [NIETS]);
   });
 
   test('agent-samenvoegen/AC-17: it writes nothing in the worktree', () => {
     const dir = repo({}, { app: true });
     wijzig(dir, { 'src/core/x.ts': INHOUD });
 
-    meldt(dir, [eigenaar('src/core/x.ts')]);
+    meldt(dir, [vanEigenaar(1, 1), eigenaar('src/core/x.ts')]);
     expect(git(dir, 'status', '--porcelain', '--ignored')).toBe('');
   });
 });
@@ -316,16 +318,78 @@ describe('agent-samenvoegen/AC-17: mode', () => {
     ['eigenaar', { merge: 'eigenaar' }],
     ['missing', { merge: null }],
     ['eigenaar, without a floor list', { merge: 'eigenaar', vloer: null }],
-  ])('agent-samenvoegen/AC-17: mode %s gives only merge eigenaar (modus)', (_naam, opzet) => {
+  ])('agent-samenvoegen/AC-17: mode %s gives only the mode conclusion', (_naam, opzet) => {
     const dir = repo({ 'src/web/x.test.ts': INHOUD, 'docs/specs/x.md': spec('voorstel') }, opzet);
     verwijder(dir, 'src/web/x.test.ts');
     wijzig(dir, { 'docs/specs/x.md': spec('goedgekeurd'), '.github/x.yml': 'x\n' });
 
-    meldt(dir, ['merge eigenaar (modus)']);
+    meldt(dir, ['lands: the owner (mode)']);
+  });
+});
+
+describe('agent-samenvoegen/AC-17: conclusion and split', () => {
+  test('agent-samenvoegen/AC-17: a mixed branch gives the counts, every group in order and the rest', () => {
+    const dir = repo({ 'docs/specs/x.md': spec('voorstel'), 'src/web/x.test.ts': INHOUD }, { app: true });
+    git(dir, 'rm', '-q', 'src/web/x.test.ts');
+    wijzig(dir, {
+      '.github/workflows/x.yml': 'on: push\n',
+      'docs/specs/x.md': spec('goedgekeurd'),
+      'src/core/x.ts': 'export const core = true;\n',
+      'src/web/a.tsx': 'export const a = 1;\n',
+      'src/web/b.tsx': 'export const b = 2;\n',
+    });
+
+    meldt(dir, [
+      vanEigenaar(4, 6),
+      eigenaar('.github/workflows/x.yml'),
+      eigenaar('src/core/x.ts'),
+      statusregel('docs/specs/x.md'),
+      testWeg('src/web/x.test.ts'),
+      instellingen('.github/workflows/x.yml'),
+      zonderEigenaar('src/web/a.tsx, src/web/b.tsx'),
+    ]);
+  });
+
+  test('agent-samenvoegen/AC-17: one file with several reasons is counted once', () => {
+    const pad = '.claude/x.test.mjs';
+    const dir = repo({ [pad]: INHOUD }, { app: true });
+    git(dir, 'rm', '-q', pad);
+    wijzig(dir, { 'src/web/a.tsx': 'export const a = 1;\n' });
+
+    meldt(dir, [vanEigenaar(1, 2), eigenaar(pad), testWeg(pad), instellingen(pad), zonderEigenaar('src/web/a.tsx')]);
+  });
+
+  test.each([
+    [5, ''],
+    [7, ', and 2 more'],
+  ])('agent-samenvoegen/AC-17: of %i free files at most five are named, the rest counted', (aantal, rest) => {
+    const dir = repo({}, { app: true });
+    const vrij = Array.from({ length: aantal }, (_, i) => `src/web/f${String(i)}.ts`);
+    const inhoud = vrij.map((pad) => [pad, `export const naam = '${pad}';\n`] as const);
+    wijzig(dir, { ...Object.fromEntries(inhoud), 'src/core/x.ts': INHOUD });
+
+    meldt(dir, [
+      vanEigenaar(1, aantal + 1),
+      eigenaar('src/core/x.ts'),
+      zonderEigenaar(`${vrij.slice(0, 5).join(', ')}${rest}`),
+    ]);
   });
 });
 
 describe('agent-samenvoegen/AC-17: errors', () => {
+  test.each([
+    ['the list of files (a rename with a change)', 'docs/specs/y.md'],
+    ['the patch of a spec', 'docs/specs/x.md'],
+  ])('agent-samenvoegen/AC-17: a git diff that fails on %s: exit 1 with the cause', (_naam, naar) => {
+    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
+    const blob = git(dir, 'rev-parse', 'HEAD:docs/specs/x.md');
+    if (naar !== 'docs/specs/x.md') git(dir, 'mv', 'docs/specs/x.md', naar);
+    wijzig(dir, { [naar]: spec('goedgekeurd') });
+    rmSync(path.join(dir, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+
+    weigert(dir, /git diff/);
+  });
+
   test('agent-samenvoegen/AC-17: without origin/main it exits 1 with the cause', () => {
     const dir = repo();
     git(dir, 'update-ref', '-d', 'refs/remotes/origin/main');
