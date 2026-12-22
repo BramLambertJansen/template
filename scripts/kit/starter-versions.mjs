@@ -24,7 +24,8 @@ const VERSION = /^(\s+version: )(.+)$/;
 function readLines(text, file) {
   let action = '';
   return text.split('\n').map((line, index) => {
-    if (LOCAL.test(line)) action = '';
+    // A new step, or a local action, ends the reach of the action above it.
+    if (/^\s*- /.test(line) || LOCAL.test(line)) action = '';
     if (COMMENT.test(line) || LOCAL.test(line)) return { line, found: null };
     const [, head = '', name = '', pin = ''] = PIN.exec(line) ?? [];
     if (name !== '') {

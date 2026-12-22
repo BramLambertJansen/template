@@ -24,4 +24,7 @@
 - [ ] An app component with its own example is green in `check:catalogus` and changes zero kit files
 - [ ] `eslint-suppressions.json` in the starter has no entries for factory files
 - [ ] A new kit component keeps `check:catalogus` green without a change in an app file
+- [ ] A kit test stays green when an app replaces its home page or theme. Ticket 49 counts imports only; `test/ui/` and `e2e/` also read app files or
+      expect their content: `semantische-tokens*`, `componenttokens`, `contrast*`, `e2e/app-thema.spec.ts`. `e2e/shell.spec.ts` and
+      `e2e/offline-en-print.spec.ts` test the kit's shell through the dashboard and are seed for that reason; the kit gets its own check on `/design-system`
 - [ ] One topic per PR: web, `src/shared` with `src/api`, database lists, security suite

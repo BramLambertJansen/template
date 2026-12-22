@@ -97,6 +97,12 @@ describe('versions of a starter workflow', () => {
       /version .* has no counterpart/,
     ],
     ['a mise step without a version', TEMPLATE, STARTER.slice(0, 3), /jdx\/mise-action without a version/],
+    [
+      'a mise step whose version stands in the next step',
+      TEMPLATE,
+      [...STARTER.slice(0, 3), '      - run: x', '        with:', '          version: 1'],
+      /version .* has no counterpart|without a version/,
+    ],
     ['a uses line in another form', TEMPLATE, ['      - { uses: actions/checkout@v7 }'], /line 1 .*cannot be read/],
     ['a quoted uses line', TEMPLATE, [`- uses: "actions/checkout@${OLD}"`], /line 1 .*cannot be read/],
     [

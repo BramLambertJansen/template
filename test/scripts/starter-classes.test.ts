@@ -123,6 +123,9 @@ describe('the classes of the real starter', () => {
     ['test/api/files.int.test.ts', 'seed'],
     ['db/tests/files.sql', 'kit'],
     ['eslint.config.js', 'kit'],
+    // These two need the home page or an account page, which an app may replace.
+    ['e2e/shell.spec.ts', 'seed'],
+    ['e2e/rate-limit.spec.ts', 'seed'],
     ['.github/CODEOWNERS', 'seed'],
   ])('%s is %s', (rel, cls) => {
     expect(classes.get(rel)).toBe(cls);
