@@ -98,12 +98,13 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
      `##[error]` do not count. A segment is complete only if its `##[error]` lines are all
      `Process completed with exit code <n>.` and its causes are complete, or if it is an aggregator. A complete segment
      gives its causes, any other segment what is below, otherwise `excerpt` of its lines; segments are separated by `…`. If no segment
-     has a cause, the result is exactly `excerpt(log)`.
+     gives causes or `gate:fast` script lines, the result is exactly `excerpt(log)`.
    - **Aggregator:** `##[error]a part of <x> is <state>` gives the one line `a part of <x> is <state>`.
    - **`gate:fast`:** the last line `✗ gate:fast… red: <scripts>` names the red scripts (separated by `, `). The result list is the
      block of lines `✓ <script> (<n> s)` and `✗ <script> (<n> s)` directly before it. The output of a script runs from the
      first line `── <script> ──` (after the header of the red script before it) to the header of the next red script or to the
-     result list. Every red script gives the line `<script>:` and then its causes: `typecheck` through tsc, `lint` through
+     result list. The segment starts with the line `red: <scripts>`, so the line limit
+     never hides a red script. Every red script gives the line `<script>:` and then its causes: `typecheck` through tsc, `lint` through
      eslint, `test:unit` through vitest. Any other script, and one of these three without complete causes, gives its last 15
      non-empty lines without the `[ELIFECYCLE]` lines, with `… (<n> lines left out)` in front when there are more. If one of the red
      scripts has no complete causes, the segment is not complete: after the scripts follow `…` and `excerpt` of the segment. A red
@@ -210,7 +211,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   A failed retry keeps the existing unreadable-log outcome. Test: `test/scripts/ci-job-log.test.ts`
 
 - **ci-log/AC-11** — Given real job logs with a red typecheck and with red unit tests in `gate:fast`, when `jobLines` runs, then
-  `<script>:` and the causes in the shape of "The script" point 10, and no result list, no ANSI codes and no `##[error]` line. Given red lint next to
+  `red: <scripts>`, `<script>:` and the causes in the shape of "The script" point 10, and no result list, no ANSI codes and no `##[error]` line. Given red lint next to
   a red `check:budget`, then the lint causes, the last lines of `check:budget` with `over budget: …`, `…` and the excerpt. Test:
   `test/scripts/ci-cause.test.ts` (new)
 - **ci-log/AC-12** — Given real job logs of a red integration test, a red e2e test, a red `check:snapshot`, a red typecheck in
@@ -222,12 +223,12 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   eslint findings than reported, `There are suppressions left`, a Playwright error that is `not a part of any test`, a
   `not ok` line, `✗ red: test-pgtap runner`, `✗ check:snapshot: the build in order of arrival fails`, and another `##[error]` text such as a timeout. In
   `gate:fast` the script then gives its last 15 non-empty lines with the count line, and `…` and the excerpt follow, so every
-  `FAIL` marker of today stays. `✖ 1 problem` with one finding is complete. Given a complete segment and one that is not, then the
+  `FAIL` marker of today stays; the same holds when only a script without its own recogniser is red, such as `ratchet`. `✖ 1 problem` with one finding is complete. Given a complete segment and one that is not, then the
   causes, `…` and the excerpt of the other segment. Test: `test/scripts/ci-cause.test.ts` (new)
 - **ci-log/AC-14** — Given 12 failing tests with different errors, a message of 400 characters and 9 difference lines, when
   `jobLines` runs, then 10 causes and `… (2 more)`, the line cut at 300 characters with `…`, and 6 difference lines. Given 7
   tests with one shared error, then one cause with 5 names and `… (2 more tests)`. Given more than 120 lines, then 120 and
-  `… (<n> lines left out)`. Test: `test/scripts/ci-cause.test.ts` (new)
+  `… (<n> lines left out)`, with every red script in the first line `red: <scripts>`. Test: `test/scripts/ci-cause.test.ts` (new)
 - **ci-log/AC-15** — Given a red job with a complete cause, when `leesPr` runs, then it prints that cause under the job. Guard
   (existing behaviour, lesson #1120): given a failed or cancelled run on an older commit and no red run on the head, then it asks
   only for the runs of the head and reports `No red jobs on <sha>.`. Test: `test/scripts/ci-cause.test.ts` (new)
