@@ -80,7 +80,14 @@
     "Bash(LEFTHOOK_EXCLUDE=*)",
     "Bash(docker *)",
     "mcp__claude-artifacts",
-    "mcp__Claude_Docs"
+    "mcp__Claude_Docs",
+    "mcp__claude-code-remote__create_environment",
+    "mcp__claude-code-remote__update_environment",
+    "mcp__claude-code-remote__switch_environment",
+    "mcp__claude-code-remote__request_credential",
+    "mcp__claude-code-remote__list_computer_folders",
+    "mcp__claude-code-remote__request_computer_folder",
+    "mcp__claude-code-remote__offer_new_repository"
   ],
   "ask": [
     "Bash(pnpm format)",

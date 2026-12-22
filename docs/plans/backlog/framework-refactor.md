@@ -40,7 +40,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 |---|---|
 | Run 3 (reference): 46.3M tokens, 96.4 % cache reads; consultant (main session) 73.3 % with an average context of 251K | `docs/operations/token-baseline.md`, run 3 |
 | Three starting values: lite 8.4M, full 45.1M, ultra 50.1M tokens; the consultant's average context is about 250K on full and ultra | same file, starting measurements |
-| Fixed load at the first call of a cloud session: about 93K tokens by `Min ctx`. Composition measured on 22 December 2026: 99.2K by `/context`, 40 % MCP tools. The saving of the plugins and servers switched off that day (#1625) is not measured yet (ticket 11) | same file, `Min ctx` and fixed load |
+| Fixed load at the first call of a cloud session: about 93K tokens by `Min ctx`. Composition measured on 22 December 2026: 99.2K by `/context`, 40 % MCP tools. After the plugins and servers switched off that day (#1625): 88.9K (ticket 11) | same file, `Min ctx` and fixed load |
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | The floor list, the vision page and a blocking `check:budget` exist. Some security outcomes of the product are not on the list yet (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
@@ -381,7 +381,7 @@ After stage E:
 | CI runs until green | 3 | ≤ 2 |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
-| Fixed load | about 93K | set after the `/context` dump (B2, ticket 11) |
+| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` | set after the `/context` dump of the second round (B2, ticket 11) |
 | Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of the task's own starting value (D21): lite 5.0M, full 27.0M, ultra 30.1M |
 | Floor | — | floor test list not shorter; no floor file removed; negative security tests green |
 
