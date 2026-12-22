@@ -1,0 +1,20 @@
+# 57: `pnpm kit:update` with its proof
+
+**What to build:** one command brings an app to a newer kit and leaves its own files alone.
+
+**Blocked by:** 53, 55, 56
+
+**Lands:** the owner. Risk work: the test below comes first, from a separate tester
+
+**Status:** waits
+
+**Source:** D26, D27; `../app-updates.md` §8
+
+- [ ] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file and an
+      older kit migration. Zero app files change and the checks are green
+- [ ] Every row of the table in §8 has a test. A block names every file at once and leaves the worktree unchanged
+- [ ] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it
+- [ ] `--take-kit <path>` is for the owner only and prepares the lesson that D27 asks for
+- [ ] The update code comes from the new tag; the app holds only the small starter script
+- [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
+- [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps

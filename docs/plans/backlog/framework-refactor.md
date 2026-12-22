@@ -9,7 +9,8 @@ Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/ope
 - `split-inventory.md`: the starter split, decisions S1–S4;
 - `starter-design.md`: the starter as built, decisions 1–12;
 - `claude-code-plugins-sweep.md`: the plugin survey;
-- `skills-plugin.md`: the own skills plugin, design behind D31–D43.
+- `skills-plugin.md`: the own skills plugin, design behind D31–D43;
+- `app-updates.md`: how an app is built on the kit and gets its updates, design behind D26, D27, D30 and D35 (F2).
 
 The 15 December proposal is in git history: `git show ed419170:docs/plans/backlog/framework-refactor.md`.
 
@@ -207,7 +208,7 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 41 (starter proof), then the first canary (42), with 40 and the design of F2 (47) alongside; then the build of F2.
+- **App:** 41 (starter proof), then the first canary (42), with 40, 49 and 50 alongside; then the build of F2 (51–60, `app-updates.md` §12).
 - **Tokens:** 11, then 14 part C, with 38, 39 and 46; then round 1 (28), then F1.
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
@@ -342,23 +343,9 @@ After stage E:
   starting with the eval harness.
 
   Split (P19). F1: routes, intake, plan card, retro. F2: everything else the first real app needs, `kit:update` and the lesson
-  route included. F3: the skills plugin. To settle in the design of F2 (ticket 47):
-  - **App extensions before the plugin.** D35 composes an extension into a skill with a script of F3. Until then each base
-    skill reads `docs/app-skills/<skill>.md` when it exists (`starter-design.md` §7).
-  - **Proof of the update.** An app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and
-    a renamed kit file and an older kit migration. Zero app files change and its checks are green.
-  - **Kit migrations.** `check:migrations` refuses a kit migration older than the newest one of the app, so an app could not
-    take a security fix. `kit:update` needs a rule for this, `check:snapshot` follows it, and the pgTAP catalogues split into
-    a kit part and an app part. Proof: a kit migration older than an app migration, with a new core function.
-  - **Three classes of files** in the manifest instead of one owned list: kit-owned (hash checked, replaced), seed (copied once,
-    then of the app, such as `permissions.ts`), and merged or generated (`package.json`, the lockfile, the schema snapshot). Also
-    what happens when the kit deletes or renames a file.
-  - **The landing floor of an app** (P3): besides the floor tests and `src/core/`, also the check scripts, the lint, test and hook
-    configuration, `osv-scanner.toml` and `.kit/`. A copy of `.kit/floor.json` would mostly name files an app does not have.
-  - **Workflow versions** of the starter come from the template at assembly (#1609).
-  - **Lessons from an app** (D30): one exact script the app guard lets through without a prompt. As long as the kit is public, the
-    body linter is a hard condition.
-  - **ST-17** moves account code into core: do it here or drop it (the owner decides, D44), because after the first app it is a breaking change.
+  route included. F3: the skills plugin. The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 60 build it, in the order of
+  its §12. Two things there are conditions for the first real app: the proof of an update from tag N to N+1 with zero changed app files
+  (57), and one real update in a real repository (60). **ST-17**, account code from the kit, is decided in its §5 (owner, D44).
 
   With D22, in the same step: gaps in the coverage of acceptance criteria. Keep two checks for the specs that remain: only a
   test title counts as coverage (#1247), and a spec with tests in the same PR is approved (#1138). #1553 and #1149 become one
