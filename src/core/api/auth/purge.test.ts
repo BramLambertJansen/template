@@ -19,8 +19,8 @@ function installedBetterAuthVersion(): string {
 }
 
 describe('rate limit of Better Auth', () => {
-  // Why exactly: in better-auth/dist/api/rate-limiter/index.mjs getDefaultSpecialRules gives (among others /forget-password,
-  // /sign-in/email) its own window of 60 s. AUTH_RATE_LIMIT_KEEP_SECONDS (60) in the purge job is tuned to that;
+  // Why exactly: in better-auth/dist/api/rate-limiter/index.mjs getDefaultSpecialRules gives /forget-password* (among others) its
+  // own window of 60 s. AUTH_RATE_LIMIT_KEEP_SECONDS (60) in the purge job is tuned to that;
   // another version can have a longer window, and then the purge deletes rows that still count.
   test('jobs/AC-36: the installed better-auth is exactly 1.7.30 (getDefaultSpecialRules: 60 s)', () => {
     expect(installedBetterAuthVersion()).toBe('1.7.30');

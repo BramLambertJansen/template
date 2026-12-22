@@ -211,7 +211,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 - **`src/core/shared/limits.ts`**: `MAX_PURGE_BATCH = 1000`, `MAX_PURGE_BATCHES_PER_ROUND = 100` (OV-D1), and for Better Auth (OV-A4):
   - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: the default window, set explicitly in `src/core/api/auth/options.ts` (`rateLimit`, now `:184`)
     (`rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS }`); equal to the current default
-    (`better-auth/dist/context/create-context.mjs:173`), so no change in behavior;
+    (`better-auth/dist/context/create-context.mjs:174`), so no change in behavior;
   - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: the purge period = the longest window that Better Auth 1.7.30 uses (the same in 1.7.7). Besides the default window
     Better Auth has fixed rules: 10 s for `/sign-in*`, `/sign-up*`, `/change-password*`, `/change-email*` and **60 s** for
     `/request-password-reset`, `/send-verification-email`, `/forget-password*` and two `/email-otp/…` paths
@@ -501,7 +501,7 @@ of the choice. This decision gives no approval for the protected paths from "Als
   type check only for `app`.
 - **OV-A4 — Retention period of `better_auth."rateLimit"`.** ADR 0020 point 2 says "ouder dan het langste rate-limit-venster, uit `limits.ts`", but that
   window is not in `limits.ts`: Better Auth 1.7.7 uses its default (`rateLimit.window` 10 s,
-  `better-auth/dist/context/create-context.mjs:173`) plus its own rules per path. Moreover, Better Auth 1.7.7 itself purges rows older than
+  `better-auth/dist/context/create-context.mjs:174`) plus its own rules per path. Moreover, Better Auth 1.7.7 itself purges rows older than
   the longest window seen (`better-auth/dist/api/rate-limiter/index.mjs:174`), but only when there is traffic. Options: (a) a constant
   `AUTH_RATE_LIMIT_WINDOW_SECONDS` in `limits.ts`, explicitly as `rateLimit.window` in `src/core/api/auth/options.ts:171`, and `purgeExpired()`
   purges after the longest window that Better Auth uses (test on the configured rules); (b) do not purge `"rateLimit"` (Better Auth
