@@ -23,6 +23,10 @@ pre-push:
       # gate:fast scoped to the branch's changes (scripts/kit/gate-push.mjs); CI runs the whole gate:fast.
       # Lesson #1087: via mise, so that a pin bump on the branch also gets the pinned Node and pnpm in the cloud.
       run: mise exec -- pnpm gate:push
+      # Lesson #1517: the outgoing refs from git, so that gate:push refuses when the checkout moves during the check.
+      use_stdin: true
+      env:
+        GATE_PUSH_REFS: "1"
     # Only a warning; `|| true` so that even a missing script never blocks the push.
     - name: main-achterstand
       run: node scripts/kit/main-achterstand.mjs || true
