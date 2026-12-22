@@ -104,7 +104,8 @@ Not chosen: making the same files kit-owned at their present path (less work, a 
 
 ## 6. Knowing the kit, and the check
 
-At birth the assembly writes `.kit/owned.json`: the starter repository, the kit repository, the tag, the commit of the kit it was made from, a hash per kit-owned file, and per seed
+At birth the assembly writes `.kit/owned.json`: the starter repository, the kit repository, the tag, the commit of the kit it was made from, one release hash over all released files
+except this one, a hash per kit-owned file, and per seed
 file the hash it had when the app got it, its birth hash. That last hash stays, so an update can still tell an untouched seed file from an edited one. It
 refuses to assemble from a commit without a release tag, except with a flag for tests and the canary.
 
@@ -118,12 +119,14 @@ compares. It is red when
 - a merged file differs from the kit in more than section 3 allows;
 - an unknown file stands in `src/core/`, `scripts/kit/`, `rails/` or `.claude/hooks/`, or an `eslint.config.*` stands anywhere but in the
   kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried);
-- the tag is older than the one on `main`, or its commit changed;
+- the tag is older than the one on `main`, or its release hash changed. When the PR names the same tag as `main`, the workflow compares the fetched files with the hash on
+  `main` **before** it runs any code from that tag, so a moved tag cannot bring its own check;
 - the tag is not of the form `template-v<x.y.z>`, or it is not in the history of `main` of the starter repository. Otherwise a stray tag on a branch there could
   bring its own check.
 
 An edited local copy of the check proves nothing, because the code comes from the tag. The limit is the known one
-(`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset.
+(`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset, here or in the
+starter repository.
 
 **Landing floor of an app (P3).** The check covers most of it: core, check scripts, lint, test and hook configuration and
 the kit's security tests are kit-owned. For the app's own tests there is only the landing script, not CI: a red check would also stop the owner. The landing script of the app refuses a PR that
@@ -145,7 +148,7 @@ The owner lands those.
   `.claude/skills/app-<name>/`. F3 replaces the line with the composed skill (D35); the extension file keeps its place and form.
 - **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The eval result is added once F3 has the harness; until then the
   proposal says what it changed in practice. When the kit adopts it, the skill and the hash of the adopted text go on a list in the
-  kit that only grows, so an app that skips a release still gets it. `kit:update` removes the extension (section 8).
+  release that only grows, so an app that skips a release still gets it. `kit:update` removes the extension (section 8).
 - **Something is missing** (D27): no patch on a kit file. The agent stops and files a lesson.
 
 ## 8. `pnpm kit:update <tag>`
@@ -153,7 +156,7 @@ The owner lands those.
 The app holds a small starter script. It fetches the new tag and runs the update code of **that** tag, so a mistake in
 an old updater does not stay in the way. Order:
 
-1. Refuse on a dirty worktree, on `main`, on an older tag, and on a tag whose commit changed. The old tag, its commit and the birth hashes
+1. Refuse on a dirty worktree, on `main`, on an older tag, and on a tag whose release hash changed. The old tag, its hashes and the birth hashes
    come from `.kit/owned.json` on `origin/main`, not from the worktree.
 2. Fetch the old and the new tag from the starter repository and make the whole plan. Nothing is written yet.
 3. Any block stops the update with the full list and leaves the worktree as it was.
@@ -227,7 +230,8 @@ public, so this linter is a hard condition. When the token cannot write to the k
 ## 12. Order
 
 49, 50 and 52 change nothing in what an app does and can start now. The rest changes the starter, so it waits for the first canary (42),
-and that waits for the starter proof (41). Ticket 40 comes before every ticket from 51 on, except 52.
+and that waits for the starter proof (41). Ticket 40 comes before every ticket from 51 on, except 52
+and 63. Ticket 63 does not change what the starter holds, so it waits for the starter proof (41) and not for the canary.
 
 | # | Ticket | Blocked by |
 |---|---|---|
@@ -256,13 +260,18 @@ only what an app gets, so a mistake that takes a factory file along is visible t
 `.kit/starter.json` still decides what ships; the repository shows the result.
 
 - **Release.** The owner tags the kit. `pnpm starter:release <tag>` assembles that tag, replaces the whole content of a branch in the starter repository and opens a PR
-  there. The diff is exactly what the apps will get. The owner lands it and puts the same tag on it. There is no token or machine account (R-REPO-01), so
+  there. The diff is exactly what the apps will get. The owner lands it and puts the same tag on it. The kit tag has the form `template-v<x.y.z>` and lies in the
+  history of the kit's `main`. A trial run without a tag and without a PR shows beforehand whether the assembly is right. There is no token or machine account (R-REPO-01), so
   no workflow does this by itself.
-- **Nobody edits it by hand.** In the starter repository `check:kit` does not look at a release there, but assembles the kit tag and wants an equal tree. A repair
+- **It carries all that an update needs**, because an app does not fetch from the kit: under `.kit/` the class of every path with the lists an app may add to, the release notes
+  of all releases with the steps for a changed `db/init`, the adopted extensions and the replaced migrations; and the code of the check and the update.
+- **Nobody edits it by hand.** In the starter repository `check:kit` does not look at a release there, but assembles the kit tag and wants an equal tree. A replaced
+  migration (section 9) passes there too. A repair
   goes into the kit and comes along with the next release.
 - **A new app** starts from the newest tag, with "Use this template" right after a release or by copying the tag.
 - **It is public.** The CI of a private app cannot read another private repository without a token. The kit is public already, so the content is
   no secret; its history is looked through first. The owner changes the setting.
 
-Upkeep: one command and one PR per release. Not chosen: a branch in the kit (the app would still fetch from the repository with the factory in it), and assembling
+Upkeep per release: a tag in the kit, one command, one PR to land and a tag there. If that turns out to be too much, the repository goes and an app assembles from the kit
+again. Not chosen: a branch in the kit (the app would still fetch from the repository with the factory in it), and assembling
 in the app at every update (the design before D46; it works, but nobody sees the result beforehand).

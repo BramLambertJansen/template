@@ -11,7 +11,7 @@ Tickets 33 to 48 come from the review and the council of 22 December 2026 and ar
 work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, as a guideline the app track
 first when both need the owner. App: 41, 42, with 40, 49, 50 and 52 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
 Alongside: 16, 17, 30, 34, 35, 37 and 45; 43 and 48 before stage G. F1 and F3 get their tickets after round 1, because the results
-change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 52 can start now, the rest waits for 40 and 42.
+change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 52 can start now, the rest waits for 40 and 42, and 63 for 41.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
