@@ -501,7 +501,7 @@ of the choice. This decision gives no approval for the protected paths from "Als
   type check only for `app`.
 - **OV-A4 — Retention period of `better_auth."rateLimit"`.** ADR 0020 point 2 says "ouder dan het langste rate-limit-venster, uit `limits.ts`", but that
   window is not in `limits.ts`: Better Auth 1.7.7 uses its default (`rateLimit.window` 10 s,
-  `better-auth/dist/context/create-context.mjs:174`) plus its own rules per path. Moreover, Better Auth 1.7.7 itself purges rows older than
+  `better-auth/dist/context/create-context.mjs:173`) plus its own rules per path. Moreover, Better Auth 1.7.7 itself purges rows older than
   the longest window seen (`better-auth/dist/api/rate-limiter/index.mjs:174`), but only when there is traffic. Options: (a) a constant
   `AUTH_RATE_LIMIT_WINDOW_SECONDS` in `limits.ts`, explicitly as `rateLimit.window` in `src/core/api/auth/options.ts:171`, and `purgeExpired()`
   purges after the longest window that Better Auth uses (test on the configured rules); (b) do not purge `"rateLimit"` (Better Auth
