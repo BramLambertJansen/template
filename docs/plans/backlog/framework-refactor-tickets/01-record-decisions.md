@@ -7,7 +7,7 @@ session reads one file to know what is decided and what comes next.
 
 **Lands:** the main session, after the owner approves the PR (plan-only PR, D2)
 
-**Status:** ready-for-agent
+**Status:** done (#1524)
 
 - [ ] §3 records: P4 dropped; B4 a small spike without the local-Postgres option; D23 in place of P9; the thresholds for
       the developer comparison and the Ponytail pilot; the floor list ahead of P11; D13 and V13 reworded to "one

@@ -7,7 +7,7 @@ circumvention blocks the PR until the owner approves it in the PR.
 
 **Lands:** the owner (agent definition and review checklist)
 
-**Status:** ready-for-agent
+**Status:** done (#1539, #1544)
 
 **Source:** D29
 
