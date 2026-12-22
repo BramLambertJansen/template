@@ -2,7 +2,7 @@
 
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`; updated 19 December (work list in
 `framework-refactor-tickets/`), 21 December (own skills plugin, D31–D41) and 22 December (plan card and clear instruction, D42–D43; review of the whole
-template: §2, proposals P16–P23, tickets 33–45).
+template: §2, proposals P16 and P19–P23, tickets 33–45).
 Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. Frozen records, for evidence only:
 
 - `framework-refactor-review.md`: the 16 December review, owner decisions O1–O25, answers to R1–R25;
@@ -148,8 +148,6 @@ decision it says so. Smaller owner choices are in tickets 35 to 38, 44 and 45.
 | ID | Proposal | Why |
 |---|---|---|
 | P16 | Round 1 keeps the consultant on Opus; the Sonnet trial of D10 moves to round 2 as its only planned change | With every lever and the model changed at once, at two runs per task, nobody can say what helped, so P7 cannot revert what did not |
-| P17 | One token budget for all experiments together (rounds, developer comparison, Ponytail pilot, the spike of ticket 14, evals), with an amount from the owner. The developer comparison starts as a replay of the build step, as in ticket 14 (about 1M to 2M per run), and gets full runs only when that shows a gain | D21 caps only the rounds. The six starting runs cost about 207M raw tokens; six to ten full comparison runs would cost another 270M to 450M |
-| P18 | The sub-targets per task in §5, set after ticket 11 | At today's number of calls 130K context alone gives about 64 % (full) and 67 % (ultra), not 60 % |
 | P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. Only F1 and F2 come before the first real app | Stage F is one long stage today, and the foundation for the first app would wait for the skills plugin |
 | P20 | The canary is always run, not only "if budget is left" (stage E), because the stop rule of §5 needs it; its first run is the starting value for app work; after stage F a second run may not be dearer than that beyond a margin set beforehand | The vision refuses a change that makes app work dearer, and nothing measures app work today |
 | P21 | Changes D31 to D41: in F3 build only what a measured pain asks for (`intake`, `deliver`, `retro`). The three-plugin layout, the compose script, the upstream cron and the other forks wait until two runs show the need or a second repository exists | V6: no growth without a trigger. O24 measured all skill descriptions at 7.8K against 46.1K for MCP tools, so the fixed load argues less for the plugin than for ticket 11 |
@@ -300,7 +298,8 @@ agent (ticket 41). The stop rule of §5 asks for the same canary without that co
 **Developer comparison** (in or right after the first measurement round). Hypothesis, after Anthropic's Applied AI guidance of 22 October
 2026 to fold subagents into one loop with skills (only secondary coverage found, e.g.
 https://i10x.ai/news/anthropic-single-agent-loop-subagents-guidance): on the full route the consultant builds with the
-build skills as cheaply and as well as a separate `developer`. 3 to 5 full tasks, each run twice from the same
+build skills as cheaply and as well as a separate `developer`. First a replay of the build step only; the full runs below
+only when that shows a gain and the owner agrees (22 December 2026, ticket 28). 3 to 5 full tasks, each run twice from the same
 `origin/main` commit: consultant builds, and consultant plus `developer`. Per run: tokens per accepted task, checks green
 first time, `reviewer` findings, correction rounds and the consultant's average context. Decision rule, numbers set by
 the owner before the first run: fold only if tokens drop clearly and the rest does not get worse. Folding is not only
@@ -383,7 +382,7 @@ run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
 every target and one canary (P5) ends green, or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
 
-**130K is not enough by itself** (P18; computed from the starting runs on 22 December 2026). With today's number of calls
+**130K is not enough by itself** (computed from the starting runs on 22 December 2026). With today's number of calls
 and today's subagent use, 60 % needs a lower average context of the consultant:
 
 | Task | Consultant calls (mean) | Subagents (mean) | Average context needed for 60 % |
@@ -541,7 +540,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 | Risk | Mitigation |
 |---|---|
 | A cleanup removes a check that guarded the floor | Stage C before any removal; each removal PR states the floor test list before and after |
-| Measuring never ends, or costs more than it saves | D21: at most two rounds, then the owner decides; floor work is never cut. Comparisons, pilots and evals fall outside that cap: P17 |
+| Measuring never ends, or costs more than it saves | D21: at most two rounds, then the owner decides; floor work is never cut. The developer comparison starts as a cheap replay (ticket 28) |
 | Round 1 cannot tell which lever helped | P16; per lever its own indicator (ticket 28); on lite a difference under about 20 % is noise |
 | A cleanup thins out a security test that is not on the floor list | Ticket 40 before stages F and G |
 | An app gets production data before backup, monitoring and a release route exist | Ticket 44 (P22) |
