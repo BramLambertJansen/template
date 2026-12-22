@@ -98,7 +98,8 @@ export interface App {
 // The raw input is read before the count (no connection held while reading); parsing and validating happen only
 // inside withUser, after the count, so an invalid request counts too (spec rate-limit).
 type RawInput =
-  { readonly kind: 'query'; readonly value: Record<string, string> } | { readonly kind: 'body'; readonly text: string };
+  | { readonly kind: 'query'; readonly value: Record<string, string | undefined> }
+  | { readonly kind: 'body'; readonly text: string };
 
 async function readRawInput(c: Context, method: string): Promise<RawInput> {
   if (method === 'GET' || method === 'DELETE') return { kind: 'query', value: c.req.query() };
