@@ -381,7 +381,7 @@ After stage E:
 | CI runs until green | 3 | ≤ 2 |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
-| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` | ≤ 80K by `/context`, without messages |
+| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` | set after the `/context` dump of the second round (B2, ticket 11) |
 | Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of the task's own starting value (D21): lite 5.0M, full 27.0M, ultra 30.1M |
 | Floor | — | floor test list not shorter; no floor file removed; negative security tests green |
 

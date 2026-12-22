@@ -231,7 +231,6 @@
     "Notification": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs\"", "timeout": 10 }] }]
   },
   "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs\"" },
-  "skillListingBudgetFraction": 0.005,
   "enabledPlugins": {
     "superpowers@synced": false,
     "product-management@synced": false,

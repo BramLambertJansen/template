@@ -220,9 +220,10 @@ which is measured another way.
   ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md)), and with fewer skills the rest
   can show more of their description.
 
-Owner decision, 22 December 2026, second round: that share halved to 0.005, seven tools of `claude-code-remote` denied
-(`docs/ENVIRONMENT.md`), and a target of **at most 80K**, measured with `/context` without messages. The effect of this
-round is not measured yet: that needs a new session.
+Owner decision, 22 December 2026, second round: seven tools of `claude-code-remote` denied (`docs/ENVIRONMENT.md`). The
+skill listing keeps its default share: halving it would save about 5K, but descriptions of our own skills could drop out
+and Claude picks a skill by its description. The effect of this round is not measured yet: that needs a new session. The
+target follows from that measurement, with `/context`, without messages.
 
 ### Baseline task run
 
