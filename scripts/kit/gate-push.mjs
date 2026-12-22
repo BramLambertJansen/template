@@ -43,6 +43,7 @@ const ALLES_RAAKT = [
   /^\.github\/workflows\//,
   /^scripts\/kit\/(gate-fast|gate-push|format-check|basis)\.mjs$/,
   /^scripts\/kit\/gates\.mjs$/,
+  /^scripts\/kit\/push-drift\.mjs$/,
 ];
 
 const LINTBAAR = /\.(ts|tsx|js|mjs|cjs)$/;

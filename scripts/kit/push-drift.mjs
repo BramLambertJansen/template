@@ -2,7 +2,9 @@
 // HTTPS git resolves the pushed ref by name again after the hook, so the push then takes a commit nobody checked.
 // `bewaakPush` compares HEAD and the outgoing refs (the hook's stdin) before the gates and again after them.
 // Known limits: it cannot lock the checkout, so the moment between the second look and git's own push stays open, and it
-// does not see which process moved the branch. The head check of `pnpm pr:merge` (agent-samenvoegen/AC-15) stays.
+// does not see which process moved the branch. A checkout that moved away and back between the two looks is not seen
+// either. Without outgoing refs (git has nothing to push, or a terminal on stdin) only HEAD is guarded. The head check of
+// `pnpm pr:merge` (agent-samenvoegen/AC-15) stays.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 

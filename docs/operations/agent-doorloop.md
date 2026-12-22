@@ -364,6 +364,7 @@ that ADR will not come: the agent works under the owner's account (ADR 0093 poin
 
 `test/hooks/lean-workflow.test.ts` guards the targeted feedback and the blocking on type, lint and test errors,
 and runs the real pre-push config in a temporary repository with green and red gate output.
+The pre-push also refuses a push whose checkout or outgoing ref moved during the gates (#1517, `scripts/kit/push-drift.mjs`).
 The existing tests in `werkstraat.test.ts` and `werkstraat-script.test.ts` were adjusted because developer stop
 now runs targeted checks; the check on the git root from the payload is kept.
 
