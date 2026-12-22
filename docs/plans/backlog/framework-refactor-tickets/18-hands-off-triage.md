@@ -22,13 +22,13 @@ no labels or comments); `diagnosing-bugs` for #1455
 Base `e8077d70`. Ticket 07 has all three starting values in
 [the baseline](../../../operations/token-baseline.md). This covers the children of #1381, the lessons named in
 step 8 and the related cloud reports below. #1381 stays open as the index. The issues remain the work records
-(D37). The briefs below give the acceptance tests for existing issues. No issue status changes here.
+(D37). The briefs below give the acceptance tests for existing issues. The triage itself changes no issue status.
 
 ### Remaining work
 
 | Issue | Smallest change and evidence |
 |---|---|
-| #1104 | [Commit recipe](18-1104-staged-paths.md). A path-specific add leaves previously staged files in the index. |
+| #1104 | [Commit recipe](18-1104-staged-paths.md). PR #1599 covers previously staged files. Verify the merge before closing. |
 | #1118 | [Read recipe and role-gate corpus](18-1118-read-search.md). Literal search terms still trip two independent guards. |
 | #1225 | [Base check](18-1225-base.md). The first successful fetch can leave both local refs behind GitHub. |
 | #1503 | [Branch start recipe](18-1503-switch.md). The combined start command can switch before checking protected paths. |
@@ -39,13 +39,13 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 | #1113 | [Ticket 17](17-issue-leerpunt.md) already owns the missing cloud issue recipe. Prove submission without the MCP issue tool. |
 | #1120 | [Ticket 13](13-terse-verify-log.md) owns the old-head cancellation fixture. Check selection already compares the SHA in `scripts/kit/pr-verify.mjs:32`. |
 
-### Open issues with a fix on main, candidates for closure
+### Closed after triage with evidence on main
 
 | Issue | Evidence |
 |---|---|
 | #1099 | The shipping skill checks protected paths before merging. The recovery script distinguishes identical leftovers from differing files (`test/scripts/bijhalen.test.ts:609`). Editing protected files still needs owner approval. |
 | #1117 | The [CodeQL recipe](../../../operations/recepten.md#failed-codeql-result-main-session-only) reads current-head annotations even when analysis jobs pass. The main session reads them. |
-| #1250 | [Cloud signing](../../../operations/recepten.md) at line 111 separates staging from signing and covers already staged changes. |
+| #1250 | [Cloud signing](../../../operations/recepten.md) separates staging from signing and covers already staged changes. |
 | #1455 | #1550 waits for both invitation filters before opening the menu in `e2e/account-revoke.spec.ts:95` (accounts/AC-15). This addresses a possible rerender between click and selection. The original CI timeout was not reproduced locally. |
 
 ### Already closed
