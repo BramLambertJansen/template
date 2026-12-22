@@ -122,7 +122,8 @@ n/a — no external service.
   - For #1347: `vergelijkingsbasis` from `scripts/kit/basis.mjs`, unchanged, and `vergelijkUitslagen` and
     `vergelijkWoorden` from AC-3. One new helper module, `test/hooks/dropped-rows.ts` (new), holds the comparers and the
     base read. No new gate, no `pnpm` script and no dependency (`typescript` is there).
-- #1347, with every row in full as a JSON string, so that it can be copied into the list. `<hint>` is `one line per
+- #1347, with every row in full as a JSON string, so that it can be copied into the list. Only the message shows the
+  full row: the comparison key keeps the row index, because two rows can hold the same command. `<hint>` is `one line per
   dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)`:
   - AC-14 and AC-16: `<corpus>: <row>: <dropped> dropped, <approved> approved: <hint>`
   - AC-1 and AC-2: `<group>: <row> | <wrapper> | <role>: <old> -> <new>: <hint>`. AC-2 has the first word in the place of
@@ -309,8 +310,8 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
   Test: `test/hooks/dropped-rows.test.ts` (new) and `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-14** — No row vanishes from a corpus, neither whole nor by another context.
   - Two rows are the same when their text and every other field are equal, whatever the key order, without the fields that
-    do not shape the ctx: `bron`, `regel`, `naam`, `reden`, `rol`, `rollen`, `uitkomst`, `na`, `tmp`, `achteraf`,
-    `alsVeranderd` and `netwerkvormen`. A field that is added later counts by itself.
+    do not shape the ctx: `bron`, `regel`, `naam`, `reden`, `rol`, `rollen`, `uitkomst`, `na`, `tmp`, `achteraf`
+    and `alsVeranderd`. A field that is added later counts by itself.
   - `vanishedRows(base, now, approvals)` counts per corpus how often each row occurs less than on the base, adds that up
     per text, and gives `{ corpus, row, dropped, approved }` where `dropped` is more than the new approvals for that corpus
     and text. On the real repo the four corpora give no finding.
@@ -430,7 +431,8 @@ What AC-13 to AC-17 do not see; the review of the diff and the landing by the ow
 - In `test/starter/guard.test.ts`: an assertion outside a list, the role or environment a list runs with, a move between
   two lists with the same name, a loop that no longer runs its list, and a weaker verdict (no old against new).
 - A PR that renames a corpus file or `test/starter/guard.test.ts` and its path in the comparison: the base has no such
-  file, so nothing is compared. That PR changes a floor file, so the owner lands it.
+  file, so nothing is compared. That PR changes the differential test, a floor file, so
+  the owner lands it.
 - Who lands: `test/**` is an owner path. Until 1 January 2027 the temporary exception (`TIJDELIJK_TOT` in
   `scripts/kit/pr-merge.mjs`) lifts that. The other corpora, `test/starter/guard.test.ts` and the differential test
   are floor files, which it never lifts. So until then an agent could land only a drop from
