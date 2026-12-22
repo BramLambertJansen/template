@@ -131,6 +131,7 @@ the kit's security tests are kit-owned. For the app's own tests there is only th
 - touches a kit-owned path, a merged file or `.kit/`;
 - deletes or renames a test;
 - removes a row from the app part of the security lists, or adds or changes one in an exception list (section 4);
+- touches `roles.ts` or the app part of the permissions: an own role can get a kit permission there, and its role decides on MFA;
 - touches `docs/app-skills/` or `CLAUDE.app.md`. Until F3 has its linter, nothing else checks that an extension only adds or narrows.
 
 The owner lands those.
@@ -160,10 +161,12 @@ an old updater does not stay in the way. Order:
 5. Make the lockfile, route tree and schema again; run the checks.
 6. Prepare the PR text: release notes between the tags, versions that were chosen, and what the kit changed in seed files. Two changes
    do not take effect by landing alone, so the text gives the owner the exact steps:
-   - **Ruleset changed:** `node scripts/github-ruleset.mjs <owner>/<repo>`. A removed or renamed check leaves the live ruleset before
-     landing, otherwise the PR can never be landed; a new check is added after it.
+   - **Ruleset changed:** a removed or renamed check leaves the live ruleset before landing, otherwise the PR can never be landed; a new
+     check is added after it. `scripts/github-ruleset.mjs` now applies the whole file at once, so it gets a form for each of the two moments (59).
    - **`db/init` changed:** what to run on each existing database before the deploy. CI builds a new database and stays green without it. A
      release without those steps is refused.
+
+The first five rows are about kit files.
 
 | In the kit | In the app | Result |
 |---|---|---|
@@ -172,6 +175,7 @@ an old updater does not stay in the way. Order:
 | changed or deleted | edited | **block** (D27); `--take-kit <path>`, owner only, takes the kit version and files a lesson |
 | deleted | unchanged | deleted |
 | renamed | unchanged | deleted and added |
+| seed file changed, deleted or renamed | any | stays; the PR text names it |
 | new file, kit or seed | path is free | added |
 | new file, kit or seed | path already used by the app | **block**; the app renames its file |
 | migration changed, deleted or renamed | any | **block**, except a replacement that the release lists (section 9) |
@@ -195,6 +199,8 @@ has the adopted hash is removed, in a commit of its own. A changed extension sta
 - **Repair by the kit.** A released migration stays in every later tag, so a new one behind it does not help an app where it fails. The
   kit then replaces it, in a release that lists the old and new path and hash. An app without the old one takes
   the replacement; an app that has it keeps the old one. `check:kit` accepts either, but only for a listed pair.
+  Both routes must end in the same schema, if needed through a later migration that brings the old one in line; the kit proves that by building both. This is an exception
+  to R-DB-07 (never change a committed migration), so that rule changes with it, on the owner's approval (58).
 - Kit migrations touch only kit objects and never break seed code that uses them, such as the files feature. A fix in that code
   reaches an app through the PR text. They sit in the same directory as those of the app, because dbmate reads one.
 - **Without docker** an app cannot make its schema again: the starter leaves out the route that takes it from the CI log. That route
@@ -229,7 +235,7 @@ and that waits for the starter proof (41). Ticket 40 comes before every ticket f
 | 50 | Workflow versions from the template (#1609) | none |
 | 51 | Kit part and app part in shared files | 40, 42, 49, 52 |
 | 52 | Account module in core: decision and spec | none |
-| 53 | Account list to core | 40, 42, 52 |
+| 53 | Account list to core | 51, 52 |
 | 54 | The other account flows to core | 49, 53 |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51 |
 | 56 | Landing floor of an app | 40, 55 |

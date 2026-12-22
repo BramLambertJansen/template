@@ -20,6 +20,7 @@
       zero changed app files
 - [ ] The update code comes from the new tag; the app holds only the small starter script
 - [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
-- [ ] When the ruleset changed, the PR text gives the exact step and its moment; a test for an added and for a removed check. When `db/init` changed, it gives the
+- [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
+      landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
       steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this; it does not today
 - [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps
