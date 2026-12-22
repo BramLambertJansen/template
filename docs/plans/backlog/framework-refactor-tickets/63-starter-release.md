@@ -23,3 +23,5 @@
 - [ ] Renovate is off in the starter repository; versions come from the kit
 - [ ] Rules that bind the agent to one repository (role gate, `pr:create`, `pr:merge`) get this route by name and nothing wider
 - [ ] `docs/how-it-works.md`, `docs/nieuwe-app.md` and the release procedure name this route
+- [ ] An app made with `pnpm app:init` keeps the starter tests, which turn red on its first own e2e or API test (no class, ticket 49). Replace that
+      route, or run those tests only in the template; no catch-all class
