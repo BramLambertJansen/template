@@ -7,7 +7,7 @@ re-reads less.
 
 **Lands:** the owner (settings, token baseline)
 
-**Status:** ready-for-human (the owner runs `/context` in a cloud session and hands over the output); first on the frontier
+**Status:** ready-for-human (the owner runs `/context` in a cloud session and hands over the output); first towards round 1
 
 **Source:** B2, §5, lesson #1182; O24 (`../framework-refactor-review.md`): one session on 16 December showed about 90K
 fixed load, of which 46.1K MCP tools, 5.4K MCP instructions and 7.8K skill descriptions. The same mix in a measurement

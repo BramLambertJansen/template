@@ -151,7 +151,7 @@ decision it says so. Smaller owner choices are in tickets 35 to 38, 44 and 45.
 | P17 | One token budget for all experiments together (rounds, developer comparison, Ponytail pilot, the spike of ticket 14, evals), with an amount from the owner. The developer comparison starts as a replay of the build step, as in ticket 14 (about 1M to 2M per run), and gets full runs only when that shows a gain | D21 caps only the rounds. The six starting runs cost about 207M raw tokens; six to ten full comparison runs would cost another 270M to 450M |
 | P18 | The sub-targets per task in §5, set after ticket 11 | At today's number of calls 130K context alone gives about 64 % (full) and 67 % (ultra), not 60 % |
 | P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. Only F1 and F2 come before the first real app | Stage F is one long stage today, and the foundation for the first app would wait for the skills plugin |
-| P20 | The canary is required, as §5 already says, and its first run is the starting value for app work; after stage F a second run may not be dearer than that beyond a margin set beforehand | The vision refuses a change that makes app work dearer, and nothing measures app work today |
+| P20 | The canary is always run, not only "if budget is left" (stage E), because the stop rule of §5 needs it; its first run is the starting value for app work; after stage F a second run may not be dearer than that beyond a margin set beforehand | The vision refuses a change that makes app work dearer, and nothing measures app work today |
 | P21 | Changes D31 to D41: in F3 build only what a measured pain asks for (`intake`, `deliver`, `retro`). The three-plugin layout, the compose script, the upstream cron and the other forks wait until two runs show the need or a second repository exists | V6: no growth without a trigger. O24 measured all skill descriptions at 7.8K against 46.1K for MCP tools, so the fixed load argues less for the plugin than for ticket 11 |
 | P22 | A gate "before the first production data" (ticket 44), separate from "before the first real app" | Backup, monitoring, release and incidents each have a roadmap item, but nothing in the order joins them |
 | P23 | Until stage F designs it, the owner also lands non-floor skills and agents, against D34 | The landing script refuses every change under `.claude/`, and that refusal is part of the floor work. Loosening it for D34 needs its own design and test |
@@ -293,9 +293,9 @@ tooling it describes.
 
 **E. Proof:** the measurement set (D21) after B–D, at most two rounds. Compare each task with its own starting
 measurement against §5. After round two the owner decides: adjust, continue or finish. D10 (model of the consultant) is
-tried in these rounds. The first measurement round's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. The
-canary (P5, ticket 42) is the first measurement for apps; the stop rule of §5 needs it, after the starter has proven itself
-without an agent (ticket 41).
+tried in these rounds. The first measurement round's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. If
+budget is left, run the canary (P5, ticket 42) as the first measurement for apps, after the starter has proven itself without an
+agent (ticket 41). The stop rule of §5 asks for the same canary without that condition; P20 settles the difference.
 
 **Developer comparison** (in or right after the first measurement round). Hypothesis, after Anthropic's Applied AI guidance of 22 October
 2026 to fold subagents into one loop with skills (only secondary coverage found, e.g.
@@ -336,8 +336,8 @@ After stage E:
   external-source rule of §10 here, and build the own skills plugin in the order of `skills-plugin.md` §8 (D31–D43),
   starting with the eval harness.
 
-  Proposed split (P19). F1: routes, intake, plan card, retro. F2: everything the first real app needs. F3: skills.
-  To settle in the design of F2 (review of 22 December 2026):
+  Proposed split (P19, not decided). F1: routes, intake, plan card, retro. F2: everything the first real app needs. F3: skills.
+  To settle in the design of the starter part (review of 22 December 2026):
   - **Kit migrations.** `check:migrations` refuses a kit migration older than the newest one of the app, so an app could not
     take a security fix. `kit:update` needs a rule for this, `check:snapshot` follows it, and the pgTAP catalogues split into
     a kit part and an app part. Proof: a kit migration older than an app migration, with a new core function.
@@ -356,7 +356,7 @@ After stage E:
   line for the reviewer; #1210, #1570 and #1128 close as not planned.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces. Two acceptance criteria for the app profile: landing a PR gives no prompt, and only after the landing floor of an
-  app exists (F2). Tickets 40 and 43 come first.
+  app exists (stage F). Tickets 40 and 43 come first.
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
   skills and agents; the update channel `docs/template-changelog.md` is replaced here, not in G), English for what
   remains (with ticket 25: reuse or remove the conversion tooling, see stage D), open items to issues (D12), with a
@@ -392,11 +392,11 @@ and today's subagent use, 60 % needs a lower average context of the consultant:
 | full | 136 | 11.1M | about 118K |
 | ultra | 140 | 15.4M | about 105K |
 
-So lite cannot pass without a much smaller fixed load, and the number of consultant calls is a lever of its own.
+So at today's number of calls lite cannot pass without a much smaller fixed load. The number of calls is a lever of its own.
 
 The targets cover the work up to a green draft PR. Landing, the retro and lessons are outside every brief, while stage F
-changes exactly those steps: record their tokens and prompts for two or three real PRs before and after F1, without a pass
-rule.
+changes exactly those steps: record their tokens and prompts for two or three real PRs before and after that part of stage F,
+without a pass rule.
 
 ## 6. Token levers, ranked by measured share
 
@@ -546,7 +546,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 | A cleanup thins out a security test that is not on the floor list | Ticket 40 before stages F and G |
 | An app gets production data before backup, monitoring and a release route exist | Ticket 44 (P22) |
 | The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part; plan-only PRs still land by the agent |
-| The starter is used before stage F closes its floor gap | No real app before stage F2; until then the starter gets repairs only (ticket 41) |
+| The starter is used before stage F closes its floor gap | No real app before stage F (F2, if P19 is accepted); until then the starter gets repairs only (ticket 41) |
 | The measurement set is used before the cleanup and nothing is left to compare | The measurement set only after B–D (stage E) |
 | Merging the two guards loses a refusal, or the app gets the kit's room | P9: each profile runs every test of the guard it replaces before old code goes; the app profile is tested to refuse what the kit profile allows; the owner lands it |
 | Settings changes break the pinned fixtures | B1 updates `test/rails/claude-sandbox-werkstraat.test.ts` in the same owner PR |

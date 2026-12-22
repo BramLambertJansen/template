@@ -1,7 +1,7 @@
 # 44: Gate before the first production data
 
 **What to build:** one list that must be done before an app holds real personal data. "Before the first real app" (stage
-F2) is an earlier and separate gate. Most rows already have a roadmap item; the gate that joins them was missing.
+F) is an earlier and separate gate. Most rows already have a roadmap item; the gate that joins them was missing.
 
 **Blocked by:** stage E for the build; the owner decisions can be taken now
 

@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 45 come from the review of 22 December 2026 and are files here at the owner's request; other new work is
 filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C) towards round 1; 34, 35, 37, 39, 41 and
-45 alongside. Stage F gets its tickets after round 1, because the results change them.
+45 alongside; 40 before stage F, 43 before stage G. Stage F gets its tickets after round 1, because the results change them.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C)
 | 08 | Floor list | none | 4 (pulled forward) | done |
 | 09 | Merge without a prompt | 07, 08; `ask` rule also 37 | 4 | part done, `ask` rule open |
 | 10 | Kit scripts from a worktree | 07 | 4 | done |
-| 11 | Fixed load | 07 | 4 | **open, first** |
+| 11 | Fixed load | 07 | 4 | **open, first for round 1** |
 | 12 | `pr:preflight` | 07 | 4 | done |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07 | 4 | A done, B nearly, C open |
@@ -44,7 +44,7 @@ filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C)
 | 29 | Live lessons outside the plan | 28 | after 7 | waits |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside) | open |
 | 31 | External sweep after measurement round 1 | 28 | after 7 | waits |
-| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1623); a temporary exception left |
+| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | open |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | open |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | open |

@@ -3,7 +3,7 @@
 **What to build:** a freshly assembled starter runs in a repository of its own, with its own CI, database tests, e2e and
 security suite green. No agent run is needed, so it can go alongside 28.
 
-**Blocked by:** None. **Blocks 42.** The freeze of D15 ended when D1 landed; this ticket only repairs, stage F2 builds
+**Blocked by:** None. **Blocks 42.** The freeze of D15 ended when D1 landed; this ticket only repairs, stage F builds
 
 **Lands:** the owner (`.kit/**`, `starter/**`); the owner creates the empty private repository
 
@@ -12,11 +12,12 @@ security suite green. No agent run is needed, so it can go alongside 28.
 **Source:** P5, `../split-inventory.md` §6; review of 22 December 2026 (code reading, no starter was assembled)
 
 - [ ] `pnpm dev` works: `scripts/dev.mjs` calls `scripts/db-migrate.sh`, which does not ship; it joins the manifest
-      together with `scripts/db/migrate.mjs` and its test (spec `production-database-guard`). A test covers every script path that a shipped script or `starter/package.json` starts
+      together with `scripts/db/migrate.mjs` and its test (spec `production-database-guard`). A test covers every
+      script path that a shipped script or `starter/package.json` starts
 - [ ] CI installs bubblewrap as the template does; without it `test:unit` probably fails
 - [ ] CI builds the production bundle and checks the image; `osv-scanner` is a required check; a test compares the ruleset
       with all starter workflows. What stays out on purpose is in `../split-inventory.md` with its reason
 - [ ] A setup step installs the git hooks, and `docs/app.md` exists as an outline
 - [ ] Red parts of the first CI run fixed; the result and the date recorded in `../split-inventory.md` §6
 
-Not here: the workflow versions at assembly (#1609), the landing floor of an app and `kit:update` (stage F2).
+Not here: the workflow versions at assembly (#1609), the landing floor of an app and `kit:update` (stage F).

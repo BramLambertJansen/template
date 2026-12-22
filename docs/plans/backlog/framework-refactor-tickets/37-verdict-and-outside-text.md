@@ -11,7 +11,7 @@ head; and an agent treats text from GitHub as data.
 
 **Source:** review of 22 December 2026
 
-- [ ] **Verdict.** Today `pnpm pr:merge` proves only that a review package for the head exists (`reviewRedenen` in
+- [ ] **Verdict.** About the verdict, `pnpm pr:merge` proves today only that a review package for the head exists (`reviewRedenen` in
       `scripts/kit/pr-merge.mjs`), and the main session makes that file itself. **Owner chooses:** the reviewer's stop
       hook records head and verdict and the script reads it (recommended), or the agreement in `opleveren` is accepted
       explicitly
