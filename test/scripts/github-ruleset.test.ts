@@ -17,7 +17,15 @@ const WORKFLOWS = path.join(ROOT, '.github/workflows');
 // leerpunt-check (leerpunt.yml, ADR 0078 point 3) runs on issues, not on a PR: never a mandatory check.
 // CHANGED (spec dependency-achterstand): dependency-achterstand runs weekly on main, not on a PR: never mandatory.
 // CHANGED (spec toolchain-bewaking): toolchain runs weekly on main, not on a PR: never mandatory.
-const NIET_VERPLICHT = ['diff-guard', 'agent-merge', 'leerpunt-check', 'dependency-achterstand', 'toolchain'];
+// CHANGED (early-tests/AC-9): the early job runs next to the required checks and is deliberately not one.
+const NIET_VERPLICHT = [
+  'diff-guard',
+  'agent-merge',
+  'leerpunt-check',
+  'dependency-achterstand',
+  'toolchain',
+  'early-tests (${{ matrix.part }})',
+];
 // The matrix shards of a mandatory check with a summarising job are deliberately not a mandatory check; the summarising
 // job is. CHANGED (ADR 0076, ci-in-delen/AC-8): no longer only gate:slow, also gate:fast and check:new-resource
 // (AC text holds).
