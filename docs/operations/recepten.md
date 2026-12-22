@@ -15,6 +15,8 @@ applies to agent commands or skills.
 |---|---|---|
 | Facts about the repo | `node scripts/kit/feiten.mjs <sectie>` | same |
 | New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same, but only with the owner's consent: by default a cloud session works on the branch the platform gave (see agent-doorloop, "Starting new work") |
+| Before staging | `git diff --cached --name-status` shows what is already staged. Stop on unrelated changes and leave them intact. | same |
+| Immediately before committing | `git diff --cached` shows the entire proposed commit, including earlier staging. Stop if any change falls outside the task. | same |
 | Commit | `git commit -F <bestand>` | same |
 | Push | `git push origin HEAD` | same |
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
@@ -86,6 +88,9 @@ gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq 
 
 ## Why these forms
 
+- Adding one path leaves other staged changes in the index (#1104). After a handover or failed check, inspect
+  the index again. For a partially staged file, `git diff` shows the edits that will stay out of the commit.
+  If ownership is unclear, coordinate with the contributor before changing the index.
 - Quote endpoints with `{owner}` and `{repo}` (inferred from the remote) to avoid cloud `HTTP 401`. Paginate beyond 30 results.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
