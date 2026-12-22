@@ -569,6 +569,10 @@ on a throwaway runner. No `--sta-wijzigingen-toe`, local `CI=true`, Docker call 
 `gate:slow` runs database, UI and snapshot checks on every PR. Report infrastructure failures with output; do not
 by default ask the owner to run safely executable tests themselves after all.
 
+After pushing a commit with new or changed tests, read the last block of the jobs `early-tests (unit)` and
+`early-tests (db)` first and fix every real failure in the tests before the build starts
+(`docs/operations/testuitvoering.md`, "In CI: the new and changed tests first").
+
 ### E2E in the cloud
 
 Without docker a cloud session cannot start the `ui-runner` image (`compose.yaml`, the Playwright version of

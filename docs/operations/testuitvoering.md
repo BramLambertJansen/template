@@ -18,6 +18,22 @@ the same in its own copy. `UI_DEEL=1/2` or `2/2` gives `ui:check` half of the e2
 `shard`). Without a shard choice everything runs, as locally with `pnpm gate:fast`; the pre-push hook runs `pnpm gate:push`, scoped to the branch's changes (ADR 0118). `test/rails/ci-in-delen.test.ts` proves that the
 shards together cover exactly the whole, without overlap. You replay a red shard locally with the same `--deel` or `UI_DEEL`.
 
+## In CI: the new and changed tests first
+
+On a PR the job `early-tests` runs only the tests the PR adds or changes, in the parts `unit` and `db` (spec `early-tests`,
+`scripts/kit/early-tests.mjs`). A changed helper selects every test that imports it; a file that no test imports, such as a
+fixture, selects the whole suite; a missing comparison base is red. `db` runs through `scripts/runner.sh early`: all of
+pgTAP, then the selected integration files against the real stack. e2e stays with `ui:check`.
+
+The last block of the log sorts the failures, so read that first after the tests commit:
+
+- `real failures`: the test itself is wrong, or the code is. Fix these before the build.
+- `expected a refusal and got 501`: a guard may have let the request through. It can also be a refusal that the handler
+  still has to give, such as a bad cursor; then it goes away with the build.
+- `wait for the implementation (501 NOT_IMPLEMENTED)`: expected before the build; with only these the job is green.
+
+The job is not a required check and replaces nothing: `gate:fast` and `gate:slow` still run every test.
+
 ## test:db: all red services in one round
 
 `pnpm test:db` runs in the runner first pgTAP (`test-pgtap`) and then the integration tests (`runner`). If a service is red,
