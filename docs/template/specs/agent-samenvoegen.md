@@ -203,9 +203,9 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `lands: the main session (<n> changed files, none for the owner)`, with no further line;
   `lands: the owner (<m> of <n> changed files)`.
   After the last one follow, each on its own line and in this order: `owner path: <pad>` per path of (a);
-  `spec status line: <pad>` per file of (b), with `<pad>` its `filename` (the new path of a rename); the reasons of
-  `hardeRedenen` over all items as they are; and, when `<m>` is less than `<n>`, `without the owner: <paden>` with the
-  `filename` of every other item, at most five as in AC-3: what could land in a PR of its own.
+  `spec status line: <pad>` per file of (b), with `<pad>` its `filename` (the new path of a rename); and the reasons
+  of `hardeRedenen` over all items as they are. It does not name the other files: one change is one PR, and splitting it
+  could land half of a change that the owner then refuses (owner, 2026-12-22).
   It exits 0 with every conclusion: it informs and never blocks, and no hook or CI job runs it. It does not apply the
   temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge
   base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
