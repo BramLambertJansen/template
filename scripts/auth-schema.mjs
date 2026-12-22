@@ -19,7 +19,7 @@ const options = createAuthOptions(
 const { compileMigrations, toBeCreated, toBeAdded } = await getMigrations(options);
 if (toBeAdded.length > 0) throw new Error('unexpected: adding columns to an empty schema');
 console.info(`-- migrate:up
--- Tables of Better Auth ${'1.7.27'} (ADR 0041, 0043), generated with scripts/auth-schema.mjs. Runs as app_migrator.
+-- Tables of Better Auth ${'1.7.30'} (ADR 0041, 0043), generated with scripts/auth-schema.mjs. Runs as app_migrator.
 -- Grants: default privileges from the baseline give auth_service DML on schema better_auth.
 set local search_path = better_auth;
 
