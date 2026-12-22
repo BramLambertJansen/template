@@ -30,7 +30,7 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C open |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
-| 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | open |
+| 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | built, the owner lands it |
 | 17 | `issue:leerpunt` | 15 | 4, before the lesson route of F2 | open |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
