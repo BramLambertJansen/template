@@ -64,6 +64,14 @@ const TEKST_METHODE = '/^(match|search)$/';
 // expect(…) followed by a comparison with a fixed value; assert(…) or assert.ok(…) with a negation.
 const VERGELIJK =
   "CallExpression[callee.property.name=/^(toBe|toEqual|toStrictEqual|toBeNull|toBeFalsy|toBeTruthy|toBeUndefined)$/] > MemberExpression.callee > CallExpression.object[callee.name='expect']";
+// The same comparison with an outcome that means "not found": false, null, undefined or -1, or not true.
+const NIET_WAAR =
+  "CallExpression:matches([callee.property.name='toBeTruthy'], [callee.property.name=/^(toBe|toEqual|toStrictEqual)$/][arguments.0.value=true]) > MemberExpression.callee > MemberExpression.object[property.name='not'] > CallExpression.object[callee.name='expect']";
+const NIET_GEVONDEN = `:matches(${NIET_WAAR}, CallExpression:matches([callee.property.name=/^(toBeNull|toBeUndefined|toBeFalsy)$/], [callee.property.name=/^(toBe|toEqual|toStrictEqual)$/]:matches([arguments.0.value=false], [arguments.0.raw='null'], [arguments.0.type='Identifier'][arguments.0.name='undefined'], [arguments.0.operator='-'])) > MemberExpression.callee > CallExpression.object[callee.name='expect'])`;
+// A search with a pattern: the literal itself, or a name (`pattern.exec(text)`, `text.match(pattern)`). A named pattern
+// on a literal or template text is a test of the pattern, so that form may.
+const ZOEKT_LITERAL = `:matches([callee.property.name=${REGEX_METHODE}][callee.object.regex], [callee.property.name=${TEKST_METHODE}][arguments.0.regex])`;
+const ZOEKT_NAAM = `:matches([callee.property.name=${REGEX_METHODE}][callee.object.type='Identifier'][arguments.0.type!=/^(Literal|TemplateLiteral)$/], [callee.property.name=${TEKST_METHODE}][callee.object.type!=/^(Literal|TemplateLiteral)$/][arguments.0.type='Identifier'])`;
 const ASSERT = "CallExpression:matches([callee.name='assert'], [callee.property.name='ok'], [callee.name='expect'])";
 // An assertion that the outcome is false: toBe/toEqual/toStrictEqual(false), toBeFalsy(), not.toBe(true), not.toBeTruthy().
 const ONWAAR = [
@@ -474,6 +482,17 @@ const railConfigs = [
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${TEKST_METHODE}][arguments.0.regex]`,
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
+      `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression.argument${ZOEKT_NAAM}`,
+      // The same with a named pattern or an optional chain (lesson #1237): expect(pattern.exec(x)?.[0]).toBeUndefined().
+      // Not covered: `new RegExp(…)`, a call or a property (`PATTERNS.a`) as the pattern, `?? null` around the search, a
+      // method call after it (`?.[0]?.trim()`) and assert.equal. The rule sees no types: a `match(name)` or `exec(name)` of something else (a router, a database) is
+      // refused too; put its result in a variable first.
+      `${NIET_GEVONDEN} > CallExpression.arguments${ZOEKT_NAAM}`,
+      `${NIET_WAAR} > CallExpression.arguments${ZOEKT_LITERAL}`,
+      ...['', '> MemberExpression.expression', '> MemberExpression.expression > MemberExpression.object'].map(
+        (path) =>
+          `${NIET_GEVONDEN} > ChainExpression.arguments ${path} > CallExpression:matches(${ZOEKT_LITERAL}, ${ZOEKT_NAAM})`,
+      ),
     ],
   ),
   // Negative table (lesson #401): all rows gave `false`, but the shared base was already false itself, so that

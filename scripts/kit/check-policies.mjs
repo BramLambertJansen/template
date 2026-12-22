@@ -246,38 +246,123 @@ export function pgTapVormViolations(root) {
   });
 }
 
-// Plan count (lesson #1100): `select plan(n);` against the pgTAP assertions that start a statement. Notice only: it never
-// fails the ratchet until the count is proven free of false alarms. Only statements that start with a known pgTAP
-// function count, so setup calls such as `select pg_temp.maak_t(...)` or `select count(*)` do not. Known limit: an assertion
-// that produces several rows (`select ok(...) from generate_series(...)`) counts once, so such a file can give a false
-// notice; this is why the check stays a notice.
+// Plan count (lesson #1100): `select plan(n);` against the pgTAP assertions, counted per `select` of a statement (so both
+// halves of a `union all`). A difference fails the ratchet only when the check can read every statement. It is a notice
+// when the number of results is uncertain: an assertion that selects from rows (`select ok(...) from ...`), or a statement
+// with output that this list does not know, such as `select pg_temp.maak_t(...)`, `select skip(...)` or `with … select …`.
 const PLAN_N = /^select\s+plan\s*\(\s*(\d+)\s*\)/i;
-const ASSERTIE =
-  /^select\s+(?:ok|is|isnt|matches|imatches|doesnt_match|alike|ialike|unalike|cmp_ok|isa_ok|pass|fail|throws_ok|throws_like|throws_matching|lives_ok|performs_ok|results_eq|results_ne|set_eq|set_ne|bag_eq|bag_ne|is_empty|isnt_empty|row_eq|can|cannot|(?:has|hasnt)_[a-z_]+|[a-z_]+_(?:are|ok)|(?:col|fk|index|function|table|schema|sequence|trigger|policy)_[a-z_]+)\s*\(/i;
+// Closed names where a prefix is not pgTAP's alone: Postgres itself has set_config(), col_description() and has_table_privilege(), which are no
+// assertions. A pgTAP function that is missing here only makes the file uncertain.
+const ASSERTIE_NAAM = `(?:tap\\s*\\.\\s*)?(?:${[
+  'ok|is|isnt|matches|imatches|doesnt_match|doesnt_imatch|alike|ialike|unalike|unialike|pass|fail|can|cannot|row_eq',
+  'throws_(?:like|ilike|matching|imatching)|performs_within|results_(?:eq|ne)|(?:set|bag)_(?:eq|ne|has|hasnt)',
+  'is(?:nt)?_(?:empty|superuser|member_of|definer|strict|aggregate|window|normal_function|procedure|partitioned|partition_of|clustered)',
+  'has(?:nt)?_(?![a-z_]*privilege)[a-z_]+|[a-z_]+_(?:are|ok|owner_is)',
+  'col_(?:not_null|is_null|has_default|hasnt_default|type_is|default_is|is_pk|isnt_pk|is_fk|isnt_fk|is_unique|has_check)',
+  'index_is_(?:unique|primary|partial|type)|function_(?:returns|lang_is)|trigger_is|policy_cmd_is',
+].join('|')})\\s*\\(`;
+const ASSERTIE = new RegExp(String.raw`^select\s+${ASSERTIE_NAAM}`, 'i');
+const ASSERTIE_OVERAL = new RegExp(String.raw`\bselect\s+${ASSERTIE_NAAM}`, 'gi');
+/** A clause outside parentheses that changes how many rows, and so how many results, an assertion gives. */
+const RIJ_CLAUSULE = /\s(?:from|where|limit|offset|except|intersect|union(?!\s+all\b))\s/i;
+const GEEFT_UITVOER = /^(?:select|with|values|table|execute|call|\()/i;
+const PLAN_OF_FINISH = /^select\s+(?:plan\s*\(|\*\s+from\s+(?:tap\s*\.\s*)?finish\s*\()/i;
 
 /**
- * The notice for a pgTAP file whose plan differs from its assertion count, or null.
+ * The statements of a pgTAP file without text, names, dollar quotes, comments and everything between parentheses.
  * @param {string} tekst
- * @returns {string | null}
+ * @returns {string[]}
  */
-function pgTapPlanMelding(tekst) {
-  const regels = pgTapStatements(tekst);
-  const plan = regels.map((regel) => PLAN_N.exec(regel)).find((m) => m !== null);
-  if (plan === undefined || plan === null) return null;
-  const gepland = Number(plan[1]);
-  const geteld = regels.filter((regel) => ASSERTIE.test(regel)).length;
-  return gepland === geteld ? null : `plan(${gepland}) but ${geteld} assertions counted`;
+function kaleStatements(tekst) {
+  /** @type {ScanStatus} */
+  const status = { modus: 'code', tag: '', diepte: 0 };
+  let kaal = '';
+  let haakjes = 0;
+  for (const regel of tekst.split('\n')) {
+    if (status.modus === 'code' && regel.trim().startsWith('\\')) continue;
+    let i = 0;
+    while (i < regel.length) {
+      const teken = regel.charAt(i);
+      const inCode = status.modus === 'code';
+      const volgende = STAPPEN[status.modus](regel, i, status);
+      // A step of one character that starts and ends in code is code; an opening quote or a `--` comment is not.
+      const isCode = inCode && status.modus === 'code' && volgende === i + 1;
+      if (isCode && teken === ')') haakjes -= 1;
+      if (isCode && haakjes === 0) kaal += teken;
+      if (isCode && teken === '(') haakjes += 1;
+      i = volgende;
+    }
+    kaal += '\n';
+  }
+  return kaal.split(';').map((statement) => statement.trim());
+}
+
+/** psql lines that load or skip statements, so that the text does not show which assertions run. */
+const PSQL_STUURT = /^\s*\\(?:i|ir|include|include_relative|if)\b/m;
+
+/** Whether the number of results of a statement cannot be read from its text. @param {string} statement */
+function isOnzeker(statement) {
+  if (!GEEFT_UITVOER.test(statement) || PLAN_OF_FINISH.test(statement)) return false;
+  return !ASSERTIE.test(statement) || RIJ_CLAUSULE.test(statement);
 }
 
 /**
- * Notices for `<root>/db/tests/*.sql` files whose `plan(n)` differs from the counted assertions; none without that directory.
+ * The difference between the plan and the assertion count of a pgTAP file, or null.
+ * @param {string} tekst
+ * @returns {{ verschil: string, onzeker: boolean } | null}
+ */
+function pgTapPlanVerschil(tekst) {
+  const plan = pgTapStatements(tekst)
+    .map((regel) => PLAN_N.exec(regel))
+    .find((m) => m !== null);
+  if (plan === undefined || plan === null) return null;
+  const statements = kaleStatements(tekst);
+  const gepland = Number(plan[1]);
+  const geteld = statements.reduce((som, statement) => som + (statement.match(ASSERTIE_OVERAL) ?? []).length, 0);
+  if (gepland === geteld) return null;
+  return {
+    verschil: `plan(${gepland}) but ${geteld} assertions counted`,
+    onzeker: PSQL_STUURT.test(tekst) || statements.some(isOnzeker),
+  };
+}
+
+/**
+ * The `<root>/db/tests/*.sql` files whose `plan(n)` differs from the counted assertions; none without that directory.
+ * @param {string} root
+ * @returns {{ naam: string, verschil: string, onzeker: boolean }[]}
+ */
+function pgTapPlanVerschillen(root) {
+  if (!existsSync(path.join(root, 'db/tests'))) return [];
+  return pgTapBestanden(root).flatMap(({ naam, tekst }) => {
+    const verschil = pgTapPlanVerschil(tekst);
+    return verschil === null ? [] : [{ naam, ...verschil }];
+  });
+}
+
+/**
+ * Violations: a plan that differs in a file where the check can read every statement.
+ * @param {string} root
+ * @returns {{ key: string, message: string }[]}
+ */
+export function pgTapPlanViolations(root) {
+  return pgTapPlanVerschillen(root)
+    .filter(({ onzeker }) => !onzeker)
+    .map(({ naam, verschil }) => ({
+      key: `db/tests/${naam}: ${verschil}`,
+      message: 'set the number in `select plan(n);` to the number of assertions (lesson #1100)',
+    }));
+}
+
+/**
+ * Notices: a plan that differs in a file where the number of results is uncertain.
  * @param {string} root
  * @returns {string[]}
  */
 export function pgTapPlanMeldingen(root) {
-  if (!existsSync(path.join(root, 'db/tests'))) return [];
-  return pgTapBestanden(root).flatMap(({ naam, tekst }) => {
-    const melding = pgTapPlanMelding(tekst);
-    return melding === null ? [] : [`db/tests/${naam}: ${melding}`];
-  });
+  return pgTapPlanVerschillen(root)
+    .filter(({ onzeker }) => onzeker)
+    .map(
+      ({ naam, verschil }) =>
+        `db/tests/${naam}: ${verschil}; not every statement can be counted, check the number by hand`,
+    );
 }
