@@ -104,12 +104,13 @@ import { boomWerkmap, dekkingTegenBasis } from './ac-dekking.mjs';
 import { acTekstViolations } from './ac-tekst.mjs';
 import { ADR_MAPPEN, adrKopViolations, adrNumber, duplicateAdrNumbers, invalidAdrNames } from './adr-numbers.mjs';
 import { APP_STUB } from './app-init.mjs';
-import { bestandOpBasis, leesGit } from './basis.mjs';
 import { CODEOWNERS, codeownersTekst, eersteGoedkeurder, HERSTEL } from './codeowners.mjs';
 import {
   basisVan,
+  bestandOpBasis,
   grensMeldingen,
   grensViolations,
+  leesGit,
   normenMeldingenUitGit,
   normenUitGit,
   zonderBasis,
@@ -395,7 +396,7 @@ function notATranslation(before, after, { prefixes, keywords }) {
 
 /** A retention check that could not read the base (lesson #1171). @param {string} regel @param {string} fout @returns {Violation} */
 function nietGelezen(regel, fout) {
-  return { key: `docs:${regel}:basis-onleesbaar`, message: `${regel}: the merge-base cannot be read; ${fout}` };
+  return { key: `docs:${regel}:unreadable-base`, message: `${regel}: the merge-base cannot be read; ${fout}` };
 }
 
 /**

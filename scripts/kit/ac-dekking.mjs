@@ -6,8 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { acDekking, SPEC_BESTAND, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { leesGit } from './basis.mjs';
-import { basisVan } from './leesbudget.mjs';
+import { basisVan, leesGit } from './leesbudget.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */

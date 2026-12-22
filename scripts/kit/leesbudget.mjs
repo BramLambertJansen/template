@@ -15,6 +15,9 @@ import { LIJST, REGELBOEK, bindend, normMeldingen, normViolations } from './norm
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {(file: string) => string | null} Lezer null: the file does not exist */
 
+// Passed on to check-docs and ac-dekking.
+export { bestandOpBasis, leesGit };
+
 export const KB = 1024;
 
 /** @type {readonly { file: string, eenheid: 'bytes' | 'regels', grens: number }[]} */
@@ -133,7 +136,7 @@ export function normenUitGit(root) {
   const fout = boek.fout ?? lijst.fout ?? oud.fout;
   if (fout !== null) {
     const message = `shrink check: the merge-base cannot be read; ${fout}`;
-    return [{ key: 'docs:normen:basis-onleesbaar', message }, ...zonderVergelijking(root)];
+    return [{ key: 'docs:normen:unreadable-base', message }, ...zonderVergelijking(root)];
   }
   const getrackt = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((f) => bindend(f) && nu(root, f) !== null);
   const nieuw = Object.fromEntries(getrackt.map((f) => [f, statSync(path.join(root, f)).size]));
