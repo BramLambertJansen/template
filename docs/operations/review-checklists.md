@@ -6,7 +6,7 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 
 - Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
 - If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), then a full review of that part again, as also when the previous sha is no ancestor of HEAD (rebase, amend or force-push). Read the callers of a changed export.
-- Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner's approving review on the head; only then the main session runs `pnpm pr:merge`. The signals do not replace the review (R-WORK-17, R-ROLE-05).
+- Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner's approving review on the head; only then the main session runs `pnpm pr:merge`. `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123). The signals do not replace the review (R-WORK-17, R-ROLE-05).
 - Critical work (R-WORK-05) in an app: spec first in a decision PR; a status transition next to a critical path (path table: `besluit-pr`, `altijdVragen`) is a finding there, without a check (ADR 0089 point 8).
 
 ## Role gate and hooks
@@ -41,12 +41,12 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 
 ## App logic
 
-From the removed review `2026-10-19-review-regressions` (git history) (R2, R3, R5, R9): app logic that slipped through.
+App logic that slipped through.
 
 - Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/gouden-pad.md`) and an error in it leaves a recoverable state.
-- Uniqueness, money or status transition: a race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).
-- Cache: a mutation invalidates its own resource and what the spec names under "Also affects" (R-WEB-02); logging out and a 401 clear the cache before navigation.
-- Ownership check in every changed handler: the actor comes from `ctx.actor`, not from the input; access to a resource from the input goes through RLS (R-DB-04).
+- Uniqueness, money or status transition: race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).
+- Cache: a mutation invalidates its own resource and what the spec names under "Also affects" (R-WEB-02); logout and a 401 clear the cache before navigation.
+- Ownership in every changed handler: the actor from `ctx.actor`, not from the input; access to a resource from the input goes through RLS (R-DB-04).
 
 ## Docs and instructions
 

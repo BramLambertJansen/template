@@ -345,6 +345,7 @@ counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without 
 notice.
 The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
 line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
+Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).
 A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a
 fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
 `docs/operations/review-checklists.md`, "Way of working": there a full review of the touched part follows (R-WORK-11).
@@ -364,6 +365,7 @@ that ADR will not come: the agent works under the owner's account (ADR 0093 poin
 
 `test/hooks/lean-workflow.test.ts` guards the targeted feedback and the blocking on type, lint and test errors,
 and runs the real pre-push config in a temporary repository with green and red gate output.
+The pre-push also refuses a push whose checkout or outgoing ref moved during the gates (#1517, `scripts/kit/push-drift.mjs`).
 The existing tests in `werkstraat.test.ts` and `werkstraat-script.test.ts` were adjusted because developer stop
 now runs targeted checks; the check on the git root from the payload is kept.
 

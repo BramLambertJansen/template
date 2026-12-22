@@ -176,7 +176,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   its files with it; the matcher is `headPackages` there, signal-answers/AC-4) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
   another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
-- **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs:
+- **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs
+  (through `landVerdict`, signal-answers/AC-17):
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
   `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
   that tip once each; an unreadable tip or a read error gives the unreadable reason of AC-14. `beoordeelMerge` keeps its
@@ -186,7 +187,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
-  active. `main()` also adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
+  active. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
   description). Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
   says before the PR exists what the owner must land. It reads the committed changes of the branch against
