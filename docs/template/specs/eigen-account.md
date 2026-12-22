@@ -55,6 +55,8 @@ address ends everything that was open on the account before it: other sessions, 
     too, and a session that is due for its hourly refresh gets into `newSession` through the before-hook. Without this condition a wrong
     code raises such a session to `mfa` (role `user`) or signs an enrolling admin out, and a wrong password on `disable` lowers `mfa`.
     An existing session is never raised, refreshed or not: `mfa` is for a new session, at login and at enrolment (ADR 0043 point 4).
+    The condition sits in `hooks.ts`, around the strength update and `lifecycle.afterEndpoint` for these paths; `/sign-in/email` keeps
+    reaching `afterEndpoint`.
   - after `/two-factor/verify-totp` (only when it turns TOTP on), `/two-factor/disable` (only when TOTP was on), `/change-password` and
     `/reset-password`, each only on success: end what was open (next section).
 - **`disabledPaths` added** (404, a test per path): `/update-user`, `/update-session`, `/list-sessions`, `/revoke-session`, `/revoke-sessions`,
