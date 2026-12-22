@@ -18,8 +18,8 @@ const PLAIN = new Set(['100644', '000000']);
 /** @param {string} reason @returns {Verdict} */
 const full = (reason) => ({ lane: 'full', line: `docs-lane: full (${reason})` });
 
-/** @param {string} path */
-const isDocument = (path) => path.startsWith('docs/') && path.endsWith('.md') && !path.startsWith(EXECUTED);
+/** Also the relief of `pnpm pr:merge` for "not measured" (ADR 0123): widening this widens that too. @param {string} path */
+export const isDocument = (path) => path.startsWith('docs/') && path.endsWith('.md') && !path.startsWith(EXECUTED);
 
 /** @param {readonly Change[]} changes @returns {Verdict} */
 export function classify(changes) {

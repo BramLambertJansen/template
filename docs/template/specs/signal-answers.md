@@ -13,6 +13,8 @@ unanswered and records how many were answered, the `## Retro` block shows those 
 PR whose description leaves a non-zero line unanswered or holds a circumvention without the owner's approving review on
 the head (framework-refactor D29, §4 step 10; the follow-ups of spec `reviewer-signals`). One topic: enforcing the answer
 of D29 (owner, 20 December 2026). The block and the gate do not replace the review (R-WORK-17, R-ROLE-05).
+Where the project hooks do not run there is no measurement; on a docs-only PR the answer may then be "not measured"
+(AC-15 to AC-18, [ADR 0123](../adr/0123-not-measured-on-docs-only-prs.md), lesson #1611).
 
 ## Roles and who sees what
 
@@ -59,6 +61,10 @@ and `signalsSection` (the section cut of `signalLines` and `pr-merge.mjs`). Reus
 `reviewReport` concept (`conceptOf`, `rails/hooks/lib/bilingual.mjs`), `basisVelden` and `bestand` of
 `rails/hooks/lib/meting.mjs`. New identifiers are English (owner, 20 December 2026).
 
+For AC-15 to AC-17: `isDocument` of `scripts/kit/docs-lane.mjs` (exported, not changed; no second classifier), and `alle` and
+`padenVanBestand` in `pr-merge.mjs` for the file list. `voorwaarden` over `beoordeelMerge` is the shape for
+`signalReasonsFrom` over `signalOutcomeFrom`.
+
 ## Acceptance criteria
 
 Definitions used below.
@@ -74,6 +80,9 @@ Definitions used below.
   (`Omzeiling: geen`, `Circumvention: none`, AC-3) or `signal <place>`, with `<place>` a run of non-space characters, `:`
   and one or more digits (`signal src/a.ts:12`). An answer line with a `signal <place>` is a **circumvention** answer,
   also when it holds the other answer too.
+- A **not-measured answer** to a label is a line of the answering text, outside fenced code blocks, that holds the label and,
+  after its first occurrence on that line, the words `not measured` (exactly so, lower case). It is not an answer in the
+  sense above: the label stays in `unanswered` and only AC-15 to AC-17 read it.
 - The **head packages** of `(names, branch, head)` are the names `<packageSlug(branch)>-<head7>.md` and
   `<packageSlug(branch)>-<head7>-fix-<sha7>.md` (`<sha7>` seven lowercase hex characters), exactly the matcher of
   agent-samenvoegen/AC-15, with `branch` from the rule of `branchVan` (`git symbolic-ref --short -q HEAD`, `detached`
@@ -91,6 +100,9 @@ Existing texts and tests this changes (R-TEST-02; the main session changes them,
 - agent-samenvoegen/AC-15 and AC-16 (`docs/template/specs/agent-samenvoegen.md`): AC-15 names `packageSlug` in
   `rails/hooks/lib/signal-answers.mjs`, re-exported as `pakketSlug`; AC-16 gains that `main()` also adds the reasons of
   signal-answers/AC-10. No test of AC-15 or AC-16 changes: `reviewRedenen` and `landRedenen` keep their behaviour.
+- agent-samenvoegen/AC-16 again (22 December 2026): `main()` runs `landVerdict` (AC-17 here), which holds `landRedenen` and
+  adds the Signals reasons; no test of it changes.
+- the goal of `reviewer-signals` (`docs/template/specs/reviewer-signals.md:10`): names the third answer of AC-15.
 - reviewer-signals/AC-3 and OV-4 (`docs/template/specs/reviewer-signals.md:65`, `:108`): the owner's approval of a
   circumvention is the approving review on the head (AC-11 here, owner, 20 December 2026), no longer "a PR comment or
   review"; `test/rails/reviewer-signals.test.ts:66` pins the old phrase and gets `approving review on the head`.
@@ -179,7 +191,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   (three parameters, R-CODE-02; no rest parameter) is pure: `body` is the PR description (`null` counts as `''`); the answering text is its `## Signals` section, from
   that heading line to the next `## ` heading (none without the heading); `reviews` the PR reviews as GitHub returns
   them. It gives no reason when `packageText` is `null` (agent-samenvoegen/AC-15 refuses then, with the same matcher) or
-  every non-zero line is answered and there is no circumvention answer. Otherwise, in this order:
+  every non-zero line is answered and there is no circumvention answer. Otherwise, in this order (the third object also takes
+  `docsOnly`, which takes not-measured labels out of (a) and can add a reason between (a) and (b): AC-16):
   (a) unanswered lines:
   `the PR description does not answer every non-zero line of ## Signals (<labels joined with ", ">): copy the reviewer's answers under ## Signals`;
   (b) circumvention answers while the owner's deciding review is not `APPROVED`:
@@ -190,10 +203,10 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   another login, an approval followed by a `COMMENTED` review (no reason), an approval followed by `CHANGES_REQUESTED`
   (reason), a `DISMISSED` approval (reason), and a pair whose array order and `submitted_at` order disagree. Test:
   `test/scripts/pr-merge-signals.test.ts`
-- **signal-answers/AC-10** — `main()` of `pr-merge.mjs` adds, after the reasons of `landRedenen`, those of
-  `signalReasonsFrom(api, { repo, nummer, head, packageText })`: it reads the PR (`body`), its reviews (all pages, as the
+- **signal-answers/AC-10** — `main()` of `pr-merge.mjs` adds (through `landVerdict`, AC-17), after the reasons of `landRedenen`, those of
+  `signalOutcomeFrom` (AC-17): it reads the PR (`body`), its reviews (all pages, as the
   file list of agent-samenvoegen/AC-3) and `approver` = `eersteGoedkeurder` of `.claude/gates.json` on the tip of main,
-  each once. A read error, a PR without a `body` key or with a `body` that is neither a string nor `null`, an unreadable
+  each once; the file list of the PR only in the case of AC-17. A read error, a PR without a `body` key or with a `body` that is neither a string nor `null`, an unreadable
   review list or no approver gives only
   `the Signals answers or the reviews of the PR cannot be read: the owner lands it`. `packageText` comes from
   `readHeadPackage` (AC-12) on `.reviewpakket/` of the worktree, `branchVan` and the local head: its `text`, or `null`
@@ -227,6 +240,42 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `pnpm retro` still reads them (AC-8); its session windows and CI window, which go through `parse`, skip them as they
   skip `Refusal` lines. `docs/operations/agent-doorloop.md:343` says `pnpm meting` skips them. Test:
   `test/scripts/meting-signals.test.ts`
+- **signal-answers/AC-15** — `rails/hooks/lib/signal-answers.mjs` exports the constants `RETRIED_LABEL`
+  (`refused then retried`) and `NO_MEASUREMENT` (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the
+  line of signals/AC-9 (its output does not change), and `notMeasuredLabels(packageText, answeringText)`: `[RETRIED_LABEL]` when
+  `answerCheck(…).unanswered` holds that label, it has a not-measured answer and its every non-zero line in the package has
+  exactly that value, otherwise `[]`; no other label ever qualifies, also with that value (the decision is about this line only). `answerCheck` and its
+  three keys do not change, so the SubagentStop gate (AC-5) does not either. Not in the result: a label with the value
+  `unknown (detached HEAD)`, `unreadable`, `1 (r-x a k)` or `unknown (no measurement data) x`; a not-measured answer inside a
+  fenced block, before the label, on a line that names another label only, or written `Not measured`; a label that also has
+  `Circumvention: none` or a `signal <place>` (then it is answered). Test: `test/hooks/signal-not-measured.test.ts`
+- **signal-answers/AC-16** — The third object of `signalReasons` has an optional `docsOnly` (absent counts as `false`). The
+  labels of `notMeasuredLabels` never appear in reason (a) of AC-9, which goes away when no other label is left. With
+  `docsOnly` `true` they give no reason. Otherwise they give one reason of their own, after (a) and before (b):
+  `not measured (<labels joined with ", ">) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`.
+  `docsOnly` changes nothing else: another unanswered label still gives (a), a circumvention without the owner's approval (b).
+  Test: `test/scripts/pr-merge-not-measured.test.ts`
+- **signal-answers/AC-17** — `pr-merge.mjs` exports two functions; `main()` calls the second and holds no decision of its own.
+  `signalOutcomeFrom(api, { repo, nummer, head, packageText, reliefAllowed })` returns `{ redenen, notities }` with the reads,
+  reasons and unreadable reason of AC-10; `signalReasonsFrom` keeps its signature and returns its `redenen` without relief. Only when `reliefAllowed` is `true`
+  (absent counts as `false`) and `notMeasuredLabels` is not empty (without a package it is), it reads the files of the PR once (all pages). `docsOnly`
+  is `true` when that list is not empty and every `filename` and `previous_filename` passes `isDocument`. A read error, an item
+  without `filename` or more than ten pages gives only the unreadable reason of AC-10. With `docsOnly` `true`, at least one
+  such label and no reason left `notities` is the one line
+  `NOT MEASURED (ADR 0123): <labels joined with ", ">; accepted because the PR changes only documents`, otherwise `[]`.
+  `landVerdict(api, { repo, nummer, head, nu, branch, pakketten, packageText })` returns `{ redenen, notities }`: those of
+  `landRedenen`, then those of `signalOutcomeFrom` with `reliefAllowed` `true` only when `landRedenen` returned no `notities`
+  (the temporary exception lifted nothing). `packageText` `undefined` gives the unreadable reason of AC-10. With any
+  reason `notities` is `[]`; `main()` prints them before the merge (that `main()` calls `landVerdict` is checked in the review:
+  a forgotten call refuses). Fixtures on `signalOutcomeFrom` with `reliefAllowed` `true`: only `docs/plans/a.md` (no reason, one line); a second
+  file `scripts/a.mjs` (example), `docs/operations/a.md`, `docs/a.png` or `README.md` (each: the reason of AC-16); a rename from `src/a.ts` (example) to `docs/a.md`; the
+  one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md` before `TIJDELIJK_TOT`
+  (the reason of AC-16, although the owner path itself was lifted). Test: `test/scripts/pr-merge-not-measured.test.ts`
+- **signal-answers/AC-18** — The docs name the third answer. The signals line of `docs/operations/review-checklists.md` ("Way of
+  working") gains: `` `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123).`` The file stays within its limit of 4600 bytes.
+  The review package paragraph of `docs/operations/agent-doorloop.md` gains: ``Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).``
+  Line breaks in the texts are free. Test:
+  `test/rails/signal-not-measured-docs.test.ts`
 
 ## Edge cases
 
@@ -240,6 +289,12 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | Owner approved, then a new push | the approval is on an older commit: reason (b) (AC-9) | n/a |
 | Owner approved, then a comment review | the approval still decides (AC-9) | n/a |
 | PR on an owner path | the owner lands it; `pnpm pr:merge` refuses for the path reasons too | n/a |
+| Docs-only PR from a session without hooks, "not measured" in the description | lands, with the line of AC-17 | n/a |
+| The same with one code file, or a file renamed from code to a document | refused with the reason of AC-16 | n/a |
+| "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
+| Owner-path document while the temporary exception is active | the path is lifted, "not measured" is not: refused (AC-17) | n/a |
+| Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
+| A symlink, executable file or submodule named `docs/x.md` | counts as a document here: the file list of GitHub has no modes; accepted (ADR 0123) | n/a |
 
 ## Also affects
 
@@ -248,6 +303,10 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - `pnpm pr:merge` for every non-owner PR now needs the answers in the PR description when the package has a non-zero line
   ("refused then retried" is often non-zero).
 - The `## Retro` block of every PR gains one line.
+- AC-15 to AC-18: `scripts/kit/docs-lane.mjs` only exports `isDocument`; the CI lane does not change. Widening that predicate
+  now widens this relief too. No existing test changes: `answerCheck` keeps its three keys (compared with `toEqual` in
+  `test/hooks/signal-answers.test.ts`), and the file list is read only in the case of AC-17 (the exact list of calls in
+  `test/scripts/pr-merge-signals.test.ts`). The build PR adds a fragment in `docs/template-changelog.d/`.
 
 ## Out of scope
 
@@ -255,13 +314,19 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   answer exists.
 - The English form in `reviewer.md` and the checklist (its own phase; the readers accept it now).
 - The `opleveren` skill text (`.claude/skills/`, owner edit); the PR template and agent-doorloop carry the step.
+- The comment in `.github/pull_request_template.md` (always ask the owner): it keeps naming the two usual answers; the third is in
+  the checklist and agent-doorloop (AC-18).
+- Running the hooks in a cloud thread of a Project, and "not measured" on a PR with code (ADR 0123, alternatives).
+- `.claude/agents/reviewer.md`: it points to the checklist, which carries the third answer.
 - An approver kept only in an app's `gates.app.json`: the approver comes from `.claude/gates.json` on main.
 
 ## Test plan
 
 Unit tests with fake `deps` and a fake GitHub API per endpoint, a temporary metrics directory for AC-8. A test that runs
 the real hook (`test/hooks/werkstraat-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
-source code with a regex (R-CODE-01). `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
+source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on a fake API
+with the endpoints of `test/scripts/pr-merge-tijdelijk.test.ts` plus `body`, the reviews and `.kit/floor.json`, with the paging of
+`test/scripts/pr-merge-signals.test.ts`, and a date before and after `TIJDELIJK_TOT`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
 
 ## Open questions
 
@@ -276,3 +341,5 @@ source code with a regex (R-CODE-01). `pnpm ratchet` proves the glossary and par
 - **OV-7 ✅ decided** — Every reviewer stop is recorded, also a blocked one (owner, 20 December 2026).
 - **OV-8 ✅ decided** — A detached head uses the same matcher as agent-samenvoegen/AC-15 (owner, 20 December 2026).
 - **OV-9 ✅ decided** — New identifiers are English (owner, 20 December 2026).
+- **OV-10 ✅ decided** — "Not measured" counts only on a docs-only PR; a PR with code from an unmeasured session stays with the
+  owner (owner, 22 December 2026, ADR 0123).
