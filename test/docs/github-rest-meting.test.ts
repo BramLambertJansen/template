@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 // github-route/AC-1: the measurement record holds its recipe, a row per measured step for local and cloud, and one
-// conclusion line that agrees with the rows (any failed or differing local row means `stop`).
+// conclusion line that agrees with the rows of the last run.
+// CHANGED (spec github-route Test plan 1, R-TEST-02): the conclusion rests on the cloud run of 2026-12-22, not on the first
+// local run, whose deviations ADR 0120 answered; that column stays as it was measured.
 const DOC = 'docs/operations/github-rest-meting.md';
 
 /** The section under `## <kop>` up to the next level-2 heading. */
@@ -62,7 +64,7 @@ describe('github-route/AC-1: measurement record', () => {
     }
   });
 
-  test('github-route/AC-1: one conclusion line, build follows or stop, agreeing with the local rows', () => {
+  test('github-route/AC-1: one conclusion line, build follows or stop, agreeing with the cloud rows', () => {
     const conclusie = sectie(tekst, 'Conclusion')
       .split('\n')
       .map((regel) => regel.trim())
@@ -73,12 +75,12 @@ describe('github-route/AC-1: measurement record', () => {
     // The TMPDIR comparison is recorded, not judged (github-route/AC-1 after the 2026-12-18 revision): a difference there is a finding.
     const afwijking = rijen
       .filter((cellen) => !(cellen[1] ?? '').includes('`env.TMPDIR`'))
-      .some((cellen) => /\b(fail|differs|refused)\b/i.test(cellen[2] ?? ''));
+      .some((cellen) => /\b(fail|differs|refused)\b/i.test(cellen[3] ?? ''));
     if (afwijking) expect(conclusie[0]).toBe('stop');
   });
 
-  test('github-route/AC-1: not measured cells are allowed only under a stop conclusion', () => {
-    const open = rijen.some((cellen) => cellen.slice(2).some((cel) => cel.startsWith('not measured')));
+  test('github-route/AC-1: not measured cloud cells are allowed only under a stop conclusion', () => {
+    const open = rijen.some((cellen) => (cellen[3] ?? '').startsWith('not measured'));
     const stop = /\nstop\n/.test(sectie(tekst, 'Conclusion'));
 
     if (open) expect(stop).toBe(true);

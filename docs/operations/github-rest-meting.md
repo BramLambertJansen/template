@@ -6,7 +6,9 @@ bodies from files under the sandbox's `$TMPDIR` via `--input`. The agent is the 
 `user.id` 282014853, which is in `leerpunt.accounts` of `.claude/gates.json`.
 
 **Environment:** Ubuntu on WSL2, `gh` logged in as the owner account, session root and worktree both outside the cloud
-(`CLAUDE_CODE_REMOTE` unset). Scratch PR #1509 (branch `scratch/github-rest-meting`), scratch lessons #1510 (target) and
+(`CLAUDE_CODE_REMOTE` unset). Cloud column: a cloud session (`CLAUDE_CODE_REMOTE=true`, `gh` 2.89.0) on 2026-12-22, with
+scratch PR #1612, scratch lessons #1613 (target) and #1614 (duplicate), and a second comment on a changed line; all closed,
+nothing merged. Local column: scratch PR #1509 (branch `scratch/github-rest-meting`), scratch lessons #1510 (target) and
 #1511 (closed as duplicate of #1510). All three are closed (#1510 as not planned) and nothing of them is merged.
 
 ## Recipe
@@ -44,21 +46,21 @@ not). Local = this machine. Cloud = a cloud session of Claude Code.
 
 | Step | Call | Local | Cloud |
 |---|---|---|---|
-| 1 | POST `pulls` | 201, pass | not measured |
-| 2 | POST `pulls/{n}/comments`, line 2 | 2xx, pass: `subject_type` `line`, `line` 2 | not measured |
-| 2 | POST `pulls/{n}/comments`, line 3 | 2xx, pass: `subject_type` `line`, `line` 3 | not measured |
-| 2 | POST `pulls/{n}/comments`, `subject_type` `file` | 2xx, pass: `subject_type` `file`, but `line` 1 and `position` 1 | not measured |
-| 4 | GET `pulls/{n}/comments` after the push: `line` and `position` null only on the changed line | **fail**: the third comment is still `subject_type` `file`, but the changed line has `line` null but `position` **1** (`original_position` 2); unchanged line `line` 3, `position` 3; file comment `line` 1, `position` 1 | not measured |
-| 5 | POST reply on own comment, `user.id` in `leerpunt.accounts` | 2xx, pass: `user.id` 282014853 | not measured |
-| 6 | `user.type` `Bot` on a bot review comment | not measured: no bot review was requested and the scratch PR was closed after about 5 minutes, not the 15 the spec asks for; the owner click of the spec was not done (own comments: `user.type` `User`); rests on GitHub's documented `user.type` | not measured |
-| 7 | `env.TMPDIR` of `gh api` against `echo $TMPDIR` | **differs**: shell `/tmp/claude-1000`, `gh api` `/tmp` | not measured |
-| 7 | file under the sandbox `TMPDIR` read through `--input` | pass: all bodies above were read | not measured |
-| 8 | GET `actions/jobs/{id}/logs` following its redirect | pass only with `--allow-escape-sequences`: 40.6 KB log of job 155490663121; the spec form without the flag fails (`the response contains terminal escape sequences`) | not measured |
-| 9 | POST `issues` (target #1510, duplicate #1511) | 2xx, pass | not measured |
-| 9 | POST `issues/{n}/comments` | 2xx, pass | not measured |
-| 9 | PATCH `issues/{n}` closed as duplicate | 2xx, pass: `state` `closed`, `state_reason` `duplicate` | not measured |
-| 9 | `leerpunt-check` run conclusion after the close | pass: run 50397619814 `success` (an earlier run of the same issue was `cancelled` by the concurrency group; both lessons carry `leerpunt-onvolledig`, as the bodies only imitate the template fields) | not measured |
-| 10 | PATCH `pulls/{n}` closed | 2xx, pass: `state` `closed`, `merged` false | not measured |
+| 1 | POST `pulls` | 201, pass | 201, pass |
+| 2 | POST `pulls/{n}/comments`, line 2 | 2xx, pass: `subject_type` `line`, `line` 2 | 201, pass: `subject_type` `line` (lines 3 and 8, both changed later) |
+| 2 | POST `pulls/{n}/comments`, line 3 | 2xx, pass: `subject_type` `line`, `line` 3 | 201, pass: `subject_type` `line` (line 4) |
+| 2 | POST `pulls/{n}/comments`, `subject_type` `file` | 2xx, pass: `subject_type` `file`, but `line` 1 and `position` 1 | 201, pass: `subject_type` `file`, `line` 1, `position` 1 |
+| 4 | GET `pulls/{n}/comments` after the push: `line` and `position` null only on the changed line | **fail**: the third comment is still `subject_type` `file`, but the changed line has `line` null but `position` **1** (`original_position` 2); unchanged line `line` 3, `position` 3; file comment `line` 1, `position` 1 | 200, pass: both comments on a changed line have `line` null (`position` 1), the unchanged line `line` 4, the file comment `subject_type` `file` and `line` 1 |
+| 5 | POST reply on own comment, `user.id` in `leerpunt.accounts` | 2xx, pass: `user.id` 282014853 | 201, pass: `user.id` 282014853 |
+| 6 | `user.type` `Bot` on a bot review comment | not measured: no bot review was requested and the scratch PR was closed after about 5 minutes, not the 15 the spec asks for; the owner click of the spec was not done (own comments: `user.type` `User`); rests on GitHub's documented `user.type` | pass, but not on a review comment of the scratch PR: Codex was asked there twice and answered only with an issue comment (`user.type` `Bot`), as it is not connected to that account; the bot review comments on #1444, #1450 and #1595, read in the same session, have `user.type` `Bot` |
+| 7 | `env.TMPDIR` of `gh api` against `echo $TMPDIR` | **differs**: shell `/tmp/claude-1000`, `gh api` `/tmp` | equal: `/tmp` in both |
+| 7 | file under the sandbox `TMPDIR` read through `--input` | pass: all bodies above were read | pass: all bodies above were read |
+| 8 | GET `actions/jobs/{id}/logs` following its redirect | pass only with `--allow-escape-sequences`: 40.6 KB log of job 155490663121; the spec form without the flag fails (`the response contains terminal escape sequences`) | pass without the flag: 35.8 KB log of job 157819131461, with 12 lines that hold escape sequences; with the flag `gh` 2.89.0 stops (`unknown flag`) |
+| 9 | POST `issues` (target #1510, duplicate #1511) | 2xx, pass | 201, pass (target #1613, duplicate #1614) |
+| 9 | POST `issues/{n}/comments` | 2xx, pass | 201, pass |
+| 9 | PATCH `issues/{n}` closed as duplicate | 2xx, pass: `state` `closed`, `state_reason` `duplicate` | 200, pass: `state` `closed`, `state_reason` `duplicate` |
+| 9 | `leerpunt-check` run conclusion after the close | pass: run 50397619814 `success` (an earlier run of the same issue was `cancelled` by the concurrency group; both lessons carry `leerpunt-onvolledig`, as the bodies only imitate the template fields) | pass: run 51107925261 `success` |
+| 10 | PATCH `pulls/{n}` closed | 2xx, pass: `state` `closed`, `merged` false | 200, pass: `state` `closed`, `merged` false |
 
 ## Findings
 
@@ -74,12 +76,15 @@ not). Local = this machine. Cloud = a cloud session of Claude Code.
 - **Failed-log read needs `--allow-escape-sequences`.** The card form `gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs"`
   failed on the first try (`the response contains terminal escape sequences`); with the flag the redirect is followed and
   the log arrives. The flag is not in the free-reads rule of the spec (options only `--paginate`, `--jq`, `-q`).
-- **Cloud not measured.** This run had no cloud session, so every cloud cell is open. Spec: run "locally and in the cloud".
+- **The log flag differs per `gh` version.** `gh` 2.89.0 in the cloud does not know `--allow-escape-sequences` and prints the
+  log without it; the newer local `gh` refuses the log without the flag. Owner decision, 2026-12-22: the call without the flag
+  first, with the flag only when `gh` asks for it, as `jobLog` in `scripts/kit/github-evidence.mjs` already does.
+- **The `Bot` row rests on other PRs.** No bot placed a review comment on the scratch PR; the field was read on real ones.
 
 ## Conclusion
 
-This record is partial: the cloud column and the `Bot` row are open, so `build follows` is not possible from it. Local step 4
-fails, so the conclusion is `stop`; ADR 0120 returns to the owner (Test plan 1). A later measurement that includes the cloud
-replaces the open cells.
+Every cloud row passes. The two local deviations were answered on 2026-12-18 by revising ADR 0120: an outdated thread is
+`line` null alone (the cloud run confirms it on two comments), and a log needs the flag only where `gh` asks for it. The local
+column stays as it was measured then.
 
-stop
+build follows
