@@ -40,10 +40,10 @@ n/a — no external service.
 
 One helper, `scripts/db/database-guard.mjs`, Node built-ins only:
 
-- `checkDatabase({ script, urls, allow, person }, io)` resolves to `null` (allowed) or the refusal text. `urls` maps
+- `checkDatabase({ script, urls, allow, person, reason }, io)` resolves to `null` (allowed) or the refusal text. `urls` maps
   variable name to value, `allow` is `'local'` or `'local-and-test'`, `person` says whether the script has the person
   route, an optional `reason` says why not (added to the refusal), `io` is `{ env, interactive, ask }` (`interactive` a boolean, `ask(question)` a promise of the answer).
-- `guardDatabase({ script, urls, allow, person })` calls it with the real process (`isatty` on stdin and stderr, question on
+- `guardDatabase({ script, urls, allow, person, reason })` calls it with the real process (`isatty` on stdin and stderr, question on
   stderr), prints `✗ <text>` and exits 1 on a refusal.
 
 Hosts: local is `127.0.0.1`, `localhost`, `[::1]` (`.env.example`); test adds `test-db` (`db/test.env`). `test-pooler` and
@@ -56,7 +56,7 @@ the compose service `postgres` are not on the list: no script connects to them.
 | `scripts/db-migrate.sh`, through the new `scripts/db/migrate.mjs` | `MIGRATOR_DATABASE_URL` | local and test; person route only for `up`, `migrate` and `status` |
 | `scripts/db-introspect.mjs` | `MIGRATOR_DATABASE_URL` | local and test; reachable outside the runner by setting two variables |
 | `scripts/seed.mjs` | `AUTH_DATABASE_URL`, `MIGRATOR_DATABASE_URL` | local only, as today |
-| `scripts/dev.mjs` | the four `*DATABASE_URL`: exported, else from `.env.local`, else (no such file yet) from `.env.example` | local only: it hands them to migrations, seed and API; one that is in neither place is left to its user |
+| `scripts/dev.mjs` | the four `*DATABASE_URL`: exported, else from `.env.local`, else (no such file yet) from `.env.example` | local only: it hands them to migrations, seed and API; `dev` passes only the variables it found, the rest is left to its user |
 | `scripts/auth-schema.mjs` | none | not guarded: its `pg.Pool` never connects |
 | `scripts/doctor.sh` | reads ports from `.env.local` | not guarded: compares numbers, never connects |
 | `scripts/check-image.sh` | sets its own | not guarded: `db.invalid` or its own container |
@@ -104,7 +104,8 @@ Texts, verbatim (`<script>` is `admin:create`, `integration:switch`, `db-migrate
   with a variable from the table on `db.example.invalid`, then exit code 1 with the refusal and no connection attempt.
   The guard comes right after the argument check, so before the registry check of `integration-switch` and before docker
   in `dev`. For `dev` the refusal holds for a value from `.env.local`, for one from `.env.example` when `.env.local` is
-  missing, and for an exported one in both cases; with only local values and no `.env.local` it goes on to docker. Test: `test/scripts/database-guard.test.ts` (new)
+  missing, and for an exported one in both cases; with only local values and no `.env.local` it goes on to docker,
+  also when `JOBS_DATABASE_URL` is in neither place. Test: `test/scripts/database-guard.test.ts` (new)
 - **production-database-guard/AC-7** — Given `scripts/db-migrate.sh <env file> <command>` with a fake `mise` and `dbmate`
   on `PATH`, then it runs `mise exec -- node scripts/db/migrate.mjs …`, which starts `dbmate` directly, so no mise `[env]`
   can replace the value after the check; `dbmate` gets exactly the checked value: an exported `MIGRATOR_DATABASE_URL` wins over the file (as
@@ -137,7 +138,8 @@ One build PR; the owner lands it (`scripts/**`, `.kit/**`):
 - `docs/framework.md` R-REL-01, added before `(fw)`: "; the database scripts under `scripts/` refuse a database that is not
   local or test; only `admin:create`, `integration:switch` and `db-migrate.sh` accept another one, after a person types the
   host name in their own terminal (a safety net, spec production-database-guard)".
-- `docs/operations/eerste-admin.md`: the question, a separate terminal, `ssh -t`, and migrations by the same route.
+- `docs/operations/eerste-admin.md`: the question, a separate terminal, `ssh -t`, and migrations by the same route
+  (only `up`, `migrate` and `status`).
 - Specs `accountbeheer` (Roles, and the edge row "`admin:create` does work elsewhere") and `koppelingsregister` ("Set without a
   screen"); the headers of `scripts/admin-create.mjs` and `scripts/integration-switch.mjs` ("Works in every environment").
 - `.kit/starter.json`: `scripts/db/database-guard.mjs` and `test/scripts/database-guard.test.ts`. `scripts/db-migrate.sh` is not on
@@ -188,5 +190,5 @@ no test has a real terminal: `scripts/db-migrate.sh` with `db.example.invalid`, 
   rollout is worked out in this spec, and the owner merges the PR (owner, 2026-12-22).
 - **OV-2 ✅ decided** — Form of that exception, under OV-1: a person types the host name in their own terminal. It does not
   loosen OV-1 for an agent; the owner confirms it by merging.
-- **OV-3 ✅ decided** — On another database `db-migrate.sh` allows only `up`, `migrate` and `status`: the exception is about
-  rollout. Chosen by the main session under OV-1; the owner confirms it by merging.
+- **OV-3** — Recommendation: on another database `db-migrate.sh` allows only `up`, `migrate` and `status`: the exception is about
+  rollout. Built this way; the PR asks the owner as a separate question.
