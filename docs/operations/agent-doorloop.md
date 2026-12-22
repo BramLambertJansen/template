@@ -638,6 +638,10 @@ SHA count; a failed rerun invalidates an earlier green. Without `--watch` the cu
 With CodeQL the separate `CodeQL` result check of GitHub Advanced Security also counts: a passing analysis job can
 have findings. A red, running or still missing result check gives no green delivery or build evidence.
 With `--watch` wait at most 30 minutes; a deadline is unfinished, after which the agent checks again.
+`--watch` prints the heading, then a line only when a check changes state, then one `Result:` line
+(spec ci-bewijs/AC-9 and AC-10, `scripts/kit/pr-verify.mjs:199`).
+On red, `pnpm pr:log 123` shows per red job the cause with its `file:line`; when the causes are not complete it keeps the
+lines around each `##[error]` (spec ci-log point 10, `scripts/kit/ci-cause.mjs:307`).
 A merged PR stops `pr:verify` with exit 1 and a message with the merge SHA: start new work from `origin/main`
 (spec ci-bewijs/AC-8, `scripts/kit/pr-verify.mjs:162`).
 A changing PR or worktree needs new verification. Only the output of `pr:verify` that the main session

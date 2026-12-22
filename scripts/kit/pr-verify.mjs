@@ -188,24 +188,84 @@ export function roodMelding(nummer) {
   return `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log ${String(nummer)})`;
 }
 
+/** @typedef {{ state: string, lines: string[] }} Progress */
+/** @typedef {{ read: typeof checkRuns, wait: () => Promise<unknown>, now: () => number, print: (text: string) => void }} WatchDeps */
+
+/**
+ * What changed since the round before (spec ci-bewijs/AC-9).
+ * @param {ReadonlyMap<string, string>} previous @param {Progress} progress
+ * @returns {{ states: Map<string, string>, lines: string[] }}
+ */
+export function watchRound(previous, progress) {
+  const states = new Map(progress.lines.map((line) => checkState(line, progress.state === 'pending')));
+  const lines = [...states]
+    .filter(([name, state]) => (previous.get(name) ?? 'pending') !== state)
+    .map(([name, state]) => `${name}: ${state}`);
+  return { states, lines };
+}
+
+const NOG_BEZIG = new Set(['missing', 'queued', 'in_progress', 'waiting', 'requested', 'pending']);
+
+/**
+ * Name and state of a progress line. In a pending round only `success` is settled (CodeQL is `neutral` while its
+ * analysis runs).
+ * @param {string} line @param {boolean} pending
+ * @returns {[string, string]}
+ */
+function checkState(line, pending) {
+  const scheiding = line.lastIndexOf(': ');
+  const state = line.slice(scheiding + 2);
+  const open = pending ? state !== 'success' : NOG_BEZIG.has(state);
+  return [line.slice(0, scheiding), open ? 'pending' : state];
+}
+
+/** The closing line of `--watch` (spec ci-bewijs/AC-9). @param {Progress} progress @returns {string} */
+export function resultLine(progress) {
+  if (progress.state === 'success') return `Result: success (${String(progress.lines.length)} required checks)`;
+  if (progress.state === 'failure') return 'Result: failure';
+  const open = progress.lines
+    .map((line) => checkState(line, true))
+    .filter(([, state]) => state !== 'success')
+    .map(([name]) => name);
+  return `Result: pending (${open.join(', ')})`;
+}
+
+/** @type {WatchDeps} */
+const WATCH_DEPS = {
+  read: checkRuns,
+  wait: () => setTimeout(10000),
+  now: () => Date.now(),
+  print: (text) => {
+    console.log(text);
+  },
+};
+
 /**
  * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
  * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
+ * @param {WatchDeps} [deps]
  */
-async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) {
-  const deadline = Date.now() + 30 * 60 * 1000;
+export async function volgChecks({ repository, nummer, required, kop, watch, bewaak }, deps = WATCH_DEPS) {
+  const deadline = deps.now() + 30 * 60 * 1000;
+  /** @type {Map<string, string> | null} the states of the round before; null before the first */
+  let states = null;
   while (true) {
     bewaak();
-    const checks = checkRuns(repository, required.sha);
+    const checks = deps.read(repository, required.sha);
     const progress = checkProgress(checks, required);
     bewaak();
-    console.log(`${kop}\n${progress.lines.join('\n')}`);
-    if (progress.state === 'success') {
-      return;
-    }
+    if (watch) {
+      const round = watchRound(states ?? new Map(), progress);
+      const lines = states === null ? [kop, ...round.lines] : round.lines;
+      if (lines.length > 0) deps.print(lines.join('\n'));
+      states = round.states;
+    } else deps.print(`${kop}\n${progress.lines.join('\n')}`);
+    const klaar = progress.state !== 'pending' || !watch || deps.now() >= deadline;
+    if (klaar && watch) deps.print(resultLine(progress));
+    if (progress.state === 'success') return;
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));
-    if (!watch || Date.now() >= deadline) throw new Error('CI is missing or still running; no successful delivery');
-    await setTimeout(10000);
+    if (klaar) throw new Error('CI is missing or still running; no successful delivery');
+    await deps.wait();
   }
 }
 
