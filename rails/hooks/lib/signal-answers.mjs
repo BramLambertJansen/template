@@ -17,6 +17,10 @@ const FENCE = '```';
 const SIGNALS_HEADING = '## Signals';
 const ZERO_VALUES = new Set(['0', 'no', 'n/a (no code)', 'not changed']);
 const FULL_HEAD = /^[0-9a-f]{40}$/;
+/** The one line that may be answered with "not measured" (spec signal-answers/AC-15, ADR 0123), and the value it needs. */
+export const RETRIED_LABEL = 'refused then retried';
+export const NO_MEASUREMENT = 'unknown (no measurement data)';
+const NOT_MEASURED_WORDS = 'not measured';
 // `signal <place>`: a run of non-space characters, a colon and digits (`signal src/a.ts:12`).
 const CIRCUMVENTION = /\bsignal (\S+:\d+)/;
 // The fifth `reviewReport` pair, taken by position (spec signal-answers/AC-3): the first four belong to werkstraat.mjs.
@@ -107,6 +111,24 @@ export function answerCheck(packageText, answeringText) {
     unanswered: answers.filter(({ answered }) => !answered).map(({ label }) => label),
     circumventions: answers.flatMap(({ label, place }) => (place === null ? [] : [{ label, place }])),
   };
+}
+
+/**
+ * The unanswered labels that are answered with "not measured" (spec signal-answers/AC-15): only `RETRIED_LABEL`, when every
+ * non-zero line of it in the package holds `NO_MEASUREMENT` and a line outside fenced blocks has the words after the label.
+ * @param {string} packageText @param {string} answeringText
+ * @returns {string[]}
+ */
+export function notMeasuredLabels(packageText, answeringText) {
+  if (!answerCheck(packageText, answeringText).unanswered.includes(RETRIED_LABEL)) return [];
+  const measured = signalLines(packageText).some(
+    ({ label, value }) => label === RETRIED_LABEL && isNonZero(value) && value !== NO_MEASUREMENT,
+  );
+  const said = unfenced(answeringText).some((line) => {
+    const at = line.indexOf(RETRIED_LABEL);
+    return at !== -1 && line.slice(at + RETRIED_LABEL.length).includes(NOT_MEASURED_WORDS);
+  });
+  return said && !measured ? [RETRIED_LABEL] : [];
 }
 
 /**

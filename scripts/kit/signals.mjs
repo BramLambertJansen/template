@@ -11,6 +11,7 @@ import ts from 'typescript';
 import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
 import { frictie } from './frictie.mjs';
 import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
 
@@ -291,10 +292,10 @@ function configLine(ctx) {
 
 /** The refusals of the branch that were retried; the whole branch, whatever the range. @param {Ctx} ctx @returns {SignalLine} */
 function retriedLine(ctx) {
-  const label = 'refused then retried';
+  const label = RETRIED_LABEL;
   if (ctx.range.branch === 'detached') return plain(label, 'unknown (detached HEAD)');
   const dir = opslagmap(ctx.root, ctx.env);
-  if (dir === null || !existsSync(dir)) return plain(label, 'unknown (no measurement data)');
+  if (dir === null || !existsSync(dir)) return plain(label, NO_MEASUREMENT);
   const { candidates } = frictie(dir, ctx.range.branch);
   return counted(
     label,
