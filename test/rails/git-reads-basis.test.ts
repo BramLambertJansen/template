@@ -125,6 +125,26 @@ describe('a failed git read of the base is a violation, not "no change"', () => 
     expect(violations[0]?.message).toMatch(/git ls-tree .*no size for docs\/dod\.md/);
   });
 
+  test('shrink check: git show fails on a lost list of dropped norms of the base', async () => {
+    const list = 'docs/normen-vervallen.md';
+    const root = repo({ [list]: '# Dropped\n' }, { [list]: '# Dropped norms\n' });
+    lose(root, list);
+    const violations = await found(root, 'docs:normen:unreadable-base');
+
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations[0]?.message).toMatch(/git show \S+:docs\/normen-vervallen\.md failed/);
+  });
+
+  // `docs` stays readable, so only the size listing fails.
+  test('shrink check: git ls-tree -r -l fails on a lost tree of the rules', async () => {
+    const root = repo({ '.claude/rules/api.md': 'rules\n' }, { '.claude/rules/api.md': 'less\n' });
+    lose(root, '.claude/rules');
+    const violations = await found(root, 'docs:normen:unreadable-base');
+
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations[0]?.message).toContain('git ls-tree -r -l ');
+  });
+
   // Without the rename map a renamed spec counts as deleted, and a deleted spec lets go of its built ACs.
   test('AC coverage: git diff -M fails, so a renamed spec would lose its AC unseen', async () => {
     const ac = '- **xn/AC-1** — Given something, then something.\n';

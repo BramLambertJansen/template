@@ -249,7 +249,8 @@ export async function docsKrimp(root = '.') {
 /**
  * Rule 6 against the merge-base with origin/main (ADR 0104): AC loss (AC-18), a new `status: gebouwd` (AC-19) and a new
  * marker (AC-21). Without a base this checks nothing; `zonderBasis` gives the strict violation for that (AC-26, spec
- * gate-basis). An unreadable tree at the merge-base gives only `docs:ac:basis-onleesbaar` (AC-29).
+ * gate-basis). An unreadable tree at the merge-base gives only `docs:ac:basis-onleesbaar` (AC-29);
+ * so does a failed rename read.
  * @param {string} root
  * @returns {Violation[]}
  */
