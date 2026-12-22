@@ -433,12 +433,16 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
     [
       'a closing list of early-tests that points to a teardown error above it',
       [
-        'error during close Error: teardown broke',
         ' Test Files  1 passed (1)',
+        'error during close Error: teardown broke',
         '✗ early-tests: 1 real failures',
         '  Vitest ended with exit code 1, see above',
         EXIT,
       ],
+    ],
+    [
+      'a failed teardown next to a red vitest',
+      insert(vitest(1, ...block('t', 'Error: boom')), EXIT, 'error during close Error: teardown broke'),
     ],
     ['an early-tests that stopped before vitest', ['before', '✗ early-tests: git diff failed: bad object', EXIT]],
     [

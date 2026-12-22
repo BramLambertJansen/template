@@ -258,6 +258,8 @@ function unrecognised(line) {
   if (line.startsWith('✗ red: ')) return line.slice('✗ red: '.length).trim() !== 'runner';
   // Another check:snapshot failure points to earlier lines.
   if (line.startsWith('✗ check:snapshot:')) return !line.startsWith(SNAPSHOT_DIFFERS);
+  // Vitest names a failed teardown only here, not in its summary.
+  if (line.startsWith('error during close')) return true;
   return /^\s*not ok \d/.test(line) || breaksVitest(line);
 }
 
