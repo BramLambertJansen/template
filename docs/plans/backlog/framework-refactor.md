@@ -43,7 +43,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 | Fixed load at the first call of a cloud session: about 93K tokens by `Min ctx`. Composition measured on 22 December 2026: 99.2K by `/context`, 40 % MCP tools. After the plugins and servers switched off that day (#1625): 88.9K (ticket 11) | same file, `Min ctx` and fixed load |
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
-| The floor list, the vision page and a blocking `check:budget` exist. Some security outcomes of the product are not on the list yet (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
+| The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
 | No measured cloud run can reach 0 prompts: the role gate asks for `subscribe_pr_activity` (ticket 38) | `token-baseline.md`, defect 13 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven offline with lint, typecheck and unit tests only; `test:db`, e2e and the security suite not run | `split-inventory.md` §6 (ticket 41) |
@@ -490,7 +490,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 7 | Specs of built features whose ACs live in tests; factory ADRs and specs out of what ships (R19) | G |
 | 8 | The R-id ledger (R-DOC-07) | G |
 | 9 | Duplicates across `framework.md`, `AGENTS.md`, `.claude/rules/` and `docs/dod.md` | G |
-| 10 | Tests that pin wording instead of behavior | G |
+| 10 | Tests that pin wording instead of behavior. The files in `.kit/floor.json` stay (spec `floor-list` AC-6) | G |
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
 | 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` is in no spec yet; `pr:preflight` is agent-samenvoegen/AC-17 | B, then F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |

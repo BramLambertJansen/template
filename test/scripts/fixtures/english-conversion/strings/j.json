@@ -891,6 +891,18 @@
       "owner": "phase-7"
     },
     {
+      "file": "scripts/kit/pr-merge.mjs",
+      "text": "test/hooks/rolhek-aanvalscorpus.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/pr-merge.mjs",
+      "text": "test/hooks/rolhek-padcorpus.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "scripts/kit/pr-resolve.mjs",
       "text": "niet-kritiek",
       "class": "parsed-dutch"

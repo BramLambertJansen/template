@@ -46,6 +46,18 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, floor files', () => {
     }
   });
 
+  test.each([
+    'scripts/kit/pr-merge.mjs',
+    'scripts/kit/merge-door.mjs',
+    'test/hooks/rolhek-aanvalscorpus.ts',
+    'test/hooks/rolhek-padcorpus.ts',
+    'test/security/resources.ts',
+  ])('the landing script, the attack corpora and the security registry are floor files: %s', (eigen) => {
+    expect(hard([wijzig(eigen)]), 'filename').toEqual([vloerReden(eigen)]);
+    const hernoemd = { filename: 'src/web/elsewhere.ts', previous_filename: eigen, status: 'renamed' };
+    expect(hard([hernoemd]), 'previous_filename only').toEqual([vloerReden(eigen)]);
+  });
+
   test('a file listed in the floor list on main is a floor file', () => {
     expect(hard([wijzig(VLOER_TEST)])).toEqual([vloerReden(VLOER_TEST)]);
   });
