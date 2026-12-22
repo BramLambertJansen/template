@@ -10,7 +10,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec signal-answers AC-15 (ADR 0123): the constants and `notMeasuredLabels` of rails/hooks/lib/signal-answers.mjs. The
-// exports do not exist yet: the module is loaded dynamically, so that a missing export fails an assertion, not the import.
+// module is loaded dynamically, so that a missing export fails an assertion, not the import.
 const MODULE = path.join(import.meta.dirname, '../../rails/hooks/lib/signal-answers.mjs');
 const RETRIED = 'refused then retried';
 const UNMEASURED = 'unknown (no measurement data)';

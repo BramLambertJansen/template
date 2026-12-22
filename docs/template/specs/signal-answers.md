@@ -260,8 +260,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   reasons and unreadable reason of AC-10; `signalReasonsFrom` keeps its signature and returns its `redenen` without relief. Only when `reliefAllowed` is `true`
   (absent counts as `false`) and `notMeasuredLabels` is not empty (without a package it is), it reads the files of the PR once (all pages). `docsOnly`
   is `true` when that list is not empty and every `filename` and `previous_filename` passes `isDocument`. A read error, an item
-  without `filename` or more than ten pages gives only the unreadable reason of AC-10. With `docsOnly` `true` and at least one
-  such label `notities` is the one line
+  without `filename` or more than ten pages gives only the unreadable reason of AC-10. With `docsOnly` `true`, at least one
+  such label and no reason left `notities` is the one line
   `NOT MEASURED (ADR 0123): <labels joined with ", ">; accepted because the PR changes only documents`, otherwise `[]`.
   `landVerdict(api, { repo, nummer, head, nu, branch, pakketten, packageText })` returns `{ redenen, notities }`: those of
   `landRedenen`, then those of `signalOutcomeFrom` with `reliefAllowed` `true` only when `landRedenen` returned no `notities`

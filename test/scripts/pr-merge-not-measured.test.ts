@@ -5,7 +5,7 @@ import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 import { nieuw } from '../rails/padtabel-kit';
 
 // Spec signal-answers AC-16 (signalReasons with `docsOnly`) and AC-17 (signalOutcomeFrom, landVerdict) on a fake GitHub API
-// per endpoint, ADR 0123. The new exports do not exist yet: the module is loaded dynamically, so that a missing export
+// per endpoint, ADR 0123. The module is loaded dynamically, so that a missing export
 // fails an assertion, not the import.
 const MODULE = path.join(import.meta.dirname, '../../scripts/kit/pr-merge.mjs');
 const REPO = 'BramLambertJansen/template';
@@ -226,6 +226,7 @@ describe('signal-answers/AC-17: signalOutcomeFrom, which PRs are docs-only', () 
     ['a file list that is no list', { message: 'nope' }],
     ['an item without filename', [file(PLAN), { status: 'modified' }]],
     ['an item with an empty filename', [file('')]],
+    ['an old name that is no text', [{ filename: PLAN, status: 'renamed', previous_filename: 5 }]],
   ])('signal-answers/AC-17: %s gives only the unreadable reason', (_name, files) => {
     expect(outcome(world(files))).toEqual(UNREADABLE);
   });
@@ -317,15 +318,11 @@ describe('signal-answers/AC-17: signalOutcomeFrom, when the files are read', () 
     const body = section('tests changed: signal src/a.ts:1', NOT_ANSWERED);
     const w = world([file(PLAN)], body, [review('COMMENTED')]);
 
-    const result = outcome(w);
-
-    expect(isRecord(result) ? result['redenen'] : undefined).toEqual([NEEDS_APPROVAL('tests changed src/a.ts:1')]);
+    expect(outcome(w)).toEqual({ redenen: [NEEDS_APPROVAL('tests changed src/a.ts:1')], notities: [] });
   });
 
   test('signal-answers/AC-17: another unanswered label still refuses a docs-only PR', () => {
-    const result = outcome(world(), { packageText: THREE });
-
-    expect(isRecord(result) ? result['redenen'] : undefined).toEqual([UNANSWERED('tests deleted')]);
+    expect(outcome(world(), { packageText: THREE })).toEqual({ redenen: [UNANSWERED('tests deleted')], notities: [] });
   });
 
   test('signal-answers/AC-17: signalReasonsFrom returns the reasons without relief and reads no files', () => {

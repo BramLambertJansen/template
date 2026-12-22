@@ -36,8 +36,11 @@ The reviewer's SubagentStop gate does not change.
 - GitHub's file list has no file modes: a symlink, executable file or submodule named `docs/x.md` counts as a document here,
   while the CI lane calls it `full`.
 
-Not caused by this decision, and still open: when an earlier session with hooks left a metrics directory in the same clone, an
-unmeasured session reads `0` instead of `unknown`, also on a PR with code.
+Not caused by this decision, and still open, both also on a PR with code:
+
+- When an earlier session with hooks left a metrics directory in the same clone, an unmeasured session reads `0` instead of
+  `unknown`.
+- The script still counts `Circumvention: none` as an answer to the unmeasured value. Only the review checklist forbids it.
 
 What still stands: the other signal lines need an answer, a circumvention needs the owner's approving review, and the owner
 paths, spec status lines, hard refusals, review package of the head, required checks and a green `main` are checked as before.
@@ -54,8 +57,9 @@ paths, spec status lines, hard refusals, review package of the head, required ch
 
 ## Consequences
 
-- In the template this reaches documents without an owner path, such as `docs/plans/` and `docs/user/`. ADRs, specs, the
+- In the template this reaches documents without an owner path, such as `docs/plans/`, `docs/user/` and `docs/app.md`
+  (which `CLAUDE.md` loads in every session). ADRs, specs, the
   framework and the roadmap stay with the owner.
-- A PR with code from a Project thread still waits for the owner.
+- A PR with code from a Project thread still waits for the owner, as long as the reviewer answers honestly (see "still open").
 - Widening `isDocument` in `scripts/kit/docs-lane.mjs` now also widens this relief; that file is an owner path.
 - When the hooks do run in such threads, the value no longer occurs there and the relief is unused.
