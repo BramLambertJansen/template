@@ -6,7 +6,8 @@ import { createHooks } from './hooks.ts';
 import { createAccountLifecycle, type AccountLifecycle } from './account-lifecycle.ts';
 import { createMailing, type Mailing } from './mailing.ts';
 import { createClaimOnce } from './one-time-use.ts';
-import { createResetSessionBump, createSendResetPassword } from './reset-password.ts';
+import { createResetOwner, createSendResetPassword } from './reset-password.ts';
+import { createEndOpenAccess } from './end-open-access.ts';
 import type { TestPasswordHashing } from './password-hashing.ts';
 import { createInviteeGuard } from './revoke-invitation.ts';
 import {
@@ -203,7 +204,8 @@ export function createAuthOptions(config: AuthConfig, database: Pool, guardPool:
     hooks: createHooks(mailing, Date.now, {
       lifecycle,
       claimOnce: createClaimOnce(database),
-      resetSessionBump: createResetSessionBump(database),
+      resetOwner: createResetOwner(database),
+      endOpenAccess: createEndOpenAccess(database),
     }),
     databaseHooks: createDatabaseHooks(lifecycle, createInviteeGuard(guardPool)),
     plugins: [twoFactor({ issuer: new URL(config.origin).hostname })],

@@ -66,7 +66,7 @@ address ends everything that was open on the account before it: other sessions, 
 
 ### Ending what was open
 
-One mechanism for every change: `endOpenAccess(userId, keepSessionId | null)` in `src/core/api/auth/end-open-access.ts` (new), in the form of
+One mechanism for every change: `endOpenAccess(userId, keepSessionId | null)` in `src/core/api/auth/end-open-access.ts`, in the form of
 `createRevokeInvitation` (a factory on the pool of `auth_service`, R-LAYER-05). No migration: `auth_service` already writes these tables.
 
 | Change | Counts when | Session that stays |

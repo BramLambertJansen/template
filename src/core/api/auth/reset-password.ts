@@ -1,4 +1,4 @@
-import type { createAuthMiddleware } from 'better-auth/api';
+import { APIError } from 'better-auth/api';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { RESET_LINK_TTL_SECONDS } from '../../shared/limits.ts';
@@ -9,8 +9,6 @@ import type { Mailing } from './mailing.ts';
 // reset flow of Better Auth; an account with a credential gets the reset mail with a short TTL, an invited account
 // (no credential yet) the invitation of 7 days. Queries on the pool of auth_service (R-LAYER-05), like
 // revoke-invitation.ts.
-
-type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
 interface ResetUser {
   readonly id: string;
@@ -65,37 +63,20 @@ async function sendResetOrInvitation(deps: ResetMailDeps, user: ResetUser, token
 }
 
 const resetBody = z.object({ token: z.string().min(1) });
-const resetSucceeded = z.object({ status: z.literal(true) });
 
-// After a reset of an account that already had a credential, session_version goes up (owner, 26 November 2026): a
-// login attempt that began with the old password (snapshot of ADR 0052) lapses. The before hook reads whether there was
-// a credential (after that the token row no longer exists); the after hook only increments after a successful reset.
-export function createResetSessionBump(database: Pool) {
-  const pending = new WeakMap<object, string>();
-  return {
-    before: async (ctx: HookContext): Promise<void> => {
-      if (ctx.path !== '/reset-password') return;
-      const body = resetBody.safeParse(ctx.body);
-      if (!body.success) return;
-      const found = await database.query<{ value: string }>(
-        `select v.value from better_auth.verification v
-           where v.identifier = $1
-             and exists (select 1 from better_auth.account a where a."userId" = v.value and a."providerId" = 'credential')`,
-        [`reset-password:${body.data.token}`],
-      );
-      const userId = found.rows[0]?.value;
-      if (userId !== undefined) pending.set(ctx.context, userId);
-    },
-    after: async (ctx: HookContext): Promise<void> => {
-      if (ctx.path !== '/reset-password') return;
-      const userId = pending.get(ctx.context);
-      pending.delete(ctx.context);
-      if (userId === undefined || !resetSucceeded.safeParse(ctx.context.returned).success) return;
-      await database.query('update better_auth."user" set session_version = session_version + 1 where id = $1', [
-        userId,
-      ]);
-    },
+// Before /reset-password (spec eigen-account). The token counts only in the body: Better Auth takes
+// `body.token || query.token`, and a token in a URL ends up in logs. Returns whose link it is, to end what was open
+// after a successful reset (by then the row is gone), or null when there is no such link (the endpoint refuses).
+export function createResetOwner(database: Pool) {
+  return async (requestBody: unknown): Promise<string | null> => {
+    const body = resetBody.safeParse(requestBody);
+    if (!body.success) throw new APIError('BAD_REQUEST', { code: 'INVALID_TOKEN', message: 'Invalid token' });
+    const found = await database.query<{ value: string }>(
+      'select value from better_auth.verification where identifier = $1',
+      [`reset-password:${body.data.token}`],
+    );
+    return found.rows[0]?.value ?? null;
   };
 }
 
-export type ResetSessionBump = ReturnType<typeof createResetSessionBump>;
+export type ResetOwner = ReturnType<typeof createResetOwner>;
