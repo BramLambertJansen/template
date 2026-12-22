@@ -156,7 +156,7 @@ No UI and no new visible text.
 ## Acceptance criteria
 
 - **cloud-pr-route/AC-1** — `sandbox.excludedCommands` in `.claude/settings.json` equals the list in
-  `boundaries.json`, and that contains the seven existing runner exceptions (`pnpm pr:merge *`, `pnpm pr:resolve *`,
+  `boundaries.json`, and that contains the seven existing runner exceptions (`pnpm pr:merge *`, `pnpm pr:resolve *` (since ADR 0120 `pnpm pr:reply *`),
   `pnpm test:db *`, `pnpm ui:check *`, `pnpm gate:slow *`, `pnpm db:generate *`, `pnpm check:snapshot *`) plus exactly
   `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *`. Fails on the current code.
   Test: `test/rails/claude-sandbox-werkstraat.test.ts`

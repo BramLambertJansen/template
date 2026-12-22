@@ -1633,7 +1633,7 @@
     },
     {
       "file": "test/hooks/rolhek-pr-merge.test.ts",
-      "text": "rolhek-lezen/AC-17 allowed for every role, for merge and resolve: %s",
+      "text": "rolhek-lezen/AC-17 allowed for every role, for merge and reply: %s",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1645,7 +1645,7 @@
     },
     {
       "file": "test/hooks/rolhek-pr-merge.test.ts",
-      "text": "rolhek-lezen/AC-17 refused against a base that passes, for merge and resolve: %s",
+      "text": "rolhek-lezen/AC-17 refused against a base that passes, for merge and reply: %s",
       "class": "other-track",
       "owner": "phase-8"
     },

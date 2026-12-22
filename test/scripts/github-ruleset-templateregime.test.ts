@@ -122,7 +122,8 @@ describe('templateregime/AC-2 the review rules of the ruleset', () => {
       required_approving_review_count: 0,
       dismiss_stale_reviews_on_push: true,
       require_last_push_approval: false,
-      required_review_thread_resolution: true,
+      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC-tekst klopt): `pnpm pr:merge` checks the threads itself.
+      required_review_thread_resolution: false,
       allowed_merge_methods: ['merge', 'squash'],
     });
     expect(regelParameters(payload, 'required_status_checks')).toMatchObject({

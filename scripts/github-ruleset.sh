@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sets the ruleset `main` on an app repo (docs/nieuwe-app.md, phase 6.2), per framework §10 (R-REPO-02, ADR 0093 point 2):
 # no delete or force push, PR required without review by a code owner and with zero required approvals,
-# an approval lapses on a new push, resolved review conversations, merge and squash, no up-to-date branch required,
+# an approval lapses on a new push, no resolved review conversations (the merge script checks the review threads, ADR 0120),
+# merge and squash, no up-to-date branch required,
 # and as mandatory checks exactly `requiredChecks` from .claude/decisions.json (read, not repeated here;
 # test/scripts/github-ruleset.test.ts keeps that list equal to .github/workflows/).
 # Run by the main session after owner approval, or by the owner, with their `gh` login; running again updates the
@@ -86,7 +87,7 @@ payload=$(
         "dismiss_stale_reviews_on_push": true,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": true,
+        "required_review_thread_resolution": false,
         "allowed_merge_methods": ["merge", "squash"]
     } },
     { "type": "required_status_checks", "parameters": {

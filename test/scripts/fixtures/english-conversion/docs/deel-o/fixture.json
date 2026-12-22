@@ -127,24 +127,41 @@
         "cloud": []
       },
       {
-        "task": "Antwoord op een reviewopmerking",
+        "task": "Een botgesprek beantwoorden",
         "local": [
-          "gh api -X POST \"repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies\" -F body=@<bestand>"
+          "pnpm pr:reply <nr> <id> <body-file>",
+          "reply on #<nr> <url>"
         ],
         "cloud": []
       },
       {
-        "task": "Beantwoorde botgesprekken sluiten",
+        "task": "Root-ids van de reviewgesprekken",
         "local": [
-          "pnpm pr:resolve <nr>"
+          "gh api --paginate \"repos/{owner}/{repo}/pulls/<nr>/comments\" --jq '.[] | select(.in_reply_to_id == null) | {id, path, line, user: .user.login, body}'"
         ],
         "cloud": []
       },
       {
-        "task": "Mergen (geen eigenaarpad, geen statusregel van een spec)",
+        "task": "Mergen (geen eigenaarpad, geen statusregel van een spec, elk gesprek beantwoord of verouderd)",
         "local": [
-          "pnpm pr:merge <nr>"
+          "pnpm pr:merge <nr>",
+          "PR #<nr> merged at <sha>."
         ],
+        "cloud": []
+      },
+      {
+        "task": "`pr:reply` of `pr:merge` geweigerd",
+        "local": [],
+        "cloud": []
+      },
+      {
+        "task": "`pr:snapshot` geweigerd",
+        "local": [],
+        "cloud": []
+      },
+      {
+        "task": "`pr:log` geweigerd",
+        "local": [],
         "cloud": []
       },
       {

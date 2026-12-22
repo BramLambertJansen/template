@@ -22,6 +22,8 @@ Revised: 2026-12-18: changed by [0119](0119-pr-snapshot-outside-the-sandbox.md) 
 outside the sandbox, in `ask`, and the role gate releases only exactly `pnpm pr:snapshot <nr>` under the anchor check
 Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 7, point 5: `pnpm pr:create *` also runs outside the sandbox; the role gate
 releases only its exact form under the anchor check
+Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 7, point 5: `pnpm pr:reply *` runs outside the sandbox and replaces the close
+script of 0098, which leaves the list and `ask`; the role gate releases only its exact form under the anchor check
 
 Threshold: A3, making agent permissions explicit and widening them in a targeted way. Elaboration: [spec](../specs/claude-sandbox-werkstraat.md).
 

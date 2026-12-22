@@ -1,8 +1,6 @@
 // `pnpm pr:create <title-file> <body-file> [<branch>]` (spec github-route, ADR 0120): opens a PR on `main` through REST, the
 // same locally and in the cloud. Runs outside the sandbox under the anchor check of the role gate.
-import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { isPinned } from '../../rails/hooks/lib/runner-authority.mjs';
-import { call, git, GitHubError, readInput, Refusal, run } from './github-rest.mjs';
+import { call, git, GitHubError, readInput, Refusal, repository, run } from './github-rest.mjs';
 import { veld } from './veld.mjs';
 
 const SCRIPT = 'pr:create';
@@ -53,15 +51,6 @@ function checkBranch(/** @type {string} */ root, /** @type {string} */ repo, /**
   if (open.length > 0) throw new Refusal(`${SCRIPT}: PR #${String(open[0])} is already open for ${branch}`);
 }
 
-/** The repository of `origin`; in the template it must be the one the anchor names. @param {string} root */
-function repository(root) {
-  const authority = readAuthority({ root, base: 'refs/remotes/origin/main' });
-  if (authority === null) throw new Error('no readable trusted base');
-  if (!isPinned(authority))
-    throw new Refusal(`${SCRIPT}: origin is not the repository that .claude/gates.json on main names`);
-  return authority.repository;
-}
-
 /** @param {readonly string[]} args @returns {string} */
 export function create(args) {
   const [titleFile, bodyFile, given] = args;
@@ -71,7 +60,7 @@ export function create(args) {
   const title = readInput({ root, file: titleFile, kind: 'title', script: SCRIPT });
   const body = readInput({ root, file: bodyFile, kind: 'body', script: SCRIPT });
   const head = headBranch(root, given);
-  const repo = repository(root);
+  const repo = repository(root, SCRIPT);
   checkBranch(root, repo, head);
   const created = call({
     method: 'POST',

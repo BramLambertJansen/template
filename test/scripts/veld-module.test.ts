@@ -21,7 +21,7 @@ const SCRIPTS = [
   'meting-trend',
   'pr-log',
   'pr-merge',
-  'pr-resolve',
+  'pr-reply',
   'recept-rolhek',
   'snapshot-van-ci',
   'zonder-prompt',

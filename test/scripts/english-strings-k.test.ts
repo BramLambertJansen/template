@@ -177,10 +177,17 @@ interface Compared {
   head: Verdict;
 }
 let compared: Promise<Compared[]> | null = null;
+// CHANGED (spec github-route, ADR 0120, R-TEST-02): `pr:reply` replaces the close script, so the base gate judges the same
+// case under the old file name; the decision kind and the counts must still be equal.
+const atBase = (command: string): string => command.replaceAll('pr-reply.mjs', 'pr-resolve.mjs');
 /** Both gates over every corpus case, once for the three tests. */
 function compareAll(): Promise<Compared[]> {
   compared ??= Promise.all([baseGate(), headGate()]).then(([base, head]) =>
-    corpusCases().map((geval) => ({ geval, base: verdictOf(base, geval), head: verdictOf(head, geval) })),
+    corpusCases().map((geval) => ({
+      geval,
+      base: verdictOf(base, { ...geval, command: atBase(geval.command) }),
+      head: verdictOf(head, geval),
+    })),
   );
   return compared;
 }

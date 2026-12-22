@@ -1,5 +1,5 @@
 // `node scripts/github-ruleset.mjs <owner>/<repo>`: sets the ruleset `main` from .github/ruleset.json on the app repo
-// (starter design section 6, decision 6): no delete or force push, PR required, squash only, resolved conversations and
+// (starter design section 6, decision 6): no delete or force push, PR required, squash only and
 // the required checks listed in the JSON. No code owner review: the agent works under the owner's own account, so GitHub
 // would never count an approval and every owner-path PR would be blocked (starter/docs/landing-boundary.md). The payload
 // has no bypass actors, but that holds only when this script runs: an agent with the owner's admin rights can change or

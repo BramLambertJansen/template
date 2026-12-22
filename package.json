@@ -67,7 +67,6 @@
     "pr:merge": "node scripts/kit/pr-merge.mjs",
     "pr:preflight": "node scripts/kit/pr-preflight.mjs",
     "pr:reply": "node scripts/kit/pr-reply.mjs",
-    "pr:resolve": "node scripts/kit/pr-resolve.mjs",
     "pr:log": "node scripts/kit/pr-log.mjs",
     "pr:snapshot": "node scripts/kit/pr-snapshot.mjs",
     "app:init": "node scripts/kit/app-init.mjs",

@@ -12,7 +12,6 @@
     "scripts/kit/pnpm-installeer.mjs",
     "scripts/kit/pr-log.mjs",
     "scripts/kit/pr-merge.mjs",
-    "scripts/kit/pr-resolve.mjs",
     "scripts/kit/pr-verify.mjs",
     "scripts/kit/proef-kopie.mjs",
     "scripts/kit/ratchet.mjs",
@@ -870,6 +869,11 @@
     },
     {
       "file": "scripts/kit/pr-merge.mjs",
+      "text": "leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/pr-merge.mjs",
       "text": "niet-kritiek",
       "class": "parsed-dutch"
     },
@@ -889,29 +893,6 @@
       "text": "the mode on main is not \"niet-kritiek\": the owner lands it",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/pr-resolve.mjs",
-      "text": "niet-kritiek",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "scripts/kit/pr-resolve.mjs",
-      "text": "the mode on main is not \"niet-kritiek\": the owner resolves the threads",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "scripts/kit/pr-resolve.mjs",
-      "text": "- open: ",
-      "class": "other-track",
-      "owner": "detector-false-positive"
-    },
-    {
-      "file": "scripts/kit/pr-resolve.mjs",
-      "text": " open, ",
-      "class": "other-track",
-      "owner": "detector-false-positive"
     },
     {
       "file": "scripts/kit/pr-verify.mjs",
@@ -1509,6 +1490,10 @@
     {
       "file": "scripts/kit/schaduw.mjs",
       "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "scripts/kit/pr-resolve.mjs",
+      "reason": "deleted with the close script (ADR 0120, spec github-route; owner decision 2026-12-22)"
     }
   ],
   "droppedAcIds": [

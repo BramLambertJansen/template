@@ -39,7 +39,7 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
   the `.bin` folder of `node_modules` (an empty or relative entry is the working directory); if none is left, PATH is left out, since
   an empty PATH also searches the working directory;
   `parsePullRequest` for the head of the PR (also the refusal of a fork).
-- `scripts/kit/pr-resolve.mjs` — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
+- `scripts/kit/pr-resolve.mjs` (withdrawn) — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
   `rails/hooks/lib/rolhek.mjs`.
 - `test/hooks/rolhek-gesprekken-sluiten.test.ts` — the table test of the role gate for a kit script.
 

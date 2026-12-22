@@ -1,7 +1,8 @@
 // `pnpm pr:merge <nr>` (ADR 0069 point 3, ADR 0093 point 3): the only route by which the main session merges a PR itself. Everything
 // is read via GitHub's REST API, not from the local `origin/main`; every missing condition gives its own
 // line and exit 1 without a write. Only when everything holds: squash merge with the head SHA as condition. The conditions: the
-// mode `merge` from `.claude/gates.json` on main, the PR itself, the path check, the required checks on the head and a green main.
+// mode `merge` from `.claude/gates.json` on main, the PR itself, the path check, the required checks on the head, a green main
+// and, read last, the review threads (spec github-route, ADR 0120 point 3: each opened by a bot and answered or outdated).
 // Path check (spec agent-samenvoegen): the files of the PR against the path table on the tip of main, combined with
 // `.claude/gates.app.json` when it exists; when one touches a protected path, or the list or the path table cannot be read, the
 // owner merges; that also holds for a PR that touches the status line of a spec (AC-12). GitHub no longer makes that distinction (no code-owner review in the ruleset): this
@@ -476,13 +477,72 @@ export function landVerdict(api, doel) {
   return { redenen, notities: redenen.length > 0 ? [] : [...(land.notities ?? []), ...signals.notities] };
 }
 
+const THREADS_UNREADABLE = 'the review threads cannot be read: the owner lands it';
+
+/** The ids of `leerpunt.accounts` in `.claude/gates.json` on the tip of main; throws when they cannot be read. */
+function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
+  const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+  if (!SHA.test(mainSha)) throw new Error('tip of main unreadable');
+  const accounts = pad(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }), 'leerpunt', 'accounts');
+  if (!Array.isArray(accounts)) throw new Error('no accounts');
+  return new Set(accounts.map((account) => veld(account, 'id')).filter((id) => typeof id === 'number'));
+}
+
+/** A review comment as the thread rule reads it; throws when a field it needs is missing. @param {unknown} item */
+function reviewComment(item) {
+  const [id, url, created] = [veld(item, 'id'), veld(item, 'html_url'), veld(item, 'created_at')];
+  const [userId, type] = [pad(item, 'user', 'id'), pad(item, 'user', 'type')];
+  if (typeof id !== 'number' || typeof userId !== 'number' || typeof type !== 'string')
+    throw new Error('comment unreadable');
+  if (typeof url !== 'string' || typeof created !== 'string') throw new Error('comment unreadable');
+  const outdated = veld(item, 'subject_type') === 'line' && veld(item, 'line') === null;
+  return { id, url, created, userId, bot: type === 'Bot', outdated, root: veld(item, 'in_reply_to_id') ?? null };
+}
+
+/** @typedef {ReturnType<typeof reviewComment>} ReviewComment */
+
+/** Each root with its comments in the order they were made; throws on a reply without its root. */
+function threadsOf(/** @type {ReviewComment[]} */ comments) {
+  const roots = comments.filter((comment) => comment.root === null);
+  const threads = new Map(roots.map((root) => [root.id, { root, comments: [root] }]));
+  for (const comment of comments.filter((item) => item.root !== null)) {
+    const thread = threads.get(Number(comment.root));
+    if (thread === undefined) throw new Error('reply without its root');
+    thread.comments.push(comment);
+  }
+  return [...threads.values()];
+}
+
+/** Opened by a bot, and outdated or answered by one of `accounts` after the last bot comment. */
+function threadPasses(
+  /** @type {{ root: ReviewComment, comments: ReviewComment[] }} */ { root, comments },
+  /** @type {ReadonlySet<number>} */ accounts,
+) {
+  if (!root.bot) return false;
+  if (root.outdated) return true;
+  const inOrder = comments.toSorted((a, b) => a.created.localeCompare(b.created) || a.id - b.id);
+  const afterBot = inOrder.slice(inOrder.findLastIndex((comment) => comment.bot) + 1);
+  return afterBot.some((comment) => accounts.has(comment.userId));
+}
+
 /**
  * The thread rule (spec github-route/AC-11, ADR 0120 point 3): no reason when every review thread was opened by a bot and is
  * answered or outdated. Reads `leerpunt.accounts` on the tip of main first and the review comments last; never throws.
  * @param {Api} api @param {{ repo: string, nummer: number }} doel @returns {string[]}
  */
 export function threadReasons(api, { repo, nummer }) {
-  throw new Error(`not implemented (${typeof api} ${repo} ${String(nummer)})`);
+  try {
+    const accounts = answeringAccounts(api, repo);
+    const comments = alle(api, `repos/${repo}/pulls/${String(nummer)}/comments`).map(reviewComment);
+    const open = threadsOf(comments).filter((thread) => !threadPasses(thread, accounts));
+    const first = open[0]?.root;
+    if (first === undefined) return [];
+    const reply = `pnpm pr:reply ${String(nummer)} ${String(first.id)} <body-file>`;
+    const found = `review threads open: ${String(open.length)}, first ${first.url} (root ${String(first.id)})`;
+    return [`${found}: answer with ${reply}`];
+  } catch {
+    return [THREADS_UNREADABLE];
+  }
 }
 
 /**
@@ -492,7 +552,9 @@ export function threadReasons(api, { repo, nummer }) {
  * @returns {{ redenen: string[], notities: string[] }}
  */
 export function mergeVerdict(api, doel) {
-  throw new Error(`not implemented (${typeof api} ${doel.repo})`);
+  const land = landVerdict(api, doel);
+  const redenen = [...land.redenen, ...threadReasons(api, doel)];
+  return { redenen, notities: redenen.length > 0 ? [] : land.notities };
 }
 
 /**
@@ -567,7 +629,7 @@ export function gh(endpoint) {
   }
 }
 
-/** `script`: the pnpm script in the usage line (`pnpm pr:resolve` reuses this, ADR 0098). @param {string[]} args */
+/** `script`: the pnpm script in the usage line. @param {string[]} args */
 export function nummerUit(args, script = 'pr:merge') {
   if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error(`Usage: pnpm ${script} <nummer>`);
   return Number(args[0]);
@@ -585,7 +647,7 @@ function main() {
   const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
   const packageText = found === undefined ? undefined : (found?.text ?? null);
   const doel = { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root), packageText };
-  const { redenen, notities } = landVerdict(gh, doel);
+  const { redenen, notities } = mergeVerdict(gh, doel);
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   for (const regel of notities) console.log(regel);
   execFileSync(

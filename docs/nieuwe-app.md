@@ -640,9 +640,9 @@ step fails, the script stops with `✗ … not set: <gh-melding>` and writes not
 `.template/nieuwe-app-repo-instellingen.json`: `uitslag` is `ok`.
 
 **Ruleset on `main` (owner step).** `scripts/github-ruleset.sh` sets the ruleset `main` following framework §10: no delete or force push,
-a mandatory PR without review by a code owner and with 0 required approvals, no bypass, resolved review conversations, merge and squash,
+a mandatory PR without review by a code owner and with 0 required approvals, no bypass, merge and squash,
 and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`gate:fast`, `gate:slow`,
-`secrets`, `image`, `check:new-resource`, `check-core`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). That is `main-dicht` of the template plus resolved conversations and `codeql (javascript-typescript)`.
+`secrets`, `image`, `check:new-resource`, `check-core`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). That is `main-dicht` of the template plus `codeql (javascript-typescript)`. Resolved review conversations are not required: `pnpm pr:merge` checks the review threads (ADR 0120).
 `check-core` guards in an app the boundary around `src/core` and `docs/template` (ADR 0040, ADR 0089); in the template that check is always green.
 `test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this playbook list equal to the ruleset payload.
 Running it again updates the existing ruleset.
@@ -663,8 +663,8 @@ Who merges (ADR 0093 points 2 to 5): the agent works under the account of the ow
 token and no bypass, not even for the owner. GitHub makes no distinction between a free and a protected path; that is done by
 `pnpm pr:merge` on the path table on `main`. The main session merges a PR without a protected path as soon as the required checks are
 green; if the PR touches a protected path (see "A protected path of your own"), the script refuses and the owner merges with the
-button on GitHub. A review conversation that a bot opened, that has been answered and whose line has changed since, the
-main session closes before merging with `pnpm pr:resolve <nummer>`; the owner closes every other conversation (ADR 0098). That is a
+button on GitHub. The main session answers a bot's review thread with `pnpm pr:reply <nr> <id> <body-file>`; `pnpm pr:merge`
+refuses while a thread was not opened by a bot or is neither answered nor outdated, and then the owner merges (ADR 0120). That is a
 safety net, not a boundary; the ruleset is a boundary against a mistake, not against circumvention.
 Without a ruleset (a private repo without a paid plan) `pnpm pr:merge` works the same: it checks itself whether the required
 checks are green. That too is a safety net, not a boundary; say that in the final report of Phase 10.

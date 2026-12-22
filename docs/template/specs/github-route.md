@@ -64,7 +64,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   of `.claude/gates.json` (answered), or the root has `subject_type` `line` with `line` null (outdated; `position` is
   not read: the measurement found it 1 on an outdated comment, `docs/operations/github-rest-meting.md`). Any other account is
   no answer; a file-level comment is never outdated (it reports `line` 1). The read is the last one before the merge call. Its
-  reason line: `review threads open: <k>, first <url> (root <id>): answer with pnpm pr:reply <nr> <id> <body-file>`.
+  reason line: `review threads open: <k>, first <url> (root <id>): answer with pnpm pr:reply <nr> <id> <body-file>`; when the read
+  fails or reaches the page limit: `the review threads cannot be read: the owner lands it`.
 - Session root: `CLAUDE_PROJECT_DIR`; when it is not set, the role gate refuses every kit script. The role gate takes its
   root from the current directory (`rails/hooks/lib/root.mjs`), so inside a worktree that is the worktree itself; the
   worktree list is therefore read from the session root, never from the worktree that asks.
@@ -226,13 +227,14 @@ Build PR a:
 - **github-route/AC-10** (risk) — Given `pr:reply <nr> <id> <body-file>` with an open PR on base `main` and a root review
   comment of that PR by a `Bot`, also with `CLAUDE_CODE_REMOTE=true`, then it makes one POST to `…/comments/<id>/replies`
   and prints only `reply on #<nr> <url>`; given a reply comment, another PR's comment, a non-bot root, a 404 or a closed PR,
-  then no write and the Edge-case line, exit 1; it never calls `graphql`. Test: `test/scripts/pr-reply.test.ts` (new)
+  then no write and the Edge-case line, exit 1; it never calls `graphql`. Test: `test/scripts/pr-reply.test.ts`
 - **github-route/AC-11** (risk) — Given a PR that passes every other check of `pr:merge`, then it calls the merge when every
   thread passes the thread rule: a bot thread answered but not outdated passes, one outdated (`subject_type` `line`) but not
   answered passes. Given a bot thread neither answered nor outdated, a file-level bot thread without answer, a thread with a
-  non-bot root, a later comment only from a `Bot` or from an account outside `leerpunt.accounts`, more than 1,000 comments
-  or an unreadable page, then no merge call and the reason line of Reuse and UX with the first root id. Test:
-  `test/scripts/pr-merge-gesprekken.test.ts` (new)
+  non-bot root, a later comment only from a `Bot` or from an account outside `leerpunt.accounts`, 1,000 comments or more
+  (the page limit) or an unreadable page, then no merge call and the matching reason line of Reuse and UX (with the first root id where
+  the threads were read). Test:
+  `test/scripts/pr-merge-gesprekken.test.ts`
 - **github-route/AC-12** — Given `pr:create` or `pr:reply`, then every outcome writes exactly one line of at most 512 bytes
   in a shape from Reuse and UX, and no output holds a response body, JSON or stack trace, also when the stubbed `gh` returns
   a body with an error message. Test: `test/scripts/github-rest.test.ts`
@@ -316,7 +318,7 @@ Build PR b:
   R-WORK-13, R-TOOL-02, `AGENTS.md`, `CLAUDE.md`; c: spec issue-leerpunt.
 - `rails/hooks/lib/rolhek.mjs` (`:185`, `:335`, `:2114`, `:1447`–`:1449`, `:1461`–`:1465`, `:1641`, `:3057`), `runner-authority.mjs`
   (`:7`, `:11`, `:105`), `authority-context.mjs`, `rolhek-context.mjs`, `werkstraat.mjs:482` and `:533`.
-- `scripts/kit/pr-resolve.mjs` → `pr-reply.mjs` (cloud stop `:29`–`:35` goes), `pr-merge.mjs` (`:280`), `check-docs.mjs:1482`,
+- `scripts/kit/pr-resolve.mjs` (withdrawn) → `pr-reply.mjs` (cloud stop `:29`–`:35` goes), `pr-merge.mjs` (`:280`), `check-docs.mjs:1482`,
   `meting-tokens.mjs:112`, `meting.mjs`, `meting-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
   `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json` (b: also the starter one), `mcpLezen`, `package.json`.
 - Texts: skill `opleveren` `:4`, `:33`–`:40`, `:70`–`:77`, `:91`, fallback, cleanup step and the learning rule (a needed

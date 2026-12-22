@@ -37,7 +37,7 @@ export const RULES = Object.freeze({
   'new-resource': 'A subagent running pnpm new:resource',
   'gh-issue': 'A gh issue form that the role gate refuses: hidden, aliased or written by a subagent',
   'network-form': 'A network command that does not match a sandbox.excludedCommands form',
-  'kit-script': 'Starting pr:merge, pr:resolve or another kit script other than in its exact form or role',
+  'kit-script': 'Starting pr:merge, pr:reply or another kit script other than in its exact form or role',
   'self-loading-path': 'Writing a path that Claude Code, git or pnpm loads itself',
   'internal-error': 'The role gate failed internally and refused (fail closed)',
 });

@@ -226,7 +226,7 @@ describe('agent-samenvoegen/AC-9 trustedMerge', () => {
 
 // rolhek-lezen/AC-17 (ADR 0099): the refusal on the name of a kit script applies, for every role, only to a segment
 // that can start something. A reader, or `git add|commit|rm|mv|restore|switch|branch|tag` with the name as path,
-// pattern or message text, starts nothing. `{s}` is `merge` or `resolve`, `{g}` the glob start (`mer*`, `res*`). A
+// pattern or message text, starts nothing. `{s}` is `merge` or `reply`, `{g}` the glob start (`mer*`, `rep*`). A
 // refusal on the name is recognised by the four messages of the kit script; the reviewer's own list also refuses for
 // other reasons (those do not count here).
 interface Rol17 {
@@ -239,12 +239,13 @@ const ROLLEN_17: readonly Rol17[] = [
   ...['architect', 'developer', 'tester', 'docs', 'reviewer'].map((agent) => ({ naam: agent, agent })),
 ];
 // CHANGED (spec ci-log, ADR 0102, R-TEST-02): the log script falls under the same name rule.
-const SCRIPTS_17 = ['merge', 'resolve', 'log'] as const;
+// CHANGED (spec github-route, ADR 0120, R-TEST-02): `reply` replaces `resolve`.
+const SCRIPTS_17 = ['merge', 'reply', 'log'] as const;
 const KIT_REDENEN = [
   'Only the main session merges via pnpm pr:merge',
   'The merge script runs only as exactly',
-  'Only the main session resolves conversations via pnpm pr:resolve',
-  'The resolve script runs only as exactly',
+  'Only the main session answers a bot thread via pnpm pr:reply',
+  'The reply script runs only as exactly',
   'Only the main session reads the CI log via pnpm pr:log',
   'The log script runs only as exactly',
 ];
@@ -319,7 +320,7 @@ function toegestaanAfwijking({ command, geheel }: Toegestaan17) {
 
 describe('rolhek-lezen/AC-17 a reader or git add|commit|rm|mv|restore|branch|tag with the name as path, pattern or text starts nothing', () => {
   test.each(TOEGESTAAN_17.map((geval) => [geval.command, geval] as const))(
-    'rolhek-lezen/AC-17 allowed for every role, for merge and resolve: %s',
+    'rolhek-lezen/AC-17 allowed for every role, for merge and reply: %s',
     (_command, geval) => {
       expect(afwijkingen(toegestaanAfwijking(geval))).toStrictEqual([]);
     },
@@ -438,16 +439,18 @@ function geweigerdAfwijking({ command, basis, soort = 'kit' }: Geweigerd17) {
 
 describe('rolhek-lezen/AC-17 a segment that can start something with the name of a kit script stays refused, for every role', () => {
   test.each(GEWEIGERD_17.map((geval) => [geval.command, geval] as const))(
-    'rolhek-lezen/AC-17 refused against a base that passes, for merge and resolve: %s',
+    'rolhek-lezen/AC-17 refused against a base that passes, for merge and reply: %s',
     (_command, geval) => {
       expect(afwijkingen(geweigerdAfwijking(geval))).toStrictEqual([]);
     },
   );
 
+  // CHANGED (spec github-route, R-TEST-02): the exact form of `pr:reply` has three arguments.
   test('rolhek-lezen/AC-17 the exact form pnpm pr:<script> <nr> stays allowed only for the main session', () => {
     expect(
       afwijkingen((rol, script) => {
-        const uitslag = verdict(`pnpm pr:${script} 12`, metRol(rol.agent)).uitslag;
+        const args = script === 'reply' ? '12 34 body.txt' : '12';
+        const uitslag = verdict(`pnpm pr:${script} ${args}`, metRol(rol.agent)).uitslag;
         return uitslag === (rol.agent === undefined ? 'allow' : 'deny') ? null : `verdict ${uitslag}`;
       }),
     ).toStrictEqual([]);

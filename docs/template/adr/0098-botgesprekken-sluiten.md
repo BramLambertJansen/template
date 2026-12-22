@@ -4,6 +4,8 @@ Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-08: the quoted roadmap item follows its English name in `docs/roadmap.md`; no change in decision
+Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) points 1, 3 and 7, points 1 to 4, 6 and 7: the close script is
+gone; `pnpm pr:reply` answers a bot thread and `pnpm pr:merge` itself checks that every thread is answered or outdated. Point 5 stays
 
 Changes [0093](0093-agent-onder-eigenaaraccount.md) point 6 and [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)
 point 6 (only: reviews via the API); supplements [0069](0069-agent-merge-niet-kritiek.md) point 4 (the anchor check also

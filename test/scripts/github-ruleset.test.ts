@@ -218,7 +218,8 @@ describe('scripts/github-ruleset.sh', () => {
     expect(regels(payload).map((regel) => regel.type)).toStrictEqual(REGELS);
     expect(pullRequest?.parameters).toMatchObject({
       required_approving_review_count: 0,
-      required_review_thread_resolution: true,
+      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC-tekst klopt): `pnpm pr:merge` checks the threads itself.
+      required_review_thread_resolution: false,
       allowed_merge_methods: ['merge', 'squash'],
     });
   });

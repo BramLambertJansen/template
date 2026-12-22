@@ -110,7 +110,7 @@ const SPECS: readonly Spec[] = [
     ids: acs(1, 6),
   },
   { name: nameOf('docs/template/specs/bijhalen.md'), status: 'approved', comment: null, ids: acs(1, 14) },
-  { name: nameOf('docs/template/specs/botgesprekken-sluiten.md'), status: 'approved', comment: null, ids: [...acs(1, 11), 'AC-13'] },
+  { name: nameOf('docs/template/specs/botgesprekken-sluiten.md'), status: 'approved', comment: null, ids: ['AC-9', 'AC-10'] },
   { name: nameOf('docs/template/specs/ci-bewijs.md'), status: 'approved', comment: null, ids: acs(1, 7) },
   {
     name: nameOf('docs/template/specs/ci-in-delen.md'),
