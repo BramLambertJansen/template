@@ -206,7 +206,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   path table it prints one line with the cause on stderr and exits 1. It reads the path table through the same loader in
   `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy; the output and errors of
   `feiten.mjs pad` do not change. The merge script on `main` stays leading. Test:
-  `test/scripts/pr-preflight.test.ts` (new)
+  `test/scripts/pr-preflight.test.ts`
 
 ## Edge cases
 
