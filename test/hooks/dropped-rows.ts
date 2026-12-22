@@ -1,10 +1,18 @@
 // Spec rolhek-leerpunten/AC-13 to AC-17 (#1347): the comparers and the base read that notice a dropped corpus row. The
 // synthetic cases are in `dropped-rows.test.ts`, the assertions on the real repo in
-// `shell-lezer-differentieel.test.ts`. STUB: final signatures, empty results, no logic.
+// `shell-lezer-differentieel.test.ts`.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
+import { z } from 'zod';
 import type { Vergelijkingsbasis } from '../../scripts/kit/basis.mjs';
 
-/** Ends every finding: how the owner approves a drop. Empty in the stub. */
-export const HINT: string = '';
+/** Ends every finding: how the owner approves a drop. */
+export const HINT: string =
+  'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
 
 /**
  * Per corpus name its rows. A row is a string (`literalRows`) or an object whose text is `commando` or `tekst`. A
@@ -29,12 +37,44 @@ export interface Vanished {
 /** git in one directory. `out` is stdout as written, `err` is stderr. */
 export type Git = (args: readonly string[]) => { readonly ok: boolean; readonly out: string; readonly err: string };
 
-/** Stub only: the empty result, with the inputs named so that the signatures are final. */
-const stub = <T>(empty: T, ...inputs: unknown[]): T => (inputs.length > 0 ? empty : empty);
-
 export function gitIn(root: string): Git {
-  return stub(() => ({ ok: false, out: '', err: '' }), root);
+  return (args) => {
+    const run = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    // A spawn error leaves stderr empty: name it as well.
+    const err = [run.error?.message, run.stderr].filter(Boolean).join('; ');
+    return { ok: run.status === 0, out: run.stdout, err };
+  };
 }
+
+// ---------- AC-13 ----------
+
+const ENTRY = z.strictObject({
+  corpus: z.string().regex(/^(BASISSEN|TOEGESTAAN|COMMENTAAR_RIJEN|PADCORPUS|guard\.test\.ts:.+)$/),
+  row: z.string(),
+  reason: z.string().min(1),
+});
+
+function parseList(text: string | null): { entries: z.infer<typeof ENTRY>[]; errors: string[] } {
+  const bad = (why: string) => ({ entries: [], errors: [`dropped-rows.json ${why}`] });
+  if (text === null) return bad('is missing');
+  let list: unknown;
+  try {
+    list = JSON.parse(text);
+  } catch (error) {
+    return bad(`is no JSON: ${String(error)}`);
+  }
+  if (!Array.isArray(list)) return bad('is no list');
+  const results = list.map((item: unknown) => ENTRY.safeParse(item));
+  return {
+    entries: results.flatMap((result) => (result.success ? [result.data] : [])),
+    errors: results.flatMap((result, index) =>
+      result.success ? [] : [`dropped-rows.json entry ${String(index)}: ${result.error.message}`],
+    ),
+  };
+}
+
+const keyOf = (entry: { readonly corpus: string; readonly row: string }): string =>
+  JSON.stringify([entry.corpus, entry.row]);
 
 /**
  * The text of `dropped-rows.json` on the base and now; `null` is a missing file (on the base: an empty list, now: an
@@ -44,17 +84,82 @@ export function newApprovals(
   base: string | null,
   now: string | null,
 ): { readonly approvals: readonly NewApproval[]; readonly errors: readonly string[] } {
-  return stub({ approvals: [], errors: [] }, base, now);
+  const current = parseList(now);
+  const before = base === null ? [] : parseList(base).entries;
+  const approvals = [...Map.groupBy(current.entries, keyOf)].flatMap(([key, group]) => {
+    const approved = group.length - before.filter((entry) => keyOf(entry) === key).length;
+    const [first] = group;
+    return first !== undefined && approved > 0 ? [{ corpus: first.corpus, row: first.row, approved }] : [];
+  });
+  return { approvals, errors: current.errors };
+}
+
+// ---------- AC-14 ----------
+
+/** Fields that do not shape the ctx of a row. */
+const IGNORED = new Set([
+  ...['bron', 'regel', 'naam', 'reden', 'rol', 'rollen', 'uitkomst'],
+  ...['na', 'tmp', 'achteraf', 'alsVeranderd'],
+]);
+
+const sortKeys = (_key: string, value: unknown): unknown =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+    : value;
+
+function readRow(row: unknown): { readonly text: string; readonly identity: string } {
+  if (typeof row !== 'object' || row === null) return { text: String(row), identity: JSON.stringify(row) };
+  const fields = new Map<string, unknown>(Object.entries(row));
+  const identity = JSON.stringify(Object.fromEntries([...fields].filter(([name]) => !IGNORED.has(name))), sortKeys);
+  const text = fields.get('commando') ?? fields.get('tekst');
+  return { text: typeof text === 'string' ? text : identity, identity };
+}
+
+/** Per text how many rows of `base` are not in `now`. */
+function droppedPerText(base: readonly unknown[], now: readonly unknown[]): Map<string, number> {
+  const left = now.map((row) => readRow(row).identity);
+  const dropped = new Map<string, number>();
+  for (const { text, identity } of base.map(readRow)) {
+    const found = left.indexOf(identity);
+    if (found === -1) dropped.set(text, (dropped.get(text) ?? 0) + 1);
+    else left.splice(found, 1);
+  }
+  return dropped;
 }
 
 /** The rows that occur less often than on the base and that the new approvals do not cover (AC-14). */
 export function vanishedRows(base: Corpora, now: Corpora, approvals: readonly NewApproval[]): Vanished[] {
-  return stub([], base, now, approvals);
+  return Object.entries(base).flatMap(([corpus, rows]) =>
+    [...droppedPerText(rows, now[corpus] ?? [])].flatMap(([row, dropped]) => {
+      const approved = approvals
+        .filter((given) => given.corpus === corpus && given.row === row)
+        .reduce((sum, given) => sum + given.approved, 0);
+      return dropped > approved ? [{ corpus, row, dropped, approved }] : [];
+    }),
+  );
 }
 
 /** `<corpus>: <row as a JSON string>: <dropped> dropped, <approved> approved: <HINT>`. */
 export function vanishedLine(finding: Vanished): string {
-  return stub('', finding);
+  const { corpus, row, dropped, approved } = finding;
+  return `${corpus}: ${JSON.stringify(row)}: ${String(dropped)} dropped, ${String(approved)} approved: ${HINT}`;
+}
+
+// ---------- AC-16 ----------
+
+/** The name of the property or variable that holds the array, also through nesting and `as const`. */
+function holderName(array: ts.Node): string {
+  let node = array.parent;
+  while (
+    ts.isArrayLiteralExpression(node) ||
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  )
+    node = node.parent;
+  const holder: ts.Node = node;
+  if (!ts.isPropertyAssignment(holder) && !ts.isVariableDeclaration(holder)) return '(unnamed)';
+  return 'text' in holder.name ? holder.name.text : '(unnamed)';
 }
 
 /**
@@ -65,8 +170,17 @@ export function literalRows(source: string): {
   readonly corpora: Corpora;
   readonly errors: readonly string[];
 } {
-  return stub({ corpora: {}, errors: [] }, source);
+  const corpora: Record<string, string[]> = {};
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteralLike(node) && ts.isArrayLiteralExpression(node.parent))
+      (corpora[`guard.test.ts:${holderName(node.parent)}`] ??= []).push(node.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile('source.ts', source, ts.ScriptTarget.Latest, true));
+  return { corpora, errors: Object.keys(corpora).length === 0 ? ['no literal row in the source'] : [] };
 }
+
+// ---------- AC-17 ----------
 
 /**
  * One file on the base commit: `git ls-tree -r --name-only <basis> -- <file>`, then `git show <basis>:<file>`. A file
@@ -77,7 +191,98 @@ export function baseFile(
   file: string,
   git: Git,
 ): { readonly text: string | null; readonly cause: string | null } {
-  return stub({ text: null, cause: null }, basis, file, git);
+  const tree = git(['ls-tree', '-r', '--name-only', basis, '--', file]);
+  if (!tree.ok) return { text: null, cause: `git ls-tree ${basis} -- ${file} failed: ${tree.err}` };
+  if (!tree.out.split('\n').includes(file)) return { text: null, cause: null };
+  const shown = git(['show', `${basis}:${file}`]);
+  if (!shown.ok) return { text: null, cause: `git show ${basis}:${file} failed: ${shown.err}` };
+  return { text: shown.out, cause: null };
+}
+
+const HOOKS = 'test/hooks';
+const CORPUS_MODULES: readonly (readonly [string, readonly string[]])[] = [
+  [`${HOOKS}/rolhek-aanvalscorpus.ts`, ['BASISSEN', 'TOEGESTAAN']],
+  [`${HOOKS}/shell-commentaar-rijen.ts`, ['COMMENTAAR_RIJEN']],
+  [`${HOOKS}/rolhek-padcorpus.ts`, ['PADCORPUS']],
+];
+
+const isSource = (file: string): boolean => file.endsWith('.ts') && !file.endsWith('.test.ts');
+
+interface Sources {
+  readonly files: ReadonlyMap<string, string>;
+  readonly causes: readonly string[];
+}
+
+function worktreeSources(root: string): Sources {
+  const names = readdirSync(path.join(root, HOOKS), { recursive: true, encoding: 'utf8' }).filter(isSource);
+  const files = names.map((name) => [`${HOOKS}/${name}`, readFileSync(path.join(root, HOOKS, name), 'utf8')] as const);
+  return { files: new Map(files), causes: [] };
+}
+
+function baseSources(basis: string, git: Git): Sources {
+  const tree = git(['ls-tree', '-r', '--name-only', basis, '--', HOOKS]);
+  if (!tree.ok) return { files: new Map(), causes: [`git ls-tree ${basis} -- ${HOOKS} failed: ${tree.err}`] };
+  const files = new Map<string, string>();
+  const causes: string[] = [];
+  for (const file of tree.out.split('\n').filter(isSource)) {
+    const { text, cause } = baseFile(basis, file, git);
+    if (text !== null) files.set(file, text);
+    if (cause !== null) causes.push(cause);
+  }
+  return { files, causes };
+}
+
+/** The exports `names` of one module; every export that is no list and a module that does not load is a cause. */
+async function importModule(
+  url: string,
+  names: readonly string[],
+): Promise<{ corpora: Corpora; causes: readonly string[] }> {
+  try {
+    const loaded: unknown = await import(/* @vite-ignore */ url);
+    const exported = new Map<string, unknown>(
+      typeof loaded === 'object' && loaded !== null ? Object.entries(loaded) : [],
+    );
+    const corpora: Record<string, readonly unknown[]> = {};
+    const causes: string[] = [];
+    for (const name of names) {
+      const rows = exported.get(name);
+      if (Array.isArray(rows)) corpora[name] = rows;
+      else causes.push(`${url}: the export ${name} is no list`);
+    }
+    return { corpora, causes };
+  } catch (error) {
+    return { corpora: {}, causes: [`${url} does not load: ${String(error)}`] };
+  }
+}
+
+/** Imports the corpus modules among the files that are in `dir`. */
+async function importCorpora(
+  dir: string,
+  files: Sources['files'],
+): Promise<{ corpora: Corpora; causes: readonly string[] }> {
+  const present = CORPUS_MODULES.filter(([module]) => files.has(module));
+  const modules = await Promise.all(
+    present.map(([file, names]) => importModule(pathToFileURL(path.join(dir, file)).href, names)),
+  );
+  return {
+    corpora: Object.fromEntries(modules.flatMap(({ corpora }) => Object.entries(corpora))),
+    causes: modules.flatMap(({ causes }) => causes),
+  };
+}
+
+/** One side: the files and the settings in a temporary directory with the same layout, removed after the import. */
+async function loadSide(sources: Sources, settings: string): Promise<{ corpora: Corpora; causes: readonly string[] }> {
+  const dir = mkdtempSync(path.join(tmpdir(), 'dropped-rows-side-'));
+  try {
+    for (const [file, text] of [...sources.files, ['.claude/settings.json', settings] as const]) {
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      writeFileSync(path.join(dir, file), text);
+    }
+    const { corpora, causes } = await importCorpora(dir, sources.files);
+    return { corpora, causes: [...sources.causes, ...causes] };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 /**
@@ -91,5 +296,9 @@ export async function loadCorpora(
   basis: Vergelijkingsbasis,
   git: Git,
 ): Promise<{ readonly base: Corpora; readonly now: Corpora; readonly causes: readonly string[] }> {
-  return Promise.resolve(stub({ base: {}, now: {}, causes: [] }, root, basis, git));
+  const settings = readFileSync(path.join(root, '.claude/settings.json'), 'utf8');
+  const now = await loadSide(worktreeSources(root), settings);
+  const base = basis.basis === null ? null : await loadSide(baseSources(basis.basis, git), settings);
+  const causes = [...(basis.fout === null ? [] : [basis.fout]), ...(base?.causes ?? []), ...now.causes];
+  return { base: base?.corpora ?? {}, now: now.corpora, causes };
 }
