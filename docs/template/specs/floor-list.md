@@ -92,8 +92,8 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 - **floor-list/AC-7** — Given the workflow files (`.yml` and `.yaml`) in `.github/workflows` and `starter/github/workflows`,
   then every external `uses:` (a value that does not start with `./`) ends in `@` and a full commit SHA of 40 lowercase
   hex characters; a `docker://` value ends in `@sha256:` and 64 hex characters. A tag, a branch, a short SHA or no `@`
-  is reported with file and line. The check reads every `uses:` key, also as a list item and in flow style (`- { uses:
-  x@v1 }`); a comment after the value is not part of it. Each folder must hold at least one workflow with an external
+  is reported with file and line. The check reads every `uses:` key, also as a list item and in flow style
+  (`- { uses: x@v1 }`); a comment after the value is not part of it. Each folder must hold at least one workflow with an external
   action, so an empty scan is red. A commented-out line does not count; a quoted value does.
   Test: `test/rails/action-pins.test.ts`
 - **floor-list/AC-8** — The test `supplychain and refusal of a deviating install stay intact` holds the pnpm settings
