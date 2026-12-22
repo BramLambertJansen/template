@@ -188,24 +188,52 @@ export function roodMelding(nummer) {
   return `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log ${String(nummer)})`;
 }
 
+/** @typedef {{ state: string, lines: string[] }} Progress */
+/** @typedef {{ lees: typeof checkRuns, wacht: () => Promise<unknown>, nu: () => number, print: (text: string) => void }} VolgDeps */
+
+/**
+ * What changed since the round before (spec ci-bewijs/AC-9).
+ * @param {ReadonlyMap<string, string>} previous @param {Progress} progress
+ * @returns {{ states: Map<string, string>, lines: string[] }}
+ */
+export function watchRound(previous, progress) {
+  throw new Error(`not implemented: ${String(previous.size)} ${progress.state}`);
+}
+
+/** The closing line of `--watch` (spec ci-bewijs/AC-9). @param {Progress} progress @returns {string} */
+export function resultLine(progress) {
+  throw new Error(`not implemented: ${progress.state}`);
+}
+
+/** @type {VolgDeps} */
+const VOLG_DEPS = {
+  lees: checkRuns,
+  wacht: () => setTimeout(10000),
+  nu: () => Date.now(),
+  print: (text) => {
+    console.log(text);
+  },
+};
+
 /**
  * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
  * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
+ * @param {VolgDeps} [deps]
  */
-async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) {
-  const deadline = Date.now() + 30 * 60 * 1000;
+export async function volgChecks({ repository, nummer, required, kop, watch, bewaak }, deps = VOLG_DEPS) {
+  const deadline = deps.nu() + 30 * 60 * 1000;
   while (true) {
     bewaak();
-    const checks = checkRuns(repository, required.sha);
+    const checks = deps.lees(repository, required.sha);
     const progress = checkProgress(checks, required);
     bewaak();
-    console.log(`${kop}\n${progress.lines.join('\n')}`);
+    deps.print(`${kop}\n${progress.lines.join('\n')}`);
     if (progress.state === 'success') {
       return;
     }
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));
-    if (!watch || Date.now() >= deadline) throw new Error('CI is missing or still running; no successful delivery');
-    await setTimeout(10000);
+    if (!watch || deps.nu() >= deadline) throw new Error('CI is missing or still running; no successful delivery');
+    await deps.wacht();
   }
 }
 
