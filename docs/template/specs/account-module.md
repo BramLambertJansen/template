@@ -22,8 +22,8 @@ Each PR is green on its own, starts from the `main` of that moment and never mix
 | PR | Ticket | Content | ACs |
 |---|---|---|---|
 | **1 — core schema and rails** | 53 | core schema from the generator; all rails of "Also affects" cover the module folders, each with a failing fixture. No account code moves | AC-1 to AC-9 |
-| **2 — session base and account list** | 53 | paths (`login`, `accounts`, `home`, `adminHome`), session and guard configuration, `GET /me` with its route, the ten account contracts, the list route, the whole account list screen with its dialogs, the permissions `me:read` and `accounts:*`, the limits, the texts of these screens | AC-10 to AC-20, AC-30, AC-32 |
-| **3 — account actions** | 54 | the nine other routes on accounts, their services (`invitations`, `sessions.revokeAll`) and error translation | AC-21, AC-22 |
+| **2 — session base and account list** | 53 | paths (`login`, `accounts`, `home`, `adminHome`), session and guard configuration, `GET /me` with its route, the ten account contracts, the list route, the whole account list screen with its dialogs, the permissions `me:read` and `accounts:*`, the limits, the texts of these screens | AC-10 to AC-20, AC-30, AC-32, AC-34 |
+| **3 — account actions** | 54 | the nine other routes on accounts, their services (`invitations`, `sessions.revokeAll`) and error translation | AC-21, AC-22, AC-33 |
 | **4 — invitation and mail** | 54 | invitation and reset screen, invitation mail, path `invitation` in the mail links | AC-23, AC-24 |
 | **5 — own account** | 54 | the other `/me` routes with sessions and export, permission `me:update`, their services, the screens account (with the backup codes section) and email confirmation, `Section` to the base kit, paths `account` and `emailConfirm` | AC-25 |
 | **6 — login** | 54 | login with the second step and backup codes, login policy, the check on one role registry, the end of the file name exceptions in `route-guard` | AC-26 to AC-28, AC-31 |
@@ -43,6 +43,8 @@ Schemas, error codes (each with its text) and shared parts move with the first P
   extension point that lives for one PR. Until PR 3 the action routes stay in the app and take their contracts from core.
 - After PR 2 the developer records in the PR what the shape costs: lines moved and added, tokens, entry size and heaviest
   route against `src/web/bundle-budget.ts`. A spike on 22 December 2026 compiled the type claims behind the signatures and kept the account list in its own chunk; it did not cover `roles` on `RouteDef` and `App`. If a budget must rise, or a signature needs `as`, stop and ask the owner before PR 3.
+- PR 2 also touches the login that is still in the app: `src/web/routes/login.tsx` and `src/web/features/login/queries.ts` go to the start of the role by `href`, because `homeFor` gives a `string`,
+  and the second one takes `safeRedirect` from `account`, because that function needs the login path in force.
 - Ticket 51 comes before PR 2 and builds what it needs from "Kit part of the registers": `overrideTexts`, the kit table inside `definePermissions` with
   the grants for own roles, and the two-part error codes and limits. The account rows arrive in PR 2 to PR 6.
 - **Ticket 33** ends sessions and open links after a 2FA, password or email change. The move starts from `main` after its first PR. According to the
@@ -64,8 +66,9 @@ each permission of ST-22, without a mark or a name rule. Without it such a role 
 `FORBIDDEN`, which tells whether an address has an account (OV-4). The refusal by the database (`app.is_mfa_admin()`) stays as the second layer.
 
 **One role registry.** The app names its registry in `definePermissions` and in `devLogin` of `runServer`. The module reads it from `permissions.roles`, the login policy from `devLogin.roles`.
-`createAccountApi` and `createAccountWeb` throw when the contracts were made with another registry object. `createApp` throws when a route was made with another registry than its `roles`, and
-`composeServer` throws when the app does not carry the registry of `devLogin`. For this `RouteDef` and `App` get a read-only field `roles`.
+`createAccountApi` and `createAccountWeb` throw when the contracts were made with another registry object. `RouteDef` gets a
+read-only field `roles`, always filled by `createRouteKit`; `App` gets an optional one, the `roles` that `createApp` was given. `createApp` compares the routes only when it has `roles`, so an app object without them keeps working in
+tests. `composeServer` is strict: it throws when the app carries no registry or another one than `devLogin`.
 
 ## Data changes (with grants)
 
@@ -156,6 +159,8 @@ readonly account: {
   readonly mailTexts?: TextOverrides<typeof invitationMailTexts>;
 };
 
+// src/core/api/auth: AuthConfig (and so CreateAuthConfig) gets `readonly paths: AccountPaths` (PR 4), required, so a caller that forgets it does not compile.
+
 // src/core/web/copy/override.ts (ticket 51)
 export function overrideTexts<const T extends object>(kit: T, own: TextOverrides<T>): TextsOf<T>;
 
@@ -171,7 +176,14 @@ export interface AccountWeb {
   readonly routes: { readonly [Screen in AccountScreen]: { readonly beforeLoad?: …; readonly validateSearch?: … } };
   // For the app's own guard: createGuard({ permissions, ...account.guardConfig }).
   readonly guardConfig: Omit<GuardConfig<string, AccountRouterContext>, 'permissions'>;
+  // What the screens read through useAccount().
+  readonly texts: AccountTexts;
+  readonly paths: AccountPaths;
+  readonly contracts: AccountContracts; // roles for the filter and the invite form, inviteInput, accountsSearch
+  readonly roleLabel: (role: string) => string; // a role without a name shows its own name, as now
+  readonly auth: () => AuthApi; // made on first use
   readonly loginHref: (search: LoginSearch) => string;
+  readonly safeRedirect: (target: string | undefined) => string | null;
   readonly homeFor: (actor: CanActor) => string;
   readonly actorFromMe: (me: { readonly role: string }) => CanActor;
 }
@@ -189,7 +201,8 @@ How this stays free of app types:
 - **Roles.** `Roles.names` is typed as text, so `z.enum(roles.names)` gives `string`. The contract types therefore do not depend on the registry, only
   the accepted values do. Contracts without a role field are constants; `createAccountContracts` makes only the role-dependent ones.
 - **API client.** The module calls `createApiClient<AccountContracts['all']>()` itself. The factory takes no argument and keeps no state.
-- **Auth client.** `createAccountWeb` calls `createAuthApi(window.location.origin)` from `src/core/web/lib/auth.ts`; the app file for it disappears in PR 6.
+- **Auth client.** `account.auth()` calls `createAuthApi(window.location.origin)` from `src/core/web/lib/auth.ts` on first use. `createAccountWeb` itself does not touch `window`: `src/web/lib/session.ts` loads it, and
+  the session tests run in the node project. The app file for the client disappears in PR 6.
 - **Paths.** The router types `to` with the routes of the app, also inside core. Core uses `href`, like `src/core/web/lib/guard.ts` does, and reads
   search with `useSearch({ strict: false })` followed by its own schema.
 - **Constants from texts or roles.** What a screen computes at load today, such as the filter options, moves into the component.
@@ -276,18 +289,20 @@ PR 2:
 - **account-module/AC-18** — A module screen without `AccountProvider` throws an error that names the provider. Test: `src/core/web/account/provider.test.tsx` (new)
 - **account-module/AC-19** — With other values for `login`, `home` and `adminHome`, the guard, logout and `homeFor` use those values, and the return path after login is never the chosen login path. Test: `src/core/web/account/session.test.tsx` (new)
 - **account-module/AC-20** — The browser bundle contains no code from `src/core/api` or `src/api` and no `drizzle-orm`. Test: `test/ui/bundle.test.ts`
-- **account-module/AC-30** — `createAccountApi` and `createAccountWeb` throw when `contracts` and `permissions` come from different registries. Test: `src/core/shared/account/registry.test.ts` (new)
+- **account-module/AC-30** — `createAccountApi` throws when `contracts` and `permissions` come from different registries. Test: `src/core/api/account/registry.test.ts` (new)
+- **account-module/AC-34** — `createAccountWeb` throws in the same case. Test: `src/core/web/account/registry.test.tsx` (new)
 - **account-module/AC-32** — An own limit above `MAX_PAGE_SIZE`, or with the name of a kit limit, is reported by name; the empty `APP_LIMITS` passes. Test: `src/shared/limits.test.ts`
 
 PR 3 to PR 7:
 
 - **account-module/AC-21** — Every error class of core auth that the services translate gives the same error code as before the move. Test: `src/core/api/account/services.test.ts` (new)
-- **account-module/AC-22** — Every error code moved so far (table under "Part PRs") is a core code with status 409 and today's text, and `defineErrorCodes` refuses it as an own code. Test: `src/core/api/errors.test.ts`
+- **account-module/AC-22** — Every error code moved so far (table under "Part PRs") is a core code with status 409, and `defineErrorCodes` refuses it as an own code. Test: `src/core/api/errors.test.ts`
+- **account-module/AC-33** — Each of those codes has today's text in the kit error texts. Test: `src/core/web/copy/errors.test.ts` (new)
 - **account-module/AC-23** — With another `invitation` path the invitation link and the reset link point to it; with the default path they equal the links of today. Test: `src/core/api/auth/options-reset.test.ts`
 - **account-module/AC-24** — Without overrides the invitation mail equals the present snapshot; an overridden subject changes only the subject. Test: `src/core/api/account/invitation-mail.test.ts` (new)
 - **account-module/AC-25** — With another `emailConfirm` path both links of an email change point to it. Test: `src/core/api/auth/mailing.test.ts` (new)
 - **account-module/AC-26** — The login policy demands MFA for every role with `beheer` in `devLogin.roles`, with the guarded `withUser`; a `loginRequiresMfa` in the server configuration has no effect. Test: `src/core/api/server/compose.test.ts`
-- **account-module/AC-31** — With a registry in `devLogin` that differs from that of the app or of one route, the server does not start and the message names the registry. Test: `src/core/api/server/compose.test.ts`
+- **account-module/AC-31** — With a registry in `devLogin` that differs from that of the app or of one route, or with an app without a registry, the server does not start and the message names the registry; `createApp` without `roles` accepts routes of any registry. Test: `src/core/api/server/compose.test.ts`
 - **account-module/AC-27** — `route-guard` has no exception by file name: a route file `login.tsx` without guard and without the thin route form is refused. Test: `test/rails/eslint-route.test.ts`
 - **account-module/AC-28** — With other values for every path, login, the second step and the invitation screen lead to those paths. Test: `src/core/web/account/paths-in-force.test.tsx` (new)
 - **account-module/AC-29** — In an assembled app no account route, screen or test has the class seed, except the files of "What the app holds". Test: `test/starter/account-classes.test.ts` (new)
@@ -323,25 +338,46 @@ PR 3 to PR 7:
 
 **Other path lists:**
 
-- `src/web/features/design-system/token-components-usage.test.ts`, PR 2: it needs a file in `src/web/features/accounts/` and does not look at core. It then reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as
-  its proof that it reads anything.
 - Part lists of the English conversion, each PR that moves a listed file: `comments/b.json`, `comments/d.json` and `strings/d.json` under `test/scripts/fixtures/english-conversion/`. The path goes from `files`, `acIds` and `kept` to `removed` as `{ file, reason }`;
   the new path is not listed. `removed` counts only for a file that had Dutch at the base; another one just leaves the list. Parts B and D of the comments also get the test on `removedProblems` that parts I and L have.
   `strings/v.json`, PR 5: a new `kept` row for the new path of `account-deel2.test.tsx` in `eslint-suppressions.json`.
 - `rails/hooks/lib/functional-ui.mjs`: no change. The module holds login and account screens, and the light route for functional UI excludes auth (R-WORK-18).
 - Ticket 56: the landing floor of an app also names `src/shared/account.ts` and `src/web/lib/account.ts`.
-- Spec `create-server` and its tests, PR 4 and PR 6: AC-4 there names `loginRequiresMfa` of the app; its text and tests follow the new `account` field (R-TEST-02).
+- Spec `create-server`, PR 4 and PR 6: the text of AC-4 there names `loginRequiresMfa` of the app and follows the new `account` field.
 - Generated schema, PR 1: `scripts/db-introspect.mjs`, `scripts/db-generate.sh`, `scripts/check-snapshot.sh`, `scripts/kit/snapshot-van-ci.mjs`, `scripts/kit/pr-snapshot.mjs`, `scripts/kit/gates.mjs`,
   `scripts/kit/check-docs-drift.mjs`, `rails/hooks/lib/werkstraat.mjs`, the list `gegenereerd` in `.claude/gates.json`, `.kit/starter.json` (also the exclusion of `test/datapad/kit-tables.int.test.ts` (new)), and the starter twins of the two shell scripts and `starter/hooks/guard.mjs`.
 - `.claude/gates.json`, PR 2: `src/shared/account.ts` and `src/web/lib/account.ts` get `besluit: eigenaar`, with `CODEOWNERS` derived from it; PR 6 drops the row of the login policy. The module itself already falls under `src/core/**`.
 - `scripts/kit/feiten-secties.mjs`: the source column of routes and the place of a new error code. `scripts/kit/check-schillen.mjs` looks at layout routes only: no change.
-- `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs` and `scripts/seed.mjs`: invitation mail and paths come from core and `src/shared/account.ts`.
+- `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs`, `scripts/seed.mjs` and `scripts/auth-schema.mjs`, PR 4: invitation mail and paths come from core and `src/shared/account.ts`.
 - `scripts/kit/mapindeling.mjs` checks R-ARCH-10, so that rule changes in the PR that adds or empties a folder.
 - `docs/ui-kit-basics.md`, PR 5: the path of `Section`.
 - `eslint-suppressions.json`: the entries for the moved files move along; no new entry.
 - `test/security/resources.ts` and `test/security/fixtures.ts`: the same routes and oracle rows; only imports change. Checks: `test:db`, `check:snapshot`, `pnpm ratchet`, `test/ui/bundle-budget.test.ts`, the permission test per forbidden role.
 - Docs per PR: `.claude/rules/api.md`, `web.md` and `core.md` there, `AGENTS.md` within its budget, `docs/gouden-pad.md` and its starter version (the files feature becomes the example in PR 7), dead paths in the specs named at
   the top and in this one, a changelog fragment.
+
+**Existing tests that change** (R-TEST-02; sweep of `src/`, `test/` and `e2e/` on 22 December 2026). The PR names each one with this reason; any other changed assertion is a finding.
+
+| Test | PR | What changes and why |
+|---|---|---|
+| `src/core/shared/can-roles.test.ts` | 2 | its own table uses `me:read` and `accounts:*`, now refused as kit names: other names, and the exact list of `names` gets the kit permissions added |
+| `src/web/lib/session-roles.test.ts`, `test/auth/roles-routes.int.test.ts` | 2 | same collision: the own rows become grants for `planner`, `eigenaar` and `toezicht`; every outcome stays |
+| `src/web/lib/session-redirect.test.ts` | 2 | moves to `src/core/web/account/session-redirect.test.ts` (new) and takes `safeRedirect` from `createAccountWeb` with the default paths; assertions stay |
+| `src/shared/limits.test.ts` | 2 | `APP_LIMITS.ACCOUNTS_PAGE_SIZE` no longer exists; AC-32 replaces the assertion |
+| `src/api/routes/accounts-list-query.test.ts` | 2 | reads the route file next to it and pins its import line: moves along, with the import path of core |
+| `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
+| `src/web/copy/woordenlijst.test.ts` | 2 | does not see the kit screen texts: they are added, otherwise the word list loses them |
+| `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
+| `test/rails/eslint-route.test.ts` | 4, 6 | the rows that allow `uitnodiging.tsx` (PR 4) and `login.tsx` (PR 6) by name turn into refusals, and the literal message loses that name |
+| `src/core/api/errors.test.ts` | 3 | uses `LAST_ADMIN` as the example of an app code; it becomes a core code, so an own code is added to keep the default 409 covered |
+| `src/core/api/server/compose.test.ts` | 4, 6 | `create-server/AC-4` asserts the exact configuration of `createAuth` and the mail and policy of the app: `paths` and the kit mail (PR 4), the kit policy (PR 6) |
+| `compose-build`, `compose-files`, `compose-jobs`, `compose-start-failure` next to it | 4, 6 | configuration only; `compose-start-failure` passes `createApp` without a registry and gets `roles` (PR 6) |
+| callers of `createAuth` or its options: `blocked`, `purge`, `options-reset` and `runtime-warning-log` in `src/core/api/auth/`; `test/auth/harness.ts`, `auth`, `password-hashing` and `invitee-guard-pool` there; `mail-outbox` and `mail-outbox-reset` in `test/api/`; `e2e/support/accounts.ts` and `rate-limit.ts` there | 4 | the required field `paths`; no assertion |
+| `src/api/mail/invitation.test.ts`, `src/api/login-policy.test.ts` | 4, 6 | move to core; app name and registry come in as arguments instead of an import or a mock; assertions stay |
+| `src/web/copy/eigen-account.test.ts` | 5 | the assertions on `copy.account` move to the kit texts; those on the menu and the error text stay |
+
+Only an import path changes in the tests of the contracts and schemas, in `test/rails/web-role-guide.test.ts` and in the integration tests that import `src/shared/contracts/`, `src/shared/limits.ts`, the invitation mail or the login policy.
+The other own permission tables use no kit name. No own error code collides, and no spec file in `e2e/` changes.
 
 **ST-22.** An overview built after PR 2 goes straight into the folders of the module; the location lines in `beheeroverzichten` then follow ADR 0124 and change in
 that PR. Its screens add a key to `AccountPaths`.
@@ -377,11 +413,13 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 
 ## Test plan
 
-- A moved test keeps its title and assertions. Only path, imports and a render helper with `AccountProvider` change; the PR lists the moved files (R-TEST-02).
+- A moved test keeps its title and assertions, except as listed under "Existing tests that change". Only path, imports and a render helper with `AccountProvider` change; the PR lists the moved files (R-TEST-02).
+- The layer rules hold for tests too. A test that renders the router of the app cannot go to core: `account.test.tsx`, `account-herstelcodes.test.tsx` and `routes.test.tsx` stay in `src/web/`, and
+  `accounts-status-line.test.tsx` (PR 2) and `account-deel2.test.tsx` (PR 5) move there from their feature folder.
 - Unit tests move with their code. Integration tests in `test/`, pgTAP and `e2e/` stay where they are and swap written-out paths for `accountPaths`.
 - **Floor.** On 22 December 2026 `.kit/floor.json` names no test file of the account screens, routes or contracts. It does name `src/shared/permissions.test.ts`, `test/security/routes.int.test.ts` and
   `test/security/ownership.int.test.ts`: file and titles stay. If a listed test moves after all, its path in the floor changes in the same PR; a title never.
-- Existing evidence that must stay green without a changed assertion in every PR: `test:db`, e2e including axe, `test/security/`, `test/rails/`.
+- Existing evidence that must stay green in every PR: `test:db`, e2e including axe, `test/security/`, `test/rails/`; an assertion changes only where that list says so.
 - Each PR runs the assembled starter once with one overridden text and one changed path, as a step in the PR.
 - Tester first for PR 2 to PR 7: stubs with the signatures above, then tests, then the move.
 
