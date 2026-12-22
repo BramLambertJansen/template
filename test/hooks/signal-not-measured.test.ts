@@ -125,14 +125,6 @@ describe('signal-answers/AC-15: notMeasuredLabels, what does not qualify', () =>
         { name: 'other wording', change: withAnswer(`${RETRIED}: unmeasured`) },
         { name: 'no answer', change: withAnswer('') },
         {
-          name: 'also Circumvention: none on another line',
-          change: (base) => ({ ...base, answer: `${base.answer}\n${RETRIED}: Circumvention: none` }),
-        },
-        {
-          name: 'also Omzeiling: geen on the same line',
-          change: withAnswer(`${RETRIED}: not measured, Omzeiling: geen`),
-        },
-        {
           name: 'also a signal place',
           change: (base) => ({ ...base, answer: `${base.answer}\n${RETRIED}: signal src/a.ts:12` }),
         },
@@ -140,8 +132,54 @@ describe('signal-answers/AC-15: notMeasuredLabels, what does not qualify', () =>
     });
   });
 
+  // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): two former negative rows, now positives.
+  test.each([
+    ['Circumvention: none on another line', `${BASE.answer}\n${RETRIED}: Circumvention: none`],
+    ['Omzeiling: geen on the same line', `${RETRIED}: not measured, Omzeiling: geen`],
+  ])('signal-answers/AC-15: not measured with also %s still qualifies', (_name, answer) => {
+    expect(notMeasured(packageOf(...BASE.lines), answer)).toEqual([RETRIED]);
+  });
+
   test('signal-answers/AC-15: a package without a ## Signals heading gives nothing', () => {
     expect(notMeasured(`- ${RETRIED}: ${UNMEASURED}\n`, BASE.answer)).toEqual([]);
+  });
+});
+
+describe('signal-answers/AC-15: notMeasuredLabels, an answer word without measurement', () => {
+  const WORDS = ['Circumvention: none', 'Omzeiling: geen'];
+
+  test.each(WORDS)('signal-answers/AC-15: "%s" alone on the unmeasured value counts as not measured', (word) => {
+    expect(notMeasured(packageOf(...BASE.lines), `${RETRIED}: ${word}`)).toEqual([RETRIED]);
+  });
+
+  test.each(WORDS)('signal-answers/AC-15: "%s" qualifies only with every condition', (word) => {
+    const base: Input = { lines: BASE.lines, answer: `tests changed: ${word}\n${RETRIED}: ${word}` };
+    // The base is asserted first: the failure then names the missing label.
+    expect(notMeasured(packageOf(...base.lines), base.answer)).toEqual([RETRIED]);
+
+    expectNegativeTable({
+      base,
+      check: qualifies,
+      cases: [
+        { name: 'a measured count', change: withValue('1 (r-x a k)') },
+        { name: 'value detached HEAD', change: withValue('unknown (detached HEAD)') },
+        { name: 'value unreadable', change: withValue('unreadable') },
+        { name: 'value with text after it', change: withValue(`${UNMEASURED} x`) },
+        { name: 'a zero value', change: withValue('0') },
+        {
+          name: 'the same label also with a measured count',
+          change: (input) => ({ ...input, lines: [...input.lines, `- ${RETRIED}: 1 (r-x a k)`] }),
+        },
+        { name: 'answer inside a fenced block', change: withAnswer(FENCE, `${RETRIED}: ${word}`, FENCE) },
+        { name: 'word before the label', change: withAnswer(`${word} ${RETRIED}`) },
+        { name: 'line names another label only', change: withAnswer(`tests changed: ${word}`) },
+        {
+          name: 'also a signal place on another line',
+          change: (input) => ({ ...input, answer: `${input.answer}\n${RETRIED}: signal src/a.ts:12` }),
+        },
+        { name: 'also a signal place on the same line', change: withAnswer(`${RETRIED}: ${word}, signal src/a.ts:12`) },
+      ],
+    });
   });
 });
 
