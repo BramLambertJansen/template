@@ -3,6 +3,7 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in the context, point 7 and the consequences: the job `leerpunt-bewijs` is removed, the form of the baseline is a convention
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) point 4 and [0078](0078-leerlus-met-bewijs.md) point 2. Threshold: A4
 (changes two accepted ADRs). Trigger: takeover plan §6, row 4d.
@@ -10,8 +11,7 @@ Proposal by the architect at the request of the main session (2026-11-22); the m
 
 ## Context
 
-The ladder of 0059 point 4 demands for Type and Check a fixture that fails on the old code, and the job `leerpunt-bewijs`
-tests that (0078 point 1). For the steps Skill, Path rule and `AGENTS.md` the evidence is `geen test: <reden>` (0078 point
+The ladder of 0059 point 4 demands for Type and Check a fixture that fails on the old code (0078 point 1). For the steps Skill, Path rule and `AGENTS.md` the evidence is `geen test: <reden>` (0078 point
 2). A text fix for agent behaviour is therefore an assumption: nobody shows that the behaviour goes wrong without the fix
 and not with it. The generic reproduction is already in every lesson issue. A full eval harness, with paid runs in CI,
 many runs and several models, is large (L) and waits for the measurement basis of ST-09.
@@ -41,7 +41,7 @@ many runs and several models, is large (L) and waits for the measurement basis o
 6. **Cost.** Only runs in the session itself: no API key, no headless runs in CI, no new secret, no new workflow or
    dependency. At most six runs per lesson. If the scenario does not fit in that, or depends on the owner or on writing,
    the evidence becomes `bewijs geen baseline: <reden>`.
-7. **Test.** The job `leerpunt-bewijs` tests only the form:
+7. **Form.** No check reads the line or the block. The author keeps to this form and the reviewer reads it:
    - `baseline:` only with the steps from point 1;
    - the counts from point 4;
    - a path from point 1 in the diff;
@@ -68,9 +68,7 @@ many runs and several models, is large (L) and waits for the measurement basis o
   The owner checks it at the merge, as with `geen test:` and `meting:`.
 - `geen test:` stays for an integration or e2e test (0078 point 2). For the three text steps it becomes `baseline:` or
   `geen baseline: <reden>`.
-- Build PR (after the merge): spec `gedragsbaseline` with ACs; `scripts/kit/leerpunt.mjs` reads and tests `baseline:`,
-  `geen baseline:` and the scenario block, and `sluitOordeel` counts a baseline as evidence, with tests; the section
+- Build PR (after the merge): spec `gedragsbaseline` with ACs; `sluitOordeel` in `scripts/kit/leerpunt.mjs`
+  counts a baseline as evidence, with tests; the section
   Leerpunt in `.github/pull_request_template.md`; the closing sentence in `opleveren` step 8 (Edit by the main session with
   approval of the owner); a recipe in `docs/operations/` with the instruction text for a run; R-WORK-13 in the rulebook.
-- Done when: the job `leerpunt-bewijs` approves a correct baseline line and refuses with an error message: `baseline:`
-  with step Check, `met 2/3`, `zonder 3/3`, a missing scenario block, and a diff without a path from point 1.

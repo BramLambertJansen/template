@@ -3,6 +3,7 @@
 Status: proposed
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 4 and "Why this is safe": the job `leerpunt-bewijs` is removed
 
 Changes [0101](0101-leerpunt-bijwerken-en-sluiten.md) points 2, 4 and 5 and [0078](0078-leerlus-met-bewijs.md) points 3
 and 5; supplements R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09. Threshold: A3 (a widening of the role gate and of the
@@ -33,13 +34,13 @@ that closes the issue.
    issue tool may set the state `closed` with `state_reason` `completed` on a lesson; the role gate keeps asking there
    per write action.
 4. **Unchanged.** Closing as *not planned* or outdated and reopening stay with the owner. The route via the PR
-   (`Closes #<nr>`, `## Leerpunt`, job `leerpunt-bewijs`) and closing as a duplicate stay as they are.
+   (`Closes #<nr>`, `## Leerpunt`) and closing as a duplicate stay as they are.
 
 ## Why this is safe
 
 The comment names evidence anyone can verify: a PR number, a SHA or an ADR file on `main`. The closing is a consequence
-of work that has already been merged and reviewed, not a new judgement. For PRs the job `leerpunt-bewijs` keeps doing its
-work: a PR that closes a lesson still needs a test that fails on the base.
+of work that has already been merged and reviewed, not a new judgement. A PR
+that closes a lesson still needs a test that fails on the old code (0078 point 1, a convention).
 
 ## Alternatives
 

@@ -27,7 +27,7 @@ Owner decisions (2026-12-03, approval of every recommendation of the phase 2 inv
 - D5: phase 2 bullet 3 of the plan is reworded. `feiten.mjs` has no R-id lookup; the R-id readers are `check-docs`
   rule 10, `ALTIJD_HARD` in `scripts/kit/schaduw.mjs`, invariance B1 and the tests that read the rulebook (deel K).
 - D6: double CI names (C2) move to phase 8, which already says "the code accepts both names before GitHub changes".
-  Only `leerpunt-bewijs` of the required checks is Dutch, and nothing is renamed in phase 2.
+  None of the required checks is Dutch since spec leerpunt-bewijs-weg, and nothing is renamed in phase 2.
 - D7: the legacy forms `status: gebouwd # #<n>; gevalideerd` and the `agentMerge` values stay Dutch-only. `gebouwd` and
   `built` are no pair of the table: `built` is never an owner status. A `status: built` line counts as a built line
   (`GEBOUWD_REGEL` in `rails/hooks/lib/ac-dekking.mjs`), so everything that refuses a new `status: gebouwd` refuses it
@@ -598,7 +598,7 @@ Deel F — config keys and values
 
 Deel G — CLI flags and subcommands
 
-- **english-conversion-expand/AC-19** — Given each `cli-flag` and `subcommand` entry of `.kit/rename-map.json` in state
+- **english-conversion-expand/AC-19** — Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given each `cli-flag` and `subcommand` entry of `.kit/rename-map.json` in state
   `both`, when the script parses its arguments, then the English and the Dutch form give the same result, and an
   unknown flag gets the same result as today (a usage error where the script has one; scripts that ignore unknown flags
   keep ignoring them). The readers are `scripts/kit/feiten.mjs` (sections, `pad`, `hoofdstuk`, `--alle`),
@@ -607,7 +607,7 @@ Deel G — CLI flags and subcommands
   `scripts/kit/reviewpakket.mjs` (`--basis`), `scripts/kit/pr-verify.mjs` (`--zonder-werkmap`),
   `scripts/kit/new-resource.mjs` (`rollen`), `scripts/kit/nieuwe-app.mjs` (`koppel`, `poorten`, `db-bewijs`,
   `repo-instellingen`, `zichtbaarheid`, `beschrijving`, `controleer`), `scripts/kit/ontwerp-meten.mjs` (`naam`, `uit`),
-  `scripts/kit/bijhalen.mjs` (`volg`, `terug`), `scripts/kit/leerpunt-bewijs.mjs` (`voorbereiden`, `basis`, `draai`),
+  `scripts/kit/bijhalen.mjs` (`volg`, `terug`),
   `scripts/kit/pnpm-installeer.mjs` (`--modus`), `scripts/kit/app-init.mjs`, `scripts/kit/template-release.mjs`
   (`--datum`), `scripts/kit/kooi.mjs` (`--werkmap`, `--streng`, `--proef`), and the case arms of `scripts/runner.sh`
   (`--sta-wijzigingen-toe`, suite `gen-volgorde`), `scripts/db-generate.sh` (`--van-pr`) and
@@ -615,7 +615,7 @@ Deel G — CLI flags and subcommands
   `.sh` case arm equal to the table (D22). `pr-verify` refuses `--zonder-werkmap --without-worktree` as the duplicate
   it refuses today. The hook events of `rails/hooks/lib/werkstraat.mjs` (`toolchain-herstel`) are not in deel G: they
   move with `.claude/hooks/laden.mjs` in phase 8. Deel G, PR 2 corrects `.kit/parser-keywords.json`: `koppel`,
-  `poorten`, `db-bewijs`, `volg`, `terug`, the feiten sections and the `leerpunt-bewijs` subcommands are class `cli`,
+  `poorten`, `db-bewijs`, `volg`, `terug` and the feiten sections are class `cli`,
   and the parseArgs option keys without a `--` literal are listed. Test: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-20** — Given a command the role gate refuses or limits for a role (including
   `--sta-wijzigingen-toe` and the reviewer read lists of `--alle`, `--basis`, `--pr-tabel`, `--schaduw` and
@@ -645,13 +645,10 @@ Deel G — CLI flags and subcommands
 
 Deel H — GitHub text
 
-- **english-conversion-expand/AC-21** — Given PR bodies with `## Lesson`, `step`, `evidence`, `no test:`, `metrics:`,
-  `no baseline:`, `### Scenario #<n>` with `Prompt:`, `Start state:` and `Criterion:`, `without <a>/3, with <b>/3`
-  and the run lines `without <n>: yes|no` and `with <n>: yes|no`, when `leerpunt.mjs` and `leerpunt-bewijs.mjs` read
-  them, then each gives the same result as the Dutch body; keywords of different languages may stand in one line
-  (`without 2/3, met 3/3`), each read on its own; a block that mixes languages counts each run once, and one run given
-  in both languages (`zonder 1:` and `without 1:`) is the duplicate error of the Dutch form. Test:
-  `test/scripts/expand-github.test.ts`
+- **english-conversion-expand/AC-21** — Changed by spec leerpunt-bewijs-weg: the evidence forms and the scenario block have
+  no reader any more. Given PR bodies with `## Lesson`, `step` and `evidence`, when `leerpunt.mjs` reads them, then it gives
+  the same result as for the Dutch body; keywords of different languages may stand in one line, each read on its own.
+  Test: `test/scripts/expand-github.test.ts`
 - **english-conversion-expand/AC-22** — Given owner comments `outdated:`, `duplicate of #<n>` and `resolved:`, issue
   bodies with the English issue-form headings, kind options, place values and rationale parts (`Metrics:`,
   `Takeover:`, `Fallback:`), mixed with Dutch headings, and the English toolchain issue title, when

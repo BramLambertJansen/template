@@ -146,7 +146,7 @@ classic branch protection) are withdrawn by ADR 0093; the old rows are in git.
   `rails/hooks/lib/document-state.mjs` keeps what `check-docs` and the role gate (until point 9) use (`pnpm docs:status` is
   withdrawn by ADR 0095).
 - Stay: `scripts/kit/document-status.mjs` (withdrawn), through ADR 0095; `status-git.mjs`, `github-evidence.mjs`, `rails/hooks/lib/built-evidence.mjs`,
-  `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`.
+  `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs` (withdrawn).
 - Tests that disappear, only disappearing code: `test/rails/` `agent-merge`, `agent-merge-bytegrens`, `agent-merge-omvang`,
   `diff-guard`, `diff-guard-bytegrens`, `diff-guard-risico`, `lane`, `lane-security`, `lane-status`, `lane-status-a4`,
   `functional-ui-status`, `document-status-lokaal-config`, `archief-guard`, `specarchief-guard`, `spec-en-bouw`,

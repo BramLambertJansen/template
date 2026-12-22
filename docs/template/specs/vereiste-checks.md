@@ -54,7 +54,7 @@ a name from `requiredChecks` in `.claude/decisions.json` (same order), `lokaal` 
 | `gate:fast` | `pnpm gate:fast` | `pnpm build` (tsc -b and vite build) in the part `checks` (decision B5) and the cage trial run (`node scripts/kit/kooi.mjs --proef` with bubblewrap) |
 | `gate:slow` | `pnpm gate:slow` (in the runner, R-TOOL-02; without a runner: evidence through `pnpm pr:verify <nr>`) | null |
 | `check:new-resource` | `pnpm check:new-resource` | the cage trial run |
-| `secrets`, `image`, `check-core`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-scanner`, `leerpunt-bewijs` | null | the whole check |
+| `secrets`, `image`, `check-core`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-scanner` | null | the whole check |
 
 `feiten.mjs gates` stays one array (with `--json` the value under `gates`). The gate rows keep their shape (`{ script, soort, bewaakt }`, `soort` `snel` or `traag`);
 then follows per required check a row `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, with `bewijs` always

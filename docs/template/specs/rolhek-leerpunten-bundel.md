@@ -304,9 +304,9 @@ PR 2, messages without widening (#962, #960, #958):
 
   The build touches no file under `.claude/hooks/` or `.claude/skills/`. If it must after all, the build stops and asks
   the owner.
-- Lesson evidence per PR (`## Leerpunt`, R-WORK-13, `scripts/kit/leerpunt-bewijs.mjs`). Each evidence file is red on the
+- Lesson evidence per PR (`## Leerpunt`, R-WORK-13, `scripts/kit/leerpunt-bewijs.mjs` (withdrawn)). Each evidence file is red on the
   merge base on an assertion, and green on the head.
-  - `scripts/kit/leerpunt-bewijs.mjs` copies only the evidence file itself to the base. An evidence file
+  - `scripts/kit/leerpunt-bewijs.mjs` (withdrawn) copies only the evidence file itself to the base. An evidence file
     therefore imports only modules that already exist on the merge base. The shared helper file for the ctx builders may
     be imported only by `shell-lezer-differentieel.test.ts`.
   - An evidence test calls an existing export with the signature that already exists on `main`, such as `sessionStart(deps)`

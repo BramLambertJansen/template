@@ -470,10 +470,9 @@ Parts Y and Z — templates
 - **english-conversion-strings/AC-32** — Given `pnpm new:resource <name>` in a temporary copy after part Y, when it
   writes `docs/specs/<name>.md`, then the spec has the English headings and `AC-n` lines with `Test:`, and
   `pnpm ratchet` (`spec-koppen`, `ac-toets`) reads it as a complete spec. Test: `test/scripts/english-strings-y.test.ts`
-- **english-conversion-strings/AC-33** — Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
+- **english-conversion-strings/AC-33** — Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
   `.github/pull_request_template.md`, when the part Z test reads them, then they hold no Dutch prose unit, and a PR body
-  filled from the English PR template with a lesson section is read by `scripts/kit/leerpunt.mjs` and
-  `scripts/kit/leerpunt-bewijs.mjs` with the same result as the Dutch body of the base. Test:
+  filled from the English PR template with a lesson section is read by `scripts/kit/leerpunt.mjs` with the same result as the Dutch body of the base. Test:
   `test/scripts/english-strings-z.test.ts`
 - **english-conversion-strings/AC-34** — Given `.github/ISSUE_TEMPLATE/leerpunt.yml` at the head, when the part Z test
   renders a submission from it (each field label as a `### ` heading with a sample answer, the first option of each

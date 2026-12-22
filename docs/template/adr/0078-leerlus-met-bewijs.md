@@ -14,10 +14,11 @@ Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzig
 Revised: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent
 Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: points 1 and 2, the first alternative and the consequences: the job `leerpunt-bewijs` is removed; the section `## Leerpunt` with its evidence line stays, and "red on the old code" is a convention (owner; figures and landing order in spec [leerpunt-bewijs-weg](../specs/leerpunt-bewijs-weg.md))
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (since the revision of 2026-11-20 two).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an
-accepted ADR changes). Worked out in: [spec leerlus-bewijs](../specs/leerlus-bewijs.md). Trigger: the reassessment of the
+accepted ADR changes); the revision of 2026-12-22 also A3 (a check goes). Worked out in: [spec leerlus-bewijs](../specs/leerlus-bewijs.md). Trigger: the reassessment of the
 learning loop of 4 November 2026 (thread "Zelflerend systeem opnieuw beoordelen"), with the choices V1, V2, V5 and "public is fine" of
 the owner.
 
@@ -36,13 +37,11 @@ agents close resolved lessons (approval of the owner 3 November 2026), and "pick
 
 1. **Closing evidence.** A PR that closes a lesson (any closing keyword or any link GitHub knows, to an issue
    with label `leerpunt`) has in its description a section `## Leerpunt` with per issue the step on the ladder and the evidence:
-   a test file that the PR adds or changes. A mandatory CI job runs that test file against the code of the base
-   (only the test file comes from the PR) and demands a failed assertion, and against the head and demands green; a load error on the
-   base does not count as evidence. At step Type the evidence is a type test that does not compile on the base. That makes "the check
-   starts with a fixture that fails on the old code" testable. The job sits in its own workflow under `pull_request`, not under
-   `pull_request_target`: code from the PR never runs with the token or the secrets of the base. The script comes from main.
-2. **Exceptions to the closing evidence.** For the steps Skill, Padregel and `AGENTS.md`, and for an integration or e2e test that
-   the job cannot run, the evidence may be `geen test: <reden>`. Then the owner merges and checks the reason
+   a test file that the PR adds or changes. That test fails on the old code on an assertion, not on a load error, and passes on
+   the head; at step Type it is a type test that does not compile on the old code. This is a convention: the author has seen the
+   test fail and the reviewer reads it. No CI job runs the test on the old code or reads the section on the PR.
+2. **Exceptions to the closing evidence.** For the steps Skill, Padregel and `AGENTS.md`, and for an integration or e2e test,
+   the evidence may be `geen test: <reden>`. Then the owner merges and checks the reason
    (convention). A lesson that is outdated without code closes with a comment
    `achterhaald: <reden>` from someone with write access to the repo, not through a PR.
 3. **Issue check.** A workflow on `issues` (opened, edited, labeled, closed, reopened) and `issue_comment` tests every issue with label `leerpunt`:
@@ -71,8 +70,9 @@ agents close resolved lessons (approval of the owner 3 November 2026), and "pick
 
 ## Alternatives
 
-- **Only the reviewer has it proven that the test fails on old code.** Rejected: depends on one eye; exactly that let #432
-  and #444 through.
+- **Only the reviewer has it proven that the test fails on old code.** Rejected in November 2026: depends on one eye; exactly
+  that let #432 and #444 through. Adopted on 2026-12-22: in all its runs the job never found a test that also passed on the
+  old code. The one eye is again the accepted risk.
 - **Extending the role gate to MCP and Codex.** Rejected: works per runtime and not in the cloud; a check on GitHub applies to
   every maker (R-DOC-09: enforce in CI, not in the hook).
 - **The workflow closes or reopens by itself.** Rejected: that is triage, and that stays with the owner.
@@ -80,6 +80,7 @@ agents close resolved lessons (approval of the owner 3 November 2026), and "pick
 
 ## Consequences
 
-- A fix for a lesson costs one extra short CI job (one test file, two times). A PR without a lesson notices nothing.
+- Nothing in CI proves that a lesson's test fails on the old code, or that a PR with a lesson line has the closing link.
+  After closing, the issue check (point 3) still labels a lesson without a merged PR that names it.
 - The GitHub App has no `workflows` permission (R-SEC-09); the owner sets or approves the workflows.
-- Existing closed lessons are not reassessed; the check applies from the build onwards.
+- Existing closed lessons are not reassessed; the issue check applies from the build onwards.
