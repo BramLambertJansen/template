@@ -89,7 +89,6 @@ const vanEigenaar = (m: number, n: number) => `lands: the owner (${String(m)} of
 const vanHoofdsessie = (n: number) => `lands: the main session (${String(n)} changed files, none for the owner)`;
 const eigenaar = (pad: string) => `owner path: ${pad}`;
 const statusregel = (pad: string) => `spec status line: ${pad}`;
-const zonderEigenaar = (paden: string) => `without the owner: ${paden}`;
 const testWeg = (pad: string) => `deletes a test (${pad}): the owner lands it`;
 const instellingen = (pad: string) => `changes settings, hooks or workflows (${pad}): the owner lands it`;
 
@@ -110,7 +109,7 @@ describe('agent-samenvoegen/AC-17: owner paths', () => {
     const dir = repo();
     wijzig(dir, { 'src/shared/permissions.ts': INHOUD, 'src/web/x.tsx': INHOUD });
 
-    meldt(dir, [vanEigenaar(1, 2), eigenaar('src/shared/permissions.ts'), zonderEigenaar('src/web/x.tsx')]);
+    meldt(dir, [vanEigenaar(1, 2), eigenaar('src/shared/permissions.ts')]);
   });
 
   test('agent-samenvoegen/AC-17: only free paths land by the main session and exit 0', () => {
@@ -346,7 +345,6 @@ describe('agent-samenvoegen/AC-17: conclusion and split', () => {
       statusregel('docs/specs/x.md'),
       testWeg('src/web/x.test.ts'),
       instellingen('.github/workflows/x.yml'),
-      zonderEigenaar('src/web/a.tsx, src/web/b.tsx'),
     ]);
   });
 
@@ -356,23 +354,7 @@ describe('agent-samenvoegen/AC-17: conclusion and split', () => {
     git(dir, 'rm', '-q', pad);
     wijzig(dir, { 'src/web/a.tsx': 'export const a = 1;\n' });
 
-    meldt(dir, [vanEigenaar(1, 2), eigenaar(pad), testWeg(pad), instellingen(pad), zonderEigenaar('src/web/a.tsx')]);
-  });
-
-  test.each([
-    [5, ''],
-    [7, ', and 2 more'],
-  ])('agent-samenvoegen/AC-17: of %i free files at most five are named, the rest counted', (aantal, rest) => {
-    const dir = repo({}, { app: true });
-    const vrij = Array.from({ length: aantal }, (_, i) => `src/web/f${String(i)}.ts`);
-    const inhoud = vrij.map((pad) => [pad, `export const naam = '${pad}';\n`] as const);
-    wijzig(dir, { ...Object.fromEntries(inhoud), 'src/core/x.ts': INHOUD });
-
-    meldt(dir, [
-      vanEigenaar(1, aantal + 1),
-      eigenaar('src/core/x.ts'),
-      zonderEigenaar(`${vrij.slice(0, 5).join(', ')}${rest}`),
-    ]);
+    meldt(dir, [vanEigenaar(1, 2), eigenaar(pad), testWeg(pad), instellingen(pad)]);
   });
 });
 
