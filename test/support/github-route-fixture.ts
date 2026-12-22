@@ -65,7 +65,7 @@ export function repository() {
   git(root, ['init', '-q', '-b', 'main']);
   // An app copy has no `onderhoud` key (app:init removes it), so the fixture sets its own.
   const gates = readFileSync('.claude/gates.json', 'utf8').replace(/^ *"(?:onderhoud|maintenance)": .*\n/m, '');
-  write(root, '.claude/gates.json', gates.replace('{', `{ "onderhoud": { "repository": "${REPOSITORY}" },`));
+  write(root, '.claude/gates.json', gates.replace(/^\{/, `{ "onderhoud": { "repository": "${REPOSITORY}" },`));
   for (const [file, text] of Object.entries(FILES)) write(root, file, text);
   const sha = commit(root, ['.'], 'test: fixture');
   git(root, ['update-ref', 'refs/remotes/origin/main', sha]);
