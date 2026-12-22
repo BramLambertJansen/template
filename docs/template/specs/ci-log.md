@@ -67,7 +67,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
    `failure` or `timed_out`.
 6. **Log:** per red job `repos/<repo>/actions/jobs/<id>/logs` as text (GitHub redirects to blob storage; measured in a cloud
    session on 21 November 2026 with `gh api`: works). Both this reader and the shadow report in `pnpm pr:verify`
-   use the same read-only job log transport (AC-10, #1287, `scripts/kit/pr-log.mjs:139` and
+   use the same read-only job log transport (AC-10, #1287, `scripts/kit/pr-log.mjs:140` and
    `scripts/kit/github-evidence.mjs:97`). Capture stdout and stderr separately in memory. Retry once with
    `--allow-escape-sequences` on the same job log only for exit 1 and this exact stderr line from gh 2.102:
    `the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway`.
@@ -108,7 +108,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
      eslint, `test:unit` through vitest. Any other script, and one of these three without complete causes, gives its last 15
      non-empty lines without the `[ELIFECYCLE]` lines, with `… (<n> lines left out)` in front when there are more. If one of the red
      scripts has no complete causes, the segment is not complete: after the scripts follow `…` and `excerpt` of the segment. A red
-     script without its header gives only `excerpt` of the segment.
+     script without its header, or a result list whose red scripts differ from that line, gives only `excerpt` of the segment.
    - **Outside `gate:fast`:** a tool is red by its own summary: vitest by `Test Files … <n> failed`, Playwright by a line
      `<n> failed`, eslint by `✖ <n> problem(s)`, tsc by `: typecheck fails after`, and `check:snapshot` by
      `✗ check:snapshot: generated files differ` (that line is the cause; its other messages point to earlier lines and are not
@@ -122,6 +122,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
        lines after it (the reason). Complete with at least one, and no `error TS` line of another shape.
      - eslint: `<path>:<line>:<column> <message> (<rule>)`, for errors and warnings (`--max-warnings 0`), with the path from the
        file line above it. Complete when the number equals `<n>` of `✖ <n> problem(s)` and no line says `There are suppressions left`.
+       `Parsing error…` has no rule and stands without `(<rule>)`; any other finding without a rule is not complete.
      - vitest: one cause per block: adjacent `FAIL` lines (the same error) with what follows. First line: the first frame
        `❯ … <path>:<line>:<column>`; then the test names, at most 5 and then `… (<n> more tests)`; then the first line of the
        message. Read from the first heading `Failed Suites <n>` or `Failed Tests <n>` to the last `Test Files` line. Complete when every

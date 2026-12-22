@@ -356,6 +356,15 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
       'There are suppressions left',
       eslint('✖ 1 problem (1 error, 0 warnings)', 'There are suppressions left that do not occur anymore.'),
     ],
+    [
+      'a finding without a rule',
+      swap(eslint('✖ 1 problem (1 error, 0 warnings)'), 'x is bad', '  1:1  error  x is bad'),
+    ],
+    ['red vitest without a Failed heading', [' FAIL  unit  test/a.test.ts > t', ' Test Files  1 failed (1)', EXIT]],
+    [
+      'a red typecheck without an error TS line',
+      ['FATAL ERROR: heap out of memory', '✗ check:new-resource (checks): typecheck fails after app:init', EXIT],
+    ],
     ['no red tool', ['something went wrong', EXIT]],
     ['no ##[error] line', ['something went wrong', ' Test Files  1 failed (1)']],
   ])('ci-log/AC-13: %s gives exactly the excerpt', (_name, lines) => {
@@ -364,6 +373,12 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
 
   test('ci-log/AC-13: ✖ 1 problem with one finding is complete', () => {
     expect(causes(eslint('✖ 1 problem (1 error, 0 warnings)'))).toStrictEqual(['src/a.ts:1:1 x is bad (no-x)']);
+  });
+
+  test('ci-log/AC-13: a Parsing error without a rule is complete', () => {
+    const text = 'Parsing error: Unexpected token';
+    const lines = swap(eslint('✖ 1 problem (1 error, 0 warnings)'), 'x is bad', `  1:1  error  ${text}`);
+    expect(causes(lines)).toStrictEqual([`src/a.ts:1:1 ${text}`]);
   });
 
   test('ci-log/AC-13: Playwright blocks that equal failed plus flaky are complete', () => {
@@ -463,6 +478,16 @@ describe('ci-log/AC-13: incomplete causes in gate:fast', () => {
 
   test('ci-log/AC-13: a red script without its header gives only the excerpt', () => {
     const lines = swap(fixture('gate-fast-typecheck'), '── typecheck ──');
+    expect(causes(lines)).toStrictEqual(excerptOf(lines));
+  });
+
+  test('ci-log/AC-13: a red script that the result list does not name gives only the excerpt', () => {
+    const lines = swap(fixture('gate-fast-typecheck'), '✗ typecheck (');
+    expect(causes(lines)).toStrictEqual(excerptOf(lines));
+  });
+
+  test('ci-log/AC-13: a red script in the result list that the red line does not name gives only the excerpt', () => {
+    const lines = insert(fixture('gate-fast-typecheck'), '✗ typecheck (', '✗ ratchet (2.0 s)');
     expect(causes(lines)).toStrictEqual(excerptOf(lines));
   });
 });
