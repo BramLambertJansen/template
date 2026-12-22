@@ -44,11 +44,10 @@ At most three open items (`check:roadmap`); number 1 is evidence before extensio
 
 Open work that is not parked, roughly in order. Whatever still needs a spec or an owner decision, the item says so.
 
-- [ ] **File storage: timeout on `delete`** (spec `bestandsopslag`; core). `createFileService` only bounds `stat` with a timeout
-  (`src/core/api/storage/service.ts`). A hanging `delete` holds the job `files.delete-blobs` on that instance, until another instance
-  takes over the key after `FILE_DELETION_CLAIM_SECONDS`. **Work:** a timeout on `delete` in the service, with a limit in `limits.ts`
-  and a spec line. Touches core, so owner approval beforehand. **Done when:** a hanging `delete` returns `STORAGE_UNAVAILABLE` within the limit
-  and the round continues (test).
+- [x] **File storage: timeout on `delete`** (spec `bestandsopslag`, files/AC-25). `createFileService` bounds both `stat` and
+  `delete` with `STORAGE_CALL_TIMEOUT_MS` (`src/core/api/storage/service.ts:90`). A timed-out deletion reports
+  `STORAGE_UNAVAILABLE` and the cleanup job continues with the next key. Tests in `src/core/api/storage/service.test.ts`
+  and `test/jobs/files-delete-blobs.int.test.ts`.
   trigger: review of #1110 (file storage part C), owner decision 2026-12-02
 
 - [x] **Focus to the h1 after a route change to a lazy route** (`/design-system`). The current `AppShell` (`routeKey` from
@@ -396,13 +395,12 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   evidence: `src/core/api/server/compose-start-failure.test.ts`
   trigger: `docs/template/specs/create-server.md` (OV-2, owner decision 2026-11-15: "een eigen PR")
 - [ ] **Small remaining points from reviews.** Each small and without its own spec, as a limited fix: `REVIEW_COMMENT_API`
-  (`rails/hooks/lib/rolhek.mjs`) does not catch an endpoint with dot segments such as `pulls/./comments/1` (#822); `t.close()` in the
-  `afterAll` of `test/security/actorsoorten.int.test.ts` throws when `beforeAll` failed and becomes `t?.close()` (#825);
-  `test/scripts/nieuwe-app-poorten.test.ts` is red when a stack runs on +10 on the host, to be solved with
-  `NIEUWE_APP_BEZETTE_POORTEN` (#862); about twenty test files still build their own `GIT_ENV` (#785); the markers
+  (`rails/hooks/lib/rolhek.mjs`) does not catch an endpoint with dot segments such as `pulls/./comments/1` (#822);
+  about twenty test files still build their own `GIT_ENV` (#785); the markers
   `(vervallen)`, `(nieuw)` and `(voorbeeld)` that `scripts/kit/ac-toets.mjs` knows are not in R-WORK-07 or R-DOC-10 (#742,
   protected: owner approval); `docs/operations/agent-doorloop.md` promises a lesson about the writable `.git` in a worktree and
   says that a merge in a worktree has not been measured yet. **Done when:** every point is done or dropped with a reason.
+  Already fixed: fixture cleanup after failed setup (#825, 422eae99) and host-independent port expectations (#862, abcf636f).
   trigger: #822, #825, #862, #785 and #742 (review comments "later" or "niet in deze PR")
 - [ ] **Migrations without dynamic SQL in a `do` block.** `check:migrations` also catches disabling RLS in `execute '…'` and
   `format(…)`, but not a sentence assembled from pieces (`'disable row ' || 'level security'`, `chr()`, escapes).

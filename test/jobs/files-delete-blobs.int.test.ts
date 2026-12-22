@@ -124,6 +124,29 @@ describe('files.delete-blobs: delete and finish (files/AC-24)', () => {
 });
 
 describe('files.delete-blobs: a failing delete (files/AC-25)', () => {
+  test('files/AC-25: a hanging first delete leaves its claim and the same round finishes the next key', async () => {
+    const batch = [await enqueue(OLD), await enqueue(OLD)];
+    const calls: string[] = [];
+    const storage = defineFileStorage({
+      ...files.storage,
+      delete: (key) => {
+        if (batch.includes(key)) {
+          calls.push(key);
+          if (calls.length === 1) return new Promise<never>(() => undefined);
+        }
+        return files.storage.delete(key);
+      },
+    });
+
+    await runTask(createFileService(storage, { timeoutMs: 500 }));
+
+    expect([...calls].sort()).toStrictEqual(batch.sort());
+    for (const [index, key] of calls.entries()) {
+      expect(await exists(key)).toBe(index === 0);
+      expect(await rowOf(key)).toStrictEqual(index === 0 ? { attempts: 1, claimed: true } : undefined);
+    }
+  });
+
   test('files/AC-25: delete fails: the row stays, attempts rises and a next run picks it up only after claimed_until', async () => {
     const key = await enqueue(OLD);
     files.control.failDelete = true;
