@@ -1028,7 +1028,7 @@
     },
     {
       "file": "scripts/runner.sh",
-      "text": "Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]",
+      "text": "Usage: scripts/runner.sh db|early|ui|gen|gen-volgorde [--sta-wijzigingen-toe]",
       "class": "other-track",
       "owner": "phase-8"
     },
