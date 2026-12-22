@@ -19,7 +19,7 @@ The owner keeps hitting usage limits and full context windows. In order:
 1. Fewer tokens and less owner time building **with** the template (apps).
 2. Fewer tokens building **the** template (factory).
 3. The safety floor intact: authentication, authorization, data isolation, secrets, supply chain, negative security
-   tests, review of risk work, required checks.
+   tests, review of risk work, required checks, agent boundaries, data access.
 4. A system that learns from every run, mainly by sharpening its skills.
 5. Hands-off runs: after intake, a planned run shows zero permission prompts.
 6. Learn from others: borrow principles and patterns from proven external sources (Pocock, Superpowers, Ponytail,

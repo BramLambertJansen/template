@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { vergelijkingsbasis } from './basis.mjs';
-import { FLOOR_OUTCOMES, floorShape } from './floor.mjs';
+import { FIRST_FLOOR_OUTCOMES, FLOOR_OUTCOMES, floorShape } from './floor.mjs';
 import { floorViolations } from './floor-tests.mjs';
 
 const FLOOR_FILE = '.kit/floor.json';
@@ -18,6 +18,13 @@ const DECLARATION = /^\s*(?:[-*]\s+)?Floor-drop: (\S+) (\S+)(?: "(.*)")? -- (.*\
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Shape errors of the base list; one with exactly the first eight outcomes is valid too (floor-gate/AC-8).
+ * @param {unknown} base */
+function baseShape(base) {
+  if (floorShape(base, FIRST_FLOOR_OUTCOMES).length === 0) return [];
+  return floorShape(base).map((line) => `base ${line}`);
+}
 
 /**
  * The entries of one outcome as file to titles (null for a .sql entry); unusable parts are left out.
@@ -91,7 +98,7 @@ const dropLine = ({ outcome, file, title }) =>
  * @returns {{ errors: string[], notices: string[] }}
  */
 export function floorGate({ base, head, read, body, strict }) {
-  const baseErrors = base === null ? [] : floorShape(base).map((line) => `base ${line}`);
+  const baseErrors = base === null ? [] : baseShape(base);
   const errors = [...baseErrors, ...floorShape(head), ...floorViolations(head, read)];
   if (base === null || baseErrors.length > 0) return { errors, notices: [] };
   const declared = declaredDrops(body);
