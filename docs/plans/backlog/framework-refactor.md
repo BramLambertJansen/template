@@ -62,7 +62,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 | D7 | The consultant picks model and effort per task | Accepted and built as agent frontmatter (`b7907b4a`); no routing file |
 | D8 | Agents apply tested skill changes below the floor | Assumed; P7 proposes owner approval instead |
 | D9 | The retro lives in the PR description | Assumed; P7 |
-| D10 | Model of the consultant | **Trial** from 18 December 2026: consultant on Sonnet, Opus for review, specs and ultra work, measured in the measurement set (D21). It becomes the default when quality holds. The owner decides after the last round. Timing: round 2 (P16) |
+| D10 | Model of the consultant | **Trial** from 18 December 2026: consultant on Sonnet, Opus for review, specs and ultra work, measured in the measurement set (D21). It becomes the default when quality holds. The owner decides after the last round. Timing: round 2 (P16), or a separate comparison when round 2 is not needed |
 | D11 | An app sharpens its own skills in an app layer | Accepted 18 December 2026 as D26 (extension files, `docs/app-skills/`, `.claude/skills/app-<name>/`) |
 | D12 | Roadmap, plans and briefs move to GitHub Issues | Accepted; P10 and D37 keep this file until stage H |
 | D13 | One toolset, two profiles (V13). Kit and app share routes, skills and one guard; the kit profile has more rights, the app profile fewer. The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work goes ultra and the owner lands it | Accepted; P6 drops the kind guard. Reworded 19 December 2026 from "the framework is not built with the framework" |
@@ -390,7 +390,7 @@ rewards moving work to a subagent even when the total rises (each helper reads i
 is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
-every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
+every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits; the Sonnet trial of D10 then still runs as a separate comparison, unless the owner drops it), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
 
 **130K is not enough by itself** (computed from the starting runs on 22 December 2026). With today's number of calls
 and today's subagent use, 60 % needs a lower average context of the consultant:
