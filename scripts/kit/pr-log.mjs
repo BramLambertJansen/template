@@ -1,9 +1,10 @@
-// Spec ci-log (ADR 0102): per red CI job of a PR only the lines around each `##[error]`, with the error markers of
-// failing tests in front (spec ci-bewijs). Only reads; writes nothing to
+// Spec ci-log (ADR 0102): per red CI job of a PR its cause (ci-cause.mjs), else the lines around each `##[error]`,
+// with the error markers of failing tests in front (spec ci-bewijs). Only reads; writes nothing to
 // GitHub or the disk. Runs outside the sandbox under the anchor check of the role gate (only exactly `pnpm pr:log <nummer>`).
 // Imports only from `node:`, `scripts/` and `rails/`: those are covered by the anchor check (MERGE_FILES).
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
+import { jobLines } from './ci-cause.mjs';
 import { jobLog, logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
 import { veld } from './veld.mjs';
 
@@ -136,7 +137,7 @@ export function leesPr(api, { repository, nummer }) {
       run: run.name,
       job: job.name,
       conclusion: job.conclusion,
-      regels: foutUittreksel(api.tekst(`${basis}/actions/jobs/${String(job.id)}/logs`)),
+      regels: jobLines(api.tekst(`${basis}/actions/jobs/${String(job.id)}/logs`), foutUittreksel),
     })),
   );
   return verslag({ nummer, sha, jobs, bezig });
