@@ -72,38 +72,27 @@ async function hoofdstuk(n) {
 
 if (args[0] === 'hoofdstuk') await hoofdstuk(args[1]);
 
-/** The parsed app file; invalid JSON throws with the name of the file. @param {string} pad @returns {unknown} */
-function leesApp(pad) {
-  try {
-    return JSON.parse(readFileSync(pad, 'utf8'));
-  } catch (fout) {
-    throw new Error(`${pad}: ${fout instanceof Error ? fout.message : String(fout)}`, { cause: fout });
-  }
-}
-
 /** Prints the level of one path from the path table (ADR 0079 point 7, spec padtabel AC-13) and stops. @param {string | undefined} rel */
 async function padRegel(rel) {
   if (rel === undefined || rel === '') {
     console.error('Usage: node scripts/kit/feiten.mjs pad <pad>');
     process.exit(1);
   }
-  const { APP_BESTAND, appGlobs, padNiveau, samengevoegd } = await import('../../rails/hooks/lib/padtabel.mjs');
+  const { APP_BESTAND, padNiveau } = await import('../../rails/hooks/lib/padtabel.mjs');
   /** @type {ReturnType<typeof padNiveau>} */
   let niveau;
   /** @type {string[]} */
   let uitApp = [];
   let merge = '';
   try {
-    /** @type {unknown} */
-    const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
+    // The loader and the merger come from the merge script's module (spec agent-samenvoegen/AC-17).
+    const { leesPadtabel, mergeDoor } = await import('./merge-door.mjs');
     // Spec app-padtabel: the app file from the worktree adds to the path table; an app source is called `<glob> (app)`.
-    /** @type {unknown} */
-    const app = existsSync(APP_BESTAND) ? leesApp(APP_BESTAND) : null;
-    uitApp = app === null ? [] : appGlobs(app, gates);
-    const tabel = samengevoegd(gates, app);
+    const gelezen = leesPadtabel();
+    const { tabel } = gelezen;
+    uitApp = gelezen.uitApp;
     niveau = padNiveau(rel, tabel);
     // Spec agent-samenvoegen/AC-13: who merges, with the same function as the merge script.
-    const { mergeDoor } = await import('./merge-door.mjs');
     merge = mergeDoor(rel, tabel);
   } catch (fout) {
     const tekst = fout instanceof Error ? fout.message : String(fout);
