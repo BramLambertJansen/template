@@ -11,6 +11,6 @@ skip.
 
 **Source:** plan B9
 
-- [ ] A classifier job feeds the aggregators, which fail on `skipped`
-- [ ] `docs/operations/**` is never classified as docs-only (executable input)
-- [ ] A test or fixture shows a code change in a "docs" PR runs the full gates
+- [x] A classifier job feeds the aggregators, which fail on `skipped`
+- [x] `docs/operations/**` is never classified as docs-only (executable input)
+- [x] A test or fixture shows a code change in a "docs" PR runs the full gates

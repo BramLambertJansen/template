@@ -73,27 +73,27 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **docs-lane/AC-1** — Given only new, changed or deleted `.md` files under `docs/`, with or without `.kit/budget.json`, the
-  lane is `docs`. Test: `test/scripts/docs-lane.test.ts` (new)
+  lane is `docs`. Test: `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-2** — Given a docs change plus one other path (code, a test, a workflow, `AGENTS.md`, a Markdown file outside
   `docs/`, a non-Markdown file under `docs/`), the lane is `full` and the reason names that path, on one line also when
   the name holds a line break. Test:
-  `test/scripts/docs-lane.test.ts` (new)
+  `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-3** — Given any path under `docs/operations/`, alone or next to other docs, the lane is `full`. Test:
-  `test/scripts/docs-lane.test.ts` (new)
+  `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-4** — Given a symlink, an executable file or a submodule on a docs path (old or new mode), an empty list, or only
-  `.kit/budget.json`, the lane is `full`. Test: `test/scripts/docs-lane.test.ts` (new)
+  `.kit/budget.json`, the lane is `full`. Test: `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-5** — Given a real git repository, the CLI writes `lane=docs` for a docs-only branch and
   `lane=full` for a branch where a code file was renamed to `docs/x.md`; an event other than `pull_request` and a repository without a base are `full`;
   a missing `GITHUB_OUTPUT` or a failing `git diff` gives an exit code other than 0 and no lane. Test:
-  `test/scripts/docs-lane.test.ts` (new)
+  `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-6** — Given the `run` block of `gate-slow` and of `image` from `ci.yml`, over every combination of
   classifier result (`success`, `failure`, `cancelled`, `skipped`), lane (`docs`, `full`, empty) and part result (`success`,
   `failure`, `cancelled`, `skipped`), it is green only when the part is `success`, or for classifier `success`, lane `docs` and
-  part `skipped`, and only then it prints the notice. Test: `test/rails/docs-lane-ci.test.ts` (new)
+  part `skipped`, and only then it prints the notice. Test: `test/rails/docs-lane-ci.test.ts`
 - **docs-lane/AC-7** — In `ci.yml` the jobs have the `needs`, `if:`, names and matrix of steps 4 to 7, and exactly the right wiring:
   the classifier gets `EVENT: ${{ github.event_name }}` and passes on `lane` from its step, has `fetch-depth: 0` and no
   `continue-on-error`; each summary reads `needs.docs-lane.result`, `needs.docs-lane.outputs.lane` and the result of its own part; `gate-fast-part`, `gate-fast`,
-  `secrets` and `early-tests` do not name the classifier. Test: `test/rails/docs-lane-ci.test.ts` (new)
+  `secrets` and `early-tests` do not name the classifier. Test: `test/rails/docs-lane-ci.test.ts`
 
 ## Edge cases
 

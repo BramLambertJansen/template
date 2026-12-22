@@ -2,6 +2,8 @@
 # gate:fast, check:new-resource and ui:check in shards side by side, each with a summary job under the mandatory name (ADR 0076);
 # image builds and checks the production image (ADR 0049); secrets runs Betterleaks (PR: its own commits, otherwise the history of HEAD). CodeQL in codeql.yml.
 # early-tests runs the new and changed tests of a PR on their own, not a required check (spec early-tests).
+# docs-lane decides whether a PR changes only documents; then the slow parts, the image build and the test halves of the copy
+# do not run (ADR 0122, spec docs-lane). A push to main always runs everything.
 # osv-scanner in osv.yml, check-core in guard.yml. Actions on full SHA; Renovate updates them.
 name: ci
 
@@ -17,6 +19,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The classifier of the docs-only lane (ADR 0122): lane=docs only when every changed path is a document. Not a required
+  # check: when it fails there is no lane, and the summary jobs gate:slow, image and check:new-resource turn red.
+  docs-lane:
+    name: docs-lane
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      lane: ${{ steps.lane.outputs.lane }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The comparison with the merge-base needs the whole history (scripts/kit/basis.mjs).
+          fetch-depth: 0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: node
+      - id: lane
+        run: node scripts/kit/docs-lane.mjs
+        env:
+          EVENT: ${{ github.event_name }}
+
   # The fast suite in three shards (ADR 0076, spec ci-in-delen): checks (everything except test:unit) and the two halves of
   # test:unit. Together exactly snelleGates() (test/rails/ci-in-delen.test.ts); the job gate:fast below is the mandatory check.
   gate-fast-part:
@@ -93,6 +118,8 @@ jobs:
   # suite anyway); the job gate:slow below keeps the name of the mandatory check.
   gate-slow-part:
     name: gate:slow (${{ matrix.deel }})
+    needs: docs-lane
+    if: needs.docs-lane.outputs.lane == 'full'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -141,20 +168,27 @@ jobs:
           if-no-files-found: ignore
 
   # The mandatory check gate:slow (ruleset, scripts/github-ruleset.sh): green only when every shard succeeded. always(),
-  # so that a red, skipped or cancelled shard turns red here instead of skipping gate:slow.
+  # so that a red, skipped or cancelled shard turns red here instead of skipping gate:slow. Only a skip that the classifier
+  # itself decided (a docs-only PR, ADR 0122) is green, with a notice.
   gate-slow:
     name: gate:slow
-    needs: gate-slow-part
+    needs: [docs-lane, gate-slow-part]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - run: |
+          if [ "$CLASSIFIED" = "success" ] && [ "$LANE" = "docs" ] && [ "$RESULT" = "skipped" ]; then
+            echo "::notice title=gate:slow::not run: docs-only PR (docs-lane)"
+            exit 0
+          fi
           if [ "$RESULT" != "success" ]; then
             echo "::error title=gate:slow::a part of gate:slow is $RESULT"
             exit 1
           fi
         env:
+          CLASSIFIED: ${{ needs.docs-lane.result }}
+          LANE: ${{ needs.docs-lane.outputs.lane }}
           RESULT: ${{ needs.gate-slow-part.result }}
 
   # Early signal (spec early-tests, ticket 20): only the new and changed tests of the PR, with the failures that wait for the
@@ -233,8 +267,10 @@ jobs:
   # the browser smoke (SMOKE_BROWSER=1): / and /admin/accounts from the image in Chromium (Playwright image of ui:check),
   # without a database: the bundle loads, router and error screen render, without a CSP violation, uncaught JS error, failed
   # asset or unexpected console.error. node_modules only for @playwright/test, which runs in that image.
-  image:
-    name: image
+  image-build:
+    name: image (build)
+    needs: docs-lane
+    if: needs.docs-lane.outputs.lane == 'full'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -265,18 +301,42 @@ jobs:
           SMOKE_BROWSER: "1"
           EXPECT_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
+  # The mandatory check image: green when the build succeeded, or when the classifier decided the skip (ADR 0122).
+  image:
+    name: image
+    needs: [docs-lane, image-build]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          if [ "$CLASSIFIED" = "success" ] && [ "$LANE" = "docs" ] && [ "$RESULT" = "skipped" ]; then
+            echo "::notice title=image::not run: docs-only PR (docs-lane)"
+            exit 0
+          fi
+          if [ "$RESULT" != "success" ]; then
+            echo "::error title=image::a part of image is $RESULT"
+            exit 1
+          fi
+        env:
+          CLASSIFIED: ${{ needs.docs-lane.result }}
+          LANE: ${{ needs.docs-lane.outputs.lane }}
+          RESULT: ${{ needs.image-build.result }}
+
   # One trial copy (ADR 0073): in the template first app:init, then pnpm new:resource, then the fast suite once, so that
   # generated code and a test that only passes in the template (lesson #334) turn red here. Takes minutes, hence
-  # not in gate:fast itself; but always and in full (R-CI-08).
+  # not in gate:fast itself; but always and in full (R-CI-08), except on a docs-only PR: then only the part checks, because the
+  # docs rules differ in an app and the test halves run in gate:fast on the same docs (ADR 0122).
   # The same three shards in the copy (ADR 0076 point 3): every shard makes its own copy with app:init and generator.
   new-resource-part:
     name: check:new-resource (${{ matrix.deel }})
+    needs: docs-lane
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        deel: [checks, test-1, test-2]
+        deel: ${{ fromJSON(needs.docs-lane.outputs.lane == 'docs' && '["checks"]' || '["checks","test-1","test-2"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
