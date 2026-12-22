@@ -88,15 +88,19 @@ No UI. Changes:
 4. **`scripts/kit/pr-verify.mjs`**: new export `roodMelding(nummer)` returns
    `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log <nummer>)`.
    `volgChecks` gets the PR number and throws that message on red.
-   `--watch` prints only changes (framework refactor ticket 13), through the pure export `watchRound(previous, progress)`,
-   which returns `{ states, lines }`. `progress` is the result of `checkProgress`, `states` the state per check for the
-   next round, `previous` the `states` of the round before (an empty `Map` before the first).
-   - `missing`, `queued`, `in_progress`, `waiting`, `requested` and `pending` are one state `pending`; every other state
-     keeps its text. `lines` holds `<check>: <state>` for each check whose state differs from `previous`, in the order of
-     `progress.lines`; a check that is not in `previous` counts as `pending`.
-   - The heading line comes once. After the last round follows `Result: success (<n> required checks)`,
-     `Result: failure` or, at the deadline, `Result: pending (<checks>)` with the pending checks, separated by `, `. The
-     errors, exit codes, guards per round and the interval do not change.
+   `--watch` prints only changes (framework refactor ticket 13), through two pure exports on the result of `checkProgress`:
+   - `watchRound(previous, progress)` returns `{ states, lines }`: `states` is a `Map` from check to state for the next round,
+     `previous` that of the round before (an empty `Map` before the first). The name of a check is the text before the last
+     `: ` of its line, the state the text after it. As long as `progress.state` is `pending`, every state other than `success`
+     is `pending` (also `neutral` of CodeQL while its analysis runs); otherwise `missing`, `queued`, `in_progress`,
+     `waiting`, `requested` and `pending` are `pending` and every other state keeps its text. `lines` holds `<check>: <state>` for each
+     check whose state differs from `previous`, in the order of `progress.lines`; a check that is not in `previous` counts as `pending`.
+   - `resultLine(progress)` returns `Result: success (<n> required checks)` with the number of lines, `Result: failure`, or
+     `Result: pending (<checks>)` with the checks that are not `success`, separated by `, `.
+   - `volgChecks(ronde, deps)` is exported; `deps` (`{ lees, wacht, nu, print }`, by default `checkRuns`, 10 s, `Date.now`,
+     `console.log`) makes the loop testable without waiting. With `--watch` it prints the heading once, the lines per round and
+     the result line once at the end, also at the deadline. A guard that stops the run prints no result line. The errors,
+     exit codes, guards per round, interval and deadline do not change.
    - Without `--watch` the output stays as it is: the heading and the whole block.
 5. **Docs:**
    - `docs/operations/agent-doorloop.md`, at the review package: which runner evidence the main session passes along and what the hook
@@ -145,12 +149,14 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   existing message. Test: `test/scripts/pr-verify-merged.test.ts`
 - **ci-bewijs/AC-9** — Given three rounds in which `gate:fast` goes from `queued` through `in_progress` to `success` and
   `gate:slow` stays `missing`, when `watchRound` runs on each with the `states` of the round before, then the lines are `[]`,
-  `[]` and `['gate:fast: success']`. A check that goes from `success` back to `in_progress` gives `<check>: pending`; a check
-  with `failure` in the first round gives its line at once. Test: `test/scripts/pr-verify-watch.test.ts` (new)
-- **ci-bewijs/AC-10** — Given `pr:verify <nr> --watch` as a subprocess with a `gh` stub, when all checks are green, then the heading
-  once, one line per check, `Result: success (<n> required checks)` and exit 0; with a red check that line,
-  `Result: failure`, the message of AC-7 and exit 1. Without `--watch` there is no `Result:` line. Test:
-  `test/scripts/pr-verify-watch.test.ts` (new)
+  `[]` and `['gate:fast: success']`. A check that goes from `success` back to `in_progress` gives `<check>: pending`;
+  `CodeQL: neutral` in a pending round gives no line; a check with `failure` in the first round gives its line at once. `resultLine` gives the
+  three forms. Test: `test/scripts/pr-verify-watch.test.ts` (new)
+- **ci-bewijs/AC-10** — Given `volgChecks` with `watch` and injected `deps`, when the checks go from pending to green in three rounds,
+  then the heading once, one line per check and one `Result: success (<n> required checks)`; with a red check that line,
+  `Result: failure` and the message of AC-7 as an error; past the deadline `Result: pending (<checks>)` and the existing error. A
+  `bewaak` that throws gives no `Result:` line. `bewaak` still runs twice per round. Without `watch` the heading with the whole
+  block and no `Result:` line. Test: `test/scripts/pr-verify-watch.test.ts` (new)
 
 ## Edge cases
 
