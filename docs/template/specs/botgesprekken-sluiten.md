@@ -191,6 +191,10 @@ On stdout, after the checks:
   | `gh api -X POST repos/o/r/pulls/12/comments/1/replies -F body=@antwoord.md` | no deny | deny (existing: writing via `gh api`) |
 
   The refusals are in a table via `expectNegativeTable` with the allowed read form as the base.
+  For #822, also apply the same refusal to the path after resolving dot segments (`.`, `..`, including
+  percent-encoded dots in either case) and collapsing repeated slashes. Exclude the query and fragment before
+  resolving the path. Keep the original match as well. A read or a reply to a comment keeps its existing rules.
+  Test: `test/hooks/rolhek-review-comment-path.test.ts`.
 - **botgesprekken-sluiten/AC-11** — Configuration: `.claude/settings.json` and the fixture
   `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` each have `Bash(pnpm pr:resolve *)` in `permissions.ask`
   right after `Bash(pnpm pr:merge *)`, and `pnpm pr:resolve *` in `sandbox.excludedCommands` right after `pnpm pr:merge *` (the
