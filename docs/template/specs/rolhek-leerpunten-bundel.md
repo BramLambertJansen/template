@@ -80,7 +80,7 @@ the owner approves a drop with one line in `test/hooks/dropped-rows.json` (new).
     role gate refuses the developer here (R-ROLE-02). The main session writes with the owner's approval.
   - `docs/ENVIRONMENT.md`: free.
   - `test/hooks/**`: gate. The tester writes the tests before the build.
-- #1347: the whole build is in the template, on owner paths (`test/**`, `scripts/**`, `.kit/**`). The tester writes the
+- #1347: the whole build is in the template, on an owner path (`test/**`). The tester writes the
   tests, and the owner lands the PR. A line in `test/hooks/dropped-rows.json` (new) is a proposal until the owner lands
   it.
 - Owner: merges the decision PR and both build PRs, gives the approval for the protected paths, and updates the
@@ -303,13 +303,9 @@ vanished.
     never below zero. So an approval works once: after landing it is on the base and covers nothing, also not a row that
     comes back later. `reason` does not count, so rewording an old entry approves nothing.
   - An entry with another shape, an unknown corpus or an empty `reason`, and a list that is missing now, are red.
-  - Landing: `hardeRedenen` in `scripts/kit/pr-merge.mjs` gives the floor reason for `test/hooks/dropped-rows.json`
-    (new) and `test/hooks/dropped-rows.ts` (new) (two paths in `VLOER_EIGEN`), so an agent cannot land its own approval,
-    also not under the temporary exception. `.kit/floor.json` lists `test/hooks/dropped-rows.test.ts` (new) with the
-    titles of its tests on the real repo.
   - Red evidence: a new entry counts 1; the same entry on both sides counts 0; the same entry with another reason counts
-    0; a second equal entry counts 1; each wrong shape gives an error; both paths give no floor reason on `main`.
-  Test: `test/hooks/dropped-rows.test.ts` (new) and `test/scripts/pr-merge-vloer.test.ts`
+    0; a second equal entry counts 1; each wrong shape gives an error.
+  Test: `test/hooks/dropped-rows.test.ts` (new)
 - **rolhek-leerpunten/AC-14** — No row vanishes from a corpus. `vanishedRows(base, now, approvals)` counts per corpus
   how often each text occurs and gives `{ corpus, row, base, now, approved }` for every text where `base - now` is
   larger than the number of new approvals for that corpus and text. The four corpora of the worktree against those of
@@ -394,8 +390,7 @@ vanished.
 - `docs/ENVIRONMENT.md`, "Grens van de sandbox": the drift from AC-6 and AC-7, with `CLAUDE_PROJECT_DIR` as the source (PR 2,
   R-WORK-15).
 - #1347: `test/hooks/shell-lezer-differentieel.test.ts` changes for AC-15 (rows, config per reader and the header
-  comment about the exception list); no case goes away. `scripts/kit/pr-merge.mjs` gets the two paths, with the sentence
-  in spec agent-samenvoegen/AC-14 that lists them, and `.kit/floor.json` gets one entry under `agent-boundaries`.
+  comment about the exception list); no case goes away.
   `test/starter/guard.test.ts`, `rails/hooks/**` and `.claude/**` do not change.
 - Existing tests stay green unchanged: `test/hooks/rolhek-aanvalscorpus.test.ts`,
   `test/hooks/rolhek-padcorpus-vooraf.test.ts` (only `voorafCtx` may move to a shared helper file),
@@ -437,6 +432,8 @@ What AC-13 to AC-17 do not see. The review of the diff and the landing by the ow
 
 - A `reason` that lies, or an approval that is wider than its reason: nothing checks the text. An approved text is
   exempt for every role, wrapper and equal copy in that PR, so the PR names the role it gives up.
+- Who lands: `test/**` is an owner path, so `pnpm pr:merge` leaves the list to the owner. Until 1 January 2027 the
+  temporary exception of R-REPO-01 can still let an agent land it; no extra floor path is built for that week.
 - Whether a row belongs to the hard core of D23: the list accepts any row, and the owner judges that when landing.
 - The four #955 rows inside the differential test, and `VORMEN` and `AANVAARD`: they are not compared with the base.
   Dropping a form, or adding an accepted gap, stays visible only in the diff of an owner path.
