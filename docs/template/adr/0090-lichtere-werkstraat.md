@@ -7,7 +7,8 @@ de falende test (besluit B3 van de eigenaar in de review van 2026-12-01, R-WORK-
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-22: point 1, in the template the architect writes every spec except the mini spec (was: the main session,
-the architect on request). Owner decision: the thinking goes into the plan, so the developer can run at low effort
+the architect on request). Owner decision: the thinking goes into the plan, so the developer can run at low effort;
+a fresh one goes one level higher when it gets stuck and in round 3 of ADR 0105 (R-WORK-14)
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) (architect, model per spec, decision PR),
 [0057](0057-risicogestuurde-werkstraat.md) and [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (roles in the

@@ -37,7 +37,7 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 
 1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself.
 2. **Route.** The consultant picks the route and says why.
-3. **Spec.** Full work gets a spec (`docs/specs/_template.md`) with acceptance criteria, written by the architect from
+3. **Spec.** Full work gets a spec (`docs/specs/_template.md`) with acceptance criteria, written by the architect (a mini spec: the consultant) from
    the answers of the intake; the reviewer reviews it before the build.
 4. **Tests first.** On risk work the tester writes them; otherwise the developer does.
 5. **Build.** The developer builds until the tests pass.
