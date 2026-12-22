@@ -28,7 +28,6 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 
 | Issue | Smallest change and evidence |
 |---|---|
-| #1104 | [Commit recipe](18-1104-staged-paths.md). PR #1599 covers previously staged files. Verify the merge before closing. |
 | #1118 | [Read recipe and role-gate corpus](18-1118-read-search.md). Literal search terms still trip two independent guards. |
 | #1225 | [Base check](18-1225-base.md). The first successful fetch can leave both local refs behind GitHub. |
 | #1503 | [Branch start recipe](18-1503-switch.md). The combined start command can switch before checking protected paths. |
@@ -43,6 +42,7 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 
 | Issue | Evidence |
 |---|---|
+| #1104 | [Commit recipe](18-1104-staged-paths.md) delivered in #1599. The commit row covers earlier staging and the full diff. |
 | #1099 | The shipping skill checks protected paths before merging. The recovery script distinguishes identical leftovers from differing files (`test/scripts/bijhalen.test.ts:609`). Editing protected files still needs owner approval. |
 | #1117 | The [CodeQL recipe](../../../operations/recepten.md#failed-codeql-result-main-session-only) reads current-head annotations even when analysis jobs pass. The main session reads them. |
 | #1250 | [Cloud signing](../../../operations/recepten.md) separates staging from signing and covers already staged changes. |
