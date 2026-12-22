@@ -430,7 +430,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   back when: stage E of the framework refactor closes (`docs/plans/backlog/framework-refactor.md`, D15)
 
 - [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
-  (React 19, Vite 8, Tailwind 4, zod 4, Hono 4, Better Auth). It belongs with the dependency update process: Renovate is already in
+  (React 19, Vite 8, Tailwind 4, zod 4, Hono 5, Better Auth). It belongs with the dependency update process: Renovate is already in
   place, but there is no stable, proven way yet to roll dependency updates through, and the docs lookup is only worth it once the
   pinned versions move on a reliable rhythm. Free tier with a free API key (1,000 calls a month per the vendor's pricing page;
   anonymous use is rate-limited); paid plans exist, so the limit is a cost risk to check. **Work:** register it in `.mcp.json`,
