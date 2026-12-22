@@ -33,9 +33,9 @@ only what is needed, change surgically, write no prose an agent does not act on.
 
 ## 2. Where we stand
 
-As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the stage B
-levers the two that decide the token target are still open: the fixed load (ticket 11) and the consultant's context
-(ticket 14, part C).
+As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
+levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
+is still open.
 
 | Fact | Evidence |
 |---|---|

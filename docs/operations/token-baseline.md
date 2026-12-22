@@ -238,7 +238,8 @@ the first call with a one-command prompt, on `main` after #1626 (`pnpm meting:to
 available for that session.
 
 **Subagents**: `developer`, `tester` and `docs` got a fixed `tools` list (`.claude/agents/`). Each was started with the same
-prompt that only asks for its tool names, so the total is about its starting context (one run each):
+prompt that only asks for its tool names, so the total is about its starting context (one run each; the
+developer twice before, both 38.5K):
 
 | Agent | Before | After |
 |---|---|---|
