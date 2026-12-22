@@ -65,7 +65,7 @@ Code session runs: then there is no text and no message (R-WORK-23).
 Extension for #1347 (ticket 43, AC-13 to AC-17). AC-1 and AC-2 compare the readers over the corpora and the
 `.claude/gates.json` of the worktree only. A PR that removes a row and weakens the reader for that row is green. Stage G
 replaces the guard engine, so the tests must notice a dropped case themselves. They compare the rows with the base, and
-the owner approves a drop with one line in `test/hooks/dropped-rows.json` (new).
+the owner approves a drop with one line in `test/hooks/dropped-rows.json`.
 
 ## Roles and who sees what
 
@@ -81,7 +81,7 @@ the owner approves a drop with one line in `test/hooks/dropped-rows.json` (new).
   - `docs/ENVIRONMENT.md`: free.
   - `test/hooks/**`: gate. The tester writes the tests before the build.
 - #1347: the whole build is in the template, on an owner path (`test/**`). The tester writes the tests, and the
-  owner lands the PR. A line in `test/hooks/dropped-rows.json` (new) is a proposal until the owner
+  owner lands the PR. A line in `test/hooks/dropped-rows.json` is a proposal until the owner
   lands it.
 - Owner: merges the decision PR and both build PRs, gives the approval for the protected paths, and updates the
   `.claude/settings.json` of their main checkout (see Also affects).
@@ -120,7 +120,7 @@ n/a — no external service.
   - The ctx builders `voorafCtx` (from `test/hooks/rolhek-padcorpus-vooraf.test.ts`) and the one of the attack corpus test move
     to a shared helper file under `test/hooks/`, if needed.
   - For #1347: `vergelijkingsbasis` from `scripts/kit/basis.mjs`, unchanged, and `vergelijkUitslagen` and
-    `vergelijkWoorden` from AC-3. One new helper module, `test/hooks/dropped-rows.ts` (new), holds the comparers and the
+    `vergelijkWoorden` from AC-3. One new helper module, `test/hooks/dropped-rows.ts`, holds the comparers and the
     base read. No new gate, no `pnpm` script and no dependency (`typescript` is there).
 - #1347, with every row in full as a JSON string, so that it can be copied into the list. Only the message shows the
   full row: the comparison key keeps the row index, because two rows can hold the same command. `<hint>` is `one line per
@@ -295,10 +295,10 @@ PR 2, messages without widening (#962, #960, #958):
 PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsbasis(root)`: the merge-base with
 `origin/main`, and on `main` the first parent. "Now" is the worktree. The functions live in `test/hooks/dropped-rows.ts`
 (new). They get a stub with the final signature and an empty result first, so that every case under "Red" fails on an
-`expect`. The synthetic cases are in `test/hooks/dropped-rows.test.ts` (new); the assertions on the real repo are in
+`expect`. The synthetic cases are in `test/hooks/dropped-rows.test.ts`; the assertions on the real repo are in
 `test/hooks/shell-lezer-differentieel.test.ts`, which is a floor file already.
 
-- **rolhek-leerpunten/AC-13** — The approval. `test/hooks/dropped-rows.json` (new) is a list, `[]` at the start, of
+- **rolhek-leerpunten/AC-13** — The approval. `test/hooks/dropped-rows.json` is a list, `[]` at the start, of
   `{ corpus, row, reason }`. `corpus` is `BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`, or `guard.test.ts:`
   with any non-empty name after it (AC-16). `row` is the exact text of the command.
   - `newApprovals(base, now)` gives per `corpus` and `row` how many more entries the list has now than on the base, never
@@ -307,7 +307,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
   - An entry with another shape, an unknown corpus or an empty `reason`, and a list that is missing now, are red.
   - Red: a new entry counts 1, a second equal entry too; each wrong shape gives an error. Also tested: an entry on both
     sides counts 0, with another `reason` as well.
-  Test: `test/hooks/dropped-rows.test.ts` (new) and `test/hooks/shell-lezer-differentieel.test.ts`
+  Test: `test/hooks/dropped-rows.test.ts` and `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-14** — No row vanishes from a corpus, neither whole nor by another context.
   - Two rows are the same when their text and every other field are equal, whatever the key order, without the fields that
     do not shape the ctx: `bron`, `regel`, `naam`, `reden`, `rol`, `rollen`, `uitkomst`, `na`, `tmp`, `achteraf`
@@ -319,7 +319,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
     two equal rows gone; the same text with other `bestanden` or without `gecommit`; a row moved from `BASISSEN` to
     `TOEGESTAAN`; two copies gone with one approval; an approval for another corpus.
   - No finding: another `bron`, `rol` or `uitkomst`, a new row, another order, a drop with its approval.
-  Test: `test/hooks/dropped-rows.test.ts` (new) and `test/hooks/shell-lezer-differentieel.test.ts`
+  Test: `test/hooks/dropped-rows.test.ts` and `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-15** — In AC-1 and AC-2 each reader has its own config, and an approved text does not run.
   - The old reader gets `.claude/gates.json` of `origin/main`, read with its own `loadConfig`; the new reader that of the
     worktree. Reader and config come from one commit, so they always fit together.
@@ -337,7 +337,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
   - An approval for such a corpus leaves nothing out in AC-15: that is another engine.
   - Red: a row gone from `no`; a row moved from `no` to `yes`; a row gone from an unnamed list; a literal that became an
     expression; a source without any row. No finding: a comment, another order, a row moved between two lists `no`.
-  Test: `test/hooks/dropped-rows.test.ts` (new) and `test/hooks/shell-lezer-differentieel.test.ts`
+  Test: `test/hooks/dropped-rows.test.ts` and `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-17** — An unreadable base is red, never a skip: an `expect` fails with the cause as its message.
   - A cause is: the `fout` of `vergelijkingsbasis`, with its hint `git fetch origin main`; a failing `git ls-tree` or
     `git show`, with the stderr of git; a corpus module that does not load, or an export that is no list.
@@ -349,14 +349,14 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
     elsewhere is red in its own PR.
   - Red, with a synthetic git function: `ls-tree` fails; `show` fails; a module without the export; a directory that is no
     git repository. Also tested: an absent file gives an empty side without a cause.
-  Test: `test/hooks/dropped-rows.test.ts` (new)
+  Test: `test/hooks/dropped-rows.test.ts`
 
 ## Edge cases
 
 | Situation | Behaviour |
 |---|---|
 | `origin/main` equal to the worktree | AC-1 and AC-2 are trivially green. AC-3 proves that each comparer can fail: the strictness through a weaker decide wrapper, the word count through a weaker reader |
-| A later widening that the owner decided makes a row in AC-1 less strict | One new line per row in `test/hooks/dropped-rows.json` (new), landed by the owner (AC-13, AC-15). This replaces "No exception list" for approved rows (ticket 43, D23). Without that line silently dropping or skipping a row may not happen; a missing key is a finding (AC-3). A row that is only in the test itself (#955) still changes there, with a reason (R-TEST-02) |
+| A later widening that the owner decided makes a row in AC-1 less strict | One new line per row in `test/hooks/dropped-rows.json`, landed by the owner (AC-13, AC-15). This replaces "No exception list" for approved rows (ticket 43, D23). Without that line silently dropping or skipping a row may not happen; a missing key is a finding (AC-3). A row that is only in the test itself (#955) still changes there, with a reason (R-TEST-02) |
 | Only the expected outcome or the role of a row changes (`uitkomst`, `rol`, `rollen`) | Not vanished (AC-14). A wrong outcome is red in the test of that corpus. A reader that is weakened along with it is a finding in AC-1, which runs every row for every role |
 | The context of a row changes for a good reason | Counts as dropped: one line (AC-14) |
 | A tightening moves a row out of `TOEGESTAAN` or `yes` | Also dropped: one line. The comparer does not know which direction is safe |

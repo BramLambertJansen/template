@@ -2997,6 +2997,54 @@
     },
     {
       "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "../../scripts/kit/basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-15 each reader has its own config",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-15: a path rule that leaves gates.json is a weaker verdict",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-15: no finding with one config for both, nor for an approved text",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-13, AC-14 and AC-16 on this repo: no row vanishes against the base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-13: dropped-rows.json is readable and every entry has the right shape",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-14: no row vanishes from the four corpora without an approval",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
+      "text": "rolhek-leerpunten/AC-16: no row vanishes from test/starter/guard.test.ts without an approval",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/shell-lezer-differentieel.test.ts",
       "text": "../../rails/hooks/lib/rolhek.mjs",
       "class": "other-track",
       "owner": "phase-8"
