@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Revised: 2026-12-22: changed by [0124](0124-account-module-in-core.md) points 1 to 5 and 7, points 10, 11, 12 and 13: the account code is a module in core that the app registers; core also holds permissions, error codes, limits, contracts and texts of that module, its screens use their own API client from the core factory, and an app may give its own roles a kit permission
+
 Revised: 2026-11-18 (#801): gewijzigd door [0094](0094-templaterelease-als-eenheid-van-een-update.md) punt 1 en 2, in punt 1: na de koppeling merget een app een `template-v`-releasetag in plaats van `template/main`; de koppeling zelf (`ours`-merge van `template/main`) blijft
 
 Revised: 2026-11-16 (#747): punt 16, geen vaste template-URL meer; `check-core` haalt `template/main` op van `template.repository` in `.claude/gates.json`; de herkenning van de template in punt 17 blijft `onderhoud.repository`

@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Revised: 2026-12-22: changed by [0124](0124-account-module-in-core.md) point 8, point 7: the overviews belong to the account module in core; what is not built yet when that module exists is built there directly
+
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0051](0051-audit-log-en-avg.md) point 7 (a screen in the template after all) and
