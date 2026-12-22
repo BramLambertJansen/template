@@ -99,6 +99,8 @@ ones exist, and `check:floor` that none is dropped later.
 | Write rights per role (tester, architect, docs, reviewer) | `test/hooks/rolhek-voorreview.test.ts` | `$agent writes $file → $expected` |
 | An unknown subagent does not write | `test/hooks/rolhek-onbekende-rol.test.ts` | `%s does not write in src/`; `Bash that writes is refused: %s` |
 | A branch cannot loosen its own role gate | `test/hooks/authority-git.test.ts` | `the real role gate uses the gates from main when a core protection is removed locally` |
+| The database scripts reach only a local or test database; a recognized agent session cannot approve another one (spec production-database-guard) | `test/scripts/database-guard.test.ts` | `production-database-guard/AC-1 only a local or test database passes: $label`; `production-database-guard/AC-4 an agent or a run without a terminal cannot approve another database: $label`; `production-database-guard/AC-6 $script refuses another database before it connects` |
+| Every script that takes a database URL is guarded or listed with a reason | `test/rails/database-guard-scripts.test.ts` | `production-database-guard/AC-8 every script that takes a database URL is guarded or listed with a reason` |
 
 Left out of the ticket's candidates: `test/hooks/rolhek-verse-main.test.ts` (a fresh branch start is a way of working, not
 a boundary), `test/hooks/werkstraat-tester-rol.test.ts` (about hook errors, not write rights) and the bare `$name` titles
@@ -143,7 +145,7 @@ For the outcomes `agent-boundaries` and `data-access` (ticket 32, one build PR):
 (`FLOOR_OUTCOMES`), `.kit/floor.json`, `scripts/kit/floor-gate.mjs` (spec floor-gate AC-8), plan
 `docs/plans/backlog/framework-refactor.md` §1 goal 3 (names the ten outcomes), the ticket
 `docs/plans/backlog/framework-refactor-tickets/32-floor-scope-agents-data-access.md` (first three checkboxes; the
-other two stay open) and a changelog fragment in `docs/template-changelog.d/`. `docs/how-it-works.md` and `docs/vision.md`
+fourth follows with spec production-database-guard, in its own PR with the two rows it adds to AC-4) and a changelog fragment in `docs/template-changelog.d/`. `docs/how-it-works.md` and `docs/vision.md`
 name no outcome or number and stay as they are.
 
 For the list itself (ticket 08): `docs/how-it-works.md` (the Floor row: no longer "not built yet"), the ticket
@@ -160,8 +162,8 @@ tooling (specs `english-conversion-strings`, `english-conversion-tools`), turns 
 - Refusing a PR that touches a floor file in `pr:merge` (ticket 09).
 - The vision page, `check:budget` blocking and the roadmap's Now (rest of stage C, ticket 24).
 - Proving that a listed test passes: that stays with `pnpm test:unit`, `pnpm test:db` and CI.
-- A check that refuses an agent access to production data or a production database (its own box in ticket 32): own spec
-  and PR. Until then `agent-boundaries` does not claim it.
+- Agent access to production data outside the database scripts (an own script, a provider login, a dump, a tunnel):
+  `agent-boundaries` claims only what spec production-database-guard builds, and that spec names what it does not stop.
 - Gaps found while choosing the list, with no test today: a check that every GitHub action is pinned to a SHA, and a
   dedicated "no self-review" test. They are named in the PR as candidates, not built here.
 
@@ -181,6 +183,7 @@ AC-4 test:
   the eight outcomes in order` becomes `… the ten outcomes in order`.
 - `test/rails/floor-gate.test.ts`: the constant `ORDER` gets the two names (spec floor-gate, Test plan).
 - `test/datapad/with-user.int.test.ts`: only the title from AC-4 changes.
+- With spec production-database-guard: `AC4_FILES` in `test/rails/floor-list.test.ts` gets its two test files.
 
 Unchanged: `test/rails/budget.test.ts` (`floorList`) and `test/rails/budget-lessons.test.ts` (`OUTCOMES`) repeat the eight
 names, but feed only `scripts/kit/budget.mjs`, which checks no shape.

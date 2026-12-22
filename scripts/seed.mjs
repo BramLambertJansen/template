@@ -7,8 +7,7 @@ import { ensureAccount } from '../src/core/api/dev/ensure-account.ts';
 import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../src/core/api/dev/seed-accounts.ts';
 import { SEED_ACCOUNTS } from '../src/api/dev/seed-accounts.ts';
 import { roles } from '../src/shared/roles.ts';
-
-const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+import { guardDatabase } from './db/database-guard.mjs';
 
 /** @param {string} name */
 function required(name) {
@@ -17,14 +16,19 @@ function required(name) {
   return value;
 }
 
-const authUrl = required('AUTH_DATABASE_URL');
-const migratorUrl = required('MIGRATOR_DATABASE_URL');
 if (process.env['APP_ENV'] !== 'local')
   throw new Error(`seed refuses: APP_ENV is '${String(process.env['APP_ENV'])}', only 'local'`);
-for (const url of [authUrl, migratorUrl]) {
-  const host = new URL(url).hostname;
-  if (!LOCAL_HOSTS.has(host)) throw new Error(`seed refuses: database on '${host}' is not local`);
-}
+await guardDatabase({
+  script: 'seed',
+  urls: {
+    AUTH_DATABASE_URL: process.env['AUTH_DATABASE_URL'],
+    MIGRATOR_DATABASE_URL: process.env['MIGRATOR_DATABASE_URL'],
+  },
+  allow: 'local',
+  person: false,
+});
+const authUrl = required('AUTH_DATABASE_URL');
+const migratorUrl = required('MIGRATOR_DATABASE_URL');
 
 const auth = createAuth({
   origin: required('APP_ORIGIN'),
