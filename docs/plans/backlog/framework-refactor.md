@@ -229,14 +229,14 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    first). Changed: `pr:verify --watch` prints only changes and the final result (`scripts/kit/pr-verify.mjs` prints the
    whole check block every 10 s round; one session showed about 40 near-identical blocks, not measured); `pr:log` returns
    only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
-   `reviewpakket.mjs`, which already reports a missing spec, so the reviewer keeps its attention for judgment.
+   `reviewpakket.mjs`, which already reports a missing spec.
    `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
    the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided: ADR 0120
    is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
    revised in #1519). Open: measure the cloud column and the `Bot` row again, then build PRs a, b and c (`pr:create`,
    `pr:reply` in place of `pr:resolve`, `issue:leerpunt`), ahead of stage F. `pr:ready` does not exist; `pr:cleanup` and
    `pr:preflight` are in no spec yet (16 and 18 December; `pr:preflight` is now agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
-7. **B4: go** (`docs/operations/token-baseline.md`, "B4 spike", limits for ticket 20). The `ask` rules for
+7. **B4: go** (ticket 20). The `ask` rules for
    `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` need Docker: do not count them toward the
    zero-prompt target.
 8. **Hands-off cloud package** (lessons): triage #1381 and its children; #1118 (the role gate refuses read-only `gh api`)

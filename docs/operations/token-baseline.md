@@ -308,20 +308,20 @@ to writes (plan stage B1 step 1b, #1501).
 
 ### B4 spike: the five test defects of run 3
 
-Caught = red on the tests commit `9cc63802`, before the build (CI run 50293867408).
+Caught = red on the tests commit `9cc63802` (CI run 50293867408) and selected by a job on changed and new tests.
 
 | Defect | Suite | Caught |
 |---|---|---|
 | Cascade counted without an actor | pgTAP | yes |
 | Foreign cursor from a refused `limit` | integration | yes |
 | `kern()` misses nullable fields | security, via a changed helper | yes |
-| Menu without "Klanten" | e2e, unchanged file | no |
-| Two identical toasts | e2e | no, needs the build |
+| Menu without "Klanten" | e2e | no: red, but in an unchanged file |
+| Two identical toasts | e2e | no: needs the build |
 
 **Go: three of five**, if the job runs pgTAP and the suites that import a changed helper (changed test files alone: two).
 
 `gate:slow (test:db)` already showed all three there in 3m19s, yet the next push still had them: 33 of 37 red
-integration tests were the expected 501, the other 4 real. So the job must set those 501s apart.
+integration tests were the expected 501, the other 4 real (plus one pgTAP). So the job must set those 501s apart.
 
 ### lite task run
 
