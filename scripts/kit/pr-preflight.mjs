@@ -132,7 +132,7 @@ const opEenRegel = (fout) => (fout instanceof Error ? fout.message : String(fout
 function groei() {
   try {
     const gemeten = factoryGrowth(process.cwd(), 'commit');
-    // An unknown model or effort too: CI is red on it.
+    // An unknown model or effort too: CI is red on it in the template.
     const regels = gemeten === null ? [] : [...growthLines(gemeten, true), ...gemeten.unknown];
     for (const regel of regels) console.info(`check:budget: ${regel}`);
   } catch (fout) {

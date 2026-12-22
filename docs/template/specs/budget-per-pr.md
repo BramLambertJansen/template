@@ -50,7 +50,8 @@ n/a: no UI. Output, each line with the prefix `check:budget: `:
 - `<file>: no longer counted but still there; not counted as shrinkage`
 - `<agent>: unknown model "<value>"` or `<agent>: unknown effort "<value>"`
 - outside a pull request the growth and agent lines start with `notice: ` (the lines about an unknown value do not: they
-  are errors); in an app all of them do, the unknown ones included, in every event
+  are errors); in an app all lines of `check:budget` do, the unknown ones included, in every event
+- on a first commit: `nothing to compare: this is the first commit`
 - without growth one line with the difference, which starts with `no growth: ` only when no agent is raised either
 
 The same lines go to the job summary. `--json` and `--write` go; `--help` stays. No output, help text or PR template holds
