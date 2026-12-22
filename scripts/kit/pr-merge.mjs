@@ -477,6 +477,25 @@ export function landVerdict(api, doel) {
 }
 
 /**
+ * The thread rule (spec github-route/AC-11, ADR 0120 point 3): no reason when every review thread was opened by a bot and is
+ * answered or outdated. Reads `leerpunt.accounts` on the tip of main first and the review comments last; never throws.
+ * @param {Api} api @param {{ repo: string, nummer: number }} doel @returns {string[]}
+ */
+export function threadReasons(api, { repo, nummer }) {
+  throw new Error(`not implemented (${typeof api} ${repo} ${String(nummer)})`);
+}
+
+/**
+ * What `main()` decides on: `landVerdict`, then `threadReasons` as the last read before the merge call. With a reason there
+ * are no notices.
+ * @param {Api} api @param {Parameters<typeof landVerdict>[1]} doel
+ * @returns {{ redenen: string[], notities: string[] }}
+ */
+export function mergeVerdict(api, doel) {
+  throw new Error(`not implemented (${typeof api} ${doel.repo})`);
+}
+
+/**
  * The conditions of ADR 0069 point 3 and ADR 0093 point 3: mode, PR, path check, checks on the head, green main; no reasons
  * means merging. An unreadable or missing mode on main counts as `eigenaar`: never a crash, never a merge.
  * `nu` (only passed by `main()`) switches on the temporary exception (TIJDELIJK_TOT): the protected-path and spec-status
