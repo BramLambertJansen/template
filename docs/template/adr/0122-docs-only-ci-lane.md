@@ -22,8 +22,8 @@ Two gates do read docs. `gate:fast` holds `check-docs`, the budget and many test
 ## Decision
 
 1. **A classifier decides, and fails closed.** A job `docs-lane` compares the PR with its base. The lane is `docs` only when
-   every changed path is a normal Markdown file under `docs/`, or `.kit/budget.json` next to one (a docs PR that grows the
-   factory has to raise it, and only `gate:fast` reads it). Everything else is `full`: another path, a symlink or executable
+   every changed path is a normal Markdown file under `docs/`. The exception that let `.kit/budget.json` come along is gone
+   with that file (spec [budget-per-pr](../specs/budget-per-pr.md)). Everything else is `full`: another path, a symlink or executable
    file, an empty diff, no base, a push to `main`.
 2. **`docs/operations/**` is never docs-only.** Checks and tests execute what is written there (`recepten.md`).
 3. **What the lane leaves out.** The four parts of `gate:slow`, the image build, and the two test halves of

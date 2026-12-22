@@ -87,15 +87,10 @@ n/a: no UI. Gate output has one line per finding:
   `scripts/kit/pr-merge.mjs` gains `scripts/kit/floor-gate.mjs`. A fixture shows that a PR that drops an entry, and a
   PR that touches `scripts/kit/floor-gate.mjs`, each get the floor refusal.
   Test: `test/scripts/pr-merge-vloer.test.ts`
-- **floor-gate/AC-6**: `BLOCKING` in `scripts/kit/budget.mjs` is `true`. In the template (`inTemplate(root)` from
-  `scripts/kit/template-release.mjs`) `pnpm check:budget` exits 1 when a factory value is `over` or `new`, and on any
-  error; in an app (also the `check:new-resource` trial copy after `app:init`) it reports and exits 0, because app specs,
-  ADRs and code must never be refused by the factory budget (§8 Purpose, V2). `under` stays a message. `split(repo)` leaves out of the factory set
-  every file that `.kit/floor.json` lists, plus `.kit/floor.json`, `scripts/kit/floor.mjs`, `scripts/kit/floor-tests.mjs`
-  and `scripts/kit/floor-gate.mjs`, so adding a floor test or entry never makes `factory.files` or `factory.bytes` over.
-  It exits 1 when `.kit/floor.json` cannot be read or parsed. `.kit/budget.json` holds the values measured on this PR's
-  head, and its `$comment` and the header of `scripts/kit/budget.mjs` no longer say "report only". `check:budget`
-  becomes a fast gate in `scripts/kit/gates.mjs`, and its separate non-blocking CI step goes.
+- **floor-gate/AC-6**: `check:budget` is a fast gate without a CI step of its own, exempts the files that
+  `.kit/floor.json` lists and the floor files (`.kit/floor.json`, `scripts/kit/floor.mjs`, `scripts/kit/floor-tests.mjs`,
+  `scripts/kit/floor-gate.mjs`), exits 1 when the floor list cannot be read, and only reports in an app; when growth is
+  red is in budget-per-pr/AC-3.
   Test: `test/rails/budget.test.ts`
 - **floor-gate/AC-7**: `docs/vision.md` holds the vision page of plan §8 (purpose, V1–V14 and the review paragraph) and
   stays under 60 lines. `docs/framework.md` links to it. R-PRIN-09 reads: never weaken a floor outcome or a test
@@ -120,26 +115,24 @@ n/a: no UI. Gate output has one line per finding:
 | No base (`basis.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
 | `.kit/floor.json` is missing on the base | nothing to compare; head is still checked | n/a |
 | The PR body names a drop that did not happen | ignored; no error | n/a |
-| Another PR (ticket 23) lands first and grows the factory | `check:budget` turns red on this PR after a merge with `main`; the owner reruns `pnpm check:budget --write` before landing | n/a |
-| A template PR adds a spec or ADR | `count.specs` or `count.adrs` is over: the PR raises `.kit/budget.json`, which makes it owner-landed (owner decision 2026-12-20) | n/a |
+| Another PR lands first and grows the factory | no effect: each PR is compared with its own merge-base (spec budget-per-pr) | n/a |
+| A template PR adds a spec or ADR | `docs/` does not count (spec budget-per-pr) | n/a |
 
 ## Also affects
 
 `package.json` (script `check:floor`), `scripts/kit/gates.mjs` (two fast gates; `test/rails/gates.test.ts` and the
 shard split in `test/rails/ci-in-delen.test.ts` follow the registry), `scripts/kit/pr-merge.mjs` (`VLOER_EIGEN`),
 `scripts/kit/budget.mjs` (header comment), `.github/workflows/ci.yml` (`PR_BODY` on the gate step; the budget step
-goes), `.kit/budget.json` (rebaselined, `$comment` updated), `.kit/floor.json` (two entries), `docs/how-it-works.md` (Floor row: the
+goes), `.kit/floor.json` (two entries), `docs/how-it-works.md` (Floor row: the
 list check exists), `docs/operations/agent-doorloop.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`
 line), `docs/framework.md` (R-PRIN-09, R-PRIN-10, link to the vision page), `docs/template/specs/floor-list.md` (the
 edge row on deleting `floor-list.test.ts` and the budget sentence now point here), the ticket
-`docs/plans/backlog/framework-refactor-tickets/24-floor-pr.md` (checkboxes). Every later template PR that grows a factory
-value raises `.kit/budget.json` and so becomes owner-landed.
+`docs/plans/backlog/framework-refactor-tickets/24-floor-pr.md` (checkboxes). Growth of the factory: spec budget-per-pr.
 
 ## Out of scope
 
 - Proving that a listed test passes: that stays with `pnpm test:unit`, `pnpm test:db` and CI.
 - Titles per pgTAP assertion (floor-list OV-4).
-- Making `under` block (a ratchet that forces lowering `.kit/budget.json`).
 - The roadmap's Now: it already points at the plan (ticket 02).
 - The floor scope for agent boundaries and data access (ticket 32, an owner decision).
 
@@ -150,15 +143,14 @@ entry, a file moved between outcomes), AC-2 (a title line, a file line covering 
 another shape, null body, a `- ` prefix, a `\r\n` body, a title holding `"`), AC-3 (strict versus notice, base null, invalid base, an error from `floorViolations` passes
 through), AC-4 (the gate is in the registry as fast; the CLI is strict only for `pull_request`, run as a child process
 on a temp git repo) and AC-7 (the vision page under 60 lines with V1–V14; the two rule lines). `test/rails/budget.test.ts`
-gets AC-6: `BLOCKING` true, the floor exemption in `split()`, an exit 1 on growth and on an unreadable floor list in the
-template, an exit 0 on growth outside the template, and no budget step in `ci.yml`. `test/scripts/pr-merge-vloer.test.ts` gets the AC-5 fixture. The tester writes these first
+gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-vloer.test.ts` gets the AC-5 fixture. The tester writes these first
 (risk work, R-WORK-04). The existing `the check only reports until decision D1` test changes per this spec.
 
 ## Open questions
 
 - **OV-1 ✅ decided**: Route: full, risk work, separate tester, no architect (owner, 2026-12-20).
-- **OV-2 ✅ decided**: Growth after blocking: rebaseline in this PR; a PR that grows a value raises `.kit/budget.json`
-  itself and so becomes owner-landed; floor additions are exempt (owner, 2026-12-20).
+- **OV-2 ✅ decided**: Growth after blocking: rebaseline in this PR (owner, 2026-12-20). Replaced by spec budget-per-pr
+  (owner, 2026-12-22): there are no shared totals; floor additions stay exempt.
 - **OV-3 ✅ decided**: An intended drop is named in the PR body on a `Floor-drop:` line; `pr:merge` keeps every floor
   change owner-landed (owner, 2026-12-20).
 - **OV-4 ✅ decided**: The vision page is `docs/vision.md`; R-PRIN-09/10 get the D1 wording in the same PR (owner,

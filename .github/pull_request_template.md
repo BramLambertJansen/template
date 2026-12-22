@@ -9,7 +9,9 @@ why was it needed, and what does it bring (the gain for the user, the owner or t
 
 ## What and why
 
-<!-- One topic per PR. Link to the spec in docs/specs/ if there is one. -->
+<!-- One topic per PR. Link to the spec in docs/specs/ if there is one.
+When `pnpm check:budget` says the factory grows or an agent is raised: add a line here, outside a comment, that starts
+with Factory-growth: and gives the reason. -->
 
 ## Behaviour
 

@@ -35,23 +35,6 @@ describe('docs-lane/AC-1: only Markdown under docs/', () => {
       line: `docs-lane: docs (${String(changes.length)} changed files, all documents)`,
     });
   });
-
-  test.each([
-    ['changed', changed(BUDGET)],
-    ['new', added(BUDGET)],
-    ['deleted', deleted(BUDGET)],
-  ])('docs-lane/AC-1 a %s .kit/budget.json may come along, before or after the document', (_case, budget) => {
-    const document = changed('docs/a.md');
-    for (const changes of [
-      [budget, document],
-      [document, budget],
-    ]) {
-      const result = classify(changes);
-
-      expect(result.lane).toBe('docs');
-      expect(result.line).toMatch(/^docs-lane: docs \(\d+ changed files, all documents\)$/);
-    }
-  });
 });
 
 describe('docs-lane/AC-2: one other path makes the lane full', () => {
@@ -115,7 +98,7 @@ describe('docs-lane/AC-3: docs/operations/ is never docs-only', () => {
   });
 });
 
-describe('docs-lane/AC-4: other modes, nothing, or only the budget', () => {
+describe('docs-lane/AC-4: other modes, or nothing', () => {
   const modes: [string, string, string][] = [
     ['a new symlink', GONE, '120000'],
     ['a deleted symlink', '120000', GONE],
@@ -134,21 +117,8 @@ describe('docs-lane/AC-4: other modes, nothing, or only the budget', () => {
     expect(classify(changes)).toStrictEqual({ lane: 'full', line: notDocs('docs/b.md') });
   });
 
-  test.each(modes)('docs-lane/AC-4 %s on .kit/budget.json does not come along', (_case, oldMode, newMode) => {
-    const changes = [changed('docs/a.md'), changed(BUDGET, oldMode, newMode)];
-
-    expect(classify(changes)).toStrictEqual({ lane: 'full', line: notDocs(BUDGET) });
-  });
-
   test('docs-lane/AC-4 an empty list: full', () => {
     expect(classify([])).toStrictEqual({ lane: 'full', line: 'docs-lane: full (no changed files)' });
-  });
-
-  test('docs-lane/AC-4 only .kit/budget.json: full', () => {
-    expect(classify([changed(BUDGET)])).toStrictEqual({
-      lane: 'full',
-      line: 'docs-lane: full (only .kit/budget.json changed)',
-    });
   });
 });
 

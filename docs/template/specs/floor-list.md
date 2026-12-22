@@ -105,7 +105,7 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs` (and,
 when they read titles, `scripts/kit/floor-tests.mjs`). A rename of test titles, for example by the English-conversion
 tooling (specs `english-conversion-strings`, `english-conversion-tools`), turns this test red: such a PR updates
-`.kit/floor.json` too, and the owner lands it. The new files do not raise `factory.files` in `pnpm check:budget`: spec floor-gate exempts the floor files and every file the list names.
+`.kit/floor.json` too, and the owner lands it. `pnpm check:budget` counts neither the floor files nor the files the list names (spec floor-gate AC-6, spec budget-per-pr).
 
 ## Out of scope
 

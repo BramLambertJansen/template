@@ -1,95 +1,54 @@
-// Budget of the factory: `pnpm check:budget [--json] [--write] [--help]` (refactor rollout step 3, Appendix A C7/C8).
-// Measures factory size, product size (informational only), counts and agent models, and compares them with
-// `.kit/budget.json`. Values only go down; raising one is an owner decision. Reading budgets are NOT here: `pnpm leespad`
-// ratchets the route totals (C7) and its AGENTS.md/CLAUDE.md limits cover the always-loaded files.
-// BLOCKING since decision D1 (spec floor-gate): in the template growth of a factory value (over, new) and any error
-// exit 1; in an app it reports and exits 0 (an app's specs, ADRs and code are never refused). No targets (D3 open).
-// Files that `.kit/floor.json` lists and the floor files themselves are no factory size (see split()).
-// Product size is never reported as over budget and never blocks (C8 budgets only the factory).
-// Tested in test/rails/budget.test.ts.
-import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+// Growth of the factory per PR: `pnpm check:budget [--help]` (spec budget-per-pr). Compares the counted files (see
+// countedPaths) and the agent models with the base of basis.mjs; there are no shared totals. In the template net growth
+// or a raised agent is an error on a pull request unless the PR body has a `Factory-growth:` line, a notice elsewhere;
+// an unknown agent model or effort and an unreadable side are errors everywhere. An app only reports. The line makes
+// growth visible, it is no consent of the owner. Tested in test/rails/budget.test.ts.
+import { Buffer } from 'node:buffer';
+import { spawnSync } from 'node:child_process';
+import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { manifestFiles } from './starter-assemble.mjs';
+import { vergelijkingsbasis } from './basis.mjs';
+import { manifestRules, matchesManifest } from './starter-assemble.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
 import { inTemplate } from './template-release.mjs';
 
-/** D1 landed: growth of a factory value fails the check (exit 1) in the template, and errors are not swallowed there. */
-export const BLOCKING = true;
-
-export const BUDGET_FILE = '.kit/budget.json';
-/** Tracked files that are generated or the budget itself: not factory size. */
-export const FACTORY_EXCLUDE = new Set(['pnpm-lock.yaml', 'db/schema.snapshot.sql', BUDGET_FILE]);
+const PREFIX = 'check:budget: ';
+const MANIFEST_FILE = '.kit/starter.json';
 const FLOOR_FILE = '.kit/floor.json';
-/** The floor list and the code that checks it: exempt, so adding a floor test or entry never grows the factory. */
-const FLOOR_OWN = [FLOOR_FILE, 'scripts/kit/floor.mjs', 'scripts/kit/floor-tests.mjs', 'scripts/kit/floor-gate.mjs'];
-
-/** The files that `.kit/floor.json` lists; throws when it cannot be read or parsed. @param {string} repo */
-function floorFiles(repo) {
-  const list = JSON.parse(readFileSync(path.join(repo, FLOOR_FILE), 'utf8'));
-  const outcomes = typeof list === 'object' && list !== null ? list.outcomes : undefined;
-  if (typeof outcomes !== 'object' || outcomes === null) throw new Error(`${FLOOR_FILE}: outcomes is missing`);
-  return Object.values(outcomes).flatMap((entries) =>
-    Array.isArray(entries) ? entries.flatMap((e) => (typeof e?.file === 'string' ? [e.file] : [])) : [],
-  );
-}
-/** Generated files: counted nowhere, not even as product. */
-const GENERATED = new Set(['db/schema.snapshot.sql']);
+const AGENT_FILE = /^\.claude\/agents\/([^/]+)\.md$/;
+/** Generated files, and the floor list with the code that checks it: adding a floor test never grows the factory. */
+const EXCLUDED_FILES = [
+  'pnpm-lock.yaml',
+  'db/schema.snapshot.sql',
+  FLOOR_FILE,
+  'scripts/kit/floor.mjs',
+  'scripts/kit/floor-tests.mjs',
+  'scripts/kit/floor-gate.mjs',
+];
+/** Product overlays, tests and documents. A new top-level folder counts until it is added here. */
+const EXCLUDED_DIRS = ['starter/', 'test/', 'e2e/', 'db/tests/', 'docs/'];
+/** The one document that counts: the binding rulebook. */
+const COUNTED_DOCUMENT = 'docs/framework.md';
 export const MODEL_RANK = ['haiku', 'sonnet', 'opus'];
 export const EFFORT_RANK = ['low', 'medium', 'high', 'xhigh', 'max'];
-/** Keys that are shown but never reported as over/new and never block. */
-const INFORMATIONAL = /^product\./;
+const RANKINGS = /** @type {const} */ ([
+  ['model', MODEL_RANK],
+  ['effort', EFFORT_RANK],
+]);
+const DECLARATION = /^(?:[-*] )?Factory-growth:[ \t]+(\S.*)$/;
 
-const HELP = `Usage: pnpm check:budget [--json] [--write] [--help]
-  (none)   Table of recorded (.kit/budget.json) against measured values; growth fails (exit 1) in the template, an app only reports (exit 0).
-  --json   The comparison as JSON.
-  --write  Rewrite .kit/budget.json with the measured values (an owner decision when a value grows).
-  --help   This explanation.
+const HELP = `Usage: pnpm check:budget [--help]
+  Compares the factory with the base (the merge-base with origin/main). In the template, net growth or a raised agent
+  model or effort fails a pull request unless a line of the PR body starts with Factory-growth: and gives the reason;
+  outside a pull request it is a notice. An app only reports.
 `;
 
 /** @typedef {{ model: string, effort: string }} AgentModel */
-/** @typedef {{ key: string, recorded: number | null, measured: number | null, status: 'equal' | 'over' | 'under' | 'new' | 'removed' | 'info' }} Row */
-
-/** Position in a ranking, -1 when unknown. @param {readonly string[]} ranking @param {string} name */
-export function rank(ranking, name) {
-  return ranking.indexOf(name);
-}
-
-/** @param {number | null} recorded @param {number | null} measured @returns {Row['status']} */
-function statusOf(recorded, measured) {
-  if (recorded === null) return 'new';
-  if (measured === null) return 'removed';
-  if (measured === recorded) return 'equal';
-  return measured > recorded ? 'over' : 'under';
-}
-
-/**
- * Compares recorded with measured numbers per key; new and removed keys are listed too. Informational keys
- * (product size) get status `info` unless equal.
- * @param {Record<string, number>} recorded @param {Record<string, number>} measured
- * @returns {Row[]}
- */
-export function compare(recorded, measured) {
-  const keys = [...new Set([...Object.keys(recorded), ...Object.keys(measured)])].sort();
-  return keys.map((key) => {
-    const r = recorded[key] ?? null;
-    const m = measured[key] ?? null;
-    const status = statusOf(r, m);
-    return { key, recorded: r, measured: m, status: INFORMATIONAL.test(key) && status !== 'equal' ? 'info' : status };
-  });
-}
-
-/** Agent models as comparable numbers: `model.<agent>` and `effort.<agent>` ranks. @param {Record<string, AgentModel>} agents */
-export function modelRanks(agents) {
-  /** @type {Record<string, number>} */
-  const out = {};
-  for (const [name, { model, effort }] of Object.entries(agents)) {
-    out[`model.${name}`] = rank(MODEL_RANK, model);
-    out[`effort.${name}`] = rank(EFFORT_RANK, effort);
-  }
-  return out;
-}
+/** @typedef {{ sizes: Map<string, number>, manifest: unknown, floor: unknown, agents: Record<string, AgentModel> }} Side */
+/** @typedef {{ bytes: number, files: number, largest: { file: string, bytes: number }[], uncounted: string[] }} Growth */
+/** @typedef {{ growth: Growth, raised: string[], unknown: string[] }} Result */
+/** @typedef {{ mode: string, sha: string, size: number }} Entry */
 
 /** The frontmatter value of `key`. @param {string} text @param {string} key */
 export function frontmatterValue(text, key) {
@@ -97,132 +56,28 @@ export function frontmatterValue(text, key) {
   return new RegExp(`^${key}:\\s*(\\S+)`, 'm').exec(head)?.[1] ?? '';
 }
 
-/** Entries of a directory matching `re`, sorted; [] when absent. @param {string} repo @param {string} dir @param {RegExp} re */
-function listDir(repo, dir, re) {
-  try {
-    return readdirSync(path.join(repo, dir))
-      .filter((n) => re.test(n))
-      .sort();
-  } catch {
-    return [];
-  }
-}
-
-/** Bytes of a file, 0 when absent. @param {string} repo @param {string} file */
-function bytesOf(repo, file) {
-  try {
-    return statSync(path.join(repo, file)).size;
-  } catch {
-    return 0;
-  }
-}
-
-/** @param {string} repo @param {readonly string[]} files */
-function sizeOf(repo, files) {
-  return { files: files.length, bytes: files.reduce((sum, f) => sum + bytesOf(repo, f), 0) };
-}
-
-/** Product set (tracked files of the manifest and `starter/`) and factory set, repo-relative. @param {string} repo */
-export function split(repo) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const tracked = new Set(out.split('\0').filter(Boolean));
-  const manifest = new Set(manifestFiles(repo));
-  const shipped = [...tracked].filter((f) => manifest.has(f) || f.startsWith('starter/'));
-  const product = new Set(shipped.filter((f) => !GENERATED.has(f)));
-  const floor = new Set([...FLOOR_OWN, ...floorFiles(repo)]);
-  const factory = [...tracked].filter((f) => !product.has(f) && !FACTORY_EXCLUDE.has(f) && !floor.has(f));
-  return { product: [...product].sort(), factory };
-}
-
-/** Counts of the factory parts. @param {string} repo */
-function counts(repo) {
-  const md = /\.md$/;
-  const skills = listDir(repo, '.claude/skills', /^[^.]/).filter(
-    (n) => bytesOf(repo, `.claude/skills/${n}/SKILL.md`) > 0,
-  );
-  const adrs = [...listDir(repo, 'docs/template/adr', md), ...listDir(repo, 'docs/adr', md)];
-  const specs = [...listDir(repo, 'docs/template/specs', md), ...listDir(repo, 'docs/specs', md)];
-  return {
-    adrs: adrs.filter((n) => /^\d{4}-/.test(n)).length,
-    specs: specs.filter((n) => !n.startsWith('_')).length,
-    skills: skills.length,
-    rules: listDir(repo, '.claude/rules', md).length,
-    agents: listDir(repo, '.claude/agents', md).length,
-    hookFiles: listDir(repo, '.claude/hooks', /^[^.]/).length,
-  };
-}
-
-/** @param {string} repo @returns {Record<string, AgentModel>} */
-function agentModels(repo) {
-  return Object.fromEntries(
-    listDir(repo, '.claude/agents', /\.md$/).map((n) => {
-      const text = readFileSync(path.join(repo, '.claude/agents', n), 'utf8');
-      return [
-        n.replace(/\.md$/, ''),
-        { model: frontmatterValue(text, 'model'), effort: frontmatterValue(text, 'effort') },
-      ];
-    }),
+/** The files that the floor list names; throws when it has no `outcomes`. @param {unknown} floor */
+function listedFloorFiles(floor) {
+  const outcomes = typeof floor === 'object' && floor !== null && 'outcomes' in floor ? floor.outcomes : undefined;
+  if (typeof outcomes !== 'object' || outcomes === null) throw new Error(`${FLOOR_FILE}: outcomes is missing`);
+  return Object.values(outcomes).flatMap((entries) =>
+    Array.isArray(entries) ? entries.flatMap((e) => (typeof e?.file === 'string' ? [e.file] : [])) : [],
   );
 }
-
-/** Today's values in the shape of `.kit/budget.json` (without `$comment`). @param {string} repo */
-export function measure(repo) {
-  const { product, factory } = split(repo);
-  return {
-    product: sizeOf(repo, product),
-    factory: sizeOf(repo, factory),
-    counts: counts(repo),
-    agents: agentModels(repo),
-  };
-}
-
-/** Flat numeric view of a `measure()` result or of the file. @param {ReturnType<typeof measure>} w */
-export function flatten(w) {
-  /** @type {Record<string, number>} */
-  const out = {};
-  for (const [k, v] of Object.entries(w.counts)) out[`count.${k}`] = v;
-  out['product.files'] = w.product.files;
-  out['product.bytes'] = w.product.bytes;
-  out['factory.files'] = w.factory.files;
-  out['factory.bytes'] = w.factory.bytes;
-  return { ...out, ...modelRanks(w.agents) };
-}
-
-/** Readable value: model and effort ranks as names. @param {string} key @param {number | null} v */
-export function label(key, v) {
-  if (v === null) return '-';
-  const ranking = key.startsWith('model.') ? MODEL_RANK : key.startsWith('effort.') ? EFFORT_RANK : null;
-  return ranking?.[v] ?? String(v);
-}
-
-/** Table and over/under lines. @param {Row[]} rows */
-export function render(rows) {
-  const width = Math.max(3, ...rows.map((r) => r.key.length));
-  const line = (/** @type {readonly string[]} */ [a = '', b = '', c = '', d = '']) =>
-    `${a.padEnd(width)}  ${b.padStart(10)}  ${c.padStart(10)}  ${d}`;
-  const table = rows.map((r) => line([r.key, label(r.key, r.recorded), label(r.key, r.measured), r.status]));
-  const messages = rows.flatMap((r) => {
-    const step = `${r.key} ${label(r.key, r.recorded)} -> ${label(r.key, r.measured)}`;
-    if (r.status === 'over' || r.status === 'new') return [`over budget: ${step}`];
-    return r.status === 'under' ? [`under budget: ${step}; lower ${BUDGET_FILE}`] : [];
-  });
-  return [line(['key', 'recorded', 'measured', 'status']), ...table, '', ...messages];
-}
-
-/** Whether the rows must fail the check once BLOCKING is true (factory growth only). @param {Row[]} rows */
-export function failing(rows) {
-  return rows.some((r) => r.status === 'over' || r.status === 'new');
-}
-
-/** @typedef {{ sizes: Map<string, number>, manifest: unknown, floor: unknown, agents: Record<string, AgentModel> }} Side */
-/** @typedef {{ bytes: number, files: number, largest: { file: string, bytes: number }[], uncounted: string[] }} Growth */
 
 /**
  * The paths that count as factory (budget-per-pr/AC-1); throws on an unusable manifest or floor list.
  * @param {readonly string[]} paths @param {unknown} manifest @param {unknown} floor @returns {string[]}
  */
 export function countedPaths(paths, manifest, floor) {
-  throw new Error(`not implemented: ${String([paths, manifest, floor].length)}`);
+  const rules = manifestRules(manifest);
+  const excluded = new Set([...EXCLUDED_FILES, ...listedFloorFiles(floor)]);
+  return paths.filter(
+    (file) =>
+      !excluded.has(file) &&
+      !matchesManifest(rules, file) &&
+      (file === COUNTED_DOCUMENT || !EXCLUDED_DIRS.some((dir) => file.startsWith(dir))),
+  );
 }
 
 /**
@@ -230,8 +85,25 @@ export function countedPaths(paths, manifest, floor) {
  * @param {Side} base @param {Side} head @returns {Growth}
  */
 export function growthOf(base, head) {
-  throw new Error(`not implemented: ${String([base, head].length)}`);
+  const before = countedPaths([...base.sizes.keys()], base.manifest, base.floor);
+  const after = countedPaths([...head.sizes.keys()], head.manifest, head.floor);
+  const counts = new Set(after);
+  const uncounted = before.filter((file) => head.sizes.has(file) && !counts.has(file)).sort();
+  const stays = new Set(uncounted);
+  const old = new Map(before.filter((file) => !stays.has(file)).map((file) => [file, base.sizes.get(file) ?? 0]));
+  const sum = (/** @type {number} */ total, /** @type {number} */ size) => total + size;
+  const sizes = after.map((file) => ({ file, bytes: head.sizes.get(file) ?? 0 }));
+  const largest = sizes
+    .map(({ file, bytes }) => ({ file, bytes: bytes - (old.get(file) ?? 0) }))
+    .filter(({ bytes }) => bytes > 0)
+    .sort((a, b) => b.bytes - a.bytes || a.file.localeCompare(b.file))
+    .slice(0, 5);
+  const bytes = sizes.map((s) => s.bytes).reduce(sum, 0) - [...old.values()].reduce(sum, 0);
+  return { bytes, files: after.length - old.size, largest, uncounted };
 }
+
+/** A name from the repository on one line: a line break in it must not start a line of the output. @param {string} name */
+const shown = (name) => (/\p{Cc}/u.test(name) ? JSON.stringify(name) : name);
 
 /**
  * Raised agents as `<agent>: model <old> -> <new>` lines, and head agents with an unknown model or effort (AC-3).
@@ -239,68 +111,238 @@ export function growthOf(base, head) {
  * @returns {{ raised: string[], unknown: string[] }}
  */
 export function agentChanges(base, head) {
-  throw new Error(`not implemented: ${String([base, head].length)}`);
+  /** @type {string[]} */
+  const raised = [];
+  /** @type {string[]} */
+  const unknown = [];
+  for (const [name, now] of Object.entries(head).sort(([a], [b]) => a.localeCompare(b))) {
+    const was = Object.hasOwn(base, name) ? base[name] : undefined;
+    for (const [key, ranking] of RANKINGS) {
+      const rank = ranking.indexOf(now[key]);
+      if (rank === -1) unknown.push(`${shown(name)}: unknown ${key} ${JSON.stringify(now[key])}`);
+      if (was === undefined || rank > ranking.indexOf(was[key]))
+        raised.push(`${shown(name)}: ${key} ${was?.[key] || '-'} -> ${now[key] || '-'}`);
+    }
+  }
+  return { raised, unknown };
 }
 
 /** Whether a PR body has a valid `Factory-growth:` line (AC-4). @param {string | null} body @returns {boolean} */
 export function declaresGrowth(body) {
-  throw new Error(`not implemented: ${String(body)}`);
+  const visible = (body ?? '').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+  return visible.split('\n').some((line) => {
+    const reason = DECLARATION.exec(line.replace(/\r$/, ''))?.[1]?.trim();
+    return reason !== undefined && reason !== '<reason>';
+  });
+}
+
+/** @param {string} root @param {readonly string[]} args @param {string} [input] @returns {Buffer} */
+function git(root, args, input) {
+  const r = spawnSync('git', args, { cwd: root, input, maxBuffer: 256 * 1024 * 1024 });
+  if (r.status !== 0) {
+    const cause = r.error?.message ?? r.stderr.toString('utf8').trim();
+    throw new Error(`git ${args[0] ?? ''} failed: ${cause}`);
+  }
+  return r.stdout;
+}
+
+/**
+ * The records `<fields>\t<path>\0` of `ls-tree -z` and `ls-files -z`.
+ * @param {Buffer} out @returns {{ fields: string[], file: string }[]}
+ */
+function records(out) {
+  return out
+    .toString('utf8')
+    .split('\0')
+    .filter(Boolean)
+    .map((record) => {
+      const tab = record.indexOf('\t');
+      return { fields: record.slice(0, tab).split(/ +/), file: record.slice(tab + 1) };
+    });
+}
+
+/** The files of a commit with their sizes; a submodule has none. @param {string} root @param {string} commit */
+function treeEntries(root, commit) {
+  return new Map(
+    records(git(root, ['ls-tree', '-r', '-l', '-z', commit])).map(({ fields, file }) => {
+      const [mode = '', , sha = '', size = ''] = fields;
+      return [file, { mode, sha, size: Number(size) || 0 }];
+    }),
+  );
+}
+
+/**
+ * The size in the working tree (of a symlink: the length of its target), or null when the file is gone.
+ * @param {string} file @returns {number | null}
+ */
+function diskSize(file) {
+  try {
+    const stat = lstatSync(file);
+    if (stat.isSymbolicLink()) return Buffer.byteLength(readlinkSync(file));
+    return stat.isDirectory() ? null : stat.size;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) return null;
+    throw error;
+  }
+}
+
+/** The paths of the index with their size in the working tree. @param {string} root */
+function worktreeEntries(root) {
+  /** @type {Map<string, Entry>} */
+  const entries = new Map();
+  for (const { fields, file } of records(git(root, ['ls-files', '-s', '-z']))) {
+    const [mode = '', sha = ''] = fields;
+    const size = mode === '160000' ? 0 : diskSize(path.join(root, file));
+    if (size !== null) entries.set(file, { mode, sha, size });
+  }
+  return entries;
+}
+
+/** The contents of blobs, in one git call. @param {string} root @param {readonly string[]} shas */
+function readBlobs(root, shas) {
+  const out = git(root, ['cat-file', '--batch'], shas.map((sha) => `${sha}\n`).join(''));
+  /** @type {Map<string, string>} */
+  const blobs = new Map();
+  let at = 0;
+  for (const sha of shas) {
+    const end = out.indexOf('\n', at);
+    const size = Number(out.subarray(at, end).toString('utf8').split(' ')[2]);
+    if (end === -1 || Number.isNaN(size)) throw new Error(`git cat-file failed: object ${sha} cannot be read`);
+    blobs.set(sha, out.subarray(end + 1, end + 1 + size).toString('utf8'));
+    at = end + size + 2;
+  }
+  return blobs;
+}
+
+/** @param {string} text @param {string} name @returns {unknown} */
+function parsed(text, name) {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${name} is not JSON`, { cause: error });
+  }
+}
+
+/**
+ * One side of the comparison: sizes from `entries`, manifest, floor list and agents from `read`.
+ * @param {string} label @param {Map<string, Entry>} entries @param {(file: string) => string} read @returns {Side}
+ */
+function sideOf(label, entries, read) {
+  const required = (/** @type {string} */ file) => {
+    if (!entries.has(file)) throw new Error(`${label}: ${file} is missing`);
+    return parsed(read(file), `${label}: ${file}`);
+  };
+  const agents = [...entries.keys()].flatMap((file) => {
+    const name = AGENT_FILE.exec(file)?.[1];
+    if (name === undefined) return [];
+    const text = read(file);
+    return [[name, { model: frontmatterValue(text, 'model'), effort: frontmatterValue(text, 'effort') }]];
+  });
+  return {
+    sizes: new Map([...entries].map(([file, { size }]) => [file, size])),
+    manifest: required(MANIFEST_FILE),
+    floor: required(FLOOR_FILE),
+    agents: Object.fromEntries(agents),
+  };
+}
+
+/** A side from a commit: all its blobs are read at once. @param {string} root @param {string} commit @param {string} label */
+function commitSide(root, commit, label) {
+  const entries = treeEntries(root, commit);
+  const wanted = [...entries].filter(
+    ([file]) => file === MANIFEST_FILE || file === FLOOR_FILE || AGENT_FILE.test(file),
+  );
+  const blobs = readBlobs(
+    root,
+    wanted.map(([, { sha }]) => sha),
+  );
+  return sideOf(label, entries, (file) => blobs.get(entries.get(file)?.sha ?? '') ?? '');
 }
 
 /**
  * The growth of a repo against its base: `worktree` is the index with the working tree, `commit` is HEAD (AC-2, AC-7).
  * `null` when there is nothing to compare; throws on an unreadable side.
  * @param {string} root @param {'worktree' | 'commit'} head
- * @returns {{ growth: Growth, raised: string[], unknown: string[] } | null}
+ * @returns {Result | null}
  */
 export function factoryGrowth(root, head) {
-  throw new Error(`not implemented: ${root} ${head}`);
+  const { basis, fout } = vergelijkingsbasis(root);
+  if (fout !== null) throw new Error(fout);
+  if (basis === null) return null;
+  const before = commitSide(root, basis, 'base');
+  const after =
+    head === 'commit'
+      ? commitSide(root, 'HEAD', 'head')
+      : sideOf('head', worktreeEntries(root), (file) => readFileSync(path.join(root, file), 'utf8'));
+  return { growth: growthOf(before, after), ...agentChanges(before.agents, after.agents) };
 }
 
-/** @param {string} repo */
-function readBudget(repo) {
-  return JSON.parse(readFileSync(path.join(repo, BUDGET_FILE), 'utf8'));
+/** Net growth in bytes or in files. @param {Growth} growth */
+const grows = ({ bytes, files }) => bytes > 0 || files > 0;
+
+/**
+ * The lines about growth and raised agents, without prefix; none when there is neither.
+ * @param {Result} result @param {boolean} notice outside a pull request
+ */
+export function growthLines({ growth, raised }, notice) {
+  const mark = notice ? 'notice: ' : '';
+  const headline =
+    `${mark}factory grows by ${String(growth.bytes)} bytes, ${String(growth.files)} files; ` +
+    'name it in the PR body on a line that starts with Factory-growth: and gives the reason';
+  const largest = growth.largest.map(({ file, bytes }) => `${shown(file)} +${String(bytes)} bytes`);
+  return [...(grows(growth) ? [headline, ...largest] : []), ...raised.map((line) => `${mark}${line}`)];
 }
 
-/** Blocks only in the template; an unreadable gates.json is no template. @param {string} repo */
-function blocksHere(repo) {
+/** All lines of the check, without prefix. @param {Result | null} result @param {boolean} notice */
+function report(result, notice) {
+  if (result === null) return ['nothing to compare: this is the first commit'];
+  const { growth, unknown } = result;
+  const difference = `no growth: the factory differs by ${String(growth.bytes)} bytes, ${String(growth.files)} files`;
+  return [
+    ...(grows(growth) ? [] : [difference]),
+    ...growthLines(result, notice),
+    ...unknown,
+    ...growth.uncounted.map((file) => `${shown(file)}: no longer counted but still there; not counted as shrinkage`),
+  ];
+}
+
+/** @param {string} root @param {NodeJS.ProcessEnv} env */
+function check(root, env) {
+  // Read first: a gates.json that cannot be parsed is red, whatever the repository is.
+  const blocks = inTemplate(root);
   try {
-    return BLOCKING && inTemplate(repo);
-  } catch {
-    return false;
+    const strict = env['GITHUB_EVENT_NAME'] === 'pull_request';
+    const result = factoryGrowth(root, 'worktree');
+    const lines = report(result, !strict).map((line) => `${PREFIX}${line}`);
+    process.stdout.write(`${lines.join('\n')}\n`);
+    naarSamenvatting('pnpm check:budget (factory growth)', lines);
+    if (!blocks || result === null) return;
+    const open = strict && (grows(result.growth) || result.raised.length > 0);
+    if (result.unknown.length > 0 || (open && !declaresGrowth(env['PR_BODY'] ?? null))) process.exitCode = 1;
+  } catch (error) {
+    fail(error);
+    if (!blocks) process.exitCode = 0;
   }
 }
 
-/** @param {string[]} args */
-function run(args) {
-  const repo = process.cwd();
-  const measured = measure(repo);
-  if (args.includes('--write')) {
-    const { $comment } = readBudget(repo);
-    writeFileSync(path.join(repo, BUDGET_FILE), `${JSON.stringify({ $comment, ...measured }, null, 2)}\n`);
-    process.stdout.write(`${BUDGET_FILE} rewritten with the measured values.\n`);
-    return;
-  }
-  const rows = compare(flatten(readBudget(repo)), flatten(measured));
-  if (args.includes('--json')) process.stdout.write(`${JSON.stringify({ blocking: BLOCKING, rows }, null, 2)}\n`);
-  else process.stdout.write(`${render(rows).join('\n')}\n`);
-  naarSamenvatting('pnpm check:budget (factory budget)', render(rows));
-  if (blocksHere(repo) && failing(rows)) process.exitCode = 1;
+/** @param {unknown} error */
+function fail(error) {
+  process.stderr.write(`${PREFIX}${error instanceof Error ? error.message : String(error)}\n`);
+  process.exitCode = 1;
 }
 
-/** @param {string[]} args */
-function main(args) {
+/** @param {string[]} args @param {NodeJS.ProcessEnv} env */
+function main(args, env) {
   if (args.includes('--help')) {
     process.stdout.write(HELP);
     return;
   }
   try {
-    run(args);
+    check(process.cwd(), env);
   } catch (error) {
-    process.stderr.write(`check:budget: ${error instanceof Error ? error.message : String(error)}\n`);
-    if (blocksHere(process.cwd())) process.exitCode = 1;
+    fail(error);
   }
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
-  main(process.argv.slice(2));
+  main(process.argv.slice(2), process.env);
