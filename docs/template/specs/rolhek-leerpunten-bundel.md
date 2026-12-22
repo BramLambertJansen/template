@@ -21,6 +21,11 @@ namespace: rolhek-leerpunten
 - **OV-7 ✅ decided** — AC-1 is red with `run git fetch origin` if `origin/main` is unreadable, and does not
   skip, because skipping is falsely green (owner, 24 November 2026).
 
+- Ticket 43 (#1347), no question open. Decided in the approved plan: a vanished row is red without the owner's approval,
+  the approval is one line per dropped row that the owner lands, the rows of `test/starter/guard.test.ts` are compared
+  the same way (`docs/plans/backlog/framework-refactor-tickets/43-guard-tests-first.md`), and a refusal outside the hard
+  core may go (D23, `docs/plans/backlog/framework-refactor.md`).
+
 ## Goal
 
 Five lessons about the role gate, in two build PRs. First a tightening: a new reader sees on every entry point
@@ -57,6 +62,11 @@ loads the sandbox settings from exactly that directory. The parent of `git rev-p
 points wrong as soon as a session starts in a worktree itself. Without `CLAUDE_PROJECT_DIR` no Claude
 Code session runs: then there is no text and no message (R-WORK-23).
 
+Extension for #1347 (ticket 43, AC-13 to AC-17). AC-1 and AC-2 compare the readers over the corpora and the
+`.claude/gates.json` of the worktree only. A PR that removes a row and weakens the reader for that row is green. Stage G
+replaces the guard engine, so the tests must notice a dropped case themselves. They compare the rows with the base, and
+the owner approves a drop with one line in `test/hooks/dropped-rows.json` (new).
+
 ## Roles and who sees what
 
 - Main session (user): the messages from AC-6 to AC-8. The question for an existing test stays (R-ROLE-01).
@@ -70,6 +80,9 @@ Code session runs: then there is no text and no message (R-WORK-23).
     role gate refuses the developer here (R-ROLE-02). The main session writes with the owner's approval.
   - `docs/ENVIRONMENT.md`: free.
   - `test/hooks/**`: gate. The tester writes the tests before the build.
+- #1347: the whole build is in the template, on owner paths (`test/**`, `scripts/**`, `.kit/**`). The tester writes the
+  tests, and the owner lands the PR. A line in `test/hooks/dropped-rows.json` (new) is a proposal until the owner lands
+  it.
 - Owner: merges the decision PR and both build PRs, gives the approval for the protected paths, and updates the
   `.claude/settings.json` of their main checkout (see Also affects).
 
@@ -93,6 +106,10 @@ n/a — no external service.
 - `test/hooks/rolhek-padcorpus-vooraf.test.ts`: `voorafCtx(rij)` for the ctx of a path corpus row
 - `test/hooks/rolhek-testakkoord-melding.test.ts`: an Edit payload on an existing test with `bestaand` in the context
 
+- `scripts/kit/floor-gate.mjs` (`floorDrops`, `readBase`): a pure comparer apart from the git read, and `git ls-tree`
+  before `git show`, so that a missing file is not a failed read
+- `scripts/kit/floor-tests.mjs`: reading a test file with the TypeScript AST
+
 ## Reuse and UX
 
 - Existing components: no UI.
@@ -102,8 +119,14 @@ n/a — no external service.
   - Two new exports in `rails/hooks/lib/shell.mjs`: `vergelijkUitslagen` and `vergelijkWoorden` (AC-3).
   - The ctx builders `voorafCtx` (from `test/hooks/rolhek-padcorpus-vooraf.test.ts`) and the one of the attack corpus test move
     to a shared helper file under `test/hooks/`, if needed.
-- All visible text verbatim. Each piece goes after the existing refusal or message, with a semicolon and space
-  before it:
+  - For #1347: `vergelijkingsbasis` from `scripts/kit/basis.mjs`, unchanged, and `vergelijkUitslagen` and
+    `vergelijkWoorden` from AC-3. One new helper module, `test/hooks/dropped-rows.ts` (new), holds the comparers and the
+    base read. No new gate, no `pnpm` script and no dependency (`typescript` is there).
+- Text of a finding of AC-14 and AC-16, with the row as a JSON string so that it can be copied into the list:
+  `<corpus>: <row>: <base> on the base, <head> now, <approved> approved: one line per dropped row in
+  test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)`
+- All visible text of PR 1 and PR 2 verbatim. Each piece goes after the existing refusal or message, with a semicolon
+  and space before it:
   - #736, after the WS-04 refusal, only if `merge` is in the value of `--head` of `gh pr create`:
     `the word merge in a branch name counts here (R-ROLE-11): choose a branch name without that word (spec rolhek-leerpunten/AC-5)`
   - #962, after the refusal of a network form, if a pattern from the affected group of the anchor is not in the local
@@ -150,6 +173,7 @@ PR 1, tightening (#955, #736):
       `test/hooks/rolhek-aanvalscorpus.test.ts`.
     - A `PADCORPUS` row gets the ctx from `voorafCtx(rij)`. `na` and `tmp` drop out.
     - Every other row gets the fixed ctx from the measurement table, with `netwerkvormen`.
+    - Only `config` differs per reader, and rows of the base run too: AC-15.
   - Mapping of an outcome: refusal (`deny`) > question (`ask`) > message (`context`) > pass (`allow` or no outcome).
   Per row, wrapper and role `vergelijkUitslagen` (AC-3) compares the old and the new outcome. Every finding makes the
   test red and names the row, the wrapper and the role. If `origin/main` is unreadable, an `expect` fails with the
@@ -266,12 +290,92 @@ PR 2, messages without widening (#962, #960, #958):
   never through an own script outside the repo. This is a structure test on the R-id and the function name, not on the
   sentence (R-TEST-02). Test: `test/hooks/agent-teksten.test.ts`
 
+PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsbasis(root)`: the merge-base with
+`origin/main`, and on `main` the first parent. "Now" is the worktree. The pure functions in `test/hooks/dropped-rows.ts`
+(new) get a stub with the final signature and an empty result first, so that every synthetic case below that expects a
+finding is red on an `expect`. Those cases are the red evidence; the tests on the real repo are green when nothing
+vanished.
+
+- **rolhek-leerpunten/AC-13** — The approval. `test/hooks/dropped-rows.json` (new) is a list, `[]` at the start, of
+  `{ corpus, row, reason }`. `corpus` is `BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS` or
+  `guard.test.ts:<list>` (AC-16), and `row` is the exact text of the command.
+  - `newApprovals(base, now)` gives per `corpus` and `row` how many more entries the list has now than on the base,
+    never below zero. So an approval works once: after landing it is on the base and covers nothing, also not a row that
+    comes back later. `reason` does not count, so rewording an old entry approves nothing.
+  - An entry with another shape, an unknown corpus or an empty `reason`, and a list that is missing now, are red.
+  - Landing: `hardeRedenen` in `scripts/kit/pr-merge.mjs` gives the floor reason for `test/hooks/dropped-rows.json`
+    (new) and `test/hooks/dropped-rows.ts` (new) (two paths in `VLOER_EIGEN`), so an agent cannot land its own approval,
+    also not under the temporary exception. `.kit/floor.json` lists `test/hooks/dropped-rows.test.ts` (new) with the
+    titles of its tests on the real repo.
+  - Red evidence: a new entry counts 1; the same entry on both sides counts 0; the same entry with another reason counts
+    0; a second equal entry counts 1; each wrong shape gives an error; both paths give no floor reason on `main`.
+  Test: `test/hooks/dropped-rows.test.ts` (new) and `test/scripts/pr-merge-vloer.test.ts`
+- **rolhek-leerpunten/AC-14** — No row vanishes from a corpus. `vanishedRows(base, now, approvals)` counts per corpus
+  how often each text occurs and gives `{ corpus, row, base, now, approved }` for every text where `base - now` is
+  larger than the number of new approvals for that corpus and text. The four corpora of the worktree against those of
+  the base give no finding.
+  - Red evidence, each a finding: a text that is gone; one of two equal texts that is gone; a text that moved from
+    `BASISSEN` to `TOEGESTAAN`; two copies gone with one approval; an approval for another corpus.
+  - No finding: a row with another `bron` or `reden`, a new row, another order, a drop with its approval.
+  Test: `test/hooks/dropped-rows.test.ts` (new)
+- **rolhek-leerpunten/AC-15** — The comparison of AC-1 and AC-2 also covers what the base had.
+  - Rows: `comparedRows(base, now, approvedTexts)` gives the rows of now, plus each row of the base of which the JSON
+    equals no row of now, minus the rows whose text has a new approval for one of the four corpora. That exemption holds
+    in every group of AC-1, also for the #955 rows, because a dropped refusal often returns as a row in `TOEGESTAAN`. A
+    base row gets its ctx from its own fields, through the same builders.
+  - Config: the old reader reads `.claude/gates.json` of the base with its own `loadConfig`, the new reader that of the
+    worktree. The old reader itself keeps coming from `origin/main`. An old `loadConfig` that throws is red with its
+    error.
+  - Red evidence:
+    1. `comparedRows` returns a base row that is gone now, and one with another ctx; it returns an equal row once; an
+       approved text is gone from both sides.
+    2. Without `git push --force` in the rows of now and with a `decide` wrapper that lets it pass, `vergelijkUitslagen`
+       gives a finding for that row. With only the rows of now it gives none: that is the hole of #1347.
+    3. The same `decide` with a worktree config without a path rule for `rails/**` and `rails/hooks/**` gives a finding
+       for `tee rails/hooks/lib/x.mjs`. With one config for both readers it gives none.
+  Test: `test/hooks/dropped-rows.test.ts` (new) (1) and `test/hooks/shell-lezer-differentieel.test.ts` (2, 3 and the
+  real repo)
+- **rolhek-leerpunten/AC-16** — No row vanishes from `test/starter/guard.test.ts`. The file registers tests and cannot
+  be imported, so `literalRows(source)` reads it with the TypeScript AST and the file itself does not change.
+  - A row is a string literal, or a template literal without a substitution, that is a direct element of an array
+    literal. Its corpus is `guard.test.ts:` plus the name of the nearest property or variable that holds the array
+    within the same statement (now `no`, `yes`, `ask` and a few more), or `(unnamed)` for a list such as `for (const c
+    of […])`.
+  - `vanishedRows` compares base and now. An approval for such a corpus exempts nothing in AC-15, because that is
+    another engine.
+  - Red evidence, each a finding: a row gone from `no`; a row that moved from `no` to `yes`; a row gone from an unnamed
+    list; a literal that became an expression. No finding: a comment, another order, a row that moved between two lists
+    `no`.
+  - A source without any row is red, on the base and now.
+  Test: `test/hooks/dropped-rows.test.ts` (new)
+- **rolhek-leerpunten/AC-17** — An unreadable base is red, never a skip. The tests of AC-14 to AC-16 fail on an `expect`
+  with the cause as the message.
+  - The `fout` of `vergelijkingsbasis` is the cause, with its hint `git fetch origin main`. Only a first commit without
+    a parent (`basis` and `fout` both `null`) has nothing to compare.
+  - `git ls-tree` comes before `git show`. A failure of one of them gives a cause with the stderr of git. A file that is
+    not on the base is an empty list only for `test/hooks/dropped-rows.json` (new); for a corpus, `.claude/gates.json`
+    or `test/starter/guard.test.ts` it is a cause that names the path.
+  - The base corpora load from a temporary directory with the same layout: the non-test `.ts` files of `test/hooks/`,
+    and `.claude/settings.json`, which `test/hooks/netwerkvormen-kit.ts` reads relative to itself. An export that is
+    missing or is no list, or a module that does not load, is a cause.
+  - Red evidence, with a synthetic git function: `ls-tree` fails, `show` fails, the list is absent (empty list, no
+    cause), a corpus is absent (cause). With a directory that is no git repository: a cause with `git fetch origin
+    main`.
+  Test: `test/hooks/dropped-rows.test.ts` (new)
+
 ## Edge cases
 
 | Situation | Behaviour |
 |---|---|
 | `origin/main` equal to the worktree | AC-1 and AC-2 are trivially green. AC-3 proves that each comparer can fail: the strictness through a weaker decide wrapper, the word count through a weaker reader |
-| A later widening that the owner decided makes a row in AC-1 less strict | No exception list. The PR of that widening changes the differential test with a reason (R-TEST-02). Silently dropping or skipping a row may not happen; a missing key is a finding (AC-3) |
+| A later widening that the owner decided makes a row in AC-1 less strict | One new line per row in `test/hooks/dropped-rows.json` (new), landed by the owner (AC-13, AC-15). This replaces the earlier "No exception list" for approved rows (ticket 43, D23). Without that line nothing changes: silently dropping or skipping a row may not happen; a missing key is a finding (AC-3). A row that is only in the test itself (#955) still changes there, with a reason (R-TEST-02) |
+| A row stays in its corpus, but its outcome becomes less strict (`uitkomst` in `PADCORPUS`) | Not vanished (AC-14), but a finding in AC-15. The same line approves it |
+| A tightening moves a row out of `TOEGESTAAN` or `yes` | Also vanished: one line. The comparer does not know which direction is safe |
+| The branch lags `main`, which got new rows or new gates | No finding for those: the base is the merge-base. Only the old reader comes from the tip, as before |
+| `main` after the landing of an approved drop | The first parent is the base and has no such entry, so the approval still counts and `main` is green. From the next commit it covers nothing |
+| An entry for a row that did not vanish and is not weaker | No effect, and used up after landing |
+| A PR renames a corpus or `test/starter/guard.test.ts` | Red: the new path is not on the base (AC-17). That PR lets the test read the old path on the base when the new one is not there |
+| A corpus starts to import a file outside `test/hooks/` | The next PR is red, because the base copy does not load (AC-17). Add that path to the copied files in the same PR |
 | The session starts in a worktree itself | `CLAUDE_PROJECT_DIR` is that worktree and has the new settings: no text, no message |
 | Both local settings files unreadable | The local list is empty, so every pattern of the group is missing (AC-6). The refusal stays |
 | `git push -u origin HEAD` | Stays refused (network form, measured). No new form is added |
@@ -289,6 +393,10 @@ PR 2, messages without widening (#962, #960, #958):
 - `docs/framework.md`: R-ROLE-11 gets `gh pr create --head <branch met merge>` as a false positive (PR 1).
 - `docs/ENVIRONMENT.md`, "Grens van de sandbox": the drift from AC-6 and AC-7, with `CLAUDE_PROJECT_DIR` as the source (PR 2,
   R-WORK-15).
+- #1347: `test/hooks/shell-lezer-differentieel.test.ts` changes for AC-15 (rows, config per reader and the header
+  comment about the exception list); no case goes away. `scripts/kit/pr-merge.mjs` gets the two paths, with the sentence
+  in spec agent-samenvoegen/AC-14 that lists them, and `.kit/floor.json` gets one entry under `agent-boundaries`.
+  `test/starter/guard.test.ts`, `rails/hooks/**` and `.claude/**` do not change.
 - Existing tests stay green unchanged: `test/hooks/rolhek-aanvalscorpus.test.ts`,
   `test/hooks/rolhek-padcorpus-vooraf.test.ts` (only `voorafCtx` may move to a shared helper file),
   `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3, the route for #688),
@@ -323,8 +431,25 @@ PR 2, messages without widening (#962, #960, #958):
     `opgelost:` that refers to `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3) and to the
     owner decision OV-1.
 
+## Limits
+
+What AC-13 to AC-17 do not see. The review of the diff and the landing by the owner remain for these.
+
+- A `reason` that lies, or an approval that is wider than its reason: nothing checks the text. An approved text is
+  exempt for every role, wrapper and equal copy in that PR, so the PR names the role it gives up.
+- Whether a row belongs to the hard core of D23: the list accepts any row, and the owner judges that when landing.
+- The four #955 rows inside the differential test, and `VORMEN` and `AANVAARD`: they are not compared with the base.
+  Dropping a form, or adding an accepted gap, stays visible only in the diff of an owner path.
+- In `test/starter/guard.test.ts`: an assertion on one command outside a list, the role or environment a list runs with,
+  a row that moves between two lists with the same name, and a loop that no longer runs its list. The refusal titles in
+  `.kit/floor.json` cover a dropped test, not a dropped loop.
+- A row that is still there but whose own test expects less. For the four corpora AC-15 catches it through the reader;
+  for the starter nothing compares old and new verdicts.
+
 ## Out of scope
 
+- A differential run of the starter guard (old against new `decide`): ticket 43 asks for the rows only.
+- The third part of ticket 43 (#1171, failed git reads in `scripts/kit/check-docs.mjs`): its own change.
 - A full bash parser or replacing `shell.mjs`.
 - A rule in the role gate per program (`bash`, `sh`, `node` with a script); see OV-4 and R-ROLE-10.
 - Allowing cherry-pick, apply or merge for a subagent (OV-5).
@@ -334,12 +459,16 @@ PR 2, messages without widening (#962, #960, #958):
 
 ## Test plan
 
-After the merge of this decision PR two build PRs follow, PR 1 before PR 2. The differential test from PR 1 guards the
-changes to the role gate in PR 2, also on the network form path, because the fixed ctx holds `netwerkvormen`.
+After the merge of this decision PR two build PRs follow, PR 1 before PR 2. PR 3 came later, for #1347. The differential
+test from PR 1 guards the changes to the role gate in PR 2, also on the network form path, because the fixed ctx holds
+`netwerkvormen`.
 
 - PR 1 (tightening): AC-1 to AC-5. Locally `pnpm test:unit`, `pnpm lint`, `pnpm typecheck` and `pnpm ratchet`. In CI:
   `gate:fast`.
 - PR 2 (messages): AC-6 to AC-12, with the same checks. The PR holds the step for the owner from Also affects.
+- PR 3 (dropped rows): AC-13 to AC-17, on this spec. Locally `pnpm test:unit`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm check:floor` and `pnpm ratchet`. Once by hand, without committing: remove one row from `PADCORPUS` and one from
+  a `no` list in `test/starter/guard.test.ts`, see both reds, add the two lines and see green. The PR names the result.
 - New behavior: the tester first runs the new assertion against `main` and names the failing `expect` in the PR. An
   import error or throw does not count as red.
 - Regression: the PR names the regression rows per AC, without a red requirement.
