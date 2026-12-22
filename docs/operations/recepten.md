@@ -15,7 +15,7 @@ applies to agent commands or skills.
 |---|---|---|
 | Facts about the repo | `node scripts/kit/feiten.mjs <sectie>` | same |
 | New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same, but only with the owner's consent: by default a cloud session works on the branch the platform gave (see agent-doorloop, "Starting new work") |
-| Commit | Inspect the index before staging and review the full staged diff before signing (see "Why these forms"). Stop on unrelated work. Run `git commit -F <bestand>` separately. | same |
+| Commit | Check staging first (see #1104 below). Run `git commit -F <bestand>` alone. | same |
 | Push | `git push origin HEAD` | same |
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
 | Wait for CI | `pnpm pr:verify <nr> --watch` | same |
@@ -86,10 +86,9 @@ gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq 
 
 ## Why these forms
 
-- Adding one path leaves other staged changes in the index (#1104). Before staging, run `git diff --cached --name-status`.
-  Leave unrelated work intact. Immediately before signing, run `git diff --cached` without a path and check every
-  change against the task. Repeat after a handover or failed check. For a partially staged file, `git diff` shows the edits that will stay out of the commit.
-  If ownership is unclear, coordinate with the contributor before changing the index.
+- Before staging (#1104), inspect `git diff --cached --name-status`. Adding a path keeps earlier work staged.
+  Before signing, review all of `git diff --cached`. Stop on unrelated changes and leave them intact.
+  `git diff` shows unstaged edits, even in a staged file.
 - Quote endpoints with `{owner}` and `{repo}` (inferred from the remote) to avoid cloud `HTTP 401`. Paginate beyond 30 results.
 - The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
   `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
@@ -106,17 +105,13 @@ gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq 
 - Subagents only read GitHub via `SUBAGENT_GH` and GET. Reviewers follow `rails/hooks/lib/rolhek.mjs`: in the cloud
   quote endpoints and use only `--paginate` and `--jq <filter>` (rolhek-lezen/AC-21). Use `actions/runs` for CI.
   Reviewers cannot read `check-runs` or `pulls/<nr>/reviews`.
-- Put `Invariance:` after a blank line in the final Git trailer block. Only that block counts,
-  so earlier mentions neither supply nor duplicate a trailer.
-- In the cloud, `git merge origin/main` can fail to sign inside the sandbox ("failed to write commit object").
-  Use `git merge --no-commit origin/main`. If `MERGE_HEAD` exists, even after a signing failure, finish outside the
-  sandbox with `git commit -F <bestand>`. Start the message with `Merge ` or use conventional commits. A fast-forward
-  or up-to-date branch needs no commit.
-- Cloud signing (#1250, main session): automatic commits can fail inside the sandbox. From a clean worktree, use
-  `git cherry-pick --no-commit <sha>` or `git revert --no-commit <sha>` for one ordinary commit. Stop on conflicts.
-  If signing already failed, do not replay staged changes. Check `git status` and `git diff --cached`. Commit only the
-  intended changes with `git commit -F <bestand>` as a standalone command. In another clone, change directory first
-  in a separate call. Avoid `git -C` for signing.
+- Only the final Git trailer block after a blank line counts for `Invariance:`.
+- Cloud signing (#1250, main session) can fail inside the sandbox. Use `git merge --no-commit origin/main`.
+  With `MERGE_HEAD`, finish outside the sandbox even after signing fails. Start with `Merge ` or use conventional
+  commits. No commit for fast-forwards or up-to-date branches.
+- For one ordinary commit on a clean tree use `git cherry-pick --no-commit <sha>` or `git revert --no-commit <sha>`.
+  Stop on conflicts. After signing failure check `git status` and staged changes (#1104) before committing, never
+  replay them. Run `git commit -F <bestand>` alone. Change directory separately instead of signing with `git -C`.
 - If both branches changed the same lines, fetch once with `git fetch origin main`. Take the conflicting files with
   `git checkout origin/main -- <paden>` and `git commit -F <bestand>` (trailer `Invariance: none`). Without fetching
   again, run `git merge --no-commit origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`.
