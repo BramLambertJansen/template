@@ -210,47 +210,47 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   Test: `test/api/me-english-fields.int.test.ts`
 - **eigen-account/AC-16** — Given a user without TOTP who is signed in in browsers A and B, when A confirms the TOTP enrolment with a correct code,
   then the next request of B gives 401, and A keeps working with strength `mfa` without signing in again. The same for an admin, whose
-  `last_login_at` is then filled. Test: `test/api/end-open-access.int.test.ts` (new)
+  `last_login_at` is then filled. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-17** — Given a user with TOTP and an `mfa` session in browsers A and B, when A turns TOTP off with the correct password,
-  then the next request of B gives 401, and A keeps working with strength `password`. Test: `test/api/end-open-access.int.test.ts` (new)
+  then the next request of B gives 401, and A keeps working with strength `password`. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-18** — Given a user with sessions in browsers A and B and an open reset link, when A does something that is no change of the
   factor (TOTP on: `verify-totp` with a correct code, `disable` with a wrong password; TOTP off: `enable`, `verify-totp` with a wrong code,
   `disable` with the correct password), then B keeps working, `session_version` is unchanged and the link still exists. A login with TOTP in B
-  leaves A working too. Test: `test/api/end-open-access.int.test.ts` (new)
+  leaves A working too. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-19** — Given a user with TOTP and a session with strength `password`, when they call `/two-factor/get-totp-uri` or
   `/two-factor/disable` with the correct password, then 403 `MFA_REQUIRED`, no `totpURI` in the response, TOTP stays on and the sessions are unchanged.
   With an `mfa` session both give 200 without `revokeOtherSessions` in the body; during an unconfirmed enrolment `get-totp-uri` gives 200
-  with strength `password`. Test: `test/api/end-open-access.int.test.ts` (new)
+  with strength `password`. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-20** — Given a user with TOTP and a login in browser B that waits for its second step, when browser A changes the password or
   confirms step 2 of an email change, then a correct TOTP code in B gives 401 `UNAUTHENTICATED`, B has no session and `last_login_at` is
-  unchanged. The same for a correct recovery code in a separate waiting login. A login that starts after the change succeeds. Test: `test/api/end-open-access.int.test.ts` (new)
+  unchanged. The same for a correct recovery code in a separate waiting login. A login that starts after the change succeeds. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-21** — Given a user with two open reset links, when they change the password, confirm step 2 of an email change, turn TOTP on
   or off, or use one of the two links, then no `reset-password:%` row of that user is left and a remaining link gives 400 `INVALID_TOKEN`
   (an invited account: AC-29).
-  Sessions and reset links of another user are unchanged. Test: `test/api/end-open-access.int.test.ts` (new)
+  Sessions and reset links of another user are unchanged. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-22** — Given an open reset link, when `/api/auth/reset-password` gets its token only in the query, or in the query next to an empty
   `token` in the body, then 400 `INVALID_TOKEN`; the link, the password, the sessions and `session_version` are unchanged. The same token in
-  the body then gives 200 and raises `session_version`, also with another token in the query. Test: `test/api/end-open-access.int.test.ts` (new)
+  the body then gives 200 and raises `session_version`, also with another token in the query. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-23** — Given a user with an open reset link, when the password change succeeds but ending what was open fails on a lock, then
   the response is 500 without `Set-Cookie`, the new password works and the old one does not, and `session_version` and the reset link are
-  both unchanged. Test: `test/api/end-open-access-races.int.test.ts` (new)
+  both unchanged. Test: `test/api/end-open-access-races.int.test.ts`
 - **eigen-account/AC-24** — Given a transaction that holds a reset-link row of the user, when a password change waits for that row, then the user
-  row can still be locked `for no key update nowait`; after the release the change gives 200. Test: `test/api/end-open-access-races.int.test.ts` (new)
+  row can still be locked `for no key update nowait`; after the release the change gives 200. Test: `test/api/end-open-access-races.int.test.ts`
 - **eigen-account/AC-25** — Given a session whose version is already behind that of the user, when `endOpenAccess` runs with that session as
-  the one that stays, then that session is gone too. Test: `test/api/end-open-access-races.int.test.ts` (new)
+  the one that stays, then that session is gone too. Test: `test/api/end-open-access-races.int.test.ts`
 - **eigen-account/AC-26** — Given a session with strength `password` that is due for its refresh, when `/two-factor/verify-totp` gets a wrong code,
   then 401 `INVALID_CODE` and the session keeps working with strength `password`. For a `user` with TOTP on, for a `user` who is
-  enrolling, and for an admin who is enrolling (who is not signed out). Test: `test/api/second-factor-strength.int.test.ts` (new)
+  enrolling, and for an admin who is enrolling (who is not signed out). Test: `test/api/second-factor-strength.int.test.ts`
 - **eigen-account/AC-27** — Given a session with strength `mfa` that is due for its refresh, when `/two-factor/disable` gets a wrong password, then
-  400 `INVALID_PASSWORD`, TOTP stays on and the session keeps working with strength `mfa`. Test: `test/api/second-factor-strength.int.test.ts` (new)
+  400 `INVALID_PASSWORD`, TOTP stays on and the session keeps working with strength `mfa`. Test: `test/api/second-factor-strength.int.test.ts`
 - **eigen-account/AC-28** — Given a user or an admin with TOTP on and an existing session with strength `password`, when `/two-factor/verify-totp` gets a
   correct code, then 200, the session keeps working and the strength stays `password`, whether the session is due for its refresh or not.
-  Test: `test/api/second-factor-strength.int.test.ts` (new)
+  Test: `test/api/second-factor-strength.int.test.ts`
 - **eigen-account/AC-29** — Given an invited account with two open invitation links, when one of them sets the first password, then the other gives
-  400 `INVALID_TOKEN`, only the password that was set works, and `session_version` is raised by 1. Test: `test/api/end-open-access.int.test.ts` (new)
+  400 `INVALID_TOKEN`, only the password that was set works, and `session_version` is raised by 1. Test: `test/api/end-open-access.int.test.ts`
 - **eigen-account/AC-30** — Given a user with sessions in browsers A and B and an open reset link, when A confirms step 2 of an email change and ending
   what was open fails on a lock, then `INTERNAL_ERROR`, the address is changed, A and B keep working, `session_version` and the link are
-  unchanged, and there is no mail "Je e-mailadres is gewijzigd" at the old address. Test: `test/api/end-open-access-races.int.test.ts` (new)
+  unchanged, and there is no mail "Je e-mailadres is gewijzigd" at the old address. Test: `test/api/end-open-access-races.int.test.ts`
 
 ## Edge cases
 
