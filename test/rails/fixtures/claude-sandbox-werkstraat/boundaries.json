@@ -78,7 +78,9 @@
     "Bash(gh api *pulls/*/reviews*)",
     "Bash(LEFTHOOK=0 *)",
     "Bash(LEFTHOOK_EXCLUDE=*)",
-    "Bash(docker *)"
+    "Bash(docker *)",
+    "mcp__claude-artifacts",
+    "mcp__Claude_Docs"
   ],
   "ask": [
     "Bash(pnpm format)",

@@ -178,6 +178,34 @@ route exists every session is mixed.
 | Reading path new feature / light fix / review (`pnpm leespad`) | 116,498 / 28,255 / 37,402 bytes |
 | Agent models | architect opus/high, reviewer opus/high, developer sonnet/medium, tester sonnet/medium, docs sonnet/low |
 
+### Fixed load, 22 December 2026 (`/context` dump, ticket 11)
+
+The owner's `/context` output of a cloud session on this repository: 111.4K of 400K tokens in use, of which 12.2K
+messages. The fixed load is the rest, **99.2K tokens**.
+
+| Part | Tokens | Share of the fixed load |
+|---|---|---|
+| MCP tools, loaded | 39.9K | 40 % |
+| System tools, loaded | 21.5K | 22 % |
+| System prompt | 14.1K | 14 % |
+| Skill listing | 9.9K | 10 % |
+| Agent listing (73 agents) | 6.5K | 7 % |
+| Always-loaded files (`CLAUDE.md` 1.3K, `AGENTS.md` 3.8K, `docs/app.md` 50) | 5.1K | 5 % |
+| MCP server instructions | 2.2K | 2 % |
+
+Not in the load: 24.6K of MCP tools and 17K of system tools that are deferred, and the 33K autocompact buffer.
+
+- **MCP tools** are the largest part. In the session that recorded this dump, every loaded MCP tool came from a server
+  the cloud host adds (`claude-code-remote`, `claude-artifacts`, `Claude_Docs`, `memory`), none from a connector.
+- **Skills and agents** (16.4K) are not split per plugin here; the repository's own agents are 5 of the 73.
+- **Always-loaded files** are 5 %: `AGENTS.md` under 90 % of its budget (#1182) saves little here.
+
+Owner decision, 22 December 2026: nine more synced plugins off, ahead of their replacement (D40 waits for that);
+`agentic-council` stays on. As a trial, deny rules for `claude-artifacts` and `Claude_Docs`. In the session that added them, the tools of both
+servers were withdrawn at once; a subagent there still saw their server instructions. The saving in tokens is not measured
+yet: that needs a new session. Compare it with the same `/context` rows, not with `Min ctx` (93K in the runs below),
+which is measured another way.
+
 ### Baseline task run
 
 Run 1, 17–18 December 2026 (draft PR #1482, closed without merge): **blocked, not green**, so it does not count as an
