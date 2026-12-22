@@ -10,8 +10,6 @@ import { vergelijkingsbasis } from './basis.mjs';
 /** @typedef {{ path: string, oldMode: string, newMode: string }} Change */
 /** @typedef {{ lane: 'docs' | 'full', line: string }} Verdict */
 
-// A docs PR that grows the factory has to raise the budget; only gate:fast reads it, and that runs whole in both lanes.
-const BUDGET = '.kit/budget.json';
 // Checks and tests execute what is written here, such as the commands in recepten.md.
 const EXECUTED = 'docs/operations/';
 // A normal file, or no file on that side (new or deleted). Not a symlink, an executable file or a submodule.
@@ -27,12 +25,10 @@ const isDocument = (path) => path.startsWith('docs/') && path.endsWith('.md') &&
 export function classify(changes) {
   if (changes.length === 0) return full('no changed files');
   const other = changes.find(
-    ({ path, oldMode, newMode }) =>
-      !(isDocument(path) || path === BUDGET) || !PLAIN.has(oldMode) || !PLAIN.has(newMode),
+    ({ path, oldMode, newMode }) => !isDocument(path) || !PLAIN.has(oldMode) || !PLAIN.has(newMode),
   );
   // Quoted: a line break in a file name must not start a workflow command in the log.
   if (other) return full(`${JSON.stringify(other.path)} is not a docs-only change`);
-  if (!changes.some(({ path }) => isDocument(path))) return full(`only ${BUDGET} changed`);
   return { lane: 'docs', line: `docs-lane: docs (${String(changes.length)} changed files, all documents)` };
 }
 

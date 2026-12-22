@@ -68,7 +68,7 @@ export const gates = [
   {
     script: 'check:budget',
     bewaakt:
-      'the factory budget against .kit/budget.json: in the template a grown factory value (over or new) or an unreadable budget or floor list is red, in an app it only reports; floor files and tests listed in .kit/floor.json are exempt (spec floor-gate, decision D1)',
+      'the factory growth against the merge-base: in the template net growth or a raised agent on a pull request without a Factory-growth: line in the PR body, an unknown agent model or effort, or an unreadable side is red, in an app it only reports; product files, tests, docs (not the rulebook) and floor files do not count (spec budget-per-pr)',
     snel: true,
   },
   { script: 'test:unit', bewaakt: 'unit tests and the fixtures of the rails (test/rails)', snel: true },

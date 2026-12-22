@@ -1,13 +1,15 @@
 // Preflight (spec agent-samenvoegen/AC-17): says before the PR exists who lands the change. It reads the committed
 // changes of the branch since the merge base with origin/main, builds items in the shape of `pulls/<nr>/files` and asks
 // the same functions as the merge script, which stays leading. The first line is the conclusion, then why. It informs and never blocks, writes nothing, calls no network and does not apply the temporary
-// exception. Usage, from the repository root: node scripts/kit/pr-preflight.mjs
+// exception. After the landing lines it prints the factory growth of the committed head (budget-per-pr/AC-7). Usage, from the repository root: node scripts/kit/pr-preflight.mjs
 import { execFileSync } from 'node:child_process';
 import { padenVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { factoryGrowth, growthLines } from './budget.mjs';
 import { isSpecPad, leesPadtabel, mergeDoor, specStatusGeraakt } from './merge-door.mjs';
 import { hardeRedenen, leesModus } from './pr-merge.mjs';
 
 const BASE = 'refs/remotes/origin/main';
+const NIETS = 'lands: nothing to land';
 const GEEN_DIFF = 'git diff against origin/main failed';
 const DIFF = ['diff', '-M', '--no-ext-diff', '--no-textconv', '--no-color', '--no-relative'];
 const STATUS = new Map([
@@ -118,15 +120,33 @@ function regels() {
   if (padenVan(tabel) === null) throw new Error('.claude/gates.json: paden is missing');
   const bereik = `${basis}..HEAD`;
   const items = gewijzigd(bereik).map((item) => metPatch(bereik, item));
-  if (items.length === 0) return ['lands: nothing to land (no committed changes against origin/main)'];
+  if (items.length === 0) return [`${NIETS} (no committed changes against origin/main)`];
   if (leesModus(tabel) !== 'niet-kritiek') return ['lands: the owner (mode)'];
   return verdeling(items, tabel);
 }
 
+/** A thrown error on one line. @param {unknown} fout */
+const opEenRegel = (fout) => (fout instanceof Error ? fout.message : String(fout)).replaceAll(/\s*\n\s*/g, ' ');
+
+/** The growth and agent lines of the committed head; a failed measurement informs and changes nothing else. */
+function groei() {
+  try {
+    const gemeten = factoryGrowth(process.cwd(), 'commit');
+    // An unknown model or effort too: CI is red on it in the template.
+    const regels = gemeten === null ? [] : [...growthLines(gemeten, true), ...gemeten.unknown];
+    for (const regel of regels) console.info(`check:budget: ${regel}`);
+  } catch (fout) {
+    console.error(`pr-preflight: factory growth not measured: ${opEenRegel(fout)}`);
+  }
+}
+
 try {
-  for (const regel of regels()) console.info(regel);
+  const uit = regels();
+  for (const regel of uit) console.info(regel);
+  // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
+  if (!uit[0]?.startsWith(NIETS)) groei();
 } catch (fout) {
-  const tekst = (fout instanceof Error ? fout.message : String(fout)).replaceAll(/\s*\n\s*/g, ' ');
+  const tekst = opEenRegel(fout);
   const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
   console.error(`pr-preflight: ${benoemd}`);
   process.exitCode = 1;
