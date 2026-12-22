@@ -14,5 +14,5 @@
 - [ ] How core gets its own generated schema from the kit migrations, without importing `src/api/db/schema.ts`
 - [ ] What the app registers and may change: path, navigation, theme, texts, roles that hold the account permissions. Everything else is a lesson (D27)
 - [ ] Where the kit part of permissions, error codes, limits, audit actions and texts lives in core, and what a duplicate key in the app does
-- [ ] The admin screens of ST-22 go along (ADR 0115), or the ADR says why not
+- [ ] The admin screens of ST-22 go along (ADR 0115); only the owner can leave them out
 - [ ] The split into PRs, each green on its own; the spec keeps paths, contracts, error codes and texts unchanged

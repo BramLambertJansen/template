@@ -3,7 +3,8 @@
 **What to build:** a short design that settles how an app is built on the kit and gets its updates, so that the first real app
 starts with a format that never has to be redone. After it, F2 gets its build tickets.
 
-**Blocked by:** None for the design. The build waits for 40 (floor gaps) and the first run of 42 (canary)
+**Blocked by:** None for the design. The build waits for 40 (floor gaps) and the first run of 42 (canary), except 49, 50 and 52,
+which change nothing in an app
 
 **Lands:** the owner (it works out D26, D27, D30 and D35)
 

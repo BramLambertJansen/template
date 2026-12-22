@@ -16,5 +16,3 @@ change.
 - [ ] A path with no class or with two stops the assembly, with the path in the message; a test for both
 - [ ] A test: a kit file imports an app file only from a fixed list. The list starts with what is there today and may only shrink
 - [ ] The assembled output is byte-equal to before
-- [ ] `eslint-suppressions.json` ships with entries for factory files; the starter gets one without them, or the reason why not. This is the only
-      allowed difference in the output

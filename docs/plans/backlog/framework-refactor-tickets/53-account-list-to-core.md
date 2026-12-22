@@ -2,7 +2,7 @@
 
 **What to build:** the account list works from core through every layer. It is the first piece and proves the shape for the rest.
 
-**Blocked by:** 42, 52
+**Blocked by:** 40, 42, 52
 
 **Lands:** the owner (core, permissions). Risk work (R-WORK-04): a separate tester
 

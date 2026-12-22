@@ -15,6 +15,8 @@
 - [ ] Every row of the table in §8 has a test. A block names every file at once and leaves the worktree unchanged
 - [ ] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it
 - [ ] `--take-kit <path>` is for the owner only and prepares the lesson that D27 asks for
+- [ ] An adopted extension with the adopted hash is removed in its own commit; a changed one stays and is named (D35). This is the only exception to
+      zero changed app files
 - [ ] The update code comes from the new tag; the app holds only the small starter script
 - [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
 - [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps

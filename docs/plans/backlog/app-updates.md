@@ -36,8 +36,8 @@ matches exactly one class. None or two is an error and stops the assembly.
 
 | Class | At birth | At an update | Holds |
 |---|---|---|---|
-| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows and ruleset, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, config files in the root, `/design-system`, tests of all of these; the account code once it is in core (section 5) |
-| **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, home and files pages with their tests, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
+| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows and ruleset, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
+| **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, home and files pages with their tests, `deploy/`, `designs/`, the privacy register, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
 | **merged** | copied | merged per key | `package.json` |
 | **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
 
@@ -54,10 +54,11 @@ Action, image and tool versions arrive with a kit release. Dependencies in `pack
 
 Some files are filled by both sides. Left as they are, either the app edits a kit file or the kit misses its place in an
 app file. Each such file is split: the kit part is kit-owned, the app part is seed, and one of them reads the other. For
-product code the kit part is in core. The rows of the account code come with its move (53, 54), the others with 51.
+product code the kit part is in core. The rows of the account code come with its move (53, 54), all others with 51.
 
 | Shared today | Kit part holds | App part holds |
 |---|---|---|
+| `/design-system` | examples of kit components | an examples file that the page reads, so an own component has its reachable example |
 | `src/web/ui/index.ts`, `src/web/copy/ui.ts` and `errors.ts` | exports and texts that kit screens use; an app may override a text | own components and texts |
 | `permissions.ts`, `roles.ts`, `errors.ts`, `limits.ts`, `audit.ts`, `ids.ts` in `src/shared`, `db/ids.json`, `contracts/index.ts` | entries of kit routes and tables | own entries |
 | route, job and service lists in `src/api`, menu in `src/web/lib/nav.ts` | kit routes, jobs and services | own ones |
@@ -84,7 +85,8 @@ Not chosen: making the same files kit-owned at their present path (less work, a 
 
 ## 6. Knowing the kit, and the check
 
-At birth the assembly writes `.kit/owned.json`: the kit repository, the tag, its commit, and a hash per kit-owned file. It
+At birth the assembly writes `.kit/owned.json`: the kit repository, the tag, its commit, a hash per kit-owned file, and per seed
+file the hash it was given at birth. That last hash stays, so an update can still tell an untouched seed file from an edited one. It
 refuses to assemble from a commit without a release tag, except with a flag for tests and the canary.
 
 `check:kit` is a required check in an app. It runs like `check-core` today: on `pull_request_target`, with the workflow of `main`,
@@ -93,13 +95,15 @@ compares. It is red when
 
 - a kit-owned file differs, is missing, or `.kit/owned.json` is not what that tag gives;
 - an unknown file stands in `src/core/`, `scripts/kit/`, `rails/` or `.claude/hooks/`;
-- the tag is older than the one on `main`, or its commit changed.
+- the tag is older than the one on `main`, or its commit changed;
+- the tag is not of the form `template-v<x.y.z>`, or its commit is not in the history of the kit's `main`. Otherwise a stray tag on a branch of the kit could
+  bring its own check.
 
 An edited local copy of the check proves nothing, because the code comes from the tag. The limit is the known one
 (`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset.
 
 **Landing floor of an app (P3).** The check covers most of it: core, check scripts, lint, test and hook configuration, `osv-scanner.toml` and
-the kit's security tests are kit-owned. The landing script of the app adds three refusals: a PR that touches a kit-owned path or
+the kit's security tests are kit-owned. For the app's own tests there is only the landing script, not CI: a red check would also stop the owner. The landing script of the app adds three refusals: a PR that touches a kit-owned path or
 `.kit/`, a PR that deletes a test, and a PR that removes rows from the app part of the security lists. The owner lands those.
 
 ## 7. Extending instead of editing
@@ -107,8 +111,11 @@ the kit's security tests are kit-owned. The landing script of the app adds three
 - `CLAUDE.md` imports `AGENTS.md`, `CLAUDE.kit.md`, `CLAUDE.app.md` and `docs/app.md`. The first three are kit-owned, the last two are the app's:
   `CLAUDE.app.md` holds rules, `docs/app.md` describes the app.
 - **Skills before F3.** Each kit skill and agent starts with one line: read `docs/app-skills/<name>.md` when it exists; it may add or
-  narrow a step and never lifts a rule. The assembly fails when a kit skill lacks that line. Own skills are
+  narrow a step, on a floor step only add, and never lifts a rule. The assembly fails when a kit skill lacks that line. Own skills are
   `.claude/skills/app-<name>/`. F3 replaces the line with the composed skill (D35); the extension file keeps its place and form.
+- **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The eval result is added once F3 has the harness; until then the
+  proposal says what it changed in practice. When the kit adopts it, the release lists the skill and the hash of the adopted text, and
+  `kit:update` removes the extension (section 8).
 - **Something is missing** (D27): no patch on a kit file. The agent stops and files a lesson.
 
 ## 8. `pnpm kit:update <tag>`
@@ -126,15 +133,19 @@ an old updater does not stay in the way. Order:
 | In the kit | In the app | Result |
 |---|---|---|
 | changed | unchanged | replaced |
+| unchanged | edited | **block**, as below: the check was red already |
 | changed or deleted | edited | **block** (D27); `--take-kit <path>`, owner only, takes the kit version and files a lesson |
 | deleted | unchanged | deleted |
 | renamed | unchanged | deleted and added |
-| new file | path already used by the app | **block**; the app renames its file |
+| new file, kit or seed | path is free | added |
+| new file, kit or seed | path already used by the app | **block**; the app renames its file |
+| migration changed, deleted or renamed | any | cannot happen: the kit refuses to release it; the updater blocks if it does |
 | seed becomes kit | still as at birth | taken over |
-| seed becomes kit | edited | **block** |
+| seed becomes kit | edited | **block**; the app moves its change to the app part, or the owner uses `--take-kit` |
 | kit becomes seed | any | stays, now the app's |
 
-The updater changes no seed file. When the app has to adapt, that is a separate commit in the same PR, with the release note as reason.
+The updater changes no app file, with one named exception from D35: an extension that the kit has adopted and whose text still
+has the adopted hash is removed, in a commit of its own. A changed extension stays and is named in the PR text. When the app has to adapt, that is a separate commit in the same PR, with the release note as reason.
 
 ## 9. Kit migrations in an app
 
@@ -160,26 +171,26 @@ The Renovate documentation confirms the parts: a regex manager can use any datas
 
 One command, `pnpm issue:leerpunt`, that the app guard lets through without a prompt, in exactly the forms it has. The
 target is the kit repository from `.kit/owned.json` on `main`. Before sending, a linter refuses the app's name,
-foreign URLs, email addresses, secrets, paths outside the kit and stack traces, and names the rule without repeating the text. The kit is
+foreign URLs, email addresses, secrets, paths that are not in the kit (D30 says "paths"; a lesson has to be able to name a kit file) and stack traces, and names the rule without repeating the text. The kit is
 public, so this linter is a hard condition. When the token cannot write to the kit, the lesson goes under
 `## Lesson (to file)` in the PR of the app. First step of the ticket: try it from a real app session.
 
 ## 12. Order
 
 49, 50 and 52 change nothing in what an app does and can start now. The rest changes the starter, so it waits for the first canary (42),
-and that waits for the starter proof (41). Ticket 40 comes before 55 and 56.
+and that waits for the starter proof (41). Ticket 40 comes before every ticket from 51 on, except 52.
 
 | # | Ticket | Blocked by |
 |---|---|---|
 | 49 | A class for every shipped file | none |
 | 50 | Workflow versions from the template (#1609) | none |
-| 51 | Kit part and app part in shared files | 42, 49 |
+| 51 | Kit part and app part in shared files | 40, 42, 49 |
 | 52 | Account module in core: decision and spec | none |
-| 53 | Account list to core | 42, 52 |
+| 53 | Account list to core | 40, 42, 52 |
 | 54 | The other account flows to core | 53 |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51 |
 | 56 | Landing floor of an app | 40, 55 |
-| 57 | App rules and skill extensions | 42, 49 |
+| 57 | App rules and skill extensions | 40, 42, 49 |
 | 58 | Kit migrations in an app | 55 |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 |
 | 60 | Notice of a new kit release | 55 |

@@ -10,7 +10,8 @@
 
 **Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
 
-- [ ] One PR per flow: account actions, invitation with its mail, own account with sessions and export, login with the second step
+- [ ] One PR per flow: account actions, invitation with its mail, own account with sessions and export, login with the second step, admin
+      screens of ST-22 as far as they exist
 - [ ] Per flow the same conditions as in 53
 - [ ] In an assembled app no account route, screen or test is a seed file; a test on the classes proves it
 - [ ] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
