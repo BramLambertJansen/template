@@ -25,7 +25,8 @@ Facts now:
    the PR resolves one, the description gets `Closes #<nr>` and the section `## Lesson` with evidence, so that GitHub closes it at the
    merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
    keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
-   Before opening the PR, run `pnpm pr:preflight` after the fetch of `main` and put its lines in the PR description: they say what the owner must land; no lines: nothing.
+   Before opening the PR: `git fetch origin main`, then `pnpm pr:preflight` (who lands it, no gate) and put its output in the PR
+   description. On exit 1 fix the named cause. If files under `without the owner:` stand on their own, give them a PR of their own.
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole

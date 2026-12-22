@@ -47,9 +47,11 @@ applies to agent commands or skills.
 
 ## What the owner must land
 
-Before the PR exists, the same in both runtimes. It reads committed changes only; `pnpm pr:merge` stays leading.
+Before the PR exists, the same in both runtimes. The first line says who lands it. It reads committed changes only and
+blocks nothing; `pnpm pr:merge` stays leading.
 
 ```sh
+git fetch origin main
 pnpm pr:preflight
 ```
 

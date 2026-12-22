@@ -192,18 +192,24 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   says before the PR exists what the owner must land. It reads the committed changes of the branch against
   `refs/remotes/origin/main` (three dots, so from the merge base; `-M`, `-z`, `--no-ext-diff`); uncommitted and
   untracked files do not count. It builds items in the shape of `pulls/<nr>/files` (`filename`, `previous_filename`,
-  `status` `added`, `modified`, `removed` or `renamed`, `patch`, `changes`) and prints, each on its own line:
-  (a) `<pad>: merge eigenaar` per changed path (old and new path of a rename) for which `mergeDoor` of AC-13 gives
-  `eigenaar`, with the path table of the worktree (merged with the app file);
-  (b) `<pad>: status line of a spec: eigenaar` per file for which `specStatusGeraakt` (AC-12) is true, with `<pad>`
-  its `filename` (the new path of a rename);
-  (c) the reasons of `hardeRedenen` (AC-14) as they are, with `.kit/floor.json` of `origin/main`; a missing or
-  unreadable floor list gives the unreadable reason of AC-14.
-  If the mode is not `niet-kritiek`, the only line is `merge eigenaar (modus)`. A branch without changes against the
-  merge base prints nothing, whatever the mode or floor list. The script prints no other line on stdout, and nothing at
-  all when the owner need not land anything; it exits 0 both with and without lines. It does not apply the temporary
-  exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge base or
-  path table it prints one line with the cause on stderr and exits 1. It reads the path table through the same loader in
+  `status` `added`, `modified`, `removed` or `renamed`, `patch`, `changes`). An owner file is an item with at least one
+  of these: (a) a path (old or new path of a rename) for which `mergeDoor` of AC-13 gives `eigenaar`, with the path table
+  of the worktree (merged with the app file); (b) `specStatusGeraakt` (AC-12) is true; (c) `hardeRedenen` (AC-14) gives
+  a reason for it, with `.kit/floor.json` of `origin/main` (a missing or unreadable floor list: every item).
+  The first line on stdout is always the conclusion, exactly one of, with `<n>` the number of items and `<m>` that of
+  owner files:
+  `lands: nothing to land (no committed changes against origin/main)`, whatever the mode or floor list;
+  `lands: the owner (mode)` when the mode is not `niet-kritiek`, with no further line;
+  `lands: the main session (<n> changed files, none for the owner)`, with no further line;
+  `lands: the owner (<m> of <n> changed files)`.
+  After the last one follow, each on its own line and in this order: `owner path: <pad>` per path of (a);
+  `spec status line: <pad>` per file of (b), with `<pad>` its `filename` (the new path of a rename); the reasons of
+  `hardeRedenen` over all items as they are; and, when `<m>` is less than `<n>`, `without the owner: <paden>` with the
+  `filename` of every other item, at most five as in AC-3: what could land in a PR of its own.
+  It exits 0 with every conclusion: it informs and never blocks, and no hook or CI job runs it. It does not apply the
+  temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge
+  base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
+  output never means "nothing for the owner". It reads the path table through the same loader in
   `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy; the output and errors of
   `feiten.mjs pad` do not change. The merge script on `main` stays leading. Test:
   `test/scripts/pr-preflight.test.ts`
@@ -242,7 +248,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | A helper that a floor test imports is changed | not caught: only the listed files count; a broken floor test turns CI red | n/a |
 | Running from another worktree than the PR branch | refused by AC-8 (head is not the local HEAD) and AC-15 (no package for that head) | n/a |
 | Preflight: a mode-only change of a spec (no patch) | counted as touched, stricter than needed (AC-17) | n/a |
-| Preflight: a diff too large for GitHub to give a `patch`, or more than ten pages of files | preflight may be silent where the merge script refuses (AC-3, AC-12 b); the merge script stays leading (AC-17) | n/a |
+| Preflight: a diff too large for GitHub to give a `patch`, or more than ten pages of files | preflight may name the main session where the merge script refuses (AC-3, AC-12 b); the merge script stays leading (AC-17) | n/a |
 | Preflight: branch behind `main`, a newer protected row on `main` | not seen: the table is that of the worktree (AC-17) | n/a |
 
 ## Also affects
