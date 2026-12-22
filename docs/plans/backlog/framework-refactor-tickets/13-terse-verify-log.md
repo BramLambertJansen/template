@@ -7,7 +7,7 @@ so a CI fix stays small in the consultant's context.
 
 **Lands:** the main session
 
-**Status:** ready-for-agent
+**Status:** done (#1597), except the #1120 row, which stays open (ticket 45)
 
 **Source:** P15, B3, B6, lesson #1120
 

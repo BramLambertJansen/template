@@ -10,7 +10,8 @@ docs frozen where they no longer bind, and the floor list is unchanged.
 **Status:** paused until stage H (owner, 20 December 2026). The tooling stays in place rather than being removed now and
 rebuilt for the English work in stage H. Back when: the English conversion restarts in stage H.
 
-**Source:** stage H (moved from stage D, D4), cleanup candidates 1, 4 and 16; lessons #1347, #1237, #1171 (guards that stay)
+**Source:** stage H (moved from stage D, D4), cleanup candidates 1, 4 and 16; lesson #1237 (guards
+that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
 
 - [ ] Floor-first classification first: what the role gate imports (`bilingual.mjs`) stays or is replaced
 - [ ] Dead `docs/reviews/` references removed; frozen history left alone
@@ -18,4 +19,8 @@ rebuilt for the English work in stage H. Back when: the English conversion resta
 - [ ] The owner triages the conversion lessons in stage H: closed as not planned with one line each, or kept open when
       the tooling is reused: #1423, #1419, #1404, #1402,
       #1393, #1392, #1387, #1384, #1383, #1382, #1379, #1372, #1349, #1321, #1320, #1318, #1295, #1249, #1246, #1226,
-      #1222, #1206, #1184, #1180, #1179, #1145, #1208, #1230, #1213, #1210, #1247, #1149, #1138, #1128, #1102, #1286
+      #1222, #1206, #1184, #1180, #1179, #1230, #1213
+- [ ] Also triaged here: #1577. Until stage H a PR that changes a listed file or string edits its fixture; retiring the
+      finished part tests earlier would reopen D4
+- Moved out on 22 December 2026: #1102, #1145 and #1208 to ticket 29; #1128, #1138, #1149, #1210 and #1247 to stage F
+  (plan §4); #1286 to ticket 45

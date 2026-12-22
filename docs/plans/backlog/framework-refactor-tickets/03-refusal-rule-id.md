@@ -7,7 +7,7 @@ per rule without parsing free text.
 
 **Lands:** the owner (touches a floor file; small PR)
 
-**Status:** ready-for-agent
+**Status:** done (#1528, `test/hooks/refusal-rule-id.test.ts`)
 
 **Source:** D28, plan §4 step 2 and B10
 

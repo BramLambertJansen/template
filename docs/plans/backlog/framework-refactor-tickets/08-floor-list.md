@@ -7,7 +7,7 @@ test no longer exists. Pulled forward out of stage C so that ticket 09 can refus
 
 **Lands:** the owner (`.kit/**` is an owner path)
 
-**Status:** ready-for-agent
+**Status:** done (#1525; #1521 closed with ticket 24)
 
 **Source:** D1, P3, lesson #1521
 

@@ -7,11 +7,15 @@ re-reads less.
 
 **Lands:** the owner (settings, token baseline)
 
-**Status:** ready-for-human (after the settings land, the owner runs `/context` in a new cloud session and hands over the output)
+**Status:** ready-for-human (the settings landed in #1625; the owner runs `/context` in a new cloud session and hands over
+the output); first towards round 1
 
-**Source:** B2, §5, lesson #1182
+**Source:** B2, §5, lesson #1182; O24 (`../framework-refactor-review.md`): one session on 16 December showed about 90K
+fixed load, of which 46.1K MCP tools, 5.4K MCP instructions and 7.8K skill descriptions. The same mix in a measurement
+run is likely, not proven, and it is not known which MCP servers the platform adds that the owner cannot switch off.
 
-- [x] The `/context` dump in the token baseline
+- [x] The `/context` dump of a cloud session in the token baseline (#1625)
+- [ ] The same dump of a new session after #1625, started as a measurement run is (`create_session`)
 - [ ] Unused MCP servers, connectors and plugins switched off; subagents get narrow `tools`
 - [ ] `Min ctx` measured again; the fixed-load target filled in in §5
-- [ ] `AGENTS.md` back under 90 % of its byte budget (#1182)
+- [ ] `AGENTS.md` back under 90 % of its byte budget (#1182); this part does not wait for the dump

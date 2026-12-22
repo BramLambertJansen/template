@@ -3,7 +3,7 @@
 **What to build:** build PR c of the spec `github-route`: filing a lesson issue through REST from any session, the base
 for the app lesson route (D30, stage F).
 
-**Blocked by:** 15
+**Blocked by:** 15. Needed before the first real app: the lesson route of F2 builds on it
 
 **Lands:** per the spec `github-route`
 

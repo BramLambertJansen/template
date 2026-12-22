@@ -7,7 +7,7 @@ depends on it.
 
 **Lands:** the owner (rulebook)
 
-**Status:** ready-for-agent
+**Status:** done (#1551, `test/rails/schaduwmodus-weg.test.ts`)
 
 **Source:** stage D, cleanup candidate 2
 

@@ -7,7 +7,7 @@ entry from the floor list, and the budget check blocks.
 
 **Lands:** the owner (D1)
 
-**Status:** ready-for-agent
+**Status:** done (#1540)
 
 **Source:** D1, P3, §8 (with V13 as reworded on 19 December), lesson #1521
 

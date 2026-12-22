@@ -7,7 +7,7 @@ an agent knows before the PR who must land it (spec agent-samenvoegen AC-17).
 
 **Lands:** the owner (`package.json` is an owner path)
 
-**Status:** ready-for-agent
+**Status:** done (#1587)
 
 **Source:** P15, B6
 
