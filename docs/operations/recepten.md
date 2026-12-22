@@ -45,6 +45,14 @@ applies to agent commands or skills.
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
+## What the owner must land
+
+Before the PR exists, the same in both runtimes. It reads committed changes only; `pnpm pr:merge` stays leading.
+
+```sh
+pnpm pr:preflight
+```
+
 ## Retry a cancelled required job
 
 Find the run for the current PR head SHA. Check cancelled steps and logs.
