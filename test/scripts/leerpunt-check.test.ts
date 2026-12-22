@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest';
 import {
   COMMENT_ZONDER_BEWIJS,
   commentOnvolledig,
+  graphqlData,
+  leesLeerpuntSectie,
   leesSjabloon,
   sluitOordeel,
   toetsBody,
@@ -237,5 +239,43 @@ describe('leerlus-bewijs/AC-6 closing with evidence', () => {
       { label: LABEL_ONVOLLEDIG, aan: false },
       { label: LABEL_ZONDER_BEWIJS, aan: false },
     ]);
+  });
+});
+
+// The cases for `graphqlData` and the bounds of the section moved here from the test of the removed evidence job; the
+// issue check reads the closing PRs with this code.
+describe('leerpunt-bewijs-weg/AC-4 what the issue check reads from a PR', () => {
+  const nummers = (...regels: string[]) => leesLeerpuntSectie(regels.join('\r\n')).map(({ nummer }) => nummer);
+
+  test.each([
+    ['a test path', 'bewijs test/a.test.ts', 'evidence test/a.test.ts'],
+    ['no test', 'bewijs geen test: test/a.int.test.ts', 'evidence no test: test/a.int.test.ts'],
+    ['metrics', 'bewijs meting: 90 s → 30 s (CI)', 'evidence metrics: 90 s → 30 s (CI)'],
+    ['baseline', 'bewijs baseline: zonder 1/3, met 3/3 (m)', 'evidence baseline: without 1/3, with 3/3 (m)'],
+    ['no baseline', 'bewijs geen baseline: schrijfgedrag', 'evidence no baseline: writing habit'],
+  ])('leerpunt-bewijs-weg/AC-4: %s counts as evidence in both languages', (_naam, nl, en) => {
+    for (const body of [`## Leerpunt\n\n- #9: trede Check; ${nl}`, `## Lesson\n\n- #9: step Check; ${en}`])
+      expect(sluitOordeel(9, { prs: [{ merged: true, body }], comments: [] }), body).toBe('bewijs');
+  });
+
+  test('leerpunt-bewijs-weg/AC-4: the section stops at the next ## heading, not at a ### block', () => {
+    const regel = (nummer: number) => `- #${String(nummer)}: trede Check; bewijs test/a.test.ts`;
+    expect(nummers('## Leerpunt', regel(9), '### Scenario #9', '- Prompt: x', regel(10), '## Test', regel(11))).toEqual(
+      [9, 10],
+    );
+    expect(nummers('## Samenvatting', regel(9))).toEqual([]);
+  });
+
+  test('leerpunt-bewijs-weg/AC-4: a line without step and evidence does not count', () => {
+    expect(nummers('## Leerpunt', '- #9: solved', '- #10: trede Check', '- #11: bewijs test/a.test.ts')).toEqual([]);
+  });
+
+  test('leerpunt-bewijs-weg/AC-4: a GraphQL answer with errors or without the asked data throws', () => {
+    expect(() =>
+      graphqlData({ data: { repository: null }, errors: [{ message: 'Resource not accessible' }] }, ['repository']),
+    ).toThrow(/Resource not accessible/);
+    expect(() => graphqlData({ data: { repository: { issue: null } } }, ['repository', 'issue'])).toThrow(/no issue/);
+    const data = { repository: { issue: { number: 9 } } };
+    expect(graphqlData({ data }, ['repository', 'issue'])).toEqual(data);
   });
 });

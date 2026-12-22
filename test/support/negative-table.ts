@@ -52,6 +52,6 @@ export function expectNegativeTable<B>(table: NegativeTable<B>): void {
   }
   deepFreeze(table.base);
   const failures = table.cases.map((row) => caseFailure(table, row)).filter((failure) => failure !== null);
-  // A row error is an assertion (lesson #875): leerpunt-bewijs counts only an AssertionError as red on the base.
+  // A row error is an assertion (lesson #875): only an AssertionError shows that the test fails for the right reason.
   if (failures.length > 0) assert.fail(`expectNegativeTable:\n- ${failures.join('\n- ')}`);
 }

@@ -28,8 +28,8 @@ export function expectAbsent(text: string, pattern: RegExp, examples: AbsenceExa
       throw new Error(`expectAbsent: ${String(pattern)} hits the allowed "${example}"; the pattern is too broad`);
     }
   }
-  // The absence itself is an assertion (lesson #875): leerpunt-bewijs counts only an AssertionError as red on the
-  // base. The setup errors above stay a plain Error; then the test itself is broken.
+  // The absence itself is an assertion (lesson #875): only an AssertionError shows that the test fails for the right
+  // reason. The setup errors above stay a plain Error; then the test itself is broken.
   const found = plain.exec(text);
   if (found !== null) {
     assert.fail(`expectAbsent: ${String(pattern)} finds "${found[0]}" at position ${String(found.index)} in the text`);

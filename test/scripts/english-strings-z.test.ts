@@ -11,15 +11,11 @@ import { heelWoord } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { canonical, conceptOf, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import { extractUnits } from '../../scripts/kit/check-language.mjs';
 import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
-import { leesGesloten } from '../../scripts/kit/leerpunt-bewijs.mjs';
 import {
-  bewijsPlan,
   bodyKoppen,
   leesLeerpuntSectie,
   leesSjabloon,
   PLEK_SCHRAPPEN,
-  plekVan,
-  regelFout,
   toetsBody,
 } from '../../scripts/kit/leerpunt.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
@@ -187,9 +183,11 @@ function renderSubmission(raw: string): string {
 
 /** The canonical kind and place of a submission. */
 function kindAndPlace(body: string): { kind: string; place: string } {
-  const kindHeading = bodyKoppen(body).find(({ kop }) => canonical('issueFormHeading', kop) === 'Soort');
-  const kind = kindHeading?.waarde ?? '';
-  return { kind: canonical('lessonKind', kind) ?? kind, place: plekVan(body) };
+  const valueOf = (heading: string): string =>
+    bodyKoppen(body).find(({ kop }) => (canonical('issueFormHeading', kop) ?? kop) === heading)?.waarde ?? '';
+  const kind = valueOf('Soort');
+  const place = valueOf('Voorstel voor de plek');
+  return { kind: canonical('lessonKind', kind) ?? kind, place: canonical('lessonPlace', place) ?? place };
 }
 
 // ---- the PR body, filled from the template's own lesson line forms ----
@@ -209,7 +207,6 @@ const SAMPLES: Readonly<Record<string, string>> = {
   bron: 'ci',
   source: 'ci',
 };
-const DIFF = new Set(['test/x.test.ts', '.claude/skills/x/SKILL.md']);
 
 /** The lesson heading and the `- #<nr>: …` line forms inside its comment. */
 function lessonForms(template: string): { heading: string; forms: string[] } {
@@ -252,20 +249,13 @@ function fillPrBody(template: string): { body: string; numbers: number[] } {
   return { body, numbers: lines.map((_, index) => 101 + index) };
 }
 
-/** What the lesson readers make of a PR body filled from a PR template, with closed issues from an issue form. */
-function readPrBody(template: string, issueForm: string) {
+/**
+ * The issue numbers the lesson reader finds in a PR body filled from a PR template, next to the numbers filled in.
+ * CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the evidence job is gone, so a line gives only its number.
+ */
+function readPrBody(template: string): { read: number[]; numbers: number[] } {
   const { body, numbers } = fillPrBody(template);
-  const issueBody = renderSubmission(issueForm);
-  const nodes = numbers.map((number) => ({ number, body: issueBody, labels: { nodes: [{ name: 'leerpunt' }] } }));
-  const gesloten = leesGesloten({
-    data: { repository: { pullRequest: { closingIssuesReferences: { nodes } } } },
-  });
-  const records = leesLeerpuntSectie(body);
-  return {
-    records,
-    errors: records.map((record) => regelFout(record, DIFF)),
-    plan: bewijsPlan({ gesloten, body, diff: [...DIFF] }),
-  };
+  return { read: leesLeerpuntSectie(body).map(({ nummer }) => nummer), numbers };
 }
 
 describe('english-conversion-strings/AC-33: the Markdown templates of part Z', () => {
@@ -318,13 +308,11 @@ describe('english-conversion-strings/AC-33: the Markdown templates of part Z', (
     });
 
   test('english-conversion-strings/AC-33: a PR body filled from the head PR template reads as the same body filled from the base template', () => {
-    const head = readPrBody(atHead(PR_TEMPLATE), atHead(ISSUE_FORM));
-    const base = readPrBody(atBase(PR_TEMPLATE), atBase(ISSUE_FORM));
-    expect(base.records.length, 'base: lesson line forms found and read').toBeGreaterThanOrEqual(4);
-    expect(base.errors, 'base: every filled line form is valid').toEqual(base.records.map(() => null));
-    expect(head.records).toEqual(base.records);
-    expect(head.errors).toEqual(base.errors);
-    expect(head.plan).toEqual(base.plan);
+    const head = readPrBody(atHead(PR_TEMPLATE));
+    const base = readPrBody(atBase(PR_TEMPLATE));
+    expect(base.numbers.length, 'base: lesson line forms found').toBeGreaterThanOrEqual(4);
+    expect(base.read, 'base: every filled line form is read').toEqual(base.numbers);
+    expect(head).toEqual(base);
   });
 });
 

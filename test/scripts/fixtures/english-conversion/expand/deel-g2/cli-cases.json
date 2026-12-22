@@ -15,7 +15,6 @@
   "meting": { "sessions": ["a", "b"], "branch": "feat/een", "unknownFlag": "--bogus" },
   "leespad": { "ref": "HEAD", "unknownFlag": "--bogus" },
   "reviewPacket": { "unknownFlag": "--bogus" },
-  "lessonEvidence": { "unknownStep": "bogus", "emptyPlan": { "runs": [], "splitsing": "HEAD" } },
   "runner": { "unknownSuite": "bogus", "migrations": ["20261008000000_early.sql", "20261009000000_baseline.sql"] },
   "ruleset": { "repo": "acme/app", "unknownFlag": "--bogus" },
   "dbGenerate": { "pr": "12" },

@@ -14,21 +14,14 @@ import {
   stappen,
   teToetsen,
 } from '../../scripts/kit/leerpunt-check.mjs';
-import {
-  bewijsPlan,
-  leesLeerpuntSectie,
-  leesSjabloon,
-  plekVan,
-  regelFout,
-  scenarioFout,
-  sluitOordeel,
-  toetsBody,
-} from '../../scripts/kit/leerpunt.mjs';
+import { leesLeerpuntSectie, leesSjabloon, sluitOordeel, toetsBody } from '../../scripts/kit/leerpunt.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec english-conversion-expand, deel H (GitHub text): AC-21 PR body section, AC-22 issue form, owner comments, labels and
 // the toolchain issue title, AC-23 frozen GitHub texts through g2Copy. Dutch and English test data lives in the fixture
 // files of test/scripts/fixtures/english-conversion/expand/deel-h/; this file holds none. The tests never call GitHub.
+// CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the evidence job is gone, so the cases for
+// its plan, line and scenario checks went with it; a lesson line gives only its issue number.
 const FIXTURES = path.resolve(import.meta.dirname, 'fixtures/english-conversion/expand/deel-h');
 const fixture = (name: string): string => readFileSync(path.join(FIXTURES, name), 'utf8');
 const json = (name: string): unknown => JSON.parse(fixture(name));
@@ -36,7 +29,7 @@ const SHAPE = 'the fixture has the shape of its interface';
 
 // The concepts of the shared word table that deel H adds for the GitHub text, and the one place that names them. The
 // main session adds them to rails/hooks/lib/bilingual.mjs; the g2Copy of AC-23 reads them by these names.
-const LESSON_CONCEPTS = ['lessonSection', 'lessonEvidence', 'lessonScenario', 'ownerComment'];
+const LESSON_CONCEPTS = ['lessonSection', 'ownerComment'];
 
 interface Row {
   name: string;
@@ -45,36 +38,11 @@ interface Row {
   mixed: string;
   expected: Record<string, unknown>;
 }
-interface Scenario {
-  nummer: number;
-  baselineRow: string;
-  nl: string[];
-  en: string[];
-  mixedLabelsAndRuns: string[];
-  duplicateRunNl: string[];
-  duplicateRunAcrossLanguages: string[];
-  emptyStartStateNl: string[];
-  emptyStartStateEn: string[];
-  countMismatchNl: string[];
-  countMismatchEn: string[];
-}
-interface PlaceRow {
-  name: string;
-  nl: string;
-  en: string;
-  trede: string;
-}
 interface Section {
-  diff: string[];
-  placeRows: PlaceRow[];
-  issueBodyPlace: string;
   rows: Row[];
   headings: { nl: string; en: string; notExact: string };
-  scenario: Scenario;
 }
 const SECTION = unsafeCast<Section>(json('lesson-section.json'), SHAPE);
-const DIFF = SECTION.diff;
-const [FIRST_ROW] = SECTION.rows;
 
 type Language = 'nl' | 'en' | 'mixed';
 const heading = (language: Language): string => (language === 'nl' ? SECTION.headings.nl : SECTION.headings.en);
@@ -109,123 +77,6 @@ describe('english-conversion-expand/AC-21: the lesson section of a PR body', () 
     const rows = SECTION.rows.map((row) => row.en).join('\n');
     expect(parsed(`${SECTION.headings.notExact}\n${rows}`)).toEqual([]);
     expect(parsed(`${SECTION.headings.en}\n${rows}`)).toHaveLength(SECTION.rows.length);
-  });
-
-  test.each(SECTION.rows.map((row) => [row.name, row] as const))(
-    'english-conversion-expand/AC-21: row "%s" gets the same verdict from regelFout in English',
-    (_name, row) => {
-      const [dutch] = parsed(sectionBody('nl', [row]));
-      const [english] = parsed(sectionBody('en', [row]));
-      expect(dutch).toBeDefined();
-      expect(english).toBeDefined();
-      if (dutch === undefined || english === undefined) return;
-      expect(regelFout(english, new Set(DIFF))).toEqual(regelFout(dutch, new Set(DIFF)));
-    },
-  );
-
-  test('english-conversion-expand/AC-21: a refused English row is refused with the Dutch message', () => {
-    const row = FIRST_ROW;
-    expect(row).toBeDefined();
-    if (row === undefined) return;
-    const [dutch] = parsed(sectionBody('nl', [row]));
-    const [english] = parsed(sectionBody('en', [row]));
-    expect(english).toBeDefined();
-    if (dutch === undefined || english === undefined) return;
-    const without = new Set<string>();
-    expect(regelFout(dutch, without)).not.toBeNull();
-    expect(regelFout(english, without)).toBe(regelFout(dutch, without));
-  });
-
-  test('english-conversion-expand/AC-21: bewijsPlan gives the same plan for the English body', () => {
-    const closed = SECTION.rows.map((row) => ({
-      nummer: Number(row.expected['nummer']),
-      labels: ['leerpunt'],
-      body: SECTION.issueBodyPlace,
-    }));
-    const plan = (language: Language) =>
-      bewijsPlan({ gesloten: closed, body: sectionBody(language, SECTION.rows), diff: DIFF });
-    const dutch = plan('nl');
-    expect(dutch.leerpunten).toHaveLength(SECTION.rows.length);
-    expect(plan('en')).toEqual(dutch);
-    expect(plan('mixed')).toEqual(dutch);
-  });
-
-  test.each(SECTION.placeRows.map((row) => [row.name, row] as const))(
-    'english-conversion-expand/AC-21: the English place "%s" in the step cell reads as the Dutch place',
-    (_name, row) => {
-      const body = (line: string) => ['Summary', '', SECTION.headings.en, line].join('\n');
-      const [dutch] = parsed(body(row.nl));
-      const [english] = parsed(body(row.en));
-      expect(dutch?.trede).toBe(row.trede);
-      expect(english).toEqual(dutch);
-      if (dutch === undefined || english === undefined) return;
-      expect(regelFout(english, new Set(DIFF))).toEqual(regelFout(dutch, new Set(DIFF)));
-      const closed = [{ nummer: dutch.nummer, labels: ['leerpunt'], body: SECTION.issueBodyPlace }];
-      const plan = (line: string) => bewijsPlan({ gesloten: closed, body: body(line), diff: DIFF });
-      expect(plan(row.en)).toEqual(plan(row.nl));
-      expect(plan(row.nl).leerpunten).toHaveLength(1);
-    },
-  );
-
-  test('english-conversion-expand/AC-21: a lesson row that the PR does not close is refused in English too', () => {
-    const row = FIRST_ROW;
-    expect(row).toBeDefined();
-    if (row === undefined) return;
-    const plan = (language: Language) => bewijsPlan({ gesloten: [], body: sectionBody(language, [row]), diff: DIFF });
-    const dutch = plan('nl');
-    expect(dutch.fouten).toHaveLength(1);
-    expect(plan('en')).toEqual(dutch);
-  });
-});
-
-describe('english-conversion-expand/AC-21: the scenario block of a baseline row', () => {
-  const { scenario } = SECTION;
-  const regel = (language: Language) => {
-    const row = SECTION.rows.find((candidate) => candidate.expected['nummer'] === scenario.nummer);
-    const [found] = parsed(sectionBody(language, row === undefined ? [] : [row]));
-    return found;
-  };
-  const verdict = (language: Language, block: readonly string[]): string[] => {
-    const found = regel(language);
-    expect(found).toBeDefined();
-    if (found === undefined) return ['row not found'];
-    return scenarioFout(
-      [
-        sectionBody(
-          language,
-          SECTION.rows.filter((r) => r.expected['nummer'] === scenario.nummer),
-        ),
-        ...block,
-      ].join('\n'),
-      found,
-    );
-  };
-
-  test('english-conversion-expand/AC-21: Prompt, Start state, Criterion and the run lines are read like the Dutch labels', () => {
-    expect(verdict('nl', scenario.nl)).toEqual([]);
-    expect(verdict('en', scenario.en)).toEqual([]);
-  });
-
-  test('english-conversion-expand/AC-21: a block that mixes labels and run lines of both languages counts each run once', () => {
-    expect(verdict('en', scenario.mixedLabelsAndRuns)).toEqual([]);
-  });
-
-  test('english-conversion-expand/AC-21: one run given twice in the two languages is a duplicate, as in Dutch', () => {
-    const dutch = verdict('nl', scenario.duplicateRunNl);
-    expect(dutch).toHaveLength(1);
-    expect(verdict('en', scenario.duplicateRunAcrossLanguages)).toEqual(dutch);
-  });
-
-  test('english-conversion-expand/AC-21: an empty Start state is refused with the Dutch message', () => {
-    const dutch = verdict('nl', scenario.emptyStartStateNl);
-    expect(dutch).toHaveLength(1);
-    expect(verdict('en', scenario.emptyStartStateEn)).toEqual(dutch);
-  });
-
-  test('english-conversion-expand/AC-21: run lines that contradict the without and with counts are refused as in Dutch', () => {
-    const dutch = verdict('nl', scenario.countMismatchNl);
-    expect(dutch).toHaveLength(1);
-    expect(verdict('en', scenario.countMismatchEn)).toEqual(dutch);
   });
 });
 
@@ -291,12 +142,6 @@ describe('english-conversion-expand/AC-22: the issue form', () => {
     const dutch = toetsBody(issueBodyOf('nl', { ...FORM.shrinkValues, Onderbouwing: 'x' }), FIELDS);
     expect(dutch.length).toBeGreaterThan(0);
     expect(toetsBody(issueBodyOf('en', { ...FORM.shrinkValues, Onderbouwing: 'x' }), FIELDS)).toEqual(dutch);
-  });
-
-  test('english-conversion-expand/AC-22: the place is read under the English heading', () => {
-    const change = { 'Voorstel voor de plek': FORM.shrinkValues['Voorstel voor de plek'] ?? '' };
-    expect(plekVan(issueBodyOf('nl', change))).toBe(change['Voorstel voor de plek']);
-    expect(plekVan(issueBodyOf('en', change))).toBe(plekVan(issueBodyOf('nl', change)));
   });
 
   const bothPresent = (nl: string, en: string): string =>
@@ -424,16 +269,6 @@ describe('english-conversion-expand/AC-22: the lesson labels', () => {
     expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
   });
 
-  test('english-conversion-expand/AC-22: the evidence job treats a closed issue labelled "lesson" as no lesson, Dutch-only (D20)', () => {
-    const [row] = parsed(sectionBody('nl', SECTION.rows.slice(0, 1)));
-    const body = sectionBody('nl', SECTION.rows.slice(0, 1));
-    const plan = (label: string) =>
-      bewijsPlan({ gesloten: [{ nummer: row?.nummer ?? 0, labels: label ? [label] : [] }], body, diff: DIFF });
-    expect(plan('leerpunt').leerpunten).toEqual([row?.nummer]);
-    expect(plan('lesson')).toEqual(plan(''));
-    expect(plan('lesson')).not.toEqual(plan('leerpunt'));
-  });
-
   test('english-conversion-expand/AC-22: the check keeps writing the Dutch labels, whatever labels the issue has', () => {
     const steps = stappen({ fouten: ['x'], oordeel: 'zonder-bewijs', heropend: false });
     expect(steps.map((step) => step.label)).toEqual(['leerpunt-onvolledig', 'leerpunt-zonder-bewijs']);
@@ -559,29 +394,6 @@ describe('english-conversion-expand/AC-23: frozen GitHub texts', () => {
     const expected = parsed(original);
     expect(expected.length).toBeGreaterThan(0);
     expect(parsed(copyOf(original))).toEqual(expected);
-  });
-
-  test('english-conversion-expand/AC-23: the copy of a frozen body gets the same plan', () => {
-    const original = fixture('frozen/pr-with-evidence.md');
-    const closed = parsed(original).map((row) => ({
-      nummer: row.nummer,
-      labels: ['leerpunt'],
-      body: SECTION.issueBodyPlace,
-    }));
-    const plan = (body: string) => bewijsPlan({ gesloten: closed, body, diff: DIFF });
-    expect(plan(original).fouten).toEqual([]);
-    expect(plan(copyOf(original))).toEqual(plan(original));
-  });
-
-  test('english-conversion-expand/AC-23: the copy of a frozen baseline body passes the scenario check', () => {
-    const original = fixture('frozen/pr-with-baseline.md');
-    const [row] = parsed(original);
-    const [copied] = parsed(copyOf(original));
-    expect(row).toBeDefined();
-    expect(copied).toBeDefined();
-    if (row === undefined || copied === undefined) return;
-    expect(scenarioFout(original, row)).toEqual([]);
-    expect(scenarioFout(copyOf(original), copied)).toEqual(scenarioFout(original, row));
   });
 
   test('english-conversion-expand/AC-23: the copy of the frozen owner comments gives the same results', () => {

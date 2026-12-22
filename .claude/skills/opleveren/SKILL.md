@@ -181,8 +181,8 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    and never reopen. No other MCP write action. Every MCP write action is a permission prompt for the owner:
    without someone watching, this route stands still.
    If a PR closes a lesson (closing keyword or link), the description gets the section `## Lesson` with per issue
-   `- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>`; the job `leerpunt-bewijs` runs that test red on
-   the base and green on the head. For an integration or e2e test: `evidence no test: <reason>`, and then the owner merges.
+   `- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>`; that test fails on the old code: you have
+   seen it, no CI job checks it, the reviewer reads it. For an integration or e2e test: `evidence no test: <reason>`, and then the owner merges.
    For a text step (`step Skill`, `Path rule` or `AGENTS.md`; ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
    `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)` with a block
    `### Scenario #<nr>`, or `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`; the owner merges.

@@ -88,7 +88,7 @@ describe('expectNegativeTable', () => {
   });
 });
 
-// Lesson #875: `leerpunt-bewijs` counts a failed test as red only if the error is an AssertionError. The row errors
+// Lesson #875: a failed test proves something only if the error is an AssertionError. The row errors
 // are substantive; an empty table or a false base is a setup error and stays a plain Error.
 function foutnaam(run: () => void): string {
   try {
