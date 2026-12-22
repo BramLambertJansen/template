@@ -7,11 +7,14 @@
 // Main context mix (docs/template/specs/context-mix.md): for the main role, tool_result bytes per source key (Bash first
 // word(s), Read directory, Agent type, other tool name), weighted by the calls after the result up to the next
 // `compact_boundary`; sidechain lines are skipped and a tool_use_id is counted once per run.
+// Hand-over (same spec): the input bytes of `Agent`, `Task` and `SendMessage` blocks and the bytes of what comes back
+// (their tool_result, hand-back lines, task notifications), weighted the same way, as a share of the main cache reads.
 // Per role, one row per model (calls, input plus cache creation, cache read, output; spec tokens-per-model).
 // `collect(dir, sessions)` counts only the transcripts of a session set (scripts/kit/retro.mjs, spec retro); `modelTable`
 // and `mega` are shared with that block.
 // Baseline for the token levers in docs/plans/backlog/framework-refactor-review.md section 5.
-// Tested in test/rails/meting-tokens.test.ts, meting-tokens-mix.test.ts and meting-tokens-model.test.ts.
+// Tested in test/rails/meting-tokens.test.ts, meting-tokens-mix.test.ts, meting-tokens-handover.test.ts and
+// meting-tokens-model.test.ts.
 import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -23,6 +26,8 @@ const MIX_ROWS = 10;
 const MAIN_ROLE = 'main';
 const UNKNOWN_ROLE = 'unknown';
 const SYNTHETIC = '<synthetic>';
+const DISPATCH_TOOLS = new Set(['Agent', 'Task', 'SendMessage']);
+const BYTES_PER_TOKEN = 4;
 
 const HELP = `Usage: pnpm meting:tokens [<directory>] [--json] [--help]
 
@@ -35,7 +40,9 @@ Tokens per role and model from local Claude Code transcripts (no hook, no networ
 /**
  * @typedef {{ sessions: number, calls: number, input: number, cacheCreation: number, cacheRead: number, output: number,
  *   minContext: number, maxContext: number, contextSum: number, tools: Map<string, number>, models: Map<string, number>,
- *   mix: Map<string, { results: number, bytes: number, weight: number }>, perModel: Map<string, ModelTokens> }} Role
+ *   mix: Map<string, { results: number, bytes: number, weight: number }>, perModel: Map<string, ModelTokens>,
+ *   handover: { dispatches: Traffic, reports: Traffic } }} Role
+ * @typedef {{ count: number, bytes: number, weight: number }} Traffic
  * @typedef {{ calls: number, inputAndCacheCreation: number, cacheRead: number, output: number }} ModelTokens
  */
 
@@ -60,6 +67,7 @@ function newRole() {
     models: new Map(),
     mix: new Map(),
     perModel: new Map(),
+    handover: { dispatches: { count: 0, bytes: 0, weight: 0 }, reports: { count: 0, bytes: 0, weight: 0 } },
   };
 }
 
@@ -168,7 +176,10 @@ function resultBytes(content) {
   }, 0);
 }
 
-/** @typedef {{ uses: Map<string, string>, pending: { key: string, bytes: number, at: number }[], calls: number }} FileState */
+/**
+ * @typedef {{ uses: Map<string, string>, pending: { key: string, bytes: number, at: number }[], calls: number,
+ *   dispatchIds: Set<string>, sent: { kind: 'dispatches' | 'reports', bytes: number, at: number }[] }} FileState
+ */
 
 /** @param {unknown} line @returns {unknown[]} */
 function blocksOf(line) {
@@ -186,8 +197,8 @@ function recordUses(file, line) {
   }
 }
 
-/** Books the pending results with their weight and starts a new compaction segment. @param {Role} role @param {FileState} file */
-function flushMix(role, file) {
+/** Books the pending items with their weight and starts a new compaction segment. @param {Role} role @param {FileState} file */
+function flushSegment(role, file) {
   for (const { key, bytes, at } of file.pending) {
     const entry = role.mix.get(key) ?? { results: 0, bytes: 0, weight: 0 };
     entry.results += 1;
@@ -195,7 +206,14 @@ function flushMix(role, file) {
     entry.weight += bytes * (file.calls - at);
     role.mix.set(key, entry);
   }
+  for (const { kind, bytes, at } of file.sent) {
+    const entry = role.handover[kind];
+    entry.count += 1;
+    entry.bytes += bytes;
+    entry.weight += bytes * (file.calls - at);
+  }
   file.pending = [];
+  file.sent = [];
   file.calls = 0;
 }
 
@@ -209,8 +227,68 @@ function recordResults(file, line, seen) {
       seen.add(`result:${id}`);
     }
     const key = typeof id === 'string' ? file.uses.get(id) : undefined;
-    file.pending.push({ key: key ?? UNKNOWN_ROLE, bytes: resultBytes(veld(block, 'content')), at: file.calls });
+    const bytes = resultBytes(veld(block, 'content'));
+    file.pending.push({ key: key ?? UNKNOWN_ROLE, bytes, at: file.calls });
+    if (typeof id === 'string' && file.dispatchIds.has(id)) file.sent.push({ kind: 'reports', bytes, at: file.calls });
   }
+}
+
+/**
+ * Records the dispatch blocks of a main assistant line, after its call is counted so that call is not in the weight.
+ * @param {FileState} file @param {unknown} line @param {Set<string>} seen
+ */
+function recordDispatches(file, line, seen) {
+  for (const block of blocksOf(line)) {
+    if (veld(block, 'type') !== 'tool_use' || !DISPATCH_TOOLS.has(String(veld(block, 'name')))) continue;
+    const id = veld(block, 'id');
+    if (typeof id === 'string') {
+      file.dispatchIds.add(id);
+      if (seen.has(`dispatch:${id}`)) continue;
+      seen.add(`dispatch:${id}`);
+    }
+    const bytes = Buffer.byteLength(JSON.stringify(veld(block, 'input') ?? {}));
+    file.sent.push({ kind: 'dispatches', bytes, at: file.calls });
+  }
+}
+
+/** The text of a string or of the `text` parts of a content array. @param {unknown} content */
+function textOf(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.map((part) => String(veld(part, 'text') ?? '')).join('');
+}
+
+/**
+ * The content of a line that reports back from a helper (hand-back or task notification of a dispatch in this file),
+ * otherwise undefined.
+ * @param {FileState} file @param {unknown} line @returns {unknown}
+ */
+function reportContent(file, line) {
+  const type = veld(line, 'type');
+  const origin = veld(line, 'origin');
+  const content = veld(veld(line, 'message'), 'content');
+  if (type === 'user' && veld(origin, 'handback') === true) return content;
+  const attachment = veld(line, 'attachment');
+  const queued =
+    type === 'attachment' &&
+    veld(attachment, 'type') === 'queued_command' &&
+    veld(attachment, 'commandMode') === 'task-notification';
+  if (!queued && !(type === 'user' && veld(origin, 'kind') === 'task-notification')) return undefined;
+  const notice = queued ? veld(attachment, 'prompt') : content;
+  const id = /<tool-use-id>([^<]*)<\/tool-use-id>/.exec(textOf(notice))?.[1];
+  return id !== undefined && file.dispatchIds.has(id) ? notice : undefined;
+}
+
+/** Records a report line, once per line uuid. @param {FileState} file @param {unknown} line @param {Set<string>} seen */
+function recordReport(file, line, seen) {
+  const content = reportContent(file, line);
+  if (content === undefined) return;
+  const uuid = veld(line, 'uuid');
+  if (typeof uuid === 'string') {
+    if (seen.has(`report:${uuid}`)) return;
+    seen.add(`report:${uuid}`);
+  }
+  file.sent.push({ kind: 'reports', bytes: resultBytes(content), at: file.calls });
 }
 
 /** Counts one assistant line; returns whether it was a counted call. @param {Role} role @param {unknown} line @param {Set<string>} seen */
@@ -229,25 +307,28 @@ function countAssistant(role, line, seen) {
 }
 
 /**
- * Adds the parsed lines of one transcript (one session) to a role. `seen` holds the counted message ids and tool result
- * ids; share one set per run so a resumed session that copies history into a new file is not counted twice.
+ * Adds the parsed lines of one transcript (one session) to a role. `seen` holds the counted message, tool result,
+ * dispatch and report ids; share one set per run so a resumed session that copies history into a new file is not counted twice.
  * @param {Role} role @param {readonly unknown[]} lines @param {Set<string>} [seen]
  */
 export function countLines(role, lines, seen = new Set()) {
   role.sessions += 1;
   /** @type {FileState} */
-  const file = { uses: new Map(), pending: [], calls: 0 };
+  const file = { uses: new Map(), pending: [], calls: 0, dispatchIds: new Set(), sent: [] };
   for (const line of lines) {
     const type = veld(line, 'type');
     const main = veld(line, 'isSidechain') !== true;
-    if (type === 'system' && veld(line, 'subtype') === 'compact_boundary') flushMix(role, file);
-    else if (type === 'user' && main) recordResults(file, line, seen);
+    if (type === 'system' && veld(line, 'subtype') === 'compact_boundary') flushSegment(role, file);
     else if (type === 'assistant') {
       if (main) recordUses(file, line);
       if (countAssistant(role, line, seen) && main) file.calls += 1;
+      if (main) recordDispatches(file, line, seen);
+    } else if (main) {
+      if (type === 'user') recordResults(file, line, seen);
+      recordReport(file, line, seen);
     }
   }
-  flushMix(role, file);
+  flushSegment(role, file);
 }
 
 /** @param {string} file */
@@ -356,7 +437,27 @@ export function report(roles) {
     total: { tokens: total, cacheReadShareOfInput: percent(cacheRead, inputAll) },
     mainTopTools: tools.slice(0, TOP_TOOLS).map(([name, count]) => ({ name, count })),
     mainContextMix: contextMix(roles.get(MAIN_ROLE)),
+    mainHandover: handover(roles.get(MAIN_ROLE)),
   };
+}
+
+/** Hand-over of the main role; the shares estimate tokens as bytes / 4. @param {Role | undefined} role */
+function handover(role) {
+  const { dispatches, reports } = (role ?? newRole()).handover;
+  const share = (/** @type {number} */ weight) => percent(weight / BYTES_PER_TOKEN, role?.cacheRead ?? 0);
+  return {
+    dispatches: { ...dispatches, share: share(dispatches.weight) },
+    reports: { ...reports, share: share(reports.weight) },
+    share: share(dispatches.weight + reports.weight),
+  };
+}
+
+/** The text line of the hand-over. @param {ReturnType<typeof handover>} data */
+function handoverLine({ dispatches, reports, share }) {
+  if (dispatches.count === 0 && reports.count === 0) return 'Main hand-over: none';
+  const part = (/** @type {typeof dispatches} */ t) =>
+    `${String(t.count)} (${(t.bytes / 1000).toFixed(0)} KB, ${String(t.share)}%)`;
+  return `Main hand-over: dispatches ${part(dispatches)}, reports ${part(reports)}, together ${String(share)}% of main cache reads (estimate, 4 bytes per token)`;
 }
 
 /** Rows of the main context mix, heaviest first. @param {Role | undefined} role */
@@ -415,6 +516,8 @@ export function render(data) {
     `Main session tool calls: ${tools === '' ? 'none' : tools}`,
     '',
     ...(mix.length === 0 ? ['Main context mix: none'] : ['Main context mix (share of re-read bytes):', ...mix]),
+    '',
+    handoverLine(data.mainHandover),
   ].join('\n')}\n`;
 }
 
