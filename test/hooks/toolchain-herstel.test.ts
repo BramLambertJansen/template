@@ -17,6 +17,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec cloud-toolchain-zelfherstel (ADR 0112): the SessionStart hook `werkstraat toolchain-herstel`.
 //
@@ -89,14 +90,6 @@ async function laad(): Promise<HerstelModule> {
 }
 
 const dirs: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 afterEach(() => {
   vi.unstubAllEnvs();

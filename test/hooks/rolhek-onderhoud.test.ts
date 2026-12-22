@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { OUDE_GATES_TEKST } from '../rails/padtabel-kit';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045 points 8 to 9 (contract B1 to B3): the mode `onderhoud` (only in the template repo) treats `voorReview`
 // for the main session and the developer like the other gate paths, except the paths in `altijdVragen`. All else
@@ -282,14 +283,6 @@ describe('B3: unchanged, also in onderhoud', () => {
 // ---------- B2: the role gate script sets onderhoud only with a trusted key and a matching origin ----------
 
 const dirs: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function tmp(prefix: string): string {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));

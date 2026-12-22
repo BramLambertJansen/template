@@ -18,6 +18,7 @@ import { meldingOpdracht } from '../../rails/hooks/lib/melding.mjs';
 import { anker } from '../../rails/hooks/lib/objecten.mjs';
 import { toolchainHerstel } from '../../rails/hooks/lib/toolchain-herstel.mjs';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 import { envWith, envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Spec english-conversion-expand, deel I (hook reports and agent-read words): AC-24 the reviewer report at stop, AC-25
@@ -339,14 +340,6 @@ describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside R
 
   // The toolchain recovery hook reads its anchor from the hook environment. A work directory whose install input differs
   // from the anchor commit ends in the one-line "differs from main" report; without a readable anchor it says there is none.
-  const GIT_ENV = {
-    GIT_AUTHOR_NAME: 't',
-    GIT_AUTHOR_EMAIL: 't@example.com',
-    GIT_COMMITTER_NAME: 't',
-    GIT_COMMITTER_EMAIL: 't@example.com',
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_SYSTEM: '/dev/null',
-  };
   function git(cwd: string, ...args: string[]): string {
     const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
     if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);

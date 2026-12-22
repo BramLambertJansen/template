@@ -14,6 +14,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec cloud-toolchain-zelfherstel, AC-10: the loader (.claude/hooks/laden.mjs) for `werkstraat toolchain-herstel`.
 // Real temporary repos with a local bare remote (like hooks-van-main.test.ts); the script from main is a small
@@ -21,14 +22,6 @@ import { afterEach, describe, expect, test } from 'vitest';
 // be measured.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const dirs: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 // Proposed spec ci-bewijs/AC-8 (issue #1310): when the PR is merged, `pr:verify` stops early in both paths (normal and
 // `--zonder-werkmap`) with a message that says the PR is merged, names the merge SHA and says to start new work from
@@ -15,14 +16,7 @@ const MERGE_SHA = 'c0ffee'.repeat(6) + 'c0ff';
 const MISMATCH = 'PR, branch or working tree differs from the checked commit';
 const MISMATCH_NO_WORKTREE = 'PR, branch or head differs from the checked commit';
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Test',
-  GIT_AUTHOR_EMAIL: 'test@example.test',
-  GIT_COMMITTER_NAME: 'Test',
-  GIT_COMMITTER_EMAIL: 'test@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Test', 'test@example.test');
 
 interface Fixture {
   root: string;

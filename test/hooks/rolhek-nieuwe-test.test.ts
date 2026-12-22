@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import * as context from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #887: a test file is only "existing" when it is on origin/main (ctx.bestaand), not as soon as it is on disk.
 // So the developer may edit and delete a new, unmerged test file, even when it is already committed on the branch.
@@ -175,14 +176,6 @@ describe('ctx without bestaand, and fixtures', () => {
 
 // The real path: opMain looks in the tip of origin/main or the anchor, never in HEAD (review #887, B1).
 describe('opMain against real git', () => {
-  const GIT_ENV = {
-    GIT_AUTHOR_NAME: 't',
-    GIT_AUTHOR_EMAIL: 't@example.com',
-    GIT_COMMITTER_NAME: 't',
-    GIT_COMMITTER_EMAIL: 't@example.com',
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_SYSTEM: '/dev/null',
-  };
   const dirs: string[] = [];
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

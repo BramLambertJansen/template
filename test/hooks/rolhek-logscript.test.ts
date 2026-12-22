@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { padNiveau, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as runner from '../../rails/hooks/lib/runner-authority.mjs';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 // spec ci-log (docs/template/specs/ci-log.md, ADR 0102), tests before the build: AC-7 the role gate on
 // `pnpm pr:log <nr>` (ctx field `kitTrusted`, separate from `mergeTrusted`), AC-8 the anchor check in
@@ -195,14 +196,7 @@ describe('ci-log/AC-9 configuration', () => {
 // pins that the anchor check of the log script does not read the mode (ADR 0102 point 2) and does read the files and
 // `node_modules/.bin`.
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Log test',
-  GIT_AUTHOR_EMAIL: 'log@example.test',
-  GIT_COMMITTER_NAME: 'Log test',
-  GIT_COMMITTER_EMAIL: 'log@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Log test', 'log@example.test');
 
 afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });

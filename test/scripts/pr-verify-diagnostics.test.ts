@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 const CLI = path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs');
 const BRANCH = 'claude/diagnostics';
@@ -10,14 +11,7 @@ const REPOSITORY = 'example/template';
 const SKILL = '.claude/skills/diagnostics/SKILL.md';
 const CONTENT = 'PRIVATE-FILE-CONTENT-329';
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Test',
-  GIT_AUTHOR_EMAIL: 'test@example.test',
-  GIT_COMMITTER_NAME: 'Test',
-  GIT_COMMITTER_EMAIL: 'test@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Test', 'test@example.test');
 
 interface Fixture {
   root: string;

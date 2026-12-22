@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { nieuw } from '../rails/padtabel-kit';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec cloud-netwerkvorm/AC-7: `rolhekContext` reads `sandbox.excludedCommands` from the trusted base, like
 // `gates.json`. Chosen field name in the ctx: `netwerkvormen: string[]` (the patterns, e.g. `git push origin HEAD`,
@@ -16,15 +17,6 @@ const SETTINGS = '.claude/settings.json';
 const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
 const LIJST = ['pnpm pr:merge *', 'git commit *', 'git push origin HEAD', 'gh api *'];
 const dirs: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function git(cwd: string, ...args: string[]): string {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
