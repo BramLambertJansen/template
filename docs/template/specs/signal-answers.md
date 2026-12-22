@@ -248,13 +248,13 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   three keys do not change, so the SubagentStop gate (AC-5) does not either. Not in the result: a label with the value
   `unknown (detached HEAD)`, `unreadable`, `1 (r-x a k)` or `unknown (no measurement data) x`; a not-measured answer inside a
   fenced block, before the label, on a line that names another label only, or written `Not measured`; a label that also has
-  `Circumvention: none` or a `signal <place>` (then it is answered). Test: `test/hooks/signal-not-measured.test.ts` (new)
+  `Circumvention: none` or a `signal <place>` (then it is answered). Test: `test/hooks/signal-not-measured.test.ts`
 - **signal-answers/AC-16** — The third object of `signalReasons` has an optional `docsOnly` (absent counts as `false`). The
   labels of `notMeasuredLabels` never appear in reason (a) of AC-9, which goes away when no other label is left. With
   `docsOnly` `true` they give no reason. Otherwise they give one reason of their own, after (a) and before (b):
   `not measured (<labels joined with ", ">) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`.
   `docsOnly` changes nothing else: another unanswered label still gives (a), a circumvention without the owner's approval (b).
-  Test: `test/scripts/pr-merge-not-measured.test.ts` (new)
+  Test: `test/scripts/pr-merge-not-measured.test.ts`
 - **signal-answers/AC-17** — `pr-merge.mjs` exports two functions; `main()` calls the second and holds no decision of its own.
   `signalOutcomeFrom(api, { repo, nummer, head, packageText, reliefAllowed })` returns `{ redenen, notities }` with the reads,
   reasons and unreadable reason of AC-10; `signalReasonsFrom` keeps its signature and returns its `redenen` without relief. Only when `reliefAllowed` is `true`
@@ -268,14 +268,14 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   (the temporary exception lifted nothing). `packageText` `undefined` gives the unreadable reason of AC-10. With any
   reason `notities` is `[]`; `main()` prints them before the merge (that `main()` calls `landVerdict` is checked in the review:
   a forgotten call refuses). Fixtures on `signalOutcomeFrom` with `reliefAllowed` `true`: only `docs/plans/a.md` (no reason, one line); a second
-  file `scripts/a.mjs`, `docs/operations/a.md`, `docs/a.png` or `README.md` (each: the reason of AC-16); a rename from `src/a.ts` to `docs/a.md`; the
+  file `scripts/a.mjs` (example), `docs/operations/a.md`, `docs/a.png` or `README.md` (each: the reason of AC-16); a rename from `src/a.ts` (example) to `docs/a.md`; the
   one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md` before `TIJDELIJK_TOT`
-  (the reason of AC-16, although the owner path itself was lifted). Test: `test/scripts/pr-merge-not-measured.test.ts` (new)
+  (the reason of AC-16, although the owner path itself was lifted). Test: `test/scripts/pr-merge-not-measured.test.ts`
 - **signal-answers/AC-18** — The docs name the third answer. The signals line of `docs/operations/review-checklists.md` ("Way of
   working") gains: ``A line with exactly the value `unknown (no measurement data)` gets `<label>: not measured`, never `Omzeiling: geen` without evidence; `pnpm pr:merge` accepts that only on a docs-only PR (ADR 0123).``
   The review package paragraph of `docs/operations/agent-doorloop.md` gains: ``Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).``
   Line breaks in the texts are free. Test:
-  `test/rails/signal-not-measured-docs.test.ts` (new)
+  `test/rails/signal-not-measured-docs.test.ts`
 
 ## Edge cases
 

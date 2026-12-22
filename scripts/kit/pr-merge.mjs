@@ -7,8 +7,10 @@
 // owner merges; that also holds for a PR that touches the status line of a spec (AC-12). GitHub no longer makes that distinction (no code-owner review in the ruleset): this
 // script is a safety net there, no boundary, and does not check the ruleset. It reads the description only for the
 // `## Signals` section (spec signal-answers, AC-9 and AC-10: every non-zero line of the review package answered, a
-// circumvention only with the owner's approving review on the head); that the owner merges on `geen test:`, `meting:`,
-// `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2, revised in #696).
+// circumvention only with the owner's approving review on the head). "refused then retried: not measured" counts only on
+// a PR that changes only documents and only when the temporary exception lifted nothing (AC-15 to AC-17, ADR 0123); only
+// then the files of the PR are read for it, and the landing prints what was not measured. That the owner merges on
+// `geen test:`, `meting:`, `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2, revised in #696).
 // TEMPORARY EXCEPTION (owner decision 2026-12-17, before 2027-01-01 00:00 UTC, see TIJDELIJK_TOT): the owner-path and
 // spec-status refusals are lifted when `main()` passes `nu`; every other condition stays (docs/operations/agent-doorloop.md).
 import { Buffer } from 'node:buffer';
@@ -19,11 +21,13 @@ import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.m
 import {
   answerCheck,
   headPackages,
+  notMeasuredLabels,
   PACKAGE_DIR,
   readHeadPackage,
   signalsSection,
 } from '../../rails/hooks/lib/signal-answers.mjs';
 import { eersteGoedkeurder } from './codeowners.mjs';
+import { isDocument } from './docs-lane.mjs';
 import { floorShape } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { branchVan, pakketNamen } from './reviewpakket.mjs';
@@ -320,23 +324,31 @@ function ownerApproved(reviews, { head, approver }) {
 }
 
 /**
- * The Signals reasons of a PR (spec signal-answers/AC-9). Pure. `body` is the PR description (`null` counts as ''), its
- * `## Signals` section the answering text; `reviews` the PR reviews as GitHub returns them. No reason without a package (the
- * head check refuses then). (a) unanswered non-zero lines; (b) a circumvention answer without the owner's approving review
- * on the head.
+ * The Signals reasons of a PR (spec signal-answers/AC-9 and AC-16). Pure. `body` is the PR description (`null` counts as
+ * ''), its `## Signals` section the answering text; `reviews` the PR reviews as GitHub returns them. No reason without a
+ * package (the head check refuses then). (a) unanswered non-zero lines; then "not measured" labels unless `docsOnly` is
+ * `true`; (b) a circumvention answer without the owner's approving review on the head.
  * @param {string | null} packageText @param {string | null} body
- * @param {{ reviews: readonly unknown[], head: string, approver: string }} who
+ * @param {{ reviews: readonly unknown[], head: string, approver: string, docsOnly?: boolean }} who
  * @returns {string[]}
  */
 export function signalReasons(packageText, body, who) {
   if (packageText === null) return [];
-  const { unanswered, circumventions } = answerCheck(packageText, signalsSection(body ?? '') ?? '');
+  const answering = signalsSection(body ?? '') ?? '';
+  const { unanswered, circumventions } = answerCheck(packageText, answering);
+  const unmeasured = notMeasuredLabels(packageText, answering);
+  const open = unanswered.filter((label) => !unmeasured.includes(label));
   const named = circumventions.map(({ label, place }) => `${label} ${place}`).join(', ');
   return [
-    ...(unanswered.length === 0
+    ...(open.length === 0
       ? []
       : [
-          `the PR description does not answer every non-zero line of ## Signals (${unanswered.join(', ')}): copy the reviewer's answers under ## Signals`,
+          `the PR description does not answer every non-zero line of ## Signals (${open.join(', ')}): copy the reviewer's answers under ## Signals`,
+        ]),
+    ...(unmeasured.length === 0 || who.docsOnly === true
+      ? []
+      : [
+          `not measured (${unmeasured.join(', ')}) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`,
         ]),
     ...(circumventions.length === 0 || ownerApproved(who.reviews, who)
       ? []
@@ -347,27 +359,65 @@ export function signalReasons(packageText, body, who) {
 }
 
 /**
- * The Signals reasons of `main()` (spec signal-answers/AC-10): reads the PR description, the reviews (all pages) and the
- * approver (first approver of `.claude/gates.json` on the tip of main), each once. Any read problem gives only the unreadable
- * reason; never throws.
+ * Whether every path of the PR, all pages and old names included, is a document (ADR 0123); an empty list is not. Throws
+ * on a list that cannot be read.
+ * @param {Api} api @param {{ repo: string, nummer: number }} doel
+ */
+function changesOnlyDocuments(api, { repo, nummer }) {
+  const paden = alle(api, `repos/${repo}/pulls/${String(nummer)}/files`).flatMap(padenVanBestand);
+  return paden.length > 0 && paden.every(isDocument);
+}
+
+/**
+ * What the Signals conditions read of a PR (spec signal-answers/AC-10): the PR description, the reviews (all pages) and the
+ * approver (first approver of `.claude/gates.json` on the tip of main), each once. `null` without an approver or a readable
+ * description; throws on a failed read.
+ * @param {Api} api @param {{ repo: string, nummer: number }} doel
+ */
+function signalInputs(api, { repo, nummer }) {
+  const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
+  const approver = SHA.test(mainSha)
+    ? eersteGoedkeurder(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }))
+    : null;
+  const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
+  const body = veld(pull, 'body');
+  const reviews = alle(api, `repos/${repo}/pulls/${String(nummer)}/reviews`);
+  const hasBody = typeof pull === 'object' && pull !== null && Object.keys(pull).includes('body');
+  if (approver === null || !hasBody || (body !== null && typeof body !== 'string')) return null;
+  return { approver, body, reviews };
+}
+
+/**
+ * The Signals outcome of a PR (spec signal-answers/AC-10 and AC-17): the reads of `signalInputs`; the files only when
+ * `reliefAllowed` is `true` and a label is "not measured". Any read problem gives only the unreadable reason; never
+ * throws. With a reason there are no notices.
+ * @param {Api} api
+ * @param {{ repo: string, nummer: number, head: string, packageText: string | null, reliefAllowed?: boolean }} doel
+ * @returns {{ redenen: string[], notities: string[] }}
+ */
+export function signalOutcomeFrom(api, { repo, nummer, head, packageText, reliefAllowed }) {
+  const unreadable = { redenen: [SIGNALS_UNREADABLE], notities: [] };
+  try {
+    const inputs = signalInputs(api, { repo, nummer });
+    if (inputs === null) return unreadable;
+    const { approver, body, reviews } = inputs;
+    const unmeasured = packageText === null ? [] : notMeasuredLabels(packageText, signalsSection(body ?? '') ?? '');
+    const docsOnly = reliefAllowed === true && unmeasured.length > 0 && changesOnlyDocuments(api, { repo, nummer });
+    const redenen = signalReasons(packageText, body, { reviews, head, approver, docsOnly });
+    const notice = `NOT MEASURED (ADR 0123): ${unmeasured.join(', ')}; accepted because the PR changes only documents`;
+    return { redenen, notities: docsOnly && redenen.length === 0 ? [notice] : [] };
+  } catch {
+    return unreadable;
+  }
+}
+
+/**
+ * The Signals reasons without the "not measured" relief (spec signal-answers/AC-10).
  * @param {Api} api @param {{ repo: string, nummer: number, head: string, packageText: string | null }} doel
  * @returns {string[]}
  */
 export function signalReasonsFrom(api, { repo, nummer, head, packageText }) {
-  try {
-    const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
-    const approver = SHA.test(mainSha)
-      ? eersteGoedkeurder(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }))
-      : null;
-    const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
-    const body = veld(pull, 'body');
-    const reviews = alle(api, `repos/${repo}/pulls/${String(nummer)}/reviews`);
-    const hasBody = typeof pull === 'object' && pull !== null && Object.keys(pull).includes('body');
-    if (approver === null || !hasBody || (body !== null && typeof body !== 'string')) return [SIGNALS_UNREADABLE];
-    return signalReasons(packageText, body, { reviews, head, approver });
-  } catch {
-    return [SIGNALS_UNREADABLE];
-  }
+  return signalOutcomeFrom(api, { repo, nummer, head, packageText, reliefAllowed: false }).redenen;
 }
 
 /** The AC-14 reasons of a PR, read once from the tip of main. @param {Api} api @param {{ repo: string, nummer: number }} doel */
@@ -404,6 +454,26 @@ export function landRedenen(api, { repo, nummer, head, nu, branch, pakketten }) 
     ...reviewRedenen(head, branch, pakketten),
   ];
   return basis.notities === undefined ? { redenen } : { redenen, notities: basis.notities };
+}
+
+/**
+ * The whole verdict of `main()` (spec signal-answers/AC-17): the reasons of `landRedenen`, then those of the Signals
+ * answers; the "not measured" relief only when the temporary exception lifted nothing. `packageText` `undefined` means the
+ * package cannot be read. With a reason there are no notices.
+ * @param {Api} api
+ * @param {{ repo: string, nummer: number, head: string, nu?: Date, branch: string, pakketten: string[], packageText: string | null | undefined }} doel
+ * @returns {{ redenen: string[], notities: string[] }}
+ */
+export function landVerdict(api, doel) {
+  const { repo, nummer, head, packageText } = doel;
+  const land = landRedenen(api, doel);
+  const reliefAllowed = land.notities === undefined;
+  const signals =
+    packageText === undefined
+      ? { redenen: [SIGNALS_UNREADABLE], notities: [] }
+      : signalOutcomeFrom(api, { repo, nummer, head, packageText, reliefAllowed });
+  const redenen = [...land.redenen, ...signals.redenen];
+  return { redenen, notities: redenen.length > 0 ? [] : [...(land.notities ?? []), ...signals.notities] };
 }
 
 /**
@@ -493,15 +563,10 @@ function main() {
   if (authority === null) throw new Error('No readable trusted base');
   const repo = authority.repository;
   const branch = branchVan(root);
-  const land = landRedenen(gh, { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root) });
   const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
   const packageText = found === undefined ? undefined : (found?.text ?? null);
-  // The Signals reasons (signal-answers/AC-10) come after those of `landRedenen`; the temporary exception never lifts them.
-  const redenen = [
-    ...land.redenen,
-    ...(packageText === undefined ? [SIGNALS_UNREADABLE] : signalReasonsFrom(gh, { repo, nummer, head, packageText })),
-  ];
-  const notities = land.notities ?? [];
+  const doel = { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root), packageText };
+  const { redenen, notities } = landVerdict(gh, doel);
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   for (const regel of notities) console.log(regel);
   execFileSync(
