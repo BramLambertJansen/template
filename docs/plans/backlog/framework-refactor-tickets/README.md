@@ -21,7 +21,7 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 | 11 | Fixed load | 07 | 4 |
 | 12 | `pr:preflight` | 07 | 4 |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 |
-| 14 | Hand-over by file and a ledger that survives compaction | 07 | 4 |
+| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07 | 4 |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 |
 | 17 | `issue:leerpunt` | 15 | 4 |
