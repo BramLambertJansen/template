@@ -14,7 +14,8 @@ Ticket 25 is paused until stage H
 **Source:** stage E, D21, D10 trial, P7, P16
 
 - [ ] The consultant stays on Opus in this round (P16)
-- [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5)
+- [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5). Before the first run this rule
+      also goes, with its date, into the pass rules of `docs/operations/token-baseline.md` (owner path)
 - [ ] Per task: target met or not, with the numbers; next to the raw total a weighted total per model (cache write 1.25, cache
       read 0.1, output 5, as in the effort trial). The raw total stays the pass rule
 - [ ] Per lever its own indicator: `Min ctx`, calls of the main session, average context. A difference under about 20 % on lite is

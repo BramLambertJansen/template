@@ -67,7 +67,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 | D12 | Roadmap, plans and briefs move to GitHub Issues | Accepted; P10 and D37 keep this file until stage H |
 | D13 | One toolset, two profiles (V13). Kit and app share routes, skills and one guard; the kit profile has more rights, the app profile fewer. The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work goes ultra and the owner lands it | Accepted; P6 drops the kind guard. Reworded 19 December 2026 from "the framework is not built with the framework" |
 | D14 | Design track | Later, as its own brief |
-| D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after stage E | **Accepted** 18 December 2026; the 1 January date is replaced by the round cap in D21 (owner decision, 18 December 2026) |
+| D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after stage E | **Accepted** 18 December 2026; the 1 January date is replaced by the round cap in D21 (owner decision, 18 December 2026). F2 starts earlier: P19 |
 | D16 | Routes are **lite / full / ultra** for app and factory work (confirms O18). They replace light/full/risk work and every other set. lite: small fix or text, no floor path, the consultant builds, one fresh reviewer. full: a new feature, skill, check or recipe, a spec or plan first, a failing test first, builder then reviewer. ultra: a floor path, challenge questions, a separate tester, review on the strongest model, the owner lands it. The rulebook, starter and glossary keep today's names until stage F renames them in one owner PR | **Accepted** 18 December 2026 |
 | D17 | Part names: **template**, **starter**, **app**; inside the template: **product**, **agent setup**, **factory**. After the split the template is called the **kit**. "House", "ecosystem" and "building site" are no longer used | **Accepted** 18 December 2026 |
 | D18 | Our own name for the main session is the **consultant**. "Main session" stays the Claude Code term in code, the role gate and the rulebook | **Accepted** 18 December 2026 |
@@ -150,7 +150,7 @@ choices are in tickets 35 to 38, 44 and 45.
 |---|---|---|
 | P16 | Round 1 keeps the consultant on Opus; the Sonnet trial of D10 moves to round 2 as its only planned change | With every lever and the model changed at once, at two runs per task, nobody can say what helped, so P7 cannot revert what did not |
 | P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. F2 starts now, next to the token work; F1 waits for round 1. F1 and F2 come before the first real app, F3 after it. All of D26 to D43 stays | Stage F is one long stage, and the foundation for the first app would wait for the measurements and the skills plugin |
-| P20 | The canary is always run, not only "if budget is left" (stage E), because the stop rule of §5 needs it; its first run comes right after ticket 41 and is the starting value for app work; after stage F a second run may not be dearer than that beyond a wide margin set beforehand (n=1 is an alarm, not proof) | The vision refuses a change that makes app work dearer, and nothing measures app work today |
+| P20 | The canary is always run, not only "if budget is left" (stage E), because the stop rule of §5 needs it; its first run comes right after ticket 41 and is the starting value for app work; a second run, after F1 and F2 and before the first real app, may not be dearer than that beyond a wide margin set beforehand (n=1 is an alarm, not proof) | The vision refuses a change that makes app work dearer, and nothing measures app work today |
 | P22 | A gate "before the first production data" (ticket 44), separate from "before the first real app" | Backup, monitoring, release and incidents each have a roadmap item, but nothing in the order joins them |
 | P23 | D34 stays the goal. Until stage F has built a safe form for it, the owner also lands non-floor skills and agents | The landing script refuses every change under `.claude/`, and that refusal is part of the floor work. Loosening it for D34 needs its own design and test |
 
@@ -201,11 +201,11 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
    - the retro loop;
    - the modular foundation (D26, D27);
    - the app lesson route (D30, on top of `issue:leerpunt`).
-9. **Stage G**, then **stage H**. F3 (skills) follows the first real app (P19).
+9. **Stage G**, then **stage H**. F3 (skills) follows the first real app (P19) and still comes before G.
 
 Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and security gaps in the product) do not wait for
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
-Two tracks run side by side, and the app track goes first when both need the owner:
+Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40 and the design of F2 (47) alongside; then the build of F2.
 - **Tokens:** 11, then 14 part C, with 38, 39 and 46; then round 1 (28), then F1.
@@ -358,7 +358,7 @@ After stage E:
   - **Workflow versions** of the starter come from the template at assembly (#1609).
   - **Lessons from an app** (D30): one exact script the app guard lets through without a prompt. As long as the kit is public, the
     body linter is a hard condition.
-  - **ST-17** moves account code into core: do it here or drop it, because after the first app it is a breaking change.
+  - **ST-17** moves account code into core: do it here or drop it (the owner decides, D44), because after the first app it is a breaking change.
 
   With D22, in the same step: gaps in the coverage of acceptance criteria. Keep two checks for the specs that remain: only a
   test title counts as coverage (#1247), and a spec with tests in the same PR is approved (#1138). #1553 and #1149 become one
@@ -390,7 +390,7 @@ rewards moving work to a subagent even when the total rises (each helper reads i
 is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
-every target and one canary (P5) ends green, or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
+every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
 
 **130K is not enough by itself** (computed from the starting runs on 22 December 2026). With today's number of calls
 and today's subagent use, 60 % needs a lower average context of the consultant:
@@ -562,7 +562,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 | A cleanup thins out a security test, on the floor list or not | Ticket 40 before F2 is built and before stage G; the floor list sees names, not content, so ticket 48 shows the counts |
 | The owner lands nearly everything and clicks through | Ticket 48: a PR that touches a guard shows by script what shrank, what it changes and how to undo it. A guard change is never bundled with other work; guideline: at most three such PRs a week |
 | An app gets production data before backup, monitoring and a release route exist | Ticket 44 (P22) |
-| The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part; plan-only PRs still land by the agent |
+| The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part (a series of separate PRs, one topic each); plan-only PRs still land by the agent |
 | The starter is used before stage F closes its floor gap | No real app before F1 and F2; until F2 is built the starter gets repairs only (ticket 41) |
 | The measurement set is used before the cleanup and nothing is left to compare | The measurement set only after B–D (stage E) |
 | Merging the two guards loses a refusal, or the app gets the kit's room | P9: each profile runs every test of the guard it replaces before old code goes; the app profile is tested to refuse what the kit profile allows; the owner lands it |

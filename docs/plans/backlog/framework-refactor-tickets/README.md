@@ -8,8 +8,8 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, the app track first when both need
-the owner. App: 41, 42, with 40 and 47 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
+work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, as a guideline the app track
+first when both need the owner. App: 41, 42, with 40 and 47 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
 Alongside: 16, 17, 30, 34, 35, 37 and 45; 43 and 48 before stage G. F1 and F3 get their tickets after round 1, because the results
 change them; F2 gets them from 47.
 
