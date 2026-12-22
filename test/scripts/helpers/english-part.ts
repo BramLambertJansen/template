@@ -397,9 +397,11 @@ export function registerStringsPart(options: StringsPartOptions): void {
         expect(stored, `${file}: acIds of the fixture against the base`).toEqual([...namedAcIds(blob.stdout)].sort());
       }
     });
+    // The first of these reads every file of the part at the base and at the head: 8 s alone for parts P and T, above the
+    // default 15 s in a full gate:fast run on a slow machine.
     for (const check of ['unkept', 'stale', 'lost', 'coverage', 'recall', 'deferred'] as const)
       test(`${ac}: no ${check} finding`, () => {
         expect(active() ? findings()[check] : []).toEqual([]);
-      });
+      }, 60_000);
   });
 }
