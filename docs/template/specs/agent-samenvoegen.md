@@ -160,8 +160,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `scripts/kit/floor-tests.mjs`, `scripts/kit/floor-gate.mjs`, the landing script itself (`scripts/kit/pr-merge.mjs`,
   `scripts/kit/merge-door.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
   `test/hooks/rolhek-padcorpus.ts`, `test/security/resources.ts`; no test files, so they cannot stand in the floor list;
-  a new resource changes the registry, so the owner lands that PR) or a `file` in the floor list on main: `touches a floor file (<paden>): the owner lands
-  it`;
+  every new route or resource changes the registry, so the owner lands that PR) or a `file` in the floor list on main:
+  `touches a floor file (<paden>): the owner lands it`;
   (b) a file with `status` `removed` whose `filename` is a test file (a last path segment with `.test.` or `.spec.`, or a
   `.sql` file under `db/tests/`), or `status` `renamed` whose `previous_filename` is a test file and whose `filename` is
   not: `deletes a test (<paden>): the owner lands it`;
@@ -258,6 +258,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 
 ## Also affects
 
+- AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/pr-merge.mjs`; the listed titles are in spec floor-list AC-5.
 - AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
   `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
   the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (step 1, owner approval 2026-12-22).
