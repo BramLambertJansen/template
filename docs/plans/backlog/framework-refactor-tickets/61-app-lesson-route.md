@@ -1,8 +1,8 @@
-# 59: Lessons from an app
+# 61: Lessons from an app
 
 **What to build:** an app agent files a lesson in the kit with one command and without leaking anything about the app.
 
-**Blocked by:** 17, 53
+**Blocked by:** 17, 55
 
 **Lands:** the owner (guard, `starter/**`). Risk work: a separate tester
 

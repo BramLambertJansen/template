@@ -1,8 +1,8 @@
-# 53: The app knows its kit
+# 55: The app knows its kit
 
 **What to build:** an app carries the version of its kit and a check that no kit file was edited.
 
-**Blocked by:** 40, 51, 52
+**Blocked by:** 40, 51
 
 **Lands:** the owner (`.kit/**`, `starter/**`, `.github/**`). Risk work: a separate tester
 

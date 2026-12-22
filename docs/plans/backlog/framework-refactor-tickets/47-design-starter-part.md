@@ -7,7 +7,7 @@ starts with a format that never has to be redone. After it, F2 gets its build ti
 
 **Lands:** the owner (it works out D26, D27, D30 and D35)
 
-**Status:** done; the design is `../app-updates.md`, the build tickets are 49 to 60
+**Status:** done; the design is `../app-updates.md`, the build tickets are 49 to 62
 
 **Source:** P19, plan §4 stage F ("To settle in the design of F2"); council of 22 December 2026
 

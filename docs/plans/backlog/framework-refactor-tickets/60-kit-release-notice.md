@@ -1,8 +1,8 @@
-# 58: Notice of a new kit release
+# 60: Notice of a new kit release
 
 **What to build:** the owner sees in the app that a newer kit is out.
 
-**Blocked by:** 53
+**Blocked by:** 55
 
 **Lands:** the owner (`renovate.json`, `starter/**`)
 

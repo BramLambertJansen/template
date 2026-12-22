@@ -1,7 +1,7 @@
 # How an app is built on the kit and gets its updates (design of F2)
 
 > **Design record (22 December 2026, ticket 47).** It works out D26, D27, D30 and D35 in `framework-refactor.md` §3; act on
-> that file. The work is in tickets 49 to 60. "Kit" is this repository after the split (D17).
+> that file. The work is in tickets 49 to 62. "Kit" is this repository after the split (D17).
 
 ## 1. In short
 
@@ -16,7 +16,7 @@ with what `starter-assemble.mjs` makes of that tag, so no second list has to be 
 
 On `3326954` a starter was assembled and its 976 files were sorted with a throwaway script; imports were read from the source.
 
-- **Most of the starter can be kit-owned.** 773 files if account code goes to the app, 875 if it stays with the kit.
+- **Most of the starter can be kit-owned.** 773 files if account code goes to the app, 875 if it comes from the kit.
 - **The seam is small.** Kit-owned code then imports only about 21 app files, such as `src/web/ui/index.ts`,
   `src/web/copy/ui.ts`, `src/api/app.ts` and `src/shared/roles.ts`. Section 4 deals with those.
 - **The rule for older kit migrations already exists**, but is off in a starter app. `check:migrations` lets an older
@@ -26,8 +26,8 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
 - **`check:catalogus` turns red** when the kit adds a component and `src/web/ui/index.ts` belongs to the app: a component
   must be in that file and on `/design-system`.
 
-Not tried: an update from tag to tag (ticket 57 builds that test), reading a second pgTAP file with `\ir` through
-`pg_prove` (ticket 51), and writing a lesson from an app session (ticket 59).
+Not tried: an update from tag to tag (ticket 59 builds that test), reading a second pgTAP file with `\ir` through
+`pg_prove` (ticket 51), and writing a lesson from an app session (ticket 61).
 
 ## 3. Classes
 
@@ -36,7 +36,7 @@ matches exactly one class. None or two is an error and stops the assembly.
 
 | Class | At birth | At an update | Holds |
 |---|---|---|---|
-| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows and ruleset, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, config files in the root, `/design-system`, tests of all of these; the account code (section 5) |
+| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows and ruleset, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, config files in the root, `/design-system`, tests of all of these; the account code once it is in core (section 5) |
 | **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, home and files pages with their tests, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
 | **merged** | copied | merged per key | `package.json` |
 | **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
@@ -53,7 +53,8 @@ Action, image and tool versions arrive with a kit release. Dependencies in `pack
 ## 4. Shared files get a kit part and an app part
 
 Some files are filled by both sides. Left as they are, either the app edits a kit file or the kit misses its place in an
-app file. Each such file is split: the kit part is kit-owned, the app part is seed, and one of them reads the other.
+app file. Each such file is split: the kit part is kit-owned, the app part is seed, and one of them reads the other. For
+product code the kit part is in core. The rows of the account code come with its move (53, 54), the others with 51.
 
 | Shared today | Kit part holds | App part holds |
 |---|---|---|
@@ -66,19 +67,20 @@ app file. Each such file is split: the kit part is kit-owned, the app part is se
 An app row never overrides a kit row: a duplicate key is an error, except for texts. `pnpm new:resource` and the skills
 write to the app part only. A rule in the kit keeps it so: a kit file imports an app file only from a short, fixed list.
 
-## 5. Account code (ST-17)
+## 5. Account code moves into core (ST-17)
 
 Login, invitation, own account and account management are about 100 files with their tests. Every app needs them and they
-carry security fixes. Three ways, owner decision:
+carry security fixes. The owner chose on 22 December 2026 to do ST-17 as it stands on the roadmap (D45): the code moves into core as one
+module, and the app registers it.
 
-- **A. Kit-owned at its present path** (recommended). Updates arrive, no move. An app changes theme, texts and menu, not the
-  screens.
-- **B. Moved into core**, as ST-17 stands on the roadmap. Same result for an app, a cleaner border, a much larger rebuild: core
-  gets its own generated schema and three rules change.
-- **C. Owned by the app.** Free to change; every fix is carried over by hand in every app.
+- An app changes theme, texts and menu, and which path the screens have. It does not change the screens themselves.
+- Core gets its own generated schema and still imports no app code. Three rules change, so an ADR and a spec come first (52).
+- The account list goes first through every layer (53) and proves the shape; the other flows follow (54).
+- It must be done before the first real app: afterwards it is a breaking change. The rest of F2 does not wait for it, because the check and
+  the update work with classes, wherever a file stands. Only the last ticket (62) needs both.
 
-A later switch from A to B stays possible: for an app both are kit files that move. From C there is no way back without work in
-every app.
+Not chosen: making the same files kit-owned at their present path (less work, a less clean border), and leaving them to the app
+(every fix by hand in every app).
 
 ## 6. Knowing the kit, and the check
 
@@ -152,7 +154,7 @@ its message names the command: `pnpm kit:update <tag>`. When the real update lan
 no weekly schedule for this one, since the owner makes the release.
 
 The Renovate documentation confirms the parts: a regex manager can use any datasource and takes an `extractVersion`, and
-`github-tags` supplies a release time. That it works for this prefix is shown in ticket 58. Renovate must be switched on per app; that is a step in the setup.
+`github-tags` supplies a release time. That it works for this prefix is shown in ticket 60. Renovate must be switched on per app; that is a step in the setup.
 
 ## 11. Lessons from an app
 
@@ -164,22 +166,24 @@ public, so this linter is a hard condition. When the token cannot write to the k
 
 ## 12. Order
 
-49 and 50 change nothing in what an app does and can start now. The rest changes the starter, so it waits for the first canary (42),
-and that waits for the starter proof (41). Ticket 40 comes before 53 and 54.
+49, 50 and 52 change nothing in what an app does and can start now. The rest changes the starter, so it waits for the first canary (42),
+and that waits for the starter proof (41). Ticket 40 comes before 55 and 56.
 
 | # | Ticket | Blocked by |
 |---|---|---|
 | 49 | A class for every shipped file | none |
 | 50 | Workflow versions from the template (#1609) | none |
 | 51 | Kit part and app part in shared files | 42, 49 |
-| 52 | Account code from the kit | 51, owner decision on ST-17 |
-| 53 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 52 |
-| 54 | Landing floor of an app | 40, 53 |
-| 55 | App rules and skill extensions | 42, 49 |
-| 56 | Kit migrations in an app | 53 |
-| 57 | `pnpm kit:update` with the proof from N to N+1 | 53, 55, 56 |
-| 58 | Notice of a new kit release | 53 |
-| 59 | Lessons from an app | 17, 53 |
-| 60 | One real update in a real repository | 54, 57, 58, 59 |
+| 52 | Account module in core: decision and spec | none |
+| 53 | Account list to core | 42, 52 |
+| 54 | The other account flows to core | 53 |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51 |
+| 56 | Landing floor of an app | 40, 55 |
+| 57 | App rules and skill extensions | 42, 49 |
+| 58 | Kit migrations in an app | 55 |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 |
+| 60 | Notice of a new kit release | 55 |
+| 61 | Lessons from an app | 17, 55 |
+| 62 | One real update in a real repository | 54, 56, 59, 60, 61 |
 
-F2 is done when 60 is done. The first real app then still waits for F1 and the second canary (P19, P20).
+F2 is done when 62 is done. The first real app then still waits for F1 and the second canary (P19, P20).

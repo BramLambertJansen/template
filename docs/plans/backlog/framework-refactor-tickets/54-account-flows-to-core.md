@@ -1,0 +1,17 @@
+# 54: The other account flows to core
+
+**What to build:** login, invitation, own account and the rest of account management also come from core.
+
+**Blocked by:** 53
+
+**Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
+
+**Status:** waits
+
+**Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
+
+- [ ] One PR per flow: account actions, invitation with its mail, own account with sessions and export, login with the second step
+- [ ] Per flow the same conditions as in 53
+- [ ] In an assembled app no account route, screen or test is a seed file; a test on the classes proves it
+- [ ] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
+- [ ] The roadmap line of ST-17 is ticked with its proof

@@ -9,9 +9,9 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, as a guideline the app track
-first when both need the owner. App: 41, 42, with 40, 49 and 50 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
+first when both need the owner. App: 41, 42, with 40, 49, 50 and 52 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
 Alongside: 16, 17, 30, 34, 35, 37 and 45; 43 and 48 before stage G. F1 and F3 get their tickets after round 1, because the results
-change them; those of F2 are 49 to 60 (design: `../app-updates.md`). 49 and 50 can start now, the rest waits for 42.
+change them; those of F2 are 49 to 62 (design: `../app-updates.md`). 49, 50 and 52 can start now, the rest waits for 42.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -66,12 +66,14 @@ change them; those of F2 are 49 to 60 (design: `../app-updates.md`). 49 and 50 c
 | 49 | A class for every shipped file | none | 8 (F2) | open |
 | 50 | Workflow versions from the template (#1609) | none | 8 (F2) | open |
 | 51 | Kit part and app part in shared files | 42, 49 | 8 (F2) | waits |
-| 52 | Account code from the kit | 51, owner decision | 8 (F2) | waits |
-| 53 | The app knows its kit | 40, 51, 52 | 8 (F2) | waits |
-| 54 | Landing floor of an app | 40, 53 | 8 (F2) | waits |
-| 55 | App rules and skill extensions | 42, 49 | 8 (F2) | waits |
-| 56 | Kit migrations in an app | 53 | 8 (F2) | waits |
-| 57 | `pnpm kit:update` with its proof | 53, 55, 56 | 8 (F2) | waits |
-| 58 | Notice of a new kit release | 53 | 8 (F2) | waits |
-| 59 | Lessons from an app | 17, 53 | 8 (F2) | waits |
-| 60 | One real update in a real repository | 54, 57, 58, 59 | 8 (F2), before the first real app | waits |
+| 52 | Account module in core: decision and spec | none | 8 (F2) | open |
+| 53 | Account list to core | 42, 52 | 8 (F2) | waits |
+| 54 | The other account flows to core | 53 | 8 (F2) | waits |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51 | 8 (F2) | waits |
+| 56 | Landing floor of an app | 40, 55 | 8 (F2) | waits |
+| 57 | App rules and skill extensions | 42, 49 | 8 (F2) | waits |
+| 58 | Kit migrations in an app | 55 | 8 (F2) | waits |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 | 8 (F2) | waits |
+| 60 | Notice of a new kit release | 55 | 8 (F2) | waits |
+| 61 | Lessons from an app | 17, 55 | 8 (F2) | waits |
+| 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |

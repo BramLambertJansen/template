@@ -1,8 +1,8 @@
-# 57: `pnpm kit:update` with its proof
+# 59: `pnpm kit:update` with its proof
 
 **What to build:** one command brings an app to a newer kit and leaves its own files alone.
 
-**Blocked by:** 53, 55, 56
+**Blocked by:** 55, 57, 58
 
 **Lands:** the owner. Risk work: the test below comes first, from a separate tester
 

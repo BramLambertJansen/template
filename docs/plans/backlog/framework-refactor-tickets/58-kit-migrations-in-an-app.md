@@ -1,8 +1,8 @@
-# 56: Kit migrations in an app
+# 58: Kit migrations in an app
 
 **What to build:** an app can take a kit migration that is older than its own newest one.
 
-**Blocked by:** 53
+**Blocked by:** 55
 
 **Lands:** the owner (a gate). Risk work: a separate tester
 

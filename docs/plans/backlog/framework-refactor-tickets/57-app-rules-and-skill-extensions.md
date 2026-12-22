@@ -1,4 +1,4 @@
-# 55: App rules and skill extensions
+# 57: App rules and skill extensions
 
 **What to build:** an app adds its own rules and sharpens a kit skill without editing a kit file.
 
