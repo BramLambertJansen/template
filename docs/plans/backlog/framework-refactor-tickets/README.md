@@ -7,9 +7,11 @@ One file per ticket, numbered in dependency order (blockers first). The source i
 Work the frontier: any ticket whose blockers are all done. "Owner lands" marks an owner path (R-REPO-01, D25).
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
-Tickets 33 to 45 come from the review of 22 December 2026 and are files here at the owner's request; other new work is
-filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C) towards round 1; 34, 35, 37, 39, 41 and
-45 alongside; 40 before stage F, 43 before stage G. Stage F gets its tickets after round 1, because the results change them.
+Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
+work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, the app track first when both need
+the owner. App: 41, 42, with 40 and 47 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
+Alongside: 16, 17, 30, 34, 35, 37 and 45; 43 and 48 before stage G. F1 and F3 get their tickets after round 1, because the results
+change them; F2 gets them from 47.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -21,15 +23,15 @@ filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C)
 | 06 | Retro heading from script numbers | 04, 05 | 2 | done |
 | 07 | Starting measurements | 02, 06 | 3 | done |
 | 08 | Floor list | none | 4 (pulled forward) | done |
-| 09 | Merge without a prompt | 07, 08; `ask` rule also 37 | 4 | part done, `ask` rule open |
+| 09 | Merge without a prompt | 07, 08; `ask` rule also 37, 40 | 4 | part done, `ask` rule open |
 | 10 | Kit scripts from a worktree | 07 | 4 | done |
 | 11 | Fixed load | 07 | 4 | **open, first for round 1** |
 | 12 | `pr:preflight` | 07 | 4 | done |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
-| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07 | 4 | A done, B nearly, C open |
+| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C open |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | open |
-| 17 | `issue:leerpunt` | 15 | 4 | open |
+| 17 | `issue:leerpunt` | 15 | 4, before the lesson route of F2 | open |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |
@@ -40,9 +42,9 @@ filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C)
 | 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24, stage H | 9 | paused until H |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
-| 28 | Measurement set round 1 and developer comparison | 11, 14 (C), 38; built: 13, 19–24, 26, 27 | 7 | waits |
+| 28 | Measurement set round 1 and developer comparison | 11, 14 (C), 38, 39, 46; built: 13, 19–24, 26, 27 | 7 | waits |
 | 29 | Live lessons outside the plan | 28 | after 7 | waits |
-| 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside) | open |
+| 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | open |
 | 31 | External sweep after measurement round 1 | 28 | after 7 | waits |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | open |
@@ -51,10 +53,13 @@ filed as an issue (D37). Order now: 33 and 36 first, then 11, 38 and 14 (part C)
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
 | 38 | No prompt for following a PR | none | 4, before 28 | **open, owner chooses** |
-| 39 | The instruments count the right thing | none | 4, best before 28 | open |
-| 40 | Gaps in the floor list | none | 5, before F and G | open |
-| 41 | Starter proof | none | alongside 7 | open |
-| 42 | Canary | 28, 41 | 7 | waits |
+| 39 | The instruments count the right thing | none | 4, before 28 | open |
+| 40 | Gaps in the floor list | none | 5, before F2 and G | open |
+| 41 | Starter proof | none | now, app track | open |
+| 42 | Canary | 41 | app track, before F2 is built | waits |
 | 43 | Close two holes in the guard tests | none | before 9 (G) | open |
 | 44 | Gate before the first production data | stage E (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | open |
+| 46 | Fewer calls on lite | none | 4, before 28 | open |
+| 47 | Design of F2, the starter part | none; the build waits for 40 and 42 | 8 (F2), app track | open |
+| 48 | A guard PR shows what shrank | none | before 9 (G), best before F2 is built | open |

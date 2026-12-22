@@ -13,11 +13,11 @@
 - [ ] `LICENSE` (MIT, D41); the roadmap line that still says proprietary goes. **Owner decides** whether an app made from
       the starter gets the file too
 - [ ] `SECURITY.md` that points to GitHub's private vulnerability reporting; owner: switch that on, and Dependabot alerts
-- [ ] `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` open with one line: no real app before stage F is done
-- [ ] Roadmap: the line that lets stage D remove the conversion tooling (now stage H, D4); ST-09 waits for stage F instead
+- [ ] `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` open with one line: no real app before F1 and F2 are done
+- [ ] Roadmap: the line that lets stage D remove the conversion tooling (now stage H, D4); ST-09 waits for F1 and F2 instead
       of the English conversion, and its protocol uses `kit:update`; the known gaps of the role gate become input for P9
 - [ ] `dbmate`: one version in `mise.toml` and `compose.yaml`, one Renovate group and an equality test
 - [ ] #710: land the grouped minor updates before 28; nodemailer 11 apart, with `test:db`; betterleaks 2 only after a
       planted secret is still refused. TypeScript 7 and Postgres 18 wait
-- [ ] Issues: #1557 closes as solved (`.claude/agents/developer.md`); #1286 gets one clause in `opleveren` or the owner
-      closes it; owner: close #1120 as not planned, because its proposal would let a cancelled run pass a required check
+- [ ] Issues: #1557 closes as solved (`.claude/agents/developer.md`); #1286 gets one clause in `opleveren`. #1120
+      stays open: look for a form that tells a cancelled run on an old SHA apart without letting it pass a required check

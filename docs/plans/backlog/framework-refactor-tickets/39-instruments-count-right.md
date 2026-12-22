@@ -2,7 +2,7 @@
 
 **What to build:** the `## Retro` block and the friction numbers show what the session did, and nothing else.
 
-**Blocked by:** None. Best before 28, whose retro feeds the first skill changes; no pass rule depends on it
+**Blocked by:** None. **Blocks 28**, whose retro feeds the first skill changes; no pass rule depends on it
 
 **Lands:** the owner (`scripts/**`, tests)
 

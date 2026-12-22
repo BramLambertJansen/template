@@ -3,7 +3,7 @@
 **What to build:** the floor list also names the security outcomes of the product that already have a test, so a cleanup
 cannot thin them out unseen. Titles, two small tests and a few protected files; no new mechanism.
 
-**Blocked by:** None. **Blocks stages F and G**
+**Blocked by:** None. **Blocks the build of F2, stage G and the `ask` rule of 09**
 
 **Lands:** the owner (`.kit/**`, tests)
 
@@ -20,5 +20,9 @@ cannot thin them out unseen. Titles, two small tests and a few protected files; 
 - [ ] One test that every external action in `.github/workflows` and `starter/github/workflows` is pinned to a full SHA
 - [ ] The attack corpora and the security registry (`test/hooks/rolhek-aanvalscorpus.ts`, `test/hooks/rolhek-padcorpus.ts`,
       `test/security/resources.ts`) count as floor files for the landing script
+- [ ] The landing script refuses a change to itself and to `scripts/kit/merge-door.mjs` as hard as one to the other floor scripts
+      (`VLOER_EIGEN` in `scripts/kit/pr-merge.mjs`), and the test that proves those refusals
+      (`test/scripts/pr-merge-vloer.test.ts`) is on the floor list
+- [ ] The hard-core titles of `test/starter/guard.test.ts` are on the floor list: P9 leans on that file
 - [ ] A keep list for cleanup candidate 10: tests under `test/rails`, `test/hooks` and `test/scripts` that guard product,
-      database or agent boundaries
+      database or agent boundaries. The files stand in `.kit/floor.json`, so the list is checked

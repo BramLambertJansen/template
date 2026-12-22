@@ -4,7 +4,8 @@
 so its context stays small and it picks up after a compaction from the ledger and `git log` instead of re-reading the
 branch.
 
-**Blocked by:** 07 (a lever changes only after the starting measurement, §4)
+**Blocked by:** 07 (a lever changes only after the starting measurement, §4); part C also 11, because compacting near 130K on
+a fixed load of 93K leaves too little room to work and would distort the spike
 
 **Lands:** this ticket file: the main session. Parts A to D: the owner (`scripts/**`, `.claude/**`, `docs/operations/**`
 and `docs/framework.md` are owner paths; check each with `node scripts/kit/feiten.mjs pad <pad>`). The hook change in
@@ -28,8 +29,8 @@ prompt stays in that context and is re-read on every later call. Expected gain, 
   small reads (`docs/template/specs/context-mix.md`);
 - the larger gain is part C: with a ledger an earlier compaction becomes safe, which lowers the average context itself.
 
-Not in scope: a fresh subagent per plan step (Superpowers' per-task loop), because each helper re-reads the fixed load
-of about 93K; the consultant's model (stage E, D10).
+Not in scope: a fresh subagent per plan step (Superpowers' per-task loop), because each helper reads its own load
+again (41K to 66K per call in lite run 1); the consultant's model (stage E, D10).
 
 ## A. Measure first (no behaviour change)
 
@@ -91,7 +92,7 @@ only when the spike passes.
   `rails/hooks/werkstraat.mjs`, which does not read the payload's `source` today, prints the ledger path and its next
   step on that source, and warns when HEAD differs from the ledger's sha. The ledger replaces the consultant's packet
   of plan §7
-- [ ] Use the runs of round 1 as the second half of this spike where the conditions allow it
+- [ ] The spike ends with adopt or reject before round 1 starts; the two do not share runs, because 28 waits for this answer
 - [ ] Spike: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (present in the installed Claude Code) to compact earlier, near the 130K
   target. Two lite and two full runs: average context, tokens per accepted task, rework after a compaction (repeated
   reads and steps). Adopt only when tokens per accepted task drop and first-time-green and review findings are no worse;

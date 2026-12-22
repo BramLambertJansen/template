@@ -3,7 +3,7 @@
 **What to build:** a freshly assembled starter runs in a repository of its own, with its own CI, database tests, e2e and
 security suite green. No agent run is needed, so it can go alongside 28.
 
-**Blocked by:** None. **Blocks 42.** The freeze of D15 ended when D1 landed; this ticket only repairs, stage F builds
+**Blocked by:** None. **Blocks 42.** The freeze of D15 ended when D1 landed; this ticket only repairs, F2 builds
 
 **Lands:** the owner (`.kit/**`, `starter/**`); the owner creates the empty private repository
 
@@ -20,4 +20,4 @@ security suite green. No agent run is needed, so it can go alongside 28.
 - [ ] A setup step installs the git hooks, and `docs/app.md` exists as an outline
 - [ ] Red parts of the first CI run fixed; the result and the date recorded in `../split-inventory.md` §6
 
-Not here: the workflow versions at assembly (#1609), the landing floor of an app and `kit:update` (stage F).
+Not here: the workflow versions at assembly (#1609), the landing floor of an app and `kit:update` (F2, ticket 47).
