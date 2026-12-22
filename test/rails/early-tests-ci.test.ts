@@ -29,7 +29,7 @@ describe('early-tests/AC-9: the job early-tests in ci.yml', () => {
     expect(block).toMatch(/^ {10}fetch-depth: 0$/m);
     expect(block).toMatch(/^ {10}persist-credentials: false$/m);
     expect(block).toContain('node scripts/kit/kooi.mjs --proef');
-    expect(block).toContain('node scripts/kit/early-tests.mjs');
+    expect(block).toContain('- run: pnpm exec node scripts/kit/early-tests.mjs "$PART"');
     expect(block).not.toContain('continue-on-error');
     expectAbsent(block, /^ {4}needs:/m, {
       recognizes: ['    needs: gate-slow-part', '    needs: [gate-fast, gate-slow]'],

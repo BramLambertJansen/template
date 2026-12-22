@@ -1,8 +1,8 @@
 // The early CI job (spec early-tests): runs only the new and changed tests of a PR, and sets the failures that wait for
 // the implementation (501 NOT_IMPLEMENTED) apart from the real ones. Not a required check: gate:fast and gate:slow
 // still run everything.
-//   node scripts/kit/early-tests.mjs unit   on the CI runner, projects unit and web
-//   node scripts/kit/early-tests.mjs db     starts scripts/runner.sh early (pgTAP, then `int` in the container)
+//   pnpm exec node scripts/kit/early-tests.mjs unit   on the CI runner, projects unit and web
+//   pnpm exec node scripts/kit/early-tests.mjs db     starts scripts/runner.sh early (pgTAP, then `int` in the container)
 //   node scripts/kit/early-tests.mjs int    inside the container; reads EARLY_TESTS: all, none or one file per line
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -226,7 +226,7 @@ async function inContainer(root) {
 async function main(part, root) {
   if (part === 'int') return inContainer(root);
   if (part !== 'unit' && part !== 'db') {
-    process.stderr.write('Usage: node scripts/kit/early-tests.mjs unit|db|int\n');
+    process.stderr.write('Usage: pnpm exec node scripts/kit/early-tests.mjs unit|db|int\n');
     return 2;
   }
   const selection = await selectTests(root, changedPaths(root));
