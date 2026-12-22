@@ -17,6 +17,7 @@ import { tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // claude-sandbox-werkstraat/AC-10 (ADR 0085): `node scripts/kit/worktree-install.mjs` installs in a linked worktree
 // without (complete) node_modules, with store, cache and state under os.tmpdir(), and refuses in all other cases.
@@ -89,14 +90,6 @@ function worktreeInstallFeiten(root: string): Feiten {
   };
 }
 
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 const INHOUD: Record<string, string> = {
   'package.json': '{"name":"x","packageManager":"pnpm@11.0.0"}\n',
   'pnpm-lock.yaml': "lockfileVersion: '9.0'\n",

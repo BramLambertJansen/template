@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel, Design "Readers": a base object without `readOptional` (older callers, test stubs) counts outside
 // a hook as "geen app-bestand"; in a hook the role gate fails closed with
@@ -25,14 +26,6 @@ vi.mock('../../rails/hooks/lib/authority-context.mjs', async (importOriginal) =>
 const APP = '.claude/gates.app.json';
 const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
 const dirs: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function git(cwd: string, ...args: string[]): string {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });

@@ -3,20 +3,14 @@ import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { nieuwePaden } from '../rails/padtabel-kit';
+import { GIT_ENV } from '../support/git-env.ts';
+
+export { GIT_ENV };
 
 // Shared fixtures for the script tests of spec app-padtabel (no test itself): a directory with `.claude/gates.json` and an
 // app file, a copy of the kit to run `scripts/kit/*.mjs` in that directory, and a gates.json text in the layout of the
 // real one (one row per line, so a git merge works row by row).
 export const ROOT = path.join(import.meta.dirname, '../..');
-
-export const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 export interface Uitslag {
   status: number | null;

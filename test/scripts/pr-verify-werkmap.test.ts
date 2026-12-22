@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { onbekendeWerkmapBestanden, werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 // ADR 0045 point 23: pr:verify refuses a dirty worktree, except untracked files under `werkmapNegeer`
 // (from origin/main). Pure function: onbekendeWerkmapBestanden(statusPorcelain, negeer) → the paths that block.
@@ -97,14 +98,7 @@ describe('onbekendeWerkmapBestanden: a directory prefix matches at the directory
 
 describe('werkmapNegeer: the list comes from origin/main, never from the worktree', () => {
   const ROOTS: string[] = [];
-  const GIT_ENV = {
-    GIT_AUTHOR_NAME: 'Test',
-    GIT_AUTHOR_EMAIL: 't@example.test',
-    GIT_COMMITTER_NAME: 'Test',
-    GIT_COMMITTER_EMAIL: 't@example.test',
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_SYSTEM: '/dev/null',
-  };
+  const GIT_ENV = gitFixtureEnv('Test', 't@example.test');
 
   function git(root: string, args: string[]): string {
     return execFileSync('git', args, {

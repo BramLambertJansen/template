@@ -4,19 +4,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec signals (docs/template/specs/signals.md): the `## Signals` block of the review package. A real temporary git
 // repo with `origin/main`, no mock of git; the block is read from the package that `reviewpakket.mjs` writes.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 const dirs: string[] = [];
 
 afterEach(() => {

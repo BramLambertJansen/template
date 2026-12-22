@@ -15,6 +15,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { isNulApparaat, SANDBOX_LEEG } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
 import { verifyWorktree } from '../../scripts/kit/pr-verify.mjs';
 import { expectNegativeTable } from '../support/negative-table';
+import { GIT_ENV as DEFAULT_GIT_ENV } from '../support/git-env.ts';
 
 // sandbox-plaatshouders/AC-1 to AC-5 (ADR 0084 point 2, ADR 0091 point 2): a placeholder from the fixed list
 // SANDBOX_LEEG in neither HEAD nor the index (an empty regular file, no executable bit, or a character device 1,3)
@@ -52,12 +53,7 @@ const TEMPLATE_IGNORE = 'node_modules/\n.env\n.env.*\n!.env.example\n';
 // ---- helpers: real temporary git repositories with a local bare `origin` --------------------------------------------------
 
 const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
+  ...DEFAULT_GIT_ENV,
   GIT_TERMINAL_PROMPT: '0',
 };
 const dirs: string[] = [];

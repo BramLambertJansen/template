@@ -19,6 +19,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as prVerify from '../../scripts/kit/pr-verify.mjs';
 import * as prSamenvoegen from '../../scripts/kit/pr-merge.mjs';
 import { expectAbsent } from '../support/absence';
+import { GIT_ENV as DEFAULT_GIT_ENV } from '../support/git-env.ts';
 
 // Decision of the owner (2026-11-12): the check AFTERWARDS on effect ("rolhek-effect") goes. What stays: the check
 // BEFOREHAND (`decide`, PreToolUse), the write access per role and the Stop checks of the workflow.
@@ -40,12 +41,7 @@ const VERWIJDERD = [
 const BLIJFT = ['.claude/hooks/laden.mjs', 'rails/hooks/lib/rolhek.mjs', 'rails/hooks/werkstraat.mjs'] as const;
 
 const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
+  ...DEFAULT_GIT_ENV,
   GIT_TERMINAL_PROMPT: '0',
 };
 const dirs: string[] = [];
