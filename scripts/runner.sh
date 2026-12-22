@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs tests and configs written by the agent in the runner container (ADR 0044): limited read-only input, no
 # capabilities, only on the internal network test-net with its own fresh test database.
-# Usage: scripts/runner.sh db|early|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
+# Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
 # pnpm db:generate and pnpm check:snapshot)
 set -euo pipefail
 cd "$(dirname "$0")/.."
