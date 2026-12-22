@@ -202,8 +202,14 @@ interface Target {
 async function seededTarget(label: string): Promise<Target> {
   const account = await t.account('user', `Target ${label}`);
   const other = await t.account('user', `Other ${label}`);
-  await t.signIn(account.email);
   await t.enableTotp(account.browser);
+  // Enrolling TOTP ends the other sessions (eigen-account/AC-16), so the second session comes after it, as a row: a
+  // real sign-in would add verification rows, and the test counts those.
+  await t.authDb.query(
+    `insert into session (id, token, "userId", "expiresAt", "createdAt", "updatedAt", session_version)
+       select $2, $3, id, now() + interval '1 hour', now(), now(), session_version from "user" where id = $1`,
+    [account.userId, randomUUID(), randomUUID()],
+  );
   const filenames = [`erase-${label}-1.pdf`, `erase-${label}-2.pdf`];
   const keys: string[] = [];
   await t.withUser({ userId: UserId.parse(account.userId), sessionStrength: 'password' }, async (tx) => {

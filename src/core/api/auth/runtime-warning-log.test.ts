@@ -68,17 +68,16 @@ async function withIdleConnection(verify: (emit: (error: Error) => void) => Prom
 
 function confirmationFixture(sendMail: SendMail) {
   const verifyEmail = vi.fn(() => Promise.resolve());
-  const deleteSessions = vi.fn(() => Promise.resolve());
+  const endOpenAccess = vi.fn(() => Promise.resolve());
   const auth = unsafeCast<Auth>(
     {
       api: { verifyEmail },
       claimOnce: () => Promise.resolve(true),
+      endOpenAccess,
       mailing: createMailing({ origin, sendMail }),
       $context: Promise.resolve({
         internalAdapter: {
           findUserById: () => Promise.resolve({ email: oldEmail }),
-          listSessions: () => Promise.resolve([{ id: 'current' }, { id: 'other', token: 'other-session' }]),
-          deleteSessions,
         },
       }),
     },
@@ -95,7 +94,7 @@ function confirmationFixture(sendMail: SendMail) {
   const token = `header.${payload}.${'a'.repeat(43)}`;
   const confirm = () =>
     confirmEmail(auth, { userId: 'u1', sessionId: 'current', name: 'Fixture', token, headers: new Headers() });
-  return { confirm, verifyEmail, deleteSessions };
+  return { confirm, verifyEmail, endOpenAccess };
 }
 
 function rejectedDelivery(): Promise<void> {
@@ -161,12 +160,12 @@ test.each([
 ])('veilige-runtime-logging/AC-4: confirmation succeeds and warns safely when delivery $mode', async ({ deliver }) => {
   const warn = captureWarnings();
   const sendMail = vi.fn<SendMail>(deliver);
-  const { confirm, verifyEmail, deleteSessions } = confirmationFixture(sendMail);
+  const { confirm, verifyEmail, endOpenAccess } = confirmationFixture(sendMail);
 
   await expect(confirm()).resolves.toBe('nieuw');
-  expect(verifyEmail).toHaveBeenCalledBefore(deleteSessions);
-  expect(deleteSessions).toHaveBeenCalledExactlyOnceWith(['other-session']);
-  expect(deleteSessions).toHaveBeenCalledBefore(sendMail);
+  expect(verifyEmail).toHaveBeenCalledBefore(endOpenAccess);
+  expect(endOpenAccess).toHaveBeenCalledExactlyOnceWith('u1', 'current');
+  expect(endOpenAccess).toHaveBeenCalledBefore(sendMail);
   expect(sendMail).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: oldEmail }));
   expect(warn).toHaveBeenCalledExactlyOnceWith('unexpected error', {
     label: mailLabel,

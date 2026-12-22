@@ -4,6 +4,7 @@ import { UserId } from '../../shared/ids.ts';
 import { logUnexpectedError } from '../http/safe-error-log.ts';
 import { createMailing } from './mailing.ts';
 import { createPurgeExpired } from './purge.ts';
+import { createEndOpenAccess } from './end-open-access.ts';
 import { createClaimOnce } from './one-time-use.ts';
 import { createRevokeInvitation } from './revoke-invitation.ts';
 import { AUTH_BASE_PATH, type AuthConfig, createAuthOptions, DISABLED_PREFIXES } from './options.ts';
@@ -65,6 +66,9 @@ export function createAuth(config: CreateAuthConfig) {
     // Revoke an invitation in one transaction on this pool (spec accountbeheer-uitbreiding); via revokeInvitation in
     // invitations.ts.
     revokeInvitation: createRevokeInvitation(pool),
+    // End what was open after a change of the account (spec eigen-account); for confirmEmail in profile.ts. The changes
+    // under /api/auth/* use it in the hooks of createAuthOptions.
+    endOpenAccess: createEndOpenAccess(pool),
     // Cleanup of expired sessions, verifications and rate-limit rows (ADR 0050 point 3); only for the job
     // core.purge_auth.
     purgeExpired: createPurgeExpired(pool),
