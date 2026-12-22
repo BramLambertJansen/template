@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,6 +7,17 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { heredocsBeide, parseCommands } from '../../rails/hooks/lib/shell.mjs';
+import { vergelijkingsbasis } from '../../scripts/kit/basis.mjs';
+import {
+  baseFile,
+  gitIn,
+  HINT,
+  literalRows,
+  loadCorpora,
+  newApprovals,
+  vanishedLine,
+  vanishedRows,
+} from './dropped-rows.ts';
 import { BASISSEN, TOEGESTAAN } from './rolhek-aanvalscorpus.ts';
 import { PADCORPUS, type Rij } from './rolhek-padcorpus.ts';
 import { COMMENTAAR_RIJEN } from './shell-commentaar-rijen.ts';
@@ -14,21 +25,27 @@ import { COMMENTAAR_RIJEN } from './shell-commentaar-rijen.ts';
 // Spec rolhek-leerpunten/AC-1 and AC-2 (lesson #955): a new reader sees on every input at least what the reader of
 // `origin/main` saw. The test copies `rails/hooks/lib/*.mjs` from `origin/main` to a temporary directory, loads the old
 // `decide`, `parseCommands` and `heredocsBeide` there and lets the comparers from `shell.mjs` (AC-3) compare old and new.
-// No exception list: dropping or skipping a row is not allowed (spec, Edge cases). If `origin/main` is unreadable, an
-// `expect` fails with `draai git fetch origin` (OV-7), no throw and no skip.
+// If `origin/main` is unreadable, an `expect` fails with `draai git fetch origin` (OV-7), no throw and no skip.
+// AC-13 to AC-17 (lesson #1347): no corpus row and no row of test/starter/guard.test.ts vanishes against the base, and
+// each reader has the gates.json of its own commit. Only a new line in dropped-rows.json, landed by the owner, lets a
+// row go; the synthetic cases are in dropped-rows.test.ts.
 const REPO = path.resolve(import.meta.dirname, '../..');
-const config = loadConfig(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
+const GATES = '.claude/gates.json';
+const GATES_TEKST = readFileSync(path.join(REPO, GATES), 'utf8');
+const config = loadConfig(GATES_TEKST);
 const ROOT = '/repo';
 const SCHEIDER = '␟';
 const LIB = 'rails/hooks/lib';
 
 type Decide = typeof decide;
+type LoadConfig = typeof loadConfig;
 type Context = Parameters<Decide>[1];
 type ParseCommands = typeof parseCommands;
 type HeredocsBeide = typeof heredocsBeide;
 type Uitslag = 'deny' | 'ask' | 'context' | 'allow';
 
 interface Lezers {
+  readonly config: ReturnType<LoadConfig>;
   readonly decide: Decide;
   readonly parseCommands: ParseCommands;
   readonly heredocsBeide: HeredocsBeide;
@@ -87,13 +104,16 @@ async function laadOud(): Promise<OudResultaat> {
     const rolhek: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'rolhek.mjs')).href);
     const shell: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'shell.mjs')).href);
     const [d, p, h] = [functie(rolhek, 'decide'), functie(shell, 'parseCommands'), functie(shell, 'heredocsBeide')];
-    if (typeof d !== 'function' || typeof p !== 'function' || typeof h !== 'function')
+    const c = functie(rolhek, 'loadConfig');
+    if (typeof d !== 'function' || typeof p !== 'function' || typeof h !== 'function' || typeof c !== 'function')
       return {
         lezers: null,
-        oorzaak: 'the old lib (origin/main) does not export decide, parseCommands or heredocsBeide as a function',
+        oorzaak:
+          'the old lib (origin/main) does not export decide, loadConfig, parseCommands or heredocsBeide as a function',
       };
     return {
       lezers: {
+        config: unsafeCast<LoadConfig>(c, 'same signature on origin/main')(git(['show', `origin/main:${GATES}`])),
         decide: unsafeCast<Decide>(d, 'same signature on origin/main'),
         parseCommands: unsafeCast<ParseCommands>(p, 'same signature on origin/main'),
         heredocsBeide: unsafeCast<HeredocsBeide>(h, 'same signature on origin/main'),
@@ -126,6 +146,27 @@ interface WoordBevinding {
 }
 type VergelijkUitslagen = (oud: Map<string, Uitslag>, nieuw: Map<string, Uitslag>) => UitslagBevinding[];
 type VergelijkWoorden = (oud: Map<string, string[][]>, nieuw: Map<string, string[][]>) => WoordBevinding[];
+
+// ---------- the base commit, the approvals and the corpora on both sides (AC-13 to AC-17) ----------
+
+const GUARD = 'test/starter/guard.test.ts';
+const DROPPED = 'test/hooks/dropped-rows.json';
+const basis = vergelijkingsbasis(REPO);
+const gitHier = gitIn(REPO);
+
+/** A file on the base and now; null is an absent file. */
+function beide(file: string) {
+  const pad = path.join(REPO, file);
+  const nu = existsSync(pad) ? readFileSync(pad, 'utf8') : null;
+  if (basis.basis === null) return { base: null, now: nu, cause: basis.fout };
+  const { text, cause } = baseFile(basis.basis, file, gitHier);
+  return { base: text, now: nu, cause };
+}
+
+const lijst = beide(DROPPED);
+const { approvals, errors: lijstFouten } = newApprovals(lijst.base, lijst.now);
+/** Texts that the owner lets go in this change: AC-1 and AC-2 skip them in every group (AC-15). */
+const VRIJ = new Set(approvals.filter(({ corpus }) => !corpus.startsWith('guard.test.ts:')).map(({ row }) => row));
 
 // ---------- rows, wrappers and roles ----------
 
@@ -279,7 +320,10 @@ function uitslagen(lezers: Lezers, invoer: readonly Invoer[]): Map<string, Uitsl
           tool_input: { command: omhulsel.maak(tekst) },
           ...(rol.agent === undefined ? {} : { agent_type: rol.agent }),
         };
-        kaart.set([rij, omhulsel.naam, rol.naam].join(SCHEIDER), uitslagVan(lezers.decide(payload, ctx)));
+        kaart.set(
+          [rij, omhulsel.naam, rol.naam].join(SCHEIDER),
+          uitslagVan(lezers.decide(payload, { ...ctx, config: lezers.config })),
+        );
       }
   return kaart;
 }
@@ -305,8 +349,27 @@ function woorden(lezers: Lezers, invoer: readonly Invoer[]): Map<string, string[
   return kaart;
 }
 
-const NIEUW: Lezers = { decide, parseCommands, heredocsBeide };
-const noem = (sleutel: string): string => sleutel.split(SCHEIDER).join(' | ');
+const NIEUW: Lezers = { config, decide, parseCommands, heredocsBeide };
+
+/** The finding text: the row in full, so that it can be copied into dropped-rows.json. */
+function regelVan(invoer: readonly Invoer[], sleutel: string, verschil: string): string {
+  const [rij = '', ...rest] = sleutel.split(SCHEIDER);
+  const tekst = invoer.find((i) => i.rij === rij)?.tekst ?? rij;
+  return `${rij.replace(/\[\d+\].*$/s, '')}: ${[JSON.stringify(tekst), ...rest].join(' | ')}: ${verschil}: ${HINT}`;
+}
+
+/** An approved text does not run (AC-15). */
+const zonderVrije = (invoer: readonly Invoer[], vrij: ReadonlySet<string>): Invoer[] =>
+  invoer.filter(({ tekst }) => !vrij.has(tekst));
+
+/** AC-1 for two readers, each with its own config. */
+function zwakker(oud: Lezers, nieuw: Lezers, invoer: readonly Invoer[]): string[] {
+  expect(typeof ns['vergelijkUitslagen']).toBe('function');
+  const vergelijk = unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof checked above');
+  return vergelijk(uitslagen(oud, invoer), uitslagen(nieuw, invoer)).map((b) =>
+    regelVan(invoer, b.sleutel, `${b.oud} -> ${String(b.nieuw)}`),
+  );
+}
 
 describe('rolhek-leerpunten/AC-1 the new reader sees on every input at least what the reader of origin/main saw', () => {
   test.each(GROEPEN)(
@@ -314,14 +377,9 @@ describe('rolhek-leerpunten/AC-1 the new reader sees on every input at least wha
     (groep) => {
       expect(OUD !== null, OUD_OORZAAK).toBe(true);
       if (OUD === null) return;
-      expect(typeof ns['vergelijkUitslagen']).toBe('function');
-      const vergelijk = unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof checked above');
       const invoer = groep.rijen();
       expect(invoer.length).toBeGreaterThan(0);
-      const bevindingen = vergelijk(uitslagen(OUD, invoer), uitslagen(NIEUW, invoer));
-      expect(
-        bevindingen.map(({ sleutel, oud, nieuw }) => `${noem(sleutel)}: ${oud} -> ${String(nieuw)}`),
-      ).toStrictEqual([]);
+      expect(zwakker(OUD, NIEUW, zonderVrije(invoer, VRIJ))).toStrictEqual([]);
     },
     120_000,
   );
@@ -337,13 +395,53 @@ describe('rolhek-leerpunten/AC-2 the new reader sees every first word at least a
       const vergelijk = unsafeCast<VergelijkWoorden>(ns['vergelijkWoorden'], 'typeof checked above');
       const invoer = groep.rijen();
       expect(invoer.length).toBeGreaterThan(0);
-      const bevindingen = vergelijk(woorden(OUD, invoer), woorden(NIEUW, invoer));
+      const over = zonderVrije(invoer, VRIJ);
+      const bevindingen = vergelijk(woorden(OUD, over), woorden(NIEUW, over));
       expect(
-        bevindingen.map(
-          ({ sleutel, woord, oud, nieuw }) => `${noem(sleutel)}: ${woord} ${String(oud)} -> ${String(nieuw)}`,
+        bevindingen.map((b) =>
+          regelVan(invoer, [b.sleutel, b.woord].join(SCHEIDER), `${String(b.oud)} -> ${String(b.nieuw)}`),
         ),
       ).toStrictEqual([]);
     },
     120_000,
   );
+});
+
+describe('rolhek-leerpunten/AC-15 each reader has its own config', () => {
+  const tekst = 'tee rails/hooks/lib/x.mjs';
+  const invoer: Invoer[] = [{ rij: rijNaam('BASISSEN', 0, tekst), tekst, ctx: vasteCtx() }];
+  // The worktree config without the path rules `rails/**` and `rails/hooks/**`.
+  const zonder = GATES_TEKST.replaceAll(/^ *"rails\/(?:hooks\/)?\*\*".*\n/gm, '');
+  const zonderRails: Lezers = { ...NIEUW, config: loadConfig(zonder) };
+
+  test('rolhek-leerpunten/AC-15: a path rule that leaves gates.json is a weaker verdict', () => {
+    const regels = zwakker(NIEUW, zonderRails, invoer);
+    expect(regels).toContain(`BASISSEN: ${JSON.stringify(tekst)} | X | developer: deny -> allow: ${HINT}`);
+    expect(regels).toContain(`BASISSEN: ${JSON.stringify(tekst)} | X | main session: ask -> allow: ${HINT}`);
+  });
+
+  test('rolhek-leerpunten/AC-15: no finding with one config for both, nor for an approved text', () => {
+    expect(zwakker(zonderRails, zonderRails, invoer)).toStrictEqual([]);
+    expect(zwakker(NIEUW, zonderRails, zonderVrije(invoer, new Set([tekst])))).toStrictEqual([]);
+  });
+});
+
+describe('rolhek-leerpunten/AC-13, AC-14 and AC-16 on this repo: no row vanishes against the base', () => {
+  test('rolhek-leerpunten/AC-13: dropped-rows.json is readable and every entry has the right shape', () => {
+    expect([lijst.cause ?? [], lijstFouten].flat()).toStrictEqual([]);
+  });
+
+  test('rolhek-leerpunten/AC-14: no row vanishes from the four corpora without an approval', async () => {
+    const { base, now, causes } = await loadCorpora(REPO, basis, gitHier);
+    expect(causes).toStrictEqual([]);
+    expect(vanishedRows(base, now, approvals).map(vanishedLine)).toStrictEqual([]);
+  });
+
+  test('rolhek-leerpunten/AC-16: no row vanishes from test/starter/guard.test.ts without an approval', () => {
+    const { base, now, cause } = beide(GUARD);
+    expect(cause).toBeNull();
+    const [oud, nu] = [base, now].map((bron) => (bron === null ? { corpora: {}, errors: [] } : literalRows(bron)));
+    expect([...(oud?.errors ?? []), ...(nu?.errors ?? [])]).toStrictEqual([]);
+    expect(vanishedRows(oud?.corpora ?? {}, nu?.corpora ?? {}, approvals).map(vanishedLine)).toStrictEqual([]);
+  });
 });
