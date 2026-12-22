@@ -11,7 +11,8 @@ import { vermogen } from '../setup/vermogen.ts';
 // from ci.yml, with a betterleaks stub that echoes its arguments: swapping or removing one of its branches makes the
 // test fail.
 const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
-const job = workflow.slice(workflow.indexOf('\n  secrets:'), workflow.indexOf('\n  image:'));
+// CHANGED (docs-lane/AC-7): the job after `secrets` is now `image-build`.
+const job = workflow.slice(workflow.indexOf('\n  secrets:'), workflow.indexOf('\n  image-build:'));
 
 function runBlock(): string {
   const lines = job.split('\n');

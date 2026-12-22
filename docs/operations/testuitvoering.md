@@ -32,7 +32,15 @@ The last block of the log sorts the failures, so read that first after the tests
   still has to give, such as a bad cursor; then it goes away with the build.
 - `wait for the implementation (501 NOT_IMPLEMENTED)`: expected before the build; with only these the job is green.
 
-The job is not a required check and replaces nothing: `gate:fast` and `gate:slow` still run every test.
+The job is not a required check and replaces nothing: `gate:fast` and `gate:slow` still run every test (a docs-only PR: see the next section).
+
+## In CI: the short lane for a docs-only PR
+
+The job `docs-lane` (`scripts/kit/docs-lane.mjs`, spec `docs-lane`, ADR 0122) compares a PR with its base. When every changed
+path is a Markdown file under `docs/`, outside `docs/operations/`, the parts of `gate:slow`, the image build and the two
+test halves of `check:new-resource` do not run. `.kit/budget.json` may come along. `gate:fast` runs whole. The job summary of
+`docs-lane` names the lane and, for `full`, the first path that made it so. A green `gate:slow` or `image` with the notice
+`not run: docs-only PR (docs-lane)` is no evidence for the database, the browser or the image. A push to `main` runs everything.
 
 ## test:db: all red services in one round
 

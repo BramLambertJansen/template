@@ -297,7 +297,8 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     expect(r.stdout).not.toContain('"bytes": null');
     const tekst = leespad(root);
     expect(regel(tekst.stdout, 'nieuwe-feature')).toMatch(/\(files \d+, facts \d+, path rules \d+;/);
-  });
+    // Two full runs over the repo: 20 s alone, above the 60 s of this block in a full gate:fast run on a slow machine.
+  }, 120_000);
 
   test('meting-stuurt/AC-4 feitenBytes equals the output of feiten.mjs', async () => {
     const { werkmapCode } = await import('../../scripts/kit/leespad-feiten.mjs');
