@@ -64,6 +64,13 @@ describe('the class of a path', () => {
     );
   });
 
+  test('a pattern leaves out what its except names, so that path needs its own class', () => {
+    const seed = [{ path: '**', except: ['core/**'] }];
+
+    expect(plan(fakeRepo({ kit: ['core/**'], seed })).classes.get('core/a.ts')).toBe('kit');
+    expect(() => plan(fakeRepo({ seed }))).toThrow(/no class: core\/a\.ts/);
+  });
+
   test('two patterns of the same class may match one path', () => {
     const repo = fakeRepo({ ...GOOD, kit: ['core/**', 'core/a.ts'] });
 
@@ -76,6 +83,8 @@ describe('the class of a path', () => {
     ['null', null],
     ['an unknown class', { ...GOOD, kits: [] }],
     ['a pattern that is no text', { ...GOOD, kit: [1] }],
+    ['a class that is no list', { ...GOOD, kit: 'core/**' }],
+    ['a pattern with an empty except', { ...GOOD, kit: [{ path: 'core/**', except: [] }] }],
     ['a merged file without lists', { ...GOOD, merged: ['package.json'] }],
     ['a merged file with an empty list', { ...GOOD, merged: [{ path: 'package.json', appMayAdd: [] }] }],
     ['a merged file without a path', { ...GOOD, merged: [{ appMayAdd: ['scripts'] }] }],
@@ -130,6 +139,16 @@ describe('the classes of the real starter', () => {
   ])('%s is %s', (rel, cls) => {
     expect(classes.get(rel)).toBe(cls);
   });
+
+  test.each(['src/web/features/invoices/queries.ts', 'src/web/routes/_app/invoices.tsx'])(
+    'a new screen from pnpm new:resource is seed without a new pattern: %s',
+    (rel) => {
+      const matches = (glob: string): boolean => globToRegExp(glob).test(rel);
+      const found = realRules().patterns.filter(({ glob, except }) => matches(glob) && !except.some(matches));
+
+      expect(found.map(({ cls }) => cls)).toEqual(['seed']);
+    },
+  );
 
   test('every pattern matches at least one file, so a dead pattern does not stay behind', () => {
     const paths = [...classes.keys()];

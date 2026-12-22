@@ -136,6 +136,26 @@ export function matchesManifest({ listed, trees }, rel) {
 const CLASSES = /** @type {const} */ (['kit', 'seed', 'merged', 'generated']);
 /** @typedef {(typeof CLASSES)[number]} FileClass */
 
+/**
+ * One pattern of a class: a glob, or `{ path, except }` for a glob without some paths of another class.
+ * @param {unknown} entry @param {string} name @returns {{ glob: string, except: string[] }}
+ */
+function classPattern(entry, name) {
+  if (typeof entry === 'string') return { glob: entry, except: [] };
+  const { path: glob, except } = typeof entry === 'object' && entry !== null ? Object(entry) : {};
+  const excepted = stringList(except, `${name}[].except`);
+  if (typeof glob !== 'string' || excepted.length === 0) {
+    throw new AssembleError(`${MANIFEST}: "${name}" holds patterns: a text, or a "path" with a filled "except"`);
+  }
+  return { glob, except: excepted };
+}
+
+/** The patterns of one class. @param {unknown} list @param {string} name */
+function classPatterns(list, name) {
+  if (!Array.isArray(list)) throw new AssembleError(`${MANIFEST}: "${name}" must be a list`);
+  return list.map((entry) => classPattern(entry, name));
+}
+
 /** One merged file: its path, and the lists an app may add entries to. @param {unknown} entry @returns {[string, string[]]} */
 function mergedEntry(entry) {
   const { path: file, appMayAdd } = typeof entry === 'object' && entry !== null ? Object(entry) : {};
@@ -149,7 +169,7 @@ function mergedEntry(entry) {
 /**
  * The classes of a parsed manifest: the glob patterns with their class, and per merged file what an app may add to.
  * @param {unknown} manifest
- * @returns {{ patterns: { cls: FileClass, glob: string }[], appMayAdd: Map<string, string[]> }}
+ * @returns {{ patterns: { cls: FileClass, glob: string, except: string[] }[], appMayAdd: Map<string, string[]> }}
  */
 export function classRules(manifest) {
   const classes = typeof manifest === 'object' && manifest !== null && 'classes' in manifest ? manifest.classes : null;
@@ -163,8 +183,8 @@ export function classRules(manifest) {
   if (!Array.isArray(merged)) throw new AssembleError(`${MANIFEST}: "classes.merged" must be a list`);
   const appMayAdd = new Map(merged.map(mergedEntry));
   const patterns = CLASSES.flatMap((cls) => {
-    const globs = cls === 'merged' ? [...appMayAdd.keys()] : stringList(lists.get(cls), `classes.${cls}`);
-    return globs.map((glob) => ({ cls, glob }));
+    const list = cls === 'merged' ? [...appMayAdd.keys()] : (lists.get(cls) ?? []);
+    return classPatterns(list, `classes.${cls}`).map((pattern) => ({ cls, ...pattern }));
   });
   return { patterns, appMayAdd };
 }
@@ -175,13 +195,19 @@ export function classRules(manifest) {
  * @returns {Map<string, FileClass>}
  */
 function classify(paths, { patterns }) {
-  const compiled = patterns.map(({ cls, glob }) => ({ cls, re: globToRegExp(glob) }));
+  const compiled = patterns.map(({ cls, glob, except }) => ({
+    cls,
+    re: globToRegExp(glob),
+    exclude: except.map(globToRegExp),
+  }));
   /** @type {Map<string, FileClass>} */
   const classes = new Map();
   const none = [];
   const several = [];
   for (const rel of paths) {
-    const [cls, ...more] = new Set(compiled.filter(({ re }) => re.test(rel)).map((pattern) => pattern.cls));
+    const [cls, ...more] = new Set(
+      compiled.filter((pattern) => pattern.re.test(rel) && !excluded(pattern, rel)).map((pattern) => pattern.cls),
+    );
     if (cls === undefined) none.push(rel);
     else if (more.length > 0) several.push(`${rel} (${[cls, ...more].join(', ')})`);
     else classes.set(rel, cls);
