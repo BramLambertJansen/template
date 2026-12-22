@@ -24,9 +24,13 @@ The project turns off thirteen synced plugins (`enabledPlugins` in `.claude/sett
 to shrink the fixed load of every session ([measurement](operations/token-baseline.md)). The plugins stay available in
 your own account; all other plugins stay as they are.
 
-As a trial for the same reason, `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or
-Claude Docs in this project. If "MCP tools" in `/context` of a new session is not
-below the 39.9K of 22 December 2026, the two rules go again.
+For the same reason:
+
+- `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or Claude Docs in this project.
+- `permissions.deny` refuses seven tools of `claude-code-remote`. In this project you create, change or switch an environment, save a
+  credential, connect your own computer and create a repository yourself, in the settings of Claude Code or on GitHub.
+- `skillListingBudgetFraction` is 0.005, half the default: the skill listing shows fewer descriptions, so name a skill (`/<name>`) when
+  Claude does not pick it up. Skill names always stay in the listing.
 
 The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a

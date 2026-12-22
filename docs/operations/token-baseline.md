@@ -200,11 +200,29 @@ Not in the load: 24.6K of MCP tools and 17K of system tools that are deferred, a
 - **Skills and agents** (16.4K) are not split per plugin here; the repository's own agents are 5 of the 73.
 - **Always-loaded files** are 5 %: `AGENTS.md` under 90 % of its budget (#1182) saves little here.
 
-Owner decision, 22 December 2026: nine more synced plugins off, ahead of their replacement (D40 waits for that);
+Owner decision, 22 December 2026: nine more synced plugins off, ahead of their replacement (D40 changed for this);
 `agentic-council` stays on. As a trial, deny rules for `claude-artifacts` and `Claude_Docs`. In the session that added them, the tools of both
-servers were withdrawn at once; a subagent there still saw their server instructions. The saving in tokens is not measured
-yet: that needs a new session. Compare it with the same `/context` rows, not with `Min ctx` (93K in the runs below),
+servers were withdrawn at once; a subagent there still saw their server instructions. Compare with the same `/context` rows, not with `Min ctx` (93K in the runs below),
 which is measured another way.
+
+**After the first round** (#1625), a new cloud session the same day: 100.6K in use, 11.7K messages, fixed load
+**88.9K tokens** (10 % less).
+
+| Part | Before | After |
+|---|---|---|
+| MCP tools, loaded | 39.9K | 32.4K |
+| Agent listing | 6.5K (73 agents) | 3.6K (60 agents) |
+| Skill listing | 9.9K | 10K |
+| System tools, system prompt, always-loaded files, MCP server instructions | 42.9K | 42.9K |
+
+- The deny rules work and stay. The instructions of the denied servers stay loaded: that row did not change.
+- The skill listing did not shrink: Claude Code caps it at a share of the context window
+  ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md)), and with fewer skills the rest
+  can show more of their description.
+
+Owner decision, 22 December 2026, second round: that share halved to 0.005, seven tools of `claude-code-remote` denied
+(`docs/ENVIRONMENT.md`), and a target of **at most 80K**, measured with `/context` without messages. The effect of this
+round is not measured yet: that needs a new session.
 
 ### Baseline task run
 
