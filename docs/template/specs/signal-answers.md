@@ -272,7 +272,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md` before `TIJDELIJK_TOT`
   (the reason of AC-16, although the owner path itself was lifted). Test: `test/scripts/pr-merge-not-measured.test.ts`
 - **signal-answers/AC-18** — The docs name the third answer. The signals line of `docs/operations/review-checklists.md` ("Way of
-  working") gains: ``A line with exactly the value `unknown (no measurement data)` gets `<label>: not measured`, never `Omzeiling: geen` without evidence; `pnpm pr:merge` accepts that only on a docs-only PR (ADR 0123).``
+  working") gains: `` `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123).`` The file stays within its limit of 4600 bytes.
   The review package paragraph of `docs/operations/agent-doorloop.md` gains: ``Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).``
   Line breaks in the texts are free. Test:
   `test/rails/signal-not-measured-docs.test.ts`
