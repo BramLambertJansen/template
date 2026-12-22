@@ -48,7 +48,7 @@ jobs:
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         if: steps.kit.outputs.aanwezig == 'true'
         with:
-          version: 2026.12.8
+          version: 2026.12.9
           install_args: node pnpm
           working_directory: kit
       - name: voorbereiden
