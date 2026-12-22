@@ -25,6 +25,8 @@ const NIET_VERPLICHT = [
   'dependency-achterstand',
   'toolchain',
   'early-tests (${{ matrix.part }})',
+  // CHANGED (docs-lane/AC-7): the classifier is not a required check; the summary jobs turn red when it fails.
+  'docs-lane',
 ];
 // The matrix shards of a mandatory check with a summarising job are deliberately not a mandatory check; the summarising
 // job is. CHANGED (ADR 0076, ci-in-delen/AC-8): no longer only gate:slow, also gate:fast and check:new-resource
@@ -34,6 +36,8 @@ const DEELNAMEN = [
   'gate:fast (${{ matrix.deel }})',
   'gate:slow (${{ matrix.deel }})',
   'check:new-resource (${{ matrix.deel }})',
+  // CHANGED (docs-lane/AC-7): the build is the part of the required check `image`.
+  'image (build)',
 ];
 const GITHUB_ACTIONS = 15368;
 const OPDRACHT = [

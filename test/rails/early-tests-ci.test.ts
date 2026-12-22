@@ -45,6 +45,15 @@ describe('early-tests/AC-9: the job early-tests in ci.yml', () => {
     const needs = [...CI.matchAll(/^ {4}needs: (.+)$/gm)].map((match) => match[1]);
 
     expect(requiredChecks.filter((name) => name.includes('early-tests'))).toStrictEqual([]);
-    expect(needs).toStrictEqual(['gate-fast-part', 'gate-slow-part', 'new-resource-part']);
+    // CHANGED (docs-lane/AC-7): the classifier and the image pair add their `needs`; none names early-tests.
+    expect(needs).toStrictEqual([
+      'gate-fast-part',
+      'docs-lane',
+      '[docs-lane, gate-slow-part]',
+      'docs-lane',
+      '[docs-lane, image-build]',
+      'docs-lane',
+      'new-resource-part',
+    ]);
   });
 });
