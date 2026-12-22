@@ -245,6 +245,36 @@ describe('ci-log/AC-12: red tools outside gate:fast', () => {
     ]);
   });
 
+  // The closing list as `reportText` in scripts/kit/early-tests.mjs prints it.
+  const REAL = [
+    '✗ early-tests: 12 real failures',
+    ...Array.from({ length: 12 }, (_x, i) => `  test/a.test.ts > t${String(i)}: no`),
+  ];
+  const REFUSAL = [
+    '✗ early-tests: 1 tests expected a refusal and got 501',
+    '  test/a.test.ts > guard: expected 501 to be 403',
+    '  the guard let the request through, or the handler still has to refuse it: check which',
+  ];
+  const WAITING = '… early-tests: 2 tests wait for the implementation (501 NOT_IMPLEMENTED)';
+
+  test('ci-log/AC-12: a red early-tests gives its whole closing list before the vitest causes, the waiting tests as a count', () => {
+    const lines = vitest(1, ...block('t', 'Error: boom'));
+    const list = ['', WAITING, '  test/a.test.ts > w1: 501', '  test/a.test.ts > w2: 501', ...REAL, ...REFUSAL, ''];
+    expect(causes(insert(lines, EXIT, ...list))).toStrictEqual([
+      WAITING,
+      ...REAL,
+      ...REFUSAL,
+      'test/a.test.ts:4:2',
+      '  unit  test/a.test.ts > t',
+      '  Error: boom',
+    ]);
+  });
+
+  test('ci-log/AC-12: a red early-tests without a red vitest gives only its own lines', () => {
+    const failed = '✗ early-tests: git diff failed: bad object';
+    expect(causes(['before', failed, 'after', EXIT])).toStrictEqual([failed]);
+  });
+
   test('ci-log/AC-12: the Expected: and Received: lines of a vitest failure are difference lines', () => {
     const lines = vitest(1, ...block('t', 'AssertionError: no', '', 'Expected: "a"', 'Received: "b"'));
     expect(causes(lines)).toStrictEqual([
@@ -310,6 +340,12 @@ const INCOMPLETE: Mutation[] = [
   ],
   ['a not ok line', 'gate-slow-int', (l) => insert(l, '✗ red: runner', 'not ok 3 - customers_select: owner only')],
   ['✗ red: test-pgtap runner', 'gate-slow-int', (l) => swap(l, '✗ red: runner', '✗ red: test-pgtap runner')],
+  ['✗ red: early-runner', 'gate-slow-int', (l) => swap(l, '✗ red: runner', '✗ red: early-runner')],
+  [
+    'a closing list of early-tests next to an incomplete vitest',
+    'gate-slow-int',
+    (l) => insert(swap(l, 'Error: add a sample'), '✗ red: runner', '✗ early-tests: 1 real failures', '  a > t: no'),
+  ],
   [
     'a Playwright error that is not a part of any test',
     'gate-slow-e2e',

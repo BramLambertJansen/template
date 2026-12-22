@@ -112,7 +112,9 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
    - **Outside `gate:fast`:** a tool is red by its own summary: vitest by `Test Files … <n> failed`, Playwright by a line
      `<n> failed`, eslint by `✖ <n> problem(s)`, tsc by `: typecheck fails after`, and `check:snapshot` by
      `✗ check:snapshot: generated files differ` (that line is the cause; its other messages point to earlier lines and are not
-     recognised). No red tool: not complete. A line `not ok <n>`, or `✗ red: <services>` with a service other than
+     recognised). `early-tests` is red by a line `✗ early-tests: `; its closing list is one cause and comes before those of the
+     other tools: every such line with the indented lines after it, and of the waiting tests only the line `… early-tests: `.
+     No red tool: not complete. A line `not ok <n>`, or `✗ red: <services>` with a service other than
      `runner`, is not complete: pgTAP and the integration tests run in one job and both can be red.
      The same holds for any other `✗ check:snapshot:` line and for the `Unhandled` and `✗ skipped in CI:` lines of vitest below, also
      when only another tool reports red by its summary.
@@ -220,7 +222,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 - **ci-log/AC-12** — Given real job logs of a red integration test, a red e2e test, a red `check:snapshot`, a red typecheck in
   `check:new-resource` and an aggregator, when `jobLines` runs, then exactly the causes of point 10 (message, difference
   lines and frame per failing test), the one line of `check:snapshot`, and `a part of <x> is <state>`; no log line of a test
-  service. Test: `test/scripts/ci-cause.test.ts`
+  service. Given a red `early-tests` with 12 real failures, then its closing list with all 12 and then the vitest causes.
+  Test: `test/scripts/ci-cause.test.ts`
 - **ci-log/AC-13** — Given a log with causes that are not complete, when `jobLines` runs, then exactly `excerpt(log)`:
   fewer `FAIL` names than the headings report, a `FAIL` without a message, an unhandled error, `✗ skipped in CI:`, fewer
   eslint findings than reported, `There are suppressions left`, a Playwright error that is `not a part of any test`, a

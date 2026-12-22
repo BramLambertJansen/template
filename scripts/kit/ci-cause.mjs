@@ -26,6 +26,7 @@ const PLAYWRIGHT_BLOCK = /^\s*\d+\) \[[^\]]+\] › (\S+:\d+:\d+) › (.*)$/;
 const PLAYWRIGHT_FAILED = /^\s*(\d+) failed$/;
 const PLAYWRIGHT_FLAKY = /^\s*(\d+) flaky$/;
 const SNAPSHOT_DIFFERS = '✗ check:snapshot: generated files differ';
+const EARLY_RED = '✗ early-tests: ';
 
 /** A cause is one or more output lines. @typedef {string[]} Cause */
 /** The causes of one tool, or `null` when they are not complete. @typedef {(lines: string[]) => Cause[] | null} Recogniser */
@@ -205,8 +206,26 @@ function snapshot(lines) {
   return lines.filter((line) => line.startsWith(SNAPSHOT_DIFFERS)).map((line) => [line]);
 }
 
-/** @type {{ red: (line: string) => boolean, causes: Recogniser }[]} */
+/**
+ * The closing list of early-tests as one cause: its red parts whole, the waiting tests only as their count.
+ * @type {Recogniser}
+ */
+function earlyTests(lines) {
+  const kept = lines.flatMap((line, index) => {
+    if (line.startsWith('… early-tests: ')) return [line];
+    if (!line.startsWith(EARLY_RED)) return [];
+    const end = lines.findIndex((next, at) => at > index && !next.startsWith('  '));
+    return lines.slice(index, end < 0 ? lines.length : end);
+  });
+  return [kept];
+}
+
+/**
+ * In output order: the list of early-tests first, because it splits the real failures from the rest.
+ * @type {{ red: (line: string) => boolean, causes: Recogniser }[]}
+ */
 const TOOLS = [
+  { red: (line) => line.startsWith(EARLY_RED), causes: earlyTests },
   { red: (line) => line.trimStart().startsWith('Test Files') && /\d failed/.test(line), causes: vitest },
   { red: (line) => PLAYWRIGHT_FAILED.test(line), causes: playwright },
   { red: (line) => ESLINT_SUMMARY.test(line), causes: eslint },
