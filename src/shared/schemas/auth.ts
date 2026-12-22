@@ -50,7 +50,7 @@ export const newPasswordInput = z
   .strict()
   .refine((value) => value.wachtwoord === value.herhaal, {
     path: ['herhaal'],
-    message: 'De wachtwoorden zijn niet gelijk.',
+    error: 'De wachtwoorden zijn niet gelijk.',
   });
 
 // Spec eigen-account: change password. The new password follows the same limits as when setting it.
@@ -69,7 +69,7 @@ export const changePasswordInput = z
   .strict()
   .refine((value) => value.nieuw === value.herhaal, {
     path: ['herhaal'],
-    message: 'De wachtwoorden zijn niet gelijk.',
+    error: 'De wachtwoorden zijn niet gelijk.',
   });
 
 // Spec eigen-account: request an email change. Only the new address; the server checks again.
