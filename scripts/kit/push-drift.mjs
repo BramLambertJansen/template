@@ -7,6 +7,7 @@
 // `pnpm pr:merge` (agent-samenvoegen/AC-15) stays.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { isatty } from 'node:tty';
 
 /** @typedef {{ lokaal: string, sha: string, remote: string }} Uitgaand one ref that git is about to push */
 /** @typedef {{ branch: string, head: string, refs: string[] }} Stand `refs`: the object per outgoing ref, in order */
@@ -76,7 +77,8 @@ function weiger(reden) {
 
 /** @returns {string | null} */
 function leesStdin() {
-  if (process.stdin.isTTY) return '';
+  // Not `process.stdin.isTTY`: that opens the pipe as a non-blocking stream, and the read can then fail with EAGAIN.
+  if (isatty(0)) return '';
   try {
     return readFileSync(0, 'utf8');
   } catch {
