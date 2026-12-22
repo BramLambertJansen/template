@@ -238,7 +238,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
    revised in #1519). Open: measure the cloud column and the `Bot` row again, then build PRs a, b and c (`pr:create`,
    `pr:reply` in place of `pr:resolve`, `issue:leerpunt`), ahead of stage F. `pr:ready` does not exist; `pr:cleanup` and
-   `pr:preflight` are in no spec yet (preflight since: agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
+   `pr:preflight` are in no spec yet (16 and 18 December; `pr:preflight` is now agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
 7. **B4 is a spike with a go or no-go**, not a build. First sort the five test defects of run 3 by suite, to see whether a
    local database would have caught them. A local Postgres in a cloud setup script needs Postgres 17 (Ubuntu 24.04 ships
    16), a source host on the allowlist, pgbouncer and the hba configuration, and an ADR that revises ADR 0044 and

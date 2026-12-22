@@ -3,12 +3,12 @@
 // the same functions as the merge script, which stays leading. It writes nothing, calls no network and does not apply
 // the temporary exception. Usage, from the repository root: node scripts/kit/pr-preflight.mjs
 import { execFileSync } from 'node:child_process';
-import { nederlandseGates, padenVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { padenVan } from '../../rails/hooks/lib/padtabel.mjs';
 import { isSpecPad, leesPadtabel, mergeDoor, specStatusGeraakt } from './merge-door.mjs';
-import { hardeRedenen } from './pr-merge.mjs';
-import { veld } from './veld.mjs';
+import { hardeRedenen, leesModus } from './pr-merge.mjs';
 
 const BASE = 'refs/remotes/origin/main';
+const GEEN_DIFF = 'git diff against origin/main failed';
 const DIFF = ['diff', '-M', '--no-ext-diff', '--no-textconv', '--no-color', '--no-relative'];
 const STATUS = new Map([
   ['A', 'added'],
@@ -40,7 +40,7 @@ function gitOf(args, oorzaak) {
 
 /** The changed files between the merge base and HEAD. @param {string} bereik @returns {Item[]} */
 function gewijzigd(bereik) {
-  const velden = git([...DIFF, '--name-status', '-z', bereik, '--']).split('\0');
+  const velden = gitOf([...DIFF, '--name-status', '-z', bereik, '--'], GEEN_DIFF).split('\0');
   /** @type {Item[]} */
   const items = [];
   for (let index = 0; index + 1 < velden.length;) {
@@ -67,7 +67,7 @@ function gewijzigd(bereik) {
 function metPatch(bereik, item) {
   const paden = [item.previous_filename, item.filename].filter((pad) => pad !== undefined);
   if (!paden.some(isSpecPad)) return item;
-  const uit = git([...DIFF, bereik, '--', ...paden]);
+  const uit = gitOf([...DIFF, bereik, '--', ...paden], GEEN_DIFF);
   const hunk = uit.indexOf('\n@@');
   return hunk === -1 ? item : { ...item, patch: uit.slice(hunk + 1) };
 }
@@ -93,7 +93,7 @@ function regels() {
   const bereik = `${basis}..HEAD`;
   const items = gewijzigd(bereik).map((item) => metPatch(bereik, item));
   if (items.length === 0) return [];
-  if (veld(nederlandseGates(tabel), 'merge') !== 'niet-kritiek') return ['merge eigenaar (modus)'];
+  if (leesModus(tabel) !== 'niet-kritiek') return ['merge eigenaar (modus)'];
   const paden = new Set(items.flatMap((item) => [item.previous_filename, item.filename]));
   return [
     ...[...paden]
@@ -109,7 +109,7 @@ try {
   for (const regel of regels()) console.info(regel);
 } catch (fout) {
   const tekst = (fout instanceof Error ? fout.message : String(fout)).replaceAll(/\s*\n\s*/g, ' ');
-  const benoemd = /^(\.claude\/|refs\/|no merge base)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
+  const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
   console.error(`pr-preflight: ${benoemd}`);
   process.exitCode = 1;
 }

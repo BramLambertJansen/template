@@ -25,16 +25,16 @@ function leesApp() {
 
 /**
  * The path table of the worktree in the current directory: `.claude/gates.json` merged with the app file (spec
- * app-padtabel). `app` is the parsed app file or null, `uitApp` the globs only that file has. Throws when one of the two
+ * app-padtabel). `uitApp` are the globs only the app file has. Throws when one of the two
  * cannot be read; an error about the app file starts with its name.
- * @returns {{ app: unknown, uitApp: string[], tabel: unknown }}
+ * @returns {{ uitApp: string[], tabel: unknown }}
  */
 export function leesPadtabel() {
   /** @type {unknown} */
   const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
   const app = existsSync(APP_BESTAND) ? leesApp() : null;
   const uitApp = app === null ? [] : appGlobs(app, gates);
-  return { app, uitApp, tabel: samengevoegd(gates, app) };
+  return { uitApp, tabel: samengevoegd(gates, app) };
 }
 
 // The zones of `check-core`: in an app always an owner path (ADR 0093 point 4).

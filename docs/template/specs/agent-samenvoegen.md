@@ -241,7 +241,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | A floor test file deleted | two reasons: a floor file (a) and a deleted test (b) | n/a |
 | A helper that a floor test imports is changed | not caught: only the listed files count; a broken floor test turns CI red | n/a |
 | Running from another worktree than the PR branch | refused by AC-8 (head is not the local HEAD) and AC-15 (no package for that head) | n/a |
-
+| Preflight: a mode-only change of a spec (no patch) | counted as touched, stricter than needed (AC-17) | n/a |
 | Preflight: a diff too large for GitHub to give a `patch`, or more than ten pages of files | preflight may be silent where the merge script refuses (AC-3, AC-12 b); the merge script stays leading (AC-17) | n/a |
 | Preflight: branch behind `main`, a newer protected row on `main` | not seen: the table is that of the worktree (AC-17) | n/a |
 
