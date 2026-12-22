@@ -249,7 +249,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 
 - AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
   `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
-  the ticket and a changelog fragment.
+  the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (step 1, owner approval 2026-12-22).
 
 - `docs/template/adr/0093-agent-onder-eigenaaraccount.md` (new); `Herzien:` lines in ADR 0089, 0069, 0045, 0039 and 0091.
 - Follow-up, not in this PR (the role gate stays out of it): comments that still name the review of a code owner as the boundary
