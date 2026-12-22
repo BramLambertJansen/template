@@ -14,7 +14,7 @@
 - [ ] `pnpm starter:release <tag>` assembles a released kit tag, replaces the whole content of a branch there and opens the PR. It refuses a commit without a tag, a tag of another form or outside the history of the kit's `main`, a tag that already has a release
       and any other target repository
 - [ ] A trial run on an untagged commit makes the tree and shows the diff, without a PR
-- [ ] The release holds what §13 lists under `.kit/`. This ticket brings the release notes; 55 the classes of 49 and the check, 57 the adopted extensions, 58 the replaced
+- [ ] A place in the release for what §13 lists under `.kit/`. This ticket brings the release notes only and is done with those; later come from 55 the classes of 49 and the check, 57 the adopted extensions, 58 the replaced
       migrations, 59 the update
 - [ ] A file that is no longer in the assembly disappears there too; a test for it
 - [ ] The PR text gives the release notes, the added and deleted files, and the step that puts the tag on the landed commit. The command refuses to give that step when the landed tree differs

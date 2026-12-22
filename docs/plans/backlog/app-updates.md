@@ -36,7 +36,7 @@ matches exactly one class. None or two is an error and stops the assembly.
 
 | Class | At birth | At an update | Holds |
 |---|---|---|---|
-| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
+| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, the release files under `.kit/` (section 13; the assembly itself writes `owned.json`, which has no class), other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
 | **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, the home page, the whole files feature (pages, API routes, job, contracts, limits, own rows) with its tests, `codeql.yml`, `deploy/`, `designs/`, the privacy register, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
 | **merged** | copied | merged per key or per entry | `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json` |
 | **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
@@ -114,7 +114,7 @@ and the PR only as git data. It reads the starter repository from `main`, fetche
 compares. It is red when
 
 - a kit-owned file differs or is missing;
-- `.kit/owned.json` is wrong. Repositories, tag, commit and kit hashes must be what the tag gives. A file that is seed at this tag and already
+- `.kit/owned.json` is wrong. Repositories, tag, commit, release hash and kit hashes must be what the tag gives. A file that is seed at this tag and already
   listed as seed on `main` keeps the birth hash it has there; any other seed file has the hash that the tag gives;
 - a merged file differs from the kit in more than section 3 allows;
 - an unknown file stands in `src/core/`, `scripts/kit/`, `rails/` or `.claude/hooks/`, or an `eslint.config.*` stands anywhere but in the
