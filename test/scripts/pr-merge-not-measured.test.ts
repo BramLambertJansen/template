@@ -277,7 +277,8 @@ describe('signal-answers/AC-17: signalOutcomeFrom, when the files are read', () 
   });
 
   test.each([
-    { name: 'every line answered', packageText: PACKAGE, body: MEASURED_NONE, expected: [] },
+    // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): the retried line is measured here.
+    { name: 'every line answered', packageText: withRetried('1 (r-x a k)'), body: MEASURED_NONE, expected: [] },
     { name: 'a measured count', packageText: withRetried('1 (r-x a k)'), body: BODY, expected: [UNANSWERED(RETRIED)] },
     {
       name: 'a detached HEAD',
@@ -434,8 +435,10 @@ describe('signal-answers/AC-17: landVerdict', () => {
 
   test('signal-answers/AC-17: the notices of the temporary exception stay when every line is answered', () => {
     const w = landWorld({ files: [file(OWNER_DOC)], body: MEASURED_NONE });
+    // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): the retried line is measured here.
+    const packageText = withRetried('1 (r-x a k)');
 
-    expect(verdict(w)).toEqual({ redenen: [], notities: [LIFTED(PROTECTED)] });
+    expect(verdict(w, { packageText })).toEqual({ redenen: [], notities: [LIFTED(PROTECTED)] });
   });
 
   test('signal-answers/AC-17: a PR with code is refused with the reason of AC-16', () => {
@@ -482,9 +485,83 @@ describe('signal-answers/AC-17: landVerdict', () => {
     const answered: string[] = [];
     const unmeasured: string[] = [];
 
-    verdict(landWorld({ body: MEASURED_NONE }), { calls: answered });
+    // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): the retried line is measured here.
+    verdict(landWorld({ body: MEASURED_NONE }), { calls: answered, packageText: withRetried('1 (r-x a k)') });
     verdict(landWorld(), { calls: unmeasured });
 
     expect(fileCalls(unmeasured)).toHaveLength(fileCalls(answered).length + 1);
   });
 });
+
+describe.each(['Circumvention: none', 'Omzeiling: geen'])(
+  'signal-answers/AC-16: "%s" without measurement counts as not measured',
+  (word) => {
+    const answered = `${RETRIED}: ${word}`;
+    const body = section(CHANGED_NONE, answered);
+    const code = [file(PLAN), file('src/web/x.tsx')];
+
+    test.each([
+      ['absent', {}],
+      ['false', { docsOnly: false }],
+    ])('signal-answers/AC-16: docsOnly %s gives the own reason', (_name, options) => {
+      expect(reasons(body, options)).toEqual([NOT_MEASURED]);
+    });
+
+    test('signal-answers/AC-16: docsOnly true gives no reason, where false gives one', () => {
+      expect({ code: reasons(body, { docsOnly: false }), docs: reasons(body, { docsOnly: true }) }).toEqual({
+        code: [NOT_MEASURED],
+        docs: [],
+      });
+    });
+
+    test('signal-answers/AC-17: signalOutcomeFrom refuses a PR with a code file', () => {
+      expect(outcome(world(code, body))).toEqual(REFUSED);
+    });
+
+    test('signal-answers/AC-17: signalOutcomeFrom lets only docs/plans/a.md through with the notice', () => {
+      expect(outcome(world([file(PLAN)], body))).toEqual(ACCEPTED);
+    });
+
+    test('signal-answers/AC-17: landVerdict lands a docs-only PR with the notice', () => {
+      expect(verdict(landWorld({ body }))).toEqual({ redenen: [], notities: [NOTICE] });
+    });
+
+    test('signal-answers/AC-17: landVerdict refuses a PR with code', () => {
+      expect(verdict(landWorld({ files: code, body }))).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+    });
+
+    test('signal-answers/AC-17: landVerdict refuses a lifted owner path', () => {
+      const w = landWorld({ files: [file(OWNER_DOC)], body });
+
+      expect(verdict(w)).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+    });
+
+    test.each(['1 (r-x a k)', 'unknown (detached HEAD)'])(
+      'signal-answers/AC-15: for the value %s the line stays answered, with no reason and no file read',
+      (value) => {
+        const calls: string[] = [];
+
+        const result = outcome(world(new Error('must not be read'), body), { packageText: withRetried(value), calls });
+
+        expect(result).toEqual({ redenen: [], notities: [] });
+        expect(reasons(body, {}, withRetried(value))).toEqual([]);
+        expect(fileCalls(calls)).toEqual([]);
+      },
+    );
+
+    test('signal-answers/AC-15: inside a fence the word does not count, also with docsOnly', () => {
+      const fenced = section(CHANGED_NONE, '```', answered, '```');
+
+      expect(reasons(fenced, { docsOnly: true })).toEqual([UNANSWERED(RETRIED)]);
+    });
+
+    test('signal-answers/AC-16: with a signal place it stays a circumvention that needs the approval', () => {
+      const circumvented = section(CHANGED_NONE, answered, `${RETRIED}: signal src/a.ts:12`);
+      const needed = [NEEDS_APPROVAL(`${RETRIED} src/a.ts:12`)];
+
+      expect(reasons(circumvented)).toEqual(needed);
+      expect(reasons(circumvented, { docsOnly: true })).toEqual(needed);
+      expect(reasons(circumvented, { reviews: [review('APPROVED')] })).toEqual([]);
+    });
+  },
+);
