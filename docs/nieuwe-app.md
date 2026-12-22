@@ -664,7 +664,8 @@ token and no bypass, not even for the owner. GitHub makes no distinction between
 `pnpm pr:merge` on the path table on `main`. The main session merges a PR without a protected path as soon as the required checks are
 green; if the PR touches a protected path (see "A protected path of your own"), the script refuses and the owner merges with the
 button on GitHub. The main session answers a bot's review thread with `pnpm pr:reply <nr> <id> <body-file>`; `pnpm pr:merge`
-refuses while a thread was not opened by a bot or is neither answered nor outdated, and then the owner merges (ADR 0120). That is a
+refuses while a thread was not opened by a bot or is neither answered nor outdated, and then the owner merges (ADR 0120). An answer counts only from an account in
+`leerpunt.accounts` of `.claude/gates.json` on `main`: set the GitHub ids of the owner of this app there. That is a
 safety net, not a boundary; the ruleset is a boundary against a mistake, not against circumvention.
 Without a ruleset (a private repo without a paid plan) `pnpm pr:merge` works the same: it checks itself whether the required
 checks are green. That too is a safety net, not a boundary; say that in the final report of Phase 10.

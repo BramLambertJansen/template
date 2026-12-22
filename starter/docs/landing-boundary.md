@@ -57,8 +57,8 @@ Remaining risk, stated plainly:
 5. Run `gh api repos/<owner>/<repo>/codeowners/errors` and expect an empty `errors` list; an unreplaced `@OWNER` or
    another bad line shows up here.
 
-The ruleset: no delete or force push on `main`, PR required, squash only and the listed checks
-required, resolved conversations not required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
+The ruleset: no delete or force push on `main`, PR required, squash only, resolved conversations and the listed checks
+required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
 identity" for why that is not a lasting guarantee. The owner boundary is not in the ruleset.
 
 CodeQL is off by default: private repos need GitHub Advanced Security for it. `.github/workflows/codeql.yml` runs only

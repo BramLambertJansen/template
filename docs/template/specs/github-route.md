@@ -242,8 +242,9 @@ Build PR a:
   `node:` module or a relative path under `scripts/` or `rails/`. Test: `test/scripts/github-rest.test.ts`
 - **github-route/AC-14** (risk) — Given `.claude/settings.json`, then `excludedCommands`
   holds `pnpm pr:create *` and `pnpm pr:reply *`, neither is in `allow` or `ask`, and no list names `pnpm pr:resolve`;
-  `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh`, `starter/github/ruleset.json` and
-  `scripts/kit/ruleset-controle.mjs` set `required_review_thread_resolution` false; no file of the AC-20 set names
+  `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh` and `scripts/kit/ruleset-controle.mjs`
+  set `required_review_thread_resolution` false; `starter/github/ruleset.json` keeps it true until the starter's own merge
+  script checks the threads (owner decision, 2026-12-22); no file of the AC-20 set names
   `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script: the starter has no anchor check and
   no such script, so an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)

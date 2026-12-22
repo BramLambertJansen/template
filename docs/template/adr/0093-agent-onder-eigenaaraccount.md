@@ -6,6 +6,7 @@ Revised: 2026-11-18: gewijzigd door [0098](0098-botgesprekken-sluiten.md) punt 4
 Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
 Revised: 2026-11-24: "het account van de eigenaar" zijn twee accounts van dezelfde eigenaar: BramLambertJansen (privé, eigenaar van de repo) en Jan-Bramsen (werk, collaborator; daaronder werkt de agent in de cloud, proef #941); ze staan op vast GitHub-id in `leerpunt.accounts` van `.claude/gates.json`. Het aanvaarde risico geldt voor die twee en voor geen ander account (eigenaar, 24 november 2026; ADR 0101)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) points 3 and 4, points 2 and 6: the ruleset no longer requires resolved conversations, `pnpm pr:merge` checks the review threads itself, and `pnpm pr:reply` replaces the close script of 0098
 
 Changes [0089](0089-templateregime.md) points 2, 5 (only: the content test of `pnpm pr:merge` returns as a path test), 9
 and 10 and the Consequences about the App and about merging after point 9, [0069](0069-agent-merge-niet-kritiek.md) points

@@ -483,7 +483,8 @@ const THREADS_UNREADABLE = 'the review threads cannot be read: the owner lands i
 function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
   const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) throw new Error('tip of main unreadable');
-  const accounts = pad(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }), 'leerpunt', 'accounts');
+  const gates = nederlandseGates(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }));
+  const accounts = pad(gates, 'leerpunt', 'accounts');
   if (!Array.isArray(accounts)) throw new Error('no accounts');
   return new Set(accounts.map((account) => veld(account, 'id')).filter((id) => typeof id === 'number'));
 }

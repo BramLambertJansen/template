@@ -5,7 +5,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { removeFixtures, REPOSITORY, worktree, write } from '../support/github-route-fixture.ts';
+import { git, removeFixtures, REPOSITORY, worktree, write } from '../support/github-route-fixture.ts';
 import { ghCalls, scriptEnv, scriptFixture, type Route, type ScriptFixture } from '../support/github-route-stub.ts';
 import { expectAbsent } from '../support/absence.ts';
 
@@ -86,6 +86,16 @@ describe('pr:reply answers a bot thread', () => {
     expect(writes(fixture).map((call) => sent.parse(JSON.parse(call.input ?? 'null')))).toStrictEqual([
       { body: 'From the worktree.\n' },
     ]);
+  });
+});
+
+describe('pr:reply checks the repository first', () => {
+  test('github-route/AC-10: origin is not the repository that the anchor names: no call at all', () => {
+    const fixture = fixtureWithThread();
+    git(fixture.root, ['config', 'remote.origin.url', 'https://github.com/other/widget.git']);
+    const stderr = 'pr:reply: origin is not the repository that .claude/gates.json on main names\n';
+    expect(runReply(fixture, ARGS)).toStrictEqual({ status: 1, stdout: '', stderr });
+    expect(calls(fixture)).toStrictEqual([]);
   });
 });
 

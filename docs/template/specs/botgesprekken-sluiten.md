@@ -23,7 +23,7 @@ answered after the last bot comment and that GitHub reports as outdated (ADR 009
   code change, and every conversation on a PR that touches a protected path.
 - **Subagents:** do not run the script and do not reply to, change, hide or delete anything in a conversation; the role
   gate refuses the direct `gh` form and every wrapper, but not an interpreter or an own script (R-ROLE-10).
-- **GitHub:** the ruleset requires resolved conversations (R-REPO-02, unchanged).
+- **GitHub:** the ruleset requires resolved conversations (R-REPO-02; no longer since ADR 0120).
 
 ## Data changes (with grants)
 

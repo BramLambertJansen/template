@@ -82,6 +82,15 @@ describe('role gate releases pr:reply', () => {
   });
 });
 
+describe('repository of the release', () => {
+  test('github-route/AC-7: origin is not the repository that the anchor names: pr:reply is refused', () => {
+    const { dir, root } = place('worktree');
+    git(root, ['config', 'remote.origin.url', 'https://github.com/other/widget.git']);
+    const reason = `pr:reply: origin is not the repository that .claude/gates.json on main names. ${CARD}`;
+    expect(verdict(beslis(dir, REPLY, { projectDir: root }))).toStrictEqual({ allow: false, deny: [reason], ask: [] });
+  });
+});
+
 /** Refused with the anchor-check reason, never with the branch fallback. */
 function anchorRefusal(cwd: string, projectDir: string) {
   const decision = beslis(cwd, REPLY, { projectDir });

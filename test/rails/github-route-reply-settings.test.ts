@@ -1,5 +1,5 @@
 // Spec github-route/AC-14 (ADR 0120), build PR a2: `pr:reply` runs outside the sandbox without a permission rule,
-// `pr:resolve` is gone, and the ruleset no longer requires resolved review threads.
+// `pr:resolve` is gone, and the ruleset of the template and of apps no longer requires resolved review threads.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -47,10 +47,15 @@ describe('settings and package.json', () => {
 
 describe('ruleset', () => {
   const setting = /required_review_thread_resolution['"]?\s*[:,]\s*(true|false)/g;
-  test.each(['scripts/github-ruleset.sh', 'starter/github/ruleset.json', 'scripts/kit/ruleset-controle.mjs'])(
+  test.each(['scripts/github-ruleset.sh', 'scripts/kit/ruleset-controle.mjs'])(
     'github-route/AC-14: %s sets required_review_thread_resolution false',
     (file) => {
       expect([...read(file).matchAll(setting)].map((match) => match[1])).toStrictEqual(['false']);
     },
   );
+
+  // The starter keeps the setting: its own merge script does not check review threads (owner decision, 2026-12-22).
+  test('github-route/AC-14: starter/github/ruleset.json keeps it true', () => {
+    expect([...read('starter/github/ruleset.json').matchAll(setting)].map((match) => match[1])).toStrictEqual(['true']);
+  });
 });

@@ -159,6 +159,14 @@ describe('thread rule: an open thread', () => {
     expect(reasons(w)).toStrictEqual([open(1, 1)]);
   });
 
+  test('github-route/AC-11, english-conversion-expand/AC-16: the English key lesson gives the same decision', () => {
+    const answered = [comment(1), comment(2, { root: 1, user: OWNER })];
+    const { leerpunt, ...rest } = { ...object(nieuw()), leerpunt: { accounts: ACCOUNTS } };
+    const english = { content: b64({ ...rest, lesson: leerpunt }) };
+    expect(reasons({ ...world(answered), [GATES]: english })).toStrictEqual([]);
+    expect(reasons({ ...world([comment(1)]), [GATES]: english })).toStrictEqual([open(1, 1)]);
+  });
+
   test('github-route/AC-11: an open thread on page 2 is found', () => {
     const outdated = Array.from({ length: 100 }, (_, i) => comment(i + 1, { line: null }));
     expect(reasons(world([...outdated, comment(101)]))).toStrictEqual([open(1, 101)]);
@@ -182,9 +190,9 @@ describe('thread rule: what cannot be read', () => {
     expect(reasons(world(many(999)))).toStrictEqual([]);
   });
 
-  test('github-route/AC-11: more than 1,000 comments give one reason, after at most ten pages', () => {
+  test.each([1000, 1001])('github-route/AC-11: %i comments give one reason, after at most ten pages', (count) => {
     const calls: string[] = [];
-    expect(reasons(world(many(1001)), calls)).toStrictEqual([UNREADABLE]);
+    expect(reasons(world(many(count)), calls)).toStrictEqual([UNREADABLE]);
     expect(calls.filter((c) => c.startsWith(COMMENTS))).toHaveLength(10);
   });
 
