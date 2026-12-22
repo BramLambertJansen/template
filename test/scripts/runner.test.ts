@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
 
 // scripts/runner.sh: pull the images first, each attempt bounded by `timeout`, so that a hanging pull (seen on
 // mcr.microsoft.com, PR #101) does not eat up the 30 minutes of gate:slow. docker and timeout are stubs on PATH.
@@ -118,5 +119,68 @@ describe('scripts/runner.sh: red services', () => {
     expect(status).toBe(1);
     expect(runs).toHaveLength(1);
     expect(runs[0]).toMatch(/ run --rm --build gen-snapshot$/);
+  });
+});
+
+// Spec early-tests: the suite of the early CI job runs all of pgTAP and then only the selected integration tests.
+describe('scripts/runner.sh: suite early', () => {
+  test('early-tests/AC-8 early pulls and runs test-pgtap and then early-runner', () => {
+    const { status, stderr, pulls, runs } = run('early', 0);
+
+    expect(status, stderr).toBe(0);
+    expect(pulls[0]).toMatch(/ pull --ignore-buildable --include-deps test-pgtap early-runner$/);
+    expect(runs).toHaveLength(2);
+    expect(runs[0]).toMatch(/ run --rm --build test-pgtap$/);
+    expect(runs[1]).toMatch(/ run --rm --build early-runner$/);
+  });
+
+  test.each([['test-pgtap'], ['early-runner'], ['test-pgtap', 'early-runner']])(
+    'early-tests/AC-8 early with red %s %s: both run and the suite ends red',
+    (...red) => {
+      const { status, stderr, runs } = run('early', 0, red);
+
+      expect([status, runs.length]).toStrictEqual([1, 2]);
+      expect(stderr).toContain(`✗ red: ${red.join(' ')}`);
+    },
+  );
+});
+
+// The block of one service or anchor in compose.yaml: the lines indented deeper than its own line.
+function composeBlock(header: RegExp): string {
+  const lines = readFileSync(path.join(import.meta.dirname, '../../compose.yaml'), 'utf8').split('\n');
+  const start = lines.findIndex((line) => header.test(line));
+  expect(start, `${header.source} is missing in compose.yaml`).toBeGreaterThanOrEqual(0);
+  const indent = (line: string): number => line.length - line.trimStart().length;
+  const own = indent(lines[start] ?? '');
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.trim() !== '' && indent(line) <= own);
+  return rest.slice(0, end === -1 ? rest.length : end).join('\n');
+}
+
+describe('compose.yaml: early-runner', () => {
+  test('early-tests/AC-8 early-runner is the runner: same anchor and image, no own isolation settings', () => {
+    const early = composeBlock(/^ {2}early-runner:/);
+    const image = /^ {4}image: .+$/m.exec(composeBlock(/^ {2}runner:/))?.[0];
+
+    expect(early).toMatch(/^ {4}<<: \*runner$/m);
+    expect(early).toContain(image);
+    expect(early).toMatch(/early-tests\.mjs\W+int/);
+    const own = [...early.matchAll(/^ {4}([\w<]+):/gm)].map((match) => match[1]);
+    expect(own.filter((key) => !['<<', 'image', 'command', 'environment'].includes(key ?? ''))).toStrictEqual([]);
+  });
+
+  test('early-tests/AC-8 only early-runner gets EARLY_TESTS, next to all variables of runner', () => {
+    const early = composeBlock(/^ {2}early-runner:/);
+    const anchor = /^ {2}environment: &([\w-]+)$/m.exec(composeBlock(/^x-runner:/))?.[1];
+    const all = readFileSync(path.join(import.meta.dirname, '../../compose.yaml'), 'utf8');
+
+    expect(anchor, 'the environment of x-runner has an anchor to merge').toBeDefined();
+    expect(early).toContain(`<<: *${anchor ?? ''}`);
+    expect(early).toMatch(/^ {6}EARLY_TESTS: \$\{EARLY_TESTS(:-)?\}$/m);
+    expect([...all.matchAll(/^\s*EARLY_TESTS:/gm)]).toHaveLength(1);
+    expectAbsent(composeBlock(/^ {2}runner:/), /environment:/, {
+      recognizes: ['    environment:', '    environment: {}'],
+      allows: ['    <<: *runner'],
+    });
   });
 });
