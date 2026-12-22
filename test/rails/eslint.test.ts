@@ -475,6 +475,14 @@ const fixtures: Fixture[] = [
     'expect(/mandat/i.exec(x)?.[0]).toBeUndefined();',
     'expect(x.match(/mandat/i)?.[0]).toBeUndefined();',
     'expect(y?.match(/mandat/i)).toBeUndefined();',
+    "expect(p.exec(x)?.groups?.['a']).toBeUndefined();",
+    'expect(/mandat/i.exec(x)?.[0]?.length).toBeUndefined();',
+    'expect(p.test(x)).not.toBe(true);',
+    'expect(p.test(x)).not.toBeTruthy();',
+    'expect(/mandat/i.test(x)).not.toBe(true);',
+    'expect(!p.test(x)).toBe(true);',
+    "import assert from 'node:assert'; assert(!p.test(x));",
+    "import assert from 'node:assert'; assert.ok(!p.test(x));",
   ].map((code) => ({
     name: `afwezigheid/#1237: ${code}`,
     file: 'test/x.test.ts',
@@ -490,6 +498,9 @@ const fixtures: Fixture[] = [
     // A literal or template text as input: a test of the pattern itself.
     "expect(p.test('taak')).toBe(false);",
     'expect(p.exec(`${x}taak`)).toBeNull();',
+    "expect('taak'.match(p)).toBeNull();",
+    'expect(`${x}taak`.search(p)).toBe(-1);',
+    'expect([x].some((line) => p.test(line))).toBe(false);',
   ].map((code) => ({
     name: `afwezigheid/#1237: allowed: ${code}`,
     file: 'test/x.test.ts',

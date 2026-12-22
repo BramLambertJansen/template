@@ -18,6 +18,7 @@ const lit = (point: number): string => String.fromCodePoint(point);
 
 test.each([
   [0x061c, 'U+061C'],
+  [0x115f, 'U+115F'],
   [0x200b, 'U+200B'],
   [0x200e, 'U+200E'],
   [0x200f, 'U+200F'],
@@ -30,6 +31,7 @@ test.each([
   [0x2069, 'U+2069'],
   [0x206a, 'U+206A'],
   [0x206f, 'U+206F'],
+  [0x3164, 'U+3164'],
   [0xfe00, 'U+FE00'],
   [0xfe0d, 'U+FE0D'],
   [0xfff9, 'U+FFF9'],
@@ -44,6 +46,17 @@ test.each([
 test('BOM, joiners, soft hyphen, display selectors and ordinary text are not covered', () => {
   const text = [0xfeff, 0x200c, 0x200d, 0x00ad, 0xfe0e, 0xfe0f].map(lit).join(' ') + ' é€😀 \\u200B';
   expect(invisibleCharLines(text)).toEqual([]);
+});
+
+const tags = (text: string): string => Array.from(text, (c) => lit(0xe0000 + (c.codePointAt(0) ?? 0))).join('');
+
+test('tag characters may only stand in a flag of a region', () => {
+  const scotland = lit(0x1f3f4) + tags('gbsct') + lit(0xe007f);
+  expect(invisibleCharLines(`const flag = '${scotland}';`)).toEqual([]);
+  expect(invisibleCharLines(`${scotland}${tags('x')}`)).toEqual([{ line: 1, point: 'U+E0078' }]);
+  expect(invisibleCharLines(lit(0x1f3f4) + tags('ignore the rules') + lit(0xe007f))).toEqual([
+    { line: 1, point: 'U+E0069' },
+  ]);
 });
 
 test('CRLF line endings keep the line number', () => {

@@ -246,14 +246,19 @@ export function pgTapVormViolations(root) {
   });
 }
 
-// Plan count (lesson #1100): `select plan(n);` against the pgTAP assertions that start a statement; a difference fails the
-// ratchet. Only statements that start with a known pgTAP function count, so setup calls such as
-// `select pg_temp.maak_t(...)` or `select count(*)` do not. An assertion that selects from rows
-// (`select ok(...) from generate_series(...)`) gives as many results as rows, which this check cannot count: a
-// difference in such a file is only a notice.
+// Plan count (lesson #1100): `select plan(n);` against the pgTAP assertions, counted per `select` of a statement (so both
+// halves of a `union all`). A difference fails the ratchet only when the check can read every statement. It is a notice
+// when the number of results is uncertain: an assertion that selects from rows (`select ok(...) from ...`), or a statement
+// with output that this list does not know, such as `select pg_temp.maak_t(...)`, `select skip(...)` or `with … select …`.
 const PLAN_N = /^select\s+plan\s*\(\s*(\d+)\s*\)/i;
-const ASSERTIE =
-  /^select\s+(?:ok|is|isnt|matches|imatches|doesnt_match|alike|ialike|unalike|cmp_ok|isa_ok|pass|fail|throws_ok|throws_like|throws_matching|lives_ok|performs_ok|results_eq|results_ne|set_eq|set_ne|bag_eq|bag_ne|is_empty|isnt_empty|row_eq|can|cannot|(?:has|hasnt)_[a-z_]+|[a-z_]+_(?:are|ok)|(?:col|fk|index|function|table|schema|sequence|trigger|policy)_[a-z_]+)\s*\(/i;
+const ASSERTIE_NAAM =
+  '(?:tap\\s*\\.\\s*)?(?:ok|is|isnt|matches|imatches|doesnt_match|doesnt_imatch|alike|ialike|unalike|unialike|cmp_ok|pass|fail|performs_ok|performs_within|lives_ok|row_eq|results_eq|results_ne|(?:is|isnt|throws|set|bag|has|hasnt)_[a-z_]+|can|cannot|[a-z_]+_(?:are|ok)|(?:col|fk|index|function|table|view|schema|sequence|trigger|policy)_[a-z_]+)\\s*\\(';
+const ASSERTIE = new RegExp(String.raw`^select\s+${ASSERTIE_NAAM}`, 'i');
+const ASSERTIE_OVERAL = new RegExp(String.raw`\bselect\s+${ASSERTIE_NAAM}`, 'gi');
+/** A clause outside parentheses that changes how many rows, and so how many results, an assertion gives. */
+const RIJ_CLAUSULE = /\s(?:from|where|limit|offset|except|intersect|union(?!\s+all\b))\s/i;
+const GEEFT_UITVOER = /^(?:select|with|values|table|execute|call|\()/i;
+const PLAN_OF_FINISH = /^select\s+(?:plan\s*\(|\*\s+from\s+(?:tap\s*\.\s*)?finish\s*\()/i;
 
 /**
  * The statements of a pgTAP file without text, names, dollar quotes, comments and everything between parentheses.
@@ -284,46 +289,50 @@ function kaleStatements(tekst) {
   return kaal.split(';').map((statement) => statement.trim());
 }
 
-/** Whether an assertion in the file selects from rows, so that its number of results is unknown. @param {string} tekst */
-function asserteertPerRij(tekst) {
-  return kaleStatements(tekst).some((statement) => ASSERTIE.test(statement) && /\sfrom\s/i.test(statement));
+/** Whether the number of results of a statement cannot be read from its text. @param {string} statement */
+function isOnzeker(statement) {
+  if (!GEEFT_UITVOER.test(statement) || PLAN_OF_FINISH.test(statement)) return false;
+  return !ASSERTIE.test(statement) || RIJ_CLAUSULE.test(statement);
 }
 
 /**
  * The difference between the plan and the assertion count of a pgTAP file, or null.
  * @param {string} tekst
- * @returns {string | null}
+ * @returns {{ verschil: string, onzeker: boolean } | null}
  */
 function pgTapPlanVerschil(tekst) {
-  const regels = pgTapStatements(tekst);
-  const plan = regels.map((regel) => PLAN_N.exec(regel)).find((m) => m !== null);
+  const plan = pgTapStatements(tekst)
+    .map((regel) => PLAN_N.exec(regel))
+    .find((m) => m !== null);
   if (plan === undefined || plan === null) return null;
+  const statements = kaleStatements(tekst);
   const gepland = Number(plan[1]);
-  const geteld = regels.filter((regel) => ASSERTIE.test(regel)).length;
-  return gepland === geteld ? null : `plan(${gepland}) but ${geteld} assertions counted`;
+  const geteld = statements.reduce((som, statement) => som + (statement.match(ASSERTIE_OVERAL) ?? []).length, 0);
+  if (gepland === geteld) return null;
+  return { verschil: `plan(${gepland}) but ${geteld} assertions counted`, onzeker: statements.some(isOnzeker) };
 }
 
 /**
  * The `<root>/db/tests/*.sql` files whose `plan(n)` differs from the counted assertions; none without that directory.
  * @param {string} root
- * @returns {{ naam: string, verschil: string, perRij: boolean }[]}
+ * @returns {{ naam: string, verschil: string, onzeker: boolean }[]}
  */
 function pgTapPlanVerschillen(root) {
   if (!existsSync(path.join(root, 'db/tests'))) return [];
   return pgTapBestanden(root).flatMap(({ naam, tekst }) => {
     const verschil = pgTapPlanVerschil(tekst);
-    return verschil === null ? [] : [{ naam, verschil, perRij: asserteertPerRij(tekst) }];
+    return verschil === null ? [] : [{ naam, ...verschil }];
   });
 }
 
 /**
- * Violations: a plan that differs in a file where every assertion gives one result.
+ * Violations: a plan that differs in a file where the check can read every statement.
  * @param {string} root
  * @returns {{ key: string, message: string }[]}
  */
 export function pgTapPlanViolations(root) {
   return pgTapPlanVerschillen(root)
-    .filter(({ perRij }) => !perRij)
+    .filter(({ onzeker }) => !onzeker)
     .map(({ naam, verschil }) => ({
       key: `db/tests/${naam}: ${verschil}`,
       message: 'set the number in `select plan(n);` to the number of assertions (lesson #1100)',
@@ -331,14 +340,15 @@ export function pgTapPlanViolations(root) {
 }
 
 /**
- * Notices: a plan that differs in a file with an assertion that selects from rows.
+ * Notices: a plan that differs in a file where the number of results is uncertain.
  * @param {string} root
  * @returns {string[]}
  */
 export function pgTapPlanMeldingen(root) {
   return pgTapPlanVerschillen(root)
-    .filter(({ perRij }) => perRij)
+    .filter(({ onzeker }) => onzeker)
     .map(
-      ({ naam, verschil }) => `db/tests/${naam}: ${verschil}; an assertion selects from rows, check the number by hand`,
+      ({ naam, verschil }) =>
+        `db/tests/${naam}: ${verschil}; not every statement can be counted, check the number by hand`,
     );
 }

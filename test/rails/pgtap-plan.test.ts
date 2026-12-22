@@ -6,7 +6,7 @@ import { pgTapPlanMeldingen, pgTapPlanViolations } from '../../scripts/kit/check
 import { meldingen, strikt } from '../../scripts/kit/ratchet.mjs';
 
 // Lesson #1100: `select plan(n);` that differs from the number of pgTAP assertions only shows in CI (`test:db`). A
-// difference is a violation in `pnpm ratchet`; only a file whose assertions select from rows gives a notice.
+// difference is a violation in `pnpm ratchet`; only a file with a statement that cannot be counted gives a notice.
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -50,12 +50,26 @@ test('one assertion fewer than the plan is reported', () => {
   });
 });
 
-test('setup selects and the finish call do not count', () => {
+test('setup statements without output and the finish call do not count', () => {
   const root = rootMet(
     'setup.sql',
-    "select plan(1);\nselect pg_temp.maak_t('x');\nselect count(*) from app.t;\nselect ok(true, 'a');",
+    "select plan(1);\ninsert into app.t select 1;\ndo $$ begin end $$;\nselect ok(true, 'a');",
   );
   expect(planned(root)).toEqual({ violations: [], notices: [] });
+});
+
+test.each([
+  ['select on its own line', "select\n  is(1, 1, 'a');\nselect ok(true, 'b');"],
+  ['two assertions on one line', "select ok(true, 'a'); select ok(true, 'b');"],
+  ['union all', "select ok(true, 'a')\nunion all\nselect ok(true, 'b');"],
+  ['the schema name', "select tap.ok(true, 'a');\nselect tap.is(1, 1);"],
+  ['less common assertions', "select is_definer('app', 'f', 'a');\nselect set_has('select 1', 'select 1');"],
+])('%s: both assertions count', (_name, body) => {
+  expect(planned(rootMet('vorm.sql', `select plan(2);\n${body}`))).toEqual({ violations: [], notices: [] });
+  expect(planned(rootMet('vorm.sql', `select plan(3);\n${body}`))).toEqual({
+    violations: ['db/tests/vorm.sql: plan(3) but 2 assertions counted'],
+    notices: [],
+  });
 });
 
 test('assertions in a comment, a string or a dollar quote do not count', () => {
@@ -82,15 +96,26 @@ test('without db/tests or a plan there is nothing to report', () => {
 });
 
 test.each([
-  ['on the same line', "select ok(g > 0, 'g') from generate_series(1, 3) g;"],
-  ['on a later line', "select ok(\n  g > 0,\n  'g'\n)\nfrom generate_series(1, 3) g;"],
-])('an assertion that selects from rows %s gives a notice instead of a violation', (_name, assertion) => {
-  expect(planned(rootMet('rijen.sql', `select plan(3);\n${assertion}`))).toEqual({
+  ['an assertion from rows on the same line', "select ok(g > 0, 'g') from generate_series(1, 3) g;"],
+  ['an assertion from rows on a later line', "select ok(\n  g > 0,\n  'g'\n)\nfrom generate_series(1, 3) g;"],
+  ['an assertion after a with', 'with u as (select 1) select is(count(*), 1::bigint) from u;\n'],
+])('%s gives a notice instead of a violation', (_name, body) => {
+  expect(planned(rootMet('rijen.sql', `select plan(3);\n${body}`))).toEqual({
     violations: [],
     notices: [
-      'db/tests/rijen.sql: plan(3) but 1 assertions counted; an assertion selects from rows, check the number by hand',
+      'db/tests/rijen.sql: plan(3) but 1 assertions counted; not every statement can be counted, check the number by hand',
     ],
   });
+});
+
+test.each([
+  ['a helper', "select pg_temp.assert_t('x');"],
+  ['skip', "select skip('reason', 2);"],
+  ['a query', 'select count(*) from app.t;'],
+])('%s that may print results gives a notice instead of a violation', (_name, body) => {
+  const { violations, notices } = planned(rootMet('onbekend.sql', `select plan(3);\nselect ok(true);\n${body}`));
+  expect(violations).toEqual([]);
+  expect(notices).toHaveLength(1);
 });
 
 test.each([

@@ -76,7 +76,7 @@ export const meldingen = {
   'check-docs': () => docsMeldingen(process.cwd()),
   'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
   ongetrackt: () => Promise.resolve([ongetracktMelding(process.cwd())].filter((m) => m !== null)),
-  // The same difference in a file whose assertions select from rows: the count is then uncertain.
+  // The same difference in a file with a statement that cannot be counted.
   'pgtap-plan': () => Promise.resolve(pgTapPlanMeldingen(process.cwd())),
 };
 
