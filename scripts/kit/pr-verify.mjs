@@ -189,7 +189,7 @@ export function roodMelding(nummer) {
 }
 
 /** @typedef {{ state: string, lines: string[] }} Progress */
-/** @typedef {{ lees: typeof checkRuns, wacht: () => Promise<unknown>, nu: () => number, print: (text: string) => void }} VolgDeps */
+/** @typedef {{ read: typeof checkRuns, wait: () => Promise<unknown>, now: () => number, print: (text: string) => void }} WatchDeps */
 
 /**
  * What changed since the round before (spec ci-bewijs/AC-9).
@@ -230,11 +230,11 @@ export function resultLine(progress) {
   return `Result: pending (${open.join(', ')})`;
 }
 
-/** @type {VolgDeps} */
-const VOLG_DEPS = {
-  lees: checkRuns,
-  wacht: () => setTimeout(10000),
-  nu: () => Date.now(),
+/** @type {WatchDeps} */
+const WATCH_DEPS = {
+  read: checkRuns,
+  wait: () => setTimeout(10000),
+  now: () => Date.now(),
   print: (text) => {
     console.log(text);
   },
@@ -243,15 +243,15 @@ const VOLG_DEPS = {
 /**
  * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
  * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
- * @param {VolgDeps} [deps]
+ * @param {WatchDeps} [deps]
  */
-export async function volgChecks({ repository, nummer, required, kop, watch, bewaak }, deps = VOLG_DEPS) {
-  const deadline = deps.nu() + 30 * 60 * 1000;
+export async function volgChecks({ repository, nummer, required, kop, watch, bewaak }, deps = WATCH_DEPS) {
+  const deadline = deps.now() + 30 * 60 * 1000;
   /** @type {Map<string, string> | null} the states of the round before; null before the first */
   let states = null;
   while (true) {
     bewaak();
-    const checks = deps.lees(repository, required.sha);
+    const checks = deps.read(repository, required.sha);
     const progress = checkProgress(checks, required);
     bewaak();
     if (watch) {
@@ -260,12 +260,12 @@ export async function volgChecks({ repository, nummer, required, kop, watch, bew
       if (lines.length > 0) deps.print(lines.join('\n'));
       states = round.states;
     } else deps.print(`${kop}\n${progress.lines.join('\n')}`);
-    const klaar = progress.state !== 'pending' || !watch || deps.nu() >= deadline;
+    const klaar = progress.state !== 'pending' || !watch || deps.now() >= deadline;
     if (klaar && watch) deps.print(resultLine(progress));
     if (progress.state === 'success') return;
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));
     if (klaar) throw new Error('CI is missing or still running; no successful delivery');
-    await deps.wacht();
+    await deps.wait();
   }
 }
 

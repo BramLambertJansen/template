@@ -4,7 +4,7 @@ import { resultLine, roodMelding, volgChecks, watchRound } from '../../scripts/k
 
 // Spec ci-bewijs AC-9 and AC-10: `pnpm pr:verify --watch` prints only changes and one result line.
 
-type CheckRun = ReturnType<NonNullable<Parameters<typeof volgChecks>[1]>['lees']>[number];
+type CheckRun = ReturnType<NonNullable<Parameters<typeof volgChecks>[1]>['read']>[number];
 
 const progress = (state: string, ...lines: string[]) => ({ state, lines });
 
@@ -145,12 +145,12 @@ function follow(all: readonly CheckRun[][], { watch = true, step = 10000, failin
       },
     },
     {
-      lees: () => all[Math.min(round++, all.length - 1)] ?? [],
-      wacht: () => {
+      read: () => all[Math.min(round++, all.length - 1)] ?? [],
+      wait: () => {
         now += step;
         return Promise.resolve();
       },
-      nu: () => now,
+      now: () => now,
       print: (text) => {
         printed.push(text);
       },

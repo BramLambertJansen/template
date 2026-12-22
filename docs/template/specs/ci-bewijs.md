@@ -97,7 +97,7 @@ No UI. Changes:
      check whose state differs from `previous`, in the order of `progress.lines`; a check that is not in `previous` counts as `pending`.
    - `resultLine(progress)` returns `Result: success (<n> required checks)` with the number of lines, `Result: failure`, or
      `Result: pending (<checks>)` with the checks that are not `success`, separated by `, `.
-   - `volgChecks(ronde, deps)` is exported; `deps` (`{ lees, wacht, nu, print }`, by default `checkRuns`, 10 s, `Date.now`,
+   - `volgChecks(ronde, deps)` is exported; `deps` (`{ read, wait, now, print }`, by default `checkRuns`, 10 s, `Date.now`,
      `console.log`) makes the loop testable without waiting. With `--watch` it prints the heading once, the lines per round and
      the result line once at the end, also at the deadline. A guard that stops the run prints no result line. The errors,
      exit codes, guards per round, interval and deadline do not change.
