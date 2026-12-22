@@ -108,6 +108,9 @@ Existing texts and tests this changes (R-TEST-02; the main session changes them,
   review"; `test/rails/reviewer-signals.test.ts:66` pins the old phrase and gets `approving review on the head`.
 - `test/scripts/fixtures/english-conversion/strings/l.json` keeps the new Dutch parser literals (`Omzeiling: geen`, the
   `meting.mjs` import paths), so the part L strings test stays green.
+- signal-answers/AC-15 to AC-17 (OV-11, 22 December 2026): `Circumvention: none` no longer answers the unmeasured value. In
+  `test/hooks/signal-not-measured.test.ts` two refused cases become accepted ones; in
+  `test/scripts/pr-merge-not-measured.test.ts` three cases that need an answered line use a measured count.
 
 Code text that changes with it (no test pins it): the head comment of `scripts/kit/signals.mjs` and the help text of
 `scripts/kit/retro.mjs` (it lists the block lines).
@@ -293,7 +296,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | PR on an owner path | the owner lands it; `pnpm pr:merge` refuses for the path reasons too | n/a |
 | Docs-only PR from a session without hooks, "not measured" in the description | lands, with the line of AC-17 | n/a |
 | The same with one code file, or a file renamed from code to a document | refused with the reason of AC-16 | n/a |
-| `Circumvention: none` for `unknown (no measurement data)` | the same as "not measured" in every row here (AC-15) | n/a |
+| `Circumvention: none` for `unknown (no measurement data)` | `pnpm pr:merge` treats it as "not measured"; the SubagentStop gate still counts it as an answer (AC-15) | n/a |
 | "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
 | Owner-path document while the temporary exception is active | the path is lifted, "not measured" is not: refused (AC-17) | n/a |
 | Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
@@ -307,7 +310,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   ("refused then retried" is often non-zero).
 - The `## Retro` block of every PR gains one line.
 - AC-15 to AC-18: `scripts/kit/docs-lane.mjs` only exports `isDocument`; the CI lane does not change. Widening that predicate
-  now widens this relief too. No existing test changes: `answerCheck` keeps its three keys (compared with `toEqual` in
+  now widens this relief too. No test from before AC-15 changes: `answerCheck` keeps its three keys (compared with `toEqual` in
   `test/hooks/signal-answers.test.ts`), and the file list is read only in the case of AC-17 (the exact list of calls in
   `test/scripts/pr-merge-signals.test.ts`). The build PR adds a fragment in `docs/template-changelog.d/`.
 
