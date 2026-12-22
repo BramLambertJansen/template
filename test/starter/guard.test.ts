@@ -260,14 +260,13 @@ const BASH_ROWS: Row[] = [
 ];
 
 describe('Bash refusals (#1-#16, #18)', () => {
-  for (const row of BASH_ROWS) {
-    test(`#${String(row.n)} ${row.name}: refused`, () => {
-      for (const c of row.no) expect({ c, v: bash(c) }).toEqual({ c, v: 'deny' });
-    });
-    test(`#${String(row.n)} ${row.name}: allowed cases`, () => {
-      for (const c of row.yes) expect({ c, v: bash(c) }).toEqual({ c, v: 'allow' });
-    });
-  }
+  // test.each and not a loop, so that .kit/floor.json can name the title (spec floor-list/AC-5).
+  test.each(BASH_ROWS)('#$n $name: refused', (row) => {
+    for (const c of row.no) expect({ c, v: bash(c) }).toEqual({ c, v: 'deny' });
+  });
+  test.each(BASH_ROWS)('#$n $name: allowed cases', (row) => {
+    for (const c of row.yes) expect({ c, v: bash(c) }).toEqual({ c, v: 'allow' });
+  });
 });
 
 describe('#4 config that persists a program asks', () => {

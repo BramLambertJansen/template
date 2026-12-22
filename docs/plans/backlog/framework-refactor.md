@@ -9,7 +9,8 @@ Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/ope
 - `split-inventory.md`: the starter split, decisions S1–S4;
 - `starter-design.md`: the starter as built, decisions 1–12;
 - `claude-code-plugins-sweep.md`: the plugin survey;
-- `skills-plugin.md`: the own skills plugin, design behind D31–D43.
+- `skills-plugin.md`: the own skills plugin, design behind D31–D43;
+- `app-updates.md`: how an app is built on the kit and gets its updates, design behind D26, D27, D30 and D35 (F2).
 
 The 15 December proposal is in git history: `git show ed419170:docs/plans/backlog/framework-refactor.md`.
 
@@ -43,7 +44,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 | Fixed load at the first call of a cloud session: about 93K tokens by `Min ctx`. Composition measured on 22 December 2026: 99.2K by `/context`, 40 % MCP tools. After the plugins, servers and tools switched off that day (#1625, #1626): 79.4K (ticket 11) | same file, `Min ctx` and fixed load |
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
-| The floor list, the vision page and a blocking `check:budget` exist. Some security outcomes of the product are not on the list yet (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
+| The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
 | No measured cloud run can reach 0 prompts: the role gate asks for `subscribe_pr_activity` (ticket 38) | `token-baseline.md`, defect 13 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven offline with lint, typecheck and unit tests only; `test:db`, e2e and the security suite not run | `split-inventory.md` §6 (ticket 41) |
@@ -97,6 +98,7 @@ levers the two that decide the token target are still open: the fixed load (tick
 | D42 | Every intake ends with a **plan card** in the conversation, in the user's language, before the spec and the build. At most five short lines without jargon: what, why it matters, what you will see, what we leave out, what to watch; plus one line with the route and its reason. If the agent does not know why it matters, it asks. lite: two lines (what and why) plus the route, and the agent goes on without waiting. full and ultra: the agent waits for a yes; on ultra the "what to watch" line names what can go wrong. After the yes it works on and returns only when the plan changes or a stop rule applies (R-WORK-20). No Claude Code plan mode: it is read-only, so no spec can be written in it, it does not make a plan understandable, and it stalls an unattended session. **Route:** provisional at the start of the intake (it sets how many questions), final on the card. One rule for changing it: the work sets the minimum route (P14); the user may always go higher, never below the minimum. If the build touches more than expected, the route goes up, never down, and a new full or ultra route gets a new card and a new yes. Someone who wants it lighter makes the plan smaller | **Accepted** 22 December 2026 (owner); built in stage F with the `intake` skill, for every route. Until then `docs/framework.md` §8 applies; the PR that builds it changes R-WORK-21 and its copy in `AGENTS.md` (the card is an exception to "no confirmation for allowed work") and R-WORK-02 (the user may raise the route). **Open, owner decides in stage F:** what counts as the yes in an unattended run (such as the fixed briefs of D21), and what such a run does when the route goes up |
 | D43 | `intake` covers two owner requests; no extra skills, to limit the fixed load. **Clear instruction:** it rewrites a vague idea into goal, context, scope, constraints and done criteria. It asks for every missing decision and names other assumptions. On request it returns only the instruction, also for use elsewhere; then no plan card, as nothing is built. **Own words:** the plan card (D42) restates the request in the agent's own words, never as a copy, on every route before any code | **Accepted** 22 December 2026 (owner asked for both; one skill is the agent's choice); built in stage F |
 | D44 | The plan does not go backwards. Nothing in it is dropped, narrowed or closed to save work; work may move or get sharper, and dropping a part takes an explicit owner decision | **Accepted** 22 December 2026 (owner) |
+| D45 | ST-17 is done in F2, before the first real app: the account code (login, invitation, own account, account management) moves into core as one module that the app registers. Fixes then reach every app through an update; an app changes theme, texts, menu and paths, not the screens. Design: `app-updates.md` §5 | **Accepted** 22 December 2026 (owner choice); built in tickets 52 to 54 |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -207,7 +209,7 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 41 (starter proof), then the first canary (42), with 40 and the design of F2 (47) alongside; then the build of F2.
+- **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–62, `app-updates.md` §12).
 - **Tokens:** 11, then 14 part C, with 38, 39 and 46; then round 1 (28), then F1.
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
@@ -342,23 +344,9 @@ After stage E:
   starting with the eval harness.
 
   Split (P19). F1: routes, intake, plan card, retro. F2: everything else the first real app needs, `kit:update` and the lesson
-  route included. F3: the skills plugin. To settle in the design of F2 (ticket 47):
-  - **App extensions before the plugin.** D35 composes an extension into a skill with a script of F3. Until then each base
-    skill reads `docs/app-skills/<skill>.md` when it exists (`starter-design.md` §7).
-  - **Proof of the update.** An app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and
-    a renamed kit file and an older kit migration. Zero app files change and its checks are green.
-  - **Kit migrations.** `check:migrations` refuses a kit migration older than the newest one of the app, so an app could not
-    take a security fix. `kit:update` needs a rule for this, `check:snapshot` follows it, and the pgTAP catalogues split into
-    a kit part and an app part. Proof: a kit migration older than an app migration, with a new core function.
-  - **Three classes of files** in the manifest instead of one owned list: kit-owned (hash checked, replaced), seed (copied once,
-    then of the app, such as `permissions.ts`), and merged or generated (`package.json`, the lockfile, the schema snapshot). Also
-    what happens when the kit deletes or renames a file.
-  - **The landing floor of an app** (P3): besides the floor tests and `src/core/`, also the check scripts, the lint, test and hook
-    configuration, `osv-scanner.toml` and `.kit/`. A copy of `.kit/floor.json` would mostly name files an app does not have.
-  - **Workflow versions** of the starter come from the template at assembly (#1609).
-  - **Lessons from an app** (D30): one exact script the app guard lets through without a prompt. As long as the kit is public, the
-    body linter is a hard condition.
-  - **ST-17** moves account code into core: do it here or drop it (the owner decides, D44), because after the first app it is a breaking change.
+  route included. F3: the skills plugin. The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 62 build it, in the order of
+  its §12. Two things there are conditions for the first real app: the proof of an update from tag N to N+1 with zero changed app files
+  (59), and one real update in a real repository (62). **ST-17** is part of F2 (D45): tickets 52 to 54.
 
   With D22, in the same step: gaps in the coverage of acceptance criteria. Keep two checks for the specs that remain: only a
   test title counts as coverage (#1247), and a spec with tests in the same PR is approved (#1138). #1553 and #1149 become one
@@ -491,7 +479,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 7 | Specs of built features whose ACs live in tests; factory ADRs and specs out of what ships (R19) | G |
 | 8 | The R-id ledger (R-DOC-07) | G |
 | 9 | Duplicates across `framework.md`, `AGENTS.md`, `.claude/rules/` and `docs/dod.md` | G |
-| 10 | Tests that pin wording instead of behavior | G |
+| 10 | Tests that pin wording instead of behavior. The files in `.kit/floor.json` stay (spec `floor-list` AC-6) | G |
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
 | 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` is in no spec yet; `pr:preflight` is agent-samenvoegen/AC-17 | B, then F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
