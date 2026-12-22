@@ -1,6 +1,9 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { declaresGrowth } from '../../scripts/kit/budget.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 import { draai, git, nieuweMap, ROOT, schrijf } from './app-padtabel-fixture';
 
 // Spec agent-samenvoegen/AC-17: `node scripts/kit/pr-preflight.mjs` runs in a fixture repository (cwd) with its own
@@ -413,5 +416,94 @@ describe('agent-samenvoegen/AC-17: errors', () => {
     rmSync(path.join(dir, '.claude/gates.json'));
 
     weigert(dir, /gates\.json/);
+  });
+});
+
+// budget-per-pr/AC-7: preflight adds the growth and agent lines of the committed head.
+const MANIFEST = { '.kit/starter.json': '{"files":[],"rootFiles":[],"trees":[]}' };
+const agentFile = (model: string) => ({ '.claude/agents/quartz.md': `---\nmodel: ${model}\neffort: low\n---\n` });
+
+/** Preflight with an explicit environment: nothing of the CI job around this test. */
+function explicit(dir: string) {
+  return spawnSync(process.execPath, [SCRIPT], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...GIT_ENV, PATH: process.env['PATH'] ?? '/usr/bin:/bin', HOME: dir, CLAUDECODE: '' },
+  });
+}
+
+const GROWTH = /^check:budget: (notice: )?factory grows by 10 bytes, 1 files; /m;
+const TEN = { 'scripts/new.mjs': 'x'.repeat(10) };
+const LANDING = [vanEigenaar(1, 1), eigenaar('scripts/new.mjs')];
+
+/** The stdout lines of a template fixture whose only change is `scripts/new.mjs`: landing lines come first. */
+function landingFirst(stdout: string): string[] {
+  const lines = stdout.trimEnd().split('\n');
+  expect(lines[0]).toMatch(/^lands: /);
+  return lines;
+}
+
+describe('budget-per-pr/AC-7: preflight prints the growth of the committed head', () => {
+  test('budget-per-pr/AC-7: the growth line follows the landing lines and declares nothing itself', () => {
+    const dir = repo(MANIFEST);
+    wijzig(dir, TEN);
+
+    const result = explicit(dir);
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(GROWTH);
+    const lines = landingFirst(result.stdout);
+    const first = lines.findIndex((line) => line.startsWith('check:budget: '));
+    expect(lines.slice(first).every((line) => line.startsWith('check:budget: '))).toBe(true);
+    expect(result.stdout).toContain('scripts/new.mjs');
+    expect(declaresGrowth(result.stdout)).toBe(false);
+  });
+
+  test('budget-per-pr/AC-7: a raised agent is printed', () => {
+    const dir = repo({ ...MANIFEST, ...agentFile('sonnet') });
+    wijzig(dir, agentFile('opus'));
+
+    expect(explicit(dir).stdout).toMatch(/^check:budget: (notice: )?quartz: model sonnet -> opus$/m);
+  });
+
+  test('budget-per-pr/AC-7: uncommitted and staged files are not measured', () => {
+    const dir = repo(MANIFEST);
+    wijzig(dir, TEN);
+    schrijf(dir, { 'scripts/staged.mjs': 'x'.repeat(100), 'scripts/new.mjs': 'x'.repeat(50) });
+    git(dir, 'add', 'scripts/staged.mjs');
+
+    const result = explicit(dir);
+
+    expect(result.stdout).toMatch(GROWTH);
+    expect(result.stdout).not.toContain('scripts/staged.mjs');
+  });
+
+  test.each([
+    ['missing', {}],
+    ['not JSON', { '.kit/starter.json': '{\n  not json\n}\n' }],
+  ])('budget-per-pr/AC-7: a manifest that is %s: one line on stderr, same conclusion and exit 0', (_name, basis) => {
+    const dir = repo(basis);
+    wijzig(dir, TEN);
+
+    const result = explicit(dir);
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toBe(`${LANDING.join('\n')}\n`);
+    expect(result.stderr.trimEnd().split('\n')).toHaveLength(1);
+    expect(result.stderr).not.toBe('');
+    expect(result.stderr).not.toContain('not implemented');
+  });
+
+  test('budget-per-pr/AC-7: when preflight itself fails, nothing is measured', () => {
+    const dir = repo(MANIFEST);
+    wijzig(dir, TEN);
+    schrijf(dir, { '.claude/gates.json': '{' });
+
+    const result = explicit(dir);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr.trimEnd().split('\n')).toHaveLength(1);
+    expect(result.stderr).toMatch(/gates\.json/);
   });
 });

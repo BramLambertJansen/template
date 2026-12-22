@@ -84,7 +84,7 @@ jobs:
       - run: pnpm gate:fast --deel "$DEEL"
         env:
           DEEL: ${{ matrix.deel }}
-          # Read by check:floor (a Floor-drop: line); an environment variable, never interpolated into a run line.
+          # Read by check:floor (a Floor-drop: line) and check:budget (a Factory-growth: line); an environment variable, never interpolated into a run line.
           PR_BODY: ${{ github.event.pull_request.body }}
       - if: matrix.deel == 'checks'
         run: pnpm build

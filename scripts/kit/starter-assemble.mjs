@@ -88,8 +88,8 @@ function stringList(list, name) {
   return list;
 }
 
-/** The trees of the manifest: `{ path, exclude }`, checked. @param {unknown} trees @param {string} repo */
-function manifestTrees(trees, repo) {
+/** The trees of the manifest: `{ dir, exclude }`, checked. @param {unknown} trees */
+function manifestTrees(trees) {
   if (trees === undefined) return [];
   if (!Array.isArray(trees)) throw new AssembleError(`${MANIFEST}: "trees" must be a list`);
   return trees.map((tree) => {
@@ -98,20 +98,48 @@ function manifestTrees(trees, repo) {
     if (dir === '' || path.isAbsolute(dir) || normal.startsWith('..') || normal !== dir || dir.endsWith('/')) {
       throw new AssembleError(`manifest tree "${dir}" is not a clean relative directory inside the repo`);
     }
-    if (!lstatNoSymlink(repo, dir)?.isDirectory()) throw new AssembleError(`manifest tree "${dir}" does not exist`);
     return { dir, exclude: stringList(tree.exclude, `trees[${dir}].exclude`).map(globToRegExp) };
   });
 }
 
+/**
+ * The rules of a parsed manifest, without touching the disk: `files` and `rootFiles` as listed, and the trees.
+ * @param {unknown} manifest
+ */
+export function manifestRules(manifest) {
+  if (typeof manifest !== 'object' || manifest === null || Array.isArray(manifest)) {
+    throw new AssembleError(`${MANIFEST}: it must be an object`);
+  }
+  const files = stringList('files' in manifest ? manifest.files : undefined, 'files');
+  const rootFiles = stringList('rootFiles' in manifest ? manifest.rootFiles : undefined, 'rootFiles');
+  const trees = manifestTrees('trees' in manifest ? manifest.trees : undefined);
+  return { listed: [...files, ...rootFiles], trees };
+}
+
+/** @param {{ exclude: RegExp[] }} tree @param {string} rel */
+const excluded = ({ exclude }, rel) => exclude.some((re) => re.test(rel));
+
+/**
+ * Whether a tracked path belongs to the manifest, by path alone (`node_modules` is never part of a tree).
+ * @param {ReturnType<typeof manifestRules>} rules @param {string} rel
+ */
+export function matchesManifest({ listed, trees }, rel) {
+  if (listed.includes(rel)) return true;
+  if (rel.split('/').slice(0, -1).includes('node_modules')) return false;
+  return trees.some((tree) => rel.startsWith(`${tree.dir}/`) && !excluded(tree, rel));
+}
+
 /** Every file of the manifest: `files`, `rootFiles` and the trees, repo-relative, deduplicated and sorted. @param {string} repo @returns {string[]} */
 export function manifestFiles(repo) {
-  const parsed = JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8'));
-  const listed = [...stringList(parsed?.files, 'files'), ...stringList(parsed?.rootFiles, 'rootFiles')];
+  const { listed, trees } = manifestRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
   for (const rel of listed) checkManifestPath(rel, repo);
   const found = new Set(listed);
-  for (const { dir, exclude } of manifestTrees(parsed?.trees, repo)) {
-    for (const rel of walk(path.join(repo, dir), path.join(repo))) {
-      if (!exclude.some((re) => re.test(rel))) found.add(rel);
+  for (const tree of trees) {
+    if (!lstatNoSymlink(repo, tree.dir)?.isDirectory()) {
+      throw new AssembleError(`manifest tree "${tree.dir}" does not exist`);
+    }
+    for (const rel of walk(path.join(repo, tree.dir), path.join(repo))) {
+      if (!excluded(tree, rel)) found.add(rel);
     }
   }
   return [...found].sort();

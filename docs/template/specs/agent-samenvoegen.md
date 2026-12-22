@@ -196,6 +196,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   of these: (a) a path (old or new path of a rename) for which `mergeDoor` of AC-13 gives `eigenaar`, with the path table
   of the worktree (merged with the app file); (b) `specStatusGeraakt` (AC-12) is true; (c) `hardeRedenen` (AC-14) gives
   a reason for it, with `.kit/floor.json` of `origin/main` (a missing or unreadable floor list: every item).
+  After the lines below it prints the factory growth and raised-agent lines of the committed head (budget-per-pr/AC-7).
   The first line on stdout is always the conclusion, exactly one of, with `<n>` the number of items and `<m>` that of
   owner files:
   `lands: nothing to land (no committed changes against origin/main)`, whatever the mode or floor list;

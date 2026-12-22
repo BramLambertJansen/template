@@ -104,12 +104,13 @@ estimated share of the main session's cache reads (spec `context-mix`). It reads
 in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.
 The default directory follows the worktree root; for sessions started elsewhere pass the directory.
 
-`pnpm check:budget [--json] [--write]` compares the factory with `.kit/budget.json`: factory size, counts and agent model and
-effort, with product size shown for information only (`scripts/kit/budget.mjs`). Reading budgets are not recorded there:
-`pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). Since decision D1 it blocks in the template (`BLOCKING` in
-`scripts/kit/budget.mjs`): a factory value that is over or new, or an unreadable budget or floor list, exits 1; in an app it
-only reports (exit 0). Values only go down, so a PR that raises one raises `.kit/budget.json` and is owner-landed. Files
-listed in `.kit/floor.json` and the floor files are exempt. It is a fast gate (`gate:fast`).
+`pnpm check:budget` (`scripts/kit/budget.mjs`, spec budget-per-pr) compares the factory with the merge-base: every
+tracked file except product files, lockfile, schema snapshot, floor files, `test/`, `e2e/`, `db/tests/` and `docs/`
+(`docs/framework.md` does count). On a pull request, net growth in bytes or files, or a raised agent model or effort,
+fails in the template unless the PR body has a line `Factory-growth: <reason>`; CI hands the body over as `PR_BODY`, and
+a line added after CI ran needs a new push. Elsewhere it is a notice; an app only reports. The line makes growth visible,
+it is no consent. `pnpm pr:preflight` prints the growth of the committed head. Reading budgets are not part of it:
+`pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). It is a fast gate (`gate:fast`).
 
 `pnpm check:floor` (`scripts/kit/floor-gate.mjs`, spec floor-gate) checks the shape of `.kit/floor.json`, that every listed
 test file and title exists, and, on a pull request, that no entry or title is gone against the merge-base. An intended drop
