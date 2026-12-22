@@ -47,7 +47,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   a code owner and the option `--bypass-beheerder` no longer exists; the tests with this AC id test that. The rest
   still holds. Was: Step 2, ruleset script: requires a review by a code owner with zero required approvals, dismisses an
   approval on a new push, does not require an up-to-date branch, and requires exactly `requiredChecks` (also `check-core`,
-  `leerpunt-bewijs`, `codeql (javascript-typescript)` and, until step 3, `document-status`). Without the option `--bypass-beheerder`
+  `leerpunt-bewijs` until spec leerpunt-bewijs-weg, `codeql (javascript-typescript)` and, until step 3, `document-status`). Without the option `--bypass-beheerder`
   `bypass_actors` is empty; the owner uses that option only after AC-6. The test is red on a missing or extra check, on
   a bypass without the option, when the App is in it and on a `bypass_mode` other than `pull_request`.
   Evidence after activation: the owner reads the ruleset with `gh api` and puts the output in the PR.

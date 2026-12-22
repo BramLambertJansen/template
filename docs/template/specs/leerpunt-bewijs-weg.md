@@ -145,8 +145,9 @@ running for one more round.
     `test/scripts/github-ruleset-templateregime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts`:
     the check name.
   - `test/scripts/leerlus-herzien.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts`,
-    `test/scripts/expand-github.test.ts`, `test/scripts/expand-cli.test.ts`: the removed functions and subcommands.
-  - Comments in `test/support/absence.ts` and `test/support/negative-table.ts` that call the job live. Comments elsewhere
+    `test/scripts/expand-github.test.ts` (the AC-21 cases, and the `plekVan`, `bewijsPlan` and `scenarioFout` cases and calls
+    under its other ACs), `test/scripts/expand-cli.test.ts`: the removed functions and subcommands.
+  - Comments in `test/support/absence.ts`, `test/support/negative-table.ts` and their two test files that call the job live. Comments elsewhere
     that explain why a test has its shape stay.
 - English-conversion data: the rows in `.kit/parser-keywords.json` for the removed script and for literals that leave
   `leerpunt.mjs` and `bilingual.mjs`, and the three entries in `.kit/rename-map.json`. Its tests and fixtures change only
@@ -154,7 +155,8 @@ running for one more round.
   - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` and `test/docs/rulebook-english.test.ts` (one more
     `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn ACs in its `built` lists);
   - through the removal: `test/scripts/english-comments-i.test.ts`, `-q` and `-v`, `test/scripts/english-strings-i.test.ts`,
-    `-q` and `-v`, and `test/scripts/parser-keywords.test.ts`. The fixture fields `removed` and `droppedAcIds`
+    `-q` and `-v`, and `test/scripts/parser-keywords.test.ts`; probably also `-p` of both, for the AC ids that leave
+    `leerpunt-workflow.test.ts`. The fixture fields `removed` and `droppedAcIds`
     (schaduwmodus-weg/AC-9) fit here.
 
   The rest of that data is ticket 25.
@@ -170,7 +172,8 @@ running for one more round.
 
 ## Test plan
 
-- Developer: AC tests first (red), then the removal; `pnpm gate:fast` green locally.
+- Risk work (R-WORK-04): the tester first writes `test/rails/leerpunt-bewijs-weg.test.ts` (red). The main session changes and
+  deletes the existing tests and fixtures (R-TEST-02). The developer removes the code. Then `pnpm gate:fast` is green locally.
 - AC-4 is a regression test: its cases are green on the old code too, except where they replace an assertion on a removed
   field.
 - `pnpm check:floor` green with no `Floor-drop:` line. The PR body lists the floor test list before and after (the same).
