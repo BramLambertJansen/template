@@ -37,7 +37,7 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 | #1389 | [Role boundary review](18-1389-write-scope.md). Signals show some edits after the fact. They cannot attribute all writes to a role. |
 | #1106 | [Test edits](18-1106-test-writes.md). Ticket 22 exposes the result (`test/scripts/signals.test.ts`, AC-7). PR #1551 needed owner approval after the write. Prevent the retry at handover. |
 | #1113 | [Ticket 17](17-issue-leerpunt.md) already owns the missing cloud issue recipe. Prove submission without the MCP issue tool. |
-| #1120 | [Ticket 13](13-terse-verify-log.md) owns the old-head cancellation fixture. Check selection already compares the SHA in `scripts/kit/pr-verify.mjs:19`. |
+| #1120 | [Ticket 13](13-terse-verify-log.md) owns the old-head cancellation fixture. Check selection already compares the SHA in `scripts/kit/pr-verify.mjs:32`. |
 
 ### Open issues with a fix on main, candidates for closure
 
