@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import prettier from 'prettier';
+import { guardDatabase } from './db/database-guard.mjs';
 import { renderSchema } from './db/schema-source.mjs';
 
 const TARGET = 'src/api/db/schema.ts';
@@ -13,6 +14,12 @@ if (url === undefined || outputDir === undefined) {
   console.error('db-introspect: only in the runner (MIGRATOR_DATABASE_URL and RUNNER_OUTPUT_DIR are missing)');
   process.exit(1);
 }
+await guardDatabase({
+  script: 'db-introspect',
+  urls: { MIGRATOR_DATABASE_URL: url },
+  allow: 'local-and-test',
+  person: false,
+});
 
 const client = new pg.Client({ connectionString: url });
 await client.connect();

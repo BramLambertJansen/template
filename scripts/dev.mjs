@@ -1,4 +1,5 @@
-// Local development environment (framework §11): Docker check, port check (API_PORT and WEB_PORT free), .env.local
+// Local development environment (framework §11): check that every *DATABASE_URL is local (spec
+// production-database-guard), Docker check, port check (API_PORT and WEB_PORT free), .env.local
 // from .env.example when it is missing, the stack (Postgres + Mailpit) via compose, migrations, then Hono (API) and
 // Vite (web) side by side; stops both when one stops. The port check comes before the copy: if .env.local is missing,
 // all five default ports must be free (also Postgres and Mailpit: the stack of another app keeps running after its
@@ -6,9 +7,24 @@
 // choose another set instead of taking over the occupied ports (spec nieuwe-app-script).
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+import { guardDatabase } from './db/database-guard.mjs';
 import { STANDAARD_POORTEN, isVrij, testBind } from './poorten.mjs';
 
 const ENV_FILE = '.env.local';
+
+/**
+ * The database URLs that migrations, seed and API will get: exported, else from .env.local, else (no such file yet)
+ * from .env.example. A variable found nowhere is left to its user.
+ */
+function databaseUrls() {
+  const source = existsSync(ENV_FILE) ? ENV_FILE : '.env.example';
+  const file = existsSync(source) ? parseEnv(readFileSync(source, 'utf8')) : {};
+  const names = ['DATABASE_URL', 'AUTH_DATABASE_URL', 'JOBS_DATABASE_URL', 'MIGRATOR_DATABASE_URL'];
+  return Object.fromEntries(
+    names.map((name) => [name, process.env[name] ?? file[name]]).filter(([, value]) => value !== undefined),
+  );
+}
 
 /**
  * A port key from the env file (only a line with digits counts, like `port()` in scripts/doctor.sh).
@@ -73,6 +89,8 @@ function step(command, args, hint) {
     process.exit(1);
   }
 }
+
+await guardDatabase({ script: 'dev', urls: databaseUrls(), allow: 'local', person: false });
 
 if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
   console.error(
