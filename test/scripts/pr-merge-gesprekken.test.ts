@@ -202,6 +202,8 @@ describe('thread rule: what cannot be read', () => {
     ['a page that is no list', { message: 'nope' }],
     ['an item that is null', [null]],
     ['an item without id and user', [{ subject_type: 'line', line: null }]],
+    ['an outdated root without html_url', [{ ...comment(1, { line: null }), html_url: undefined }]],
+    ['an outdated root without created_at', [{ ...comment(1, { line: null }), created_at: undefined }]],
     ['a reply whose root is missing', [comment(2, { root: 1, user: OWNER })]],
   ])('github-route/AC-11: %s gives only the unreadable reason', (_name, comments) => {
     expect(reasons(world(comments))).toStrictEqual([UNREADABLE]);
@@ -209,6 +211,8 @@ describe('thread rule: what cannot be read', () => {
 
   test.each([
     ['an unreadable tip of main', `repos/${REPO}/branches/main`, new Error('boom')],
+    ['a tip of main without a sha', `repos/${REPO}/branches/main`, { commit: {} }],
+    ['a tip of main with a sha of another form', `repos/${REPO}/branches/main`, { commit: { sha: 'main' } }],
     ['an unreadable gates.json', GATES, new Error('boom')],
     ['gates.json without leerpunt', GATES, { content: b64({}) }],
     ['accounts that are no list', GATES, gates('BramLambertJansen')],

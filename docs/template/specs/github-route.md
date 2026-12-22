@@ -32,8 +32,8 @@ n/a — no API route or permission; exit codes are under Reuse and UX and Edge c
 
 ## Integration
 
-n/a as app integration (kit tooling, no `koppelingen` entry). Every call: `gh api` with fixed arguments and `--jq`, 30 s
-timeout, no retry, `{repo}` = `authority.repository`. Query parameters as `-X GET -f key=value`; path segments
+n/a as app integration (kit tooling, no `koppelingen` entry). Every call: `gh api` with fixed arguments and `--jq` (`pr:merge`
+reads whole answers through its own `gh`), 30 s timeout, no retry, `{repo}` = `authority.repository`. Query parameters as `-X GET -f key=value`; path segments
 percent-encoded; bodies as JSON on `--input -`. A 404 in the last column is a refusal (exit 1, Edge cases); every other 4xx,
 5xx or timeout is exit 2.
 

@@ -622,7 +622,14 @@ export function slotRegels(nummer, head) {
 export function gh(endpoint) {
   try {
     return JSON.parse(
-      execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: ZONDER_BIN }),
+      execFileSync('gh', ['api', endpoint], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: ZONDER_BIN,
+        timeout: 30_000,
+        // A page of 100 review comments with their diff hunks can pass the default of 1 MiB.
+        maxBuffer: 16 * 1024 * 1024,
+      }),
     );
   } catch (error) {
     const nietGevonden = tekst(veld(error, 'stderr')).includes('(HTTP 404)');

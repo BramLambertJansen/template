@@ -97,6 +97,14 @@ describe('pr:reply checks the repository first', () => {
     expect(runReply(fixture, ARGS)).toStrictEqual({ status: 1, stdout: '', stderr });
     expect(calls(fixture)).toStrictEqual([]);
   });
+
+  test('github-route/AC-10: no readable origin/main: exit 2 and no call at all', () => {
+    const fixture = fixtureWithThread();
+    git(fixture.root, ['update-ref', '-d', 'refs/remotes/origin/main']);
+    const stderr = 'pr:reply: failed (Error)\n';
+    expect(runReply(fixture, ARGS)).toStrictEqual({ status: 2, stdout: '', stderr });
+    expect(calls(fixture)).toStrictEqual([]);
+  });
 });
 
 interface Refusal {
@@ -115,6 +123,7 @@ const REFUSALS: Refusal[] = [
   { name: 'a comment of PR 112', key: COMMENT, route: otherPull(112), line: NO_THREAD },
   { name: 'a comment of PR 120', key: COMMENT, route: otherPull(120), line: NO_THREAD },
   { name: 'a root of a person', key: COMMENT, route: root({ user: { type: 'User', id: 5 } }), line: NO_THREAD },
+  { name: 'a root without its PR', key: COMMENT, route: root({ pull_request_url: undefined }), line: NO_THREAD },
   { name: 'a comment 404', key: COMMENT, route: NOT_FOUND, line: NO_THREAD },
   { name: 'a PR 404', key: PULL, route: NOT_FOUND, line: NO_PR },
   { name: 'a closed PR', key: PULL, route: pull('closed'), line: NO_PR },
