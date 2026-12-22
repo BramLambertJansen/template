@@ -13,7 +13,8 @@ reads; run 4 needs that view as a standard part of `pnpm meting:tokens`.
 
 ## Goal
 
-`pnpm meting:tokens` reports which tool results fill the main session's context, weighted by how often each is re-read.
+`pnpm meting:tokens` reports which tool results fill the main session's context, weighted by how often each is re-read,
+and what the hand-over to and from subagents costs as a share of the main session's cache reads.
 
 ## Roles and who sees what
 
@@ -64,12 +65,30 @@ own style (`countLines`, `collect`, `report`, `render`, `--json`).
   descending, then key in code-unit order (`<`, not `localeCompare`). With all weights
   0 the rows show `0%`.
 - JSON: `mainContextMix`, every key as `{ key, results, bytes, weight, share }` in the same order.
+- Hand-over (ticket 14 part A): apart from the mix, which stays as it is so that earlier runs stay comparable. The mix
+  misses the report of a helper that runs in the background: its `tool_result` is only a launch notice (1,050 bytes in
+  the starting runs) and the report comes later as another line. Same scope, call count, `compact_boundary` rule and
+  run-wide `seen` set as the mix.
+  - Dispatch: every `tool_use` block named `Agent`, `Task` or `SendMessage` (a follow-up to a running helper), once per
+    block id. Size: UTF-8 bytes of `JSON.stringify(input)`. Weight: size × the calls after the call that holds the block.
+  - Report, each once per `tool_use_id` or, for the last two forms, per line `uuid`: the `tool_result` of a dispatch
+    (launch notices included, they are re-read too); a `user` line whose `origin.handback` is true; a task notification (a `user`
+    line with `origin.kind` `task-notification` or an `attachment` line with `attachment.type` `queued_command` and
+    `attachment.commandMode` `task-notification`) whose `<tool-use-id>` is a dispatch in the same file. Size: UTF-8 bytes of
+    the text (`message.content` or `attachment.prompt`). Weight as in the mix.
+  - Share: `percent(weight / 4, cache read of the main role)`, with 4 bytes per token as a fixed estimate; 0 without
+    cache reads.
+  - Text output, after the mix: a blank line, then `Main hand-over: dispatches <n> (<KB> KB, <share>%), reports <n>
+    (<KB> KB, <share>%), together <share>% of main cache reads (estimate, 4 bytes per token)` on one line; without dispatches and reports:
+    `Main hand-over: none`. KB as in the mix.
+  - JSON: `mainHandover` after `mainContextMix`: `{ dispatches, reports, share }`; `dispatches` and `reports` are each
+    `{ count, bytes, weight, share }`. The total share is computed from the summed weight, not from the rounded shares.
 - Focus order and keyboard: n/a — no UI.
 
 ## Acceptance criteria
 
 Entry points: AC-1, AC-2 and AC-4 through the exported per-file function and `report`, AC-3 through `collect` on a
-temporary directory.
+temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 
 - **context-mix/AC-1** — Given a main transcript with `tool_use` blocks for `Bash` (`pnpm pr:verify 7`, `git grep -n x`,
   `FOO=1 sed -n 1p f`), `Read` (one path under `cwd` with three segments, one outside `cwd`), `Agent` with and without
@@ -88,6 +107,20 @@ temporary directory.
 - **context-mix/AC-4** — Given main tool results with 12 keys, two of them with equal weight, then the text output lists
   exactly 10 rows in the row form and order of Reuse and UX, and the JSON lists all 12; given results that all weigh 0,
   then the rows show `0%`. Test: `test/rails/meting-tokens-mix.test.ts`
+- **context-mix/AC-5** — Given a main transcript with an `Agent`, a `Task` and a `SendMessage` block (one with a
+  non-ASCII prompt, one in the second line of a repeated message id) and calls after them, when it is reported, then
+  `mainHandover.dispatches` holds the count, bytes and weight of Reuse and UX, the call that holds the block does not
+  count in its own weight, a `compact_boundary` ends the weight, and a block id seen in a second file counts once.
+  Test: `test/rails/meting-tokens-handover.test.ts` (new)
+- **context-mix/AC-6** — Given a main transcript with the `tool_result` of an `Agent` block, a hand-back line, a task
+  notification of that block as a `user` line and one as an `attachment` line, and a task notification of a `Bash`
+  block, then `mainHandover.reports` counts the first four with their bytes and weight and not the last; a `uuid` seen in a
+  second file counts once; `mainContextMix` is the same as without the hand-back and notification lines.
+  Test: `test/rails/meting-tokens-handover.test.ts` (new)
+- **context-mix/AC-7** — Given a main transcript with known hand-over weights and cache reads, and a subagent transcript
+  with its own `Agent` block, then the shares and the text line are those of Reuse and UX and the subagent's block is not
+  counted; given a transcript without hand-over, then the text holds `Main hand-over: none` and the JSON has zeros; given
+  no cache reads, then the shares are 0. Test: `test/rails/meting-tokens-handover.test.ts` (new)
 
 ## Edge cases
 
@@ -97,6 +130,8 @@ temporary directory.
 | A result after the last call | weight 0, still counted in `results` and `bytes` | n/a |
 | An `is_error` result | counted like any other result | n/a |
 | Broken JSON line | skipped, as today | n/a |
+| A task notification without a `<tool-use-id>` or of an unknown id | not counted as a report | n/a |
+| A dispatch or report after the last call | weight 0, still counted in `count` and `bytes` | n/a |
 
 ## Also affects
 
@@ -107,12 +142,15 @@ temporary directory.
 - `docs/plans/backlog/framework-refactor.md`: no change; the owner's B3 text, the developer comparison and the §5
   targets landed on `main` separately and are the plan context of this measurement.
 - The existing test "JSON output has the documented shape" (`test/rails/meting-tokens.test.ts:111`) gains
-  `mainContextMix`; the reason goes in the PR (R-TEST-02).
+  `mainContextMix`, and with AC-5 to AC-7 `mainHandover`; the reason goes in the PR (R-TEST-02).
+- AC-5 to AC-7: the same script and docs, `test/rails/meting-tokens-handover.test.ts` (new file), the result of the starting
+  runs and the go or no-go for part B in `docs/operations/token-baseline.md`, and a changelog fragment.
 
 ## Out of scope
 
 - Fixed load (plan B2); script output (plan P15, B6); the developer comparison (plan stage E).
-- Tokens instead of bytes: the mix is a relative measure of transcript text.
+- Tokens instead of bytes: the mix is a relative measure of transcript text; only the hand-over share estimates tokens.
+- Parts B to D of ticket 14 (hand-over by file, the ledger).
 - Changing skills or agents.
 - github-route/AC-19 (GitHub calls and their result bytes): built later in the same script; it reuses this
   `tool_use`/`tool_result` pairing, and its lines follow the mix.
@@ -120,7 +158,7 @@ temporary directory.
 ## Test plan
 
 1. The `developer` writes the tests of AC-1 to AC-4 first with small transcripts, red before the build, then builds.
-2. Once by hand: `pnpm meting:tokens` on the local transcript directory, the mix in the PR.
+2. Once by hand: `pnpm meting:tokens` on the local transcript directory, the mix (and the hand-over line) in the PR.
 
 ## Open questions
 
