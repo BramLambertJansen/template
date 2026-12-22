@@ -381,11 +381,12 @@ After stage E:
 | CI runs until green | 3 | ≤ 2 |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
-| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` at the start of ticket 11 | ≤ 80K by `/context`, without messages (79.4K on 22 December 2026) |
+| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` at the start of ticket 11 | ≤ 80K by `/context`, without messages (79.4K on 22 December 2026); reported, not a pass rule |
 | Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of the task's own starting value (D21): lite 5.0M, full 27.0M, ultra 30.1M |
 | Floor | — | floor test list not shorter; no floor file removed; negative security tests green |
 
-The consultant share, and the total of a run that does not end green, are reported, not targeted. A share target
+The consultant share, and the total of a run that does not end green, are reported, not targeted. The fixed load has a
+target that is reported and does not decide a round. A share target
 rewards moving work to a subagent even when the total rises (each helper reads its own load again), so the token target
 is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
@@ -397,7 +398,7 @@ and today's subagent use, 60 % needs a lower average context of the consultant:
 
 | Task | Consultant calls (mean) | Subagents (mean) | Average context needed for 60 % |
 |---|---|---|---|
-| lite | 46 | 1.75M | about 71K, below today's fixed load of 93K |
+| lite | 46 | 1.75M | about 71K, below the fixed load of 93K before ticket 11 |
 | full | 136 | 11.1M | about 118K |
 | ultra | 140 | 15.4M | about 105K |
 
@@ -419,7 +420,7 @@ without a pass rule.
 | Lever | Expected gain | Why |
 |---|---|---|
 | Remove the `ask` rules (B1; first part done) | Largest in time | Run 3 waited more than an hour on prompts |
-| Fixed load (B2) | Large | About 93K re-read on every consultant call |
+| Fixed load (B2) | Large | About 93K (`Min ctx`, before ticket 11) re-read on every consultant call |
 | Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens |
 | Tester fails before CI (B4) | Medium | Each CI round costs 15–20 minutes and a consultant fix loop |
 | `omitClaudeMd`, shorter always-loaded files | Small, about 2 % | 12,465 bytes is about 3.3K tokens per call |

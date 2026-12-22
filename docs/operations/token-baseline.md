@@ -117,7 +117,7 @@ decision, written here with its date; runs already measured are never judged aga
 | Consultant average context | every run of the round has at most 130K tokens |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
 | Consultant share of tokens | reported, no pass rule |
-| Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule: its target is only set after the `/context` dump of stage B2, which comes after the starting runs |
+| Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule, also now that the target of at most 80K by `/context` is set (owner decision, 2026-12-22) |
 
 Owner decision, 2026-12-21 (defect 12): a CI run until green counts once per head SHA. `pnpm meting --branch` now
 counts one `ci-rondes` per distinct head SHA in the session window, so the workflow runs of one push count as one
@@ -230,7 +230,7 @@ and Claude picks a skill by its description.
 **79.4K tokens** (20 % less than the 99.2K at the start). Only the loaded MCP tools changed: 22.9K, was 32.4K. Deferred: MCP
 tools 2.3K, system tools 17K.
 
-**Target: at most 80K**, measured with `/context`, without messages. These rounds measured tokens only; whether the quality of
+**Target (owner, 22 December 2026): at most 80K**, measured with `/context`, without messages; reported, not a pass rule. These rounds measured tokens only; whether the quality of
 the work holds is for measurement round 1 (ticket 28).
 
 ### Baseline task run

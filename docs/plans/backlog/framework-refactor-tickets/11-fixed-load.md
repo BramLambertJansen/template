@@ -17,7 +17,7 @@ run is likely, not proven, and it is not known which MCP servers the platform ad
 - [x] The `/context` dump of a cloud session in the token baseline (#1625)
 - [ ] The same dump of a new session after the second round, started as a measurement run is (`create_session`); the
   dumps after #1625 and #1626 are recorded, how those sessions were started is not
-- [x] Unused MCP servers, tools and plugins switched off (#1625, #1626)
+- [x] Unused MCP servers, tools and plugins switched off (#1625, #1626); no loaded tool came from a connector
 - [ ] Subagents get narrow `tools`
 - [x] The fixed-load target filled in in §5
 - [ ] `Min ctx` measured again

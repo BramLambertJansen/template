@@ -5,7 +5,7 @@ so its context stays small and it picks up after a compaction from the ledger an
 branch.
 
 **Blocked by:** 07 (a lever changes only after the starting measurement, §4); part C also 11, because compacting near 130K on
-a fixed load of 93K leaves too little room to work and would distort the spike
+a fixed load of 93K (before ticket 11) leaves too little room to work and would distort the spike
 
 **Lands:** this ticket file: the main session. Parts A to D: the owner (`scripts/**`, `.claude/**`, `docs/operations/**`
 and `docs/framework.md` are owner paths; check each with `node scripts/kit/feiten.mjs pad <pad>`). The hook change in
