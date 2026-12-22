@@ -80,7 +80,7 @@ function mergeMode(text) {
  */
 export function isPinned(authority) {
   try {
-    const gates = nederlandseGates(JSON.parse(authority.trusted('.claude/gates.json') ?? '{}'));
+    const gates = nederlandseGates(JSON.parse(authority.trusted('.claude/gates.json') ?? ''));
     const named = onderhoudVan(typeof gates === 'object' && gates !== null && 'onderhoud' in gates ? gates.onderhoud : undefined);
     return named === undefined || named.repository.toLowerCase() === authority.repository.toLowerCase();
   } catch {

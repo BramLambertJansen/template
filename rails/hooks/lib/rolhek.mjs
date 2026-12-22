@@ -368,8 +368,11 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   if (role !== 'hoofdsessie') refuse(decision, 'kit-script', `${script.subagent}${route}${script.kaart}`);
   else if (!exact) refuse(decision, 'kit-script', `${script.vorm}${route}${script.kaart}`);
   else if (decision.deny.length + decision.ask.length > 0) return;
-  else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) decision.allow = true;
-  else refuse(decision, 'kit-script', ankerReden(ctx, script, tekst.split(' ').slice(2)));
+  else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) {
+    // Without an authority the script itself stops: it reads the repository the same way.
+    if (script.naam !== 'create' || !ctx.authority || isPinned(ctx.authority)) decision.allow = true;
+    else refuse(decision, 'kit-script', `pr:create: origin is not the repository that .claude/gates.json on main names${script.kaart}`);
+  } else refuse(decision, 'kit-script', ankerReden(ctx, script, tekst.split(' ').slice(2)));
 }
 
 /**

@@ -302,6 +302,7 @@ Build PR b:
 | A file breaks a file rule | `<script>: <file> is not allowed (<rule>)` | exit 1 |
 | Branch `main`, detached without `<branch>`, invalid `<branch>` | `pr:create: no PR from main, a detached HEAD or an invalid branch` | exit 1 |
 | Remote branch 404 or not the local ref | `pr:create: push the branch first (git push origin <branch>)` | exit 1 |
+| `origin` is not the repository the anchor names | `pr:create: origin is not the repository that .claude/gates.json on main names`; the role gate refuses with the same line first | exit 1 |
 | Open PR from the branch | `pr:create: PR #<n> is already open for <branch>` | exit 1 |
 | PR 404, closed or base not `main` | `pr:reply: #<n> is not an open PR on main` | exit 1 |
 | Comment 404, a reply, other PR or not a bot | `pr:reply: <id> is not a bot thread of #<n>` | exit 1 |
@@ -335,8 +336,8 @@ Build PR b:
 
 1. **Measurement PR first**: a recipe, not a script (that would need what PR a1 adds), written and recorded in
    `docs/operations/github-rest-meting.md` (AC-1), run locally and in the cloud. Outdatedness is measured on the agent's own
-   comments, independent of the bot. The `Bot` row needs a bot review (owner click if none comes); still none: recorded as
-   not measured, the check resting on GitHub's documented `user.type` (`Bot` for app and bot accounts, login ending in
+   comments, independent of the bot. The `Bot` row needs a bot review (owner click if none comes); still none: the row
+   names bot comments of earlier PRs instead (AC-1), next to GitHub's documented `user.type` (`Bot` for app and bot accounts, login ending in
    `[bot]`). First run (2026-12-18, PR #1513): `stop`, local only. The ADR 0120 revisions that answer its findings are
    applied here; before PR a1 the recipe is run again in a cloud session with a second outdated comment and the bot step
    (15 minutes, owner click), and `build follows` needs every row of that run to pass. Outcome: every other row passes → PR a1; any refused or off → stop, ADR 0120 returns to the owner. `pr:merge`

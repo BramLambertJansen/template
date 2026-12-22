@@ -3623,6 +3623,12 @@
       "owner": "phase-7"
     },
     {
+      "file": "test/hooks/werkstraat-cloudregel.test.ts",
+      "text": "Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recepten.md.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/hooks/werkstraat-docs-drift.test.ts",
       "text": "/db/migrations/20261028120000_tabel.sql",
       "class": "other-track",

@@ -242,7 +242,7 @@ If the two SHAs differ, the anchor lags behind: start or resume the session with
 (without network the old anchor stays, without a message). If they are equal, check whether the branch itself changes one of those paths
 (an owner path: the owner merges), whether there are local or ignored files or a symlink under those paths,
 whether there is a personal `mise.local.toml`, `.tool-versions`, `.pnpmfile.mjs` or `.pnp.cjs` (for a worktree also a mise file in
-a directory above it), whether `CLAUDE_PROJECT_DIR` is set, whether there is a `gh`, `git` or `node` in `node_modules/.bin`, whether `merge` in `.claude/gates.json` in the anchor (so on
+a directory above it, so also `~/.config/mise/` when only the worktree lies in the home directory), whether `CLAUDE_PROJECT_DIR` is set, whether there is a `gh`, `git` or `node` in `node_modules/.bin`, whether `merge` in `.claude/gates.json` in the anchor (so on
 `main`) is still `niet-kritiek`, and whether the command runs from the repo root or the root of a registered worktree.
 
 ## Branch name

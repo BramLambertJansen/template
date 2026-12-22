@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { isPinned } from '../../rails/hooks/lib/runner-authority.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import {
   commit,
@@ -124,6 +125,32 @@ describe('role gate releases the exact forms', () => {
     write(tree, 'README.md', 'changed\n');
     commit(tree, ['README.md']);
     expect(verdict(beslis(tree, CREATE, { projectDir: root }))).toStrictEqual(released);
+  });
+});
+
+describe('repository of the release', () => {
+  test('github-route/AC-7: origin is not the repository that the anchor names, only pr:create is refused', () => {
+    const { tree, root } = setup();
+    git(root, ['config', 'remote.origin.url', 'https://github.com/other/widget.git']);
+    const reason = `pr:create: origin is not the repository that .claude/gates.json on main names. ${CARD}`;
+    expect(verdict(beslis(tree, CREATE, { projectDir: root }))).toStrictEqual({
+      allow: false,
+      deny: [reason],
+      ask: [],
+    });
+    expect(verdict(beslis(tree, LOG, { projectDir: root }))).toStrictEqual(released);
+  });
+
+  test('github-route/AC-7: an unreadable or missing gates.json in the anchor names nothing', () => {
+    const authority = (text: string | null) => ({
+      registry: { version: 1 as const, requiredChecks: [], decisions: [] },
+      repository: REPOSITORY,
+      branch: 'x',
+      trusted: () => text,
+      working: () => null,
+      safe: () => true,
+    });
+    expect([null, 'no json', '{}'].map((text) => isPinned(authority(text)))).toStrictEqual([false, false, true]);
   });
 });
 
