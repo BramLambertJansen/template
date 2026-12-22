@@ -214,6 +214,49 @@ export function failing(rows) {
   return rows.some((r) => r.status === 'over' || r.status === 'new');
 }
 
+/** @typedef {{ sizes: Map<string, number>, manifest: unknown, floor: unknown, agents: Record<string, AgentModel> }} Side */
+/** @typedef {{ bytes: number, files: number, largest: { file: string, bytes: number }[], uncounted: string[] }} Growth */
+
+/**
+ * The paths that count as factory (budget-per-pr/AC-1); throws on an unusable manifest or floor list.
+ * @param {readonly string[]} paths @param {unknown} manifest @param {unknown} floor @returns {string[]}
+ */
+export function countedPaths(paths, manifest, floor) {
+  throw new Error(`not implemented: ${String([paths, manifest, floor].length)}`);
+}
+
+/**
+ * Net difference of the counted set, the five files that grow most and the files that stay but no longer count (AC-2).
+ * @param {Side} base @param {Side} head @returns {Growth}
+ */
+export function growthOf(base, head) {
+  throw new Error(`not implemented: ${String([base, head].length)}`);
+}
+
+/**
+ * Raised agents as `<agent>: model <old> -> <new>` lines, and head agents with an unknown model or effort (AC-3).
+ * @param {Record<string, AgentModel>} base @param {Record<string, AgentModel>} head
+ * @returns {{ raised: string[], unknown: string[] }}
+ */
+export function agentChanges(base, head) {
+  throw new Error(`not implemented: ${String([base, head].length)}`);
+}
+
+/** Whether a PR body has a valid `Factory-growth:` line (AC-4). @param {string | null} body @returns {boolean} */
+export function declaresGrowth(body) {
+  throw new Error(`not implemented: ${String(body)}`);
+}
+
+/**
+ * The growth of a repo against its base: `worktree` is the index with the working tree, `commit` is HEAD (AC-2, AC-7).
+ * `null` when there is nothing to compare; throws on an unreadable side.
+ * @param {string} root @param {'worktree' | 'commit'} head
+ * @returns {{ growth: Growth, raised: string[], unknown: string[] } | null}
+ */
+export function factoryGrowth(root, head) {
+  throw new Error(`not implemented: ${root} ${head}`);
+}
+
 /** @param {string} repo */
 function readBudget(repo) {
   return JSON.parse(readFileSync(path.join(repo, BUDGET_FILE), 'utf8'));
