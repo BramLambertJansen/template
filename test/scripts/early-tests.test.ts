@@ -59,7 +59,7 @@ describe('early-tests/AC-1: only test paths count', () => {
     'early-tests/AC-1 a branch with product code, documentation and a deleted test runs nothing and starts no stack',
     async () => {
       const base = project({ 'src/a.ts': 'export const a = 1;\n' });
-      write(base, { 'test/old.test.ts': marking(base, 'old'), 'test/old.int.test.ts': marking(base, 'old-int') });
+      write(base, { 'test/old.test.ts': marking('old'), 'test/old.int.test.ts': marking('old-int') });
       const stub = withStubRunner(base);
       withBase(stub.dir);
       write(base, { 'src/a.ts': 'export const a = 2;\n', 'test/readme.md': '# Notes\n' });
@@ -179,7 +179,7 @@ describe('early-tests/AC-2 and AC-3: links through modules, and the fallback', (
     'early-tests/AC-3 the unit part prints the fallback line and runs the whole suite',
     async () => {
       const dir = project({ 'test/data.json': '{}\n' });
-      write(dir, { 'test/other.test.ts': marking(dir, 'other') });
+      write(dir, { 'test/other.test.ts': marking('other') });
       withBase(dir);
       write(dir, { 'test/data.json': '{ "a": 1 }\n' });
       commitAll(dir);
@@ -308,7 +308,7 @@ describe('early-tests/AC-6: the result of a real run', () => {
 describe('early-tests/AC-7: what runs in the container', () => {
   function marked(): string {
     const dir = project({ 'test/plain.ts': 'export {};\n' });
-    write(dir, { 'test/a.int.test.ts': marking(dir, 'a'), 'test/b.int.test.ts': marking(dir, 'b') });
+    write(dir, { 'test/a.int.test.ts': marking('a'), 'test/b.int.test.ts': marking('b') });
     return dir;
   }
 

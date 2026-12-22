@@ -66,13 +66,12 @@ export function removeProjects(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
-/** A test file that leaves the marker `ran-<name>` when it runs. */
-export function marking(dir: string, name: string): string {
-  const marker = JSON.stringify(path.join(dir, `ran-${name}`));
+/** A test file that leaves the marker `ran-<name>` in the project, its working directory, when it runs. */
+export function marking(name: string): string {
   return [
     "import { writeFileSync } from 'node:fs';",
     "import { test } from 'vitest';",
-    `test('${name} runs', () => writeFileSync(${marker}, ''));`,
+    `test('${name} runs', () => writeFileSync('ran-${name}', ''));`,
     '',
   ].join('\n');
 }

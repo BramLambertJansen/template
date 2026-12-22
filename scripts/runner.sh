@@ -50,6 +50,7 @@ case "$suite" in
   # Even after a red pgTAP, runner runs (the integration tests); the suite then fails with an overview (see the loop at the bottom).
   db) services=(test-pgtap runner) ;;
   # early: only the new and changed integration tests (EARLY_TESTS, scripts/kit/early-tests.mjs); pgTAP takes seconds, so whole.
+  # Started only by that script, so not in the usage line.
   early) services=(test-pgtap early-runner) ;;
   ui) services=(ui-runner) ;;
   # Output to .runner-output/gen; scripts/db-generate.sh puts it in place.
@@ -58,7 +59,7 @@ case "$suite" in
   # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
   gen-volgorde) services=(gen-snapshot) ;;
-  *) echo "Usage: scripts/runner.sh db|early|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
+  *) echo "Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
 esac
 
 unsafe_host_path() {
@@ -289,6 +290,8 @@ red=()
 for service in "${services[@]}"; do
   if ! compose run --rm --build "$service"; then
     # First show why (migrations, pooler, Mailpit), only then clean up via the trap.
+    # early-runner ends with its own sorted list of failures; that stays the last thing in the log.
+    if [[ "$service" == "early-runner" ]]; then red+=("$service"); continue; fi
     printf '\n✗ %s failed. Logs of the test services:\n' "$service" >&2
     compose logs --no-color --tail=60 test-db test-migrate test-pooler test-mailpit >&2 || true
     [[ "$suite" == "db" || "$suite" == "early" ]] || exit 1

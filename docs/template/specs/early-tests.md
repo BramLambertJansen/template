@@ -105,7 +105,7 @@ n/a — no external service.
 - **early-tests/AC-7** — Given a selected file that Vitest does not run, or a run in the container with an empty or missing
   `EARLY_TESTS`, the exit code is not 0; with `none` it is 0 and no test runs. Test: `test/scripts/early-tests.test.ts`, `test/scripts/early-tests-run.test.ts`
 - **early-tests/AC-8** — `scripts/runner.sh early` runs `test-pgtap` and then `early-runner`, the second also after a red
-  first, and ends red when one is red; `compose.yaml` passes `EARLY_TESTS` only to `early-runner`, which keeps the
+  first, and ends red when one is red; after a red `early-runner` no service logs follow, so its list ends the log; `compose.yaml` passes `EARLY_TESTS` only to `early-runner`, which keeps the
   isolation and all other variables of `runner`. Test: `test/scripts/runner.test.ts`
 - **early-tests/AC-9** — `ci.yml` has the job `early-tests` with the parts `unit` and `db`, only on a pull request, with the full
   history, a time limit and `fail-fast: false`; no other job needs it, `requiredChecks` does not name it, and the required jobs are

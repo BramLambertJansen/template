@@ -143,6 +143,11 @@ describe('scripts/runner.sh: suite early', () => {
       expect(stderr).toContain(`✗ red: ${red.join(' ')}`);
     },
   );
+
+  test('early-tests/AC-8 a red early-runner prints no service logs after its own list; a red test-pgtap does', () => {
+    expect(run('early', 0, ['early-runner']).stderr).not.toContain('Logs of the test services');
+    expect(run('early', 0, ['test-pgtap']).stderr).toContain('test-pgtap failed. Logs of the test services');
+  });
 });
 
 // The block of one service or anchor in compose.yaml: the lines indented deeper than its own line.
