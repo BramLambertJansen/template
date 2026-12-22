@@ -3750,6 +3750,11 @@
       "literal": "All GitHub forms: docs/operations/recepten.md.",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/runner-authority.mjs",
+      "class": "document"
     }
   ]
 }
