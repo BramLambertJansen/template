@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // claude-sandbox-werkstraat/AC-13 and AC-14 (lesson #658): the runner message for an unreadable remote names the bare
 // form of the runner command, and the runner sets no git config itself via the environment. Set up like
@@ -16,14 +17,6 @@ const BESTAANDE_REGEL =
 const KALE_VORM =
   '  → Agent in Claude Code: run the runner command bare, as the only command in the call, from the root, without cd, &&, pipe, redirection or wrapper; otherwise it stays in the sandbox.';
 const dirs: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

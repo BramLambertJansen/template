@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as authority from '../../rails/hooks/lib/runner-authority.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #888: the role gate rightly refuses `pnpm pr:resolve|merge|log` when the anchor lags after a merge on main,
 // but the message (only `script.basis`) is then incomprehensible. Owner decision: keep refusing, explain it.
@@ -107,14 +108,6 @@ describe('anker-verouderd: the message of the role gate', () => {
 });
 
 describe('anker-verouderd: ankerVerouderd(root, basis) against real git', () => {
-  const GIT_ENV = {
-    GIT_AUTHOR_NAME: 't',
-    GIT_AUTHOR_EMAIL: 't@example.com',
-    GIT_COMMITTER_NAME: 't',
-    GIT_COMMITTER_EMAIL: 't@example.com',
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_SYSTEM: '/dev/null',
-  };
   const dirs: string[] = [];
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

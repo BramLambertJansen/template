@@ -14,6 +14,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0083 point 1 (lesson #553), rolhek-vooraf/AC-5: a planted `.git/commondir` (in the main checkout it does not
 // exist, the sandbox then masks the path with /dev/null) breaks every git call. The loader checks that before its
@@ -25,15 +26,6 @@ const GEPLANT = /^commondir\.geplant-\d+$/;
 const IS_ROOT = process.getuid?.() === 0;
 const dirs: string[] = [];
 const hersteld: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function tmp(prefix: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));

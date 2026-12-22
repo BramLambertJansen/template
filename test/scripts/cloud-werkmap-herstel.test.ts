@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // cloud-werkmap-herstel (docs/template/specs/cloud-werkmap-herstel.md): in a cloud session (CLAUDE_CODE_REMOTE=true)
 // worktree-install also installs in the main checkout, with `--config.confirm-modules-purge=false`, and
@@ -108,14 +109,6 @@ function tmp(prefix: string): string {
   return dir;
 }
 
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 const INHOUD: Record<string, string> = {
   'package.json': '{"name":"x","packageManager":"pnpm@11.0.0"}\n',
   'pnpm-lock.yaml': "lockfileVersion: '9.0'\n",

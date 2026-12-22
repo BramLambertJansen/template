@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { MERGE_FILES, trustedMerge } from '../../rails/hooks/lib/runner-authority.mjs';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 // ADR 0069 point 4, agent-samenvoegen/AC-9: only the main session, only `pnpm pr:merge <nr>`, and without a prompt
 // only with mode `niet-kritiek` in the anchor and unchanged scripts, rails and host files. Other merge routes stay
@@ -146,14 +147,7 @@ describe('agent-samenvoegen/AC-9 role gate on pnpm pr:merge', () => {
 
 // trustedMerge on a real git fixture: anchor = main, branch off it.
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Merge test',
-  GIT_AUTHOR_EMAIL: 'merge@example.test',
-  GIT_COMMITTER_NAME: 'Merge test',
-  GIT_COMMITTER_EMAIL: 'merge@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Merge test', 'merge@example.test');
 
 afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });

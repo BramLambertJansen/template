@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // WS-04 point 5: a migration is "committed" when it is on the tip of origin/main or the anchor (#927; check:migrations
 // uses the merge-base), not as soon as it is in HEAD. CHANGED (#927, R-TEST-02): only this text and the titles.
@@ -11,15 +12,6 @@ const hook = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const gates = path.join(process.cwd(), '.claude/gates.json');
 const MIGRATION = 'db/migrations/20261012000000_x.sql';
 const dirs: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function git(cwd: string, ...args: string[]) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });

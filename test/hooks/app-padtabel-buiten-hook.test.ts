@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { APP_PAYMENTS, optioneel, type Optioneel } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel (Design, "Absent or forged"; AC-7, AC-8): outside a hook `readOptional` of the base object tells
 // real absence (`{ afwezig: true }`, the only outcome that may mean "geen app-rijen") apart from a base object that is
@@ -14,15 +15,6 @@ const APP = '.claude/gates.app.json';
 const APP_TEKST = `${JSON.stringify(APP_PAYMENTS)}\n`;
 const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
 const dirs: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function git(cwd: string, ...args: string[]): string {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });

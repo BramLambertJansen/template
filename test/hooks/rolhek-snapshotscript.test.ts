@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { padNiveau, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as runner from '../../rails/hooks/lib/runner-authority.mjs';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 // Cloud route without a prompt (owner decision, floor change; ADR 0119, anchor check as ADR 0102): `pnpm pr:snapshot <nr>` fetches the
 // generated schema files from the job log. Same rules as `pnpm pr:log <nr>`, mirrored from rolhek-logscript.test.ts.
@@ -136,14 +137,7 @@ describe('script', () => {
 
 // The anchor check is shared with pr:log (trustedKitScript); pin that it covers the snapshot script on a real git fixture.
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Snapshot test',
-  GIT_AUTHOR_EMAIL: 'snapshot@example.test',
-  GIT_COMMITTER_NAME: 'Snapshot test',
-  GIT_COMMITTER_EMAIL: 'snapshot@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Snapshot test', 'snapshot@example.test');
 
 afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });

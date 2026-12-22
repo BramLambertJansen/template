@@ -5,17 +5,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { automaticRunner, trustedRunner } from '../../rails/hooks/lib/runner-authority.mjs';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 // Only temporary Git fixtures; these tests start no runner, package manager, network or Docker.
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Runner test',
-  GIT_AUTHOR_EMAIL: 'runner@example.test',
-  GIT_COMMITTER_NAME: 'Runner test',
-  GIT_COMMITTER_EMAIL: 'runner@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Runner test', 'runner@example.test');
 const HOST_FILES = [
   'scripts/runner.sh',
   'scripts/kit/helper.mjs',
