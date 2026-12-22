@@ -251,7 +251,7 @@ export function pgTapVormViolations(root) {
 // when the number of results is uncertain: an assertion that selects from rows (`select ok(...) from ...`), or a statement
 // with output that this list does not know, such as `select pg_temp.maak_t(...)`, `select skip(...)` or `with … select …`.
 const PLAN_N = /^select\s+plan\s*\(\s*(\d+)\s*\)/i;
-// Closed names, no open prefix: Postgres itself has set_config(), col_description() and has_table_privilege(), which are no
+// Closed names where a prefix is not pgTAP's alone: Postgres itself has set_config(), col_description() and has_table_privilege(), which are no
 // assertions. A pgTAP function that is missing here only makes the file uncertain.
 const ASSERTIE_NAAM = `(?:tap\\s*\\.\\s*)?(?:${[
   'ok|is|isnt|matches|imatches|doesnt_match|doesnt_imatch|alike|ialike|unalike|unialike|pass|fail|can|cannot|row_eq',

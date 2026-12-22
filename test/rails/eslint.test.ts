@@ -496,10 +496,10 @@ const fixtures: Fixture[] = [
     'expect(x.search(p)).toBe(0);',
     'expect(p.exec(x)).not.toBeNull();',
     // A literal or template text as input: a test of the pattern itself.
-    "expect(p.test('taak')).toBe(false);",
-    'expect(p.exec(`${x}taak`)).toBeNull();',
-    "expect('taak'.match(p)).toBeNull();",
-    'expect(`${x}taak`.search(p)).toBe(-1);',
+    "expect(p.test('task')).toBe(false);",
+    'expect(p.exec(`${x}task`)).toBeNull();',
+    "expect('task'.match(p)).toBeNull();",
+    'expect(`${x}task`.search(p)).toBe(-1);',
     'expect([x].some((line) => p.test(line))).toBe(false);',
   ].map((code) => ({
     name: `afwezigheid/#1237: allowed: ${code}`,
