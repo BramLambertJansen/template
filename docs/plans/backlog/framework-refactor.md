@@ -239,7 +239,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
    revised in #1519). Open: measure the cloud column and the `Bot` row again, then build PRs a, b and c (`pr:create`,
    `pr:reply` in place of `pr:resolve`, `issue:leerpunt`), ahead of stage F. `pr:ready` does not exist; `pr:cleanup` and
-   `pr:preflight` are in no spec yet. Rule: a script prints a conclusion, not a log.
+   `pr:preflight` are in no spec yet (16 and 18 December; `pr:preflight` is now agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
 7. **B4 is a spike with a go or no-go**, not a build. First sort the five test defects of run 3 by suite, to see whether a
    local database would have caught them. A local Postgres in a cloud setup script needs Postgres 17 (Ubuntu 24.04 ships
    16), a source host on the allowlist, pgbouncer and the hba configuration, and an ADR that revises ADR 0044 and
@@ -426,7 +426,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 9 | Duplicates across `framework.md`, `AGENTS.md`, `.claude/rules/` and `docs/dod.md` | G |
 | 10 | Tests that pin wording instead of behavior | G |
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
-| 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` and `pr:preflight` are in no spec yet | B, then F |
+| 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` is in no spec yet; `pr:preflight` is agent-samenvoegen/AC-17 | B, then F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
 | 14 | Legacy process docs: `docs/operations/agent-doorloop.md` (about 60 KB; nine tests and the skills `opleveren` and `spec` pin its text), `docs/nieuwe-app.md` (about 1,160 lines) and `START-NIEUWE-APP.md`. Rewrite them around the routes and the starter, with proof that starting an app still works | TBD, after F |
 | 15 | Old names left after D16 and D18: light/full/risk work, "werkstraat", Dutch skill names (`opleveren`, `nieuw-scherm`, …), `rails/` as a folder name; one rename PR in F, Dutch identifiers in code wait for H | F, H |

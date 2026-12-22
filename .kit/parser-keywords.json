@@ -1878,6 +1878,11 @@
     },
     {
       "literal": "niet-kritiek",
+      "file": "scripts/kit/pr-preflight.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
       "file": "scripts/kit/pr-resolve.mjs",
       "class": "document"
     },
@@ -2339,6 +2344,11 @@
     {
       "literal": "eigenaar",
       "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/pr-preflight.mjs",
       "class": "document"
     },
     {
