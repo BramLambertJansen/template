@@ -157,7 +157,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `.kit/floor.json` of the tip of main (`null` when missing or not JSON). It gives one reason per kind, each with at most
   five paths as in AC-3:
   (a) a path (`filename` or `previous_filename`) that is `.kit/floor.json`, `scripts/kit/floor.mjs`,
-  `scripts/kit/floor-tests.mjs` or a `file` in the floor list on main: `touches a floor file (<paden>): the owner lands
+  `scripts/kit/floor-tests.mjs`, `scripts/kit/floor-gate.mjs` or a `file` in the floor list on main: `touches a floor file (<paden>): the owner lands
   it`;
   (b) a file with `status` `removed` whose `filename` is a test file (a last path segment with `.test.` or `.spec.`, or a
   `.sql` file under `db/tests/`), or `status` `renamed` whose `previous_filename` is a test file and whose `filename` is
@@ -189,18 +189,23 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   active. `main()` also adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
   description). Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
-  says before the PR exists what the owner must land. It reads the committed changes of the branch
-  (`origin/main...HEAD`, renames with their old path); uncommitted and untracked files do not count. It prints, each on
-  its own line and nothing else:
+  says before the PR exists what the owner must land. It reads the committed changes of the branch against
+  `refs/remotes/origin/main` (three dots, so from the merge base; `-M`, `-z`, `--no-ext-diff`); uncommitted and
+  untracked files do not count. It builds items in the shape of `pulls/<nr>/files` (`filename`, `previous_filename`,
+  `status` `added`, `modified`, `removed` or `renamed`, `patch`, `changes`) and prints, each on its own line:
   (a) `<pad>: merge eigenaar` per changed path (old and new path of a rename) for which `mergeDoor` of AC-13 gives
   `eigenaar`, with the path table of the worktree (merged with the app file);
-  (b) `<pad>: status line of a spec: eigenaar` per file for which `specStatusGeraakt` (AC-12) is true;
-  (c) the reasons of `hardeRedenen` (AC-14), with `.kit/floor.json` of `origin/main`.
-  If the mode is not `niet-kritiek`, the only output for a branch with changes is `merge eigenaar (modus)`. It exits 0
-  both with and without lines, and prints nothing for a branch of which the owner need not land anything. It does not
-  apply the temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable
-  `origin/main`, merge base or path table it prints one line with the cause and exits 1. It reads the path table through
-  the same loader in `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy. Test:
+  (b) `<pad>: status line of a spec: eigenaar` per file for which `specStatusGeraakt` (AC-12) is true, with `<pad>`
+  its `filename` (the new path of a rename);
+  (c) the reasons of `hardeRedenen` (AC-14) as they are, with `.kit/floor.json` of `origin/main`; a missing or
+  unreadable floor list gives the unreadable reason of AC-14.
+  If the mode is not `niet-kritiek`, the only line is `merge eigenaar (modus)`. A branch without changes against the
+  merge base prints nothing, whatever the mode or floor list. The script prints no other line on stdout, and nothing at
+  all when the owner need not land anything; it exits 0 both with and without lines. It does not apply the temporary
+  exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge base or
+  path table it prints one line with the cause on stderr and exits 1. It reads the path table through the same loader in
+  `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy; the output and errors of
+  `feiten.mjs pad` do not change. The merge script on `main` stays leading. Test:
   `test/scripts/pr-preflight.test.ts` (new)
 
 ## Edge cases
@@ -237,7 +242,14 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | A helper that a floor test imports is changed | not caught: only the listed files count; a broken floor test turns CI red | n/a |
 | Running from another worktree than the PR branch | refused by AC-8 (head is not the local HEAD) and AC-15 (no package for that head) | n/a |
 
+| Preflight: a diff too large for GitHub to give a `patch`, or more than ten pages of files | preflight may be silent where the merge script refuses (AC-3, AC-12 b); the merge script stays leading (AC-17) | n/a |
+| Preflight: branch behind `main`, a newer protected row on `main` | not seen: the table is that of the worktree (AC-17) | n/a |
+
 ## Also affects
+
+- AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
+  `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
+  the ticket and a changelog fragment.
 
 - `docs/template/adr/0093-agent-onder-eigenaaraccount.md` (new); `Herzien:` lines in ADR 0089, 0069, 0045, 0039 and 0091.
 - Follow-up, not in this PR (the role gate stays out of it): comments that still name the review of a code owner as the boundary
@@ -311,6 +323,10 @@ AC-12 and AC-13, tests first by the tester (a `besluit-pr` path with code is ris
 unit tests on `specStatusGeraakt` and via `beoordeelMerge` with a fake API (one `files` call, both reasons side by side,
 the reason of AC-3 for an unreadable list); AC-13 by running `feiten.mjs pad` in a fixture folder with and without
 `onderhoud`.
+
+AC-17, tests first by the tester: run `node scripts/kit/pr-preflight.mjs` in a fixture repository with an
+`origin/main` ref, with an owner path, only free paths, a deleted test, a test renamed to a non-test, a spec with only
+a text change and one with a status change.
 
 ## Open questions
 

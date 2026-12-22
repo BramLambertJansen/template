@@ -1,11 +1,11 @@
 # 12: `pr:preflight`
 
-**What to build:** one command checks every changed file against the path table and prints one line per owner path, so
-an agent knows before the PR who must land it.
+**What to build:** one command checks every changed file against the path table and prints what the owner must land, so
+an agent knows before the PR who must land it (spec agent-samenvoegen AC-17).
 
 **Blocked by:** 07
 
-**Lands:** the main session (new script; adding it to `package.json` may be an owner path, check first)
+**Lands:** the owner (`package.json` is an owner path)
 
 **Status:** ready-for-agent
 
