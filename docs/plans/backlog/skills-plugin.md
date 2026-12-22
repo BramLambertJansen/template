@@ -4,7 +4,7 @@
 > act on that file. This file holds the design and the evidence behind them. Built in stage F.
 
 Written after an owner interview (13 questions), an inventory of the 19 installed plugins (about 170
-skills and 70 agents) and an independent review by a fresh agent that read every relevant skill, agent and command.
+skills and 70 agents) and an independent review.
 
 ## 1. What and why
 
@@ -47,7 +47,7 @@ in itself.
 |---|---|---|---|
 | `context` (new) | core | supermatt `handoff` (outside the worktree, carries state); ticket 14 | context |
 | `preflight` (new) | kit | ticket 12; superpowers `verification-before-completion` | CI rounds |
-| `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` as a source of ideas only (3,143 words, aggressive trigger); `prompt-design`. Turns a vague idea into a clear instruction (D43); ends with the plan card and the route (D42) | intake |
+| `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` for ideas only; `prompt-design`; `prompt-master` (`nidhinjs/prompt-master`): intent dimensions and failure checklist, not its per-tool advice or silent fixes. Turns a vague idea into a clear instruction (D43); ends with the plan card and the route (D42) | intake |
 | `council` | core | parked draft `docs/plans/backlog/counsil/` (pattern of hex/claude-council); supermatt `jury`; agentic-council Skeptic lenses (edge cases, failure modes, STRIDE). Runs on a large or unclear intake; default-on in ultra only after a measurement | intake, review |
 | `plan` | core | superpowers `writing-plans`; supermatt `to-spec`, `to-tickets`, `wayfinder` | intake |
 | `tdd` | core | superpowers and supermatt `tdd`; supermatt `improve-tests` principles ("name the break", cheapest level) | review |
@@ -159,6 +159,6 @@ skill and agent may be merged by the agent (D34); `.claude/gates.json` changes i
 
 The template is MIT (D41); the repository is public and has no licence today. `sources.json` records each source's
 licence; `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts (superpowers, mattpocock-skills, supermatt,
-prompt-design, backend-design) and the Apache-2.0 NOTICE and change marks (agentic-council, skill-creator,
+prompt-design, prompt-master, backend-design) and the Apache-2.0 NOTICE and change marks (agentic-council, skill-creator,
 pr-review-toolkit). Transitive sources count too (supermatt `code-review` credits Every). claude-security is proprietary
 and is never forked.
