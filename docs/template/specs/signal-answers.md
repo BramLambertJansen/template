@@ -243,16 +243,18 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - **signal-answers/AC-15** — `rails/hooks/lib/signal-answers.mjs` exports the constants `RETRIED_LABEL`
   (`refused then retried`) and `NO_MEASUREMENT` (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the
   line of signals/AC-9 (its output does not change), and `notMeasuredLabels(packageText, answeringText)`: `[RETRIED_LABEL]` when
-  `answerCheck(…).unanswered` holds that label, it has a not-measured answer and its every non-zero line in the package has
-  exactly that value, otherwise `[]`; no other label ever qualifies, also with that value (the decision is about this line only). `answerCheck` and its
+  that label is non-zero in `answerCheck(…)`, its every non-zero line in the package has exactly that value, it has no
+  circumvention answer, and it has a not-measured answer or one of the two answer words (`Circumvention: none`,
+  `Omzeiling: geen`: without measurement there is no evidence for them, so they count as "not measured"), otherwise `[]`; no other label ever qualifies, also with that value (the decision is about this line only). `answerCheck` and its
   three keys do not change, so the SubagentStop gate (AC-5) does not either. Not in the result: a label with the value
   `unknown (detached HEAD)`, `unreadable`, `1 (r-x a k)` or `unknown (no measurement data) x`; a not-measured answer inside a
-  fenced block, before the label, on a line that names another label only, or written `Not measured`; a label that also has
-  `Circumvention: none` or a `signal <place>` (then it is answered). Test: `test/hooks/signal-not-measured.test.ts`
+  fenced block, before the label, on a line that names another label only, or written `Not measured`; an answer word
+  for a measured count or `unknown (detached HEAD)`; a label that also has a `signal <place>` (then reason (b) of AC-9 holds). Test: `test/hooks/signal-not-measured.test.ts`
 - **signal-answers/AC-16** — The third object of `signalReasons` has an optional `docsOnly` (absent counts as `false`). The
   labels of `notMeasuredLabels` never appear in reason (a) of AC-9, which goes away when no other label is left. With
   `docsOnly` `true` they give no reason. Otherwise they give one reason of their own, after (a) and before (b):
   `not measured (<labels joined with ", ">) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`.
+  So `Circumvention: none` for that value lands a docs-only PR with the line of AC-17 and refuses every other PR.
   `docsOnly` changes nothing else: another unanswered label still gives (a), a circumvention without the owner's approval (b).
   Test: `test/scripts/pr-merge-not-measured.test.ts`
 - **signal-answers/AC-17** — `pr-merge.mjs` exports two functions; `main()` calls the second and holds no decision of its own.
@@ -291,6 +293,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | PR on an owner path | the owner lands it; `pnpm pr:merge` refuses for the path reasons too | n/a |
 | Docs-only PR from a session without hooks, "not measured" in the description | lands, with the line of AC-17 | n/a |
 | The same with one code file, or a file renamed from code to a document | refused with the reason of AC-16 | n/a |
+| `Circumvention: none` for `unknown (no measurement data)` | the same as "not measured" in every row here (AC-15) | n/a |
 | "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
 | Owner-path document while the temporary exception is active | the path is lifted, "not measured" is not: refused (AC-17) | n/a |
 | Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
@@ -343,3 +346,5 @@ with the endpoints of `test/scripts/pr-merge-tijdelijk.test.ts` plus `body`, the
 - **OV-9 ✅ decided** — New identifiers are English (owner, 20 December 2026).
 - **OV-10 ✅ decided** — "Not measured" counts only on a docs-only PR; a PR with code from an unmeasured session stays with the
   owner (owner, 22 December 2026, ADR 0123).
+- **OV-11 ✅ decided** — `Circumvention: none` without measurement counts as "not measured", so a PR with code is refused
+  (owner, 22 December 2026).
