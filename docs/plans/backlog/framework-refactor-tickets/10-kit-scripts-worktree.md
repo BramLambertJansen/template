@@ -7,7 +7,7 @@ same anchor check as from the repo root.
 
 **Lands:** the owner (loosens one role-gate rule)
 
-**Status:** ready-for-agent
+**Status:** done (#1618)
 
 **Source:** B1 "still open"
 

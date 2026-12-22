@@ -18,9 +18,17 @@ One environment for all repos from the template, once per account:
 3. From now on, choose that environment for every session, for this repo and for every app from the template.
 4. Start every session with one repo, so that the hooks and permission rules from `.claude/settings.json` apply.
 
-The project turns off four synced plugins (`enabledPlugins` in `.claude/settings.json`): `superpowers`, `product-management`, `data` and
-`explanatory-output-style`. Their skills conflict with the template, which has its own skills for these four. The plugins stay available in
+The project turns off thirteen synced plugins (`enabledPlugins` in `.claude/settings.json`). `superpowers`, `product-management`, `data` and
+`explanatory-output-style` conflict with the template, which has its own skills for these four. `supermatt`, `mattpocock-skills`,
+`backend-design`, `pr-review-toolkit`, `code-simplifier`, `reverse-engineering`, `frontend-design`, `prompt-design` and `claude-code-setup` are off
+to shrink the fixed load of every session ([measurement](operations/token-baseline.md)). The plugins stay available in
 your own account; all other plugins stay as they are.
+
+For the same reason:
+
+- `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or Claude Docs in this project.
+- `permissions.deny` refuses seven tools of `claude-code-remote`. In this project you create, change or switch an environment, save a
+  credential, connect your own computer and create a repository yourself, in the settings of Claude Code or on GitHub.
 
 The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a

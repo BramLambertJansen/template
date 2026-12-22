@@ -178,6 +178,53 @@ route exists every session is mixed.
 | Reading path new feature / light fix / review (`pnpm leespad`) | 116,498 / 28,255 / 37,402 bytes |
 | Agent models | architect opus/high, reviewer opus/high, developer sonnet/medium, tester sonnet/medium, docs sonnet/low |
 
+### Fixed load, 22 December 2026 (`/context` dump, ticket 11)
+
+The owner's `/context` output of a cloud session on this repository: 111.4K of 400K tokens in use, of which 12.2K
+messages. The fixed load is the rest, **99.2K tokens**.
+
+| Part | Tokens | Share of the fixed load |
+|---|---|---|
+| MCP tools, loaded | 39.9K | 40 % |
+| System tools, loaded | 21.5K | 22 % |
+| System prompt | 14.1K | 14 % |
+| Skill listing | 9.9K | 10 % |
+| Agent listing (73 agents) | 6.5K | 7 % |
+| Always-loaded files (`CLAUDE.md` 1.3K, `AGENTS.md` 3.8K, `docs/app.md` 50) | 5.1K | 5 % |
+| MCP server instructions | 2.2K | 2 % |
+
+Not in the load: 24.6K of MCP tools and 17K of system tools that are deferred, and the 33K autocompact buffer.
+
+- **MCP tools** are the largest part. In the session that recorded this dump, every loaded MCP tool came from a server
+  the cloud host adds (`claude-code-remote`, `claude-artifacts`, `Claude_Docs`, `memory`), none from a connector.
+- **Skills and agents** (16.4K) are not split per plugin here; the repository's own agents are 5 of the 73.
+- **Always-loaded files** are 5 %: `AGENTS.md` under 90 % of its budget (#1182) saves little here.
+
+Owner decision, 22 December 2026: nine more synced plugins off, ahead of their replacement (D40 changed for this);
+`agentic-council` stays on. As a trial, deny rules for `claude-artifacts` and `Claude_Docs`. In the session that added them, the tools of both
+servers were withdrawn at once; a subagent there still saw their server instructions. Compare with the same `/context` rows, not with `Min ctx` (93K in the runs below),
+which is measured another way.
+
+**After the first round** (#1625), a new cloud session the same day: 100.6K in use, 11.7K messages, fixed load
+**88.9K tokens** (10 % less).
+
+| Part | Before | After |
+|---|---|---|
+| MCP tools, loaded | 39.9K | 32.4K |
+| Agent listing | 6.5K (73 agents) | 3.6K (60 agents) |
+| Skill listing | 9.9K | 10K |
+| System tools, system prompt, always-loaded files, MCP server instructions | 42.9K | 42.9K |
+
+- The deny rules work and stay. The instructions of the denied servers stay loaded: that row did not change.
+- The skill listing did not shrink: Claude Code caps it at a share of the context window
+  ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md)), and with fewer skills the rest
+  can show more of their description.
+
+Owner decision, 22 December 2026, second round: seven tools of `claude-code-remote` denied (`docs/ENVIRONMENT.md`). The
+skill listing keeps its default share: halving it would save about 5K, but descriptions of our own skills could drop out
+and Claude picks a skill by its description. The effect of this round is not measured yet: that needs a new session. The
+target follows from that measurement, with `/context`, without messages.
+
 ### Baseline task run
 
 Run 1, 17–18 December 2026 (draft PR #1482, closed without merge): **blocked, not green**, so it does not count as an

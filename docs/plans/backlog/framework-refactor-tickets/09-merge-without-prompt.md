@@ -3,11 +3,11 @@
 **What to build:** the agent lands a green, reviewed plan-only or non-owner PR without a permission prompt; the landing
 script itself refuses what the owner must land.
 
-**Blocked by:** 07, 08
+**Blocked by:** 07, 08; for the `ask` rule also 37 and 40
 
 **Lands:** the owner (settings and a floor script)
 
-**Status:** ready-for-agent
+**Status:** part done (#1527: refusals and head check); the `ask` rule waits for tickets 37 and 40
 
 **Source:** P11, D2, B1, lesson #1517
 
@@ -17,6 +17,7 @@ hold also during the temporary exception, which keeps lifting only the owner-pat
 
 - [x] The script refuses a PR that touches an owner path or a floor file (from ticket 08), deletes a test, or changes
       settings, hooks or workflows; one test per refusal
-- [x] Head check: the landed head equals the reviewed head (#1517)
+- [x] Head check: a review package exists for exactly the landed head (#1517). It does not prove that a reviewer approved
+      that head; ticket 37 settles that before the `ask` rule goes
 - [ ] The `ask` rule on the landing script is removed in the same PR; the pinned settings fixture updated
 - [ ] The `ask` rules on hooks, settings, `.github/` and the gate files stay

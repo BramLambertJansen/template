@@ -7,7 +7,7 @@ the retro (P7) needs it.
 
 **Lands:** the owner (workflow file)
 
-**Status:** ready-for-agent
+**Status:** done (#1620, `test/rails/leerpunt-bewijs-weg.test.ts`)
 
 **Source:** stage D, cleanup candidate 3
 
