@@ -47,7 +47,7 @@ in itself.
 |---|---|---|---|
 | `context` (new) | core | supermatt `handoff` (outside the worktree, carries state); ticket 14 | context |
 | `preflight` (new) | kit | ticket 12; superpowers `verification-before-completion` | CI rounds |
-| `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` for ideas only; `prompt-design`; `prompt-master` (`nidhinjs/prompt-master`): intent dimensions and failure checklist, not its per-tool advice or silent fixes. Turns a vague idea into a clear instruction (D43); ends with the plan card and the route (D42) | intake |
+| `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` for ideas only (long, aggressive trigger); `prompt-design`; `prompt-master` (`nidhinjs/prompt-master`): intent dimensions and failure checklist, not its per-tool advice or silent fixes. Turns a vague idea into a clear instruction (D43); ends with the plan card and the route (D42) | intake |
 | `council` | core | parked draft `docs/plans/backlog/counsil/` (pattern of hex/claude-council); supermatt `jury`; agentic-council Skeptic lenses (edge cases, failure modes, STRIDE). Runs on a large or unclear intake; default-on in ultra only after a measurement | intake, review |
 | `plan` | core | superpowers `writing-plans`; supermatt `to-spec`, `to-tickets`, `wayfinder` | intake |
 | `tdd` | core | superpowers and supermatt `tdd`; supermatt `improve-tests` principles ("name the break", cheapest level) | review |

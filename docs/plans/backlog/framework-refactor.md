@@ -92,7 +92,7 @@ of 16–17 December. The costs that baseline run 3 measured as largest are still
 | D40 | External plugins after the move: `typescript-lsp`, `context7` (local only), `claude-security` (never forked; its always-on hooks go through the admission check) and, in the factory, `skill-creator`. Source plugins are switched off once their skills are replaced; the fixed load is measured before and after | **Accepted** 21 December 2026 |
 | D41 | The template is MIT licensed. `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts and Apache-2.0 notices of the sources | **Accepted** 21 December 2026 (owner delegated the choice); the `LICENSE` file lands in its own PR |
 | D42 | Every intake ends with a **plan card** in the conversation, in the user's language, before the spec and the build. At most five short lines without jargon: what, why it matters, what you will see, what we leave out, what to watch; plus one line with the route and its reason. If the agent does not know why it matters, it asks. lite: two lines (what and why) plus the route, and the agent goes on without waiting. full and ultra: the agent waits for a yes; on ultra the "what to watch" line names what can go wrong. After the yes it works on and returns only when the plan changes or a stop rule applies (R-WORK-20). No Claude Code plan mode: it is read-only, so no spec can be written in it, it does not make a plan understandable, and it stalls an unattended session. **Route:** provisional at the start of the intake (it sets how many questions), final on the card. One rule for changing it: the work sets the minimum route (P14); the user may always go higher, never below the minimum. If the build touches more than expected, the route goes up, never down, and a new full or ultra route gets a new card and a new yes. Someone who wants it lighter makes the plan smaller | **Accepted** 22 December 2026 (owner); built in stage F with the `intake` skill, for every route. Until then `docs/framework.md` §8 applies; the PR that builds it changes R-WORK-21 and its copy in `AGENTS.md` (the card is an exception to "no confirmation for allowed work") and R-WORK-02 (the user may raise the route). **Open, owner decides in stage F:** what counts as the yes in an unattended run (such as the fixed briefs of D21), and what such a run does when the route goes up |
-| D43 | `intake` also covers two owner requests; no extra skills, since each description adds to the fixed load. **Clear instruction:** it rewrites a vague idea into goal, context, scope, constraints and done criteria. It asks for a missing decision and names each assumption. On request it stops there and returns only the instruction, also for use outside the repo. **Own words:** the plan card (D42) restates the request in the agent's own words, never as a copy, on every route before any code | **Accepted** 22 December 2026 (owner asked for both; one skill is the agent's choice); built in stage F |
+| D43 | `intake` covers two owner requests; no extra skills, to limit the fixed load. **Clear instruction:** it rewrites a vague idea into goal, context, scope, constraints and done criteria. It asks for every missing decision and names other assumptions. On request it returns only the instruction, also for use elsewhere; then no plan card, as nothing is built. **Own words:** the plan card (D42) restates the request in the agent's own words, never as a copy, on every route before any code | **Accepted** 22 December 2026 (owner asked for both; one skill is the agent's choice); built in stage F |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -310,7 +310,7 @@ After stage E:
   `issue:leerpunt` with the body linter and the lesson route from an app (first verify that an app session can write to
   the kit repo), and cut step 8 of `opleveren` from about 60 to about 20 lines. Finish all of this
   before the first real app, except the report over extensions (D30). Work out the roles, skill route and the
-  external-source rule of §10 here, and build the own skills plugin in the order of `skills-plugin.md` §8 (D31–D41),
+  external-source rule of §10 here, and build the own skills plugin in the order of `skills-plugin.md` §8 (D31–D43),
   starting with the eval harness.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces.
@@ -429,7 +429,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 
 ## 10. Way of working: skills, roles, routes and external sources
 
-Skills are decided in D31–D40; the rest is recorded here so it is not lost. Source: `framework-refactor-review.md` §6
+Skills: D31–D43; the rest is recorded here so it is not lost. Source: `framework-refactor-review.md` §6
 (frozen record; O9, O15, O18, O22, O23) and `starter-design.md` §2–§3. Each open row is worked out in stage F, measured
 against §5, and decided by the owner.
 
