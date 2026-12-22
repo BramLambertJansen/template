@@ -322,7 +322,7 @@ needs new evidence; no reuse of an old green result or generic cache.
 
 A handover has the fixed headings of R-WORK-14, in the message. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
 
-Before every review the main session runs `node scripts/kit/reviewpakket.mjs` and passes the path from stdout to the
+Before every review the main session compares the changed files with `may change` of the handover (R-WORK-14), runs `node scripts/kit/reviewpakket.mjs` and passes the path from stdout to the
 reviewer; the reviewer reads the package with Read instead of separate `git log`/`git diff` calls and does not run
 the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-review:
 `--sinds <laatst gereviewde sha>`, then it contains only the fix commits. Further `--basis <ref>` (default `origin/main`) and

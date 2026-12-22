@@ -11,7 +11,7 @@ and `docs/framework.md` are owner paths; check each with `node scripts/kit/feite
 C touches `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because it changes
 a tool that guards the work (D13)
 
-**Status:** A and B done; C starts with the spike
+**Status:** A done; B built, its effort and model trial is open; C starts with the spike
 
 **Source:** B3, §6 (small consultant context), §7 (`werkpakket`, context packets),
 R-WORK-14, ADR 0057. Pattern: Superpowers `subagent-driven-development` (task brief, report file, ledger; MIT; external
@@ -50,16 +50,17 @@ or report files, no generator and no hook; the ledger only as the trial of part 
   agent files name the report headings
 - [x] A dispatch names the files to start from, what may change and the existing tests known to break; `developer` and
   `tester` stop and ask instead of guessing. In five of the six starting runs a helper reported a consequence
-  outside its task, mostly an existing test or fixture that the change broke
+  outside its task, mostly an existing test or fixture that the change broke (final helper reports in the session events
+  of PRs 1556, 1561, 1573, 1579 and 1580; none found in 1575)
 - [x] `reviewer` keeps its form: read-only, `## Bevindingen` stays in its message because it is the gate
 
 The heavier form comes back to the owner when one of these is seen on a real app (thresholds are a judgement, not measured):
 
 - files: the hand-over is 5 % or more of the main session's cache reads in two consecutive accepted tasks
   (`Main hand-over` of `pnpm meting:tokens`);
-- enforcement, for the part that failed: in 2 of 10 consecutive tasks a helper stops for missing context, or a fix
-  round traces to something the hand-over left out;
-- a script that compares the diff with `Paths`: two unreported edits outside `Paths` in accepted tasks.
+- enforcement, for the part that failed: in 2 of 10 consecutive tasks a helper stops for something the hand-over
+  should have held, or a fix round traces to it (a stop for a real question is the wanted behaviour);
+- a script that compares the diff with `may change`: two unreported edits outside `may change` in accepted tasks.
 
 ### Trial: lower effort, then a smaller model
 
@@ -67,7 +68,8 @@ The owner's aim with the headings is helpers that need less effort and a smaller
 edits. Not proven yet: `developer` and `tester` already run on Sonnet at medium effort, and nothing below that was measured.
 
 - [ ] Effort first, same model: replay the developer step of one lite and one full task from their base commits, with
-  the same new-style hand-over, at medium and at low effort (four runs). Score: acceptance tests, edits outside `Paths`,
+  the current agent files on that old code and the same new-style hand-over, at medium and at low effort (four runs).
+  Score: acceptance tests, edits outside `may change`,
   guesses against proper stops, follow-ups, total tokens including repairs
 - [ ] Stop at the first stray edit, guessed decision or failed acceptance test that medium does not share. If low
   passes, repeat it once before the owner decides
