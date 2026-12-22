@@ -517,5 +517,6 @@ The `Agent <type>` rows of the main context mix alone are too low for this quest
 helpers ran in the background, and those rows then hold only the launch notice of 1,050 bytes.
 
 **No-go for the full part B of ticket 14.** Every run is under the ticket's limit of 5 %, so part B shrinks to the brief
-file. Hand-over by file can save about this share of the main session's cache reads at most; the average context of the main session has to come down elsewhere
-(part C and the other levers).
+file. The owner then chose fixed headings in the message instead of that file (22 December 2026). Hand-over by file can
+save about this share of the main session's cache reads at most; the average context of the main session has to come
+down elsewhere (part C and the other levers).

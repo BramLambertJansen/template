@@ -320,8 +320,7 @@ Locally green with that line is no evidence for the cage and role gate tests; on
 unchanged on every PR. Applicable runner checks stay mandatory. A code change or invalid check input
 needs new evidence; no reuse of an old green result or generic cache.
 
-A handover contains only goal, applicable spec/contract or expected outcome from the task/PR, changed paths,
-open choices and real check results. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
+A handover has the fixed headings of R-WORK-14, in the message. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
 
 Before every review the main session runs `node scripts/kit/reviewpakket.mjs` and passes the path from stdout to the
 reviewer; the reviewer reads the package with Read instead of separate `git log`/`git diff` calls and does not run

@@ -97,7 +97,7 @@ above applies.
 | **consultant** | Our name for the main session (D18) | "orchestrator" (not used), a subagent |
 | **main session** | The Claude Code term for the consultant; used in code, the role gate and the rulebook | — |
 | **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer, docs | an ad-hoc research agent, which only reads and never counts as review |
-| **handover** | What a subagent gets: goal, spec, paths, open choices, check results (R-WORK-14) | "context packet", "werkpakket" (not used) |
+| **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14) | "context packet", "werkpakket" (not used) |
 | **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
 | **mini spec** | The short spec form for functional UI in the template (`docs/specs/_mini.md`) | — |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |

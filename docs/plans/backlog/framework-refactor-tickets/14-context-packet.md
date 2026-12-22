@@ -1,19 +1,19 @@
-# 14: Hand-over by file and a ledger that survives compaction
+# 14: Hand-over with fixed headings and a ledger that survives compaction
 
-**What to build:** helpers hand over through files instead of chat, and the consultant keeps a short ledger per branch,
+**What to build:** helpers hand over under fixed headings, and, as a trial, the consultant keeps a short ledger per branch,
 so its context stays small and it picks up after a compaction from the ledger and `git log` instead of re-reading the
 branch.
 
 **Blocked by:** 07 (a lever changes only after the starting measurement, §4)
 
 **Lands:** this ticket file: the main session. Parts A to D: the owner (`scripts/**`, `.claude/**`, `docs/operations/**`
-and `docs/framework.md` are owner paths; check each with `node scripts/kit/feiten.mjs pad <pad>`). The hook changes in B
-and C touch `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because they change
+and `docs/framework.md` are owner paths; check each with `node scripts/kit/feiten.mjs pad <pad>`). The hook change in
+C touches `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because it changes
 a tool that guards the work (D13)
 
-**Status:** ready-for-agent once 07 is done
+**Status:** A and B done; C starts with the spike
 
-**Source:** B3, §6 (small consultant context), §7 (`werkpakket`, context packets → `reviewpakket` with a role option),
+**Source:** B3, §6 (small consultant context), §7 (`werkpakket`, context packets),
 R-WORK-14, ADR 0057. Pattern: Superpowers `subagent-driven-development` (task brief, report file, ledger; MIT; external
 sweep of 21 December 2026) and Pocock `handoff`
 
@@ -38,42 +38,38 @@ of about 93K; model choice per task (stage E, D10).
 - [x] From the starting runs of 07: `Agent <type>` rows plus dispatch size as a share of the consultant's cache reads,
   written in the token baseline
 - [x] Go or no-go for B: under 5 % of the consultant's cache reads, B shrinks to the brief file only. Outcome: 2.1 to
-  2.8 %, so only the brief file (first item of B) stays (`docs/operations/token-baseline.md`, "Hand-over between the main
-  session and its subagents")
+  2.8 %, so the full form is off (`docs/operations/token-baseline.md`, "Hand-over between the main
+  session and its subagents"); the owner then dropped the brief file too, see part B
 
-## B. Hand-over by file
+## B. Hand-over with fixed headings
 
-After the no-go of part A only the first item is built. The other items, and what D and the risks say about the report
-file, are dropped; the dispatch names the brief path.
+Owner decision, 22 December 2026, after part A and a council discussion: fix the content, not the packaging. No brief
+or report files, no generator and no hook; the ledger only as the trial of part C.
 
-- [ ] `reviewpakket.mjs --rol bouwer|tester` writes a brief to `.reviewpakket/` (already git-ignored): goal, spec path
-  and AC ids (light: the task), a verbatim block "Constraints and interfaces" (exact values, names, signatures), paths,
-  open choices. Size capped and tested; stdout is only the path, as today
-- [ ] The consultant's dispatch holds one line of context, the brief path, decisions the brief cannot know and the
-  report path; no pasted spec, diff or earlier conversation (R-WORK-14 already asks this; now a file carries it)
-- [ ] `developer` and `tester` write their full report (behaviour per AC, changed paths, check commands with their
-  output) to `.reviewpakket/<slug>-rapport-<rol>.md` and return at most five lines: status (`DONE`,
-  `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `BLOCKED`), commits, one test line, concerns, report path
-- [ ] Fix rounds 1 and 2 (ADR 0105) append to the same report. The fresh developer of round 3 gets only what ADR 0105
-  point 5 allows: the open findings (as a file), the spec with its ACs and the branch, never the report with the
-  earlier attempts
-- [ ] `reviewer` keeps its form: read-only, `## Bevindingen` stays in its message because it is the gate; it gets the
-  paths of brief, report and review package, uses the report only for check output and judges behaviour from the diff
-- [ ] The SubagentStop hook refuses a `developer` or `tester` end message over five lines or without an existing report
-  file (V3: enforce, don't explain), with a test
-- [ ] Verified that writing `.reviewpakket/` causes no role-gate refusal and no permission prompt for `developer` and
-  `tester`
+- [x] R-WORK-14 fixes the headings of a dispatch and of a report from `developer` and `tester`, in the message; both
+  agent files name the report headings
+- [x] `reviewer` keeps its form: read-only, `## Bevindingen` stays in its message because it is the gate
+
+The heavier form comes back to the owner when one of these is seen on a real app (thresholds are a judgement, not measured):
+
+- files: the hand-over is 5 % or more of the main session's cache reads in two consecutive accepted tasks
+  (`Main hand-over` of `pnpm meting:tokens`);
+- enforcement, for the part that failed: in 2 of 10 consecutive tasks a helper stops for missing context, or a fix
+  round traces to something the hand-over left out.
 
 ## C. Ledger and earlier compaction
 
+Owner decision, 22 December 2026: a trial. The spike below comes first, with a ledger kept by hand; the hook change is built
+only when the spike passes.
+
 - [ ] The consultant keeps `.reviewpakket/<slug>-ledger.md` (at most 40 lines, written at each phase end): route, spec
-  or brief path, HEAD sha, steps done with commits, rulings where the brief is silent (what, why, cost if wrong), open
-  findings, next step. Owner decisions stay owner questions (R-WORK-20); a ruling covers only what the brief leaves to
+  path, HEAD sha, steps done with commits, rulings where the spec is silent (what, why, cost if wrong), open
+  findings, next step. Owner decisions stay owner questions (R-WORK-20); a ruling covers only what the spec leaves to
   the agent
 - [ ] The SessionStart hook already runs on `compact` (`.claude/settings.json`); `sessionStart` in
   `rails/hooks/werkstraat.mjs`, which does not read the payload's `source` today, prints the ledger path and its next
   step on that source, and warns when HEAD differs from the ledger's sha. The ledger replaces the consultant's packet
-  of plan §7; the `reviewpakket` role option stays for helpers
+  of plan §7
 - [ ] Spike: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (present in the installed Claude Code) to compact earlier, near the 130K
   target. Two lite and two full runs: average context, tokens per accepted task, rework after a compaction (repeated
   reads and steps). Adopt only when tokens per accepted task drop and first-time-green and review findings are no worse;
@@ -81,7 +77,7 @@ file, are dropped; the dispatch names the brief path.
 
 ## D. Docs
 
-- [ ] R-WORK-14 names the brief, report and ledger files; `docs/operations/agent-doorloop.md` and `opleveren` (ledger at
+- [ ] If the ledger is adopted: R-WORK-14 names it; `docs/operations/agent-doorloop.md` and `opleveren` (ledger at
   phase ends) follow in the same PR as the behaviour (R-WORK-15)
 
 ## Pass rule
@@ -92,7 +88,7 @@ prompt and no role-gate refusal. A part that does not move its number is reverte
 
 ## Risks
 
-- A helper skips the report: the SubagentStop check refuses it.
+- Headings that nothing enforces erode: part B names when enforcement comes back to the owner.
 - A stale ledger misleads after a compaction: it carries the HEAD sha and the hook warns on a difference.
 - Compaction loses nuance and causes rework: the spike measures it before anything is adopted.
 - `.reviewpakket/` is lost with the container or by `git clean -fdx`: the durable part (rulings, retro numbers) goes in
