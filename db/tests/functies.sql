@@ -53,7 +53,9 @@ insert into catalogus values
   ('app.delete_account(text)', 'client', null),
   -- File storage (spec bestandsopslag, deel C): the job files.delete-blobs claims and finishes keys as app_jobs.
   ('app.claim_file_deletions(integer, integer)', 'job', 'only app_jobs: claims keys from app.file_deletions for the job files.delete-blobs'),
-  ('app.finish_file_deletion(text)', 'job', 'only app_jobs: deletes the row after a successful delete of the object');
+  ('app.finish_file_deletion(text)', 'job', 'only app_jobs: deletes the row after a successful delete of the object'),
+  -- Emergency recovery (spec accountbeheer, accounts/AC-37): the audit row of admin:create --reset-mfa.
+  ('app.audit_second_factor_reset(text)', 'intern', 'only app_migrator without an actor: scripts/admin-create.mjs');
 
 -- Functions of extensions do not count (pgTAP is in schema tap).
 create temp view functies as

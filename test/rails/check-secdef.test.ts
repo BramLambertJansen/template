@@ -212,6 +212,8 @@ test('the migrations in db/migrations are green, and without `owner to app_defin
     'db/migrations/20261202120000_file_deletion_jobs.sql:43: app.finish_file_deletion',
     // CHANGED (spec privacy, part C step 2, privacy/AC-20): app.delete_account replaced with a second check after the lock.
     'db/migrations/20261209120000_delete_account_recheck.sql:10: app.delete_account',
+    // CHANGED (spec accountbeheer, accounts/AC-37): new definer function app.audit_second_factor_reset.
+    'db/migrations/20261210120000_audit_second_factor_reset.sql:6: app.audit_second_factor_reset',
   ]);
 });
 
