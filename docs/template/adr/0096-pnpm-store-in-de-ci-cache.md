@@ -3,6 +3,7 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 3, R-CI-08 gets an exception for a docs-only PR
 
 Changes [0076](0076-ci-in-delen.md) point 1 (only: "no cache") and the text of R-CI-08. Threshold: A4 (shape of the jobs
 behind the mandatory checks in `.github/workflows/ci.yml`). Decision of the owner, 2026-11-18 (review finding E-7).
@@ -22,7 +23,7 @@ simply run again.
    operating system and the hash of `pnpm-lock.yaml`. Only the path of `pnpm store path` goes into the cache.
 2. **Nothing else.** `node_modules`, build output, test results, the Playwright browsers and the stack stay fresh per
    run. A job never skips a step because something was in the cache; the installation stays `--frozen-lockfile`.
-3. **R-CI-08 becomes:** full CI on every PR, no reuse of an old result or build; only downloaded packages may come from a
+3. **R-CI-08 becomes:** full CI on every PR (except a docs-only PR, 0122), no reuse of an old result or build; only downloaded packages may come from a
    cache.
 
 ## Alternatives

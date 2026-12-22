@@ -3,7 +3,8 @@
 Status: accepted
 
 Changes [0057](0057-risicogestuurde-werkstraat.md) (point 2 and "Selective CI is dropped"),
-[0073](0073-een-proefkopie-per-pr.md) point 3 and [0076](0076-ci-in-delen.md) point 1, and the text of R-CI-08. Threshold:
+[0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) point 6, [0073](0073-een-proefkopie-per-pr.md) point 3,
+[0076](0076-ci-in-delen.md) points 1 and 2, [0096](0096-pnpm-store-in-de-ci-cache.md) point 3 and the text of R-CI-08. Threshold:
 A3 (a required check does less on some PRs) and A4 (accepted decisions change). Worked out in:
 [spec](../specs/docs-lane.md). Trigger: the framework refactor, plan B9 and ticket 21; the merge by the owner is the
 decision.
@@ -30,6 +31,7 @@ Two gates do read docs. `gate:fast` holds `check-docs`, the budget and many test
 4. **The required names stay and never pass on a bare skip.** The summarising job accepts a skipped part only when
    the classifier itself succeeded and said `docs`. A failed, cancelled or missing classifier is red.
 5. **`main` always runs everything.** The full CI after the merge is the backstop for what the lane left out.
+   A newer push to `main` cancels a running one, so the backstop holds for the newest tree, not per merge.
 
 ## Alternatives
 
