@@ -296,7 +296,7 @@ The same pattern can match other names per Bash version (#626).
 
 Start with the task-relevant sections of `node scripts/kit/feiten.mjs`, for example `gates specs fase`.
 The main session chooses the route: light only for limited fixes within existing behavior; otherwise full — framework §8.
-A spec (app: architect; template: main session, architect at the request of the owner or the main session; for risk work the main session proposes it to the owner) or ADR gets the intended status right away; the owner merges
+A spec (architect; the mini spec in the template: main session) or ADR gets the intended status right away; the owner merges
 (decision) or closes the PR (rejection). Nobody writes `gebouwd`: it follows from the AC coverage (ADR 0104).
 
 ### Targeted feedback and one full local final gate

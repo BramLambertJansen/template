@@ -17,8 +17,10 @@ function frontmatter(file: string): Record<string, string> {
 
 // GEWIJZIGD (framework-refactor-review step 1): the builder runs on Sonnet instead of the main session's model, and
 // every role has a fixed effort, so a spawn costs the same whichever model the main session runs on.
+// CHANGED (framework-refactor ticket 14, owner decision 22 December 2026): the developer runs at low effort by default;
+// risk work gets medium per call (R-WORK-04).
 const ROLES = { architect: 'opus', developer: 'sonnet', tester: 'sonnet', reviewer: 'opus', docs: 'sonnet' } as const;
-const EFFORT = { architect: 'high', developer: 'medium', tester: 'medium', reviewer: 'high', docs: 'low' } as const;
+const EFFORT = { architect: 'high', developer: 'low', tester: 'medium', reviewer: 'high', docs: 'low' } as const;
 
 describe('subagents', () => {
   test('exactly the five roles from framework §8', () => {

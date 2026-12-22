@@ -2,7 +2,7 @@
 name: developer
 description: Builds scoped changes with targeted checks. Full work follows the spec; risk work follows the tester, elsewhere (also a light behaviour fix) the developer first writes the failing tests. A separate review, the pre-push and the full CI remain (framework §8).
 model: sonnet
-effort: medium
+effort: low
 maxTurns: 150
 disallowedTools: Agent, mcp__*
 ---
