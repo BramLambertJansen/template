@@ -306,6 +306,23 @@ Status before run 4: 6 fixed on 2026-12-18, the four `ask` rules are gone from `
 step 1a, #1498; ADR 0102 and 0119 revised). The `check-runs` deny, which refused the `gh api` read of run 3, is narrowed
 to writes (plan stage B1 step 1b, #1501).
 
+### B4 spike: the five test defects of run 3
+
+Caught = red on the tests commit `9cc63802`, before the build (CI run 50293867408).
+
+| Defect | Suite | Caught |
+|---|---|---|
+| Cascade counted without an actor | pgTAP | yes |
+| Foreign cursor from a refused `limit` | integration | yes |
+| `kern()` misses nullable fields | security, via a changed helper | yes |
+| Menu without "Klanten" | e2e, unchanged file | no |
+| Two identical toasts | e2e | no, needs the build |
+
+**Go: three of five**, if the job runs pgTAP and the suites that import a changed helper (changed test files alone: two).
+
+`gate:slow (test:db)` already showed all three there in 3m19s, yet the next push still had them: 33 of 37 red
+integration tests were the expected 501, the other 4 real. So the job must set those 501s apart.
+
 ### lite task run
 
 Run 1, 20 December 2026 (draft PR #1556, closed without merge): **green on 3fde5cdc**, an accepted starting run
