@@ -400,10 +400,11 @@ Deel F — skills except `opleveren`
   the `spec` skill's own test (split off in deel E) holds `n/a — reason`, and its absence assertions get English
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
-  that AC`; and `nieuw-scherm` still quotes "Een tweede schil" with `docs/gouden-pad.md`. Each changed key-word
+  that AC`; and `nieuw-scherm` still quotes "Een tweede schil" with `docs/gouden-pad.md` (proved by `pnpm check:schillen`,
+  `scripts/kit/check-schillen.mjs`, in `gate:fast`; lesson #1181 dropped the duplicate test). Each changed key-word
   assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/ontwerp-overnemen-skill.test.ts`,
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-koppen.test.ts`,
-  `test/hooks/agent-teksten-ac-samen.test.ts`, `test/rails/check-schillen.test.ts`
+  `test/hooks/agent-teksten-ac-samen.test.ts`
 - **english-conversion-rulebook/AC-17** — Given the eight skills at the head, when the language test runs, then the
   detector classes as Dutch only their verbatim units, and `nieuw-route` quotes the heading of `docs/gouden-pad.md:19`
   instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
