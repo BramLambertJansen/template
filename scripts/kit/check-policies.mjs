@@ -251,8 +251,16 @@ export function pgTapVormViolations(root) {
 // when the number of results is uncertain: an assertion that selects from rows (`select ok(...) from ...`), or a statement
 // with output that this list does not know, such as `select pg_temp.maak_t(...)`, `select skip(...)` or `with … select …`.
 const PLAN_N = /^select\s+plan\s*\(\s*(\d+)\s*\)/i;
-const ASSERTIE_NAAM =
-  '(?:tap\\s*\\.\\s*)?(?:ok|is|isnt|matches|imatches|doesnt_match|doesnt_imatch|alike|ialike|unalike|unialike|cmp_ok|pass|fail|performs_ok|performs_within|lives_ok|row_eq|results_eq|results_ne|(?:is|isnt|throws|set|bag|has|hasnt)_[a-z_]+|can|cannot|[a-z_]+_(?:are|ok)|(?:col|fk|index|function|table|view|schema|sequence|trigger|policy)_[a-z_]+)\\s*\\(';
+// Closed names, no open prefix: Postgres itself has set_config(), col_description() and has_table_privilege(), which are no
+// assertions. A pgTAP function that is missing here only makes the file uncertain.
+const ASSERTIE_NAAM = `(?:tap\\s*\\.\\s*)?(?:${[
+  'ok|is|isnt|matches|imatches|doesnt_match|doesnt_imatch|alike|ialike|unalike|unialike|pass|fail|can|cannot|row_eq',
+  'throws_(?:like|ilike|matching|imatching)|performs_within|results_(?:eq|ne)|(?:set|bag)_(?:eq|ne|has|hasnt)',
+  'is(?:nt)?_(?:empty|superuser|member_of|definer|strict|aggregate|window|normal_function|procedure|partitioned|partition_of|clustered)',
+  'has(?:nt)?_(?![a-z_]*privilege)[a-z_]+|[a-z_]+_(?:are|ok|owner_is)',
+  'col_(?:not_null|is_null|has_default|hasnt_default|type_is|default_is|is_pk|isnt_pk|is_fk|isnt_fk|is_unique|has_check)',
+  'index_is_(?:unique|primary|partial|type)|function_(?:returns|lang_is)|trigger_is|policy_cmd_is',
+].join('|')})\\s*\\(`;
 const ASSERTIE = new RegExp(String.raw`^select\s+${ASSERTIE_NAAM}`, 'i');
 const ASSERTIE_OVERAL = new RegExp(String.raw`\bselect\s+${ASSERTIE_NAAM}`, 'gi');
 /** A clause outside parentheses that changes how many rows, and so how many results, an assertion gives. */
@@ -289,6 +297,9 @@ function kaleStatements(tekst) {
   return kaal.split(';').map((statement) => statement.trim());
 }
 
+/** psql lines that load or skip statements, so that the text does not show which assertions run. */
+const PSQL_STUURT = /^\s*\\(?:i|ir|include|include_relative|if)\b/m;
+
 /** Whether the number of results of a statement cannot be read from its text. @param {string} statement */
 function isOnzeker(statement) {
   if (!GEEFT_UITVOER.test(statement) || PLAN_OF_FINISH.test(statement)) return false;
@@ -309,7 +320,10 @@ function pgTapPlanVerschil(tekst) {
   const gepland = Number(plan[1]);
   const geteld = statements.reduce((som, statement) => som + (statement.match(ASSERTIE_OVERAL) ?? []).length, 0);
   if (gepland === geteld) return null;
-  return { verschil: `plan(${gepland}) but ${geteld} assertions counted`, onzeker: statements.some(isOnzeker) };
+  return {
+    verschil: `plan(${gepland}) but ${geteld} assertions counted`,
+    onzeker: PSQL_STUURT.test(tekst) || statements.some(isOnzeker),
+  };
 }
 
 /**

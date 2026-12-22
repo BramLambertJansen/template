@@ -50,6 +50,28 @@ test('one assertion fewer than the plan is reported', () => {
   });
 });
 
+test('setup selects and the finish call do not count', () => {
+  const root = rootMet(
+    'setup.sql',
+    "select plan(1);\nselect pg_temp.maak_t('x');\nselect count(*) from app.t;\nselect ok(true, 'a');",
+  );
+  expect(planned(root)).toEqual({ violations: [], notices: [] });
+});
+
+test.each([
+  "set_config('app.x', 'a', true)",
+  "has_table_privilege('r', 'app.t', 'select')",
+  "col_description('app.t'::regclass, 1)",
+  "is_active('a')",
+  "table_to_xml('app.t', true, false, '')",
+])('the setup call %s is no assertion', (call) => {
+  const body = `select ${call};\nselect ok(true, 'a');`;
+  expect(planned(rootMet('goed.sql', `select plan(1);\n${body}`))).toEqual({ violations: [], notices: [] });
+  const { violations, notices } = planned(rootMet('fout.sql', `select plan(2);\n${body}`));
+  expect(violations).toEqual([]);
+  expect(notices).toHaveLength(1);
+});
+
 test('setup statements without output and the finish call do not count', () => {
   const root = rootMet(
     'setup.sql',
@@ -112,6 +134,8 @@ test.each([
   ['a helper', "select pg_temp.assert_t('x');"],
   ['skip', "select skip('reason', 2);"],
   ['a query', 'select count(*) from app.t;'],
+  ['an included file', '\\ir more.sql'],
+  ['a psql condition', '\\if :x\n\\endif'],
 ])('%s that may print results gives a notice instead of a violation', (_name, body) => {
   const { violations, notices } = planned(rootMet('onbekend.sql', `select plan(3);\nselect ok(true);\n${body}`));
   expect(violations).toEqual([]);

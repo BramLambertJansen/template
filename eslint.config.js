@@ -484,8 +484,8 @@ const railConfigs = [
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression.argument${ZOEKT_NAAM}`,
       // The same with a named pattern or an optional chain (lesson #1237): expect(pattern.exec(x)?.[0]).toBeUndefined().
-      // Not covered: `new RegExp(…)`, a call or a property (`PATTERNS.a`) as the pattern, `?? null` around the search and
-      // assert.equal. The rule sees no types: a `match(name)` or `exec(name)` of something else (a router, a database) is
+      // Not covered: `new RegExp(…)`, a call or a property (`PATTERNS.a`) as the pattern, `?? null` around the search, a
+      // method call after it (`?.[0]?.trim()`) and assert.equal. The rule sees no types: a `match(name)` or `exec(name)` of something else (a router, a database) is
       // refused too; put its result in a variable first.
       `${NIET_GEVONDEN} > CallExpression.arguments${ZOEKT_NAAM}`,
       `${NIET_WAAR} > CallExpression.arguments${ZOEKT_LITERAL}`,
