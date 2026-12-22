@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { receptRijen } from '../../scripts/kit/recepten.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // docs/specs/rolhek-lezen.md: the reviewer reads with a small list of commands and options (AC-1, AC-3, AC-4); `git diff
 // --output` and `git grep -O` are closed for every role (AC-2); other roles do not change otherwise (AC-5).
@@ -827,14 +828,6 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
 // The entry: `rolhekContext` builds the ctx of `rails/hooks/rolhek.mjs`. `gevolgd` reads the index with one
 // `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
 describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.gevolgd)', () => {
-  const GIT_ENV = {
-    GIT_AUTHOR_NAME: 't',
-    GIT_AUTHOR_EMAIL: 't@example.com',
-    GIT_COMMITTER_NAME: 't',
-    GIT_COMMITTER_EMAIL: 't@example.com',
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_SYSTEM: '/dev/null',
-  };
   const dirs: string[] = [];
 
   function git(cwd: string, ...args: string[]) {
@@ -1178,14 +1171,6 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
 
 // The entry against real git: `rolhekContext(...).werkmappen()` reads `git worktree list --porcelain`.
 describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the repository (ctx.werkmappen)', () => {
-  const GIT_ENV = {
-    GIT_AUTHOR_NAME: 't',
-    GIT_AUTHOR_EMAIL: 't@example.com',
-    GIT_COMMITTER_NAME: 't',
-    GIT_COMMITTER_EMAIL: 't@example.com',
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_SYSTEM: '/dev/null',
-  };
   const dirs: string[] = [];
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

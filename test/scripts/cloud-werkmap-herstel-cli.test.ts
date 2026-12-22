@@ -3,19 +3,13 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 const CLI = path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs');
 const BRANCH = 'claude/cloud-herstel';
 const REPOSITORY = 'example/template';
 const ROOTS: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Test',
-  GIT_AUTHOR_EMAIL: 'test@example.test',
-  GIT_COMMITTER_NAME: 'Test',
-  GIT_COMMITTER_EMAIL: 'test@example.test',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
+const GIT_ENV = gitFixtureEnv('Test', 'test@example.test');
 const AFWIJKING = 'PR, branch or head differs from the checked commit';
 
 interface Fixture {

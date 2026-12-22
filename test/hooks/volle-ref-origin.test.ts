@@ -6,18 +6,11 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { ankerVerouderd } from '../../rails/hooks/lib/runner-authority.mjs';
 import { changedFiles, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #932: the hooks read the trusted ref by the short name `origin/main`. Git looks for it first as
 // `refs/heads/origin/main`, so a local branch with that name shadows the remote-tracking ref. The four places must
 // use the full name `refs/remotes/origin/main`.
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 const VOL = 'refs/remotes/origin/main';
 const dirs: string[] = [];
 

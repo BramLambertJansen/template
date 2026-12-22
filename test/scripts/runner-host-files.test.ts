@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, w
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // docs/specs/taakmandaat-vervolg.md, B3: mandate-follow-up/AC-15 (two HOST_FILES lists stay equal), AC-16
 // (compose.*.yaml as a pathspec), AC-17 and AC-24 (ignored and unsafe host files). Like runner-guard.test.ts: temporary
@@ -11,15 +12,6 @@ const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = readFileSync(path.join(ROOT, 'scripts/runner.sh'), 'utf8');
 const AUTHORITY_MODULE = ['../../rails/hooks/lib', 'runner-authority.mjs'].join('/');
 const dirs: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

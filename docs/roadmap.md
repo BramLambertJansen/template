@@ -396,11 +396,11 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   trigger: `docs/template/specs/create-server.md` (OV-2, owner decision 2026-11-15: "een eigen PR")
 - [ ] **Small remaining points from reviews.** Each small and without its own spec, as a limited fix: `REVIEW_COMMENT_API`
   (`rails/hooks/lib/rolhek.mjs`) does not catch an endpoint with dot segments such as `pulls/./comments/1` (#822);
-  about twenty test files still build their own `GIT_ENV` (#785); the markers
-  `(vervallen)`, `(nieuw)` and `(voorbeeld)` that `scripts/kit/ac-toets.mjs` knows are not in R-WORK-07 or R-DOC-10 (#742,
+  the markers `(vervallen)`, `(nieuw)` and `(voorbeeld)` that `scripts/kit/ac-toets.mjs` knows are not in R-WORK-07 or R-DOC-10 (#742,
   protected: owner approval); `docs/operations/agent-doorloop.md` promises a lesson about the writable `.git` in a worktree and
   says that a merge in a worktree has not been measured yet. **Done when:** every point is done or dropped with a reason.
   Already fixed: fixture cleanup after failed setup (#825, 422eae99) and host-independent port expectations (#862, abcf636f).
+  Git fixture identity and config paths now come from `test/support/git-env.ts:2` (#785, covered by `test/support/git-env.test.ts`).
   trigger: #822, #825, #862, #785 and #742 (review comments "later" or "niet in deze PR")
 - [ ] **Migrations without dynamic SQL in a `do` block.** `check:migrations` also catches disabling RLS in `execute '…'` and
   `format(…)`, but not a sentence assembled from pieces (`'disable row ' || 'level security'`, `chr()`, escapes).

@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045 point 3: hooks run from main. A stub in .claude/hooks/ runs rails/hooks/<naam>.mjs as it stands on
 // the remote main (anchor .claude/hooks/.cache/main, cache .claude/hooks/.cache/<tree-oid>/). Real temporary
@@ -28,15 +29,6 @@ const STUB_FILES = ['rolhek.mjs', 'werkstraat.mjs', 'meting.mjs', 'laden.mjs'];
 const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
 type Naam = (typeof NAMES)[number];
 const dirs: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 /** Default exit code of the script from main: the role gate uses 2, the other hooks 7. */
 function defaultExit(naam: Naam): string {

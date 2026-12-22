@@ -3,19 +3,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec agents-leveren, point 1d (PR-5): the review package. A real temporary git repo with `origin/main`, no mock of
 // git.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 const dirs: string[] = [];
 
 afterEach(() => {

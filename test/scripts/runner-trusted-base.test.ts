@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // PR 3 (plan alright-ga-hier-een-bright-dahl): runner.sh compares with the real remote main (git ls-remote), not with
 // the local ref origin/main; compose fails closed without RUNNER_INPUT_DIR; small input points. Like
@@ -14,14 +15,6 @@ const SCRIPT = readFileSync(path.join(ROOT, 'scripts/runner.sh'), 'utf8');
 const COMPOSE = readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8');
 const OVERRIDE = '--sta-wijzigingen-toe';
 const dirs: string[] = [];
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

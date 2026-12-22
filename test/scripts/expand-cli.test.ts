@@ -26,6 +26,7 @@ import {
   psqlLog,
   ruimOp as nieuweAppOpruimen,
 } from './nieuwe-app-kit.ts';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec english-conversion-expand, deel G, PR 2 (the scripts): AC-19 every flag and subcommand reader gives the same result
 // in English and in Dutch, AC-35 the canonical Dutch word in every result and both names at once, AC-36 the rename-map kind
@@ -97,14 +98,6 @@ interface RunOptions {
   env?: Record<string, string>;
   timeout?: number;
 }
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 /** A script as a process, with a quiet environment (no session markers, so the output depends on the arguments only). */
 function node(script: string, args: string[], options: RunOptions = {}): Out {
   const env = { ...process.env, ...GIT_ENV, ...options.env };

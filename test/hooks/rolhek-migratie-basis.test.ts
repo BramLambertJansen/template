@@ -6,17 +6,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import * as context from '../../rails/hooks/lib/rolhek-context.mjs';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #927: a migration is committed when it is in the TIP of the anchor or of origin/main, never via HEAD.
 // A developer can move HEAD (`checkout --orphan`, `reset --soft`); a migration of main must not become writable then.
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 const MAIN_MIGRATIE = 'db/migrations/20260101000000_x.sql';
 const BRANCH_MIGRATIE = 'db/migrations/20260102000000_y.sql';
 const dirs: string[] = [];

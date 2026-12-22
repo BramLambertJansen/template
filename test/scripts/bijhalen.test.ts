@@ -19,6 +19,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // bijhalen (docs/template/specs/bijhalen.md): `main` puts a merge with origin/main in the index and MERGE_HEAD, `volg <ref>`
 // moves the branch with a fast-forward to a successor and `terug` aborts that merge, without writing protected paths.
@@ -231,12 +232,7 @@ function tmp(prefix: string): string {
 
 const GIT_OMGEVING = {
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
+  ...GIT_ENV,
 };
 
 function git(dir: string, ...args: string[]) {

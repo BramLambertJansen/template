@@ -8,6 +8,7 @@ import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { APP_PAYMENTS, laadVertrouwdeTekstOptioneel, optioneel, type Optioneel } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
+import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel: the role gate reads `.claude/gates.app.json` from the same source as `.claude/gates.json`. In a
 // hook (anchor set) from the anchor, read with verification (AC-7, AC-8); outside one from the same commit as
@@ -16,15 +17,6 @@ import { nieuw } from '../rails/padtabel-kit';
 const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const APP = '.claude/gates.app.json';
 const dirs: string[] = [];
-
-const GIT_ENV = {
-  GIT_AUTHOR_NAME: 't',
-  GIT_AUTHOR_EMAIL: 't@example.com',
-  GIT_COMMITTER_NAME: 't',
-  GIT_COMMITTER_EMAIL: 't@example.com',
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_SYSTEM: '/dev/null',
-};
 
 function tmp(prefix: string): string {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));
