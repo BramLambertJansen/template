@@ -109,7 +109,20 @@ export default defineConfig(({ command, mode }) => {
       tailwindcss(),
     ],
     html: isDev ? { cspNonce: DEV_NONCE } : {},
-    build: { outDir: '../../dist/web', emptyOutDir: true, target: buildTarget(pkg.browserslist) },
+    build: {
+      outDir: '../../dist/web',
+      emptyOutDir: true,
+      target: buildTarget(pkg.browserslist),
+      // Since Vite 8.4 everything the entry loads at once lands in one chunk. React apart: a browser keeps it cached over
+      // releases of the app, and the entry stays within the budget (src/web/bundle-budget.ts).
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [{ name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ }],
+          },
+        },
+      },
+    },
     server: { host: '127.0.0.1', port: webPort, strictPort: true, proxy, headers: securityHeaders(DEV_NONCE) },
     preview: { host: '127.0.0.1', port: webPort, strictPort: true, proxy, headers: securityHeaders() },
   };
