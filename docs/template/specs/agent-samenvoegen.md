@@ -188,6 +188,20 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
   active. `main()` also adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
   description). Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
+- **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
+  says before the PR exists what the owner must land. It reads the committed changes of the branch
+  (`origin/main...HEAD`, renames with their old path); uncommitted and untracked files do not count. It prints, each on
+  its own line and nothing else:
+  (a) `<pad>: merge eigenaar` per changed path (old and new path of a rename) for which `mergeDoor` of AC-13 gives
+  `eigenaar`, with the path table of the worktree (merged with the app file);
+  (b) `<pad>: status line of a spec: eigenaar` per file for which `specStatusGeraakt` (AC-12) is true;
+  (c) the reasons of `hardeRedenen` (AC-14), with `.kit/floor.json` of `origin/main`.
+  If the mode is not `niet-kritiek`, the only output for a branch with changes is `merge eigenaar (modus)`. It exits 0
+  both with and without lines, and prints nothing for a branch of which the owner need not land anything. It does not
+  apply the temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable
+  `origin/main`, merge base or path table it prints one line with the cause and exits 1. It reads the path table through
+  the same loader in `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy. Test:
+  `test/scripts/pr-preflight.test.ts` (new)
 
 ## Edge cases
 
