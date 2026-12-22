@@ -10,7 +10,7 @@ import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
 import { A4_MELDING, archiefBron, beslisOvergang, documentInfo, documentKind, isArchief, isHerschrijving } from './document-state.mjs';
 import { canRecordStatus } from './task-authority.mjs';
-import { automaticRunner } from './runner-authority.mjs';
+import { automaticRunner, isPinned } from './runner-authority.mjs';
 import { isCoreUiSource, testChangeRisk } from './functional-ui.mjs';
 import { staleBranchStart } from './verse-main.mjs';
 import { zelfladend } from './zelfladend.mjs';
@@ -236,7 +236,7 @@ function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge', args = '[1
  */
 function createUitweg({ ctx, args }) {
   const [title = '', body = '', head = ctx.branch ?? ''] = args;
-  const repository = ctx.authority?.repository;
+  const repository = ctx.authority && isPinned(ctx.authority) ? ctx.authority.repository : undefined;
   if (repository === undefined || head === 'HEAD' || !new RegExp(`^${PLAIN_WORD}$`).test(head)) return null;
   const [owner = '', repo = ''] = repository.split('/');
   if (ctx.cloud === true)

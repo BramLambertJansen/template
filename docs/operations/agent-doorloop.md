@@ -507,7 +507,7 @@ body with the word `merge ` as an argument (use `--body-file` and a title withou
 with `merge` next to `gh`, `graphql` or `/pulls/` (use `git commit -F <bestand>`), and every argument with `pr merge` or
 `pr review … --approve`, also `grep 'pr merge'` (use `-F <bestand>`/`--body-file`). Also `git commit -m "$(cat <<EOF…)"`
 and `gh pr create --body "$(…)"` give an ask or deny (substitution and heredoc); write the message to a file and
-use `git commit -F <bestand>` or `gh pr create --body-file <bestand>`. Further closed for every role: `pr review`
+use `git commit -F <bestand>` or `pnpm pr:create <title-file> <body-file>`. Further closed for every role: `pr review`
 next to a separate `gh`, also without `--approve` and behind a wrapper (`env -i gh pr review …`, `timeout 9 gh pr review …`;
 deliberate false positive: `grep 'pr review' gh`), `pr merge`
 and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after

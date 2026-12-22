@@ -56,14 +56,15 @@ const FILES: Readonly<Record<string, string>> = {
 
 /**
  * `base/main` is the session root on branch `feat/x`; its single commit is `origin/main`, the anchor. `.claude/gates.json`
- * is a copy of the one of this repository (the tests run from the repository root).
+ * is the one of this repository with `REPOSITORY` as its own name (the tests run from the repository root).
  */
 export function repository() {
   const base = tempDir();
   const root = path.join(base, 'main');
   mkdirSync(root);
   git(root, ['init', '-q', '-b', 'main']);
-  write(root, '.claude/gates.json', readFileSync('.claude/gates.json', 'utf8'));
+  const gates = readFileSync('.claude/gates.json', 'utf8');
+  write(root, '.claude/gates.json', gates.replace(/("onderhoud": \{ "repository": )"[^"]+"/, `$1"${REPOSITORY}"`));
   for (const [file, text] of Object.entries(FILES)) write(root, file, text);
   const sha = commit(root, ['.'], 'test: fixture');
   git(root, ['update-ref', 'refs/remotes/origin/main', sha]);

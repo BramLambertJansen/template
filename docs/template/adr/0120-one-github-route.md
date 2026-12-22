@@ -9,7 +9,9 @@ command sees `/tmp`, not the sandbox's directory); the root-copy fallback lapses
 cloud and, locally, to one `gh pr create` command that the owner runs in a terminal (owner decision, 2026-12-18; the one exception to "no terminal work for the owner").
 Revised: 2026-12-18 (#1513): point 2, reads may carry `--allow-escape-sequences`, without which `gh` refuses a failed log.
 Revised: 2026-12-22 (cloud measurement, owner decision): point 2, `--allow-escape-sequences` only when `gh` asks for it (`gh` 2.89
-in the cloud does not know it); point 11, build PR a lands in two parts, a1 (`pr:create`) and a2 (`pr:reply`).
+in the cloud does not know it); point 11, build PR a lands in two parts, a1 (`pr:create`) and a2 (`pr:reply`);
+point 5, the repository is that of `origin`, which must equal the one `.claude/gates.json` in the anchor names; an app names none, so
+there `origin` decides (accepted risk: the role gate refuses a changed remote, a write it does not see it misses).
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a

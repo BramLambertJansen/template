@@ -1,7 +1,7 @@
 // Spec github-route (ADR 0120): the shared helper of the GitHub kit scripts — file rules, errors, the one output line and
 // the imports — through `pr-create.mjs` and a stub `gh`.
 import { spawnSync } from 'node:child_process';
-import { existsSync, linkSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, linkSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
@@ -126,6 +126,28 @@ describe('file rules', () => {
     const fixture = scriptFixture();
     const bad = make(fixture);
     notAllowed(fixture, runCreate(fixture, [bad, 'body.txt'], { env: env?.(fixture) ?? {} }), bad);
+  });
+
+  test('github-route/AC-8: a directory of the path swapped for a link after the check', () => {
+    const fixture = scriptFixture();
+    write(fixture.root, 'notes/body.txt', 'inside\n');
+    write(fixture.outside, 'notes/body.txt', 'PRIVATE\n');
+    const real = (process.env['PATH'] ?? '')
+      .split(':')
+      .map((dir) => path.join(dir, 'git'))
+      .find((git) => existsSync(git));
+    const swap = `case "$*" in *notes/body.txt) mv notes old; ln -s '${path.join(fixture.outside, 'notes')}' notes ;; esac`;
+    write(fixture.stub, 'bin/git', `#!/bin/sh\n"${String(real)}" "$@"; code=$?\n${swap}\nexit $code\n`);
+    chmodSync(path.join(fixture.stub, 'bin/git'), 0o755);
+    const result = runCreate(fixture, ['title.txt', 'notes/body.txt']);
+    expect(existsSync(path.join(fixture.root, 'old')), 'the swap ran').toBe(true);
+    notAllowed(fixture, result, 'notes/body.txt');
+  });
+
+  test('github-route/AC-8: a TMPDIR that does not exist does not refuse a valid file', () => {
+    const fixture = scriptFixture();
+    const env = { TMPDIR: path.join(fixture.outside, 'gone') };
+    expect(runCreate(fixture, ['title.txt', 'body.txt'], { env }).status).toBe(0);
   });
 
   test.each(BODY_RULES)('github-route/AC-8: a body file that $name', ({ make }) => {

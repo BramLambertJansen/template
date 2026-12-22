@@ -123,6 +123,15 @@ describe('pr:create refuses without a write', () => {
     refused(fixture, FILES, PUSH);
   });
 
+  test('github-route/AC-7: origin is not the repository that the anchor names', () => {
+    const fixture = scriptFixture();
+    git(fixture.root, ['config', 'remote.origin.url', 'https://github.com/other/widget.git']);
+    const result = runCreate(fixture, ['title.txt', 'body.txt']);
+    const stderr = 'pr:create: origin is not the repository that .claude/gates.json on main names\n';
+    expect(result).toStrictEqual({ status: 1, stdout: '', stderr });
+    expect(ghCalls(fixture)).toStrictEqual([]);
+  });
+
   test('github-route/AC-7: an open PR from the branch', () => {
     const fixture = scriptFixture();
     fixture.routes[LIST] = { body: [{ number: 7, title: 'open already' }] };

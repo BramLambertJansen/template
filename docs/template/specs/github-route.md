@@ -78,11 +78,13 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   --work-tree=<worktree> -c core.fsmonitor=false -c core.commitGraph=false -c core.hooksPath=/dev/null` with env
   `GIT_NO_REPLACE_OBJECTS=1` and `GIT_GRAFT_FILE=/dev/null` (as `rails/hooks/lib/objecten.mjs:9`), plus `--no-textconv
   --no-ext-diff` where they apply. Every file under `scripts/`, `rails/` and every host file must exist in the merge-base tree
-  with an equal blob hash, computed in the hook without filters; no extra file or link. Host files (`runner-authority.mjs:7`) gain every mise
-  path: `mise.local.toml`, `mise.*.toml`, `.mise.toml`, `.mise.local.toml`, `.mise.*.toml`, `.tool-versions`,
-  `.config/mise.toml`, `.config/mise/config.toml`, `.config/mise/conf.d/*.toml`, `mise/config.toml`, `.mise/config.toml`. For a worktree inside
+  with an equal blob hash, computed in the hook without filters; no extra file or link. To the host files
+  (`runner-authority.mjs:7`, shared with `scripts/runner.sh`) the kit check adds what pnpm loads by itself (`.pnpmfile.mjs`,
+  `.pnp.cjs`; measured 2026-12-22: `pnpm run` runs an untracked `.pnp.cjs`) and every mise path: `mise*.toml`,
+  `.mise*.toml`, `.tool-versions`, `.config/mise*.toml`, and `*.toml` and `conf.d/` under `mise/`, `.mise/` and `.config/mise/`. For a worktree inside
   the session root these mise paths are also checked in every directory between them, the session root included (mise reads
-  parent directories).
+  parent directories). For a worktree outside it no mise path may exist in the directories up to the first one that
+  is also above the session root.
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
 - Branch fallback (ADR 0120 point 4), when a checked file differs in the committed branch (`HEAD` against the merge-base),
   in the session root and in a worktree alike; a difference on disk, also next to a committed one, gets the anchor-check
@@ -179,7 +181,7 @@ Measurement PR:
   `pulls/{n}/comments` by the agent (a line it then changes, an unchanged line, `subject_type: "file"`); after the push,
   GET `pulls/{n}/comments` with `line` null (`position` is recorded, not judged) only on the changed line and `subject_type` `file` on the third; POST
   a reply on its own comment with its `user.id` in `leerpunt.accounts`; `user.type` `Bot` on a bot review comment of the
-  scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` (recorded, a difference is a finding, not a failure) and a
+  scratch PR, or of an earlier PR when the bot, asked, posts none there; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` (recorded, a difference is a finding, not a failure) and a
   file there read through `--input`; `actions/jobs/<id>/logs` following its redirect, with `--allow-escape-sequences` only when `gh` asks for it; POST `issues`, its POST comment and PATCH closed as duplicate with the
   `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
   `test/docs/github-rest-meting.test.ts`
@@ -211,10 +213,11 @@ Build PR a:
   `main` and prints only `PR #<n> <url>`. Test: `test/scripts/pr-create.test.ts`
 - **github-route/AC-7** — Given branch `main`, a detached HEAD without `<branch>`, an invalid `<branch>`, a 404 or another SHA
   on the remote ref, or an open PR from the branch, then `pr:create` makes no write call, prints the Edge-case line and exits
-  1. Test: `test/scripts/pr-create.test.ts`
+  1; the same when `.claude/gates.json` in the anchor names another repository as its own (only the template has that key). Test:
+  `test/scripts/pr-create.test.ts`
 - **github-route/AC-8** — Given a file argument that is or passes through a link, has `nlink` 2, lies under `.git/`, is
   ignored, is named `.env*` or `*secret*`, lies under `/tmp` or any `TMPDIR`, or elsewhere outside the files of the worktree,
-  or is a title with a second line, a control character or over 256 characters, or a body over 65,536 bytes, then no call is
+  is reached through a directory swapped for a link after the check, or is a title with a second line, a control character or over 256 characters, or a body over 65,536 bytes, then no call is
   made and the file-rule line is printed; a title with one trailing newline is accepted. Test:
   `test/scripts/github-rest.test.ts`
 - **github-route/AC-9** — Given a 4xx, a 5xx or a timeout on any call, except the 404 refusals of AC-7 and AC-10 (last column
@@ -308,7 +311,7 @@ Build PR b:
 
 ## Also affects
 
-- `docs/framework.md`: a1: R-ROLE-10; a2: R-ROLE-08 (`:206`), `:276`, R-WORK-12; b: R-ROLE-10, R-ROLE-11, R-ROLE-12, R-SEC-09,
+- `docs/framework.md`: a1: R-ROLE-10, R-TOOL-02 (`pr:create`); a2: R-ROLE-08 (`:206`), `:276`, R-WORK-12; b: R-ROLE-10, R-ROLE-11, R-ROLE-12, R-SEC-09,
   R-WORK-13, R-TOOL-02, `AGENTS.md`, `CLAUDE.md`; c: spec issue-leerpunt.
 - `rails/hooks/lib/rolhek.mjs` (`:185`, `:335`, `:2114`, `:1447`–`:1449`, `:1461`–`:1465`, `:1641`, `:3057`), `runner-authority.mjs`
   (`:7`, `:11`, `:105`), `authority-context.mjs`, `rolhek-context.mjs`, `werkstraat.mjs:482` and `:533`.

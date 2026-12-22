@@ -3,21 +3,20 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { checkAnchor } from './anchor-check.mjs';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
-import { nederlandseGates } from './padtabel.mjs';
+import { nederlandseGates, onderhoudVan } from './padtabel.mjs';
 
-// Every path mise reads its configuration from (spec github-route).
-const MISE_FILES = ['mise.toml', 'mise.local.toml', 'mise.*.toml', '.mise.toml', '.mise.local.toml', '.mise.*.toml',
-  '.tool-versions', '.config/mise.toml', '.config/mise/config.toml', '.config/mise/conf.d/*.toml', 'mise/config.toml',
-  '.mise/config.toml'];
-
-export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', ...MISE_FILES,
+export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', 'mise.toml',
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
   'vitest.config.ts', 'playwright.config.ts', 'vite.config.ts'];
 
+// Every project path mise reads its configuration from, `.miserc.toml` and `conf.d` included (spec github-route).
+const MISE_FILES = ['mise.toml', 'mise*.toml', '.mise*.toml', '.tool-versions', '.config/mise*.toml',
+  ...['mise', '.mise', '.config/mise'].flatMap((dir) => [`${dir}/*.toml`, `${dir}/conf.d`])];
+
 // `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and `pnpm pr:log` (ADR 0102) and `pnpm pr:snapshot` (ADR 0119) follow the script line in
 // package.json and load their script in scripts/kit/ with imports from scripts/ and rails/: those files plus the host
-// files must equal the anchor (`pnpm pr:create` too, ADR 0120).
-export const MERGE_FILES = [...HOST_FILES, 'rails'];
+// files must equal the anchor (`pnpm pr:create` too, ADR 0120). pnpm loads a pnpmfile and `.pnp.cjs` by itself.
+export const MERGE_FILES = [...HOST_FILES, 'rails', '.pnpmfile.mjs', '.pnp.cjs', ...MISE_FILES];
 const MERGE_BIN = ['gh', 'git', 'node', 'gh.exe', 'git.exe', 'node.exe'];
 
 /** @param {string} command */
@@ -69,6 +68,21 @@ function mergeMode(text) {
     /** @type {unknown} */
     const value = nederlandseGates(JSON.parse(text));
     return typeof value === 'object' && value !== null && 'merge' in value && value.merge === 'niet-kritiek';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Is origin the repository that the anchor names (`onderhoud.repository`, only in the template)? An app has no such key;
+ * there the remote decides. An unreadable file counts as no.
+ * @param {import('./task-authority.mjs').Authority} authority
+ */
+export function isPinned(authority) {
+  try {
+    const gates = nederlandseGates(JSON.parse(authority.trusted('.claude/gates.json') ?? '{}'));
+    const named = onderhoudVan(typeof gates === 'object' && gates !== null && 'onderhoud' in gates ? gates.onderhoud : undefined);
+    return named === undefined || named.repository.toLowerCase() === authority.repository.toLowerCase();
   } catch {
     return false;
   }

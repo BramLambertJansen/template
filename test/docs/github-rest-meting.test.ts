@@ -79,6 +79,11 @@ describe('github-route/AC-1: measurement record', () => {
     if (afwijking) expect(conclusie[0]).toBe('stop');
   });
 
+  test('github-route/AC-1: the local column keeps exactly the deviations ADR 0120 answered', () => {
+    const deviating = rijen.filter((cellen) => /^(?:\*\*(?:fail|differs)|not measured)/.test(cellen[2] ?? ''));
+    expect(deviating.map((cellen) => cellen[0])).toEqual(['4', '6', '7']);
+  });
+
   test('github-route/AC-1: not measured cloud cells are allowed only under a stop conclusion', () => {
     const open = rijen.some((cellen) => (cellen[3] ?? '').startsWith('not measured'));
     const stop = /\nstop\n/.test(sectie(tekst, 'Conclusion'));

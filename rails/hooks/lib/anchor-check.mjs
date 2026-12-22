@@ -61,6 +61,7 @@ function inspect({ root, sessionRoot, anchor, files, parentFiles }) {
   const disk = diskFiles(root, files.map(toPattern), base.length);
   const parentTree = treeFiles(objects, base, parents.map(toPattern));
   if (!parentsMatch(session, { above, parentFiles, tree: parentTree, length: base.length })) return refused;
+  if (!emptyOutside(path.resolve(root), session, { patterns: parentFiles.map(toPattern), length: base.length })) return refused;
   const [file] = changedPaths(baseFiles, headFiles);
   if (file === undefined) return { trusted: sameFiles(disk, baseFiles) };
   return sameFiles(disk, headFiles) ? { trusted: false, file } : refused;
@@ -126,6 +127,19 @@ function dirsAbove(/** @type {string} */ root, /** @type {string} */ sessionRoot
   const rel = path.relative(sessionRoot, root);
   if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) return [];
   return rel.split(path.sep).map((_, index, parts) => parts.slice(0, index).join('/'));
+}
+
+/**
+ * No `parentFiles` path in a directory above a worktree outside the session root, up to the first directory that is also
+ * above the session root (from there on both read the same files).
+ * @param {string} root @param {string} sessionRoot @param {{ patterns: RegExp[][], length: number }} expected
+ */
+function emptyOutside(root, sessionRoot, { patterns, length }) {
+  for (let dir = path.dirname(root); !`${sessionRoot}/`.startsWith(dir === '/' ? dir : `${dir}/`); dir = path.dirname(dir)) {
+    if (`${dir}/`.startsWith(`${sessionRoot}/`)) return true;
+    if (diskFiles(dir, patterns, length).size > 0) return false;
+  }
+  return true;
 }
 
 /** @param {string} file @returns {RegExp[]} one expression per path segment */

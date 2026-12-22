@@ -2,7 +2,7 @@
 // body file, and the one output line. Imports only `node:`, `scripts/` and `rails/`: those are under the anchor check.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
 import { ZONDER_BIN } from './github-evidence.mjs';
@@ -95,7 +95,7 @@ function inside(parent, child) {
 function underTmp(root, file) {
   const tmp = process.env['TMPDIR'];
   if (tmp === undefined || tmp === '') return false;
-  const dir = realpathSync(tmp);
+  const dir = existsSync(tmp) ? realpathSync(tmp) : path.resolve(tmp);
   return inside(dir, file) && !inside(dir, root);
 }
 
@@ -132,7 +132,13 @@ function readOnce(file) {
     const state = fstatSync(fd);
     if (!state.isFile()) return 'not a regular file';
     if (state.nlink !== 1) return 'a second hard link';
-    return state.size > MAX_BYTES ? `over ${String(MAX_BYTES)} bytes` : readFileSync(fd);
+    // A directory of the path swapped for a link after `pathRule`: the open file then lies elsewhere.
+    if (realpathSync(`/proc/self/fd/${String(fd)}`) !== file) return 'a link in the path';
+    const data = Buffer.alloc(MAX_BYTES + 1);
+    let size = 0;
+    for (let read = -1; read !== 0 && size < data.length; size += read)
+      read = readSync(fd, data, size, data.length - size, null);
+    return size > MAX_BYTES ? `over ${String(MAX_BYTES)} bytes` : data.subarray(0, size);
   } finally {
     closeSync(fd);
   }

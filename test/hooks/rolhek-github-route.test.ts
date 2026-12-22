@@ -177,6 +177,17 @@ describe('anchor check: place of the call', () => {
       expect(anchorRefusal(tree, repo.root)).toStrictEqual(REFUSED);
     },
   );
+
+  test.each(['.tool-versions', '.mise/config.local.toml'])(
+    'github-route/AC-3: a worktree outside the session root with %s in a directory above it',
+    (file) => {
+      const repo = repository();
+      const tree = worktree(repo, 'far', path.join(repo.base, 'elsewhere/far'));
+      expect(verdict(beslis(tree, CREATE, { projectDir: repo.root }))).toStrictEqual(released);
+      write(path.join(repo.base, 'elsewhere'), file, '# above the worktree\n');
+      expect(anchorRefusal(tree, repo.root)).toStrictEqual(REFUSED);
+    },
+  );
 });
 
 describe('anchor check: files on disk', () => {
@@ -216,11 +227,28 @@ describe('anchor check: files on disk', () => {
     '.config/mise/conf.d/x.toml',
     'mise/config.toml',
     '.mise/config.toml',
+    '.miserc.toml',
+    '.config/mise.local.toml',
+    '.config/mise/mise.local.toml',
+    '.config/mise/conf.d/a/mise.toml',
+    'mise/config.local.toml',
+    'mise/conf.d/x.toml',
+    '.mise/config.local.toml',
+    '.mise/conf.d/a/mise.local.toml',
   ])('github-route/AC-3: a changed or added mise path (%s)', (file) => {
     const { tree, root } = setup();
     write(tree, file, '# changed\n');
     expect(anchorRefusal(tree, root)).toStrictEqual(REFUSED);
   });
+
+  test.each(['.pnpmfile.cjs', '.pnpmfile.mjs', '.pnp.cjs'])(
+    'github-route/AC-3: a file pnpm loads by itself (%s)',
+    (file) => {
+      const { tree, root } = setup();
+      write(tree, file, '// loaded by pnpm\n');
+      expect(anchorRefusal(tree, root)).toStrictEqual(REFUSED);
+    },
+  );
 
   test.each(['gh', 'git', 'node'])('github-route/AC-3: node_modules/.bin/%s', (program) => {
     const { tree, root } = setup();
