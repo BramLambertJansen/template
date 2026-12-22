@@ -15,7 +15,7 @@ neither, so either the answer is a guess or every PR from such a thread waits fo
 
 ## Decision
 
-1. **A third answer.** For a line whose value is exactly `unknown (no measurement data)`, the reviewer writes
+1. **A third answer.** For the line "refused then retried", and no other, whose value is exactly `unknown (no measurement data)`, the reviewer writes
    `<label>: not measured` and the main session copies it. `unknown (detached HEAD)`, `unreadable` and a measured count do not
    qualify.
 2. **It counts only on a docs-only PR.** `pnpm pr:merge` accepts it when every path of the PR on GitHub, old names included, is a
@@ -33,7 +33,11 @@ The reviewer's SubagentStop gate does not change.
 - On a docs-only PR from an unmeasured session nobody knows whether a refused command was tried again in another form.
 - The value does not prove that the hooks could not run. A session that points the metrics directory elsewhere gets the same
   value. The review package is a local file that the session writes itself, so this check was never proof against bad intent.
-- GitHub's file list has no file modes: a symlink named `docs/x.md` counts as a document here, while the CI lane calls it `full`.
+- GitHub's file list has no file modes: a symlink, executable file or submodule named `docs/x.md` counts as a document here,
+  while the CI lane calls it `full`.
+
+Not caused by this decision, and still open: when an earlier session with hooks left a metrics directory in the same clone, an
+unmeasured session reads `0` instead of `unknown`, also on a PR with code.
 
 What still stands: the other signal lines need an answer, a circumvention needs the owner's approving review, and the owner
 paths, spec status lines, hard refusals, review package of the head, required checks and a green `main` are checked as before.

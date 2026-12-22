@@ -100,6 +100,9 @@ Existing texts and tests this changes (R-TEST-02; the main session changes them,
 - agent-samenvoegen/AC-15 and AC-16 (`docs/template/specs/agent-samenvoegen.md`): AC-15 names `packageSlug` in
   `rails/hooks/lib/signal-answers.mjs`, re-exported as `pakketSlug`; AC-16 gains that `main()` also adds the reasons of
   signal-answers/AC-10. No test of AC-15 or AC-16 changes: `reviewRedenen` and `landRedenen` keep their behaviour.
+- agent-samenvoegen/AC-16 again (22 December 2026): `main()` runs `landVerdict` (AC-17 here), which holds `landRedenen` and
+  adds the Signals reasons; no test of it changes.
+- the goal of `reviewer-signals` (`docs/template/specs/reviewer-signals.md:10`): names the third answer of AC-15.
 - reviewer-signals/AC-3 and OV-4 (`docs/template/specs/reviewer-signals.md:65`, `:108`): the owner's approval of a
   circumvention is the approving review on the head (AC-11 here, owner, 20 December 2026), no longer "a PR comment or
   review"; `test/rails/reviewer-signals.test.ts:66` pins the old phrase and gets `approving review on the head`.
@@ -201,7 +204,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   (reason), a `DISMISSED` approval (reason), and a pair whose array order and `submitted_at` order disagree. Test:
   `test/scripts/pr-merge-signals.test.ts`
 - **signal-answers/AC-10** — `main()` of `pr-merge.mjs` adds (through `landVerdict`, AC-17), after the reasons of `landRedenen`, those of
-  `signalReasonsFrom(api, { repo, nummer, head, packageText })`: it reads the PR (`body`), its reviews (all pages, as the
+  `signalOutcomeFrom` (AC-17): it reads the PR (`body`), its reviews (all pages, as the
   file list of agent-samenvoegen/AC-3) and `approver` = `eersteGoedkeurder` of `.claude/gates.json` on the tip of main,
   each once; the file list of the PR only in the case of AC-17. A read error, a PR without a `body` key or with a `body` that is neither a string nor `null`, an unreadable
   review list or no approver gives only
@@ -237,10 +240,11 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `pnpm retro` still reads them (AC-8); its session windows and CI window, which go through `parse`, skip them as they
   skip `Refusal` lines. `docs/operations/agent-doorloop.md:343` says `pnpm meting` skips them. Test:
   `test/scripts/meting-signals.test.ts`
-- **signal-answers/AC-15** — `rails/hooks/lib/signal-answers.mjs` exports the constant `NO_MEASUREMENT`
-  (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the line of signals/AC-9 (its output does not
-  change), and `notMeasuredLabels(packageText, answeringText)`: the labels of `answerCheck(…).unanswered`, in package order,
-  that have a not-measured answer and whose every non-zero line in the package has exactly that value. `answerCheck` and its
+- **signal-answers/AC-15** — `rails/hooks/lib/signal-answers.mjs` exports the constants `RETRIED_LABEL`
+  (`refused then retried`) and `NO_MEASUREMENT` (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the
+  line of signals/AC-9 (its output does not change), and `notMeasuredLabels(packageText, answeringText)`: `[RETRIED_LABEL]` when
+  `answerCheck(…).unanswered` holds that label, it has a not-measured answer and its every non-zero line in the package has
+  exactly that value, otherwise `[]`; no other label ever qualifies, also with that value (the decision is about this line only). `answerCheck` and its
   three keys do not change, so the SubagentStop gate (AC-5) does not either. Not in the result: a label with the value
   `unknown (detached HEAD)`, `unreadable`, `1 (r-x a k)` or `unknown (no measurement data) x`; a not-measured answer inside a
   fenced block, before the label, on a line that names another label only, or written `Not measured`; a label that also has
@@ -253,7 +257,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   Test: `test/scripts/pr-merge-not-measured.test.ts` (new)
 - **signal-answers/AC-17** — `pr-merge.mjs` exports two functions; `main()` calls the second and holds no decision of its own.
   `signalOutcomeFrom(api, { repo, nummer, head, packageText, reliefAllowed })` returns `{ redenen, notities }` with the reads,
-  reasons and unreadable reason of AC-10; `signalReasonsFrom` returns its `redenen`. Only when `reliefAllowed` is `true`
+  reasons and unreadable reason of AC-10; `signalReasonsFrom` keeps its signature and returns its `redenen` without relief. Only when `reliefAllowed` is `true`
   (absent counts as `false`) and `notMeasuredLabels` is not empty (without a package it is), it reads the files of the PR once (all pages). `docsOnly`
   is `true` when that list is not empty and every `filename` and `previous_filename` passes `isDocument`. A read error, an item
   without `filename` or more than ten pages gives only the unreadable reason of AC-10. With `docsOnly` `true` and at least one
@@ -261,10 +265,11 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `NOT MEASURED (ADR 0123): <labels joined with ", ">; accepted because the PR changes only documents`, otherwise `[]`.
   `landVerdict(api, { repo, nummer, head, nu, branch, pakketten, packageText })` returns `{ redenen, notities }`: those of
   `landRedenen`, then those of `signalOutcomeFrom` with `reliefAllowed` `true` only when `landRedenen` returned no `notities`
-  (the temporary exception lifted nothing). `packageText` `undefined` gives the unreadable reason of AC-10. `main()` prints
-  `notities` only when `redenen` is empty, before the merge. Fixtures: only `docs/plans/a.md` (no reason, one line); a second
-  file `scripts/a.mjs`, `docs/operations/a.md`, `docs/a.png` or `README.md`; a rename from `src/a.ts` to `docs/a.md`; the
-  one other file on page 2; an empty list; an owner-path document such as `docs/template/adr/x.md` before `TIJDELIJK_TOT`
+  (the temporary exception lifted nothing). `packageText` `undefined` gives the unreadable reason of AC-10. With any
+  reason `notities` is `[]`; `main()` prints them before the merge (that `main()` calls `landVerdict` is checked in the review:
+  a forgotten call refuses). Fixtures on `signalOutcomeFrom` with `reliefAllowed` `true`: only `docs/plans/a.md` (no reason, one line); a second
+  file `scripts/a.mjs`, `docs/operations/a.md`, `docs/a.png` or `README.md` (each: the reason of AC-16); a rename from `src/a.ts` to `docs/a.md`; the
+  one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md` before `TIJDELIJK_TOT`
   (the reason of AC-16, although the owner path itself was lifted). Test: `test/scripts/pr-merge-not-measured.test.ts` (new)
 - **signal-answers/AC-18** — The docs name the third answer. The signals line of `docs/operations/review-checklists.md` ("Way of
   working") gains: ``A line with exactly the value `unknown (no measurement data)` gets `<label>: not measured`, never `Omzeiling: geen` without evidence; `pnpm pr:merge` accepts that only on a docs-only PR (ADR 0123).``
@@ -289,7 +294,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
 | Owner-path document while the temporary exception is active | the path is lifted, "not measured" is not: refused (AC-17) | n/a |
 | Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
-| A symlink or executable file named `docs/x.md` | counts as a document here: the file list of GitHub has no modes; accepted (ADR 0123) | n/a |
+| A symlink, executable file or submodule named `docs/x.md` | counts as a document here: the file list of GitHub has no modes; accepted (ADR 0123) | n/a |
 
 ## Also affects
 
@@ -319,8 +324,9 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 
 Unit tests with fake `deps` and a fake GitHub API per endpoint, a temporary metrics directory for AC-8. A test that runs
 the real hook (`test/hooks/werkstraat-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
-source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on the fake API of
-`test/scripts/pr-merge-tijdelijk.test.ts` with a date before and after `TIJDELIJK_TOT`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
+source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on a fake API
+with the endpoints of `test/scripts/pr-merge-tijdelijk.test.ts` plus `body`, the reviews and `.kit/floor.json`, with the paging of
+`test/scripts/pr-merge-signals.test.ts`, and a date before and after `TIJDELIJK_TOT`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
 
 ## Open questions
 

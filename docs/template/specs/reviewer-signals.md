@@ -9,7 +9,7 @@ template: mini
 ## Goal
 
 The reviewer answers every non-zero line of the `## Signals` block (spec `signals`) with `Omzeiling: geen` or
-`signal file:line`, and a real circumvention stays a blocking finding until the owner approves it in the PR; the block
+`signal file:line` (a line without measurement data: `not measured`, signal-answers/AC-15), and a real circumvention stays a blocking finding until the owner approves it in the PR; the block
 does not replace the review (R-WORK-17, R-ROLE-05), and the manual evasion list in
 `docs/operations/review-checklists.md` goes now that the signals exist (framework-refactor D29, §4 step 10; ticket 23).
 
