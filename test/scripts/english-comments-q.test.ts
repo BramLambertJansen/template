@@ -15,6 +15,7 @@
 // No template gate: neither `pnpm app:init` nor `pnpm new:resource` writes or deletes a file under `test/scripts`, so
 // the head checks hold in the template and in an app alike.
 // A listed file that no longer exists fails: removing it goes with a fixture change and its reason (D5, R-TEST-02).
+// Such a file is an entry `{ file, reason }` in the list `removed` (spec leerpunt-bewijs-weg).
 // The area has no `.css` or `.html` file, so the fixture has no `awaitingExtractor` list.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,7 @@ import { heelWoord } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { extractUnits } from '../../scripts/kit/check-language.mjs';
 import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { readPart, removedProblems } from './helpers/english-comments-part.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const FIXTURE = path.join(ROOT, 'test/scripts/fixtures/english-conversion/comments/q.json');
@@ -162,6 +164,12 @@ describe('english-conversion-comments/AC-22: the part Q fixture', () => {
     }
     expect(Array.isArray(fixture.kept), 'kept is an array').toBe(true);
     expect(fixture.awaitingExtractor, 'the area has no file the extractor does not read').toBeUndefined();
+  });
+
+  // ADDED (spec leerpunt-bewijs-weg): a file deleted after the base leaves the list only through `removed`, as in the
+  // other parts.
+  test('english-conversion-comments/AC-22: every removed file has a reason, is not listed and is gone at the head', () => {
+    expect(removedProblems(ROOT, readPart('q'))).toEqual([]);
   });
 
   test('english-conversion-comments/AC-22: the boundary is the last listed file and every file sorts at or before it', () => {

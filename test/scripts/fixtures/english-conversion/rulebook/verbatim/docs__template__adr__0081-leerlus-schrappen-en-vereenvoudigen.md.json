@@ -1,6 +1,6 @@
 {
   "units": [
-    "Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs` blijft de vorm toetsen; \"de PR is niet agent-mergebaar\" wordt een afspraak (de eigenaar merget), geen check meer Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision",
+    "Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs` blijft de vorm toetsen; \"de PR is niet agent-mergebaar\" wordt een afspraak (de eigenaar merget), geen check meer Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 3: the job `leerpunt-bewijs` is removed, the form and the place of the issue are a convention",
     "0081 leerlus schrappen en vereenvoudigen"
   ]
 }

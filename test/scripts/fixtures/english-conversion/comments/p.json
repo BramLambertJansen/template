@@ -587,14 +587,6 @@
       {
         "ns": "leerlus-bewijs",
         "ac": 7
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 3
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 1
       }
     ],
     "test/rails/leesbudget-instructies.test.ts": [

@@ -1,8 +1,8 @@
 # Behaviour baseline: proving a text fix
 
 A PR that closes a lesson whose fix lands in a skill, a path rule or `AGENTS.md` proves the text fix with a behavior baseline: three runs
-without the change and three with it (ADR 0107, spec `docs/template/specs/gedragsbaseline.md`). The job `leerpunt-bewijs` checks
-only the form; the owner checks the runs and merges.
+without the change and three with it (ADR 0107, spec `docs/template/specs/gedragsbaseline.md`). No CI job checks
+the lines; the reviewer reads them, and the owner checks the runs and merges.
 
 ## Steps
 

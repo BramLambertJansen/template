@@ -95,14 +95,11 @@
     "test/scripts/kooi.test.ts",
     "test/scripts/language-detector.test.ts",
     "test/scripts/leerlus-herzien.test.ts",
-    "test/scripts/leerpunt-bewijs.test.ts",
     "test/scripts/leerpunt-check.test.ts",
     "test/scripts/leerpunt-doel-ontbreekt.test.ts",
     "test/scripts/leerpunt-duplicaat.test.ts",
     "test/scripts/leerpunt-eigenaar.test.ts",
     "test/scripts/leerpunt-hint.test.ts",
-    "test/scripts/leerpunt-koppeling.test.ts",
-    "test/scripts/leerpunt-laadfout.test.ts",
     "test/scripts/leerpunt-opgelost.test.ts",
     "test/scripts/main-achterstand.test.ts",
     "test/scripts/merge-specstatus.test.ts",
@@ -1194,53 +1191,7 @@
       },
       {
         "ns": "leerlus-herzien",
-        "ac": 3
-      },
-      {
-        "ns": "leerlus-herzien",
-        "ac": 4
-      },
-      {
-        "ns": "leerlus-herzien",
         "ac": 5
-      }
-    ],
-    "test/scripts/leerpunt-bewijs.test.ts": [
-      {
-        "ns": "gedragsbaseline",
-        "ac": 1
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 2
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 3
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 4
-      },
-      {
-        "ns": "gedragsbaseline",
-        "ac": 5
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 1
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 2
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 3
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 4
       }
     ],
     "test/scripts/leerpunt-check.test.ts": [
@@ -1284,8 +1235,6 @@
       }
     ],
     "test/scripts/leerpunt-hint.test.ts": [],
-    "test/scripts/leerpunt-koppeling.test.ts": [],
-    "test/scripts/leerpunt-laadfout.test.ts": [],
     "test/scripts/leerpunt-opgelost.test.ts": [
       {
         "ns": "leerlus-bewijs",
@@ -3997,12 +3946,6 @@
     },
     {
       "file": "test/scripts/english-strings-z.test.ts",
-      "text": "../../scripts/kit/leerpunt-bewijs.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/english-strings-z.test.ts",
       "text": "../../scripts/kit/leerpunt.mjs",
       "class": "other-track",
       "owner": "phase-8"
@@ -4038,15 +3981,14 @@
     },
     {
       "file": "test/scripts/english-strings-z.test.ts",
-      "text": "leerpunt",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/english-strings-z.test.ts",
       "text": "onderbouwing",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/english-strings-z.test.ts",
+      "text": "Voorstel voor de plek",
+      "class": "parsed-dutch"
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
@@ -4057,12 +3999,6 @@
     {
       "file": "test/scripts/expand-cli.test.ts",
       "text": "../rails/meting-semantiek-kit.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
-      "text": "../rails/schaduw-kit.ts",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4184,11 +4120,6 @@
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
-      "text": "english-conversion-expand/AC-19: base and basis report the same output, run and draai the same exit",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
       "text": "english-conversion-expand/AC-19: bijhalen.mjs volg and terug",
       "class": "dutch-on-purpose"
     },
@@ -4254,11 +4185,6 @@
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
-      "text": "english-conversion-expand/AC-19: leerpunt-bewijs.mjs voorbereiden, basis and draai",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
       "text": "english-conversion-expand/AC-19: leespad --basis and --base measure against the same ref",
       "class": "dutch-on-purpose"
     },
@@ -4300,11 +4226,6 @@
     {
       "file": "test/scripts/expand-cli.test.ts",
       "text": "english-conversion-expand/AC-19: pr-verify.mjs --zonder-werkmap",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
-      "text": "english-conversion-expand/AC-19: prepare and voorbereiden stop at the same missing variable",
       "class": "dutch-on-purpose"
     },
     {
@@ -4487,12 +4408,6 @@
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
-      "text": "meting --json prints an object",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
       "text": "meting --json prints sessies",
       "class": "other-track",
       "owner": "phase-8"
@@ -4523,12 +4438,6 @@
     },
     {
       "file": "test/scripts/expand-cli.test.ts",
-      "text": "schaduw",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
       "text": "scripts/kit/feiten-secties.mjs",
       "class": "other-track",
       "owner": "phase-8"
@@ -4536,12 +4445,6 @@
     {
       "file": "test/scripts/expand-cli.test.ts",
       "text": "scripts/kit/feiten.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/expand-cli.test.ts",
-      "text": "scripts/kit/leerpunt-bewijs.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4603,11 +4506,6 @@
     },
     {
       "file": "test/scripts/expand-github.test.ts",
-      "text": "Voorstel voor de plek",
-      "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-github.test.ts",
       "text": "achterhaald",
       "class": "dutch-on-purpose"
     },
@@ -4615,12 +4513,6 @@
       "file": "test/scripts/expand-github.test.ts",
       "text": "duplicaat",
       "class": "dutch-on-purpose"
-    },
-    {
-      "file": "test/scripts/expand-github.test.ts",
-      "text": "english-conversion-expand/AC-21: bewijsPlan gives the same plan for the English body",
-      "class": "other-track",
-      "owner": "phase-7"
     },
     {
       "file": "test/scripts/expand-github.test.ts",
@@ -7309,6 +7201,31 @@
       "class": "parsed-dutch"
     },
     {
+      "file": "test/scripts/language-detector.test.ts",
+      "text": "geen test:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/language-detector.test.ts",
+      "text": "meting:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/language-detector.test.ts",
+      "text": "geen baseline:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/language-detector.test.ts",
+      "text": "Beginstand:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/language-detector.test.ts",
+      "text": "Criterium:",
+      "class": "parsed-dutch"
+    },
+    {
       "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "## Leerpunt",
       "class": "parsed-dutch"
@@ -7320,29 +7237,13 @@
     },
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "### Soort",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "- #9: trede ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "- #9: trede Check; bewijs meting: 1 → 0 (x)",
       "class": "parsed-dutch"
     },
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "- **Meting:** 3 → 1 (lines)\n- Overname: x\n* Terugval: y",
       "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "../../scripts/kit/leerpunt-bewijs.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
     },
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
@@ -7363,47 +7264,7 @@
     },
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs geen test: x",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs meting: 412 -> 120 lines (wc -l)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs meting: 5 → onbekend → 3 (b)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs meting: 90 s (CI)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs meting: 90 s → 30 s",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "; bewijs meting: 90 s → 30 s (CI duration job x)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs meting: 90 → 30 ( )",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs meting: onbekend → 30 s (CI)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "; bewijs test/a.test.ts",
       "class": "parsed-dutch"
     },
     {
@@ -7492,46 +7353,6 @@
     },
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-3 metrics as closing evidence",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-3: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-3: an issue with another place cannot close via this step",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-3: the parser reads meting:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-3: the preparation step includes the issue body",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-4 the owner merges",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-4: metrics are valid evidence and bewijsPlan no longer gives zonderTest",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "leerlus-herzien/AC-5 closing with metrics",
       "class": "other-track",
       "owner": "phase-8"
@@ -7540,12 +7361,6 @@
       "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "leerlus-herzien/AC-5: a merged PR with a meting: line is evidence (regression)",
       "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "leerpunt",
-      "class": "other-track",
-      "owner": "phase-8"
     },
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
@@ -7571,692 +7386,6 @@
     {
       "file": "test/scripts/leerlus-herzien.test.ts",
       "text": "rationale missing: Terugval",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerlus-herzien.test.ts",
-      "text": "zonderTest",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": " the evidence is \"baseline: …\" or \"geen baseline: <reden>\", not \"geen test:\"",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": " the evidence is \"baseline: …\" or \"geen baseline: <reden>\", not a test path",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "\" belongs only to step Skill, Padregel or AGENTS.md",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "\" does not have the form zonder <a>/3, met 3/3 (<model>)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "## Leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#8: is in ## Leerpunt, but the PR does not close it; add \"Closes #8\" to the description",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: \"geen baseline\" without a reason",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: met 0/3: all three runs with the change must answer ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: met 2/3: all three runs with the change must answer ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: no block \"### Scenario #9\" in the section ## Leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: no line \"- #9: …\" in the section ## Leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: run lines give zonder 0/3, met 3/3; the evidence line says zonder 1/3, met 3/3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: run lines give zonder 1/3, met 2/3; the evidence line says zonder 1/3, met 3/3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: run lines give zonder 2/3, met 3/3; the evidence line says zonder 1/3, met 3/3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: scenario does not have exactly one run line for zonder 1-3 and met 1-3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: scenario without Beginstand",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: scenario without Criterium",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "#9: zonder 3/3: the scenario does not reproduce; do not change the text, the owner decides on the lesson",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "* #10: trede Check; bewijs test/a.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #10: trede Check; bewijs test/a.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #10: trede Check; bewijs test/b.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #10: trede Padregel; bewijs baseline: zonder 2/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #8: trede Check; bewijs test/a.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede AGENTS.md; bewijs `geen baseline: schrijfgedrag`",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Check; bewijs geen test: e2e",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Check; bewijs test/a.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Padregel; bewijs `baseline: zonder 0/3, met 3/3 (opus 4.7)`",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Schrappen of vereenvoudigen; bewijs meting: 3 → 1 (x)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Skill; bewijs ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Skill; bewijs baseline: zonder 1/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- #9: trede Skill; bewijs geen baseline:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- Beginstand: abc1234; checkout main",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- Criterium:   ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- Criterium: yes if the run runs the test first, otherwise no",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- Zonder 1: NEE — x",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- met ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- met 1:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- met 2: ja — another one",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- met 4: ja — one sentence",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- zonder ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- zonder 2: ja – x",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- zonder 3:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "- zonder 3: nee - x",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "../../scripts/kit/leerpunt-bewijs.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "../../scripts/kit/leerpunt.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "; bewijs ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "; bewijs geen test: ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Beginstand",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Beginstand:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Criterium",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Criterium only spaces",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Criterium:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Gouden pad of generator",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Padregel",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Prompt and Criterium",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "Schrappen of vereenvoudigen",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "TypeError: (0 , __vite_ssr_import_1__.nieuw) is not a function",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder ",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 0/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 2/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 3/3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 3/3 (  )",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 3/3 ()",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 1/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 3/3, met 2/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 3/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "baseline: zonder 4/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "error TS2305: Module '\"./mod.ts\"' has no exported member 'nieuw'.",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "error TS2724: '\"./mod.ts\"' has no exported member named 'nieuw'. Did you mean 'oud'?",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "gedragsbaseline/AC-1 the line reads baseline and geenBaseline",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "gedragsbaseline/AC-4: a ### block in the section does not end the lines of ## Leerpunt (regression)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "gedragsbaseline/AC-5: step %s with \"geen test:\" is always wrong (OV-1)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "geen baseline:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "geen baseline: schrijfgedrag",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "geen test: e2e/a.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "geen test: only text",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "groen",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1 and AC-3 GraphQL errors and exit status",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1 which lessons the PR closes",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1: PR without a lesson: nothing to run, no error",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1: a GraphQL error or missing PR does not count as \"no lessons\"",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1: closed issues come from closingIssuesReferences",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1: lesson without a line in the section: red with the number",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-1: the section stops at the next heading",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-2 the evidence path",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-2: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-2: diffPaden takes added, changed and the new path on rename or copy",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-2: one test for two lessons runs once",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3 only a real assertion is evidence",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3 red on the base, green on the head",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3 skipped tests",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: a TypeError counts as a load error, also next to an assertion",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: a type test with a missing export on the base is not evidence",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: command and tsconfig per kind",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: green assertions with an exit status other than 0 are not green and not evidence",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: leesVitest on real report shapes",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: only skipped tests on the head are not green",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: only the evidence file counts, not another file with the same substring",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: plan on a fixture repo takes the merge base and the evidence file from the diff",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: the PR code gets no token or secret",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: type test with %s on the base: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-3: type test: does not compile on the base, does on the head",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-4 no test: <reason>",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerlus-bewijs/AC-4: step %s, reason %j",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerpunt",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "leerpunt-plan-",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "nee",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "step Gouden pad of generator",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "step Schrappen of vereenvoudigen",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "t.test-d.ts(1,10): error TS2305: Module '\"./mod.ts\"' has no exported member 'nieuw'.",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 0/3, met 3/3 (opus 4.7)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1/3, met 3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1/3, met 3/3",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1/3, met 3/3 (  )",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1/3, met 3/3 ()",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1/3, met 3/3 (opus)",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1: ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 1: ja — one sentence",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-bewijs.test.ts",
-      "text": "zonder 4/3, met 3/3 (opus)",
       "class": "parsed-dutch"
     },
     {
@@ -8527,6 +7656,86 @@
       "text": "{\"onderhoud\":{\"repository\":\"eigenaar/template\"}}",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "leerpunt-bewijs-weg/AC-4 what the issue check reads from a PR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "bewijs test/a.test.ts",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "bewijs geen test: test/a.int.test.ts",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "bewijs meting: 90 s → 30 s (CI)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "bewijs baseline: zonder 1/3, met 3/3 (m)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "bewijs geen baseline: schrijfgedrag",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "leerpunt-bewijs-weg/AC-4: %s counts as evidence in both languages",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "## Leerpunt\\n\\n- #9: trede Check; ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "leerpunt-bewijs-weg/AC-4: the section stops at the next ## heading, not at a ### block",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": ": trede Check; bewijs test/a.test.ts",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "## Leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "leerpunt-bewijs-weg/AC-4: a line without step and evidence does not count",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "- #10: trede Check",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "- #11: bewijs test/a.test.ts",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/leerpunt-check.test.ts",
+      "text": "leerpunt-bewijs-weg/AC-4: a GraphQL answer with errors or without the asked data throws",
+      "class": "other-track",
+      "owner": "phase-8"
     },
     {
       "file": "test/scripts/leerpunt-doel-ontbreekt.test.ts",
@@ -9044,116 +8253,6 @@
     {
       "file": "test/scripts/leerpunt-hint.test.ts",
       "text": "unknown value for Voorstel voor de plek: ",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "## Leerpunt",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "- #693: trede Check; bewijs test/x.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "- #9: trede Check; bewijs test/a.test.ts",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "../../scripts/kit/leerpunt.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: a PR without a section Leerpunt and without a closed lesson gives no error",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: a closed issue without the label leerpunt with a line gives no link error",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: a line for #693 while gesloten is empty gives an error with a way out (PR #751)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: a line for a closed lesson gives a run and no error",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: a line without a closing link",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: checks that stay unchanged",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-koppeling.test.ts",
-      "text": "leerpunt-koppeling: two lines, one closed and one not: exactly one link error, for the one not closed",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "../../scripts/kit/leerpunt.mjs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "a base from typeUitslag(null, \"\") with a green head is not evidence",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "error TS18003: No inputs were found in config file '/repo/.leerpunt-tsconfig.json'.",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "error TS5058: The specified path does not exist: '.leerpunt-tsconfig.json'.",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "error TS5083: Cannot read file '/repo/.leerpunt-tsconfig.json'.",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "groen",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/leerpunt-laadfout.test.ts",
-      "text": "typeUitslag: load error or red (#814)",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -9890,6 +8989,36 @@
         "ac": 38
       },
       "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    },
+    {
+      "file": "test/scripts/leerlus-herzien.test.ts",
+      "ac": {
+        "ns": "leerlus-herzien",
+        "ac": 3
+      },
+      "reason": "the test or code of the lesson-evidence job that named it is removed; the AC is withdrawn by spec leerpunt-bewijs-weg"
+    },
+    {
+      "file": "test/scripts/leerlus-herzien.test.ts",
+      "ac": {
+        "ns": "leerlus-herzien",
+        "ac": 4
+      },
+      "reason": "the test or code of the lesson-evidence job that named it is removed; the AC is withdrawn by spec leerpunt-bewijs-weg"
+    }
+  ],
+  "removed": [
+    {
+      "file": "test/scripts/leerpunt-bewijs.test.ts",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    },
+    {
+      "file": "test/scripts/leerpunt-koppeling.test.ts",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    },
+    {
+      "file": "test/scripts/leerpunt-laadfout.test.ts",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
     }
   ]
 }

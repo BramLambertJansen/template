@@ -941,21 +941,6 @@
     },
     {
       "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "voorbereiden",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "basis",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "draai",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
       "text": "--modus",
       "class": "parsed-dutch"
     },
@@ -1007,51 +992,6 @@
     {
       "file": "rails/hooks/lib/bilingual.mjs",
       "text": "bewijs",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "geen test:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "meting:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "geen baseline:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "zonder",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "met",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "ja",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "nee",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "Beginstand:",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "text": "Criterium:",
       "class": "parsed-dutch"
     },
     {

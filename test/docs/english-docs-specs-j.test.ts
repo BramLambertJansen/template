@@ -58,7 +58,9 @@ const MINI_SPECS = ['klassenrail', 'latere-serverveldfouten'];
 
 /** Per spec: the status comment of the base (`undefined`: none) and the acceptance criteria built at the base. */
 const SPECS: Readonly<Record<string, { comment?: string; built: readonly number[] }>> = {
-  gedragsbaseline: { built: range(7) },
+  // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the lesson-evidence job is removed, so the criteria
+  // that only it built are withdrawn; the rest stays built.
+  gedragsbaseline: { built: [6, 7] },
   'geheimen-in-env': { comment: '#519', built: range(10) },
   'idempotente-mutaties': { built: [] },
   'inloggat-dichten': { comment: '#479', built: range(15) },
@@ -70,8 +72,8 @@ const SPECS: Readonly<Record<string, { comment?: string; built: readonly number[
   // Keyed through its path: the bare name is a string the language check counts as Dutch (D19, test/docs must not rise).
   [path.basename('docs/template/specs/krimp-op-normen.md', '.md')]: { comment: '#439', built: range(6) },
   'latere-serverveldfouten': { comment: '#297', built: range(2) },
-  'leerlus-bewijs': { comment: '#538', built: range(22) },
-  'leerlus-herzien': { comment: '#545', built: range(6) },
+  'leerlus-bewijs': { comment: '#538', built: range(22).slice(4) },
+  'leerlus-herzien': { comment: '#545', built: [1, 2, 5, 6] },
   leerlus: { comment: '#538', built: range(11) },
   leesbudget: { comment: '#452', built: range(8) },
   lijstpagina: { comment: '#671', built: range(24) },
@@ -79,7 +81,12 @@ const SPECS: Readonly<Record<string, { comment?: string; built: readonly number[
 const NAMES = Object.keys(SPECS);
 /** The namespace of a spec when it differs from its file name. */
 const NAMESPACE: Readonly<Record<string, string>> = { 'idempotente-mutaties': 'idempotentie' };
-const WITHDRAWN: Readonly<Record<string, readonly string[]>> = { kooi: ['AC-8', 'AC-9'] };
+const WITHDRAWN: Readonly<Record<string, readonly string[]>> = {
+  kooi: ['AC-8', 'AC-9'],
+  gedragsbaseline: ['AC-1', 'AC-2', 'AC-3', 'AC-4', 'AC-5'],
+  'leerlus-bewijs': ['AC-1', 'AC-2', 'AC-3', 'AC-4'],
+  'leerlus-herzien': ['AC-3', 'AC-4'],
+};
 
 function range(count: number): number[] {
   return Array.from({ length: count }, (_, index) => index + 1);
@@ -264,9 +271,10 @@ describe('english-conversion-docs/AC-11: the specs of deel J against the pinned 
     expect(leftoverKeywords(read(fileOf(name)))).toEqual([]);
   });
 
-  test('english-conversion-docs/AC-11: the withdrawn criteria of kooi are the ones named, and only those', () => {
-    const items = ownItems('kooi', read(fileOf('kooi')));
-    expect(items.filter(isWithdrawn).map((item) => item.id)).toEqual(WITHDRAWN['kooi']);
+  // CHANGED (spec leerpunt-bewijs-weg): the check runs for every spec of the list, not for kooi alone.
+  test.each(Object.keys(WITHDRAWN))('english-conversion-docs/AC-11: the withdrawn criteria of %s are the ones named, and only those', (name) => {
+    const items = ownItems(name, read(fileOf(name)));
+    expect(items.filter(isWithdrawn).map((item) => item.id)).toEqual(WITHDRAWN[name]);
   });
 
   test.each(NAMES)('english-conversion-docs/AC-11: %s has its verbatim file', (name) => {

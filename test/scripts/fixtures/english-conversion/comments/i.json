@@ -14,7 +14,6 @@
     "scripts/kit/github-evidence.mjs",
     "scripts/kit/guard-imports.mjs",
     "scripts/kit/kooi.mjs",
-    "scripts/kit/leerpunt-bewijs.mjs",
     "scripts/kit/leerpunt-check.mjs",
     "scripts/kit/leerpunt.mjs",
     "scripts/kit/leesbudget.mjs",
@@ -42,7 +41,6 @@
     "scripts/kit/github-evidence.mjs": 1,
     "scripts/kit/guard-imports.mjs": 17,
     "scripts/kit/kooi.mjs": 19,
-    "scripts/kit/leerpunt-bewijs.mjs": 19,
     "scripts/kit/leerpunt-check.mjs": 26,
     "scripts/kit/leerpunt.mjs": 40,
     "scripts/kit/leesbudget.mjs": 16,
@@ -94,9 +92,8 @@
     "scripts/kit/github-evidence.mjs": [],
     "scripts/kit/guard-imports.mjs": [],
     "scripts/kit/kooi.mjs": ["AC-1", "AC-19", "AC-2", "AC-3"],
-    "scripts/kit/leerpunt-bewijs.mjs": ["AC-1", "AC-19", "AC-3", "AC-4"],
     "scripts/kit/leerpunt-check.mjs": ["AC-13", "AC-20", "AC-22", "AC-5", "AC-6"],
-    "scripts/kit/leerpunt.mjs": ["AC-1", "AC-2", "AC-21", "AC-21/AC-22", "AC-22", "AC-3", "AC-4", "AC-5", "AC-6"],
+    "scripts/kit/leerpunt.mjs": ["AC-2", "AC-21/AC-22", "AC-22", "AC-5", "AC-6"],
     "scripts/kit/leesbudget.mjs": [
       "AC-1",
       "AC-4",
@@ -136,11 +133,6 @@
       "class": "commented-code"
     },
     {
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "text": "* @param {string} uit ",
-      "class": "commented-code"
-    },
-    {
       "file": "scripts/kit/leerpunt-check.mjs",
       "text": "* @type {Stap[]} ",
       "class": "commented-code"
@@ -148,21 +140,6 @@
     {
       "file": "scripts/kit/leerpunt-check.mjs",
       "text": "* @param {string} repo @param {Gebeurtenis} g @param {Stap} stap ",
-      "class": "commented-code"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "* @type {Regel[]} ",
-      "class": "commented-code"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "* @param {Regel} regel @param {Set<string>} diff @param {string} naam ",
-      "class": "commented-code"
-    },
-    {
-      "file": "scripts/kit/leerpunt.mjs",
-      "text": "* @param {Regel} regel @param {string} naam ",
       "class": "commented-code"
     },
     {
@@ -235,6 +212,10 @@
     {
       "file": "scripts/kit/meting-schaduw.mjs",
       "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
     }
   ]
 }

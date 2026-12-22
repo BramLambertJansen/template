@@ -8,7 +8,6 @@
     ".github/workflows/codeql.yml",
     ".github/workflows/dependency-achterstand.yml",
     ".github/workflows/guard.yml",
-    ".github/workflows/leerpunt-bewijs.yml",
     ".github/workflows/leerpunt.yml",
     ".github/workflows/osv.yml",
     ".github/workflows/toolchain.yml",
@@ -50,5 +49,11 @@
   "acIds": {
     ".github/workflows/ci.yml": ["meting-stuurt/AC-3"]
   },
-  "kept": []
+  "kept": [],
+  "removed": [
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    }
+  ]
 }

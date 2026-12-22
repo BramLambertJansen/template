@@ -635,14 +635,6 @@
     "test/rails/leerpunt-workflow.test.ts": [
       {
         "ns": "leerlus-bewijs",
-        "ac": 1
-      },
-      {
-        "ns": "leerlus-bewijs",
-        "ac": 3
-      },
-      {
-        "ns": "leerlus-bewijs",
         "ac": 7
       }
     ],
@@ -4373,12 +4365,6 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": ".github/workflows/leerpunt-bewijs.yml",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
       "text": "leerlus-bewijs\u002fAC-7 permissions",
       "class": "other-track",
       "owner": "phase-8"
@@ -4386,30 +4372,6 @@
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
       "text": "leerlus-bewijs\u002fAC-7: issue-check: issues write, plus pull-requests read for closedByPullRequestsReferences",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-7: evidence job: read only",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerpunt.yml",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerpunt-bewijs.yml",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-7: %s: no permissions per job",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4439,127 +4401,37 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3 and AC-7 no token near the PR code",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3: no env at workflow or job level",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3: only the step voorbereiden has a token",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "name: voorbereiden\n",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "basis",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "draai",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3: %s: checkout without a token and with persist-credentials false",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3: install from its own lockfile without scripts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "cd \"$RUNNER_TEMP/basis\"",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3: the script comes from the base",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3 cage before the evidence runs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-3: step kooi installs bubblewrap, checks with the trial of the base and comes before draai",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "if: steps.basis.outputs.runs == 'true'",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "node kit/scripts/kit/kooi.mjs --proef",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
       "text": "leerlus-bewijs\u002fAC-7 no event text in a shell line",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-7: %s",
+      "text": "leerlus-bewijs\u002fAC-7: leerpunt.yml: no permissions per job",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-1 the build PR without a script on the base",
+      "text": "leerlus-bewijs\u002fAC-7 no token in the environment or the checkout",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs\u002fAC-1: without a script on the base the job succeeds with a notice; otherwise every step runs",
+      "text": "leerlus-bewijs\u002fAC-7: no env at workflow or job level",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "if [ -f kit/scripts/kit/leerpunt-bewijs.mjs ]",
+      "text": "leerlus-bewijs\u002fAC-7: leerpunt.yml: checkout without a token and with persist-credentials false",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "voorbereiden",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "steps.basis.outputs.runs == 'true'",
+      "text": "leerlus-bewijs\u002fAC-7: leerpunt.yml",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8696,6 +8568,22 @@
         "ac": 44
       },
       "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    },
+    {
+      "file": "test/rails/leerpunt-workflow.test.ts",
+      "ac": {
+        "ns": "leerlus-bewijs",
+        "ac": 1
+      },
+      "reason": "the test or code of the lesson-evidence job that named it is removed; the AC is withdrawn by spec leerpunt-bewijs-weg"
+    },
+    {
+      "file": "test/rails/leerpunt-workflow.test.ts",
+      "ac": {
+        "ns": "leerlus-bewijs",
+        "ac": 3
+      },
+      "reason": "the test or code of the lesson-evidence job that named it is removed; the AC is withdrawn by spec leerpunt-bewijs-weg"
     }
   ]
 }

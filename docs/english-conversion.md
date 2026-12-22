@@ -36,10 +36,8 @@ What must not break, and the phase that handles it.
      (`scripts/kit/feiten-tekst.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
      README lines `# App-template`, `Fundering…` and `## Nieuwe app starten` (`scripts/kit/app-init.mjs`); the heading
      `## Een tweede schil` in `docs/gouden-pad.md` (`scripts/kit/check-schillen.mjs`).
-   - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`, `geen test:`, `meting:`,
-     `baseline:`, `geen baseline:`, `zonder <a>/3, met <b>/3`, `### Scenario #<nr>` with `Prompt:`, `Beginstand:`,
-     `Criterium:` and the run lines; the place values, `Onderbouwing` and the owner comment `achterhaald:`
-     (`scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`); the issue-form
+   - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`; the place values, `Onderbouwing`
+     and the owner comment `achterhaald:` (`scripts/kit/leerpunt.mjs`); the issue-form
      headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/leerpunt.mjs`,
      `scripts/kit/leerpunt-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
      not translated, and a `## Leerpunt` section in a PR body stays Dutch, until phase 2 makes these parsers bilingual.
@@ -441,8 +439,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `/adopt-design`), hooks, scripts, jobs (C2, C3).
 - [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
       goes (moved here from phase 2: nothing is renamed before phase 8).
-- [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; CI workflow and
-      check `leerpunt-bewijs` → `lesson-evidence`; the code accepts both names before GitHub changes (C2).
+- [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code
+      accepts both names before GitHub changes (C2).
 
 ### UI language
 

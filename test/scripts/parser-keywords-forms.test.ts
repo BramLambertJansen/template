@@ -239,8 +239,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // CHANGED (spec schaduwmodus-weg): shadow mode is removed, so the rows of scripts/kit/schaduw.mjs and
     // scripts/kit/meting-schaduw.mjs (13 keywords) and the keyword `schaduw` of rails/hooks/lib/meting.mjs,
     // rails/hooks/lib/rolhek.mjs and scripts/kit/meting.mjs left the audit. Two files and 16 keywords fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(56);
-    expect(Object.values(audit.files).flat()).toHaveLength(340);
+    // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the lesson-evidence job is removed, so the row of
+    // scripts/kit/leerpunt-bewijs.mjs (3 keywords) and the keywords `beginstand`, `criterium`, `ja` and `nee` of
+    // scripts/kit/leerpunt.mjs left the audit. One file and 7 keywords fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(55);
+    expect(Object.values(audit.files).flat()).toHaveLength(333);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when

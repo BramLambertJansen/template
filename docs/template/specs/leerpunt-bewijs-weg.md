@@ -155,9 +155,10 @@ running for one more round.
   - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` and `test/docs/rulebook-english.test.ts` (one more
     `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn ACs in its `built` lists);
   - through the removal: `test/scripts/english-comments-i.test.ts`, `-q` and `-v`, `test/scripts/english-strings-i.test.ts`,
-    `-q` and `-v`, and `test/scripts/parser-keywords.test.ts`; probably also `-p` of both, for the AC ids that leave
-    `leerpunt-workflow.test.ts`. The fixture fields `removed` and `droppedAcIds`
-    (schaduwmodus-weg/AC-9) fit here.
+    `-q` and `-v`, and `-p` of both, for the AC ids that leave `leerpunt-workflow.test.ts`; found in the build:
+    `test/scripts/english-strings-l.test.ts` (words that left `bilingual.mjs`), `test/scripts/language-detector.test.ts` and
+    `test/scripts/parser-keywords-forms.test.ts` (words only the removed parser held). The fixture fields `removed` and
+    `droppedAcIds` (schaduwmodus-weg/AC-9) fit here; the comment suites `-q` and `-v` now read `removed` too.
 
   The rest of that data is ticket 25.
 - Floor: `.kit/floor.json` does not change. No floor title names the job. Two floor files change outside their titles:

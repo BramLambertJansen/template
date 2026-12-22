@@ -9,7 +9,6 @@
     "check-core",
     "codeql (javascript-typescript)",
     "codeql (actions)",
-    "osv-scanner",
-    "leerpunt-bewijs"
+    "osv-scanner"
   ]
 }
