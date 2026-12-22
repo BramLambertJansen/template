@@ -7,12 +7,15 @@
 // Known limit (owner decision 16 December 2026, ADR 0118): `vitest --changed` follows the import graph only. A test that
 // reads a doc by path, a deleted or renamed path, and a type-aware lint error in an unchanged importer show up
 // only in CI, which runs the whole gate:fast.
+// As the pre-push hook (lefthook.yml sets GATE_PUSH_REFS) it also refuses a push whose checkout or outgoing ref is not,
+// or no longer, the commit it checks (scripts/kit/push-drift.mjs, lesson #1517).
 import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { begrensZwareBanen, gateFast, snelleGates } from './gate-fast.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { weinigGeheugen } from './geheugen.mjs';
+import { bewaakPush } from './push-drift.mjs';
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
 /** @typedef {{ volledig: true, reden: string } | { volledig: false, format: string[], lint: string[] }} Plan */
@@ -40,6 +43,7 @@ const ALLES_RAAKT = [
   /^\.github\/workflows\//,
   /^scripts\/kit\/(gate-fast|gate-push|format-check|basis)\.mjs$/,
   /^scripts\/kit\/gates\.mjs$/,
+  /^scripts\/kit\/push-drift\.mjs$/,
 ];
 
 const LINTBAAR = /\.(ts|tsx|js|mjs|cjs)$/;
@@ -145,25 +149,27 @@ function heleGateFast() {
   return spawnSync('node', ['scripts/kit/gate-fast.mjs'], { stdio: 'inherit' }).status ?? 1;
 }
 
-if (import.meta.main) {
+/** The gates for this branch: scoped, or the whole gate:fast. @returns {Promise<number>} the exit code */
+async function draaiPoort() {
   const { basis, fout } = vergelijkingsbasis(process.cwd());
   const gewijzigd = basis === null ? null : gewijzigdeBestanden(basis);
   const keuze = gewijzigd === null ? null : plan(gewijzigd);
   if (basis === null || keuze === null || keuze.volledig) {
     const reden = keuze?.volledig === true ? keuze.reden : (fout ?? 'the changed files could not be read');
     console.info(`gate:push: whole gate:fast (${reden})`);
-    process.exitCode = heleGateFast();
-  } else {
-    console.info(
-      `gate:push: ${String(keuze.format.length)} changed files against ${basis.slice(0, 8)}; CI runs the whole gate:fast`,
-    );
-    const run = (/** @type {string} */ script) => draai(script, commando(script, keuze, basis));
-    // Like gate:fast (lesson #1000): with little memory, lint and the tests run one after the other.
-    const beperkt = weinigGeheugen();
-    if (beperkt) console.info('gate:push: little memory or high CPU load; lint and tests run one after the other');
-    process.exitCode = await gateFast(
-      { scripts: snelleGates(), naam: 'gate:push' },
-      beperkt ? begrensZwareBanen(run) : run,
-    );
+    return heleGateFast();
   }
+  console.info(
+    `gate:push: ${String(keuze.format.length)} changed files against ${basis.slice(0, 8)}; CI runs the whole gate:fast`,
+  );
+  const run = (/** @type {string} */ script) => draai(script, commando(script, keuze, basis));
+  // Like gate:fast (lesson #1000): with little memory, lint and the tests run one after the other.
+  const beperkt = weinigGeheugen();
+  if (beperkt) console.info('gate:push: little memory or high CPU load; lint and tests run one after the other');
+  return gateFast({ scripts: snelleGates(), naam: 'gate:push' }, beperkt ? begrensZwareBanen(run) : run);
+}
+
+if (import.meta.main) {
+  process.exitCode =
+    process.env['GATE_PUSH_REFS'] === '1' ? await bewaakPush(process.cwd(), draaiPoort) : await draaiPoort();
 }
