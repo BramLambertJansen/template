@@ -20,7 +20,7 @@ ADR 0073 (A4) and a decision PR.
 
 | Role | Does | May not |
 |---|---|---|
-| CI (job `check:new-resource`) | runs `pnpm check:new-resource` on every PR and every push to `main`, always in full | skip steps based on the diff |
+| CI (job `check:new-resource`) | runs `pnpm check:new-resource` on every PR and every push to `main`, in full; on a docs-only PR the part `checks` (spec `docs-lane`) | skip steps based on the diff |
 | developer / main session | runs `pnpm check:new-resource` locally; `--bewaar` to inspect the copy | skip the check or report a red result as green |
 | owner | merges build PR 1, then applies the ruleset (`scripts/github-ruleset.sh`) and then merges build PR 2; in an app they run the ruleset again at the template update | — |
 

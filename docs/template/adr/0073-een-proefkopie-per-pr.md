@@ -5,6 +5,7 @@ Revised: 2026-11-03 (#499): gewijzigd door [0076](0076-ci-in-delen.md) punt 1 (�
 nog steeds één keer)
 Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 3, on a docs-only PR only the part `checks` runs
 
 Changes [0047](0047-generator-new-resource.md) point 9 ("as its own job in CI") and in spec app-init-proef OV-4 (skipping in
 an app), OV-5 (own job `check:app-init`) and the steps and ACs that rest on them (list in the spec, "Also affects"). Threshold: A4. Worked out in: [spec](../specs/een-proefkopie.md). Trigger: finding P4 from
@@ -32,7 +33,8 @@ Moreover, the proposed path list turns out to be too narrow: `eslint.config.*`, 
 2. **The name `check:new-resource` stays.** The job and the script keep that name, because it is already mandatory in the
    template and in every app. `check:app-init` disappears from `requiredChecks`, the ruleset, `ci.yml` and `package.json`.
    Dropping a mandatory check blocks no other PR, adding a new name does.
-3. **Nothing is skipped.** The check runs in full on every PR and every push to `main`. R-CI-08 does not change.
+3. **Nothing is skipped.** The check runs in full on every PR and every push to `main`; on a docs-only PR
+   only its part `checks` ([0122](0122-docs-only-ci-lane.md)).
 4. **A next generator joins in the same copy.** A new generator gets no job of its own: it generates in
    the existing copy before the suite. That way the price per PR grows with the generation time (seconds), not with a suite
    (minutes).

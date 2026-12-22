@@ -5,6 +5,7 @@ Revised: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache
 Revised: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4
 Revised: 2026-12-03: the revision above is withdrawn (owner decision): point 4 is `ui:check` in two parts and `test:db` in one again, point 6 and Gevolgen follow; measured gain nil, see the [spec](../specs/ci-in-delen.md), withdrawal note
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 1 and 2, a docs-only PR leaves out parts, decided by the job `docs-lane`
 
 Changes [0073](0073-een-proefkopie-per-pr.md) point 1 (one copy per part of the check instead of one copy per check;
 the suite still runs once). Threshold: A4 (shape of mandatory checks in `.github/workflows/ci.yml`). Worked out in:
@@ -30,10 +31,10 @@ the PR still waits for the other two.
 
 1. **Split, do not skip.** `gate:fast`, `check:new-resource` and `ui:check` each run in parts in CI, as matrix jobs
    side by side. Together the parts run exactly the same gates and tests as now. R-CI-08 does not change: no cache, no
-   skipping on the basis of the diff.
+   skipping on the basis of the diff, except on a docs-only PR ([0122](0122-docs-only-ci-lane.md)).
 2. **The mandatory names stay.** Per check a summarising job keeps the name from `requiredChecks` (`gate:fast`,
    `check:new-resource`, `gate:slow`), as `gate:slow` already does: green only if every part has passed, red also on a
-   skipped or cancelled part. `requiredChecks`, the ruleset and `pr:verify` do not change.
+   skipped or cancelled part (a skip that `docs-lane` decided excepted, 0122 point 4). `requiredChecks`, the ruleset and `pr:verify` do not change.
 3. **Three parts for the fast suite.** Part `checks` runs all fast gates except `test:unit`, in the existing lanes;
    parts `test-1` and `test-2` each run half of `test:unit` (`vitest --shard`). The same split applies in the copy
    of `check:new-resource`: each part makes its own copy, runs `app:init` (in the template) and the generator, and then
