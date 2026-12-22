@@ -2,6 +2,9 @@
 
 Status: accepted
 
+Revised: 2026-12-22: point 3, `Circumvention: none` without measurement data counts as "not measured" (owner decision); "still
+open" names the detached HEAD and any metrics directory without data of the session.
+
 Threshold: A3 (a check in `pnpm pr:merge` refuses less). Changes no accepted ADR. Decision of the owner, 22 December 2026 (option
 "Alleen bij docs-PR's"). Trigger: lesson #1611. Worked out in [signal-answers](../specs/signal-answers.md), AC-15 to AC-18.
 
@@ -21,7 +24,8 @@ neither, so either the answer is a guess or every PR from such a thread waits fo
 2. **It counts only on a docs-only PR.** `pnpm pr:merge` accepts it when every path of the PR on GitHub, old names included, is a
    document by the predicate of the docs lane ([0122](0122-docs-only-ci-lane.md)): Markdown under `docs/`, outside
    `docs/operations/`. An empty list is not docs-only; a list that cannot be read refuses.
-3. **On every other PR it stays refused**, with its own reason: the owner lands it.
+3. **On every other PR it stays refused**, with its own reason: the owner lands it. `Circumvention: none` for the unmeasured
+   value has no evidence and counts as "not measured".
 4. **No stacking.** When the temporary exception of R-REPO-01 lifted an owner path or a spec status line, the PR does not count
    as docs-only here.
 5. **It stays visible.** The answer is in the PR description and the landing prints a line naming what was not measured.
@@ -31,16 +35,16 @@ The reviewer's SubagentStop gate does not change.
 ## What this gives up
 
 - On a docs-only PR from an unmeasured session nobody knows whether a refused command was tried again in another form.
-- The value does not prove that the hooks could not run. A session that points the metrics directory elsewhere gets the same
-  value. The review package is a local file that the session writes itself, so this check was never proof against bad intent.
+- The value does not prove that the hooks could not run. A session that points the metrics directory to a
+  path that does not exist gets the same value. The review package is a local file that the session writes itself, so this check was never proof against bad intent.
 - GitHub's file list has no file modes: a symlink, executable file or submodule named `docs/x.md` counts as a document here,
   while the CI lane calls it `full`.
 
 Not caused by this decision, and still open, both also on a PR with code:
 
-- When an earlier session with hooks left a metrics directory in the same clone, an unmeasured session reads `0` instead of
-  `unknown`.
-- The script still counts `Circumvention: none` as an answer to the unmeasured value. Only the review checklist forbids it.
+- Any existing metrics directory without data of this session, such as one an earlier session with hooks left in the same clone,
+  reads `0` instead of `unknown`.
+- `Circumvention: none` still counts as an answer to `unknown (detached HEAD)`: the package can then be made again on the branch.
 
 What still stands: the other signal lines need an answer, a circumvention needs the owner's approving review, and the owner
 paths, spec status lines, hard refusals, review package of the head, required checks and a green `main` are checked as before.
@@ -60,6 +64,6 @@ paths, spec status lines, hard refusals, review package of the head, required ch
 - In the template this reaches documents without an owner path, such as `docs/plans/`, `docs/user/` and `docs/app.md`
   (which `CLAUDE.md` loads in every session). ADRs, specs, the
   framework and the roadmap stay with the owner.
-- A PR with code from a Project thread still waits for the owner, as long as the reviewer answers honestly (see "still open").
+- A PR with code from a Project thread still waits for the owner, whatever the reviewer answers (except the cases under "still open").
 - Widening `isDocument` in `scripts/kit/docs-lane.mjs` now also widens this relief; that file is an owner path.
 - When the hooks do run in such threads, the value no longer occurs there and the relief is unused.

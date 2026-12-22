@@ -114,21 +114,23 @@ export function answerCheck(packageText, answeringText) {
 }
 
 /**
- * The unanswered labels that are answered with "not measured" (spec signal-answers/AC-15): only `RETRIED_LABEL`, when every
- * non-zero line of it in the package holds `NO_MEASUREMENT` and a line outside fenced blocks has the words after the label.
+ * The labels that count as "not measured" (spec signal-answers/AC-15): only `RETRIED_LABEL`, when every non-zero line of it
+ * in the package holds `NO_MEASUREMENT` and the text says "not measured" or gives an answer word, for which there is no
+ * evidence without measurement. A circumvention answer keeps its own rule.
  * @param {string} packageText @param {string} answeringText
  * @returns {string[]}
  */
 export function notMeasuredLabels(packageText, answeringText) {
-  if (!answerCheck(packageText, answeringText).unanswered.includes(RETRIED_LABEL)) return [];
-  const measured = signalLines(packageText).some(
-    ({ label, value }) => label === RETRIED_LABEL && isNonZero(value) && value !== NO_MEASUREMENT,
-  );
-  const said = unfenced(answeringText).some((line) => {
+  const values = signalLines(packageText).filter(({ label, value }) => label === RETRIED_LABEL && isNonZero(value));
+  if (values.length === 0 || values.some(({ value }) => value !== NO_MEASUREMENT)) return [];
+  const lines = unfenced(answeringText);
+  const { answered, place } = answerOf(lines, RETRIED_LABEL);
+  if (place !== null) return [];
+  const said = lines.some((line) => {
     const at = line.indexOf(RETRIED_LABEL);
     return at !== -1 && line.slice(at + RETRIED_LABEL.length).includes(NOT_MEASURED_WORDS);
   });
-  return said && !measured ? [RETRIED_LABEL] : [];
+  return answered || said ? [RETRIED_LABEL] : [];
 }
 
 /**
