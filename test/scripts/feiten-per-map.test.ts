@@ -539,7 +539,8 @@ describe('templateregime/AC-11 feiten in the real repo', () => {
     const tekst = uitvoer(REPO);
 
     expect(Object.keys(volgende(tekst))).toStrictEqual([APP, TEMPLATE]);
-  });
+    // All sections of the whole repo: 4 s alone, above the default 15 s in a full gate:fast run on a slow machine.
+  }, 60_000);
 });
 
 describe('templateregime/AC-11 feiten --json', () => {
