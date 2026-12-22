@@ -160,29 +160,37 @@ missing registrations prove no zero. The count and regression trials are in `scr
 
 ## Starting new work
 
-Every new ticket, every feature and every fix starts on its own branch from a freshly fetched main, in one command:
+Use one branch per topic. **In the cloud** (`CLAUDE_CODE_REMOTE=true`), keep the platform branch
+(`claude/<naam>`, `docs/ENVIRONMENT.md`) unless the owner permits a new one. After a merge use
+"New work after a merge on the same branch" on the [recipe card](recepten.md).
+
+Before relying on the cloud base (#1225), run these separately. Compare the full SHAs even if the fetch succeeded.
+On mismatch repeat once. Stop and report unreadable results or a second mismatch.
+
+```sh
+git fetch origin main
+git rev-parse origin/main
+gh api "repos/{owner}/{repo}/commits/main" --jq .sha
+```
+
+Before creating a branch, follow [Branch switches in a sandbox](#branch-switches-in-a-sandbox) against
+`origin/main` (#1503). Record the checked SHA. If protected paths differ, use a permitted clean worktree
+or stop for the owner. For a new branch run the required pair below, including the second fetch.
 
 ```sh
 git fetch origin main && git switch --no-track -c <naam> origin/main
 ```
 
-This is the only form with `&&` that the role gate demands; elsewhere one command per call applies (CLAUDE.md). **In the cloud**
-(`CLAUDE_CODE_REMOTE=true`) you work by default on the branch the platform gave (`claude/<naam>`, `docs/ENVIRONMENT.md`)
-and move it forward after a merge with the recipe row "New work after a merge on the same branch". Your own branch per
-topic only with permission from the owner (convention; the given branch is the one the PR comes from); that branch
-starts with the form above. Every switch to another branch follows
-"Branch switches in a sandbox": the sandbox cannot write `.claude/skills/`. Cleaning up in the cloud: skill
-`opleveren`, Cleanup.
+Check `git rev-parse HEAD` and `git status --porcelain` before editing. If the target moved or the switch failed,
+stop and inspect the branch, index and worktree as described below. The fetch and switch are not atomic.
+For cloud cleanup see skill `opleveren`.
 
-**Agent session in Claude Code: main checkout or worktree (#553).** Git works again in the main checkout: `./.git/commondir`
-is no longer in `denyWrite` (ADR 0083 point 1; `.claude/settings.json`, `sandbox.filesystem.denyWrite`). The start form
-above is the same in every worktree. `--no-track` is needed: Claude Code mounts `.git/config` in the main checkout
-read-only; without that option git writes the upstream into `.git/config` and breaks off with exit 1 after it has
-already updated the files, but before moving HEAD (measured in the worktree, for the main checkout derived from the same
-mechanism). If that happened, do not use `reset --hard`: restore the staged paths explicitly with
-`git checkout HEAD -- <paden>` and delete the half-made branch with `git branch -D <naam>`. The role gate counts `--no-track`
-as an ordinary option in the fresh-main form (`test/hooks/rolhek-verse-main.test.ts`, "de vorm met --no-track"); the
-SessionStart notice names the same form (`sessionStart` in `rails/hooks/lib/werkstraat.mjs`).
+**Claude Code (#553).** ADR 0083 removed `./.git/commondir` from `sandbox.filesystem.denyWrite` in
+`.claude/settings.json`. Use `--no-track` everywhere. The read-only `.git/config` can otherwise prevent writing
+the upstream after files change but before HEAD moves (observed in a worktree). Never use `reset --hard`.
+Only after confirming the failed switch owns the changes, restore its paths with `git checkout HEAD -- <paden>`
+and remove the incomplete branch with `git branch -D <naam>`. See `test/hooks/rolhek-verse-main.test.ts`
+and `sessionStart` in `rails/hooks/lib/werkstraat.mjs`.
 
 A planted `.git/commondir` (a main checkout never has that file; git would follow config and hooks from elsewhere through it)
 is moved away by the stub loader as `.git/commondir.geplant-<tijd>` and blocks where the event knows that, without a git call
@@ -240,15 +248,13 @@ git worktree remove .claude/worktrees/<map>
 git branch -D <naam> worktree-<map>
 ```
 
-For every role the role gate refuses a new branch in another form (`rails/hooks/lib/verse-main.mjs`): without a fetch
-before it, with `;` or `||` between them, or from a base other than `origin/main` (local `main`, the previous feature branch,
-HEAD). The role gate uses no network; because of the `&&` no branch arises if the fetch fails. The SessionStart notice
-about the lag behind `origin/main` stays in place next to it. A branch on another base the owner creates themselves. Known limits
-(safety net, no hard boundary): wrappers with options (`env -i`, `nice -n 1`) and `setsid`, `stdbuf` or `flock` the
-role gate does not peel off (`timeout` it does); a `git -C <map>` that differs between fetch and branch it does not compare; and
-`git stash branch`, `git checkout -t origin/<x>` and `git update-ref refs/heads/<x>` this rule does not see.
-`git worktree add <pad>` without `--detach` always counts as a new branch from HEAD; for an existing branch you name it:
-`git worktree add <pad> <branch>`.
+For all roles, `rails/hooks/lib/verse-main.mjs` requires the pair above. This is the only allowed `&&` here.
+Neither `;` nor `||` qualifies. The gate runs offline. Failed fetches stop the switch. Only the owner creates
+branches from other bases. SessionStart still reports lag.
+Known limits include wrappers with options (`env -i`, `nice -n 1`), `setsid`, `stdbuf` and `flock` (the gate
+unwraps `timeout`), mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
+and `git update-ref refs/heads/<x>`. The gate treats `git worktree add <pad>` without `--detach` as branching
+from HEAD. Name an existing branch explicitly with `git worktree add <pad> <branch>`.
 
 Pre-push warns (does not block) when the branch lags behind `origin/main`; then bring main in with
 `git merge origin/main` (`scripts/kit/main-achterstand.mjs`); in an agent worktree that merge fails, see above. In the cloud
