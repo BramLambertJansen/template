@@ -16,7 +16,7 @@ from the history are translated in `docs/glossary.md`.
 | **App code** | The part of the product an app owns | `src/api/`, `src/web/`, `src/shared/` |
 | **Agent setup** | What makes agents build the right way: instructions, agents, skills, rules, hooks, settings | `AGENTS.md`, `CLAUDE.md`, `.claude/` |
 | **Factory** | What exists only to maintain the template itself | most of `scripts/kit/`, `rails/`, `docs/template/`, `test/hooks/`, `test/rails/`, `test/docs/` |
-| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Frozen until decision D1 lands | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
+| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Not proven in a repository of its own yet (plan ticket 41) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
 | **App** | A repository made from the starter. None exists yet | — |
 
 ## Who does what
@@ -82,7 +82,7 @@ above applies.
 | Term | Meaning |
 |---|---|
 | **Lesson** | A GitHub issue with label `leerpunt`: what went wrong, a generic reproduction, the proposed place to fix it |
-| **Retro** | The end of every run: what cost the most, what was missing at the start, what would have prevented it. Step 8 of `opleveren` exists as the lesson step; the retro form is not built yet (plan P7) |
+| **Retro** | The end of every run: what cost the most, what was missing at the start, what would have prevented it. Step 8 of `opleveren` is the lesson step; the numbers in the `## Retro` heading of the PR come from `scripts/kit/retro.mjs`. The four questions of the retro form follow in stage F (plan P7) |
 | **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session and measured against the pass rules (`docs/operations/token-baseline.md`) |
 | **Canary** | The ultra brief run in a freshly assembled starter; one green canary belongs to the stop condition of the token work, to prove apps did not get worse. Not built yet (plan P5) |

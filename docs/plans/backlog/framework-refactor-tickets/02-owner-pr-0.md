@@ -7,7 +7,7 @@ pass rule per target, and the rulebook carries the D20 exception for one-off ext
 
 **Lands:** the owner (owner paths). The owner also lands the dependency PRs #1202 and #1203.
 
-**Status:** ready-for-agent
+**Status:** done (#1531; the dependency PRs #1202 and #1203 landed on 22 December 2026)
 
 **Source:** plan §4 step 1, D20, D21
 

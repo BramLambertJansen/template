@@ -7,7 +7,7 @@ of the spec `github-route`: `pr:create` and its anchor check.
 
 **Lands:** per the spec `github-route` and ADR 0120
 
-**Status:** ready-for-agent
+**Status:** done (#1618)
 
 **Source:** ADR 0120, spec `github-route`, B6 step 1c, cleanup candidate 12
 

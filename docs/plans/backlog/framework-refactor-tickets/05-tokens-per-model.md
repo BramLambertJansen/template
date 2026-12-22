@@ -7,7 +7,7 @@ baseline protocol uses `pnpm meting --branch` so prompts and CI rounds come from
 
 **Lands:** the main session
 
-**Status:** ready-for-agent
+**Status:** done (#1532, `perModel` in `scripts/kit/meting-tokens.mjs`)
 
 **Source:** plan B5, D10 trial (Sonnet consultant needs a per-model split)
 

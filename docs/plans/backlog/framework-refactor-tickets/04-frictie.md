@@ -7,7 +7,7 @@
 
 **Lands:** the main session
 
-**Status:** ready-for-agent
+**Status:** done (#1529, `scripts/kit/frictie.mjs`)
 
 **Source:** D28
 

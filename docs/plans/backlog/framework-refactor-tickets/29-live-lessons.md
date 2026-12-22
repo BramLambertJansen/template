@@ -9,10 +9,13 @@ recipe or skill line), per P7.
 
 **Status:** ready-for-agent
 
-**Source:** lessons #1367, #1100, #1101, #1103. Pattern: Pocock `triage` (sorting and briefs only). #1181 and #1252 wait
-for stage G (cleanup candidates 10 and 8).
+**Source:** lessons #1102, #1103, #1145, #1208 and #1536 (open). #1101 and #1181 are closed. Pattern: Pocock `triage` (sorting and briefs only). #1252 waits
+for stage G (cleanup candidate 8).
 
 **Done ahead of 28** (owner, 22 December 2026): #1100 and #1367, together with #1237 from ticket 25.
 
+- [ ] At most one line each, before the stage F skills are written: #1102 (name existing tests with an exact list) and #1103
+      (name imports and the layer rule) in `spec` or `intake`; #1145, #1208 and #1536 in the review instructions. No lint rule for
+      #1536: many tests read text files for a good reason
 - [ ] One line per lesson: form, place, proving test
 - [ ] Each lesson closed with its evidence per the lesson rules (ADR 0078)

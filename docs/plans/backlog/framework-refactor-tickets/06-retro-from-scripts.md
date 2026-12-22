@@ -7,7 +7,7 @@ every run leaves comparable numbers in git.
 
 **Lands:** the owner if `opleveren` changes (skill path); otherwise the main session
 
-**Status:** ready-for-agent
+**Status:** done (#1535, `scripts/kit/retro.mjs`; the count of CI rounds: ticket 39)
 
 **Source:** P7, D28, plan §4 step 2
 

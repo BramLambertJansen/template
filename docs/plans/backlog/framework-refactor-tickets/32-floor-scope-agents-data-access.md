@@ -8,7 +8,8 @@ app talks to the server and the database). This changes the floor definition in 
 
 **Lands:** the owner (`.kit/**` is an owner path; the floor definition is an owner decision)
 
-**Status:** ready-for-human (the two outcomes are built; the production-access check needs owner decisions first)
+**Status:** ready-for-human (the two outcomes are built; the production-access check needs owner decisions first).
+**Deadline:** the check exists before the first app has a production database (ticket 44)
 
 **Source:** owner question on PR #1525 (19 December 2026): agent rules and server/database communication belong in the
 floor; chosen to do this after ticket 08, not inside it.

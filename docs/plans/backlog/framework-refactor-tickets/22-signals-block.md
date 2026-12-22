@@ -7,7 +7,7 @@ the reviewer spends attention on judgment.
 
 **Lands:** the main session
 
-**Status:** ready-for-agent
+**Status:** done (#1538, `test/scripts/signals.test.ts`)
 
 **Source:** D29, P15, lessons #1440, #1106, #1389
 
