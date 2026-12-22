@@ -154,14 +154,14 @@ describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
 
   // CHANGED (docs-lane/AC-7): the copy takes its shards from the lane; anything but `docs` still runs all three.
   test.each([
-    ['gate-fast-part', 'deel: [checks, test-1, test-2]'],
+    ['gate-fast-part', /^ {8}deel: \[checks, test-1, test-2\]$/m],
     [
       'new-resource-part',
-      `deel: \${{ fromJSON(needs.docs-lane.outputs.lane == 'docs' && '["checks"]' || '["checks","test-1","test-2"]') }}`,
+      /^ {8}deel: \$\{\{ fromJSON\(needs\.docs-lane\.outputs\.lane == 'docs' && '\["checks"\]' \|\| '\["checks","test-1","test-2"\]'\) \}\}$/m,
     ],
   ])('ci-in-delen/AC-6 %s runs exactly the shards checks, test-1 and test-2 with the full history', (id, matrix) => {
     const blok = job(id);
-    expect(blok.split('\n')).toContain(`        ${matrix}`);
+    expect(blok).toMatch(matrix);
     expect(blok).toContain('--deel "$DEEL"');
     expect(blok).toMatch(/^ {10}fetch-depth: 0$/m);
     expect(blok).toContain('node scripts/kit/kooi.mjs --proef');

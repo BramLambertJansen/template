@@ -32,7 +32,7 @@ The last block of the log sorts the failures, so read that first after the tests
   still has to give, such as a bad cursor; then it goes away with the build.
 - `wait for the implementation (501 NOT_IMPLEMENTED)`: expected before the build; with only these the job is green.
 
-The job is not a required check and replaces nothing: `gate:fast` and `gate:slow` still run every test.
+The job is not a required check and replaces nothing: `gate:fast` and `gate:slow` still run every test (a docs-only PR: see the next section).
 
 ## In CI: the short lane for a docs-only PR
 

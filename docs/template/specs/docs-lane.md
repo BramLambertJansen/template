@@ -102,7 +102,7 @@ n/a — no external service.
 | A later push adds code to a docs PR | the new run classifies the whole PR again: `full` | n/a |
 | A stacked PR on a branch with code | compared with `main`, so the code counts: `full` | n/a |
 | `main` moves on during the run | the merge commit keeps its own base; only the PR's changes count | n/a |
-| A PR changes the classifier itself | not a docs path: `full` | n/a |
+| A PR changes the classifier or `ci.yml` itself | CI runs the version of the PR, so a changed classifier judges itself; the owner lands those paths and `gate:fast` runs its tests | n/a |
 
 ## Also affects
 

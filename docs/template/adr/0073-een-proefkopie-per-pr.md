@@ -5,6 +5,7 @@ Revised: 2026-11-03 (#499): gewijzigd door [0076](0076-ci-in-delen.md) punt 1 (�
 nog steeds één keer)
 Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 3, on a docs-only PR only the part `checks` runs
 
 Changes [0047](0047-generator-new-resource.md) point 9 ("as its own job in CI") and in spec app-init-proef OV-4 (skipping in
