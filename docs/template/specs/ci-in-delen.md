@@ -31,7 +31,7 @@ split each part still took 236–263 s and a heavy axe test exceeded its timeout
 
 | Role | Does | May not |
 |---|---|---|
-| CI | runs every part on every PR and every push to `main`; the summarizing job is the required check | skip a part on the basis of the diff |
+| CI | runs every part on every PR and every push to `main`; the summarizing job is the required check | skip a part on the basis of the diff, except in the docs lane (spec `docs-lane`) |
 | developer / main session | runs `pnpm gate:fast` locally without choosing a part (everything), or one part to replay a red CI result | report a green part as a green gate |
 | owner | merges the build PR and decides on the fallback (ADR 0076 point 7) | — |
 
@@ -89,8 +89,8 @@ n/a — no external service.
    reaches the ui runner through `compose.yaml` and becomes Playwright's `shard` option in `playwright.config.ts`; without
    it, everything runs. In CI the parts of `gate-slow-part` are `test:db`, `ui:check 1/2`, `ui:check 2/2` and
    `check:snapshot`, each with its own stack. The job `gate:slow` stays the required check.
-5. **Not:** no cache of an earlier result, no `paths` filter, no job-level `if:` on a part, no skipping on the basis of the
-   diff; `requiredChecks`, the ruleset and `pr:verify` do not change.
+5. **Not:** no cache of an earlier result, no `paths` filter, no job-level `if:` on a part and no skipping on the basis of the
+   diff, except what the spec `docs-lane` fixes for a docs-only PR (ADR 0122); `requiredChecks`, the ruleset and `pr:verify` do not change.
 
 ## Acceptance criteria
 
@@ -104,9 +104,10 @@ n/a — no external service.
   no gate runs. Test: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-5** — Given `.github/workflows/ci.yml`, the summarizing jobs are named `gate:fast`,
   `check:new-resource` and `gate:slow`, they have `needs` on their matrix job and `if: always()`, and they are red unless the
-  result is `success`; the matrix jobs have `fail-fast: false`, no job-level `if:` and no `paths` filter. Test: `test/rails/ci-in-delen.test.ts`
+  result is `success` (`gate:slow` also accepts the skip that `docs-lane` decided, docs-lane/AC-6); the matrix jobs have
+  `fail-fast: false`, no `paths` filter and no job-level `if:`, except the lane condition of `gate-slow-part`. Test: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-6** — Given the matrix of `check-new-resource-part`, the parts are exactly `checks`, `test-1` and
-  `test-2`, and `draaiProef()` uses the same part definition as `gate-fast.mjs`; a fixture in which a gate is red only in
+  `test-2` (on a docs-only PR `checks`, docs-lane/AC-7), and `draaiProef()` uses the same part definition as `gate-fast.mjs`; a fixture in which a gate is red only in
   part `checks` makes only that part red (the red summary provides the negative evidence in the PR). Test: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-7** — Given the matrix of `gate-slow-part`, the parts cover exactly the slow gates from the register,
   with `ui:check` in two halves; `playwright test --list` with `UI_DEEL` 1/2 and 2/2 gives together exactly the list

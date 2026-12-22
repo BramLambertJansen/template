@@ -326,8 +326,7 @@
       ],
       "revisionHashes": [
         "54a5b5b7d8d98659172d5e3c349f6d741110552e896771ef7df1f0e67c8dcf1f",
-        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790"
-      ]
+        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790", "c758320e971aac801a049d2e7f22e872f826dbe6abe2c3d7f9cf165fd3b3ce9b"]
     },
     {
       "name": "0074-herziene-adr-punten-gemarkeerd.md",
@@ -429,8 +428,7 @@
       "revisionHashes": [
         "b35845c10fb870fac08a0d784626df74d12e5a32ba0fcf9695ab982142bdf58d",
         "331f9f6cb063adc24c808f0fd97ed796c194a1113f6e8c3bb624b8100517ae79",
-        "227dd6651c59e4695da1c4839757889dedb6357a601ea361d3f3759dfb46640a"
-      ]
+        "227dd6651c59e4695da1c4839757889dedb6357a601ea361d3f3759dfb46640a", "7546b5540ce2ae00810d4c21f0535d8f2fe73d447fed6d4f8ff9f6729201725a"]
     },
     {
       "name": "0077-externe-koppelingen-via-poorten.md",
@@ -929,7 +927,8 @@
         ]
       ],
       "revisionHashes": [
-        "2df1b6fc46881c01781b13dcaefd37db1a4601b025032ec9747d2abb0e218d71"
+        "2df1b6fc46881c01781b13dcaefd37db1a4601b025032ec9747d2abb0e218d71",
+        "9e6522e27899c5cadeaeb27af33c7f804e1e005d62ed68444ede6437111defe8"
       ]
     },
     {

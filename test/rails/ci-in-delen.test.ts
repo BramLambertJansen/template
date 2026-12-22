@@ -118,14 +118,16 @@ describe('ci-in-delen/AC-3 and AC-4: local and with an unknown shard', () => {
 });
 
 describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
+  // CHANGED (docs-lane/AC-7): gate-slow also needs the classifier; its `needs` line is a column of its own.
   test.each([
-    ['gate-fast', 'gate:fast', 'gate-fast-part'],
-    ['new-resource', 'check:new-resource', 'new-resource-part'],
-    ['gate-slow', 'gate:slow', 'gate-slow-part'],
-  ])('ci-in-delen/AC-5 summary job %s is named %s, needs %s, if always(), red unless success', (id, naam, deelJob) => {
+    ['gate-fast', 'gate:fast', 'gate-fast-part', 'gate-fast-part'],
+    ['new-resource', 'check:new-resource', 'new-resource-part', 'new-resource-part'],
+    ['gate-slow', 'gate:slow', 'gate-slow-part', '[docs-lane, gate-slow-part]'],
+  ])('ci-in-delen/AC-5 summary job %s is named %s, needs %s, if always(), red unless success', (...rij) => {
+    const [id, naam, deelJob, needs] = rij;
     const blok = job(id);
     expect(blok).toMatch(new RegExp(`^ {4}name: ${naam}$`, 'm'));
-    expect(blok).toMatch(new RegExp(`^ {4}needs: ${deelJob}$`, 'm'));
+    expect(blok.split('\n')).toContain(`    needs: ${needs}`);
     expect(blok).toMatch(/^ {4}if: always\(\)$/m);
     expect(blok).toContain(`RESULT: \${{ needs.${deelJob}.result }}`);
     expect(blok).toMatch(/if \[ "\$RESULT" != "success" \]; then[\s\S]*exit 1/);
@@ -136,7 +138,10 @@ describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
     (id) => {
       const blok = job(id);
       expect(blok).toMatch(/^ {6}fail-fast: false$/m);
-      expectAbsent(blok, /^ {4}if:/m, {
+      // CHANGED (docs-lane/AC-7): gate-slow-part has exactly one job-level `if`, the lane of the classifier.
+      const laneIf = "    if: needs.docs-lane.outputs.lane == 'full'\n";
+      expect(blok.includes(laneIf)).toBe(id === 'gate-slow-part');
+      expectAbsent(id === 'gate-slow-part' ? blok.replace(laneIf, '') : blok, /^ {4}if:/m, {
         recognizes: ['    if: always()', "    if: github.event_name == 'push'"],
         allows: ["      - if: matrix.deel == 'checks'", '    needs: gate-fast-part'],
       });
@@ -147,16 +152,20 @@ describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
     },
   );
 
-  test.each(['gate-fast-part', 'new-resource-part'])(
-    'ci-in-delen/AC-6 %s runs exactly the shards checks, test-1 and test-2 with the full history',
-    (id) => {
-      const blok = job(id);
-      expect(blok).toMatch(/^ {8}deel: \[checks, test-1, test-2\]$/m);
-      expect(blok).toContain('--deel "$DEEL"');
-      expect(blok).toMatch(/^ {10}fetch-depth: 0$/m);
-      expect(blok).toContain('node scripts/kit/kooi.mjs --proef');
-    },
-  );
+  // CHANGED (docs-lane/AC-7): the copy takes its shards from the lane; anything but `docs` still runs all three.
+  test.each([
+    ['gate-fast-part', /^ {8}deel: \[checks, test-1, test-2\]$/m],
+    [
+      'new-resource-part',
+      /^ {8}deel: \$\{\{ fromJSON\(needs\.docs-lane\.outputs\.lane == 'docs' && '\["checks"\]' \|\| '\["checks","test-1","test-2"\]'\) \}\}$/m,
+    ],
+  ])('ci-in-delen/AC-6 %s runs exactly the shards checks, test-1 and test-2 with the full history', (id, matrix) => {
+    const blok = job(id);
+    expect(blok).toMatch(matrix);
+    expect(blok).toContain('--deel "$DEEL"');
+    expect(blok).toMatch(/^ {10}fetch-depth: 0$/m);
+    expect(blok).toContain('node scripts/kit/kooi.mjs --proef');
+  });
 
   test('ci-in-delen/AC-6 build, docs-drift and leespad only in shard checks', () => {
     const blok = job('gate-fast-part');

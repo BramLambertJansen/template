@@ -1,10 +1,12 @@
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  closeSync,
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -122,13 +124,21 @@ interface Call {
 }
 
 export function cli(dir: string, part: string, call: Call = {}): Promise<Result> {
-  const child = spawn(process.execPath, [call.cli ?? CLI, part], { cwd: dir, env: env(dir, call.env ?? {}) });
-  let output = '';
-  child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
-  child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));
+  // One file for both streams, as a CI log has: two pipes arrive in any order.
+  const logDir = mkdtempSync(path.join(tmpdir(), 'early-tests-log-'));
+  dirs.push(logDir);
+  const log = path.join(logDir, 'output.log');
+  const fd = openSync(log, 'a');
+  const child = spawn(process.execPath, [call.cli ?? CLI, part], {
+    cwd: dir,
+    env: env(dir, call.env ?? {}),
+    stdio: ['ignore', fd, fd],
+  });
+  closeSync(fd);
   return new Promise((resolve, reject) => {
     child.on('error', reject);
     child.on('close', (code) => {
+      const output = readFileSync(log, 'utf8');
       const start = output.search(/^[✓✗…] early-tests:/m);
       resolve({ code, output, block: start === -1 ? '' : output.slice(start) });
     });

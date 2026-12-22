@@ -211,8 +211,8 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 - **`src/core/shared/limits.ts`**: `MAX_PURGE_BATCH = 1000`, `MAX_PURGE_BATCHES_PER_ROUND = 100` (OV-D1), and for Better Auth (OV-A4):
   - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: the default window, set explicitly in `src/core/api/auth/options.ts` (`rateLimit`, now `:184`)
     (`rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS }`); equal to the current default
-    (`better-auth/dist/context/create-context.mjs:173`), so no change in behavior;
-  - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: the purge period = the longest window that Better Auth 1.7.27 uses (the same in 1.7.7). Besides the default window
+    (`better-auth/dist/context/create-context.mjs:174`), so no change in behavior;
+  - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: the purge period = the longest window that Better Auth 1.7.30 uses (the same in 1.7.7). Besides the default window
     Better Auth has fixed rules: 10 s for `/sign-in*`, `/sign-up*`, `/change-password*`, `/change-email*` and **60 s** for
     `/request-password-reset`, `/send-verification-email`, `/forget-password*` and two `/email-otp/…` paths
     (`better-auth/dist/api/rate-limiter/index.mjs:305`–`:318`); the two-factor plugin uses 10 s. `/request-password-reset` and
@@ -221,7 +221,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
     (`:175`): an anonymous request on those paths creates a row with a 60 s window. Better Auth purges by itself with the same longest window
     (`rate-limiter/index.mjs:82`, `:187`–`:195`).
   Equality tests against the bound in `app.purge_expired` and the rows in `app.retention`.
-- **Testability of the 60 s** (the rules are not exported): (1) a unit test requires the installed `better-auth` to be exactly `1.7.27`
+- **Testability of the 60 s** (the rules are not exported): (1) a unit test requires the installed `better-auth` to be exactly `1.7.30`
   (`package.json`), with the reference to `rate-limiter/index.mjs:305`–`:318` in the test; on an update it fails and the retention period must
   be determined again; (2) an integration test: four anonymous requests on `/api/auth/forget-password/x` within 60 s give `429` on the fourth,
   also when `purgeExpired()` runs between the third and the fourth (purging does not shorten a running window). If during the build a rule
@@ -363,7 +363,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-35** — `purgeExpired()` deletes `"rateLimit"` rows with `lastRequest` of 61 s ago and leaves a row of 59 s ago;
   the row in `app.retention` for `"rateLimit"` has `keep` equal to `AUTH_RATE_LIMIT_KEEP_SECONDS` (60). Test: `test/jobs/purge-auth.int.test.ts`
 - **jobs/AC-36** — Better Auth uses `AUTH_RATE_LIMIT_WINDOW_SECONDS` as `rateLimit.window`; the installed `better-auth` is exactly
-  `1.7.27` (the version for which 60 s is the longest window; the windows are equal to those of 1.7.7); and four anonymous requests on `/api/auth/forget-password/x` within 60 s give
+  `1.7.30` (the version for which 60 s is the longest window; the windows are equal to those of 1.7.7); and four anonymous requests on `/api/auth/forget-password/x` within 60 s give
   `429` on the fourth, also with a `purgeExpired()` between the third and the fourth. Test: `src/core/api/auth/purge.test.ts`, `test/jobs/purge-auth.int.test.ts`
 - **jobs/AC-37** — `purgeExpired()` works in batches of 1000: with 1001 expired sessions there are no expired sessions left after one call
   and the report counts 1001 (two batches; the unit tests the batch behavior itself); with `MAX_PURGE_BATCHES_PER_ROUND` × 1000 + 1 expired rows one round stops after 100 batches (unit with fake batches).
@@ -560,7 +560,7 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | `MAX_PURGE_BATCH` equal to the bound; job `core.purge` via `app.retention_targets()`, skipping on `{ ran: false }` | integration | `test/jobs/purge.int.test.ts` | AC-39, AC-40, AC-43 |
 | `purgeExpired()`: sessions (both rules), verifications, rateLimit, 1001 rows in two batches, race, 60 s rule after purging | integration | `test/jobs/purge-auth.int.test.ts` | AC-34 to AC-38 |
 | round stops after `MAX_PURGE_BATCHES_PER_ROUND` batches | unit (fake batches) | `src/core/api/jobs/drain.test.ts` | AC-37 (unit part) |
-| `rateLimit.window`, version pin `better-auth` 1.7.27 | unit | `src/core/api/auth/purge.test.ts` | AC-36 |
+| `rateLimit.window`, version pin `better-auth` 1.7.30 | unit | `src/core/api/auth/purge.test.ts` | AC-36 |
 | `keep` of `"rateLimit"` equal to `AUTH_RATE_LIMIT_KEEP_SECONDS` | integration | `test/datapad/retention-limits.int.test.ts` | AC-41 |
 | secdef, snapshot, policies | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | — | AC-42 |
 

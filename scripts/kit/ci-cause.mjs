@@ -26,6 +26,9 @@ const PLAYWRIGHT_BLOCK = /^\s*\d+\) \[[^\]]+\] › (\S+:\d+:\d+) › (.*)$/;
 const PLAYWRIGHT_FAILED = /^\s*(\d+) failed$/;
 const PLAYWRIGHT_FLAKY = /^\s*(\d+) flaky$/;
 const SNAPSHOT_DIFFERS = '✗ check:snapshot: generated files differ';
+const EARLY_RED = '✗ early-tests: ';
+const EARLY_COUNT = /^✗ early-tests: (\d+) (?:real failures|tests expected a refusal and got 501)$/;
+const EARLY_HINT = '  the guard let the request through, ';
 
 /** A cause is one or more output lines. @typedef {string[]} Cause */
 /** The causes of one tool, or `null` when they are not complete. @typedef {(lines: string[]) => Cause[] | null} Recogniser */
@@ -103,6 +106,8 @@ function vitestBlocks(lines) {
 
 /** @param {string} line */
 function breaksVitest(line) {
+  // Vitest names a failed teardown only here, not in its summary.
+  if (line.startsWith('error during close')) return true;
   const at = line.indexOf('Unhandled');
   return (at >= 0 && /Error|Rejection/.test(line.slice(at))) || line.startsWith('✗ skipped in CI:');
 }
@@ -205,9 +210,38 @@ function snapshot(lines) {
   return lines.filter((line) => line.startsWith(SNAPSHOT_DIFFERS)).map((line) => [line]);
 }
 
-/** @type {{ red: (line: string) => boolean, causes: Recogniser }[]} */
+/** @param {string} line */
+const vitestRed = (line) => line.trimStart().startsWith('Test Files') && /\d failed/.test(line);
+
+/**
+ * The closing list of early-tests, after the last `Test Files` line, as one cause: its red parts whole, the waiting
+ * tests only as their count. Without a red vitest the list points to an error above it, so it is not complete.
+ * @type {Recogniser}
+ */
+function earlyTests(lines) {
+  if (!lines.some(vitestRed)) return null;
+  const list = lines.slice(lines.findLastIndex((line) => line.trimStart().startsWith('Test Files')) + 1);
+  /** @type {Cause} */
+  const kept = [];
+  for (const [index, line] of list.entries()) {
+    if (line.startsWith('… early-tests: ')) kept.push(line);
+    if (!line.startsWith(EARLY_RED)) continue;
+    const end = list.findIndex((next, at) => at > index && !next.startsWith('  '));
+    const part = list.slice(index, end < 0 ? list.length : end);
+    const found = part.slice(1).filter((item) => !item.startsWith(EARLY_HINT)).length;
+    if (Number(EARLY_COUNT.exec(line)?.[1]) !== found) return null;
+    kept.push(...part);
+  }
+  return kept.some((line) => line.startsWith(EARLY_RED)) ? [kept] : null;
+}
+
+/**
+ * In output order: early-tests first, because its list splits off the real failures.
+ * @type {{ red: (line: string) => boolean, causes: Recogniser }[]}
+ */
 const TOOLS = [
-  { red: (line) => line.trimStart().startsWith('Test Files') && /\d failed/.test(line), causes: vitest },
+  { red: (line) => line.startsWith(EARLY_RED), causes: earlyTests },
+  { red: vitestRed, causes: vitest },
   { red: (line) => PLAYWRIGHT_FAILED.test(line), causes: playwright },
   { red: (line) => ESLINT_SUMMARY.test(line), causes: eslint },
   { red: (line) => line.includes(': typecheck fails after'), causes: tsc },

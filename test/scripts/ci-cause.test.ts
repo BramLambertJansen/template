@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import { jobLines } from '../../scripts/kit/ci-cause.mjs';
 import { foutUittreksel, leesPr } from '../../scripts/kit/pr-log.mjs';
+import { HEAD, cli, project, removeProjects } from './early-tests-project.ts';
 
 // Spec ci-log point 10: the cause of a red CI job. The fixtures are shortened real job logs.
 
@@ -245,6 +246,63 @@ describe('ci-log/AC-12: red tools outside gate:fast', () => {
     ]);
   });
 
+  // The closing list as `reportText` in scripts/kit/early-tests.mjs prints it.
+  const REAL = [
+    '✗ early-tests: 12 real failures',
+    ...Array.from({ length: 12 }, (_x, i) => `  test/a.test.ts > t${String(i)}: no`),
+  ];
+  const REFUSAL = [
+    '✗ early-tests: 1 tests expected a refusal and got 501',
+    '  test/a.test.ts > guard: expected 501 to be 403',
+    '  the guard let the request through, or the handler still has to refuse it: check which',
+  ];
+  const WAITING = '… early-tests: 2 tests wait for the implementation (501 NOT_IMPLEMENTED)';
+
+  test('ci-log/AC-12: a red early-tests gives its whole closing list before the vitest causes, the waiting tests as a count', () => {
+    const lines = vitest(1, ...block('t', 'Error: boom'));
+    const list = ['', WAITING, '  test/a.test.ts > w1: 501', '  test/a.test.ts > w2: 501', ...REAL, ...REFUSAL, ''];
+    expect(causes(insert(lines, EXIT, ...list))).toStrictEqual([
+      WAITING,
+      ...REAL,
+      ...REFUSAL,
+      'test/a.test.ts:4:2',
+      '  unit  test/a.test.ts > t',
+      '  Error: boom',
+    ]);
+  });
+
+  test('ci-log/AC-12: a list of early-tests before the last Test Files line is output of a test, not the closing list', () => {
+    const inner = block('t', 'Error: boom', '✗ early-tests: 1 real failures', '  inner > t: no');
+    expect(causes(insert(vitest(1, ...inner), EXIT, '', ...REFUSAL, '')).slice(0, 4)).toStrictEqual([
+      ...REFUSAL,
+      'test/a.test.ts:4:2',
+    ]);
+  });
+
+  // The real output, so that another text in early-tests.mjs is red here too.
+  afterAll(removeProjects);
+  test('ci-log/AC-12: the real output of early-tests gives its closing list and then the vitest causes', async () => {
+    const source = [
+      "test('wrong sum', () => expect(1 + 1).toBe(3));",
+      "test('guard', () => expect(501, 'NOT_IMPLEMENTED').toBe(403));",
+      "test('waits', () => expect(501, 'NOT_IMPLEMENTED').toBe(200));",
+    ];
+    const dir = project({ 'test/case.int.test.ts': [HEAD, ...source, ''].join('\n') });
+    const { output } = await cli(dir, 'int', { env: { EARLY_TESTS: 'all' } });
+    const found = causes([...output.split('\n'), EXIT]);
+    const at = found.findIndex((line) => line.startsWith('test/case.int.test.ts:'));
+
+    expect(found.slice(0, at), output).toStrictEqual([
+      expect.stringMatching(/^… early-tests: 1 tests wait/),
+      '✗ early-tests: 1 real failures',
+      expect.stringMatching(/^ {2}test\/case\.int\.test\.ts > wrong sum: expected 2 to be 3/),
+      '✗ early-tests: 1 tests expected a refusal and got 501',
+      expect.stringMatching(/^ {2}test\/case\.int\.test\.ts > guard: /),
+      REFUSAL.at(-1),
+    ]);
+    expect(found.filter((line) => line.startsWith('test/case.int.test.ts:'))).toHaveLength(3);
+  }, 90_000);
+
   test('ci-log/AC-12: the Expected: and Received: lines of a vitest failure are difference lines', () => {
     const lines = vitest(1, ...block('t', 'AssertionError: no', '', 'Expected: "a"', 'Received: "b"'));
     expect(causes(lines)).toStrictEqual([
@@ -310,6 +368,12 @@ const INCOMPLETE: Mutation[] = [
   ],
   ['a not ok line', 'gate-slow-int', (l) => insert(l, '✗ red: runner', 'not ok 3 - customers_select: owner only')],
   ['✗ red: test-pgtap runner', 'gate-slow-int', (l) => swap(l, '✗ red: runner', '✗ red: test-pgtap runner')],
+  ['✗ red: early-runner', 'gate-slow-int', (l) => swap(l, '✗ red: runner', '✗ red: early-runner')],
+  [
+    'a closing list of early-tests next to an incomplete vitest',
+    'gate-slow-int',
+    (l) => insert(swap(l, 'Error: add a sample'), '✗ red: runner', '✗ early-tests: 1 real failures', '  a > t: no'),
+  ],
   [
     'a Playwright error that is not a part of any test',
     'gate-slow-e2e',
@@ -366,6 +430,36 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
       ['FATAL ERROR: heap out of memory', '✗ check:new-resource (checks): typecheck fails after app:init', EXIT],
     ],
     ['no red tool', ['something went wrong', EXIT]],
+    [
+      'a closing list of early-tests that points to a teardown error above it',
+      [
+        ' Test Files  1 passed (1)',
+        'error during close Error: teardown broke',
+        '✗ early-tests: 1 real failures',
+        '  Vitest ended with exit code 1, see above',
+        EXIT,
+      ],
+    ],
+    [
+      'a failed teardown next to a red vitest',
+      insert(vitest(1, ...block('t', 'Error: boom')), EXIT, 'error during close Error: teardown broke'),
+    ],
+    ['an early-tests that stopped before vitest', ['before', '✗ early-tests: git diff failed: bad object', EXIT]],
+    [
+      'an early-tests that stopped next to a red vitest',
+      insert(vitest(1, ...block('t', 'Error: boom')), EXIT, '✗ early-tests: the reporter broke'),
+    ],
+    [
+      'fewer lines in the closing list of early-tests than it reports',
+      insert(
+        vitest(1, ...block('t', 'Error: boom')),
+        EXIT,
+        '✗ early-tests: 2 real failures',
+        '  test/a.test.ts > a name',
+        'on two lines: no',
+        '  test/a.test.ts > t: no',
+      ),
+    ],
     ['no ##[error] line', ['something went wrong', ' Test Files  1 failed (1)']],
   ])('ci-log/AC-13: %s gives exactly the excerpt', (_name, lines) => {
     expect(causes(lines)).toStrictEqual(excerptOf(lines));
@@ -412,6 +506,19 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
 });
 
 describe('ci-log/AC-13: incomplete causes in gate:fast', () => {
+  test('ci-log/AC-13: a failed teardown next to a red test gives the last lines, … and the excerpt', () => {
+    const failed = 'error during close Error: teardown broke';
+    const output = [...vitest(1, ...block('t', 'Error: boom')).slice(0, -1), failed];
+    const lines = gateFast({ 'test:unit': output });
+    expect(causes(lines)).toStrictEqual([
+      'red: test:unit',
+      'test:unit:',
+      ...output.filter((line) => line !== ''),
+      '…',
+      ...excerptOf(lines),
+    ]);
+  });
+
   test('ci-log/AC-13: an incomplete vitest script gives its last 15 lines, … and the excerpt with every FAIL', () => {
     const lines = swap(fixture('gate-fast-unit'), 'Failed Tests 3', '⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯');
     const output = lines

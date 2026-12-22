@@ -41,7 +41,8 @@ test('job gate-slow is the mandatory check: name gate:slow, needs gate-slow-part
   const blok = job('gate-slow');
 
   expect(blok).toMatch(/^ {4}name: gate:slow$/m);
-  expect(blok).toMatch(/^ {4}needs: gate-slow-part$/m);
+  // CHANGED (docs-lane/AC-7): the summary job also needs the classifier.
+  expect(blok).toMatch(/^ {4}needs: \[docs-lane, gate-slow-part\]$/m);
   expect(blok).toMatch(/^ {4}if: always\(\)$/m);
 });
 

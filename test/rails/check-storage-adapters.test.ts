@@ -137,7 +137,8 @@ describe('files/AC-30: an adapter with a suite passes', () => {
     expect(adapterFouten(mkdtempSync(path.join(tmpdir(), 'check-storage-adapters-leeg-')))).toStrictEqual([]);
   });
 
+  // Reads the whole repo: 10 s alone, above the default 15 s in a full gate:fast run on a slow machine.
   test('files/AC-30: the real repo gives []', () => {
     expect(adapterFouten(repo)).toStrictEqual([]);
-  });
+  }, 60_000);
 });
