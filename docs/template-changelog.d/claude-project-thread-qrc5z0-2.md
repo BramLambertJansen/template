@@ -6,6 +6,8 @@ kind: changed
   `admin:create`, `integration:switch` and `scripts/db-migrate.sh` (`up`, `migrate`, `status`) accept another one after
   a person types the host name in their own terminal (spec `production-database-guard`;
   `scripts/db/database-guard.mjs`, `scripts/db/migrate.mjs`).
+- R-DB-07: a person may migrate production with `scripts/db-migrate.sh` as a step of an approved release (R-REL-01); every
+  other migration by hand there stays forbidden.
 
 ### Bij een update
 

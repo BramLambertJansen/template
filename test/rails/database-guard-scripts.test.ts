@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
+import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec production-database-guard, AC-8: every script that names DATABASE_URL or imports `pg` is on this list, guarded
 // or with a reason why not. A new one turns this red until it is added here.
@@ -26,8 +28,23 @@ const SCRIPTS: Record<string, Entry> = {
   },
 };
 
-const PG_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"`])pg(?:\/[^'"`]*)?\1/;
-const reaches = (source: string) => source.includes('DATABASE_URL') || PG_IMPORT.test(source);
+/** All nodes of a JavaScript file; a comment or a string that looks like code is not one. */
+function nodes(source: string): ts.Node[] {
+  const all: ts.Node[] = [];
+  const visit = (node: ts.Node): void => {
+    all.push(node);
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile('script.mjs', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS));
+  return all;
+}
+
+const isScript = (file: string) => /\.[cm]?[jt]s$/.test(file);
+/** Any module name `pg`, however it is loaded (import, require, a renamed createRequire). */
+const loadsPg = (source: string) =>
+  nodes(source).some((node) => ts.isStringLiteralLike(node) && /^pg(?:\/|$)/.test(node.text));
+const reaches = (file: string, source: string) =>
+  source.includes('DATABASE_URL') || (isScript(file) && loadsPg(source));
 
 const read = (file: string) => readFileSync(path.join(REPO, file), 'utf8');
 
@@ -37,21 +54,33 @@ function found(): string[] {
       .filter((entry) => entry.isFile())
       .map((entry) => path.relative(REPO, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')),
   )
-    .filter((file) => reaches(read(file)))
+    .filter((file) => reaches(file, read(file)))
     .sort();
 }
 
-/** An import of the helper at the start of a line (so not in a comment), or for a shell script the call of migrate.mjs. */
-const USES: Record<'helper' | 'migrate.mjs', RegExp> = {
-  helper: /^(?:import\s[^;]*?\bfrom\s*|(?:const\s[^;\n]*=\s*)?await import\(\s*)['"]\.[^'"]*database-guard\.mjs['"]/m,
-  'migrate.mjs': /^[^#\n]*\bnode scripts\/db\/migrate\.mjs\b/m,
+/** The script imports the helper and calls it. */
+function callsGuard(source: string): boolean {
+  const all = nodes(source);
+  const imports = all.some(
+    (node) =>
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text.endsWith('/database-guard.mjs'),
+  );
+  return imports && all.some((node) => ts.isCallExpression(node) && node.expression.getText() === 'guardDatabase');
+}
+
+const USES: Record<'helper' | 'migrate.mjs', (source: string) => boolean> = {
+  helper: callsGuard,
+  // A shell script has no AST here: a line that is not a comment calls migrate.mjs.
+  'migrate.mjs': (source) => /^[^#\n]*\bnode scripts\/db\/migrate\.mjs\b/m.test(source),
 };
 
 describe('production-database-guard/AC-8: no script reaches a database unguarded', () => {
   test('production-database-guard/AC-8 every script that takes a database URL is guarded or listed with a reason', () => {
     expect(found()).toStrictEqual(Object.keys(SCRIPTS).sort());
     const unguarded = Object.entries(SCRIPTS)
-      .filter(([file, entry]) => entry.guard !== 'none' && !USES[entry.guard].test(read(file)))
+      .filter(([file, entry]) => entry.guard !== 'none' && !USES[entry.guard](read(file)))
       .map(([file]) => file);
     expect(unguarded, 'guarded scripts that do not use the guard').toStrictEqual([]);
   });
@@ -68,11 +97,27 @@ describe('production-database-guard/AC-8: no script reaches a database unguarded
     "import { Client } from 'pg';",
     "const { default: pg } = await import('pg');",
     "const pg = require('pg');",
+    "const load = createRequire(import.meta.url);\nconst pg = load('pg');",
   ])('production-database-guard/AC-8 the scan sees a new script with: %s', (source) => {
-    expect(reaches(source)).toBe(true);
+    expect(reaches('new.mjs', source)).toBe(true);
   });
 
   test('production-database-guard/AC-8 the scan leaves other scripts alone', () => {
-    expect(reaches("import path from 'node:path';\nimport x from './pg-helpers.mjs';\n// a database URL")).toBe(false);
+    expect(
+      reaches('new.mjs', "import path from 'node:path';\nimport x from './pg-helpers.mjs';\n// a database URL"),
+    ).toBe(false);
+  });
+  test('production-database-guard/AC-8 only an import with a call counts as guarded', () => {
+    const line = "import { guardDatabase } from './db/database-guard.mjs';";
+    expectNegativeTable({
+      base: `${line}\nawait guardDatabase({});`,
+      check: callsGuard,
+      cases: [
+        { name: 'import in a comment', change: (base) => base.replace(line, `/* ${line} */`) },
+        { name: 'no call', change: () => line },
+        { name: 'call in a comment', change: (base) => base.replace('await', '// await') },
+        { name: 'another module', change: (base) => base.replace('database-guard', 'other') },
+      ],
+    });
   });
 });

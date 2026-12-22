@@ -116,7 +116,7 @@ Texts, verbatim (`<script>` is `admin:create`, `integration:switch`, `db-migrate
   Test: `test/scripts/db-migrate.test.ts`
 - **production-database-guard/AC-8** — Given all files under `scripts/` and `starter/scripts/`, then those that contain
   `DATABASE_URL` or import `pg` are exactly the scripts in the table plus `scripts/db/migrate.mjs`, and each guarded one
-  imports the helper (`db-migrate.sh`: calls `migrate.mjs`). A new script that names `DATABASE_URL` or imports `pg` is red
+  imports and calls the helper (`db-migrate.sh`: calls `migrate.mjs`). A new script that names `DATABASE_URL` or imports `pg` is red
   until it is guarded or listed with a reason. Test: `test/rails/database-guard-scripts.test.ts`
 - **production-database-guard/AC-9** — Given `db-migrate.sh` with a command other than `up`, `migrate` or `status` (`drop`,
   `down`), when the host is not local or test, then the "there only up, migrate and status" text, without a question, and
@@ -152,7 +152,8 @@ One build PR; the owner lands it (`scripts/**`, `.kit/**`):
 - `test/scripts/dev.test.ts`: its fixture also copies `scripts/db/database-guard.mjs` (Test plan).
 - Ticket 32, fourth box: it promises more than this. When ticking, narrow it to "A check, with tests on the floor list,
   keeps the database scripts away from every database that is not local or test" and point to Out of scope here.
-- `docs/ENVIRONMENT.md` says nothing about this and stays as it is. No ADR: this tightens a check (R-WORK-06).
+- `docs/ENVIRONMENT.md` says nothing about this and stays as it is. No ADR: no check is weakened
+  (R-WORK-06); the exception in R-DB-07 is the owner's decision under OV-3.
 
 ## Out of scope
 
@@ -193,6 +194,6 @@ no test has a real terminal: `scripts/db-migrate.sh` with `db.example.invalid`, 
   rollout is worked out in this spec, and the owner merges the PR (owner, 2026-12-22).
 - **OV-2 ✅ decided** — Form of that exception, under OV-1: a person types the host name in their own terminal. It does not
   loosen OV-1 for an agent; the owner confirms it by merging.
-- **OV-3** — Recommendation: on another database `db-migrate.sh` allows only `up`, `migrate` and `status`: the exception is about
-  rollout. Built this way; the owner is asked as a separate question, together with the
-  exception in R-DB-07.
+- **OV-3 ✅ decided** — A person may migrate a real app's database from their own terminal, only as a step of an approved
+  release: after typing the host name, with only `up`, `migrate` and `status`, not `drop` or `down`. R-DB-07 gets that
+  exception (owner, 2026-12-22).
