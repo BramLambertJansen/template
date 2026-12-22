@@ -6,7 +6,8 @@ namespace: github-route
 # One GitHub route
 
 Decision: [ADR 0120](../adr/0120-one-github-route.md). This spec covers the measurement PR and build PRs a and b; build PR c
-is spec [issue-leerpunt](issue-leerpunt.md). Risk work: the tester writes the tests of the ACs marked **risk** first; the
+is spec [issue-leerpunt](issue-leerpunt.md). Revised 2026-12-22 (cloud measurement, tickets 15 and 16): build PR a lands in two
+parts, a1 (`pr:create` and the anchor check) and a2 (`pr:reply` and the thread rule); see the Test plan. Risk work: the tester writes the tests of the ACs marked **risk** first; the
 owner lands every PR.
 
 ## Goal
@@ -64,6 +65,10 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   not read: the measurement found it 1 on an outdated comment, `docs/operations/github-rest-meting.md`). Any other account is
   no answer; a file-level comment is never outdated (it reports `line` 1). The read is the last one before the merge call. Its
   reason line: `review threads open: <k>, first <url> (root <id>): answer with pnpm pr:reply <nr> <id> <body-file>`.
+- Session root: `CLAUDE_PROJECT_DIR` when it is set, otherwise the git root of the current directory. The role gate takes
+  its root from the current directory (`rails/hooks/lib/root.mjs`), so inside a worktree that is the worktree itself; the
+  worktree list is therefore read from the session root, never from the worktree that asks. The hashes of the merge-base
+  tree are read with the checked reader of `rails/hooks/lib/objecten.mjs`.
 - Anchor check (root and worktree alike): the gitdir is the admin directory that the root's `git worktree list --porcelain`
   names; its `gitdir` file and `<worktree>/.git` must point to each other. Every git call runs as `git --git-dir=<admin>
   --work-tree=<worktree> -c core.fsmonitor=false -c core.commitGraph=false -c core.hooksPath=/dev/null` with env
@@ -73,7 +78,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   path: `mise.local.toml`, `mise.*.toml`, `.mise.toml`, `.mise.local.toml`, `.mise.*.toml`, `.tool-versions`,
   `.config/mise.toml`, `.config/mise/config.toml`, `.config/mise/conf.d/*.toml`, `mise/config.toml`, `.mise/config.toml`.
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
-- Branch fallback (ADR 0120 point 4), when a checked file differs; the check is never relaxed. Messages, verbatim, each
+- Branch fallback (ADR 0120 point 4), when a checked file differs in the committed branch (`HEAD` against the merge-base),
+  in the session root and in a worktree alike; a difference that is only on disk gets the anchor-check reason. `<file>` is the
+  first differing path in sorted order; the check is never relaxed. Messages, verbatim, each
   ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
   - No root-copy message exists: an excluded command sees `TMPDIR=/tmp`, not the sandbox's directory, so a copy from another
     root cannot take its files from there (measurement, `docs/operations/github-rest-meting.md`). Each script has a fixed
@@ -88,8 +95,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --repo <owner>/<repo>
       --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'; it prints the PR URL. The owner command
       skips the file rules.`
-    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log read with
-      --allow-escape-sequences, saved under $TMPDIR, read around ##[error].`
+    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around
+      ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
     - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
@@ -99,7 +106,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | When | Where | What the owner clicks |
   |---|---|---|
   | Every PR of this spec, and a PR whose thread or path check `pr:merge` refuses | the PR on GitHub | Merge pull request |
-  | The moment build PR a lands | GitHub, Settings → Rules → Rulesets → the `main` ruleset | clear "Require conversation resolution before merging", Save |
+  | The moment build PR a2 lands | GitHub, Settings → Rules → Rulesets → the `main` ruleset | clear "Require conversation resolution before merging", Save |
   | Measurement: no bot review on the scratch PR within 15 minutes | the scratch PR, Reviewers | request the repository's review bot |
   | Cloud fallback of `pr:create` | the permission prompt in the Claude Code session | Allow |
   | The measurement concludes `stop` | the measurement PR | read the conclusion; the decision follows in chat |
@@ -109,8 +116,10 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   each row with the exact form, what it prints and the roles that may run it. The session-start line and every refusal
   point to it; agents and skills name the card instead of repeating forms. Failed logs: job ids from
   `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '[.check_runs[] | select(.conclusion=="failure") | {id, name}]'`
-  (an Actions check-run id is its job id); `gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/<id>/logs"`
-  (without the flag `gh` refuses a log with terminal escape sequences, measured), saved under `$TMPDIR`, then read only around
+  (an Actions check-run id is its job id); `gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs"`, and only when `gh` refuses
+  that log for its terminal escape sequences the same call with `--allow-escape-sequences` (owner decision, 2026-12-22: `gh`
+  2.89 in the cloud does not know the flag and prints the log without it, a newer local `gh` asks for it; `jobLog` in
+  `scripts/kit/github-evidence.mjs` works the same way), saved under `$TMPDIR`, then read only around
   `##[error]` (as `docs/operations/recepten.md` advises today).
 - Unknown-task row on the card, verbatim: `Task not on this card: find the REST endpoint and read with gh api "<endpoint>"
   --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked:
@@ -162,7 +171,7 @@ Measurement PR:
   GET `pulls/{n}/comments` with `line` null (`position` is recorded, not judged) only on the changed line and `subject_type` `file` on the third; POST
   a reply on its own comment with its `user.id` in `leerpunt.accounts`; `user.type` `Bot` on a bot review comment of the
   scratch PR; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` (recorded, a difference is a finding, not a failure) and a
-  file there read through `--input`; `actions/jobs/<id>/logs` following its redirect, with `--allow-escape-sequences`; POST `issues`, its POST comment and PATCH closed as duplicate with the
+  file there read through `--input`; `actions/jobs/<id>/logs` following its redirect, with `--allow-escape-sequences` only when `gh` asks for it; POST `issues`, its POST comment and PATCH closed as duplicate with the
   `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
   `test/docs/github-rest-meting.test.ts`
 
@@ -215,11 +224,12 @@ Build PR a:
   a body with an error message. Test: `test/scripts/github-rest.test.ts` (new)
 - **github-route/AC-13** — Given `scripts/kit/github-rest.mjs`, `pr-create.mjs` and `pr-reply.mjs`, then every import is a
   `node:` module or a relative path under `scripts/` or `rails/`. Test: `test/scripts/github-rest.test.ts` (new)
-- **github-route/AC-14** (risk) — Given `.claude/settings.json` and `starter/.claude/settings.json`, then `excludedCommands`
+- **github-route/AC-14** (risk) — Given `.claude/settings.json`, then `excludedCommands`
   holds `pnpm pr:create *` and `pnpm pr:reply *`, neither is in `allow` or `ask`, and no list names `pnpm pr:resolve`;
   `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh`, `starter/github/ruleset.json` and
   `scripts/kit/ruleset-controle.mjs` set `required_review_thread_resolution` false; no file of the AC-20 set names
-  `pr:resolve` or `pr-resolve`. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
+  `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script while the starter has no role gate and
+  no such script: an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
   `pr:create` (both forms), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
@@ -320,12 +330,18 @@ Build PR b:
    the measurement; if refused, landing from the cloud stays with the owner, recorded in `token-baseline.md` and
    `ENVIRONMENT.md`.
 2. **Build PRs in order**, stubs before tests, risk ACs first and red against `main`; a stubbed `gh` on `PATH`, no network;
-   AC-3 and AC-5 on real worktrees with forged git data. PR a opens with today's route, b and c via the branch fallback.
+   AC-3 and AC-5 on real worktrees with forged git data. PR a1 opens with today's route, a2, b and c via the branch fallback.
+   a1 covers `pr:create` only: in AC-2 to AC-5 the existing scripts and `pr:create`, in AC-12 to AC-15 the `pr:create` part;
+   the `pr:reply` and `pr:resolve` parts, the replaced forms marked a, AC-10, AC-11 and the ruleset setting come with a2,
+   which extends the tests of the same ids. In a1 `pr:resolve` keeps its script and shares the anchor check and the message
+   of `pr:merge`. Refusals of `pr:create` end with the card line; the form and subagent messages of the existing scripts keep
+   their text.
 
    | PR | ACs | Owner action (owner-actions table) |
    |---|---|---|
    | Measurement | AC-1 | land it; on `stop`: decide on ADR 0120 |
-   | a | AC-2 to AC-15 | land it and, the same moment, the ruleset click; otherwise GitHub refuses every `pr:merge` |
+   | a1 (ticket 15) | AC-2 to AC-9, AC-12 to AC-15, the `pr:create` part | land it |
+   | a2 (ticket 16) | AC-10, AC-11 and the rest of AC-2 to AC-15 | land it and, the same moment, the ruleset click; otherwise GitHub refuses every `pr:merge` |
    | b | AC-16 to AC-22 (free reads in b: they replace the porcelain reads b removes, so read power never drops) | land it |
    | c | spec issue-leerpunt | land it; then baseline run 4 |
 
