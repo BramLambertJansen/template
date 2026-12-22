@@ -5,12 +5,13 @@ security suite green. No agent run is needed, so it can go alongside 28.
 
 **Blocked by:** None. **Blocks 42.** The freeze of D15 ended when D1 landed; this ticket only repairs, F2 builds
 
-**Lands:** the owner (`.kit/**`, `starter/**`); the owner creates the empty private repository
+**Lands:** the owner (`.kit/**`, `starter/**`); the proof runs in the existing `BramLambertJansen/app-starter` (D46)
 
 **Status:** ready-for-agent
 
 **Source:** P5, `../split-inventory.md` §6; review of 22 December 2026 (code reading, no starter was assembled)
 
+- [ ] First look at what stands in `app-starter` since 17 December: the history holds nothing private, and what of it can stay
 - [ ] `pnpm dev` works: `scripts/dev.mjs` calls `scripts/db-migrate.sh`, which does not ship; it joins the manifest
       together with `scripts/db/migrate.mjs` and its test (spec `production-database-guard`). A test covers every
       script path that a shipped script or `starter/package.json` starts

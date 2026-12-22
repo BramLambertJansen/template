@@ -18,6 +18,7 @@
 - [ ] `--take-kit <path>` is for the owner only and prepares the lesson that D27 asks for
 - [ ] An adopted extension with the adopted hash is removed in its own commit, also when the kit adopted it in a skipped release; a changed one stays and is named (D35). This is the only exception to
       zero changed app files
+- [ ] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
 - [ ] The update code comes from the new tag; the app holds only the small starter script
 - [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
 - [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
