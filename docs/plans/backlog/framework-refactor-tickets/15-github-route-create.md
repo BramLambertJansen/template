@@ -1,11 +1,11 @@
 # 15: GitHub route: measure again and `pr:create`
 
-**What to build:** THE cloud column and the `Bot` row of the GitHub REST measurement are measured again, then build PR a
+**What to build:** tHE cloud column and the `Bot` row of the GitHub REST measurement are measured again, then build PR a
 of THE spec `github-route`: `pr:create`.
 
 **BLOCKED by:** 07
 
-**Lands:** per THE spec `github-route` and ADR 0120
+**Lands:** per tHE spec `github-route` and ADR 0120
 
 **Status:** ready-for-AGENT
 
