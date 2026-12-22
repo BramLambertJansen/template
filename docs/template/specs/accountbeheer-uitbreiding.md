@@ -85,8 +85,9 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   mail and an error (fail-closed); then the reset mail to `/uitnodiging?token=…&soort=reset`. If not: the invitation (7 days) as now.
   Reset mail in core next to the mails of the email change (`src/core/api/mail/`, through `createMailing` with `appName`); without `sendMail` the branch
   with a credential gives an error, no fallback to the invitation. On use `revokeSessionsOnPasswordReset` revokes the sessions, and an after hook on
-  `/reset-password` for an account that already had a credential raises `session_version` with an update on the pool of `auth_service`
-  (like revoking; Better Auth rows fall under `src/core/api/auth`, R-LAYER-05; no migration) (owner, 26 November 2026), so that a login attempt that began with the old password (snapshot of ADR 0052) lapses. A reset changes only the
+  `/reset-password` ends what was open (spec `eigen-account`, "Ending what was open"): it raises `session_version` (owner, 26 November 2026), so that a
+  login attempt that began with the old password (snapshot of ADR 0052) lapses, and removes the other open links of the account. The token
+  counts only in the body (eigen-account/AC-22). A reset changes only the
   password: TOTP and recovery codes stay, and logging in still asks for the second step afterwards.
   Order in the route like `reinviteRoute`: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then
   `services.invitations.sendResetLink(id)`: tokens gone before the commit; then `app.enqueue_mail('core.password_reset', id)` and the worker creates the link and sends it (mail-outbox, part D). `:id` via `accountIdInput`.
@@ -219,7 +220,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Unknown or already deleted account | refused | `NOT_FOUND` |
 | Blocked or deactivated account with an open invitation or reset link (also when it happened between the status check and the mail) | setting the password succeeds, logging in does not | `ACCOUNT_BLOCKED` / `ACCOUNT_DEACTIVATED` |
 | Reset link older than `RESET_LINK_TTL_SECONDS` or already used | message on `/uitnodiging?soort=reset` | `RESET_LINK_INVALID` |
-| Two reset links requested at the same time | no token row expires later than now + `RESET_LINK_TTL_SECONDS`; one or two mails arrive, and with two both links may work (as with re-inviting); accepted | — |
+| Two reset links requested at the same time | no token row expires later than now + `RESET_LINK_TTL_SECONDS`; one or two mails arrive, and with two both links work until one of them is used (eigen-account/AC-21); accepted | — |
 | Reset mail cannot go out (no `sendMail`, or the token row is already gone) | no mail (fail-closed); the worker records the error (SMTP errors: `SMTP_ERROR` with new attempts, mail-outbox/AC-43); the route gives 200 and the UI reports "staat klaar om te versturen" (mail-outbox/OV-16); recovery is sending a reset link again | — |
 | Recovery code with spaces or lower case | spaces removed; case-sensitive like the plugin | `INVALID_BACKUP_CODE` |
 | All recovery codes used up and phone lost | `pnpm admin:create` (runbook) | — |
@@ -232,7 +233,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   (affects spec [lijstpagina](lijstpagina.md), filter "Status").
 - `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/api/services.ts`
   (translation of the new errors), reset mail in `src/core/api/mail/` (snapshot of the layout test), search schema of `/uitnodiging` (`soort`) and
-  of `/login` (`gewijzigd`), the after hook on `/reset-password` that raises `session_version`.
+  of `/login` (`gewijzigd`), the after hook on `/reset-password` that ends what was open.
   `src/core/web/lib/auth.ts`: `authErrorCode` now turns every 4xx at login into `INVALID_CREDENTIALS`; that stays (OV-5), added are the recovery code and
   the step `resetPassword` (the same call as `setPassword`): `PASSWORD_TOO_SHORT`/`PASSWORD_TOO_LONG` → `VALIDATION`, every other 4xx →
   `RESET_LINK_INVALID`; `setPassword` stays `INVITATION_INVALID`. The new mutations (`useRevokeInvitation`, later the one of the reset link)
