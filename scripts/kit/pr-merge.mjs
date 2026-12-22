@@ -7,7 +7,7 @@
 // owner merges; that also holds for a PR that touches the status line of a spec (AC-12). GitHub no longer makes that distinction (no code-owner review in the ruleset): this
 // script is a safety net there, no boundary, and does not check the ruleset. It reads the description only for the
 // `## Signals` section (spec signal-answers, AC-9 and AC-10: every non-zero line of the review package answered, a
-// circumvention only with the owner's approving review on the head). "refused then retried: not measured" counts only on
+// circumvention only with the owner's approving review on the head). "refused then retried: not measured" (or "none" without measurement data) counts only on
 // a PR that changes only documents and only when the temporary exception lifted nothing (AC-15 to AC-17, ADR 0123); only
 // then the files of the PR are read for it, and the landing prints what was not measured. That the owner merges on
 // `geen test:`, `meting:`, `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2, revised in #696).
