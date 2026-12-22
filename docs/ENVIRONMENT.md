@@ -4,6 +4,10 @@ This document records what a Claude Code cloud environment needs to work with th
 The setup itself lives as code in `scripts/cloud-omgeving.sh` (the field of the environment) and `scripts/cloud-setup.sh` (the
 installation per repo); this document is the explanation alongside it. If either one changes, update this document in the same PR.
 
+Select the repository before starting a Claude Code session. Attaching it later can leave setup, project hooks and
+agent roles unavailable. Claude Code stores transcripts under the original start directory. For a
+[measurement run](operations/token-baseline.md), restart with the repository selected (#1571).
+
 ## Opzetten
 
 One environment for all repos from the template, once per account:

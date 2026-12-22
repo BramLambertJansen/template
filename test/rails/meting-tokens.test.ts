@@ -95,11 +95,24 @@ test('takes the subagent role from meta.json and uses unknown without meta', () 
   expect(roles.find((r) => r.role === 'unknown')?.sessions).toBe(2);
 });
 
-test('a missing directory gives a clear message and exit 0', () => {
+test('a missing default transcript directory fails even without a projects directory', () => {
   let out = '';
-  const code = main([path.join(tmpdir(), 'meting-tokens-does-not-exist')], { out: (t) => (out += t) });
-  expect(code).toBe(0);
+  const code = main([], { home: temp(), root: '/home/user/template', out: (t) => (out += t) });
+  expect(code).toBe(1);
   expect(out).toMatch(/No transcript directory found/);
+  expect(out).toContain('-home-user-template');
+});
+
+test('a missing explicit directory in JSON mode suggests projects without measuring another session', () => {
+  const home = temp();
+  const actual = defaultDirectory('/home/user', home);
+  mkdirSync(actual, { recursive: true });
+  writeFileSync(path.join(actual, '..', 'ignore.txt'), '');
+  let out = '';
+  const code = main([defaultDirectory('/home/user/template', home), '--json'], { home, out: (t) => (out += t) });
+  expect(code).toBe(1);
+  expect(out.split('\n')).toContain(actual);
+  expect(out).not.toContain('ignore.txt');
 });
 
 test('derives the default directory name from the repo root', () => {

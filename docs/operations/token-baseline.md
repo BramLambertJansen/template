@@ -7,14 +7,11 @@ decided as D3.
 
 ## What can be measured where
 
-- **A cloud session can measure itself.** Claude Code writes the transcript of the running session, and of each
-  subagent with its role, under `~/.claude/projects/<start directory, non-alphanumerics as "-">/` in the container.
-  `pnpm meting:tokens` (`scripts/kit/meting-tokens.mjs`) reads it and reports tokens per role and, within a role, per
-  model (so a role that ran on two models is split). Run it as the last step
-  of the session, from the directory the session started in, or pass the transcript directory explicitly (in a cloud
-  session `~/.claude/projects/-home-user-template`, not the repository path): from a worktree the default directory is
-  the worktree's own and holds nothing. The container and its transcripts are gone when the
-  session is reclaimed.
+- **Measure before the cloud session ends.** Claude Code stores main and subagent transcripts under
+  `~/.claude/projects/<session start directory with non-alphanumerics replaced by "-">/` until container reclamation.
+  Run `pnpm meting:tokens` last for tokens per role and model. From a worktree, pass the original transcript directory
+  explicitly (usually `~/.claude/projects/-home-user-template`). A missing directory exits 1 and lists available projects
+  (`scripts/kit/meting-tokens.mjs:525`). Check the start path before retrying. Late checkouts invalidate the run.
 - **Permission prompts and CI rounds come from the metrics store.** `pnpm meting --branch <branch>` counts permission
   prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`, one per head SHA) from
   `gh run list` over the session's time window (`onbekend` without `gh`). The store lives in the container, so run it
