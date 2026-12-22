@@ -11,7 +11,7 @@ import {
 } from './port.ts';
 
 // createFileService (spec bestandsopslag, "Port"): the only source of STORAGE_UNAVAILABLE. Every error of the adapter,
-// a missing adapter and a timeout of stat become `new AppError('STORAGE_UNAVAILABLE')` here, without the original
+// a missing adapter and a timeout of stat or delete become `new AppError('STORAGE_UNAVAILABLE')` here, without the original
 // message (that does not leak outside). A key that does not match ^files/<uuid>$ is an error in the code: an ordinary
 // Error, before the adapter is called (AC-31). Handlers get the service through ctx.services.files (part B).
 
@@ -27,7 +27,7 @@ export interface FileService {
 }
 
 export interface FileServiceOptions {
-  // Timeout on stat; default STORAGE_CALL_TIMEOUT_MS.
+  // Timeout on stat and delete; default STORAGE_CALL_TIMEOUT_MS.
   readonly timeoutMs?: number;
 }
 
@@ -87,6 +87,6 @@ export function createFileService(storage: FileStorage | undefined, options: Fil
     createUploadUrl: (request) => sync(storage, request.key, (s) => s.createUploadUrl(request)),
     createDownloadUrl: (request) => sync(storage, request.key, (s) => s.createDownloadUrl(request)),
     stat: (key) => guarded(storage, key, (s) => withTimeout(s.stat(key), timeoutMs)),
-    delete: (key) => guarded(storage, key, (s) => s.delete(key)),
+    delete: (key) => guarded(storage, key, (s) => withTimeout(s.delete(key), timeoutMs)),
   };
 }

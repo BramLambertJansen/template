@@ -44,11 +44,10 @@ At most three open items (`check:roadmap`); number 1 is evidence before extensio
 
 Open work that is not parked, roughly in order. Whatever still needs a spec or an owner decision, the item says so.
 
-- [ ] **File storage: timeout on `delete`** (spec `bestandsopslag`; core). `createFileService` only bounds `stat` with a timeout
-  (`src/core/api/storage/service.ts`). A hanging `delete` holds the job `files.delete-blobs` on that instance, until another instance
-  takes over the key after `FILE_DELETION_CLAIM_SECONDS`. **Work:** a timeout on `delete` in the service, with a limit in `limits.ts`
-  and a spec line. Touches core, so owner approval beforehand. **Done when:** a hanging `delete` returns `STORAGE_UNAVAILABLE` within the limit
-  and the round continues (test).
+- [x] **File storage: timeout on `delete`** (spec `bestandsopslag`, files/AC-25). `createFileService` bounds both `stat` and
+  `delete` with `STORAGE_CALL_TIMEOUT_MS` (`src/core/api/storage/service.ts:90`). A timed-out deletion reports
+  `STORAGE_UNAVAILABLE` and the cleanup job continues with the next key. Tests in `src/core/api/storage/service.test.ts`
+  and `test/jobs/files-delete-blobs.int.test.ts`.
   trigger: review of #1110 (file storage part C), owner decision 2026-12-02
 
 - [x] **Focus to the h1 after a route change to a lazy route** (`/design-system`). The current `AppShell` (`routeKey` from

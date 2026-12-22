@@ -206,3 +206,19 @@ describe('files/AC-31: without an adapter', () => {
     }).not.toThrow();
   });
 });
+
+test('files/AC-25: a hanging delete reports STORAGE_UNAVAILABLE at the storage deadline', async () => {
+  vi.useFakeTimers();
+  try {
+    const { spies, service } = adapter();
+    spies.delete.mockReturnValueOnce(new Promise<never>(() => undefined));
+    const settled = vi.fn();
+    void afgewezen(() => service.delete(GOED)).then(settled);
+    await vi.advanceTimersByTimeAsync(STORAGE_CALL_TIMEOUT_MS - 1);
+    expect(settled).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(settled).toHaveBeenCalledWith(expect.objectContaining({ code: 'STORAGE_UNAVAILABLE' }));
+  } finally {
+    vi.useRealTimers();
+  }
+});

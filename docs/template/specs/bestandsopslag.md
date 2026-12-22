@@ -140,7 +140,7 @@ has:
 An adapter that needs a network call for a URL does not fit the port. `createFileService(storage | undefined)` in core
 wraps the adapter: every error of the adapter, a timeout and a missing adapter become `STORAGE_UNAVAILABLE` there, nowhere else.
 `createFileService` refuses every key that does not match `^files/<uuid>$` (an error in the code, not a user error) before it calls the adapter,
-and aborts `stat` after `STORAGE_CALL_TIMEOUT_MS` (hard limit in `src/core/shared/limits.ts`, OV-22). Without an adapter
+and stops waiting for `stat` or `delete` after `STORAGE_CALL_TIMEOUT_MS` (hard limit in `src/core/shared/limits.ts`, OV-22). Without an adapter
 `files.ensureAvailable()` throws `STORAGE_UNAVAILABLE`; every file handler calls it first. Handlers get the service through
 `ctx.services.files`; `src/api/services.ts` does not translate it again.
 
@@ -365,7 +365,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 **Part C**
 
 - **files/AC-24** — Given a row in `app.file_deletions`, when `files.delete-blobs` runs, then it calls `delete` and the row disappears. Test: `test/jobs/files-delete-blobs.int.test.ts`
-- **files/AC-25** — Given a `delete` that fails, then the row stays, `attempts` rises, and a next run picks it up only after `claimed_until`. Test: `test/jobs/files-delete-blobs.int.test.ts`
+- **files/AC-25** — Given a `delete` that fails or exceeds `STORAGE_CALL_TIMEOUT_MS` (reported as `STORAGE_UNAVAILABLE`), then the row stays, `attempts` rises, and a next run picks it up only after `claimed_until`. The job continues with the next key in the same batch. Test: `test/jobs/files-delete-blobs.int.test.ts`
 - **files/AC-26** — Given two runners at the same time, then only one of them claims a key. Test: `test/jobs/files-delete-blobs.int.test.ts`
 - **files/AC-27** — Given a `pending` row with `upload_expires_at` in the past, when `app.purge_expired` runs, then the row disappears
   and the key is in `app.file_deletions`; a `ready` row stays. Test: `db/tests/file_deletions.sql`
@@ -454,7 +454,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `app_authenticated` has no access to `app.file_deletions`; `app_jobs` only `execute` on the two job functions.
 - **Unit**: contract test suite against the local adapter with an injectable clock (AC-1, AC-3, AC-4, AC-23); CSP (AC-5); startup checks (AC-6);
   route kit with `prepare` (AC-30: pool measurement on `createWithUser` with an instrumented pool (counting `connect`/`release`), not with the test kit `beginTestDb` (one fixed connection with savepoints), one rate-limit count, user without a role and admin without MFA with a failing `prepare`);
-  key check and timeout of `createFileService` (AC-31); fixtures of `check:storage-adapters` (AC-30); `format.bytes`; form derivation from `File`; `Input` variant in the catalog.
+  key check and timeout of `createFileService` (AC-25, AC-31); fixtures of `check:storage-adapters` (AC-30); `format.bytes`; form derivation from `File`; `Input` variant in the catalog.
 - **Integration** (`test/api/files.int.test.ts`, real local stack, local adapter): AC-2, AC-8 to AC-21 and AC-31, with race tests for AC-12 and
   AC-16 (two simultaneous requests); AC-10 by writing directly into `FILES_LOCAL_DIR`; per forbidden role and admin without MFA; a test that
   the advisory-lock namespace of files differs from that of the jobs.
@@ -502,6 +502,6 @@ OV-17, OV-18 and the dev route outside CSRF and `bodyLimit`; after the second OV
   unchanged and the extra empty transaction is a deliberate cost. An error from `prepare` is kept as a value and thrown only through `ctx.prepared()`.
   Making a URL is synchronous local signing (ADR 0060 point 7).
 - **OV-21 ✅ decided** — The contract test suite is exported, and `check:storage-adapters` ties every app adapter to it (ADR 0060 point 2).
-- **OV-22** — Value of `STORAGE_CALL_TIMEOUT_MS`, the timeout on `stat` in `createFileService`. Recommendation: 5000 ms: ample for one
-  metadata call to a provider, short enough not to hold a request on a hanging provider; an overrun becomes
+- **OV-22** — Value of `STORAGE_CALL_TIMEOUT_MS`, the timeout on `stat` and `delete` in `createFileService`. Recommendation: 5000 ms: ample for one
+  metadata or deletion call to a provider, short enough not to hold a request on a hanging provider; an overrun becomes
   `STORAGE_UNAVAILABLE`.
