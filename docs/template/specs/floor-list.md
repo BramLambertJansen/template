@@ -162,8 +162,8 @@ Security outcomes of the product and of the landing (AC-5, ticket 40):
 | `review-of-risk-work` | The landing script refuses floor files, hard paths and deleted tests | `test/scripts/pr-merge-vloer.test.ts` | `each own file of the floor mechanism is a floor file`; `the landing script, the attack corpora and the security registry are floor files: %s`; `a file listed in the floor list on main is a floor file`; `a floor file is refused while the temporary exception is active`; `a hard path stays refused while the temporary exception is active; the owner path moves to notes`; `a deleted test is refused while the temporary exception is active` |
 | `agent-boundaries` | The hard core of the starter guard (D23): secrets, push to `main`, hook skipping, writes outside the worktree, unparsable commands | `test/starter/guard.test.ts` | `#$n $name: refused`; `#1 secrets: refused for Read, Edit and Grep`; `` S8 `git push origin @` from main is a push from main ``; `m4 file tools outside the worktree are refused like Bash #18`; `a secret path in any string input is refused, other text is not`; `an internal error fails closed (exit 2)` |
 
-The title `#$n $name: refused` in `test/starter/guard.test.ts` is today a template literal in a loop, which AC-2 cannot
-read. The build PR makes that loop a `test.each` over the same rows; the rows and assertions stay equal. The bypass
+The title `#$n $name: refused` in `test/starter/guard.test.ts` was a template literal in a loop, which AC-2 cannot
+read. Ticket 40 made that loop a `test.each` over the same rows, with equal rows and assertions. The bypass
 groups in the same file (`BYPASSES` and `ROUND2` to `ROUND5`) print the same title form per group, so they cannot be
 listed one by one; ticket 43 compares their rows with the base.
 
