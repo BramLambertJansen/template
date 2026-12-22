@@ -1,8 +1,41 @@
 // Who merges (spec agent-samenvoegen AC-1, AC-2, AC-12 and AC-13, ADR 0093 point 4): the path check per path (owner path,
 // framework R-REPO-03) and the check on the status line of a spec (decision B1). Shared by `pnpm pr:merge` and
 // `feiten.mjs pad`; so only built-in modules, the path table and `./veld.mjs`, so `feiten.mjs pad` also works without a toolchain.
-import { globMatch, nederlandseGates, onderhoudVan, padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+// The loader of the path table is shared by `feiten.mjs pad` and the preflight (AC-17).
+import { existsSync, readFileSync } from 'node:fs';
+import {
+  APP_BESTAND,
+  appGlobs,
+  globMatch,
+  nederlandseGates,
+  onderhoudVan,
+  padNiveau,
+  samengevoegd,
+} from '../../rails/hooks/lib/padtabel.mjs';
 import { veld } from './veld.mjs';
+
+/** The parsed app file; invalid JSON throws with the name of the file. @returns {unknown} */
+function leesApp() {
+  try {
+    return JSON.parse(readFileSync(APP_BESTAND, 'utf8'));
+  } catch (fout) {
+    throw new Error(`${APP_BESTAND}: ${fout instanceof Error ? fout.message : String(fout)}`, { cause: fout });
+  }
+}
+
+/**
+ * The path table of the worktree in the current directory: `.claude/gates.json` merged with the app file (spec
+ * app-padtabel). `uitApp` are the globs only the app file has. Throws when one of the two
+ * cannot be read; an error about the app file starts with its name.
+ * @returns {{ uitApp: string[], tabel: unknown }}
+ */
+export function leesPadtabel() {
+  /** @type {unknown} */
+  const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
+  const app = existsSync(APP_BESTAND) ? leesApp() : null;
+  const uitApp = app === null ? [] : appGlobs(app, gates);
+  return { uitApp, tabel: samengevoegd(gates, app) };
+}
 
 // The zones of `check-core`: in an app always an owner path (ADR 0093 point 4).
 const CORE_ZONES = ['src/core/', 'docs/template/'];
