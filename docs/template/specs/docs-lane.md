@@ -42,7 +42,7 @@ n/a — no external service.
 - Reused: the comparison base, the matrix parts, the summarising jobs under the required names.
 - The classifier prints one line and writes the same line to the job summary, verbatim:
   - `docs-lane: docs (<n> changed files, all documents)`
-  - `docs-lane: full (<reason>)`, with as reason `not a pull request`, `no changed files`, `only .kit/budget.json changed`,
+  - `docs-lane: full (<reason>)`, with as reason `not a pull request`, `no changed files`,
     `no base: …` (the message of `basis.mjs`) or `<path> is not a docs-only change`, the first such path.
   A path is printed with `JSON.stringify`, so a line break in a file name cannot start a workflow command. Without a message
   from `basis.mjs` (a first commit) the reason is `no base: the first commit has nothing to compare with`.
@@ -55,7 +55,7 @@ n/a — no external service.
    `git diff --raw --no-renames --ignore-submodules=none -z` between the comparison base and `HEAD`, so a rename counts as a deleted and a new path.
 2. **Docs-only.** `classify(changes)` takes `{ path, oldMode, newMode }[]`. A change is a document when the path starts with
    `docs/`, ends in `.md`, is not under `docs/operations/`, and both modes are `100644` or `000000` (new or deleted).
-   `.kit/budget.json` with those modes may come along, but not alone. One other change makes the lane `full`.
+   One other change makes the lane `full`.
 3. **Output.** To `GITHUB_OUTPUT`: `lane=docs` or `lane=full`.
    A failing git command, an unknown line in the diff or a missing `GITHUB_OUTPUT` ends with an exit code other than 0 and
    writes no lane.
@@ -72,7 +72,7 @@ n/a — no external service.
 
 ## Acceptance criteria
 
-- **docs-lane/AC-1** — Given only new, changed or deleted `.md` files under `docs/`, with or without `.kit/budget.json`, the
+- **docs-lane/AC-1** — Given only new, changed or deleted `.md` files under `docs/`, the
   lane is `docs`. Test: `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-2** — Given a docs change plus one other path (code, a test, a workflow, `AGENTS.md`, a Markdown file outside
   `docs/`, a non-Markdown file under `docs/`), the lane is `full` and the reason names that path, on one line also when
@@ -80,8 +80,8 @@ n/a — no external service.
   `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-3** — Given any path under `docs/operations/`, alone or next to other docs, the lane is `full`. Test:
   `test/scripts/docs-lane.test.ts`
-- **docs-lane/AC-4** — Given a symlink, an executable file or a submodule on a docs path (old or new mode), an empty list, or only
-  `.kit/budget.json`, the lane is `full`. Test: `test/scripts/docs-lane.test.ts`
+- **docs-lane/AC-4** — Given a symlink, an executable file or a submodule on a docs path (old or new mode) or an empty list, the
+  lane is `full`. Test: `test/scripts/docs-lane.test.ts`
 - **docs-lane/AC-5** — Given a real git repository, the CLI writes `lane=docs` for a docs-only branch and
   `lane=full` for a branch where a code file was renamed to `docs/x.md`; an event other than `pull_request` and a repository without a base are `full`;
   a missing `GITHUB_OUTPUT` or a failing `git diff` gives an exit code other than 0 and no lane. Test:
@@ -111,7 +111,7 @@ n/a — no external service.
 - Existing tests that fix the old shape of `ci.yml`: `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts`,
   `test/rails/early-tests-ci.test.ts` (the list of `needs`), `test/rails/ci-scan.test.ts` (where the job `secrets` ends),
   `test/scripts/github-ruleset.test.ts` (`docs-lane` is not required, `image (build)` is a part).
-- `docs/operations/testuitvoering.md`, `docs/operations/agent-doorloop.md`, the comments in `ci.yml`, a changelog fragment, `.kit/budget.json` (owner decision).
+- `docs/operations/testuitvoering.md`, `docs/operations/agent-doorloop.md`, the comments in `ci.yml`, a changelog fragment.
 
 ## Out of scope
 
