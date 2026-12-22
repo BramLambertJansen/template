@@ -5,8 +5,8 @@
     "bytes": 4986267
   },
   "factory": {
-    "files": 2071,
-    "bytes": 14830097
+    "files": 2081,
+    "bytes": 14960434
   },
   "counts": {
     "adrs": 80,
@@ -23,7 +23,7 @@
     },
     "developer": {
       "model": "sonnet",
-      "effort": "low"
+      "effort": "medium"
     },
     "docs": {
       "model": "sonnet",
