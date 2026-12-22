@@ -83,43 +83,43 @@ Texts, verbatim (`<script>` is `admin:create`, `integration:switch`, `db-migrate
 - **production-database-guard/AC-1** — Given `checkDatabase` with `person: false`, when the host is `127.0.0.1`,
   `localhost` or `[::1]`, then the result is `null`; `test-db` gives `null` only with `'local-and-test'`; every other host
   (also `postgres`, `127.0.0.1.example.com`, `localhost.`, `127.1`) gives the "not local" text with that host.
-  Test: `test/scripts/database-guard.test.ts` (new)
+  Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-2** — Given a URL whose host the drivers could read differently, then the "not a usable
   database URL" text, also on a local host and also with the person route: not parseable, a protocol other than
   `postgres:` or `postgresql:`, an empty host, a socket path (`%2Fvar%2Frun`), several hosts (`a,b`), any parameter outside
   the five (`host`, `hostaddr`, `port`, `service`, …), a `#`, a backslash, whitespace or a control character, or a path
   that is not one database name. `PGHOSTADDR` or `PGSERVICE` non-empty in `io.env` gives its own text.
-  Test: `test/scripts/database-guard.test.ts` (new)
+  Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-3** — Given any refusal of AC-1, AC-2, AC-4 or AC-5, then the text contains neither the
   URL, the password, the user nor a parameter name or value; the host appears only in the texts that name `<host>`.
-  Test: `test/scripts/database-guard.test.ts` (new)
+  Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-4** — Given another host and `person: true`, when `CLAUDECODE` or `AI_AGENT` is non-empty
   in `io.env`, or `interactive` is false, then the "not local or test" text with the pointer, and `ask` is never called.
-  No argument or environment variable lifts this. Test: `test/scripts/database-guard.test.ts` (new)
+  No argument or environment variable lifts this. Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-5** — Given another host, `person: true`, no agent variable and `interactive`, then `ask`
   is called once per distinct host outside the list, after all URLs passed AC-2; exactly the host name (outer spaces
   ignored) gives `null`, anything else, an empty answer or a closed input gives the "does not match" text.
-  Test: `test/scripts/database-guard.test.ts` (new)
+  Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-6** — Given `admin-create`, `integration-switch`, `db-introspect`, `seed` (`APP_ENV=local`) and `dev`, each started without a terminal
   with a variable from the table on `db.example.invalid`, then exit code 1 with the refusal and no connection attempt.
   The guard comes right after the argument check, so before the registry check of `integration-switch` and before docker
   in `dev`. For `dev` the refusal holds for a value from `.env.local`, for one from `.env.example` when `.env.local` is
   missing, and for an exported one in both cases; with only local values and no `.env.local` it goes on to docker,
-  also when `JOBS_DATABASE_URL` is in neither place. Test: `test/scripts/database-guard.test.ts` (new)
+  also when `JOBS_DATABASE_URL` is in neither place. Test: `test/scripts/database-guard.test.ts`
 - **production-database-guard/AC-7** — Given `scripts/db-migrate.sh <env file> <command>` with a fake `mise` and `dbmate`
   on `PATH`, then it runs `mise exec -- node scripts/db/migrate.mjs …`, which starts `dbmate` directly, so no mise `[env]`
   can replace the value after the check; `dbmate` gets exactly the checked value: an exported `MIGRATOR_DATABASE_URL` wins over the file (as
   dbmate and `node --env-file` do today), `${VAR}` in the file is not expanded, and `--env-file /dev/null` keeps dbmate
   from reading a file itself. With a refused value `dbmate` never starts. A missing env file is an error only when the
   variable is not exported; exported but empty counts as exported ("is missing"); a command that starts with `-` is refused. The exit code of `dbmate` is passed on.
-  Test: `test/scripts/db-migrate.test.ts` (new)
+  Test: `test/scripts/db-migrate.test.ts`
 - **production-database-guard/AC-8** — Given all files under `scripts/` and `starter/scripts/`, then those that contain
   `DATABASE_URL` or import `pg` are exactly the scripts in the table plus `scripts/db/migrate.mjs`, and each guarded one
   imports the helper (`db-migrate.sh`: calls `migrate.mjs`). A new script that names `DATABASE_URL` or imports `pg` is red
-  until it is guarded or listed with a reason. Test: `test/rails/database-guard-scripts.test.ts` (new)
+  until it is guarded or listed with a reason. Test: `test/rails/database-guard-scripts.test.ts`
 - **production-database-guard/AC-9** — Given `db-migrate.sh` with a command other than `up`, `migrate` or `status` (`drop`,
   `down`), when the host is not local or test, then the "there only up, migrate and status" text, without a question, and
-  `dbmate` never starts; on a local or test host the command goes to `dbmate`. Test: `test/scripts/db-migrate.test.ts` (new)
+  `dbmate` never starts; on a local or test host the command goes to `dbmate`. Test: `test/scripts/db-migrate.test.ts`
 
 ## Edge cases
 

@@ -16,6 +16,21 @@ password in the code; locally there are the seed accounts (README).
 - Access to the environment variables of that environment: `APP_ORIGIN`, `AUTH_SECRET`, `AUTH_DATABASE_URL`, `SMTP_URL` and
   `MIGRATOR_DATABASE_URL` (only for administrators; never in the app).
 - A checkout of exactly the version that runs in that environment.
+- A terminal of your own, outside any agent session.
+
+## A database that is not local or test
+
+`admin:create` asks `Type the host name to continue, or press Enter to stop:`. Type the host name of the database, exactly
+as in the URL; with two different hosts (pooler and direct) it asks once per host. Anything else stops the command and
+nothing changes (spec production-database-guard).
+
+- It refuses without asking in an agent session, also a `!` command or a terminal inherited from one: open a separate
+  terminal.
+- Over `ssh` it needs a terminal: use `ssh -t`.
+- The URL takes only the parameters `sslmode`, `sslrootcert`, `channel_binding`, `connect_timeout` and
+  `application_name`, and a host name, not a remote IPv6 address. Unset `PGHOSTADDR` and `PGSERVICE`.
+- Migrations of that environment go the same way: `scripts/db-migrate.sh <env file> up` (also `migrate` and `status`;
+  every other command is refused there). An exported `MIGRATOR_DATABASE_URL` wins over the file.
 
 ## Steps
 

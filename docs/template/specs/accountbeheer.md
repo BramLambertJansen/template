@@ -24,7 +24,8 @@ and there is always a way in (locally seed accounts and a dev role switcher, els
 - Every admin permission requires an MFA session (framework §6). An admin without TOTP first gets the enrolment screen after the password.
 - **Always someone inside:** locally `scripts/seed` creates fixed accounts (`admin@template.test`, `gebruiker@template.test`, demo password,
   fixed TOTP secret for the admin; the README gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
-  Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/eerste-admin.md`).
+  Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/eerste-admin.md`);
+  on a database that is not local or test only a person in their own terminal (spec production-database-guard).
 - **The last admin** cannot be demoted, blocked or deleted (database rule; UI for it is out of scope).
 
 ## Data changes (with grants)
@@ -136,7 +137,7 @@ UX: no existing components yet).
 | Password shorter than 12 characters | field error "Minstens 12 tekens." | `VALIDATION` |
 | Session expired (idle 12 h, absolute 7 d) | to `/login` with a message | `UNAUTHENTICATED` |
 | Admin loses his TOTP phone | `pnpm admin:create --email …` (runbook); no UI | — |
-| Seed or `admin:create` against a non-local database / outside `local` | the seed refuses; `admin:create` does work elsewhere | — |
+| Seed or `admin:create` against a non-local database / outside `local` | the seed refuses; `admin:create` does work elsewhere, after a person types the host name (spec production-database-guard) | — |
 
 ## Also affects
 

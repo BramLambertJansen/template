@@ -300,6 +300,20 @@
       {
         "file": "test/hooks/authority-git.test.ts",
         "titles": ["the real role gate uses the gates from main when a core protection is removed locally"]
+      },
+      {
+        "file": "test/scripts/database-guard.test.ts",
+        "titles": [
+          "production-database-guard/AC-1 only a local or test database passes: $label",
+          "production-database-guard/AC-4 an agent or a run without a terminal cannot approve another database: $label",
+          "production-database-guard/AC-6 $script refuses another database before it connects"
+        ]
+      },
+      {
+        "file": "test/rails/database-guard-scripts.test.ts",
+        "titles": [
+          "production-database-guard/AC-8 every script that takes a database URL is guarded or listed with a reason"
+        ]
       }
     ],
     "data-access": [
