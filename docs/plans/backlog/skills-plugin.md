@@ -89,7 +89,7 @@ run under D20.
 | `context7` | dependency, local only | blocked by the cloud network policy |
 | `claude-security` | dependency | proprietary: never forked. It has always-on hooks (a Bash guard, a scan suggestion after every push): put it through the admission check |
 | `skill-creator` | dependency, factory only | engine of the eval harness; needs Python and nested `claude -p`: check both against the role gate and the cloud |
-| superpowers, mattpocock-skills, supermatt, agentic-council, pr-review-toolkit, backend-design | source, then off | `agentic-council` off once its skills are replaced; the others are off since 22 December 2026 (owner, ticket 11) |
+| superpowers, mattpocock-skills, supermatt, agentic-council, pr-review-toolkit, backend-design | source, then off | `agentic-council` off once its skills are replaced; the others are off (all but `superpowers` since 22 December 2026, owner, ticket 11) |
 | code-simplifier, product-management, data, reverse-engineering, adhd-ste100-eli5, frontend-design, explanatory-output-style | off for this project | no role in the work; per session on demand |
 
 `scripts/kit/plugins-setup.mjs` reads a pinned list, installs locally and prints what the owner enables at

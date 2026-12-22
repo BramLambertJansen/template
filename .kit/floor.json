@@ -13,7 +13,8 @@
         "file": "test/auth/session-policy.int.test.ts",
         "titles": [
           "get-session does not extend an absolutely expired session and returns null",
-          "get-session returns no session or token for a blocked account and clears the cookie"
+          "get-session returns no session or token for a blocked account and clears the cookie",
+          "an absolutely expired session cannot enroll TOTP"
         ]
       },
       {
@@ -21,8 +22,56 @@
         "titles": [
           "MFA and session_strength (framework §6, ADR 0043)",
           "a wrong code gives no session",
-          "an unknown email address and a wrong password give the same error"
+          "an unknown email address and a wrong password give the same error",
+          "$method $path returns 404",
+          "rate limit counts per client IP from CLIENT_IP_HEADER (framework §6, Hardening)",
+          "trustDevice is refused",
+          "turning off 2FA sets the session back to password"
         ]
+      },
+      {
+        "file": "src/core/api/http/csrf.test.ts",
+        "titles": [
+          "row $nr: $method site=$site origin=$origin type=$type → allowed: $allowed",
+          "without appOrigin the app refuses every Origin header (safe default)"
+        ]
+      },
+      {
+        "file": "test/auth/eenmalig.int.test.ts",
+        "titles": [
+          "inloggat-dichten/AC-1: the same code on a second sign-in attempt: 401 INVALID_CODE, no session cookie and no new session",
+          "inloggat-dichten/AC-2: two attempts at the same time with the same code: exactly one gets a session",
+          "inloggat-dichten/AC-5: a series of different wrong codes counts per code and leads to the lockout after ten",
+          "inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2"
+        ]
+      },
+      {
+        "file": "test/auth/backup-codes.int.test.ts",
+        "titles": [
+          "accounts/AC-17: with a recovery code instead of TOTP: session with strength mfa; the same code afterwards INVALID_BACKUP_CODE"
+        ]
+      },
+      {
+        "file": "src/core/api/http/dev-login.test.ts",
+        "titles": ["without devLogin (outside local): 404"]
+      },
+      {
+        "file": "src/core/api/server/compose.test.ts",
+        "titles": [
+          "create-server/AC-2: %s leaves the key devLogin out of deps and the route gives 404",
+          "test-password-hashing/AC-6: the config composeServer gives parts.createAuth has no passwordHashing key"
+        ]
+      },
+      {
+        "file": "test/rails/test-password-hashing.test.ts",
+        "titles": [
+          "test-password-hashing/AC-7: a fixture line that mentions the value or imports auth/testing.ts is reported",
+          "test-password-hashing/AC-7: the exclusion points at an existing file and the real source tree is clean"
+        ]
+      },
+      {
+        "file": "src/core/api/auth/session-policy.test.ts",
+        "titles": ["the absolute end time has the same limit at every entry point"]
       }
     ],
     "authorization": [
@@ -60,7 +109,9 @@
         "file": "test/security/ownership.int.test.ts",
         "titles": [
           "security/AC-8: on every owner table B touches 0 rows with select, update and delete and the row of A stays unchanged",
-          "security/AC-9: every owner route of the real registry gets the A-against-B tests with real accounts and cookies"
+          "security/AC-9: every owner route of the real registry gets the A-against-B tests with real accounts and cookies",
+          "security/AC-10: directly on the database an insert or update with owner_id of B, its own owner_id, id or created_at fails with 42501",
+          "security/AC-10: via the API input owner_id, id and created_at give 400 VALIDATION and nothing changes"
         ]
       },
       {
@@ -70,6 +121,54 @@
       {
         "file": "test/rails/check-policies.test.ts",
         "titles": ["a policy without an assert by name fails; with an assert it does not"]
+      },
+      {
+        "file": "test/rails/check-secdef.test.ts",
+        "titles": [
+          "%s faalt",
+          "setting security definer through alter function fails",
+          "the migrations in db/migrations are green, and without `owner to app_definer` they are not",
+          "view wrong: %s"
+        ]
+      },
+      {
+        "file": "test/rails/check-secdef-poorten.test.ts",
+        "titles": [
+          "migratiepoorten/AC-8: alter function … set search_path, reset search_path and reset all fail after a good definer function"
+        ]
+      },
+      {
+        "file": "test/rails/check-migrations.test.ts",
+        "titles": ["a committed migration %s (also not committed yet) fails"]
+      },
+      {
+        "file": "test/rails/check-migrations-vorm.test.ts",
+        "titles": [
+          "migratiepoorten/AC-5: disable row level security always fails, also in upper case and in schema app",
+          "migratiepoorten/AC-5: no force row level security fails, also when followed by force"
+        ]
+      },
+      {
+        "file": "test/rails/check-migrations-dynamisch.test.ts",
+        "titles": ["migratiepoorten/AC-5: disable row level security in an execute string of a do block fails"]
+      },
+      {
+        "file": "test/rails/check-policies-poorten.test.ts",
+        "titles": ["migratiepoorten/AC-10: the name does not count in %s"]
+      },
+      {
+        "file": "test/rails/pgtap-plan.test.ts",
+        "titles": ["one assertion fewer than the plan is reported"]
+      },
+      {
+        "file": "test/rails/check-migrations-venster.test.ts",
+        "titles": ["migratiepoorten/AC-5: a force statement swallowed by a nested comment is refused"]
+      },
+      {
+        "file": "test/rails/check-secdef-quotes.test.ts",
+        "titles": [
+          "migratiepoorten/AC-8: alter function … set \"search_path\" and reset \"search_path\" fail with quotes too"
+        ]
       }
     ],
     "secrets": [
@@ -104,6 +203,24 @@
         "titles": [
           "security/AC-7: every error response from AC-2 to AC-6 is exactly { code, requestId } with requestId equal to X-Request-Id"
         ]
+      },
+      {
+        "file": "src/core/api/env-schema.test.ts",
+        "titles": ["refuses in production: %s"]
+      },
+      {
+        "file": "src/core/api/env-jobs.test.ts",
+        "titles": ["jobs/AC-16: password %s (DEMO_DB_PASSWORDS) fails in production"]
+      },
+      {
+        "file": "test/scripts/runner-inputs.test.ts",
+        "titles": ["runner gets current source code and new tests, no worktree secrets or Git metadata"]
+      },
+      {
+        "file": "test/rails/eslint-netwerk.test.ts",
+        "titles": [
+          "netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim"
+        ]
       }
     ],
     "supply-chain": [
@@ -122,6 +239,34 @@
       {
         "file": "test/rails/toolchain-workflow.test.ts",
         "titles": ["toolchain-bewaking/AC-10: runner, action pins and mise as in dependency-achterstand"]
+      },
+      {
+        "file": "test/rails/action-pins.test.ts",
+        "titles": [
+          "floor-list/AC-7: every external action in the workflows is pinned to a full SHA",
+          "floor-list/AC-7: a tag, a branch, a short SHA or no ref is reported with file and line"
+        ]
+      },
+      {
+        "file": "test/scripts/pnpm-installeer.test.ts",
+        "titles": ["pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit"]
+      },
+      {
+        "file": "test/rails/guard-imports.test.ts",
+        "titles": ["everything guard and hooks load uses only Node builtins and own files"]
+      },
+      {
+        "file": "test/scripts/dockerfile.test.ts",
+        "titles": ["base image by digest, equal to the runner in compose.yaml"]
+      },
+      {
+        "file": "test/scripts/guard-workflow.test.ts",
+        "titles": [
+          "runs its script from the checkout of the base SHA",
+          "does not check out the PR and keeps no credentials",
+          "installs nothing from the PR",
+          "the workflow runs only on pull_request_target"
+        ]
       }
     ],
     "negative-security-tests": [
@@ -185,6 +330,36 @@
       {
         "file": "test/rails/check-docs-voorreview.test.ts",
         "titles": ["CODEOWNERS follows the path table: a gate outside the Edit ask must be in it"]
+      },
+      {
+        "file": "test/scripts/pr-merge-vloer.test.ts",
+        "titles": [
+          "each own file of the floor mechanism is a floor file",
+          "the landing script, the attack corpora and the security registry are floor files: %s",
+          "a file listed in the floor list on main is a floor file",
+          "a floor file is refused while the temporary exception is active",
+          "a hard path stays refused while the temporary exception is active; the owner path moves to notes",
+          "a deleted test is refused while the temporary exception is active"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-beslisroute.test.ts",
+        "titles": ["%s sets a spec to goedgekeurd itself, without authority: refused"]
+      },
+      {
+        "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+        "titles": ["botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason"]
+      },
+      {
+        "file": "test/hooks/expand-security.test.ts",
+        "titles": [
+          "english-conversion-expand/AC-4: a developer writing %s to %s is refused as the Dutch pair is",
+          "english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line"
+        ]
+      },
+      {
+        "file": "test/scripts/merge-specstatus.test.ts",
+        "titles": ["agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason"]
       }
     ],
     "required-checks": [
@@ -314,6 +489,192 @@
         "titles": [
           "production-database-guard/AC-8 every script that takes a database URL is guarded or listed with a reason"
         ]
+      },
+      {
+        "file": "test/starter/guard.test.ts",
+        "titles": [
+          "#$n $name: refused",
+          "#1 secrets: refused for Read, Edit and Grep",
+          "S8 `git push origin @` from main is a push from main",
+          "m4 file tools outside the worktree are refused like Bash #18",
+          "a secret path in any string input is refused, other text is not",
+          "an internal error fails closed (exit 2)"
+        ]
+      },
+      {
+        "file": "test/hooks/authority.test.ts",
+        "titles": ["local approval without a trusted decision gives no evidence"]
+      },
+      {
+        "file": "test/hooks/hooks-van-main.test.ts",
+        "titles": [
+          "2: an uncommitted change and a change committed on the branch to rails/hooks are ignored",
+          "A: a local refs/remotes/origin/main with other hooks does not win over the remote",
+          "C: %s: the loader unpacks again and runs the real version from main"
+        ]
+      },
+      {
+        "file": "test/hooks/vertrouwde-basis-anker.test.ts",
+        "titles": [
+          "A5: a set but $naam anchor: exit 2 and no fallback to the valid gates.json in the worktree",
+          "A5: a forged gates.json object under the anchor: exit 2"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-onderhoud.test.ts",
+        "titles": ["B2: off when the key is only in the worktree gates.json (origin/main does not have it)"]
+      },
+      {
+        "file": "test/hooks/rolhek-vertrouwde-basis.test.ts",
+        "titles": ["forbidden: $name"]
+      },
+      {
+        "file": "test/hooks/rolhek-vertrouwde-basis-env.test.ts",
+        "titles": ["forbidden for every role: $name"]
+      },
+      {
+        "file": "test/hooks/rolhek-git-map.test.ts",
+        "titles": ["role %s: Write on .git/config gives a deny"]
+      },
+      {
+        "file": "test/hooks/rolhek-zelfladend.test.ts",
+        "titles": ["tee .git/config is deny"]
+      },
+      {
+        "file": "test/hooks/rolhek-volledig-pad.test.ts",
+        "titles": ["developer: /bin/rm of an existing test → deny"]
+      },
+      {
+        "file": "test/hooks/rolhek-netwerkvorm.test.ts",
+        "titles": [
+          "cloud-netwerkvorm/AC-13 deny with deleting or moving main for every role: %s",
+          "cloud-netwerkvorm/AC-8 %s: main session ask, subagent deny, with the reason"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-schrijfgaten.test.ts",
+        "titles": ["%s: rm and mv of the test file are deny", "%s: a Write that removes test cases is deny"]
+      },
+      {
+        "file": "test/hooks/rolhek-nieuwe-test.test.ts",
+        "titles": ["developer Edit stays a deny with \"is an existing test\""]
+      },
+      {
+        "file": "test/hooks/testteller.test.ts",
+        "titles": ["testteller: test( to test.skip( is a skip", "testteller: a case replaced by a comment is a removal"]
+      },
+      {
+        "file": "test/hooks/rolhek-railgaten.test.ts",
+        "titles": ["%s: developer deny, main session ask"]
+      },
+      {
+        "file": "test/hooks/rolhek-reviewer-opties.test.ts",
+        "titles": ["refused: %s"]
+      },
+      {
+        "file": "test/hooks/rolhek-migratie-basis.test.ts",
+        "titles": ["developer Edit on a migration of main after checkout --orphan: deny for a committed migration"]
+      },
+      {
+        "file": "test/hooks/rolhek-padcorpus-vooraf.test.ts",
+        "titles": ["%s"]
+      },
+      {
+        "file": "test/hooks/shell-lezer-differentieel.test.ts",
+        "titles": ["rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $naam"]
+      },
+      {
+        "file": "test/hooks/rolhek-script.test.ts",
+        "titles": [
+          "forbidden: exit 2 with the reason on stderr",
+          "broken input: fails closed (exit 2)",
+          ".claude/settings.json registers the role gate for Edit, Write and Bash"
+        ]
+      },
+      {
+        "file": "test/hooks/rolhek-dicht-settings.test.ts",
+        "titles": ["rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure \"block\" on hooks[0]"]
+      },
+      {
+        "file": "test/hooks/runner-authority.test.ts",
+        "titles": ["a local autoRunner forgery (%s) gives no permission when main is false"]
+      },
+      {
+        "file": "test/rails/gh-api-deny.test.ts",
+        "titles": ["agent-recepten/AC-9: covered by a deny rule: %s"]
+      },
+      {
+        "file": "test/rails/check-core.test.ts",
+        "titles": ["a commit that changes src/core fails", "an unreadable template/main fails closed"]
+      },
+      {
+        "file": "test/rails/onderdrukkingen-ratchet.test.ts",
+        "titles": ["onderdrukkingen-ratchet/AC-1 a rise in the worktree against origin/main is red"]
+      },
+      {
+        "file": "test/scripts/kooi.test.ts",
+        "titles": [
+          "without bubblewrap nothing runs and the message names the fix",
+          "truncating and renaming outside the worktree leave every canary file intact",
+          "no capabilities, no sysctl or /sys, no network, no home directory"
+        ]
+      },
+      {
+        "file": "test/scripts/runner-guard.test.ts",
+        "titles": ["committed change in scripts/ relative to origin/main: exit 1, docker not reached"]
+      },
+      {
+        "file": "test/scripts/runner-trusted-base.test.ts",
+        "titles": ["local origin/main bent to a commit with changed compose.yaml: still refused"]
+      },
+      {
+        "file": "test/scripts/db-migrate.test.ts",
+        "titles": [
+          "production-database-guard/AC-7 a refused value never starts dbmate: $label",
+          "production-database-guard/AC-9 %s on another host is refused without a question"
+        ]
+      },
+      {
+        "file": "test/hooks/app-padtabel-anker.test.ts",
+        "titles": [
+          "app-padtabel/AC-8: an app file only in the worktree does not count",
+          "app-padtabel/AC-8: a forged app object in the anchor makes the role gate fail closed (exit 2)"
+        ]
+      },
+      {
+        "file": "test/hooks/laden-commondir.test.ts",
+        "titles": ["symlink as .git/commondir fails closed (rolhek and session-start)"]
+      },
+      {
+        "file": "test/hooks/shell-glob-klasse-bash.test.ts",
+        "titles": ["$naam: every raw word that bash matches is deny for the developer"]
+      },
+      {
+        "file": "test/rails/check-core-zones.test.ts",
+        "titles": [
+          "templateregime/AC-8 an app change outside both zones is green, and an app change in docs/template fails with the zone in the message"
+        ]
+      },
+      {
+        "file": "test/rails/check-core-downgrade.test.ts",
+        "titles": ["an older trusted template merge may not roll back the installed core"]
+      },
+      {
+        "file": "test/scripts/runner-trusted-base-bypass.test.ts",
+        "titles": [
+          "1. GIT_CONFIG_COUNT with url.<nep>.insteadOf to a second remote with another main: refused",
+          "2. GIT_DIR to another repo with its own origin: ignored or failed closed",
+          "3. git replace <main> <HEAD>: the runner still sees the changed compose.yaml",
+          "core.sshCommand in $HOME/.gitconfig: the runner does not reach docker"
+        ]
+      },
+      {
+        "file": "test/scripts/runner-host-files.test.ts",
+        "titles": ["(b) a host file committed in the base that is a symlink: stops with the literal message"]
+      },
+      {
+        "file": "test/scripts/snapshot-symlink.test.ts",
+        "titles": ["a symlinked target file: refused, the file behind it stays untouched"]
       }
     ],
     "data-access": [
@@ -332,6 +693,14 @@
           "after the requests every connection is clean again (current_user = session_user, no user_id)",
           "api_user without withUser() may do nothing in schema app"
         ]
+      },
+      {
+        "file": "test/rails/eslint-server-db.test.ts",
+        "titles": ["create-server/AC-11: an import of $name fails"]
+      },
+      {
+        "file": "test/rails/create-server-compose-imports.test.ts",
+        "titles": ["create-server/AC-9: src/core/api/server/compose.ts exists and imports no database module"]
       }
     ]
   }

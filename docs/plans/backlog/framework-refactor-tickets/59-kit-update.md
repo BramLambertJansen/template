@@ -1,0 +1,27 @@
+# 59: `pnpm kit:update` with its proof
+
+**What to build:** one command brings an app to a newer kit and leaves its own files alone.
+
+**Blocked by:** 55, 57, 58
+
+**Lands:** the owner. Risk work: the test below comes first, from a separate tester
+
+**Status:** waits
+
+**Source:** D26, D27; `../app-updates.md` §8
+
+- [ ] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file, a
+      changed seed file and an older kit migration. Zero app files change and the checks are green
+- [ ] Every row of the table in §8 has a test. A block names every file at once and leaves the worktree unchanged
+- [ ] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it. The tied
+      keys of §3 take the kit's version, and an app-side change to a script that a required check runs blocks. The other merged files keep the entries of the app
+- [ ] `--take-kit <path>` is for the owner only and prepares the lesson that D27 asks for
+- [ ] An adopted extension with the adopted hash is removed in its own commit, also when the kit adopted it in a skipped release; a changed one stays and is named (D35). This is the only exception to
+      zero changed app files
+- [ ] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
+- [ ] The update code comes from the new tag; the app holds only the small starter script
+- [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
+- [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
+      landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
+      steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this; it does not today
+- [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps
