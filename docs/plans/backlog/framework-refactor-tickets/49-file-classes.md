@@ -7,13 +7,13 @@ change.
 
 **Lands:** the owner (`.kit/**`, `scripts/**`)
 
-**Status:** ready-for-agent
+**Status:** built, the owner lands it
 
 **Source:** `../app-updates.md` §3; D26
 
-- [ ] `.kit/starter.json` lists classes (kit, seed, merged, generated) with path patterns; `plan()` in
+- [x] `.kit/starter.json` lists classes (kit, seed, merged, generated) with path patterns; `plan()` in
       `scripts/kit/starter-assemble.mjs` returns the class of every path, overlays by their place in the app
-- [ ] A path with no class or with two stops the assembly, with the path in the message; a test for both
-- [ ] Merged are `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml` and `.github/ruleset.json`, with the lists that an app may add to; `codeql.yml` is seed
-- [ ] A test: a kit file imports an app file only from a fixed list. The list starts with what is there today and may only shrink
-- [ ] The assembled output is byte-equal to before
+- [x] A path with no class or with two stops the assembly, with the path in the message; a test for both
+- [x] Merged are `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml` and `.github/ruleset.json`, with the lists that an app may add to; `codeql.yml` is seed
+- [x] A test: a kit file imports an app file only from a fixed list. The list starts with what is there today and may only shrink
+- [x] The assembled output is byte-equal to before

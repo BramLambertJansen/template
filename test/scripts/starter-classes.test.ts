@@ -1,0 +1,228 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import ts from 'typescript';
+import { afterEach, describe, expect, test } from 'vitest';
+import { assemble, classRules, globToRegExp, plan } from '../../scripts/kit/starter-assemble.mjs';
+
+// Ticket 49 (docs/plans/backlog/app-updates.md §3): every file of the assembled starter has exactly one class, kit, seed,
+// merged or generated, by its place in the app.
+
+const REPO = path.join(import.meta.dirname, '../..');
+const dirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function tmp(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'starter-classes-'));
+  dirs.push(dir);
+  return dir;
+}
+
+/** A small repo: two manifest files and one overlay that lands under .github/. */
+function fakeRepo(classes: unknown): string {
+  const repo = tmp();
+  const files: Record<string, string> = {
+    '.kit/starter.json': JSON.stringify({ files: ['core/a.ts', 'app/b.ts'], classes }),
+    'core/a.ts': 'a',
+    'app/b.ts': 'b',
+    'starter/github/CODEOWNERS': 'owners',
+  };
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true });
+    writeFileSync(path.join(repo, rel), text);
+  }
+  return repo;
+}
+
+const GOOD = { kit: ['core/**'], seed: ['app/**', '.github/CODEOWNERS'] };
+
+describe('the class of a path', () => {
+  test('plan() gives every path its class, an overlay by its place in the app', () => {
+    expect(Object.fromEntries(plan(fakeRepo(GOOD)).classes)).toEqual({
+      'core/a.ts': 'kit',
+      'app/b.ts': 'seed',
+      '.github/CODEOWNERS': 'seed',
+    });
+  });
+
+  test('a path without a class stops the assembly, with the path in the message and nothing written', () => {
+    const target = path.join(tmp(), 'out');
+    const repo = fakeRepo({ ...GOOD, seed: ['app/**'] });
+
+    expect(() => assemble(target, { repo })).toThrow(/no class: \.github\/CODEOWNERS/);
+    expect(() => readFileSync(path.join(target, 'core/a.ts'))).toThrow(/ENOENT/);
+  });
+
+  test('a path with two classes stops the assembly, with the path and both classes in the message', () => {
+    const repo = fakeRepo({ ...GOOD, generated: ['app/b.ts'] });
+
+    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(
+      /more than one class: app\/b\.ts \(seed, generated\)/,
+    );
+  });
+
+  test('two patterns of the same class may match one path', () => {
+    const repo = fakeRepo({ ...GOOD, kit: ['core/**', 'core/a.ts'] });
+
+    expect(plan(repo).classes.get('core/a.ts')).toBe('kit');
+  });
+
+  test.each([
+    ['no classes', undefined],
+    ['a list', ['core/**']],
+    ['null', null],
+    ['an unknown class', { ...GOOD, kits: [] }],
+    ['a pattern that is no text', { ...GOOD, kit: [1] }],
+    ['a merged file without lists', { ...GOOD, merged: ['package.json'] }],
+    ['a merged file with an empty list', { ...GOOD, merged: [{ path: 'package.json', appMayAdd: [] }] }],
+    ['a merged file without a path', { ...GOOD, merged: [{ appMayAdd: ['scripts'] }] }],
+  ])('refuses %s', (_name, classes) => {
+    expect(() => plan(fakeRepo(classes))).toThrow(/"classes/);
+  });
+});
+
+function realRules(): ReturnType<typeof classRules> {
+  return classRules(JSON.parse(readFileSync(path.join(REPO, '.kit/starter.json'), 'utf8')));
+}
+
+describe('the classes of the real starter', () => {
+  const { classes } = plan(REPO);
+  const of = (name: string): string[] => [...classes].flatMap(([rel, cls]) => (cls === name ? [rel] : [])).sort();
+
+  test('merged and generated are the fixed files of the design', () => {
+    expect(of('merged')).toEqual(['.github/ruleset.json', 'osv-scanner.toml', 'package.json', 'pnpm-workspace.yaml']);
+    expect(of('generated')).toEqual([
+      'db/schema.snapshot.sql',
+      'pnpm-lock.yaml',
+      'src/api/db/schema.ts',
+      'src/web/routeTree.gen.ts',
+    ]);
+  });
+
+  test('every merged file names the lists an app may add to', () => {
+    expect(Object.fromEntries(realRules().appMayAdd)).toEqual({
+      '.github/ruleset.json': ['required_status_checks'],
+      'osv-scanner.toml': ['IgnoredVulns'],
+      'package.json': ['scripts', 'dependencies', 'devDependencies'],
+      'pnpm-workspace.yaml': ['allowBuilds', 'trustPolicyExclude', 'minimumReleaseAgeExclude'],
+    });
+  });
+
+  test.each([
+    ['src/core/api/server.ts', 'kit'],
+    ['.claude/hooks/guard.mjs', 'kit'],
+    ['.github/workflows/ci.yml', 'kit'],
+    ['.github/workflows/codeql.yml', 'seed'],
+    ['src/api/app.ts', 'seed'],
+    ['src/shared/roles.ts', 'seed'],
+    ['src/web/features/design-system/design-system-page.tsx', 'kit'],
+    ['src/web/features/files/files-page.tsx', 'seed'],
+    ['test/api/files.int.test.ts', 'seed'],
+    ['db/tests/files.sql', 'kit'],
+    ['eslint.config.js', 'kit'],
+    ['.github/CODEOWNERS', 'seed'],
+  ])('%s is %s', (rel, cls) => {
+    expect(classes.get(rel)).toBe(cls);
+  });
+
+  test('every pattern matches at least one file, so a dead pattern does not stay behind', () => {
+    const paths = [...classes.keys()];
+    const dead = realRules().patterns.filter(({ glob }) => !paths.some((rel) => globToRegExp(glob).test(rel)));
+
+    expect(dead).toEqual([]);
+  });
+});
+
+// The app files that kit files import today. This list may only shrink: ticket 51 splits these files in a kit part and an
+// app part. A new entry means that a kit update can break on a file it does not own; an entry that is no longer imported
+// has to go.
+const APP_FILES_THE_KIT_IMPORTS = [
+  'src/api/app.ts',
+  'src/api/dev/seed-accounts.ts',
+  'src/api/integrations/index.ts',
+  'src/api/kit.ts',
+  'src/api/login-policy.ts',
+  'src/api/mail/invitation.ts',
+  'src/api/services.ts',
+  'src/shared/app.ts',
+  'src/shared/contracts/accounts.ts',
+  'src/shared/contracts/kit.ts',
+  'src/shared/errors.ts',
+  'src/shared/limits.ts',
+  'src/shared/permissions.ts',
+  'src/shared/roles.ts',
+  'src/web/bundle-budget.ts',
+  'src/web/copy/ui.ts',
+  'src/web/features/layout/schil-voorbeeld.ts',
+  'src/web/lib/session.ts',
+  'src/web/styles/themes.ts',
+  'src/web/ui/index.ts',
+];
+
+const ALIASES = [
+  ['#core/', 'src/core/'],
+  ['#api/', 'src/api/'],
+  ['#web/', 'src/web/'],
+  ['#shared/', 'src/shared/'],
+] as const;
+
+/** The path in the app that an import of `file` points to; null for a package. */
+function importTarget(file: string, spec: string): string | null {
+  const bare = spec.replace(/\?.*$/, '');
+  const alias = ALIASES.find(([from]) => bare.startsWith(from));
+  if (alias !== undefined) return alias[1] + bare.slice(alias[0].length);
+  return bare.startsWith('.') ? path.posix.join(path.posix.dirname(file), bare) : null;
+}
+
+function importsOf(file: string, text: string): string[] {
+  return ts
+    .preProcessFile(text, true, true)
+    .importedFiles.flatMap(({ fileName }) => importTarget(file, fileName) ?? []);
+}
+
+describe('kit files import app files only from a fixed list', () => {
+  test('the reader sees static, type, dynamic and require imports, by alias and relative path', () => {
+    const text = [
+      "import { a } from '#shared/a.ts';",
+      "import type { B } from '#web/b.ts';",
+      "export * from './c.ts';",
+      "const d = await import('../d.ts');",
+      "const e = require('#api/e.ts');",
+      "import x from 'pkg';",
+      "// import f from './f.ts'",
+    ].join('\n');
+
+    expect(importsOf('src/core/x.ts', text).sort()).toEqual([
+      'src/api/e.ts',
+      'src/core/c.ts',
+      'src/d.ts',
+      'src/shared/a.ts',
+      'src/web/b.ts',
+    ]);
+  });
+
+  test('the aliases are those of the starter', () => {
+    const manifest: unknown = JSON.parse(readFileSync(path.join(REPO, 'starter/package.json'), 'utf8'));
+
+    const imports = Object.fromEntries(ALIASES.map(([from, to]) => [`${from}*`, `./${to}*`]));
+    expect(manifest).toHaveProperty('imports', imports);
+  });
+
+  test('the list is exactly what the kit files of the starter import', () => {
+    const { copy, overlay, classes } = plan(REPO);
+    // An overlay replaces the manifest file at the same place.
+    const sources = new Map([
+      ...copy.map((rel) => [rel, rel] as const),
+      ...overlay.map(({ from, to }) => [to, from] as const),
+    ]);
+    const found = [...sources]
+      .filter(([rel]) => classes.get(rel) === 'kit' && /\.(ts|tsx|mts|js|mjs|cjs)$/.test(rel))
+      .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
+      .filter((target) => classes.get(target) === 'seed');
+
+    expect([...new Set(found)].sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
+  });
+});

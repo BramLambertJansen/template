@@ -2,12 +2,18 @@
 // docs/plans/backlog/starter-design.md). Copies every file of `.kit/starter.json` into the target (paths kept), then
 // overlays `starter/` last: `starter/github/**` -> `.github/**`, `starter/hooks/**` -> `.claude/hooks/**`, everything
 // else under `starter/` -> the same relative path at the root (a trailing `.overlay` is dropped). The manifest lists `files`, `rootFiles` and `trees`
-// (a directory copied whole, minus its `exclude` globs). Refuses a non-empty target without --force and a target
+// (a directory copied whole, minus its `exclude` globs). `classes` says of every path in the app whose it is
+// (docs/plans/backlog/app-updates.md §3): a path with no class or with two stops the assembly. The versions in the
+// workflows come from the template's own (starter-versions.mjs). Refuses a non-empty target without --force and a target
 // inside this repo. Nothing outside the manifest and `starter/` is copied. Built-ins only.
-import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { AssembleError } from './starter-error.mjs';
+import { isWorkflow, templateVersions, withTemplateVersions } from './starter-versions.mjs';
+
+export { AssembleError };
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST = '.kit/starter.json';
@@ -17,8 +23,6 @@ const REMAP = /** @type {const} */ ([
   ['github/', '.github/'],
   ['hooks/', '.claude/hooks/'],
 ]);
-
-export class AssembleError extends Error {}
 
 /** Where a file under `starter/` lands, relative to the target root. @param {string} rel path below starter/ */
 export function overlayTarget(rel) {
@@ -129,6 +133,67 @@ export function matchesManifest({ listed, trees }, rel) {
   return trees.some((tree) => rel.startsWith(`${tree.dir}/`) && !excluded(tree, rel));
 }
 
+const CLASSES = /** @type {const} */ (['kit', 'seed', 'merged', 'generated']);
+/** @typedef {(typeof CLASSES)[number]} FileClass */
+
+/** One merged file: its path, and the lists an app may add entries to. @param {unknown} entry @returns {[string, string[]]} */
+function mergedEntry(entry) {
+  const { path: file, appMayAdd } = typeof entry === 'object' && entry !== null ? Object(entry) : {};
+  const lists = stringList(appMayAdd, 'classes.merged[].appMayAdd');
+  if (typeof file !== 'string' || lists.length === 0) {
+    throw new AssembleError(`${MANIFEST}: "classes.merged" needs a "path" and a filled "appMayAdd" per file`);
+  }
+  return [file, lists];
+}
+
+/**
+ * The classes of a parsed manifest: the glob patterns with their class, and per merged file what an app may add to.
+ * @param {unknown} manifest
+ * @returns {{ patterns: { cls: FileClass, glob: string }[], appMayAdd: Map<string, string[]> }}
+ */
+export function classRules(manifest) {
+  const classes = typeof manifest === 'object' && manifest !== null && 'classes' in manifest ? manifest.classes : null;
+  if (typeof classes !== 'object' || classes === null || Array.isArray(classes)) {
+    throw new AssembleError(`${MANIFEST}: "classes" must be an object`);
+  }
+  const unknown = Object.keys(classes).filter((name) => !CLASSES.some((cls) => cls === name));
+  if (unknown.length > 0) throw new AssembleError(`${MANIFEST}: "classes" has an unknown class: ${unknown.join(', ')}`);
+  const lists = new Map(Object.entries(classes));
+  const merged = lists.get('merged') ?? [];
+  if (!Array.isArray(merged)) throw new AssembleError(`${MANIFEST}: "classes.merged" must be a list`);
+  const appMayAdd = new Map(merged.map(mergedEntry));
+  const patterns = CLASSES.flatMap((cls) => {
+    const globs = cls === 'merged' ? [...appMayAdd.keys()] : stringList(lists.get(cls), `classes.${cls}`);
+    return globs.map((glob) => ({ cls, glob }));
+  });
+  return { patterns, appMayAdd };
+}
+
+/**
+ * The class of every path of the assembled starter; a path with no class or with two is an error.
+ * @param {string[]} paths @param {ReturnType<typeof classRules>} rules
+ * @returns {Map<string, FileClass>}
+ */
+function classify(paths, { patterns }) {
+  const compiled = patterns.map(({ cls, glob }) => ({ cls, re: globToRegExp(glob) }));
+  /** @type {Map<string, FileClass>} */
+  const classes = new Map();
+  const none = [];
+  const several = [];
+  for (const rel of paths) {
+    const [cls, ...more] = new Set(compiled.filter(({ re }) => re.test(rel)).map((pattern) => pattern.cls));
+    if (cls === undefined) none.push(rel);
+    else if (more.length > 0) several.push(`${rel} (${[cls, ...more].join(', ')})`);
+    else classes.set(rel, cls);
+  }
+  const problems = [
+    ...(none.length > 0 ? [`no class: ${none.join(', ')}`] : []),
+    ...(several.length > 0 ? [`more than one class: ${several.join(', ')}`] : []),
+  ];
+  if (problems.length > 0) throw new AssembleError(`${MANIFEST}: "classes" gives ${problems.join('; ')}`);
+  return classes;
+}
+
 /** Every file of the manifest: `files`, `rootFiles` and the trees, repo-relative, deduplicated and sorted. @param {string} repo @returns {string[]} */
 export function manifestFiles(repo) {
   const { listed, trees } = manifestRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
@@ -159,16 +224,34 @@ function walk(dir, base = dir) {
 }
 
 /**
- * What goes where. `copy` are manifest files; `overlay` are starter/ files with their target path.
+ * The overlays, a workflow with its text: the source with the versions of the template.
+ * @param {string} repo @param {string[]} files paths below starter/
+ * @returns {{ from: string, to: string, text?: string }[]}
+ */
+function overlays(repo, files) {
+  const all = files.map((rel) => ({ from: `${STARTER}/${rel}`, to: overlayTarget(rel) }));
+  if (!all.some(({ to }) => isWorkflow(to))) return all;
+  const versions = templateVersions(repo);
+  return all.map(({ from, to }) => {
+    if (!isWorkflow(to)) return { from, to };
+    return { from, to, text: withTemplateVersions(readFileSync(path.join(repo, from), 'utf8'), from, versions) };
+  });
+}
+
+/**
+ * What goes where. `copy` are manifest files; `overlay` are starter/ files with their target path, and with their text
+ * when it is not the source as it stands; `classes` gives the class of every path in the app.
  * @param {string} repo
- * @returns {{ copy: string[], overlay: { from: string, to: string }[] }}
+ * @returns {{ copy: string[], overlay: { from: string, to: string, text?: string }[], classes: Map<string, FileClass> }}
  */
 export function plan(repo) {
   const copy = manifestFiles(repo);
   const root = path.join(repo, STARTER);
   const files = lstatNoSymlink(repo, STARTER) === null ? [] : walk(root);
-  const overlay = files.map((rel) => ({ from: `${STARTER}/${rel}`, to: overlayTarget(rel) }));
-  return { copy, overlay };
+  const overlay = overlays(repo, files);
+  const paths = [...new Set([...copy, ...overlay.map(({ to }) => to)])].sort();
+  const rules = classRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
+  return { copy, overlay, classes: classify(paths, rules) };
 }
 
 /** The real path of `file`, or of its nearest existing parent plus the missing rest. @param {string} file */
@@ -212,11 +295,12 @@ function checkDestinations(target, destinations) {
   }
 }
 
-/** @param {{ repo: string, target: string }} roots @param {string} from @param {string} to */
-function copyOne({ repo, target }, from, to) {
+/** @param {{ repo: string, target: string }} roots @param {{ from: string, to: string, text?: string }} file */
+function copyOne({ repo, target }, { from, to, text }) {
   const dest = path.join(target, to);
   mkdirSync(path.dirname(dest), { recursive: true });
   copyFileSync(path.join(repo, from), dest);
+  if (text !== undefined) writeFileSync(dest, text);
 }
 
 /**
@@ -233,10 +317,10 @@ export function assemble(target, options = {}) {
   checkDestinations(dir, [...copy, ...overlay.map(({ to }) => to)]);
   mkdirSync(dir, { recursive: true });
   const roots = { repo, target: dir };
-  for (const rel of copy) copyOne(roots, rel, rel);
+  for (const rel of copy) copyOne(roots, { from: rel, to: rel });
   const manifest = new Set(copy);
   const overridden = overlay.filter(({ to }) => manifest.has(to)).map(({ to }) => to);
-  for (const { from, to } of overlay) copyOne(roots, from, to);
+  for (const file of overlay) copyOne(roots, file);
   const total = new Set([...copy, ...overlay.map(({ to }) => to)]).size;
   return { copied: copy.length, overridden, overlaid: overlay.length, total };
 }
