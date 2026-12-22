@@ -197,13 +197,14 @@ Not in the load: 24.6K of MCP tools and 17K of system tools that are deferred, a
 
 - **MCP tools** are the largest part. In the session that recorded this dump, every loaded MCP tool came from a server
   the cloud host adds (`claude-code-remote`, `claude-artifacts`, `Claude_Docs`, `memory`), none from a connector.
-- **Skills and agents** (16.4K) come mostly from synced plugins; the repository's own agents are 5 of the 73.
+- **Skills and agents** (16.4K) are not split per plugin here; the repository's own agents are 5 of the 73.
 - **Always-loaded files** are 5 %: `AGENTS.md` under 90 % of its budget (#1182) saves little here.
 
 Owner decision, 22 December 2026: nine more synced plugins off, ahead of their replacement (D40 waits for that);
-`agentic-council` stays on. As a trial, deny rules for `claude-artifacts` and `Claude_Docs`. The Claude Code documentation
-does not say whether such a rule removes MCP tools from the context; in the session that added them, the tools of both
-servers were withdrawn at once. The saving in tokens is not measured yet: that needs a new session.
+`agentic-council` stays on. As a trial, deny rules for `claude-artifacts` and `Claude_Docs`. In the session that added them, the tools of both
+servers were withdrawn at once; a subagent there still saw their server instructions. The saving in tokens is not measured
+yet: that needs a new session. Compare it with the same `/context` rows, not with `Min ctx` (93K in the runs below),
+which is measured another way.
 
 ### Baseline task run
 

@@ -25,7 +25,8 @@ to shrink the fixed load of every session ([measurement](operations/token-baseli
 your own account; all other plugins stay as they are.
 
 As a trial for the same reason, `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or
-Claude Docs in this project. If a new session shows no smaller fixed load, the two rules go again.
+Claude Docs in this project. If "MCP tools" in `/context` of a new session is not
+below the 39.9K of 22 December 2026, the two rules go again.
 
 The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a

@@ -11,6 +11,6 @@ instruments on, so every later lever is compared against its own starting value.
 
 **Source:** D21, §5
 
-- [ ] At least two runs per brief; a continued run does not count
+- [x] At least two runs per brief; a continued run does not count
 - [ ] Per run: tokens per accepted task, prompts, interventions, CI rounds, consultant average context, friction numbers
-- [ ] The per-task targets (at most 60 % of the starting value) written next to the results
+- [x] The per-task targets (at most 60 % of the starting value) written next to the results
