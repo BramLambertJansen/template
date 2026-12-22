@@ -308,7 +308,7 @@ describe('the reset token counts only in the body', () => {
     const response = await new Browser(t.app).post(path, { token: run.link, newPassword: NEW_PASSWORD });
 
     expect(response.status).toBe(200);
-    expect((await s.userRow(run.userId)).session_version).toBeGreaterThan(run.version);
+    expect((await s.userRow(run.userId)).session_version).toBe(run.version + 1);
     await expect(t.signIn(run.email, NEW_PASSWORD)).resolves.toBeInstanceOf(Browser);
     expect(await s.linkExists(otherLink)).toBe(true);
   });

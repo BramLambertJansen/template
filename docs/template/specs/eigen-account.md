@@ -48,7 +48,7 @@ address ends everything that was open on the account before it: other sessions, 
   - before `/verify-email`: session mandatory (safety net; otherwise Better Auth creates a session itself at step 2).
   - before `/reset-password`: the token counts only in the body. Better Auth takes `body.token || query.token`, and a token in a URL ends up in
     logs. A body token that is missing or empty → 400 `INVALID_TOKEN`, whatever the query holds; nothing is read or consumed. With a body token
-    the query is ignored.
+    the query is ignored; only a repeated `token` in the query is refused by Better Auth with a 400, and that consumes nothing.
   - after `/two-factor/verify-totp`, `/two-factor/verify-backup-code` and `/two-factor/disable`: the strength (`mfa`, `mfa`, `password`) and the
     login registration of ADR 0052 apply only when the endpoint succeeded **and** itself created the session, so
     `ctx.context.newSession` has another token than the session at the start (or there was none). Better Auth runs after-hooks on an error
@@ -274,6 +274,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Block or deactivation between the change and ending what was open | the session of the caller ends as well, also after unblocking | `UNAUTHENTICATED` |
 | Login that passed the password check just before the change and creates its session or challenge just after it | accepted race of milliseconds (OV-14): that login takes the new version and stays; the same as with a reset today. With TOTP on at the password check the code is still asked; otherwise the session has strength `password` | — |
 | Admin's reset link still in the mail outbox (or being sent) during the change | accepted (OV-14): the link comes into being after the change and works; the mail goes to the address of the account at that moment | — |
+| Block, deactivation or other change while a TOTP enrolment is being completed | the enrolment gives 401 and ending what was open does not run: the other change already raised `session_version`, so old sessions and waiting logins are dead. After a block or deactivation an open reset link stays; it sets a password but gives no login | `UNAUTHENTICATED` |
 | Two reset links of one account used at the same moment | accepted (OV-14): both can succeed, the last password counts; no session and no link stays | — |
 | Wrong code or wrong password on a session that is due for its refresh | the session is refreshed, its strength does not change | `INVALID_CODE` / `INVALID_PASSWORD` (Better Auth) |
 | Ending what was open fails after the change | change stays, error to the caller; what is still open: table in "Ending what was open" | 500 or `INTERNAL_ERROR` |

@@ -10,10 +10,10 @@ import type { ResetOwner } from './reset-password.ts';
 import { claimTotpCode } from './totp-claim.ts';
 import { dropRejectedSession, SESSION_RECOVERY_PATHS } from './session-guard.ts';
 
-// Hooks around Better Auth (ADR 0043, ADR 0051; spec eigen-account). Every rule has an integration test
-// (test/auth/*.int.test.ts, test/api/eigen-account*.int.test.ts). session_strength: 'password' on login; 'mfa' after
-// TOTP; on /change-password the new session takes over strength and createdAt from the old one (OV-8). A change of the
-// second factor, the password or a reset ends what was open (end-open-access.ts), always last in the after hook.
+// Hooks around Better Auth (ADR 0043, ADR 0051; spec eigen-account). Every rule has an integration test (test/auth; in
+// test/api: eigen-account*, end-open-access* and second-factor-strength). session_strength: 'password' on login; 'mfa'
+// after TOTP; on /change-password the new session takes over strength and createdAt from the old one (OV-8). A change of
+// the second factor, the password or a reset ends what was open (end-open-access.ts), always last in the after hook.
 
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
@@ -123,11 +123,14 @@ async function answerTakenAddress(ctx: HookContext, facts: SessionFacts, mailing
   return ctx.json({ status: true });
 }
 
-// Without a session the endpoint refuses by itself.
+// The session behind an MFA check. Better Auth also answers null when reading the session failed, so null is a refusal
+// here and not left to the endpoint: its own second read could succeed and would skip the check. Same 401 as Better Auth.
+async function requiredSession(ctx: HookContext): Promise<SessionFacts> {
+  return (await currentSession(ctx)) ?? fail('UNAUTHORIZED', 'UNAUTHORIZED', 'Unauthorized');
+}
+
 async function requireMfaForSettings(ctx: HookContext): Promise<void> {
-  if (!MFA_SETTINGS_PATHS.has(ctx.path)) return;
-  const facts = await currentSession(ctx);
-  if (facts !== null) requireMfaWhenEnabled(facts);
+  if (MFA_SETTINGS_PATHS.has(ctx.path)) requireMfaWhenEnabled(await requiredSession(ctx));
 }
 
 async function guardAccountPaths(ctx: HookContext, mailing: Mailing | null, now: () => number) {
@@ -137,8 +140,7 @@ async function guardAccountPaths(ctx: HookContext, mailing: Mailing | null, now:
     return undefined;
   }
   if (!MFA_PATHS.has(ctx.path)) return undefined;
-  const facts = await currentSession(ctx);
-  if (facts === null) return undefined;
+  const facts = await requiredSession(ctx);
   requireMfaWhenEnabled(facts);
   if (ctx.path === '/change-email') {
     requireFreshSession(facts, now());

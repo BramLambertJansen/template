@@ -64,6 +64,20 @@ describe('a wrong code on a session that is due for its refresh', () => {
   });
 });
 
+describe('a correct enrolment code on a session that is due for its refresh', () => {
+  test.each([['user'], ['admin']])('eigen-account/AC-16: %s: 200 and the new session is mfa', async (role) => {
+    const { browser, userId } = await t.account(role);
+    const uri = await enableOnly(browser);
+    await makeDue(userId);
+
+    const response = await verify(browser, freshTotp(uri));
+
+    expect(response.status).toBe(200);
+    expect(await strengthOf(browser)).toBe('mfa');
+    expect((await s.userRow(userId)).twoFactorEnabled).toBe(true);
+  });
+});
+
 describe('a wrong password on disable', () => {
   test('eigen-account/AC-27: due mfa session: 400 INVALID_PASSWORD, TOTP stays on and the session stays mfa', async () => {
     const { browser, userId } = await t.account('user');
