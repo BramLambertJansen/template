@@ -14,7 +14,7 @@ applies to agent commands or skills.
 | Task | Local | Cloud |
 |---|---|---|
 | Facts about the repo | `node scripts/kit/feiten.mjs <sectie>` | same |
-| New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same, but only with the owner's consent: by default a cloud session works on the branch the platform gave (see agent-doorloop, "Starting new work") |
+| New branch | Check protected paths first ([Starting new work](agent-doorloop.md#starting-new-work)). Then `git fetch origin main && git switch --no-track -c <naam> origin/main`. Verify HEAD and status. | Verify the cloud base first (same section). Keep the platform branch unless the owner approves a new one. With approval, follow the local steps. |
 | Commit | Check staging first (see #1104 below). Run `git commit -F <bestand>` alone. | same |
 | Push | `git push origin HEAD` | same |
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |

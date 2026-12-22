@@ -11,7 +11,8 @@ so a CI fix stays small in the consultant's context.
 
 **Source:** P15, B3, B6, lesson #1120
 
-- [ ] `--watch` prints a line only when a check changes state, then the final result
-- [ ] `pr:log` prints cause and file:line, not the log
-- [ ] A cancelled run on an old SHA is not reported as a failure of the current head (#1120)
-- [ ] Tests on recorded fixtures
+- [x] `--watch` prints a line only when a check changes state, then the final result
+- [x] `pr:log` prints cause and file:line, not the log
+- [ ] A cancelled run on an old SHA is not reported as a failure of the current head (#1120). Not done: the false
+      `gate:slow` failure of a cancelled run is out of scope here and issue #1120 stays open.
+- [x] Tests on recorded fixtures

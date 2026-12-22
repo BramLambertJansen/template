@@ -7,8 +7,9 @@ namespace: ci-log
 
 ## Goal
 
-With one command, locally and in the cloud, the main session sees for each red CI job of a PR only the lines around each
-error, without the full log in the context (ADR 0102, lesson #679).
+With one command, locally and in the cloud, the main session sees for each red CI job of a PR the cause with its
+`file:line`, or the lines around each error when the script does not recognise the cause, without the full log in the
+context (ADR 0102, lesson #679; causes: framework refactor ticket 13).
 
 ## Roles and who sees what
 
@@ -35,7 +36,7 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
 - `scripts/kit/pr-verify.mjs` — the trusted base (origin/main), `readAuthority` for the repository, the argument format and
   the error handling in `main()`.
 - `scripts/kit/github-evidence.mjs` — `ZONDER_BIN`: `gh` runs with only the absolute PATH entries, without
-  `node_modules/.bin` (an empty or relative entry is the working directory); if none is left, PATH is left out, since
+  the `.bin` folder of `node_modules` (an empty or relative entry is the working directory); if none is left, PATH is left out, since
   an empty PATH also searches the working directory;
   `parsePullRequest` for the head of the PR (also the refusal of a fork).
 - `scripts/kit/pr-resolve.mjs` — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
@@ -66,7 +67,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
    `failure` or `timed_out`.
 6. **Log:** per red job `repos/<repo>/actions/jobs/<id>/logs` as text (GitHub redirects to blob storage; measured in a cloud
    session on 21 November 2026 with `gh api`: works). Both this reader and the shadow report in `pnpm pr:verify`
-   use the same read-only job log transport (AC-10, #1287, `scripts/kit/pr-log.mjs:139` and
+   use the same read-only job log transport (AC-10, #1287, `scripts/kit/pr-log.mjs:140` and
    `scripts/kit/github-evidence.mjs:97`). Capture stdout and stderr separately in memory. Retry once with
    `--allow-escape-sequences` on the same job log only for exit 1 and this exact stderr line from gh 2.102:
    `the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway`.
@@ -84,9 +85,57 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
    - without a red job `No red jobs on <sha>.`;
    - if runs are in progress: as the last line `Still running: <n> run(s)`.
    Exit code 0, also with red jobs (`pnpm pr:verify` gives the verdict).
+   The lines of a job come from `jobLines(log, foutUittreksel)` (point 10); the excerpt of point 7 is its fallback.
 9. **Errors:** an unreadable response, or a response with the wrong shape, gives
    `GitHub cannot be read: <endpoint>` and exit code 1. The script writes nothing
    to GitHub or the disk.
+10. **Cause** (`jobLines(log, excerpt)` in `scripts/kit/ci-cause.mjs`, pure, per job; `excerpt` is `foutUittreksel`, passed in
+   so that the two modules do not import each other). Causes only replace the excerpt when they are complete: every tool
+   that reports red is recognised, and the number found equals the number the tool itself reports. A tool without its own summary is not
+   complete. When in doubt the excerpt stays, so a real error never disappears. ANSI codes are stripped for recognition and
+   in causes; an excerpt gets the original lines and keeps them.
+   - **Segments.** The log (`logLines`) is cut after each run of adjacent `##[error]` lines. The lines after the last
+     `##[error]` do not count. A segment is complete only if its `##[error]` lines are all
+     `Process completed with exit code <n>.` and its causes are complete, or if it is an aggregator. A complete segment
+     gives its causes, any other segment what is below, otherwise `excerpt` of its lines; segments are separated by `…`. If no segment
+     gives causes or `gate:fast` script lines, the result is exactly `excerpt(log)`.
+   - **Aggregator:** `##[error]a part of <x> is <state>` gives the one line `a part of <x> is <state>`.
+   - **`gate:fast`:** the last line `✗ gate:fast… red: <scripts>` names the red scripts (separated by `, `). The result list is the
+     block of lines `✓ <script> (<n> s)` and `✗ <script> (<n> s)` directly before it. The output of a script runs from the
+     first line `── <script> ──` (after the header of the red script before it) to the header of the next red script or to the
+     result list. The segment starts with the line `red: <scripts>`, so the line limit
+     never hides a red script. Every red script gives the line `<script>:` and then its causes: `typecheck` through tsc, `lint` through
+     eslint, `test:unit` through vitest. Any other script, and one of these three without complete causes, gives its last 15
+     non-empty lines without the `[ELIFECYCLE]` lines, with `… (<n> lines left out)` in front when there are more. If one of the red
+     scripts has no complete causes, the segment is not complete: after the scripts follow `…` and `excerpt` of the segment. A red
+     script without its header, or a result list whose red scripts differ from that line, gives only `excerpt` of the segment.
+   - **Outside `gate:fast`:** a tool is red by its own summary: vitest by `Test Files … <n> failed`, Playwright by a line
+     `<n> failed`, eslint by `✖ <n> problem(s)`, tsc by `: typecheck fails after`, and `check:snapshot` by
+     `✗ check:snapshot: generated files differ` (that line is the cause; its other messages point to earlier lines and are not
+     recognised). No red tool: not complete. A line `not ok <n>`, or `✗ red: <services>` with a service other than
+     `runner`, is not complete: pgTAP and the integration tests run in one job and both can be red.
+     The same holds for any other `✗ check:snapshot:` line and for the `Unhandled` and `✗ skipped in CI:` lines of vitest below, also
+     when only another tool reports red by its summary.
+   - **Shapes.** A cause of tsc, eslint, vitest or Playwright starts with `<path>:<line>:<column>`; the prefixes
+     `/home/runner/work/<x>/<x>/`, `/repo/` and `/tmp/new-resource-<id>/` are dropped. Its further lines are indented by two spaces.
+     - tsc: `<path>:<line>:<column> <code>: <message>` from `<path>(<line>,<column>): error <code>: <message>`, then the first two indented
+       lines after it (the reason). Complete with at least one, and no `error TS` line of another shape.
+     - eslint: `<path>:<line>:<column> <message> (<rule>)`, for errors and warnings (`--max-warnings 0`), with the path from the
+       file line above it. Complete when the number equals `<n>` of `✖ <n> problem(s)` and no line says `There are suppressions left`.
+       `Parsing error…` has no rule and stands without `(<rule>)`; any other finding without a rule is not complete.
+     - vitest: one cause per block: adjacent `FAIL` lines (the same error) with what follows. First line: the first frame
+       `❯ … <path>:<line>:<column>`; then the test names, at most 5 and then `… (<n> more tests)`; then the first line of the
+       message. Read from the first heading `Failed Suites <n>` or `Failed Tests <n>` to the last `Test Files` line. Complete when every
+       block has a message and a frame, the number of different names after `FAIL` equals the sum of `<n>` in those headings, and
+       the output has no line with `Unhandled` and then `Error`, `Errors` or `Rejection`, and none that starts with `✗ skipped in CI:`.
+     - Playwright: one cause per `<k>) [<project>] › <path>:<line>:<column> › <title>`. First line: the first frame
+       `at <path>:<line>:<column>` in that block (without one: the position of the title); then the title; then the first line with
+       `Test timeout` and the first with `Error:`. Complete when every block has a message, the number of blocks equals `<n>` of
+       `<n> failed` plus that of `<n> flaky`, and no line says `not a part of any test` or `<n> interrupted`.
+     - vitest and Playwright also show at most 6 difference lines: the lines `- …` and `+ …` after `+ Received` up to the first
+       frame or `Call log:`, and the lines `Expected…:` and `Received…:`. `expected [ Array(1) ]` alone names no cause.
+   - **Limits.** A line of a cause is at most 300 characters, then `…`. At most 10 causes per tool, then `… (<n> more)`.
+     `jobLines` returns at most 120 lines, then `… (<n> lines left out)`; the result `excerpt(log)` keeps its own limit.
 
 ### The role gate
 
@@ -164,12 +213,38 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   unrelated failures (even those naming the flag) never use the flag.
   A failed retry keeps the existing unreadable-log outcome. Test: `test/scripts/ci-job-log.test.ts`
 
+- **ci-log/AC-11** — Given real job logs with a red typecheck and with red unit tests in `gate:fast`, when `jobLines` runs, then
+  `red: <scripts>`, `<script>:` and the causes in the shape of "The script" point 10, and no result list, no ANSI codes and no `##[error]` line. Given red lint next to
+  a red `check:budget`, then the lint causes, the last lines of `check:budget` with `over budget: …`, `…` and the excerpt. Test:
+  `test/scripts/ci-cause.test.ts`
+- **ci-log/AC-12** — Given real job logs of a red integration test, a red e2e test, a red `check:snapshot`, a red typecheck in
+  `check:new-resource` and an aggregator, when `jobLines` runs, then exactly the causes of point 10 (message, difference
+  lines and frame per failing test), the one line of `check:snapshot`, and `a part of <x> is <state>`; no log line of a test
+  service. Test: `test/scripts/ci-cause.test.ts`
+- **ci-log/AC-13** — Given a log with causes that are not complete, when `jobLines` runs, then exactly `excerpt(log)`:
+  fewer `FAIL` names than the headings report, a `FAIL` without a message, an unhandled error, `✗ skipped in CI:`, fewer
+  eslint findings than reported, `There are suppressions left`, a Playwright error that is `not a part of any test`, a
+  `not ok` line, `✗ red: test-pgtap runner`, `✗ check:snapshot: the build in order of arrival fails`, and another `##[error]` text such as a timeout. In
+  `gate:fast` the script then gives its last 15 non-empty lines with the count line, and `…` and the excerpt follow, so every
+  `FAIL` marker of today stays; the same holds when only a script without its own recogniser is red, such as `ratchet`. `✖ 1 problem` with one finding is complete. Given a complete segment and one that is not, then the
+  causes, `…` and the excerpt of the other segment. Test: `test/scripts/ci-cause.test.ts`
+- **ci-log/AC-14** — Given 12 failing tests with different errors, a message of 400 characters and 9 difference lines, when
+  `jobLines` runs, then 10 causes and `… (2 more)`, the line cut at 300 characters with `…`, and 6 difference lines. Given 7
+  tests with one shared error, then one cause with 5 names and `… (2 more tests)`. Given more than 120 lines, then 120 and
+  `… (<n> lines left out)`, with every red script in the first line `red: <scripts>`. Test: `test/scripts/ci-cause.test.ts`
+- **ci-log/AC-15** — Given a red job with a complete cause, when `leesPr` runs, then it prints that cause under the job. Guard
+  (existing behaviour, lesson #1120): given a failed or cancelled run on an older commit and no red run on the head, then it asks
+  only for the runs of the head and reports `No red jobs on <sha>.`. Test: `test/scripts/ci-cause.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | PR without runs on the head | `No red jobs on <sha>.` | — |
 | Log not (or no longer) available (GitHub keeps logs for a limited time) | `GitHub cannot be read: <endpoint>`, exit code 1 | — |
+| A test prints text that looks like the summary of another tool | In `gate:fast` only the tool of that script is read; elsewhere that tool counts as red and without complete causes the excerpt stays | — |
+| Red `check:roadmap` in `gate:fast` | It writes its own `##[error]` line, so the segment is not complete and the excerpt stays | — |
+| Red pgTAP | No own shape yet (no real log at hand): the excerpt, with the `not ok` markers in front (ci-bewijs/AC-6) | — |
 | PR from a fork | Message of `parsePullRequest`, exit code 1 | — |
 | More than 100 runs or jobs | Only the first 100 per list (one page); deliberately no pagination | — |
 
@@ -187,12 +262,16 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 - `pnpm pr:bijwerken` (#789): that script pushes; its own spec and decision.
 - Letting the reviewer read in the cloud (#898).
+- The false `failure` of the aggregator `gate:slow` on a cancelled run (#1120): that is in `.github/workflows/ci.yml`; the
+  lesson stays open.
+- Merging equal causes of `gate:fast` and `check:new-resource` into one.
 - The file name boundary for `pr-merge` and `pr-resolve` (known false positive, #736).
 
 ## Test plan
 
 The namespace is called `ci-log` and not `pr-log`: the role gate recognizes `pr-log` as the file name of the script (false
-positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts`; the table test of the role gate in
+positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts` and `test/scripts/ci-cause.test.ts`
+(the latter on shortened real job logs in `test/scripts/fixtures/ci-cause/`); the table test of the role gate in
 `test/hooks/rolhek-logscript.test.ts`, by the tester before the build; `pnpm gate:fast` green. In the PR the role gate
 from the anchor does not know the script yet, and the worktree `settings.json` already puts it outside the sandbox (ADR 0102 "Window"); the
 rule in `ask` then gives a prompt. After the owner's approval the agent runs `pnpm pr:log <nr>` once on a PR with
