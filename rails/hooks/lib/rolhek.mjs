@@ -2903,7 +2903,11 @@ const REVIEW_COMMENT_API = /(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i;
 
 /** A writing `gh api` call on a review comment: changing or deleting (ADR 0098, AC-10). @param {ApiCall} api */
 function apiWritesReviewComment(api) {
-  return apiMutates(api) && REVIEW_COMMENT_API.test(api.endpoint);
+  if (!apiMutates(api)) return false;
+  if (REVIEW_COMMENT_API.test(api.endpoint)) return true;
+  // Only resolve path segments. A query or fragment cannot change the target of the write.
+  const pathname = api.endpoint.split(/[?#]/, 1)[0] ?? '';
+  return REVIEW_COMMENT_API.test(path.posix.normalize('/' + pathname.replace(/%2e/gi, '.')));
 }
 
 // In an endpoint every `$`, `\` or backtick is unreadable; in a GraphQL query only expansion (`$(`, `${`, backtick, `\`,
