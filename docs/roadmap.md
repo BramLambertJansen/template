@@ -396,13 +396,12 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   evidence: `src/core/api/server/compose-start-failure.test.ts`
   trigger: `docs/template/specs/create-server.md` (OV-2, owner decision 2026-11-15: "een eigen PR")
 - [ ] **Small remaining points from reviews.** Each small and without its own spec, as a limited fix: `REVIEW_COMMENT_API`
-  (`rails/hooks/lib/rolhek.mjs`) does not catch an endpoint with dot segments such as `pulls/./comments/1` (#822); `t.close()` in the
-  `afterAll` of `test/security/actorsoorten.int.test.ts` throws when `beforeAll` failed and becomes `t?.close()` (#825);
-  `test/scripts/nieuwe-app-poorten.test.ts` is red when a stack runs on +10 on the host, to be solved with
-  `NIEUWE_APP_BEZETTE_POORTEN` (#862); about twenty test files still build their own `GIT_ENV` (#785); the markers
+  (`rails/hooks/lib/rolhek.mjs`) does not catch an endpoint with dot segments such as `pulls/./comments/1` (#822);
+  about twenty test files still build their own `GIT_ENV` (#785); the markers
   `(vervallen)`, `(nieuw)` and `(voorbeeld)` that `scripts/kit/ac-toets.mjs` knows are not in R-WORK-07 or R-DOC-10 (#742,
   protected: owner approval); `docs/operations/agent-doorloop.md` promises a lesson about the writable `.git` in a worktree and
   says that a merge in a worktree has not been measured yet. **Done when:** every point is done or dropped with a reason.
+  Already fixed: fixture cleanup after failed setup (#825, 422eae99) and host-independent port expectations (#862, abcf636f).
   trigger: #822, #825, #862, #785 and #742 (review comments "later" or "niet in deze PR")
 - [ ] **Migrations without dynamic SQL in a `do` block.** `check:migrations` also catches disabling RLS in `execute '…'` and
   `format(…)`, but not a sentence assembled from pieces (`'disable row ' || 'level security'`, `chr()`, escapes).
