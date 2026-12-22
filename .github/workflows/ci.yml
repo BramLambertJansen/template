@@ -156,6 +156,50 @@ jobs:
         env:
           RESULT: ${{ needs.gate-slow-part.result }}
 
+  # Early signal (spec early-tests, ticket 20): only the new and changed tests of the PR, with the failures that wait for the
+  # implementation (501) apart from the real ones. Not a required check, and no job waits for it: the gates run everything.
+  early-tests:
+    name: early-tests (${{ matrix.part }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unit, db]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The comparison with the merge-base needs the whole history (scripts/kit/basis.mjs); without it this job is red.
+          fetch-depth: 0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: node pnpm
+      # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
+      # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
+      - if: matrix.part == 'unit'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          node scripts/kit/kooi.mjs --proef
+      # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
+      # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
+      - id: pnpm-store
+        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.pad }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/kit/early-tests.mjs "$PART"
+        env:
+          PART: ${{ matrix.part }}
+
   # Betterleaks (framework §6): what lefthook blocks locally can still come in via --no-verify or another machine.
   # On a PR the commits of that PR, otherwise the history of HEAD. Always with scripts/kit/betterleaks.toml; inline allows do not count.
   secrets:

@@ -75,7 +75,7 @@ n/a — no external service.
    name `NOT_IMPLEMENTED`. If the test expected a refusal that a guard gives before the handler (400, 401, 403, 413,
    429 or their codes `VALIDATION`, `UNAUTHENTICATED`, `FORBIDDEN`, `MFA_REQUIRED`, ...), in the expected side or in the
    sentence that names the 501, it is not waiting but a *missed refusal*: the guard may have let the request through.
-   A test waits only when all its errors wait. Everything else is real: every failing hook (the tests behind it did not run), files that do
+   A test waits only when all its errors wait. Everything else is real: every failing `beforeAll` or `afterAll`, also on a 501 (the tests behind it did not run; a `beforeEach` counts as the first step of its test), files that do
    not load, unhandled errors, a skipped test in `unit` or `web`, and every pgTAP failure.
 6. **Result.** Red on at least one real failure or missed refusal, or when a selected file did not run; green when only
    waiting tests are left. The gates keep those red until the implementation is there.
@@ -84,32 +84,32 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **early-tests/AC-1** — Given a list of changed paths, only the test paths of step 1 count; product code and test
-  documentation do not. Test: `test/scripts/early-tests.test.ts` (new)
+  documentation do not. Test: `test/scripts/early-tests.test.ts`
 - **early-tests/AC-2** — Given a changed `test/security/fixtures.ts`, the selection holds the integration suites that
   import it, `test/security/routes.int.test.ts` among them, and also its unit tests; given a changed test file, exactly
-  that file; given a file in `db/tests/`, pgTAP. Test: `test/scripts/early-tests.test.ts` (new)
+  that file; given a file in `db/tests/`, pgTAP. Test: `test/scripts/early-tests.test.ts`
 - **early-tests/AC-3** — Given a changed test path that no test imports, a test file that no project includes, or a
   file under `test/setup/`, both suites are selected whole and the fallback line names the path. Test:
-  `test/scripts/early-tests.test.ts` (new)
+  `test/scripts/early-tests.test.ts`
 - **early-tests/AC-4** — Given a repository without a comparison base, or a git command that fails, the command ends with
   an exit code other than 0 and names the cause; it never reports "no new or changed tests". Test:
-  `test/scripts/early-tests.test.ts` (new)
+  `test/scripts/early-tests.test.ts`
 - **early-tests/AC-5** — Given the error forms of run 3, the 501 forms (a status, an object with status and code, a list or
   sentence that names the code) wait; a 501 where 400, 401, 403 or `VALIDATION` was expected is a missed refusal, also
   inside a sentence; the other four (400 instead of 200, the missing sample twice, the shorter route list) are real; and so
   are a list with one 501 and one other problem, a test that expects `NOT_IMPLEMENTED` and gets another code, a test with
-  one waiting and one other error, and a failure without an error. Test: `test/scripts/early-tests.test.ts` (new)
+  one waiting and one other error, and a failure without an error. Test: `test/scripts/early-tests.test.ts`
 - **early-tests/AC-6** — Given a real Vitest run, only waiting tests give exit code 0 and the waiting line; one real
-  failure, a missed refusal, a failing hook, a file that does not load, an unhandled error or a skipped test in `unit`
-  gives an exit code other than 0 and names it. Test: `test/scripts/early-tests.test.ts` (new)
+  failure, a missed refusal, a failing `beforeAll`, a file that does not load, an unhandled error or a skipped test in `unit`
+  gives an exit code other than 0 and names it. Test: `test/scripts/early-tests.test.ts`
 - **early-tests/AC-7** — Given a selected file that Vitest does not run, or a run in the container with an empty or missing
-  `EARLY_TESTS`, the exit code is not 0; with `none` it is 0 and no test runs. Test: `test/scripts/early-tests.test.ts` (new)
+  `EARLY_TESTS`, the exit code is not 0; with `none` it is 0 and no test runs. Test: `test/scripts/early-tests.test.ts`
 - **early-tests/AC-8** — `scripts/runner.sh early` runs `test-pgtap` and then `early-runner`, the second also after a red
   first, and ends red when one is red; `compose.yaml` passes `EARLY_TESTS` only to `early-runner`, which keeps the
   isolation and all other variables of `runner`. Test: `test/scripts/runner.test.ts`
 - **early-tests/AC-9** — `ci.yml` has the job `early-tests` with the parts `unit` and `db`, only on a pull request, with the full
   history, a time limit and `fail-fast: false`; no other job needs it, `requiredChecks` does not name it, and the required jobs are
-  unchanged. Test: `test/rails/early-tests-ci.test.ts` (new)
+  unchanged. Test: `test/rails/early-tests-ci.test.ts`
 
 ## Edge cases
 

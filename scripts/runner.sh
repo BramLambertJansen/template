@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs tests and configs written by the agent in the runner container (ADR 0044): limited read-only input, no
 # capabilities, only on the internal network test-net with its own fresh test database.
-# Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
+# Usage: scripts/runner.sh db|early|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
 # pnpm db:generate and pnpm check:snapshot)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -49,6 +49,8 @@ case "$suite" in
   # pgTAP first: those tests run in a rolled-back transaction and expect the fresh database after the migrations.
   # Even after a red pgTAP, runner runs (the integration tests); the suite then fails with an overview (see the loop at the bottom).
   db) services=(test-pgtap runner) ;;
+  # early: only the new and changed integration tests (EARLY_TESTS, scripts/kit/early-tests.mjs); pgTAP takes seconds, so whole.
+  early) services=(test-pgtap early-runner) ;;
   ui) services=(ui-runner) ;;
   # Output to .runner-output/gen; scripts/db-generate.sh puts it in place.
   # gen-volgorde (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input dir
@@ -56,7 +58,7 @@ case "$suite" in
   # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
   gen-volgorde) services=(gen-snapshot) ;;
-  *) echo "Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
+  *) echo "Usage: scripts/runner.sh db|early|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
 esac
 
 unsafe_host_path() {
@@ -280,7 +282,7 @@ cleanup() {
 trap cleanup EXIT
 compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 pull_images
-# db keeps running after a red service (lesson #1080): pgTAP rolls back every test, so the integration tests get the same
+# db and early keep running after a red service (lesson #1080): pgTAP rolls back every test, so the integration tests get the same
 # fresh database and one CI round shows all errors. gen, gen-volgorde and ui stay fail-fast (gen-schema follows
 # gen-snapshot).
 red=()
@@ -289,7 +291,7 @@ for service in "${services[@]}"; do
     # First show why (migrations, pooler, Mailpit), only then clean up via the trap.
     printf '\n✗ %s failed. Logs of the test services:\n' "$service" >&2
     compose logs --no-color --tail=60 test-db test-migrate test-pooler test-mailpit >&2 || true
-    [[ "$suite" == "db" ]] || exit 1
+    [[ "$suite" == "db" || "$suite" == "early" ]] || exit 1
     red+=("$service")
   fi
 done
