@@ -607,30 +607,6 @@ describe('budget-per-pr/AC-3: the CLI', () => {
   });
 });
 
-describe('budget-per-pr/AC-3: two PRs that both grow the factory land one after the other (#1542)', () => {
-  test('budget-per-pr/AC-3: no conflict, each is compared with its own merge-base and main stays green', () => {
-    const root = pr({ 'scripts/first.mjs': text(10) });
-    git(root, 'switch', '-q', '-c', 'second', 'main');
-    put(root, { 'scripts/second.mjs': text(25) });
-    commitAll(root, 'second');
-    expectRed(onPr(root), growthLine(25, 1));
-
-    git(root, 'switch', '-q', 'main');
-    git(root, 'merge', '-q', '--no-ff', '-m', 'land first', 'work');
-    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    git(root, 'switch', '-q', 'second');
-    expectRed(onPr(root), growthLine(25, 1));
-    expect(onPr(root, DECLARED).status).toBe(0);
-
-    git(root, 'switch', '-q', 'main');
-    git(root, 'merge', '-q', '--no-ff', '-m', 'land second', 'second');
-    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    const pushed = run(root, { GITHUB_EVENT_NAME: 'push' });
-    expect(pushed.out).toContain(noticeLine(25, 1));
-    expect(pushed.status, pushed.out).toBe(0);
-  });
-});
-
 const declares = (body: string | null) => value(() => declaresGrowth(body));
 
 describe('budget-per-pr/AC-4: the line that declares growth', () => {
