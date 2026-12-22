@@ -29,7 +29,7 @@ prompt stays in that context and is re-read on every later call. Expected gain, 
 - the larger gain is part C: with a ledger an earlier compaction becomes safe, which lowers the average context itself.
 
 Not in scope: a fresh subagent per plan step (Superpowers' per-task loop), because each helper re-reads the fixed load
-of about 93K; model choice per task (stage E, D10).
+of about 93K; the consultant's model (stage E, D10).
 
 ## A. Measure first (no behaviour change)
 
@@ -48,6 +48,9 @@ or report files, no generator and no hook; the ledger only as the trial of part 
 
 - [x] R-WORK-14 fixes the headings of a dispatch and of a report from `developer` and `tester`, in the message; both
   agent files name the report headings
+- [x] A dispatch names the files to start from, what may change and the existing tests known to break; `developer` and
+  `tester` stop and ask instead of guessing. In five of the six starting runs a helper reported a consequence
+  outside its task, mostly an existing test or fixture that the change broke
 - [x] `reviewer` keeps its form: read-only, `## Bevindingen` stays in its message because it is the gate
 
 The heavier form comes back to the owner when one of these is seen on a real app (thresholds are a judgement, not measured):
@@ -55,7 +58,20 @@ The heavier form comes back to the owner when one of these is seen on a real app
 - files: the hand-over is 5 % or more of the main session's cache reads in two consecutive accepted tasks
   (`Main hand-over` of `pnpm meting:tokens`);
 - enforcement, for the part that failed: in 2 of 10 consecutive tasks a helper stops for missing context, or a fix
-  round traces to something the hand-over left out.
+  round traces to something the hand-over left out;
+- a script that compares the diff with `Paths`: two unreported edits outside `Paths` in accepted tasks.
+
+### Trial: lower effort, then a smaller model
+
+The owner's aim with the headings is helpers that need less effort and a smaller model, with fewer errors and stray
+edits. Not proven yet: `developer` and `tester` already run on Sonnet at medium effort, and nothing below that was measured.
+
+- [ ] Effort first, same model: replay the developer step of one lite and one full task from their base commits, with
+  the same new-style hand-over, at medium and at low effort (four runs). Score: acceptance tests, edits outside `Paths`,
+  guesses against proper stops, follow-ups, total tokens including repairs
+- [ ] Stop at the first stray edit, guessed decision or failed acceptance test that medium does not share. If low
+  passes, repeat it once before the owner decides
+- [ ] Only then a smaller model, the same way, on lite work only; design, risk work and review stay on their model
 
 ## C. Ledger and earlier compaction
 
