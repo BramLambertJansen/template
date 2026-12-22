@@ -109,7 +109,7 @@ export const AUTH_RATE_LIMIT_KEEP_SECONDS = 60;
 export const MAX_FILE_BYTES = 26_214_400;
 export const MAX_FILE_URL_TTL_SECONDS = 900;
 export const MAX_FILENAME_LENGTH = 255;
-// Timeout on stat in createFileService (OV-22): after that STORAGE_UNAVAILABLE.
+// Timeout on stat and delete in createFileService (OV-22): after that STORAGE_UNAVAILABLE.
 export const STORAGE_CALL_TIMEOUT_MS = 5000;
 
 export interface FileLimits {

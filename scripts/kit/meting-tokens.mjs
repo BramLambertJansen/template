@@ -1,20 +1,9 @@
-// Tokens per role and model from local Claude Code transcripts: `pnpm meting:tokens [<directory>] [--json] [--help]`.
-// Reads `<dir>/<session>.jsonl` (main session) and `<dir>/<session>/subagents/agent-<id>.jsonl` with
-// `agent-<id>.meta.json` (`agentType` is the role; without meta the role is "unknown"). Default directory:
-// `~/.claude/projects/<repo root with every non-alphanumeric character replaced by "-">`. Read-only, local files only,
-// no hook and no network. One message id can repeat over several transcript lines with the same usage: usage is counted
-// once per id (taken from the first line of that id), tool_use blocks on every line. Broken JSON lines and the model `<synthetic>` (no call, no context) are skipped.
-// Main context mix (docs/template/specs/context-mix.md): for the main role, tool_result bytes per source key (Bash first
-// word(s), Read directory, Agent type, other tool name), weighted by the calls after the result up to the next
-// `compact_boundary`; sidechain lines are skipped and a tool_use_id is counted once per run.
-// Hand-over (same spec): the input bytes of `Agent`, `Task` and `SendMessage` blocks and the bytes of what comes back
-// (their tool_result, hand-back lines, task notifications), weighted the same way, as a share of the main cache reads.
-// Per role, one row per model (calls, input plus cache creation, cache read, output; spec tokens-per-model).
-// `collect(dir, sessions)` counts only the transcripts of a session set (scripts/kit/retro.mjs, spec retro); `modelTable`
-// and `mega` are shared with that block.
-// Baseline for the token levers in docs/plans/backlog/framework-refactor-review.md section 5.
-// Tested in test/rails/meting-tokens.test.ts, meting-tokens-mix.test.ts, meting-tokens-handover.test.ts and
-// meting-tokens-model.test.ts.
+// Local Claude Code transcripts: <session>.jsonl and <session>/subagents/agent-<id>.jsonl.
+// The matching .meta.json supplies agentType (otherwise unknown). Count usage on the first line per message id,
+// tool_use on all lines. Skip malformed JSON and synthetic calls. See specs context-mix, tokens-per-model and retro.
+// retro.mjs shares modelTable and mega and restricts collect to a session set.
+// Context mix and hand-over weight tool bytes by calls until compaction (context-mix spec). Hand-over includes
+// Agent, Task and SendMessage inputs, results, hand-back lines and task notifications.
 import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -33,7 +22,7 @@ const HELP = `Usage: pnpm meting:tokens [<directory>] [--json] [--help]
 
 Tokens per role and model from local Claude Code transcripts (no hook, no network).
   <directory>  Transcript directory; default ~/.claude/projects/<repo root with non-alphanumerics as "-">.
-  --json       Machine-readable output.
+  --json       Machine-readable output. A missing transcript directory exits with status 1.
   --help       This explanation.
 `;
 
@@ -533,8 +522,13 @@ export function main(argv, io) {
     return 1;
   }
   if (!existsSync(dir)) {
-    io.out(`No transcript directory found at ${dir}; nothing to measure.\n`);
-    return 0;
+    io.out(`No transcript directory found at ${dir}. Check the session start directory.\n`);
+    const projects = path.join(io.home ?? homedir(), '.claude', 'projects');
+    if (!statSync(projects, { throwIfNoEntry: false })?.isDirectory()) return 1;
+    for (const entry of readdirSync(projects, { withFileTypes: true })) {
+      if (entry.isDirectory()) io.out(`${path.join(projects, entry.name)}\n`);
+    }
+    return 1;
   }
   const data = report(collect(dir));
   io.out(argv.includes('--json') ? `${JSON.stringify(data, null, 2)}\n` : render(data));
