@@ -216,14 +216,22 @@ which is measured another way.
 | System tools, system prompt, always-loaded files, MCP server instructions | 42.9K | 42.9K |
 
 - The deny rules work and stay. The instructions of the denied servers stay loaded: that row did not change.
-- The skill listing did not shrink: Claude Code caps it at a share of the context window
-  ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md)), and with fewer skills the rest
-  can show more of their description.
+- Deferred, outside the fixed load: MCP tools 3.7K (was 24.6K), system tools 17K (unchanged). Most tools of the two denied
+  servers were deferred, which fits the drop.
+- The skill listing did not shrink. The likely cause: Claude Code caps it at a share of the context window
+  ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md), by default 1 %), and with fewer
+  skills the rest can show more of their description. Not proven: 10K is 2.5 % of the 400K window that `/context` shows.
 
 Owner decision, 22 December 2026, second round: seven tools of `claude-code-remote` denied (`docs/ENVIRONMENT.md`). The
-skill listing keeps its default share: halving it would save about 5K, but descriptions of our own skills could drop out
-and Claude picks a skill by its description. The effect of this round is not measured yet: that needs a new session. The
-target follows from that measurement, with `/context`, without messages.
+skill listing keeps its default share: halving it might save about 5K, but descriptions of our own skills could drop out
+and Claude picks a skill by its description.
+
+**After the second round** (#1626), a new cloud session the same day: 91.3K in use, 11.9K messages, fixed load
+**79.4K tokens** (20 % less than the 99.2K at the start). Only the loaded MCP tools changed: 22.9K, was 32.4K. Deferred: MCP
+tools 2.3K, system tools 17K.
+
+**Target: at most 80K**, measured with `/context`, without messages. These rounds measured tokens only; whether the quality of
+the work holds is for measurement round 1 (ticket 28).
 
 ### Baseline task run
 
