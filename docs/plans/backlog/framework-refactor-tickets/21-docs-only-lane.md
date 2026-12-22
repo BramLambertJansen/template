@@ -7,7 +7,7 @@ skip.
 
 **Lands:** the owner (gate change)
 
-**Status:** ready-for-agent
+**Status:** built (spec `docs-lane`)
 
 **Source:** plan B9
 
