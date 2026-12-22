@@ -114,17 +114,17 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
   non-ASCII prompt, one in the second line of a repeated message id) and calls after them, when it is reported, then
   `mainHandover.dispatches` holds the count, bytes and weight of Reuse and UX, the call that holds the block does not
   count in its own weight, a `compact_boundary` ends the weight, a block after the last call weighs 0, and a block id seen in a second file counts once.
-  Test: `test/rails/meting-tokens-handover.test.ts` (new)
+  Test: `test/rails/meting-tokens-handover.test.ts`
 - **context-mix/AC-6** — Given a main transcript with the `tool_result` of an `Agent` block, a hand-back line, a task
   notification of that block as a `user` line and one as an `attachment` line, and task notifications of a `Bash` block,
   of an unknown id, without an id and in an `attachment` of type `critical_system_reminder`, then `mainHandover.reports`
   counts only the first four with their bytes and weight; a `uuid` seen in a second file counts once, and a new
   notification in a second file that repeats the dispatch block counts; `mainContextMix` is the same as without the hand-back and notification lines.
-  Test: `test/rails/meting-tokens-handover.test.ts` (new)
+  Test: `test/rails/meting-tokens-handover.test.ts`
 - **context-mix/AC-7** — Given a main transcript with known hand-over weights and cache reads, and a subagent transcript
   with its own `Agent` block, then the shares and the text line are those of Reuse and UX and the subagent's block is not
   counted; given a transcript without hand-over, then the text holds `Main hand-over: none` and the JSON has zeros; given
-  no cache reads, then the shares are 0. Test: `test/rails/meting-tokens-handover.test.ts` (new)
+  no cache reads, then the shares are 0. Test: `test/rails/meting-tokens-handover.test.ts`
 
 ## Edge cases
 

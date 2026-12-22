@@ -138,6 +138,7 @@ the same rules against the same starting values.
 | Tokens per role and model: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run (`perModel` per role) |
 | Tokens per accepted task | The sum over all roles, for a run that ends green; a run that does not end green is reported, not counted |
 | What fills the main context | The "Main context mix" of `pnpm meting:tokens`: tool-result bytes per source, weighted by how often each is re-read (context-mix spec) |
+| What the hand-over to subagents costs | The "Main hand-over" line of `pnpm meting:tokens` (`mainHandover` in `--json`): dispatches and reports, an estimated share of the main session's cache reads |
 | Rounds | CI rounds from `pnpm meting --branch <branch>` (`ci-rondes`, one per head SHA since 2026-12-21); review rounds from `pnpm meting --pr-tabel --branch <branch>` |
 | Permission prompts | `pnpm meting --branch <branch>` (`permissievragen`, from the hook events), run at the end of the session |
 | Owner questions | Questions the session asks; the brief allows none, so each one is a defect in the brief or the route |
@@ -474,3 +475,30 @@ the main session's average context (about 247K) is the largest cost. Both runs c
 30,084,167 tokens (60 %).
 
 With this, all three tasks have a starting value (ticket 07): lite 8,356,391, full 45,056,080, ultra 50,140,279.
+
+### Hand-over between the main session and its subagents
+
+Ticket 14 part A, 22 December 2026, over the six accepted starting runs. The containers are gone, so the numbers come
+from the session events: the main session's lines, plus each background report at the moment it was delivered, were put
+in transcript form and counted by `pnpm meting:tokens`, cut at the main-session call count recorded above. The cache
+reads of that cut equal the recorded ones for every run.
+
+| Run | Dispatches | Reports | Together, share of the main session's cache reads |
+|---|---|---|---|
+| lite 1 (#1556) | 3 (6 KB, 0.8 %) | 4 (12 KB, 1.4 %) | 2.1 % |
+| lite 2 (#1561) | 5 (8 KB, 1 %) | 8 (17 KB, 1.7 %) | 2.7 % |
+| full 3 (#1573) | 7 (12 KB, 0.7 %) | 14 (35 KB, 1.9 %) | 2.6 % |
+| full 4 (#1575) | 7 (12 KB, 0.7 %) | 14 (38 KB, 1.7 %) | 2.4 % |
+| ultra 1 (#1580) | 7 (17 KB, 0.8 %) | 14 (38 KB, 1.7 %) | 2.6 % |
+| ultra 2 (#1579) | 8 (17 KB, 0.9 %) | 15 (39 KB, 1.9 %) | 2.8 % |
+
+Dispatches include follow-ups to a running helper (`SendMessage`). Reports count deliveries, so a background helper
+counts twice: its launch notice and its report. Each background report includes 800 bytes for the text around it, an
+estimate. Tokens are estimated at 4 bytes each; at 3 bytes the highest run is 3.7 %.
+
+The `Agent <type>` rows of the main context mix alone are too low for this question: in the full and ultra runs most
+helpers ran in the background, and those rows then hold only the launch notice of 1,050 bytes.
+
+**No-go for the full part B of ticket 14.** Every run is under the ticket's limit of 5 %, so part B shrinks to the brief
+file. Hand-over by file can save at most this share; the average context of the main session has to come down elsewhere
+(part C and the other levers).
