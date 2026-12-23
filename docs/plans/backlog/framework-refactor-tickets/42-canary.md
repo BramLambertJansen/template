@@ -19,3 +19,4 @@ gives the first number for what work in an app costs; the second, after the leve
 - [ ] After F1 and F2, before the first real app, the same run again: green and not dearer than the starting value beyond a wide margin set beforehand, which
       `docs/operations/token-baseline.md` then records next to "one run" (P20, vision
       V7). It cannot show what stages B to D did to app work, because no app value from before them exists
+- [ ] The result of the second run gets the side-by-side review of D51 against the first: it is the only measurement in an app, and a worse result fails it

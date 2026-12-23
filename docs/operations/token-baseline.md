@@ -111,17 +111,9 @@ decision, written here with its date; runs already measured are never judged aga
   round 1). When the mean of a task's two accepted runs is 55 to 65 % of its starting value, that task gets a third run,
   and the mean of all three decides the token target. A protection is never traded for the last points.
 - **Quality comes before cost** (plan D51; the owner decides by landing this line, 2026-12-23, before the first run of round 1). The
-  other targets do not see whether the built result itself got worse. So every accepted run of the round is set side by side with a
-  starting run of the same task: lite #1556 and #1561, full #1573 and #1575, ultra #1580 and #1579 (run 1 with the first, run 2 with
-  the second, a third run with the first).
-  - The lead session gives a fresh `reviewer` the brief and the two final diffs as A and B, in random order, without PR text, commit
-    messages, dates or models. A second fresh `reviewer` gets them in the reverse order. The lead session keeps the key and records it.
-  - Each judges six points with `file:line`: it does what the brief asks; errors and edge cases; security and permissions; the tests
-    prove the behavior; it fits the patterns of the code and stays easy to change as the app grows; for a screen, accessibility and clear texts.
-    Per point: A better, equal or B better. A difference that only comes from a newer `main` counts as equal.
-  - A point is worse when both say so; when only one does, a third fresh `reviewer` decides that point. One worse point fails the
-    run, however cheap it was. The lever that caused it is repaired or goes back.
-  - The starting run is a comparison, not the ceiling: a fault in both is reported as well.
+  other targets do not see whether the built result itself got worse, so every accepted run is compared with a starting run by the
+  side-by-side review below. A run that is worse stays in the round, counts in the token mean and is not replaced by an extra
+  run; its task fails that round, however cheap it was. Every verdict is recorded, also the favorable ones.
 
 | Target (plan §5) | A task passes when |
 |---|---|
@@ -129,7 +121,7 @@ decision, written here with its date; runs already measured are never judged aga
 | Permission prompts after the brief | every run of the round has 0, counted by the lead session from the run's events (defect 8); a run in auto mode fails this target (D20) |
 | Interventions by a lead session or the owner | every run of the round has 0 |
 | CI runs until green | every run of the round has at most 2 |
-| Quality of the result | no run of the round is worse on any of the six points than its starting run ("Quality comes before cost" above) |
+| Quality of the result | no run of the round is worse than its starting run on any point of the side-by-side review below |
 | Consultant average context | reported, no pass rule (owner decision, 2026-12-23) |
 | Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code, or the cost of `pnpm meting:tokens` when a session does not give it), no pass rule (owner decision, 2026-12-23) |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
@@ -148,6 +140,42 @@ A task passes the round when it passes every target. The token work ends (§5) w
 one run of the ultra brief in a freshly assembled starter (the canary, P5) ends green; that run has no token target.
 Otherwise it ends after two rounds (D21) and the owner decides. The rerun of lite and full after stages F and G uses
 the same rules against the same starting values.
+
+### Side-by-side review (D51)
+
+**Pairs**, fixed beforehand, each at its green commit. Run 1 of a round goes with the first, run 2 with the second, a third run with
+the first.
+
+| Task | First | Second |
+|---|---|---|
+| lite | #1556 at 3fde5cdc | #1561 at 2de6f61e |
+| full | #1573 at 1e457931 | #1575 at 60eba52f |
+| ultra | #1580 at 835f2f4e | #1579 at 651df002 |
+
+**What the reviewers get.** Two directories A and B without `.git`, each with the full code of its own base plus the change, and the
+change as a diff. A script picks the order and writes the key to a file before the first verdict. Left out on both sides: changelog,
+budget, specs and briefs, conversion fixtures, and anything with a date, PR number or model; migrations get a neutral number. They
+get only the part of the brief that is the same for both: what the user gets, and the limits. They look up no history, PRs or this page, and
+say at the end which one they think is newer; that guess is recorded, because the review is only as blind as that shows.
+
+**What they judge**, with `file:line`: (1) it does what the brief asks; (2) errors and edge cases; (3) security, permissions and data
+isolation; (4) the tests prove the behavior; (5) it fits the patterns of its own base; (6) it still holds in a larger app: more data, more
+modules, a later change; (7) for a screen, accessibility and clear texts, from the code and from screenshots of both when they exist.
+
+**When a point is worse.** Only with a concrete consequence: wrong or missing behavior, an unhandled error, a security gap, required
+behavior without a test, a broken pattern or a limit that makes a later change or growth harder, an accessibility fault. Taste, naming and length are
+equal. What comes only from a newer `main` is equal; the reviewer decides that, never the lead session.
+
+**Verdict.** Two fresh `reviewer` agents, the second with A and B swapped. When only one calls a point worse, a third fresh one
+decides that point, in an order the script picks. One worse point makes the run worse; a better point elsewhere does not make up for it. A security or data-isolation
+fault in the new result always fails, also when the starting run has it; any other shared fault is reported. The lead session names
+the likely cause and the owner decides which lever is repaired or goes back, because a round measures all levers together.
+
+**Trial before round 1.** The same review on the two starting runs of each task against each other: three comparisons, no new
+runs. It shows how often the method says "worse" without any lever. The definitions are sharpened then, not after round 1.
+
+**Cost.** Two or three Opus reviews per run, so 12 to 18 per round, plus 6 to 9 once for the trial. Not measured yet: the trial gives the price, and the
+owner sees it before round 1. Two ultra changes do not fit the usual limit on tool calls of the `reviewer`; its brief raises it.
 
 ## How it is measured
 

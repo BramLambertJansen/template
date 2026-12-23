@@ -18,6 +18,8 @@ Stays:
       main session, quality (CI rounds until green, blocking review findings, the side-by-side review of D51), commit, models and the number of runs. It is the last
       accepted run, or the mean of the last round, on the models in use; not a rejected trial. Ultra does not run again after G, so its last number is that of the last round
 - [ ] The three fixed briefs, the starter version of the canary, and how to run them, so a later change or a new model can be compared with the benchmark
+- [ ] The side-by-side review (D51), and the green commit and PR of the benchmark run per task: drafts never land, so the history of `main`
+      does not hold their code
 - [ ] The measuring scripts and their tests
 - [ ] Each conclusion that explains a choice, in one or two sentences with the decision (its ADR or spec, else this page). Example:
       earlier compaction used fewer tokens but made a full task more expensive, so it was rejected (#1656)
