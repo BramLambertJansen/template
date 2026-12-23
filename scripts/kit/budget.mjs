@@ -1,8 +1,9 @@
 // Growth of the factory per PR: `pnpm check:budget [--help]` (spec budget-per-pr). Compares the counted files (see
-// countedPaths) and the agent models with the base of basis.mjs; there are no shared totals. In the template net growth
-// or a raised agent is an error on a pull request unless the PR body has a `Factory-growth:` line, a notice elsewhere;
-// an unknown agent model or effort and an unreadable side are errors everywhere. An app only reports. The line makes
-// growth visible, it is no consent of the owner. Tested in test/rails/budget.test.ts.
+// countedPaths), the agent models and the words of each skill (spec skill-size-credit) with the base of basis.mjs; there
+// are no shared totals. In the template net growth, a raised agent or a growing skill is an error on a pull request
+// unless the PR body has a `Factory-growth:` line, a notice elsewhere; an unknown agent model or effort and an
+// unreadable side are errors everywhere. An app only reports. The line makes growth visible, it is no consent of the
+// owner. Tested in test/rails/budget.test.ts.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
@@ -17,6 +18,8 @@ const PREFIX = 'check:budget: ';
 const MANIFEST_FILE = '.kit/starter.json';
 const FLOOR_FILE = '.kit/floor.json';
 const AGENT_FILE = /^\.claude\/agents\/([^/]+)\.md$/;
+/** A skill that counts; those under starter/ are product. */
+const SKILL_FILE = /^\.claude\/skills\/([^/]+)\/SKILL\.md$/;
 /** Generated files, and the floor list with the code that checks it: adding a floor test never grows the factory. */
 const EXCLUDED_FILES = [
   'pnpm-lock.yaml',
@@ -41,15 +44,21 @@ const ASK = 'name it in the PR body on a line that starts with Factory-growth: a
 const DECLARED = 'the PR body declares it with a Factory-growth: line';
 
 const HELP = `Usage: pnpm check:budget [--help]
-  Compares the factory with the base (the merge-base with origin/main). In the template, net growth or a raised agent
-  model or effort fails a pull request unless a line of the PR body starts with Factory-growth: and gives the reason;
-  outside a pull request it is a notice. An app only reports.
+  Compares the factory with the base (the merge-base with origin/main). In the template, net growth, a raised agent
+  model or effort, or a skill with more words (or more words in the skill descriptions together) fails a pull request
+  unless a line of the PR body starts with Factory-growth: and gives the reason; outside a pull request it is a notice.
+  An app only reports.
 `;
 
 /** @typedef {{ model: string, effort: string }} AgentModel */
-/** @typedef {{ sizes: Map<string, number>, manifest: unknown, floor: unknown, agents: Record<string, AgentModel> }} Side */
+/** @typedef {{ words: number, description: number }} Skill */
+/**
+ * @typedef {{ sizes: Map<string, number>, manifest: unknown, floor: unknown, agents: Record<string, AgentModel>,
+ *   skills: Record<string, Skill> }} Side
+ */
+/** @typedef {{ line: string, grows: boolean }} SkillRow */
 /** @typedef {{ bytes: number, files: number, largest: { file: string, bytes: number }[], uncounted: string[] }} Growth */
-/** @typedef {{ growth: Growth, raised: string[], unknown: string[] }} Result */
+/** @typedef {{ growth: Growth, raised: string[], unknown: string[], skills: SkillRow[] }} Result */
 /** @typedef {{ mode: string, sha: string, size: number }} Entry */
 
 /** The frontmatter value of `key`. @param {string} text @param {string} key */
@@ -127,6 +136,38 @@ export function agentChanges(base, head) {
     }
   }
   return { raised, unknown };
+}
+
+/** @param {string} text */
+const wordCount = (text) => text.split(/\s+/).filter(Boolean).length;
+
+/** The words of a SKILL.md, and those of its `description` with the indented lines below it. @param {string} text */
+function skillSize(text) {
+  const head = /^---\n([\s\S]*?)\n---/.exec(text.replaceAll('\r\n', '\n'))?.[1] ?? '';
+  const value = /^description:(.*(?:\n(?:[ \t].*)?)*)/m.exec(head)?.[1] ?? '';
+  // A lone block mark on the line of the key is YAML, not a word.
+  return { words: wordCount(text), description: wordCount(value.replace(/^[ \t]*[>|][+-]?[ \t]*(?=\n|$)/, '')) };
+}
+
+/**
+ * A row per skill whose words differ, then one for the descriptions together (skill-size-credit/AC-1, AC-2).
+ * @param {Record<string, Skill>} base @param {Record<string, Skill>} head @returns {SkillRow[]}
+ */
+function skillChanges(base, head) {
+  const words = (/** @type {Record<string, Skill>} */ skills, /** @type {string} */ name) =>
+    Object.hasOwn(skills, name) ? skills[name]?.words : undefined;
+  const names = [...new Set([...Object.keys(base), ...Object.keys(head)])].sort((a, b) => a.localeCompare(b));
+  const rows = names.flatMap((name) => {
+    const [was, now] = [words(base, name), words(head, name)];
+    if (was === now) return [];
+    const line = `skill ${shown(name)}: ${String(was ?? '-')} -> ${String(now ?? '-')} words`;
+    return [{ line, grows: now !== undefined && (was === undefined || now > was) }];
+  });
+  const total = (/** @type {Record<string, Skill>} */ skills) =>
+    Object.values(skills).reduce((sum, { description }) => sum + description, 0);
+  const [was, now] = [total(base), total(head)];
+  if (was === now) return rows;
+  return [...rows, { line: `skill descriptions: ${String(was)} -> ${String(now)} words in total`, grows: now > was }];
 }
 
 /** Whether a PR body has a valid `Factory-growth:` line (AC-4). @param {string | null} body @returns {boolean} */
@@ -235,7 +276,7 @@ function parsed(text, name) {
 }
 
 /**
- * One side of the comparison: sizes from `entries`, manifest, floor list and agents from `read`.
+ * One side of the comparison: sizes from `entries`, manifest, floor list, agents and skills from `read`.
  * @param {string} label @param {Map<string, Entry>} entries @param {(file: string) => string} read @returns {Side}
  */
 function sideOf(label, entries, read) {
@@ -249,6 +290,10 @@ function sideOf(label, entries, read) {
     const text = read(file);
     return [[name, { model: frontmatterValue(text, 'model'), effort: frontmatterValue(text, 'effort') }]];
   });
+  const skills = [...entries.keys()].flatMap((file) => {
+    const name = SKILL_FILE.exec(file)?.[1];
+    return name === undefined ? [] : [[name, skillSize(read(file))]];
+  });
   const sizes = new Map([...entries].map(([file, { size }]) => [file, size]));
   const sizeless = [...sizes].find(([, size]) => Number.isNaN(size));
   if (sizeless) throw new Error(`git ls-tree failed: ${label}: no size for ${shown(sizeless[0])}`);
@@ -257,6 +302,7 @@ function sideOf(label, entries, read) {
     manifest: required(MANIFEST_FILE),
     floor: required(FLOOR_FILE),
     agents: Object.fromEntries(agents),
+    skills: Object.fromEntries(skills),
   };
 }
 
@@ -264,7 +310,7 @@ function sideOf(label, entries, read) {
 function commitSide(root, commit, label) {
   const entries = treeEntries(root, commit);
   const wanted = [...entries].filter(
-    ([file]) => file === MANIFEST_FILE || file === FLOOR_FILE || AGENT_FILE.test(file),
+    ([file]) => file === MANIFEST_FILE || file === FLOOR_FILE || AGENT_FILE.test(file) || SKILL_FILE.test(file),
   );
   const blobs = readBlobs(
     root,
@@ -288,24 +334,41 @@ export function factoryGrowth(root, head) {
     head === 'commit'
       ? commitSide(root, 'HEAD', 'head')
       : sideOf('head', worktreeEntries(root), (file) => readFileSync(path.join(root, file), 'utf8'));
-  return { growth: growthOf(before, after), ...agentChanges(before.agents, after.agents) };
+  const skills = skillChanges(before.skills, after.skills);
+  return { growth: growthOf(before, after), ...agentChanges(before.agents, after.agents), skills };
 }
 
 /** Net growth in bytes or in files. @param {Growth} growth */
 const grows = ({ bytes, files }) => bytes > 0 || files > 0;
 
 /**
- * The lines about growth and raised agents, without prefix; none when there is neither.
+ * What asks for the line when the factory itself does not grow, or '' when nothing does.
+ * @param {Result} result
+ */
+function askedFor({ raised, skills }) {
+  const agent = raised.length > 0 ? ['an agent is raised'] : [];
+  const skill = skills.some((row) => row.grows) ? ['a skill grows'] : [];
+  return [...agent, ...skill].join(' and ');
+}
+
+/**
+ * The lines about growth, raised agents and growing skills, without prefix; none when there is none of them.
  * @param {Result} result @param {boolean} notice outside a pull request or in an app
  * @param {boolean} [declared] the PR body already has the line
  */
-export function growthLines({ growth, raised }, notice, declared = false) {
+export function growthLines(result, notice, declared = false) {
+  const { growth, raised, skills } = result;
   const mark = notice ? 'notice: ' : '';
   const tail = declared ? DECLARED : ASK;
   const headline = `${mark}factory grows by ${String(growth.bytes)} bytes, ${String(growth.files)} files; ${tail}`;
   const largest = growth.largest.map(({ file, bytes }) => `${shown(file)} +${String(bytes)} bytes`);
-  const alone = raised.length > 0 ? [`${mark}an agent is raised; ${tail}`] : [];
-  return [...(grows(growth) ? [headline, ...largest] : alone), ...raised.map((line) => `${mark}${line}`)];
+  const asked = askedFor(result);
+  const alone = asked === '' ? [] : [`${mark}${asked}; ${tail}`];
+  const grown = skills.filter((row) => row.grows).map((row) => row.line);
+  return [
+    ...(grows(growth) ? [headline, ...largest] : alone),
+    ...[...raised, ...grown].map((line) => `${mark}${line}`),
+  ];
 }
 
 /**
@@ -314,12 +377,13 @@ export function growthLines({ growth, raised }, notice, declared = false) {
  */
 function report(result, { strict, app, declared }) {
   if (result === null) return ['nothing to compare: this is the first commit'];
-  const { growth, raised, unknown } = result;
+  const { growth, unknown, skills } = result;
   const differs = `the factory differs by ${String(growth.bytes)} bytes, ${String(growth.files)} files`;
-  const difference = raised.length > 0 ? differs : `no growth: ${differs}`;
+  const difference = askedFor(result) !== '' ? differs : `no growth: ${differs}`;
   return [
     ...(grows(growth) ? [] : [difference]),
     ...growthLines(result, app || !strict, declared),
+    ...skills.filter((row) => !row.grows).map((row) => row.line),
     ...unknown.map((line) => (app ? `notice: ${line}` : line)),
     ...growth.uncounted.map((file) => `${shown(file)}: no longer counted but still there; not counted as shrinkage`),
   ];
@@ -337,7 +401,7 @@ function check(root, env) {
     process.stdout.write(`${lines.join('\n')}\n`);
     naarSamenvatting('pnpm check:budget (factory growth)', lines);
     if (!blocks || result === null) return;
-    const open = strict && (grows(result.growth) || result.raised.length > 0);
+    const open = strict && (grows(result.growth) || askedFor(result) !== '');
     if (result.unknown.length > 0 || (open && !declared)) process.exitCode = 1;
   } catch (error) {
     fail(error);

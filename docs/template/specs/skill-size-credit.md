@@ -123,16 +123,16 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
 - **skill-size-credit/AC-10** — Given a factory that does not grow, when a skill grows, then one line starts with `a skill grows; `, or with `an agent is raised and a skill grows; ` when an agent is
   raised too, and no line starts with `no growth: `. When the factory grows as well, only the factory line asks. Test: `test/rails/budget.test.ts`
 - **skill-size-credit/AC-4** — Given a skill with `## Sources`, then it is refused when the section is not that one line, an id stands in it twice or has no entry, or the entry does not name this
-  skill. Every file with the heading is checked, also when both trees have a skill of that name. A skill without the heading passes, except as in AC-5. Test: `test/rails/skill-credit.test.ts` (new)
-- **skill-size-credit/AC-5** — Given an entry, then it is refused when for a skill it names no file with that name, in either tree, has its id in `## Sources`. Test: `test/rails/skill-credit.test.ts` (new)
+  skill. Every file with the heading is checked, also when both trees have a skill of that name. A skill without the heading passes, except as in AC-5. Test: `test/rails/skill-credit.test.ts`
+- **skill-size-credit/AC-5** — Given an entry, then it is refused when for a skill it names no file with that name, in either tree, has its id in `## Sources`. Test: `test/rails/skill-credit.test.ts`
 - **skill-size-credit/AC-6** — Given `plugins/sources.json`, then it is refused when it is missing while a skill has `## Sources`, is not JSON, or has a double id, or an entry with a missing or empty
   field (except `version`, and `copyright` for `Apache-2.0`), a commit that is not 40 hexadecimal characters, a repository that does not start with `https://`, a licence outside the list or a
-  `use` other than `pattern` and `text`. Two ids with one repository pass. Test: `test/rails/skill-credit.test.ts` (new)
-- **skill-size-credit/AC-11** — An entry is refused when the notices have no heading `## <id>` with a code block that holds the phrase of its licence and every `copyright` line. Test: `test/rails/skill-credit.test.ts` (new)
-- **skill-size-credit/AC-12** — `docsKrimp()` reports a credit violation in the template and none in an app with the same files. Test: `test/rails/skill-credit.test.ts` (new)
-- **skill-size-credit/AC-7** — In `plan()` of the assembly `plugins/THIRD-PARTY-NOTICES.md` is in `copy` with class `kit`, and `plugins/sources.json` is not in the starter. Test: `test/rails/skill-credit.test.ts` (new)
+  `use` other than `pattern` and `text`. Two ids with one repository pass. Test: `test/rails/skill-credit.test.ts`
+- **skill-size-credit/AC-11** — An entry is refused when the notices have no heading `## <id>` with a code block that holds the phrase of its licence and every `copyright` line. Test: `test/rails/skill-credit.test.ts`
+- **skill-size-credit/AC-12** — `docsKrimp()` reports a credit violation in the template and none in an app with the same files. Test: `test/rails/skill-credit.test.ts`
+- **skill-size-credit/AC-7** — In `plan()` of the assembly `plugins/THIRD-PARTY-NOTICES.md` is in `copy` with class `kit`, and `plugins/sources.json` is not in the starter. Test: `test/rails/skill-credit.test.ts`
 - **skill-size-credit/AC-8** — `padNiveau()` on `.claude/gates.json` gives for both files in `plugins/` a `besluit` that is not `agent`; with a made-up row `"plugins/**": { "besluit": "agent" }` it
-  is, so the test can fail. Test: `test/rails/skill-credit.test.ts` (new)
+  is, so the test can fail. Test: `test/rails/skill-credit.test.ts`
 
 ## Edge cases
 

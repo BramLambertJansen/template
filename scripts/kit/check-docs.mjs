@@ -73,6 +73,10 @@
 //      content; not applicable: "n.v.t. — reden" (owner decision B2, spec spec-koppen, keys
 //      `docs:<spec>:kop-ontbreekt:<kop>` and `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsKrimp`,
 //      so strict and never in the baseline.
+//  25. The credit of a skill (spec skill-size-credit, keys `docs:credit:<…>`, `creditViolations`): `## Sources` in
+//      .claude/skills/*/SKILL.md and starter/.claude/skills/*/SKILL.md is one line with ids of plugins/sources.json and
+//      the path of plugins/THIRD-PARTY-NOTICES.md; entry, section and notice name each other, with a pinned commit and
+//      an accepted licence. Template only; in `docsKrimp`, so strict and never in the baseline.
 //  24. In the template R-ARCH-10 names per layer under `src/` exactly the directories (and for api and shared the `.ts`
 //      modules) at the first level (finding arch10-map-outdated, key `docs:mapindeling:<laag>:<naam>`,
 //      scripts/kit/mapindeling.mjs).
@@ -248,7 +252,158 @@ export async function docsKrimp(root = '.') {
     ...fragmentBehoud(root),
     ...changelogBehoud(root),
     ...dekkingKrimp(root),
+    ...creditKrimp(root),
   ]);
+}
+
+/** Rule 25 on the tracked files, in the template only. @param {string} root @returns {Violation[]} */
+function creditKrimp(root) {
+  const files = trackedFiles(root);
+  /** @param {string} file */
+  const read = (file) => readFileSync(path.join(root, file), 'utf8');
+  return inTemplate(files, read) ? creditViolations(files, read) : [];
+}
+
+const CREDIT_SOURCES = 'plugins/sources.json';
+const CREDIT_NOTICES = 'plugins/THIRD-PARTY-NOTICES.md';
+const CREDIT_SKILL = /^(?:starter\/)?\.claude\/skills\/([^/]+)\/SKILL\.md$/;
+/** The accepted licences, each with the phrase that its block must hold; the owner adds others. */
+const LICENCES = new Map([
+  ['MIT', 'Permission is hereby granted, free of charge'],
+  ['Apache-2.0', 'Apache License'],
+]);
+const CREDIT_LINE = /^`[^`]+`(?:, `[^`]+`)*\. Licences: `plugins\/THIRD-PARTY-NOTICES\.md`\.$/;
+
+/** @param {string} what @param {string} message @returns {Violation} */
+const credit = (what, message) => ({ key: `docs:credit:${what}`, message });
+/** @param {unknown} value */
+const filled = (value) => typeof value === 'string' && value.trim() !== '';
+/** @param {unknown} value */
+const filledList = (value) => Array.isArray(value) && value.every(filled);
+
+/**
+ * The ids under `## Sources`: null without the heading, undefined when the section is not the one line.
+ * @param {string} text @returns {string[] | null | undefined}
+ */
+function creditIds(text) {
+  const [, ...sections] = text.split(/^## Sources[ \t\r]*$/m);
+  if (sections.length === 0) return null;
+  const line = (sections[0]?.split(/^## /m)[0] ?? '').trim();
+  if (sections.length > 1 || !CREDIT_LINE.test(line)) return undefined;
+  // The last span is the path of the notices.
+  return [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '').slice(0, -1);
+}
+
+/** The names of the fields of an entry that are missing, empty or not accepted. @param {unknown} entry */
+function entryFaults(entry) {
+  const field = (/** @type {string} */ name) => veld(entry, name);
+  const licence = String(field('licence'));
+  const copyright = field('copyright');
+  const skills = field('skills');
+  const uses = isObject(skills) ? Object.values(Object(skills)) : [];
+  const faults = {
+    id: !filled(field('id')),
+    repository: !String(field('repository')).startsWith('https://'),
+    commit: !/^[0-9a-f]{40}$/i.test(String(field('commit'))),
+    licence: !LICENCES.has(licence),
+    copyright: !filledList(copyright) || (licence !== 'Apache-2.0' && Object(copyright).length === 0),
+    skills: uses.length === 0,
+    use: uses.some((use) => !['pattern', 'text'].includes(String(veld(use, 'use')))),
+    paths: uses.some((use) => !filledList(veld(use, 'paths')) || Object(veld(use, 'paths')).length === 0),
+  };
+  return Object.entries(faults).flatMap(([name, bad]) => (bad ? [name] : []));
+}
+
+/**
+ * Whether the notices have `## <id>` with a `text` block that holds the licence phrase and every copyright line.
+ * @param {string} notices @param {unknown} entry
+ */
+function hasNotice(notices, entry) {
+  const id = String(veld(entry, 'id')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = `^## ${id}[ \\t\\r]*\n(?:(?!## |\`\`\`).*\n)*?\`\`\`text[ \\t\\r]*\n([\\s\\S]*?)^\`\`\``;
+  const block = new RegExp(pattern, 'm').exec(notices)?.[1];
+  const phrase = LICENCES.get(String(veld(entry, 'licence')));
+  const holders = veld(entry, 'copyright');
+  const lines = [phrase, ...(Array.isArray(holders) ? holders : [])];
+  return block !== undefined && lines.every((line) => typeof line === 'string' && block.includes(line));
+}
+
+/** The entries of plugins/sources.json, or the violation that says why there are none. @param {string} text */
+function creditEntries(text) {
+  try {
+    const sources = veld(JSON.parse(text), 'sources');
+    if (Array.isArray(sources)) return { entries: /** @type {unknown[]} */ (sources), broken: [] };
+    return { entries: [], broken: [credit('sources:shape', `${CREDIT_SOURCES}: no list under \`sources\``)] };
+  } catch {
+    return { entries: [], broken: [credit('sources:json', `${CREDIT_SOURCES} is not JSON`)] };
+  }
+}
+
+/** @typedef {{ file: string, skill: string, ids: string[] | undefined }} Section */
+
+/**
+ * The violations of one entry: its fields, its id, its notice and its skills.
+ * @param {unknown} entry @param {{ notices: string, sections: Section[], twice: boolean }} context
+ */
+function entryViolations(entry, { notices, sections, twice }) {
+  const id = String(veld(entry, 'id'));
+  const faults = entryFaults(entry);
+  const skills = veld(entry, 'skills');
+  const unused = Object.keys(isObject(skills) ? Object(skills) : {}).filter(
+    (skill) => !sections.some((section) => section.skill === skill && section.ids?.includes(id)),
+  );
+  return [
+    ...faults.map((name) => credit(`${id}:${name}`, `${CREDIT_SOURCES}: ${id}: missing or bad \`${name}\``)),
+    ...(twice ? [credit(`${id}:twice`, `${CREDIT_SOURCES}: the id ${id} is there twice`)] : []),
+    ...(hasNotice(notices, entry)
+      ? []
+      : [credit(`${id}:notice`, `${CREDIT_NOTICES}: no \`## ${id}\` with its licence text and copyright lines`)]),
+    ...unused.map((skill) =>
+      credit(`${id}:unused:${skill}`, `${CREDIT_SOURCES}: ${id} names ${skill}, which has no such id in ## Sources`),
+    ),
+  ];
+}
+
+/** The violations of one `## Sources`. @param {Section} section @param {unknown[]} entries @returns {Violation[]} */
+function sectionViolations({ file, skill, ids }, entries) {
+  if (ids === undefined) {
+    const form = `\`<id>\`. Licences: \`${CREDIT_NOTICES}\`.`;
+    return [credit(`${file}:section`, `${file}: ## Sources is not the one line ${form}`)];
+  }
+  const named = (/** @type {string} */ id) =>
+    entries.some((entry) => veld(entry, 'id') === id && veld(veld(entry, 'skills'), skill) !== undefined);
+  return ids.flatMap((id, at) => {
+    if (ids.indexOf(id) !== at) return [credit(`${file}:twice:${id}`, `${file}: ${id} is there twice`)];
+    if (named(id)) return [];
+    return [credit(`${file}:entry:${id}`, `${file}: no entry ${id} in ${CREDIT_SOURCES} that names ${skill}`)];
+  });
+}
+
+/**
+ * Rule 25: the `## Sources` of the skills, plugins/sources.json and the notices name each other (skill-size-credit).
+ * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
+ */
+export function creditViolations(files, read) {
+  const sections = files.flatMap((file) => {
+    const skill = CREDIT_SKILL.exec(file)?.[1];
+    if (skill === undefined) return [];
+    const ids = creditIds(read(file));
+    return ids === null ? [] : [{ file, skill, ids }];
+  });
+  if (!files.includes(CREDIT_SOURCES)) {
+    const missing = `${CREDIT_SOURCES} is missing while a skill has ## Sources`;
+    return sections.length === 0 ? [] : [credit('sources:missing', missing)];
+  }
+  const { entries, broken } = creditEntries(read(CREDIT_SOURCES));
+  if (broken.length > 0) return broken;
+  const notices = files.includes(CREDIT_NOTICES) ? read(CREDIT_NOTICES) : '';
+  const ids = entries.map((entry) => veld(entry, 'id'));
+  return [
+    ...sections.flatMap((section) => sectionViolations(section, entries)),
+    ...entries.flatMap((entry, at) =>
+      entryViolations(entry, { notices, sections, twice: ids.indexOf(ids[at]) !== at }),
+    ),
+  ];
 }
 
 /**

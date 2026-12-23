@@ -10,7 +10,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
 need the owner: 51, 57 and 63, then the rest of F2. Alongside: 29, 31, 37, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
-stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74, 76 and 85 can start.
+stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 is done; 75, 79 to 81, 83 and 84 can start.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -87,17 +87,17 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
 | 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
-| 74 | How we make and try a skill | none | 7 (F3) | open |
-| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | waits |
+| 74 | How we make and try a skill | none | 7 (F3) | done |
+| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | open |
 | 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | built, the owner lands it |
 | 77 | A sharper reviewer | 29 (its review lines) and 74 | 7 (F3) | waits |
 | 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | waits |
-| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | waits |
-| 80 | Skill `tdd` | 74 | 7 (F3) | waits |
-| 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | waits |
+| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | open |
+| 80 | Skill `tdd` | 74 | 7 (F3) | open |
+| 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | open |
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | waits |
-| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | waits |
-| 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | waits |
+| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | open |
+| 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | open |
 | 85 | A check for migrations that hurt a full database | none | 7 (F3) | built, the owner lands it |
 | 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |
 | 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | waits |

@@ -1,7 +1,6 @@
 ---
 name: new-integration
 description: Classify and build an integration with an external service following the fixed integration pattern. Only with an app ADR and an approved spec.
-disable-model-invocation: true
 ---
 
 # New integration

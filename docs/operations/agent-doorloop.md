@@ -113,8 +113,8 @@ The default directory follows the worktree root; for sessions started elsewhere 
 
 `pnpm check:budget` (`scripts/kit/budget.mjs`, spec budget-per-pr) compares the factory with the merge-base: every
 tracked file except product files, lockfile, schema snapshot, floor files, `test/`, `e2e/`, `db/tests/` and `docs/`
-(`docs/framework.md` does count). On a pull request, net growth in bytes or files, or a raised agent model or effort,
-fails in the template unless the PR body has a line `Factory-growth: <reason>`; CI hands the body over as `PR_BODY`, and
+(`docs/framework.md` does count). On a pull request, net growth in bytes or files, a raised agent model or effort,
+or a skill that gains words (spec skill-size-credit), fails in the template unless the PR body has a line `Factory-growth: <reason>`; CI hands the body over as `PR_BODY`, and
 a line added after CI ran needs a new push. Elsewhere it is a notice; an app only reports. The line makes growth visible,
 it is no consent. `pnpm pr:preflight` prints the growth of the committed head. Reading budgets are not part of it:
 `pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). It is a fast gate (`gate:fast`).
@@ -809,7 +809,11 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
    that only one of the two repositories has.
 4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
    points to it as `"<Heading>" in the repo file`. First use a heading that is already there.
-5. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
+5. Built on someone else's skill: one line under `## Sources` with the id of each source, an entry in `plugins/sources.json` and the licence text in
+   `plugins/THIRD-PARTY-NOTICES.md` (spec `skill-size-credit`). `pnpm ratchet` refuses a skill where one of the three is missing.
+6. `pnpm check:budget` shows the words the skill and all descriptions gained; growth asks for the `Factory-growth:` line. `disable-model-invocation` only for a
+   skill that nobody but the user starts: the model and the agents cannot load it.
+7. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
 
 ## Correcting an accepted ADR
 

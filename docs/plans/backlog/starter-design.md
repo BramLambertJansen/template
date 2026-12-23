@@ -199,8 +199,7 @@ R-ids and ADR numbers (inline the one-line rule instead), `pnpm ratchet` mention
 | `nieuwe-koppeling` | classification, stop conditions, six fields per call, app ADR, safety | about half its 101 lines: factory cross-references, ADR 0077 history |
 | `spec` | `docs/specs/_template.md`, written by the architect, AC must be able to fail, `Test:` per AC, reuse check, spec review by reviewer, risk marking | ac-toets/ratchet enforcement text (S2: no "built" status), template branch (main session writes) |
 
-Budget: each skill ≤ 40 lines except `nieuwe-koppeling` ≤ 60. Rarely used skills (`nieuwe-koppeling`) get
-`disable-model-invocation: true` (lever 10).
+Budget: each skill ≤ 40 lines except `nieuwe-koppeling` ≤ 60.
 
 ## 3. Agents and routes
 

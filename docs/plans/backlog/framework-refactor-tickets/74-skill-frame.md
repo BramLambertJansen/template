@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`starter/**`, `.kit/starter.json`, `scripts/**`, an ADR). Ultra: it changes what counts as proof for a text
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Source:** D31, D32, D53; `../skills-plugin.md` §2 and §6; ADR 0107; `docs/operations/gedragsbaseline.md`
 
@@ -20,11 +20,11 @@
 - [x] One command starts a run and prints the final message, the commands and the price, with a price limit per run. Not built when two skills in a row show that by hand is as easy.
       Done as one line and one filter in the recipe, not as a program (`docs/operations/gedragsbaseline.md`); a program comes back when that turns out to be awkward
 - [x] **Need first.** A skill PR opens with the evidence that it is needed: a retro, lesson, PR or review finding. Without evidence the owner is asked before it is built (D44)
-- [ ] **Size.** Words per skill and the total length of the descriptions become rows in `check:budget`, with today's values as the start. Only a skill that
+- [x] **Size.** Words per skill and the total length of the descriptions become rows in `check:budget`, with the base of the PR as the start (spec skill-size-credit). Only a skill that
       nobody but the user starts gets `disable-model-invocation`: the model cannot load it at all, so not `plan` or `merge-conflicts`. Check the current docs first
-- [ ] **Credit.** `plugins/sources.json` (source, path, commit, licence; an owner path in
-      `.claude/gates.json`, like the rest of `plugins/`) and `plugins/THIRD-PARTY-NOTICES.md`; the notices ship with the starter. A check refuses a skill whose credit
+- [x] **Credit.** `plugins/sources.json` (source, path, commit, licence; an owner path
+      without a rule in `.claude/gates.json`, because a path without a rule is the owner's) and `plugins/THIRD-PARTY-NOTICES.md`; the notices ship with the starter. A check refuses a skill whose credit
       line has no source entry. `LICENSE` itself is ticket 45
-- [ ] Each new skill starts with the line of ticket 57 that reads an app's extension, when 57 is on `main`
+- [x] The line that reads an app's extension moved to ticket 57: for a shared skill it stands once, in `starter/.claude/repo.md`
 
 Several PRs: the shared file with `intake`, the trial recipe with the ADR, then size and credit. 75 and 79 to 84 can start after the first two.

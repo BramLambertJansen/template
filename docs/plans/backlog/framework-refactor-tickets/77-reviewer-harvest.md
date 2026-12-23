@@ -16,4 +16,5 @@
 - [ ] On ultra two extra readers, read-only and apart from the reviewer: swallowed errors, and tests that prove nothing. Their findings go to the reviewer, who still gives the verdict (R-ROLE-05)
 - [ ] Findings get one line each when they are handled: fixed, partly or not, with the cause. Fix the cause, nothing beside it
 - [ ] Trial set: the five test defects of run 3 and past blocking findings, put back in a small diff, plus one clean diff that must stay without a blocking finding
+- [ ] Credit: when the agent takes text of a source, decide here how it is named; `plugins/sources.json` only knows skills (spec skill-size-credit)
 - [ ] The starter's reviewer gets the same text (ticket 74)
