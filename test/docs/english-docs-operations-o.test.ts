@@ -165,7 +165,8 @@ const TASKS: readonly Expected[] = [
   ['exact', 'Review comments'],
   ['exact', 'PR comments'],
   // CHANGED (github-route/AC-15, ADR 0120, R-TEST-02; AC-tekst klopt): one row answers a bot thread, one reads the root
-  // ids, and three name the step when a script is refused; the fixture rows follow them.
+  // ids, and three name the step when a script is refused; the fixture rows follow them. CHANGED (github-route/AC-23,
+  // AC-24): the commands of `Open a PR` and `Answer a bot thread` in the fixture gain `--draft` and `.pr-text/`.
   ['prefix', 'Answer a bot thread'],
   ['prefix', 'Root ids of the review threads'],
   ['prefix', 'Merge (no owner path, no status line of a spec'],

@@ -3,6 +3,9 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-23 (measured run #1668): points 3 and 5, the hook also completes the history of a shallow clone, with one
+`git fetch --unshallow` of `main` and at most one more line, only when that fails. The clone is made after the cached setup, so the fetch in
+`scripts/cloud-setup.sh` does not reach it.
 
 Revises [0085](0085-worktree-installatie-in-de-sandbox.md) (alternative "Installing from a SessionStart hook outside the
 sandbox"), [0061](0061-claude-sandbox-werkstraat.md) (consequence "normal sessions need no new toolchain installation")
