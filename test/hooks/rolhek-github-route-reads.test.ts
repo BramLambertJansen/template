@@ -107,6 +107,9 @@ const NOT_READS: Readonly<Record<string, readonly string[]>> = {
     `gh api "${OWN}/../../other/repo/pulls"`,
     `gh api "${OWN}/pulls/%31"`,
     `gh api "${OWN}/pulls" "user"`,
+    'gh api "repos/:owner/:repo/pulls"',
+    `gh api "${OWN}/commits/:branch"`,
+    `gh api "${OWN}/pulls?head=:owner:x"`,
   ],
   'a search that leaves the repository': [
     'gh api "search/issues?q=repo:other/repo+is:open"',

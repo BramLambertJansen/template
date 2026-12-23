@@ -126,8 +126,12 @@ const ROWS: readonly (readonly [form: string, task: string, command: string])[] 
     'Checks of a commit (every role;',
     "`gh api --paginate \"repos/{owner}/{repo}/commits/<sha>/check-runs\" --jq '.check_runs[] \\| {id, name, status, conclusion}'`",
   ],
-  ['gh run view --log-failed: main session', 'Summary of the red jobs (main session only)', '`pnpm pr:log <nr>`'],
-  ['gh run view --log-failed: by job', 'Log of a job', '`gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log'],
+  ['gh run view --log-failed: main session', 'Summary of the red jobs (main session only)', '`pnpm pr:log <nr>`; prints the cause per red job'],
+  [
+    'gh run view --log-failed: by job',
+    'Log of a job',
+    'Main session, developer and reviewer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log',
+  ],
   [
     'gh pr list, gh pr status',
     'Open PRs (every role); prints one object per PR',

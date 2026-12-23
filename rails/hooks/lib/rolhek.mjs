@@ -1847,6 +1847,8 @@ function plainWord(word, raw) {
 function isOwnEndpoint(endpoint, ctx) {
   // Braces only as `{owner}` and `{repo}`: gh also fills in `{branch}`.
   if (!/^[A-Za-z0-9_.,:=&+()?/@-]+$/.test(endpoint.replace(/\{(?:owner|repo)\}/g, ''))) return false;
+  // Its old placeholder form too: gh fills `:branch` in without braces.
+  if (/:(?:owner|repo|branch)(?![A-Za-z0-9_])/.test(endpoint)) return false;
   const repos = freeRepositories(ctx);
   const [, searched, rest = ''] = /^search\/issues\?q=[Rr][Ee][Pp][Oo]:([^+]+)\+(.*)$/.exec(endpoint) ?? [];
   if (searched !== undefined)
