@@ -1,7 +1,7 @@
 ---
 name: opleveren
 description: Ship a reviewed branch (push, PR, CI loop until green) and clean up after the merge. Only the main session, only after the review.
-allowed-tools: Bash(node scripts/kit/feiten.mjs *), Bash(pnpm pr:verify *), Bash(pnpm meting --trend), Bash(pnpm meting --pr-tabel --branch *), Bash(pnpm leespad), Bash(pnpm leespad *)
+allowed-tools: Bash(node scripts/kit/feiten.mjs *), Bash(pnpm pr:verify *), Bash(gh pr view *), Bash(gh run view *), Bash(pnpm meting --trend), Bash(pnpm meting --pr-tabel --branch *), Bash(pnpm leespad), Bash(pnpm leespad *)
 ---
 
 # Ship
@@ -42,10 +42,6 @@ Every response re-reads the whole context. These groups go in one response each;
    description. On full also `pnpm check:brief <body-file>`. On exit 1 fix the named cause. Never split one change to land part of it without the owner.
    The description has the line `Route: <lite|full|ultra>: <reason>` under `## What and why`: the route that was followed.
    On full with added or changed behavior the owner lands it, also when `pr:preflight` names the main session (ADR 0128).
-   When `pr:create` is refused because the branch changes `scripts/`, `rails/` or a host file, follow the step the refusal names
-   (card, "Open a PR when the branch changes …"): in the cloud the MCP tool, locally one terminal command for the owner.
-   A GitHub form you needed that is not on the card: add it as a row in this PR when it fits the topic, otherwise file a lesson
-   (kind `Friction in the workflow`, "missing recipe" in the title).
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
@@ -53,16 +49,18 @@ Every response re-reads the whole context. These groups go in one response each;
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
 2. Wait with one `pnpm pr:verify <nr> --watch` in the foreground, with the longest time limit the tool allows; if that runs out, run it
    again. Its green result is the evidence for that head SHA; verify again only after a new commit or a rerun job. If the platform wakes the
-   session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at the wake: still pending, end the turn again; red, step 3. No other wait command: only this script checks the SHA, branch and origin of the check.
+   session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at the wake: still pending, end the turn again; red, step 3 (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
    Follow the PR in one way, never both: the watch, or a subscription to its events (then no `--watch`: `pnpm pr:verify <nr>` at each wake
    stays the evidence, one own check-in covers a CI that stays silent, and unsubscribe when the work on the PR is done).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
    "When pr:verify does not start or the worktree refuses" (lesson #329); the same verification stays mandatory. In the cloud, when
    the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
-3. On red: `pnpm pr:log <nr>` shows per red job the cause with its `file:line`, or the lines around each error when the causes are not complete (ADR 0102). If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card
-   `docs/operations/recepten.md`, locally and in the cloud. Then fix the cause, commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+3. On red: `pnpm pr:log <nr>` shows per red job the cause with its `file:line`, or the lines around each error when the causes are not complete (ADR 0102). If that does not work: the red jobs with `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "failure") | {id, name}'`
+   and their log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, locally and in the cloud (recipes:
+   `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` only works outside the sandbox). Then fix the
+   cause, commit, push and wait again. No fixed number of rounds.
+4. Every review gets the path of `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
@@ -89,8 +87,9 @@ spec, is on route ultra, or is full with added or changed behavior (until the pl
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
-   checks all three), and its route is not ultra and not full with added or changed behavior. The script refuses ultra (it does not see the second), and a description without exactly one
-   `Route: <lite|full|ultra>: <reason>` line outside a comment.
+   checks all three), and its route is not ultra and not full with added or changed behavior. The script does not see the
+   second. It refuses ultra, an ultra minimum in the review package (also when the way down was used), a description without exactly one
+   `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
@@ -100,7 +99,7 @@ spec, is on route ultra, or is full with added or changed behavior (until the pl
    human, the owner merges.
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
-   without a review package of that head (`node scripts/kit/reviewpakket.mjs`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
+   without a review package of that head (`node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
    an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
    loopt nog", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
@@ -114,10 +113,13 @@ In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch -
 cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the
 recipe row "New work after a merge on the same branch". If the owner gave permission for a separate branch per topic, the
 next branch starts as it does locally, from a freshly fetched main; leave the merged branch in place (the container is
-temporary). Steps 1, 2, 6, 7 and 8 do apply.
+temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packages in step 5.
 
-1. Trigger: `merged_at` is filled in the row "State and head of a PR" of the card `docs/operations/recepten.md`, locally and in the
-   cloud; its `ref` and `sha` are `<headRefName>` and `<headRefOid>` below. Otherwise clean up nothing.
+1. Trigger: `gh pr view <nr> --json state,mergedAt,mergeCommit,headRefName,headRefOid` with `state` equal to `MERGED`
+   (the field `merged` does not exist in `gh`). In the cloud (`gh pr` goes through GraphQL there): an event `merged` from
+   `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] | {event, commit_id}'`, with `ref` and `sha` as
+   `headRefName` and `headRefOid` from `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'`.
+   Otherwise clean up nothing.
 2. Stop and report, force nothing, if: `git status --porcelain` is not empty; the local branch is not `headRefName`; or the local branch
    has commits that are not in `headRefOid` (unpushed work).
 3. First `git fetch origin` and the check from `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox",
@@ -130,7 +132,8 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    commit. Never `reset --hard`; report what has not been cleaned up yet.
 4. Remove another worktree of that branch first: `git worktree remove <pad>` without `--force` (otherwise git refuses to delete the branch).
    The worktree you run in yourself is cleaned up by the runtime or the owner; if step 3 detached the branch there, step 5 simply works.
-5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`.
+5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
+   `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.
 6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (one line: it still exists).
    Locally: then `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
    (spec cloud-netwerkvorm; the role gate refuses `git push origin --delete`). Never `main`; the role gate refuses that too.

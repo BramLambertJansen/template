@@ -1517,6 +1517,21 @@
       "class": "document"
     },
     {
+      "literal": "schrijfrecht",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
       "literal": "eind",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3598,7 +3613,7 @@
     },
     {
       "literal": "All GitHub forms: docs/operations/recepten.md.",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
     {
@@ -3622,13 +3637,33 @@
       "class": "document"
     },
     {
-      "literal": "(?:[^\\n]*hook error: (?:\\[[^\\n]*\\]: )?)?rolhek: ",
-      "file": "scripts/kit/github-calls.mjs",
+      "literal": "altijdVragen",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
-      "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
+      "literal": "besluit-pr",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "decision besluit-pr (",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "write altijdVragen (",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     }
   ]
