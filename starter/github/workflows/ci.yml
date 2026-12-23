@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [lint, typecheck, test:unit, check:secdef, check:catalogus, check:migrations, check:layers]
+        check: [format:check, lint, typecheck, test:unit, check:secdef, check:catalogus, check:migrations, check:layers]
     steps:
       # Full history (0) only for check:migrations, which compares with origin/main which migrations were added; a
       # shallow checkout has no base and it fails closed. The text '0' is true in an expression, the number 0 is not.

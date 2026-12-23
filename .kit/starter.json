@@ -61,6 +61,7 @@
     "test/scripts/commit-msg.test.ts",
     "test/scripts/database-guard.test.ts",
     "test/scripts/db-migrate.test.ts",
+    "test/scripts/dockerfile.test.ts",
     "test/scripts/mail-target.test.ts",
     "test/scripts/main-achterstand.test.ts",
     "test/security/fixtures.ts",

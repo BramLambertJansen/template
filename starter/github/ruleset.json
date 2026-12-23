@@ -23,6 +23,7 @@
       "parameters": {
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
+          { "context": "format:check", "integration_id": 15368 },
           { "context": "lint", "integration_id": 15368 },
           { "context": "typecheck", "integration_id": 15368 },
           { "context": "test:unit", "integration_id": 15368 },

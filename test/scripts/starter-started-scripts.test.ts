@@ -9,7 +9,7 @@ import { plan } from '../../scripts/kit/starter-assemble.mjs';
 const REPO = path.join(import.meta.dirname, '../..');
 const STARTS = /^(scripts\/.+\.(sh|mjs)|\.github\/workflows\/.+|package\.json|lefthook\.yml|compose\.yaml|Dockerfile)$/;
 const COMMENT = /^\s*(\/\/|\/?\*|#)/;
-const SCRIPT = /(?<![\w./-])scripts\/[\w./-]+\.(?:sh|mjs|js|ts)\b/g;
+const SCRIPT = /(?<![\w-]|\.\.\/|test\/)scripts\/[\w./-]+\.(?:sh|mjs|js|ts)\b/g;
 
 /** The files of the assembled starter by their path in the app, each with the file it comes from; an overlay wins. */
 function listFiles(): Map<string, string> {
@@ -70,6 +70,8 @@ describe('the check itself', () => {
       '  exec node scripts/kit/f.mjs "$@"',
       "'→ run scripts/g.sh'",
       "import x from '../../scripts/h.mjs';",
+      './scripts/i.sh && "$repo/scripts/j.sh"',
+      "expect('test/scripts/k.mjs')",
     ].join('\n');
 
     expect(startedScripts('scripts/x.mjs', source)).toEqual([
@@ -77,6 +79,8 @@ describe('the check itself', () => {
       'scripts/e.mjs',
       'scripts/kit/f.mjs',
       'scripts/g.sh',
+      'scripts/i.sh',
+      'scripts/j.sh',
     ]);
   });
 

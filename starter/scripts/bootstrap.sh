@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Setup of a clone, run once per machine by a person: the toolchain of mise.toml, the packages of the lockfile and the
+# Setup of a new clone, run once per clone by a person: the toolchain of mise.toml, the packages of the lockfile and the
 # git hooks of lefthook.yml. lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds), so the hooks come only from
 # here. Needed beforehand: mise and Docker. Running again is safe.
 set -euo pipefail

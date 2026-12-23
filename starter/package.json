@@ -27,6 +27,7 @@
     "preview": "vite preview",
     "start": "node src/api/server.ts",
     "lint": "node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0",
+    "format:check": "prettier --check .",
     "typecheck": "tsc -b",
     "check:catalogus": "node scripts/kit/catalogus.mjs",
     "check:layers": "depcruise src --config .dependency-cruiser.mjs",

@@ -145,10 +145,14 @@ frozen-copy safeguard), which an app does not have. The proof above ran lint, ty
 | `check-core` (`guard.yml`) | compares with the template; the app gets its own check from the starter tag (D46, ticket 55) |
 | `docs-lane`, `early-tests`, the shards of `gate:fast` and `ui:check` | speed only; the starter runs every check on every PR |
 | `gate:fast` checks on rails, docs, roadmap, budget and floor | they read factory files that an app does not have |
+| `check:schillen`, `check:storage-adapters` | not a choice but a gap: they guard app code. The first imports `rails/hooks/lib/bilingual.mjs`, the second needs its test on the manifest |
 | `codeql.yml` | manual only: a private repository without GitHub Advanced Security cannot upload the results |
 | `toolchain.yml`, `dependency-achterstand.yml`, `leerpunt.yml` | upkeep of the template; versions reach an app with a kit release |
 
 The security suite (`test/security/*.int.test.ts`) does run in the starter, as part of `test:db`.
+
+Known gap: messages of `scripts/db/database-guard.mjs` and `src/core/api/server/compose.ts` point to `docs/operations/eerste-admin.md` and
+`docs/operations/rollen.md`, which do not ship yet.
 
 The assembled output is not usable under Claude Code until the guard hook lands (PR #1468, `starter/hooks/guard.mjs`):
 `starter/.claude/settings.json` registers `.claude/hooks/guard.mjs` with `onFailure: block`, so without the file every tool
