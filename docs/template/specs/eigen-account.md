@@ -271,9 +271,9 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   unchanged, and there is no mail "Je e-mailadres is gewijzigd" at the old address. Test: `test/api/end-open-access-races.int.test.ts`
 - **eigen-account/AC-31** — Given the endpoints that `createAuthOptions` registers, with `sendMail`, then each method and path is either in `OPEN_ENDPOINTS` or closed by
   `DISABLED_PATHS` or `DISABLED_PREFIXES`, never both, and every entry of the three lists matches a registered endpoint, except `/two-factor/view-backup-codes`. The comparison names the endpoint when a plugin adds
-  one that is on no list, when a listed path is not registered, and when an open path gets a second method. Test: `src/core/api/auth/endpoints.test.ts` (new)
+  one that is on no list, when a listed path is not registered, and when an open path gets a second method. Test: `src/core/api/auth/endpoints.test.ts`
 - **eigen-account/AC-32** — Every closed endpoint gives 404 with its own registered method (not only with `POST`; `/two-factor/view-backup-codes` with `POST`), also with a valid session; `:id` and `:token` are filled in. The same
-  session still gets a 200 from `GET /get-session`. Test: `test/auth/auth.int.test.ts` (new)
+  session still gets a 200 from `GET /get-session`. Test: `test/auth/auth.int.test.ts`
 
 ## Edge cases
 
