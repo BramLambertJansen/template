@@ -1304,13 +1304,13 @@
     },
     {
       "file": "test/auth/roles-races.int.test.ts",
-      "text": "rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets LAST_ADMIN",
+      "text": "rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets FORBIDDEN",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/auth/roles-races.int.test.ts",
-      "text": "rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets LAST_ADMIN",
+      "text": "rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets FORBIDDEN",
       "class": "other-track",
       "owner": "phase-7"
     },
