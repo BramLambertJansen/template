@@ -25,7 +25,11 @@ function call(source: unknown, name: string, ...args: unknown[]): unknown {
 }
 
 const itemsShape = z.array(z.string()).nullable();
-const gateShape = z.strictObject({ errors: z.array(z.string()), criteria: z.number().nullable() });
+const gateShape = z.strictObject({
+  errors: z.array(z.string()),
+  criteria: z.number().nullable(),
+  spec: z.string().optional(),
+});
 const titlesShape = z.instanceof(Set);
 const briefItems = (body: string | null) => itemsShape.parse(call(mod, 'briefItems', body));
 const liveTitles = (text: string, file: string, ...options: unknown[]) =>
@@ -507,5 +511,106 @@ describe('brief-gate/AC-10: registry and CI', () => {
     expect(snelleGates()).toContain('check:brief');
     const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
     expect(ci).toMatch(/pnpm gate:fast[\s\S]{0,600}PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}/);
+  });
+});
+
+const NEEDS = 'Route: full needs a brief or an existing spec under ## Spec';
+const FULL = 'Route: full: a new gate';
+const SPEC_FILE = 'docs/specs/x.md';
+const routed = (route: string, ...spec: string[]) => lines(route, '', '## Spec', '', ...spec);
+
+describe('brief-gate/AC-11: full needs a brief or a spec', () => {
+  const without: [string, string][] = [
+    ['an empty ## Spec', routed(FULL)],
+    ['no ## Spec at all', lines(FULL, '', '## Summary', 'text')],
+    ['prose under ## Spec', routed(FULL, 'none needed')],
+    ['a list-marked Route line', routed(`- ${FULL}`, 'none')],
+  ];
+  test.each(without)('brief-gate/AC-11: is an error on full with %s', (_name, text) => {
+    expect(gate(text)).toMatchObject({ errors: [NEEDS], criteria: null });
+  });
+
+  const others: [string, string][] = [
+    ['lite', routed('Route: lite: a small fix')],
+    ['ultra', routed('Route: ultra: safeguards')],
+    ['a malformed line', routed('Route: full')],
+    ['a bold line', routed('**Route:** full: x')],
+    ['two lines', routed(lines(FULL, FULL))],
+    ['no line', routed('')],
+    ['a line in a comment', routed(`<!-- ${FULL} -->`)],
+  ];
+  test.each(others)('brief-gate/AC-11: gives no error for %s', (_name, text) => {
+    expect(gate(text)).toEqual({ errors: [], criteria: null, reads: [] });
+  });
+
+  test('brief-gate/AC-11: a brief on full satisfies it and is checked as usual', () => {
+    const body = lines(FULL, brief(item('shows x')));
+    expect(gate(body, { [FILE]: tests('shows x') })).toMatchObject({ errors: [], criteria: 1 });
+    expect(gate(lines(FULL, brief()))).toMatchObject({ errors: [EMPTY], criteria: 0 });
+  });
+
+  test('brief-gate/AC-11: pnpm check:brief exits 1 with that line', () => {
+    expect(cli(fixture(proofs), routed(FULL))).toEqual({ status: 1, stdout: '', stderr: `check:brief: ${NEEDS}\n` });
+  });
+});
+
+describe('brief-gate/AC-12: a spec in place of the brief', () => {
+  const named: [string, string, string][] = [
+    ['a path in backticks', `Spec: \`${SPEC_FILE}\`, approved.`, SPEC_FILE],
+    ['a template spec', 'See `docs/template/specs/brief-gate.md`.', 'docs/template/specs/brief-gate.md'],
+    ['a link target', `[the spec](${SPEC_FILE})`, SPEC_FILE],
+    ['digits and hyphens in the name', '`docs/specs/Gate-2.md`', 'docs/specs/Gate-2.md'],
+  ];
+  test.each(named)('brief-gate/AC-12: takes %s', (_name, text, file) => {
+    const result = gate(routed(FULL, text), { [file]: '# spec\n' });
+    expect(result).toMatchObject({ errors: [], criteria: null, spec: file });
+  });
+
+  test('brief-gate/AC-12: returns the first path for which read gives text', () => {
+    const files = { 'docs/specs/b.md': 'b', 'docs/specs/c.md': 'c' };
+    const text = '`docs/specs/a.md` [b](docs/specs/b.md) `docs/specs/c.md`';
+    expect(gate(routed(FULL, text), files)).toMatchObject({ errors: [], spec: 'docs/specs/b.md' });
+  });
+
+  const not: [string, string, string][] = [
+    ['a plain path', `Spec: ${SPEC_FILE}`, SPEC_FILE],
+    ['a path in a comment', `<!-- \`${SPEC_FILE}\` -->`, SPEC_FILE],
+    ['a path in an unclosed comment', `<!-- \`${SPEC_FILE}\``, SPEC_FILE],
+    ['a missing file', '`docs/specs/absent.md`', SPEC_FILE],
+    ['an underscore name', '`docs/specs/_template.md`', 'docs/specs/_template.md'],
+    ['a subdirectory', '`docs/specs/a/b.md`', 'docs/specs/a/b.md'],
+    ['another directory', '`docs/adr/x.md`', 'docs/adr/x.md'],
+    ['a path outside ## Spec', `text\n## Summary\n\`${SPEC_FILE}\``, SPEC_FILE],
+  ];
+  test.each(not)('brief-gate/AC-12: does not take %s', (_name, text, file) => {
+    const result = gate(routed(FULL, text), { [file]: '# spec\n' });
+    expect(result.errors).toEqual([NEEDS]);
+    expect(result).not.toHaveProperty('spec');
+  });
+
+  const elsewhere: [string, string][] = [
+    ['lite', 'Route: lite: a small fix'],
+    ['ultra', 'Route: ultra: safeguards'],
+    ['a malformed line', 'Route: full'],
+    ['no line', ''],
+  ];
+  test.each(elsewhere)('brief-gate/AC-12: returns no spec for %s', (_name, route) => {
+    const body = routed(route, `\`${SPEC_FILE}\``);
+    expect(gate(body, { [SPEC_FILE]: '# spec\n' })).toMatchObject({ errors: [], criteria: null });
+    expect(gate(body, { [SPEC_FILE]: '# spec\n' })).not.toHaveProperty('spec');
+    expect(cli(fixture({ [SPEC_FILE]: '# spec\n' }), body)).toEqual(green('no brief under ## Spec, nothing to check'));
+  });
+
+  test('brief-gate/AC-12: a spec beside a brief does not replace it', () => {
+    const body = lines(FULL, brief(item('shows z'), '', `Living specs: \`${SPEC_FILE}\``));
+    const result = gate(body, { [SPEC_FILE]: '# spec\n', [FILE]: tests('shows x') });
+    expect(result).toMatchObject({ errors: [noTitle('shows z')], criteria: 1 });
+    expect(result).not.toHaveProperty('spec');
+  });
+
+  test('brief-gate/AC-12: pnpm check:brief prints the spec instead', () => {
+    const dir = fixture({ [SPEC_FILE]: '# spec\n' });
+    const body = routed(FULL, `\`${SPEC_FILE}\``);
+    expect(cli(dir, body)).toEqual(green(`no brief under ## Spec, a spec instead: ${SPEC_FILE}`));
   });
 });
