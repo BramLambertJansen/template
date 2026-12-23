@@ -15,8 +15,15 @@ interface InviteDialogProps {
   readonly onInvited: (email: string) => void;
 }
 
-function InviteForm({ onDone, onInvited }: { onDone: () => void; onInvited: (email: string) => void }) {
-  const invite = useInvite();
+function InviteForm({
+  invite,
+  onDone,
+  onInvited,
+}: {
+  invite: ReturnType<typeof useInvite>;
+  onDone: () => void;
+  onInvited: (email: string) => void;
+}) {
   const form = useZodForm(inviteInput, { naam: '', email: '', rol: 'user' });
   const submit = async (values: { naam: string; email: string; rol: string }) => {
     await invite.mutateAsync(values);
@@ -31,7 +38,7 @@ function InviteForm({ onDone, onInvited }: { onDone: () => void; onInvited: (ema
         submitLabel={copy.inviteDialog.submit}
         fieldForCode={{ ALREADY_EXISTS: 'email' }}
         secondaryAction={
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="outline" busy={invite.isPending} onClick={onDone}>
             {copy.inviteDialog.cancel}
           </Button>
         }
@@ -50,11 +57,14 @@ function InviteForm({ onDone, onInvited }: { onDone: () => void; onInvited: (ema
   );
 }
 
-// Invite (spec accounts/AC-5): the dialog traps the focus, Esc cancels; on opening an empty form.
+// Invite (spec accounts/AC-5): the dialog traps the focus, Esc cancels; on opening an empty form. While the (short)
+// request runs it cannot be closed, so its error is never lost.
 export function InviteDialog({ open, onOpenChange, onInvited }: InviteDialogProps) {
+  const invite = useInvite();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={copy.inviteDialog.title}>
+    <Dialog open={open} onOpenChange={onOpenChange} title={copy.inviteDialog.title} dismissible={!invite.isPending}>
       <InviteForm
+        invite={invite}
         onInvited={onInvited}
         onDone={() => {
           onOpenChange(false);

@@ -7,19 +7,19 @@ user sees or typed. Independent of the refactor.
 
 **Lands:** the main session for `src/web/**`; the owner for `src/core/web/**`
 
-**Status:** ready-for-agent
+**Status:** built, the owner lands it; all six points were reproduced with a failing test first
 
 **Source:** review of 22 December 2026, read in the code and not reproduced
 
-- [ ] A failed logout shows an error and keeps the user on the page (`src/web/features/session/queries.ts:15-21`); a test
+- [x] A failed logout shows an error and keeps the user on the page (`src/web/features/session/queries.ts:15-21`); a test
       with a failing sign-out
-- [ ] A failed background refresh keeps the account page, with typed input and new recovery codes, also on a 429
+- [x] A failed background refresh keeps the account page, with typed input and new recovery codes, also on a 429
       (`src/web/features/account/account-page.tsx:21`, `src/core/web/ui/async-view.tsx:79-83`). The files and accounts
       lists have the same gap
-- [ ] Block and deactivate with a status filter: focus returns to a sensible place, and the error of a block stays
+- [x] Block and deactivate with a status filter: focus returns to a sensible place, and the error of a block stays
       visible (`src/web/features/accounts/row-actions.tsx:164`)
-- [ ] Closing the invite or upload dialog while it submits hides no failure and never closes a newly opened dialog. Spec
+- [x] Closing the invite or upload dialog while it submits hides no failure and never closes a newly opened dialog. Spec
       `bestandsopslag` allows closing during an upload: there a toast, not a blocked dialog
-- [ ] "Meer laden" uses `busy` instead of `disabled`, so the focus stays (`src/core/web/ui/data-table.tsx:168`,
+- [x] "Meer laden" uses `busy` instead of `disabled`, so the focus stays (`src/core/web/ui/data-table.tsx:168`,
       `src/web/features/accounts/accounts-page.tsx:244`)
-- [ ] Another user in a second tab clears the cached data and forms of the first tab
+- [x] Another user in a second tab clears the cached data and forms of the first tab

@@ -44,6 +44,8 @@ the real navigation and top bar; providers are demonstrated through their visibl
 
 - **ConfirmDialog:** "Bevestiging laten mislukken" shows, after confirming, the error with a reference in the dialog;
   after Annuleren and opening again it is gone.
+- **Mislukte verversing op de achtergrond:** Verversen and then Verversen laten mislukken; the content stays with a notice above
+  it, and Opnieuw proberen starts the refresh again.
 - **Mislukte volgende pagina:** Meer laden fails the first time; the rows stay and Opnieuw proberen fetches the rest.
 - **AsyncView:** choose Resultaat, Laden, Fout met opnieuw proberen or Leeg: standaardtekst. Laden stays; Opnieuw
   proberen recovers from the local error. Every new choice of Fout met opnieuw proberen starts with an error again.

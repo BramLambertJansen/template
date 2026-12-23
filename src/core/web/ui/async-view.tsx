@@ -38,6 +38,22 @@ function NextPageError<Data>({ query }: { readonly query: UseInfiniteQueryResult
   );
 }
 
+// A failed background refresh without the prop refresh: a notice above the content, which stays mounted.
+function RefreshError<Data>({ query }: { readonly query: AsyncViewProps<Data>['query'] }) {
+  const errorText = useErrorText();
+  return (
+    <div role="alert" className="flex flex-col items-start gap-2">
+      <p className="text-sm text-destructive">
+        {uiTexts.refreshFailed} {errorText(query.error)}
+      </p>
+      <ErrorReference error={query.error} />
+      <Button variant="outline" busy={query.isFetching} onClick={() => void query.refetch()}>
+        {uiTexts.retry}
+      </Button>
+    </div>
+  );
+}
+
 // Opt-in refreshing (prop refresh): a status while fetching and a stale notice on an error, above the data.
 function RefreshStatus<Data>({
   query,
@@ -75,11 +91,11 @@ function RefreshStatus<Data>({
   );
 }
 
-// With refresh the data stays on a server error; a 4xx always replaces it with the error view.
-function retainsData<Data>(query: AsyncViewProps<Data>['query'], refresh: AsyncViewProps<Data>['refresh']): boolean {
-  return (
-    refresh !== undefined && query.data !== undefined && !(query.error instanceof ApiError && query.error.status < 500)
-  );
+// Loaded data stays on a server or network error and on a 429 (try again later); any other 4xx says the data may no
+// longer be shown, so the error view replaces it.
+function retainsData<Data>(query: AsyncViewProps<Data>['query']): boolean {
+  const { error } = query;
+  return query.data !== undefined && !(error instanceof ApiError && error.status < 500 && error.status !== 429);
 }
 
 // Loading, error, empty and data in one place (framework §5): features never read isLoading or isError themselves.
@@ -100,7 +116,7 @@ export function AsyncView<Data>({
     );
   }
   const nextPage = nextPageFailed(query);
-  if (query.isError && !retainsData(query, refresh) && !nextPage) {
+  if (query.isError && !retainsData(query) && !nextPage) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3">
         <p className="text-sm text-destructive">{errorText(query.error)}</p>
@@ -114,9 +130,12 @@ export function AsyncView<Data>({
   if (query.data === undefined) return null;
   return (
     <>
-      {refresh === undefined ? null : (
+      {/* One child slot for both, so the content never remounts when a notice appears or goes. */}
+      {refresh !== undefined ? (
         <RefreshStatus query={query} refresh={refresh} failed={query.isError} nextPage={nextPage} />
-      )}
+      ) : query.isError && !nextPage ? (
+        <RefreshError query={query} />
+      ) : null}
       {isEmpty?.(query.data) === true
         ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText}</p>)
         : children(query.data)}

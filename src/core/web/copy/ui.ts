@@ -19,6 +19,8 @@ export const uiTexts = {
   clearFilters: 'Filters wissen',
   // AsyncView: loading the next page of an infinite list failed; the loaded rows stay in place.
   loadMoreFailed: 'Meer laden is niet gelukt.',
+  // AsyncView: a background refresh failed; the content stays.
+  refreshFailed: 'Verversen is niet gelukt.',
   busy: 'Bezig…',
   cancel: 'Annuleren',
   darkTheme: 'Donker thema',

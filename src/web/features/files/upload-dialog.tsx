@@ -1,9 +1,9 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useController, type UseFormReturn } from 'react-hook-form';
 import { format } from '#core/web/lib/format.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
 import { copy, fileTypeLabels } from '#web/copy/ui.ts';
-import { Button, Dialog, Field, Form, Input, useToast, useZodForm } from '#web/ui/index.ts';
+import { Button, Dialog, Field, Form, Input, useErrorText, useToast, useZodForm } from '#web/ui/index.ts';
 import { useUploadFile } from './queries.ts';
 import { uploadSchema, type UploadValues } from './upload-schema.ts';
 
@@ -41,14 +41,36 @@ function FileField({ form }: { readonly form: UploadForm }) {
   );
 }
 
+// False once the dialog is closed during an upload. Set in the effect: StrictMode runs effects twice.
+function useMounted() {
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  return mounted;
+}
+
 function UploadFormBody({ onDone }: { readonly onDone: () => void }) {
   const upload = useUploadFile();
   const toast = useToast();
+  const errorText = useErrorText();
+  const mounted = useMounted();
   const form = useZodForm(uploadSchema, {});
   const submit = async ({ file }: UploadValues) => {
-    await upload.mutateAsync(file);
+    try {
+      await upload.mutateAsync(file);
+    } catch (error) {
+      // The form shows the error; once it is closed, only a toast can.
+      if (mounted.current) throw error;
+      toast.error(copy.files.uploadFailed(file.name, errorText(error)));
+      return;
+    }
     toast.success(copy.files.uploaded);
-    onDone();
+    // Never close a dialog that was opened again in the meantime.
+    if (mounted.current) onDone();
   };
   return (
     <Form
