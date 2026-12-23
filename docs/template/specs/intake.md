@@ -155,7 +155,7 @@ What a model does here is judged in the trial runs, not by a test.
 ## Open questions
 
 - **OV-1** — After a yes on the card, does the owner still land full work that adds or changes behavior? Asked, answer pending.
-  Recommendation: yes, looked at again after measurement round 1: the yes is about the plan, not the result. Written that way here and in ADR 0128 point 6. A no
+  Recommendation: yes, looked at again at the end of the refactor (ticket 28): the yes is about the plan, not the result. Written that way here and in ADR 0128 point 6. A no
   changes only text: that point, ADR 0126, R-WORK-04, R-REPO-01, `opleveren`, `docs/how-it-works.md`, `docs/operations/agent-doorloop.md`, `starter/AGENTS.md`, `starter/CLAUDE.md`.
 - **OV-2** — D42 wants the card in the user's language, R-CODE-10 wants GitHub text in English. Recommendation: the user's language in the
   conversation, English in the PR.

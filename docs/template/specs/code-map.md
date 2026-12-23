@@ -175,7 +175,7 @@ file, a hook that forces use, and running the command as reviewer in an app.
   the large codebase generated once per file) and `test/scripts/code-map-repo.test.ts` (factory only). No test asserts milliseconds.
 - In the PR: the time and the bytes of `where files`, `where id` and the overview on this repo, and the byte growth of `AGENTS.md`.
 - In the PR: the twelve searches of `docs/plans/backlog/graphify-run.md` on the map, next to the graphify numbers.
-- The effect (searches before the first edit) is counted in the measurement round, ticket 28, not here.
+- The effect (searches before the first edit) is counted from the retros of real PRs, ticket 73, not here.
 
 ## Open questions
 

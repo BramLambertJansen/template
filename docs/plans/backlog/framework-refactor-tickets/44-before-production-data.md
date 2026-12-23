@@ -3,7 +3,7 @@
 **What to build:** one list that must be done before an app holds real personal data. "Before the first real app" (F1
 and F2) is an earlier and separate gate. Most rows already have a roadmap item; the gate that joins them was missing.
 
-**Blocked by:** stage E for the build; the owner decisions can be taken now
+**Blocked by:** for the build only the owner decisions below, which can be taken now
 
 **Lands:** the owner
 

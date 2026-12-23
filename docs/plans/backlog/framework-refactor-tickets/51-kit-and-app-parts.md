@@ -2,11 +2,11 @@
 
 **What to build:** files that both sides fill are split, so an app never edits a kit file and an update never misses its place in an app file.
 
-**Blocked by:** 40, 42, 49, 52 (where the kit part lives in core)
+**Blocked by:** 40, 49, 52 (where the kit part lives in core); all done
 
 **Lands:** the owner (tests, `starter/**`). Risk work (R-WORK-04): spec first, a separate tester
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** `../app-updates.md` §4; spec `account-module` ("Kit part of the registers") for where the kit part lives in core. It needs `overrideTexts`, the kit
 table with grants in `definePermissions` and the two-part error codes and limits from this ticket

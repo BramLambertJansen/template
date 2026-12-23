@@ -7,7 +7,7 @@ the owner understands. After that the work runs without questions.
 
 **Lands:** the owner (`.claude/**`, `docs/framework.md`, `AGENTS.md`, `starter/**`)
 
-**Status:** built (spec `intake`), the owner lands it
+**Status:** done (spec `intake`, #1686)
 
 **Source:** D16 (challenge questions), D42, D43, vision V1 and V10; `../skills-plugin.md` §3 (sources of the skill)
 
