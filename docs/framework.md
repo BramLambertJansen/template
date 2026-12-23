@@ -167,7 +167,7 @@ Enforced by: lint (`klassen`, raw elements, axe), `check:catalogus`, `check:schi
 
 ## 8. Workflow
 
-Enforced by: role gate and hooks (`.claude/gates.json`), `check-roadmap`, CI, the ruleset on GitHub and the path check of `pnpm pr:merge` (0093); spec or brief before the build and decision PR are a convention (0089 point 8); `gebouwd` follows from the AC coverage (0104). The role gate is a safety net, not a boundary (§13, R-ROLE-09 to R-ROLE-11); outside an owner path only the review of the diff sees a circumvention.
+Enforced by: role gate and hooks (`.claude/gates.json`), `check-roadmap`, CI, the ruleset on GitHub and the path check of `pnpm pr:merge` (0093); spec or brief before the build and decision PR are a convention (0089 point 8); `gebouwd` follows from the AC coverage (0104); `check:brief` ties each done criterion of a brief to its test (0128). The role gate is a safety net, not a boundary (§13, R-ROLE-09 to R-ROLE-11); outside an owner path only the review of the diff sees a circumvention.
 
 - **R-WORK-01** Every role starts with `node scripts/kit/feiten.mjs`, only task-relevant sections (`componenten` only for UI); `specs`, `adr` and `fase` are bounded, `--alle` for history or a valid ADR beyond the ten (0045, 0057, 0070)
 - **R-WORK-02** Three routes, for app and factory work: lite, full, ultra (R-WORK-03, R-WORK-04); the main session chooses and says why, the reviewer checks the choice; "bug" or a small diff is no proof; in doubt the higher; the work sets the route, the path who merges (R-REPO-01); a route gives no extra write rights or exemption (0058, 0126)

@@ -122,6 +122,10 @@ is named in the PR body on a line `Floor-drop: <outcome> <file> -- <reason>` (ad
 a whole-entry drop needs a line without a title). CI hands the body over as `PR_BODY`; outside a pull request a drop is a
 notice. The line makes a drop visible, it is no consent: the landing script still refuses every floor change.
 
+`pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
+a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;
+before the PR exists, give the body file: `pnpm check:brief <body-file>`. Without a brief it has nothing to check.
+
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
 - **Against the base.** `pnpm leespad` also measures the base, by default `git merge-base origin/main HEAD`

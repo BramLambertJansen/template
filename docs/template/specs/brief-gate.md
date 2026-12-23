@@ -56,46 +56,46 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
 - **brief-gate/AC-1**: `briefItems(body)` in `scripts/kit/brief-gate.mjs` finds the brief. HTML comments do not count (an unclosed one up to
   the end), `\r\n` reads as `\n`, and only the section under the first heading `## Spec` counts (any case, more text may follow the
   word), up to the next `#` or `##` heading. It returns `null` for a `null` or empty body and for a section without the label `Goal` or
-  `Done when`; for this test only, a label may also follow a list marker. Otherwise it returns a list of strings, empty when there is
+  `Done when`; for this test only, a label may also be indented or follow a list marker. Otherwise it returns a list of strings, empty when there is
   no `Done when` label or nothing under it.
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-2**: Nothing under `Done when` is lost. After that label, up to the next label that is not indented and has no list marker, the closing
   fence of a code block opened before `Done when`, or the end of the section, every non-blank line lands in the list of `briefItems`: a list
   item (`- ` or `* ` after at most three spaces, also with `[ ] ` or `[x] `) without its marker, another indented line joined with one space to the
   entry before it, and any other line, also text after the colon of `Done when:`, an indented line without an entry before it and any other fence
   line, as an entry with `? ` in front. A second `Done when` label adds to the same list.
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-3**: `briefGate({ body, read })` returns `{ errors, criteria }`, `criteria` being the number of entries (`null` without a
   brief). An empty list is an error. An entry is valid only as `<criterion>`, a dash (`—`, `–`, `--` or `-`) with white space on both sides, and
   exactly one path in backticks at the end, optionally followed by `(new)` and a full stop; the last such dash splits, so a criterion may
   hold a dash itself. Every other entry, and always one that starts with `? `, is a "write it as" error, which prints the entry without `? `.
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-4**: The path must be relative, without a `..` segment, and a test path (`TESTBESTAND` in
   `rails/hooks/lib/ac-dekking.mjs`) that ends in `.ts`, `.tsx` or `.sql`; otherwise the error is "is not a test file" and `read` is not
   called. When `read(file)` gives `null`, the error is "does not exist".
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-5**: In a `.ts` or `.tsx` file a criterion is proven by a live test title that equals it, or that ends in `: ` plus it. Both
   sides are compared without backticks and `*`, in lower case, with every run of white space as one space and without a full stop at the end.
   A `test.each` title counts by its literal text, `%s` included; a title built with `${…}` does not count.
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-6**: Only a test counts as a live title: not a `describe`, `suite` or `test.describe`, not a title in a comment, not a test
   that is switched off (`skip`, `todo`, `fixme`, `fails`, `xit`, `xtest`), and not a test inside a suite that is switched off, `test.describe.skip` and
   `test.describe.fixme` included. `liveTitles` gets an option for this; without it the function gives exactly what it gives today.
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-7**: In a `.sql` file the comparison of AC-5 runs over the plain strings that `lexPostgres` finds (`''` reads as `'`), except
   the arguments of `skip(…)`, `todo(…)` and `todo_start(…)`. Text in comments and dollar quotes does not count. When the lexer fails, the error is
   "cannot be parsed".
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-8**: One test proves one line. Per file, first each criterion takes the title that equals it, then each criterion left takes the first title that
   ends in `: ` plus it and that no other took; when only taken titles are left, the error is "already proves another line".
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-9**: `pnpm check:brief` checks the working tree with the body from `PR_BODY`; `pnpm check:brief <body-file>` reads that file
   instead, also when `PR_BODY` is set. It exits 1 on any error, with every error on stderr, and on a body file that cannot be read; otherwise 0.
   Every line is one from "Reuse and UX", and text from the body with a control character is printed escaped.
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-10**: `check:brief` is a script in `package.json` and a fast gate in `scripts/kit/gates.mjs`, so CI runs it in the job that sets
   `PR_BODY` (`.github/workflows/ci.yml`).
-  Test: `test/rails/brief-gate.test.ts` (new)
+  Test: `test/rails/brief-gate.test.ts`
 
 ## Edge cases
 

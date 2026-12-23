@@ -34,7 +34,7 @@ Choices: <question: option taken, why>, or none
 Rules, for the writer and the reviewer:
 - "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors ("Padparameters en foutvolgorde" in
   `docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new
-  text verbatim. What applies gets a line that can fail; two code paths are two lines (lesson #1553). The test title says the same as the line: on full the tests are the only record.
+  text verbatim. What applies gets a line that can fail; two code paths are two lines (lesson #1553). Each line is one `- ` item with its own test, and the test title is the criterion, literally (a prefix `<name>: ` may stand before it): on full the tests are the only record, and `pnpm check:brief` compares them.
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that
   changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
 - "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.

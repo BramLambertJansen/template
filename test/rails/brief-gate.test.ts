@@ -74,6 +74,7 @@ describe('brief-gate/AC-1: briefItems finds the brief', () => {
     ['Goal without Done when', lines('## Spec', 'Goal: g', '- a'), []],
     ['Done when without Goal', lines('## Spec', 'Done when:', '- a'), ['a']],
     ['nothing under Done when', lines(brief(), '', 'Paths: x'), []],
+    ['indented labels only', lines('## Spec', '    Goal: g', '    Done when:', '    - a'), []],
     ['a list marker before Goal only', lines('## Spec', '- Goal: g'), []],
     ['list-marked labels only', lines('## Spec', '- Goal: g', '- Done when:', '- a'), []],
   ];

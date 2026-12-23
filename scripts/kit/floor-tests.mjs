@@ -12,6 +12,9 @@ const OFF = new Set(['skip', 'todo', 'fixme', 'fails']);
 const MODIFIERS = new Set(['each', 'for', 'concurrent', 'sequential', 'only', 'skipIf', 'runIf', ...OFF]);
 /** Modifiers that return a registration function instead of registering: `test.each(rows)`, `test.skipIf(c)`. */
 const FACTORIES = new Set(['each', 'for', 'skipIf', 'runIf']);
+const SUITE_ROOTS = new Set(['describe', 'suite', 'xdescribe']);
+/** The links of a Playwright suite: `test.describe.serial.skip`. */
+const SUITE_LINKS = new Set(['describe', 'serial', 'parallel']);
 
 /** @typedef {{ root: string, links: string[] }} Chain links: a property name, or '()' for a call in the callee */
 
@@ -56,12 +59,36 @@ function enclosingOff(node) {
 }
 
 /**
- * The titles that are registered and not switched off unconditionally in a TS or TSX test file.
+ * Whether a call switches off what is inside it, whatever its title; `test.describe.skip` included.
+ * @param {ts.CallExpression} call
+ */
+function switchesOff(call) {
+  const chain = chainOf(call.expression);
+  if (chain === null) return false;
+  if (OFF_ROOTS.has(chain.root)) return true;
+  const names = chain.links.filter((link) => link !== '()');
+  const known = names.every((name) => MODIFIERS.has(name) || SUITE_LINKS.has(name));
+  return ROOTS.has(chain.root) && known && names.some((name) => OFF.has(name));
+}
+
+/** A test, not a suite, outside every switched-off suite. @param {ts.CallExpression} call */
+function isLiveTest(call) {
+  if (SUITE_ROOTS.has(chainOf(call.expression)?.root ?? '')) return false;
+  for (let parent = call.parent; parent !== undefined; parent = parent.parent) {
+    if (ts.isCallExpression(parent) && switchesOff(parent)) return false;
+  }
+  return true;
+}
+
+/**
+ * The titles that are registered and not switched off unconditionally in a TS or TSX test file. With `testsOnly`
+ * (spec brief-gate/AC-6) suites do not count and a switched-off `test.describe` switches its tests off too.
  * @param {string} text
  * @param {string} file
+ * @param {{ testsOnly?: boolean }} [options]
  * @returns {Set<string>}
  */
-export function liveTitles(text, file) {
+export function liveTitles(text, file, { testsOnly = false } = {}) {
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
   /** @type {Set<string>} */
@@ -70,7 +97,8 @@ export function liveTitles(text, file) {
   const visit = (node) => {
     if (ts.isCallExpression(node)) {
       const found = registration(node);
-      if (found !== null && !found.off && !enclosingOff(node)) live.add(found.title);
+      const kept = found !== null && !found.off && (testsOnly ? isLiveTest(node) : !enclosingOff(node));
+      if (kept) live.add(found.title);
     }
     ts.forEachChild(node, visit);
   };

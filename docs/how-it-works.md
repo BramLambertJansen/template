@@ -81,6 +81,7 @@ unattended counts as that yes.
 | **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/rolhek.mjs` (loaded by `.claude/hooks/rolhek.mjs`) |
 | **Guard** | The starter's in-session safety net, smaller than the role gate | `starter/hooks/guard.mjs` |
 | **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone, and `pnpm check:floor` refuses a PR that drops an entry or title unless the PR body names it | `.kit/floor.json`, specs `floor-list`, `floor-gate` |
+| **Brief gate** | On full, each line under "Done when" of the brief in the PR has a live test with that title; `pnpm check:brief` refuses the PR otherwise | `scripts/kit/brief-gate.mjs`, spec `brief-gate` |
 
 ## Learning and measuring
 

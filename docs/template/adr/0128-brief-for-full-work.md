@@ -23,7 +23,7 @@ question is what a spec protects on full, and what must take that over.
    |---|---|
    | Building the wrong thing | Goal, out of scope, choices taken; an owner decision is still asked first (R-WORK-20) |
    | A forgotten error, empty state, role or limit | The fixed list of cases that "Done when" walks through |
-   | A criterion without a test | Each line names its test; the reviewer checks each line against its test |
+   | A criterion without a test | Each line names its test; `pnpm check:brief` refuses a line without a live test of that title, the reviewer judges what the test proves |
    | Behavior nobody can find later | The test title says the criterion, so the tests are the record |
    | A test that breaks only in CI (#1102) | The line "Tests that change", with the search that was done |
    | A layer rule that stops the build halfway (#1103) | The line "Layers" |
@@ -48,8 +48,10 @@ question is what a spec protects on full, and what must take that over.
 
 ## Consequences
 
-- Accepted risk: on full no script proves any more that each criterion has a test (AC coverage), and none is red when that test is later
-  lost by a rename. The reviewer, the `Signals` lines and the ban on deleting tests remain.
+- `pnpm check:brief` (spec brief-gate) proves in the PR that each criterion has a test, as the AC coverage does for a spec.
+- Accepted risk: after landing nothing ties the brief to its tests, so no script is red when such a test is later lost by a rename. The
+  reviewer, the `Signals` lines and the ban on deleting tests remain. A PR without a brief is seen by the reviewer only, until the body
+  names its route (ticket 66). The starter does not ship the gate: there the reviewer alone checks the lines.
 - Accepted risk: no earlier commit shows that the brief came before the build, or that a line changed later. A change after the review stands in
   the brief with old and new, and the reviewer reads it again.
 - The form was tried on two existing specs (`stappenformulier`, `lijstpagina`). It first missed kept input, focus, Back and reload, late answers
