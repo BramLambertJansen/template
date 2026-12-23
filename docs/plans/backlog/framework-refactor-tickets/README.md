@@ -55,8 +55,8 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 
 | 38 | No prompt for following a PR | none | 4, before 28 | **open, owner chooses** |
 | 39 | The instruments count the right thing | none | 4, before 28 | open |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
-| 41 | Starter proof | none | now, app track | done |
-| 42 | Canary | 41 | app track, before F2 is built; second run after F1 and F2 | open, owner starts the run |
+| 41 | Starter proof | none | now, app track | built, the owner lands it |
+| 42 | Canary | 41 | app track, before F2 is built; second run after F1 and F2 | waits |
 | 43 | Close two holes in the guard tests | none | before 9 (G) | done |
 | 44 | Gate before the first production data | stage E (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | open |

@@ -130,18 +130,24 @@ replace a template file: `eslint.config.js`, `scripts/kit/kooi.mjs` (no Dutch fl
 `lefthook.yml`, `scripts/dev.mjs` (no messages that point to kit scripts). Proof, offline, in a fresh directory: assemble, `git init`, `pnpm install --frozen-lockfile`, then
 `pnpm lint`, `pnpm typecheck` and `pnpm test:unit` must be green (state on 17 December 2026: all three green).
 
-Two overlays are derived, not hand-kept: `scripts/kit/starter-overlays.mjs --write` regenerates `starter/eslint.config.js.overlay`
-and `starter/scripts/kit/kooi.mjs` from the template files, and `test/scripts/starter-overlays.test.ts` fails when they differ.
+The overlays in the list `OVERLAYS` are derived, not hand-kept: `scripts/kit/starter-overlays.mjs --write` regenerates them from the
+template files, and `test/scripts/starter-overlays.test.ts` fails when they differ.
 `test/security/actorsoorten.test.ts` is excluded from the starter: it reads `.claude/gates.json` (the template's
 frozen-copy safeguard), which an app does not have.
 
-**Proof in a repository of its own (23 December 2026, ticket 41).** `BramLambertJansen/app-starter` PR 3 holds a fresh assembly;
-its first CI run had no red part. Every required check was green there: `test:unit` 3955 tests, `test:db` 1102 pgTAP and 1000 integration tests with the
-security suite, `ui:check` 147 e2e tests, the image with its browser smoke, and `osv-scanner`. A temporary job in that PR also ran
-`scripts/bootstrap.sh`, saw the commit hook refuse a wrong message and saw `pnpm dev` serve the web app and a ready API.
+**Proof in a repository of its own (23 December 2026, ticket 41).** `BramLambertJansen/app-starter` PR 3 holds a fresh assembly.
 
-**What stood in `app-starter` since 17 December:** the first assembly on `main`, and two open PRs (an older refresh, and CodeQL off) that PR 3 replaces. Betterleaks over the whole
-history found nothing, and a search for names, addresses and session links found only invented example names in files; the
+- First run: template commit 87c96b9a, head 9b34425a there. No red part in any check that `ruleset.json` then listed: `test:unit` 3955 tests,
+  `test:db` 1102 pgTAP and 1000 integration tests with the security suite, `ui:check` 147 e2e tests, the image with its browser smoke, and
+  `osv-scanner`. A temporary job also ran `scripts/bootstrap.sh`, saw the commit hook refuse a wrong message and saw `pnpm dev` serve the web
+  app and a ready API.
+- Second run: template commit b60c98e8, head ee5b9de there, with `format:check`, the osv exceptions file and `dockerfile.test.ts` added:
+  green on all 14 checks (`test:unit` 3958 tests, the other counts the same).
+- CodeQL was red in that repository before this, because it is private; the new assembly makes that workflow manual.
+- GitHub does not enforce the ruleset there while the repository is private on a free plan (it answers 403); that comes with ticket 63.
+
+**What stood in `app-starter` since 17 December:** the first assembly on `main`, and two open PRs (an older refresh, and CodeQL off) that PR 3 replaces. `betterleaks git --log-opts=--all` found nothing in the whole
+history, and a search for names, addresses and session links found only invented example names in files; the
 commit messages do hold links to Claude sessions. The history can stay; the content is replaced as a whole by each assembly.
 
 

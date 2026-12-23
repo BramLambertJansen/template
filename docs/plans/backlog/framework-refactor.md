@@ -47,7 +47,7 @@ is still open.
 | The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
 | No measured cloud run can reach 0 prompts: the role gate asks for `subscribe_pr_activity` (ticket 38) | `token-baseline.md`, defect 13 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
-| Starter proven offline with lint, typecheck and unit tests only; `test:db`, e2e and the security suite not run | `split-inventory.md` §6 (ticket 41) |
+| Starter proven in its own repository on 23 December 2026, database tests, e2e and security suite included; before that offline only | `split-inventory.md` §6 (ticket 41) |
 | Bugs and security gaps found in the product by reading, apart from the refactor | tickets 33 to 35 |
 
 ## 3. Decisions

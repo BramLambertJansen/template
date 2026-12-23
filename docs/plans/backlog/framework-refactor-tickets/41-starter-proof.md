@@ -7,7 +7,7 @@ security suite green. No agent run is needed, so it can go alongside 28.
 
 **Lands:** the owner (`.kit/**`, `starter/**`); the proof runs in the existing `BramLambertJansen/app-starter` (D46)
 
-**Status:** done; the result is in `../split-inventory.md` §6
+**Status:** built, the owner lands it; the result is in `../split-inventory.md` §6
 
 **Source:** P5, `../split-inventory.md` §6; review of 22 December 2026 (code reading, no starter was assembled)
 
