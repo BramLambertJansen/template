@@ -126,7 +126,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   heading), `isNonZero(value)` and `answerCheck(packageText, answeringText)` returning
   `{ nonZero, unanswered, circumventions }`: the labels of the non-zero lines in package order, those without an answer
   in package order, and per label with a circumvention answer one `{ label, place }`, from its first circumvention answer
-  line, in package order. Fixture: all ten lines with four non-zero (one `unknown (detached HEAD)`) and lockfile rows
+  line, in package order. Fixture: ten lines with four non-zero (one `unknown (detached HEAD)`) and lockfile rows
   below the last line; a report that answers them in reverse package order, one with `Omzeiling: geen`, one with
   `Circumvention: none` only inside a fenced block (does not count), two with `signal <place>` where one label has two
   circumvention lines (`signal b.ts:2` first, `signal a.ts:1` second). It gives `nonZero` in package order, `unanswered`

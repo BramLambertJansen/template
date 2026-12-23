@@ -127,7 +127,8 @@ notice. The line makes a drop visible, it is no consent: the landing script stil
 
 `pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
 a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;
-before the PR exists, give the body file: `pnpm check:brief <body-file>`. Without a brief it has nothing to check.
+before the PR exists, give the body file: `pnpm check:brief <body-file>`. On `Route: full` a body without a brief
+needs a spec under `## Spec`; on another route there is nothing to check without a brief.
 
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
@@ -312,10 +313,12 @@ The main session chooses the route: lite, full or ultra, in doubt the higher —
 A spec (architect, on ultra) or ADR gets the intended status right away; the owner merges
 (decision) or closes the PR (rejection). Nobody writes `gebouwd`: it follows from the AC coverage (ADR 0104).
 
-### Targeted feedback and one full local final gate
+### Targeted feedback; the full gate in pre-push and CI
 
 Developer stop uses the same typecheck, lint on changed code and related unit/DOM tests as Stop.
-The full unit suite and the other `gate:fast` parts are not repeated at every handover.
+The full unit suite and the other `gate:fast` parts are not repeated at every handover, and nobody starts the whole unit
+suite or the whole `gate:fast` by hand before the push: the pre-push and CI run them. By hand only to reproduce a red CI job.
+Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
 
@@ -348,7 +351,7 @@ the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-revi
 `--spec <pad>`. The package is in `.reviewpakket/` (ignored); generated files appear only in Stat; an
 uncommitted change is not in it and gives a warning (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).
 The `## Signals` heading after `## Spec` has fixed lines that are counts, not findings: suppressions, `.kit` baselines,
-skip/only/todo and removed `expect` calls, deleted and changed tests, changed config files, tests after code and a
+skip/only/todo and removed `expect` calls, deleted and changed tests, lost test titles, changed config files, tests after code and a
 readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers
 every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
 `frictie.mjs` and covers the whole branch, also in a fix package. The SubagentStop gate checks the answers: a report
