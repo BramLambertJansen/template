@@ -228,8 +228,8 @@ foreign URLs, email addresses, secrets, paths that are not in the kit (D30 says 
 public, so this linter is a hard condition. When the token cannot write to the kit, the lesson goes under
 `## Lesson (to file)` in the PR of the app. First step of the ticket: try it from a real app session.
 
-What an app sends, and when, is in ADR 0126 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once when it is serious
-or blocks the app. A workaround carries `kit-lesson: #<nr>`; the release notes name the lessons a release solves and the update lists the markers that can go.
+What an app sends, and when, is in ADR 0126 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once in the cases
+of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes name the lessons a release solves and the update lists the markers that can go.
 
 ## 12. Order
 
@@ -251,7 +251,7 @@ and 63. Ticket 63 does not change what the starter holds, so it waits for the st
 | 58 | Kit migrations in an app | 55 |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 |
 | 60 | Notice of a new kit release | 55 |
-| 61 | Lessons from an app | 17, 55 |
+| 61 | Lessons from an app | 17, 55, 69 |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 |
 | 63 | Release to the starter repository | 41, 50 |
 

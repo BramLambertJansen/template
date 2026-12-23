@@ -11,9 +11,9 @@
 **Source:** P7, O10, D9, D28, D50, P23; plan §4 stage F and §7
 
 - [ ] The retro starts with need, then cost: was this ticket needed, what was read but not used. "Nothing" is a good answer
-- [ ] What stands out during the work gets its line in the PR at that moment (ADR 0126 point 1), with a fixed name of the signal, so repeats can be counted
-- [ ] `frictie.mjs` also shows failed commands per form, next to the refusals; the event log already holds them. The fix order is that of ADR 0126 point 7
-- [ ] Lessons are written while CI runs, before landing. A notification without news gets no reaction
+- [ ] What stands out during the work gets the line `- signal: <name>; <place>; <evidence>` (ADR 0126 point 1). One command searches the merged PRs of the
+      repository and the open lessons for that name and prints the hits; tested with none, one and two hits
+- [ ] Lessons are written while CI runs, before landing (ADR 0126 point 8)
 - [ ] Under the numbers of `retro.mjs` the `## Retro` heading gets the four questions of O10: the agents, the way of working, the use of subagents, the interaction with the
       owner. One line each, with evidence (a number, `file:line` or a PR) or "nothing"; no evidence, no finding
 - [ ] The retro also records what the numbers miss: green on the first CI run, blocking review findings, questions to the owner after the yes. What was not measured
@@ -24,8 +24,8 @@
 - [ ] Learning loop: at each measurement round and kit release the consultant groups the retros since the last time. What came back at least twice becomes a change in the
       lowest form that holds: remove, check, skill, agent text. The next run is the test; no gain means it is reverted
 - [ ] Until D34 has a safe form, the owner lands every skill or agent change, with the measured gain in the PR (P23)
-- [ ] Step 8 and R-WORK-13 follow ADR 0126: a one-off stays in the PR; an issue at the second occurrence, or at once for a gap in a protection, a risk of
-      data loss or a fault that reaches an app. A lesson without a test or baseline is reported as "not proven yet"
+- [ ] Step 8, R-WORK-13 and R-PRIN-12 follow ADR 0126 point 2: a one-off stays in the PR; an issue at the second occurrence, or at once in the cases listed there.
+      A weakness that opens a running app or its data goes to the owner, never in public text (point 10). `no test:` and `no baseline:` are reported as "not proven yet"
 - [ ] A task that never lands (the briefs) still gets its retro, so round 1 delivers the first turn of the loop
 - [ ] `docs/how-it-works.md` names these four questions; the starter gets the short form
 
