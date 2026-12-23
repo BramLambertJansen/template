@@ -147,8 +147,8 @@ The owner lands those.
 - **Skills before F3.** Each kit skill and agent starts with one line: read `docs/app-skills/<name>.md` when it exists; it may add or
   narrow a step, on a floor step only add, and never lifts a rule. The assembly fails when a kit skill lacks that line. Own skills are
   `.claude/skills/app-<name>/`. F3 replaces the line with the composed skill (D35); the extension file keeps its place and form.
-- **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The eval result is added once F3 has the harness; until then the
-  proposal says what it changed in practice. When the kit adopts it, the skill and the hash of the adopted text go on a list in the
+- **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The
+  proposal says what it changed in practice (D53). When the kit adopts it, the skill and the hash of the adopted text go on a list in the
   release that only grows, so an app that skips a release still gets it. `kit:update` removes the extension (section 8).
 - **Something is missing** (D27): no patch on a kit file. The agent stops and files a lesson.
 

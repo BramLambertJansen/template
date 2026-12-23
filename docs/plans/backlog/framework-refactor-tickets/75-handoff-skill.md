@@ -1,0 +1,18 @@
+# 75: Skill `handoff`: stop and go on in a fresh session
+
+**What to build:** when a piece of work is done or a session has to stop, the consultant writes a short handover by itself and says exactly what to type to go on. The design calls this skill `context`.
+
+**Blocked by:** 74
+
+**Lands:** the owner (`.claude/**`, `starter/**`)
+
+**Status:** waits
+
+**Source:** D39, O25; `../skills-plugin.md` §3; supermatt `handoff`; ticket 14
+
+- [ ] The handover holds goal, decisions, state with branch and SHA, next step and paths, and points to what is already in the PR instead of repeating it
+- [ ] Offered once, only when a piece is really finished; never in the middle of a long task. Asked for, it works at any moment
+- [ ] It works in a local session, a cloud session and a project thread; where the container disappears, the handover goes where it survives
+- [ ] The headings for a helper (R-WORK-14) stay where they are. The ledger and earlier compaction do not come back: tried and rejected (ticket 14, part C)
+- [ ] The status line shows the share of the context in use (O25); today `rails/hooks/lib/statusregel.mjs` does not
+- [ ] Tried as in ticket 74. One task: a fresh session goes on from the handover alone and asks nothing that was already decided
