@@ -31,7 +31,8 @@ error and at most three causes deep; `errorClass` in `src/core/api/jobs/runner.t
 
 When a statement failed and the code caught that error, Postgres answers `commit` with the command `ROLLBACK`, without an error. `withUser` and `withJob` then reported success while nothing was stored.
 
-- Both throw `CommitRolledBackError` (`src/core/api/db/commit.ts`, one helper for both) when the answer to `commit` is `ROLLBACK`. It has no `code`, so `translateDatabaseError` leaves it as it is.
+- Both throw `CommitRolledBackError` (`src/core/api/db/commit.ts`, one helper for both) when the answer to `commit` is `ROLLBACK`. It has no `code`, so `translateDatabaseError` leaves it as it is. Only their own
+  commit counts as the end of the transaction: when the work itself throws this error (from a nested call), the transaction is still open and is rolled back as usual.
 - `withUser` reports `rolledBack`: the rollback is confirmed, so the route cleanup runs. That differs from a lost answer to `commit`, which stays `unknown`. The connection goes back to the pool.
 - The separate transaction of the rate limit uses the same helper: the request fails before the work starts (fail closed).
 - `withJob` throws, so the round fails and the runner logs one error line; the next round runs as usual.
@@ -90,7 +91,8 @@ warnings as well. The error line of a job stays JSON and keeps the SQLSTATE for 
   Test: `test/datapad/transaction-outcomes.int.test.ts`
 - **veilige-runtime-logging/AC-7** — The same work in a route gives HTTP 500 with only `{ code: 'INTERNAL_ERROR', requestId }`, and one log line with `errorClass` `CommitRolledBackError`.
   Test: `src/core/api/db/commit-rolled-back.test.ts`
-- **veilige-runtime-logging/AC-8** — When the answer to the commit of the rate-limit count is `ROLLBACK`, then `withUser` throws and does not call the work. Test: `src/core/api/db/commit-rolled-back.test.ts`
+- **veilige-runtime-logging/AC-8** — When the answer to the commit of the rate-limit count is `ROLLBACK`, then `withUser` throws and does not call the work. When the work itself throws `CommitRolledBackError`,
+  `withUser` and `withJob` send a `rollback` before the connection goes back to the pool. Test: `src/core/api/db/commit-rolled-back.test.ts`
 - **veilige-runtime-logging/AC-9** — Given real Postgres and a job that catches a failed statement and then returns, then `withJob` throws `CommitRolledBackError` instead of `{ ran: true }`, the advisory lock is
   free and the same connection serves the next call. Test: `test/jobs/commit-rolled-back.int.test.ts`
 

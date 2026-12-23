@@ -28,8 +28,9 @@ Fixed `user` and `admin` (beheer) (OV-1), plus roles of the app. Admin role: `mf
     (`db/migrations/20261209120000_delete_account_recheck.sql`); otherwise 42501, before anything changes. This relies on READ COMMITTED.
   - `app.assign_role`, in this order:
     1. the check of today: an admin with MFA, or `session_user = 'app_migrator'` without an actor;
-    2. the target has no row in `public.user_roles`: insert with `on conflict (user_id) do nothing`; when a row was inserted, write the audit row and stop. **No lock**, so an invitation never waits for
-       it. The trigger does not run on an insert, and an admin more cannot break the rule;
+    2. the target has no row in `public.user_roles`: insert with `on conflict (user_id) do nothing`; when a row was inserted, repeat the whole check of step 1, write the audit row and stop. **No lock**, so an invitation
+       never waits for it. The trigger does not run on an insert, and an admin more cannot break the rule. The check is repeated because the insert can wait for another transaction that
+       inserted the same row and then rolls back;
     3. otherwise (also when another transaction inserted the row first): take the lock, repeat the whole check of step 1, then read the row `for update`, write the role and the audit row as today.
   - Hence the lock order is always the lock first, then the row, as in `app.delete_account`. An upsert in step 2 would take the row first and could deadlock with it.
   - **Consequence:** a loser of a race between two admins is itself blocked, demoted or deleted, and now gets `FORBIDDEN` instead of `LAST_ADMIN`. The rule itself still decides when
@@ -100,6 +101,7 @@ the test asserts that it saw the wait (the existing `waitForLockWaiters` goes on
   Test: `test/auth/roles-recheck-races.int.test.ts`
 - **rollenregister/AC-21**: While another connection holds the lock, `app.assign_role` for an account without a role succeeds without waiting, with one audit row; for an account with a role it waits. Two
   simultaneous assignments to the same account without a role both succeed: the second waits for the transaction of the first (`locktype` `transactionid`, not the last-admin lock), the last role counts, and its audit row names the first as `previous`.
+  When the first rolls back while an admin blocked the actor of the second and committed, the second gives `FORBIDDEN` and the account keeps no role.
   Test: `test/auth/roles-recheck-races.int.test.ts`
 - **rollenregister/AC-22**: Given the only two counted admins, who each demote themself, both waiting: exactly one succeeds, the other gives `LAST_ADMIN` and stays a counted admin.
   Test: `test/auth/roles-recheck-races.int.test.ts`

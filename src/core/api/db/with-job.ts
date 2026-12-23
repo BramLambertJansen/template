@@ -54,7 +54,7 @@ export function createWithJob(pool: Pool): WithJob {
     const client = await pool.connect();
     const lease = watchClient(client);
     let destroy = false;
-    const state = { started: false };
+    const state = { started: false, commitStarted: false };
     try {
       return await lease.run(async () => {
         await assertJobsRole(client);
@@ -65,12 +65,14 @@ export function createWithJob(pool: Pool): WithJob {
           return { ran: false } as const;
         }
         const value = await lease.run(() => work(drizzle({ client })));
+        state.commitStarted = true;
         await commit(client);
         return { ran: true, value } as const;
       });
     } catch (error) {
-      // After a commit that became a rollback the transaction has already ended.
-      const open = state.started && !(error instanceof CommitRolledBackError);
+      // After an own commit that became a rollback the transaction has already ended.
+      const ended = state.commitStarted && error instanceof CommitRolledBackError;
+      const open = state.started && !ended;
       destroy = lease.broken() || error instanceof WrongJobsRoleError || (open && !(await rollback(client)));
       throw error;
     } finally {

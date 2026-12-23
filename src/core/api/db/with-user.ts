@@ -119,8 +119,9 @@ export function createWithUser(pool: Pool): WithUser {
         return result;
       });
     } catch (error) {
-      // A commit that became a rollback is a confirmed end of the transaction: there is nothing left to roll back.
-      const ended = error instanceof CommitRolledBackError;
+      // A commit that became a rollback is a confirmed end of the transaction: there is nothing left to roll back. Only
+      // from the own commit: the same error thrown by the work leaves the transaction open.
+      const ended = state.commitStarted && error instanceof CommitRolledBackError;
       destroy = lease.broken() || error instanceof LeakedConnectionError || (state.commitStarted && !ended);
       if (!destroy && !ended) destroy = !(await rollback(client));
       if ((ended || !destroy) && state.started) state.outcome = 'rolledBack';

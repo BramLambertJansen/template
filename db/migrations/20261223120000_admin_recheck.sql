@@ -139,11 +139,14 @@ create or replace function app.assign_role(p_user_id text, p_role text) returns 
     -- app.delete_account.
     if not v_inserted then
       perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.user_roles:last_admin'));
-      -- Second check: the actor may have lost the right while this call waited for the lock.
-      if not app.is_mfa_admin()
-         and not (session_user = 'app_migrator' and app.current_user_id() is null) then
-        raise exception 'FORBIDDEN' using errcode = '42501';
-      end if;
+    end if;
+    -- Second check: the actor may have lost the right while this call waited, for the lock or, in the insert, for another
+    -- transaction that inserted the same row and then rolled back.
+    if not app.is_mfa_admin()
+       and not (session_user = 'app_migrator' and app.current_user_id() is null) then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
+    if not v_inserted then
       select r.role into v_previous from public.user_roles r where r.user_id = p_user_id for update;
       insert into public.user_roles (user_id, role) values (p_user_id, p_role)
         on conflict (user_id) do update set role = excluded.role;
