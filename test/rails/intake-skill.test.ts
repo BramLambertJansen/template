@@ -185,10 +185,12 @@ describe('intake/AC-6: the unattended run', () => {
 
   test('intake/AC-6: "In plain words" of the PR template names the card heading, only in its comment', () => {
     const text = section(read('.github/pull_request_template.md'), '## In plain words');
-    const comment = /<!--[\s\S]*?-->/g;
+    // Even parts are outside a comment, odd parts inside.
+    const parts = text.split(/<!--|-->/);
+    const pick = (odd: number) => parts.filter((_, index) => index % 2 === odd).join('\n');
 
-    expect((text.match(comment) ?? []).join('\n')).toContain('### Plan card');
-    expectAbsent(text.replace(comment, ''), /### Plan card/, { recognizes: ['### Plan card'] });
+    expect(pick(1)).toContain('### Plan card');
+    expectAbsent(pick(0), /### Plan card/, { recognizes: ['### Plan card'] });
   });
 });
 
