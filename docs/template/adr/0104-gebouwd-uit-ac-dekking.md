@@ -39,9 +39,11 @@ the tree and uses git only for the comparison with the merge base that `check-ro
    - rule 6 becomes a ratchet: an AC that was built on the merge base and no longer is, is a violation (key
      `docs:ac:<spec>:<AC-n>`), unless it is withdrawn in the same PR;
    - rule 14 (dead path) checks every spec with at least one built AC; the list item of a non-built AC is exempt;
-   - rule 7 (`:vorm`) checks a spec as long as it is not fully built;
+   - rule 7 (`:vorm`) checks a spec as long as it is not fully built. For rules 7 and 14 an AC counts when any test file names it, so
+     point 1 changes no baseline key in an app;
    - `check-roadmap`: if a spec becomes fully built in this PR and names a roadmap id, `docs/roadmap.md` changes along;
-   - a spec that is still `voorstel` while this PR builds one of its ACs is a violation, unless it was `goedgekeurd` on the merge base.
+   - a spec that is still `voorstel` while this PR builds one of its ACs is a violation, unless it was `goedgekeurd` on the merge base
+     or is a template spec in an app, which may not change it.
    Without a merge base with `origin/main` the check reports that, as rule 18 does now.
 4. **The marker `(nog niet gebouwd)` after an AC id is dropped.** A new AC without a test is not built by itself; a new
    AC in a built spec stays a change of content, so a decision (0080 point 4). `check-docs` refuses the marker on a
@@ -71,6 +73,8 @@ the tree and uses git only for the comparison with the merge base that `check-ro
 - Accepted risk: a spec of which one AC gets no test does not turn red but stays visibly partly built (`feiten`,
   AC table of the reviewer). A test that names an AC id without testing the behaviour counts, as now (0095, Consequences);
   so does a comment or sample string with the id in the AC's own test file.
+- Moving an AC id to another test file needs an edit of `Test:` in the spec. In the template a spec is an owner path, so the owner lands
+  such a PR, also when it only moves a test. An app cannot move a test that a template spec names.
 - Accepted risk: on a partly built spec rule 14 can report a path outside an AC item that is still to come; `(nieuw)` after it.
 - Apps: after the template update their `gebouwd` stays valid as `goedgekeurd`; the decision PR (R-WORK-05) does not change.
 - **The build PR contains:** one shared derivation (for `check-docs`, `check-roadmap`, `feiten` and the role gate); per point a test
