@@ -9,7 +9,7 @@ namespace: code-map
 
 One command tells an agent in a large app where something is in the code and which areas the app has, computed from the
 files at every call, so there is nothing to keep up to date (ticket
-`docs/plans/backlog/framework-refactor-tickets/71-code-map.md`). Route: full. The owner merges (`scripts/**`, `starter/**`).
+`docs/plans/backlog/framework-refactor-tickets/73-code-map.md`). Route: full. The owner merges (`scripts/**`, `starter/**`).
 
 ## Roles and who sees what
 

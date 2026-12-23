@@ -7,7 +7,7 @@ for stages D and G.
 
 **Lands:** the main session (a report in the plan folder; nothing in the tree)
 
-**Status:** done (`../graphify-run.md`); brought forward by the owner on 23 December 2026, together with ticket 71
+**Status:** done (`../graphify-run.md`); brought forward by the owner on 23 December 2026, together with ticket 73
 
 **Source:** D20, plan §4 step 4 (tool exploration), §10 measured pilots, goal 6
 

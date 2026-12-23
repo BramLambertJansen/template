@@ -1,12 +1,12 @@
 # graphify, run once (ticket 30)
 
-> **Report (23 December 2026).** One run under D20 (R-EXC-08). It feeds ticket 71 (a map of the code) and the cleanup candidates of
+> **Report (23 December 2026).** One run under D20 (R-EXC-08). It feeds ticket 73 (a map of the code) and the cleanup candidates of
 > `framework-refactor.md` §9. Nothing of the tool is in this repository.
 
 ## In short
 
 graphify reads code into a graph of names and calls and answers questions from it. For "where is X?" it missed more than half of the
-files we were after. Its other strength, who calls what, is real but no reason to ship it. **Choice: our own small map (ticket 71),
+files we were after. Its other strength, who calls what, is real but no reason to ship it. **Choice: our own small map (ticket 73),
 no graphify.** From graphify we take one idea: show with every file which files use it.
 
 ## How it ran
@@ -18,13 +18,13 @@ wheels only, in a throwaway environment. On a copy of `src`, `db`, `test`, `e2e`
 ## As a map
 
 Twelve searches (such as `upload`, `reset link`, `mail outbox`), with 31 files that should be in the answers. The list was drawn up
-before the first scored run and by the maker of ticket 71, so it says something about this use and is no benchmark.
+before the first scored run and by the maker of ticket 73, so it says something about this use and is no benchmark.
 
 | | Expected files found | Average answer |
 |---|---|---|
 | `graphify query`, as it comes | 10 of 31 | 4.4 KB |
 | `graphify query --no-tests` (23 files, tests left out) | 15 of 23 | 9.9 KB |
-| our own map of ticket 71, the same day | 26 of 31 | 1.6 KB |
+| our own map of ticket 73, the same day | 26 of 31 | 1.6 KB |
 
 - **What our map misses.** Five files that hold the word only inside a function and not in a path or exported name, such as the upload route in `files.ts`. The
   first build found 24; then the base name of a test (`accounts.int.test.ts`) and tables in the snapshot were ranked better, for every search alike.
