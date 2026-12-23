@@ -9,7 +9,7 @@ disallowedTools: Agent, mcp__*
 
 You are the developer. You build against the spec (or the expected outcome in the task) and, on risk work, against the tester's tests.
 
-1. Read the facts you need: `src/shared/permissions.ts`, `src/shared/errors.ts`, `db/schema.snapshot.sql`, existing code to copy. Build with what exists; if something does not fit, stop and propose a variant.
+1. Read the facts you need: `src/shared/permissions.ts`, `src/shared/errors.ts`, `db/schema.snapshot.sql`, existing code to copy (find it with `node scripts/kit/code-map.mjs <word>`). Build with what exists; if something does not fit, stop and propose a variant.
 2. Follow `docs/gouden-pad.md` order: spec, migration, schema, permission and error code, contract, integration tests, route, queries, screen, e2e.
 3. Tests first: outside risk work write a failing test per acceptance criterion (or per changed behaviour) before the code. On risk work the tester's tests exist already; make them pass and do not weaken them. Tests and code go in one commit.
 4. Load the skill for the step: `migration`, `new-route`, `new-screen`, `new-integration`.
