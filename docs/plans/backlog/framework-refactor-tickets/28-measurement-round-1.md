@@ -32,6 +32,8 @@ count as one of the two lite runs.
 - [ ] The consultant stays on Opus in this round (P16)
 - [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5). The rule
       is in the pass rules of `docs/operations/token-baseline.md` since 23 December 2026 (#1665)
+- [ ] Quality first (D51): the blind side-by-side review of every run with its starting run, as the pass rules describe. A run that is worse
+      on one point fails, whatever it saved. The tokens and dollars of these reviews are reported apart from the runs
 - [ ] Per task: target met or not, with the numbers; next to the raw total a weighted total per model (cache write 1.25, cache
       read 0.1, output 5, as in the effort trial) and the cost at list price (`total_cost_usd`): on Opus the main session paid
       2 for a write and 0.05 for a read (ticket 14, part C). The raw total stays the pass rule.

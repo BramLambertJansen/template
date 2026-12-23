@@ -15,7 +15,7 @@ and the comparison of D10 if it is still open. All of these compare with startin
 Stays:
 
 - [ ] The last benchmark per kind of task (lite, full, ultra and the canary): price in dollars with the price date, tokens, calls of the
-      main session, quality (CI rounds until green, blocking review findings), commit, models and the number of runs. It is the last
+      main session, quality (CI rounds until green, blocking review findings, the side-by-side review of D51), commit, models and the number of runs. It is the last
       accepted run, or the mean of the last round, on the models in use; not a rejected trial. Ultra does not run again after G, so its last number is that of the last round
 - [ ] The three fixed briefs, the starter version of the canary, and how to run them, so a later change or a new model can be compared with the benchmark
 - [ ] The measuring scripts and their tests

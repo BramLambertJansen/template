@@ -110,6 +110,18 @@ decision, written here with its date; runs already measured are never judged aga
 - **Third run on a close result** (plan §5; the owner decides by landing this line, 2026-12-23, before the first run of
   round 1). When the mean of a task's two accepted runs is 55 to 65 % of its starting value, that task gets a third run,
   and the mean of all three decides the token target. A protection is never traded for the last points.
+- **Quality comes before cost** (plan D51; the owner decides by landing this line, 2026-12-23, before the first run of round 1). The
+  other targets do not see whether the built result itself got worse. So every accepted run of the round is set side by side with a
+  starting run of the same task: lite #1556 and #1561, full #1573 and #1575, ultra #1580 and #1579 (run 1 with the first, run 2 with
+  the second, a third run with the first).
+  - The lead session gives a fresh `reviewer` the brief and the two final diffs as A and B, in random order, without PR text, commit
+    messages, dates or models. A second fresh `reviewer` gets them in the reverse order. The lead session keeps the key and records it.
+  - Each judges six points with `file:line`: it does what the brief asks; errors and edge cases; security and permissions; the tests
+    prove the behavior; it fits the patterns of the code and stays easy to change as the app grows; for a screen, accessibility and clear texts.
+    Per point: A better, equal or B better. A difference that only comes from a newer `main` counts as equal.
+  - A point is worse when both say so; when only one does, a third fresh `reviewer` decides that point. One worse point fails the
+    run, however cheap it was. The lever that caused it is repaired or goes back.
+  - The starting run is a comparison, not the ceiling: a fault in both is reported as well.
 
 | Target (plan §5) | A task passes when |
 |---|---|
@@ -117,6 +129,7 @@ decision, written here with its date; runs already measured are never judged aga
 | Permission prompts after the brief | every run of the round has 0, counted by the lead session from the run's events (defect 8); a run in auto mode fails this target (D20) |
 | Interventions by a lead session or the owner | every run of the round has 0 |
 | CI runs until green | every run of the round has at most 2 |
+| Quality of the result | no run of the round is worse on any of the six points than its starting run ("Quality comes before cost" above) |
 | Consultant average context | reported, no pass rule (owner decision, 2026-12-23) |
 | Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code, or the cost of `pnpm meting:tokens` when a session does not give it), no pass rule (owner decision, 2026-12-23) |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
