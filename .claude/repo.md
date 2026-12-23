@@ -4,7 +4,7 @@ What holds in this repository for the skills that template and starter share. A 
 
 ## Facts
 
-`node scripts/kit/feiten.mjs specs` shows the open specs.
+Run `node scripts/kit/feiten.mjs specs`: the open specs.
 
 ## Routes
 
