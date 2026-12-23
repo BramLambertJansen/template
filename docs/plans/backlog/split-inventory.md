@@ -120,21 +120,53 @@ into the target (paths kept), then overlays `starter/` last: `starter/github/**`
 `starter/docs/gouden-pad.md` replaces `docs/gouden-pad.md`). It refuses a non-empty target without `--force` and a
 target inside this repo, copies nothing outside the manifest and `starter/`, and prints the files copied and overridden.
 Test: `test/scripts/starter-assemble.test.ts`. The starter's CI (`starter/github/workflows/ci.yml`) has one job per
-required check in `starter/github/ruleset.json`; both list only the checks whose scripts ship today.
+required check in `starter/github/ruleset.json`, except `osv-scanner`, which is in `osv.yml`; a test compares the ruleset with every
+workflow that runs on a PR. The next table names what the template checks and the starter does not.
 
 The manifest has three lists: `files` (single files), `rootFiles` (root config) and `trees` (a directory copied whole
 minus its `exclude` globs: `src/`, `db/`, `e2e/`, `deploy/`, `designs/` and the product test folders). A starter file
 named `x.overlay` lands as `x` (used for `eslint.config.js`, whose KIT-ONLY block the starter drops). Overlays that
 replace a template file: `eslint.config.js`, `scripts/kit/kooi.mjs` (no Dutch flag table), `package.json`,
-`lefthook.yml`. Proof, offline, in a fresh directory: assemble, `git init`, `pnpm install --frozen-lockfile`, then
+`lefthook.yml`, `scripts/dev.mjs` (no messages that point to kit scripts). Proof, offline, in a fresh directory: assemble, `git init`, `pnpm install --frozen-lockfile`, then
 `pnpm lint`, `pnpm typecheck` and `pnpm test:unit` must be green (state on 17 December 2026: all three green).
 
-Two overlays are derived, not hand-kept: `scripts/kit/starter-overlays.mjs --write` regenerates `starter/eslint.config.js.overlay`
-and `starter/scripts/kit/kooi.mjs` from the template files, and `test/scripts/starter-overlays.test.ts` fails when they differ.
+The overlays in the list `OVERLAYS` are derived, not hand-kept: `scripts/kit/starter-overlays.mjs --write` regenerates them from the
+template files, and `test/scripts/starter-overlays.test.ts` fails when they differ.
 `test/security/actorsoorten.test.ts` is excluded from the starter: it reads `.claude/gates.json` (the template's
-frozen-copy safeguard), which an app does not have. The proof above ran lint, typecheck and `test:unit` only; `test:db`,
-`ui:check` and the e2e suite were not run (they need the compose stack, which the proof sandbox does not have).
+frozen-copy safeguard), which an app does not have.
 
+**Proof in a repository of its own (23 December 2026, ticket 41).** `BramLambertJansen/app-starter` PR 3 holds a fresh assembly.
+
+- First run: template commit 87c96b9a, head 9b34425a there. No red part in any check that `ruleset.json` then listed: `test:unit` 3955 tests,
+  `test:db` 1102 pgTAP and 1000 integration tests with the security suite, `ui:check` 147 e2e tests, the image with its browser smoke, and
+  `osv-scanner`. A temporary job also ran `scripts/bootstrap.sh`, saw the commit hook refuse a wrong message and saw `pnpm dev` serve the web
+  app and a ready API.
+- Second run: template commit b60c98e8, head ee5b9de there, with `format:check`, the osv exceptions file and `dockerfile.test.ts` added:
+  green on all 14 checks (`test:unit` 3958 tests, the other counts the same).
+- CodeQL was red in that repository before this, because it is private; the new assembly makes that workflow manual.
+- GitHub does not enforce the ruleset there while the repository is private on a free plan (it answers 403); that comes with ticket 63.
+
+**What stood in `app-starter` since 17 December:** the first assembly on `main`, and two open PRs (an older refresh, and CodeQL off) that PR 3 replaces. `betterleaks git --log-opts=--all` found nothing in the whole
+history, and a search for names, addresses and session links found only invented example names in files; the
+commit messages do hold links to Claude sessions. The history can stay; the content is replaced as a whole by each assembly.
+
+
+**What stays out of the starter's CI on purpose**
+
+| In the template | Why not in the starter |
+|---|---|
+| `check:new-resource` | trial copy of the template (`app:init` and the generator); the generator's own tests ship and run in `test:unit` |
+| `check-core` (`guard.yml`) | compares with the template; the app gets its own check from the starter tag (D46, ticket 55) |
+| `docs-lane`, `early-tests`, the shards of `gate:fast` and `ui:check` | speed only; the starter runs every check on every PR |
+| `gate:fast` checks on rails, docs, roadmap, budget and floor | they read factory files that an app does not have |
+| `check:schillen`, `check:storage-adapters` | not a choice but a gap: they guard app code. The first imports `rails/hooks/lib/bilingual.mjs`, the second needs its test on the manifest |
+| `codeql.yml` | manual only: a private repository without GitHub Advanced Security cannot upload the results |
+| `toolchain.yml`, `dependency-achterstand.yml`, `leerpunt.yml` | upkeep of the template; versions reach an app with a kit release |
+
+The security suite (`test/security/*.int.test.ts`) does run in the starter, as part of `test:db`.
+
+Known gap: messages of `scripts/db/database-guard.mjs` and `src/core/api/server/compose.ts` point to `docs/operations/eerste-admin.md` and
+`docs/operations/rollen.md`, which do not ship yet.
 
 The assembled output is not usable under Claude Code until the guard hook lands (PR #1468, `starter/hooks/guard.mjs`):
 `starter/.claude/settings.json` registers `.claude/hooks/guard.mjs` with `onFailure: block`, so without the file every tool

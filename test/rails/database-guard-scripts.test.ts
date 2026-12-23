@@ -19,6 +19,7 @@ const SCRIPTS: Record<string, Entry> = {
   'scripts/db-introspect.mjs': { guard: 'helper' },
   'scripts/seed.mjs': { guard: 'helper' },
   'scripts/dev.mjs': { guard: 'helper' },
+  'starter/scripts/dev.mjs': { guard: 'helper' },
   'scripts/auth-schema.mjs': { guard: 'none', reason: 'its pg.Pool never connects' },
   'scripts/doctor.sh': { guard: 'none', reason: 'compares port numbers, never connects' },
   'scripts/check-image.sh': { guard: 'none', reason: 'sets its own URLs: db.invalid or its own container' },

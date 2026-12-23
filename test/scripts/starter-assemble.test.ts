@@ -265,17 +265,23 @@ describe('the real repo', () => {
 });
 
 describe('starter CI', () => {
-  test('the job names of ci.yml are exactly the required checks of the ruleset, in both directions', () => {
+  test('the job names of all workflows that run on a PR are exactly the required checks of the ruleset', () => {
     const ruleset = readFileSync(path.join(REAL_REPO, 'starter/github/ruleset.json'), 'utf8');
-    const ci = readFileSync(path.join(REAL_REPO, 'starter/github/workflows/ci.yml'), 'utf8');
+    const map = path.join(REAL_REPO, 'starter/github/workflows');
+    const onPr = readdirSync(map)
+      .map((file) => readFileSync(path.join(map, file), 'utf8'))
+      .filter((text) => /^ {2}pull_request:/m.test(text));
     const contexts = [...ruleset.matchAll(/"context":\s*"([^"]+)"/g)].map((m) => m[1] ?? '');
-    const literal = [...ci.matchAll(/^ {4}name: (?!\$\{\{)(.+)$/gm)].map((m) => (m[1] ?? '').trim());
-    const matrix = [...ci.matchAll(/^ {8}check: \[([^\]]+)\]$/gm)].flatMap((m) =>
-      (m[1] ?? '').split(',').map((c) => c.trim()),
-    );
+    const names = onPr.flatMap((text) => {
+      const literal = [...text.matchAll(/^ {4}name: (?!\$\{\{)(.+)$/gm)].map((m) => (m[1] ?? '').trim());
+      const matrix = [...text.matchAll(/^ {8}check: \[([^\]]+)\]$/gm)].flatMap((m) =>
+        (m[1] ?? '').split(',').map((c) => c.trim()),
+      );
+      return [...literal, ...matrix];
+    });
 
-    expect(contexts.length).toBeGreaterThan(0);
-    expect([...literal, ...matrix].sort()).toEqual([...contexts].sort());
+    expect(contexts).toEqual(expect.arrayContaining(['image', 'osv-scanner']));
+    expect(names.sort()).toEqual([...contexts].sort());
   });
 });
 

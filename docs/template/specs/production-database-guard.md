@@ -147,8 +147,8 @@ One build PR; the owner lands it (`scripts/**`, `.kit/**`):
   (only `up`, `migrate` and `status`).
 - Specs `accountbeheer` (Roles, and the edge row "`admin:create` does work elsewhere") and `koppelingsregister` ("Set without a
   screen"); the headers of `scripts/admin-create.mjs` and `scripts/integration-switch.mjs` ("Works in every environment").
-- `.kit/starter.json`: `scripts/db/database-guard.mjs` and `test/scripts/database-guard.test.ts`. `scripts/db-migrate.sh` is not on
-  that list today, although `scripts/dev.mjs` calls it; `scripts/db/migrate.mjs` and its test join together with it.
+- `.kit/starter.json`: `scripts/db/database-guard.mjs` and `test/scripts/database-guard.test.ts`. `scripts/db-migrate.sh`,
+  `scripts/db/migrate.mjs` and their test are on that list too, because `scripts/dev.mjs` calls the first.
 - `.kit/floor.json` and spec `floor-list` AC-4 (two of the test files), and a changelog fragment with
   "Bij een update": `admin:create` and `integration:switch` outside local now need a terminal.
 - `test/scripts/dev.test.ts`: its fixture also copies `scripts/db/database-guard.mjs` (Test plan).

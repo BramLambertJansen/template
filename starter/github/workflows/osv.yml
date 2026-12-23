@@ -1,5 +1,5 @@
 # Known vulnerabilities in the dependencies (framework §6): on every PR, on main and weekly, because a new advisory
-# also hits code that does not change. Exceptions: add an osv-scanner.toml (reason and ignoreUntil) and pass --config.
+# also hits code that does not change. Exceptions only in osv-scanner.toml, with a reason and ignoreUntil.
 name: osv-scanner
 
 on:
@@ -31,4 +31,4 @@ jobs:
         with:
           version: template
           install_args: osv-scanner
-      - run: osv-scanner scan source --lockfile pnpm-lock.yaml
+      - run: osv-scanner scan source --config osv-scanner.toml --lockfile pnpm-lock.yaml
