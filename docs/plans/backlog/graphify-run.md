@@ -49,3 +49,23 @@ The rank is by how loose a part is, not by what it saves; the stages in §9 stay
 are started from a command, a hook or a config, so there is no dead file to remove.
 
 **Beyond `dependency-cruiser`:** calls per function, SQL tables, and scripts and tests in one picture. No measured gain, so nothing is adopted.
+
+## The twelve searches
+
+The answer should hold these files (tests are the paths under `test/`, `e2e/` and `db/tests/`; the `--no-tests` run leaves out `test/` and `e2e/`
+and, by its path, `db/tests/`).
+
+| Search | Expected files |
+|---|---|
+| `upload` | `src/web/features/files/upload-dialog.tsx`, `src/core/web/lib/api-client.ts`, `src/api/routes/files.ts` |
+| `accounts` | `src/web/features/accounts/accounts-page.tsx`, `src/api/routes/accounts.ts`, `src/shared/contracts/accounts.ts`, `db/tests/accounts.sql`, `e2e/accounts.spec.ts`, `test/api/accounts.int.test.ts` |
+| `reset link` | `src/web/features/accounts/reset-link-dialog.tsx`, `src/shared/contracts/accounts.ts`, `test/api/account-reset-link.int.test.ts` |
+| `session policy` | `src/core/api/auth/session-policy.ts` |
+| `rate limit` | `src/core/api/http/create-app.ts`, `test/api/rate-limit.int.test.ts` |
+| `backup codes` | `src/web/features/account/backup-codes-section.tsx`, `test/auth/backup-codes.int.test.ts` |
+| `export` | `src/web/features/account/export-section.tsx`, `src/shared/contracts/me.ts`, `src/api/privacy.ts` |
+| `audit` | `src/core/shared/audit.ts`, `src/core/api/db/audit.ts` |
+| `menu nav` | `src/web/lib/nav.ts` |
+| `mail outbox` | `src/core/api/jobs/mail-job.ts`, `db/tests/mail_outbox.sql` |
+| `invitation` | `src/web/features/invitation/invitation-page.tsx`, `src/core/api/auth/invitations.ts`, `src/api/mail/invitation.ts` |
+| `delete account` | `src/web/features/accounts/delete-account-dialog.tsx`, `src/shared/contracts/accounts.ts`, `db/tests/delete_account.sql` |
