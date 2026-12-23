@@ -1,6 +1,7 @@
 // Derives the starter overlays that are copies of a template file with a small cut, so that they cannot drift:
 //   starter/eslint.config.js.overlay  <- eslint.config.js (without the KIT-ONLY block and the constant only it used)
 //   starter/scripts/kit/kooi.mjs      <- scripts/kit/kooi.mjs (without the lazy import of the Dutch flag table)
+//   starter/scripts/dev.mjs           <- scripts/dev.mjs (without the messages that point to scripts and docs of the kit)
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
@@ -16,6 +17,7 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const OVERLAYS = /** @type {const} */ ([
   { source: 'eslint.config.js', overlay: 'starter/eslint.config.js.overlay' },
   { source: 'scripts/kit/kooi.mjs', overlay: 'starter/scripts/kit/kooi.mjs' },
+  { source: 'scripts/dev.mjs', overlay: 'starter/scripts/dev.mjs' },
   { source: 'scripts/kit/templates/spec.md.tmpl', overlay: 'starter/scripts/kit/templates/spec.md.tmpl' },
   { source: 'scripts/db-generate.sh', overlay: 'starter/scripts/db-generate.sh' },
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
@@ -96,6 +98,10 @@ export function deriveKooiOverlay(source) {
         ' * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.\n',
       ' * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>` (English flag names only in the starter).\n',
     ],
+    [
+      'install it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md',
+      'install it with the package manager of the machine (Ubuntu: sudo apt-get install bubblewrap)',
+    ],
   ];
   const text = cuts.reduce((acc, cut) => replaceOnce(acc, cut, file), source);
   return KOOI_HEADER + text;
@@ -104,6 +110,39 @@ export function deriveKooiOverlay(source) {
 /** Applies the cuts in order; each must match exactly once. @param {string} source @param {[string, string][]} cuts @param {string} file */
 function applyCuts(source, cuts, file) {
   return cuts.reduce((acc, cut) => replaceOnce(acc, cut, file), source);
+}
+
+/** @param {string} source the template scripts/dev.mjs @returns {string} */
+export function deriveDevOverlay(source) {
+  const head = source.slice(0, Math.max(source.indexOf('import { spawn'), 0));
+  return applyCuts(
+    source,
+    [
+      [
+        head,
+        '// Local development environment (`pnpm dev`): local database URLs only, Docker and free ports checked, .env.local from\n' +
+          '// .env.example when it is missing, the stack (Postgres + Mailpit) via compose, migrations, seed, then Hono and Vite.\n' +
+          '// Starter overlay of scripts/dev.mjs, derived by scripts/kit/starter-overlays.mjs.\n',
+      ],
+      [', like `port()` in scripts/doctor.sh', ''],
+      [
+        '(the stack of another app), stop before the copy: `poorten --env` takes over an existing .env.local and then\n' +
+          ' * shifts nothing any more.',
+        '(the stack of another app), stop before the copy, so that nothing connects to that stack.',
+      ],
+      [
+        'or choose ports with node scripts/kit/nieuwe-app.mjs poorten`',
+        'or give this app its own ports: copy .env.example to .env.local if that is missing and change the port everywhere it occurs`',
+      ],
+      [
+        'choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env`',
+        'copy .env.example to .env.local and change the port everywhere it occurs`',
+      ],
+      ['sudo systemctl start docker; then scripts/doctor.sh', 'sudo systemctl start docker; then run pnpm dev again'],
+      ['logs postgres; see docs/nieuwe-app.md, problem table', 'logs postgres shows why the stack did not start'],
+    ],
+    'scripts/dev.mjs',
+  );
 }
 
 /** @param {string} source the template spec skeleton @returns {string} no header: the text is written into app specs */
@@ -257,6 +296,7 @@ export function deriveDependencyCruiserOverlay(source) {
 const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
   'scripts/kit/kooi.mjs': deriveKooiOverlay,
+  'scripts/dev.mjs': deriveDevOverlay,
   'scripts/kit/templates/spec.md.tmpl': deriveSpecSkeletonOverlay,
   'scripts/db-generate.sh': deriveDbGenerateOverlay,
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,

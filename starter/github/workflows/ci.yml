@@ -1,6 +1,6 @@
 # The app's CI: the required checks of .github/ruleset.json, one job per check; the job name is the check name. Derived from the
 # template's ci.yml, keeping only what ships in the starter. check:house and test:security
-# join here (and in ruleset.json) when their scripts ship. Actions on full SHA; Renovate updates them.
+# join here (and in ruleset.json) when their scripts ship. osv-scanner, also required, is in osv.yml. Actions on full SHA; Renovate updates them.
 name: ci
 
 on:
@@ -35,6 +35,15 @@ jobs:
         with:
           version: template
           install_args: node pnpm
+      # The cage for destructive commands (scripts/kit/kooi.mjs): bubblewrap, and only /usr/bin/bwrap gets a user namespace
+      # (Ubuntu restricts it via AppArmor); the trial turns this job red when the cage does not shield.
+      - if: matrix.check == 'test:unit'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          node scripts/kit/kooi.mjs --proef
       # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
       # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache.
       - id: pnpm-store
@@ -48,6 +57,9 @@ jobs:
       - run: pnpm "$SCRIPT"
         env:
           SCRIPT: ${{ matrix.check }}
+      # The production bundle; `pnpm build` also runs the type check, so it belongs to this job.
+      - if: matrix.check == 'typecheck'
+        run: pnpm build
 
   # pgTAP and integration tests (test:db) and e2e with axe (ui:check) against a fresh compose stack in the runner
   # (scripts/runner.sh), so the RLS invariants are a hard boundary in CI, not only locally. Each has its own stack.
@@ -91,6 +103,37 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: ignore
+
+  # The production image builds and starts (scripts/check-image.sh): not as root, liveness, readiness, SPA with CSP and a clean
+  # stop; then the browser smoke of the built SPA from the image. node_modules only for @playwright/test.
+  image:
+    name: image
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@0000000000000000000000000000000000000000 # template
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@0000000000000000000000000000000000000000 # template
+        with:
+          version: template
+          install_args: node pnpm
+      - id: pnpm-store
+        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@0000000000000000000000000000000000000000 # template
+        with:
+          path: ${{ steps.pnpm-store.outputs.pad }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      # GET /api/health must show exactly this commit; on a PR the head of the PR, not the temporary merge commit.
+      - run: docker build --build-arg "BUILD_SHA=$BUILD_SHA" -t app:ci .
+        env:
+          BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: scripts/check-image.sh app:ci
+        env:
+          SMOKE_BROWSER: "1"
+          EXPECT_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
   # Betterleaks: what lefthook blocks locally can still come in via --no-verify or another machine.
   # On a PR the commits of that PR, otherwise the history of HEAD. Always with scripts/kit/betterleaks.toml; inline allows do not count.

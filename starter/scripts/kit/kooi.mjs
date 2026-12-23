@@ -14,7 +14,7 @@ const PROEF_PAD = '/usr/.kooi-proef';
 const STANDAARD_TIMEOUT = 30_000;
 const PROC_ALLEEN_LEZEN = ['/proc/sys', '/proc/sysrq-trigger', '/proc/irq', '/proc/bus'];
 export const MELDING_GEEN_BWRAP =
-  '✗ kooi: bubblewrap is missing; the command was not run → install it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md';
+  '✗ kooi: bubblewrap is missing; the command was not run → install it with the package manager of the machine (Ubuntu: sudo apt-get install bubblewrap)';
 export const MELDING_PROEF = '✗ kooi: the trial wrote outside the worktree; the command was not run';
 
 /** @type {'goed' | string | null} */

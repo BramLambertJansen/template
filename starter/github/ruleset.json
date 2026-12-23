@@ -33,7 +33,9 @@
           { "context": "test:db", "integration_id": 15368 },
           { "context": "ui:check", "integration_id": 15368 },
           { "context": "check:snapshot", "integration_id": 15368 },
-          { "context": "secrets", "integration_id": 15368 }
+          { "context": "image", "integration_id": 15368 },
+          { "context": "secrets", "integration_id": 15368 },
+          { "context": "osv-scanner", "integration_id": 15368 }
         ]
       }
     }

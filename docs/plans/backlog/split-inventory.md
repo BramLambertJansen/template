@@ -120,13 +120,14 @@ into the target (paths kept), then overlays `starter/` last: `starter/github/**`
 `starter/docs/gouden-pad.md` replaces `docs/gouden-pad.md`). It refuses a non-empty target without `--force` and a
 target inside this repo, copies nothing outside the manifest and `starter/`, and prints the files copied and overridden.
 Test: `test/scripts/starter-assemble.test.ts`. The starter's CI (`starter/github/workflows/ci.yml`) has one job per
-required check in `starter/github/ruleset.json`; both list only the checks whose scripts ship today.
+required check in `starter/github/ruleset.json`, except `osv-scanner`, which is in `osv.yml`; a test compares the ruleset with every
+workflow that runs on a PR. The next table names what the template checks and the starter does not.
 
 The manifest has three lists: `files` (single files), `rootFiles` (root config) and `trees` (a directory copied whole
 minus its `exclude` globs: `src/`, `db/`, `e2e/`, `deploy/`, `designs/` and the product test folders). A starter file
 named `x.overlay` lands as `x` (used for `eslint.config.js`, whose KIT-ONLY block the starter drops). Overlays that
 replace a template file: `eslint.config.js`, `scripts/kit/kooi.mjs` (no Dutch flag table), `package.json`,
-`lefthook.yml`. Proof, offline, in a fresh directory: assemble, `git init`, `pnpm install --frozen-lockfile`, then
+`lefthook.yml`, `scripts/dev.mjs` (no messages that point to kit scripts). Proof, offline, in a fresh directory: assemble, `git init`, `pnpm install --frozen-lockfile`, then
 `pnpm lint`, `pnpm typecheck` and `pnpm test:unit` must be green (state on 17 December 2026: all three green).
 
 Two overlays are derived, not hand-kept: `scripts/kit/starter-overlays.mjs --write` regenerates `starter/eslint.config.js.overlay`
@@ -135,6 +136,19 @@ and `starter/scripts/kit/kooi.mjs` from the template files, and `test/scripts/st
 frozen-copy safeguard), which an app does not have. The proof above ran lint, typecheck and `test:unit` only; `test:db`,
 `ui:check` and the e2e suite were not run (they need the compose stack, which the proof sandbox does not have).
 
+
+**What stays out of the starter's CI on purpose**
+
+| In the template | Why not in the starter |
+|---|---|
+| `check:new-resource` | trial copy of the template (`app:init` and the generator); the generator's own tests ship and run in `test:unit` |
+| `check-core` (`guard.yml`) | compares with the template; the app gets its own check from the starter tag (D46, ticket 55) |
+| `docs-lane`, `early-tests`, the shards of `gate:fast` and `ui:check` | speed only; the starter runs every check on every PR |
+| `gate:fast` checks on rails, docs, roadmap, budget and floor | they read factory files that an app does not have |
+| `codeql.yml` | manual only: a private repository without GitHub Advanced Security cannot upload the results |
+| `toolchain.yml`, `dependency-achterstand.yml`, `leerpunt.yml` | upkeep of the template; versions reach an app with a kit release |
+
+The security suite (`test/security/*.int.test.ts`) does run in the starter, as part of `test:db`.
 
 The assembled output is not usable under Claude Code until the guard hook lands (PR #1468, `starter/hooks/guard.mjs`):
 `starter/.claude/settings.json` registers `.claude/hooks/guard.mjs` with `onFailure: block`, so without the file every tool
