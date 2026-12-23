@@ -6,13 +6,15 @@
 // task (an upper bound), pushes (successful `git push`) and CI rounds via `gh run list` (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
 // runs with `createdAt` from the first `t` of the session on that branch to the last `t` + 60 minutes, one round per
 // head SHA (a run without one counts as its own round); an error, timeout or invalid output gives "onbekend". It skips
-// broken lines. Keys are free text: everything in Maps and objects without a prototype.
+// broken lines and the file of events without a session id (metrics-files.mjs). Keys are free text: everything in Maps and
+// objects without a prototype.
 // Tested in test/rails/meting-overzicht.test.ts.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { sessionFiles } from './metrics-files.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
 
 /**
@@ -28,6 +30,7 @@ import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
 /** @typedef {number | 'onbekend'} Ci */
 /** @typedef {{ van: number, tot: number } | null} Venster */
 /** @typedef {(branch: string, venster: Venster) => Ci} CiVoor */
+/** @typedef {{ t: number | undefined, sha: string | undefined }} CiRun */
 
 const UUR = 60 * 60 * 1000;
 /** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Regel} r */
@@ -123,23 +126,12 @@ function parse(lijn, sessie) {
   }
 }
 
-/** The metrics files in `dir`, sorted; a missing directory is empty. @param {string} dir */
-function bestanden(dir) {
-  try {
-    return readdirSync(dir)
-      .filter((naam) => naam.endsWith('.jsonl'))
-      .sort();
-  } catch {
-    return [];
-  }
-}
-
-/** All records per session, in file order; none without a directory. @param {string | null} dir */
+/** All records per session, in file order; none without a directory and not those without a session id. @param {string | null} dir */
 function lees(dir) {
   /** @type {Map<string, Regel[]>} */
   const perSessie = new Map();
   if (dir === null) return perSessie;
-  for (const naam of bestanden(dir)) {
+  for (const naam of sessionFiles(dir)) {
     const regels = readFileSync(path.join(dir, naam), 'utf8')
       .split('\n')
       .map((lijn) => parse(lijn, naam.slice(0, -'.jsonl'.length)))
@@ -284,10 +276,10 @@ function som(waarden) {
  * The CI runs of a branch via `<gh> run list` (without a shell, with a timeout) as `{ t, conclusie, sha }`; null on an error.
  * @param {{ gh: string, timeout: number }} opties
  * @param {string} branch
- * @param {string} [json] the fields to request
+ * @param {string} json the fields to request
  * @returns {{ t: number | undefined, conclusie: unknown, sha: string | undefined }[] | null}
  */
-function runs({ gh, timeout }, branch, json = 'databaseId,createdAt') {
+function runs({ gh, timeout }, branch, json) {
   if (branch === 'onbekend' || branch === 'detached' || branch.startsWith('-')) return null;
   try {
     const args = ['run', 'list', `--branch=${branch}`, '--json', json, '--limit', '200'];
@@ -340,29 +332,31 @@ function ghOpties(env) {
 }
 
 /**
- * CI rounds of a branch within the session window, one round per head SHA (one push starts several workflow runs; a run
- * without a head SHA counts as its own round); one gh call per branch.
+ * The CI rounds of the runs inside at least one window: one round per head SHA (one push starts several workflow runs); a
+ * run without a head SHA counts as its own round, a run without a time not at all.
+ * @param {readonly CiRun[]} lijst @param {readonly { van: number, tot: number }[]} vensters
+ */
+export function ciRondes(lijst, vensters) {
+  const rondes = new Set();
+  let zonderSha = 0;
+  for (const { t, sha } of lijst) {
+    if (t === undefined || !vensters.some((v) => t >= v.van && t <= v.tot)) continue;
+    if (sha === undefined) zonderSha += 1;
+    else rondes.add(sha);
+  }
+  return rondes.size + zonderSha;
+}
+
+/**
+ * CI rounds of a branch within the session window (`ciRondes`); one gh call per branch.
  * @param {Record<string, string | undefined>} env
  * @returns {CiVoor}
  */
 export function ghCi(env) {
-  const opties = ghOpties(env);
-  /** @type {Map<string, { t: number | undefined, sha: string | undefined }[] | null>} */
-  const cache = new Map();
+  const runsVan = ghRuns(env);
   return (branch, tijdvak) => {
-    const lijst = cache.has(branch)
-      ? (cache.get(branch) ?? null)
-      : runs(opties, branch, 'databaseId,createdAt,headSha');
-    cache.set(branch, lijst);
-    if (lijst === null || tijdvak === null) return 'onbekend';
-    const rondes = new Set();
-    let zonderSha = 0;
-    for (const { t, sha } of lijst) {
-      if (t === undefined || t < tijdvak.van || t > tijdvak.tot) continue;
-      if (sha === undefined) zonderSha += 1;
-      else rondes.add(sha);
-    }
-    return rondes.size + zonderSha;
+    const lijst = runsVan(branch);
+    return lijst === null || tijdvak === null ? 'onbekend' : ciRondes(lijst, [tijdvak]);
   };
 }
 
@@ -652,17 +646,17 @@ export function sessieVensters(dir, branch) {
 }
 
 /**
- * The `createdAt` times (ms, undefined when invalid) of the CI runs of a branch, one call per branch; null on an error,
- * timeout or invalid output (the same `gh run list` options and window as `ghCi`, default fields).
+ * The CI runs of a branch with their `createdAt` (ms, undefined when invalid) and head SHA, one call per branch; null on an
+ * error, timeout or invalid output.
  * @param {Record<string, string | undefined>} env
- * @returns {(branch: string) => (number | undefined)[] | null}
+ * @returns {(branch: string) => CiRun[] | null}
  */
-export function ghRunTijden(env) {
+export function ghRuns(env) {
   const opties = ghOpties(env);
-  /** @type {Map<string, (number | undefined)[] | null>} */
+  /** @type {Map<string, CiRun[] | null>} */
   const cache = new Map();
   return (branch) => {
-    if (!cache.has(branch)) cache.set(branch, runs(opties, branch)?.map((r) => r.t) ?? null);
+    if (!cache.has(branch)) cache.set(branch, runs(opties, branch, 'databaseId,createdAt,headSha'));
     return cache.get(branch) ?? null;
   };
 }

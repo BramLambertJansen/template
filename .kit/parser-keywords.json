@@ -2317,6 +2317,11 @@
       "class": "document"
     },
     {
+      "literal": "onbekend.jsonl",
+      "file": "scripts/kit/metrics-files.mjs",
+      "class": "document"
+    },
+    {
       "literal": "voorstel",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"

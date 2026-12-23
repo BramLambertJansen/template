@@ -6,11 +6,11 @@
 
 **Lands:** the owner (`scripts/**`, tests)
 
-**Status:** ready-for-agent
+**Status:** done (spec `retro` AC-2, AC-7 and AC-8; #1622)
 
 **Source:** lesson #1622; `docs/operations/token-baseline.md`, owner decision of 21 December 2026 on CI rounds
 
-- [ ] `scripts/kit/retro.mjs` counts one CI round per head SHA, as `pnpm meting --branch` does. Spec `retro` OV-2 fixes
+- [x] `scripts/kit/retro.mjs` counts one CI round per head SHA, as `pnpm meting --branch` does. Spec `retro` OV-2 fixes
       the old count, so the spec and its test change in the same PR
-- [ ] A unit run writes no refusals into the real measurement directory, with a check on that; records without a session
+- [x] A unit run writes no refusals into the real measurement directory, with a check on that; records without a session
       id do not count as a measurement (#1622)

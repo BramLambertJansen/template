@@ -2,28 +2,29 @@
 // from script output: tokens per role and model of the whole branch sessions, CI rounds, the Signals answers of the
 // reviewer stops (spec signal-answers/AC-8) and the friction of the branch.
 // Reads the metrics files (rails/hooks/lib/meting.mjs `opslagmap`) and the Claude Code transcripts; writes nothing. The one
-// external call is the `gh run list` of scripts/kit/meting.mjs (`ghRunTijden`). Tested in test/scripts/retro.test.ts.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// external call is the `gh run list` of scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { branch as currentBranch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { frictie, frictieTekst } from './frictie.mjs';
-import { ghRunTijden, omgevingFouten, sessieVensters } from './meting.mjs';
+import { ciRondes, ghRuns, omgevingFouten, sessieVensters } from './meting.mjs';
 import { collect, defaultDirectory, mega, modelTable, report } from './meting-tokens.mjs';
+import { sessionFiles } from './metrics-files.mjs';
 
 /** @typedef {import('./meting.mjs').Venster} Venster */
-/** @typedef {(branch: string) => (number | undefined)[] | null} RunTijden */
+/** @typedef {import('./meting.mjs').CiRun} CiRun */
+/** @typedef {(branch: string) => CiRun[] | null} Runs */
 
 /**
- * The CI rounds: runs whose time is in at least one window, each run once. Null (unknown) without a branch session, with
- * a session without any time, or when the run times are unknown.
- * @param {Map<string, Venster>} sessions @param {(number | undefined)[] | null} times @returns {number | null}
+ * The CI rounds over all windows, one per head SHA (`ciRondes`, the count of `pnpm meting`). Null (unknown) without a
+ * branch session, with a session without any time, or when the runs are unknown.
+ * @param {Map<string, Venster>} sessions @param {readonly CiRun[] | null} runs @returns {number | null}
  */
-function ciRounds(sessions, times) {
+function ciRounds(sessions, runs) {
   const windows = [...sessions.values()];
-  if (times === null || windows.length === 0) return null;
+  if (runs === null || windows.length === 0) return null;
   const known = windows.flatMap((w) => (w === null ? [] : [w]));
-  if (known.length < windows.length) return null;
-  return times.filter((t) => t !== undefined && known.some((w) => t >= w.van && t <= w.tot)).length;
+  return known.length < windows.length ? null : ciRondes(runs, known);
 }
 
 /** @typedef {{ stops: number, n: number, a: number, o: number, withoutPackage: number }} SignalCounts */
@@ -56,14 +57,14 @@ function signalsEntry(text, branch) {
 /**
  * The sums of the valid `Signals` lines of a branch over all session files of the metrics directory: `stops` (lines with a
  * package, `p` 1), over those `n` (non-zero lines), `a` (answered) and `o` (circumvention answers), and `withoutPackage`
- * (lines with `p` 0). A null or missing directory gives zeros.
+ * (lines with `p` 0). A null or missing directory gives zeros; lines without a session id do not count.
  * @param {string | null} metingDir @param {string} branch
  * @returns {SignalCounts}
  */
 export function signalCounts(metingDir, branch) {
   const sums = { stops: 0, n: 0, a: 0, o: 0, withoutPackage: 0 };
-  if (metingDir === null || !existsSync(metingDir)) return sums;
-  for (const name of readdirSync(metingDir).filter((file) => file.endsWith('.jsonl'))) {
+  if (metingDir === null) return sums;
+  for (const name of sessionFiles(metingDir)) {
     const lines = readFileSync(path.join(metingDir, name), 'utf8').split('\n');
     for (const entry of lines.map((text) => signalsEntry(text, branch))) {
       if (entry === null) continue;
@@ -77,17 +78,16 @@ export function signalCounts(metingDir, branch) {
 
 /**
  * The data of the retro block of one branch.
- * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runTijden: RunTijden }} input
+ * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runs: Runs }} input
  */
-export function retro({ metingDir, transcriptDir, branch, runTijden }) {
+export function retro({ metingDir, transcriptDir, branch, runs }) {
   const sessions = sessieVensters(metingDir, branch);
   const tokens = report(collect(transcriptDir, new Set(sessions.keys())));
-  const times = sessions.size === 0 ? null : runTijden(branch);
   return {
     sessions,
     report: tokens,
     friction: frictie(metingDir, branch),
-    ciRounds: ciRounds(sessions, times),
+    ciRounds: ciRounds(sessions, sessions.size === 0 ? null : runs(branch)),
     signals: signalCounts(metingDir, branch),
   };
 }
@@ -107,7 +107,7 @@ export function retroTekst(result, branch) {
     '',
     `Total tokens ${mega(result.report.total.tokens)}`,
     '',
-    `CI rounds: ${rounds} (gh runs of the branch in the session windows, each run once)`,
+    `CI rounds: ${rounds} (gh runs of the branch in the session windows, one round per head SHA)`,
     '',
     `Signals: ${String(signals.a)} of ${String(signals.n)} non-zero lines answered, ${String(signals.o)} as a circumvention, summed over ${String(signals.stops)} reviewer stops; ${String(signals.withoutPackage)} stops without a package`,
     '',
@@ -127,11 +127,12 @@ The block for the \`## Retro\` heading of a PR description, from local measureme
   also counts work a session did before the branch existed (a cloud session explores first) and, locally, work on
   other branches. A session started in another checkout has its transcripts under another project directory and then adds no
   tokens. --transcripts picks the transcript directory (default ~/.claude/projects/<repo root>).
-- CI rounds: gh runs of the branch created within a session window (first event to last event + 60 minutes), each run
-  once; unknown when gh fails or there is no branch session.
+- CI rounds: gh runs of the branch created within a session window (first event to last event + 60 minutes), one round
+  per head SHA, as \`pnpm meting --branch\` counts them; unknown when gh fails or there is no branch session.
 - signals: the answers of the reviewer's stops to the non-zero lines of \`## Signals\` in the review package, summed over the
   \`Signals\` metrics lines of the branch (a blocked stop and its retry both count); stops without a package are counted apart.
 - friction: the role-gate refusals of the branch (see \`node scripts/kit/frictie.mjs --help\`); candidates are only candidates.
+Events without a session id (tests, calls by hand) count nowhere.
 Put the output under \`## Retro\` in the PR description.
 `;
 
@@ -178,7 +179,7 @@ function main(argv) {
     metingDir: opslagmap(process.cwd(), process.env),
     transcriptDir,
     branch: name,
-    runTijden: ghRunTijden(process.env),
+    runs: ghRuns(process.env),
   });
   process.stdout.write(retroTekst(result, name));
 }

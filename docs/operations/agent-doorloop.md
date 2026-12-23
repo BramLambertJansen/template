@@ -54,6 +54,8 @@ in it: ask for `node scripts/kit/feiten.mjs gates specs fase` and `scripts/docto
 Use `pnpm meting --help` for the count definitions and `--sessie <id>` or `--branch <naam>` for a fixed selection.
 The metrics hook is for Claude Code; in other runtimes no metrics data arise from it by themselves. The metrics files
 are outside git tracking in `<git common dir>/agent-meting/`, also with worktrees; `METING_DIR` (or `METRICS_DIR`) picks another directory.
+Events without a session id (`onbekend.jsonl`: a test or a call by hand) count in none of the numbers below, and a test run writes
+to its own directory: it fails when a test writes into the real one (spec `retro` AC-7, AC-8).
 
 The role gate (`rails/hooks/rolhek.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
 file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.mjs`, never text or content; an internal
@@ -75,8 +77,8 @@ per role and model, CI rounds and the friction part above. It reads the metrics 
 It counts whole branch sessions: every session with at least one event on the branch is counted with its subagents, so also
 the work it did before the branch existed (a cloud session explores on `detached` first) and, locally, on other branches.
 A session started in another checkout has its transcripts under another project directory and adds no tokens. CI rounds
-are the gh runs of the branch in the session windows (first event to last event + 60 minutes), each run once, also when
-windows overlap; `unknown` when gh fails or there is no branch session. `node scripts/kit/retro.mjs --help` explains the
+are the gh runs of the branch in the session windows (first event to last event + 60 minutes), one round per head SHA as in
+`pnpm meting --branch`, also when windows overlap; `unknown` when gh fails or there is no branch session. `node scripts/kit/retro.mjs --help` explains the
 numbers (spec `retro`).
 
 `prompts` counts received `PermissionRequest` events (permission requests; that is what the text output calls them), not tasks or

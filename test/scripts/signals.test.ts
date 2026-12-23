@@ -560,6 +560,21 @@ describe('signals/AC-9 refused then retried', () => {
     );
   });
 
+  test('signals/AC-9: only events without a session id gives "unknown (no measurement data)"', () => {
+    const { repo } = makeRepo();
+    commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
+    const metrics = tmp('signals-metrics-');
+    const lines = retried({ branch: 'feat/x', key: 'git push', rule: 'R-X' }, 'i1').map((l) => JSON.stringify(l));
+    writeFileSync(path.join(metrics, 'onbekend.jsonl'), `${lines.join('\n')}\n`);
+
+    expect(lineOf(signalLines(repo, [], metrics), 'refused then retried')).toBe(
+      '- refused then retried: unknown (no measurement data)',
+    );
+
+    writeFileSync(path.join(metrics, 's1.jsonl'), '');
+    expect(lineOf(signalLines(repo, [], metrics), 'refused then retried')).toBe('- refused then retried: 0');
+  });
+
   test('signals/AC-9: both METING_DIR and METRICS_DIR set gives "unknown (no measurement data)"', () => {
     const { repo } = makeRepo();
     commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
