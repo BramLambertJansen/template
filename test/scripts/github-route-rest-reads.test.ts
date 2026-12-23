@@ -144,12 +144,21 @@ describe('github-route/AC-20 PR line at session start', () => {
     expect(lines).toContain('PR #9 (merged, draft): no checks — merged: start new work from a fresh origin/main');
   });
 
-  test.each(['/pulls?', '/check-runs', '/status?'])(
-    'github-route/AC-20: a failing %s call gives no PR line',
-    (fail) => {
-      const { lines } = start({ pulls: [open], fail });
+  test('github-route/AC-20: a failing PR read gives no PR line', () => {
+    const { lines } = start({ pulls: [open], fail: '/pulls?' });
 
-      expect(lines.filter((line) => line.startsWith('PR #'))).toEqual([]);
+    expect(lines.filter((line) => line.startsWith('PR #'))).toEqual([]);
+  });
+
+  test.each(['/check-runs', '/status?'])(
+    'github-route/AC-20: a failing %s call gives the line without a checks claim',
+    (fail) => {
+      const merged = { ...open, state: 'closed', merged_at: '2026-12-20T00:00:00Z' };
+
+      expect(start({ pulls: [open], fail }).lines).toContain('PR #9 (open): checks unknown');
+      expect(start({ pulls: [merged], fail }).lines).toContain(
+        'PR #9 (merged): checks unknown — merged: start new work from a fresh origin/main',
+      );
     },
   );
 

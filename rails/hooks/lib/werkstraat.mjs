@@ -539,6 +539,9 @@ function checksTekst(lijst) {
   return `checks ${String(groen)} green, ${String(rood.length)} red${rood.length === 0 ? '' : ` (${rood.join(', ')})`}, ${String(bezig)} running`;
 }
 
+// The line when the PR read works but a checks read fails: no claim about the checks.
+const CHECKS_UNKNOWN = 'checks unknown';
+
 /**
  * The open PR of the branch in one line, from `{ number, state, isDraft, reviewDecision?, statusCheckRollup }` as JSON;
  * unreadable → ''.
@@ -558,7 +561,9 @@ export function prStatus(output) {
   const staat = String(get(pr, 'state') ?? '');
   const review = PR_REVIEW.get(String(get(pr, 'reviewDecision') ?? ''));
   const kop = `PR #${String(nummer)} (${PR_STAAT.get(staat) ?? staat.toLowerCase()}${get(pr, 'isDraft') === true ? ', draft' : ''})`;
-  const regel = `${kop}: ${checksTekst(get(pr, 'statusCheckRollup'))}${review === undefined ? '' : `; review: ${review}`}`;
+  const rollup = get(pr, 'statusCheckRollup');
+  const checks = rollup === CHECKS_UNKNOWN ? CHECKS_UNKNOWN : checksTekst(rollup);
+  const regel = `${kop}: ${checks}${review === undefined ? '' : `; review: ${review}`}`;
   return staat === 'MERGED' ? `${regel} — merged: start new work from a fresh origin/main` : regel;
 }
 
@@ -617,8 +622,7 @@ function prRegel(deps, branch) {
   const prs = ghLijst(deps, { endpoint, jq }, deadline) ?? [];
   const pr = prs.find((item) => get(item, 'state') !== 'closed') ?? prs[0];
   if (pr === undefined) return '';
-  const statusCheckRollup = prChecks(deps, String(get(pr, 'sha')), deadline);
-  if (statusCheckRollup === null) return '';
+  const statusCheckRollup = prChecks(deps, String(get(pr, 'sha')), deadline) ?? CHECKS_UNKNOWN;
   const state = typeof get(pr, 'merged_at') === 'string' ? 'MERGED' : String(get(pr, 'state')).toUpperCase();
   return prStatus(JSON.stringify({ number: get(pr, 'number'), state, isDraft: get(pr, 'draft'), statusCheckRollup }));
 }

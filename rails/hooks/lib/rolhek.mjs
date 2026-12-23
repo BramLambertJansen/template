@@ -34,7 +34,7 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  *   authority?: import('./task-authority.mjs').Authority | null, runnerTrusted?: boolean | (() => boolean),
  *   mergeTrusted?: boolean | (() => boolean), kitTrusted?: boolean | (() => boolean),
  *   ankerVerouderd?: boolean | ((modus: 'merge' | 'kit') => boolean),
- *   kitFallback?: () => string | undefined, cloud?: boolean,
+ *   kitFallback?: () => string | undefined, cloud?: boolean, ghTarget?: boolean,
  *   onbekendeRol?: boolean, onderhoud?: boolean, files?: (rel: string) => string[],
  *   gevolgd?: (paden: readonly string[]) => Set<string>, werkmappen?: () => string[], netwerkvormen?: readonly string[],
  *   lokaleNetwerkvormen?: readonly string[] | undefined }} Ctx
@@ -1741,7 +1741,8 @@ const API_ENDPOINT = new RegExp(`^repos/\\{owner\\}/\\{repo\\}/(?:${API_PADEN.jo
 // Search only in the own repository: `repo:` case insensitive, and the rest without `repo:`, `org:`, `user:` or operator (AC-16).
 const API_ZOEKEN = new RegExp(`^search/issues\\?q=[Rr][Ee][Pp][Oo]:\\{owner\\}/\\{repo\\}\\+(${API_ZOEK_REST})$`);
 // jq names that show the environment, other input or a module, as a single word (also `.env`, an accepted false positive).
-const JQ_VERBODEN = /(?<![A-Za-z0-9_$])(?:env|\$env|inputs?|input_filename|\$__loc__|import|include)(?![A-Za-z0-9_])/i;
+// A `$` name counts whatever stands before it: `then$ENV` is two tokens for jq.
+const JQ_VERBODEN = /(?:(?<![A-Za-z0-9_$])(?:env|inputs?|input_filename|import|include)|\$(?:env|__loc__|__prog_args))(?![A-Za-z0-9_])/i;
 const API_MELDING =
   'reviewer: `gh api` only with exactly one endpoint, wholly between quotes: "repos/{owner}/{repo}/<path>" ' +
   '(<path>: pulls, pulls/<n>, pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
@@ -1783,7 +1784,8 @@ const FREE_FLAGS = new Set(['--paginate', '--allow-escape-sequences']);
  * @param {{ command: string, role: string }} bash @param {Ctx} ctx @param {Decision} decision
  */
 function allowFreeRead({ command, role }, ctx, decision) {
-  if (role !== 'hoofdsessie' || decision.ask.length + decision.deny.length > 0) return;
+  // With GH_REPO or GH_HOST set, `gh` may read elsewhere than the endpoint says.
+  if (role !== 'hoofdsessie' || ctx.ghTarget === true || decision.ask.length + decision.deny.length > 0) return;
   const [gh, api, ...rest] = plainWords(command) ?? [];
   if (gh?.raw !== 'gh' || api?.raw !== 'api') return;
   const endpoint = soleEndpoint(rest);
@@ -1851,6 +1853,8 @@ function isOwnEndpoint(endpoint, ctx) {
     return repos.includes(searched.toLowerCase()) && API_ZOEK_REGEL.test(rest) && !zoekScopeFout(rest.split(/[+()]+/));
   const [pad = ''] = endpoint.split('?');
   const [root, ...segments] = pad.split('/');
+  // A secret scanning answer can hold the secret itself.
+  if (segments[2]?.toLowerCase() === 'secret-scanning') return false;
   return root === 'repos' && !segments.some((part) => ['', '.', '..'].includes(part)) &&
     repos.includes(segments.slice(0, 2).join('/').toLowerCase());
 }
@@ -2122,7 +2126,7 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
   if (gitEnv !== undefined)
     refuse(decision, 'git-env', `${gitEnv.split('=')[0] ?? ''}: git configuration or directory via the environment can move the trusted base (ADR 0046)`);
   if (program === 'gh')
-    refuse(decision, 'gh-command', ...ghForbidden(args, expanded), ...replacedFormReasons(ghCommandWords(withoutRepo(args)), args));
+    refuse(decision, 'gh-command', ...ghForbidden(args, expanded), ...replacedFormReasons(ghCommandWords(args), args));
   if (wholeRepoFormat(program, args)) {
     const melding = 'pnpm format writes the whole repository, including gate paths; use targeted formatting' +
       ' (also `node scripts/kit/format-check.mjs --write` and `pnpm format:check --write`)';

@@ -199,3 +199,15 @@ describe('settings', () => {
     );
   });
 });
+
+describe('details of the refusal', () => {
+  test.each(ROLES)('github-route/AC-16: $role, a -R that is the value of --body does not hide create', ({ agent }) => {
+    const command = 'gh pr --body -R create --title x';
+    const { outcome, reasons } = refusedWithRow({ command, replacement: [CREATE] }, agent, false);
+    expect(outcome, reasons).toStrictEqual(REFUSED);
+  });
+
+  test('github-route/AC-16: the gh repo view refusal says that the read is not for the reviewer', () => {
+    expect(run('gh repo view', 'reviewer').deny.join('\n')).toContain('(not for the reviewer)');
+  });
+});

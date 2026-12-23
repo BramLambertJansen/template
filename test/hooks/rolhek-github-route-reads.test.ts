@@ -189,3 +189,50 @@ describe('settings of the free reads', () => {
     expect(strings('.claude/settings.json', 'sandbox', 'excludedCommands')).toContain('gh api *');
   });
 });
+
+const GLUED = [
+  'if . then$ENV.GH_TOKEN end',
+  'if . then 1 else$ENV end',
+  'try$ENV catch .',
+  '. and$ENV',
+  'reduce$ENV as $x (0;$x)',
+  'then$__loc__',
+  '$__prog_args',
+  'then$__prog_args',
+];
+
+describe('jq names that start with $', () => {
+  test('github-route/AC-22: no allow for a keyword glued to the name', () => {
+    expectNegativeTable({
+      base: { command: `gh api "${OWN}/pulls" --jq '.'`, agent: '' },
+      check: allowed,
+      cases: GLUED.map((filter) => ({
+        name: filter,
+        change: (read: Attempt) => ({ ...read, command: `gh api "${OWN}/pulls" --jq '${filter}'` }),
+      })),
+    });
+  });
+
+  test.each(['. as $environment | $environment', '.[] as $x | $x.number', 'reduce .[] as $inputsize (0; .)'])(
+    'github-route/AC-22: another variable keeps passing (%s)',
+    (filter) => {
+      expect(beslis(`gh api "${OWN}/pulls" --jq '${filter}'`).allow).toBe(true);
+    },
+  );
+});
+
+describe('where a free read goes', () => {
+  test.each(['GH_REPO', 'GH_HOST'])('github-route/AC-22: no allow when %s is set for the hook', (name) => {
+    vi.stubEnv(name, 'evil.example/other');
+    expect(beslis(`gh api "${OWN}/pulls"`)).toStrictEqual({ allow: false, deny: [], ask: [] });
+  });
+
+  test.each([
+    `gh api "${OWN}/secret-scanning/alerts"`,
+    `gh api "repos/${REPOSITORY}/secret-scanning/alerts/1"`,
+    `gh api "repos/${TEMPLATE}/Secret-Scanning/alerts?state=open"`,
+    `gh api "${OWN}/secret-scanning"`,
+  ])('github-route/AC-22: no allow for secret scanning (%s)', (command) => {
+    expect(beslis(command)).toStrictEqual({ allow: false, deny: [], ask: [] });
+  });
+});

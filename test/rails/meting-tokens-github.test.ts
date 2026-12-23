@@ -175,3 +175,15 @@ test('github-route/AC-19: the token totals do not change and a run without GitHu
   expect(json(dir)).not.toHaveProperty('githubRuns');
   expect(output(dir)).not.toContain('GitHub calls');
 });
+
+test('github-route/AC-19: a GitHub server with a prefixed name counts, another server does not', () => {
+  const dir = transcripts({
+    's1.jsonl': lines([
+      { id: 'a', tool: 'mcp__plugin_engineering_github__list_issues', result: 'ab' },
+      { id: 'b', tool: 'mcp__my__github__merge_pull_request', result: 'cd' },
+      { id: 'c', tool: 'mcp__docs__search_github', result: 'not counted' },
+    ]),
+  });
+
+  expect(json(dir)).toMatchObject({ githubRuns: [{ calls: 2, resultBytes: 4 }] });
+});

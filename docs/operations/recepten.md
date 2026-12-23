@@ -22,8 +22,8 @@ applies to agent commands or skills.
 | Wait for CI (main session; the reviewer reads "Checks of a commit") | `pnpm pr:verify <nr> --watch`; prints the conclusion per check | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
-| Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
-| Log of a job | Main session and developer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log; saved under `$TMPDIR`, then read around `##[error]`; only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
+| Summary of the red jobs (main session only) | `pnpm pr:log <nr>`; prints the cause per red job | same |
+| Log of a job | Main session, developer and reviewer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log; saved under `$TMPDIR` (not the reviewer), then read around `##[error]`; only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
 | State and head of a PR, also whether it landed (every role); prints one object, `merged_at` is null while it has not | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
 | Events of a PR (every role); prints one object per event | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
@@ -55,7 +55,7 @@ applies to agent commands or skills.
 Task not on this card: find the REST endpoint and read with gh api "<endpoint>" --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked: add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson (kind Friction in the workflow, "missing recipe" in the title).
 
 The role gate lets the main session read without a prompt: `gh api` on this repository or the template, GET only, with at most
-`--paginate`, `--jq` and `--allow-escape-sequences`. For every role it refuses the `gh` commands this card replaces
+`--paginate`, `--jq` and `--allow-escape-sequences`, except `secret-scanning`. For every role it refuses the `gh` commands this card replaces
 (`gh pr`, `gh run` and `gh repo view` reads, opening a PR) and names the row to use instead (ADR 0120 point 8).
 
 ## Open a PR when pr:create is refused

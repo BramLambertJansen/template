@@ -4,13 +4,13 @@
 // `git`. A call that the role gate refused counts as one refusal; a call that was not refused and repeats the same command
 // after a failure, in the same transcript, counts as one retry. Tested in test/rails/meting-tokens-github.test.ts.
 import { Buffer } from 'node:buffer';
+import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
 import { veld } from './veld.mjs';
 
 const THRESHOLD = 3;
 const SHOWN_COMMAND = 120;
 // The stderr of the role gate (rails/hooks/lib/rolhek-uitvoer.mjs), bare or behind the hook error prefix of Claude Code.
 const REFUSAL = /^(?:[^\n]*hook error: (?:\[[^\n]*\]: )?)?rolhek: /;
-const MCP_GITHUB = /^mcp__[^_]*(?:_[^_]+)*?github[\w-]*__/i;
 
 /**
  * @typedef {{ refused: number, repeated: number }} Form
@@ -41,7 +41,7 @@ function resultText(content) {
 function classify(block) {
   const name = String(veld(block, 'name') ?? '');
   const input = veld(block, 'input');
-  if (MCP_GITHUB.test(name))
+  if (githubToolName(name) !== null)
     return { kind: /** @type {const} */ ('github'), command: `${name} ${JSON.stringify(input ?? {})}` };
   if (name !== 'Bash') return null;
   const command = String(veld(input, 'command') ?? '').trim();

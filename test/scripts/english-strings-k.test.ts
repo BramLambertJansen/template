@@ -197,8 +197,9 @@ function compareAll(): Promise<Compared[]> {
 // other case must still be equal.
 const REPLACED_FORM =
   /\bgh\s+(pr\s+(view|diff|checks|list|ls|status|create|new)|run\s+(view|list|ls|watch)|repo\s+view)\b/;
-const newRefusal = ({ geval, head }: Compared): boolean =>
+const newRefusal = ({ geval, base, head }: Compared): boolean =>
   head.kind === 'deny' &&
+  head.deny >= base.deny &&
   head.message.includes('All GitHub forms: docs/operations/recepten.md.') &&
   REPLACED_FORM.test(geval.command.replace(/["'\\]/g, ''));
 

@@ -12,7 +12,7 @@ const CI = 'Main session: `pnpm pr:verify <nr> --watch`; reviewer: ' +
 const LOG = 'Main session: `pnpm pr:log <nr>`; reviewer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`';
 const LIST = '`gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq ' + "'.[] | {number, title, ref: .head.ref}'`";
 const CREATE = 'Main session only, after the push: `pnpm pr:create <title-file> <body-file>`';
-const REPO = '`gh api "repos/{owner}/{repo}" --jq \'{name, default_branch, private}\'`';
+const REPO = '`gh api "repos/{owner}/{repo}" --jq \'{name, default_branch, private}\'` (not for the reviewer)';
 
 /** @type {ReadonlyMap<string, string>} `<group> <action>` as gh finds it, built-in aliases included. */
 const FORMS = new Map([
@@ -62,16 +62,25 @@ const UNKNOWN_TASK = 'Task not on this card: find the REST endpoint and read wit
   'Friction in the workflow, "missing recipe" in the title).';
 
 /**
- * A tool of a GitHub MCP server (the server segment contains `github`). Issue tools are not judged here (spec
+ * The tool name of a tool of a GitHub MCP server, else null. The server is everything between `mcp__` and the last `__`
+ * and contains `github`; the role gate and `pnpm meting:tokens` share this.
+ * @param {string} tool
+ */
+export function githubToolName(tool) {
+  const end = tool.lastIndexOf('__');
+  return tool.startsWith('mcp__') && /github/i.test(tool.slice(5, Math.max(5, end))) ? tool.slice(end + 2) : null;
+}
+
+/**
+ * A tool of a GitHub MCP server. Issue tools are not judged here (spec
  * issue-leerpunt); the file writing tools have their own refusal in the caller.
  * @param {{ tool: string, input: unknown, role: string }} call
  * @param {import('./rolhek.mjs').Ctx} ctx
  * @returns {string | null}
  */
 export function githubMcpRefusal({ tool, input, role }, ctx) {
-  const [, server = '', ...rest] = tool.split('__');
-  const name = rest.join('__');
-  if (!/github/i.test(server) || /issue/i.test(name)) return null;
+  const name = githubToolName(tool);
+  if (name === null || /issue/i.test(name)) return null;
   if (name !== 'create_pull_request') return `${tool} has no row on the card. ${UNKNOWN_TASK} ${KAART}`;
   if (role === 'hoofdsessie' && inFallback(input, ctx)) return null;
   return `${tool} is replaced (ADR 0120). ${CREATE}. ${KAART}`;
@@ -83,10 +92,17 @@ export function githubMcpRefusal({ tool, input, role }, ctx) {
  */
 function inFallback(input, ctx) {
   if (ctx.cloud !== true || ctx.cwd !== ctx.root || !ctx.authority || !isPinned(ctx.authority)) return false;
+  return isFallbackCall(input, ctx.authority.repository, ctx.branch) && ctx.kitFallback?.() !== undefined;
+}
+
+/**
+ * Exactly the own repository, base `main`, the checked-out branch and a boolean or no `draft`.
+ * @param {unknown} input @param {string} repository @param {string} branch
+ */
+function isFallbackCall(input, repository, branch) {
   const fields = new Map(typeof input === 'object' && input !== null ? Object.entries(input) : []);
-  const target = `${String(fields.get('owner'))}/${String(fields.get('repo'))}`;
-  const draft = fields.get('draft');
-  return target.toLowerCase() === ctx.authority.repository.toLowerCase() && fields.get('base') === 'main' &&
-    ctx.branch !== 'HEAD' && fields.get('head') === ctx.branch && (draft === undefined || typeof draft === 'boolean') &&
-    ctx.kitFallback?.() !== undefined;
+  const [owner, repo, draft] = [fields.get('owner'), fields.get('repo'), fields.get('draft')];
+  if (typeof owner !== 'string' || typeof repo !== 'string') return false;
+  return `${owner}/${repo}`.toLowerCase() === repository.toLowerCase() && fields.get('base') === 'main' &&
+    branch !== 'HEAD' && fields.get('head') === branch && (draft === undefined || typeof draft === 'boolean');
 }

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, removeFixtures, repository, REPOSITORY, worktree, write } from '../support/github-route-fixture.ts';
@@ -238,6 +239,33 @@ describe('create_pull_request outside the branch fallback', () => {
     { name: 'a draft that is no boolean', extra: { draft: 'yes' } },
   ];
   test.each(WRONG)('github-route/AC-17: $name is refused', ({ extra }) => {
+    const { dir, root, branch } = place('worktree');
+    expect(refused(beslis(dir, { ...inputFor(branch), ...extra }, { projectDir: root }))).toMatchObject(REFUSED);
+  });
+});
+
+describe('the GitHub server segment', () => {
+  test.each([
+    ['mcp__github__get_me', 'get_me'],
+    ['mcp__plugin_engineering_github__list_issues', 'list_issues'],
+    ['mcp__my__github__merge_pull_request', 'merge_pull_request'],
+    ['mcp__GitHub-Enterprise__get_me', 'get_me'],
+    ['mcp__docs__search_github', null],
+    ['mcp__github', null],
+    ['Bash', null],
+  ])('github-route/AC-16: %s', (tool, name) => {
+    expect(githubToolName(tool)).toBe(name);
+  });
+
+  test('github-route/AC-16: a server name with __ is judged as a GitHub server', () => {
+    const decision = stubDecide('mcp__my__github__merge_pull_request');
+    expect(decision.deny.some((reason) => reason.includes(UNKNOWN_TASK))).toBe(true);
+  });
+
+  test.each([
+    { name: 'an owner that is a list', extra: { owner: [OWNER] } },
+    { name: 'a repo that is a list', extra: { repo: [REPO] } },
+  ])('github-route/AC-17: $name is refused', ({ extra }) => {
     const { dir, root, branch } = place('worktree');
     expect(refused(beslis(dir, { ...inputFor(branch), ...extra }, { projectDir: root }))).toMatchObject(REFUSED);
   });
