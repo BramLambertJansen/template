@@ -297,7 +297,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
     owner blocks, comment removed from the `gh api user` line), `docs/operations/recepten.md` (the marker) and
     `docs/ENVIRONMENT.md` (N-1, N-3, F14);
   - a fragment in `docs/template-changelog.d/`.
-- Point 9: `test/hooks/rolhek-follow-pr.test.ts` (new); R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
+- Point 9: `test/hooks/rolhek-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
   `.claude/gates.json`, ADR 0078 and spec `cloud-pr-route` R3 name the exception.
 
 ## Out of scope
