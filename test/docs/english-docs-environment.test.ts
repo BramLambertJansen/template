@@ -39,6 +39,8 @@ const EXPECTED_HEADINGS = [
   '## Branch name',
   CLOUD_ROUTE,
   PROBLEMS,
+  // CHANGED (cloud-toolchain-zelfherstel/AC-14, R-TEST-02): the hook has a new line, so the page explains it.
+  '### `! git history incomplete` at the start of a cloud session',
   '### `✗ toolchain missing` in the cloud',
 ];
 
