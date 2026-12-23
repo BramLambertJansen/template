@@ -155,7 +155,7 @@ function handle(payload) {
   }
 }
 
-/** SessionStart `toolchain-herstel`: async, and every error as one line on stdout with exit 0 (the session always starts). */
+/** SessionStart `toolchain-herstel`: async; a toolchain line and a history line at most, every error too, with exit 0. */
 async function toolchainHerstelEntry() {
   // Outside the cloud never any output, not even with a broken payload (spec cloud-toolchain-zelfherstel/AC-1).
   if (process.env['CLAUDE_CODE_REMOTE'] !== 'true') process.exit(0);

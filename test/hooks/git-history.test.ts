@@ -261,6 +261,21 @@ describe('completeHistory on a shallow clone', () => {
 
     expect(complete({ ...w, root: tmp() })).toBe('');
   });
+
+  test('cloud-toolchain-zelfherstel/AC-14 a git directory that cannot be read: the line, never a throw', () => {
+    const w = world();
+    const root = tmp();
+    writeFileSync(path.join(root, '.git'), `gitdir: ${root}\n`);
+    mkdirSync(path.join(root, 'commondir'));
+
+    expect(complete({ ...w, root })).toBe(LINE);
+  });
+
+  test('cloud-toolchain-zelfherstel/AC-14 no git program: the line, never a throw', () => {
+    const w = world();
+
+    expect(complete({ ...w, env: { ...w.env, PATH: tmp() } })).toBe(LINE);
+  });
 });
 
 /** The toolchain files in the root, matching this Node and the pnpm stub unless `packageManager` or `node` differ. */

@@ -37,7 +37,7 @@ line `→ <pad>` before it and ends with the exit code of the first script that 
 is cached; the script then does not run again until the field or the allowed hosts change.
 The cache does not expire on a pin-bump of Node or pnpm in `mise.toml` or `package.json`: then the startup hook
 (`werkstraat toolchain-herstel`, only at `startup` in the cloud) restores the toolchain at the start of every new session,
-if the input of the installation is equal to `main`
+if the input of the installation is equal to `main`, and completes a shallow clone
 ([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md); `rails/hooks/lib/toolchain-herstel.mjs`).
 Lasting repair: change the field (see Problemen). In the first session after the setup the
 toolchain and `node_modules` are present (measured on 19 November 2026). Not measured: whether a
@@ -395,17 +395,17 @@ established. Whether `gh api` gives a prompt locally is not measured.
 ### `! git history incomplete` at the start of a cloud session
 
 The clone is shallow and the hook `werkstraat toolchain-herstel` could not complete it (`rails/hooks/lib/git-history.mjs`): no network,
-or longer than 45 s. Without the history `pnpm ratchet` and `test/scripts/blame-ignore-revs.test.ts` are red for no reason of
+longer than 45 s, or a toolchain repair used up the time. Without the history `pnpm ratchet` and `test/scripts/blame-ignore-revs.test.ts` are red for no reason of
 yours. Run `git fetch --unshallow origin main`. In a Project thread no repo hooks run: do it there by hand, or run
-`bash scripts/cloud-setup.sh`, which does it too.
+`bash scripts/cloud-setup.sh`, which does it too and also sets `origin/main` when that is missing.
 
 ### `✗ toolchain missing` in the cloud
 
 Cause, probably: an environment cache from before a pin-bump. The field "Setup script" ran once, on the state
 of that time; a higher pin of Node or pnpm does not make the cache expire (Opzetten). In the cloud `feiten.mjs` names that
 cause and one repair route (`scripts/kit/toolchain.mjs`, option `cloud`). At `startup` the hook
-`werkstraat toolchain-herstel` runs ([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md)); it gives one line
-in the context of the start, or nothing if everything is right:
+`werkstraat toolchain-herstel` runs ([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md)); it gives one
+toolchain line in the context of the start, or nothing if everything is right (the history line above can follow):
 
 - **`✓ toolchain repaired in <s> s: …`**: `scripts/cloud-setup.sh` ran; the session works. Every new session repeats
   this until the field changes.
