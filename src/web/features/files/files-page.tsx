@@ -123,6 +123,7 @@ export function FilesPage() {
   const [deleting, setDeleting] = useState<FileItem | null>(null);
   const rows = files.data?.pages.flatMap((page) => page.items) ?? [];
   const focus = useFocusAfterDelete(files.data !== undefined && rows.length === 0);
+  const headerUpload = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -130,6 +131,7 @@ export function FilesPage() {
         title={copy.files.title}
         actions={
           <Button
+            ref={headerUpload}
             onClick={() => {
               setUploading(true);
             }}
@@ -143,7 +145,20 @@ export function FilesPage() {
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>
-            <EmptyState title={copy.files.empty} />
+            <EmptyState
+              title={copy.files.empty}
+              action={
+                <Button
+                  onClick={() => {
+                    // The dialog returns focus to whatever had it on opening; this button is gone after an upload.
+                    headerUpload.current?.focus();
+                    setUploading(true);
+                  }}
+                >
+                  {copy.files.upload}
+                </Button>
+              }
+            />
           </div>
         }
       >
