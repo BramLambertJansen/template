@@ -121,7 +121,7 @@ decision, written here with its date; runs already measured are never judged aga
 | Permission prompts after the brief | every run of the round has 0, counted by the lead session from the run's events (defect 8); a run in auto mode fails this target (D20) |
 | Interventions by a lead session or the owner | every run of the round has 0 |
 | CI runs until green | every run of the round has at most 2 |
-| Quality of the result | no run of the round is worse than its starting run on any point of the side-by-side review below |
+| Quality of the result | no run of the round is worse than its starting run on any point of the side-by-side review below, and none has a security or data-isolation fault |
 | Consultant average context | reported, no pass rule (owner decision, 2026-12-23) |
 | Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code, or the cost of `pnpm meting:tokens` when a session does not give it), no pass rule (owner decision, 2026-12-23) |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
@@ -172,9 +172,10 @@ fault in the new result always fails, also when the starting run has it; any oth
 the likely cause and the owner decides which lever is repaired or goes back, because a round measures all levers together.
 
 **Trial before round 1.** The same review on the two starting runs of each task against each other: three comparisons, no new
-runs. It shows how often the method says "worse" without any lever. The definitions are sharpened then, not after round 1.
+runs. It shows how often the method says "worse" without any lever. The definitions are sharpened then, not after round 1; such a
+change is an owner decision with its date, like every pass rule. When the reviewers mostly guess the newer one right, the report says so and the owner decides whether the verdicts count.
 
-**Cost.** Two or three Opus reviews per run, so 12 to 18 per round, plus 6 to 9 once for the trial. Not measured yet: the trial gives the price, and the
+**Cost.** Two or three Opus reviews per run, so 12 to 18 per round of six runs (up to 27 with a third run on every task), plus 6 to 9 once for the trial. Not measured yet: the trial gives the price, and the
 owner sees it before round 1. Two ultra changes do not fit the usual limit on tool calls of the `reviewer`; its brief raises it.
 
 ## How it is measured
