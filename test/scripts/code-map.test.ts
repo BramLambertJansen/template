@@ -652,6 +652,15 @@ describe('code map: more names', () => {
     expect(used).toStrictEqual({ 'src/shared/special/pulley.ts': 0, 'src/special/pulley.ts': 1 });
   });
 
+  test('code-map/AC-7: every * in the target of an import key is filled in, as Node does', () => {
+    const dir = repo({
+      'package.json': JSON.stringify({ imports: { '#mod/*': './src/*/*.ts' } }),
+      'src/winch/winch.ts': '',
+      'src/web/use.ts': importOf('#mod/winch'),
+    });
+    expect(hits(where(dir, 'winch')).map((hit) => hit.usedBy)).toStrictEqual([1]);
+  });
+
   test('code-map/AC-8: a name in the text answer is cut at 80 characters, not with --all', () => {
     const long = `gasket ${'g'.repeat(200)}`;
     const dir = repo({ 'docs/a.md': `# ${long}\n` });

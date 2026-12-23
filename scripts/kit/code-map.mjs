@@ -5,7 +5,7 @@
 // `feiten.mjs where` calls `codeMap`.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lexPostgres } from './postgres-tokens.mjs';
@@ -360,11 +360,16 @@ function listing(cwd) {
 function textOf(root, file) {
   if (!READABLE.test(file)) return null;
   const absolute = path.join(root, file);
+  let fd = -1;
   try {
-    if (realpathSync(absolute) !== absolute || !statSync(absolute).isFile()) return null;
-    return readFileSync(absolute, 'utf8');
+    // One descriptor for the check and the reading, so the file cannot be swapped in between.
+    fd = openSync(absolute, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    if (realpathSync(absolute) !== absolute || !fstatSync(fd).isFile()) return null;
+    return readFileSync(fd, 'utf8');
   } catch {
     return null;
+  } finally {
+    if (fd !== -1) closeSync(fd);
   }
 }
 
@@ -395,7 +400,7 @@ function specPath(from, spec, imports) {
     const [head = '', tail] = key.split('*');
     if (tail === undefined ? spec !== key : !(spec.startsWith(head) && spec.endsWith(tail))) continue;
     const rest = tail === undefined ? '' : spec.slice(head.length, spec.length - tail.length);
-    return path.posix.normalize(target.replace('*', rest));
+    return path.posix.normalize(target.replaceAll('*', () => rest));
   }
   return null;
 }
