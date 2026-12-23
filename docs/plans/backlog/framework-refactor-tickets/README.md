@@ -75,7 +75,7 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 58 | Kit migrations in an app | 55 | 8 (F2) | waits |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 | 8 (F2) | waits |
 | 60 | Notice of a new kit release | 55 | 8 (F2) | waits |
-| 61 | Lessons from an app | 17, 55 | 8 (F2) | waits |
+| 61 | Lessons from an app | 17, 55, 69 | 8 (F2) | waits |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |
 | 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |
 | 64 | What landing and the retro cost today | none | 8 (F1) | done |
@@ -86,3 +86,4 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 8 (F1) | waits |
 | 70 | The three briefs on the new routes | 65, 67, 68 | 8 (F1), last before 28 | waits |
 | 71 | Clean up the measurements | 28, a second round if there is one, 42 (second run), the comparison of D10 if still open, stage G and the lite and full run after it | 9 (H), last | waits |
+| 72 | Failed commands in the friction table | none | 8 (F1), before or after 69 | open |
