@@ -472,6 +472,12 @@
     },
     {
       "file": "scripts/kit/feiten.mjs",
+      "text": "node scripts/kit/feiten.mjs where",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
       "text": ": schrijven ",
       "class": "other-track",
       "owner": "phase-8"
