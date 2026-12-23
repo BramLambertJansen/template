@@ -24,6 +24,8 @@ Web app built by agents within enforced boundaries. App: `docs/app.md`; ADRs `do
 
 Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e run against the real stack, never mocked. Change an existing test only when a spec or task changes that behaviour, with the reason in the PR; never delete or skip one to get green.
 
+While building, run only the tests that belong to the change; CI runs the whole suite. When behaviour on a screen changes, its browser test in `e2e/` is part of the build, not of a fix round. Commit first, then have that commit reviewed.
+
 ## Routes
 
 The main session picks the route and states it in the PR; in doubt the higher one.

@@ -61,7 +61,9 @@ then follows per required check a row `{ soort: 'vereist', check, lokaal, alleen
 `pnpm pr:verify <nr> on the head SHA (R-CI-08)`: the CI result on the head SHA is the build evidence for every required check. The
 text comes from its own rendering per Reuse and UX (the section no longer uses `plain`); the gate rows stay
 the same in text as now. A step in `ci.yml` that never turns red (`check:docs-drift`, `leespad`) does not belong in `alleenCi`. `docs/dod.md` "Always", first item: run locally every required check with a
-local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).
+local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on the head SHA (R-CI-08). The whole `gate:fast` is
+the exception (choice of the owner, 23 December 2026): nobody starts it by hand before the push, because the pre-push hook
+runs `pnpm gate:push` and CI the whole gate; by hand only to reproduce a red CI job. The single checks that fit the change stay.
 
 `check-docs` checks `pnpm <script>` against `package.json` also in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` and
 every tracked `.md` file under `docs/operations/`; the path rule of `identifierViolations` keeps its reach (AGENTS.md,
@@ -82,7 +84,8 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
   `bewijs`. Test: `test/rails/vereiste-checks.test.ts`
 - **vereiste-checks/AC-3** — Given `docs/dod.md`, then the first item under "Always" says that you run locally the required
   checks with a local command, refers to `node scripts/kit/feiten.mjs gates` and says that a check
-  that runs only in CI is proven with `pnpm pr:verify <nr>` on the head SHA; the sentence "Voer elke vereiste check uit die
+  that runs only in CI is proven with `pnpm pr:verify <nr>` on the head SHA; for the whole `gate:fast` the pre-push hook is the
+  local run and `pnpm pr:verify <nr>` the evidence; the sentence "Voer elke vereiste check uit die
   al bestaat" is no longer there. The rest of the item (passing result, approval of the owner, the exception for a
   check with an open roadmap item, the rule about `docs/roadmap.md`) stays. Test: `test/rails/vereiste-checks.test.ts`
 - **vereiste-checks/AC-4** — Given a temporary repo with `pnpm bestaat-niet` between backticks in `docs/framework.md`,
@@ -108,7 +111,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
 `scripts/kit/gates.mjs` (export, header comment: the sentence "check-docs neemt dat over" is wrong and is dropped, and the
 `bewaakt` field of `ratchet` names the script names in framework, dod, golden path and `docs/operations/`),
 `docs/framework.md` R-ROLE-10 (names the dropped script as `rolhek:overnemen` without the `pnpm` form, otherwise the extended
-check is red at once; the only case today) and R-CI-04 (pre-push runs `gate:fast` as CI does, without the CI-only steps
+check is red at once; the only case today) and R-CI-04 (pre-push runs `gate:push`, scoped to the branch, without the CI-only steps
 from `feiten.mjs gates`),
 `scripts/kit/feiten-secties.mjs`, `scripts/kit/check-docs.mjs` (reach and header comment), `docs/dod.md`, `docs/framework.md`
 R-CI-01, a changelog fragment. `.github/workflows/ci.yml` (the AppArmor comment names 24.04) stays: `.github/` is an
