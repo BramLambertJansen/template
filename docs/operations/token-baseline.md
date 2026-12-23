@@ -475,6 +475,42 @@ Defects 9, 10 and 11 came back in this run. Run 2 made the changelog fragment be
 **Lite starting value: 8,356,391 tokens** (the mean of 7,624,049 and 9,088,733). The round target is at most
 5,013,835 tokens (60 %).
 
+### Where the lite calls go
+
+Ticket 46, 23 December 2026. The main-session calls of both runs, read back from the session events and cut at the recorded
+call count; their cache reads add up to exactly the recorded 6,160,543 and 6,719,936. Each call counts once, by its main
+purpose.
+
+| Purpose | Run 1 | Run 2 |
+|---|---|---|
+| Git: stage, commit, push, bring in `main`, repair a refused push | 12 | 11 |
+| Reading and searching | 11 | 10 |
+| Hand-over to a helper and waiting for it | 4 | 9 |
+| Local checks | 4 | 4 |
+| Skill, PR template, PR text, opening the PR | 4 | 4 |
+| Measurements for the PR text | 5 | 3 |
+| Waiting for CI | 3 | 3 |
+| Editing | 2 | 3 |
+| **total** | 45 | 47 |
+
+What could go without dropping a check, a review or an owner question:
+
+| | Run 1 | Run 2 |
+|---|---|---|
+| Causes already removed on `main`: shallow clone (#1562), changelog fragment in the budget (#1615) | 4 | 8 |
+| Reads, edits and measurements that did not need each other's result, but went one by one | 9 | 6 |
+| Bringing in `main` without a conflict | 6 | 0 |
+| Waiting responses and follow-ups for a helper in the background | 1 | 5 |
+| A push form the role gate refuses (`git push -u`) | 1 | 1 |
+| A CI result read twice | 1 | 1 |
+| Text files written in a response of their own | 1 | 1 |
+| **left** | 22 | 25 |
+
+Taking those calls out of the recorded cache reads gives 4.3M and 5.9M tokens, on average 61 % of the starting value. That is
+a calculation and an upper bound of the gain from grouping alone, not a measurement: a real run does not group perfectly, and the smaller fixed load of
+ticket 11 is not in it. The ticket aims at about 35 calls; round 1 (ticket 28) measures it. The instructions are in `CLAUDE.md`
+("Economical with context") and the skill `opleveren` ("Together in one response").
+
 ### full task runs that do not count
 
 Two runs of the full brief on 21 December 2026 (draft PRs #1567 and #1568, both green, both closed without merge) are

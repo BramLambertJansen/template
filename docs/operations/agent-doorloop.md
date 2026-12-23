@@ -257,8 +257,9 @@ unwraps `timeout`), mismatched `git -C <map>` directories, `git stash branch`, `
 and `git update-ref refs/heads/<x>`. The gate treats `git worktree add <pad>` without `--detach` as branching
 from HEAD. Name an existing branch explicitly with `git worktree add <pad> <branch>`.
 
-Pre-push warns (does not block) when the branch lags behind `origin/main`; then bring main in with
-`git merge origin/main` (`scripts/kit/main-achterstand.mjs`); in an agent worktree that merge fails, see above. In the cloud
+Pre-push warns (does not block) when the branch lags behind `origin/main` (`scripts/kit/main-achterstand.mjs`). The lag alone
+is no reason to bring main in: CI tests the merge with `main`, and each merge costs a review and a CI round. Bring it in for a
+conflict, a red check or a refusal that names `main`, or a migration on `main` before `pr:snapshot`, with `git merge origin/main`; in an agent worktree that merge fails, see above. In the cloud
 with `--no-commit` and then `git commit -F <bestand>`, see the [recipe card](recepten.md). A commit subject follows conventional commits
 (`fix(hooks): …`); the commit-msg hook refuses any other form (`scripts/kit/commit-msg.mjs`). At the start of a session on a
 feature branch the open PR with checks and review status is in the context, so that a resumed session sees red checks and
