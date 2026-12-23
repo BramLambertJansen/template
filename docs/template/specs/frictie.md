@@ -58,7 +58,8 @@ before or after its `Refusal` lines.
   rule, role, key. It reads per line type: `Refusal` needs `r`, `a`, `k`, `b` as strings; `PreToolUse` needs `a`, `k`,
   `tool` and `id`; `PostToolUse` and `PostToolUseFailure` need `id`; a line that is not valid JSON, misses a needed field
   or has another `e` is ignored. The branch filter applies only to `Refusal` lines; retries are matched within the same
-  session file. A missing directory (or `opslagmap` null) gives zero everywhere. Test: `test/scripts/frictie.test.ts`
+  session file. A missing directory (or `opslagmap` null) gives zero everywhere;
+  events without a session id do not count (retro/AC-7). Test: `test/scripts/frictie.test.ts`
 - **frictie/AC-2** — A fixture event log gives the expected result for each case: refusals of two rules by two roles; a
   refusal followed by a passed retry with the same role and key (one candidate), with the refused call's own
   `PreToolUse` written after its `Refusal` line; one refused call with two reasons followed by one passed retry (two

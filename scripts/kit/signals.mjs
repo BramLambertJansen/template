@@ -6,13 +6,13 @@
 // lines of the block; reviewpakket.mjs writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
 // Tested in test/scripts/signals.test.ts.
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import ts from 'typescript';
 import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
 import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
 import { frictie } from './frictie.mjs';
+import { isMeasured } from './metrics-files.mjs';
 import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
 
 /** @typedef {{ label: string, value: string, items: string[], rows: string[] }} SignalLine */
@@ -295,7 +295,7 @@ function retriedLine(ctx) {
   const label = RETRIED_LABEL;
   if (ctx.range.branch === 'detached') return plain(label, 'unknown (detached HEAD)');
   const dir = opslagmap(ctx.root, ctx.env);
-  if (dir === null || !existsSync(dir)) return plain(label, NO_MEASUREMENT);
+  if (dir === null || !isMeasured(dir)) return plain(label, NO_MEASUREMENT);
   const { candidates } = frictie(dir, ctx.range.branch);
   return counted(
     label,

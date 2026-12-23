@@ -102,7 +102,7 @@ agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec 
   do not count here. Detail: the path. Test: `test/scripts/signals.test.ts`
 - **signals/AC-9** — `refused then retried` is the number of candidates of `frictie(opslagmap(root, env), branch)` for the
   branch of the package, whatever the range; detail `<rule> <role> <key>` in frictie's order (an empty key as
-  `(no key)`), not re-sorted. When `opslagmap` gives null or a missing directory the line is
+  `(no key)`), not re-sorted. When `opslagmap` gives null, a missing directory or one with only events without a session id (retro/AC-7) the line is
   `- refused then retried: unknown (no measurement data)`; on a detached HEAD
   `- refused then retried: unknown (detached HEAD)`. A fixture `METING_DIR` with one refusal and a passed retry on the
   branch gives 1. Test: `test/scripts/signals.test.ts`

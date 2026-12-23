@@ -2,10 +2,11 @@
 // and role, the retries that went through after a refusal (candidates only) and the refusals that occurred three times or
 // more (stop rows), read from the local metrics directory (rails/hooks/lib/meting.mjs `opslagmap`). Reads only; no
 // network and no `gh`. The numbers are meant for the `## Retro` heading of a PR. Tested in test/scripts/frictie.test.ts.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { branch as currentBranch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
+import { sessionFiles } from './metrics-files.mjs';
 
 /** @typedef {{ r: string, a: string, k: string }} Candidate */
 /** @typedef {{ r: string, a: string, k: string, n: number }} StopRow */
@@ -112,15 +113,13 @@ function counts(refusals) {
 }
 
 /**
- * The friction record of one branch: refusals per rule and role, candidates and stop rows. A missing directory gives zeros.
+ * The friction record of one branch: refusals per rule and role, candidates and stop rows. A missing directory gives zeros;
+ * lines without a session id do not count (`sessionFiles`).
  * @param {string | null} dir @param {string} branch @returns {Friction}
  */
 export function frictie(dir, branch) {
-  if (dir === null || !existsSync(dir)) return { refusals: 0, perRuleRole: [], candidates: [], stopRows: [] };
-  const names = readdirSync(dir)
-    .filter((name) => name.endsWith('.jsonl'))
-    .sort(compare);
-  const found = names.flatMap((name) => {
+  if (dir === null) return { refusals: 0, perRuleRole: [], candidates: [], stopRows: [] };
+  const found = sessionFiles(dir).flatMap((name) => {
     const lines = readFile(path.join(dir, name), branch);
     const refusals = lines.flatMap(({ entry }) => (entry.kind === 'refusal' ? [entry] : []));
     const candidates = candidatesOf(lines).map(({ line, refusal }) => ({ name, line, ...refusal }));

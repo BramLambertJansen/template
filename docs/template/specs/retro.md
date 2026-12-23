@@ -51,19 +51,20 @@ Definitions.
   the branch existed (a cloud session explores on `detached` first) and, locally, the work it did on another branch; the
   help text says so (owner decision 19 December 2026: whole sessions).
 - The **CI rounds** are the gh runs of the branch (`gh run list --branch`, as `pnpm meting`) whose `createdAt` falls in
-  at least one window; each run counts once, also when windows overlap (owner decision 19 December 2026). As in
-  `pnpm meting`, a branch session without any time makes the CI rounds `unknown`, and a run without a valid `createdAt`
-  does not count.
+  at least one window, counted as one round per head SHA, also when windows overlap: one push starts several workflow
+  runs (owner decision 21 December 2026, `docs/operations/token-baseline.md`; until then each run counted). A run without
+  a head SHA is its own round. As in `pnpm meting`, a branch session without any time makes the CI rounds `unknown`, and
+  a run without a valid `createdAt` does not count.
 
 Criteria.
 
 - **retro/AC-1** — `scripts/kit/meting.mjs` exports `sessieVensters(dir, branch)` (the branch sessions with their window,
-  as a Map in code-unit order of the session id) and `ghRunTijden(env)` (per branch the `createdAt` times of its runs, or
-  null on a gh error, timeout or invalid output, the same call and options as `ghCi`); both are new code near the end of
+  as a Map in code-unit order of the session id) and `ghRuns(env)` (per branch its runs with their `createdAt` time and head SHA,
+  or null on a gh error, timeout or invalid output; `ghCi` uses it too); both are new code near the end of
   the file, so line numbers that docs cite stay. `collect(dir, sessions)` in `scripts/kit/meting-tokens.mjs` takes an
   optional set of session ids and then counts only the transcripts in `dir` whose name is such an id plus `.jsonl` (a
   filter over the existing file list) and their `subagents/`; without the set it counts every transcript as today.
-  `retro({ metingDir, transcriptDir, branch, runTijden })` in `scripts/kit/retro.mjs` returns the branch sessions, the
+  `retro({ metingDir, transcriptDir, branch, runs })` in `scripts/kit/retro.mjs` returns the branch sessions, the
   report of `collect` over them, the friction record of `frictie(metingDir, branch)` and the CI rounds. Given one metrics
   file with, in this line order, session `s1` only on the branch, `S9` on the branch and on another branch, `s3` only on
   another branch, `s4` on the branch without a transcript and `s5` with only a `Refusal` line on the branch, and
@@ -71,9 +72,10 @@ Criteria.
   sessions are `S9`, `s1`, `s4` in that order (code-unit order; first-seen order and `localeCompare` both give `s1`
   first), the tokens hold `s1`, `S9` and the reviewer subagent, the repeated id counts once, and nothing of `s3` or `s5`
   counts. Test: `test/scripts/retro.test.ts`
-- **retro/AC-2** — Given an injected `runTijden` and two branch sessions with distinct times whose windows overlap, a run
+- **retro/AC-2** — Given an injected `runs` and two branch sessions with distinct times whose windows overlap, a run
   inside the overlap counts once, a run inside only one window counts once, and a run outside every window does not count
-  (expected 2); given `runTijden` returning null, then `unknown`; given no branch session, then `unknown`. Test:
+  (expected 2); three runs of one head SHA over two windows are one round, and each run without a head SHA is one; for one
+  session the number equals `ci-rondes` of `pnpm meting --branch` (both use `ciRondes` of `scripts/kit/meting.mjs`); given `runs` returning null, then `unknown`; given no branch session, then `unknown`. Test:
   `test/scripts/retro.test.ts`
 - **retro/AC-3** — `retroTekst(result, branch)` prints exactly this block, in this order (Test: `test/scripts/retro.test.ts`):
 
@@ -90,7 +92,7 @@ Criteria.
 
   Total tokens <total>
 
-  CI rounds: <n or unknown> (gh runs of the branch in the session windows, each run once)
+  CI rounds: <n or unknown> (gh runs of the branch in the session windows, one round per head SHA)
 
   Signals: <a> of <n> non-zero lines answered, <o> as a circumvention, summed over <stops> reviewer stops; <withoutPackage> stops without a package
 
@@ -117,7 +119,7 @@ Criteria.
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
   `rails/hooks/lib/meting.mjs`); `--transcripts <dir>` picks the transcript directory with the same value rule, otherwise
   `defaultDirectory(repoRoot(cwd) ?? cwd)` of `meting-tokens.mjs`; the metrics directory is `opslagmap(cwd, env)` (so
-  `METING_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRunTijden(process.env)` (so `METING_GH`
+  `METING_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRuns(process.env)` (so `METING_GH`
   works). A metrics variable set under both its Dutch and English name exits 1 with the error of `omgevingFouten`, as
   `pnpm meting` does. `--help` prints a short explanation: what each number is; that whole branch sessions count (also
   work before the branch and on other branches); that a session started in another checkout has its transcripts under
@@ -135,6 +137,18 @@ Criteria.
   `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description;
   `docs/operations/agent-doorloop.md` ("Metingen lezen") names the command, what it reads and that whole branch sessions
   count. Test: `test/scripts/retro.test.ts`
+- **retro/AC-7** — Events without a session id do not count as a measurement (lesson #1622). The hooks write them to
+  `onbekend.jsonl`; Claude Code always gives a session id, so they come from a test or a call by hand. `sessionFiles(dir)`
+  in `scripts/kit/metrics-files.mjs` leaves that file out, and `retro.mjs`, `frictie.mjs` and `meting.mjs` read only what it
+  returns: with such events next to the fixture of AC-1 the result is the same as without them, and `pnpm meting` shows
+  no session for them. `isMeasured(dir)` is false for a missing directory and for one that holds only that file; the
+  review package then gives `unknown (no measurement data)` (signals/AC-9). Tests: `test/scripts/retro.test.ts`,
+  `test/scripts/metrics-files.test.ts`
+- **retro/AC-8** — A test run leaves the real metrics directory alone. The global setup `test/setup/tmp-root.ts` points
+  `METING_DIR` into the temporary directory of the run (and removes `METRICS_DIR`), so a hook that a test starts writes
+  there. Its teardown fails the run and names the files when a file in `<git common dir>/agent-meting` whose name is no
+  session UUID is new or has grown; the files of live sessions may grow during a run. Known limit: a test that writes under
+  a UUID is not seen. Test: `test/setup/metrics-watch.test.ts`
 
 Edge cases (covered by the ACs above):
 
@@ -162,7 +176,7 @@ n/a — no database; reads the local metrics log and transcripts only.
 ## Also affects
 
 - `scripts/kit/meting-tokens.mjs` (`collect` with an optional session set, exported `modelTable` and `mega`, header
-  comment); `scripts/kit/meting.mjs` (`sessieVensters`, `ghRunTijden`, the `import.meta.main` guard).
+  comment); `scripts/kit/meting.mjs` (`sessieVensters`, `ghRuns`, `ciRondes`, the `import.meta.main` guard).
 - `.kit/parser-keywords.json` for every Dutch parser literal `retro.mjs` compares (such as `onbekend`).
 - `.claude/skills/opleveren/SKILL.md` step 8 (skill path: the main session edits it with Edit with the owner's approval,
   given 19 December 2026; the owner lands the PR). Adding `Bash(node scripts/kit/retro.mjs *)` to the skill's
@@ -174,7 +188,7 @@ n/a — no database; reads the local metrics log and transcripts only.
 
 - **OV-1 ✅ decided** — Token scope: whole branch sessions, not transcript lines filtered on `gitBranch` (owner,
   19 December 2026).
-- **OV-2 ✅ decided** — CI rounds over several sessions: each run once if it falls in any session window (owner,
-  19 December 2026).
+- **OV-2 ✅ decided** — CI rounds over several sessions: one round per head SHA with a run in any session window (owner,
+  21 December 2026; replaces "each run once" of 19 December 2026).
 - **OV-3** — Name: `retro.mjs` (English, R-CODE-10) next to `frictie.mjs`. Recommendation: `retro.mjs`; the word is the
   same in both languages and matches the `## Retro` heading.

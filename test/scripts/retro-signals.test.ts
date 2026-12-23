@@ -122,7 +122,7 @@ describe('signal-answers/AC-8: signalCounts', () => {
 });
 
 describe('signal-answers/AC-8: retro() and the block', () => {
-  const run = (metingDir: string | null) => retro({ metingDir, transcriptDir: tmp(), branch: B, runTijden: () => [] });
+  const run = (metingDir: string | null) => retro({ metingDir, transcriptDir: tmp(), branch: B, runs: () => [] });
   const SIGNALS = ([a, n, o, stops, without]: readonly number[]): string =>
     `Signals: ${String(a)} of ${String(n)} non-zero lines answered, ${String(o)} as a circumvention, summed over ${String(stops)} reviewer stops; ${String(without)} stops without a package`;
 

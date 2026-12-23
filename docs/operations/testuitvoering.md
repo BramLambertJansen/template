@@ -65,6 +65,10 @@ the directory grows large within the run or comes back often: the root directory
 exit). If Vitest is stopped hard (SIGKILL), that one `vitest-run-*` directory stays. On native Windows
 `os.tmpdir()` reads `TEMP`/`TMP` instead of `TMPDIR`; this does not work there, but that platform is outside the supported path (WSL2 is inside it).
 
+The same setup points `METING_DIR` into that directory, so a test that starts a hook does not add to the numbers of the
+session. A child process that runs in this repo without `METING_DIR` still writes into `<git common dir>/agent-meting`: the
+teardown then fails the run and names the file (spec `retro` AC-8, lesson #1622).
+
 ## Tests by capability: the cage
 
 A test that starts the cage (`scripts/kit/kooi.mjs`, ADR 0072) skips where the cage cannot start, and nowhere else

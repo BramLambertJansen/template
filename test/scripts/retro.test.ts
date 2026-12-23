@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { frictie, frictieTekst } from '../../scripts/kit/frictie.mjs';
-import { omgevingFouten, sessieVensters } from '../../scripts/kit/meting.mjs';
+import { type CiRun, ghCi, ghRuns, omgevingFouten, overzicht, sessieVensters } from '../../scripts/kit/meting.mjs';
 import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
 import ts from 'typescript';
 import { envWith } from '../support/env-pairs.ts';
@@ -89,6 +89,8 @@ function transcripts(): string {
 }
 
 const noRuns = (): null => null;
+// CHANGED (ticket 39, retro/AC-2): a run has a head SHA, and one round is one head SHA.
+const ciRun = (t: number | undefined, sha?: string): CiRun => ({ t, sha });
 
 describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
   test('retro/AC-1 sessieVensters gives the branch sessions in code-unit order with their window', () => {
@@ -99,7 +101,7 @@ describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
   });
 
   test('retro/AC-1 retro counts whole sessions with subagents, a repeated message once, nothing of other sessions', () => {
-    const result = retro({ metingDir: metricsDir(), transcriptDir: transcripts(), branch: B, runTijden: noRuns });
+    const result = retro({ metingDir: metricsDir(), transcriptDir: transcripts(), branch: B, runs: noRuns });
     expect([...result.sessions.keys()]).toEqual(['S9', 's1', 's4']);
     expect(result.report.total.tokens).toBe(16_318_000);
     expect(result.report.roles.map((r) => [r.role, r.calls])).toEqual([
@@ -111,7 +113,7 @@ describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
   });
 
   test('retro/AC-1 a missing transcript directory adds no tokens', () => {
-    const result = retro({ metingDir: metricsDir(), transcriptDir: '/does/not/exist', branch: B, runTijden: noRuns });
+    const result = retro({ metingDir: metricsDir(), transcriptDir: '/does/not/exist', branch: B, runs: noRuns });
     expect(result.sessions.size).toBe(3);
     expect(result.report.total.tokens).toBe(0);
   });
@@ -119,21 +121,42 @@ describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
 
 describe('retro/AC-2 CI rounds', () => {
   const two = [event('s1', B, at(10, 0)), event('s2', B, at(10, 30))];
-  const rounds = (lines: Record<string, unknown>[], runs: (number | undefined)[] | null) =>
-    retro({ metingDir: metricsDir(lines), transcriptDir: tmp(), branch: B, runTijden: () => runs }).ciRounds;
+  const rounds = (lines: Record<string, unknown>[], runs: CiRun[] | null) =>
+    retro({ metingDir: metricsDir(lines), transcriptDir: tmp(), branch: B, runs: () => runs }).ciRounds;
 
   test('retro/AC-2 counts each run once over overlapping windows and none outside', () => {
     // windows 10:00-11:00 and 10:30-11:30: 10:45 is in both, 11:20 in one, 12:30 in none.
-    expect(rounds(two, [ms(10, 45), ms(11, 20), ms(12, 30), undefined])).toBe(2);
+    const runs = [ciRun(ms(10, 45), 'a'), ciRun(ms(11, 20), 'b'), ciRun(ms(12, 30), 'c'), ciRun(undefined, 'd')];
+    expect(rounds(two, runs)).toBe(2);
   });
 
-  test('retro/AC-2 passes the branch to runTijden', () => {
+  test('retro/AC-2 counts one round per head SHA, also over two windows; a run without a SHA is its own round', () => {
+    // One push starts three workflow runs: two in the first window, one only in the second.
+    const push = [ciRun(ms(10, 5), 'a'), ciRun(ms(10, 6), 'a'), ciRun(ms(11, 20), 'a')];
+    expect(rounds(two, push)).toBe(1);
+    expect(rounds(two, [...push, ciRun(ms(10, 50), 'b')])).toBe(2);
+    expect(rounds(two, [...push, ciRun(ms(10, 7)), ciRun(ms(10, 8))])).toBe(3);
+  });
+
+  test('retro/AC-2 gives the number of pnpm meting --branch for one session', () => {
+    const env = {
+      METING_GH: fakeGh([at(10, 5), at(10, 6), at(10, 40), at(20, 0)], ['a', 'a', 'b', 'c']),
+      METING_GH_TIMEOUT_MS: undefined,
+    };
+    const dir = metricsDir([event('s1', B, at(10, 0))]);
+    const window = sessieVensters(dir, B).get('s1') ?? null;
+    const result = retro({ metingDir: dir, transcriptDir: tmp(), branch: B, runs: ghRuns(env) });
+    expect(result.ciRounds).toBe(2);
+    expect(ghCi(env)(B, window)).toBe(2);
+  });
+
+  test('retro/AC-2 passes the branch to runs', () => {
     const seen: string[] = [];
     retro({
       metingDir: metricsDir(two),
       transcriptDir: tmp(),
       branch: B,
-      runTijden: (name: string) => {
+      runs: (name: string) => {
         seen.push(name);
         return [];
       },
@@ -143,8 +166,8 @@ describe('retro/AC-2 CI rounds', () => {
 
   test('retro/AC-2 unknown on a gh error, without a branch session and with a session without any time', () => {
     expect(rounds(two, null)).toBeNull();
-    expect(rounds([event('s1', 'other', at(10, 0))], [ms(10, 5)])).toBeNull();
-    expect(rounds([{ e: 'Stop', s: 's1', b: B }], [ms(10, 5)])).toBeNull();
+    expect(rounds([event('s1', 'other', at(10, 0))], [ciRun(ms(10, 5), 'a')])).toBeNull();
+    expect(rounds([{ e: 'Stop', s: 's1', b: B }], [ciRun(ms(10, 5), 'a')])).toBeNull();
   });
 });
 
@@ -163,7 +186,7 @@ Tokens per role and model:
 
 Total tokens 16.32M
 
-CI rounds: 1 (gh runs of the branch in the session windows, each run once)
+CI rounds: 1 (gh runs of the branch in the session windows, one round per head SHA)
 
 Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package
 
@@ -172,13 +195,38 @@ ${friction}
 \`\`\`
 `;
 
+describe('retro/AC-7 events without a session id', () => {
+  const noSession: Record<string, unknown>[] = [
+    event('onbekend', B, at(9, 0)),
+    { e: 'Refusal', s: 'onbekend', b: B, a: 'main', k: 'git push', r: 'r-x', t: at(9, 1) },
+    { e: 'Signals', s: 'onbekend', b: B, a: 'reviewer', n: 2, ans: 1, o: 0, p: 1, t: at(9, 2) },
+  ];
+  const both = (): string => {
+    const dir = metricsDir();
+    writeFileSync(path.join(dir, 'onbekend.jsonl'), `${noSession.map((l) => JSON.stringify(l)).join('\n')}\n`);
+    return dir;
+  };
+
+  test('retro/AC-7 they change nothing in the retro block', () => {
+    const input = { transcriptDir: tmp(), branch: B, runs: () => [ciRun(ms(9, 30), 'a'), ciRun(ms(10, 15), 'b')] };
+    const without = retro({ metingDir: metricsDir(), ...input });
+    expect(retro({ metingDir: both(), ...input })).toEqual(without);
+    expect(without.ciRounds).toBe(1);
+    expect(without.friction.refusals).toBe(1);
+  });
+
+  test('retro/AC-7 pnpm meting shows no session for them', () => {
+    expect([...overzicht(both(), { branch: B }, () => 0).keys()]).toEqual(['S9', 's1', 's4']);
+  });
+});
+
 describe('retro/AC-3 the block', () => {
   test('retro/AC-3 prints the exact block in the exact order', () => {
     const result = retro({
       metingDir: metricsDir(),
       transcriptDir: transcripts(),
       branch: B,
-      runTijden: () => [ms(10, 15), ms(20, 0)],
+      runs: () => [ciRun(ms(10, 15), 'a'), ciRun(ms(10, 16), 'a'), ciRun(ms(20, 0), 'b')],
     });
     const friction = frictieTekst(result.friction, B).replace(/\n$/, '');
     const text = retroTekst(result, B);
@@ -192,7 +240,7 @@ describe('retro/AC-3 the block', () => {
       metingDir: metricsDir([event('s3', 'other', at(10, 0))]),
       transcriptDir: transcripts(),
       branch: B,
-      runTijden: () => [ms(10, 15)],
+      runs: () => [ciRun(ms(10, 15), 'a')],
     });
     expect(retroTekst(result, B)).toBe(`## Retro
 
@@ -205,7 +253,7 @@ Tokens per role and model:
 
 Total tokens 0.00M
 
-CI rounds: unknown (gh runs of the branch in the session windows, each run once)
+CI rounds: unknown (gh runs of the branch in the session windows, one round per head SHA)
 
 Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package
 
@@ -216,9 +264,9 @@ frictie ${B}: 0 gate refusals (one per reason), 0 candidates, 0 stop rows
   });
 });
 
-function fakeGh(runs: string[]): string {
+function fakeGh(runs: string[], shas: string[] = []): string {
   const file = path.join(tmp(), 'gh');
-  const out = JSON.stringify(runs.map((createdAt, i) => ({ databaseId: i + 1, createdAt })));
+  const out = JSON.stringify(runs.map((createdAt, i) => ({ databaseId: i + 1, createdAt, headSha: shas[i] })));
   writeFileSync(file, `#!/usr/bin/env node\nprocess.stdout.write(${JSON.stringify(out)});\n`);
   chmodSync(file, 0o755);
   return file;
@@ -237,7 +285,7 @@ describe('retro/AC-4 the command', () => {
   test('retro/AC-4 prints the block of AC-3 for METING_DIR, --transcripts and a fake METING_GH', () => {
     const result = run(['--branch', B, '--transcripts', transcripts()], {
       METING_DIR: metricsDir(),
-      METING_GH: fakeGh([at(10, 15), at(20, 0)]),
+      METING_GH: fakeGh([at(10, 15), at(10, 16), at(20, 0)], ['a', 'a', 'b']),
     });
     expect(result.status).toBe(0);
     const friction = frictieTekst(frictie(metricsDir(), B), B).replace(/\n$/, '');
