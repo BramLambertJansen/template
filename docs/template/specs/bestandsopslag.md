@@ -188,7 +188,7 @@ costly or unbounded calls (the timeout of `createFileService` bounds `stat`), an
   `MAX_CURSOR_LENGTH` (4096), and `defineListSearch` then throws when the contract loads. `MAX_FILE_ID_LENGTH` is 36 (a uuid), new in
   `src/shared/limits.ts`.
 - The name in the cursor is parsed with the `filename` rule of `startFileInput` (1 to `MAX_FILENAME_LENGTH`, no control characters), so
-  that a tampered cursor gives `VALIDATION` and never a database error.
+  that a tampered name gives `VALIDATION` and never a database error.
 - No migration and no index: `files_owner_created_idx` limits the rows to the owner, at most `maxPerUser` (100) rows to sort.
 - **Isolation unchanged**: RLS and `owner_id = ctx.actor.userId` stay in the same `where`; search and cursor only narrow it.
 
@@ -314,11 +314,6 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   | Form without a file | "Kies een bestand." |
   | Next page (button / busy) | "Meer laden" / "Meer bestanden laden…" |
   | Empty state | "Je hebt nog geen bestanden." |
-  | Search field / help text (part D) | "Zoeken" / "Zoek op bestandsnaam." |
-  | Sort field / options (part D) | "Sorteren" / "Nieuwste eerst", "Naam A–Z" |
-  | Empty state after a search (part D) | "Geen bestanden gevonden. Pas je zoekopdracht aan." |
-  | Number of rows (part D) | "{n} bestanden getoond." ("1 bestand getoond."), followed by " Er zijn er meer." if there is a next page |
-  | Other search is loading (part D) | "Bezig met laden…" |
   | Row buttons | "Downloaden" / "Verwijderen" |
   | Confirmation title | "Bestand verwijderen?" |
   | Confirmation text | ""{naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt." |
@@ -330,6 +325,13 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   | `STORAGE_UNAVAILABLE` | "Bestanden zijn nu niet beschikbaar. Probeer het later opnieuw." |
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
+- **Texts of part D**, verbatim, in the `files` block of `src/web/copy/ui.ts`:
+  - the search field has the label "Zoeken" and the help text "Zoek op bestandsnaam.";
+  - the sort field has the label "Sorteren" and the options "Nieuwste eerst" and "Naam A–Z";
+  - the empty state after a search is "Geen bestanden gevonden. Pas je zoekopdracht aan.";
+  - the line with the number of rows is "{n} bestanden getoond." (for one row "1 bestand getoond."), followed by " Er zijn er meer." when there is
+    a next page;
+  - while the answer to another search is loading, the text is "Bezig met laden…".
 - **Focus order and keyboard**: page title → upload button → search field → sorting → "Filters wissen" (only with a search) →
   table (per row download, delete). The dialog puts focus on the
   file field and gives it back to the upload button after closing; after a delete the focus goes to the table or the empty state. Everything works with Tab, Enter and Escape.
@@ -425,7 +427,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 **Part D**
 
 - **files/AC-34** — Given a user with `ready` files "Jaarverslag 2026.pdf", "concept-JAARVERSLAG.pdf", "a_b.pdf" and "axb.pdf", a `pending` file
-  "jaarverslag-pending.pdf", and another user with a `ready` file "Jaarverslag van B.pdf", when the first user calls `GET /api/files?q=jaarverslag`,
+  "jaarverslag-pending.pdf", and another user with a `ready` file "Jaarverslag B.pdf", when the first user calls `GET /api/files?q=jaarverslag`,
   then `items` holds exactly the first two; with `q=a_b` exactly "a_b.pdf". Test: `test/api/files.int.test.ts`
 - **files/AC-35** — Given own files uploaded in the order "b.pdf", "A.pdf", "C.pdf", "a.pdf", when `GET /api/files?sort=name-asc` comes, then the order
   is "a.pdf", "A.pdf", "b.pdf", "C.pdf" (equal names newest first; at an equal time the highest id first), and without `sort` "a.pdf", "C.pdf",

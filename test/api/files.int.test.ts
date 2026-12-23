@@ -769,7 +769,7 @@ describe('files/AC-34: search on file name', { timeout: LANG }, () => {
   test('files/AC-34: q finds only own ready files, case-insensitive, with "_" literal', async () => {
     const { who } = await userWith('Jaarverslag 2026.pdf', 'concept-JAARVERSLAG.pdf', 'a_b.pdf', 'axb.pdf');
     await start(who, startBody({ filename: 'jaarverslag-pending.pdf' }));
-    await userWith('Jaarverslag van B.pdf');
+    await userWith('Jaarverslag B.pdf');
 
     expect((await namesOf(who, { q: 'jaarverslag' })).sort()).toStrictEqual(
       ['Jaarverslag 2026.pdf', 'concept-JAARVERSLAG.pdf'].sort(),

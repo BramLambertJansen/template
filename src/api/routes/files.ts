@@ -162,7 +162,7 @@ function newestFirst({ cursor }: ListInput): ListOrder {
 }
 
 // The directions differ, so no single row comparison. The cursor holds the name as stored; lower() on both sides. The
-// name has the rule of the upload, so a tampered cursor is VALIDATION and not a database error (files/AC-36).
+// name has the rule of the upload, so a tampered name is VALIDATION and not a database error (files/AC-36).
 function byName({ cursor }: ListInput): ListOrder {
   const parts = [startFileInput.shape.filename, cursorTime, z.uuid()] as const;
   const from = decodeListCursor(filesSearch, { sort: 'name-asc', cursor }, parts);
