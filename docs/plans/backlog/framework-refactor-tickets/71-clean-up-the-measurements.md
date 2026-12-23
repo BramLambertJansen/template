@@ -16,7 +16,7 @@ Stays:
 
 - [ ] The last benchmark per kind of task (lite, full, ultra and the canary): price in dollars with the price date, tokens, calls of the
       main session, quality (CI rounds until green, blocking review findings), commit, models and the number of runs. It is the last
-      accepted run on the models in use, not a rejected trial. Ultra does not run again after G, so its last number is that of the last round
+      accepted run, or the mean of the last round, on the models in use; not a rejected trial. Ultra does not run again after G, so its last number is that of the last round
 - [ ] The three fixed briefs, the starter version of the canary, and how to run them, so a later change or a new model can be compared with the benchmark
 - [ ] The measuring scripts and their tests
 - [ ] Each conclusion that explains a choice, in one or two sentences with the decision (its ADR or spec, else this page). Example:
