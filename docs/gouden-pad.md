@@ -144,6 +144,9 @@ deleting your own documents. It differs from `new:resource` on three points: the
 - Wiring: `runServer` builds the service and passes it to `createServices(auth, { files })`, which puts it in
   `ctx.services.files` (`src/core/api/server/compose.ts`, `src/api/services.ts`); without `files`, a service without an
   adapter. `buildApp({ files })` only passes the limits and the dev route (`src/api/app.ts`).
+- Search and sort: `filesSearch` (`src/shared/contracts/files.ts`), pattern of the list page. `name-asc` has a mixed-direction
+  cursor (name up, time and id down), so `byName` in the route writes it as "greater name, or equal name and older row"
+  instead of one row comparison.
 - Screen: `src/web/features/files/` (upload in one mutation: start, `uploadFile` to the signed URL, `complete`; the
   form schema `upload-schema.ts` lives in the feature, because a `File` is not JSON). The file field is `Input` with
   `type="file"` in a `Field` (FormField requires a text value).

@@ -21,6 +21,8 @@ export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 // (createApp then refuses at startup, AC-6). allowedTypes is one example that an app adapts (OV-16).
 // Length of content_type: equal to the CHECK on public.files (test/datapad/files-limits.int.test.ts tests 255 and 256).
 export const MAX_FILE_CONTENT_TYPE_LENGTH = 255;
+// A uuid: the id in the cursor of the files list (files/AC-36). MAX_ID_LENGTH would make the name-asc cursor too long.
+export const MAX_FILE_ID_LENGTH = 36;
 
 // `as const`: fileTypeLabels in src/web/copy/ui.ts is a complete mapping of allowedTypes (TypeScript demands a name per
 // type).

@@ -1,21 +1,29 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { z } from 'zod';
+import type { filesSearch } from '#shared/contracts/files.ts';
 import { api, uploadFile } from '#web/lib/api.ts';
 import { toStartRequest } from './upload-schema.ts';
 
 // Files (spec bestandsopslag): list per page with cursor; every mutation then fetches the actual list.
 export const fileKeys = {
   all: ['files'] as const,
-  list: () => [...fileKeys.all, 'list'] as const,
+  list: (search: FilesSearch) => [...fileKeys.all, 'list', search] as const,
 };
+
+export type FilesSearch = z.output<typeof filesSearch.web>;
 
 const firstPage: string | null = null;
 
-export function useFiles() {
+// Search and sort order are in the query key: every change starts at the first page; the previous rows stay until the
+// answer is there.
+export function useFiles(search: FilesSearch) {
   return useInfiniteQuery({
-    queryKey: fileKeys.list(),
-    queryFn: ({ pageParam }) => api.call('GET /files', pageParam === null ? {} : { cursor: pageParam }),
+    queryKey: fileKeys.list(search),
+    queryFn: ({ pageParam }) =>
+      api.call('GET /files', { ...search, ...(pageParam === null ? {} : { cursor: pageParam }) }),
     initialPageParam: firstPage,
     getNextPageParam: (page) => page.nextCursor,
+    placeholderData: keepPreviousData,
   });
 }
 
