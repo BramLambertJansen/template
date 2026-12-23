@@ -119,7 +119,7 @@ a value that the shell does not set comes unseen from `.env.local`, and then the
 
 - **Target is local** when the host of `APP_ORIGIN` is `127.0.0.1`, `localhost` or `[::1]` and every database host is one of those or `test-db`
   (the lists of that file). Any other host makes the target not local.
-- **Mail server is local** when its host is one of those three, starts with `127.`, is `0.0.0.0`, or is `mailpit` or `test-mailpit` (`compose.yaml`). Capitals
+- **Mail server is local** when its host is one of those three, is an IPv4 address in `127.0.0.0/8` (`127.` and three more numbers, not a name such as `127.example.com`), is `0.0.0.0`, or is `mailpit` or `test-mailpit` (`compose.yaml`). Capitals
   and one dot at the end do not count. Only the host in the URL counts, not a parameter.
 - Target not local and mail server local → refused. Every other combination passes, also a local target with a real mail server.
 - **TLS** (ticket 35): to a mail server that is not local, `admin:create` always demands TLS, whatever the target. The command does not know `APP_ENV`,
@@ -278,7 +278,8 @@ TLS and sender of `admin:create` (ticket 35):
 
 - **accounts/AC-44** — `checkMailTarget` gives the "query or fragment" text for `smtp://smtp.example.invalid?requireTLS=false`,
   `smtps://smtp.example.invalid?tls.rejectUnauthorized=false` and `smtp://smtp.example.invalid#x`, with a local and with a remote target, and `null` for `smtp://127.0.0.1:1025?pool=true` with
-  a local target, but the same text for `smtp://127.0.0.1:1025?service=gmail`. `mailNeedsTls` is `false` for every local mail server of AC-38 and `true` for `smtp.example.invalid` and `localhost.example.invalid`. The text does not hold
+  a local target, but the same text for `smtp://127.0.0.1:1025?service=gmail`. `mailNeedsTls` is `false` for every local mail server of AC-38 and `true` for `smtp.example.invalid`, `localhost.example.invalid`,
+  `127.example.invalid` and `127.0.0.1%2eexample.invalid`. The text does not hold
   the URL, host, user, password or parameter. Test: `test/scripts/mail-target.test.ts`
 - **accounts/AC-45** — Given an SMTP server in the test that offers no STARTTLS and is reached through the machine's own host name (so not a local name), when
   `admin:create` runs for a new address, then exit code 1 with the existing "could not be sent (SMTP)" text, and that server received no `AUTH`, `MAIL` or `DATA`.

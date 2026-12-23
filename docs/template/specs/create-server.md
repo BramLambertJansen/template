@@ -146,6 +146,8 @@ The core test (`src/core/api/server/compose.test.ts`) uses simulated `parts`, an
   `createServices` or `buildApp`. Spec bestandsopslag does not change in behavior: `ctx.services.files` stays the composed service.
 - **Start-up checks (AC-5, AC-14 to AC-17), risk work (trust boundary to the mail server):** `src/core/api/env.ts`, `src/core/api/server/compose.ts`, `src/core/api/mail/smtp.ts`, `src/core/api/mail/sender.ts`,
   `scripts/check-image.sh`. `compose.yaml` and `.env.example` stay as they are: the variable is optional and the runner uses the default.
+  - Changed tests: the fake `docker` in `test/scripts/check-image-inputs.test.ts` and `test/scripts/check-image-versie.test.ts` answers the two new starts of the image with the message of AC-16;
+    the first file also shows that the script turns red when the image starts with `APP_ENV=local` or `test`, or stops with another message.
   - `docs/framework.md` R-SEC-05 (the three rules, and that `MAIL_FROM` is optional) and R-SEC-03 (one address in `CLIENT_IP_HEADER`), the latter also in its copy in `.claude/rules/api.md`.
   - Changelog fragment with "Bij een update": a deploy with a query in `SMTP_URL`, a mail server without STARTTLS or a wrong certificate, or an image
     with `APP_ENV=test`, must change first; and the effect on `admin:create` (spec [accountbeheer](accountbeheer.md)).

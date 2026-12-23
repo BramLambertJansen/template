@@ -125,7 +125,7 @@ function hostOf(value, protocols) {
 /** @param {string} host */
 function isLocalMailHost(host) {
   const name = host.toLowerCase().replace(/\.$/, '');
-  return MAILPIT_HOSTS.has(name) || name.startsWith('127.');
+  return MAILPIT_HOSTS.has(name) || /^127(?:\.\d{1,3}){3}$/.test(name);
 }
 
 /** @param {Record<string, string | undefined>} databaseUrls */
