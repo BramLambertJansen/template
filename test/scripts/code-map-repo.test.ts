@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -87,6 +87,17 @@ describe('code map on this repo: feiten.mjs where', () => {
     const unknown = run('feiten.mjs', 'where', '--nope');
     expect(unknown.status).toBe(2);
     expect(unknown.stderr).toContain('Usage: ');
+  });
+
+  test('code-map/AC-14: a reader that stops ends the output of where quietly', async () => {
+    const feiten = path.join(REPO, 'scripts/kit/feiten.mjs');
+    const child = spawn(process.execPath, [feiten, 'where', 'files', '--all', '--json'], { cwd: REPO });
+    child.stdout.destroy();
+    let stderr = '';
+    child.stderr.on('data', (chunk) => (stderr += String(chunk)));
+    const status = await new Promise((done) => child.on('close', done));
+    expect(stderr).not.toContain('EPIPE');
+    expect(status).toBe(0);
   });
 
   test('code-map/AC-14: where is no section', () => {

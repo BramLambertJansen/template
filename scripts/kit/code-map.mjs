@@ -12,6 +12,7 @@ import { lexPostgres } from './postgres-tokens.mjs';
 
 export const MAX_FILES_PER_GROUP = 6;
 export const MAX_NAMES_PER_FILE = 4;
+export const MAX_NAME_CHARS = 80;
 export const MAX_USERS_PER_FILE = 2;
 export const MAX_ANSWER_BYTES = 6144;
 export const MAX_MESSAGE_WORDS = 80;
@@ -37,9 +38,9 @@ const RULES = [
 const ORDER = ['documents', 'database', 'shared', 'API', 'screen', 'core', 'other', 'tests'];
 
 /** @typedef {typeof import('typescript')} Ts */
-/** @typedef {{ name: string, line: number, reexport?: boolean }} Name */
+/** @typedef {{ name: string, line: number, reexport?: boolean, unqualified?: string }} Name `unqualified`: without schema */
 /** @typedef {{ path: string, text: string | null }} Entry */
-/** @typedef {Name & { keys: string[] }} Keyed */
+/** @typedef {Name & { keys: string[], bare: string[] }} Keyed `bare`: the keys without a database schema */
 /** @typedef {{ path: string, names: Keyed[], matched: string[], exact: number, place: number, reexport: number, users: string[] }} Hit */
 /** @typedef {{ status: number, stdout: string, stderr: string }} Answer */
 /** @typedef {{ cwd?: string, command?: string, allFlag?: string }} Options */
@@ -60,6 +61,9 @@ export function keyOf(token) {
   key = key.replace(/ie$/, 'y').replace(/(s|x|z|ch|sh)e$/, '$1');
   return key.length > 3 ? single(key) : key;
 }
+
+/** @param {string} text @returns {string[]} the parts in lower case, as typed */
+const partsOf = (text) => (text.match(PART) ?? []).map((part) => part.toLowerCase());
 
 /** @param {string} text */
 export const keysOf = (text) => (text.match(PART) ?? []).map(keyOf);
@@ -158,7 +162,8 @@ function properties(ts, object) {
 function contractNames(ts, object) {
   const found = properties(ts, object);
   const literal = (/** @type {string} */ key) => {
-    const value = found.get(key)?.value;
+    const wrapped = found.get(key)?.value;
+    const value = wrapped === undefined ? undefined : bare(ts, wrapped);
     return value !== undefined && ts.isStringLiteralLike(value) ? value : undefined;
   };
   const [method, route, permission] = [literal('method'), literal('path'), literal('permission')];
@@ -177,8 +182,9 @@ function strings(ts, list) {
 function calledNames(ts, expression) {
   const call = bare(ts, expression);
   if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) return [];
-  const [first] = call.arguments;
-  const last = call.arguments.at(-1);
+  const args = call.arguments.map((argument) => bare(ts, argument));
+  const [first] = args;
+  const last = args.at(-1);
   if (call.expression.text === 'defineErrorCodes') return strings(ts, first);
   if (call.expression.text === 'defineContract' && first && ts.isObjectLiteralExpression(first))
     return contractNames(ts, first);
@@ -256,11 +262,14 @@ function created(tokens, start) {
   const first = tokens[i];
   if (first === undefined) return null;
   const second = tokens[i + 1]?.tekst === '.' ? tokens[i + 2] : undefined;
-  const name = second === undefined ? identifier(first) : `${identifier(first)}.${identifier(second)}`;
-  return { name, line: first.regel };
+  if (second === undefined) return { name: identifier(first), line: first.regel };
+  const unqualified = identifier(second);
+  return { name: `${identifier(first)}.${unqualified}`, line: first.regel, unqualified };
 }
 
-/** @param {string} text @returns {{ names: Name[], stopped: number | null }} */
+/** @typedef {{ names: Name[], stopped: number | null, unread?: boolean }} Names `unread`: not one token */
+
+/** @param {string} text @returns {Names} */
 function sqlNames(text) {
   // pg_dump writes this default and lexPostgres refuses every mention; blanking it keeps the line numbers.
   const lexed = lexPostgres(text.replace(/^SET standard_conforming_strings = on;(?=\r?$)/m, ''));
@@ -270,7 +279,7 @@ function sqlNames(text) {
     const name = starts ? created(tokens, i) : null;
     return name === null ? [] : [name];
   });
-  return { names, stopped: lexed.fout };
+  return { names, stopped: lexed.fout, unread: lexed.tokens.length === 0 };
 }
 
 /** @param {string} text @returns {Name[]} the first `# ` heading outside a code fence */
@@ -286,7 +295,7 @@ function heading(text) {
 /**
  * The names of one file with their line; `stopped` is the line where reading the snapshot stopped.
  * @param {string} file repo-relative @param {string} text @param {Ts} ts
- * @returns {{ names: Name[], stopped: number | null }}
+ * @returns {Names}
  */
 export function namesOf(file, text, ts) {
   if (file === SNAPSHOT) return sqlNames(text);
@@ -299,7 +308,22 @@ export function namesOf(file, text, ts) {
 
 /** @param {string} cwd @param {string[]} args */
 const git = (cwd, args) =>
-  execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: MAX_GIT_BYTES, stdio: ['ignore', 'pipe', 'pipe'] });
+  execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: MAX_GIT_BYTES,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    // English, so that "not a git repository" is recognised.
+    env: { ...process.env, LC_ALL: 'C' },
+  });
+
+/** @param {unknown} error of a git call @returns {string} the message of the map */
+function gitFailure(error) {
+  const stderr = error instanceof Error && 'stderr' in error ? String(error.stderr ?? '') : '';
+  if (stderr.includes('not a git repository')) return '✗ not a git repository';
+  const [first] = stderr.split('\n');
+  return `✗ ${first || (error instanceof Error ? error.message : String(error))}`;
+}
 
 /** @param {string} file absolute */
 function exists(file) {
@@ -314,7 +338,7 @@ function exists(file) {
 
 /**
  * The repo around `cwd` and its files that exist and are not ignored, without generated ones.
- * @param {string} cwd @returns {{ root: string, files: string[] } | null} null: no git repo
+ * @param {string} cwd @returns {{ root: string, files: string[] } | { failure: string }}
  */
 function listing(cwd) {
   try {
@@ -324,8 +348,8 @@ function listing(cwd) {
       (file) => file !== '' && !file.endsWith('.gen.ts') && exists(path.join(root, file)),
     );
     return { root, files };
-  } catch {
-    return null;
+  } catch (error) {
+    return { failure: gitFailure(error) };
   }
 }
 
@@ -354,7 +378,17 @@ function aliases(root) {
   }
 }
 
-/** @param {string} from @param {string} spec @param {[string, string][]} imports @returns {string | null} */
+/**
+ * The order of Node for `imports`: an exact key, then the longest part before the `*`, then the longest key.
+ * @param {[string, string]} a @param {[string, string]} b
+ */
+function specificFirst([a], [b]) {
+  const prefix = (/** @type {string} */ key) => (key.includes('*') ? key.indexOf('*') : Infinity);
+  if (prefix(a) !== prefix(b)) return prefix(a) > prefix(b) ? -1 : 1;
+  return b.length - a.length;
+}
+
+/** @param {string} from @param {string} spec @param {[string, string][]} imports sorted @returns {string | null} */
 function specPath(from, spec, imports) {
   if (spec.startsWith('.')) return path.posix.join(path.posix.dirname(from), spec);
   for (const [key, target] of imports) {
@@ -381,7 +415,7 @@ function resolved(target, files) {
  */
 function importers(root, entries, ts) {
   const files = new Set(entries.map((entry) => entry.path));
-  const imports = aliases(root);
+  const imports = aliases(root).sort(specificFirst);
   /** @type {Map<string, Set<string>>} */
   const users = new Map();
   for (const { path: from, text } of entries) {
@@ -410,8 +444,9 @@ function compare(a, b) {
 function pathKeys(file) {
   const parts = file.split('/');
   const base = parts.pop() ?? '';
-  const dot = base.lastIndexOf('.');
-  const stem = dot > 0 ? base.slice(0, dot) : base;
+  // The base name ends at the first dot; a leading dot belongs to it.
+  const dot = base.indexOf('.', 1);
+  const stem = dot === -1 ? base : base.slice(0, dot);
   return { stem: keysOf(stem), ext: keysOf(base.slice(stem.length)), folders: parts.flatMap(keysOf) };
 }
 
@@ -425,21 +460,29 @@ function placeOf(key, parts, words) {
   return parts.folders.includes(key) ? 2 : 3;
 }
 
+/** @typedef {{ words: string[], typed: string[] }} Query `words`: unique keys; `typed`: the parts as typed */
+
 /**
- * @param {string} file @param {Name[]} names @param {string[]} words unique keys
+ * @param {string} file @param {Name[]} names @param {Query} query
  * @returns {Hit | null}
  */
-function match(file, names, words) {
+function match(file, names, { words, typed }) {
   const parts = pathKeys(file);
-  const all = names.map((name) => ({ ...name, keys: keysOf(name.name) }));
+  const all = names.map((name) => ({ ...name, keys: keysOf(name.name), bare: keysOf(name.unqualified ?? name.name) }));
   const found = all.filter((name) => words.some((key) => name.keys.includes(key)));
   const inPath = new Set([...parts.stem, ...parts.ext, ...parts.folders]);
   const matched = words.filter((key) => inPath.has(key) || found.some((name) => name.keys.includes(key)));
   if (matched.length === 0) return null;
-  const exact = (/** @type {Keyed} */ name) =>
-    words.every((key) => name.keys.includes(key)) && name.keys.every((key) => words.includes(key));
+  const same = (/** @type {string[]} */ keys) =>
+    words.every((key) => keys.includes(key)) && keys.every((key) => words.includes(key));
+  const exact = (/** @type {Keyed} */ name) => same(name.keys) || same(name.bare);
   const count = (/** @type {Keyed} */ name) => words.filter((key) => name.keys.includes(key)).length;
-  found.sort((a, b) => Number(exact(b)) - Number(exact(a)) || count(b) - count(a) || a.line - b.line);
+  // Singular and plural share a key, so among equals the name written as typed goes first.
+  const asTyped = (/** @type {Keyed} */ name) =>
+    partsOf(name.unqualified ?? name.name).join(' ') === typed.join(' ') ? 1 : 0;
+  found.sort(
+    (a, b) => Number(exact(b)) - Number(exact(a)) || asTyped(b) - asTyped(a) || count(b) - count(a) || a.line - b.line,
+  );
   return {
     path: file,
     names: found,
@@ -463,13 +506,19 @@ function better(a, b) {
   );
 }
 
+/** @param {string} file @param {Names} read */
+function stoppedWarning(file, read) {
+  const missing = read.unread === true ? 'all database names are missing' : 'names from there on are missing';
+  return `⚠ ${file}: reading stopped at line ${read.stopped}; ${missing}\n`;
+}
+
 /**
  * The files that match a word; a file is parsed only when its text holds one.
- * @param {Entry[]} entries @param {string[]} words unique keys @param {Ts} ts
+ * @param {Entry[]} entries @param {Query} query @param {Ts} ts
  */
-function matches(entries, words, ts) {
+function matches(entries, query, ts) {
   // Without the final y after a consonant, so that `category` also finds `categories`.
-  const needles = words.map((key) => (/[^aeiou\d]y$/.test(key) ? key.slice(0, -1) : key));
+  const needles = query.words.map((key) => (/[^aeiou\d]y$/.test(key) ? key.slice(0, -1) : key));
   let parsed = 0;
   let warning = '';
   const hits = entries.flatMap(({ path: file, text }) => {
@@ -480,10 +529,9 @@ function matches(entries, words, ts) {
       const read = namesOf(file, text, ts);
       names = read.names;
       parsed += 1;
-      if (read.stopped !== null)
-        warning = `⚠ ${file}: reading stopped at line ${read.stopped}; names from there on are missing\n`;
+      if (read.stopped !== null) warning = stoppedWarning(file, read);
     }
-    const hit = match(file, names, words);
+    const hit = match(file, names, query);
     return hit === null ? [] : [hit];
   });
   return { hits, parsed, warning };
@@ -524,7 +572,7 @@ function grouped(hits, all) {
 
 /** @param {FileEntry} entry */
 function fileLine(entry) {
-  const names = entry.names.map((found) => found.name);
+  const names = entry.names.map((found) => [...found.name].slice(0, MAX_NAME_CHARS).join(''));
   if (entry.moreNames > 0) names.push(`+${entry.moreNames}`);
   let line = `- ${entry.path}:${entry.line}${names.length > 0 ? ` · ${names.join(', ')}` : ''}`;
   if (!('usedBy' in entry)) return line;
@@ -563,7 +611,7 @@ const asJson = (where) => `${JSON.stringify({ where }, null, 2)}\n`;
 /** @param {Call} call @param {{ root: string, entries: Entry[] }} repo @param {Ts} ts @returns {Answer} */
 function search(call, { root, entries }, ts) {
   const words = [...new Set(call.words.flatMap(keysOf))];
-  const found = matches(entries, words, ts);
+  const found = matches(entries, { words, typed: call.words.flatMap(partsOf) }, ts);
   const full = found.hits.filter((hit) => hit.matched.length === words.length);
   const step = full.length > 0 ? 1 : 2;
   const hits = step === 1 ? full : found.hits;
@@ -698,7 +746,7 @@ export async function codeMap(args, { cwd = process.cwd(), command = USAGE, allF
   const words = args.filter((arg) => !isOption(arg));
   const call = { words, all: options.includes('--all'), json: options.includes('--json'), command, allFlag };
   const repo = listing(cwd);
-  if (repo === null) return failure(1, '✗ not a git repository');
+  if ('failure' in repo) return failure(1, repo.failure);
   if (words.length === 0) return overview(call, repo.files);
   if (words.flatMap(keysOf).length === 0 && !call.json) return nothing(call);
   const ts = await typescript();
@@ -707,9 +755,15 @@ export async function codeMap(args, { cwd = process.cwd(), command = USAGE, allF
   return search(call, { root: repo.root, entries }, ts);
 }
 
+/** A reader that stops early (`| head`) is no error. @param {Error} error */
+function ignoreClosedPipe(error) {
+  if (!('code' in error) || error.code !== 'EPIPE') throw error;
+}
+
 /** Writes an answer and sets the exit code; the output is flushed when this resolves. @param {Answer} answer */
 export async function write({ status, stdout, stderr }) {
   process.exitCode = status;
+  process.stdout.on('error', ignoreClosedPipe);
   if (stderr !== '') await new Promise((done) => process.stderr.write(stderr, done));
   if (stdout !== '') await new Promise((done) => process.stdout.write(stdout, done));
 }
