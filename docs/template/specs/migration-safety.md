@@ -51,7 +51,7 @@ No migration, table, grant or policy. Only a static check in `pnpm check:migrati
   `for update` and `on conflict do update` do not count.
 - **Schema change** (4), before or after the row change: `create`, `alter` or `drop` of a `table`, `index`, `policy` or `trigger`, with every action of
   `alter table`, also row level security and `owner to`. On an existing table these keep a lock until commit; policy, RLS and
-  owner statements take ACCESS EXCLUSIVE, so nobody can even read. Functions, views, grants, comments and a temporary table are none.
+  owner statements take ACCESS EXCLUSIVE, so nobody can even read. Functions, views, grants, comments and `create temp table` are none.
 - **Call** (4b, 8): the name followed by `(` in a statement that starts with `select`, `with`, `call`, `values`, `insert`, `update`, `delete` or `merge`, or in
   a `create table … as`. "Made here" is an earlier `create [or replace] function` or `procedure` in this file; its body is the quoted text, or from `begin
   atomic` up to its closing `end`. A word is a whole word: `updated_at` is not `update`. Rule 4b exists because an `update` by the migrator on a table with forced RLS and no policy for it changes 0 rows, so a
