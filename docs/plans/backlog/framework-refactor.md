@@ -220,7 +220,7 @@ this order. Work the frontier (every ticket whose blockers are done).
 
 Until 1 January the temporary exception of R-REPO-01 still lets the main session land most owner-path PRs. It never
 covers floor files, deleted tests, `.claude/`, `.github/`, `rails/hooks/` and the lefthook files. After that date (D25) the owner
-lands every owner-path PR. The nine allow rules that came with the exception do not expire by themselves (ticket 36).
+lands every owner-path PR. The nine allow rules that came with the exception are gone since 23 December 2026 (ticket 36).
 
 **A. Done.** Agent models and effort (`b7907b4a`); `pnpm meting:tokens` (`679e0fc6`); report-only `check:budget`
 (`2fab74af`); baseline runs 1–3, run 3 the reference; starter v1 assembled and proven offline for lint, typecheck and
