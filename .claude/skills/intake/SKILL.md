@@ -6,7 +6,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 
 # Intake with the plan card
 
-Settle here what is missing in the request, so the work after the yes runs without questions.
+Settle here what is missing in the request, so the work after the yes runs without questions. **No edit before the user can read the card.** On lite that card is the first text you write, also for a one-word fix.
 
 Facts now:
 
@@ -18,7 +18,7 @@ A request to build, change or sharpen something. Not: a question, research, a re
 
 ## Route first
 
-Pick a provisional route (framework §8); it only sets how much you ask. lite: no question, unless something that matters is missing.
+Pick a provisional route (framework §8); it only sets how much you ask. lite: no question unless something that matters is missing, then straight to the lite card.
 
 ## Facts and questions
 
@@ -56,7 +56,7 @@ Assumptions: <what you filled in yourself>
 
 First the final route: `node scripts/kit/feiten.mjs route <file>…` on the files you expect, plus the risk list of R-WORK-04. The user may raise it, never go below the minimum. Only the way down (R-WORK-03): a small text change that alters no rule, decision, right or instruction may be lite; say so in `Route`, in doubt the minimum.
 
-- lite: write this card to the user before the first edit, also for one word, and go on in the same turn.
+- lite: write this card as a message, then go on in the same turn.
 
 ```text
 What: <what changes>
