@@ -51,7 +51,7 @@ n/a: no UI. Output, each line with the prefix `check:brief: `:
 
 Test file of every criterion: `test/rails/brief-gate.test.ts`. A *label* is a line that starts with one of the names of the brief form
 (`Goal`, `Out of scope`, `Done when`, `Paths`, `Tests that change`, `Layers`, `Also affects`, `Living specs`, `Choices`), in any case, then a
-colon; the name may be bold (colon inside or outside) and may follow `### ` or deeper, and then the colon may be missing when nothing follows.
+colon; the name may be bold (colon inside or outside). After `### ` or deeper the colon may be missing when nothing follows the name.
 
 - **brief-gate/AC-1**: `briefItems(body)` in `scripts/kit/brief-gate.mjs` finds the brief. HTML comments do not count (an unclosed one up to
   the end), `\r\n` reads as `\n`, and only the section under the first heading `## Spec` counts (any case, more text may follow the
@@ -59,15 +59,16 @@ colon; the name may be bold (colon inside or outside) and may follow `### ` or d
   `Done when`; for this test only, a label may also follow a list marker. Otherwise it returns a list of strings, empty when there is
   no `Done when` label or nothing under it.
   Test: `test/rails/brief-gate.test.ts` (new)
-- **brief-gate/AC-2**: Nothing under `Done when` is lost. After that label, up to the next label without a list marker, a code fence line or the end
-  of the section, every non-blank line lands in the list of `briefItems`: a list item (`- ` or `* `, also with `[ ] ` or `[x] `) without its
-  marker, an indented line joined to the item before it with one space, and any other line, also text after the colon of `Done when:`, as an
-  entry that starts with `? ` (which AC-3 refuses). A second `Done when` label adds to the same list.
+- **brief-gate/AC-2**: Nothing under `Done when` is lost. After that label, up to the next label that is not indented and has no list marker, the closing
+  fence of a code block opened before `Done when`, or the end of the section, every non-blank line lands in the list of `briefItems`: a list
+  item (`- ` or `* ` after at most three spaces, also with `[ ] ` or `[x] `) without its marker, another indented line joined with one space to the
+  entry before it, and any other line, also text after the colon of `Done when:`, an indented line without an entry before it and any other fence
+  line, as an entry with `? ` in front. A second `Done when` label adds to the same list.
   Test: `test/rails/brief-gate.test.ts` (new)
 - **brief-gate/AC-3**: `briefGate({ body, read })` returns `{ errors, criteria }`, `criteria` being the number of entries (`null` without a
   brief). An empty list is an error. An entry is valid only as `<criterion>`, a dash (`—`, `–`, `--` or `-`) with white space on both sides, and
   exactly one path in backticks at the end, optionally followed by `(new)` and a full stop; the last such dash splits, so a criterion may
-  hold a dash itself. Every other entry is a "write it as" error.
+  hold a dash itself. Every other entry, and always one that starts with `? `, is a "write it as" error, which prints the entry without `? `.
   Test: `test/rails/brief-gate.test.ts` (new)
 - **brief-gate/AC-4**: The path must be relative, without a `..` segment, and a test path (`TESTBESTAND` in
   `rails/hooks/lib/ac-dekking.mjs`) that ends in `.ts`, `.tsx` or `.sql`; otherwise the error is "is not a test file" and `read` is not
@@ -85,8 +86,8 @@ colon; the name may be bold (colon inside or outside) and may follow `### ` or d
   the arguments of `skip(…)`, `todo(…)` and `todo_start(…)`. Text in comments and dollar quotes does not count. When the lexer fails, the error is
   "cannot be parsed".
   Test: `test/rails/brief-gate.test.ts` (new)
-- **brief-gate/AC-8**: One test proves one line. In order, each criterion takes the first title in its file that proves it and that no earlier criterion
-  took; when only taken titles are left, the error is "already proves another line".
+- **brief-gate/AC-8**: One test proves one line. Per file, first each criterion takes the title that equals it, then each criterion left takes the first title that
+  ends in `: ` plus it and that no other took; when only taken titles are left, the error is "already proves another line".
   Test: `test/rails/brief-gate.test.ts` (new)
 - **brief-gate/AC-9**: `pnpm check:brief` checks the working tree with the body from `PR_BODY`; `pnpm check:brief <body-file>` reads that file
   instead, also when `PR_BODY` is set. It exits 1 on any error, with every error on stderr, and on a body file that cannot be read; otherwise 0.
