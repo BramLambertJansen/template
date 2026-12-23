@@ -32,8 +32,18 @@ async function openFiles(page: Page): Promise<void> {
 }
 
 // The button in the page header: the empty state has a second one with the same name, later in the DOM.
-const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true }).first();
+const uploadButtons = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true });
+const uploadButton = (page: Page) => uploadButtons(page).first();
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Bestand uploaden' });
+
+// Opens the dialog with the button in the empty state.
+async function openFromEmptyState(page: Page): Promise<void> {
+  await openFiles(page);
+  await expect(page.getByText('Je hebt nog geen bestanden.')).toBeVisible();
+  await expect(uploadButtons(page)).toHaveCount(2);
+  await uploadButtons(page).nth(1).click();
+  await expect(dialog(page)).toBeVisible();
+}
 
 // Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the new row, the toast and the dialog
 // to close. Safe to call several times in one test (lesson #1572): toasts stack, so the toast is not unique after the
@@ -149,6 +159,31 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
 
   await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'toetsenbord.pdf' })).toBeVisible();
+  await expect(uploadButton(page)).toBeFocused();
+});
+
+test('files/AC-22: Escape in de dialoog uit de lege staat zet de focus op de uploadknop in de paginakop', async ({
+  page,
+}) => {
+  await openFromEmptyState(page);
+
+  await page.keyboard.press('Escape');
+
+  await expect(dialog(page)).toBeHidden();
+  await expect(uploadButton(page)).toBeFocused();
+});
+
+test('files/AC-7: uploaden vanuit de lege staat toont de rij en zet de focus op de uploadknop in de paginakop', async ({
+  page,
+}) => {
+  await openFromEmptyState(page);
+
+  await dialog(page).getByLabel('Bestand').setInputFiles(pdf('eerste.pdf', 1024));
+  await dialog(page).getByRole('button', { name: 'Uploaden', exact: true }).click();
+
+  await expect(page.getByRole('row').filter({ hasText: 'eerste.pdf' })).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  await expect(uploadButtons(page)).toHaveCount(1);
   await expect(uploadButton(page)).toBeFocused();
 });
 
