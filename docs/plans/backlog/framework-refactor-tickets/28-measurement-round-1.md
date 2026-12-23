@@ -5,7 +5,7 @@ measurement, against §5; the developer comparison runs in or right after this r
 
 **Blocked by:** 11, 14 (part C: spike adopted or rejected), 38, 39 and 46; the already built 13, 19 to 24, 26 and 27. No
 longer blockers (22 December 2026): 09, 16, 17 and 18, because they hardly touch a run that stops at a green draft PR.
-Ticket 25 is paused until stage H
+Ticket 25 is paused until stage H. Of 38 only the merge of the string form counts as a blocker (23 December 2026)
 
 **Lands:** the main session (results); the owner decides after round two at the latest (D21)
 
@@ -13,6 +13,8 @@ Ticket 25 is paused until stage H
 
 **Source:** stage E, D21, D10 trial, P7, P16
 
+- [ ] The first run counts its permission prompts from its events: 0 closes ticket 38. A prompt about an own check-in means the
+      release of ADR 0125 does not work yet
 - [ ] The consultant stays on Opus in this round (P16)
 - [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5). Before the first run this rule
       also goes, with its date, into the pass rules of `docs/operations/token-baseline.md` (owner path)

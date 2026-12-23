@@ -2,11 +2,12 @@
 
 Status: accepted
 Revised: 2026-12-23: decisions 5 and 6 added, the main session sets and cancels its own check-in without a question; decision 4 and the reasons follow (owner's decision after the measured run of ticket 38)
+Revised: 2026-12-23: decision 6, the string `"true"` counts as `true` and the role gate passes on the boolean (second run of ticket 38; within the same decision of the owner)
 
 Threshold: A3 (the role gate lets more tools through) and A4 (adds to [0078](0078-leerlus-met-bewijs.md) point 4: MCP stays
 read-only apart from named exceptions). Decision of the owner, 23 December 2026, on ticket 38 of the plan `framework-refactor`.
 Trigger: defect 13 in `docs/operations/token-baseline.md`. Worked out in
-[cloud-netwerkvorm](../specs/cloud-netwerkvorm.md) points 9 and 10, AC-18 to AC-26. Supplements R-ROLE-12 and R-SEC-09.
+[cloud-netwerkvorm](../specs/cloud-netwerkvorm.md) points 9 and 10, AC-18 to AC-28. Supplements R-ROLE-12 and R-SEC-09.
 
 ## Context
 
@@ -30,7 +31,9 @@ session set a check-in for itself with `send_later`, in case CI stayed silent, a
 5. **Setting an own check-in.** The role gate allows `mcp__claude-code-remote__send_later` for the main session.
 6. **Cancelling only an own check-in.** For the main session, `mcp__claude-code-remote__delete_trigger` is allowed only with
    `own_check_in: true`. Without that field the role gate refuses and names the form (a design choice, not the owner's words),
-   because a question would bring back the prompt for a call that only misses a field. With any other value the owner gets the question.
+   because a question would bring back the prompt for a call that only misses a field. With any other value the owner gets the
+   question. One exception: exactly the string `"true"`, which Claude Code sends when the session holds an older tool schema (spec,
+   F20). The role gate allows it and replaces it with the boolean; the other fields stay as they were.
 
 ## Why this is safe
 
@@ -42,6 +45,7 @@ session did not have.
 every call that follows. With `own_check_in: true` the server checks that this session set the check-in itself and otherwise
 deletes nothing. The role gate cannot check that itself. Measured on 23 December 2026: a task with another `initiation`
 stays (spec, F18). Documented, not measured: a task of another session or of the owner stays.
+Replacing the string with the boolean gives the server the same call as `own_check_in: true`, so the same check applies.
 
 ## Alternatives
 
@@ -51,6 +55,7 @@ stays (spec, F18). Documented, not measured: a task of another session or of the
 - **A rule in `permissions.allow`.** The role gate still asks, and its question wins over an allow rule.
 - **Forbid check-ins.** Then a session that misses the CI event stays silent until someone looks.
 - **A plain question for `delete_trigger` without the field.** The measured run left the field out, so the prompt would stay.
+- **Allow the string without replacing it.** No prompt, but in the second run the server then deleted nothing.
 - **Release `delete_trigger` whole.** A session could then delete a scheduled task of the owner or of another session unseen.
 
 ## Consequences
