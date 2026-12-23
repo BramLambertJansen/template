@@ -116,4 +116,4 @@ above applies.
 | **workflow** | A CI workflow file, or the Claude Code Workflow tool. Proposed (plan P12); the glossary still translates `werkstraat` as workflow | the routes, the way of working |
 | **cage** | Where a destructive or untrusted command runs (`node scripts/kit/kooi.mjs`) | a worktree, which is no boundary |
 | **runner check** | A check that runs in a container through `scripts/runner.sh`, locally as in CI | a CI job |
-| **starter manifest** | The list of files the starter ships (`.kit/starter.json`), guarded by `test/scripts/starter-manifest.test.ts` | — |
+| **starter manifest** | The list of files the starter ships and, per file, whose it is in an app: the kit's, the app's, merged or generated (`.kit/starter.json`), guarded by `test/scripts/starter-manifest.test.ts` and `starter-classes.test.ts` | — |

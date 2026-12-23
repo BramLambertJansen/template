@@ -46,7 +46,11 @@ function listAll(root: string, base = root): string[] {
 /** A small fake repo: two manifest files, one unlisted file, and a starter/ folder with every mapping. */
 function fakeRepo(): string {
   const repo = tmp();
-  put(repo, '.kit/starter.json', JSON.stringify({ files: ['a.txt', 'docs/gouden-pad.md', 'CLAUDE.md'] }));
+  put(
+    repo,
+    '.kit/starter.json',
+    JSON.stringify({ files: ['a.txt', 'docs/gouden-pad.md', 'CLAUDE.md'], classes: { kit: ['**'] } }),
+  );
   put(repo, 'a.txt', 'a');
   put(repo, 'docs/gouden-pad.md', 'template golden path');
   put(repo, 'CLAUDE.md', 'template claude');
@@ -297,6 +301,7 @@ describe('trees and rootFiles', () => {
         files: ['one.txt'],
         rootFiles: ['root.json'],
         trees: [{ path: 'src', exclude: ['src/skip.ts', '**/*.bak', 'src/gen/**'] }],
+        classes: { kit: ['**'] },
       }),
     );
     for (const rel of [
