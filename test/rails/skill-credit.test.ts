@@ -132,7 +132,14 @@ describe('skill-size-credit/AC-4: the section of a skill', () => {
       ['an id without an entry', root(credit(`${BOTH}, \`ghost\``))],
       ['an entry that does not name this skill', root(credit(`${BOTH}, \`design\``))],
       ['the second tree of a skill name', { [STARTER_INTAKE]: skillText(`Prose.\n${credit('`supermatt`')}`) }],
+      ['the heading twice', root(`${credit(BOTH)}\n\n## Sources\n\n${credit(BOTH)}`)],
     ]);
+  });
+
+  test('skill-size-credit/AC-4: `## Sources` inside a code fence is no heading', () => {
+    expect(
+      refusals({ ...GOOD, [PLAIN]: `${skillText()}\n\`\`\`md\n## Sources\n\nAn example.\n\`\`\`\n` }),
+    ).toStrictEqual([]);
   });
 
   test('skill-size-credit/AC-4: the repository passes and intake names its two sources', () => {
@@ -180,6 +187,9 @@ describe('skill-size-credit/AC-6: plugins/sources.json', () => {
     expect(passes(without(GOOD, SOURCES))).toBe(false);
     refused([
       ['not JSON', { [SOURCES]: '{ not json' }],
+      ['JSON without a sources list', { [SOURCES]: JSON.stringify({ entries: ENTRIES }) }],
+      ['an array as licence', field('licence', ['MIT'])],
+      ['an id that cannot become a string', field('id', { toString: 1 })],
       ['a double id', { [SOURCES]: json([...ENTRIES, SUPERMATT]) }],
       ...['id', 'repository', 'commit', 'licence'].flatMap((key): Row[] => [
         [`no ${key}`, missing(key)],
@@ -215,6 +225,10 @@ describe('skill-size-credit/AC-11: the notices', () => {
       [
         'a copyright line outside the block',
         first(`${block('supermatt', ['MIT License', 'Copyright (c) 2026 Ada', MIT_PHRASE])}\nCopyright (c) 2026 Bo\n`),
+      ],
+      [
+        'a shortened copyright holder',
+        { [SOURCES]: json(replaced('supermatt', { ...SUPERMATT, copyright: ['Copyright (c) 2026 Ad'] })) },
       ],
       ['no Apache phrase', { [NOTICES]: notices([...BLOCKS.slice(0, 2), block('design', ['Version 2.0'])]) }],
     ]);

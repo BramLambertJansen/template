@@ -238,6 +238,11 @@ function diskSize(file) {
   }
 }
 
+/** The text in the working tree; of a symlink its target, as its blob in a commit holds. @param {string} file */
+function diskText(file) {
+  return lstatSync(file).isSymbolicLink() ? readlinkSync(file) : readFileSync(file, 'utf8');
+}
+
 /** The paths of the index with their size in the working tree. @param {string} root */
 function worktreeEntries(root) {
   /** @type {Map<string, Entry>} */
@@ -333,7 +338,7 @@ export function factoryGrowth(root, head) {
   const after =
     head === 'commit'
       ? commitSide(root, 'HEAD', 'head')
-      : sideOf('head', worktreeEntries(root), (file) => readFileSync(path.join(root, file), 'utf8'));
+      : sideOf('head', worktreeEntries(root), (file) => diskText(path.join(root, file)));
   const skills = skillChanges(before.skills, after.skills);
   return { growth: growthOf(before, after), ...agentChanges(before.agents, after.agents), skills };
 }

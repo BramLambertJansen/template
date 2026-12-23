@@ -948,6 +948,21 @@ describe('skill-size-credit/AC-2: what asks no line and what has no row', () => 
   });
 });
 
+describe('skill-size-credit/AC-2: a symlinked SKILL.md', () => {
+  test('skill-size-credit/AC-2: an unchanged link is read the same on both sides, so it has no row', () => {
+    const root = fresh({ 'docs/skill.md': skill('s', 100) });
+    mkdirSync(path.join(root, '.claude/skills/s'), { recursive: true });
+    symlinkSync('../../../docs/skill.md', path.join(root, skillPath('s')));
+    commitAll(root, 'link on the base');
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    // Without a commit of its own the base would be the parent of main.
+    schrijf(root, 'docs/new.md', 'a\n');
+    commitAll(root, 'work');
+
+    noSkillRow(run(root).out);
+  });
+});
+
 describe('skill-size-credit/AC-3: outside a pull request and in an app', () => {
   const change = { a: skill('a', 120), b: skill('b', 90) };
   const APP = { '.claude/gates.json': '{}' };

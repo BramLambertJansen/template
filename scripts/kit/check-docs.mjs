@@ -73,13 +73,13 @@
 //      content; not applicable: "n.v.t. — reden" (owner decision B2, spec spec-koppen, keys
 //      `docs:<spec>:kop-ontbreekt:<kop>` and `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsKrimp`,
 //      so strict and never in the baseline.
+//  24. In the template R-ARCH-10 names per layer under `src/` exactly the directories (and for api and shared the `.ts`
+//      modules) at the first level (finding arch10-map-outdated, key `docs:mapindeling:<laag>:<naam>`,
+//      scripts/kit/mapindeling.mjs).
 //  25. The credit of a skill (spec skill-size-credit, keys `docs:credit:<…>`, `creditViolations`): `## Sources` in
 //      .claude/skills/*/SKILL.md and starter/.claude/skills/*/SKILL.md is one line with ids of plugins/sources.json and
 //      the path of plugins/THIRD-PARTY-NOTICES.md; entry, section and notice name each other, with a pinned commit and
 //      an accepted licence. Template only; in `docsKrimp`, so strict and never in the baseline.
-//  24. In the template R-ARCH-10 names per layer under `src/` exactly the directories (and for api and shared the `.ts`
-//      modules) at the first level (finding arch10-map-outdated, key `docs:mapindeling:<laag>:<naam>`,
-//      scripts/kit/mapindeling.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -280,15 +280,37 @@ const credit = (what, message) => ({ key: `docs:credit:${what}`, message });
 const filled = (value) => typeof value === 'string' && value.trim() !== '';
 /** @param {unknown} value */
 const filledList = (value) => Array.isArray(value) && value.every(filled);
+/** The value when it is a string, else '': `String()` accepts an array and can throw. @param {unknown} value */
+const textOf = (value) => (typeof value === 'string' ? value : '');
+
+/** The text below each `## Sources` heading up to the next heading; inside a code fence there is none. @param {string} text */
+function sourcesSections(text) {
+  /** @type {string[][]} */
+  const sections = [];
+  /** @type {string[] | undefined} */
+  let current;
+  let open = '';
+  for (const line of text.split('\n')) {
+    if (open !== '') {
+      if (sluitHek(line, open)) open = '';
+    } else if (line.startsWith('## ')) {
+      current = /^## Sources[ \t\r]*$/.test(line) ? [] : undefined;
+      if (current !== undefined) sections.push(current);
+      continue;
+    } else open = HEK.exec(line)?.[1] ?? '';
+    current?.push(line);
+  }
+  return sections.map((lines) => lines.join('\n').trim());
+}
 
 /**
  * The ids under `## Sources`: null without the heading, undefined when the section is not the one line.
  * @param {string} text @returns {string[] | null | undefined}
  */
 function creditIds(text) {
-  const [, ...sections] = text.split(/^## Sources[ \t\r]*$/m);
+  const sections = sourcesSections(text);
   if (sections.length === 0) return null;
-  const line = (sections[0]?.split(/^## /m)[0] ?? '').trim();
+  const line = sections[0] ?? '';
   if (sections.length > 1 || !CREDIT_LINE.test(line)) return undefined;
   // The last span is the path of the notices.
   return [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '').slice(0, -1);
@@ -297,18 +319,18 @@ function creditIds(text) {
 /** The names of the fields of an entry that are missing, empty or not accepted. @param {unknown} entry */
 function entryFaults(entry) {
   const field = (/** @type {string} */ name) => veld(entry, name);
-  const licence = String(field('licence'));
+  const licence = textOf(field('licence'));
   const copyright = field('copyright');
   const skills = field('skills');
   const uses = isObject(skills) ? Object.values(Object(skills)) : [];
   const faults = {
     id: !filled(field('id')),
-    repository: !String(field('repository')).startsWith('https://'),
-    commit: !/^[0-9a-f]{40}$/i.test(String(field('commit'))),
+    repository: !textOf(field('repository')).startsWith('https://'),
+    commit: !/^[0-9a-f]{40}$/i.test(textOf(field('commit'))),
     licence: !LICENCES.has(licence),
     copyright: !filledList(copyright) || (licence !== 'Apache-2.0' && Object(copyright).length === 0),
     skills: uses.length === 0,
-    use: uses.some((use) => !['pattern', 'text'].includes(String(veld(use, 'use')))),
+    use: uses.some((use) => !['pattern', 'text'].includes(textOf(veld(use, 'use')))),
     paths: uses.some((use) => !filledList(veld(use, 'paths')) || Object(veld(use, 'paths')).length === 0),
   };
   return Object.entries(faults).flatMap(([name, bad]) => (bad ? [name] : []));
@@ -319,13 +341,15 @@ function entryFaults(entry) {
  * @param {string} notices @param {unknown} entry
  */
 function hasNotice(notices, entry) {
-  const id = String(veld(entry, 'id')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const id = textOf(veld(entry, 'id')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = `^## ${id}[ \\t\\r]*\n(?:(?!## |\`\`\`).*\n)*?\`\`\`text[ \\t\\r]*\n([\\s\\S]*?)^\`\`\``;
   const block = new RegExp(pattern, 'm').exec(notices)?.[1];
-  const phrase = LICENCES.get(String(veld(entry, 'licence')));
+  const phrase = LICENCES.get(textOf(veld(entry, 'licence')));
   const holders = veld(entry, 'copyright');
-  const lines = [phrase, ...(Array.isArray(holders) ? holders : [])];
-  return block !== undefined && lines.every((line) => typeof line === 'string' && block.includes(line));
+  if (block === undefined || phrase === undefined || !block.includes(phrase)) return false;
+  // A holder is a whole line: a shortened name is another holder.
+  const held = new Set(block.split('\n').map((line) => line.trim()));
+  return (Array.isArray(holders) ? holders : []).every((holder) => held.has(textOf(holder).trim()));
 }
 
 /** The entries of plugins/sources.json, or the violation that says why there are none. @param {string} text */
@@ -346,7 +370,7 @@ function creditEntries(text) {
  * @param {unknown} entry @param {{ notices: string, sections: Section[], twice: boolean }} context
  */
 function entryViolations(entry, { notices, sections, twice }) {
-  const id = String(veld(entry, 'id'));
+  const id = textOf(veld(entry, 'id'));
   const faults = entryFaults(entry);
   const skills = veld(entry, 'skills');
   const unused = Object.keys(isObject(skills) ? Object(skills) : {}).filter(

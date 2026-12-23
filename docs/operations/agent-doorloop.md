@@ -114,7 +114,7 @@ The default directory follows the worktree root; for sessions started elsewhere 
 `pnpm check:budget` (`scripts/kit/budget.mjs`, spec budget-per-pr) compares the factory with the merge-base: every
 tracked file except product files, lockfile, schema snapshot, floor files, `test/`, `e2e/`, `db/tests/` and `docs/`
 (`docs/framework.md` does count). On a pull request, net growth in bytes or files, a raised agent model or effort,
-or a skill that gains words (spec skill-size-credit), fails in the template unless the PR body has a line `Factory-growth: <reason>`; CI hands the body over as `PR_BODY`, and
+or a skill that gains words or longer skill descriptions together (spec skill-size-credit), fails in the template unless the PR body has a line `Factory-growth: <reason>`; CI hands the body over as `PR_BODY`, and
 a line added after CI ran needs a new push. Elsewhere it is a notice; an app only reports. The line makes growth visible,
 it is no consent. `pnpm pr:preflight` prints the growth of the committed head. Reading budgets are not part of it:
 `pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). It is a fast gate (`gate:fast`).
