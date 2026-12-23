@@ -142,7 +142,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   (no `env`, `$ENV`, `input`, …), and whose endpoint is `repos/{owner}/{repo}`, `repos/<authority.repository>` or
   `repos/<template.repository>`, alone or followed by `/…`, or `search/issues?q=repo:<one of these>+…` (the rest under the search
   rule of rolhek-lezen/AC-21), with no host, `..` or `%`. No allow for a path under `secret-scanning` (its response can hold the
-  secret itself) or when `GH_REPO` or `GH_HOST` is set in the session (security review, 2026-12-23). Anything else gets
+  secret itself), for a gh placeholder other than `{owner}` and `{repo}` (`{branch}`, the old `:owner`, `:repo` and `:branch`), or when `GH_REPO` or `GH_HOST` is set in the session (security review, 2026-12-23). Anything else gets
   the existing default. Settings: `gh api *` stays in `excludedCommands` (outside the sandbox), the allow rule
   `Bash(gh api repos/BramLambertJansen/template/pulls*)` (`.claude/settings.json:165`, it also matches writes) goes, no
   `gh api` allow rule is added, and the denies on `merge`, `statuses`, `check-runs` writes and `pulls/*/reviews` stay.
@@ -304,7 +304,7 @@ Build PR b:
 - **github-route/AC-22** (risk) — Given the main session, then a `gh api` read under the free-reads rule (also with
   `--paginate`, `--allow-escape-sequences`, `--jq`, a `search/issues` query and `CLAUDE_CODE_REMOTE=true`) gets an allow from the role gate; given the
   same call with `-X POST`, `--method PATCH`, `-f`, `-F`, `--field`, `--raw-field`, `--input`, `-H`, `--hostname`, a filter
-  with `env` or `$ENV` (also glued to a keyword), a `secret-scanning` path, `GH_REPO` or `GH_HOST` in the session, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
+  with `env` or `$ENV` (also glued to a keyword), a `secret-scanning` path, a placeholder such as `:branch`, `GH_REPO` or `GH_HOST` in the session, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
   `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route-reads.test.ts`,
   `test/rails/claude-sandbox-werkstraat.test.ts`
