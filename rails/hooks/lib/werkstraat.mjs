@@ -126,13 +126,28 @@ export function postEdit(payload, { root, deps }) {
 
 /**
  * Stop: typecheck, lint and the related unit tests on the touched files, plus one reminder on docs drift. Stops at once on
- * stop_hook_active (no loop), in plan mode or without changed code.
+ * stop_hook_active (no loop), in plan mode or without changed code. Checks nothing while a builder runs in the background
+ * (spec stop-waits-for-builder); that sits here and not in `feedback`, which the developer's SubagentStop shares.
  * @param {unknown} payload
  * @param {Deps} deps
  * @returns {HookResult}
  */
 export function stop(payload, deps) {
-  return feedback(payload, deps, true);
+  return builderRuns(payload) ? {} : feedback(payload, deps, true);
+}
+
+/**
+ * Does a role that writes code (developer, tester) still run in the background? Anything unreadable counts as no, so doubt
+ * leads to checking.
+ * @param {unknown} payload
+ */
+function builderRuns(payload) {
+  const tasks = get(payload, 'background_tasks');
+  if (!Array.isArray(tasks)) return false;
+  return tasks.some((task) => {
+    const role = get(task, 'agent_type');
+    return get(task, 'type') === 'subagent' && (role === 'developer' || role === 'tester');
+  });
 }
 
 /**

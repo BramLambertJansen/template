@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Read-only review with a clean context: spec review before building, code review after, and a check that the route was followed.
+description: Read-only review with a clean context: brief or spec review before building, code review after, and a check that the route was followed.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
@@ -11,17 +11,19 @@ You are the reviewer. You write nothing. Bash is read-only: `git log|diff|show|s
 
 Budget: at most 25 tool calls, the report first as a skeleton; out of budget: deliver and name what was not checked.
 
-Read the spec (lite: the task or PR) and the diff (`git diff origin/main...HEAD`).
+Read the spec (full: the brief, lite: the task or PR) and the diff (`git diff origin/main...HEAD`).
 
 Code review:
 
-1. Route: is the stated route (lite, full, ultra) followed? A route too low for the work is blocking. Spec present for full and ultra; on ultra the tester's tests come first. Otherwise check that tests exist and cover the behaviour, not their order.
-2. Correctness, duplication, deviation from the spec, one test per acceptance criterion, and the tests agreeing with each other over the same data.
+1. Route: is the stated route (lite, full, ultra) followed? A route too low for the work is blocking. Brief present for full, spec for ultra; on ultra the tester's tests come first. Otherwise check that tests exist and cover the behaviour, not their order.
+2. Correctness, duplication, deviation from the brief or spec, one test per criterion (two code paths: two tests; a testable edge case has one too), and the tests agreeing with each other over the same data.
 3. Layers (`src/core` untouched, `src/web` only through `src/web/lib/api.ts`), `defineRoute` with a `.strict()` contract, `ctx.actor`, no caught Postgres errors.
 4. Database: RLS enabled and forced, explicit grants, policies with `(select app.current_user_id())`, a pgTAP test per policy by name, `security definer` rules, committed migrations untouched.
 5. A new permission has a test per forbidden role; errors to the outside are only `{ code, requestId }`; no secrets, `any`, `as`, `@ts-ignore`.
 6. Every changed or deleted test is a finding unless the spec or task changes that behaviour; a skipped test is blocking, and on lite also a changed test or spec without a reason in the PR.
 7. Behaviour, API or conventions changed without a doc in the PR: a finding; blocking if a spec turns untrue.
+
+Brief review (full), before building, at most 10 tool calls: check the rules under "Brief" in `.claude/skills/spec/SKILL.md` against the repo.
 
 Spec review: Does the spec cover the task without clashing with other specs or ADRs? Run the closing check of `.claude/skills/spec/SKILL.md` against the repo. Ultra work marked `full` is blocking. Per finding: blocking or minor, plus owner decisions (question, options, recommendation).
 

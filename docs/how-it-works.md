@@ -25,10 +25,10 @@ from the history are translated in `docs/glossary.md`.
 |---|---|---|
 | **Owner** | Decides what is built, approves the plain-language part, lands PRs on owner paths | — |
 | **Consultant** | Talks with the owner, asks every decision up front, picks the route, builds lite work, directs the subagents, ships. In Claude Code terms it is the *main session* | the session's model |
-| **Architect** | Writes the full specs, and ADRs when asked | Opus, high |
-| **Developer** | Builds full and ultra work against the spec and the tests | Sonnet, low (higher on ultra or hard work) |
+| **Architect** | Writes the specs (ultra), and ADRs when asked | Opus, high |
+| **Developer** | Builds full work against the brief, ultra work against the spec and the tests | Sonnet, low (higher on ultra or hard work) |
 | **Tester** | Writes failing tests before the build, only in test paths, only on ultra | Sonnet, medium |
-| **Reviewer** | Reviews spec or diff with a clean context; reads only | Opus, high |
+| **Reviewer** | Reviews brief, spec or diff with a clean context; reads only | Opus, high |
 | **Docs** | Larger docs restructuring, on request | Sonnet, low |
 
 The agent files are in `.claude/agents/`. No agent reviews its own work.
@@ -38,14 +38,14 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself.
 2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
    route and says why, never below that minimum except a small text change (the way down).
-3. **Spec.** Full and ultra work gets a spec (`docs/specs/_template.md`) with acceptance criteria, written by the architect (a mini spec: the consultant) from
-   the answers of the intake; the reviewer reviews it before the build.
+3. **Brief or spec.** Full work gets a brief of at most 20 lines, written by the consultant; ultra work gets a spec (`docs/specs/_template.md`),
+   written by the architect. Both come from the answers of the intake, and the reviewer reads both before the build.
 4. **Tests first.** On ultra the tester writes them, on full the developer, on lite the consultant (when behavior changes).
 5. **Build.** The developer builds until the tests pass; on lite the consultant does.
 6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`, which puts the minimum of the real diff
    next to the chosen route, and hands the result to a fresh reviewer.
 7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
-8. **Merge.** A PR with an owner path, one that changes the status line of a spec, or one on ultra goes to the owner. Any other PR
+8. **Merge.** A PR with an owner path, one that changes the status line of a spec, one on ultra, or one on full with new or changed behavior goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
 9. **Learn.** A generic problem becomes a lesson issue.
 
@@ -57,18 +57,18 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | | **lite** | **full** | **ultra** |
 |---|---|---|---|
 | When | A limited fix or small adjustment within existing behavior | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work |
-| Before the build | Nothing written | Spec and spec review | Spec and spec review |
+| Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
 | Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
 | Build | The consultant | The developer | The developer, at medium effort |
 | Review | One fresh reviewer | A fresh reviewer | A fresh reviewer on the strongest model, and the skill `security-review` |
-| Lands | By path: the owner on an owner path, otherwise the consultant | By path | The owner, always |
+| Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (until the plan card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
 lite; the owner still lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
 reason in the PR.
 
-**Decided, not built** (stage F of the refactor plan, tickets 67 and 68): a
-brief instead of a spec on full, challenge questions on ultra, and a **plan card** at the end of every intake (D42): a few plain lines on what
+**Decided, not built** (stage F of the refactor plan, ticket 68):
+challenge questions on ultra, and a **plan card** at the end of every intake (D42): a few plain lines on what
 is built, why it matters and which route it takes. Full and ultra then wait for a yes, and a complete assignment given to run
 unattended counts as that yes.
 
@@ -83,6 +83,7 @@ unattended counts as that yes.
 | **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/rolhek.mjs` (loaded by `.claude/hooks/rolhek.mjs`) |
 | **Guard** | The starter's in-session safety net, smaller than the role gate | `starter/hooks/guard.mjs` |
 | **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone, and `pnpm check:floor` refuses a PR that drops an entry or title unless the PR body names it | `.kit/floor.json`, specs `floor-list`, `floor-gate` |
+| **Brief gate** | On full, each line under "Done when" of the brief in the PR has a live test with that title; `pnpm check:brief` refuses the PR otherwise | `scripts/kit/brief-gate.mjs`, spec `brief-gate` |
 
 ## Learning and measuring
 
@@ -106,7 +107,8 @@ unattended counts as that yes.
 | **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer, docs | an ad-hoc research agent, which only reads and never counts as review |
 | **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14) | "context packet", "werkpakket" (not used) |
 | **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
-| **mini spec** | The short spec form for functional UI in the template (`docs/specs/_mini.md`) | — |
+| **brief** | At most 20 lines that full work starts from: goal, done criteria each with its test, what may break, choices. In the handover and the PR, not a file (ADR 0128) | a spec, a baseline brief |
+| **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |
 | **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |

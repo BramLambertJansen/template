@@ -6,7 +6,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 
 # New component or variant
 
-A new capability, interaction or component API is full work; only a limited fix to an existing component
+A new capability, interaction or component API is full work (skill `spec`: a new component in `src/core/web/ui` with a spec, the rest with a brief); only a limited fix to an existing component
 can be lite (framework §8). A small variant is not automatically lite.
 
 Existing components:

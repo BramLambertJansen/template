@@ -1,11 +1,11 @@
 ---
 name: migration
-description: Write a database migration with RLS, grants, policies and pgTAP tests, and regenerate the schema. Only with an approved spec.
+description: Write a database migration with RLS, grants, policies and pgTAP tests, and regenerate the schema. Only with an approved spec (ultra) or a reviewed brief (full).
 ---
 
 # Migration
 
-First: a spec with `status: approved` and a spec review without open blocking findings. Never change a committed migration; make a new one. Read `db/schema.snapshot.sql` for the current schema.
+First: on ultra a spec with `status: approved`, on full a brief, reviewed without open blocking findings. A new or changed table, column, policy, grant, view or function and a migration on existing rows are ultra; full is only what leaves all of these alone, such as an index. Never change a committed migration; make a new one. Read `db/schema.snapshot.sql` for the current schema.
 
 1. `db/migrations/<timestamp>_<name>.sql`, timestamp later than every existing migration (`pnpm check:migrations`). Never create roles. A new resource with an owner per row: `pnpm new:resource <name> --roles ...` writes the table pattern.
 2. Every table: RLS enabled and forced, explicit grants in the same migration, policies with `(select app.current_user_id())`. No provider functions such as `auth.uid()`.

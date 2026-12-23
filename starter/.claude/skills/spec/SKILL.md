@@ -1,15 +1,45 @@
 ---
 name: spec
-description: Write a spec for new features, pages, interactions, migrations, routes or permissions following docs/specs/_template.md. Reuse fitting specs; limited fixes need no new document.
+description: Write the brief (full) or the spec (ultra) before building a new feature, page, interaction, migration, route or permission. Reuse fitting specs; limited fixes need no document.
 ---
 
-# Writing a spec
+# Writing a brief or a spec
 
-The architect writes it, for a new feature, page, interaction, migration, route or permission (full and ultra). A lite fix gets no spec. Reuse a fitting spec in `docs/specs/`; an ADR is needed only for a new decision at an existing threshold. Spec and build go in one PR; after the spec review the tester (ultra) or the developer writes tests first.
+All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec**. A lite fix gets neither. In doubt the higher route. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
 
-Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
+## Brief (full)
 
-1. Copy `docs/specs/_template.md` to `docs/specs/<name>.md`, `status: approved` (`proposed` only for a parked proposal). Mark the route: `full` or `ultra`.
+The main session writes it before the build, at most 20 lines, one statement per line. It is no file in the repo: it goes in the PR body, whole into the handover to the `developer`, and first to the `reviewer`.
+
+```text
+Goal: <who can do what, and why it matters>
+Out of scope: <what a reader could expect and does not get>
+Done when:
+- <situation, action, result> — `<test file>` (new)
+Paths: start from <3 to 5 files, and the shape to copy>; may change <files or folders>
+Tests that change: <existing test and why>, or none; searched <pattern>
+Layers: <new import between zones or to the database, and the rule that allows it>, or none
+Also affects: <other queries to invalidate, screens, generator, catalog, user docs, checks>, or none; searched <pattern>
+Living specs: <namespace/AC-n and its new text>, or none; searched <test files, names>
+Choices: <question: option taken, why>, or none
+```
+
+- "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors (`docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new text verbatim. What applies gets a line that can fail; two code paths are two lines. The test title says the same as the line: on full the tests are the only record.
+- "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
+- "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.
+- "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e.
+- "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md`.
+- "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
+- Reuse existing components and error codes; a new one only with a reason under "Choices". A missing owner decision is no choice: ask it first.
+- Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features build on gets a spec, also on full.
+- A line that changes after the review goes under "Choices" with its old and new text, and the reviewer reads it again.
+- Work of the ultra list in it, also when it shows up during the build: stop, go to ultra, write the spec from the brief.
+
+## Spec (ultra)
+
+The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed only for a new decision at an existing threshold. Spec and build go in one PR; after the spec review the tester writes the tests first.
+
+1. Copy `docs/specs/_template.md` to `docs/specs/<name>.md`, `status: approved` (`proposed` only for a parked proposal). Mark the route: `ultra`, or `full` for a mechanism that others build on.
 2. Every heading stays with content; one that does not apply gets "n/a — reason". Texts verbatim. Acceptance criteria are testable: each ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` until it exists.
 3. "Copy the shape of": per line an existing path from `docs/gouden-pad.md` and what to take over. "Reuse and UX": name existing components; a new one only with a reason.
 4. "Routes and error codes": reuse existing codes; a new code gets a text. For every path parameter record shape, schema and validation before any external call.
@@ -17,7 +47,7 @@ Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot
 6. Closing check:
    - paths in "Copy the shape of" exist;
    - route, permission, table and error code names match across the spec;
-   - every AC can fail and names its test; an AC with a prohibition about the same output as another AC names the exception by AC id;
+   - every AC can fail and names its test; two code paths are two ACs, and a testable edge case is an AC; an AC with a prohibition about the same output as another AC names the exception by AC id;
    - claims about existing behaviour name `file:line` and were read against the code;
    - "Also affects" names the checks touched (`check:migrations`, `check:secdef`, `test:db`, a permission test per forbidden role);
    - a new module has a stub with final signatures so tests fail on an assertion, not an import;

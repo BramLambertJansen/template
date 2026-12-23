@@ -22,7 +22,8 @@ stuck on errors in files it may not write. No rule is weakened (R-PRIN-09, R-ROL
 - Tester: the SubagentStop hook (`rails/hooks/lib/werkstraat.mjs:194`) blocks only on diagnostics in files it may
   write (under `testpaden`); the rest it reports as "outside your role".
 - Main session: sees that message (systemMessage). At its next Stop its own Stop feedback
-  (`rails/hooks/lib/werkstraat.mjs:134`) typechecks the whole project; that feedback does stay silent on `stop_hook_active` and in plan mode.
+  (`rails/hooks/lib/werkstraat.mjs:134`) typechecks the whole project; that feedback does stay silent on `stop_hook_active`, in plan mode and
+  while a developer or tester runs in the background (spec `stop-waits-for-builder`).
 
 ## Data changes (with grants)
 
