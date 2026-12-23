@@ -81,6 +81,13 @@ describe('cloud-netwerkvorm/AC-20 every other name keeps its outcome', () => {
     expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpLezen`);
     expect([decision.allow]).not.toContain(true);
   });
+
+  test('cloud-netwerkvorm/AC-15 a file-writing MCP tool of another server still asks the main session', () => {
+    const decision = beslis('mcp__x__push_files');
+    expect(decision.deny).toStrictEqual([]);
+    expect(decision.ask.join('\n')).toContain('this route skips lefthook');
+    expect([decision.allow]).not.toContain(true);
+  });
 });
 
 const SEND_LATER = 'mcp__claude-code-remote__send_later';
