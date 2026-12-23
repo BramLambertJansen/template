@@ -70,12 +70,12 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 3. Then the text changes, and as many runs in a row pass on the new text as it took to see the first failure on the old: one after one, three after three. So a problem that shows
    only now and then does not count as solved after one lucky run. A failed one: change the text and count again from zero.
 4. A run fails only when the criterion shows it. A run that stops on the price limit, crashes or is refused what it needs has **no result**: it proves nothing, stays out of
-   `<n>` and `<b>`, gets a line that says so, and is done again within the six.
+   `<n>` and `<b>`, gets the line `no result`, and is done again within the six.
 5. At most six runs in all, with one model and one way of running (all headless, or all as a subagent). Not proven then: the PR does not close the lesson.
 6. The evidence line is that of [gedragsbaseline](gedragsbaseline.md) with free counts. `<a>` of the `<n>` runs on the old text passed, `<a>` smaller than `<n>`; `<b>` counts
    the runs on the last text, all of them passed, and `<b>` is at least `<n>`.
 7. The block `### Scenario #<nr>` has one line for every run, also for a failed one on a text in between: `- without <i>: <yes or no> — <one sentence>` and
-   `- with <i>: <yes or no> — <one sentence>` (yes is passed), where such a failed one ends in `; text changed after this`.
+   `- with <i>: <yes or no> — <one sentence>` (yes is passed; `no result` for a run of point 4), where such a failed one ends in `; text changed after this`.
 8. A read-only subagent with the existing task text stays allowed for behaviour that shows in the final message or the commands. Behaviour that needs loading or writing gets a
    headless run.
 
@@ -90,23 +90,25 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 - `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
   run does not find them.
 
-**The command**, literally, one line in the recipe. First `cd <copy>` in a call of its own. Runs of one
+**The command**, literally, one line in the recipe. The `cd` is part of it: the copy lies outside the worktree, so a `cd` in a call of its own does not
+last and the run would work in the real worktree. The task comes from a file, so the shell expands nothing in it. Runs of one
 skill may go in parallel:
 
 ```text
-claude -p "<task>" --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < /dev/null > <out>.jsonl
+cd <copy> && claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
-**The filter**, literally, one line in the recipe. It prints the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what was
+**The filter**, literally, one line in the recipe. It prints the folder, the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what was
 refused, the price and the final message:
 
 ```text
-jq -r 'if .subtype == "init" then "model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
+jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
 ```
 
-**It cannot reach GitHub.** The copy has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused, because nobody is there to give it.
+**What keeps it from GitHub.** The copy has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused, because nobody is there to give it.
 Tried on 23 December 2026 with Claude Code 2.1.357: `git push --dry-run <url>`, the same behind `env`, `gh api user` and `curl` were all refused, also without the denied list. The Bash
-sandbox was not active then; with it on, Claude Code may allow a command by itself, so there only the denied list counts. This is a refusal by the permission layer, no cage: a task never asks for something that deletes or publishes (R-TOOL-03).
+sandbox was not active then. `.claude/settings.json` of this repository switches it on, and that was not tried: Claude Code may then allow a command by itself, so only the denied list counts, and
+that does not match every form (`git -C <path> push <url>`). This is a refusal by the permission layer, no cage: a task never asks for something that deletes or publishes (R-TOOL-03).
 
 **Limits of the copy**, named in the recipe and in the PR (same date and version). An untrusted folder runs no project hooks and no inline facts, ignores the `allow` list, and loads neither
 `CLAUDE.md` nor `.claude/rules/`: hence `<extra>`. So a run says nothing about the role gate. A path rule in `<extra>` is always there, so the run
@@ -118,9 +120,9 @@ shows that its text works, not that it loads on its path. A refused command (a c
   target) starts with `plugins/evals/`, so the tasks never ship with the starter. Test: `test/rails/skill-trial.test.ts`
 - **skill-trial/AC-2** — Given `.claude/gates.json`, when `padNiveau()` reads `plugins/evals/x/tasks.md` and every tracked file under `plugins/evals/`, then `besluit` is not `agent`. On a small made-up configuration
   with the row `"plugins/**": { "besluit": "agent" }` it is, so the test can fail. Test: `test/rails/skill-trial.test.ts`
-- **skill-trial/AC-3** — Given the recipe, when its code blocks are read, then exactly one line starts with `claude -p`. That line has `--max-budget-usd` with a number,
+- **skill-trial/AC-3** — Given the recipe, when its code blocks are read, then exactly one line holds `claude -p`. It starts with `cd <copy> && claude -p`, so that folder and run stay together. That line has `--max-budget-usd` with a number,
   `--strict-mcp-config`, `--setting-sources project`, `--permission-mode acceptEdits` and a `--disallowedTools` with `git push` and `gh`, it has no `bypassPermissions` or `--dangerously-skip-permissions`, and `decide()` does not refuse it for
-  the main session once each `<…>` is filled in and the `<` before `/dev/null` is kept. Test: `test/rails/skill-trial.test.ts`
+  the main session once each `<…>` is filled in and the `<` before the task file is kept. Test: `test/rails/skill-trial.test.ts`
 
 The line form in the PR template, in `opleveren` and in the recipe is `gedragsbaseline/AC-7`, which changes in this PR. The rest is prose that the reviewer reads.
 

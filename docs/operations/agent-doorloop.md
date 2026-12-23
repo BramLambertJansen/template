@@ -799,8 +799,7 @@ checks (R-REPO-02, ADR 0093).
 
 ## Adding a shared skill
 
-A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`). First
-try it as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill); then:
+A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`):
 
 1. Put it in `.claude/skills/<name>/SKILL.md` and delete the copy under `starter/.claude/skills/`.
 2. Add `{ "path": ".claude/skills/<name>", "exclude": [] }` to `trees` in `.kit/starter.json`; the assembly sends it along unchanged.
@@ -808,6 +807,7 @@ try it as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill); the
    that only one of the two repositories has.
 4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
    points to it as `"<Heading>" in the repo file`. First use a heading that is already there.
+5. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
 
 ## Correcting an accepted ADR
 

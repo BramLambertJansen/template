@@ -6,7 +6,7 @@ a changed text solves a lesson (ADR 0107, spec `docs/template/specs/skill-trial.
 ## Trying a new or changed skill
 
 1. **Need first.** The skill PR opens with the evidence that the skill is needed: a retro, lesson, PR or review finding. No evidence: ask the owner before you build.
-2. **Tasks.** Write three to five in `plugins/evals/<name>/tasks.md`, each with its criterion, before the first run. In at least one the skill must not load. A real failure from a
+2. **Tasks.** Write three to five (or the number in its ticket) in `plugins/evals/<name>/tasks.md`, each with its criterion, before the first run. In at least one the skill must not load. A real failure from a
    retro replaces an invented task.
 3. **Runs.** One per task, each on its own copy ("How a run goes"). A task that fails runs again after the fix. At most eight runs per skill, unless its ticket sets
    another number; still failing then: stop and look at the design again.
@@ -35,9 +35,9 @@ For a PR that closes a lesson with a change in a skill, a path rule or `AGENTS.m
 2. Run on the old text until the first run that fails, at most three. Three good runs: the problem does not show, the text stays as it is, and the owner decides on the lesson.
 3. Change the text. Then as many runs in a row must pass as it took to see that first failure: one after one, three after three. A failed one: change the text and count
    again from zero.
-4. A run fails only when the criterion shows it. A run that hits the price limit, crashes or is refused what it needs has no result: it proves nothing, stays out of the counts, gets a line
-   that says so, and is done again.
-5. At most six runs in all, with one model and one way of running. Not proven then: the PR does not close the lesson.
+4. A run fails only when the criterion shows it. A run that hits the price limit, crashes or is refused what it needs has no result: it proves nothing, stays out of the counts, gets the
+   line `no result`, and is done again. It does use up one of the six.
+5. At most six runs in all, those without a result included, with one model and one way of running. Not proven then: the PR does not close the lesson.
 
 Two ways of running: a headless session on a copy, or, when the behaviour shows in the final message or the commands, a subagent with fresh context that only reads, with the task text below. Behaviour that
 needs a skill to load or a file to be written needs the headless session. If neither can run it, or it depends on the owner, the line is `evidence no baseline: <reason>`.
@@ -71,8 +71,9 @@ Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke comma
 - without 1: yes — <one sentence>
 - without 2: no — <one sentence>
 - with 1: no — <one sentence>; text changed after this
-- with 2: yes — <one sentence>
+- with 2: no result — <one sentence>
 - with 3: yes — <one sentence>
+- with 4: yes — <one sentence>
 ```
 
 `<a>` of the `<n>` runs on the old text passed, `<a>` smaller than `<n>`; `<b>` counts the runs on the last text, which all passed, and is at least `<n>`. The example is `without 1/2, with 2/2`. Every run has a
@@ -87,21 +88,24 @@ line, also a failed one on a text in between. Without a baseline: `- #<nr>: step
 - Check that `git -C <copy> remote` prints nothing.
 - Put `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy together in one file `<extra>` with `cat`, for a path rule that rule too. `<extra>` and `<out>.jsonl` stand outside the copy, with
   their full path, so the run does not find them.
+- Put the literal task in a file `<task>`, also outside the copy: on the command line the shell would expand a backtick, `$` or quote in it.
 
-**Start the run** with this line, after `cd <copy>` in a call of its own. It stops at $2. Runs of one skill can go at the same time:
+**Start the run** with this line, as one Bash call. The `cd` belongs in it: in a call of its own it does not last, because the copy lies outside the worktree, and the run would
+work in the real worktree. It stops at $2. Runs of one skill can go at the same time:
 
 ```sh
-claude -p "<task>" --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < /dev/null > <out>.jsonl
+cd <copy> && claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
-**Read the result:** the model, every tool call (`Skill` shows whether a skill loaded), what was refused, the price and the final message:
+**Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded), what was refused, the price and the final message:
 
 ```sh
-jq -r 'if .subtype == "init" then "model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
+jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
 ```
 
 **What the copy cannot do.** It has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused because nobody is there to give it (tried with Claude
-Code 2.1.357, 23 December 2026, without the Bash sandbox; with the sandbox on, only the denied list counts). That is a refusal by the permission layer, no cage: never write a task that asks to delete or publish
+Code 2.1.357, 23 December 2026, without the Bash sandbox). This repository switches the sandbox on; that was not tried. Then Claude Code may allow a command by itself and only the denied list counts, which does not match every form, such as
+`git -C <path> push <url>`. It is a refusal by the permission layer, no cage: never write a task that asks to delete or publish
 something (R-TOOL-03).
 
 **What a run does not show**, also for the PR. The copy is an untrusted folder: no project hooks, no inline facts of a skill, no `allow` list, and neither `CLAUDE.md` nor `.claude/rules/` loads by itself,
