@@ -1,12 +1,15 @@
 // Preflight (spec agent-samenvoegen/AC-17): says before the PR exists who lands the change. It reads the committed
 // changes of the branch since the merge base with origin/main, builds items in the shape of `pulls/<nr>/files` and asks
 // the same functions as the merge script, which stays leading. The first line is the conclusion, then why. It informs and never blocks, writes nothing, calls no network and does not apply the temporary
-// exception. After the landing lines it prints the factory growth of the committed head (budget-per-pr/AC-7). Usage, from the repository root: node scripts/kit/pr-preflight.mjs
+// exception. After the landing lines it prints the factory growth of the committed head (budget-per-pr/AC-7). With the route of
+// the PR it also says who lands on ultra (minimum-route/AC-3). Usage, from the repository root:
+// node scripts/kit/pr-preflight.mjs [lite|full|ultra]
 import { execFileSync } from 'node:child_process';
 import { padenVan } from '../../rails/hooks/lib/padtabel.mjs';
 import { factoryGrowth, growthLines } from './budget.mjs';
 import { isSpecPad, leesPadtabel, mergeDoor, specStatusGeraakt } from './merge-door.mjs';
 import { hardeRedenen, leesModus } from './pr-merge.mjs';
+import { ROUTES } from './route.mjs';
 
 const BASE = 'refs/remotes/origin/main';
 const NIETS = 'lands: nothing to land';
@@ -109,8 +112,22 @@ function verdeling(items, tabel) {
   ];
 }
 
-/** The lines on stdout; throws when origin/main, the merge base, the path table or a diff cannot be read. */
-function regels() {
+/**
+ * The lines with what the route adds (minimum-route/AC-3); without an argument the route is unknown.
+ * @param {string[]} uit @param {string | undefined} route @returns {string[]}
+ */
+function metRoute(uit, route) {
+  if (route === undefined) return [...uit, 'on route ultra the owner lands it'];
+  if (route !== 'ultra') return uit;
+  if (uit[0]?.startsWith('lands: the owner')) return [...uit, 'route ultra: the owner lands it'];
+  return ['lands: the owner (route ultra)'];
+}
+
+/**
+ * The lines on stdout; throws when origin/main, the merge base, the path table or a diff cannot be read.
+ * @param {string | undefined} route
+ */
+function regels(route) {
   gitOf(
     ['rev-parse', '--verify', '--quiet', `${BASE}^{commit}`],
     `${BASE} is missing: fetch it with git fetch origin main`,
@@ -122,7 +139,7 @@ function regels() {
   const items = gewijzigd(bereik).map((item) => metPatch(bereik, item));
   if (items.length === 0) return [`${NIETS} (no committed changes against origin/main)`];
   if (leesModus(tabel) !== 'niet-kritiek') return ['lands: the owner (mode)'];
-  return verdeling(items, tabel);
+  return metRoute(verdeling(items, tabel), route);
 }
 
 /** A thrown error on one line. @param {unknown} fout */
@@ -140,14 +157,25 @@ function groei() {
   }
 }
 
-try {
-  const uit = regels();
-  for (const regel of uit) console.info(regel);
-  // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
-  if (!uit[0]?.startsWith(NIETS)) groei();
-} catch (fout) {
-  const tekst = opEenRegel(fout);
-  const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
-  console.error(`pr-preflight: ${benoemd}`);
+/** @param {string | undefined} route */
+function meld(route) {
+  try {
+    const uit = regels(route);
+    for (const regel of uit) console.info(regel);
+    // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
+    if (!uit[0]?.startsWith(NIETS)) groei();
+  } catch (fout) {
+    const tekst = opEenRegel(fout);
+    const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
+    console.error(`pr-preflight: ${benoemd}`);
+    process.exitCode = 1;
+  }
+}
+
+const [route, ...rest] = process.argv.slice(2);
+if (rest.length > 0 || (route !== undefined && !ROUTES.some((name) => name === route))) {
+  console.error(`pr-preflight: usage: pnpm pr:preflight [${ROUTES.join('|')}]`);
   process.exitCode = 1;
+} else {
+  meld(route);
 }

@@ -85,7 +85,7 @@ n/a: no UI. Gate output has one line per finding:
   `test/rails/floor-list.test.ts`, each with at least one title, so deleting either test is a drop that the gate
   refuses on a PR. The landing script compares no list of its own: `pnpm pr:merge` already refuses every PR that
   touches `.kit/floor.json` or a file it lists (agent-samenvoegen/AC-14), which covers every drop. `VLOER_EIGEN` in
-  `scripts/kit/pr-merge.mjs` gains `scripts/kit/floor-gate.mjs`. A fixture shows that a PR that drops an entry, and a
+  `scripts/kit/floor.mjs` gains `scripts/kit/floor-gate.mjs`. A fixture shows that a PR that drops an entry, and a
   PR that touches `scripts/kit/floor-gate.mjs`, each get the floor refusal.
   Test: `test/scripts/pr-merge-vloer.test.ts`
 - **floor-gate/AC-6**: `check:budget` is a fast gate without a CI step of its own, exempts the files that
@@ -144,7 +144,7 @@ readers of the list on `main` need no change:
 - `scripts/kit/budget.mjs` reads the files under any outcome name, without a shape check, so eight or ten is the same.
 
 For the gate itself (ticket 24): `package.json` (script `check:floor`), `scripts/kit/gates.mjs` (two fast gates; `test/rails/gates.test.ts` and the
-shard split in `test/rails/ci-in-delen.test.ts` follow the registry), `scripts/kit/pr-merge.mjs` (`VLOER_EIGEN`),
+shard split in `test/rails/ci-in-delen.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
 `scripts/kit/budget.mjs` (header comment), `.github/workflows/ci.yml` (`PR_BODY` on the gate step; the budget step
 goes), `.kit/floor.json` (two entries), `docs/how-it-works.md` (Floor row: the
 list check exists), `docs/operations/agent-doorloop.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`

@@ -11,7 +11,10 @@ why was it needed, and what does it bring (the gain for the user, the owner or t
 
 <!-- One topic per PR. Link to the spec in docs/specs/ if there is one.
 When `pnpm check:budget` says the factory grows or an agent is raised: add a line here, outside a comment, that starts
-with Factory-growth: and gives the reason. -->
+with Factory-growth: and gives the reason.
+Fill in the Route line below: the route that was followed (framework §8). `pnpm pr:merge` refuses ultra and a missing line. -->
+
+Route: <lite|full|ultra>: <reason>
 
 ## Behaviour
 

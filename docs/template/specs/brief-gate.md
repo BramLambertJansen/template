@@ -113,7 +113,8 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
 
 ## Out of scope
 
-- A full PR without a brief: the body does not say its route yet. Ticket 66 adds that line; until then the reviewer checks it (`docs/dod.md`).
+- A full PR without a brief: that needs the `Route:` line (spec minimum-route) and comes with the second PR of ticket 66; until then the
+  reviewer checks it (`docs/dod.md`).
 - Whether the test really proves the line, and a test that skips itself in its body (`test.skip()`, `ctx.skip()`) or through an option
   (`{ skip: true }`): the reviewer's work. So is a suite switched off in a rare form that `liveTitles` does not read: a tagged template
   (`` describe.skip.each`…` ``), parentheses around the callee or `describe['skip']`. A tagged-template test does not count as a title.

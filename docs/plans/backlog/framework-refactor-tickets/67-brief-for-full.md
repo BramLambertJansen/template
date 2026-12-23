@@ -29,7 +29,7 @@
       a second record of what `feiten specs` shows (stage G)
 - [x] The starter gets the same rule
 - [x] Found while building: a brief lost the script proof that each criterion has a test. `pnpm check:brief` (spec brief-gate) gives it back in the PR;
-      refusing a full PR without a brief waits for the route line of ticket 66
+      refusing a full PR without a brief comes with the second PR of ticket 66, which reads the `Route:` line
 - [x] Found while building: a new feature reached the owner only because its spec is on an owner path. Until the plan card (68) exists the owner lands a full PR
       that adds or changes behavior (ADR 0128 point 6)
 

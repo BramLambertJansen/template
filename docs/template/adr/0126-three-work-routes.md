@@ -3,7 +3,7 @@
 Status: accepted
 
 Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): point 1, before the build full has a brief instead of a spec; the owner lands full work that
-adds or changes behavior until the plan card exists
+adds or changes behavior until the plan card exists; point 5, `pnpm pr:merge` reads the route from the PR (ticket 66)
 
 Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
 [0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
@@ -36,7 +36,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
    session (R-ROLE-01), so one protection is lost. In its place the reviewer treats every changed existing test or spec without a
    reason in the PR as blocking, next to the `Signals` lines. The reviewer stays fresh and separate (R-ROLE-05).
 5. **Ultra is always landed by the owner**, also without an owner path and also during the temporary exception of R-REPO-01.
-   `pnpm pr:merge` does not see the route yet (ticket 66), so until then this is an agreement.
+   The PR description holds one line `Route: <lite|full|ultra>: <reason>`. `pnpm pr:merge` refuses a PR on ultra and one without that line (spec minimum-route).
 
 ## Alternatives
 
@@ -49,4 +49,4 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 - Accepted risk: on lite one session writes the test and the code, and may change an existing test. The review is the only
   independent check there.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.
-- The challenge questions, the plan card and the route line in the PR follow in tickets 66 and 68.
+- The challenge questions and the plan card follow in ticket 68.
