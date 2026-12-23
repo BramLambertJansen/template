@@ -42,6 +42,12 @@ on a measuring branch that was not merged, in a new cloud session on the environ
 A cloud session starts on its own `claude/…` branch of the chosen base branch; a measurement therefore needs that base branch at the
 start (the first attempt without it gave a session without the hook).
 
+**Measured in a cloud session (23 December 2026, run #1668)**
+
+| Id | Outcome | Source |
+|---|---|---|
+| M10 | The session restored a saved setup built after #1562 (`checkpoint_built_at` 22 December 19:29 UTC), then fetched the repository again and reported `Setup script cached from previous run`. The new clone was shallow, so the `git fetch --unshallow` of `scripts/cloud-setup.sh` had no effect on it: `pnpm ratchet` and a unit test were red without a cause in the change. | start log of the session |
+
 **Not measured**
 
 - **M5** (from cloud-zelfinstallatie) — The cold duration of the whole script, including Node from `nodejs.org` (Test plan, step 3c).
@@ -89,6 +95,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Aborted: `✗ toolchain not repaired: aborted after <s> s (process group stopped). Log: <logpad> → see docs/ENVIRONMENT.md, Problemen`.
 - Loader cannot start the hook: `! toolchain-herstel not started (ADR 0045): <reden>`.
 - Unexpected error in the hook itself: `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`.
+- History not completed: `! git history incomplete: git fetch --unshallow failed; run: git fetch --unshallow origin main`. A completed history gives no line.
 - Everything right, or no cloud, or no `startup`: no output.
 - `feiten.mjs` in the cloud on a deviating Node or pnpm version (one repair route; replaces the repair texts per
   segment and the addition ", in the cloud `bash scripts/cloud-setup.sh`"):
@@ -176,6 +183,12 @@ Visible text, verbatim (one line, `<…>` filled in):
    in the cloud the message with the cause "omgevingscache van vóór een pin-bump". `toolchainProbleem` stays pure: a
    new parameter `cloud` (default `false`) chooses that text; only the entry point fills it, `feiten.mjs` from
    `CLAUDE_CODE_REMOTE`, passed on via `toolchainProbleemIn`.
+10. **Complete git history.** The clone of a cloud session is made after the cached setup (M10), so the hook completes it, in a module of its own,
+    `rails/hooks/lib/git-history.mjs`, that `toolchain-herstel` runs after the toolchain part, also when that part stopped or failed. Only
+    in the cloud and on `startup`, and only if the clone is shallow (the file `shallow` in the git common directory; no process
+    for that). It runs the same fetch as `scripts/cloud-setup.sh`: `git fetch --quiet --unshallow origin
+    +refs/heads/main:refs/remotes/origin/main`, with the git options of point 5, without a prompt (`GIT_TERMINAL_PROMPT=0`) and with a limit of 45 s, so
+    that together with the 540 s of point 6 it stays within the 600 s of the entry. A failure gives the `!` line and exit 0.
 
 ## Acceptance criteria
 
@@ -259,6 +272,12 @@ Visible text, verbatim (one line, `<…>` filled in):
   `✗ toolchain-herstel failed:`, the exit code is 0, and the message is not only on stderr (unlike the current
   `catch` in `rails/hooks/werkstraat.mjs`, which for events other than `stop` and `subagent-stop` writes only to stderr).
   Test: `test/hooks/toolchain-herstel.test.ts`
+- **cloud-toolchain-zelfherstel/AC-14** — Given cloud and `startup`, a matching toolchain and a shallow clone of a repo, when
+  `werkstraat toolchain-herstel` runs, then the clone is no longer shallow, `origin/main` has its whole history and there is no
+  output. Given a clone that is not shallow, then it starts no git process for this. Given `CLAUDE_CODE_REMOTE` not `true` or another `source`, then
+  the clone stays shallow. Given a remote that cannot be reached or a fetch that passes the limit, then the stdout is the `!` line of
+  Reuse and UX and the exit code 0; a toolchain line stays, each on its own line. The limit plus `DEADLINE_MS` and `KILL_GRACE_MS` is
+  below 600 s, and a `core.fsmonitor` in the config of the clone does not run. Test: `test/hooks/git-history.test.ts`
 
 ## Edge cases
 

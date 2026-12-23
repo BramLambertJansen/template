@@ -14,6 +14,8 @@ point 5, the repository is that of `origin`, which must equal the one `.claude/g
 there `origin` decides (accepted risk: the role gate refuses a changed remote, a write it does not see it misses).
 Revised: 2026-12-22 (owner decision): point 3, the ruleset of the starter keeps `required_review_thread_resolution` until the
 starter's own merge script checks the threads.
+Revised: 2026-12-23 (measured run #1668): point 1, `pr:create` takes `--draft` as its last word; without it the PR is a normal one.
+Point 5, a text file directly in the ignored `.pr-text/` is accepted too: a file that `git status` shows made `pr:verify` refuse.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a
