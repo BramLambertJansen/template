@@ -12,6 +12,7 @@ Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in dec
 
 Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 6, pre-push runs the fast gates scoped to the branch; CI runs them whole
 Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 6, a docs-only PR runs a short CI lane
+Revised: 2026-12-23: by [0126](0126-three-work-routes.md): light is lite, and on lite the main session builds; risk work is ultra (points 1, 3 and 5)
 
 Changes [0057](0057-risicogestuurde-werkstraat.md) points 1 and 4 and the mini spec duty from
 [0056](0056-functionele-ui-in-een-pr.md) for exclusively the light route below.

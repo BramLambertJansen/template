@@ -96,3 +96,12 @@ R-id is never reused. `check-docs` checks it (ADR 0067, spec krimp-op-normen); t
 - R-WERK-24 → R-WORK-24
 - R-WERK-25 → R-WORK-25
 - R-PRIN-13 → geschrapt: shadow mode removed (framework-refactor stage D, ADR 0106 deleted)
+
+- R-WORK-02, two routes light and full → R-WORK-02
+- R-WORK-03, light work built by the developer → R-WORK-03
+- R-WORK-03, separate tester for risk work on the light route → R-WORK-04
+- R-WORK-04, risk work as a part of full → R-WORK-04
+- R-WORK-04, architect or main session writes the spec → R-WORK-07
+- R-WORK-05, critical work as a kind of work → R-WORK-05
+- R-WORK-05, app file gates.app.json next to the path table → R-REPO-03
+- R-WORK-12, no owner path and no touched status line of a spec for an own merge → R-REPO-01

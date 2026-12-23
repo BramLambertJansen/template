@@ -6,7 +6,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 
 # New screen
 
-A new page or interaction is always full work (framework §8), even with a small diff. The steps below are
+A new page or interaction is at least full work (framework §8), even with a small diff. The steps below are
 the build part of that workflow.
 
 Components that exist (build nothing beside them; if none fits, stop and propose a variant):

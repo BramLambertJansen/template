@@ -5,7 +5,7 @@ Claude Code additions to `AGENTS.md`. Neutral rules live there; only runtime spe
 
 ## Agents (`.claude/agents/`)
 
-- `architect`: specs and ADRs. `developer`: builds, tests first. `reviewer`: read-only, reviews specs and code and checks the route. `tester`: risk work only, writes tests in test paths. `docs`: optional cleanup.
+- `architect`: specs and ADRs. `developer`: builds, tests first. `reviewer`: read-only, reviews specs and code and checks the route. `tester`: ultra only, writes tests in test paths. `docs`: optional cleanup.
 - Only the `reviewer` counts as review; an ad-hoc subagent is research and reads only. No self-review, no PR labels or check statuses set by an agent.
 
 ## Skills (`.claude/skills/`)
@@ -20,7 +20,7 @@ Load the skill before the step: `spec`, `migration`, `new-route`, `new-screen`, 
 
 ## Merging
 
-The main session lands a PR with `scripts/kit/pr-merge.mjs` only if it touches none of the owner paths: migrations, permissions, auth, integrations, `partner-route.ts`, money paths, the merge script, `.claude/**` and `.github/**`. Every other PR goes to the owner; `.github/CODEOWNERS` marks those paths. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
+The main session lands a PR with `scripts/kit/pr-merge.mjs` only if it is not ultra and touches none of the owner paths: migrations, permissions, auth, integrations, `partner-route.ts`, money paths, the merge script, `.claude/**` and `.github/**`. Every other PR goes to the owner; `.github/CODEOWNERS` marks those paths. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
 
 ## Stop and ask
 
