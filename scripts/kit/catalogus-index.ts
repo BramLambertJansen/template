@@ -8,15 +8,15 @@ import { isUiFile, relativeFile } from './catalogus-source.ts';
 // Build time: the browser gets exclusively the compact index, never TypeScript or scripts/ bundled along.
 export function catalogusIndex(root: string): Plugin {
   const source = path.join(root, 'src/web/ui/component-metadata.ts');
+  const isSource = (id: string): boolean => path.resolve(id.split('?')[0] ?? id) === source;
   return {
     name: 'ui-catalogue',
     transform(_code, id) {
-      return path.resolve(id.split('?')[0] ?? id) === source
-        ? `export const components = ${JSON.stringify(componenten(root))};`
-        : null;
+      return isSource(id) ? `export const components = ${JSON.stringify(componenten(root))};` : null;
     },
-    configureVitest() {
-      // Stub: no cache key generator yet (docs/template/specs/push-gate-by-path.md, rule 5).
+    // The component list comes from other files, while Vitest's module cache keys on this module's own text.
+    configureVitest({ defineCacheKeyGenerator }) {
+      defineCacheKeyGenerator(({ id }) => (isSource(id) ? false : undefined));
     },
     configureServer(server) {
       server.watcher.add([path.join(root, 'src/core/web/ui'), path.join(root, 'src/web/ui')]);

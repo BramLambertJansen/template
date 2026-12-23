@@ -1,12 +1,12 @@
 // gate:push (pre-push, R-CI-04): the fast gates of gate:fast, with the three slow ones scoped to what the branch
 // changed against its base (scripts/kit/basis.mjs): Prettier and ESLint only on the changed files, Vitest only on the
-// tests that a change touches (`vitest --changed`). The other fast gates (typecheck, ratchet, the checks) run as in
-// gate:fast. CI runs the whole gate:fast and stays the boundary; this only makes the push fast.
-// Without a base, or when the branch changes a file that steers every check (configuration, the lint rules, the test
-// setup, `.claude/`, the workflows), it runs the whole gate:fast instead.
-// Known limit (owner decision 16 December 2026, ADR 0118): `vitest --changed` follows the import graph only. A test that
-// reads a doc by path, a deleted or renamed path, and a type-aware lint error in an unchanged importer show up
-// only in CI, which runs the whole gate:fast.
+// tests that import a changed file (`vitest related`) and on the by-path tests (scripts/kit/push-by-path.mjs). The other
+// fast gates (typecheck, ratchet, the checks) run as in gate:fast. CI runs the whole gate:fast and stays the boundary;
+// this only makes the push fast.
+// Without a base, when the branch changes a file that steers every check (configuration, the lint rules, the test setup,
+// `.claude/`, the workflows), or when a fixture of the by-path tests is unreadable, it runs the whole gate:fast instead.
+// Known limit (owner decision 16 December 2026, ADR 0118): other tests that read a file by path, and a type-aware lint
+// error in an unchanged importer, show up only in CI.
 // As the pre-push hook (lefthook.yml sets GATE_PUSH_REFS) it also refuses a push whose checkout or outgoing ref is not,
 // or no longer, the commit it checks (scripts/kit/push-drift.mjs, lesson #1517).
 import { Buffer } from 'node:buffer';
@@ -15,6 +15,7 @@ import { performance } from 'node:perf_hooks';
 import { begrensZwareBanen, gateFast, snelleGates } from './gate-fast.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { weinigGeheugen } from './geheugen.mjs';
+import { byPathTests } from './push-by-path.mjs';
 import { bewaakPush } from './push-drift.mjs';
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
@@ -45,6 +46,7 @@ const ALLES_RAAKT = [
   /^scripts\/kit\/(gate-fast|gate-push|format-check|basis)\.mjs$/,
   /^scripts\/kit\/gates\.mjs$/,
   /^scripts\/kit\/push-drift\.mjs$/,
+  /^scripts\/kit\/push-by-path\.mjs$/,
 ];
 
 const LINTBAAR = /\.(ts|tsx|js|mjs|cjs)$/;
@@ -55,21 +57,21 @@ const MAX_BESTANDEN = 500;
 /**
  * What gate:push runs for the changed files.
  * @param {Diff} diff
- * @param {ReturnType<typeof import('./push-by-path.mjs').byPathTests>} byPath
+ * @param {ReturnType<typeof byPathTests>} byPath
  * @returns {Plan}
  */
 export function plan(diff, byPath) {
-  void byPath; // stub: the by-path tests are not added to `related` yet
-  const gewijzigd = diff.existing;
+  const gewijzigd = diff.changed;
   const raakt = gewijzigd.find((pad) => ALLES_RAAKT.some((patroon) => patroon.test(pad)));
   if (raakt !== undefined) return { volledig: true, reden: `${raakt} steers every check` };
   if (gewijzigd.length > MAX_BESTANDEN)
     return { volledig: true, reden: `${String(gewijzigd.length)} changed files, more than ${String(MAX_BESTANDEN)}` };
+  if (byPath.tests === null) return { volledig: true, reden: byPath.fout };
   return {
     volledig: false,
-    format: [...gewijzigd],
-    lint: gewijzigd.filter((pad) => LINTBAAR.test(pad)),
-    related: [],
+    format: [...diff.existing],
+    lint: diff.existing.filter((pad) => LINTBAAR.test(pad)),
+    related: [...new Set([...gewijzigd, ...byPath.tests])],
   };
 }
 
@@ -77,10 +79,9 @@ export function plan(diff, byPath) {
  * The command per fast gate in a scoped run; null for a gate without files, which then counts as green.
  * @param {string} script
  * @param {{ format: readonly string[], lint: readonly string[], related: readonly string[] }} files
- * @param {string} [basis] until `test:unit` uses `related`; without it that command is not built yet
  * @returns {{ command: string, args: string[] } | null}
  */
-export function commando(script, { format, lint }, basis) {
+export function commando(script, { format, lint, related }) {
   if (script === 'format:check')
     return format.length === 0
       ? null
@@ -101,11 +102,8 @@ export function commando(script, { format, lint }, basis) {
           ],
         };
   if (script === 'test:unit') {
-    if (basis === undefined) return null;
-    return {
-      command: 'pnpm',
-      args: ['exec', 'vitest', 'run', '--project', 'unit', '--project', 'web', '--changed', basis, '--passWithNoTests'],
-    };
+    const vitest = ['exec', 'vitest', 'related', '--run', '--project', 'unit', '--project', 'web', '--passWithNoTests'];
+    return { command: 'pnpm', args: [...vitest, ...related] };
   }
   return { command: 'pnpm', args: [script] };
 }
@@ -135,21 +133,23 @@ function draai(script, opdracht) {
 }
 
 /**
- * The paths in NUL-delimited `git diff -z --name-only` output. Without -z git quotes and escapes a path with a non-ASCII
- * character, a tab or a quote, and Prettier and ESLint would get a path that does not exist.
- * @param {string} uitvoer
- * @returns {string[]}
- */
-export function namenUitDiff(uitvoer) {
-  return uitvoer.split('\0').filter(Boolean);
-}
-
-/**
+ * NUL-delimited status and path pairs. Without -z git quotes and escapes a path with a non-ASCII character, a tab or a
+ * quote, and Prettier and ESLint would get a path that does not exist.
  * @param {string} uitvoer the output of `git diff -z --name-status --no-renames`
  * @returns {Diff}
  */
 export function diffUitGit(uitvoer) {
-  throw new Error('not implemented', { cause: uitvoer });
+  const velden = uitvoer.split('\0').filter(Boolean);
+  /** @type {Diff} */
+  const diff = { changed: [], existing: [], added: [] };
+  for (let i = 0; i + 1 < velden.length; i += 2) {
+    const status = velden[i] ?? '';
+    const pad = velden[i + 1] ?? '';
+    diff.changed.push(pad);
+    if (status !== 'D') diff.existing.push(pad);
+    if (status === 'A') diff.added.push(pad);
+  }
+  return diff;
 }
 
 /**
@@ -159,18 +159,11 @@ export function diffUitGit(uitvoer) {
  * @returns {Plan | null}
  */
 export function planVoor(root, basis) {
-  throw new Error('not implemented', { cause: { root, basis } });
-}
-
-/**
- * The files changed between the base and HEAD, without deleted ones; null when git fails.
- * @param {string} basis
- * @returns {string[] | null}
- */
-function gewijzigdeBestanden(basis) {
-  const r = spawnSync('git', ['diff', '-z', '--name-only', '--diff-filter=d', basis, 'HEAD'], { encoding: 'utf8' });
+  const args = ['diff', '-z', '--name-status', '--no-renames', basis, 'HEAD'];
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
   if (r.status !== 0) return null;
-  return namenUitDiff(r.stdout);
+  const diff = diffUitGit(r.stdout);
+  return plan(diff, byPathTests(root, diff));
 }
 
 /** Runs the whole gate:fast as its own process, with its exit code. */
@@ -181,9 +174,7 @@ function heleGateFast() {
 /** The gates for this branch: scoped, or the whole gate:fast. @returns {Promise<number>} the exit code */
 async function draaiPoort() {
   const { basis, fout } = vergelijkingsbasis(process.cwd());
-  const gewijzigd = basis === null ? null : gewijzigdeBestanden(basis);
-  const keuze =
-    gewijzigd === null ? null : plan({ changed: gewijzigd, existing: gewijzigd, added: [] }, { tests: [], fout: null });
+  const keuze = basis === null ? null : planVoor(process.cwd(), basis);
   if (basis === null || keuze === null || keuze.volledig) {
     const reden = keuze?.volledig === true ? keuze.reden : (fout ?? 'the changed files could not be read');
     console.info(`gate:push: whole gate:fast (${reden})`);
@@ -192,7 +183,7 @@ async function draaiPoort() {
   console.info(
     `gate:push: ${String(keuze.format.length)} changed files against ${basis.slice(0, 8)}; CI runs the whole gate:fast`,
   );
-  const run = (/** @type {string} */ script) => draai(script, commando(script, keuze, basis));
+  const run = (/** @type {string} */ script) => draai(script, commando(script, keuze));
   // Like gate:fast (lesson #1000): with little memory, lint and the tests run one after the other.
   const beperkt = weinigGeheugen();
   if (beperkt) console.info('gate:push: little memory or high CPU load; lint and tests run one after the other');

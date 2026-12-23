@@ -3685,6 +3685,11 @@
       "literal": "hoofdsessie",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/push-by-path.mjs",
+      "class": "document"
     }
   ]
 }
