@@ -304,11 +304,12 @@ describe('english-conversion-expand/AC-20: the English allowed set is exactly th
     },
   );
 
-  test('english-conversion-expand/AC-20: the list message of gh pr list keeps its own --base and names no other English flag', () => {
-    const [line] = answer('gh pr list --bogus', 'reviewer').deny;
-    expect(line).toBe(message('ghPrList'));
-    for (const [, englishFlag] of ALL_FLAG_PAIRS.filter(([, flag]) => flag !== '--base'))
-      expect(line).not.toContain(englishFlag);
+  // github-route/AC-16 (R-TEST-02): `gh pr list` left the read list, so `gh issue list` carries the list-message cases;
+  // the own English flag stays proven by `git log --since`.
+  test('english-conversion-expand/AC-20: the list message of gh issue list names no English flag', () => {
+    const [line] = answer('gh issue list --bogus', 'reviewer').deny;
+    expect(line).toBe(message('ghIssueList'));
+    for (const [, englishFlag] of ALL_FLAG_PAIRS) expect(line).not.toContain(englishFlag);
   });
 
   test.each(['factsList', 'leespadList', 'metingList'])(

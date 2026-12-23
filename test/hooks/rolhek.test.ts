@@ -169,7 +169,12 @@ describe('roles', () => {
     },
     { name: 'reviewer reads', payload: bash('git diff main...HEAD', 'reviewer'), expected: 'allow' },
     { name: 'reviewer runs checks', payload: bash('pnpm gate:fast', 'reviewer'), expected: 'allow' },
-    { name: 'reviewer: gh pr view', payload: bash('gh pr view 12', 'reviewer'), expected: 'allow' },
+    // github-route/AC-16 (R-TEST-02): `gh pr view|create|checks` are refused; the PR reads go through `gh api`.
+    {
+      name: 'reviewer: gh api on a pull',
+      payload: bash('gh api "repos/{owner}/{repo}/pulls/12"', 'reviewer'),
+      expected: 'allow',
+    },
     { name: 'reviewer: something else', payload: bash('node -e 1', 'reviewer'), expected: 'deny' },
     { name: 'reviewer: second command', payload: bash('git status && touch a', 'reviewer'), expected: 'deny' },
   ])('$name', ({ payload, expected }) => {
@@ -245,7 +250,7 @@ describe('Bash: always forbidden', () => {
     { name: 'commit -m with "-n" in the text', command: 'git commit -m "fix -n bug"' },
     { name: 'reading core.hooksPath', command: 'git config --get core.hooksPath' },
     { name: 'gh api reading', command: 'gh api repos/o/r/pulls/1/reviews' },
-    { name: 'gh pr view', command: 'gh pr view 12 --json labels' },
+    { name: 'gh api reading labels', command: 'gh api repos/o/r/issues/12/labels' },
   ])('allowed: $name', ({ command }) => {
     expect(verdict(bash(command))).toBe('allow');
   });
@@ -426,14 +431,12 @@ describe('WS-04: merge and force-push forbidden for every role', () => {
   });
 
   // Regression: also passes on the old code; these forms must stay allowed for the main session.
-  test.each([
-    { name: 'gh pr create', command: 'gh pr create --title x --body y' },
-    { name: 'gh pr view', command: 'gh pr view 1' },
-    { name: 'gh pr checks', command: 'gh pr checks 1' },
-    { name: 'gh api GET on a pull', command: 'gh api repos/o/r/pulls/1' },
-  ])('regression main session allowed: $name', ({ command }) => {
-    expect(verdict(bash(command))).toBe('allow');
-  });
+  test.each([{ name: 'gh api GET on a pull', command: 'gh api repos/o/r/pulls/1' }])(
+    'regression main session allowed: $name',
+    ({ command }) => {
+      expect(verdict(bash(command))).toBe('allow');
+    },
+  );
 
   // cloud-netwerkvorm (OV-5): were 'regressie hoofdsessie mag'; these push forms do not match `git push origin HEAD`.
   test.each([

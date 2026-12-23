@@ -15,6 +15,7 @@ import { isCoreUiSource, testChangeRisk } from './functional-ui.mjs';
 import { staleBranchStart } from './verse-main.mjs';
 import { zelfladend } from './zelfladend.mjs';
 import { amendLast, mergeRefusals, refuse } from './refusal-rules.mjs';
+import { githubMcpRefusal, KAART, replacedFormReasons, RESOLVE_REPLACED } from './replaced-forms.mjs';
 import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, templateVan } from './padtabel.mjs';
 
 /**
@@ -139,6 +140,8 @@ export function decide(payload, ctx) {
       decision.allow = true;
     decidePrMerge({ command, role }, ctx, decision);
     overnameRoute({ command, role }, decision);
+    // Last, so that this allow never overrides a deny or ask.
+    allowFreeRead({ command, role }, context, decision);
   }
   else if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool)) {
     decideEdit({ tool, input, role }, context, decision);
@@ -174,8 +177,7 @@ function runnerIsTrusted(ctx) {
   return value === true;
 }
 
-// Spec github-route: the end of every refusal of this route, and a path or branch without spaces or shell characters.
-const KAART = 'All GitHub forms: docs/operations/recepten.md.';
+// Spec github-route: a path or branch without spaces or shell characters.
 const PLAIN_WORD = '(?!-)[\\w./@+-]+';
 
 /**
@@ -254,10 +256,6 @@ const REPLACED_RESOLVE = {
   bestand: /pr-resolve/,
   doelen: ['pr-resolve.mjs', 'pr:resolve', 'scripts/kit/pr-resolve.mjs', './scripts/kit/pr-resolve.mjs'],
 };
-const REPLY_ROWS = 'Answer a bot thread with `pnpm pr:reply <nr> <id> <body-file>`; the root ids: ' +
-  '`gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq ' +
-  "'.[] | select(.in_reply_to_id == null) | {id, path, line, user: .user.login, body}'`";
-const RESOLVE_REPLACED = `The close script and the GraphQL mutation resolveReviewThread are replaced (ADR 0120). ${REPLY_ROWS}. ${KAART}`;
 
 // Only programs that start nothing; `rg --pre`, `less` (LESSOPEN) and a git alias can.
 const PR_MERGE_LEZERS = new Set(['cat', 'head', 'tail', 'grep', 'wc', 'ls', 'diff', 'stat']);
@@ -506,6 +504,18 @@ const CHECK_IN_CANCEL_REDEN =
   'own_check_in: false for any other task; the owner then gets the question';
 
 /**
+ * Settled before the role rules: a GitHub tool without a place on the route is refused (spec github-route AC-16, AC-17),
+ * also when it is in mcpLezen, and a tool in mcpLezen passes. The file writing tools keep their own refusal.
+ * @param {{ tool: string, input: unknown, role: string }} call @param {Ctx} ctx @param {Decision} decision
+ */
+function settledByList(call, ctx, decision) {
+  const reason = MCP_SCHRIJVEN.test(call.tool) ? null : githubMcpRefusal(call, ctx);
+  if (reason === null) return ctx.config.mcpLezen.includes(call.tool);
+  refuse(decision, 'mcp-not-read-only', reason);
+  return true;
+}
+
+/**
  * MCP tools (WS-06): only exact names from mcpLezen may pass; otherwise the main session asks the owner and a subagent
  * (also an unknown one) is refused, because a connector can write outside the repo (framework §10). Exceptions for the
  * main session (ADR 0125): an allow for PR_FOLLOW_TOOLS, for setting a check-in and for cancelling with `own_check_in: true`
@@ -516,7 +526,7 @@ const CHECK_IN_CANCEL_REDEN =
  * @param {Decision} decision
  */
 function decideMcp({ tool, input, role }, ctx, decision) {
-  if (ctx.config.mcpLezen.includes(tool)) return;
+  if (settledByList({ tool, input, role }, ctx, decision)) return;
   if (role === 'hoofdsessie') {
     const cancels = tool === CHECK_IN_CANCEL;
     const own = typeof input === 'object' && input !== null && 'own_check_in' in input ? input.own_check_in : undefined;
@@ -1520,8 +1530,8 @@ function treeRoot(ctx, file) {
 const ALL = Number.POSITIVE_INFINITY;
 const GIT_DIFF_FLAGS = ['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--no-color', '-w', '--ignore-all-space'];
 /**
- * Commands of the reviewer with a fixed option list, by pattern of the head (git, gh pr, pnpm scripts, feiten); same
- * form as REVIEWER_READS. Positional words are refs, paths, PR numbers or facts sections; every unknown option
+ * Commands of the reviewer with a fixed option list, by pattern of the head (git, pnpm scripts, feiten); same
+ * form as REVIEWER_READS. Positional words are refs, paths or facts sections; every unknown option
  * (`--outputFile`, `-u`, `--config`, `--web`, `-R`) is refused.
  * @type {{ pattern: RegExp, read: { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean } }[]}
  */
@@ -1531,9 +1541,6 @@ const REVIEWER_COMMANDS = [
   { pattern: /^git log$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '-p', '--patch', '--no-merges', '--merges', '--first-parent', '--reverse', '--graph', '--decorate', '--follow'], values: ['-n', '--max-count', '--since', '--until', '--author', '--grep'], positional: ALL, paths: true, count: true } },
   { pattern: /^git show$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '--no-patch', '-s'], values: [], positional: ALL, paths: true } },
   { pattern: /^git status$/, read: { flags: ['--short', '-s', '--porcelain', '-b', '--branch'], values: [], positional: ALL, paths: true } },
-  { pattern: /^gh pr view$/, read: { flags: ['--comments'], values: ['--json', '--jq'], positional: 1 } },
-  { pattern: /^gh pr diff$/, read: { flags: ['--name-only', '--patch'], values: [], positional: 1 } },
-  { pattern: /^gh pr checks$/, read: { flags: ['--required'], values: ['--json', '--jq'], positional: 1 } },
   // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); feiten.mjs writes nothing.
   { pattern: /^node scripts\/kit\/feiten\.mjs$/, read: { flags: ['--alle', '--json'], values: [], positional: ALL } },
 ];
@@ -1547,9 +1554,6 @@ const REVIEWER_COMMANDS = [
 const REVIEWER_READS = {
   'gh issue view': { flags: ['--comments'], values: ['--json', '--jq'], positional: 1 },
   'gh issue list': { flags: [], values: ['--label', '--state', '--limit', '--json', '--jq', '--search', '--author'], positional: 0 },
-  'gh pr list': { flags: [], values: ['--state', '--limit', '--json', '--jq', '--search', '--label', '--base', '--head', '--author'], positional: 0 },
-  'gh run view': { flags: ['--log', '--log-failed'], values: ['--json', '--jq', '--job'], positional: 1 },
-  'gh run list': { flags: [], values: ['--branch', '--workflow', '--limit', '--json', '--jq'], positional: 0 },
   'pnpm leespad': { flags: ['--json'], values: ['--ref', '--basis'], positional: 0 },
   'pnpm meting': { flags: ['--json', '--pr-tabel', '--trend', '--help'], values: ['--branch', '--sessie'], positional: 0 },
   // Spec english-conversion-tools, deel C: the range CLI reads git only; its range is one positional word.
@@ -1569,7 +1573,7 @@ export const ZOEKVORMEN = [
 const SAFE_VALUE = /^[A-Za-z0-9_./,:-]+$/;
 
 /**
- * The value of `--search` with `gh pr list` and `gh issue list` (AC-16): one word that may contain spaces, quotes and
+ * The value of `--search` with `gh issue list` (AC-16): one word that may contain spaces, quotes and
  * `:`, without a control character (U+0000 to U+001F, U+007F) and without expansion; gh gets the word directly, without
  * a second shell. No qualifier `repo:`, `org:` or `user:` (another repository) and no single `OR`, `AND` or `NOT`, case
  * insensitive; the words come from a split on whitespace and brackets (`zoekScopeFout`, spec rolhek-herstel/AC-1).
@@ -1725,12 +1729,13 @@ const API_QUERY = '[A-Za-z0-9_.,:=&+-]+';
 // The rest of a search query: without `&` and `=` (no second `q` or `advanced_search`); `zoekScopeFout` checks the words.
 // Brackets are allowed (rolhek-herstel/AC-1): `zoekScopeFout` splits on them too, so that `x+OR(is:private)` stays a single OR.
 const API_ZOEK_REST = '[A-Za-z0-9_.,:+()-]+';
+const API_ZOEK_REGEL = new RegExp(`^${API_ZOEK_REST}$`);
 const API_PADEN = [
   `pulls(?:/${API_N}(?:/(?:comments|files|commits))?)?`,
   `issues/${API_N}(?:/(?:comments|events))?`,
   `actions/runs(?:/${API_N}(?:/jobs)?)?`,
   `actions/jobs/${API_N}(?:/logs)?`,
-  `commits/${API_SHA}(?:/status)?`,
+  `commits/${API_SHA}(?:/(?:status|check-runs))?`,
 ];
 const API_ENDPOINT = new RegExp(`^repos/\\{owner\\}/\\{repo\\}/(?:${API_PADEN.join('|')})(?:\\?${API_QUERY})?$`);
 // Search only in the own repository: `repo:` case insensitive, and the rest without `repo:`, `org:`, `user:` or operator (AC-16).
@@ -1740,7 +1745,7 @@ const JQ_VERBODEN = /(?<![A-Za-z0-9_$])(?:env|\$env|inputs?|input_filename|\$__l
 const API_MELDING =
   'reviewer: `gh api` only with exactly one endpoint, wholly between quotes: "repos/{owner}/{repo}/<path>" ' +
   '(<path>: pulls, pulls/<n>, pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
-  'actions/runs/<n>, actions/runs/<n>/jobs, actions/jobs/<n>, actions/jobs/<n>/logs, commits/<sha>, commits/<sha>/status; ' +
+  'actions/runs/<n>, actions/runs/<n>/jobs, actions/jobs/<n>, actions/jobs/<n>/logs, commits/<sha>, commits/<sha>/status, commits/<sha>/check-runs; ' +
   'with a query ?<q> from [A-Za-z0-9_.,:=&+-]) or "search/issues?q=repo:{owner}/{repo}+<rest>" (<rest> from [A-Za-z0-9_.,:+()-], ' +
   `${ZOEKREGEL}); options only --paginate ` +
   'and --jq <filter>, each as a separate word; the filter without a control character, expansion, unquoted *, ?, [ or { and without env, ' +
@@ -1767,6 +1772,94 @@ function apiLeesRefusal(woorden) {
   }
   const [endpoint] = endpoints;
   return endpoints.length === 1 && endpoint !== undefined && apiEndpointToegestaan(endpoint) ? null : API_MELDING;
+}
+
+// Spec github-route AC-22 (ADR 0120 point 2): the options of a free read without a value.
+const FREE_FLAGS = new Set(['--paginate', '--allow-escape-sequences']);
+
+/**
+ * Spec github-route AC-22: a free read of the main session is one plain `gh api` command with only the listed options and
+ * one endpoint in its own repository or the template. Closed form: in any doubt no allow, and the default holds.
+ * @param {{ command: string, role: string }} bash @param {Ctx} ctx @param {Decision} decision
+ */
+function allowFreeRead({ command, role }, ctx, decision) {
+  if (role !== 'hoofdsessie' || decision.ask.length + decision.deny.length > 0) return;
+  const [gh, api, ...rest] = plainWords(command) ?? [];
+  if (gh?.raw !== 'gh' || api?.raw !== 'api') return;
+  const endpoint = soleEndpoint(rest);
+  if (endpoint !== null && isOwnEndpoint(endpoint, ctx)) decision.allow = true;
+}
+
+/**
+ * The one endpoint next to the options of a free read, or null when there is another option, a filter that is not
+ * allowed (AC-21) or not exactly one endpoint.
+ * @param {readonly Woord[]} words the words after `gh api`
+ */
+function soleEndpoint(words) {
+  /** @type {string[]} */
+  const endpoints = [];
+  for (let index = 0; index < words.length; index += 1) {
+    const woord = words[index] ?? GEEN_WOORD;
+    if (woord.word === '--jq' || woord.word === '-q') {
+      const filter = words[index + 1];
+      if (filter === undefined || !jqFilterToegestaan(filter)) return null;
+      index += 1;
+    } else if (!FREE_FLAGS.has(woord.word)) {
+      if (woord.word.startsWith('-')) return null;
+      endpoints.push(woord.word);
+    }
+  }
+  return endpoints.length === 1 ? (endpoints[0] ?? null) : null;
+}
+
+/**
+ * The words of a command that bash reads exactly as written: printable ASCII, no operator, redirect, substitution or
+ * comment, and every word unambiguous (`plainWord`). Null otherwise.
+ * @param {string} command @returns {Woord[] | null}
+ */
+function plainWords(command) {
+  if (!/^[ -~]*$/.test(command) || NETWERK_ONZEKER.test(command)) return null;
+  const tokens = tokenize(command);
+  if (tokens.some(({ kind }) => kind !== 'word') || !alleTekstGelezen(command, tokens)) return null;
+  const words = tokens.map(({ value, raw }) => plainWord(value, raw ?? value));
+  return words.every((word) => word !== null) ? words : null;
+}
+
+/**
+ * Wholly between single quotes, between double quotes without `\`, `$` or backtick, or bare without any character the
+ * shell could expand (`{owner}` and `{repo}` stay literal).
+ * @param {string} word @param {string} raw @returns {Woord | null}
+ */
+function plainWord(word, raw) {
+  const single = raw === `'${word}'` && !word.includes("'");
+  const double = raw === `"${word}"` && !/["\\$`]/.test(word);
+  const bare = raw === word && /^[A-Za-z0-9_./:=-]*$/.test(word.replace(/\{(?:owner|repo)\}/g, ''));
+  return single || double || bare ? { word, raw, pattern: bare ? word : '', expands: false } : null;
+}
+
+/**
+ * `repos/<repo>`, alone or with a path or query, or a search within `<repo>`. `<repo>` is the own repository (only when
+ * origin is the one the anchor names) or the template. No host, `%` or `.`/`..` segment.
+ * @param {string} endpoint @param {Ctx} ctx
+ */
+function isOwnEndpoint(endpoint, ctx) {
+  // Braces only as `{owner}` and `{repo}`: gh also fills in `{branch}`.
+  if (!/^[A-Za-z0-9_.,:=&+()?/@-]+$/.test(endpoint.replace(/\{(?:owner|repo)\}/g, ''))) return false;
+  const repos = freeRepositories(ctx);
+  const [, searched, rest = ''] = /^search\/issues\?q=[Rr][Ee][Pp][Oo]:([^+]+)\+(.*)$/.exec(endpoint) ?? [];
+  if (searched !== undefined)
+    return repos.includes(searched.toLowerCase()) && API_ZOEK_REGEL.test(rest) && !zoekScopeFout(rest.split(/[+()]+/));
+  const [pad = ''] = endpoint.split('?');
+  const [root, ...segments] = pad.split('/');
+  return root === 'repos' && !segments.some((part) => ['', '.', '..'].includes(part)) &&
+    repos.includes(segments.slice(0, 2).join('/').toLowerCase());
+}
+
+/** The repositories of the free reads, in lower case. @param {Ctx} ctx */
+function freeRepositories(ctx) {
+  const own = ctx.authority && isPinned(ctx.authority) ? ['{owner}/{repo}', ctx.authority.repository] : [];
+  const template = ctx.config.template?.repository;
+  return [...own, ...(template === undefined ? [] : [template])].map((repo) => repo.toLowerCase());
 }
 
 /**
@@ -2028,7 +2121,8 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
   const gitEnv = [...assignments, ...(ENV_EXPORTERS.has(program) ? args : [])].find((word) => GIT_ENV.test(word));
   if (gitEnv !== undefined)
     refuse(decision, 'git-env', `${gitEnv.split('=')[0] ?? ''}: git configuration or directory via the environment can move the trusted base (ADR 0046)`);
-  if (program === 'gh') refuse(decision, 'gh-command', ...ghForbidden(args, expanded));
+  if (program === 'gh')
+    refuse(decision, 'gh-command', ...ghForbidden(args, expanded), ...replacedFormReasons(ghCommandWords(withoutRepo(args)), args));
   if (wholeRepoFormat(program, args)) {
     const melding = 'pnpm format writes the whole repository, including gate paths; use targeted formatting' +
       ' (also `node scripts/kit/format-check.mjs --write` and `pnpm format:check --write`)';

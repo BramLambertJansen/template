@@ -7,7 +7,7 @@ for the app lesson route (D30, stage F).
 
 **Lands:** per the spec `github-route`
 
-**Status:** waits for build PR b (ticket 16)
+**Status:** ready (build PR b, ticket 16, done)
 
 **Source:** ADR 0120, spec `github-route`, D30, lesson #1113
 

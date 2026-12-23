@@ -33,6 +33,9 @@ at least what the reader of `main` saw (#955), and the green #736 rows are pinne
 instead of a dead end (#962, #960, #958). #688 gets no build. It closes with a reference to
 rolhek-herstel/AC-3: the main session makes the change to the test and gets the question to the owner with it.
 
+Revised 2026-12-23 ([github-route](github-route.md) AC-16): every `gh pr create` form is refused for every role with the `pnpm pr:create`
+row, so the green `gh pr create` rows of #736 (AC-5) lapse. The WS-04 refusal and its hint stay.
+
 Measured on `8e7cab9b` with `decide` from `rails/hooks/lib/rolhek.mjs`. The main session has no `agent_type`. The fixed
 ctx is the one from `test/hooks/rolhek-pr-merge.test.ts`, plus `netwerkvormen: ['git commit *', 'git push origin HEAD']`:
 

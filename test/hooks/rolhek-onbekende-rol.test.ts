@@ -71,7 +71,8 @@ describe('rolhek-lezen/AC-20: an unknown subagent gets the wider read list, writ
       'git ls-tree -r --name-only origin/main -- docs',
       'git cat-file -p HEAD:docs/x.md',
       'git rev-parse HEAD',
-      'gh pr list --state open --json number,title',
+      // github-route/AC-16 (R-TEST-02): `gh pr list` is refused for every role; `gh issue list` carries the case.
+      'gh issue list --state open --json number,title',
       'gh issue list --search ratchet --state open',
     ];
     expect(toegestaan.map((command) => verdict(bash(command, agent)))).toStrictEqual(toegestaan.map(() => 'allow'));
@@ -83,7 +84,7 @@ describe('rolhek-lezen/AC-20: an unknown subagent gets the wider read list, writ
     { command: 'git worktree add ../x', basis: 'git worktree list' },
     { command: 'git log | head -n 5 | sh', basis: 'git log | head -n 5' },
     { command: 'git log > x', basis: 'git log' },
-    { command: 'gh pr list --state open --web', basis: 'gh pr list --state open' },
+    { command: 'gh issue list --state open --web', basis: 'gh issue list --state open' },
   ])('rolhek-lezen/AC-20: $command → deny for every unknown subagent', ({ command, basis }) => {
     expect(ONBEKEND.map((agent) => verdict(bash(basis, agent)))).toStrictEqual(ONBEKEND.map(() => 'allow'));
     expect(ONBEKEND.map((agent) => verdict(bash(command, agent)))).toStrictEqual(ONBEKEND.map(() => 'deny'));

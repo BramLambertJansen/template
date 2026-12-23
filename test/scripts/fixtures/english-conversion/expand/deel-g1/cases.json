@@ -69,18 +69,13 @@
     { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --pr-tabel", "message": "factsList" }
   ],
   "ownFlags": {
-    "allow": [
-      "gh pr list --base main",
-      "gh pr list --base main --json number",
-      "gh pr list --state all --head feat/x --base main",
-      "git log --since 2.days"
-    ],
+    "allow": ["git log --since 2.days"],
     "deny": [
-      { "command": "gh pr list --basis main", "message": "ghPrList" },
-      { "command": "gh pr list --alle", "message": "ghPrList" },
-      { "command": "gh pr list --all", "message": "ghPrList" },
-      { "command": "gh pr list --sessie x", "message": "ghPrList" },
-      { "command": "gh pr list --session x", "message": "ghPrList" },
+      { "command": "gh issue list --basis main", "message": "ghIssueList" },
+      { "command": "gh issue list --alle", "message": "ghIssueList" },
+      { "command": "gh issue list --all", "message": "ghIssueList" },
+      { "command": "gh issue list --sessie x", "message": "ghIssueList" },
+      { "command": "gh issue list --session x", "message": "ghIssueList" },
       { "command": "git log --sinds 2.days", "message": "gitLogStart" }
     ]
   },
@@ -88,11 +83,10 @@
     "pnpm meting": ["--pr-tabel", "--sessie"],
     "pnpm leespad": ["--basis"],
     "node scripts/kit/feiten.mjs": ["--alle"],
-    "gh pr list": [],
+    "gh issue list": [],
     "git log": []
   },
   "ownByCommand": {
-    "gh pr list": ["--base"],
     "git log": ["--since"]
   },
   "reviewPackage": [

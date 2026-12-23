@@ -19,23 +19,26 @@ applies to agent commands or skills.
 | Push | `git push origin HEAD` | same |
 | Open a PR | Main session only, after the push: `pnpm pr:create <title-file> <body-file>`, or `pnpm pr:create <title-file> <body-file> <branch>` for a branch that is not checked out; `--draft` as the last word opens a draft, only when the task asks for one; prints `PR #<n> <url>`. Write the two files in `.pr-text/` in the worktree root (ignored); elsewhere they block `pr:verify` | same |
 | Open a PR when the branch changes `scripts/`, `rails/` or a host file (`pnpm pr:create` is then refused; main session only) | The owner runs the command of the refusal, see [below](#open-a-pr-when-prcreate-is-refused); prints the PR URL | MCP `mcp__github__create_pull_request` (head the working branch, base `main`); the owner confirms the prompt |
-| Wait for CI | `pnpm pr:verify <nr> --watch` | same |
+| Wait for CI (main session; the reviewer reads "Checks of a commit") | `pnpm pr:verify <nr> --watch`; prints the conclusion per check | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
 | Log of a job | Main session and developer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log; saved under `$TMPDIR`, then read around `##[error]`; only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
-| State and head of a PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
-| Is the PR merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
+| State and head of a PR, also whether it landed (every role); prints one object, `merged_at` is null while it has not | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
+| Events of a PR (every role); prints one object per event | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
+| The diff of the branch (every role); prints the diff | `git diff origin/main...HEAD` | same |
+| Checks of a commit (every role; the main session waits with "Wait for CI"); prints one object per check | `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] \| {id, name, status, conclusion}'` | same |
+| Facts of the repository (every role except the reviewer); prints one object | `gh api "repos/{owner}/{repo}" --jq '{name, default_branch, private}'` | same |
 | Review comments | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | same |
-| PR comments | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
+| PR comments (every role); prints one object per comment | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
 | Answer a bot thread (the root id from the next row) | Main session only: `pnpm pr:reply <nr> <id> <body-file>`; prints `reply on #<nr> <url>`. Write the body file in `.pr-text/` in the worktree root | same |
 | Root ids of the review threads (main session and developer); prints one object per thread root | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| select(.in_reply_to_id == null) \| {id, path, line, user: .user.login, body}'` | same |
 | Merge (no owner path, no status line of a spec, a `Route:` line that is not ultra, every review thread opened by a bot and answered or outdated) | Main session only: `pnpm pr:merge <nr>`; prints `PR #<nr> merged at <sha>.` with the sample line, or one line per missing condition | same |
 | `pr:reply` or `pr:merge` is refused because the branch changes `scripts/`, `rails/` or a host file (main session) | The owner lands this PR on GitHub | same |
 | `pr:snapshot` is refused for that reason (main session) | Put the schema change in a PR of its own, without this change | same |
 | `pr:log` is refused for that reason (main session) | Read the failed job: job ids from check-runs or the rows "Runs of a commit" and "Red jobs of a run", then the row "Log of a job" | same |
-| Open PRs | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
+| Open PRs (every role); prints one object per PR | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
 | Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | same |
 | Search lessons (a word such as `merge` or a script name: see "Search for a reserved word" in `docs/operations/recepten.md`; only in the template, where `{owner}/{repo}` equals `template.repository`; in an app cloud session `{owner}/{repo}` points to the app: no cloud form, report that the reconciliation was not possible and leave it to the owner) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
 | View an issue (target check before a lesson action; only in the template, see "Search lessons"; in an app cloud session no cloud form: no write action without a target check) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/{owner}/{repo}/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
@@ -48,6 +51,12 @@ applies to agent commands or skills.
 | Abort a brought-in merge | `node scripts/kit/bijhalen.mjs terug` | same |
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
+
+Task not on this card: find the REST endpoint and read with gh api "<endpoint>" --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked: add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson (kind Friction in the workflow, "missing recipe" in the title).
+
+The role gate lets the main session read without a prompt: `gh api` on this repository or the template, GET only, with at most
+`--paginate`, `--jq` and `--allow-escape-sequences`. For every role it refuses the `gh` commands this card replaces
+(`gh pr`, `gh run` and `gh repo view` reads, opening a PR) and names the row to use instead (ADR 0120 point 8).
 
 ## Open a PR when pr:create is refused
 
@@ -156,11 +165,10 @@ went through another tool after a refusal is reported to the reviewer as "refuse
 - For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
   `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
   and opens the trace with `pnpm exec playwright show-trace <pad>/trace.zip`.
-- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Cloud GraphQL blocks `gh pr …` and `gh issue …`.
-  The sandbox blocks `gh run view` (lesson #679).
-- Subagents only read GitHub via `SUBAGENT_GH` and GET. Reviewers follow `rails/hooks/lib/rolhek.mjs`: in the cloud
-  quote endpoints and use only `--paginate` and `--jq <filter>` (rolhek-lezen/AC-21). Use `actions/runs` for CI.
-  Reviewers cannot read `check-runs` or `pulls/<nr>/reviews`.
+- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Cloud GraphQL blocks `gh issue …`.
+- Subagents only read GitHub, via GET. Reviewers follow `rails/hooks/lib/rolhek.mjs`: in the cloud
+  quote endpoints and use only `--paginate` and `--jq <filter>` (rolhek-lezen/AC-21). They read `check-runs` of a commit,
+  not `pulls/<nr>/reviews`.
 - Only the final Git trailer block after a blank line counts for `Invariance:`.
 - Cloud signing (#1250, main session) can fail inside the sandbox. Use `git merge --no-commit origin/main`.
   With `MERGE_HEAD`, finish outside the sandbox even after signing fails. Start with `Merge ` or use conventional

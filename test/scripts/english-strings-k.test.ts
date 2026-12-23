@@ -192,6 +192,16 @@ function compareAll(): Promise<Compared[]> {
   return compared;
 }
 
+// CHANGED (github-route/AC-16, R-TEST-02): the head refuses the replaced `gh` forms for every role with its own reason,
+// so a case that holds such a form may differ from the base, but only as a refusal that carries the card line. Every
+// other case must still be equal.
+const REPLACED_FORM =
+  /\bgh\s+(pr\s+(view|diff|checks|list|ls|status|create|new)|run\s+(view|list|ls|watch)|repo\s+view)\b/;
+const newRefusal = ({ geval, head }: Compared): boolean =>
+  head.kind === 'deny' &&
+  head.message.includes('All GitHub forms: docs/operations/recepten.md.') &&
+  REPLACED_FORM.test(geval.command.replace(/["'\\]/g, ''));
+
 const show = (geval: Case): string =>
   `${geval.rol === '' ? 'main session' : geval.rol}: ${geval.label}: ${geval.command.replaceAll('\n', '⏎')}`;
 const signature = (verdict: Verdict): string =>
@@ -212,7 +222,7 @@ describe('english-conversion-strings/AC-17: A6, the attack corpus against the ro
   test('english-conversion-strings/AC-17: every attack corpus case gets the same decision kind and number of deny and ask reasons at the head as at the base', async () => {
     const cases = active() ? await compareAll() : [];
     const changed = cases
-      .filter(({ base, head }) => signature(base) !== signature(head))
+      .filter((entry) => signature(entry.base) !== signature(entry.head) && !newRefusal(entry))
       .map(({ geval, base, head }) => `${show(geval)}: base ${signature(base)}, head ${signature(head)}`);
     expect(changed).toStrictEqual([]);
   });

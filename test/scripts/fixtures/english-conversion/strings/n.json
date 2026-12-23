@@ -918,6 +918,24 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/hooks/sessionstart-slank.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "detector-false-positive"
+    },
+    {
+      "file": "test/hooks/werkstraat-pr-status.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "detector-false-positive"
+    },
+    {
+      "file": "test/hooks/rolhek-netwerkvorm.test.ts",
+      "text": "All GitHub forms: docs/operations/recepten.md.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/hooks/rolhek-netwerkvorm.test.ts",
       "text": "; nothing of this command ran, the other parts neither: run each part as its own call (spec rolhek-leerpunten/AC-8)",
       "class": "other-track",

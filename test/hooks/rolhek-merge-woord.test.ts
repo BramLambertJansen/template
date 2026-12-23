@@ -55,7 +55,8 @@ describe('rolhek-leerpunten/AC-5 regression: what is green now stays green', () 
     'git add scripts/kit/pr-merge.mjs',
     'git grep -n "pr:merge" -- docs/template/specs/templateregime.md',
     "git branch --list 'chore/*'",
-    'gh pr create --title "fix(merge): x" --body-file f.md',
+    // github-route/AC-16 (R-TEST-02): `gh pr create` is refused for every role; `gh pr edit` carries the title case.
+    'gh pr edit 1 --title "fix(merge): x" --body-file f.md',
   ])('rolhek-leerpunten/AC-5: the main session may run %s', (command) => {
     const uitslag = verdict(command);
     expect(uitslag.uitslag).not.toBe('deny');

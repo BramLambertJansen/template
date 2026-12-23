@@ -24,10 +24,12 @@ function run(command: string, role?: string) {
   );
 }
 
+// github-route/AC-16 (R-TEST-02): the porcelain reads and `gh pr create` are refused for every role (asserted in
+// rolhek-github-route-replaced.test.ts). Cases that test something else use `gh api`, `gh issue` or `gh pr close`.
 const SUBAGENTS = ['developer', 'tester', 'architect', 'docs'];
 
 const SUBAGENT_DENIED = [
-  'gh pr new --title x --body y',
+  'gh pr reopen 1',
   "gh alias set pc 'pr create'",
   'gh pc',
   'gh auth token',
@@ -45,20 +47,7 @@ const SUBAGENT_DENIED = [
   'gh api graphql -f "query=query { viewer { login } }"',
 ];
 
-const SUBAGENT_ALLOWED = [
-  'gh pr view 1',
-  'gh pr diff 1',
-  'gh pr checks 1',
-  'gh pr list',
-  'gh pr status',
-  'gh run view 1',
-  'gh run list',
-  'gh run watch 1',
-  'gh issue view 1',
-  'gh issue list',
-  'gh repo view',
-  'gh api repos/o/r/pulls/1',
-];
+const SUBAGENT_ALLOWED = ['gh issue view 1', 'gh issue list', 'gh api repos/o/r/pulls/1'];
 
 const ALL_ROLES_DENIED = [
   "gh api /graphql -f query='mutation{mergePullRequest(input:{})}'",
@@ -144,13 +133,13 @@ describe('review-omzeilingen: optieclusters, vlaggen, wrappers, tokens, brede fo
     'gh api --field x=y repos/o/r/issues',
     'gh api --raw-field x=y repos/o/r/issues',
     'gh api -F x=@- repos/o/r/issues',
-    'env -u X gh pr create',
-    'env GH_TOKEN=x gh pr create',
-    'nice -n 5 gh pr create',
-    'command gh pr create',
-    '/usr/bin/gh pr create',
+    'env -u X gh pr close 1',
+    'env GH_TOKEN=x gh pr close 1',
+    'nice -n 5 gh pr close 1',
+    'command gh pr close 1',
+    '/usr/bin/gh pr close 1',
     'echo 1 | xargs gh pr merge',
-    "bash -c 'gh pr create'",
+    "bash -c 'gh pr close 1'",
     'sh -c "gh pr merge 1"',
     'curl -H @hdr "$U"',
     'curl -K cfg',
@@ -175,9 +164,7 @@ describe('review-omzeilingen: optieclusters, vlaggen, wrappers, tokens, brede fo
   });
   test.each([
     "gh api graphql -f query='query($n:Int!){viewer{login}}' -F n=1",
-    'gh pr view 1 --json state --jq \'.state | test("\\w")\'',
-    'gh pr view 1 --json state,mergedAt',
-    'gh run view 1 --log-failed',
+    'gh api repos/o/r/pulls/1 --jq \'.state | test("\\w")\'',
   ])('main session stays allowed: %s', (command) => {
     expect(run(command).deny).toEqual([]);
   });
@@ -187,19 +174,17 @@ describe('raw-text-rule', () => {
   // Owner decision 2026-10-26: a coarse, closed rule on the raw command text, no shell parsing.
   const SUB_RAW_DENIED = [
     'gh api {repos/o/r/pulls,-XPOST,-fhead=x,-fbase=main,-ftitle=t}',
-    'echo $(gh pr create --title x --body y)',
-    'echo `gh pr create --title x`',
-    "eval 'gh pr create --title x --body y'",
-    "echo 'gh pr create' | bash",
-    "bash <<'E'\ngh pr create --title x\nE",
+    'echo $(gh pr close 1 --comment y)',
+    'echo `gh pr close 1`',
+    "eval 'gh pr close 1 --comment y'",
+    "echo 'gh pr close 1' | bash",
+    "bash <<'E'\ngh pr close 1\nE",
     'source ./x.sh',
     '. ./x.sh',
     'sh < x.sh',
   ];
   const SUB_RAW_ALLOWED = [
-    'gh pr view 1',
-    'gh pr view 1 --json state --jq .state',
-    'gh run view 1 --log-failed',
+    'gh api repos/o/r/pulls/1 --jq .state',
     'gh api repos/o/r/pulls/1',
     'ls',
     'pnpm exec vitest run test/x.test.ts',
@@ -241,9 +226,9 @@ describe('raw-text-rule', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
-  // `mergeCommit` is a field name; the skill opleveren needs this read command, so it stays allowed.
+  // `merged_at` and `merge_commit_sha` are field names; the card row that reads them stays allowed.
   test.each([
-    'gh pr view 1 --json state,mergedAt,mergeCommit',
+    "gh api repos/o/r/pulls/1 --jq '{state, merged_at, merge_commit_sha}'",
     'git merge --ff-only origin/main',
     'git merge origin/main',
   ])('main session allowed: %s', (command) => {
@@ -253,12 +238,12 @@ describe('raw-text-rule', () => {
 
 describe('normalized-text', () => {
   const SUB_OBFUSCATED = [
-    'echo $(g\\h pr create --title t --body b)',
-    'G=g\\h; $G pr create --title t --body b',
-    'x=g; ${x}h pr create --title t',
-    "$'\\x67h' pr create --title t",
-    'echo $(g""h pr create)',
-    "echo $(g''h pr create)",
+    'echo $(g\\h pr close 1 --comment b)',
+    'G=g\\h; $G pr close 1 --comment b',
+    'x=g; ${x}h pr close 1',
+    "$'\\x67h' pr close 1",
+    'echo $(g""h pr close 1)',
+    "echo $(g''h pr close 1)",
   ];
   const ALL_OBFUSCATED_MERGE = [
     'echo $(gh pr m\\erge 1)',
@@ -292,9 +277,9 @@ describe('normalized-text', () => {
   });
 
   test.each([
-    'gh pr view 1 --json state,mergedAt,mergeCommit',
+    "gh api repos/o/r/pulls/1 --jq '{state, merged_at, merge_commit_sha}'",
     'git merge --ff-only origin/main',
-    'gh pr create --title "fix: x" --body-file /tmp/b.md',
+    'gh pr edit 1 --title "fix: x" --body-file /tmp/b.md',
     'echo "it\'s fine" | grep fine',
   ])('main session stays allowed: %s', (command) => {
     expect(run(command).deny).toEqual([]);
@@ -302,7 +287,7 @@ describe('normalized-text', () => {
 
   // Accepted false alarm: "merge " in a title hits the safety net. The fix: `--body-file` and a title without "merge ".
   test('accepted false alarm: "merge" in a PR title is refused', () => {
-    expect(run('gh pr create --title "fix: merge conflict" --body-file x').deny.length).toBeGreaterThan(0);
+    expect(run('gh pr edit 1 --title "fix: merge conflict" --body-file x').deny.length).toBeGreaterThan(0);
   });
 });
 
@@ -313,7 +298,7 @@ describe('substitutions-and-word-boundary', () => {
       expect(run(command).deny.length).toBeGreaterThan(0);
     },
   );
-  test.each(['x=g; echo `${x}h pr create --title t --body b`', 'echo $(${x}h pr create --title t)'])(
+  test.each(['x=g; echo `${x}h pr close 1 --comment b`', 'echo $(${x}h pr close 1)'])(
     'subagent: the content of substitutions is checked: %s',
     (command) => {
       for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
@@ -343,7 +328,7 @@ describe('substitutions-and-word-boundary', () => {
   test('reviewer: git log on the branch fix/rolhek-gh-allowlist', () => {
     expect(run('git log fix/rolhek-gh-allowlist', 'reviewer').deny).toEqual([]);
   });
-  test.each(['x; gh pr create', '(gh pr create)', 'echo|gh pr create'])(
+  test.each(['x; gh pr close 1', '(gh pr close 1)', 'echo|gh pr close 1'])(
     'subagent: gh after a separator stays refused: %s',
     (command) => {
       for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
@@ -416,7 +401,7 @@ describe('round-7', () => {
 
   // Choice: subagents may not use xargs/find -exec with a command word; plain test commands
   // (`pnpm test`, `vitest run`, `git status`) do not need that and stay allowed (see below).
-  test.each(['echo g | xargs -I% %h pr create --title t --body b', 'find . -name x -exec {} \\;', 'ls | xargs cat'])(
+  test.each(['echo g | xargs -I% %h pr close 1 --comment b', 'find . -name x -exec {} \\;', 'ls | xargs cat'])(
     'subagent: xargs or find -exec with a command word refused: %s',
     (command) => {
       for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
@@ -524,7 +509,7 @@ describe('round-11', () => {
   // refused.
   test.each([
     'G=g; ionice ${G}h pr merge 1',
-    'G=g; taskset 1 ${G}h pr create --title t --body b',
+    'G=g; taskset 1 ${G}h pr close 1 --comment b',
     'G=gh; nice $G api -X PUT repos/o/r/pulls/1/merge',
   ])('refused for main session and developer: %s', (command) => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
@@ -585,25 +570,16 @@ describe('round-12', () => {
 });
 
 describe('positive regression', () => {
-  test.each([
-    'pnpm check:docs',
-    'pnpm test',
-    'git diff',
-    'git status',
-    'gh pr view',
-    'gh pr diff',
-    'gh pr checks',
-    'node scripts/kit/feiten.mjs',
-  ])('reviewer still runs: %s', (command) => {
-    expect(run(command, 'reviewer').deny).toEqual([]);
-  });
-
-  test.each(['gh pr create --title x --body y', 'gh api repos/o/r/pulls/1', 'gh pr view 1', 'gh pr list'])(
-    'main session still can: %s',
+  test.each(['pnpm check:docs', 'pnpm test', 'git diff', 'git status', 'node scripts/kit/feiten.mjs'])(
+    'reviewer still runs: %s',
     (command) => {
-      expect(run(command).deny).toEqual([]);
+      expect(run(command, 'reviewer').deny).toEqual([]);
     },
   );
+
+  test.each(['gh api repos/o/r/pulls/1'])('main session still can: %s', (command) => {
+    expect(run(command).deny).toEqual([]);
+  });
 });
 
 // Addition by the builder (task from the main session): after a wrapper every word must be literal, also after an
@@ -634,11 +610,11 @@ describe('bypasses B1/I1', () => {
   });
 
   test.each([
-    "env -S'gh pr create --title x --body y'",
+    "env -S'gh pr close 1 --comment y'",
     "env -S'gh api -X POST repos/o/r/issues'",
-    "git -c 'alias.x=!gh pr create --title x' x",
+    "git -c 'alias.x=!gh pr close 1' x",
     "git -c 'alias.x=!gh api -X POST repos/o/r/issues' x",
-    "git config alias.x '!gh pr create --title x'",
+    "git config alias.x '!gh pr close 1'",
     "git config alias.x '!gh api -X POST repos/o/r/issues'",
     'git --config-env=alias.x=FOO x',
   ])('refused for subagent developer: %s', (command) => {
@@ -657,18 +633,18 @@ describe('bypasses B1/I1', () => {
     expect(run(command).deny).toEqual([]);
   });
 
-  test('reviewer still can: gh pr view 1 --json state', () => {
-    expect(run('gh pr view 1 --json state', 'reviewer').deny).toEqual([]);
+  test('reviewer still can: gh api on a pull request', () => {
+    expect(run('gh api "repos/{owner}/{repo}/pulls/1" --jq .state', 'reviewer').deny).toEqual([]);
   });
 });
 
 describe('bypasses round 2', () => {
   test.each([
-    "env -u X -vS'gh pr create --title x --body y'",
+    "env -u X -vS'gh pr close 1 --comment y'",
     "env -u X -S'gh api -X POST repos/o/r/issues'",
-    "env -C . -S'\\_gh pr create --title x'",
-    "env --unset=X -S'gh pr create --title x'",
-    "env --chdir . -S'gh pr create --title x'",
+    "env -C . -S'\\_gh pr close 1'",
+    "env --unset=X -S'gh pr close 1'",
+    "env --chdir . -S'gh pr close 1'",
   ])('env option-with-value before -S refused for developer: %s', (command) => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
@@ -691,7 +667,7 @@ describe('bypasses round 2', () => {
     'xargs -a args.txt /usr/bin/env gh',
     'xargs -a args.txt git',
     'cat f | xargs sh',
-    String.raw`find . -exec env gh pr view 1 \;`,
+    String.raw`find . -exec env gh issue view 1 \;`,
   ])('xargs/find with wrapper or git refused for main session and developer: %s', (command) => {
     expect(run(command).deny.length).toBeGreaterThan(0);
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
@@ -718,8 +694,8 @@ describe('bypasses round 3', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  test('main session still can: gh pr view 1 --json reviews', () => {
-    expect(run('gh pr view 1 --json reviews').deny).toEqual([]);
+  test('main session still can: gh api repos/o/r/pulls/1 --jq .reviews', () => {
+    expect(run('gh api repos/o/r/pulls/1 --jq .reviews').deny).toEqual([]);
   });
 });
 
@@ -736,7 +712,7 @@ describe('bypasses round 4: empty word before the gh group', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
 
-  test.each(['gh pr view 1 --json state', 'gh "" pr view 1'])('main session still can: %s', (command) => {
+  test.each(['gh issue view 1 --json state', 'gh "" issue view 1'])('main session still can: %s', (command) => {
     expect(run(command).deny).toEqual([]);
   });
 });
@@ -755,13 +731,17 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   // (a) The gh subcommand is in another segment than the expanded argument (owner decision: for the main session; a
   // bare `$TMPDIR` counts as literal under the condition of (d)). Subagents keep
   // "gh alleen als één direct gh-leescommando".
-  test('(a) main session: subcommand in another segment goes through: ls $HOME | gh run list', () => {
-    doorgelaten('ls $HOME | gh run list', [undefined]);
+  test('(a) main session: subcommand in another segment goes through: ls $HOME | gh api …', () => {
+    doorgelaten('ls $HOME | gh api repos/o/r/actions/runs', [undefined]);
   });
 
   // Owner decision: after `cd $TMPDIR` the working directory is unknown (TMPDIR_MAP is dropped); an ask from AC-3 is
   // allowed, a deny is not.
-  test.each(['cd $TMPDIR && gh issue list --limit 5', 'cd $TMPDIR; gh pr view 1', 'cd "$TMPDIR" && gh pr view 1'])(
+  test.each([
+    'cd $TMPDIR && gh issue list --limit 5',
+    'cd $TMPDIR; gh api repos/o/r/pulls/1',
+    'cd "$TMPDIR" && gh api repos/o/r/pulls/1',
+  ])(
     'vervallen-documenten-weg/AC-5: (a) main session: no deny, and an ask only with the AC-3 message: %s',
     (command) => {
       const decision = run(command);
@@ -770,16 +750,17 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  test.each(['cd $TMPDIR && gh issue list --limit 5', 'cd $TMPDIR; gh pr view 1', 'ls $HOME | gh run list'])(
-    '(a) subagent: no message about a variable word next to a gh subcommand: %s',
-    (command) => {
-      for (const role of SUBAGENTS) {
-        expect(
-          run(command, role).deny.filter((melding) => melding.includes('variable word next to a gh subcommand')),
-        ).toEqual([]);
-      }
-    },
-  );
+  test.each([
+    'cd $TMPDIR && gh issue list --limit 5',
+    'cd $TMPDIR; gh api repos/o/r/pulls/1',
+    'ls $HOME | gh api repos/o/r/actions/runs',
+  ])('(a) subagent: no message about a variable word next to a gh subcommand: %s', (command) => {
+    for (const role of SUBAGENTS) {
+      expect(
+        run(command, role).deny.filter((melding) => melding.includes('variable word next to a gh subcommand')),
+      ).toEqual([]);
+    }
+  });
 
   test('(a) main session: TMPDIR assigned elsewhere is not literal, so not fully let through', () => {
     const decision = run('TMPDIR=x; cd $TMPDIR && gh issue list');
@@ -789,7 +770,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   // (b) Quoted is no glob, brace expansion or POSIX class.
   test.each([
     `python3 -c "print(s.get('hooks', {}), {1: 2, 3: 4})"`,
-    `gh pr view 1 --json files --jq '.files[] | {path: .path, n: .additions}'`,
+    `gh api repos/o/r/pulls/1/files --jq '.[] | {path: .filename, n: .additions}'`,
     `echo '{a,b}'`,
     `echo "{a,b}"`,
     `echo '{1..3}'`,
@@ -805,7 +786,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
 
   // The spec examples themselves already pass on the current code (no comma for `{`, no class that yields gh); they
   // stay pinned. Reviewer drops out: it may only use `--jq` with values from [A-Za-z0-9_./,:-] (spec rolhek-lezen).
-  test.each([`python3 -c "print(s.get('hooks', {}))"`, `gh pr view 1 --json files --jq '.files[].path'`])(
+  test.each([`python3 -c "print(s.get('hooks', {}))"`, `gh api repos/o/r/pulls/1/files --jq '.[].filename'`])(
     '(b) spec example stays let through: %s',
     (command) => {
       doorgelaten(command, [undefined, 'developer', 'tester']);
@@ -816,7 +797,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   test.each([
     'G=gh; "$G" pr merge 1',
     '"$G" pr merge 1',
-    'G=gh; "${G}" pr create --title t --body b',
+    'G=gh; "${G}" pr close 1 --comment b',
     'echo "`gh pr merge 1`"',
     'echo "$(gh pr merge 1)"',
   ])('(b) $ and backtick between double quotes stay refused for developer and main session: %s', (command) => {
@@ -1060,7 +1041,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   test.each([
     "echo '{a,b}'",
     `python3 -c "print(s.get('hooks', {}))"`,
-    `gh pr view 1 --json files --jq '.files[] | {path: .path, n: .additions}'`,
+    `gh api repos/o/r/pulls/1/files --jq '.[] | {path: .filename, n: .additions}'`,
   ])('(b) stays let through for main session, developer and tester: %s', (command) => {
     doorgelaten(command, [undefined, 'developer', 'tester']);
   });

@@ -134,18 +134,21 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 - Unknown-task row on the card, verbatim: `Task not on this card: find the REST endpoint and read with gh api "<endpoint>"
   --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked:
   add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson
-  of kind missing recipe.` The card grows from use; `docs:recept-rolhek` checks every card form against the role gate, so a
+  (kind Friction in the workflow, "missing recipe" in the title).` (2026-12-23: the lesson form has no kind of that name.) The card grows from use; `docs:recept-rolhek` checks every card form against the role gate, so a
   wrong row fails.
 - Free reads (main session, ADR 0120 point 2): the role gate allows, without a prompt, a `gh api` call that the existing
   parser judges a read (`apiMutates` false, `rolhek.mjs:2979`: method GET, no `-f`, `-F`, `--field`, `--raw-field`,
   `--input`), whose only options are `--paginate`, `--allow-escape-sequences`, `--jq` and `-q` with a filter under the rolhek-lezen/AC-21 filter rules
-  (no `env`, `$ENV`, `input`, …), and whose endpoint is `repos/{owner}/{repo}/…`, `repos/<authority.repository>/…`,
-  `repos/<template.repository>/…` or `search/issues?q=repo:<one of these>+…`, with no host, `..` or `%`. Anything else gets
+  (no `env`, `$ENV`, `input`, …), and whose endpoint is `repos/{owner}/{repo}`, `repos/<authority.repository>` or
+  `repos/<template.repository>`, alone or followed by `/…`, or `search/issues?q=repo:<one of these>+…` (the rest under the search
+  rule of rolhek-lezen/AC-21), with no host, `..` or `%`. Anything else gets
   the existing default. Settings: `gh api *` stays in `excludedCommands` (outside the sandbox), the allow rule
   `Bash(gh api repos/BramLambertJansen/template/pulls*)` (`.claude/settings.json:165`, it also matches writes) goes, no
   `gh api` allow rule is added, and the denies on `merge`, `statuses`, `check-runs` writes and `pulls/*/reviews` stay.
 - Replaced forms (ADR 0120 point 8): the role gate refuses each form for every role, the main session included; the message
   holds the replacement's card row verbatim (the full form with `--jq` is on the card). PR: the build PR that adds it.
+  A built-in alias (`gh pr new`, `gh pr ls`, `gh run ls`) counts as its form. A GitHub MCP tool without a row gets the unknown-task
+  row; the file-writing tools keep their own refusal (spec cloud-netwerkvorm).
 
   | Replaced form | Replacement (card row) | PR |
   |---|---|---|
@@ -264,15 +267,17 @@ Build PR b:
   `create_pull_request` in the fallback of AC-17 (issue tools: spec issue-leerpunt), from the main session, a subagent or
   the reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with that row's card rows verbatim, while
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
-  both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts`
+  `.claude/settings.json` has no `gh pr` or `gh run` rule. `starter/.claude/settings.json` keeps its rules: the starter has none of the
+  replacing scripts and no such refusal (2026-12-23, as AC-14). Test: `test/hooks/rolhek-github-route-replaced.test.ts`,
+  `test/rails/claude-sandbox-werkstraat.test.ts`
 - **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
   cloud (`CLAUDE_CODE_REMOTE=true`) in the branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and
   `draft` true, false or left out, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
   check, a local session, or another value, then it is refused with the `pnpm pr:create` card row.
-  Test: `test/hooks/rolhek-github-route.test.ts`
+  Test: `test/hooks/rolhek-github-route-mcp.test.ts`
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
-  `test/hooks/rolhek-lezen.test.ts`
+  `test/hooks/rolhek-github-route-check-runs.test.ts`
 - **github-route/AC-19** — Given a session transcript, then `pnpm meting:tokens` reports per run the number of GitHub calls
   (Bash commands starting with `gh` or `pnpm pr:`/`pnpm issue:`, and MCP tools of a GitHub server) and the bytes of their
   results, the number of role-gate refusals of a GitHub form and of repeated GitHub attempts (the same command again after a
@@ -281,7 +286,7 @@ Build PR b:
   GitHub counts, lists per run each refused or repeated form with the run date (the earliest transcript timestamp of the
   run), and prints `Git forms: <k> refusals or retries (threshold 3)` when `k` > 3; the line changes nothing by itself, the
   follow-up is OV-18. From run 4 on, like the GitHub count; the list is copied into the run's record in
-  `docs/operations/token-baseline.md`. Test: `test/rails/meting-tokens.test.ts`
+  `docs/operations/token-baseline.md`. Test: `test/rails/meting-tokens-github.test.ts`
 - **github-route/AC-20** — Given `AGENTS.md`, `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`,
   `.claude/rules/*.md`, `docs/ENVIRONMENT.md`, `docs/operations/*.md`, `scripts/kit/*.mjs` and `rails/hooks/lib/*.mjs`
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
@@ -289,18 +294,18 @@ Build PR b:
   argument list starting with `'pr'` or `'run'`, except the test's allowlist of lines that name a form as refused or not a
   route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33`, `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
   `:652`, `rails/hooks/lib/rolhek-lezers.mjs:13`, `scripts/kit/meting-trend.mjs:89`); the cloud start line names
-  `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-docs.test.ts` (new)
+  `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-replaced-docs.test.ts`
 - **github-route/AC-21** — Given `docs/operations/recepten.md` parsed as a table, then every replaced-forms row marked b
   has its card rows with the exact form, what it prints and its roles; the card holds the unknown-task row verbatim; skill
   `opleveren` names adding a needed form to the card or filing a missing-recipe lesson; and `.claude/agents/*.md` and
-  `.claude/skills/*/SKILL.md` hold no `gh api "repos/` form and name the card where they mention GitHub. Test:
-  `test/docs/github-route-docs.test.ts` (new)
+  `.claude/skills/*/SKILL.md` hold no `gh api "repos/` form and name the card where they use the `gh` command. Test:
+  `test/docs/github-route-replaced-docs.test.ts`
 - **github-route/AC-22** (risk) — Given the main session, then a `gh api` read under the free-reads rule (also with
   `--paginate`, `--allow-escape-sequences`, `--jq`, a `search/issues` query and `CLAUDE_CODE_REMOTE=true`) gets an allow from the role gate; given the
   same call with `-X POST`, `--method PATCH`, `-f`, `-F`, `--field`, `--raw-field`, `--input`, `-H`, `--hostname`, a filter
   with `env` or `$ENV`, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
-  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route.test.ts`,
+  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route-reads.test.ts`,
   `test/rails/claude-sandbox-werkstraat.test.ts`
 
 Drafts and text files (2026-12-23, after the measured run #1668; one PR of its own, tester first):
@@ -339,10 +344,10 @@ Drafts and text files (2026-12-23, after the measured run #1668; one PR of its o
   (`:7`, `:11`, `:105`), `authority-context.mjs`, `rolhek-context.mjs`, `werkstraat.mjs:482` and `:533`.
 - `scripts/kit/pr-resolve.mjs` (withdrawn) → `pr-reply.mjs` (cloud stop `:29`–`:35` goes), `pr-merge.mjs` (`:280`), `check-docs.mjs:1482`,
   `meting-tokens.mjs:112`, `meting.mjs`, `meting-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
-  `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json` (b: also the starter one), `mcpLezen`, `package.json`.
+  `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json`, `mcpLezen`, `package.json`.
 - Texts: skill `opleveren` `:4`, `:33`–`:40`, `:70`–`:77`, `:91`, fallback, cleanup step and the learning rule (a needed
   form onto the card, else a missing-recipe lesson); `recepten.md` (the card, unknown-task row),
-  `agent-doorloop.md`, `ENVIRONMENT.md`, `st-09-praktijkproef.md:137`–`:138`; a fragment in `docs/template-changelog.d/`
+  `agent-doorloop.md`, `ENVIRONMENT.md` (the `gh issue` form in the practice-run protocol: spec issue-leerpunt); a fragment in `docs/template-changelog.d/`
   for apps (PR a1, a2).
 - `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.

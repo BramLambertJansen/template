@@ -58,12 +58,16 @@ describe('agent-recepten: the template itself', () => {
       (rij) => rij.taak,
     );
     // CHANGED (english-conversion-docs/AC-16): the card is English, so are its task cells (D9).
-    for (const taak of ['Commit', 'Push', 'Open a PR', 'Log of a job', 'Is the PR merged', 'File a lesson'])
-      expect(taken).toContain(taak);
+    // CHANGED (github-route/AC-21): a task cell can name its roles and what it prints; `merged_at` in the row "State and head
+    // of a PR" now tells whether the PR landed, and the paginated events read is a row of its own.
+    const heeft = (taak: string) => (cel: string) => cel === taak || cel.startsWith(`${taak} (`);
+    expect(taken.some((cel) => cel.startsWith('State and head of a PR, also whether it landed'))).toBe(true);
+    for (const taak of ['Commit', 'Push', 'Open a PR', 'Log of a job', 'Events of a PR', 'File a lesson'])
+      expect(taken.filter(heeft(taak)), taak).toHaveLength(1);
     const rijen = receptRijen(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8'));
     // CHANGED (english-conversion-docs/AC-16): the same three rows under their English task cells.
-    for (const taak of ['Is the PR merged', 'Review comments', 'Open PRs'])
-      expect(rijen.find((rij) => rij.taak === taak)?.lokaal).toContain('--paginate');
+    for (const taak of ['Events of a PR', 'Review comments', 'Open PRs'])
+      expect(rijen.find((rij) => heeft(taak)(rij.taak))?.lokaal).toContain('--paginate');
   });
 });
 

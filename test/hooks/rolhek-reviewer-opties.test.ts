@@ -34,11 +34,12 @@ describe('reviewer-opties/AC-1 to AC-3: fixed options', () => {
     'git log --format=%H',
     'git show --textconv HEAD',
     'git status --ignored=matching',
-    'gh pr view 1 --json body --jq env',
-    'gh pr view 1 --web',
-    'gh pr view 1 -R other/repo',
-    'gh pr diff 1 --color always',
-    'gh pr checks 1 --watch',
+    // github-route/AC-16 (R-TEST-02): `gh pr` reads are refused as a whole, so `gh issue` carries the option cases.
+    'gh issue view 1 --json body --jq env',
+    'gh issue view 1 --web',
+    'gh issue view 1 -R other/repo',
+    'gh issue view 1 --color always',
+    'gh issue list --watch',
     'node scripts/kit/feiten.mjs --eval x',
     // reviewer-opties/AC-3: paths stay inside the repository (implicit git diff --no-index).
     'git diff /dev/null .env',
@@ -47,8 +48,8 @@ describe('reviewer-opties/AC-1 to AC-3: fixed options', () => {
     'git show HEAD:../x',
     'git diff ../buiten',
     'git ls-files -- ../x',
-    'gh pr diff https://github.com/o/r/pull/1',
-    'gh pr view https://github.com/o/r/pull/1 --json body',
+    'gh issue view https://github.com/o/r/issues/1',
+    'gh issue view https://github.com/o/r/issues/1 --json body',
     // reviewer-opties/AC-2: pnpm passes everything after -- to the script; a script can read that as an option.
     'pnpm test:unit -- --outputFile x',
     'pnpm test:unit -- -u',
@@ -77,11 +78,6 @@ describe('reviewer-opties/AC-4: the ordinary review stays allowed', () => {
     'git show --stat HEAD',
     'git status --short',
     'git status',
-    'gh pr view 425',
-    'gh pr view 425 --json body,files --jq .body',
-    'gh pr view 425 --comments',
-    'gh pr diff 425 --name-only',
-    'gh pr checks 425',
     'node scripts/kit/feiten.mjs gates specs fase',
     'node scripts/kit/feiten.mjs hoofdstuk 8',
     'node scripts/kit/feiten.mjs adr --alle',
@@ -93,7 +89,7 @@ describe('reviewer-opties/AC-4: the ordinary review stays allowed', () => {
 describe('reviewer-opties/AC-5: the refusal names the allowed options', () => {
   test.each([
     { command: 'git status --ignored=matching', opties: ['--short', '--porcelain', '--branch'] },
-    { command: 'gh pr view 1 --web', opties: ['--comments', '--json <value>', '--jq <value>'] },
+    { command: 'gh issue view 1 --web', opties: ['--comments', '--json <value>', '--jq <value>'] },
     { command: 'git log --format=%H', opties: ['--oneline', '-n <value>', '--grep <value>'] },
     { command: 'pnpm test:unit -u', opties: ['no options'] },
   ])('$command', ({ command, opties }) => {

@@ -680,7 +680,7 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
 
 /**
  * Fake gh (node): logs every call; `api …/pulls?state=closed` gives `aantal` merged PRs plus one closed without
- * merge, `run list` two red runs for the newest ten.
+ * merge, `api …/actions/runs?branch=` two red runs for the newest ten.
  */
 function nepGh(aantal: number): { gh: string; log: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-gh-'));
@@ -696,12 +696,12 @@ function nepGh(aantal: number): { gh: string; log: string } {
   ];
   const body = `const a = process.argv.slice(2); require('node:fs').appendFileSync(${JSON.stringify(log)}, a.join(' ') + '\\n');
 const prs = ${JSON.stringify(prLijst)};
-const b = (a.find((x) => x.startsWith('--branch=')) ?? '').slice(9) || a[a.indexOf('--branch') + 1] || a[a.indexOf('-b') + 1] || '';
+const b = decodeURIComponent(/branch=([^&]*)/.exec(a[1] ?? '')?.[1] ?? '');
 const nieuw = prs.slice(0, 10).some((p) => p.head.ref === b);
 const run = (c) => ({ databaseId: 1, conclusion: c, status: 'completed', headBranch: b, createdAt: '2026-10-20T09:00:00Z' });
 let uit = '[]';
 if (a[0] === 'api' && a[1].includes('/pulls?')) uit = JSON.stringify(prs);
-else if (a[0] === 'run' && a[1] === 'list') uit = JSON.stringify(nieuw ? [run('failure'), run('failure'), run('success')] : [run('success')]);
+else if (a[0] === 'api' && a[1].includes('/actions/runs?')) uit = JSON.stringify(nieuw ? [run('failure'), run('failure'), run('success')] : [run('success')]);
 process.stdout.write(uit);`;
   const gh = path.join(dir, 'gh');
   writeFileSync(gh, `#!/usr/bin/env node\n${body}\n`);
@@ -740,7 +740,9 @@ describe('leesbudget/AC-7: pnpm meting --trend as a process', { timeout: 60_000 
     // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service:
     // the trend no longer requests comments per PR.
     expect(r.aanroepen.filter((a) => a.startsWith('api ') && a.includes('/comments'))).toStrictEqual([]);
-    const runList = r.aanroepen.filter((a) => a.startsWith('run list'));
+    // CHANGED (github-route/AC-20): the CI runs come through REST too, not `gh run list`.
+    expect(r.aanroepen.filter((a) => a.startsWith('run '))).toStrictEqual([]);
+    const runList = r.aanroepen.filter((a) => a.includes('/actions/runs?'));
     expect(runList.length).toBeGreaterThan(0);
     expect(runList.length).toBeLessThanOrEqual(20);
   });

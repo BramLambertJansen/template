@@ -540,7 +540,7 @@ function checksTekst(lijst) {
 }
 
 /**
- * The open PR of the branch in one line, from `gh pr view --json number,state,isDraft,reviewDecision,statusCheckRollup`;
+ * The open PR of the branch in one line, from `{ number, state, isDraft, reviewDecision?, statusCheckRollup }` as JSON;
  * unreadable → ''.
  * @param {string} output
  * @returns {string}
@@ -562,14 +562,65 @@ export function prStatus(output) {
   return staat === 'MERGED' ? `${regel} — merged: start new work from a fresh origin/main` : regel;
 }
 
-/** The PR line for a feature branch; gh with a hard timeout and without a prompt, fail-open. @param {Deps} deps @param {string} branch */
-function prRegel(deps, branch) {
-  if (branch === 'main' || branch === 'HEAD' || branch === '') return '';
-  const gh = deps.run('gh', ['pr', 'view', '--json', 'number,state,isDraft,reviewDecision,statusCheckRollup'], {
-    timeout: 5000,
+/**
+ * A `gh api` read with what is left of the time budget; null on a failure, a used-up budget or no list.
+ * @param {Deps} deps @param {{ endpoint: string, jq: string }} read @param {number} deadline
+ * @returns {unknown[] | null}
+ */
+function ghLijst(deps, { endpoint, jq }, deadline) {
+  const timeout = deadline - Date.now();
+  if (timeout <= 0) return null;
+  const gh = deps.run('gh', ['api', endpoint, '--jq', jq], {
+    timeout,
     env: { GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' },
   });
-  return gh.code === 0 ? prStatus(gh.output) : '';
+  if (gh.code !== 0) return null;
+  try {
+    /** @type {unknown} */
+    const lijst = JSON.parse(gh.output);
+    return Array.isArray(lijst) ? lijst : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The check runs and commit statuses of a commit in the form `checksTekst` reads; null when one call fails.
+ * @param {Deps} deps @param {string} sha @param {number} deadline
+ */
+function prChecks(deps, sha, deadline) {
+  const commit = `repos/{owner}/{repo}/commits/${sha}`;
+  const jq = '[.check_runs[] | {name, conclusion}]';
+  const runs = ghLijst(deps, { endpoint: `${commit}/check-runs?per_page=100`, jq }, deadline);
+  if (runs === null) return null;
+  const statusJq = '[.statuses[] | {context, state}]';
+  const statuses = ghLijst(deps, { endpoint: `${commit}/status?per_page=100`, jq: statusJq }, deadline);
+  if (statuses === null) return null;
+  const hoofd = (/** @type {unknown} */ waarde) => (typeof waarde === 'string' ? waarde.toUpperCase() : null);
+  return [
+    ...runs.map((run) => ({ name: get(run, 'name'), conclusion: hoofd(get(run, 'conclusion')) })),
+    ...statuses.map((status) => ({ context: get(status, 'context'), state: hoofd(get(status, 'state')) })),
+  ];
+}
+
+/**
+ * The PR line for a feature branch via `gh api` REST (also in cloud sessions, spec github-route/AC-20): the open PR of the
+ * branch, else the newest one, with the checks of its head. REST has no review decision. Five seconds for all calls
+ * together, without a prompt, fail-open.
+ * @param {Deps} deps @param {string} branch
+ */
+function prRegel(deps, branch) {
+  if (branch === 'main' || branch === 'HEAD' || branch === '') return '';
+  const deadline = Date.now() + 5000;
+  const endpoint = `repos/{owner}/{repo}/pulls?head={owner}:${encodeURIComponent(branch)}&state=all&per_page=100`;
+  const jq = '[.[] | {number, state, draft, merged_at, sha: .head.sha}]';
+  const prs = ghLijst(deps, { endpoint, jq }, deadline) ?? [];
+  const pr = prs.find((item) => get(item, 'state') !== 'closed') ?? prs[0];
+  if (pr === undefined) return '';
+  const statusCheckRollup = prChecks(deps, String(get(pr, 'sha')), deadline);
+  if (statusCheckRollup === null) return '';
+  const state = typeof get(pr, 'merged_at') === 'string' ? 'MERGED' : String(get(pr, 'state')).toUpperCase();
+  return prStatus(JSON.stringify({ number: get(pr, 'number'), state, isDraft: get(pr, 'draft'), statusCheckRollup }));
 }
 
 /**

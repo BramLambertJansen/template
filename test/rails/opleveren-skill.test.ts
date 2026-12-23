@@ -15,12 +15,13 @@ describe('skill opleveren', () => {
   test.each([
     'pnpm pr:verify',
     '--watch',
-    'gh run view',
-    '--log-failed',
+    // CHANGED (github-route/AC-16 and AC-20, R-TEST-02): `gh run view --log-failed` is refused; was those two terms.
+    'pnpm pr:log',
     // GEWIJZIGD (english-conversion-rulebook/AC-18): the section heading is English; was 'Opruimen'
     'Cleanup',
     'state',
-    'mergedAt',
+    // CHANGED (github-route/AC-20): the REST field of the card row; was 'mergedAt' of `gh pr view`.
+    'merged_at',
     'git merge --ff-only origin/main',
     'git branch -D',
     'git push origin --delete',
@@ -245,12 +246,21 @@ describe('leerlus-bewijs/AC-8 the MCP exception in the rules', () => {
 // gate.
 describe('agent-recepten/AC-8: opleveren in the cloud', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-18): the section headings are English; was /^## CI-lus/m and /^## Opruimen/m.
-  test('agent-recepten/AC-8: the CI loop names the log of a job via gh api', () => {
-    expect(flat(ciLoop(skill))).toContain('actions/jobs/<job-id>/logs');
+  // CHANGED (github-route/AC-21, "specs ... agent-recepten with their tests", R-TEST-02): the skill holds no
+  // `gh api "repos/` form; it names the card row, and the row holds the endpoint. Was: the endpoint in the skill.
+  const cardRow = (task: string): string =>
+    readFileSync('docs/operations/recepten.md', 'utf8')
+      .split('\n')
+      .find((line) => line.startsWith(`| ${task}`)) ?? '';
+
+  test('agent-recepten/AC-8: the CI loop names the log of a job via the card, which reads it with gh api', () => {
+    expect(flat(ciLoop(skill))).toContain('"Log of a job"');
+    expect(cardRow('Log of a job')).toContain('gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"');
   });
 
-  test('agent-recepten/AC-8: Cleanup names the events of the PR', () => {
-    expect(flat(cleanup(skill))).toContain('issues/<nr>/events');
+  test('agent-recepten/AC-8: Cleanup names the card row that says whether the PR landed', () => {
+    expect(flat(cleanup(skill))).toContain('"State and head of a PR"');
+    expect(cardRow('State and head of a PR')).toContain('gh api "repos/{owner}/{repo}/pulls/<nr>"');
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice; English samples beside the Dutch ones.

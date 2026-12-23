@@ -17,6 +17,8 @@ starter's own merge script checks the threads.
 Revised: 2026-12-23 (measured run #1668): point 1, `pr:create` takes `--draft` as its last word; without it the PR is a normal one;
 the cloud fallback of point 4 may carry `draft: true`.
 Point 5, a text file directly in the ignored `.pr-text/` is accepted too: a file that `git status` shows made `pr:verify` refuse.
+Revised: 2026-12-23 (build PR b): point 8, the starter's settings keep their `gh pr` and `gh run` allow rules, because the starter has none of
+the replacing scripts and refuses none of these forms; a GitHub MCP tool without a row of its own gets the unknown-task row of the card.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a

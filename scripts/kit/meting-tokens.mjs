@@ -8,6 +8,7 @@ import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { githubText, githubTracker, resultBytes } from './github-calls.mjs';
 import { addCall, costHeading, costOf, costTable, costText, newCost, totalCost } from './token-cost.mjs';
 import { veld } from './veld.mjs';
 
@@ -24,6 +25,9 @@ const HELP = `Usage: pnpm meting:tokens [<directory>] [--json] [--help]
 Tokens per role and model, and their cost at list price, from local Claude Code transcripts (no hook, no network).
 The cost is an estimate: calls that Claude Code does not write to a transcript are missing, and a model without a known
 list price shows ?.
+Apart from the totals, per run (session with its subagents): GitHub calls (gh, pnpm pr:/issue:, GitHub MCP) with their
+result bytes, role-gate refusals and retries (the same command again after a failure), and the refused or repeated git
+forms; "GitHub safety net" and "Git forms" lines print above 3 refusals or retries (JSON: githubRuns).
   <directory>  Transcript directory; default ~/.claude/projects/<repo root with non-alphanumerics as "-">.
   --json       Machine-readable output. A missing transcript directory exits with status 1.
   --help       This explanation.
@@ -164,16 +168,6 @@ function sourceKey(block, cwd) {
   if (name === 'Agent' || name === 'Task') return labelled('Agent', 'subagent_type');
   if (name === 'Skill') return labelled('Skill', 'skill');
   return name;
-}
-
-/** UTF-8 bytes of a tool_result's text. @param {unknown} content */
-function resultBytes(content) {
-  if (typeof content === 'string') return Buffer.byteLength(content);
-  if (!Array.isArray(content)) return 0;
-  return content.reduce((sum, part) => {
-    const text = veld(part, 'text');
-    return sum + (typeof text === 'string' ? Buffer.byteLength(text) : 0);
-  }, 0);
 }
 
 /**
@@ -359,9 +353,10 @@ function jsonlIn(dir) {
  * the set (and their `subagents/`).
  * @param {string} dir
  * @param {ReadonlySet<string>} [sessions]
+ * @param {(session: string, lines: readonly unknown[]) => void} [onTranscript] sees each transcript, subagents included
  * @returns {Map<string, Role>}
  */
-export function collect(dir, sessions) {
+export function collect(dir, sessions, onTranscript) {
   /** @type {Map<string, Role>} */
   const roles = new Map();
   /** @type {Set<string>} */
@@ -374,11 +369,18 @@ export function collect(dir, sessions) {
   };
   const files = jsonlIn(dir).filter((file) => sessions === undefined || sessions.has(file.replace(/\.jsonl$/, '')));
   for (const file of files) {
-    countLines(roleFor(MAIN_ROLE), readLines(path.join(dir, file)), seen);
-    const sub = path.join(dir, file.replace(/\.jsonl$/, ''), 'subagents');
+    const session = file.replace(/\.jsonl$/, '');
+    /** @param {string} role @param {string} transcript */
+    const count = (role, transcript) => {
+      const lines = readLines(transcript);
+      countLines(roleFor(role), lines, seen);
+      onTranscript?.(session, lines);
+    };
+    count(MAIN_ROLE, path.join(dir, file));
+    const sub = path.join(dir, session, 'subagents');
     for (const agent of jsonlIn(sub)) {
       const meta = path.join(sub, agent.replace(/\.jsonl$/, '.meta.json'));
-      countLines(roleFor(roleName(meta)), readLines(path.join(sub, agent)), seen);
+      count(roleName(meta), path.join(sub, agent));
     }
   }
   return roles;
@@ -546,8 +548,13 @@ export function main(argv, io) {
     }
     return 1;
   }
-  const data = report(collect(dir));
-  io.out(argv.includes('--json') ? `${JSON.stringify(data, null, 2)}\n` : render(data));
+  const github = githubTracker();
+  const data = report(collect(dir, undefined, github.add));
+  const runs = github.rows();
+  const block = githubText(runs);
+  const json = { ...data, ...(runs.length === 0 ? {} : { githubRuns: runs }) };
+  const text = `${render(data)}${block.length === 0 ? '' : `\n${block.join('\n')}\n`}`;
+  io.out(argv.includes('--json') ? `${JSON.stringify(json, null, 2)}\n` : text);
   return 0;
 }
 

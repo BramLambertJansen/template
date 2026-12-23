@@ -3598,7 +3598,7 @@
     },
     {
       "literal": "All GitHub forms: docs/operations/recepten.md.",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "document"
     },
     {
@@ -3619,6 +3619,16 @@
     {
       "literal": "scripts/kit/pr-merge.mjs",
       "file": "scripts/kit/floor.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?:[^\\n]*hook error: (?:\\[[^\\n]*\\]: )?)?rolhek: ",
+      "file": "scripts/kit/github-calls.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "document"
     }
   ]

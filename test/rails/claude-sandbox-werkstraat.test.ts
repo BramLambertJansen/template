@@ -39,8 +39,9 @@ test.each(['Bash(git add *)', 'Bash(git commit *)', 'Bash(git push origin HEAD)'
   },
 );
 
-test.each(['create', 'view', 'list', 'diff', 'checks'])('gh pr %s stays allowed in a targeted way', (action) => {
-  expect(allow).toContain(`Bash(gh pr ${action} *)`);
+// github-route/AC-16 (R-TEST-02): these forms are refused by the role gate, so no allow rule may invite them.
+test.each(['create', 'view', 'list', 'diff', 'checks'])('gh pr %s has no allow rule', (action) => {
+  expect(allow.filter((rule) => rule.startsWith(`Bash(gh pr ${action}`))).toStrictEqual([]);
 });
 
 // claude-sandbox-werkstraat/AC-5 (config part): no broad Git rights or new upstream permission.

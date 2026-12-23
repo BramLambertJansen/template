@@ -148,10 +148,10 @@ describe('meting without external review: pnpm meting --trend as a process', { t
       head: { ref: `b${String(500 - i)}` },
       merged_at: '2026-10-20T10:00:00Z',
     }));
-    const nieuw = JSON.stringify(lijst.slice(0, 10).map((p) => `--branch=${p.head.ref}`));
+    const nieuw = JSON.stringify(lijst.slice(0, 10).map((p) => `branch=${p.head.ref}&`));
     const rood = JSON.stringify(JSON.stringify([{ conclusion: 'failure' }, { conclusion: 'failure' }]));
     const { gh, log } = nepGh(
-      `a[0] === 'api' && a[1].includes('/pulls?') ? ${JSON.stringify(JSON.stringify(lijst))} : a[0] === 'run' && ${nieuw}.includes(a[2]) ? ${rood} : '[]'`,
+      `a[0] === 'api' && a[1].includes('/pulls?') ? ${JSON.stringify(JSON.stringify(lijst))} : a[0] === 'api' && ${nieuw}.some((q) => a[1].includes(q)) ? ${rood} : '[]'`,
     );
     const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), '--trend', ...extra], {
       cwd: root,
@@ -189,7 +189,9 @@ describe('meting without external review: pnpm meting --trend as a process', { t
   test('gh is no longer asked for review comments: one PR list and a run list per PR', () => {
     const { aanroepen } = trendCli([]);
     expect(aanroepen.filter((a) => a.includes('/comments'))).toStrictEqual([]);
-    expect(aanroepen.filter((a) => a.startsWith('api '))).toHaveLength(1);
-    expect(aanroepen.filter((a) => a.startsWith('run list'))).toHaveLength(20);
+    // CHANGED (github-route/AC-20): the runs per PR come through `gh api` REST, not `gh run list`.
+    expect(aanroepen).toHaveLength(21);
+    expect(aanroepen.filter((a) => a.startsWith('api ') && a.includes('/pulls?'))).toHaveLength(1);
+    expect(aanroepen.filter((a) => a.startsWith('api ') && a.includes('/actions/runs?'))).toHaveLength(20);
   });
 });

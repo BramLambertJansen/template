@@ -2,9 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { prStatus, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
 // SessionStart shows the branch's open PR with CI and review status (developer convenience 1). `prStatus` turns the output
-// of `gh pr view --json …` into one line; sessionStart asks gh only outside main/HEAD and is silent when gh fails (fail-open).
-
-const GH_ARGS = ['pr', 'view', '--json', 'number,state,isDraft,reviewDecision,statusCheckRollup'];
+// of the reads into one line; sessionStart asks gh only outside main/HEAD and is silent when gh fails (fail-open).
+// CHANGED (github-route/AC-20): the reads are `gh api` REST (the PR, its check runs, its statuses), not `gh pr view`.
 
 function pr(velden: Record<string, unknown>): string {
   return JSON.stringify({ number: 12, state: 'OPEN', isDraft: false, reviewDecision: '', ...velden });
@@ -123,7 +122,8 @@ function prDeps(opties: { branch: string; ghCode?: number; ghOutput?: string }) 
         calls.push(line);
         if (command === 'gh') {
           ghOptions.push(runOptions);
-          return { code: opties.ghCode ?? 0, output: opties.ghOutput ?? '' };
+          const checks = /\/commits\/abc\/(?:check-runs|status)\?/.test(line);
+          return { code: opties.ghCode ?? 0, output: checks ? '[]' : (opties.ghOutput ?? '') };
         }
         if (line.startsWith('git rev-parse')) return { code: 0, output: `${opties.branch}\n` };
         if (line.startsWith('git rev-list')) return { code: 0, output: '0\t0' };
@@ -137,13 +137,23 @@ function prDeps(opties: { branch: string; ghCode?: number; ghOutput?: string }) 
 
 describe('session-start: open PR', () => {
   test('feature branch: asks gh without a prompt and with a hard timeout, and shows the PR line', () => {
-    const fake = prDeps({ branch: 'feat/x', ghOutput: pr({ statusCheckRollup: [] }) });
+    const list = JSON.stringify([{ number: 12, state: 'open', draft: false, merged_at: null, sha: 'abc' }]);
+    const fake = prDeps({ branch: 'feat/x', ghOutput: list });
     const text = sessionStart(fake.deps).stdout ?? '';
 
-    expect(fake.calls).toContain(['gh', ...GH_ARGS].join(' '));
-    expect(fake.ghOptions).toStrictEqual([
-      { timeout: 5000, env: { GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' } },
+    const calls = fake.calls.filter((call) => call.startsWith('gh '));
+    expect(calls.map((call) => call.replace(/\?.*/, ''))).toStrictEqual([
+      'gh api repos/{owner}/{repo}/pulls',
+      'gh api repos/{owner}/{repo}/commits/abc/check-runs',
+      'gh api repos/{owner}/{repo}/commits/abc/status',
     ]);
+    expect(calls[0]).toContain('?head={owner}:feat%2Fx&state=all');
+    expect(fake.ghOptions).toHaveLength(3);
+    for (const { timeout = Infinity, env } of fake.ghOptions) {
+      expect(timeout).toBeGreaterThan(0);
+      expect(timeout).toBeLessThanOrEqual(5000);
+      expect(env).toStrictEqual({ GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' });
+    }
     expect(text.split('\n')).toContain('PR #12 (open): no checks');
     expect(text).toContain('Branch: feat/x');
   });

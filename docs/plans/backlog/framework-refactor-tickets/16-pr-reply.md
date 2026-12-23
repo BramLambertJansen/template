@@ -7,9 +7,10 @@ that replaces `pr:resolve`.
 
 **Lands:** per the spec `github-route`
 
-**Status:** build PR a2 done (#1631), the owner's ruleset click done (23 December 2026); build PR b open
+**Status:** build PR a2 done (#1631), the owner's ruleset click done (23 December 2026); build PR b done
+(23 December 2026)
 
 **Source:** ADR 0120, spec `github-route`
 
-- [ ] Built to the spec's acceptance criteria, with tests
+- [x] Built to the spec's acceptance criteria, with tests
 - [x] `pr:resolve` removed or forwarded as the spec says

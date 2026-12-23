@@ -37,8 +37,9 @@ function isGeweigerdMetZoekregel(command: string): { geweigerd: boolean; metZoek
 
 describe('rolhek-herstel/AC-1: search query of the reviewer', () => {
   test.each([
-    'gh pr list --search "x OR is:private"',
-    'gh pr list --search "x OR(is:private)"',
+    // github-route/AC-16 (R-TEST-02): `gh pr list` is refused for every role, so `gh issue list` carries these cases.
+    'gh issue list --search "x OR is:private"',
+    'gh issue list --search "x OR(is:private)"',
     'gh issue list --search "a and b"',
     'gh issue list --search "NOT x"',
   ])('rolhek-herstel/AC-1: reviewer is refused with the search rule: %s', (command) => {
@@ -59,10 +60,10 @@ describe('rolhek-herstel/AC-1: search query of the reviewer', () => {
 
   test.each([
     'gh issue list --search "lesson role gate"',
-    'gh pr list --search "fix ordering"',
+    'gh issue list --search "fix ordering"',
     'gh issue list --search "operator"',
     'gh issue list --search "Notice"',
-    'gh pr list --search "-label:x"',
+    'gh issue list --search "-label:x"',
   ])('rolhek-herstel/AC-1: only the whole word counts, this passes: %s', (command) => {
     expect(verdict(command).uitslag).not.toBe('deny');
   });
@@ -91,7 +92,6 @@ interface VormBouw {
 }
 
 const BOUW: readonly VormBouw[] = [
-  { herken: (v) => /gh pr list/.test(v), maak: (d) => `gh pr list --search "${d.join(' ')}"`, api: false },
   { herken: (v) => /gh issue list/.test(v), maak: (d) => `gh issue list --search "${d.join(' ')}"`, api: false },
   {
     herken: (v) => /search\/issues/.test(v),
@@ -100,7 +100,7 @@ const BOUW: readonly VormBouw[] = [
   },
 ];
 
-/** `ZOEKVORMEN` is a list of texts: `gh issue list`, `gh pr list` and `search/issues`; another member has no row. */
+/** `ZOEKVORMEN` is a list of texts: `gh issue list` and `search/issues`; another member has no row. */
 const vormNaam = (vorm: string): string => vorm;
 
 function zoekvormen(): readonly string[] {
@@ -174,7 +174,7 @@ const AANVALLEN: readonly Aanval[] = [
 describe('rolhek-herstel/AC-2: ZOEKVORMEN and the attack table', () => {
   test('rolhek-herstel/AC-2: ZOEKVORMEN is a list with the readers with --search and the gh api form, each with a row in the table', () => {
     const vormen = zoekvormen();
-    expect(vormen.length).toBeGreaterThanOrEqual(3);
+    expect([...vormen].sort()).toStrictEqual(['gh issue list', 'search/issues']);
     const namen = vormen.map(vormNaam);
     // Every form from ZOEKVORMEN has a build row; a form without a row makes this test red.
     const zonderRij = namen.filter((naam) => !BOUW.some((bouw) => bouw.herken(naam)));
@@ -186,7 +186,7 @@ describe('rolhek-herstel/AC-2: ZOEKVORMEN and the attack table', () => {
 
   test('rolhek-herstel/AC-2: every attack is refused in every form from ZOEKVORMEN', () => {
     const vormen = zoekvormen();
-    expect(vormen.length).toBeGreaterThanOrEqual(3);
+    expect(vormen.length).toBeGreaterThanOrEqual(2);
     const doorgelaten: string[] = [];
     for (const vorm of vormen) {
       const bouw = BOUW.find((kandidaat) => kandidaat.herken(vormNaam(vorm)));
@@ -203,7 +203,7 @@ describe('rolhek-herstel/AC-2: ZOEKVORMEN and the attack table', () => {
 
   test('rolhek-herstel/AC-2: a good search query passes in every form from ZOEKVORMEN (the table is no free pass)', () => {
     const vormen = zoekvormen();
-    expect(vormen.length).toBeGreaterThanOrEqual(3);
+    expect(vormen.length).toBeGreaterThanOrEqual(2);
     for (const vorm of vormen) {
       const bouw = BOUW.find((kandidaat) => kandidaat.herken(vormNaam(vorm)));
       if (bouw === undefined) continue;

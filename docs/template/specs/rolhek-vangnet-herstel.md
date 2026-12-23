@@ -12,6 +12,9 @@ Three lessons about the role gate in one PR: a search by the reviewer can no lon
 refusal (lesson #688), and the shell reader counts `#` as bash does, guarded by a differential test against real bash
 (lessons #603 and #617).
 
+Revised 2026-12-23 ([github-route](github-route.md) AC-16): `gh pr list` lapses as a search form, it is refused for every role with the
+`gh api` row that replaces it. The search rule stays for `gh issue list --search` and `search/issues`.
+
 Measured on `main` (`b51e05d`) with `decide` from `rails/hooks/lib/rolhek.mjs`:
 
 - `gh pr list --search "x OR is:private"` passes for the reviewer; `gh api "search/issues?q=…+OR+…"` has been closed since #945.
