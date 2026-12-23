@@ -45,7 +45,7 @@ Assumptions: <what you filled in yourself>
 ```
 
 - An assumption the user could disagree with is a question first; if you may not ask, it goes in `Watch` (lite: `What`).
-- Asked for only the instruction: return this block and stop, no card, on every route.
+- Asked for only the instruction: return this block and stop, no card, on any route.
 
 ## Plan card
 
