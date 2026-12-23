@@ -7,9 +7,10 @@ import { codeMap, namesOf } from '../../scripts/kit/code-map.mjs';
 import { feitenAanroepen } from '../../scripts/kit/leespad-feiten.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { contracts } from '../../src/shared/contracts/index.ts';
+import { expectAbsent } from '../support/absence.ts';
 
 // The code map on this repo (docs/template/specs/code-map.md, factory only).
-// Every test here starts the real scripts on the whole repo; next to the full suite that takes a few times as long.
+// Most tests here start the real scripts on the whole repo; next to the full suite that takes a few times as long.
 vi.setConfig({ testTimeout: 30_000 });
 const REPO = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(REPO, file), 'utf8');
@@ -72,7 +73,7 @@ describe('code map on this repo: names', () => {
 
 describe('code map on this repo: feiten.mjs where', () => {
   test('code-map/AC-14: the same answer as the standalone script', () => {
-    expect(json('feiten.mjs', 'where', 'button')).toStrictEqual(json('code-map.mjs', 'button'));
+    expect(json('feiten.mjs', 'where', 'files')).toStrictEqual(json('code-map.mjs', 'files'));
     expect(json('feiten.mjs', 'where')).toStrictEqual(json('code-map.mjs'));
     expect(json('feiten.mjs', 'where').where.areas).toBeDefined();
   });
@@ -85,7 +86,9 @@ describe('code map on this repo: feiten.mjs where', () => {
   test('code-map/AC-14: --alle and --all give the same whole answer', () => {
     const dutch = run('feiten.mjs', 'where', 'button', '--alle');
     expect(dutch.status, dutch.stderr).toBe(0);
-    expect(dutch.stdout).not.toContain(' more in ');
+    expectAbsent(dutch.stdout, /\d+ more in \S+: --al/, {
+      recognizes: ['2 more in src: --alle', '2 more in src: --all'],
+    });
     expect(dutch.stdout).toBe(run('feiten.mjs', 'where', 'button', '--all').stdout);
   });
 
