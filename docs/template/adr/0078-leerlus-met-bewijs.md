@@ -54,7 +54,7 @@ agents close resolved lessons (approval of the owner 3 November 2026), and "pick
 4. **Who files, and how.** Lessons come from every session, in an app or in the template itself. The main session files through
    `gh issue create` (role gate R-ROLE-07 unchanged) or, where `gh` cannot write (cloud), through the MCP tool for issues, only
    to create an issue, only to the template repo and with label `leerpunt`. That is one of the exceptions to
-   "MCP read-only" (R-SEC-09, R-ROLE-12); the other is opening a PR from the own work branch in the cloud with
+   "MCP read-only" (R-SEC-09, R-ROLE-12); the others are following a PR ([0125](0125-follow-a-pr-without-a-prompt.md)) and opening a PR from the own work branch in the cloud with
    `mcp__github__create_pull_request` (spec `cloud-pr-route`). Every other MCP write action stays forbidden. The issue check from point 3 tests the
    content of lesson issues, not what the tool does otherwise. In Claude Code the role gate asks on both MCP tools (ask);
    the role gate also runs in a cloud session (spec cloud-netwerkvorm, F9–F12), although the MCP rule has not been measured separately there. A
