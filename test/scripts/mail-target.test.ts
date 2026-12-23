@@ -243,10 +243,12 @@ describe('accounts/AC-44: TLS to a mail server that is not local', () => {
     });
   });
 
-  test.each(['smtp.example.invalid', 'localhost.example.invalid'])(
-    'accounts/AC-44: mailNeedsTls is true for %s',
-    (host) => {
-      expect(guard.mailNeedsTls(smtpUrl(host))).toBe(true);
-    },
-  );
+  test.each([
+    'smtp.example.invalid',
+    'localhost.example.invalid',
+    '127.example.invalid',
+    '127.0.0.1%2eexample.invalid',
+  ])('accounts/AC-44: mailNeedsTls is true for %s', (host) => {
+    expect(guard.mailNeedsTls(smtpUrl(host))).toBe(true);
+  });
 });
