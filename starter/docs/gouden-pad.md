@@ -1,6 +1,6 @@
 # Golden path: a feature through every layer
 
-The build order for the app. The route (light, full, risk) is stated in the PR; this path describes the full work. Order:
+The build order for the app. The route (lite, full, ultra) is stated in the PR; this path describes full and ultra work. Order:
 first the approved spec, then from database to screen. Each step points to the file that demonstrates it; copy from the
 account management feature (`src/api/routes/accounts.ts` and friends).
 
@@ -19,7 +19,7 @@ writing; if a target already exists, nothing is written.
    `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
    `src/web/routes.test.tsx`) and to the security declaration (`test/security/resources.ts`, `test/security/fixtures.ts`).
    Apply those with a reason in the PR.
-3. **A new resource is risk work** (new table, permission and routes): full route, the tester writes the tests first (pgTAP
+3. **A new resource is ultra** (new table, permission and routes): the tester writes the tests first (pgTAP
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
    then. A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed
@@ -43,7 +43,7 @@ writing; if a target already exists, nothing is written.
    `createApp` throws.
 6. **Integration tests** before the handler (disallowed role, role with the beheer flag without MFA, invalid input, ACs):
    `test/api/<name>.int.test.ts` with the test kit (`beginTestDb`, `asUser`). For a new or widened permission the tester
-   writes them (risk route); otherwise the developer writes them first.
+   writes them (ultra); otherwise the developer writes them first.
 7. **Route** with `defineRoute` and `tx`: `src/api/routes/<name>.ts`, included in `src/api/app.ts`. Anything outside the
    database goes through `ctx.services` (`src/api/services.ts`). A list route decodes the cursor with `decodeListCursor`
    and makes `q` fit for `ilike` with `containsPattern`, both from `#core/api/route/list-query.ts`.

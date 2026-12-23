@@ -11,6 +11,8 @@ Revised: 2026-12-01: punt 5, alleen de agent `reviewer` telt als review, een ad-
 in de review van 2026-12-01, R-ROLE-05)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
+Revised: 2026-12-23: by [0126](0126-three-work-routes.md): point 5 holds for the routes lite, full and ultra
+
 Supplements [0045](0045-railwerk.md), [0057](0057-risicogestuurde-werkstraat.md) and [0062](0062-spec-en-bouw-in-een-pr.md); those still apply.
 
 ## Context

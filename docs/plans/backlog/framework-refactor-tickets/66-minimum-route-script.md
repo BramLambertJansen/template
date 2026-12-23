@@ -22,6 +22,6 @@ route does not hang on an agent's judgment alone.
 - [ ] `reviewpakket.mjs` prints the minimum of the real diff next to the chosen route. The reviewer treats a chosen route below it as blocking; the route
       goes up, never down (D42)
 - [ ] The PR body holds one line with the route and its reason. `pnpm pr:merge` refuses a PR on ultra, or without that line, so the owner lands every ultra
-      PR also when no owner path is touched
+      PR also when no owner path is touched. `pnpm pr:preflight` then names the owner too; today it reads paths only
 - [ ] A test per kind of path and per failure; corpus: the paths of ten landed PRs, with the expected route written down first
 - [ ] The starter has no such script: there the list in its `AGENTS.md` decides, until F2 brings the landing floor (ticket 56)

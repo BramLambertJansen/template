@@ -6,6 +6,7 @@ Who may land what in an app, and what actually enforces it (starter design secti
   integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`,
   `.claude/**`, `.github/**`, the merge script and the ruleset setup. Dependency bumps (Renovate) therefore wait for
   the owner.
+- **Owner lands too:** every PR on route ultra, also without such a path; the merge script does not see the route.
 - **Main session lands:** every other PR, with `pnpm pr:merge <number>` (`scripts/kit/pr-merge.mjs`).
 
 ## Files and where they go

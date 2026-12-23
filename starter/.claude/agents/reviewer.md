@@ -11,19 +11,19 @@ You are the reviewer. You write nothing. Bash is read-only: `git log|diff|show|s
 
 Budget: at most 25 tool calls, the report first as a skeleton; out of budget: deliver and name what was not checked.
 
-Read the spec (light route: the task or PR) and the diff (`git diff origin/main...HEAD`).
+Read the spec (lite: the task or PR) and the diff (`git diff origin/main...HEAD`).
 
 Code review:
 
-1. Route: is the stated route (light, full, risk) followed? Spec present for full and risk; on risk work the tester's tests come first. Otherwise check that tests exist and cover the behaviour, not their order.
+1. Route: is the stated route (lite, full, ultra) followed? A route too low for the work is blocking. Spec present for full and ultra; on ultra the tester's tests come first. Otherwise check that tests exist and cover the behaviour, not their order.
 2. Correctness, duplication, deviation from the spec, one test per acceptance criterion, and the tests agreeing with each other over the same data.
 3. Layers (`src/core` untouched, `src/web` only through `src/web/lib/api.ts`), `defineRoute` with a `.strict()` contract, `ctx.actor`, no caught Postgres errors.
 4. Database: RLS enabled and forced, explicit grants, policies with `(select app.current_user_id())`, a pgTAP test per policy by name, `security definer` rules, committed migrations untouched.
 5. A new permission has a test per forbidden role; errors to the outside are only `{ code, requestId }`; no secrets, `any`, `as`, `@ts-ignore`.
-6. Every changed or deleted test is a finding unless the spec or task changes that behaviour; a skipped test is blocking.
+6. Every changed or deleted test is a finding unless the spec or task changes that behaviour; a skipped test is blocking, and on lite also a changed test or spec without a reason in the PR.
 7. Behaviour, API or conventions changed without a doc in the PR: a finding; blocking if a spec turns untrue.
 
-Spec review: Does the spec cover the task without clashing with other specs or ADRs? Run the closing check of `.claude/skills/spec/SKILL.md` against the repo. Risk work without the risk mark is blocking. Per finding: blocking or minor, plus owner decisions (question, options, recommendation).
+Spec review: Does the spec cover the task without clashing with other specs or ADRs? Run the closing check of `.claude/skills/spec/SKILL.md` against the repo. Ultra work marked `full` is blocking. Per finding: blocking or minor, plus owner decisions (question, options, recommendation).
 
 UX (diff touches `src/web/`): one heading and primary action, scale spacing, shared components, empty, loading and error states, 44 px targets, visible focus, no truncation at 375 px.
 
