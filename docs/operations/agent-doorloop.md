@@ -797,6 +797,17 @@ The diff guard, the result `overgang` and the job `document-status` no longer ex
 owner path the owner merges on GitHub, without approval and without a bypass: the ruleset demands only the required
 checks (R-REPO-02, ADR 0093).
 
+## Adding a shared skill
+
+A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`):
+
+1. Put it in `.claude/skills/<name>/SKILL.md` and delete the copy under `starter/.claude/skills/`.
+2. Add `{ "path": ".claude/skills/<name>", "exclude": [] }` to `trees` in `.kit/starter.json`; the assembly sends it along unchanged.
+3. The first line under the title tells the reader to read the repo file, as in `intake`. No facts line, no `allowed-tools`, no rule id and no command, path or skill
+   that only one of the two repositories has.
+4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
+   points to it as `"<Heading>" in the repo file`. First use a heading that is already there.
+
 ## Correcting an accepted ADR
 
 Rewriting an accepted ADR or deleting an ADR with an owner status on main is allowed in the template in any PR and in an app only in a decision PR (only `docs/adr/`,

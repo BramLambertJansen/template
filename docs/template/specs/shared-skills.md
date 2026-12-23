@@ -82,22 +82,22 @@ goes here once, in the file of the starter, not in every skill.
 "Shared skill" is read from the manifest, never from a list in the test; the set holds at least `intake`, so an empty set is red.
 
 - **shared-skills/AC-1** — In `plan()` of the assembly every file of a shared skill is in `copy`, has class `kit` and is the target of no overlay, so the starter gets the source
-  unchanged. `starter/.claude/repo.md` is an overlay to `.claude/repo.md` with class `kit`. Test: `test/rails/shared-skills.test.ts` (new)
+  unchanged. `starter/.claude/repo.md` is an overlay to `.claude/repo.md` with class `kit`. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-2** — No shared skill and not `starter/.claude/repo.md` matches `/feiten\.mjs/`, `/\bR-[A-Z]+-\d+/` or `/\bframework §/i`. Hits today in the source, all to go:
-  `.claude/skills/intake/SKILL.md:4`, `:13`, `:21`, `:57`, `:82`, `:85`. Allowed: `.claude/repo.md`, and an ADR or decision number. Test: `test/rails/shared-skills.test.ts` (new)
+  `.claude/skills/intake/SKILL.md:4`, `:13`, `:21`, `:57`, `:82`, `:85`. Allowed: `.claude/repo.md`, and an ADR or decision number. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-3** — Every path in a code span of a shared skill (with a `/`, without a space or a `<placeholder>`) exists in the template and in the
-  paths of `plan()`. Test: `test/rails/shared-skills.test.ts` (new)
+  paths of `plan()`. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-8** — In a shared skill every `pnpm <script>` exists in `package.json` and in `starter/package.json`, every script file after `node` exists in the template and in
   the paths of `plan()`, and no code span is the name of a skill that only one of the two has. Hit today: `.claude/skills/intake/SKILL.md:94` (`opleveren`, `pnpm pr:merge` exists in both).
-  Fences count too. Test: `test/rails/shared-skills.test.ts` (new)
+  Fences count too. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-4** — In every shared skill the first non-empty line under the `# ` title has a link that resolves from the folder of the skill to `.claude/repo.md`, and the word `Read`.
-  The skill has no `allowed-tools` and no inline command (`` /!`/ ``, or a line that opens a fence with three backticks and `!`). Hits today: `.claude/skills/intake/SKILL.md:4` and `:13`. Test: `test/rails/shared-skills.test.ts` (new)
+  The skill has no `allowed-tools` and no inline command (`` /!`/ ``, or a line that opens a fence with three backticks and `!`). Hits today: `.claude/skills/intake/SKILL.md:4` and `:13`. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-5** — Both repo files have the same `## ` headings in the same order, those are exactly the headings that the shared skills point to, each has text
-  under it, and each file is at most 1536 bytes. Test: `test/rails/shared-skills.test.ts` (new)
+  under it, and each file is at most 1536 bytes. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-6** — The skill names that stand in both `.claude/skills/` and `starter/.claude/skills/` are exactly `spec` (until ticket 84). Today `intake` and `spec`.
-  Test: `test/rails/shared-skills.test.ts` (new)
+  Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-7** — `receptRolhekViolations()` reports a command in `.claude/repo.md` that the role gate refuses (`git push -u origin HEAD`), as it does in a `SKILL.md`: commands
-  that move from a skill to the repo file stay in this check. Test: `test/rails/shared-skills.test.ts` (new)
+  that move from a skill to the repo file stay in this check. Test: `test/rails/shared-skills.test.ts`
 
 ## Edge cases
 
