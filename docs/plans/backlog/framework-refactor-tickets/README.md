@@ -42,7 +42,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Efficiency from real work | 69, and stages F and G | 8 (H), near the end | waits |
-| 29 | Live lessons outside the plan | none; two of the five go with 67 | alongside | open |
+| 29 | Live lessons outside the plan | none | alongside | built, the owner lands it |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | open |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
