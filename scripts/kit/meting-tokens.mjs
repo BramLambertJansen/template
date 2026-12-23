@@ -8,6 +8,7 @@ import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { addCall, costHeading, costOf, costTable, costText, newCost, totalCost } from './token-cost.mjs';
 import { veld } from './veld.mjs';
 
 const TOP_TOOLS = 12;
@@ -20,7 +21,9 @@ const BYTES_PER_TOKEN = 4;
 
 const HELP = `Usage: pnpm meting:tokens [<directory>] [--json] [--help]
 
-Tokens per role and model from local Claude Code transcripts (no hook, no network).
+Tokens per role and model, and their cost at list price, from local Claude Code transcripts (no hook, no network).
+The cost is an estimate: calls that Claude Code does not write to a transcript are missing, and a model without a known
+list price shows ?.
   <directory>  Transcript directory; default ~/.claude/projects/<repo root with non-alphanumerics as "-">.
   --json       Machine-readable output. A missing transcript directory exits with status 1.
   --help       This explanation.
@@ -32,7 +35,8 @@ Tokens per role and model from local Claude Code transcripts (no hook, no networ
  *   mix: Map<string, { results: number, bytes: number, weight: number }>, perModel: Map<string, ModelTokens>,
  *   handover: { dispatches: Traffic, reports: Traffic } }} Role
  * @typedef {{ count: number, bytes: number, weight: number }} Traffic
- * @typedef {{ calls: number, inputAndCacheCreation: number, cacheRead: number, output: number }} ModelTokens
+ * @typedef {{ calls: number, inputAndCacheCreation: number, cacheRead: number, output: number,
+ *   cost: import('./token-cost.mjs').CostSum }} ModelTokens
  */
 
 /** Claude Code's directory name for a project root. @param {string} root @param {string} [home] */
@@ -100,11 +104,18 @@ function countUsage(role, message) {
   role.cacheCreation += creation;
   role.cacheRead += read;
   role.output += output;
-  const entry = role.perModel.get(model) ?? { calls: 0, inputAndCacheCreation: 0, cacheRead: 0, output: 0 };
+  const entry = role.perModel.get(model) ?? {
+    calls: 0,
+    inputAndCacheCreation: 0,
+    cacheRead: 0,
+    output: 0,
+    cost: newCost(),
+  };
   entry.calls += 1;
   entry.inputAndCacheCreation += input + creation;
   entry.cacheRead += read;
   entry.output += output;
+  addCall(entry.cost, model, usage);
   role.perModel.set(model, entry);
   const context = input + creation + read;
   role.minContext = Math.min(role.minContext, context);
@@ -387,6 +398,7 @@ function perModelRows(role) {
       inputAndCacheCreation: t.inputAndCacheCreation,
       cacheRead: t.cacheRead,
       output: t.output,
+      cost: costOf(t.cost),
     }))
     .sort((a, b) => b.calls - a.calls || (a.model < b.model ? -1 : a.model > b.model ? 1 : 0));
 }
@@ -424,6 +436,7 @@ export function report(roles) {
   return {
     roles: perRole,
     total: { tokens: total, cacheReadShareOfInput: percent(cacheRead, inputAll) },
+    cost: totalCost(all.flatMap((r) => [...r.perModel].map(([model, t]) => /** @type {const} */ ([model, t.cost])))),
     mainTopTools: tools.slice(0, TOP_TOOLS).map(([name, count]) => ({ name, count })),
     mainContextMix: contextMix(roles.get(MAIN_ROLE)),
     mainHandover: handover(roles.get(MAIN_ROLE)),
@@ -500,7 +513,10 @@ export function render(data) {
     'Tokens per model:',
     ...modelTable(data),
     '',
-    `Total tokens ${mega(data.total.tokens)}; cache-read share of input ${String(data.total.cacheReadShareOfInput)}%`,
+    costHeading(),
+    ...costTable(data),
+    '',
+    `Total tokens ${mega(data.total.tokens)}; cost ${costText(data)}; cache-read share of input ${String(data.total.cacheReadShareOfInput)}%`,
     '',
     `Main session tool calls: ${tools === '' ? 'none' : tools}`,
     '',

@@ -9,7 +9,7 @@ template: mini
 ## Goal
 
 One local command, `node scripts/kit/retro.mjs [--branch <name>]`, prints the `## Retro` block of a PR (tokens per role
-and model, role-gate refusals, retries and CI rounds of one branch) from script output instead of memory, and step 8 of
+and model with their cost at list price, role-gate refusals, retries and CI rounds of one branch) from script output instead of memory, and step 8 of
 the CI loop in `opleveren` uses it (framework-refactor D28, §4 step 2; ticket
 `docs/plans/backlog/framework-refactor-tickets/06-retro-from-scripts.md`, built on spec `frictie` and spec
 `tokens-per-model`; ticket 07 builds on it).
@@ -89,7 +89,13 @@ Criteria.
   |---|---|---|---|---|---|
   <one row per role and model>
 
-  Total tokens <total>
+  Cost per model in dollars, at list price of <date> (<source>):
+
+  | Role | Model | Input | Cache write | Cache read | Output | Total |
+  |---|---|---|---|---|---|---|
+  <one row per role and model, then the row of all>
+
+  Total tokens <total>; cost <cost>
 
   CI rounds: <n or unknown> (gh runs of the branch in the session windows, one round per head SHA)
 
@@ -105,15 +111,16 @@ Criteria.
   The table rows, their order (roles in the order of the role table of `report`, cache read descending; models in the
   `perModel` order) and the number format are those of the `Tokens per model:` table of `pnpm meting:tokens`, through
   the shared exported functions `modelTable(data)` (header, separator and rows) and `mega(n)` in
-  `scripts/kit/meting-tokens.mjs`, which `render` also uses, so its output stays the same (the existing tests stay
-  unchanged and green). `<total>` is `mega(total.tokens)`. The fixture of AC-1 makes both orders checkable: the reviewer
+  `scripts/kit/meting-tokens.mjs`, which `render` also uses. The cost line, table and `<cost>` are those of `pnpm meting:tokens` (spec `tokens-per-model`,
+  "Cost at list price"), through `costHeading()`, `costTable(data)` and `costText(data)` of `scripts/kit/token-cost.mjs`. `<total>` is
+  `mega(total.tokens)`. The fixture of AC-1 makes both orders checkable: the reviewer
   subagent has more cache read than main, so the reviewer rows come first (first-seen order and `localeCompare` both give
   main first), and it has two models where `calls` descending disagrees with name order and with first-seen order
   (`model-z` with two calls before `model-a` with one, and the `model-a` call first in the transcript). Without a branch
-  session (run with transcripts present, so `collect` gets an empty set, never no set): `0 sessions`, only the table
-  header, `Total tokens 0.00M`,
-  `CI rounds: unknown`, the all-zero `Signals:` line and the single friction header line. The output holds no `$` sign and not the word `cost` in any
-  letter case (owner decision 18 December 2026). Test: `test/scripts/retro.test.ts`
+  session (run with transcripts present, so `collect` gets an empty set, never no set): `0 sessions`, only the two table
+  headers, `Total tokens 0.00M; cost $0.00 at list price`,
+  `CI rounds: unknown`, the all-zero `Signals:` line and the single friction header line. The block shows the cost since the owner
+  decision of 23 December 2026, which replaces the one of 18 December 2026 (no cost in dollars). Test: `test/scripts/retro.test.ts`
 - **retro/AC-4** — The command parses as `frictie.mjs`: `--branch <name>` picks the branch (an empty value or one that
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
   `rails/hooks/lib/meting.mjs`); `--transcripts <dir>` picks the transcript directory with the same value rule, otherwise
@@ -154,13 +161,13 @@ Edge cases (covered by the ACs above):
 
 | Situation | Behaviour |
 |---|---|
-| No metrics directory, or no line on the branch | 0 sessions, empty table, `CI rounds: unknown`, an all-zero `Signals:` line, friction header only, exit 0 |
+| No metrics directory, or no line on the branch | 0 sessions, empty tables, `CI rounds: unknown`, an all-zero `Signals:` line, friction header only, exit 0 |
 | A session with only `Refusal` lines on the branch | no branch session (as in `pnpm meting`); its refusals still count in the friction part |
 | A branch session without a transcript file | counted in the sessions, adds no tokens |
 | No transcript directory | as a directory without transcripts: no tokens, exit 0 |
 | `gh` missing, failing or slow | `CI rounds: unknown`, as in `pnpm meting` |
 
-Out of scope: cost in dollars or any currency (owner decision 18 December 2026); a `pnpm` script (that would change
+Out of scope: a `pnpm` script (that would change
 `package.json`); review rounds, CI red and lead time (they stay in `pnpm meting --pr-tabel`, which step 8 keeps); a total
 per model over all roles (spec `tokens-per-model` OV-2); filtering transcript lines by `gitBranch` (owner decision
 19 December 2026: whole sessions); the Dutch word `frictie` in the existing friction header; changing the ticket file.
@@ -177,6 +184,9 @@ n/a — no database; reads the local metrics log and transcripts only.
 
 - `scripts/kit/meting-tokens.mjs` (`collect` with an optional session set, exported `modelTable` and `mega`, header
   comment); `scripts/kit/meting.mjs` (`sessieVensters`, `ghRuns`, `ciRondes`, the `import.meta.main` guard).
+- Cost (23 December 2026): `scripts/kit/token-cost.mjs`, `HELP` of `scripts/kit/retro.mjs` and the exact blocks in
+  `test/scripts/retro.test.ts`. Step 8 of `opleveren` lists the parts of the block without the cost; that text stays, it needs
+  no other step.
 - `.kit/parser-keywords.json` for every Dutch parser literal `retro.mjs` compares (such as `onbekend`).
 - `.claude/skills/opleveren/SKILL.md` step 8 (skill path: the main session edits it with Edit with the owner's approval,
   given 19 December 2026; the owner lands the PR). Adding `Bash(node scripts/kit/retro.mjs *)` to the skill's

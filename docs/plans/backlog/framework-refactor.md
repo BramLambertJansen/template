@@ -246,8 +246,8 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    a large read whose conclusion is enough. A CI fix is tightly coupled to what was just built: a fresh subagent has to
    rebuild that context. Its own load is smaller than the consultant's (§5), so the replay of ticket 28 also tries a CI fix in a helper.
 4. The tester fails before CI: see 7.
-5. A split per model in `pnpm meting:tokens` (cost in dollars, step 1d, is dropped by owner decision of 2026-12-18:
-   tokens are enough); add `pnpm meting --branch` to the baseline
+5. A split per model in `pnpm meting:tokens` with the cost at list price next to the tokens (step 1d: dropped by the owner on
+   2026-12-18, back by owner decision of 2026-12-23, because raw tokens mislead); add `pnpm meting --branch` to the baseline
    protocol so prompts and CI rounds come from the events (defect 8).
 6. If P15 is accepted, scripts instead of model steps, in this order. New: `pr:preflight`, every changed file against the
    path table, one line per owner path; it reuses `beschermdPad` in `scripts/kit/merge-door.mjs` (shared by

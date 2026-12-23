@@ -72,7 +72,7 @@ heading of the PR. These are gate refusals of the role gate; the refusals in `pn
 over all refusals of a session and count differently, so do not compare the two numbers (spec `frictie`).
 
 `node scripts/kit/retro.mjs [--branch <naam>] [--transcripts <map>]` prints the whole `## Retro` block of a PR: tokens
-per role and model, CI rounds and the friction part above. It reads the metrics files in `<git common dir>/agent-meting`
+per role and model with their cost at list price, CI rounds and the friction part above. It reads the metrics files in `<git common dir>/agent-meting`
 (or `METING_DIR`) and the Claude Code transcripts (default `~/.claude/projects/<repo root>`), and calls `gh run list` once.
 It counts whole branch sessions: every session with at least one event on the branch is counted with its subagents, so also
 the work it did before the branch existed (a cloud session explores on `detached` first) and, locally, on other branches.
@@ -99,7 +99,9 @@ the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
 
 `pnpm meting:tokens [<directory>] [--json]` shows tokens per role (sessions, calls, input plus cache creation, cache read,
 output, share, minimum, average and maximum context per call, models), per role one row per model (calls, input plus
-cache creation, cache read, output; `Tokens per model:` and `perModel` in `--json`), the total with the cache-read share of input and
+cache creation, cache read, output; `Tokens per model:` and `perModel` in `--json`), the cost at list price of each such row split in
+input, cache write, cache read and output (`cost` in `--json`; prices with their source and date in
+`scripts/kit/token-prices.mjs`, a model without a price shows `?`), the total with the cache-read share of input and
 the top tool calls of the main session and the main context mix (which tool results fill the context, weighted by how often
 they are re-read; `scripts/kit/meting-tokens.mjs`) and the hand-over: dispatches to subagents and their reports as an
 estimated share of the main session's cache reads (spec `context-mix`). It reads only the local Claude Code transcripts

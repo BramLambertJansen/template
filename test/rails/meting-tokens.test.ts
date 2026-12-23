@@ -125,7 +125,8 @@ test('JSON output has the documented shape', () => {
   let out = '';
   main([fixture(), '--json'], { out: (t) => (out += t) });
   const data = unsafeCast<ReturnType<typeof report>>(JSON.parse(out), 'JSON output of the script');
-  expect(Object.keys(data)).toStrictEqual(['roles', 'total', 'mainTopTools', 'mainContextMix', 'mainHandover']);
+  // CHANGED (tokens-per-model/AC-4): the cost at list price stands next to the tokens.
+  expect(Object.keys(data)).toStrictEqual(['roles', 'total', 'cost', 'mainTopTools', 'mainContextMix', 'mainHandover']);
   expect(Object.keys(data.total)).toStrictEqual(['tokens', 'cacheReadShareOfInput']);
   const mainRole = data.roles.find((r) => r.role === 'main');
   expect([mainRole?.sessions, mainRole?.calls]).toStrictEqual([1, 2]);

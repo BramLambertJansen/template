@@ -11,7 +11,7 @@ decided as D3.
   `~/.claude/projects/<session start directory with non-alphanumerics replaced by "-">/` until container reclamation.
   Run `pnpm meting:tokens` last for tokens per role and model. From a worktree, pass the original transcript directory
   explicitly (usually `~/.claude/projects/-home-user-template`). A missing directory exits 1 and lists available projects
-  (`scripts/kit/meting-tokens.mjs:525`). Check the start path before retrying. Late checkouts invalidate the run.
+  (`scripts/kit/meting-tokens.mjs:541`). Check the start path before retrying. Late checkouts invalidate the run.
 - **Permission prompts and CI rounds come from the metrics store.** `pnpm meting --branch <branch>` counts permission
   prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`, one per head SHA) from
   `gh run list` over the session's time window (`onbekend` without `gh`). The store lives in the container, so run it
@@ -115,7 +115,7 @@ decision, written here with its date; runs already measured are never judged aga
 | Interventions by a lead session or the owner | every run of the round has 0 |
 | CI runs until green | every run of the round has at most 2 |
 | Consultant average context | reported, no pass rule (owner decision, 2026-12-23) |
-| Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code), no pass rule (owner decision, 2026-12-23) |
+| Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code, or the cost of `pnpm meting:tokens` when a session does not give it), no pass rule (owner decision, 2026-12-23) |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
 | Consultant share of tokens | reported, no pass rule |
 | Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule, also now that the target of at most 80K by `/context` is set (owner decision, 2026-12-22) |
@@ -138,6 +138,7 @@ the same rules against the same starting values.
 | Measure | Source |
 |---|---|
 | Tokens per role and model: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run (`perModel` per role) |
+| Cost at list price per role and model: input, cache write, cache read, output | `pnpm meting:tokens --json` (`cost` per `perModel` row and in total); an estimate from the transcripts with the dated prices of `scripts/kit/token-prices.mjs`, without calls that Claude Code does not write there and without web search charges |
 | Tokens per accepted task | The sum over all roles, for a run that ends green; a run that does not end green is reported, not counted |
 | What fills the main context | The "Main context mix" of `pnpm meting:tokens`: tool-result bytes per source, weighted by how often each is re-read (context-mix spec) |
 | What the hand-over to subagents costs | The "Main hand-over" line of `pnpm meting:tokens` (`mainHandover` in `--json`): dispatches and reports, an estimated share of the main session's cache reads |
