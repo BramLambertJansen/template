@@ -9,5 +9,6 @@ export class CommitRolledBackError extends Error {
 }
 
 export async function commit(client: PoolClient): Promise<void> {
-  await client.query('commit');
+  const { command } = await client.query('commit');
+  if (command === 'ROLLBACK') throw new CommitRolledBackError();
 }

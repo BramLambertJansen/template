@@ -31,7 +31,7 @@ error and at most three causes deep; `errorClass` in `src/core/api/jobs/runner.t
 
 When a statement failed and the code caught that error, Postgres answers `commit` with the command `ROLLBACK`, without an error. `withUser` and `withJob` then reported success while nothing was stored.
 
-- Both throw `CommitRolledBackError` (`src/core/api/db/commit.ts` (new), one helper for both) when the answer to `commit` is `ROLLBACK`. It has no `code`, so `translateDatabaseError` leaves it as it is.
+- Both throw `CommitRolledBackError` (`src/core/api/db/commit.ts`, one helper for both) when the answer to `commit` is `ROLLBACK`. It has no `code`, so `translateDatabaseError` leaves it as it is.
 - `withUser` reports `rolledBack`: the rollback is confirmed, so the route cleanup runs. That differs from a lost answer to `commit`, which stays `unknown`. The connection goes back to the pool.
 - The separate transaction of the rate limit uses the same helper: the request fails before the work starts (fail closed).
 - `withJob` throws, so the round fails and the runner logs one error line; the next round runs as usual.
@@ -106,7 +106,7 @@ and `src/core/api/auth/profile.ts:156`. The last two are critical paths. The war
 
 Ticket 35 (AC-5 to AC-9), risk work, in the same PR as the migration of spec [rollenregister](rollenregister.md):
 
-- `src/core/api/http/safe-error-log.ts`, `src/core/api/jobs/runner.ts`, `src/core/api/db/with-user.ts`, `src/core/api/db/with-job.ts`, `src/core/api/db/commit.ts` (new).
+- `src/core/api/http/safe-error-log.ts`, `src/core/api/jobs/runner.ts`, `src/core/api/db/with-user.ts`, `src/core/api/db/with-job.ts`, `src/core/api/db/commit.ts`.
 - `docs/framework.md` R-SEC-02 with its copy in `.claude/rules/api.md` (only the SQLSTATE of a cause, nothing else of it); `docs/operations/databasefoutlogging.md` (the same) and
   `docs/operations/transactie-uitkomsten.md` (the row `rolledBack`: also when Postgres answers COMMIT with ROLLBACK).
 - Changelog fragment with "Bij een update": a handler or job that catches a database error and goes on now fails visibly; let the error through instead (R-DB-04).
