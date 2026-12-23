@@ -218,11 +218,12 @@ describe('intake/AC-7: the route line of a PR body with the card in it', () => {
 });
 
 describe('intake/AC-8: the sources', () => {
-  test('intake/AC-8: the skill names both sources, the licence and both holders', () => {
+  // CHANGED (spec skill-size-credit): licence and holders moved to the notices (skill-size-credit/AC-11).
+  test('intake/AC-8: the skill names both sources by their id and the path of the notices', () => {
     const text = section(read(SKILL), '## Sources');
 
-    for (const name of [/supermatt/i, /mattpocock|Pocock\W+grilling/i, /\bMIT\b/, /Matt Pocock/, /Leonid Svyatov/]) {
-      expect(text).toMatch(name);
+    for (const name of ['`supermatt`', '`mattpocock-skills`', '`plugins/THIRD-PARTY-NOTICES.md`']) {
+      expect(text).toContain(name);
     }
   });
 });
