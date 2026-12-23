@@ -111,7 +111,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
 `scripts/kit/gates.mjs` (export, header comment: the sentence "check-docs neemt dat over" is wrong and is dropped, and the
 `bewaakt` field of `ratchet` names the script names in framework, dod, golden path and `docs/operations/`),
 `docs/framework.md` R-ROLE-10 (names the dropped script as `rolhek:overnemen` without the `pnpm` form, otherwise the extended
-check is red at once; the only case today) and R-CI-04 (pre-push runs `gate:fast` as CI does, without the CI-only steps
+check is red at once; the only case today) and R-CI-04 (pre-push runs `gate:push`, scoped to the branch, without the CI-only steps
 from `feiten.mjs gates`),
 `scripts/kit/feiten-secties.mjs`, `scripts/kit/check-docs.mjs` (reach and header comment), `docs/dod.md`, `docs/framework.md`
 R-CI-01, a changelog fragment. `.github/workflows/ci.yml` (the AppArmor comment names 24.04) stays: `.github/` is an
