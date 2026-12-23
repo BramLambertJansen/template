@@ -2,7 +2,7 @@
 
 **What to build:** one list of plugins from others that we use, with a setup command, and everything our own skills replace is off.
 
-**Blocked by:** 77 to 83 for switching off; the list can start at once
+**Blocked by:** 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once
 
 **Lands:** the owner (settings, and clicks on claude.ai)
 

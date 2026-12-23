@@ -4,7 +4,7 @@
 > act on that file. This file holds the design and the evidence behind them. Built in stage F3, tickets 74 to 91.
 >
 > **Revised 23 December 2026 (D53):** a new skill gets a few trial tasks, no comparison with the original it replaces, and is sharpened from the retros
-> of real work. §2, §5, §6 and §8 follow that. The rest of the design stands.
+> of real work. The text follows that throughout; what changed against the first design is named in D53.
 
 Written after an owner interview (13 questions), an inventory of the 19 installed plugins (about 170
 skills and 70 agents) and an independent review.
@@ -43,8 +43,8 @@ in itself.
 - **Guard hooks and settings stay in `.claude/`.** Plugin hooks run outside the sandbox and a plugin is one switch to
   disable; the guard must come with every clone (D23). Convenience hooks that refuse nothing may live in a plugin.
 - **Names are English** (R-CODE-10). The build skills are renamed in stage F (D16, §9 row 15).
-- **Fixed load:** rare or route-invoked skills (council, retro, upstream-sync, merge-conflicts) get
-  `disable-model-invocation`; words per skill and total description length become blocking rows in `check:budget`.
+- **Fixed load:** skills that only the user starts get
+  `disable-model-invocation` (the model cannot load such a skill, so none that a route or another skill calls); words per skill and total description length become blocking rows in `check:budget`.
 
 ## 3. Catalogue
 
@@ -134,6 +134,7 @@ query, the original as baseline, a benchmark) is not built.
   design again.
 - The tasks are kept, outside what ships. A later change runs only the ones it touches.
 - What a few runs cannot show, the retros show: did the skill load when it had to, and did the problem stay away. That is ticket 87.
+- Not built with the harness either: a stamp per run and trigger counts. Ticket 87 reads from the retros which skills load.
 - The price of the trials is in the PR.
 
 **Expected price.** Basis: the 34 trial sessions of `intake` cost $25.61, so about $0.75 each (#1686). Four to eight sessions make **$3 to $6 per skill**. More
@@ -145,7 +146,7 @@ taken 18 to 30 sessions per skill, about $14 to $23.
 
 Owner paths: `security-review`, `review` in the `reviewer` agent, `deliver`, `migratie`, `nieuw-route`,
 `nieuwe-koppeling`, `spec`, `dependency-vetting`, the agents `reviewer` and `tester`, the compose script and its linter,
-the trial tasks of floor skills and the trial recipe. Without the last two an agent could lower the bar and then merge. Every other
+all trial tasks and the trial recipe. Without the last two an agent could lower the bar and then merge. Every other
 skill and agent may be merged by the agent (D34); `.claude/gates.json` changes in an owner PR.
 
 ## 8. Order (stage F3)

@@ -12,7 +12,7 @@
 
 - [ ] The core of the skill holds the order and the stop rules; merging, cleanup and lessons are separate files. Today it is 212 lines, all read at every delivery
 - [ ] Per removed or moved rule the PR shows where it lives now; no stop rule or landing limit is lost
-- [ ] The PR text gets a proof block: what was checked with its output, and what was **not** checked and why
+- [ ] The PR text gets a proof block: what was checked with its output, and what was **not** checked and why. No claim without the output of its check
 - [ ] For a change in several parts: one small diagram or before and after. For a one-line fix: neither
 - [ ] The new name everywhere: role gate, tests, docs. The old name is refused with the new one in the message
 - [ ] The app gets it too, with its own landing rules in the adapter file; until ticket 56 those are the ones of the starter today

@@ -17,4 +17,4 @@
 - [ ] Every rule of the old skills has a place in the new one; the PR shows the list
 - [ ] The parser and test fixtures that name the old paths follow (`.kit/parser-keywords.json`, `check-schillen.mjs` among others)
 - [ ] Tried as in ticket 74, two or three tasks per skill that changed in content; a skill that is only renamed gets no trial
-- [ ] Before the first real app, best before ticket 62: an extension carries the name of its skill
+- [ ] Advice, no condition (P19): do it before ticket 62, because an extension carries the name of its skill

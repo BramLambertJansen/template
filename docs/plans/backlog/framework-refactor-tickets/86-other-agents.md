@@ -2,7 +2,7 @@
 
 **What to build:** each agent file holds only what that role needs, is the same in template and app, and is tried like a skill.
 
-**Blocked by:** 74, 77, 80
+**Blocked by:** 74, 77, 79, 80, 84
 
 **Lands:** the owner (`tester` is a floor agent; `.claude/**`, `starter/**`)
 
