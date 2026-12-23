@@ -22,7 +22,7 @@ const TEST_TIMEOUT_MS = 30_000;
 const PASSWORD = 'ab-'.repeat(6);
 const origin = APP_ORIGIN;
 const clientIpHeader = required('CLIENT_IP_HEADER');
-const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test');
+const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test', { requireTls: false });
 // No passwordHashing override: production scrypt, as in production.
 const authConfig: AuthConfig = {
   origin,

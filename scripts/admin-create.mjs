@@ -12,8 +12,9 @@ import { APP_NAME } from '../src/shared/app.ts';
 import { createAuth, inviteUser, MailSendError, sendCoreMail } from '../src/core/api/auth/index.ts';
 import { runWithMailOutcome } from '../src/core/api/auth/mail-outcome.ts';
 import { readErrorClass } from '../src/core/api/http/safe-error-log.ts';
+import { senderAddress } from '../src/core/api/mail/sender.ts';
 import { createSmtpMailer } from '../src/core/api/mail/smtp.ts';
-import { checkMailTarget, guardDatabase } from './db/database-guard.mjs';
+import { checkMailTarget, guardDatabase, mailNeedsTls } from './db/database-guard.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -57,7 +58,15 @@ if (refusal !== null) {
 }
 
 const origin = required('APP_ORIGIN');
-const sendMail = createSmtpMailer(required('SMTP_URL'), `no-reply@${new URL(origin).hostname}`);
+// The same sender as the API; also before any connection.
+const sender = senderAddress(origin, process.env['MAIL_FROM']);
+if (sender === null) {
+  console.error('✗ admin:create refuses: MAIL_FROM is not a plain email address');
+  process.exit(1);
+}
+const smtpUrl = required('SMTP_URL');
+// APP_ENV is unknown here: every mail server that is not local must offer TLS.
+const sendMail = createSmtpMailer(smtpUrl, sender, { requireTls: mailNeedsTls(smtpUrl) });
 const auth = createAuth({
   origin,
   secret: required('AUTH_SECRET'),

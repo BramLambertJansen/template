@@ -38,7 +38,7 @@ export function connectionUrl(url: string, { lockTimeoutMs }: TestAppOptions = {
 }
 
 export function createTestApp(options: TestAppOptions = {}) {
-  const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test');
+  const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test', { requireTls: false });
   const pool = createPool(connectionUrl(required('DATABASE_URL'), options));
   const withUser = createWithUser(pool);
   const auth = createAuth({

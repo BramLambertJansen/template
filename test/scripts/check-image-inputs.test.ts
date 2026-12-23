@@ -43,11 +43,24 @@ function dockerStub(dir: string) {
     `printf '%s\\n' "$*" >> "$STUB_DIR/docker.log"
 if [[ "$1" == run && "$*" == *"--entrypoint id"* ]]; then echo 1000; exit 0; fi
 if [[ "$1" == run ]]; then
-  detached=0; unreachable=0
+  detached=0; unreachable=0; app_env=''
   for arg in "$@"; do
     if [[ "$arg" == -d ]]; then detached=1; fi
     if [[ "$arg" == JOBS_DATABASE_URL=*db.invalid* ]]; then unreachable=1; fi
+    # The last -e APP_ENV wins, as in docker.
+    if [[ "$arg" == APP_ENV=* ]]; then app_env="\${arg#APP_ENV=}"; fi
   done
+  # APP_ENV rule (create-server/AC-16): the image refuses local and test. STUB_REFUSED_* breaks one of the two.
+  if [[ "$app_env" == local || "$app_env" == test ]]; then
+    message='- APP_ENV: local and test are refused when NODE_ENV is production'
+    code=1
+    if [[ "$app_env" == "\${STUB_REFUSED_ENV:-}" ]]; then
+      message="\${STUB_REFUSED_OUTPUT:-$message}"
+      code="\${STUB_REFUSED_EXIT:-1}"
+    fi
+    printf '%s\\n' "$message" >&2
+    exit "$code"
+  fi
   # Startup check (jobs/AC-17): an app that starts in the foreground with an unreachable jobs database must stop.
   if [[ "$detached" == 0 && "$unreachable" == 1 ]]; then
     echo 'Error: startup check: no connection as app_jobs (Error); check JOBS_DATABASE_URL' >&2
@@ -133,7 +146,14 @@ esac`,
   return dir;
 }
 
-function run(dir: string, options: { browserExit?: number; scriptPath?: string; unreachableExit?: number } = {}) {
+interface RunOptions {
+  browserExit?: number;
+  scriptPath?: string;
+  unreachableExit?: number;
+  refused?: { env: 'local' | 'test'; exit: number; output?: string };
+}
+
+function run(dir: string, options: RunOptions = {}) {
   const result = spawnSync('bash', [options.scriptPath ?? 'scripts/check-image.sh', 'app:fixture'], {
     cwd: dir,
     encoding: 'utf8',
@@ -146,6 +166,9 @@ function run(dir: string, options: { browserExit?: number; scriptPath?: string; 
       STUB_DIR: `${dir}/stubs`,
       STUB_BROWSER_EXIT: String(options.browserExit ?? 0),
       STUB_UNREACHABLE_EXIT: String(options.unreachableExit ?? 1),
+      STUB_REFUSED_ENV: options.refused?.env ?? '',
+      STUB_REFUSED_EXIT: String(options.refused?.exit ?? 1),
+      STUB_REFUSED_OUTPUT: options.refused?.output ?? '',
     },
   });
   const snapshotFile = path.join(dir, 'stubs/snapshot');
@@ -260,8 +283,16 @@ const isDetached = (args: string[]) => args.includes('-d');
 const jobsUrl = (args: string[]) => args.find((arg) => arg.startsWith('JOBS_DATABASE_URL='));
 const dockerfileImage = /^FROM (\S+)/m.exec(dbDockerfile)?.[1] ?? '';
 const sidecarIndex = (calls: string[][]) => calls.findIndex((args) => isRun(args) && args.includes(dockerfileImage));
+// The two APP_ENV starts (create-server/AC-16) also use db.invalid; they are not the jobs startup check.
+const appEnvOf = (args: string[]) => args.findLast((arg) => arg.startsWith('APP_ENV='));
 const unreachableIndex = (calls: string[][]) =>
-  calls.findIndex((args) => isRun(args) && !isDetached(args) && jobsUrl(args)?.includes('db.invalid') === true);
+  calls.findIndex(
+    (args) =>
+      isRun(args) &&
+      !isDetached(args) &&
+      appEnvOf(args) === 'APP_ENV=staging' &&
+      jobsUrl(args)?.includes('db.invalid') === true,
+  );
 const appIndex = (calls: string[][], after = -1) =>
   calls.findIndex((args, index) => index > after && isRun(args) && isDetached(args) && args.includes('app:fixture'));
 
@@ -338,3 +369,33 @@ test('jobs/AC-17: the order is: unreachable start, sidecar, app, then the other 
   expect(sidecar).toBeLessThan(appIndex(calls, sidecar));
   expect(existsSync(path.join(dir, 'stubs/browser-started'))).toBe(true);
 });
+
+test.each(['local', 'test'] as const)(
+  'create-server/AC-16: an image that starts with APP_ENV=%s turns the script red',
+  (env) => {
+    const dir = fixture();
+
+    const result = run(dir, { refused: { env, exit: 0 } });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`the image starts with APP_ENV=${env}`);
+    expect(appIndex(dockerCalls(dir))).toBe(-1);
+  },
+);
+
+test.each(['local', 'test'] as const)(
+  'create-server/AC-16: an image that stops with APP_ENV=%s with another message turns the script red',
+  (env) => {
+    const dir = fixture();
+
+    const result = run(dir, {
+      refused: { env, exit: 1, output: 'Error: startup check: no connection as app_jobs (Error)' },
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      `the image stopped with APP_ENV=${env}, but not with the message of the APP_ENV rule`,
+    );
+    expect(appIndex(dockerCalls(dir))).toBe(-1);
+  },
+);

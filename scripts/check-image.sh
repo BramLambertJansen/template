@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the production image (ADR 0049) without an API database: first that the image stops without a jobs connection
-# (startup check), then starts with APP_ENV=staging, valid, non-demo secrets and its own Postgres for app_jobs;
+# (startup check) and with APP_ENV=local or test, then starts with APP_ENV=staging, valid, non-demo secrets and its own Postgres for app_jobs;
 # then: not as root, liveness 200, readiness 503 (no database), SPA with CSP, API error as { code, requestId },
 # and stopped cleanly after SIGTERM (exit code 0). For CI and the owner; the agent uses no docker.
 # With SMOKE_BROWSER=1 then also the browser smoke (e2e/*.smoke.spec.ts, playwright.smoke.config.ts): the bundle loads
@@ -102,6 +102,18 @@ grep -q 'opstartcontrole: geen verbinding als app_jobs\|startup check: no connec
   || fail "the image stopped without a jobs connection, but not with the message of the startup check"
 ! grep -q 'db.invalid' <<<"$startup_out" || fail "the stop message of the startup check names the address of the database"
 echo "✓ without a jobs connection the image stops at startup"
+
+# The image sets NODE_ENV=production, so APP_ENV local and test stop it (spec create-server, AC-16). The later
+# -e APP_ENV overrides the staging one of app_env.
+for refused_env in local test; do
+  if refused_out="$(timeout --kill-after=10s 60 docker run --rm --name "${name}-app-env-${refused_env}" "${app_env[@]}" \
+    -e APP_ENV="$refused_env" -e JOBS_DATABASE_URL="postgres://app_jobs:${jobspass}@db.invalid:5432/app" "$image" 2>&1)"; then
+    fail "the image starts with APP_ENV=${refused_env}"
+  fi
+  grep -qF -- '- APP_ENV: local and test are refused when NODE_ENV is production' <<<"$refused_out" \
+    || fail "the image stopped with APP_ENV=${refused_env}, but not with the message of the APP_ENV rule"
+  echo "✓ with APP_ENV=${refused_env} the image stops at startup"
+done
 
 # The Postgres sidecar: the pinned image from db/docker/Dockerfile (which only adds pgTAP to it), role app_jobs as
 # owner of an empty database. Every pull bounded, like the Playwright image below.

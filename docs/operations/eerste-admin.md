@@ -13,8 +13,9 @@ password in the code; locally there are the seed accounts (README).
 
 ## Prerequisites
 
-- Access to the environment variables of that environment: `APP_ORIGIN`, `AUTH_SECRET`, `AUTH_DATABASE_URL`, `SMTP_URL` and
-  `MIGRATOR_DATABASE_URL` (only for administrators; never in the app).
+- Access to the environment variables of that environment: `APP_ORIGIN`, `AUTH_SECRET`, `AUTH_DATABASE_URL`, `SMTP_URL`,
+  `MIGRATOR_DATABASE_URL` (only for administrators; never in the app) and, if the API has it, `MAIL_FROM` with the same
+  value.
 - A checkout of exactly the version that runs in that environment.
 - A terminal of your own, outside any agent session.
 
@@ -58,6 +59,14 @@ does not work: run the command again.
 Before any connection the command refuses when `APP_ORIGIN` or a database is not local while `SMTP_URL` points to a
 local mail server (`localhost`, `127.*`, `[::1]`, `0.0.0.0`, `mailpit`, `test-mailpit`): a variable that the shell does
 not set can come from `.env.local`. A real mail server on the same machine or behind a tunnel: use its full host name.
+
+To a mail server that is not local the command demands TLS, also when the target is local: without STARTTLS (or with
+`smtps:`, without TLS) or with a certificate that does not match, the mail does not go out, and `SMTP_URL` may hold no `?`
+or `#` (write them as `%3F` and `%23` in a user name or password). A local mail server may do without TLS and have a
+query, except `service`.
+
+The sender is `MAIL_FROM`, otherwise `no-reply@<host of APP_ORIGIN>`. It must be one plain address, without a name; the
+command refuses another value before any connection.
 
 ## Verification
 
