@@ -55,7 +55,7 @@ the repo file, of which the template and the starter each have their own. The id
 | `## Plan card` | The final route, then the card. How the minimum is found is under `## Routes` of the repo file: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04 in the template, "Routes" of `AGENTS.md` in the starter. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it. Say so in the `Route` line; in doubt the minimum |
 | `## After the yes` | Only then the brief or spec, and the build. Return only when the plan changes or a stop rule applies (R-WORK-20). The route goes up to full or ultra: new card, new yes. A yes never gives the right to land (R-REPO-01) |
 | `## Unattended run` | The rules below |
-| `## Sources` | supermatt `grilling` (MIT, © 2026 Matt Pocock, © 2026 Leonid Svyatov) and Pocock `grilling` (MIT, © 2026 Matt Pocock): rounds of independent questions, a recommendation per question, facts are the agent's job. No text copied. Read at supermatt 0.22.0 (`github.com/svyatov/supermatt`) and mattpocock-skills 1.2.3 (`github.com/mattpocock/skills`), both `LICENSE` files |
+| `## Sources` | `supermatt` and `mattpocock-skills` (their `grilling`), both `pattern`: rounds of independent questions, a recommendation per question, facts are the agent's job. No text copied. Form, version, commit, licence and holders: [skill-size-credit](skill-size-credit.md) |
 
 ### The blocks (binding; one `text` block each, one `<label>: <hint>` per line)
 
@@ -101,7 +101,7 @@ the repo file, of which the template and the starter each have their own. The id
   file of the template `## Pull request` names `## In plain words` and `pr:merge`, and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-7** — A PR body with the full card twice, read from the skill (the `text` block with the label `Watch`) with every hint filled in, each in a `text` block, and one line `Route: ultra: x` under `## What and why` gives route `ultra` from
   `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts`
-- **intake/AC-8** — In the skill `## Sources` names both sources, `MIT` and both copyright holders. Test: `test/rails/intake-skill.test.ts`
+- **intake/AC-8** — In the skill `## Sources` names both sources by their id, `supermatt` and `mattpocock-skills`, each as `pattern`; licence and holders stand in the notices (skill-size-credit/AC-6). Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
   The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.md` lists it. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02

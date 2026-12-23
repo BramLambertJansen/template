@@ -51,8 +51,9 @@ n/a: no UI. Output, each line with the prefix `check:budget: `:
 - `<agent>: unknown model "<value>"` or `<agent>: unknown effort "<value>"`
 - outside a pull request the growth and agent lines start with `notice: ` (the lines about an unknown value do not: they
   are errors); in an app the growth, agent and unknown lines of `check:budget` do, in every event
+- rows for the words of a skill and of all descriptions: spec [skill-size-credit](skill-size-credit.md)
 - on a first commit: `nothing to compare: this is the first commit`
-- without growth one line with the difference, which starts with `no growth: ` only when no agent is raised either
+- without growth one line with the difference, which starts with `no growth: ` only when no agent is raised and no skill grows either
 
 The same lines go to the job summary. `--json` and `--write` go; `--help` stays. No output, help text or PR template holds
 a line that itself declares growth.
@@ -69,8 +70,8 @@ a line that itself declares growth.
   manifest and floor list, matched on paths (`files`, `rootFiles`, `trees` minus `exclude`) and never by walking the disk.
   A symlink measures the length of its target on both sides. A counted file of the base that still exists on the head but
   no longer counts there is no shrinkage. Test: `test/rails/budget.test.ts`
-- **budget-per-pr/AC-3**: Net growth of the counted set in bytes or in files, and a raised agent model or effort, are
-  errors on a pull request (`GITHUB_EVENT_NAME` is `pull_request`) unless `PR_BODY` declares growth; elsewhere they are
+- **budget-per-pr/AC-3**: Net growth of the counted set in bytes or in files, a raised agent model or effort, and a skill
+  that grows (skill-size-credit/AC-1) are errors on a pull request (`GITHUB_EVENT_NAME` is `pull_request`) unless `PR_BODY` declares growth; elsewhere they are
   notices with exit 0. An agent that is not on the base is a raise. A model or effort outside `MODEL_RANK` or
   `EFFORT_RANK` on the head is an error in the template, also outside a pull request, and no line covers it. Equal and
   shrinkage are green.
@@ -85,7 +86,7 @@ a line that itself declares growth.
   Test: `test/rails/budget.test.ts`
 - **budget-per-pr/AC-6**: `.kit/budget.json` is gone, and a PR that changes a file with that name next to documents gets the
   lane `full`. Test: `test/scripts/docs-lane.test.ts`
-- **budget-per-pr/AC-7**: `pnpm pr:preflight` prints the growth and agent lines of the committed head, the ones about an
+- **budget-per-pr/AC-7**: `pnpm pr:preflight` prints the growth, agent and growing skill lines of the committed head, the ones about an
   unknown model or effort included, after its landing lines, so the line is in the PR body before the first CI run. An error in this measurement is one line
   on stderr and changes neither the conclusion nor the exit code. When preflight itself fails, nothing is measured. Test: `test/scripts/pr-preflight.test.ts`
 
