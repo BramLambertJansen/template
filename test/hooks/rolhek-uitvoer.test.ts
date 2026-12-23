@@ -6,7 +6,8 @@ import { uitvoer } from '../../rails/hooks/lib/rolhek-uitvoer.mjs';
 // gate has exit code 0 or 2, and stdout empty or one JSON object with only the field names from the Claude Code docs
 // for PreToolUse. First the pure form (rails/hooks/lib/rolhek-uitvoer.mjs), then the real script as a process.
 const BUITEN = ['hookSpecificOutput'];
-const BINNEN = ['hookEventName', 'permissionDecision', 'permissionDecisionReason', 'additionalContext'];
+// `updatedInput`: rolhek-dicht AC-4 and cloud-netwerkvorm AC-28, only next to an allow.
+const BINNEN = ['hookEventName', 'permissionDecision', 'permissionDecisionReason', 'additionalContext', 'updatedInput'];
 
 function keysOf(value: unknown): string[] {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.keys(value) : [];
@@ -38,6 +39,9 @@ function vormfouten(result: { exitCode: number | null; stdout: string }): string
       .map((key) => `unknown inner key ${key}`),
   );
   if (child(binnen, 'hookEventName') !== 'PreToolUse') fouten.push('hookEventName is not PreToolUse');
+  if (keysOf(binnen).includes('updatedInput') && child(binnen, 'permissionDecision') !== 'allow') {
+    fouten.push('updatedInput without permissionDecision allow');
+  }
   return fouten;
 }
 
@@ -108,6 +112,41 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per form', () => {
 
   test('rolhek-dicht/AC-4: empty gives exit 0 without output', () => {
     expect(uitvoer({ deny: [], ask: [], context: [] })).toStrictEqual({ exitCode: 0, stdout: '', stderr: '' });
+  });
+});
+
+describe('cloud-netwerkvorm/AC-28 uitvoer prints updatedInput only next to an allow', () => {
+  const updatedInput = { trigger_id: 'trig_01', own_check_in: true };
+
+  test('cloud-netwerkvorm/AC-28 allow with updatedInput: exit 0, permissionDecision allow and that updatedInput', () => {
+    const decision = { deny: [], ask: [], context: [], allow: true, updatedInput };
+    const result = uitvoer(decision);
+
+    expect(result.exitCode).toBe(0);
+    expect(vormfouten(result)).toStrictEqual([]);
+    expect(JSON.parse(result.stdout)).toStrictEqual({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', updatedInput },
+    });
+  });
+
+  test.each([
+    ['an ask', { deny: [], ask: ['a'], context: [], allow: true, updatedInput }],
+    ['a deny', { deny: ['d'], ask: [], context: [], allow: true, updatedInput }],
+    ['no allow', { deny: [], ask: [], context: [], updatedInput }],
+    ['no allow, with context', { deny: [], ask: [], context: ['c'], updatedInput }],
+  ])('cloud-netwerkvorm/AC-28 updatedInput with %s is not printed', (_naam, decision) => {
+    const result = uitvoer(decision);
+
+    expect(vormfouten(result)).toStrictEqual([]);
+    expect(result.stdout).not.toContain('updatedInput');
+  });
+
+  test('cloud-netwerkvorm/AC-28 the form check refuses updatedInput without permissionDecision allow', () => {
+    const stdout = JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', updatedInput },
+    });
+
+    expect(vormfouten({ exitCode: 0, stdout })).toStrictEqual(['updatedInput without permissionDecision allow']);
   });
 });
 
