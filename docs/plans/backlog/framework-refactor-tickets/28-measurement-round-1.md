@@ -18,7 +18,9 @@ Ticket 25 is paused until stage H
       also goes, with its date, into the pass rules of `docs/operations/token-baseline.md` (owner path)
 - [ ] Per task: target met or not, with the numbers; next to the raw total a weighted total per model (cache write 1.25, cache
       read 0.1, output 5, as in the effort trial) and the cost at list price (`total_cost_usd`): on Opus the main session paid
-      2 for a write and 0.05 for a read (ticket 14, part C). The raw total stays the pass rule
+      2 for a write and 0.05 for a read (ticket 14, part C). The raw total stays the pass rule.
+      The starting runs have no cost, so it is compared only within the round. Where a session does not give the number, compute it
+      from the `usage` in its transcripts (5-minute and 1-hour cache writes apart) and the list prices; that matched all four spike runs
 - [ ] Per lever its own indicator: `Min ctx`, calls of the main session, average context. A difference under about 20 % on lite is
       noise (the two starting runs differ 19 %)
 - [ ] Friction numbers leave out the phase before the branch exists, while tokens cover the whole session; say so in the report
