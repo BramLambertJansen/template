@@ -204,33 +204,75 @@
         "cloud": []
       },
       {
+        "task": "Leerpunt indienen",
+        "local": [
+          "pnpm issue:leerpunt create <title-file> <body-file>",
+          "lesson #<n> <url>",
+          ".pr-text/",
+          "leerpunt"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "No base row: Comment on a lesson",
+        "local": [
+          "pnpm issue:leerpunt comment <nr> <body-file>",
+          "comment on #<n> <url>"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "No base row: Update the title and body of a lesson",
+        "local": [
+          "pnpm issue:leerpunt update <nr> <title-file> <body-file>",
+          "lesson #<n> updated"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "No base row: Close a lesson as a duplicate",
+        "local": [
+          "pnpm issue:leerpunt close-duplicate <nr> <nr>",
+          "duplicaat van #<nr>",
+          "lesson #<n> closed as duplicate of #<m>"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "No base row: Close a lesson as resolved",
+        "local": [
+          "pnpm issue:leerpunt close-resolved <nr> '#<nr>'",
+          "#",
+          "main",
+          "docs/template/adr/<NNNN>-<slug>.md",
+          "opgelost: <reference>",
+          "lesson #<n> closed as completed: <reference>"
+        ],
+        "cloud": []
+      },
+      {
         "task": "Leerpunten zoeken (alleen in de template, waar `{owner}/{repo}` gelijk is aan `template.repository`; in een app-cloudsessie wijst `{owner}/{repo}` naar de app: geen cloudvorm, meld dat de afstemming niet kon en laat haar aan de eigenaar)",
         "local": [
-          "gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>"
+          "gh api \"search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>\" --jq '[.items[] | {number, title}]'",
+          "{number, title}"
         ],
-        "cloud": [
-          "gh api \"search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>\" --jq '.items[] | {number, title}'"
-        ]
+        "cloud": []
       },
       {
         "task": "Issue bekijken (doelcheck vóór een leerpuntactie; alleen in de template, zie \"Leerpunten zoeken\"; in een app-cloudsessie geen cloudvorm: geen schrijfactie zonder doelcheck)",
         "local": [
-          "gh issue view <nr> --repo <repo> --json labels,state,url"
+          "gh api \"repos/<template.repository>/issues/<n>\" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'"
         ],
-        "cloud": [
-          "gh api \"repos/{owner}/{repo}/issues/<nr>\" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'"
-        ]
+        "cloud": []
       },
       {
-        "task": "Leerpunt indienen",
+        "task": "No base row: File a lesson when `issue:leerpunt` is refused",
         "local": [
-          "gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>"
+          "## Lesson (to file)",
+          "pnpm issue:leerpunt create <title-file> <body-file>",
+          "lesson #<n> <url>"
         ],
-        "cloud": [
-          "mcp__github__issue_write",
-          "leerpunt",
-          "template.repository"
-        ]
+        "cloud": []
       },
       {
         "task": "Staat de remote branch er nog",

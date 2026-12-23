@@ -1,0 +1,317 @@
+// Spec issue-leerpunt (ADR 0120): `pnpm issue:leerpunt` writes lesson issues through `gh api` REST, here against a stub `gh`.
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { z } from 'zod';
+import { removeFixtures, write } from '../support/github-route-fixture.ts';
+import { ghCalls, scriptEnv, scriptFixture, type Route, type ScriptFixture } from '../support/github-route-stub.ts';
+import { expectAbsent } from '../support/absence.ts';
+import { leesOpgelost } from '../../scripts/kit/leerpunt-check.mjs';
+
+vi.setConfig({ testTimeout: 30_000 });
+afterEach(removeFixtures);
+
+const gates = z.object({
+  template: z.object({ repository: z.string() }),
+  leerpunt: z.object({ accounts: z.array(z.object({ id: z.number() })).min(1) }),
+});
+const { template, leerpunt } = gates.parse(JSON.parse(readFileSync('.claude/gates.json', 'utf8')));
+const REPO = template.repository;
+const ACCOUNT = leerpunt.accounts[0]?.id ?? 0;
+const SHA = '0123456789abcdef0123456789abcdef01234567';
+const ADR = 'docs/template/adr/0120-one-github-route.md';
+
+const NEW_URL = `https://github.com/${REPO}/issues/7`;
+const COMMENT_URL = `https://github.com/${REPO}/issues/5#issuecomment-9`;
+const ISSUE = `GET repos/${REPO}/issues/5`;
+const OTHER = `GET repos/${REPO}/issues/3`;
+const CREATE = `POST repos/${REPO}/issues`;
+const COMMENT = `POST repos/${REPO}/issues/5/comments`;
+const PATCH = `PATCH repos/${REPO}/issues/5`;
+const USER = 'GET user';
+const PULL = `GET repos/${REPO}/pulls/12`;
+const COMPARE = `GET repos/${REPO}/compare/main...${SHA}`;
+const CONTENTS = `GET repos/${REPO}/contents/${ADR}`;
+const NOT_FOUND: Route = { status: 404, body: { message: 'Not Found' } };
+
+function issue(extra: Record<string, unknown> = {}): Route {
+  return { body: { state: 'open', labels: [{ name: 'leerpunt' }], body: 'SECRET-BODY', ...extra } };
+}
+const pull = (merged: string | null = '2026-12-01T00:00:00Z', ref = 'main'): Route => ({
+  body: { merged_at: merged, base: { ref }, body: 'SECRET-BODY' },
+});
+
+function lessonFixture(): ScriptFixture {
+  const fixture = scriptFixture();
+  Object.assign(fixture.routes, {
+    [ISSUE]: issue(),
+    [OTHER]: issue(),
+    [CREATE]: { body: { number: 7, html_url: NEW_URL, body: 'SECRET-BODY' } },
+    [COMMENT]: { body: { html_url: COMMENT_URL, body: 'SECRET-BODY' } },
+    [PATCH]: { body: { state: 'closed', state_reason: 'completed', body: 'SECRET-BODY' } },
+    [USER]: { body: { id: ACCOUNT, login: 'someone' } },
+    [PULL]: pull(),
+    [COMPARE]: { body: { status: 'behind' } },
+    [CONTENTS]: { body: { type: 'file', content: 'SECRET' } },
+  });
+  return fixture;
+}
+
+function runLesson(fixture: ScriptFixture, args: readonly string[]) {
+  const result = spawnSync(process.execPath, [path.resolve('scripts/kit/issue-leerpunt.mjs'), ...args], {
+    cwd: fixture.root,
+    env: scriptEnv(fixture),
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+const printed = (line: string) => ({ status: 0, stdout: `${line}\n`, stderr: '' });
+const refused = (line: string) => ({ status: 1, stdout: '', stderr: `${line}\n` });
+const calls = (fixture: ScriptFixture) => ghCalls(fixture).map((call) => `${call.method} ${call.endpoint}`);
+const writes = (fixture: ScriptFixture) =>
+  ghCalls(fixture)
+    .filter((call) => call.method !== 'GET')
+    .map((call): [string, unknown] => [`${call.method} ${call.endpoint}`, JSON.parse(call.input ?? 'null')]);
+
+const BODY = 'The body.\n\nSecond paragraph.\n';
+const CREATE_ARGS = ['create', 'title.txt', 'body.txt'];
+
+describe('issue:leerpunt create, comment and update', () => {
+  test('issue-leerpunt/AC-3: one issue in template.repository with the label leerpunt only, and the lesson line', () => {
+    const fixture = lessonFixture();
+    expect(runLesson(fixture, CREATE_ARGS)).toStrictEqual(printed(`lesson #7 ${NEW_URL}`));
+    expect(calls(fixture)).toStrictEqual([CREATE]);
+    expect(writes(fixture)).toStrictEqual([[CREATE, { title: 'feat: the title', body: BODY, labels: ['leerpunt'] }]]);
+  });
+
+  test('issue-leerpunt/AC-7: comment posts the body and prints the comment line', () => {
+    const fixture = lessonFixture();
+    expect(runLesson(fixture, ['comment', '5', 'body.txt'])).toStrictEqual(printed(`comment on #5 ${COMMENT_URL}`));
+    expect(calls(fixture)).toStrictEqual([ISSUE, COMMENT]);
+    expect(writes(fixture)).toStrictEqual([[COMMENT, { body: BODY }]]);
+  });
+
+  test('issue-leerpunt/AC-7: update patches title and body and prints the updated line', () => {
+    const fixture = lessonFixture();
+    const result = runLesson(fixture, ['update', '5', 'title.txt', 'body.txt']);
+    expect(result).toStrictEqual(printed('lesson #5 updated'));
+    expect(writes(fixture)).toStrictEqual([[PATCH, { title: 'feat: the title', body: BODY }]]);
+  });
+});
+
+const ON_A_LESSON = [
+  ['comment', '5', 'body.txt'],
+  ['update', '5', 'title.txt', 'body.txt'],
+  ['close-duplicate', '5', '3'],
+  ['close-resolved', '5', '#12'],
+];
+const NOT_A_LESSON = [
+  { name: 'gives 404', route: NOT_FOUND },
+  { name: 'is a PR', route: issue({ pull_request: { url: 'u' } }) },
+  { name: 'has no label leerpunt', route: issue({ labels: [{ name: 'bug' }] }) },
+  { name: 'is closed', route: issue({ state: 'closed' }) },
+];
+
+describe('issue:leerpunt target check', () => {
+  test.each(NOT_A_LESSON.flatMap((row) => ON_A_LESSON.map((args) => ({ ...row, args, what: args[0] }))))(
+    'issue-leerpunt/AC-4: $what on a number that $name writes nothing',
+    ({ route, args }) => {
+      const fixture = lessonFixture();
+      fixture.routes[ISSUE] = route;
+      expect(runLesson(fixture, args)).toStrictEqual(refused('issue:leerpunt: #5 is not an open lesson'));
+      expect(writes(fixture)).toStrictEqual([]);
+    },
+  );
+});
+
+describe('issue:leerpunt close-duplicate', () => {
+  test('issue-leerpunt/AC-5: the duplicate comment first, then the close as duplicate', () => {
+    const fixture = lessonFixture();
+    const result = runLesson(fixture, ['close-duplicate', '5', '3']);
+    expect(result).toStrictEqual(printed('lesson #5 closed as duplicate of #3'));
+    expect(writes(fixture)).toStrictEqual([
+      [COMMENT, { body: 'duplicaat van #3' }],
+      [PATCH, { state: 'closed', state_reason: 'duplicate' }],
+    ]);
+  });
+
+  test.each([
+    { name: 'the number itself', target: '5', route: issue() },
+    { name: 'a 404', target: '3', route: NOT_FOUND },
+    { name: 'closed', target: '3', route: issue({ state: 'closed' }) },
+    { name: 'no lesson', target: '3', route: issue({ labels: [] }) },
+  ])('issue-leerpunt/AC-5: a target that is $name is refused without a write', ({ target, route }) => {
+    const fixture = lessonFixture();
+    if (target !== '5') fixture.routes[OTHER] = route;
+    const line = `issue:leerpunt: #${target} is not an open lesson`;
+    expect(runLesson(fixture, ['close-duplicate', '5', target])).toStrictEqual(refused(line));
+    expect(writes(fixture)).toStrictEqual([]);
+  });
+});
+
+const ACCOUNT_LINE = 'issue:leerpunt: account 1 is not in leerpunt.accounts; a closing would not count';
+
+describe('issue:leerpunt closing account', () => {
+  test.each([
+    ['close-duplicate', '5', '3'],
+    ['close-resolved', '5', '#12'],
+  ])('issue-leerpunt/AC-5 and AC-6: %s by an account outside leerpunt.accounts writes nothing', (...args) => {
+    const fixture = lessonFixture();
+    fixture.routes[USER] = { body: { id: 1 } };
+    expect(runLesson(fixture, args)).toStrictEqual(refused(ACCOUNT_LINE));
+    expect(writes(fixture)).toStrictEqual([]);
+  });
+});
+
+const EVIDENCE = [
+  { reference: '#12', key: PULL, route: pull() },
+  { reference: SHA, key: COMPARE, route: { body: { status: 'identical' } } },
+  { reference: SHA, key: COMPARE, route: { body: { status: 'behind' } } },
+  { reference: ADR, key: CONTENTS, route: { body: { type: 'file' } } },
+];
+const NO_EVIDENCE = [
+  { name: 'an unmerged PR', reference: '#12', key: PULL, route: pull(null) },
+  { name: 'a PR merged into another branch', reference: '#12', key: PULL, route: pull('2026-12-01', 'release') },
+  { name: 'a missing PR', reference: '#12', key: PULL, route: NOT_FOUND },
+  { name: 'a SHA ahead of main', reference: SHA, key: COMPARE, route: { body: { status: 'ahead' } } },
+  { name: 'a SHA beside main', reference: SHA, key: COMPARE, route: { body: { status: 'diverged' } } },
+  { name: 'an unknown SHA', reference: SHA, key: COMPARE, route: NOT_FOUND },
+  { name: 'an ADR that is not there', reference: ADR, key: CONTENTS, route: NOT_FOUND },
+];
+
+describe('issue:leerpunt close-resolved', () => {
+  test.each(EVIDENCE)(
+    'issue-leerpunt/AC-6: $reference on main: the comment, then the close as completed',
+    ({ reference, key, route }) => {
+      const fixture = lessonFixture();
+      fixture.routes[key] = route;
+      const line = `lesson #5 closed as completed: ${reference}`;
+      expect(runLesson(fixture, ['close-resolved', '5', reference])).toStrictEqual(printed(line));
+      expect(calls(fixture)).toContain(key);
+      expect(writes(fixture)).toStrictEqual([
+        [COMMENT, { body: `opgelost: ${reference === ADR ? 'ADR 0120' : reference}` }],
+        [PATCH, { state: 'closed', state_reason: 'completed' }],
+      ]);
+    },
+  );
+
+  test.each(EVIDENCE)(
+    'issue-leerpunt/AC-6: leerpunt-check reads the comment for $reference',
+    ({ reference, key, route }) => {
+      const fixture = lessonFixture();
+      fixture.routes[key] = route;
+      runLesson(fixture, ['close-resolved', '5', reference]);
+      const comment = z.tuple([z.string(), z.object({ body: z.string() })]).parse(writes(fixture)[0]);
+      expect(leesOpgelost(comment[1].body)).toHaveLength(1);
+    },
+  );
+
+  test('issue-leerpunt/AC-6: the ADR is read on main', () => {
+    const fixture = lessonFixture();
+    runLesson(fixture, ['close-resolved', '5', ADR]);
+    const read = ghCalls(fixture).find((call) => `${call.method} ${call.endpoint}` === CONTENTS);
+    expect(read?.argv).toContain('ref=main');
+  });
+
+  test.each(NO_EVIDENCE)('issue-leerpunt/AC-6: $name is refused without a write', ({ reference, key, route }) => {
+    const fixture = lessonFixture();
+    fixture.routes[key] = route;
+    const line = `issue:leerpunt: ${reference} is not on main`;
+    expect(runLesson(fixture, ['close-resolved', '5', reference])).toStrictEqual(refused(line));
+    expect(writes(fixture)).toStrictEqual([]);
+  });
+});
+
+const USAGE =
+  'issue:leerpunt: usage: pnpm issue:leerpunt create <title-file> <body-file> | comment <nr> <body-file> | ' +
+  'update <nr> <title-file> <body-file> | close-duplicate <nr> <nr> | close-resolved <nr> <reference>';
+
+describe('issue:leerpunt usage and file rules', () => {
+  test.each([
+    [[]],
+    [['reopen', '5']],
+    [['create', 'title.txt']],
+    [['comment', '05', 'body.txt']],
+    [['comment', '5/../6', 'body.txt']],
+    [['close-duplicate', '5', '#3']],
+    [['close-resolved', '5', '12']],
+    [['close-resolved', '5', 'docs/template/adr/../0001-x.md']],
+  ])('issue-leerpunt/AC-7: the usage line and no call for the arguments %j', (args) => {
+    const fixture = lessonFixture();
+    expect(runLesson(fixture, args)).toStrictEqual(refused(USAGE));
+    expect(ghCalls(fixture)).toStrictEqual([]);
+  });
+
+  test('issue-leerpunt/AC-7: a file that breaks a file rule: the file-rule line and no call', () => {
+    const fixture = lessonFixture();
+    write(fixture.root, 'secret.txt', 'x\n');
+    const line = 'issue:leerpunt: secret.txt is not allowed (a secret by its name)';
+    expect(runLesson(fixture, ['comment', '5', 'secret.txt'])).toStrictEqual(refused(line));
+    expect(ghCalls(fixture)).toStrictEqual([]);
+  });
+});
+
+const ERRORS = [
+  { args: CREATE_ARGS, key: CREATE, label: 'POST repos/{repo}/issues', status: 404 },
+  { args: ['comment', '5', 'body.txt'], key: ISSUE, label: 'GET repos/{repo}/issues/{n}', status: 410 },
+  { args: ['comment', '5', 'body.txt'], key: COMMENT, label: 'POST repos/{repo}/issues/{n}/comments', status: 422 },
+  { args: ['update', '5', 'title.txt', 'body.txt'], key: PATCH, label: 'PATCH repos/{repo}/issues/{n}', status: 503 },
+  { args: ['close-duplicate', '5', '3'], key: USER, label: 'GET user', status: 403 },
+  { args: ['close-resolved', '5', '#12'], key: PULL, label: 'GET repos/{repo}/pulls/{n}', status: 500 },
+];
+
+describe('issue:leerpunt on a GitHub error', () => {
+  test.each(ERRORS)('issue-leerpunt/AC-7: HTTP $status on $label is exit 2', ({ args, key, label, status }) => {
+    const fixture = lessonFixture();
+    fixture.routes[key] = { status, body: { message: 'SECRET-MESSAGE' } };
+    const stderr = `issue:leerpunt: GitHub ${String(status)} on ${label}\n`;
+    expect(runLesson(fixture, args)).toStrictEqual({ status: 2, stdout: '', stderr });
+    expect(calls(fixture).at(-1)).toBe(key);
+  });
+
+  test('issue-leerpunt/AC-7: an answer that is no JSON gives one line without it', () => {
+    const fixture = lessonFixture();
+    fixture.routes[CREATE] = { raw: '<html>SECRET\n\n</html>' };
+    const result = runLesson(fixture, CREATE_ARGS);
+    expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 2, stdout: '' });
+    expect(result.stderr).toMatch(/^issue:leerpunt: failed \(\w+\)\n$/);
+    expectAbsent(result.stderr, /SECRET/, { recognizes: ['<html>SECRET'] });
+  });
+});
+
+/** Every module reached from `entry` through relative imports, with the specifiers that leave the allowed set. */
+function outsideImports(entry: string): string[] {
+  const seen = new Set<string>();
+  const bad: string[] = [];
+  const queue = [path.resolve(entry)];
+  for (let current = queue.pop(); current !== undefined; current = queue.pop()) {
+    if (seen.has(current) || !existsSync(current)) continue;
+    seen.add(current);
+    for (const { fileName } of ts.preProcessFile(readFileSync(current, 'utf8'), true, true).importedFiles) {
+      if (fileName.startsWith('node:')) continue;
+      const target = path.resolve(path.dirname(current), fileName);
+      const inside = /^(?:scripts|rails)\//.test(path.relative('.', target));
+      if (fileName.startsWith('.') && inside && existsSync(target)) queue.push(target);
+      else bad.push(`${path.relative('.', current)}: ${fileName}`);
+    }
+  }
+  return bad;
+}
+
+describe('issue:leerpunt imports and script line', () => {
+  test('issue-leerpunt/AC-7: issue-leerpunt.mjs reaches only node: modules, scripts/ and rails/', () => {
+    expect(existsSync('scripts/kit/issue-leerpunt.mjs')).toBe(true);
+    expect(outsideImports('scripts/kit/issue-leerpunt.mjs')).toStrictEqual([]);
+  });
+
+  test('issue-leerpunt/AC-3: package.json runs the script', () => {
+    const { scripts } = z
+      .object({ scripts: z.record(z.string(), z.string()) })
+      .parse(JSON.parse(readFileSync('package.json', 'utf8')));
+    expect(scripts['issue:leerpunt']).toBe('node scripts/kit/issue-leerpunt.mjs');
+  });
+});

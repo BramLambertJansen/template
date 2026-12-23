@@ -145,32 +145,33 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    so that the next feature does not pay for this again?"
 8. Lesson (ADR 0059): Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting),
    blocking review finding (`Leerpunt: ja`), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following
-   the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app:
+   the issue template leerpunt (`pnpm issue:leerpunt create <title-file> <body-file>`) and report only the issue number (#<nr>), not the text. Only for this app:
    a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".
    Before filing, first reconcile (ADR 0101 point 6): search the open lessons the work touches, with keywords from
-   the touched paths and rules: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, not the whole
-   list. In the cloud `gh issue` does not work (GraphQL): in the template you use the recipe rows "Search lessons" and
-   "View an issue" there (`gh api`, also for the target check below); in an app cloud session `{owner}/{repo}` points to the app,
-   so you report that the reconciliation was not possible, leave it to the owner and write nothing to a lesson. The same search already belongs before opening the PR (CI loop step 1). Per touched lesson one outcome: `opgelost`
+   the touched paths and rules: the row "Search lessons" of the card `docs/operations/recepten.md`, not the whole list; the
+   same form locally, in the cloud and in an app (it reads `template.repository`). The same search already belongs before
+   opening the PR (CI loop step 1). Per touched lesson one outcome: `opgelost`
    (already handled in the PR with `Closes #<nr>` and `## Lesson`; GitHub closed it at the merge; without evidence only a
    comment; only in the template, in an app a workaround is `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` with the PR, if needed the body
    shortened to what remains) or `zelfde les opnieuw` (comment with the new reproduction, no new issue). Closing line per
    lesson: the outcome, or "no open lesson touched".
-   Updating and closing (ADR 0101): before every write action the target check `gh issue view <nr> --repo <repo> --json labels,state,url`;
-   no label `leerpunt`, then stop (issues and PRs share numbers). Only these forms, with `--repo` directly after the action (otherwise
-   a question): `gh issue comment --repo <repo> <nr> --body-file <bestand>`, `gh issue edit --repo <repo> <nr> --title <titel>
-   --body-file <bestand>` (title or body) and, for a duplicate, first `gh issue comment` with `duplicaat van #<nr>` and then
-   `gh issue close --repo <repo> <nr> --duplicate-of <nr>`. Outcome `opgelost op main` (ADR 0109): if the fix is already on
-   `main` without `Closes #<nr>`, then after the target check first `gh issue comment --repo <repo> <nr> --body-file <bestand>` with
-   `opgelost: <verwijzingen>`, a comma-separated list of `#<nr>` (PR merged to main), commit SHA on main or
-   `ADR <nnnn>` (accepted), and then `gh issue close --repo <repo> <nr> --reason completed`.
-   Every reference must be valid; if one is invalid or not yet on main, do not close but `deels`.
-   No labels via gh (R-ROLE-08). Closing as not planned, declaring outdated and reopening are done by the owner.
+   Updating and closing (ADR 0101, 0109): the main session only, with `issue:leerpunt`, the same locally and in the cloud;
+   the role gate refuses `gh issue` and the MCP issue tools (ADR 0120). Before every write the script does the target check (an
+   open issue with label `leerpunt`, not a PR; issues and PRs share numbers), before a closing also the account check. Forms:
+   `pnpm issue:leerpunt comment <nr> <body-file>`, `pnpm issue:leerpunt update <nr> <title-file> <body-file>` (title and body)
+   and, for a duplicate, `pnpm issue:leerpunt close-duplicate <nr> <nr>` (it posts `duplicaat van #<nr>` first). Outcome
+   `opgelost op main` (ADR 0109): if the fix is already on `main` without `Closes #<nr>`, then
+   `pnpm issue:leerpunt close-resolved <nr> '#<nr>'`, which posts `opgelost: <reference>` and closes as completed. The
+   reference (second argument) is one of: a merged PR as written there (in quotes), a 40-character commit SHA on main, or
+   `docs/template/adr/<NNNN>-<slug>.md` of an accepted ADR. The reference must be valid; if it is invalid or not yet on
+   main, do not close but `deels`.
+   No other labels (R-ROLE-08): the script sets `leerpunt` at creation only. Closing as not planned, declaring outdated and
+   reopening are done by the owner.
    Also ask (ADR 0081): did a step, check, hook or instruction in this session cost noticeable time, rounds or tokens without catching
    anything, or did you read code that could be much shorter or faster with equal behaviour? Then a lesson with place
    `Remove or simplify` and a `Rationale` with the lines `Metrics:`, `Takeover:` and `Fallback:`.
-   The repo is `template.repository` from `.claude/gates.json`, in the template and in an app, just as in the role gate (spec
-   template-repo); exactly one `--label leerpunt`, no other form (otherwise the role gate asks).
+   The repo is `template.repository` from `.claude/gates.json`, in the template and in an app; the script reads it on `main`
+   (spec template-repo). Put title and body in files under `.pr-text/<name>.md`.
    Title `Lesson: <kind>: <one sentence>`; body in the order of `.github/ISSUE_TEMPLATE/leerpunt.yml`, without app code, app data or secrets:
 
    ```text
@@ -192,14 +193,10 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    <earlier: #nnn for a recurring error, otherwise empty>
    ```
 
-   Put the body in a temporary file and pass it with `--body-file`: backticks or `$(` in the command itself raise a question.
    If the label does not exist yet, report that; the owner creates the label. Triage and pickup belong to the owner.
-   Cloud, where `gh` cannot write (ADR 0078 point 4, ADR 0101 point 5): the MCP tool for issues (create, comment, update),
-   only to `template.repository`: create with label `leerpunt` and the same title and body, and after the target check the same
-   actions as above (comment, title and body, close with `state_reason` `completed` after the `opgelost:` comment or `duplicate`)
-   plus setting or removing labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`; never `not_planned`
-   and never reopen. No other MCP write action. Every MCP write action is a permission prompt for the owner:
-   without someone watching, this route stands still.
+   When the role gate refuses `issue:leerpunt` because the branch changes `scripts/`, `rails/` or a host file, put the lesson
+   text in the PR body under `## Lesson (to file)`. After landing, file each `## Lesson (to file)` section of the landed PR
+   with `pnpm issue:leerpunt create <title-file> <body-file>`.
    If a PR closes a lesson (closing keyword or link), the description gets the section `## Lesson` with per issue
    `- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>`; that test fails on the old code: you have
    seen it, no CI job checks it, the reviewer reads it. For an integration or e2e test: `evidence no test: <reason>`, and then the owner merges.

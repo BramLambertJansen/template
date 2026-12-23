@@ -118,6 +118,8 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   `gh issue view|list|status` stay allowed. Changed by ADR 0101 (spec leerlus-bewijs AC-11): for the
   main session `comment`, `edit` and `close` outside the lesson shape and the other write actions are now ask. Was: "For the
   main session the outcome of these commands does not change." Test: `test/hooks/rolhek-leerpunt.test.ts`
+  Revised 2026-12-23 ([issue-leerpunt](issue-leerpunt.md)): the `gh issue` reads and lesson actions of AC-5 to AC-8 are refused
+  for every role with the replacing form; a lesson runs as `pnpm issue:leerpunt`, and no allow rule names `gh issue`.
 - **leerlus/AC-8** — `.claude/settings.json` allows the exact shape `gh issue create --repo <onderhoud.repository> --label leerpunt …`
   (no permission prompt); no other `gh issue create` falls under an allow rule. A test reads the rule and
   compares the repo with `onderhoud.repository`. Test: `test/rails/leerpunt-settings.test.ts`

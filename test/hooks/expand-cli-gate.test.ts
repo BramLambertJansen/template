@@ -5,6 +5,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { echteGates, templateRepositoryVan } from '../rails/template-repo-kit';
+import { onlyReplacedIssue, withoutReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec english-conversion-expand, deel G, PR 1 (the role gate), AC-20: a command the role gate refuses or limits gets the
 // same answer with the English flag or subcommand. Per test the Dutch control comes first, then the English form must give
@@ -76,7 +77,13 @@ interface Answer {
   deny: string[];
   ask: string[];
 }
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` reads are replaced forms. The answer here is that of the other
+// rules, so the reviewer's flag lists stay proven on the same commands.
 function answer(command: string, agent?: string): Answer {
+  const decision = gate(command, agent);
+  return { deny: withoutReplacedIssue(decision.deny), ask: decision.ask };
+}
+function gate(command: string, agent?: string): Answer {
   const decision = decide(
     { tool_name: 'Bash', tool_input: { command }, ...(agent === undefined ? {} : { agent_type: agent }) },
     {
@@ -384,27 +391,24 @@ describe('english-conversion-expand/AC-20: the issue label allow-list stays Dutc
   const create = (label: string): string =>
     `gh issue create --repo ${REPO} --label ${label} --title "Leerpunt: x" --body "### Soort"`;
 
-  test('english-conversion-expand/AC-20: the Dutch control, label leerpunt, is free for the main session', () => {
-    expect(answer(create(CASES.labels.dutch))).toStrictEqual({ deny: [], ask: [] });
-  });
-
-  test('english-conversion-expand/AC-20: the Dutch control, another label, asks the owner', () => {
-    expect(answer(create(CASES.labels.control)).ask).not.toStrictEqual([]);
-  });
-
-  test.each(CASES.labels.english)(
-    'english-conversion-expand/AC-20: the English label %s asks like any other label, with the Dutch reason',
+  // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue create` is refused whatever the label, so there is no label
+  // allow-list in the gate any more; the script sets `leerpunt` itself. Every label gets the one same refusal.
+  test.each([CASES.labels.dutch, CASES.labels.control, ...CASES.labels.english])(
+    'english-conversion-expand/AC-20: the label %s gets the replacement refusal and no other reason',
     (label) => {
-      expect(answer(create(label)).ask).toStrictEqual(answer(create(CASES.labels.control)).ask);
-      expect(answer(create(label)).deny).toStrictEqual([]);
+      expect(onlyReplacedIssue(gate(create(label)).deny)).toBe(true);
+      expect(gate(create(label)).ask).toStrictEqual([]);
+      expect(gate(create(label)).deny).toStrictEqual(gate(create(CASES.labels.dutch)).deny);
     },
   );
 
   test.each(CASES.labels.english)(
     'english-conversion-expand/AC-20: the English label %s is refused for every subagent as the Dutch one is',
     (label) => {
-      for (const agent of ['developer', 'tester', 'reviewer', 'architect', 'docs'])
-        expect(verdict(create(label), agent), agent).toBe(verdict(create(CASES.labels.dutch), agent));
+      for (const agent of ['developer', 'tester', 'reviewer', 'architect', 'docs']) {
+        expect(gate(create(label), agent).deny, agent).not.toStrictEqual([]);
+        expect(gate(create(label), agent).deny, agent).toStrictEqual(gate(create(CASES.labels.dutch), agent).deny);
+      }
     },
   );
 });

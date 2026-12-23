@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
+import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 const ctx = {
   root: '/repo',
@@ -25,7 +26,8 @@ function run(command: string, role?: string) {
 }
 
 // github-route/AC-16 (R-TEST-02): the porcelain reads and `gh pr create` are refused for every role (asserted in
-// rolhek-github-route-replaced.test.ts). Cases that test something else use `gh api`, `gh issue` or `gh pr close`.
+// rolhek-github-route-replaced.test.ts). Cases that test something else use `gh api` or `gh pr close`.
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` reads are replaced forms too; the cases move to `gh api`.
 const SUBAGENTS = ['developer', 'tester', 'architect', 'docs'];
 
 const SUBAGENT_DENIED = [
@@ -47,7 +49,7 @@ const SUBAGENT_DENIED = [
   'gh api graphql -f "query=query { viewer { login } }"',
 ];
 
-const SUBAGENT_ALLOWED = ['gh issue view 1', 'gh issue list', 'gh api repos/o/r/pulls/1'];
+const SUBAGENT_ALLOWED = ['gh api repos/o/r/issues/1', 'gh api repos/o/r/issues', 'gh api repos/o/r/pulls/1'];
 
 const ALL_ROLES_DENIED = [
   "gh api /graphql -f query='mutation{mergePullRequest(input:{})}'",
@@ -667,7 +669,7 @@ describe('bypasses round 2', () => {
     'xargs -a args.txt /usr/bin/env gh',
     'xargs -a args.txt git',
     'cat f | xargs sh',
-    String.raw`find . -exec env gh issue view 1 \;`,
+    String.raw`find . -exec env gh api repos/o/r/pulls/1 \;`,
   ])('xargs/find with wrapper or git refused for main session and developer: %s', (command) => {
     expect(run(command).deny.length).toBeGreaterThan(0);
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
@@ -712,8 +714,15 @@ describe('bypasses round 4: empty word before the gh group', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
 
-  test.each(['gh issue view 1 --json state', 'gh "" issue view 1'])('main session still can: %s', (command) => {
-    expect(run(command).deny).toEqual([]);
+  test.each(['gh api repos/o/r/issues/1 --jq .state', 'gh "" api repos/o/r/pulls/1'])(
+    'main session still can: %s',
+    (command) => {
+      expect(run(command).deny).toEqual([]);
+    },
+  );
+
+  test.each(['gh issue view 1 --json state', 'gh "" issue view 1'])('only the replacement refuses: %s', (command) => {
+    expect(onlyReplacedIssue(run(command).deny)).toBe(true);
   });
 });
 
@@ -738,7 +747,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   // Owner decision: after `cd $TMPDIR` the working directory is unknown (TMPDIR_MAP is dropped); an ask from AC-3 is
   // allowed, a deny is not.
   test.each([
-    'cd $TMPDIR && gh issue list --limit 5',
+    'cd $TMPDIR && gh api repos/o/r/issues --paginate',
     'cd $TMPDIR; gh api repos/o/r/pulls/1',
     'cd "$TMPDIR" && gh api repos/o/r/pulls/1',
   ])(
@@ -751,7 +760,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   );
 
   test.each([
-    'cd $TMPDIR && gh issue list --limit 5',
+    'cd $TMPDIR && gh api repos/o/r/issues --paginate',
     'cd $TMPDIR; gh api repos/o/r/pulls/1',
     'ls $HOME | gh api repos/o/r/actions/runs',
   ])('(a) subagent: no message about a variable word next to a gh subcommand: %s', (command) => {
@@ -763,7 +772,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   });
 
   test('(a) main session: TMPDIR assigned elsewhere is not literal, so not fully let through', () => {
-    const decision = run('TMPDIR=x; cd $TMPDIR && gh issue list');
+    const decision = run('TMPDIR=x; cd $TMPDIR && gh api repos/o/r/issues');
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
   });
 
@@ -917,16 +926,16 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
 
   // Review B2: an assignment of TMPDIR via a builtin with a quoted or escaped name does not make `cd $TMPDIR` known.
   test.each([
-    String.raw`printf -v 'TMPDIR' %s x; cd $TMPDIR && gh issue list`,
-    String.raw`printf -v "TMPDIR" %s x; cd $TMPDIR && gh issue list`,
-    String.raw`printf -v TMP\DIR %s x; cd $TMPDIR && gh issue list`,
-    String.raw`read "TMPDIR" <<< x; cd $TMPDIR && gh issue list`,
-    String.raw`read 'TMPDIR' <<< x; cd $TMPDIR && gh issue list`,
-    String.raw`declare T\MPDIR=x; cd $TMPDIR && gh issue list`,
-    String.raw`declare 'TMPDIR=x'; cd $TMPDIR && gh issue list`,
-    String.raw`export "TMPDIR=x"; cd $TMPDIR && gh issue list`,
-    String.raw`typeset T"MP"DIR=x; cd $TMPDIR && gh issue list`,
-    String.raw`local TMP''DIR=x; cd $TMPDIR && gh issue list`,
+    String.raw`printf -v 'TMPDIR' %s x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`printf -v "TMPDIR" %s x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`printf -v TMP\DIR %s x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`read "TMPDIR" <<< x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`read 'TMPDIR' <<< x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`declare T\MPDIR=x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`declare 'TMPDIR=x'; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`export "TMPDIR=x"; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`typeset T"MP"DIR=x; cd $TMPDIR && gh api repos/o/r/issues`,
+    String.raw`local TMP''DIR=x; cd $TMPDIR && gh api repos/o/r/issues`,
   ])('review B2: indirect TMPDIR assignment, main session ask or deny: %s', (command) => {
     const decision = run(command);
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
@@ -958,8 +967,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   });
 
   test.each([
-    String.raw`unset TMPDIR; cd $TMPDIR && gh issue list`,
-    'n=TMP; declare ${n}DIR=x; cd $TMPDIR && gh issue list',
+    String.raw`unset TMPDIR; cd $TMPDIR && gh api repos/o/r/issues`,
+    'n=TMP; declare ${n}DIR=x; cd $TMPDIR && gh api repos/o/r/issues',
     'for d in a b; do git -C "$d" reflog; done',
     'for d in a b; do git -C "$d" format-patch -1; done',
     'for d in a b; do git -C "$d" ls-remote; done',
@@ -1008,7 +1017,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     doorgelaten("echo '{a,b}'", ['developer', 'tester']);
   });
 
-  test.each(['source x; cd $TMPDIR && gh issue list', '. x; cd $TMPDIR && gh issue list'])(
+  test.each(['source x; cd $TMPDIR && gh api repos/o/r/issues', '. x; cd $TMPDIR && gh api repos/o/r/issues'])(
     'review: source or dot makes the TMPDIR exception invalid (main session ask or deny): %s',
     (command) => {
       const decision = run(command);
@@ -1017,7 +1026,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   );
 
   test('review: builtin declare with an escaped TMPDIR name does not make cd $TMPDIR known (main session ask or deny)', () => {
-    const decision = run(String.raw`builtin declare T\MPDIR=x; cd $TMPDIR && gh issue list`);
+    const decision = run(String.raw`builtin declare T\MPDIR=x; cd $TMPDIR && gh api repos/o/r/issues`);
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
   });
 
@@ -1202,7 +1211,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
 
 // Lessons #583 and #587, rolhek-vooraf/AC-2 (c): a `]` directly after `[` is a class character; no internal error.
 describe('rolhek-vooraf/AC-2 (c): ] as the first character of a class gives no internal error', () => {
-  test.each(["echo '[]x(]'", `gh issue list --json number,title --jq '.[] | "\\(.number)\\t\\(.createdAt[:10])"'`])(
+  test.each(["echo '[]x(]'", `gh api repos/o/r/issues --jq '.[] | "\\(.number)\\t\\(.created_at[:10])"'`])(
     'let through for the main session, no throw: %s',
     (command) => {
       expect(() => run(command)).not.toThrow();

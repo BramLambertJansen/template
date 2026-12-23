@@ -3675,6 +3675,46 @@
       "literal": "hoofdsessie",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "document"
+    },
+    {
+      "literal": "\\`pnpm issue:leerpunt comment <nr> <body-file>\\`",
+      "file": "rails/hooks/lib/replaced-forms.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "\\`pnpm issue:leerpunt create <title-file> <body-file>\\`",
+      "file": "rails/hooks/lib/replaced-forms.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "\\`pnpm issue:leerpunt update <nr> <title-file> <body-file>\\`",
+      "file": "rails/hooks/lib/replaced-forms.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "duplicaat van #",
+      "file": "scripts/kit/issue-leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "issue:leerpunt",
+      "file": "scripts/kit/issue-leerpunt.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/issue-leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost: ",
+      "file": "scripts/kit/issue-leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "issue:leerpunt",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "report"
     }
   ]
 }

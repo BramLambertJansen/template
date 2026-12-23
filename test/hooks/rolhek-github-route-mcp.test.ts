@@ -84,15 +84,18 @@ describe('GitHub MCP tools without a card row', () => {
     'mcp__github__sub_issue_write',
     'mcp__plugin_engineering_github__list_issues',
   ];
-  test.each(ISSUE_TOOLS)('github-route/AC-16: the issue tool %s keeps the decision of today', (tool) => {
+  // CHANGED (issue-leerpunt/AC-2, R-TEST-02): the issue tools are refused too, for every role; a lesson is written with
+  // `pnpm issue:leerpunt`.
+  test.each(ISSUE_TOOLS)('github-route/AC-16: the issue tool %s is refused', (tool) => {
     const main = stubDecide(tool);
-    expect({ allow: main.allow === true, deny: main.deny, ask: main.ask }).toStrictEqual({
+    expect({ allow: main.allow === true, deny: main.deny.length, ask: main.ask }).toStrictEqual({
       allow: false,
-      deny: [],
-      ask: [notRead(tool)],
+      deny: 1,
+      ask: [],
     });
     const sub = stubDecide(tool, { agent: 'developer' });
-    expect({ deny: sub.deny, ask: sub.ask }).toStrictEqual({ deny: [notRead(tool)], ask: [] });
+    expect({ deny: sub.deny, ask: sub.ask }).toStrictEqual({ deny: main.deny, ask: [] });
+    expect(main.deny[0]).toContain(`${tool} is replaced (ADR 0120)`);
   });
 
   test.each(['push_files', 'create_or_update_file', 'delete_file'])(

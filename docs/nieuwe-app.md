@@ -158,7 +158,7 @@ commands, paths, product names (Use this template, Settings → Rules → Rulese
 
 | What | Value |
 |---|---|
-| Template | `BramLambertJansen/template` (public), branch `main`. A fork of the template changes `template.repository` in `.claude/gates.json` and the allow rules `Bash(gh issue create --repo <repo> --label leerpunt *)`, `Bash(gh issue comment --repo <repo> *)`, `Bash(gh issue edit --repo <repo> *)` and `Bash(gh issue close --repo <repo> *)` in `.claude/settings.json` (ADR 0101; `test/rails/leerpunt-settings.test.ts` and `test/rails/leerpunt-bijwerken-settings.test.ts` bind them); the start commands below name the repo literally |
+| Template | `BramLambertJansen/template` (public), branch `main`. A fork of the template changes `template.repository` in `.claude/gates.json`; `pnpm issue:leerpunt` and the lesson reads of the card follow it, and no allow rule names a repository (ADR 0101, 0120); the start commands below name the repo literally |
 | Owner of the new repo | the account of `gh api user --jq .login` |
 | Visibility | `public` (for now; private needs GitHub Pro or Team for the ruleset and paid code scanning for CodeQL; check before the repo exists in Phase 4.1) |
 | Folder | `~/code/<slug>` |

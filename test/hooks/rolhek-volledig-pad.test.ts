@@ -84,12 +84,16 @@ describe('V-13: a full path to the program does not escape the refusal', () => {
   });
 
   // github-route/AC-16 (R-TEST-02): `gh pr view` is refused for every role; `gh issue view` carries the case.
-  test.each(['gh issue view 1', 'env git status'])('reviewer: %s (without a path) stays allowed', (command) => {
-    expect(verdict(command, 'reviewer')).toBe('allow');
-  });
+  // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue view` is replaced; a `gh api` read carries the case.
+  test.each(['gh api "repos/{owner}/{repo}/issues/1"', 'env git status'])(
+    'reviewer: %s (without a path) stays allowed',
+    (command) => {
+      expect(verdict(command, 'reviewer')).toBe('allow');
+    },
+  );
 
   test.each([
-    { name: '/usr/bin/gh issue view', command: '/usr/bin/gh issue view 1' },
+    { name: '/usr/bin/gh api', command: '/usr/bin/gh api "repos/{owner}/{repo}/issues/1"' },
     { name: '/usr/bin/git push to a feature branch', command: '/usr/bin/git push origin feat/x' },
   ])('regression main session allowed: $name', ({ command }) => {
     expect(verdict(command)).toBe('allow');

@@ -2,12 +2,15 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { echteGates, gatesMet, templateRepositoryVan } from '../rails/template-repo-kit';
+import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec leerlus-bewijs AC-11, ADR 0101 point 5: the main session may run `gh issue comment|edit|close` on the template
 // repo without a question from the role gate, in three exact forms with `--repo`/`-R` exactly once equal to
 // `template.repository`. Every other form is ask; a label option with edit is deny for every role; a subagent stays
 // deny. The role gate itself gives no allow. Shape as test/hooks/rolhek-leerpunt.test.ts (the main session changes that
 // file, not the tester).
+// CHANGED (issue-leerpunt/AC-1 and AC-2, R-TEST-02): those three forms and the MCP issue tools are now refused for every
+// role. Every case stays as proof that no variant of it gets through.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const REPO = String(templateRepositoryVan(echteGates()));
@@ -41,11 +44,19 @@ const bash = (command: string, agent?: string) => ({
 
 const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
 
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): no `gh issue` read or lesson form passes any more; a lesson goes through
+// `pnpm issue:leerpunt`. "Refused" means: the replacement refuses it and the role gate asks nothing.
+function expectReplaced(command: string, cfg = config) {
+  const decision = decide(bash(command), { ...ctx(), config: cfg });
+  expect(decision.deny.filter((reason) => reason.includes('is replaced (ADR 0120)'))).toHaveLength(1);
+  expect(decision.ask).toStrictEqual([]);
+}
+
 test('leerlus-bewijs/AC-11: gates.json has a template.repository (<owner>/<repo>)', () => {
   expect(REPO).toMatch(/^[\w.-]+\/[\w.-]+$/);
 });
 
-describe('main session: valid forms → no ask and no deny', () => {
+describe('main session: the former lesson forms → refused', () => {
   test.each([
     { naam: 'comment --repo, --body-file', command: `gh issue comment --repo ${REPO} 5 --body-file f.md` },
     { naam: 'comment number before --repo, -F', command: `gh issue comment 5 --repo ${REPO} -F f.md` },
@@ -70,11 +81,12 @@ describe('main session: valid forms → no ask and no deny', () => {
     { naam: 'close repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --duplicate-of 3` },
     { naam: 'close options before issue', command: `gh --repo ${REPO} issue close 5 --duplicate-of 3` },
   ])('leerlus-bewijs/AC-11: $naam', ({ command }) => {
-    expect(decide(bash(command), ctx())).toMatchObject({ deny: [], ask: [] });
+    expect(onlyReplacedIssue(decide(bash(command), ctx()).deny)).toBe(true);
+    expect(decide(bash(command), ctx()).ask).toStrictEqual([]);
   });
 });
 
-describe('main session: every other form → ask with a reason', () => {
+describe('main session: every other form → refused too', () => {
   const C = `gh issue comment --repo ${REPO} 5`;
   const E = `gh issue edit --repo ${REPO} 5`;
   const X = `gh issue close --repo ${REPO} 5`;
@@ -145,8 +157,7 @@ describe('main session: every other form → ask with a reason', () => {
     { naam: 'unknown option (comment)', command: `${C} -F f.md --foo` },
     { naam: 'unknown short option (close)', command: `${X} --duplicate-of 3 -z` },
   ])('leerlus-bewijs/AC-11: $naam', ({ command }) => {
-    expect(verdict(bash(command))).toBe('ask');
-    expect(decide(bash(command), ctx()).ask.join(' ').trim().length).toBeGreaterThan(10);
+    expectReplaced(command);
   });
 
   // The spec lists command substitution under "ask"; the role gate already refuses a variable command word next to a gh
@@ -159,21 +170,20 @@ describe('main session: every other form → ask with a reason', () => {
     expect(['ask', 'deny']).toContain(verdict(bash(command)));
   });
 
-  test('leerlus-bewijs/AC-11: if template.repository is missing, even the right form is ask', () => {
+  test('leerlus-bewijs/AC-11: if template.repository is missing, the refusal stays', () => {
     const zonderRepo = loadConfig(gatesMet({ template: undefined }));
-    expect(
-      [
-        `gh issue comment --repo ${REPO} 5 -F f.md`,
-        `gh issue edit --repo ${REPO} 5 -F f.md`,
-        `gh issue close --repo ${REPO} 5 --duplicate-of 3`,
-      ].map((command) => verdict(bash(command), zonderRepo)),
-    ).toStrictEqual(['ask', 'ask', 'ask']);
+    for (const command of [
+      `gh issue comment --repo ${REPO} 5 -F f.md`,
+      `gh issue edit --repo ${REPO} 5 -F f.md`,
+      `gh issue close --repo ${REPO} 5 --duplicate-of 3`,
+    ])
+      expectReplaced(command, zonderRepo);
   });
 
-  test('leerlus-bewijs/AC-11: template.repository sets the target, also for updating', () => {
+  test('leerlus-bewijs/AC-11: another template.repository does not reopen a form', () => {
     const fork = loadConfig(gatesMet({ template: { repository: 'someone/fork' } }));
-    expect(verdict(bash('gh issue comment --repo someone/fork 5 -F f.md'), fork)).not.toBe('ask');
-    expect(verdict(bash(`gh issue comment --repo ${REPO} 5 -F f.md`), fork)).toBe('ask');
+    expectReplaced('gh issue comment --repo someone/fork 5 -F f.md', fork);
+    expectReplaced(`gh issue comment --repo ${REPO} 5 -F f.md`, fork);
   });
 });
 
@@ -222,7 +232,7 @@ describe('subagent: writing gh issue stays deny', () => {
 
 // Spec leerlus-bewijs AC-16, ADR 0109 point 3: close as resolved. The same requirements as AC-11, with
 // `--reason completed` instead of `--duplicate-of`; `-r` counts as `--reason` (GH_KORT).
-describe('leerlus-bewijs/AC-16 close as resolved: valid forms → no ask and no deny', () => {
+describe('leerlus-bewijs/AC-16 close as resolved: the former forms → refused', () => {
   test.each([
     { naam: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
     { naam: '--reason=completed', command: `gh issue close --repo ${REPO} 5 --reason=completed` },
@@ -236,11 +246,12 @@ describe('leerlus-bewijs/AC-16 close as resolved: valid forms → no ask and no 
     { naam: 'options before issue', command: `gh --repo ${REPO} issue close 5 --reason completed` },
     { naam: 'options between issue and action', command: `gh issue -R ${REPO} close 5 --reason completed` },
   ])('leerlus-bewijs/AC-16: $naam', ({ command }) => {
-    expect(decide(bash(command), ctx())).toMatchObject({ deny: [], ask: [] });
+    expect(onlyReplacedIssue(decide(bash(command), ctx()).deny)).toBe(true);
+    expect(decide(bash(command), ctx()).ask).toStrictEqual([]);
   });
 });
 
-describe('leerlus-bewijs/AC-16 close as resolved: every deviation → ask with a reason', () => {
+describe('leerlus-bewijs/AC-16 close as resolved: every deviation → refused too', () => {
   const X = `gh issue close --repo ${REPO} 5`;
   test.each([
     { naam: '--reason "not planned"', command: `${X} --reason "not planned"` },
@@ -269,10 +280,12 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → ask with a
     { naam: 'unknown short option', command: `${X} --reason completed -z` },
     { naam: '-- (end of the options)', command: `${X} --reason completed -- 6` },
     { naam: 'without --reason and without --duplicate-of', command: X },
-    { naam: 'reopen stays ask', command: `gh issue reopen --repo ${REPO} 5` },
   ])('leerlus-bewijs/AC-16: $naam', ({ command }) => {
-    expect(verdict(bash(command))).toBe('ask');
-    expect(decide(bash(command), ctx()).ask.join(' ').trim().length).toBeGreaterThan(10);
+    expectReplaced(command);
+  });
+
+  test('leerlus-bewijs/AC-16: reopen stays ask', () => {
+    expect(verdict(bash(`gh issue reopen --repo ${REPO} 5`))).toBe('ask');
   });
 
   test.each([
@@ -282,15 +295,12 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → ask with a
     expect(['ask', 'deny']).toContain(verdict(bash(command)));
   });
 
-  test('leerlus-bewijs/AC-16: if template.repository is missing, even --reason completed is ask', () => {
+  test('leerlus-bewijs/AC-16: without or with another template.repository the refusal stays', () => {
     const zonderRepo = loadConfig(gatesMet({ template: undefined }));
-    expect(verdict(bash(`gh issue close --repo ${REPO} 5 --reason completed`), zonderRepo)).toBe('ask');
-  });
-
-  test('leerlus-bewijs/AC-16: template.repository sets the target also for --reason completed', () => {
     const fork = loadConfig(gatesMet({ template: { repository: 'someone/fork' } }));
-    expect(verdict(bash('gh issue close --repo someone/fork 5 --reason completed'), fork)).not.toBe('ask');
-    expect(verdict(bash(`gh issue close --repo ${REPO} 5 --reason completed`), fork)).toBe('ask');
+    expectReplaced(`gh issue close --repo ${REPO} 5 --reason completed`, zonderRepo);
+    expectReplaced('gh issue close --repo someone/fork 5 --reason completed', fork);
+    expectReplaced(`gh issue close --repo ${REPO} 5 --reason completed`, fork);
   });
 
   test.each(SUBAGENTS)('leerlus-bewijs/AC-16: %s → deny on every form of close as resolved', (agent) => {
@@ -303,9 +313,9 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → ask with a
   });
 });
 
-// Spec leerlus-bewijs AC-17, ADR 0109 point 3: in the cloud the role gate keeps asking (main session) or refusing
-// (subagent) on the MCP issue tool; `mcpLezen` does not change. These rows are a regression lock and already green.
-describe('leerlus-bewijs/AC-17 cloud: MCP issue tool stays ask for the main session and deny for a subagent', () => {
+// Spec leerlus-bewijs AC-17, ADR 0109 point 3: the MCP issue tool in the cloud. CHANGED (issue-leerpunt/AC-2,
+// R-TEST-02): it was ask for the main session; the tool is replaced, so it is refused for every role.
+describe('leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every role', () => {
   const mcp = (tool: string, input: unknown, agent?: string) => ({
     tool_name: tool,
     tool_input: input,
@@ -319,8 +329,9 @@ describe('leerlus-bewijs/AC-17 cloud: MCP issue tool stays ask for the main sess
     ['mcp__github__add_issue_comment', { issue_number: 5, body: 'opgelost: #834' }],
   ];
 
-  test.each(SCHRIJF)('leerlus-bewijs/AC-17: main session, %s → ask', (tool, input) => {
-    expect(verdict(mcp(tool, input))).toBe('ask');
+  test.each(SCHRIJF)('leerlus-bewijs/AC-17: main session, %s → refused', (tool, input) => {
+    expect(verdict(mcp(tool, input))).toBe('deny');
+    expect(decide(mcp(tool, input), ctx()).deny.join('\n')).toContain('pnpm issue:leerpunt');
   });
 
   test.each(SUBAGENTS)('leerlus-bewijs/AC-17: %s → deny on the MCP issue tool', (agent) => {

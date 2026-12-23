@@ -93,4 +93,5 @@
 /scripts/kit/pr-log.mjs          @bramlambertjansen
 /scripts/kit/pr-snapshot.mjs     @bramlambertjansen
 /scripts/kit/pr-create.mjs       @bramlambertjansen
+/scripts/kit/issue-leerpunt.mjs  @bramlambertjansen
 /scripts/kit/github-rest.mjs     @bramlambertjansen

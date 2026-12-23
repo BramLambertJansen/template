@@ -21,6 +21,7 @@ Revised: 2026-12-06: references to the translated heading "CI loop until green" 
 line "no open lesson touched" updated; no change in decision
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md), in point 6: the lesson step runs while CI runs, not after the merge; in force once ticket 69 is built
+Revised: 2026-12-23: by [0120](0120-one-github-route.md) point 8 (spec [issue-leerpunt](../specs/issue-leerpunt.md)): points 4 and 5: the `gh issue` forms, their allow rules and the MCP issue tools are refused; updating and closing run through `pnpm issue:leerpunt`, which sets no other label
 
 Changes [0078](0078-leerlus-met-bewijs.md) points 4 and 5 and [0059](0059-leerlus-van-app-naar-template.md) insofar as it
 only allows `gh issue create`; supplements R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09. Threshold: A3 (an exception to

@@ -55,11 +55,12 @@ github-route).
   spec github-route; the script imports only `node:` modules and files under `scripts/` and `rails/`.
 - Forms (`<file>`, `<nr>` as in spec github-route): `pnpm issue:leerpunt create <title-file> <body-file>` ·
   `… comment <nr> <body-file>` · `… update <nr> <title-file> <body-file>` · `… close-duplicate <nr> <nr>` (posts
-  `duplicaat van #<nr>`, closes as duplicate) · `… close-resolved <nr> <reference>` (`#<nr>`, a 40-character SHA or
-  `docs/template/adr/<NNNN>-<slug>.md`; posts `opgelost: <reference>`, closes as completed; the Dutch keywords stay,
+  `duplicaat van #<nr>`, closes as duplicate) · `… close-resolved <nr> <reference>` (`'#<nr>'`, in quotes because a bare `#` starts a shell comment, a 40-character SHA or
+  `docs/template/adr/<NNNN>-<slug>.md`; posts `opgelost: <reference>`, an ADR path as `ADR <NNNN>`, the only ADR form `leerpunt-check` reads, closes as completed; the Dutch keywords stay,
   `leerpunt-check` parses them). Before every write: the target check (an open issue with label `leerpunt`, not a PR);
   before a closing: `GET user` id in `leerpunt.accounts`. Label setting: only `leerpunt` at creation.
-- Lesson reads, on `template.repository` also in an app (where `{owner}/{repo}` is the app):
+- Lesson reads, on `template.repository` also in an app (where `{owner}/{repo}` is the app); the reviewer's read list
+  (rolhek-lezen/AC-21) takes these two endpoints with that literal name, and no other path of it:
   - search: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] | {number, title}]'`
   - view: `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
@@ -80,27 +81,28 @@ github-route).
 ## Acceptance criteria
 
 - **issue-leerpunt/AC-1** (risk) — Given the main session under the anchor check of github-route/AC-2, then the exact
-  `issue:leerpunt` forms are allowed and other forms get the messages of github-route/AC-4; both settings files hold
-  `pnpm issue:leerpunt *` in `excludedCommands`, not in `allow` or `ask`. Test: `test/hooks/rolhek-github-route.test.ts`,
-  `test/rails/claude-sandbox-werkstraat.test.ts`
+  `issue:leerpunt` forms are allowed and other forms get the messages of github-route/AC-4; `.claude/settings.json` holds
+  `pnpm issue:leerpunt *` in `excludedCommands`, not in `allow` or `ask`, and no `gh issue` allow rule;
+  `starter/.claude/settings.json` does not name the script, which the starter does not have (2026-12-23, as github-route/AC-14). Test: `test/hooks/rolhek-github-route-leerpunt.test.ts`,
+  `test/rails/issue-leerpunt-settings.test.ts`
 - **issue-leerpunt/AC-2** (risk) — Given each replaced form of Reuse and UX, from the main session, a subagent or the
   reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with its replacement verbatim. Test:
-  `test/hooks/rolhek-github-route.test.ts`
+  `test/hooks/rolhek-github-route-leerpunt-replaced.test.ts`
 - **issue-leerpunt/AC-3** — Given `create`, then it posts one issue to `template.repository` with labels exactly
-  `["leerpunt"]` and prints only `lesson #<n> <url>`. Test: `test/scripts/issue-leerpunt.test.ts` (new)
+  `["leerpunt"]` and prints only `lesson #<n> <url>`. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-4** — Given `comment`, `update`, `close-duplicate` or `close-resolved` on a number that gives 404, is a
   PR, has no label `leerpunt` or is closed, then no write call happens, the target-check line is printed, exit 1. Test:
-  `test/scripts/issue-leerpunt.test.ts` (new)
+  `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-5** — Given `close-duplicate <n> <m>`, then it refuses (exit 1) when `m` equals `n`, `m` gives 404 or
   is not an open lesson, or `GET user` gives an id outside `leerpunt.accounts`; otherwise it posts `duplicaat van #<m>`,
-  then closes as duplicate. Test: `test/scripts/issue-leerpunt.test.ts` (new)
+  then closes as duplicate. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-6** — Given `close-resolved <n> <reference>`, then it refuses (exit 1) an unmerged or missing (404) PR,
   a SHA not in `main` or unknown (404), an ADR path not on `main` (404) or an account outside `leerpunt.accounts`; otherwise
-  it posts `opgelost: <reference>`, then closes as completed. Test: `test/scripts/issue-leerpunt.test.ts` (new)
+  it posts `opgelost: <reference>` (an ADR path as `ADR <NNNN>`), then closes as completed. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-7** — Given any outcome, then the script writes exactly one line of at most 512 bytes in a shape from
   Reuse and UX, without response body, JSON or stack trace; a 4xx other than the 404 refusals of AC-4 to AC-6, a 5xx or a
   timeout gives the GitHub error line and exit 2; every import is a `node:` module or a relative path under `scripts/` or
-  `rails/`. Test: `test/scripts/issue-leerpunt.test.ts` (new)
+  `rails/`. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-8** — Given the file set of github-route/AC-20, then no line matches `mcp__github__` (outside the
   fallback of github-route/AC-17), `gh issue (create|comment|edit|close|view|list|status)` or a `gh` argument list starting
   with `'issue'`, except the allowlist of that AC. Test: `test/docs/github-route-docs.test.ts`
@@ -111,8 +113,8 @@ github-route).
 - **issue-leerpunt/AC-10** (risk) — Given `issue:leerpunt` in the no-root state of github-route/AC-5, then the role gate
   refuses it with the no-root message of Reuse and UX verbatim, which names no MCP tool and no owner step; and skill
   `opleveren` names, in its cleanup step, filing each `## Lesson (to file)` section of a landed PR with
-  `pnpm issue:leerpunt create <title-file> <body-file>`. Test: `test/hooks/rolhek-github-route.test.ts`,
-  `test/docs/github-route-docs.test.ts`
+  `pnpm issue:leerpunt create <title-file> <body-file>`. Test: `test/hooks/rolhek-github-route-leerpunt.test.ts`,
+  `test/docs/issue-leerpunt-opleveren-docs.test.ts`
 
 ## Edge cases
 
@@ -128,9 +130,9 @@ github-route).
 
 ## Also affects
 
-- `docs/framework.md`: R-ROLE-07 (the `gh issue` releases go) and the final R-SEC-09 wording (ADR 0120 point 9).
+- `docs/template/specs/rolhek-lezen.md` AC-21 (the two lesson reads); `docs/framework.md`: R-ROLE-07 (the `gh issue` releases go) and the final R-SEC-09 wording (ADR 0120 point 9).
 - `rails/hooks/lib/rolhek.mjs` (the `gh issue` releases, the refusal messages of row c, `KIT_SCRIPTS`,
-  `NETWERK_EIGEN_REGEL`); both settings files; `mcpLezen` (issue tools); `package.json`.
+  `NETWERK_EIGEN_REGEL`); `.claude/settings.json`; `mcpLezen` (issue tools); `package.json`.
 - Texts: skill `opleveren` `:121`–`:139` and its cleanup step (filing `## Lesson (to file)` after landing), `docs/operations/recepten.md:39`–`:41`, `docs/ENVIRONMENT.md`,
   `docs/operations/agent-doorloop.md:502`, `docs/operations/st-09-praktijkproef.md:137`–`:138`.
 - Specs with their tests: `leerlus` AC-7, `leerlus-bewijs` AC-11 to AC-15 (`test/rails/leerpunt-settings.test.ts`,

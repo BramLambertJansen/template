@@ -180,6 +180,16 @@ function runnerIsTrusted(ctx) {
 // Spec github-route: a path or branch without spaces or shell characters.
 const PLAIN_WORD = '(?!-)[\\w./@+-]+';
 
+// Spec issue-leerpunt: the arguments of each subcommand of `pnpm issue:leerpunt`, and its step of the branch fallback.
+const ISSUE_NR = '[1-9]\\d{0,19}';
+// A bare `#12` starts a shell comment, so the PR reference is typed in quotes.
+const LESSON_REFERENCE = `(?:'#${ISSUE_NR}'|"#${ISSUE_NR}"|[0-9a-f]{40}|docs/template/adr/\\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md)`;
+const LESSON_ARGS = `(?:create ${PLAIN_WORD} ${PLAIN_WORD}|comment ${ISSUE_NR} ${PLAIN_WORD}|` +
+  `update ${ISSUE_NR} ${PLAIN_WORD} ${PLAIN_WORD}|close-duplicate ${ISSUE_NR} ${ISSUE_NR}|` +
+  `close-resolved ${ISSUE_NR} ${LESSON_REFERENCE})`;
+const LESSON_FALLBACK = 'Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same ' +
+  'pnpm issue:leerpunt create <title-file> <body-file> once the PR has landed.';
+
 /**
  * The scripts the main session runs only as exactly `pnpm <script> <args>`, with the anchor as trusted base:
  * `pnpm pr:merge` (ADR 0069 point 4) and, among others, `pnpm pr:create` and `pnpm pr:reply` (ADR 0120). Per
@@ -188,7 +198,7 @@ const PLAIN_WORD = '(?!-)[\\w./@+-]+';
  * `sh -c "…"`, `env node …`). False positive (`grep pr:merge package.json`) is accepted on purpose; reading is possible
  * with the read tools.
  * @typedef {{ ctx: Ctx, args: string[] }} Uitvraag the words after the script word of an exact form
- * @typedef {{ naam: string, exact: RegExp, script: RegExp, bestand: RegExp, doelen: string[], subagent: string,
+ * @typedef {{ naam: string, woord: string, exact: RegExp, script: RegExp, bestand: RegExp, doelen: string[], subagent: string,
  *   vorm: string, basis: string, kaart: string, vertrouwd: 'merge' | 'kit',
  *   uitweg: (vraag: Uitvraag) => string | null }} KitScript `kaart`: the end of every refusal; `uitweg`: the step of the
  *   branch fallback (spec github-route), null when it cannot be given.
@@ -205,27 +215,39 @@ const KIT_SCRIPTS = [
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
   kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit',
     uitweg: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),
+  // Spec issue-leerpunt: the one writer of lesson issues.
+  kitScript({ naam: 'issue', woord: 'issue:leerpunt', basisnaam: 'issue-leerpunt', bron: 'ADR 0120', vertrouwd: 'kit',
+    subagent: 'Only the main session writes a lesson via pnpm issue:leerpunt (ADR 0120)',
+    vorm: 'The lesson script runs only as exactly `pnpm issue:leerpunt create <title-file> <body-file>`, ' +
+      '`… comment <nr> <body-file>`, `… update <nr> <title-file> <body-file>`, `… close-duplicate <nr> <nr>` or ' +
+      "`… close-resolved <nr> <reference>` (`'#<nr>'` in quotes, a 40-character SHA or " +
+      '`docs/template/adr/<NNNN>-<slug>.md`) (ADR 0120)',
+    args: LESSON_ARGS, kaart: `. ${KAART}`, uitweg: () => LESSON_FALLBACK }),
   kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', vertrouwd: 'kit',
     args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
 ];
 
 /**
  * @param {{ naam: string, bron: string, subagent: string, vorm: string, vertrouwd?: 'merge' | 'kit', args?: string,
- *   kaart?: string, uitweg?: KitScript['uitweg'] }} script
+ *   kaart?: string, uitweg?: KitScript['uitweg'], woord?: string, basisnaam?: string }} script `woord` and `basisnaam`:
+ *   the script word and the file name without `.mjs`, `pr:<naam>` and `pr-<naam>` when left out.
  * @returns {KitScript}
  */
-function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge', args = '[1-9]\\d*', kaart = '', uitweg }) {
-  const bestand = `pr-${naam}.mjs`;
+function kitScript(script) {
+  const { naam, bron, subagent, vorm, vertrouwd = 'merge', args = '[1-9]\\d*', kaart = '', uitweg } = script;
+  const { woord = `pr:${naam}`, basisnaam = `pr-${naam}` } = script;
+  const bestand = `${basisnaam}.mjs`;
   const modus = vertrouwd === 'merge' ? 'with mode "niet-kritiek" in the anchor and ' : 'with ';
   return {
     naam,
-    exact: new RegExp(`^pnpm pr:${naam} ${args}$`),
-    script: new RegExp(`(?:^|[^\\w.-])pr:${naam}(?=$|[^\\w.-])`),
-    bestand: new RegExp(vertrouwd === 'merge' ? `pr-${naam}` : `pr-${naam}(?![\\w-])`),
-    doelen: [bestand, `pr:${naam}`, `scripts/kit/${bestand}`, `./scripts/kit/${bestand}`],
+    woord,
+    exact: new RegExp(`^pnpm ${woord} ${args}$`),
+    script: new RegExp(`(?:^|[^\\w.-])${woord}(?=$|[^\\w.-])`),
+    bestand: new RegExp(vertrouwd === 'merge' ? basisnaam : `${basisnaam}(?![\\w-])`),
+    doelen: [bestand, woord, `scripts/kit/${bestand}`, `./scripts/kit/${bestand}`],
     subagent,
     vorm,
-    basis: `pnpm pr:${naam} only from the repo root, ${modus}scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (${bron})`,
+    basis: `pnpm ${woord} only from the repo root, ${modus}scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (${bron})`,
     kaart,
     vertrouwd,
     uitweg: uitweg ?? (() => 'The owner lands this PR on GitHub.'),
@@ -386,7 +408,7 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) {
     // Without an authority the script itself stops: it reads the repository the same way.
     if (!EIGEN_REPO.has(script.naam) || !ctx.authority || isPinned(ctx.authority)) decision.allow = true;
-    else refuse(decision, 'kit-script', `pr:${script.naam}: origin is not the repository that .claude/gates.json on main names${script.kaart}`);
+    else refuse(decision, 'kit-script', `${script.woord}: origin is not the repository that .claude/gates.json on main names${script.kaart}`);
   } else refuse(decision, 'kit-script', ankerReden(ctx, script, tekst.split(' ').slice(2)));
 }
 
@@ -401,7 +423,7 @@ function ankerReden(ctx, script, args) {
   const file = atRoot ? ctx.kitFallback?.() : undefined;
   const uitweg = file === undefined ? null : script.uitweg({ ctx, args });
   if (uitweg === null) return `${script.basis}${script.kaart}`;
-  return `pr:${script.naam} is refused here: ${String(file)} differs from the anchor and no unchanged copy can run. ${uitweg} ${KAART}`;
+  return `${script.woord} is refused here: ${String(file)} differs from the anchor and no unchanged copy can run. ${uitweg} ${KAART}`;
 }
 
 // Spec rolhek-weigerroute (Ontwerp punt 3): only the text grows, the rule of rolhek-lezen/AC-17 stays.
@@ -922,7 +944,6 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
   refuse(decision, 'reviewer-operators', ...reviewerOperatoren(command, role));
   // The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
   for (const inner of substitutions(command)) decideBash({ command: inner, role, feiten, tmpdirVrij, onzeker: true }, ctx, decision);
-  const setsGhEnv = zetGhOmgeving(parseCommands(command));
   // `cd .git && …` in the same command: the self-loading check (spec rolhek-vooraf AC-3) reads the words after it from that directory.
   const mappen = mapStand(command, ctx.cwd);
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
@@ -931,9 +952,9 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
     forbidden({ assignments, argv, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
     perMap(mappen.nu, (cwd, besluit) => zelfladend({ argv, redirects: parsed.redirects, role, ruim: parsed.ruim === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdOnbekend: cwd === null }, besluit), decision);
     naCd({ parsed, argv }, mappen, ctx.root);
-    ghIssue(argv, { role, ctx, setsGhEnv }, decision);
+    ghIssue(argv, role, decision);
     if (role === 'reviewer')
-      perMap(mappen.nu, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root: ctx.root, feiten }, besluit), decision);
+      perMap(mappen.nu, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root: ctx.root, feiten, template: ctx.config.template?.repository }, besluit), decision);
     naScheiding(parsed.scheiding ?? '', mappen);
     const targets = writeTargets(parsed);
     for (const target of targets.writes) bashTarget({ file: target, kind: 'write', role }, ctx, decision);
@@ -1636,9 +1657,10 @@ const GEEN_WOORD = { word: '', pattern: '', raw: '', expands: false };
  * `git -C <root>` at the front (AC-15) drops out after the check; the rest then checks the read list, and for
  * `git grep` that root counts as a working directory in the repo (AC-9).
  * @param {readonly string[]} argv
- * @param {{ parsed: Command, cwd: string | null, root: string, feiten: LeesFeiten }} segment
+ * @param {{ parsed: Command, cwd: string | null, root: string, feiten: LeesFeiten, template: string | undefined }} segment
+ *   `template`: `template.repository`, for the two lesson reads
  */
-function reviewerRefusal(argv, { parsed, cwd, root, feiten }) {
+function reviewerRefusal(argv, { parsed, cwd, root, feiten, template }) {
   if (parsed.redirects.length > 0) return REVIEWER_ROUTE.replace('<commando>', () => argv.slice(0, 3).join(' '));
   if (segmentVormFout(parsed)) return VORM_MELDING;
   const metC = argv[0] === 'git' && argv[1] === '-C';
@@ -1646,16 +1668,17 @@ function reviewerRefusal(argv, { parsed, cwd, root, feiten }) {
   // Spec rolhek-weigerroute/AC-2: the absolute path to feiten.mjs in a worktree counts as the relative form.
   const kern = feitenKern(metC ? ['git', ...argv.slice(3)] : argv, { parsed, feiten });
   if (kern === null) return FEITEN_MELDING;
-  return leeslijstRefusal(kern, { parsed, werkmapInRepo: metC || werkmapInRepo(cwd, root), feiten });
+  return leeslijstRefusal(kern, { parsed, werkmapInRepo: metC || werkmapInRepo(cwd, root), feiten, template });
 }
 
 /**
  * The read list of the reviewer for a command without `git -C` (AC-1 to AC-16).
  * @param {readonly string[]} kern
- * @param {{ parsed: Command, werkmapInRepo: boolean, feiten: LeesFeiten }} segment `werkmapInRepo`: for `git grep` (AC-9)
+ * @param {{ parsed: Command, werkmapInRepo: boolean, feiten: LeesFeiten, template: string | undefined }} segment
+ *   `werkmapInRepo`: for `git grep` (AC-9)
  */
-function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten }) {
-  if (kern[0] === 'gh' && kern[1] === 'api') return apiLeesRefusal(alsWoorden(kern.slice(2), parsed));
+function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten, template }) {
+  if (kern[0] === 'gh' && kern[1] === 'api') return apiLeesRefusal(alsWoorden(kern.slice(2), parsed), template);
   const head = kern[0] === 'gh' ? kern.slice(0, 3).join(' ') : kern.slice(0, 2).join(' ');
   if (head === 'git grep') return werkmapInRepo ? grepRefusal(alsWoorden(kern, parsed).slice(2)) : GREP_WERKMAP;
   if (head === 'git ls-files') return lsFilesRefusal(alsWoorden(kern, parsed).slice(2));
@@ -1747,6 +1770,7 @@ const API_MELDING =
   'reviewer: `gh api` only with exactly one endpoint, wholly between quotes: "repos/{owner}/{repo}/<path>" ' +
   '(<path>: pulls, pulls/<n>, pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
   'actions/runs/<n>, actions/runs/<n>/jobs, actions/jobs/<n>, actions/jobs/<n>/logs, commits/<sha>, commits/<sha>/status, commits/<sha>/check-runs; ' +
+  'lessons: "repos/<template.repository>/issues/<n>" or "search/issues?q=repo:<template.repository>+<rest>"; ' +
   'with a query ?<q> from [A-Za-z0-9_.,:=&+-]) or "search/issues?q=repo:{owner}/{repo}+<rest>" (<rest> from [A-Za-z0-9_.,:+()-], ' +
   `${ZOEKREGEL}); options only --paginate ` +
   'and --jq <filter>, each as a separate word; the filter without a control character, expansion, unquoted *, ?, [ or { and without env, ' +
@@ -1756,8 +1780,9 @@ const API_MELDING =
  * `gh api` of the reviewer (rolhek-lezen/AC-21): GET on one endpoint from the fixed list, with only `--paginate` and
  * `--jq <filter>`, each as a single word and in any order.
  * @param {readonly Woord[]} woorden the words after `gh api`
+ * @param {string | undefined} template `template.repository`
  */
-function apiLeesRefusal(woorden) {
+function apiLeesRefusal(woorden, template) {
   /** @type {Woord[]} */
   const endpoints = [];
   for (let index = 0; index < woorden.length; index += 1) {
@@ -1772,8 +1797,11 @@ function apiLeesRefusal(woorden) {
     }
   }
   const [endpoint] = endpoints;
-  return endpoints.length === 1 && endpoint !== undefined && apiEndpointToegestaan(endpoint) ? null : API_MELDING;
+  return endpoints.length === 1 && endpoint !== undefined && apiEndpointToegestaan(endpoint, template) ? null : API_MELDING;
 }
+
+// The old placeholder form of gh: it fills `:owner`, `:repo` and `:branch` in without braces.
+const OLD_PLACEHOLDER = /:(?:owner|repo|branch)(?![A-Za-z0-9_])/;
 
 // Spec github-route AC-22 (ADR 0120 point 2): the options of a free read without a value.
 const FREE_FLAGS = new Set(['--paginate', '--allow-escape-sequences']);
@@ -1847,8 +1875,7 @@ function plainWord(word, raw) {
 function isOwnEndpoint(endpoint, ctx) {
   // Braces only as `{owner}` and `{repo}`: gh also fills in `{branch}`.
   if (!/^[A-Za-z0-9_.,:=&+()?/@-]+$/.test(endpoint.replace(/\{(?:owner|repo)\}/g, ''))) return false;
-  // Its old placeholder form too: gh fills `:branch` in without braces.
-  if (/:(?:owner|repo|branch)(?![A-Za-z0-9_])/.test(endpoint)) return false;
+  if (OLD_PLACEHOLDER.test(endpoint)) return false;
   const repos = freeRepositories(ctx);
   const [, searched, rest = ''] = /^search\/issues\?q=[Rr][Ee][Pp][Oo]:([^+]+)\+(.*)$/.exec(endpoint) ?? [];
   if (searched !== undefined)
@@ -1869,16 +1896,34 @@ function freeRepositories(ctx) {
 }
 
 /**
- * The endpoint (AC-21): as a whole between single or double quotes without `\`, not expanded and from the list.
- * @param {Woord} woord
+ * The endpoint (AC-21): as a whole between single or double quotes without `\`, not expanded and from the list, without
+ * an old placeholder; or one of the two lesson reads.
+ * @param {Woord} woord @param {string | undefined} template
  */
-function apiEndpointToegestaan({ word, raw, expands }) {
+function apiEndpointToegestaan({ word, raw, expands }, template) {
   const aangehaald = [`'${word}'`, `"${word}"`].includes(raw) && !raw.includes('\\');
-  if (!aangehaald || expands) return false;
-  if (API_ENDPOINT.test(word)) return true;
+  if (!aangehaald || expands || OLD_PLACEHOLDER.test(word)) return false;
+  if (API_ENDPOINT.test(word) || isLessonRead(word, template)) return true;
   const rest = API_ZOEKEN.exec(word)?.[1];
   return rest !== undefined && !zoekScopeFout(rest.split(/[+()]+/));
 }
+
+/**
+ * The two lesson reads (spec issue-leerpunt), with the literal name of `template.repository` and no other path of it: the
+ * view of one issue and a search within it, under the search rule of AC-21.
+ * @param {string} endpoint @param {string | undefined} template
+ */
+function isLessonRead(endpoint, template) {
+  if (template === undefined) return false;
+  const view = `repos/${template}/issues/`;
+  if (endpoint.startsWith(view)) return LESSON_NUMBER.test(endpoint.slice(view.length));
+  const search = `search/issues?q=repo:${template}+`;
+  if (!endpoint.startsWith(search)) return false;
+  const rest = endpoint.slice(search.length);
+  return API_ZOEK_REGEL.test(rest) && !zoekScopeFout(rest.split(/[+()]+/));
+}
+
+const LESSON_NUMBER = new RegExp(`^${API_N}$`);
 
 /**
  * The filter of `--jq` (AC-21): no control character, no expansion, no unquoted glob or brace character and no name
@@ -2063,15 +2108,16 @@ function werkmapInRepo(cwd, root) {
 /**
  * Path wrapper, variable before the command (`X=… cmd`, `env X=… cmd`) or a command outside the read list (rolhek-lezen/AC-4).
  * @param {{ assignments: readonly string[], argv: readonly string[], pathWrappers: readonly string[], parsed: Command }} command
- * @param {{ cwd: string | null, root: string, feiten: LeesFeiten }} plek the working directory of the segment
- *   (null: unknown), the root of the repo and the lazy facts from `ctx.gevolgd` and `ctx.werkmappen`
+ * @param {{ cwd: string | null, root: string, feiten: LeesFeiten, template: string | undefined }} plek the working
+ *   directory of the segment (null: unknown), the root of the repo, the lazy facts from `ctx.gevolgd` and
+ *   `ctx.werkmappen` and `template.repository`
  * @param {Decision} decision
  */
-function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten }, decision) {
+function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten, template }, decision) {
   if (pathWrappers.length > 0) refuse(decision, 'reviewer-read-list', `reviewer: a path wrapper (\`${pathWrappers[0] ?? ''}\`) is forbidden; framework §8`);
   if (assignments.length > 0)
     refuse(decision, 'reviewer-read-list', `reviewer: no variable before the command (\`${(assignments[0] ?? '').split('=')[0] ?? ''}\`); framework §8`);
-  const refusal = reviewerRefusal(argv, { parsed, cwd, root, feiten });
+  const refusal = reviewerRefusal(argv, { parsed, cwd, root, feiten, template });
   if (refusal !== null) refuse(decision, 'reviewer-read-list', refusal);
 }
 
@@ -2297,7 +2343,8 @@ function xargsCall(args) {
 /** @typedef {{ program: string, args: readonly string[], expanded: readonly string[] }} Invocation */
 
 // Subagents only read at GitHub (owner choice): the role gate refuses everything else, also aliases (`gh pr new`),
-// `gh auth` and `gh extension`. `gh api` goes through apiReads. Reading issues and aliases is allowed (spec leerlus, AC-7).
+// `gh auth` and `gh extension`. `gh api` goes through apiReads. Listing aliases is allowed; the `gh issue` reads are
+// replaced forms (spec issue-leerpunt), refused by `replacedFormReasons`, so here they give no second reason.
 const SUBAGENT_GH = [
   /^pr (?:view|diff|checks|list|status)$/,
   /^run (?:view|list|watch)$/,
@@ -2749,24 +2796,11 @@ const GH_ISSUE_WRITES = new Set(['create', 'new', 'edit', 'close', 'reopen', 'de
 const GH_ISSUE_READS = new Set(['list', 'ls', 'view', 'status']);
 // gh flags without a value; with every other flag without `=` cobra takes the next word as value.
 const GH_BOOL_FLAGS = new Set(['--help', '-h', '--version']);
-const LEERPUNT = 'leerpunt';
 const GH_ISSUE_WRITE_TEXT = new RegExp(`\\bgh\\b.*\\bissue\\b.*\\b(?:${[...GH_ISSUE_WRITES].join('|')})\\b`);
 // Programs that run another command; the role gate does not see that command as a segment of its own.
 const COMMAND_RUNNERS = new Set(['xargs', 'eval', 'exec', 'command', 'time', 'timeout', 'nohup', 'nice', 'parallel', 'watch', 'find']);
 // The built-in gh groups; another first word is an alias (`gh alias set ic 'issue create'`) or extension.
 const GH_GROUPS = new Set(['agent-task', 'alias', 'api', 'attestation', 'auth', 'browse', 'cache', 'codespace', 'completion', 'config', 'copilot', 'extension', 'gist', 'gpg-key', 'help', 'issue', 'label', 'licenses', 'org', 'pr', 'preview', 'project', 'release', 'repo', 'ruleset', 'run', 'search', 'secret', 'ssh-key', 'status', 'variable', 'version', 'workflow', '--help', '-h', '--version']);
-
-/**
- * Does a segment of the command set `GH_REPO` or `GH_HOST` (`GH_REPO=… gh`, `env GH_HOST=…`, `export GH_REPO=… &&`)?
- * @param {Iterable<{ words: string[] }>} commands
- */
-function zetGhOmgeving(commands) {
-  return [...commands].some(({ words }) => {
-    const { assignments, argv } = splitCommand(words);
-    const exported = ENV_EXPORTERS.has(programName(argv[0] ?? '')) ? argv.slice(1) : [];
-    return [...assignments, ...exported].some((word) => /^GH_(?:REPO|HOST)=/.test(word));
-  });
-}
 
 /**
  * The words gh reads as a command, as cobra finds them: a flag without `=` takes the next word as value
@@ -2824,181 +2858,25 @@ function ghAliasReden(args) {
 }
 
 /**
- * Learning loop (ADR 0059, spec leerlus): a subagent writes no issues; the main session files without a question only a
- * lesson, with `--repo`/`-R` equal to `template.repository` and exactly one `--label leerpunt`. Updating and closing
- * (ADR 0101, spec leerlus-bewijs AC-11) only in the forms of `bijwerkAfwijking`. Every other write action is ask; the
- * role gate itself gives no allow.
- * @param {readonly string[]} argv
- * @param {{ role: string, ctx: Ctx, setsGhEnv: boolean }} who
- * @param {Decision} decision
+ * Learning loop (ADR 0059, spec leerlus): a lesson is written only through `pnpm issue:leerpunt` (spec issue-leerpunt),
+ * so the read and lesson forms of `gh issue` are replaced forms (`replacedFormReasons`). Here the rest: a hidden write,
+ * the alias rule of a subagent and the actions without a row (`reopen`, `delete`, `lock`, …): ask for the main session,
+ * refused for a subagent.
+ * @param {readonly string[]} argv @param {string} role @param {Decision} decision
  */
-function ghIssue(argv, { role, ctx, setsGhEnv }, decision) {
+function ghIssue(argv, role, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
   if (verborgenGhIssue(program, args)) {
-    gate(decision, { role, id: 'gh-issue' }, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; use a separate gh command (ADR 0059)`);
+    gate(decision, { role, id: 'gh-issue' }, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; a lesson is written with pnpm issue:leerpunt (ADR 0059). ${KAART}`);
     return;
   }
   const alias = program === 'gh' && role !== 'hoofdsessie' ? ghAliasReden(args) : '';
   if (alias !== '') refuse(decision, 'gh-issue', alias);
   const action = program === 'gh' ? ghIssueAction(args) : '';
-  if (action === '') return;
-  if (role !== 'hoofdsessie') {
-    refuse(decision, 'gh-issue', `subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
-    return;
-  }
-  // Spec template-repo AC-3: the target is `template.repository`, in the template and in an app (ADR 0059); no fallback.
-  const repository = ctx.config.template?.repository;
-  const reden = repository === undefined
-    ? 'template.repository is missing from .claude/gates.json'
-    : action === 'create'
-      ? leerpuntAfwijking(args, repository, setsGhEnv)
-      : bijwerkAfwijking(action, args, { repository, setsGhEnv });
-  const adr = action === 'create' ? 'ADR 0059' : 'ADR 0101';
-  if (reden !== '') decision.ask.push(`gh issue ${action} outside the lesson form: ${reden} (${adr})`);
-}
-
-// Spec leerlus-bewijs AC-11 (ADR 0101 point 5): per action the options next to `--repo`, as long name; short forms through GH_KORT.
-const BIJWERK_OPTIES = new Map([
-  ['comment', new Set(['--body-file'])],
-  ['edit', new Set(['--title', '--body-file'])],
-  ['close', new Set(['--duplicate-of', '--reason'])],
-]);
-const GH_KORT = new Map([['-R', '--repo'], ['-F', '--body-file'], ['-t', '--title'], ['-r', '--reason']]);
-const GETAL = /^\d+$/;
-
-/**
- * Empty string when the command has exactly an update form from ADR 0101 point 5, otherwise the reason. The check runs
- * over all raw words after `gh`, also before `issue`; `ghCommandWords` is not enough, because it does not know the flags
- * without a value.
- * @param {string} action
- * @param {readonly string[]} args
- * @param {{ repository: string, setsGhEnv: boolean }} doel
- */
-function bijwerkAfwijking(action, args, { repository, setsGhEnv }) {
-  const toegestaan = BIJWERK_OPTIES.get(action);
-  if (toegestaan === undefined) return `only comment, edit and close have a lesson form; ${action} asks for permission`;
-  if (setsGhEnv) return 'GH_REPO or GH_HOST moves the target';
-  if (args.some((arg) => /\$\(|`/.test(arg))) return 'command substitution in the command; put the text in --body-file';
-  const { opties, woorden, fout } = leesGhArgs(args);
-  if (fout !== '') return fout;
-  const vreemd = opties.find(({ naam }) => naam !== '--repo' && !toegestaan.has(naam));
-  if (vreemd !== undefined) return `option ${vreemd.naam} is not part of the form (only ${[...toegestaan].join(', ')} and --repo)`;
-  const repos = optieWaarden(opties, '--repo');
-  if (repos.length !== 1 || (repos[0] ?? '').toLowerCase() !== repository.toLowerCase())
-    return `--repo must be ${repository} exactly once`;
-  const [groep, actie, nummer = '', ...meer] = woorden;
-  if (groep !== 'issue' || actie !== action || !GETAL.test(nummer) || meer.length > 0)
-    return 'exactly one issue number as a number (no URL, no second number)';
-  return bijwerkOptieAfwijking(action, opties);
-}
-
-/**
- * Options and positional words as gh reads them: `--naam waarde`, `--naam=waarde`, `-X waarde`, `-Xwaarde` and
- * `-X=waarde`. Every option gets a value; an unknown option makes the form invalid anyway. `--` is itself a deviation.
- * @param {readonly string[]} args
- */
-function leesGhArgs(args) {
-  /** @type {{ naam: string, waarde: string | undefined }[]} */
-  const opties = [];
-  /** @type {string[]} */
-  const woorden = [];
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index] ?? '';
-    if (arg === '--') return { opties, woorden, fout: '`--` (end of the options) is not part of the form' };
-    if (!arg.startsWith('-') || arg === '-') {
-      woorden.push(arg);
-      continue;
-    }
-    const { naam, waarde } = splitsGhOptie(arg);
-    if (waarde === undefined) index += 1;
-    opties.push({ naam, waarde: waarde ?? args[index] });
-  }
-  return { opties, woorden, fout: '' };
-}
-
-/** @param {string} arg */
-function splitsGhOptie(arg) {
-  if (arg.startsWith('--')) {
-    const teken = arg.indexOf('=');
-    return teken < 0 ? { naam: arg, waarde: undefined } : { naam: arg.slice(0, teken), waarde: arg.slice(teken + 1) };
-  }
-  const kort = arg.slice(0, 2);
-  return { naam: GH_KORT.get(kort) ?? kort, waarde: arg.length > 2 ? arg.slice(2).replace(/^=/, '') : undefined };
-}
-
-/**
- * @param {readonly { naam: string, waarde: string | undefined }[]} opties
- * @param {string} naam
- */
-function optieWaarden(opties, naam) {
-  return opties.filter((optie) => optie.naam === naam).map(({ waarde }) => waarde);
-}
-
-/**
- * Counts and values per action: comment exactly one `--body-file`; edit at most one `--title` and one `--body-file`,
- * together at least one; close exactly one `--duplicate-of <getal>` or exactly one `--reason completed` (ADR 0109), never
- * both. `--body-file -` reads stdin and does not count.
- * @param {string} action
- * @param {readonly { naam: string, waarde: string | undefined }[]} opties
- */
-function bijwerkOptieAfwijking(action, opties) {
-  const bestanden = optieWaarden(opties, '--body-file');
-  const titels = optieWaarden(opties, '--title');
-  if (bestanden.some((pad) => pad === undefined || pad === '' || pad === '-')) return '--body-file with a path, no stdin (-)';
-  if (titels.some((titel) => titel === undefined || titel === '')) return '--title without a value';
-  if (action === 'comment' && bestanden.length !== 1) return 'comment with exactly one --body-file';
-  if (action === 'edit' && (bestanden.length > 1 || titels.length > 1 || bestanden.length + titels.length === 0))
-    return 'edit with --title and/or --body-file, each at most once';
-  return action === 'close' ? sluitAfwijking(opties) : '';
-}
-
-/**
- * Closing as duplicate (ADR 0101) or as resolved (ADR 0109, spec leerlus-bewijs AC-16): exactly one of both forms.
- * @param {readonly { naam: string, waarde: string | undefined }[]} opties
- */
-function sluitAfwijking(opties) {
-  const duplicaat = optieWaarden(opties, '--duplicate-of');
-  const redenen = optieWaarden(opties, '--reason');
-  const alsDuplicaat = duplicaat.length === 1 && GETAL.test(duplicaat[0] ?? '') && redenen.length === 0;
-  const alsOpgelost = redenen.length === 1 && redenen[0] === 'completed' && duplicaat.length === 0;
-  if (alsDuplicaat || alsOpgelost) return '';
-  return 'close only with exactly one --duplicate-of <number> (no URL) or exactly one --reason completed, not both';
-}
-
-/**
- * Empty string when the command has exactly the lesson form, otherwise the reason.
- * @param {readonly string[]} args
- * @param {string} repository
- * @param {boolean} setsGhEnv
- */
-function leerpuntAfwijking(args, repository, setsGhEnv) {
-  if (setsGhEnv) return 'GH_REPO or GH_HOST moves the target';
-  if (args.some((arg) => /\$\(|`/.test(arg))) return 'command substitution in the command; put the text in --body-file';
-  const repos = optionValues(args, ['--repo', '-R']);
-  const labels = optionValues(args, ['--label', '-l']);
-  if (repos.length !== 1 || (repos[0] ?? '').toLowerCase() !== repository.toLowerCase())
-    return `--repo must be ${repository} exactly once`;
-  if (labels.length !== 1 || (labels[0] ?? '').toLowerCase() !== LEERPUNT) return `exactly one --label ${LEERPUNT}, no other label`;
-  return '';
-}
-
-/**
- * Values of an option in the forms `--naam waarde`, `--naam=waarde`, `-X waarde` and `-Xwaarde`.
- * @param {readonly string[]} args
- * @param {readonly string[]} names
- */
-function optionValues(args, names) {
-  /** @type {string[]} */
-  const values = [];
-  args.forEach((arg, index) => {
-    if (names.includes(arg)) values.push(args[index + 1] ?? '');
-    const long = names.find((name) => name.startsWith('--') && arg.startsWith(`${name}=`));
-    const short = names.find((name) => /^-\w$/.test(name) && arg.length > 2 && arg.startsWith(name));
-    if (long !== undefined) values.push(arg.slice(long.length + 1));
-    else if (short !== undefined) values.push(arg.slice(2).replace(/^=/, ''));
-  });
-  return values;
+  if (action === '' || replacedFormReasons(['issue', action], args).length > 0) return;
+  if (role !== 'hoofdsessie') refuse(decision, 'gh-issue', `subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
+  else decision.ask.push(`gh issue ${action} outside the lesson forms: the owner confirms it (ADR 0101)`);
 }
 
 const SELF_REVIEW_API = /\/(?:labels|reviews|statuses|check-runs|check-suites)\b|\/requested_reviewers\b/;
@@ -3251,7 +3129,7 @@ const MCP_SCHRIJVEN_REDEN = 'Push with `git push origin HEAD` as a separate comm
 const NETWERK_SANDBOX =
   'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
 // These prefixes have their own rule (`decideKitScript`).
-const NETWERK_EIGEN_REGEL = new Set(KIT_SCRIPTS.map(({ naam }) => `pnpm pr:${naam}`));
+const NETWERK_EIGEN_REGEL = new Set(KIT_SCRIPTS.map(({ woord }) => `pnpm ${woord}`));
 const GH_DELETE_VORM = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
 // Substitution, process substitution or heredoc/herestring: then the command matches no pattern.
 const NETWERK_ONZEKER = /\$\(|`|<\(|>\(|<</;

@@ -113,10 +113,11 @@ describe('leerlus: final step in opleveren', () => {
   // instead of the range from 0100.
   // CHANGED (spec agent-recepten AC-8, lesson #807): the lesson target is template.repository, as in the role gate.
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 and English key words for the app exception.
-  test('leerlus/AC-3: the final step names gh issue create, --label leerpunt, template.repository and the app exception', () => {
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the lesson is filed with the kit script, which sets the label; was
+  // `gh issue create` with `--label leerpunt`.
+  test('leerlus/AC-3: the final step names issue:leerpunt create, template.repository and the app exception', () => {
     const stap = flat(stap8(skill));
-    expect(stap).toContain('gh issue create');
-    expect(stap).toContain('--label leerpunt');
+    expect(stap).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
     expect(stap).toContain('template.repository');
     expect(stap).toMatch(
       /Only for this app: a path rule, spec or ADR \(docs\/specs\/, docs\/adr\/\) in the app, no issue\./,
@@ -159,17 +160,18 @@ describe('leerlus: framework and ST-09 protocol', () => {
     expect(tekst).toContain(ADR_0059);
   });
 
-  test('leerlus/AC-9: framework §8 (role gate rule) names the new gh issue rules (english-conversion-rulebook/AC-9)', () => {
+  test('leerlus/AC-9: framework §8 (role gate rule) names the lesson rules (english-conversion-rulebook/AC-9)', () => {
     const rijen = section(framework, /^## 8\. /m, /^## 9\. /m)
       .split('\n')
       // GEWIJZIGD (english-conversion-rulebook/AC-9): the row filter reads the English "role gate"; was /rolhek/i
       .filter((line) => (line.startsWith('|') || line.startsWith('- ')) && /role gate/i.test(line))
       .map(flat)
       .join('\n');
-    expect(rijen).toContain('gh issue create');
+    // CHANGED (issue-leerpunt, Also affects: R-ROLE-07): was `gh issue create`.
+    expect(rijen).toContain('pnpm issue:leerpunt');
     expect(rijen).toContain('leerpunt');
     expect(rijen).toContain('onderhoud.repository');
-    expect(rijen).toMatch(/writing gh issue|gh issue (?:edit|close|comment)/);
+    expect(rijen).toContain('writing gh issue');
   });
 
   test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: the protocol names the label leerpunt at %s', (id) => {
@@ -195,7 +197,9 @@ describe('leerlus: framework and ST-09 protocol', () => {
     // CHANGED (english-conversion-docs/AC-17): English heading and key words; was /^### 5\. Eindrapport/m, /totaal/i,
     // /opgepakt/i, /herhaling/i and /nulmeting\D{0,30}\b(?:0|nul)\b/i.
     const rapport = flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m));
-    expect(rapport).toContain('gh issue list --label leerpunt --state all');
+    // CHANGED (issue-leerpunt/AC-8, R-TEST-02): `gh issue list` is refused; the report uses the query of the baseline count.
+    expect(rapport).toContain('"Baseline count of lessons"');
+    expect(protocol).toContain('issues?state=all&labels=leerpunt');
     expect(rapport).toMatch(/total/i);
     expect(rapport).toMatch(/picked up/i);
     expect(rapport).toMatch(/repeat/i);
@@ -204,15 +208,13 @@ describe('leerlus: framework and ST-09 protocol', () => {
 });
 
 describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
-  // CHANGED (spec agent-recepten AC-8, lesson #807): the MCP write route goes to template.repository.
-  test('leerlus-bewijs/AC-8: the final step names the MCP write route and the section ## Lesson', () => {
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the kit script is the write route, locally and in the cloud; was the MCP
+  // issue tool in the cloud.
+  test('leerlus-bewijs/AC-8: the final step names the write route and the section ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const stap = flat(stap8(skill));
-    // CHANGED (ADR 0101, leerlus-bewijs/AC-14): the MCP tool may also update a lesson and close it as a duplicate;
-    // was "alleen aanmaken". The target stays only template.repository and creating stays with label leerpunt.
-    expect(stap).toMatch(
-      /MCP tool for issues \(create, comment, update\), only to template\.repository: create with label leerpunt/,
-    );
+    expect(stap).toContain('with issue:leerpunt, the same locally and in the cloud');
+    expect(stap).toContain('the role gate refuses gh issue and the MCP issue tools');
     // CHANGED (leerlus-bewijs/AC-8): the section and line forms are English (spec english-conversion-strings, part Z); was '## Leerpunt',
     // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>' and 'bewijs geen test: <reden>'.
     expect(stap).toContain('## Lesson');
