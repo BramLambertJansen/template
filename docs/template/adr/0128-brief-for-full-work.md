@@ -49,9 +49,10 @@ question is what a spec protects on full, and what must take that over.
 ## Consequences
 
 - `pnpm check:brief` (spec brief-gate) proves in the PR that each criterion has a test, as the AC coverage does for a spec.
-- Accepted risk: after landing nothing ties the brief to its tests, so no script is red when such a test is later lost by a rename. The
-  reviewer, the `Signals` lines and the ban on deleting tests remain. A PR without a brief is seen by the reviewer only, until the gate
-  reads the `Route:` line of the body (ticket 66). The starter does not ship the gate: there the reviewer alone checks the lines.
+- After landing the `Signals` line `test titles lost` names every test a later PR renames, removes or switches off (signals/AC-14). Accepted risk: it
+  asks an answer of the reviewer and is not red, and when the owner lands on GitHub no script checks that answer.
+- `pnpm check:brief` refuses a PR with `Route: full` that has neither a brief nor a spec (brief-gate/AC-11). The starter ships neither check: there
+  the reviewer alone checks the lines.
 - Accepted risk: no earlier commit shows that the brief came before the build, or that a line changed later. A change after the review stands in
   the brief with old and new, and the reviewer reads it again.
 - The form was tried on two existing specs (`stappenformulier`, `lijstpagina`). It first missed kept input, focus, Back and reload, late answers

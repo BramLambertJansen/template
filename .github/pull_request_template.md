@@ -5,7 +5,7 @@ why was it needed, and what does it bring (the gain for the user, the owner or t
 
 ## Spec
 
-<!-- Full: the whole brief (skill `spec`), and what the reviewer said about it before the build. Ultra: which spec(s) get a status or new content in this PR, what is decided (three lines), and the outcome of the spec review. No spec: "n/a" with a reason; a path of R-WORK-05 in an app (ADR 0062): the decision PR. -->
+<!-- Full: the whole brief (skill `spec`), and what the reviewer said about it before the build. Ultra: which spec(s) get a status or new content in this PR, what is decided (three lines), and the outcome of the spec review. Full with a spec instead of a brief: its path in backticks. No spec: "n/a" with a reason; a path of R-WORK-05 in an app (ADR 0062): the decision PR. -->
 
 ## What and why
 
