@@ -105,3 +105,6 @@ R-id is never reused. `check-docs` checks it (ADR 0067, spec krimp-op-normen); t
 - R-WORK-05, critical work as a kind of work → R-WORK-05
 - R-WORK-05, app file gates.app.json next to the path table → R-REPO-03
 - R-WORK-12, no owner path and no touched status line of a spec for an own merge → R-REPO-01
+- R-WORK-04, spec and spec review on full → R-WORK-07
+- R-WORK-07, in an app the architect writes every spec, in the template all but the mini spec → R-WORK-07
+- R-WORK-18, mini spec for functional UI in the template → R-WORK-07

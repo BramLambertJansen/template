@@ -36,6 +36,7 @@ the owner understands. After that the work runs without questions.
 
 **Rules and proof**
 
+- [ ] With the yes on the card, decide with the owner whether full work that adds or changes behavior still waits for the owner's merge (ADR 0128 point 6)
 - [ ] R-WORK-21 and its copy in `AGENTS.md` name the card as the one exception to "no confirmation for allowed work"; R-WORK-02 lets the user
       raise the route
 - [ ] Step 0 of `spec` points to `intake`. The starter gets the skill too

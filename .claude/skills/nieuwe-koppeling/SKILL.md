@@ -1,6 +1,6 @@
 ---
 name: nieuwe-koppeling
-description: Classify and build an integration with an external service following the fixed integration pattern (ADR 0077). Only with an app ADR and an approved spec.
+description: Classify and build an integration with an external service following the fixed integration pattern (ADR 0077). Always ultra, only with an app ADR and an approved spec.
 allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 ---
 

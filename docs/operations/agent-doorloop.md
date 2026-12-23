@@ -125,6 +125,10 @@ is named in the PR body on a line `Floor-drop: <outcome> <file> -- <reason>` (ad
 a whole-entry drop needs a line without a title). CI hands the body over as `PR_BODY`; outside a pull request a drop is a
 notice. The line makes a drop visible, it is no consent: the landing script still refuses every floor change.
 
+`pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
+a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;
+before the PR exists, give the body file: `pnpm check:brief <body-file>`. Without a brief it has nothing to check.
+
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
 - **Against the base.** `pnpm leespad` also measures the base, by default `git merge-base origin/main HEAD`
@@ -305,7 +309,7 @@ The same pattern can match other names per Bash version (#626).
 
 Start with the task-relevant sections of `node scripts/kit/feiten.mjs`, for example `gates specs fase`.
 The main session chooses the route: lite, full or ultra, in doubt the higher — framework §8.
-A spec (architect; the mini spec in the template: main session) or ADR gets the intended status right away; the owner merges
+A spec (architect, on ultra) or ADR gets the intended status right away; the owner merges
 (decision) or closes the PR (rejection). Nobody writes `gebouwd`: it follows from the AC coverage (ADR 0104).
 
 ### Targeted feedback and one full local final gate
@@ -386,8 +390,8 @@ spec. This lifts only those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` 
 HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The hard
 refusals (a floor file, a deleted test file, anything under `.claude/`, `.github/` or `rails/hooks/`, a lefthook file) and
 the head check (a review package in `.reviewpakket/` for exactly this head) are never lifted (spec agent-samenvoegen,
-AC-14 to AC-16, ticket 09). It never covers a PR on route ultra or without a valid
-`Route:` line (R-WORK-04, ADR 0126, spec minimum-route). The script
+AC-14 to AC-16, ticket 09). It never covers a PR on route ultra, without a valid
+`Route:` line, or on full with added or changed behavior (R-WORK-04, ADR 0126, ADR 0128, spec minimum-route; the script does not see the last). The script
 prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to runner checks" (above) still means the owner
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;
 remove the exception code and this section once repo split step 3 is done.
@@ -395,21 +399,22 @@ remove the exception code and this section once repo split step 3 is done.
 ### Routes and mini spec (ADR 0046)
 
 A decision costs one PR: the merge is the decision. Architect or main session puts the status line in the proposal; commit order,
-content after the status and committer do not matter (ADR 0046 point 7). The two PR forms below are a convention, checked by the
-reviewer; no check tests them anymore (ADR 0089 points 5 and 8). The main session opens the PR under the owner's account; there is no GitHub App and no token (ADR 0093 point 1). On an owner path and with a spec status, the decision is the merge by the owner (framework R-REPO-03: a gate path is about writing, an owner path about merging). A PR with an owner path the owner merges with the button on GitHub: `pnpm pr:merge` refuses with `touches a protected path (…): the owner lands it` (the script text still calls it that). A PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`; also in an app) the script refuses with `changes the status line of a spec (…): the owner lands it`. A PR on route ultra the owner merges too: the script reads the one `Route:` line of the PR description and refuses ultra and a missing or malformed line (spec minimum-route). Any other PR without an owner path and without a status line the main session merges itself via `pnpm pr:merge` as soon as the required checks are green and `.reviewpakket/` holds a package of the head; a floor file, a deleted test file or a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file the script always refuses (ADR 0069, ADR 0093 point 3, spec agent-samenvoegen AC-14 to AC-16, skill `opleveren`). A bot finding it processes, it answers in the thread with `pnpm pr:reply <nr> <id> <body-file>` (the root ids: `docs/operations/recepten.md`); nothing resolves a thread. `pnpm pr:merge` refuses while a review thread was not opened by a bot, or is neither answered (by an account in `leerpunt.accounts`, after the last bot comment) nor outdated; the owner lands such a PR (ADR 0120 point 3). When the PR that added this rule lands, the owner clears "Require conversation resolution before merging" in the `main` ruleset (Settings, Rules, Rulesets); otherwise GitHub refuses every `pr:merge` with an open thread. In the template an owner path is every path whose decision in the path table is not `agent`; in an app a path with `besluit-pr` or write `voorReview` or higher, a migration, `src/core/**` and `docs/template/**` (`beschermdPad` in `scripts/kit/merge-door.mjs`; ADR 0093 point 4); per path `node scripts/kit/feiten.mjs pad <pad>` shows it as `merge eigenaar` or `merge hoofdsessie`. That is a safety net, not a boundary: GitHub does not stop a merge under the owner's account.
+content after the status and committer do not matter (ADR 0046 point 7). The three PR forms below are a convention, checked by the
+reviewer; no check tests them anymore (ADR 0089 points 5 and 8). The main session opens the PR under the owner's account; there is no GitHub App and no token (ADR 0093 point 1). On an owner path and with a spec status, the decision is the merge by the owner (framework R-REPO-03: a gate path is about writing, an owner path about merging). A PR with an owner path the owner merges with the button on GitHub: `pnpm pr:merge` refuses with `touches a protected path (…): the owner lands it` (the script text still calls it that). A PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`; also in an app) the script refuses with `changes the status line of a spec (…): the owner lands it`. A PR on route ultra the owner merges too: the script reads the one `Route:` line of the PR description and refuses ultra and a missing or malformed line (spec minimum-route). A PR on full with added or changed behavior the owner merges as well; that the script does not see (ADR 0128). Any other PR without an owner path and without a status line the main session merges itself via `pnpm pr:merge` as soon as the required checks are green and `.reviewpakket/` holds a package of the head; a floor file, a deleted test file or a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file the script always refuses (ADR 0069, ADR 0093 point 3, spec agent-samenvoegen AC-14 to AC-16, skill `opleveren`). A bot finding it processes, it answers in the thread with `pnpm pr:reply <nr> <id> <body-file>` (the root ids: `docs/operations/recepten.md`); nothing resolves a thread. `pnpm pr:merge` refuses while a review thread was not opened by a bot, or is neither answered (by an account in `leerpunt.accounts`, after the last bot comment) nor outdated; the owner lands such a PR (ADR 0120 point 3). When the PR that added this rule lands, the owner clears "Require conversation resolution before merging" in the `main` ruleset (Settings, Rules, Rulesets); otherwise GitHub refuses every `pr:merge` with an open thread. In the template an owner path is every path whose decision in the path table is not `agent`; in an app a path with `besluit-pr` or write `voorReview` or higher, a migration, `src/core/**` and `docs/template/**` (`beschermdPad` in `scripts/kit/merge-door.mjs`; ADR 0093 point 4); per path `node scripts/kit/feiten.mjs pad <pad>` shows it as `merge eigenaar` or `merge hoofdsessie`. That is a safety net, not a boundary: GitHub does not stop a merge under the owner's account.
 
-**Functional UI in the template (ADR 0056/0058):** a lite fix follows framework §8, without a mini spec.
-For other functional UI you use the mini spec with an additional `scope: functionele-ui` in the front matter.
-Describe the requested behavior and the acceptance criteria and build in the same PR; a spec merged beforehand is not
+**Functional UI in the template (ADR 0056/0058):** a lite fix follows framework §8, without a document.
+Other functional UI starts from a brief (ADR 0128); a spec or mandate merged beforehand is not
 needed for this. The scope covers existing components in `src/core/web/ui`, fixed texts in
 `src/core/web/copy`, connected app UI, UI tests and user docs. Changed existing UI tests get per file a
 reason and replacement evidence in the PR. Auth, API/contracts, queries, other core, dependencies, agent instructions, shared
 fixtures and test setup stay outside; a mixed PR follows the strictest route. An owner path
 (path table) the owner merges. An app repository does not get this core exception.
-The new UI mini spec is also built as soon as the tests in the same PR name its AC ids (ADR 0104); that it is `goedgekeurd`
-the reviewer checks.
+Existing mini specs with `scope: functionele-ui` stay living (R-WORK-07); there are no new ones.
 
-- **Spec with build (the default, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
+- **Brief with build (full, ADR 0128):** the brief under `## Spec` in the PR, with code, tests, docs and the changed criteria of living specs. Nothing
+  from the ultra list of R-WORK-04: no path of R-WORK-05 with code, no new or changed table, column, policy, grant, view or database function.
+  A deleted existing test is out here too. The owner merges it when it adds or changes behavior, until the plan card exists.
+- **Spec with build (ultra, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
   content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, the roadmap, `scripts/`,
   `rails/`, other `src/core`, agent instructions and generated files such as the schema snapshot), in the template also an ADR or path of R-WORK-05 (ADR 0090 point 4;
   `besluit-pr` or `altijdVragen` in the path table, among others `src/core/api/auth`, `src/core/api/db`, `db/init`, `rails/hooks/**`, every ADR and the decision, status and merge scripts);
@@ -426,7 +431,7 @@ the reviewer checks.
   "Data changes (with grants)". A nested `CLAUDE.md` or `AGENTS.md` falls outside. An unknown path outside `gates` and outside `src/`, `docs/` and `db/` (such as `.vscode/` or `.mcp.json`) falls outside. The path check of the merge script
   keeps applying to every owner path in the PR. The scope follows ADR 0062.
 - **Decision PR:** one or more ADRs and specs that get an owner status (also `vervangen door NNNN` or `vervallen`, or new content of an approved spec), without `.claude/decisions.json`, code or other files: only documents in `docs/adr/` and `docs/specs/` that themselves get a decision, also no index or other document. Building follows in a next PR. In an app this is the form for a path of R-WORK-05 (ADR 0062 point 2); in the template only for those who want to submit a decision separately (ADR 0090 point 4).
-- If the PR fits neither, that is a finding of the reviewer; a decision record no longer exists (ADR 0063).
+- If the PR fits none, that is a finding of the reviewer; a decision record no longer exists (ADR 0063).
 
 ## Development and runner checks
 

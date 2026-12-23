@@ -71,6 +71,12 @@ export const gates = [
       'the factory growth against the merge-base: in the template net growth or a raised agent on a pull request without a Factory-growth: line in the PR body, an unknown agent model or effort, or an unreadable side is red, in an app it only reports; product files, tests, docs (not the rulebook) and floor files do not count (spec budget-per-pr)',
     snel: true,
   },
+  {
+    script: 'check:brief',
+    bewaakt:
+      'every line under "Done when:" of the brief in the PR body names a test file that exists and holds a live test whose title says the line; without a PR body or a brief there is nothing to check (spec brief-gate)',
+    snel: true,
+  },
   { script: 'test:unit', bewaakt: 'unit tests and the fixtures of the rails (test/rails)', snel: true },
   {
     script: 'test:db',

@@ -1,13 +1,13 @@
 ---
 name: nieuw-route
-description: Add a new API route (contract, defineRoute, permission, tests) following the golden path. Only with an approved spec.
+description: Add a new API route (contract, defineRoute, permission, tests) following the golden path. Only with an approved spec (ultra) or a reviewed brief (full).
 allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 ---
 
 # New route
 
-First: a spec with `status: goedgekeurd` in `docs/specs/` (template: `docs/template/specs/`) and a spec review without open
-blocking findings (R-WORK-07). Without those two you build nothing (AGENTS.md).
+First: on ultra (also: a new or widened permission) a spec with `status: goedgekeurd` in `docs/specs/` (template: `docs/template/specs/`), on
+full a brief, reviewed without open blocking findings (R-WORK-07). Without that you build nothing (AGENTS.md).
 
 Facts now:
 
