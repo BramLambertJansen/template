@@ -1,0 +1,218 @@
+---
+status: approved
+namespace: minimum-route
+---
+
+# The minimum route from a script
+
+## Goal
+
+A script reads the lowest allowed route from paths, and the landing script refuses every PR on ultra
+([ADR 0126](../adr/0126-three-work-routes.md), ticket 66, D16, D42, D48).
+
+Two build PRs, both ultra, in order: **PR 1** landing (AC-1 to AC-5), **PR 2** script (AC-6 to AC-13).
+
+## Roles and who sees what
+
+| Role | Does | May not |
+|---|---|---|
+| main session | asks the minimum at intake, writes the route line | choose below the minimum, except the way down |
+| reviewer | compares the chosen route with the minimum of the real diff, checks the way down | go lower in doubt |
+| owner | lands every PR on ultra | — |
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Routes and error codes
+
+n/a — no API route.
+
+## Integration
+
+n/a — no new external call.
+
+## Copy the shape of
+
+- `scripts/kit/budget.mjs`: `declaresGrowth()`, one line outside HTML comments.
+- `scripts/kit/feiten.mjs`: `padRegel()`, which runs without the toolchain.
+
+## Reuse and UX
+
+Reused: `padNiveau`, `leesPadtabel`; no second list of paths. No screen.
+
+### Modules
+
+- `scripts/kit/floor.mjs` (PR 1) gets `VLOER_EIGEN`, `KERN_BESTANDEN` (the lefthook files) and `vloerBestanden(lijst)` from `pr-merge.mjs`,
+  exported, still without imports. `VLOER_EIGEN` gains `scripts/kit/route.mjs`: it decides who lands.
+- `scripts/kit/route.mjs`: PR 1 makes it with the parsers, PR 2 adds the pure `minimumRoute(changes, { table, floor })`, `changes`
+  being `{ path, inBase }[]`. Path table and floor list come from the worktree. It never imports `pr-merge.mjs`: that loads TypeScript and `reviewpakket.mjs` (a cycle).
+- `leesPadtabel(root = '.')` in `merge-door.mjs` (PR 2): the review package also runs from a subfolder.
+
+### Rules per path (binding, PR 2)
+
+The highest level that holds counts, per path and for the whole; its reasons are joined with `, `.
+
+| Level | When | Reason in the output |
+|---|---|---|
+| ultra | in `vloerBestanden` | `floor file` |
+| ultra | in `KERN_BESTANDEN` | `git hooks` |
+| ultra | write `altijdVragen` | `write altijdVragen (<globs>)` |
+| ultra | decision `besluit-pr` | `decision besluit-pr (<globs>)` |
+| ultra | matches `migraties` and is in the base | `existing migration (<glob>)` |
+| ultra | matches a glob of `schrijfrecht.architect` with the segment `adr`, and the list also holds a file that is no `.md` | `ADR with code (<glob>)` |
+| full | write `voorReview` | `write voorReview (<globs>)` |
+| full | matches a glob of `schrijfrecht.architect` | `spec or ADR (<glob>)` |
+| full | matches `migraties`, not in the base | `new migration (<glob>)` |
+| full | source `standaard` in both columns | `unknown path (no row in the path table)` |
+| lite | everything else, also write `gate` and decision `eigenaar` (D48) | none |
+
+A path under `starter/` counts as itself and as the path without that prefix, the place it gets in an app; the strictest wins and the output
+names the path as given. So `starter/AGENTS.md` weighs as much as `AGENTS.md`, for the levels and for the judge lines.
+
+**Judge lines**, what only a reader can decide: one line per text, `judge: <text>: <paths, joined with ", ">`.
+
+| Path | Text | Only when the whole is |
+|---|---|---|
+| `.md` with write `voorReview` | `ultra when it changes a rule about roles, review or rights` | full |
+| other file with write `voorReview` | `ultra when it weakens a check` | full |
+| other file, no `testpaden` match, decision `eigenaar` and write below `voorReview` | `ultra when it changes auth, a right or data isolation, not lite when it changes a contract` | lite or full |
+| `.md` with decision `eigenaar` from a row of its own (source not `standaard`) and write below `voorReview` | `not lite when it changes a decision or instruction` | lite |
+
+### Output (verbatim)
+
+`node scripts/kit/feiten.mjs route <path> [<path>…]`, exit 0:
+
+```text
+minimum route: full
+full: CLAUDE.md: write voorReview (CLAUDE.md)
+judge: ultra when it changes a rule about roles, review or rights: CLAUDE.md
+not in a path: check the risk list of R-WORK-04 (auth, rights, RLS, money, concurrency, existing rows, dependency, trust boundary, security, hard recovery); in doubt the higher route
+way down: only a small text change that alters no rule, decision, right or instruction (R-WORK-03); say so in the route line, the reviewer checks it
+```
+
+Paths in input order, each once. `not in a path` is always there, `way down` only above lite.
+
+### Route line and review package (binding)
+
+- **PR line:** `Route: <lite|full|ultra>: <reason>`, optionally after `- ` or `* `; names in lower case. HTML comments
+  and code fences (three or more backticks or `~`), also unclosed, do not count; comments go first, then fences. `routeLine(body)` reads it with `parseRoute(value)`, also the parser of `--route`.
+  An empty reason, `<reason>` or a control character is malformed.
+- **Package:** `reviewpakket.mjs --route "<route>: <reason>"` gives `## Route` between `## Spec` and `## Signals`: first
+  `Chosen: <route>: <reason>` or `Chosen: none (no --route given): blocking`, then the lines of the script over the whole branch, always from the merge base with `refs/remotes/origin/main`, then, when
+  chosen is lower, `The chosen route is below the minimum: blocking, unless the reviewer agrees with the way down`.
+- **Up, never down:** the script stops when an earlier package of this branch (every file in `.reviewpakket/` with the slug of the branch) has a
+  `Chosen:` route and `--route` is lower or missing. After the merge the cleanup of `opleveren` removes the packages of the branch.
+
+## Acceptance criteria
+
+PR 1:
+
+- **minimum-route/AC-1** — `routeLine(body)` gives the route and reason for exactly one valid line, also with CRLF or a list mark. No line,
+  a line only in a comment or fence, an unknown name, `Route: Ultra: x`, an empty reason, the unfilled
+  template line and two lines (also equal, or one malformed) each give no route. Test: `test/scripts/route-line.test.ts` (new)
+- **minimum-route/AC-2** — `mergeVerdict` of `pr-merge.mjs` adds one reason after those of `landVerdict` and before the thread rule, which
+  stays the last read: `the route of the PR is ultra: the owner lands it`;
+  `the PR description has no Route: line: add "Route: <lite|full|ultra>: <reason>" outside a comment`;
+  `the PR description has a malformed Route: line: use "Route: <lite|full|ultra>: <reason>"`;
+  `the PR description has more than one Route: line: keep one`; or, on a failed read or a `body` that is missing or neither a string nor null,
+  `the route of the PR cannot be read: the owner lands it`. `lite` and `full` add nothing. The temporary exception lifts none of these. Test: `test/scripts/pr-merge-route.test.ts` (new)
+- **minimum-route/AC-3** — `pnpm pr:preflight [lite|full|ultra]`: with `ultra` and no owner file the first line is
+  `lands: the owner (route ultra)`; with owner files the lines of today, then `route ultra: the owner lands it`. Without an argument the
+  lines of today, then `on route ultra the owner lands it`. With `lite` or `full`, with nothing to land, or in mode `eigenaar`:
+  exactly today's lines. The factory growth stays last. Any other argument list: nothing on stdout,
+  `pr-preflight: usage: pnpm pr:preflight [lite|full|ultra]` on stderr, exit 1. Test: `test/scripts/pr-preflight-route.test.ts` (new)
+- **minimum-route/AC-4** — `floor.mjs` exports `VLOER_EIGEN`, `KERN_BESTANDEN` and `vloerBestanden`, has no import, and `pr-merge.mjs` uses them without a copy
+  of its own. `hardeRedenen` refuses `scripts/kit/route.mjs` as a floor file. Test: `test/scripts/floor-files.test.ts` (new)
+- **minimum-route/AC-5** — The PR template has the line `Route: <lite|full|ultra>: <reason>` outside a comment under `## What and why`, so an unfilled one is
+  refused (AC-1). R-REPO-01, ADR 0126 point 5 and the skill `opleveren` say that `pr:merge` refuses ultra and a missing line, and no longer
+  that it does not see the route. Test: `test/rails/minimum-route-docs.test.ts` (new)
+
+PR 2:
+
+- **minimum-route/AC-6** — `minimumRoute` gives per row of "Rules per path" the level and reason, and the highest level over several paths.
+  `src/core/shared/x.ts` (write `gate`) and
+  `src/shared/permissions.ts` (decision `eigenaar`) stay lite. `starter/AGENTS.md` is full and `starter/.claude/settings.json` is ultra. A changed
+  template ADR is full alone or with other `.md` files, and ultra next to `src/web/x.tsx`. Test: `test/scripts/route.test.ts` (new)
+- **minimum-route/AC-7** — The judge lines appear per row of their table, only at the levels of its last column; `src/shared/permissions.ts` and
+  `src/core/shared/can.ts` get theirs alone and next to a spec, a test file gets none. Test: `test/scripts/route.test.ts` (new)
+- **minimum-route/AC-8** — The CLI prints the output above, verbatim, for its example, and works without pnpm on the PATH. A migration path is `inBase` when it exists
+  in the merge base with `refs/remotes/origin/main`; when git cannot tell, it counts as existing. `feiten.mjs routes` and `pad` do not change, and
+  a path named like a section (`routes`) is read as a path. Test: `test/scripts/feiten-route.test.ts` (new)
+- **minimum-route/AC-9** — Never lite on failure: no path; an unreadable or old-form path table or app file; a missing or invalid floor list; a path that is empty,
+  absolute, starts with `-`, holds a backslash, a control character, on the command line a glob character (`*?[]{}`; in a real diff
+  these are plain names), or an empty, `.` or `..` segment (so also a trailing slash), or is an existing
+  directory. Each prints only `minimum route: ultra` on stdout and one line `feiten route: <cause>` on stderr (outside Claude Code, whose safeguards line may come before it), exit 1,
+  also next to valid paths.
+  Test: `test/scripts/feiten-route.test.ts` (new)
+- **minimum-route/AC-10** — Corpus: the changed files of ten landed PRs, a fixture with status, give this level, also for paths that are gone today. Test: `test/scripts/route-corpus.test.ts` (new)
+
+  | PR | Kind | Minimum | Judge line |
+  |---|---|---|---|
+  | 1550 | one e2e test | lite | no |
+  | 1640 | ticket statuses in docs/plans | lite | no |
+  | 1670 | docs/operations and plan files | lite | yes |
+  | 1592 | storage, changed spec | full | yes |
+  | 1654 | web, changed specs | full | yes |
+  | 1646 | a skill, CLAUDE.md, docs/operations | full | yes |
+  | 1634 | ADRs and a spec | full | no |
+  | 1565 | dependency major | ultra | no |
+  | 1662 | new migration, src/core/api/db | ultra | no |
+  | 1663 | role gate | ultra | no |
+
+- **minimum-route/AC-11** — The package has `## Route` as above, the same with `--basis` or `--sinds` as without, from
+  `git diff --name-status --no-renames -z`: a rename counts as its old path (in the base) and its new one. A failure of AC-9 gives
+  `minimum route: ultra (<cause>)` and still a package. `--route` with an invalid value stops with
+  `reviewpakket: invalid route <value>; use "<lite|full|ultra>: <reason>"`, exit 1, no package. A lower or missing `--route` after an earlier package of the
+  branch, on an older, an amended or the same head, stops with `reviewpakket: <file> has route <route>: the route goes up, never down`, exit 1, and leaves that
+  file as it was. A package of another branch does not count. Test: `test/scripts/reviewpakket-route.test.ts` (new)
+- **minimum-route/AC-12** — `reviewer.md`, `docs/operations/review-checklists.md` and R-WORK-02 say: no `--route` or a route below the minimum is blocking, except the way down
+  when the reviewer agrees, in doubt not; the route goes up, never down. The skill `opleveren` and R-WORK-11 name
+  `--route`; its "Merging" part and R-REPO-01 say that `pr:merge` refuses an ultra minimum, its "Cleanup" removes the packages of the branch. Test: `test/rails/minimum-route-docs.test.ts` (new)
+- **minimum-route/AC-13** — `mergeVerdict` also refuses when the route line is lower than the `Chosen:` route in the package of the head:
+  `the route line (<route>) is lower than the reviewed route (<route>): the route goes up, never down`. A package without a chosen route gives
+  `the review package of the head names no route: package it again with --route`. A package whose `## Route` has `minimum route: ultra`, with or
+  without a cause, gives
+  `the minimum route is ultra: the owner lands it`, also when the way down was used. No package at all adds nothing: the head check refuses then.
+  Test: `test/scripts/pr-merge-route.test.ts` (new)
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| Open PR without a route line when PR 1 lands | refused until the line is added | n/a |
+| Intake names a directory that does not exist yet | read as a file, so it can come out too low; the skill text says to name files, and the real diff corrects it | n/a |
+| An uncommitted change to the path table or floor list | counts; the package already warns that the worktree is dirty | n/a |
+| Typo in `README.md` (no row) | full; the way down applies | n/a |
+| The branch lowers a row in `.claude/gates.json` | that file itself is `altijdVragen`: ultra | n/a |
+
+## Also affects
+
+- PR 1: specs agent-samenvoegen AC-14, AC-16 and AC-17, floor-gate AC-5, floor-list, github-route AC-11; `docs/framework.md` R-REPO-01, ADR 0126 point 5 and
+  Consequences (`Revised:` line), `docs/operations/recepten.md`.
+- PR 1, existing tests (R-TEST-02): the body in `test/scripts/pr-merge-gesprekken.test.ts` gets a route line; `meldt` in
+  `test/scripts/pr-preflight.test.ts` gets the line of AC-3 only where the PR has something to land and the mode is `niet-kritiek`, and so does the exact
+  `LANDING` output there (line 491).
+- PR 2, existing test: the package in `test/scripts/pr-merge-gesprekken.test.ts` gets a `## Route`.
+- PR 2: agents-leveren AC-15 and the heading list in `test/scripts/reviewpakket.test.ts:120`; `docs/how-it-works.md` ("Decided, not built"); R-WORK-02 and R-WORK-11.
+  `reviewer.md` (3886 of 3900 bytes) and `review-checklists.md` (4595 of 4600) are full (`test/rails/review-checklists.test.ts:35`, `:64`): cut text there.
+- Both: a changelog fragment, a `Factory-growth:` line, `.kit/parser-keywords.json`. The main session edits `.claude/` with the
+  owner's approval. Checks: `check-docs`, `check:budget`, `pnpm ratchet`.
+- The role gate (`rails/hooks/lib/rolhek.mjs`) allows the new argument forms: no settings or `allowed-tools` change.
+
+## Out of scope
+
+- A deleted test: `pr:merge` already refuses it and `## Signals` names it. `pr:merge` recomputing the minimum; the script applying the way down; the starter (ticket 56); intake (ticket 68).
+
+## Test plan
+
+- Tests first by the tester, per PR. AC-3, AC-8, AC-9, AC-11 on a real temporary repository; AC-2 on a fake API.
+- PR 1 carries its own route line, PR 2 its own `## Route`.
+
+## Open questions
+
+- **OV-1** — An ADR gives ultra in an app (`docs/adr/**`, `besluit-pr`) and full in the template, while R-WORK-04 asks ultra for such a path only "with code".
+  With code both are ultra.
+  Recommendation: keep; it errs upward and touches only apps.
+- **OV-2 ✅ decided** — `pr:merge` compares the route line with the reviewed route (AC-13); else a PR reviewed as ultra can land as lite.
+- **OV-3 ✅ decided** — files under `starter/` weigh as the place they get in an app; no new row in `.claude/gates.json`, so no write right changes.
