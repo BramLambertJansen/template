@@ -169,7 +169,7 @@ PR 2:
   `reviewpakket: invalid route <value>; use "<lite|full|ultra>: <reason>"`, exit 1, no package. A lower or missing `--route` after an earlier package of the
   branch, on an older, an amended or the same head, stops with `reviewpakket: <file> has route <route>: the route goes up, never down`, exit 1, and leaves that
   file as it was. A package of another branch does not count. Test: `test/scripts/reviewpakket-route.test.ts`
-- **minimum-route/AC-12** — `reviewer.md`, `docs/operations/review-checklists.md` and R-WORK-02 say: no `--route` or a route below the minimum is blocking, except the way down
+- **minimum-route/AC-12** — `reviewer.md`, `docs/operations/review-checklists.md` and R-WORK-02 say: no `--route`, a route too low for the work or one below the minimum is blocking, the last except the way down
   when the reviewer agrees, in doubt not; the route goes up, never down. The skill `opleveren` and R-WORK-11 name
   `--route`; its "Merging" part and R-REPO-01 say that `pr:merge` refuses an ultra minimum, its "Cleanup" removes the packages of the branch. Test: `test/rails/minimum-route-docs.test.ts`
 - **minimum-route/AC-13** — `mergeVerdict` also refuses when the route line is lower than the `Chosen:` route in the package of the head:
@@ -189,7 +189,7 @@ PR 2:
 | An uncommitted change to the path table or floor list | counts; under `## Route`, after the lines of the script, the package says `The path table or the floor list has uncommitted changes: the minimum is not that of the head` | n/a |
 | Open branch with a package from before PR 2 | refused until it is packaged again with `--route` | n/a |
 | Two branches with one slug (`feat/x`, `feat-x`) on one head | the second stops: `reviewpakket: <file> is of another branch: move it first`, exit 1 | n/a |
-| `--spec` with a control or invisible character | stops as an invalid value, exit 1, no package | n/a |
+| `--spec` that is a heading (`#`) or holds a control or invisible character | stops as an invalid value, exit 1, no package | n/a |
 | Packages made on a detached HEAD | all named `detached`, so an earlier one can stop an unrelated one: delete it by hand | n/a |
 | Typo in `README.md` (no row) | full; the way down applies | n/a |
 | The branch lowers a row in `.claude/gates.json` | that file itself is ultra, also when its own row is gone (`VLOER`) | n/a |

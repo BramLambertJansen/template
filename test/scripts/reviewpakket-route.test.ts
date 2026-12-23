@@ -333,14 +333,16 @@ describe('minimum-route/AC-11: two branches with one slug on one head', () => {
 });
 
 describe('minimum-route/AC-11: --spec', () => {
-  test.each(['a.md\n## Route', 'a\u2028b.md', 'a\u200Bb.md'])(
+  test.each(['## Signals', ' # x', 'a.md\n## Route', 'a\u2028b.md', 'a\u200Bb.md'])(
     'minimum-route/AC-11: --spec %j stops: exit 1, no package',
     (value) => {
       const repo = makeRepo();
 
       const result = run(repo, '--spec', value);
 
-      expect(result.stderr).toBe('reviewpakket: invalid spec: it holds a control or invisible character\n');
+      expect(result.stderr).toBe(
+        'reviewpakket: invalid spec: it is a heading or holds a control or invisible character\n',
+      );
       expect(result.code).toBe(1);
       expect(packages(repo)).toStrictEqual([]);
     },

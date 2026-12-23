@@ -151,20 +151,16 @@ function gekozenRoute(value) {
   return route;
 }
 
-/** `--spec` is printed as it is, so it may not hide or add lines. @param {string | undefined} value */
+/** `--spec` is printed as it is, so it may not hide a line or be a heading. @param {string | undefined} value */
 function bewaakSpec(value) {
-  if (value !== undefined && HIDDEN.test(value))
-    throw new Stop('invalid spec: it holds a control or invisible character');
+  if (value !== undefined && (HIDDEN.test(value) || value.trimStart().startsWith('#')))
+    throw new Stop('invalid spec: it is a heading or holds a control or invisible character');
 }
 
-/** Whether the path table or the floor list differs from HEAD; when git cannot tell, it does. @param {string} root */
+/** Whether the path table or the floor list differs from HEAD; a git failure stops the script. @param {string} root */
 function lijstenGewijzigd(root) {
   const lijsten = ['.claude/gates.json', '.claude/gates.app.json', '.kit/floor.json'];
-  try {
-    return git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...lijsten]) !== '';
-  } catch {
-    return true;
-  }
+  return git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...lijsten]) !== '';
 }
 
 /**
