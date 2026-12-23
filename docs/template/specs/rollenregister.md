@@ -92,17 +92,17 @@ the test asserts that it saw the wait (the existing `waitForLockWaiters` goes on
 
 - **rollenregister/AC-18**: An admin with `mfa` who is blocked, and one who is deactivated: `app.is_mfa_admin()` false; `42501` from `app.assign_role`, `app.set_account_blocked` (also for unblocking themself),
   `app.set_account_deactivated`, `app.delete_account`, `app.audit_account_action`, `app.enqueue_mail('core.invitation', …)` and `app.set_integration_enabled`; no rows from `app.accounts` and
-  `app.audit_log`, and in `public.user_roles` only their own. After lifting it `app.is_mfa_admin()` is true again. Test: `db/tests/admin_recheck.sql` (new)
+  `app.audit_log`, and in `public.user_roles` only their own. After lifting it `app.is_mfa_admin()` is true again. Test: `db/tests/admin_recheck.sql`
 - **rollenregister/AC-19**: Given admins A, B and C with `mfa`, where a call of B on C waits while A blocks B and commits: `FORBIDDEN` for each of `app.assign_role(C, 'user')`,
   `app.set_account_blocked(C, true)`, `app.set_account_deactivated(C, true)` and `app.delete_account(C)`; C is unchanged and there is no audit row with B as actor. The same when A deactivates B, and when A demotes B.
-  Test: `test/auth/roles-recheck-races.int.test.ts` (new)
+  Test: `test/auth/roles-recheck-races.int.test.ts`
 - **rollenregister/AC-20**: Given that A demotes B and has not committed, when B calls `app.assign_role(B, 'admin')`, then that call waits and gives `FORBIDDEN` after the commit; B stays `user`.
-  Test: `test/auth/roles-recheck-races.int.test.ts` (new)
+  Test: `test/auth/roles-recheck-races.int.test.ts`
 - **rollenregister/AC-21**: While another connection holds the lock, `app.assign_role` for an account without a role succeeds without waiting, with one audit row; for an account with a role it waits. Two
   simultaneous assignments to the same account without a role both succeed: the second waits for the transaction of the first (`locktype` `transactionid`, not the last-admin lock), the last role counts, and its audit row names the first as `previous`.
-  Test: `test/auth/roles-recheck-races.int.test.ts` (new)
+  Test: `test/auth/roles-recheck-races.int.test.ts`
 - **rollenregister/AC-22**: Given the only two counted admins, who each demote themself, both waiting: exactly one succeeds, the other gives `LAST_ADMIN` and stays a counted admin.
-  Test: `test/auth/roles-recheck-races.int.test.ts` (new)
+  Test: `test/auth/roles-recheck-races.int.test.ts`
 
 ## Edge cases
 

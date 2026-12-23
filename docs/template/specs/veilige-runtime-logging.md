@@ -84,15 +84,15 @@ warnings as well. The error line of a job stays JSON and keeps the SQLSTATE for 
 - **veilige-runtime-logging/AC-5** — `logUnexpectedError` logs `code` `42883` for an error with that code one, two or three causes deep, with the class of the outermost error in `errorClass`; four
   deep, and with a cause that refers to itself, there is no `code`. `EPIPE` and `ECONNRESET` give no `code`, on the error itself and on a cause; an `AppError` keeps its own code with a SQLSTATE in its cause. The
   line holds no message, query or detail of any error in the chain, and a getter that throws does not make the function throw. A job with the `EPIPE` error logs only the class.
-  Test: `src/core/api/http/safe-error-log-cause.test.ts` (new)
+  Test: `src/core/api/http/safe-error-log-cause.test.ts`
 - **veilige-runtime-logging/AC-6** — Given real Postgres and work that catches a failed statement and then returns, when `withUser` commits, then it throws `CommitRolledBackError`, the outcome is `rolledBack` exactly
   once, cleanup registered with `afterRollback` runs and `afterCommit` does not, and the same connection serves the next call. A row written before the failed statement is not there.
-  Test: `test/datapad/transaction-outcomes.int.test.ts` (new)
+  Test: `test/datapad/transaction-outcomes.int.test.ts`
 - **veilige-runtime-logging/AC-7** — The same work in a route gives HTTP 500 with only `{ code: 'INTERNAL_ERROR', requestId }`, and one log line with `errorClass` `CommitRolledBackError`.
-  Test: `src/core/api/db/commit-rolled-back.test.ts` (new)
-- **veilige-runtime-logging/AC-8** — When the answer to the commit of the rate-limit count is `ROLLBACK`, then `withUser` throws and does not call the work. Test: `src/core/api/db/commit-rolled-back.test.ts` (new)
+  Test: `src/core/api/db/commit-rolled-back.test.ts`
+- **veilige-runtime-logging/AC-8** — When the answer to the commit of the rate-limit count is `ROLLBACK`, then `withUser` throws and does not call the work. Test: `src/core/api/db/commit-rolled-back.test.ts`
 - **veilige-runtime-logging/AC-9** — Given real Postgres and a job that catches a failed statement and then returns, then `withJob` throws `CommitRolledBackError` instead of `{ ran: true }`, the advisory lock is
-  free and the same connection serves the next call. Test: `test/jobs/commit-rolled-back.int.test.ts` (new)
+  free and the same connection serves the next call. Test: `test/jobs/commit-rolled-back.int.test.ts`
 
 ## Edge cases
 
