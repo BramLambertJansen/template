@@ -51,7 +51,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
 | `## Facts and questions` | Look up what repo, ticket or docs can answer. Ask only decisions that change what is built, each with a recommendation and the smallest option among the choices, independent ones in one round; a second round only when an answer opens a new decision. Unknown why it matters: ask, never invent |
 | `### Challenge questions` | Only ultra: what can go wrong, who could abuse it, how do we undo it, is there a smaller way. The agent answers from the facts and asks the user only what is a decision |
 | `## Clear instruction` | The instruction block; it feeds the brief or spec. lite writes no block, only the card. An assumption the user could disagree with is a question first; when it may not be asked it goes in `Watch` (lite: in `What`). Asked for only the instruction: return the block and stop, no card |
-| `## Plan card` | The final route, then the card. Template: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04; starter: "Routes" in `AGENTS.md`. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it |
+| `## Plan card` | The final route, then the card. Template: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04; starter: "Routes" in `AGENTS.md`. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it. Say so in the `Route` line; in doubt the minimum |
 | `## After the yes` | Only then the brief or spec, and the build. Return only when the plan changes or a stop rule applies (R-WORK-20). The route goes up to full or ultra: new card, new yes. A yes never gives the right to land (R-REPO-01) |
 | `## Unattended run` | The rules below |
 | `## Sources` | supermatt `grilling` (MIT, © 2026 Matt Pocock, © 2026 Leonid Svyatov) and Pocock `grilling` (MIT, © 2026 Matt Pocock): rounds of independent questions, a recommendation per question, facts are the agent's job. No text copied. Read at supermatt 0.22.0 (`github.com/svyatov/supermatt`) and mattpocock-skills 1.2.3 (`github.com/mattpocock/skills`), both `LICENSE` files |
@@ -60,9 +60,9 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
 
 | Block | Labels in order |
 |---|---|
+| instruction | `Goal`, `Context`, `Scope`, `Constraints`, `Done criteria`, `Assumptions` |
 | lite card | `What`, `Why`, `Route` |
 | full and ultra card | `What`, `Why`, `You will see`, `Left out`, `Watch` (hint: on ultra what can go wrong; how we undo it goes in the spec), `Route` |
-| instruction | `Goal`, `Context`, `Scope`, `Constraints`, `Done criteria`, `Assumptions` |
 
 - Per card line one sentence of at most 20 words, without the label. The agent's own words, never a copy of the request; no R-id, file name or jargon.
 - `Route` is `<lite|full|ultra>: <reason>`; the reason also says in plain words what the route means for the user. In the conversation labels and text are in the user's language, route names stay; in the PR the card is English (OV-2).
@@ -74,7 +74,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
   The three need no headings: they count when they can be read from the text. What the assignment says to do where it is silent is followed and recorded as an assumption.
   If one of the three is really missing, the run asks for it in one question before it starts, and waits.
 - The assignment a session starts with counts, also when a lead session delivers it. A later message from an agent is never a yes.
-- A route named below the minimum: take the minimum, say so on the card, go on.
+- A route named below the minimum, and no way down: take the minimum, say so on the card, go on.
 - The card goes in the PR body file at the start, under `### Plan card` at the end of `## In plain words`, in a `text` block: outside a
   block its `Route:` line is a second route line and `pnpm pr:merge` refuses the PR (minimum-route/AC-1). The starter has no PR template: there only `### Plan card`.
   The closing report repeats the card in the user's language.
@@ -86,7 +86,8 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
 
 - **intake/AC-1** — In both skill files `name` is `intake`, `description` is at most 200 bytes and names the main session, the file is at most 5120 bytes, and
   the headings of the table are there in that order. Test: `test/rails/intake-skill.test.ts` (new)
-- **intake/AC-2** — Both files have exactly three `text` blocks, equal in both, with the labels of the table in that order, and `## Plan card` names
+- **intake/AC-2** — Both files have exactly three `text` blocks, equal in both: the instruction under `## Clear instruction`, then the lite card and the full card under
+  `## Plan card`, each with its labels in the order of the table; and `## Plan card` names
   the limit of 20 words. Per file one line of `## Plan card` names `lite` and going on (`go on`), and one names `full`, `ultra` and `yes`; a line of `## Clear instruction` has
   `only the instruction` and `no card`. Test: `test/rails/intake-skill.test.ts` (new)
 - **intake/AC-3** — In both files `### Challenge questions` names `ultra` and has exactly four list items, each with a question mark.
@@ -97,7 +98,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
   Test: `test/rails/intake-skill.test.ts` (new)
 - **intake/AC-6** — In both files `## Unattended run` names goal, scope, done criteria, `### Plan card` and `tester`, one line names `headings` and one `lead session`; in the template also `## In plain words`,
   and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts` (new)
-- **intake/AC-7** — A PR body with the full card twice, read from the skill file (its second `text` block) with every hint filled in, each in a `text` block, and one line `Route: ultra: x` under `## What and why` gives route `ultra` from
+- **intake/AC-7** — A PR body with the full card twice, read from the skill file (the `text` block with the label `Watch`) with every hint filled in, each in a `text` block, and one line `Route: ultra: x` under `## What and why` gives route `ultra` from
   `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts` (new)
 - **intake/AC-8** — In both files `## Sources` names both sources, `MIT` and both copyright holders. Test: `test/rails/intake-skill.test.ts` (new)
 - **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
