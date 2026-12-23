@@ -2,7 +2,7 @@
 // `werkstraat toolchain-herstel` after the toolchain part. The clone is made after the cached setup of the environment, so
 // the same fetch in scripts/cloud-setup.sh does not reach it. Only `node:` modules (AC-4).
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 
@@ -24,14 +24,33 @@ const FETCH = [
  *   `elapsedMs`: the time since the start of the hook process.
  */
 
-/** The file git keeps in the common directory while the clone is shallow; read without a process; null outside a repository. @param {string} root */
+/** The trimmed text of a file, or the error code of reading it. @param {string} file @returns {{ text: string } | { code: unknown }} */
+function readText(file) {
+  try {
+    return { text: readFileSync(file, 'utf8').trim() };
+  } catch (error) {
+    return { code: error instanceof Error && 'code' in error ? error.code : error };
+  }
+}
+
+/**
+ * The file git keeps in the common directory while the clone is shallow; read without a process. `.git` is read at once,
+ * without a check before it: a directory gives EISDIR. Null outside a repository.
+ * @param {string} root
+ */
 function shallowFile(root) {
   const dotGit = path.join(root, '.git');
-  if (!existsSync(dotGit)) return null;
-  if (statSync(dotGit).isDirectory()) return path.join(dotGit, 'shallow');
-  const gitDir = path.resolve(root, readFileSync(dotGit, 'utf8').replace(/^gitdir: /, '').trim());
-  const common = path.join(gitDir, 'commondir');
-  return path.join(existsSync(common) ? path.resolve(gitDir, readFileSync(common, 'utf8').trim()) : gitDir, 'shallow');
+  const link = readText(dotGit);
+  if ('code' in link) {
+    if (link.code === 'ENOENT') return null;
+    if (link.code === 'EISDIR') return path.join(dotGit, 'shallow');
+    throw new Error(`${dotGit}: ${String(link.code)}`);
+  }
+  const gitDir = path.resolve(root, link.text.replace(/^gitdir: /, ''));
+  const common = readText(path.join(gitDir, 'commondir'));
+  if ('text' in common) return path.resolve(gitDir, common.text, 'shallow');
+  if (common.code !== 'ENOENT') throw new Error(`${gitDir}: ${String(common.code)}`);
+  return path.join(gitDir, 'shallow');
 }
 
 /** @param {unknown} payload */
