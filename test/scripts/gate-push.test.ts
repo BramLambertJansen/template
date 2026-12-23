@@ -11,7 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, describe, expect, test } from 'vitest';
 import { commando, diffUitGit, plan, planVoor } from '../../scripts/kit/gate-push.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
@@ -186,12 +186,12 @@ function unitArgs(files: Parameters<typeof commando>[1]): string[] {
 }
 
 /** Vitest's own bin with node, never `pnpm exec`: with a linked node_modules pnpm empties the real one. */
-function vitest(dir: string, args: readonly string[]) {
+function vitest(dir: string, args: readonly string[], cache = path.join(tmp(), 'modules')) {
   expect(args.slice(0, 2)).toStrictEqual(['exec', 'vitest']);
   const env = Object.fromEntries(Object.entries(process.env).filter(([naam]) => !naam.startsWith('VITEST')));
   const r = spawnSync(process.execPath, [path.join(dir, 'node_modules/vitest/vitest.mjs'), ...args.slice(2)], {
     cwd: dir,
-    env: { ...env, VITEST_FS_MODULE_CACHE_PATH: path.join(tmp(), 'modules') },
+    env: { ...env, VITEST_FS_MODULE_CACHE_PATH: cache },
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -315,23 +315,35 @@ describe('gate:push test:unit in the real Vitest', () => {
   }, 120_000);
 });
 
-/** A clone of the committed state of this repository with linked packages. */
-function clone(): { dir: string; basis: string } {
-  const dir = path.join(tmp(), 'clone');
-  git(REPO, 'clone', '-q', '--shared', REPO, dir);
-  symlinkSync(path.join(REPO, 'node_modules'), path.join(dir, 'node_modules'));
-  return { dir, basis: git(dir, 'rev-parse', 'HEAD') };
+let lessons: string | undefined;
+
+afterAll(() => {
+  if (lessons !== undefined) rmSync(path.dirname(lessons), { recursive: true, force: true });
+});
+
+/**
+ * One clone of the committed state with linked packages and one own module cache for both lessons, with its HEAD now as
+ * the basis: a Vitest run with a cold module cache in a clone costs about 10 s more than the next one.
+ */
+function clone(): { dir: string; basis: string; cache: string } {
+  if (lessons === undefined) {
+    lessons = path.join(realpathSync(mkdtempSync(path.join(tmpdir(), 'gate-push-clone-'))), 'clone');
+    git(REPO, 'clone', '-q', '--shared', REPO, lessons);
+    symlinkSync(path.join(REPO, 'node_modules'), path.join(lessons, 'node_modules'));
+  }
+  const cache = path.join(path.dirname(lessons), 'modules');
+  return { dir: lessons, basis: git(lessons, 'rev-parse', 'HEAD'), cache };
 }
 
 // Only in the template: the lessons are about its class list and its conversion fixtures.
 describe('gate:push catches the two counted lessons on a clone of this repository', () => {
   test('push-gate-by-path/AC-14: a new spec file without a class turns the chosen tests red (lesson #1659)', () => {
     if (!inTemplate(REPO)) return;
-    const { dir, basis } = clone();
+    const { dir, basis, cache } = clone();
     write(dir, { 'e2e/files-extra.spec.ts': 'export {};\n' });
     commit(dir);
 
-    const run = vitest(dir, unitArgs(scoped(dir, basis)));
+    const run = vitest(dir, unitArgs(scoped(dir, basis)), cache);
 
     expect(run.uit).toContain('"classes" gives no class: e2e/files-extra.spec.ts');
     expect(run.status).toBe(1);
@@ -339,14 +351,16 @@ describe('gate:push catches the two counted lessons on a clone of this repositor
 
   test('push-gate-by-path/AC-15: a changed kept string turns the chosen tests red (lesson #1577)', () => {
     if (!inTemplate(REPO)) return;
-    const { dir, basis } = clone();
-    const bestand = path.join(dir, 'scripts/kit/bijhalen.mjs');
+    const { dir, basis, cache } = clone();
+    // A shell script that no test imports, kept by the small part V, so only that part runs.
+    const bestand = path.join(dir, 'scripts/check-image.sh');
     const oud = readFileSync(bestand, 'utf8');
-    expect(oud).toContain('bijhalen: volg ${ref}');
-    writeFileSync(bestand, oud.replace('bijhalen: volg ${ref}', 'bijhalen: follow ${ref}'));
+    const kept = 'opstartcontrole: geen verbinding als app_jobs';
+    expect(oud).toContain(kept);
+    writeFileSync(bestand, oud.replace(kept, 'startup failure: no connection as app_jobs'));
     commit(dir);
 
-    const run = vitest(dir, unitArgs(scoped(dir, basis)));
+    const run = vitest(dir, unitArgs(scoped(dir, basis)), cache);
 
     expect(run.uit).toContain('kept parsed-dutch entry gone');
     expect(run.status).toBe(1);
