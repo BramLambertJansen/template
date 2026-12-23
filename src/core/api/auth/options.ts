@@ -60,13 +60,15 @@ function invitationLink(origin: string, token: string, soort: 'uitnodiging' | 'r
 
 // Publicly closed (ADR 0043): 404 in the router; internal calls via auth.api.* keep working. disabledPaths compares
 // literally, so a path with a parameter is listed separately in DISABLED_PREFIXES (caught in authHandler).
-export const DISABLED_PREFIXES: readonly string[] = ['/reset-password/'];
+// '/callback/' is the return of OAuth: no social login (R-AUTH-01).
+export const DISABLED_PREFIXES: readonly string[] = ['/reset-password/', '/callback/'];
 export const DISABLED_PATHS: readonly string[] = [
   '/sign-up/email',
   '/request-password-reset',
   '/two-factor/send-otp',
   '/two-factor/verify-otp',
-  // ADR 0113: verify-backup-code and generate-backup-codes are open; reading the codes stays closed.
+  // ADR 0113: verify-backup-code and generate-backup-codes are open; reading the codes stays closed. better-auth 1.7.30
+  // registers it without a path (server-only); listed so that a path in an update is closed at once.
   '/two-factor/view-backup-codes',
   // Spec eigen-account: name, sessions and email confirmation via own routes (zod, limits.ts, no tokens to the
   // browser).
@@ -83,6 +85,43 @@ export const DISABLED_PATHS: readonly string[] = [
   '/send-verification-email',
   // GET; confirming goes via the own POST route (framework §6: a GET link confirms with a POST).
   '/verify-email',
+  // Social login and OAuth accounts: not a login method of the template (R-AUTH-01).
+  '/sign-in/social',
+  '/link-social',
+  '/unlink-account',
+  '/list-accounts',
+  '/account-info',
+  '/refresh-token',
+  '/get-access-token',
+  // Would let a session guess its own password without the rules of /change-password.
+  '/verify-password',
+  // Belongs to delete-user, closed above.
+  '/delete-user/callback',
+  // Unused: the health check is GET /api/health, and only closed endpoints redirect to /error.
+  '/ok',
+  '/error',
+];
+
+// Every registered endpoint is here or closed above (spec eigen-account, AC-31): an update of Better Auth that adds one
+// makes endpoints.test.ts red.
+export interface AuthEndpoint {
+  readonly method: 'GET' | 'POST';
+  readonly path: string;
+}
+export const OPEN_ENDPOINTS: readonly AuthEndpoint[] = [
+  { method: 'GET', path: '/get-session' },
+  { method: 'POST', path: '/get-session' },
+  { method: 'POST', path: '/sign-out' },
+  { method: 'POST', path: '/sign-in/email' },
+  { method: 'POST', path: '/reset-password' },
+  { method: 'POST', path: '/change-email' },
+  { method: 'POST', path: '/change-password' },
+  { method: 'POST', path: '/two-factor/enable' },
+  { method: 'POST', path: '/two-factor/disable' },
+  { method: 'POST', path: '/two-factor/get-totp-uri' },
+  { method: 'POST', path: '/two-factor/verify-totp' },
+  { method: 'POST', path: '/two-factor/verify-backup-code' },
+  { method: 'POST', path: '/two-factor/generate-backup-codes' },
 ];
 
 // __Host-: only Secure, Path=/ and without Domain (ADR 0041). Better Auth would itself put __Secure- in front; so
