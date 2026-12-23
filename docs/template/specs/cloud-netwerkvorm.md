@@ -350,7 +350,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - Point 9: `test/hooks/rolhek-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
   `.claude/gates.json`, ADR 0078 and spec `cloud-pr-route` R3 name the exception.
 - Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38. The
-  fixtures `strings/v.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
+  fixtures `strings/v.json`, `docs/deel-d/base.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
   `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
 
 ## Out of scope
