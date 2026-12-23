@@ -34,6 +34,7 @@ The main session picks the route and states it in the PR; in doubt the higher on
 
 ## Working agreements
 
+- Quality comes before cost: never trade correctness, safety, tests or clarity for fewer tokens or a faster finish; at equal quality, choose the cheaper way. Choose the simplest design that needs no rewrite as data, users and modules grow, and build nothing the task or spec does not ask for.
 - A decision is missing, a spec contradicts itself or a rule stands in the way: stop and ask; circumvent or weaken nothing.
 - Behaviour, API or conventions changed: update the doc in the same PR.
 - One topic per PR, conventional commits, English in code, commits and PRs. Never push to `main` or skip hooks.
