@@ -461,9 +461,9 @@ Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each; the templa
       `grootte`, `aangemaakt` of the exporter `bestanden` in `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this
       track: its keys follow `app.export_me()`, which neither ADR 0117 nor the Database spec covers, so that PR needs a
       migration and its own spec decision; in
-      `accounts.ts` the filters `rol`, `status` and their values, the fields of `accountItem` and `inviteInput`; `FILE_SORTS`
-      `nieuwste` in `files.ts`, the sorts `nieuwste`/`oudste` of the `new:resource` templates and of spec beheeroverzichten; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary
-      rows first.
+      `accounts.ts` the filters `rol`, `status` and their values, the fields of `accountItem` and `inviteInput`; the sorts
+      `nieuwste`/`oudste` of the `new:resource` templates and of spec beheeroverzichten; the dev route
+      `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary rows first.
 
 ### Database
 

@@ -22,6 +22,9 @@ export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 // Length of content_type: equal to the CHECK on public.files (test/datapad/files-limits.int.test.ts tests 255 and 256).
 export const MAX_FILE_CONTENT_TYPE_LENGTH = 255;
 
+// A file id is a uuid in text form; part of the name-asc cursor budget (spec bestandsopslag, part D).
+export const FILE_ID_LENGTH = 36;
+
 // `as const`: fileTypeLabels in src/web/copy/ui.ts is a complete mapping of allowedTypes (TypeScript demands a name per
 // type).
 export const FILE_LIMITS = {

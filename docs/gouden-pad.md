@@ -141,6 +141,10 @@ deleting your own documents. It differs from `new:resource` on three points: the
   `STORAGE_UNAVAILABLE`); the handler checks type and size against `FILE_LIMITS` (`src/shared/limits.ts`), not the contract.
   `complete` uses `prepare` for `stat` outside the transaction and asks for the result only after the own-row check
   (`ctx.prepared()`). Starting counts under an advisory lock per owner (`FILE_LOCK_NAMESPACE`).
+- Search and sort (part D): `filesSearch` (`src/shared/contracts/files.ts`); per sort the order, next-page condition and
+  cursor parts are in `newestOrder`/`nameOrder` (`src/api/routes/files.ts`), a raw `or` in parentheses so the owner and
+  status conditions hold. Screen: `ListToolbar` without filters, `validateSearch` on the route and
+  `useFiles(search)` with `keepPreviousData` (`src/web/features/files/`).
 - Wiring: `runServer` builds the service and passes it to `createServices(auth, { files })`, which puts it in
   `ctx.services.files` (`src/core/api/server/compose.ts`, `src/api/services.ts`); without `files`, a service without an
   adapter. `buildApp({ files })` only passes the limits and the dev route (`src/api/app.ts`).

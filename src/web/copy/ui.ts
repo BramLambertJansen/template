@@ -199,6 +199,17 @@ export const copy = {
     // Heading of the column with the row buttons; for screen readers only.
     actions: 'Acties',
     empty: 'Je hebt nog geen bestanden.',
+    emptySearch: 'Geen bestanden gevonden. Pas je zoekopdracht aan.',
+    search: 'Zoeken',
+    searchHint: 'Zoek op bestandsnaam.',
+    sort: 'Sorteren',
+    sorts: {
+      newest: 'Nieuwste eerst',
+      'name-asc': 'Naam A–Z',
+    },
+    loading: 'Bezig met laden…',
+    shown: (count: number, more: boolean) =>
+      `${String(count)} ${count === 1 ? 'bestand' : 'bestanden'} getoond.${more ? ' Er zijn er meer.' : ''}`,
     download: 'Downloaden',
     delete: 'Verwijderen',
     more: 'Meer laden',

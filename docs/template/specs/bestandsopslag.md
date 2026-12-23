@@ -433,34 +433,34 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 
 - **files/AC-34** — Given `ready` files of A and B and a `pending` file of A, when A calls `GET /api/files?q=` with part of a name in other
   upper and lower case, then exactly A's `ready` files with that part in the name come back, in both sort orders; `%`, `_` and
-  `\` in `q` match only themselves. No file of B, also when its name matches. Test: `test/api/files-search-sort.int.test.ts` (new).
+  `\` in `q` match only themselves. No file of B, also when its name matches. Test: `test/api/files-search-sort.int.test.ts`.
 - **files/AC-35** — Given files with different upload times, when `GET /api/files` comes without `sort` or with `sort=newest`, then the newest is
-  first; the old value `nieuwste`, as `sort` or in a cursor, gives `VALIDATION`. Test: `test/api/files-search-sort.int.test.ts` (new).
+  first; the old value `nieuwste`, as `sort` or in a cursor, gives `VALIDATION`. Test: `test/api/files-search-sort.int.test.ts`.
 - **files/AC-36** — Given files whose names differ in upper and lower case and some with the same name apart from case, when
   `sort=name-asc` comes, then the order is by `lower(filename)` ascending, equal names newest first, and with an equal time `id`
-  descending. Test: `test/api/files-search-sort.int.test.ts` (new).
+  descending. Test: `test/api/files-search-sort.int.test.ts`.
 - **files/AC-37** — Given more files than one page, with equal names on both sides of a page boundary, when the list is followed
   through `nextCursor` to the end, in both sort orders, with and without `q`, then every matching file comes exactly once, in the order of
   AC-35 or AC-36, and the last page has `nextCursor: null`. A `pending` file of the same user with the name on the page boundary
   and an earlier upload time than the boundary row, and with `q` a
-  `ready` file that sorts after the boundary but does not match, are on no page. Test: `test/api/files-search-sort.int.test.ts` (new).
+  `ready` file that sorts after the boundary but does not match, are on no page. Test: `test/api/files-search-sort.int.test.ts`.
 - **files/AC-38** — Given a cursor of the other sort order, or a `name-asc` cursor with a name that is empty, too long or has a control
   character, a time that is not an ISO time or an id that is not a uuid, when the list is requested, then `VALIDATION`. A `name-asc`
   cursor with a name of `MAX_FILENAME_LENGTH` characters that take the most room in JSON fits within `MAX_CURSOR_LENGTH` and is
-  accepted by the input. Test: `test/api/files-search-sort.int.test.ts` (new), `src/shared/contracts/files-cursor.test.ts` (new).
+  accepted by the input. Test: `test/api/files-search-sort.int.test.ts`, `src/shared/contracts/files-cursor.test.ts`.
 - **files/AC-39** — Given `/bestanden`, when the user searches or chooses "Naam A–Z", then the list shows that result and the URL has
   `q` and `sort=name-asc`; opening or reloading that URL gives the same field values and list, going back undoes the sort,
   "Meer laden" continues within the same search and sort without a cursor in the URL, and an unknown `sort` in the URL gives the default
-  order without an error. "Filters wissen" removes `q`, keeps the sort and puts the focus on the search field. Test: `src/web/features/files/files-search.test.tsx` (new), `e2e/files-search-sort.spec.ts` (new).
+  order without an error. "Filters wissen" removes `q`, keeps the sort and puts the focus on the search field. Test: `src/web/features/files/files-search.test.tsx`, `e2e/files-search-sort.spec.ts`.
 - **files/AC-40** — Given a search without results, then "Geen bestanden gevonden. Pas je zoekopdracht aan." shows and not
   "Je hebt nog geen bestanden."; without a search and without files it is the other way round. While the next result loads after an empty
-  result, neither of the two shows but "Bezig met laden…". Test: `src/web/features/files/files-search.test.tsx` (new),
-  `e2e/files-search-sort.spec.ts` (new).
+  result, neither of the two shows but "Bezig met laden…". Test: `src/web/features/files/files-search.test.tsx`,
+  `e2e/files-search-sort.spec.ts`.
 - **files/AC-41** — Given an active search, when the user deletes the only match, then the search stays and the focus goes to the empty state
   of AC-40; with rows left it goes to the table. While a new search or sort loads after a result with rows, the previous rows
   stay with `aria-busy` on the table and the status line shows "Bezig met laden…", then the number of files shown:
   "1 bestand getoond." with one, "{n} bestanden getoond." with more, followed by " Er zijn er meer." only with a next page.
-  Test: `src/web/features/files/files-search.test.tsx` (new).
+  Test: `src/web/features/files/files-search.test.tsx`.
 
 ## Edge cases
 
