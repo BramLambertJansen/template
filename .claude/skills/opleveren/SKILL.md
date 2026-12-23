@@ -20,7 +20,8 @@ Every response re-reads the whole context. These groups go in one response each;
 
 - After the reviewed commit: the push and `git fetch origin main`.
 - After a successful push and fetch: the PR template, the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
-- The title and body files, complete except what only exists after CI. The PR itself in the next response.
+- The title and body files, complete except what only exists after CI. The PR itself in the next response:
+  `pnpm pr:create .pr-text/title.txt .pr-text/body.md` (that ignored directory), with `--draft` last when the task asks for a draft.
 - After green, as the last work of the session: `pnpm meting --pr-tabel --branch <branch>`, the retro and any measurement the
   task asks for, each once. Then update the description once.
 

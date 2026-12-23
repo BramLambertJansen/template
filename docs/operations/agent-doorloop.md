@@ -29,7 +29,8 @@ to two workers. That is intended (each worker runs its own Chromium next to API 
 422 s at the same time. The new plan has been tested on the real configuration; running in the runner needs CI evidence, because
 `playwright.config.ts` is host code (ADR 0044). A new plan does not turn the old red run green.
 
-With `node scripts/kit/feiten.mjs`, ask only for the sections the task needs. The UI catalogue and TypeScript compiler
+With `node scripts/kit/feiten.mjs`, ask only for the sections the task needs. `where <word>` searches the code map
+instead (`scripts/kit/code-map.mjs`, spec `code-map`). The UI catalogue and TypeScript compiler
 are only loaded with `componenten` or with a call without sections; text and JSON output stay the same. The sections are
 in `scripts/kit/feiten-secties.mjs`; `specs`, `adr` and `fase` are pure functions over a reader, so that `pnpm leespad` can also
 measure them on the base.
@@ -442,7 +443,7 @@ Git config and hooks do not need wider write access for this. Subagents keep doi
 push and PR creation belong to the main session. The existing safe branch cleanup after a merge stays unchanged.
 
 **In a cloud session** (spec `cloud-pr-route`, ADR 0061 and 0078 revised): `git commit`, `git push origin HEAD`, `gh api` and
-`pnpm pr:verify` run outside the sandbox, locally and in the cloud. Open the PR with `pnpm pr:create <title-file> <body-file>`,
+`pnpm pr:verify` run outside the sandbox, locally and in the cloud. Open the PR with `pnpm pr:create <title-file> <body-file>` (files in `.pr-text/`),
 the same locally and in the cloud (REST; `gh pr create` needs GraphQL, which the GitHub proxy refuses). Only when that is
 refused because the branch changes `scripts/`, `rails/` or a host file: in the cloud, open the PR there with `mcp__github__create_pull_request`, with the working branch as `head` and `main` as `base`. Claude
 Code then asks the owner once per PR (measured, F10 of the spec); if the owner does not approve, report that and try no other route. Read the evidence with

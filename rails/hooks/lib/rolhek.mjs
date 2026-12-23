@@ -203,8 +203,8 @@ const KIT_SCRIPTS = [
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
   kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit',
     uitweg: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),
-  kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>]` (ADR 0120)', vertrouwd: 'kit',
-    args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main$)(?!.*\\.\\.)${PLAIN_WORD})?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
+  kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', vertrouwd: 'kit',
+    args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
 ];
 
 /**
@@ -236,15 +236,16 @@ function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge', args = '[1
  * @param {Uitvraag} vraag
  */
 function createUitweg({ ctx, args }) {
-  const [title = '', body = '', head = ctx.branch ?? ''] = args;
+  const [title = '', body = '', head = ctx.branch ?? ''] = args.filter((word) => word !== '--draft');
+  const [draftMcp, draftGh] = args.includes('--draft') ? [', draft true', ' --draft'] : ['', ''];
   const repository = ctx.authority && isPinned(ctx.authority) ? ctx.authority.repository : undefined;
   if (repository === undefined || head === 'HEAD' || !new RegExp(`^${PLAIN_WORD}$`).test(head)) return null;
   const [owner = '', repo = ''] = repository.split('/');
   if (ctx.cloud === true)
-    return `Open the PR with mcp__github__create_pull_request (owner ${owner}, repo ${repo}, head ${head}, base main), ` +
+    return `Open the PR with mcp__github__create_pull_request (owner ${owner}, repo ${repo}, head ${head}, base main${draftMcp}), ` +
       `title and body the content of ${title} and ${body}; the owner confirms the permission prompt.`;
   return `The owner runs in ${ctx.root}, in a terminal: gh pr create --repo ${repository} --head ${head} --base main ` +
-    `--title "$(cat '${title}')" --body-file '${body}'; it prints the PR URL. The owner command skips the file rules.`;
+    `--title "$(cat '${title}')" --body-file '${body}'${draftGh}; it prints the PR URL. The owner command skips the file rules.`;
 }
 
 // The replaced forms marked a (spec github-route, ADR 0120 point 8): refused for every role with the rows that replace them.

@@ -15,7 +15,7 @@ Every norm is one rule `R-<domein>-<nr>` with its origin (ADR number or source).
 - **R-PRIN-07** Measure before and after every workflow change with `pnpm meting --pr-tabel --branch <naam>` and `pnpm leespad` (zero measurement `--ref <sha>`); a rule stays only if it demonstrably helps (0046, 0064)
 - **R-PRIN-08** No roadmap item, rail or ADR without a trigger (app need, missed error, measured friction); otherwise ask the owner (0046)
 - **R-PRIN-09** Never weaken a floor outcome or a test listed in `.kit/floor.json`; above the floor a check, hook, test, RLS rule or type goes only under V5 (the vision page, [docs/vision.md](vision.md)); a fix that would weaken one as a side effect: stop and ask; a stricter check needs no ADR (0046, D1)
-- **R-PRIN-10** Token savings only with numbers; floor tests, negative security cases and independent review do not decrease (0057, D1)
+- **R-PRIN-10** Quality before cost, for apps of every size: a saving never makes the result worse and comes with numbers; floor tests, negative security cases and independent review do not decrease (0057, D1)
 - **R-PRIN-11** Done = output of a proving check; do not invent commands, files, results (AGENTS)
 - **R-PRIN-12** If a rule, ADR or spec demonstrably makes the work worse or slower: report in the same turn the rule, what it costs and a proposal, and follow it until the owner decides (if it stands in the way of the task: stop and ask, R-WORK-20); measured friction in the session counts as a trigger (R-PRIN-08); in an app a proposal about the template goes to the template as a lesson (R-WORK-13) (fw)
 
