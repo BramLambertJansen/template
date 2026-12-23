@@ -108,10 +108,10 @@ the retro of each job to steer by (D52).
 | D46 | The starter has a repository of its own, `BramLambertJansen/app-starter`, as its production version. Every release of the kit is assembled into it through a PR that the owner lands and tags; apps start from it and fetch updates and the check from it, never from the kit. Nobody edits it by hand. This revises one part of D26: the verifier runs from the starter tag, not from the kit tag. The owner's condition: if it becomes too much work or upkeep, the repository goes. Design: `app-updates.md` §13 | **Accepted** 22 December 2026 (owner choice); built in ticket 63 |
 | D47 | Order: one small lite run now as a first impression, then F1, then the full measurement round (round 1) once, after F1 and before stage G. The small run belongs to no round and decides no target. The refactor goes on after round 1, also when every target is met. Why: the full round costs an estimated $52 to $82 (six runs; token tables of `token-baseline.md` times list prices), and F1 changes the routes it measures, so measuring first would mean paying twice. The price: round 1 measures the levers and F1 together; the small run is the only number between them (n=1, a coarse signal) | **Accepted** 23 December 2026 (owner); revises the order of D15 and P19. The full round lapsed with D52, the same day |
 | D48 | The work sets the route, the path sets who lands it. A small text change in a protected file (an ADR, the PR template) that alters no rule, decision, right or instruction takes the route of the work, as today, and the owner still lands it. A change to what guards the work itself stays ultra, also when it is only text (D13), and so does all risk work (R-WORK-04) | **Accepted** 23 December 2026 (owner); revises P14, which put all critical work on ultra |
-| D49 | At the end of the refactor the measurements are cleaned up. What stays: the last benchmark per kind of task (price in dollars, tokens, calls, quality), the fixed briefs, the measuring scripts, the side-by-side review (D51), and in one or two sentences with the decision each conclusion that explains a choice. What goes: the separate runs, interim results and trials, and with them the starting values and the pass rules of the rounds; git history keeps them. It no longer waits for a last measurement (D52): the benchmark is the starting runs, and for lite also the run of 23 December 2026 | **Accepted** 23 December 2026 (owner) |
+| D49 | At the end of the refactor the measurements are cleaned up. What stays: the last benchmark per kind of task (price in dollars, tokens, calls, quality), the fixed briefs, the measuring scripts, the side-by-side review (D51), and in one or two sentences with the decision each conclusion that explains a choice. What goes: the separate runs, interim results and trials, and with them the pass rules of the rounds; git history keeps them. It no longer waits for a last measurement (D52): the benchmark is the starting runs, and for lite also the run of 23 December 2026 | **Accepted** 23 December 2026 (owner) |
 | D50 | Learn only from what repeats or is serious. A one-off stays as one line in its PR; a lesson issue comes at the second occurrence, or at once in the few cases that ADR 0127 point 2 lists. Each app keeps its own problems and sends those of the template itself | **Accepted** 23 December 2026 (owner: the stricter filter, apps send); the details of ADR 0127 on its landing; built in tickets 59, 61, 69 and 72 |
 | D51 | Quality comes before cost, also in the measurements. The work has to get better, and cheaper only at the same or a better quality; it never goes down. A task of the measurement set fails when its result is worse than that of the starting run, however few tokens it took: a blind side-by-side review decides (`token-baseline.md`, "Side-by-side review"). The framework is meant for apps of every size, so a choice is judged for small and large apps alike. The principle stands in `docs/vision.md`, R-PRIN-10 and §1 | **Accepted** 23 December 2026 (owner); sharpens D21. The owner accepts the method by landing it. With D52 the pass rule and its review have no round to work in; the principle stays, guarded by tests and reviews |
-| D52 | No measurement rounds and no token target any more. We sharpen as we go: finish building; every job ends with a short retro, and a problem that comes back changes a skill or removes something; efficiency work comes at the end, on what real work showed to be expensive or slow (ticket 28). Code tests and reviews stay as they are. Why: a round costs $52 to $82, a few runs on fixed tasks can differ by chance, and real work teaches more. The price: a slow decline is noticed later; the retros catch part of it. What follows from it: tickets 28 (as a round) and 70 lapse, and so do the comparisons that needed fixed runs (Sonnet as consultant D10, the developer comparison, the Ponytail pilot); the canary becomes one trial build without numbers (42). Where an ADR or a spec still says "after measurement round 1", read ticket 28 | **Accepted** 23 December 2026 (owner: "Stop meetronden voor te stellen als we nog niet klaar zijn met de refactor", then yes to dropping the rounds and the target); replaces D3, D21 and the round in D47, P1, P16 and P20. The owner accepts the consequences by landing |
+| D52 | No measurement rounds and no token target any more. We sharpen as we go: finish building; every job ends with a short retro, and a problem that comes back changes a skill or removes something; efficiency work comes at the end, on what real work showed to be expensive or slow (ticket 28). Code tests and reviews stay as they are. Why: a round costs $52 to $82, a few runs on fixed tasks can differ by chance, and real work teaches more. The price: a slow decline is noticed later; the retros catch part of it. What follows from it: tickets 28 (as a round) and 70 lapse, and so do the comparisons that needed fixed runs: Sonnet as consultant (D10), a smaller helper model (ticket 14), the developer comparison and the Ponytail pilot; one comes back only when ticket 28 finds a reason in real work, as an owner decision; the canary becomes one trial build without numbers (42), so nothing compares the cost of app work before and after; the roadmap puts the refactor first until F, G and H are done. Principle V7 of the vision follows (owner, same day); V12 is D53. Where an ADR or a spec still says "after measurement round 1", read ticket 28 | **Accepted** 23 December 2026 (owner: "Stop meetronden voor te stellen als we nog niet klaar zijn met de refactor", then yes to dropping the rounds and the target); replaces D3, D21 and the round in D47, P1, P16 and P20. The owner accepts the consequences by landing |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -130,9 +130,9 @@ owner and are assumed as written. The table below keeps the reasons.
   new tests. The local-Postgres option is dropped.
 - D23 replaces P9 (the hard core is fixed; other refusals prove themselves in the measurement logs).
 - `.kit/floor.json` comes ahead of P11, so the landing script can refuse floor files; the rest of stage C stays in step 5.
-- Developer comparison: fold only when tokens per accepted task drop by at least 20 % and first-time-green, `reviewer`
+- (Lapsed with D52) Developer comparison: fold only when tokens per accepted task drop by at least 20 % and first-time-green, `reviewer`
   findings and correction rounds are no worse (margin one per task); then the owner decides separately.
-- Ponytail pilot: adopt a mode for factory work only when tokens or diff lines drop by at least 20 % and checks,
+- (Lapsed with D52) Ponytail pilot: adopt a mode for factory work only when tokens or diff lines drop by at least 20 % and checks,
   findings and R-CODE/R-LAYER rules are no worse; bypassing the golden path fails the mode.
 - Goal 6 (learn from others) added; one external sweep per measurement round (§10).
 - D13 and V13 reworded to "one toolset, two profiles".
@@ -148,7 +148,7 @@ owner and are assumed as written. The table below keeps the reasons.
 | P4 | Reopen decision 10: the agent's GitHub token has no Administration or Workflows permission | Closes residual risks (b) and (c) of decision 10. Not verified that a cloud session can use such a token |
 | P5 | Canary = the baseline brief, run in an app made by `scripts/kit/starter-assemble.mjs` in a clean directory | One artifact instead of five names (canary, mini-app, example app, R11, ST-09). `docs/nieuwe-app.md:570` forbids an example app in the template. Since D52 it is a trial build without numbers (ticket 42) |
 | P6 | Do not build the kind guard, `check:mode` or `.kit/routing.json` (none exists). Rewrite C11 of the 15 December proposal as V8 in §8 | Existing parts already do the job: the starter manifest draws the product/factory boundary; model and effort live in agent frontmatter |
-| P7 | The learning loop is the core of the system. Every run records cost (tokens) and quality (first-time-right, CI rounds, review findings, prompts, owner questions) and ends with a `Retro` heading in the PR (the four O10 questions, written in `opleveren` step 8). The consultant groups repeats and turns them into changes in the lowest form (remove, check, skill, agent text). The next run is the test: a change that does not improve cost or quality is reverted. A skill change goes to the owner with its measured gain | The goal is agents that keep getting cheaper and better. Heavy guards (held-out sets, verifier sessions, lockfiles) wait until there are apps and more runs to learn from |
+| P7 | The learning loop is the core of the system. Every run records cost (tokens) and quality (first-time-right, CI rounds, review findings, prompts, owner questions) and ends with a `Retro` heading in the PR (the four O10 questions, written in `opleveren` step 8). The consultant groups repeats and turns them into changes in the lowest form (remove, check, skill, agent text). The next run is the test: a change that does not improve cost or quality is reverted. A skill change goes to the owner with its measured gain | The goal is agents that keep getting cheaper and better. Heavy guards (held-out sets, verifier sessions, lockfiles) wait until there are apps and more runs to learn from. Since D52 the retros of the next real PRs show whether a change helped, not a measured run |
 | P8 | The reviewer stays on Opus, high effort | 4.4 % of run 3 tokens; quality of review guards the floor |
 | P9 | One guard engine, two rule sets, without losing any protection. The kit and every app keep a guard (owner, 18 December 2026). In stage G the role gate and the starter guard become one shared engine (shell parser, the rules that hold everywhere: secrets, hook skipping, push to `main`, writes outside the worktree, unparsable commands) with two profiles. **Kit profile**: more room, factory paths and floor files may change on the ultra route after the challenge questions. **App profile**: stricter, core locked, no factory files, floor paths only through the owner. Condition: every refusal of both guards stays in its profile. Proof: every existing role-gate and guard test (`test/hooks/`, `test/starter/guard.test.ts`) runs green against its profile before the old code goes; a test shows the app profile refuses what the kit profile allows; the owner lands the merge PR | Owner: one guard encouraged "as long as we lose nothing"; guards in kit and app, the kit may do more and an app less. One engine avoids double maintenance and rules that drift apart |
 | P10 | This plan file stays in the repo until stage H (D37; first written as stage E), then moves to issues (D12) | Cloud agents read repo files at no cost; `gh` GraphQL is refused there |
@@ -224,9 +224,9 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 40, 41, 49, 50 and 52 are done; now the build of F2 (51–63, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
-- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now the rest of F1 (69), then the sweep (31), F3, G and H, with 28 and 71 at the end of H (D52).
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now the rest of F1 (69) and F3, with the sweep (31) alongside, then G and H, with 28 and 71 at the end of H (D52).
 
-The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
+The first real app needs F1, F2 and the trial build (42). The `ask` on landing goes only after 37 and 40 (ticket 09).
 
 The work list is `docs/plans/backlog/framework-refactor-tickets/`: one file per ticket with its blocking tickets, in
 this order. Work the frontier (every ticket whose blockers are done).
@@ -331,8 +331,7 @@ work at the end (ticket 28).
 
   **F1** is tickets 64 to 69; 70 lapsed (D52). The owner has
   fixed what F1 holds (D16, D18, D22, D42, D43, D48). `developer` stays
-  the builder on full, named in one place, so another builder stays a small change. F3 gets its tickets after 69 and 31:
-  its first skill changes come from the retros of real PRs and from the sweep. Cleanup candidate 11 (§9) is not in F1: it stays in stage F, is put to the owner when F1 is
+  the builder on full, named in one place, so another builder stays a small change. Cleanup candidate 11 (§9) is not in F1: it stays in stage F, is put to the owner when F1 is
   done, and gets its ticket then.
 
   The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 63 build it, in the order of
@@ -362,7 +361,7 @@ The numbers stay visible in the `## Retro` heading of each PR and decide nothing
 permission prompts after the brief (aim: 0, V10), questions to the owner, blocking review findings. The fixed load keeps the aim of at most 80K by
 `/context` (ticket 11). Ticket 28 uses them at the end, to pick the work that was really expensive or slow.
 
-The starting values of 21 December 2026 (lite 8.4M, full 45.1M, ultra 50.1M tokens) stay as a benchmark in `docs/operations/token-baseline.md`
+The starting values of 20 and 21 December 2026 (lite 8.4M, full 45.1M, ultra 50.1M tokens) stay as a benchmark in `docs/operations/token-baseline.md`
 (D49). They are no yardstick for a PR.
 
 ## 6. Token levers, ranked by measured share
@@ -412,7 +411,7 @@ Input for ticket 28, next to the retros.
 > in 90 days.
 > **V6** Shrink before you grow. Reading budgets and the factory size only go down. Nothing new without a trigger; the
 > smallest form wins: configuration, an existing tool, a skill, a check, code.
-> **V7** Proven by building: no release when the baseline run or the canary regresses.
+> **V7** Proven by building: no release while the tests, the reviews or a trial build in the starter show a problem.
 > **V8** Each agent file sets model and effort. The consultant escalates per call only with a reason in the PR. A helper
 > gets one handover and works from it.
 > **V9** Git is the memory. No external memory service.
@@ -500,7 +499,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 - How we keep learning: a periodic sweep of external repos and the plugin marketplace
   (`claude-code-plugins-sweep.md` is the first one), each idea rated by the lowest form that holds and adopted only
   with a measured gain. Frequency (owner, 19 December 2026): once per measurement round, so the next round tests each
-  idea. The first is ticket 31, before F3; there are no rounds any more (D52). graphify runs once under D20 in ticket 30. In stage F each own skill gets a short
+  idea; the first is ticket 31. graphify runs once under D20 in ticket 30. In stage F each own skill gets a short
   "what we borrow and why" line with the credit, plus an eval that it beats the original it replaces (D32);
   Superpowers and Pocock get no separate pilot.
 - The external plugins kept after the move are in D40; the rest of the approved list (Trail of Bits, `hookify`,
@@ -518,7 +517,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 | An app gets production data before backup, monitoring and a release route exist | Ticket 44 (P22) |
 | The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part (a series of separate PRs, one topic each); plan-only PRs still land by the agent |
 | The starter is used before stage F closes its floor gap | No real app before F1 and F2; until F2 is built the starter gets repairs only (ticket 41) |
-| Quality or cost slips slowly and nobody sees it, because nothing is measured on fixed tasks (D52) | Floor tests, the reviewer on every PR, one revert per PR, and the retros of real PRs, grouped before F3 and at each kit release (ticket 69) |
+| Quality or cost slips slowly and nobody sees it, because nothing is measured on fixed tasks (D52) | Floor tests, the reviewer on every PR, one revert per PR, and the retros of real PRs, grouped at each kit release (ticket 69) |
 | Merging the two guards loses a refusal, or the app gets the kit's room | P9: each profile runs every test of the guard it replaces before old code goes; the app profile is tested to refuse what the kit profile allows; the owner lands it |
 | Settings changes break the pinned fixtures | B1 updates `test/rails/claude-sandbox-werkstraat.test.ts` in the same owner PR |
 | The plan forks again into several documents | One living file; other documents carry a frozen header; terms live only in `docs/how-it-works.md` |

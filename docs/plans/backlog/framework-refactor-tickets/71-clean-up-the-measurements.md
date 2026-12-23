@@ -3,7 +3,7 @@
 **What to build:** `docs/operations/token-baseline.md` holds only what someone still needs after the refactor: the last benchmark, the
 way to repeat it, and why we chose what we chose.
 
-**Blocked by:** None: it no longer waits for a last measurement (D52). Planned at the end of stage H, before the plan moves to issues
+**Blocked by:** 28, which still uses the numbers of ticket 64 on this page. It no longer waits for a last measurement (D52). Planned at the end of stage H, before the plan moves to issues
 
 **Lands:** the owner (`docs/operations/token-baseline.md`)
 
@@ -25,7 +25,7 @@ Stays:
 
 Goes:
 
-- [ ] The separate runs, interim results and trials, with the starting values and the pass rules of the rounds. The page names the last
+- [ ] The separate runs, interim results and trials, with the pass rules of the rounds. The starting values themselves stay as the benchmark (D52). The page names the last
       commit that still holds them
 - [ ] First, each defect on the page that is still open becomes an issue
 

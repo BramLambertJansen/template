@@ -25,7 +25,7 @@ At most three open items (`check:roadmap`); number 1 is evidence before extensio
   guards before removal and the first cleanup are done; now the way of working and the starter (F), then G and H. There are no
   measurement rounds and no token target any more (D52): the retro of each job steers, and efficiency work comes at the end. Floor work is never cut. The English conversion is
   paused (D4) and comes in stage H.
-  **Done when:** every ticket of stages F, G and H in the work list is done or lapsed.
+  **Done when:** stages F, G and H of the plan's §4 are done.
   trigger: owner decisions of 18 December 2026, recorded in `docs/plans/backlog/framework-refactor.md` §3
 - [x] **ST-11 storage (P1) — file storage as a port** (spec `bestandsopslag`, approved; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
   **Work:** the three parts of the spec, each its own PR: A (port, route kit with `prepare`, local adapter, `check:storage-adapters`),

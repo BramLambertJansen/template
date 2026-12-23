@@ -17,6 +17,8 @@ same or a better quality.
 - [ ] Per pick the lowest form that holds: remove, script, check, skill, agent text. Something seen once is no reason
 - [ ] No change trades away a test, a review or a protection. No fixed task is run to prove a gain; the retros of the next real PRs show it, and what does not
       help is reverted
+- [ ] What lapsed with D52 comes back only when the retros give a reason, and then as an owner decision: Sonnet for the main session (D10), a smaller helper
+      model (ticket 14), folding a role into the main session, Ponytail as a working mode
 - [ ] What waited for "after measurement round 1" goes to the owner here: does the reviewer still read every brief, and does the owner still land full work with
       new behavior (ADR 0128 points 5 and 6)
 - [ ] Look in the retros whether the brief is thick enough: more review rounds or blocking findings on full than before means too thin (ADR 0128)

@@ -19,7 +19,7 @@ after it opens a PR
 - [x] A test per role for the two names, and one for a neighbouring tool that still asks
       (`test/hooks/rolhek-follow-pr.test.ts`)
 - [ ] A cloud run up to a green draft PR shows 0 prompts, counted from its events (defect 8). The small lite run
-      of ticket 28 (23 December 2026, #1668) had 0 prompts but set no check-in of its own, so the first ordinary cloud session that sets
+      of ticket 28 (23 December 2026, #1668) had 0 prompts but set no check-in of its own, so the first ordinary cloud run up to a green draft PR that sets
       and removes one, with the project hooks on, counts for this (D52: there is no measurement round any more); no run started by hand for it, because the cause and the fix were reproduced locally
 - [x] That run also reads its PR and updates its description with `gh api`, and runs vitest and eslint directly: the temporary
       allow rules are gone since 23 December 2026 (ticket 36). If one of these prompts, choose a form that does not before

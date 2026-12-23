@@ -3,7 +3,7 @@
 **What to build:** the first sweep: what is new or useful in Pocock, Superpowers, Ponytail and
 graphify (and any new source), rated by the lowest form that holds, so F3 can use it.
 
-**Blocked by:** None (D52: it no longer waits for a measurement round). It comes before the tickets of F3, which use it
+**Blocked by:** None (D52: it no longer waits for a measurement round). It runs alongside F3, which uses it
 
 **Lands:** the main session (a dated sweep file in the plan folder)
 

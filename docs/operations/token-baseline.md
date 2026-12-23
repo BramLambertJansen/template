@@ -5,8 +5,8 @@ measurement set of three fixed tasks (D21) with their pass rules, how it is meas
 (D5, proposed form P5: the ultra brief in a freshly assembled starter) is separate.
 
 **Owner decision, 2026-12-23 (plan D52): there are no measurement rounds and no token target any more.** No round was run after the starting runs.
-The pass rules, the third-run rule, the side-by-side review and every "round 1" below are a record of a plan that lapsed: start no run from them.
-The briefs, the starting values and the conclusions stay as a benchmark; ticket 71 drops the rest. Real PRs are counted with the same commands.
+The pass rules, the third-run rule and every "round 1" below are a record of a plan that lapsed: start no run from them.
+The briefs, the starting values and the conclusions stay as a benchmark, and the side-by-side review as a method nobody has to run; ticket 71 drops the rest. Real PRs are counted with the same commands.
 
 ## What can be measured where
 

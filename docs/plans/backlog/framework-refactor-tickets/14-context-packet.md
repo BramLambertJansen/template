@@ -12,7 +12,7 @@ and `docs/framework.md` are owner paths; check each with `node scripts/kit/feite
 C touches `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because it changes
 a tool that guards the work (D13)
 
-**Status:** A done; B built, its effort trial is done, the smaller model is open; C rejected after the spike (#1656), so D lapses
+**Status:** A done; B built, its effort trial is done, the trial of a smaller model lapsed with D52; C rejected after the spike (#1656), so D lapses
 
 **Source:** B3, §6 (small consultant context), §7 (`werkpakket`, context packets),
 R-WORK-14, ADR 0057. Pattern: Superpowers `subagent-driven-development` (task brief, report file, ledger; MIT; external
@@ -110,7 +110,7 @@ with two blocking review findings against none (`docs/operations/token-baseline.
 
 ## Pass rule
 
-Measured in the round of ticket 28 against the starting values of 07: the consultant's average context and tokens per
+Lapsed with D52: there is no round. What was meant: measured in the round of ticket 28 against the starting values of 07: the consultant's average context and tokens per
 accepted task drop; first-time-green, review findings and CI rounds are no worse; the new files add no permission
 prompt and no role-gate refusal. A part that does not move its number is reverted (P7).
 

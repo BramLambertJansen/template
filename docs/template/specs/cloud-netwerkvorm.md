@@ -402,8 +402,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 3. **After the merge of point 10:** a second cloud run up to a green draft PR shows 0 prompts, counted from its events. It counts
    for point 10 only if the run set and cancelled a check-in. Measured on 23 December 2026 (F19): `send_later` gave no prompt, but the
    target was not met, because `own_check_in` arrived as a string.
-4. **After the merge of the string form:** no third run started by hand. The first ordinary cloud session with the project hooks on that
-   sets and cancels a check-in, with 0 prompts counted from its events, is the final proof for ticket 38 and point 10.
+4. **After the merge of the string form:** no third run started by hand. The first ordinary cloud run up to a green draft PR, with the project
+   hooks on, that sets and cancels a check-in counts as the final proof for ticket 38 and point 10; it passes with 0 prompts, counted from its events.
 
 ## Open questions
 

@@ -8,9 +8,9 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69), 31, then F3, G and H. The app track runs next to it, as a guideline first when both
-need the owner: 51, 57 and 63, then the rest of F2. Alongside: 29, 37, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
-stays in one place; 71 is a file for the same reason. F3 gets its tickets after 69 and 31: the retros of real PRs and the sweep give its first skill changes.
+work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
+need the owner: 51, 57 and 63, then the rest of F2. Alongside: 29, 31, 37, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+stays in one place; 71 is a file for the same reason.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
-| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B nearly (smaller model open); C rejected (#1656) |
+| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B done (smaller model lapsed, D52); C rejected (#1656) |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
 | 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | ready |
@@ -44,7 +44,7 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 28 | Efficiency from real work | 69, and stages F and G | 8 (H), near the end | waits |
 | 29 | Live lessons outside the plan | none; two of the five go with 67 | alongside | open |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
-| 31 | First external sweep | none | 7, before the tickets of F3 | open |
+| 31 | First external sweep | none | 7, alongside F3 | open |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
@@ -84,6 +84,6 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 68 | Intake with the plan card | 64, 66, 67 | 7 (F1) | done (#1686) |
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | waits |
 | 70 | The three briefs on the new routes | n/a | n/a | lapsed (D52) |
-| 71 | Clean up the measurements | none | 8 (H), last | open, planned at the end |
+| 71 | Clean up the measurements | 28 | 8 (H), last | waits |
 | 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
