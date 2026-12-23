@@ -1,0 +1,19 @@
+# 88: The agent lands its own changes to ordinary skills
+
+**What to build:** a change to a skill or agent outside the floor no longer waits for the owner, in a form that cannot reach a protected file.
+
+**Blocked by:** 37, 40, 87
+
+**Lands:** the owner (landing script, path table). Ultra
+
+**Status:** waits
+
+**Source:** D34, P23, D53; `../skills-plugin.md` §7
+
+- [ ] This ticket did not exist: D34 waits since 21 December for "a safe form" that nobody had planned
+- [ ] A closed list of skills and agents that the agent may land; everything else under `.claude/` stays refused, a new file too
+- [ ] The script checks that the PR touches only the text of those skills: no trial task, no rights, hooks, tools or model in the frontmatter
+- [ ] Conditions: the trial tasks pass, a `reviewer` approved that head (ticket 37), CI is green
+- [ ] Never on that list: `security-review`, `deliver`, `migration`, `new-route`, `new-integration`, `spec`, `dependency-vetting`, `reviewer`, `tester`, `skill-sharpen`, every trial task and the trial recipe: who may loosen the test may not land what passes it
+- [ ] Changes that ship to apps are named in the release notes
+- [ ] Tests: a floor skill, a changed trial task, a changed `tools` line and a second file in the PR are each refused

@@ -10,7 +10,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
 need the owner: 51, 57 and 63, then the rest of F2. Alongside: 29, 31, 37, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
-stays in one place; 71 is a file for the same reason.
+stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74, 76 and 85 can start.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -87,3 +87,47 @@ stays in one place; 71 is a file for the same reason.
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
 | 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
+| 74 | How we make and try a skill | none | 7 (F3) | open |
+| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | waits |
+| 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | open |
+| 77 | A sharper reviewer | 29 (its review lines) and 74 | 7 (F3) | waits |
+| 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | waits |
+| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | waits |
+| 80 | Skill `tdd` | 74 | 7 (F3) | waits |
+| 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | waits |
+| 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | waits |
+| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | waits |
+| 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | waits |
+| 85 | A check for migrations that hurt a full database | none | 7 (F3) | open |
+| 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |
+| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | waits |
+| 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | waits |
+| 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | waits |
+| 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | waits |
+| 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits |
+
+## Planned, no ticket yet
+
+Work the plan names that had no ticket on 23 December 2026, listed so that nothing drops out of sight (D44). Each gets its ticket at the moment in the last column.
+
+| What | Source | Ticket when |
+|---|---|---|
+| Decision PR for critical work in an app: keep or drop | §9 candidate 11 | F1 is done; the owner decides |
+| Old process docs around the routes and the starter: `agent-doorloop.md`, `docs/nieuwe-app.md`, `START-NIEUWE-APP.md` | §9 candidate 14 | before the first real app |
+| Old names that 78 and 84 leave: "werkstraat", light/full/risk, `rails/` | §9 candidate 15 | after 84 |
+| The text of R-SEC-09, and a script for cleaning up after a merge (`pr:cleanup`) | §9 candidate 12 | with 78 |
+| The open lesson on the coverage of acceptance criteria (#1128) | §4 stage F | after F1 |
+| The tone of the consultant as a setting | V14, §7 | after 78 |
+| Which app layers two apps both wrote | D30 | after two real apps |
+| One guard with a kit and an app profile | P9, D23, §9 candidate 13 | start of G, after 40, 43 and 48 |
+| Cleanup: built specs, the R-id ledger, duplicate rules, tests that pin wording, unused skills, duplicate workflow blocks, `.gitkeep` files | §9 candidates 7 to 10, 18, 19 | start of G |
+| The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |
+| One-off checks of the whole codebase: security scan, attack surface, architecture, tests, file structure, backend audit, automation advice | D38 | after G |
+| Property-based tests for permissions and data isolation | #1653 | after G |
+| What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H |
+| Update channel, roadmap and plan to issues, labels, conversion documents | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
+| Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
+| Mutation testing | D39 | three retros name weak tests |
+| Design track; ready-made modules for apps | D14, O6 | the owner starts it |
+
+What lapsed instead of waiting (Ponytail as a working mode, Sonnet as consultant, a smaller helper model, folding a role) stands in D52 and ticket 28.

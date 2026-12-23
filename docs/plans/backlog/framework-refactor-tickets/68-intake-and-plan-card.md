@@ -45,5 +45,4 @@ the owner understands. After that the work runs without questions.
 - [x] The description is as short as it can be: `Min ctx` before and after in the PR
 - [x] Source and licence of what is borrowed stand in the skill (D32, D41)
 
-Not here: the eval against the original skills (D32) and the move to the `core` plugin come in F3, which builds the eval harness first. The intake council also moves to F3
-(`../skills-plugin.md` §8), where it is measured before it runs by default.
+Not here: the move to the `core` plugin (91) and the intake council (82) come in F3 (`../skills-plugin.md` §8).

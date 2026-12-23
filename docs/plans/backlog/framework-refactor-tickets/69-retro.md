@@ -30,4 +30,4 @@
 - [ ] A task that never lands (the briefs) still gets its retro.
 - [ ] `docs/how-it-works.md` names these four questions; the starter gets the short form
 
-Not here: the lesson route from an app (ticket 61), `skill-sharpen` and the eval harness (F3).
+Not here: the lesson route from an app (ticket 61), `skill-sharpen` (ticket 87).
