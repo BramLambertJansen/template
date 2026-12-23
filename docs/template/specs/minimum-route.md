@@ -58,6 +58,7 @@ The highest level that holds counts, per path and for the whole; its reasons are
 | ultra | in `vloerBestanden` | `floor file` |
 | ultra | in `KERN_BESTANDEN` | `git hooks` |
 | ultra | write `altijdVragen` | `write altijdVragen (<globs>)` |
+| ultra | matches `VLOER` of `padtabel.mjs` and write is lower, so the branch loosened its row | `floor of the path table (<globs>)` |
 | ultra | decision `besluit-pr` | `decision besluit-pr (<globs>)` |
 | ultra | matches `migraties` and is in the base | `existing migration (<glob>)` |
 | ultra | matches a glob of `schrijfrecht.architect` with the segment `adr`, and the list also holds a file that is no `.md` | `ADR with code (<glob>)` |
@@ -91,7 +92,7 @@ not in a path: check the risk list of R-WORK-04 (auth, rights, RLS, money, concu
 way down: only a small text change that alters no rule, decision, right or instruction (R-WORK-03); say so in the route line, the reviewer checks it
 ```
 
-Paths in input order, each once. `not in a path` is always there, `way down` only above lite.
+Paths in input order, each once; every path above lite has a line with its own level, also when the whole is higher. `not in a path` is always there, `way down` only above lite.
 
 ### Route line and review package (binding)
 
@@ -133,21 +134,21 @@ PR 1:
 PR 2:
 
 - **minimum-route/AC-6** — `minimumRoute` gives per row of "Rules per path" the level and reason, and the highest level over several paths.
-  `src/core/shared/x.ts` (write `gate`) and
+  `src/core/shared/x.ts` (example) (write `gate`) and
   `src/shared/permissions.ts` (decision `eigenaar`) stay lite. `starter/AGENTS.md` is full and `starter/.claude/settings.json` is ultra. A changed
-  template ADR is full alone or with other `.md` files, and ultra next to `src/web/x.tsx`. Test: `test/scripts/route.test.ts` (new)
+  template ADR is full alone or with other `.md` files, and ultra next to `src/web/x.tsx` (example). Test: `test/scripts/route.test.ts`
 - **minimum-route/AC-7** — The judge lines appear per row of their table, only at the levels of its last column; `src/shared/permissions.ts` and
-  `src/core/shared/can.ts` get theirs alone and next to a spec, a test file gets none. Test: `test/scripts/route.test.ts` (new)
+  `src/core/shared/can.ts` get theirs alone and next to a spec, a test file gets none. Test: `test/scripts/route.test.ts`
 - **minimum-route/AC-8** — The CLI prints the output above, verbatim, for its example, and works without pnpm on the PATH. A migration path is `inBase` when it exists
   in the merge base with `refs/remotes/origin/main`; when git cannot tell, it counts as existing. `feiten.mjs routes` and `pad` do not change, and
-  a path named like a section (`routes`) is read as a path. Test: `test/scripts/feiten-route.test.ts` (new)
+  a path named like a section (`routes`) is read as a path. Test: `test/scripts/feiten-route.test.ts`
 - **minimum-route/AC-9** — Never lite on failure: no path; an unreadable or old-form path table or app file; a missing or invalid floor list; a path that is empty,
   absolute, starts with `-`, holds a backslash, a control character, on the command line a glob character (`*?[]{}`; in a real diff
   these are plain names), or an empty, `.` or `..` segment (so also a trailing slash), or is an existing
   directory. Each prints only `minimum route: ultra` on stdout and one line `feiten route: <cause>` on stderr (outside Claude Code, whose safeguards line may come before it), exit 1,
   also next to valid paths.
-  Test: `test/scripts/feiten-route.test.ts` (new)
-- **minimum-route/AC-10** — Corpus: the changed files of ten landed PRs, a fixture with status, give this level, also for paths that are gone today. Test: `test/scripts/route-corpus.test.ts` (new)
+  Test: `test/scripts/feiten-route.test.ts`
+- **minimum-route/AC-10** — Corpus: the changed files of ten landed PRs, a fixture with status, give this level, also for paths that are gone today. Test: `test/scripts/route-corpus.test.ts`
 
   | PR | Kind | Minimum | Judge line |
   |---|---|---|---|
@@ -167,28 +168,31 @@ PR 2:
   `minimum route: ultra (<cause>)` and still a package. `--route` with an invalid value stops with
   `reviewpakket: invalid route <value>; use "<lite|full|ultra>: <reason>"`, exit 1, no package. A lower or missing `--route` after an earlier package of the
   branch, on an older, an amended or the same head, stops with `reviewpakket: <file> has route <route>: the route goes up, never down`, exit 1, and leaves that
-  file as it was. A package of another branch does not count. Test: `test/scripts/reviewpakket-route.test.ts` (new)
-- **minimum-route/AC-12** — `reviewer.md`, `docs/operations/review-checklists.md` and R-WORK-02 say: no `--route` or a route below the minimum is blocking, except the way down
+  file as it was. A package of another branch does not count. Test: `test/scripts/reviewpakket-route.test.ts`
+- **minimum-route/AC-12** — `reviewer.md`, `docs/operations/review-checklists.md` and R-WORK-02 say: no `--route`, a route too low for the work or one below the minimum is blocking, the last except the way down
   when the reviewer agrees, in doubt not; the route goes up, never down. The skill `opleveren` and R-WORK-11 name
-  `--route`; its "Merging" part and R-REPO-01 say that `pr:merge` refuses an ultra minimum, its "Cleanup" removes the packages of the branch. Test: `test/rails/minimum-route-docs.test.ts` (new)
+  `--route`; its "Merging" part and R-REPO-01 say that `pr:merge` refuses an ultra minimum, its "Cleanup" removes the packages of the branch. Test: `test/rails/minimum-route-docs.test.ts`
 - **minimum-route/AC-13** — `mergeVerdict` also refuses when the route line is lower than the `Chosen:` route in the package of the head:
   `the route line (<route>) is lower than the reviewed route (<route>): the route goes up, never down`. A package without a chosen route gives
   `the review package of the head names no route: package it again with --route`. A package whose `## Route` has `minimum route: ultra`, with or
   without a cause, gives
   `the minimum route is ultra: the owner lands it`, also when the way down was used. No package, or an unreadable one, adds nothing: the head check
-  or the Signals reason refuses then. An ultra minimum gives only its own reason, and without a valid route line the comparison is left out.
-  Test: `test/scripts/pr-merge-route.test.ts` (new)
+  or the Signals reason refuses then. An ultra minimum gives only its own reason of these three (those of AC-2 stay), and without a valid route line only the comparison is left out.
+  Test: `test/scripts/pr-merge-route.test.ts`
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Open PR without a route line when PR 1 lands | refused until the line is added | n/a |
-| Intake names a directory that does not exist yet | read as a file, so it can come out too low; the skill text says to name files, and the real diff corrects it | n/a |
-| An uncommitted change to the path table or floor list | counts; the package already warns that the worktree is dirty | n/a |
+| Intake names a directory that does not exist yet | read as a file, so it can come out too low; name files (R-WORK-02), and the real diff corrects it | n/a |
+| An uncommitted change to the path table or floor list | counts; under `## Route`, after the lines of the script, the package says `The path table or the floor list has uncommitted changes: the minimum is not that of the head` | n/a |
 | Open branch with a package from before PR 2 | refused until it is packaged again with `--route` | n/a |
+| Two branches with one slug (`feat/x`, `feat-x`) on one head | the second stops: `reviewpakket: <file> is of another branch: move it first`, exit 1 | n/a |
+| `--spec` that is a heading (`#`) or holds a control or invisible character | stops as an invalid value, exit 1, no package | n/a |
+| Packages made on a detached HEAD | all named `detached`, so an earlier one can stop an unrelated one: delete it by hand | n/a |
 | Typo in `README.md` (no row) | full; the way down applies | n/a |
-| The branch lowers a row in `.claude/gates.json` | that file itself is `altijdVragen`: ultra | n/a |
+| The branch lowers a row in `.claude/gates.json` | that file itself is ultra, also when its own row is gone (`VLOER`) | n/a |
 
 ## Also affects
 
@@ -198,7 +202,7 @@ PR 2:
   `test/scripts/pr-preflight.test.ts` gets the line of AC-3 only where the PR has something to land and the mode is `niet-kritiek`, and so does the exact
   `LANDING` output there (line 491).
 - PR 2, existing test: the package in `test/scripts/pr-merge-gesprekken.test.ts` gets a `## Route`.
-- PR 2: agents-leveren AC-15 and the heading list in `test/scripts/reviewpakket.test.ts:120`; `docs/how-it-works.md` ("Decided, not built"); R-WORK-02 and R-WORK-11.
+- PR 2: agents-leveren AC-15 and the heading lists in `test/scripts/reviewpakket.test.ts` and `test/scripts/signals.test.ts` (signals/AC-1); `docs/how-it-works.md` ("Decided, not built"); R-WORK-02 and R-WORK-11.
   `reviewer.md` (3886 of 3900 bytes) and `review-checklists.md` (4595 of 4600) are full (`test/rails/review-checklists.test.ts:35`, `:64`): cut text there.
 - Both: a changelog fragment, a `Factory-growth:` line, `.kit/parser-keywords.json`. The main session edits `.claude/` with the
   owner's approval. Checks: `check-docs`, `check:budget`, `pnpm ratchet`.

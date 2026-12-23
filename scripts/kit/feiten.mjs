@@ -4,6 +4,7 @@
 //        chapter <n> (for 8 also 8a, 8b…; as `pnpm leespad` counts); unknown: error message and exit 1 (ADR 0065).
 //        node scripts/kit/feiten.mjs pad <pad>: write level and decision from the path table, with the globs that give them
 //        (ADR 0079), and who merges (`merge eigenaar` or `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
+//        node scripts/kit/feiten.mjs route <path>...: the lowest allowed work route of these paths (spec minimum-route).
 //        node scripts/kit/feiten.mjs where <word...>: where something is in the code, without a word the areas; the
 //        words stay as typed (spec code-map, code-map.mjs).
 // English sections, `path`, `chapter` and `--all` read as the Dutch ones (english-conversion-expand/AC-19, D2).
@@ -53,6 +54,15 @@ function nederlandseArgs(ruw, tabel) {
     const sectie = woord.startsWith('-') ? woord : subcommando(woord);
     return ['pad', 'hoofdstuk'].includes(sectie) ? woord : sectie;
   });
+}
+
+// Before the flag parsing: every argument after `route` is a path, also one named like a section (minimum-route/AC-8).
+if (process.argv[2] === 'route') {
+  const { routeCommand } = await import('./route.mjs');
+  const { code, stdout, stderr } = routeCommand(process.argv.slice(3));
+  process.stderr.write(stderr);
+  await new Promise((klaar) => process.stdout.write(stdout, klaar));
+  process.exit(code);
 }
 
 const args = nederlandseArgs(process.argv.slice(2), await woordtabel());

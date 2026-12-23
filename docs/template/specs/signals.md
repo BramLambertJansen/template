@@ -58,7 +58,7 @@ Existing tests this changes (R-TEST-02): `test/scripts/reviewpakket.test.ts:127`
 agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec adds that heading (AC-1). For AC-14:
 `test/scripts/signals.test.ts`, the list `LABELS` and the exact block of signals/AC-1 gain `test titles lost` after `tests changed`.
 
-- **signals/AC-1** — The package has the headings `## Spec`, `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
+- **signals/AC-1** — The package has the headings `## Spec`, `## Route` (spec `minimum-route`), `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
   (this changes agents-leveren/AC-15). Under `## Signals` is first the line
   ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.``
   (changed by signal-answers/AC-1),

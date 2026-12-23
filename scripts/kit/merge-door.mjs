@@ -3,6 +3,7 @@
 // `feiten.mjs pad`; so only built-in modules, the path table and `./veld.mjs`, so `feiten.mjs pad` also works without a toolchain.
 // The loader of the path table is shared by `feiten.mjs pad` and the preflight (AC-17).
 import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   APP_BESTAND,
   appGlobs,
@@ -14,25 +15,26 @@ import {
 } from '../../rails/hooks/lib/padtabel.mjs';
 import { veld } from './veld.mjs';
 
-/** The parsed app file; invalid JSON throws with the name of the file. @returns {unknown} */
-function leesApp() {
+/** The parsed app file; invalid JSON throws with the name of the file. @param {string} bestand @returns {unknown} */
+function leesApp(bestand) {
   try {
-    return JSON.parse(readFileSync(APP_BESTAND, 'utf8'));
+    return JSON.parse(readFileSync(bestand, 'utf8'));
   } catch (fout) {
     throw new Error(`${APP_BESTAND}: ${fout instanceof Error ? fout.message : String(fout)}`, { cause: fout });
   }
 }
 
 /**
- * The path table of the worktree in the current directory: `.claude/gates.json` merged with the app file (spec
+ * The path table of the worktree in `root` (default the current directory): `.claude/gates.json` merged with the app file (spec
  * app-padtabel). `uitApp` are the globs only the app file has. Throws when one of the two
  * cannot be read; an error about the app file starts with its name.
- * @returns {{ uitApp: string[], tabel: unknown }}
+ * @param {string} [root] @returns {{ uitApp: string[], tabel: unknown }}
  */
-export function leesPadtabel() {
+export function leesPadtabel(root = '.') {
   /** @type {unknown} */
-  const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-  const app = existsSync(APP_BESTAND) ? leesApp() : null;
+  const gates = JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'));
+  const appPad = path.join(root, APP_BESTAND);
+  const app = existsSync(appPad) ? leesApp(appPad) : null;
   const uitApp = app === null ? [] : appGlobs(app, gates);
   return { uitApp, tabel: samengevoegd(gates, app) };
 }
