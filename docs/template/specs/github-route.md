@@ -302,17 +302,18 @@ Build PR b:
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
   `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route.test.ts`,
   `test/rails/claude-sandbox-werkstraat.test.ts`
+
 Drafts and text files (2026-12-23, after the measured run #1668; one PR of its own, tester first):
 
 - **github-route/AC-23** (risk) — Given the case of AC-6 with `--draft` as the last word, with and without `<branch>`, then
   `pr:create` posts the same PR with `draft: true` and prints the same line; the role gate releases both forms to the main session as in
   AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX). Test:
-  `test/scripts/pr-create-draft.test.ts` (new), `test/hooks/rolhek-github-route-draft.test.ts` (new)
+  `test/scripts/pr-create-draft.test.ts`, `test/hooks/rolhek-github-route-draft.test.ts`
 - **github-route/AC-24** (risk) — Given title and body files directly in an ignored `.pr-text/`, then `pr:create` and `pr:reply`
   accept them; given a file there that is a link, has `nlink` 2, is named `.env*` or `*secret*`, a file in a subdirectory of
   `.pr-text/`, a `.pr-text` that is itself a link, or an ignored file elsewhere, then no call is made and the file-rule line is printed; `.gitignore` of this
   repository ignores `.pr-text/`, so `verifyWorktree` of `pr:verify` passes with the files in place. Test:
-  `test/scripts/pr-text-files.test.ts` (new)
+  `test/scripts/pr-text-files.test.ts`
 
 ## Edge cases
 

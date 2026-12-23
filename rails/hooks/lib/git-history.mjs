@@ -1,0 +1,69 @@
+// Completes the git history of a shallow cloud clone (spec cloud-toolchain-zelfherstel/AC-14, ADR 0112), run by
+// `werkstraat toolchain-herstel` after the toolchain part. The clone is made after the cached setup of the environment, so
+// the same fetch in scripts/cloud-setup.sh does not reach it. Only `node:` modules (AC-4).
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+
+/** The most the fetch may take. */
+export const HISTORY_LIMIT_MS = 45_000;
+/** The whole hook process, within the 600 s of the SessionStart entry; the rest is for the loader. */
+export const BUDGET_MS = 575_000;
+const MIN_MS = 1_000;
+const INCOMPLETE =
+  '! git history incomplete: git fetch --unshallow failed; run: git fetch --unshallow origin main\n';
+// As in toolchain-herstel.mjs, plus the hooks: no program from the git configuration of the clone runs.
+const FETCH = [
+  ...['-c', 'core.fsmonitor=', '-c', 'diff.external=', '-c', 'core.hooksPath=/dev/null'],
+  ...['fetch', '--quiet', '--unshallow', 'origin', '+refs/heads/main:refs/remotes/origin/main'],
+];
+
+/**
+ * @typedef {{ root: string, env: Record<string, string | undefined>, limitMs?: number, elapsedMs?: number }} HistoryDeps
+ *   `elapsedMs`: the time since the start of the hook process.
+ */
+
+/** The file git keeps in the common directory while the clone is shallow; read without a process; null outside a repository. @param {string} root */
+function shallowFile(root) {
+  const dotGit = path.join(root, '.git');
+  if (!existsSync(dotGit)) return null;
+  if (statSync(dotGit).isDirectory()) return path.join(dotGit, 'shallow');
+  const gitDir = path.resolve(root, readFileSync(dotGit, 'utf8').replace(/^gitdir: /, '').trim());
+  const common = path.join(gitDir, 'commondir');
+  return path.join(existsSync(common) ? path.resolve(gitDir, readFileSync(common, 'utf8').trim()) : gitDir, 'shallow');
+}
+
+/** @param {unknown} payload */
+const isStartup = (payload) =>
+  typeof payload === 'object' && payload !== null && 'source' in payload && payload.source === 'startup';
+
+/** @param {HistoryDeps} deps */
+function fetchHistory({ root, env, limitMs = HISTORY_LIMIT_MS, elapsedMs = performance.now() }) {
+  const shallow = shallowFile(root);
+  if (shallow === null || !existsSync(shallow)) return '';
+  const timeout = Math.floor(Math.min(limitMs, BUDGET_MS - elapsedMs));
+  if (BUDGET_MS - elapsedMs < MIN_MS) return INCOMPLETE;
+  // SIGTERM, the default: git then removes its lock files.
+  const result = spawnSync('git', FETCH, {
+    cwd: root,
+    env: { ...env, GIT_TERMINAL_PROMPT: '0' },
+    stdio: 'ignore',
+    timeout,
+  });
+  return result.status !== 0 && existsSync(shallow) ? INCOMPLETE : '';
+}
+
+/**
+ * '' when there is nothing to report, else the one line with its newline. Never throws.
+ * @param {unknown} payload @param {HistoryDeps} deps
+ * @returns {string}
+ */
+export function completeHistory(payload, deps) {
+  if (deps.env['CLAUDE_CODE_REMOTE'] !== 'true' || !isStartup(payload)) return '';
+  try {
+    return fetchHistory(deps);
+  } catch {
+    return INCOMPLETE;
+  }
+}

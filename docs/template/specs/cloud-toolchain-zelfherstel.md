@@ -285,7 +285,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   fetch that passes `limitMs`, or an `elapsedMs` that leaves less than 1 s of `BUDGET_MS`, then the result is the `!` line of Reuse and UX, exit code
   0, and in the last case no fetch started; a fetch that fails while the clone is complete gives no line. A toolchain line stays, each on its own line. `BUDGET_MS` plus 20 s is below the
   600 s of the entry. A `reference-transaction` hook that the config of the clone names with `core.hooksPath` does not run.
-  Test: `test/hooks/git-history.test.ts` (new)
+  Test: `test/hooks/git-history.test.ts`
 
 ## Edge cases
 
@@ -293,7 +293,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 |---|---|
 | Local (WSL), any source | nothing (AC-1) |
 | Cloud, `resume`, `clear`, `compact`, `fork` | nothing (AC-1); `feiten.mjs` reports a deviation with the cloud cause (AC-11) |
-| Cloud, cache is right | only `pnpm --version`, no output (AC-2); a shallow clone is completed first (AC-14) |
+| Cloud, cache is right | only `pnpm --version`, no output (AC-2); a shallow clone is completed after that (AC-14) |
 | Cloud, cache from before a pin bump, input equal to `main` | script runs, `✓` line (AC-7); every new session repeats that until the field changes |
 | Branch with a pin bump that is not yet on `main` (Renovate branch) | input deviates: `!` line, no installation (AC-6) |
 | Branch from before the bump, cache matches the branch | detection "klopt": nothing |

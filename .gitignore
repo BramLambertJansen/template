@@ -22,6 +22,8 @@ blob-report/
 .template/
 # Review packages of scripts/kit/reviewpakket.mjs (spec agents-leveren, OV-4).
 .reviewpakket/
+# Title, body and answer files for `pnpm pr:create` and `pnpm pr:reply` (spec github-route, AC-24).
+.pr-text/
 *.log
 # Fixture packages for dependency-cruiser (test/rails/depcruise.test.ts).
 !test/rails/fixtures/depcruise/node_modules/

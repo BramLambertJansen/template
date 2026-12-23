@@ -1,4 +1,4 @@
-// `pnpm pr:create <title-file> <body-file> [<branch>]` (spec github-route, ADR 0120): opens a PR on `main` through REST, the
+// `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (spec github-route, ADR 0120): opens a PR on `main` through REST, the
 // same locally and in the cloud. Runs outside the sandbox under the anchor check of the role gate.
 import { call, git, GitHubError, readInput, Refusal, repository, run } from './github-rest.mjs';
 import { veld } from './veld.mjs';
@@ -53,9 +53,11 @@ function checkBranch(/** @type {string} */ root, /** @type {string} */ repo, /**
 
 /** @param {readonly string[]} args @returns {string} */
 export function create(args) {
-  const [titleFile, bodyFile, given] = args;
-  if (titleFile === undefined || bodyFile === undefined || args.length > 3)
-    throw new Refusal(`${SCRIPT}: usage: pnpm pr:create <title-file> <body-file> [<branch>]`);
+  const draft = args.at(-1) === '--draft';
+  const words = draft ? args.slice(0, -1) : args;
+  const [titleFile, bodyFile, given] = words;
+  if (titleFile === undefined || bodyFile === undefined || words.length > 3)
+    throw new Refusal(`${SCRIPT}: usage: pnpm pr:create <title-file> <body-file> [<branch>] [--draft]`);
   const root = git(process.cwd(), ['rev-parse', '--show-toplevel']).trim();
   const title = readInput({ root, file: titleFile, kind: 'title', script: SCRIPT });
   const body = readInput({ root, file: bodyFile, kind: 'body', script: SCRIPT });
@@ -66,7 +68,7 @@ export function create(args) {
     method: 'POST',
     template: 'repos/{repo}/pulls',
     params: { repo },
-    body: { title, body, head, base: 'main' },
+    body: { title, body, head, base: 'main', ...(draft ? { draft: true } : {}) },
     jq: '{number, html_url}',
   });
   const [number, url] = [veld(created, 'number'), veld(created, 'html_url')];

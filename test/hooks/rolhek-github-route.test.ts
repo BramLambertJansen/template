@@ -416,7 +416,8 @@ function stubDecide(command: string, agent = '') {
 }
 
 const SUBAGENT = `Only the main session opens a PR via pnpm pr:create (ADR 0120). ${CARD}`;
-const FORM = `The PR script runs only as exactly \`pnpm pr:create <title-file> <body-file> [<branch>]\` (ADR 0120). ${CARD}`;
+const FORM = `The PR script runs only as exactly \`pnpm pr:create <title-file> <body-file> [<branch>] [--draft]\` (ADR 0120). ${CARD}`;
+// CHANGED (github-route/AC-4 and AC-23, R-TEST-02): `--draft` as the last word is an exact form now; anywhere else it is not.
 const OTHER_FORMS = [
   'pnpm pr:create',
   'pnpm pr:create title.txt',
@@ -424,7 +425,7 @@ const OTHER_FORMS = [
   'pnpm pr:create "A title" body.txt',
   'pnpm pr:create "$(cat title.txt)" body.txt',
   'pnpm pr:create title.txt body.txt main',
-  'pnpm pr:create title.txt body.txt --draft',
+  'pnpm pr:create --draft title.txt body.txt',
   'pnpm pr:create title.txt body.txt | tail -1',
   'pnpm pr:create title.txt body.txt && ls',
   'pnpm pr:create title.txt body.txt; ls',

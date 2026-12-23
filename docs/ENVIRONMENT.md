@@ -51,7 +51,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 | Step | Why |
 |---|---|
 | Install `bubblewrap` and `socat` via `apt-get`, only if they are missing; if that fails, a `!` line and continue | The cage (`scripts/kit/kooi.mjs`, ADR 0072) needs bubblewrap: it runs adopted commands in tests and fails closed without bubblewrap. If the cage cannot start, `gate:fast` skips those tests locally with a `⚠` line; in CI that is red (ADR 0088, `docs/operations/testuitvoering.md`). A cloud session also starts without it; see the startup message under Problemen. |
-| `git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main`, only if the clone is shallow; if that fails, a `!` line and continue | A cloud clone is shallow, which makes `pnpm ratchet` (`blame-ignore-revs`) and the `english-docs-specs` tests red with unrelated messages (lesson #1558). |
+| `git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main`, only if the clone is shallow; if that fails, a `!` line and continue | A cloud clone is shallow, which makes `pnpm ratchet` (`blame-ignore-revs`) and the `english-docs-specs` tests red with unrelated messages (lesson #1558). This reaches only the clone the setup ran on: a session from the cache gets a new shallow clone, which the startup hook completes (`rails/hooks/lib/git-history.mjs`). |
 | Fetch `mise` as a release binary from github.com (pinned version) | `mise.run` is not on the allowlist of network access Trusted. |
 | `mise install` | Toolchain from `mise.toml`. |
 | Fallback per missing tool (see Terugval) | The proxy of a cloud session refuses the GitHub API, which `mise install` needs for pnpm, dbmate, betterleaks and osv-scanner. |
@@ -270,7 +270,7 @@ network form also applies to `pnpm meting`: only as a standalone command, not in
 |---|---|---|
 | Commit | `git commit -F <bestand>` | outside the sandbox; lefthook runs along, never `--no-verify` |
 | Push | `git push origin HEAD` | the narrow form; `deny` and the role gate refuse push to `main` and force |
-| Open PR | `pnpm pr:create <title-file> <body-file>` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`; `gh pr create` does not work in the cloud (GraphQL). Claude Code then asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised) |
+| Open PR | `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]`, files in `.pr-text/` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`; `gh pr create` does not work in the cloud (GraphQL). Claude Code then asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised) |
 | Follow the PR | `mcp__claude-code-remote__subscribe_pr_activity` and `…__unsubscribe_pr_activity` | without a question, main session only (ADR 0125); waiting for CI stays `pnpm pr:verify <nummer> --watch` |
 | Own check-in | `mcp__claude-code-remote__send_later`; `…__delete_trigger` with `own_check_in: true` | without a question, main session only, cancels only its own; the role gate turns the string `"true"` into the boolean (ADR 0125) |
 | Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only; `gh pr …` and `gh issue …` use GraphQL and do not work |
@@ -391,6 +391,13 @@ established. Whether `gh api` gives a prompt locally is not measured.
   and that the session started on a branch with that rule.
 - **Turning off the sandbox** is deliberately not a default: `.claude/settings.json` keeps `sandbox` on. Whoever wants it anyway does so per
   environment outside the repo and with owner approval (owner path, `docs/framework.md` R-REPO-03).
+
+### `! git history incomplete` at the start of a cloud session
+
+The clone is shallow and the hook `werkstraat toolchain-herstel` could not complete it (`rails/hooks/lib/git-history.mjs`): no network,
+or longer than 45 s. Without the history `pnpm ratchet` and `test/scripts/blame-ignore-revs.test.ts` are red for no reason of
+yours. Run `git fetch --unshallow origin main`. In a Project thread no repo hooks run: do it there by hand, or run
+`bash scripts/cloud-setup.sh`, which does it too.
 
 ### `✗ toolchain missing` in the cloud
 
