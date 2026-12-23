@@ -60,8 +60,7 @@ Criteria.
 
 - **retro/AC-1** — `scripts/kit/meting.mjs` exports `sessieVensters(dir, branch)` (the branch sessions with their window,
   as a Map in code-unit order of the session id) and `ghRuns(env)` (per branch its runs with their `createdAt` time and head SHA,
-  or null on a gh error, timeout or invalid output; `ghCi` uses it too); both are new code near the end of
-  the file, so line numbers that docs cite stay. `collect(dir, sessions)` in `scripts/kit/meting-tokens.mjs` takes an
+  or null on a gh error, timeout or invalid output; `ghCi` uses it too). `collect(dir, sessions)` in `scripts/kit/meting-tokens.mjs` takes an
   optional set of session ids and then counts only the transcripts in `dir` whose name is such an id plus `.jsonl` (a
   filter over the existing file list) and their `subagents/`; without the set it counts every transcript as today.
   `retro({ metingDir, transcriptDir, branch, runs })` in `scripts/kit/retro.mjs` returns the branch sessions, the
@@ -148,7 +147,8 @@ Criteria.
   `METING_DIR` into the temporary directory of the run (and removes `METRICS_DIR`), so a hook that a test starts writes
   there. Its teardown fails the run and names the files when a file in `<git common dir>/agent-meting` whose name is no
   session UUID is new or has grown; the files of live sessions may grow during a run. Known limit: a test that writes under
-  a UUID is not seen. Test: `test/setup/metrics-watch.test.ts`
+  a UUID is not seen, and a write from another worktree without this setup, or from a hook called by hand, during the run
+  also fails it (the directory is shared). Test: `test/setup/metrics-watch.test.ts`
 
 Edge cases (covered by the ACs above):
 

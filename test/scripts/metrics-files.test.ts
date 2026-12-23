@@ -32,5 +32,8 @@ describe('retro/AC-7 which metrics files count', () => {
     expect(isMeasured(path.join(dirWith(), 'missing'))).toBe(false);
     expect(isMeasured(null)).toBe(false);
     expect(sessionFiles(null)).toEqual([]);
+    // METING_DIR on a file is no directory; any other read error is thrown, never read as zero.
+    expect(sessionFiles(path.join(dirWith('s1.jsonl'), 's1.jsonl'))).toEqual([]);
+    expect(() => sessionFiles('\0')).toThrow();
   });
 });

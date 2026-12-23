@@ -6,19 +6,20 @@ import { readdirSync } from 'node:fs';
 
 const NO_SESSION_FILE = 'onbekend.jsonl';
 
-/** The names of all metrics files in code-unit order; null when the directory cannot be read. @param {string | null} dir */
+/** The names of all metrics files in code-unit order; null without the directory. @param {string | null} dir */
 function allFiles(dir) {
   if (dir === null) return null;
   try {
     return readdirSync(dir)
       .filter((name) => name.endsWith('.jsonl'))
       .sort();
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) return null;
+    throw error;
   }
 }
 
-/** The names of the session files in code-unit order; none without a readable directory. @param {string | null} dir */
+/** The names of the session files in code-unit order; none without the directory. @param {string | null} dir */
 export function sessionFiles(dir) {
   return (allFiles(dir) ?? []).filter((name) => name !== NO_SESSION_FILE);
 }

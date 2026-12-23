@@ -45,7 +45,7 @@ export function watchMetrics(dir: string | null): () => void {
     const written = [...sizes(dir)].filter(([name, size]) => size > (before.get(name) ?? 0)).map(([name]) => name);
     if (written.length === 0) return;
     throw new Error(
-      `✗ a test wrote into the real metrics directory ${String(dir)}: ${written.sort().join(', ')}; keep METING_DIR in the environment of its child process (test/setup/tmp-root.ts, lesson #1622)`,
+      `✗ a test wrote into the real metrics directory ${String(dir)}: ${written.sort().join(', ')}; keep METING_DIR in the environment of its child process (test/setup/tmp-root.ts, lesson #1622). A run in another worktree without this setup or a hook called by hand gives this too`,
     );
   };
 }

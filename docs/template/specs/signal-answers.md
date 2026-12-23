@@ -177,7 +177,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   so the block reads, from the CI rounds line on (Test: `test/scripts/retro-signals.test.ts`):
 
   ````text
-  CI rounds: <n or unknown> (gh runs of the branch in the session windows, each run once)
+  CI rounds: <n or unknown> (gh runs of the branch in the session windows, one round per head SHA)
 
   Signals: <a> of <n> non-zero lines answered, <o> as a circumvention, summed over <stops> reviewer stops; <withoutPackage> stops without a package
 
