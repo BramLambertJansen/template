@@ -103,6 +103,67 @@ export async function checkDatabase(request, { env, interactive, ask }) {
   return null;
 }
 
+// The mail server check of admin:create (spec accountbeheer): a value the shell does not set comes unseen from
+// .env.local, and then the link of a real account would end up in a local Mailpit.
+const MAILPIT_HOSTS = new Set([...LOCAL_HOSTS, '0.0.0.0', 'mailpit', 'test-mailpit']);
+
+/**
+ * @param {string} value
+ * @param {readonly string[]} protocols
+ * @returns {string | null}  the host (may be empty), or `null` when not parseable or of another scheme
+ */
+function hostOf(value, protocols) {
+  try {
+    const { protocol, hostname } = new URL(value);
+    return protocols.includes(protocol) ? hostname : null;
+  } catch {
+    // The error of `new URL` holds the URL: never pass it on.
+    return null;
+  }
+}
+
+/** @param {string} host */
+function isLocalMailHost(host) {
+  const name = host.toLowerCase().replace(/\.$/, '');
+  return MAILPIT_HOSTS.has(name) || name.startsWith('127.');
+}
+
+/** @param {Record<string, string | undefined>} databaseUrls */
+function localDatabases(databaseUrls) {
+  return Object.values(databaseUrls).every((value) => {
+    const host = value === undefined ? null : usableHost(value);
+    return host !== null && HOSTS['local-and-test'].has(host);
+  });
+}
+
+/**
+ * Refuses a target that is not local together with a mail server that is. No text holds a URL, host, user or password.
+ *
+ * @param {object} request
+ * @param {string} request.script  name in the refusal text
+ * @param {string | undefined} request.origin  APP_ORIGIN
+ * @param {Record<string, string | undefined>} request.databaseUrls  as `urls` of `guardDatabase`
+ * @param {string | undefined} request.smtpUrl  SMTP_URL
+ * @returns {string | null}  `null` when allowed, else the refusal text
+ */
+export function checkMailTarget({ script, origin, databaseUrls, smtpUrl }) {
+  if (origin === undefined || origin === '') return `${script} refuses: APP_ORIGIN is missing`;
+  const originHost = hostOf(origin, ['http:', 'https:']);
+  if (originHost === null) return `${script} refuses: APP_ORIGIN is not a usable URL`;
+  if (smtpUrl === undefined || smtpUrl === '') return `${script} refuses: SMTP_URL is missing`;
+  const mailHost = hostOf(smtpUrl, ['smtp:', 'smtps:']);
+  if (mailHost === null || mailHost === '') {
+    return `${script} refuses: SMTP_URL is not a usable mail URL (smtp://user:password@host:port)`;
+  }
+  const localOrigin = HOSTS.local.has(originHost);
+  if ((localOrigin && localDatabases(databaseUrls)) || !isLocalMailHost(mailHost)) return null;
+  const target = localOrigin ? 'the database' : 'APP_ORIGIN';
+  return (
+    `${script} refuses: ${target} is not local, but SMTP_URL points to a local mail server; nothing was changed. ` +
+    'A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)'
+  );
+}
+
 /**
  * @param {string} question
  * @returns {Promise<string | null>}  `null` when the input closed (also Ctrl+C and Ctrl+D)

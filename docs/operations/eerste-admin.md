@@ -44,18 +44,32 @@ nothing changes (spec production-database-guard).
 
 Locally the command reads `.env.local`; in a real environment you set the variables in the shell (not in a file in the repo).
 
-`--reset-mfa` revokes all existing sessions at once. With only `--reset-password` the sessions end only after
-the administrator has set a new password through the mailed link; a login attempt that started with the old password
-then ends too. If there is another admin with MFA, they send the link faster through `/admin/accounts` ("Resetlink sturen",
-same mail). An account that never had a password (invited) gets the invitation valid for 7 days.
+`--reset-mfa` ends at once all sessions, login attempts waiting for their second step and open reset and invitation
+links, and leaves an audit row `core.account.reset_mfa`. With both flags the old password is also unusable before 2FA is
+cleared; if the reset link expires unused, run again with `--reset-password` or let another admin send one. With only
+`--reset-password` nothing changes until the new password is set through the mailed link; then all of the above ends.
+If there is another admin with MFA, they send the link faster through `/admin/accounts` ("Resetlink sturen",
+same mail). An account that never had a password (invited) gets the invitation valid for 7 days; `--reset-mfa` alone ends
+its open invitation, so send a new one with `--reset-password`. A block or deactivation is not lifted. A mailed link that
+does not work: run the command again.
+
+## The mail server check
+
+Before any connection the command refuses when `APP_ORIGIN` or a database is not local while `SMTP_URL` points to a
+local mail server (`localhost`, `127.*`, `[::1]`, `0.0.0.0`, `mailpit`, `test-mailpit`): a variable that the shell does
+not set can come from `.env.local`. A real mail server on the same machine or behind a tunnel: use its full host name.
 
 ## Verification
 
 - The command ends without an error (exit code 0). The message `✓ <adres>: role admin` confirms the role assignment;
   any recovery steps follow after it and must succeed too.
 - For a new account the output reports `new admin account; invitation sent`.
-- With `--reset-mfa` follows `2FA cleared and sessions revoked`; with `--reset-password` follows
-  `link to set a new password sent`.
+- With both flags follows `✓ old password disabled; sessions, waiting logins and open password links ended.` (not for
+  an account without a password).
+- With `--reset-mfa` follows `✓ 2FA cleared; sessions, waiting logins and open password links ended; at the next login the
+  admin sets up TOTP again.`; with `--reset-password` follows `link to set a new password sent`.
+- A `✓` appears only when its step is complete. On `✗ <adres>: stopped halfway; …` (exit code 1, followed by the error
+  class and code or the reason) fix the cause and run the same command again.
 - The invitation and the link go out directly, not through the mail outbox: this command also runs when the API (and so the worker)
   is not running. If the mail cannot go out (SMTP), it ends with exit code 1 and the message `✗ <adres>: … could not be
   sent (SMTP)`; the role has then already been assigned. Repair `SMTP_URL` and run the command again with `--reset-password`.

@@ -221,46 +221,46 @@ fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count a
   `admin:create` runs with `--reset-mfa --reset-password`, then exit code 0; the old password gives the same 401 as a wrong one, the session gives 401, the
   waiting login gets no session with a correct code, the earlier link gives 400 `INVALID_TOKEN`, and TOTP is off. There is one new mail, the reset
   mail; its link expires within 1 hour, and after setting a password with it that password alone gives a session. The output has the verbatim lines
-  of step 2 and step 4, in that order. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  of step 2 and step 4, in that order. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-30** — Given the account of AC-29 and a transaction that holds its `twoFactor` row, when the command runs with both flags, then
   exit code 1 and the "stopped halfway" text; the old password gives the same 401 as a wrong one, the session and the earlier link are gone, TOTP is
   still on, and there is no mail and no row `core.account.reset_mfa`. The output has the line of step 2 and not that of step 4. After the release the same command gives exit code 0, one such row and the reset mail.
-  Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-31** — Given an admin with a password and TOTP, when the command runs with both flags and an unreachable mail server, then exit code 1 and
   the existing text that names `--reset-password`; the old password gives 401 and TOTP is off. Then `--reset-password` alone with a working mail
-  server gives exit code 0 and the reset mail, not the invitation. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  server gives exit code 0 and the reset mail, not the invitation. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-32** — Given an invited account without a password and with an open invitation link, when the command runs with both flags, then the
-  old link gives 400 `INVALID_TOKEN`, there is one new invitation mail, and the account still has no credential account. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  old link gives 400 `INVALID_TOKEN`, there is one new invitation mail, and the account still has no credential account. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-33** — Given the account of AC-29, when the command runs with `--reset-mfa` alone, then the session, the waiting login and the open link are
-  ended as in AC-29, no mail goes out, and the existing password alone gives a session with strength `password`. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  ended as in AC-29, no mail goes out, and the existing password alone gives a session with strength `password`. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-34** — Given an admin with TOTP, when the command runs with `--reset-mfa`, then there is exactly one row `core.account.reset_mfa` with `actor_id`
   null, `db_role` `app_migrator`, `target_type` `account`, `target_id` the account, `request_id` null and `details` `{}`. Running it again adds no row,
-  and still ends a session that was opened in between. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  and still ends a session that was opened in between. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-35** — Given an admin with TOTP and a lock on `app.audit_log` that stops an insert, when the command runs with `--reset-mfa`, then exit code 1,
-  `twoFactorEnabled` and the `twoFactor` row are unchanged, and there is no row `core.account.reset_mfa`. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  `twoFactorEnabled` and the `twoFactor` row are unchanged, and there is no row `core.account.reset_mfa`. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-36** — Given an admin with a password, TOTP and a session, when the command runs with `--reset-password` alone, then the reset mail goes out, the
-  session keeps working, TOTP stays on and the old password is still accepted, until the link is used. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  session keeps working, TOTP stays on and the old password is still accepted, until the link is used. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-37** — `app.audit_second_factor_reset`: as `app_migrator` without an actor it writes exactly the row of AC-34; with an actor, also an admin
   with MFA, it fails with 42501, and for an unknown or null ID with `NOT_FOUND`, without a row. `app_authenticated`, `api_user`, `auth_service`,
-  `app_jobs` and `PUBLIC` may not execute it. Test: `db/tests/second_factor_reset.sql` (new)
+  `app_jobs` and `PUBLIC` may not execute it. Test: `db/tests/second_factor_reset.sql`
 - **accounts/AC-38** — `checkMailTarget` gives the "is not local" text for a target with `https://app.example.invalid` or a database on `db.example.invalid`, together
   with a mail server on `127.0.0.1`, `127.0.0.2`, `0.0.0.0`, `localhost`, `LOCALHOST`, `localhost.`, `[::1]`, `mailpit` or `test-mailpit`. It gives `null` for a mail
   server on `smtp.example.invalid` or `localhost.example.invalid` with any target, and for a local mail server with `http://localhost:5173` and a database on
-  `127.0.0.1` or `test-db`. Test: `test/scripts/mail-target.test.ts` (new)
+  `127.0.0.1` or `test-db`. Test: `test/scripts/mail-target.test.ts`
 - **accounts/AC-39** — `checkMailTarget` gives the "not a usable" text for `SMTP_URL` or `APP_ORIGIN` with any target, for each case named with those texts,
   and the "is missing" text when one is undefined or empty. With both missing or unusable the text names `APP_ORIGIN`; an unusable `SMTP_URL` wins
-  over the "is not local" text. No refusal contains the URL, the host, the user or the password. Test: `test/scripts/mail-target.test.ts` (new)
+  over the "is not local" text. No refusal contains the URL, the host, the user or the password. Test: `test/scripts/mail-target.test.ts`
 - **accounts/AC-40** — Given `scripts/admin-create.mjs` with local database URLs on a closed port, `APP_ORIGIN=https://app.example.invalid` and a local `SMTP_URL`, then exit
   code 1 and stderr is only the refusal of AC-38, so no connection was tried; with a refused database URL the text of the database guard comes
-  first. Test: `test/scripts/mail-target.test.ts` (new)
+  first. Test: `test/scripts/mail-target.test.ts`
 - **accounts/AC-41** — Given an admin with a password, TOTP and an open reset link, and a second connection that holds the `verification` row of that
   link `for update`, when the command runs with `--reset-mfa` alone, then exit code 1 and the "stopped halfway" text without the line of step 4;
   TOTP is off, there is one row `core.account.reset_mfa` and the link still exists. After the release the same command gives exit code 0 and the
-  line of step 4; the link is gone and there is still one such row. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  line of step 4; the link is gone and there is still one such row. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-43** — Given the account of AC-29 and a second connection that holds the `verification` row of its link `for update`, when the command
   runs with both flags, waits for that row, and another password is then written to the credential row before the release, then exit code 1 and the
   "stopped halfway" text; TOTP is still on, there is no row `core.account.reset_mfa` and no mail, and that other password gives no session without
-  a code. The same command again gives exit code 0, and that password then gives the same 401 as a wrong one. Test: `test/auth/admin-create-recovery.int.test.ts` (new)
+  a code. The same command again gives exit code 0, and that password then gives the same 401 as a wrong one. Test: `test/auth/admin-create-recovery.int.test.ts`
 
 ## Edge cases
 
