@@ -38,8 +38,8 @@ n/a — no external service.
 
 ## Reuse and UX
 
-**Module.** `scripts/kit/code-map.mjs` (new) imports `node:` modules, `./postgres-tokens.mjs` (already ships) and, only when
-it has to parse, `typescript` through a dynamic import. The limits are exported constants. `feiten.mjs` calls its functions.
+**Module.** `scripts/kit/code-map.mjs` (new) imports `node:` modules, `./postgres-tokens.mjs` (already ships) and, only for
+a search, `typescript` through a dynamic import. The limits are exported constants. `feiten.mjs` calls its functions.
 
 **Files.** `git ls-files -co --exclude-standard -z` from the root of the repo around the working directory, without duplicates.
 A listed file that is gone is skipped. Every file counts by path; text is read only of `.ts`, `.tsx`, `.mjs`, `.js`, `.md` and
@@ -47,8 +47,9 @@ A listed file that is gone is skipped. Every file counts by path; text is read o
 
 **Keys** (what is compared). Words, path segments and names split at case changes, digits and every character that is no letter or digit
 (`maxFileSize`, `max-file-size` and `MAX_FILE_SIZE` give the same three tokens). One function makes the key, for both sides:
-lower case; longer than two characters and ending in `s` but not `ss`, `us` or `is`: drop it; then a final `ie` becomes `y`; then a final `e`
-after `s`, `x`, `z`, `ch` or `sh` goes. So `companies` equals `company` and `boxes` equals `box`. Keys match when equal, not by prefix.
+lower case; longer than two characters and ending in `s` but not `ss`: drop it; then a final `ie` becomes `y`; then a final `e`
+after `s`, `x`, `z`, `ch` or `sh` goes; then, longer than
+three characters, a final `s` that is not `ss` goes once more (`statuses` and `status` both give `statu`). So `companies` equals `company` and `boxes` equals `box`. Keys match when equal, not by prefix.
 Every argument is split the same way, so `max-file-size` and `"max file size"` are three words.
 
 **Names**, each with its line:
@@ -125,7 +126,7 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 "The map" is the standalone script in a temporary git repo, unless the criterion says otherwise.
 
 - **code-map/AC-1** — Given a repo with a committed, an uncommitted new, an ignored and a deleted but still tracked file that all match a word, when the map is asked twice with a rename in between, then each answer has exactly the files that exist and are not ignored at that moment, and `git status --porcelain --ignored` is the same before and after a call. Test: `test/scripts/code-map.test.ts` (new)
-- **code-map/AC-2** — Given names in camelCase, kebab-case, SCREAMING_SNAKE_CASE and as folder, when the word is typed in another case, as plural or as singular (`companies`/`company`, `boxes`/`box`, `ids`/`id`, `caches`/`cache`, `address`/`addresses`, `status`/`statuses`), then every one is found; `count` does not find `accounts` by name. Test: `test/scripts/code-map.test.ts` (new)
+- **code-map/AC-2** — Given names in camelCase, kebab-case, SCREAMING_SNAKE_CASE and as folder, when the word is typed in another case, as plural or as singular (`companies`/`company`, `boxes`/`box`, `ids`/`id`, `caches`/`cache`, `address`/`addresses`, `status`/`statuses`, `menu`/`menus`), then every one is found; `count` does not find `accounts` by name. Test: `test/scripts/code-map.test.ts` (new)
 - **code-map/AC-3** — Given a file with every export form of the names table, a contract, a permission table, app and core error codes, a snapshot with the `standard_conforming_strings` line, a quoted table name and a `CREATE TABLE` inside a function body, and a document, then every name is found with its own line; an export in a comment or string, a name that is not exported and the table in the function body are not reported as a name. Test: `test/scripts/code-map.test.ts` (new)
 - **code-map/AC-4** — Given two words, as two arguments, as one argument with a space and as one with a hyphen, then only files that match both are shown; when none does, files that match one, below the line of step 2, and that line is not there in the first case. Test: `test/scripts/code-map.test.ts` (new)
 - **code-map/AC-5** — Given no matching path or name, also when a text holds the word, then stdout is empty, stderr is the one line `No path or name matches "<words>"; search the text with Grep, or leave out the word for the areas` and the exit code is 1; with `--json` stdout is the object with empty `groups` and the exit code is 1 too. Test: `test/scripts/code-map.test.ts` (new)
@@ -180,4 +181,5 @@ file, a hook that forces use, and running the command as reviewer in an app.
 
 - **OV-1** — How long may the default answer be? Recommendation: 6 files per group and 6144 bytes (about 1500 tokens), less than two
   ordinary Grep answers; the numbers are constants, so ticket 28 can change them on evidence. This is
-  the upper bound; the average over the twelve searches must stay below that of graphify.
+  the upper bound; the average over the twelve searches must stay below the 4.4 KB
+  of `graphify query` as it comes.
