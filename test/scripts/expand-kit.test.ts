@@ -347,6 +347,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // CHANGED (english-conversion-expand/AC-27, english-conversion-strings/AC-31): golden `specMini` follows the English
     // docs/specs/_mini.md of phase 6 part Y (K5, D4 exception); was 872c5def…6bde. AC text holds: the template stays
     // byte-equal until phase 6, and part Y is that phase-6 change.
+    // CHANGED (ADR 0128, ticket 67): the intro of the mini spec no longer covers functional UI; was 573325b9…e89b.
     expect(sha256(readFileSync(path.join(ROOT, 'docs/specs/_mini.md'), 'utf8'))).toBe(GOLDEN['specMini']);
   });
 

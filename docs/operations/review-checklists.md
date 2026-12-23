@@ -1,6 +1,6 @@
 # Review checklists per risk class
 
-The reviewer walks only the lists of the classes in the diff. Each line is a pattern that slipped through before; a number is the lesson, no number the PR review. New patterns come in via a lesson.
+The reviewer walks only the lists of the classes in the diff. Each line slipped through before; numbers are lessons. New ones come via a lesson.
 
 ## Way of working
 
@@ -16,11 +16,12 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 - Options per program: abbreviations, `--optie=waarde` and write options such as `git diff --output`, `sort -o`, `find -delete` (#395, #409).
 - Every write form of every admitted program counts as a write target; the attack tests stay green unchanged.
 - A refusal must stop a real attack and have a false-positive test.
-- How it works and its gaps: `feiten.mjs hoofdstuk 13`.
+- Workings, gaps: `feiten.mjs hoofdstuk 13`.
 
 ## Tests
 
 - A negative table runs via `expectNegativeTable` (`rails/negatieve-tabel`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
+- Two code paths in one AC or brief line: a test per path (#1553); a testable edge case too (#1149).
 - Tests clean up their tmp directories (#396); no absolute ms, but a ratio or a wide margin.
 - A test on code reads the AST (`test/rails/kooi-voorwaarde.test.ts`), no regex over the source (R-CODE-01, #835).
 
@@ -41,8 +42,6 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 - For RLS, secdef, CSRF and error output: skill `security-review`.
 
 ## App logic
-
-App logic that slipped through.
 
 - Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/gouden-pad.md`) and an error in it leaves a recoverable state.
 - Uniqueness, money or status transition: race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).

@@ -1,31 +1,65 @@
 ---
 name: spec
-description: Write a spec for new features, pages, interactions, migrations, routes or permissions following docs/specs/_template.md. Reuse fitting specs; limited fixes need no new document (framework §8).
+description: Write the brief (full) or the spec (ultra) before building a new feature, page, interaction, migration, route or permission. Reuse fitting specs; limited fixes need no document (framework §8).
 allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 ---
 
-# Writing a spec
+# Writing a brief or a spec
 
-When: a new feature, page, interaction, migration, route or permission (full and ultra, framework §8); lite work
-gets no spec. Reuse a fitting existing feature spec; the facts below show only open specs, look up a
+A new feature, page, interaction, migration, route or permission gets a **brief** on full and a **spec** on ultra (framework §8); lite
+work gets neither. In doubt the higher route.
+
+Facts now:
+
+!`node scripts/kit/feiten.mjs specs routes permissies foutcodes`
+
+## Brief (full)
+
+The main session writes it before the build, at most 20 lines, one statement per line. It is no file in the repo: it goes under `## Spec` in
+the PR body file you start now, whole into the handover to the `developer` (R-WORK-14), and first to the `reviewer`.
+
+```text
+Goal: <who can do what, and why it matters>
+Out of scope: <what a reader could expect and does not get>
+Done when:
+- <situation, action, result> — `<test file>` (new)
+Paths: start from <3 to 5 files, and the shape to copy>; may change <files or folders>
+Tests that change: <existing test and why>, or none; searched <pattern>
+Layers: <new import between zones or to the database, and the rule that allows it>, or none
+Living specs: <namespace/AC-n and its new text>, or none; searched <test files, names>
+Choices: <question: option taken, why>, or none
+```
+
+Rules, for the writer and the reviewer:
+- "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors ("Padparameters en foutvolgorde" in
+  `docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new
+  text verbatim. What applies gets a line that can fail; two code paths are two lines (lesson #1553). The test title says the same as the line: on full the tests are the only record.
+- "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e (lesson #1102).
+- "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md` and `.dependency-cruiser.mjs` (lesson #1103).
+- "Living specs": search the specs for the behavior and for every test file that changes (`git grep -n -F -e '<test file>' -- docs/specs docs/template/specs`).
+  A criterion that becomes untrue is updated in this PR by the main session; new behavior beside it needs no new criterion (lesson #1210).
+- Reuse existing components and error codes; a new one only with a reason under "Choices".
+- A missing owner decision is no choice: ask it first (R-WORK-20).
+- Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features
+  build on gets a spec, also on full.
+- Work of the ultra list (R-WORK-04) in it, also when it shows up during the build: stop, go to ultra, write the spec from the brief.
+
+## Spec (ultra)
+
+Reuse a fitting existing feature spec; the facts above show only open specs, look up a
 built one on request with `node scripts/kit/feiten.mjs specs --alle` or in `docs/specs/` (template: `docs/template/specs/`). An ADR is only needed at the
 existing decision thresholds.
 
-Who writes (ADR 0090): in an app the architect; in the template too, except the mini spec: the main session. The main session
+The architect writes it (ADR 0128). The main session
 first asks the owner the open decisions and hands the answers over.
 Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests on ultra, otherwise the
 developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
 an app a path of R-WORK-05 is built only once the spec with status `goedgekeurd` is on main (decision PR, R-WORK-05). The route changes
 nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
 
-Facts now:
-
-!`node scripts/kit/feiten.mjs specs routes permissies foutcodes`
-
 Steps:
 1. A resource with an owner per row: `pnpm new:resource <naam>` creates the skeleton `docs/specs/<naam>.md` (only the
-   main session; as architect you copy it yourself, see `docs/gouden-pad.md`). Functional UI in the template (R-WORK-18,
-   `scope: functionele-ui`) or short app work without a migration on existing rows, roles/RLS model or `security definer`:
+   main session; as architect you copy it yourself, see `docs/gouden-pad.md`). Short app work without a migration on existing rows, roles/RLS model or `security definer`:
    copy the mini spec `docs/specs/_mini.md`. Otherwise: copy `docs/specs/_template.md`. The target is
    `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), with `status: approved` (`proposed` only for a deliberately parked proposal).
 2. Every heading of the template stays and has content; a heading that does not apply gets "n/a — reason",
@@ -35,7 +69,7 @@ Steps:
    The main session or architect verifies that the file names the AC ID and removes `(new)` from the spec (R-WORK-08).
    A test naming the ID makes the AC built. `pnpm ratchet` rejects a new or changed AC without a valid `Test:` and
    a built AC with `(new)`, a missing file, a missing ID or lost coverage (ac-toets/AC-7, ADR 0104).
-   Put CI-only or PR-step evidence in the Test plan (mini spec: PR description).
+   Put CI-only or PR-step evidence in the Test plan (mini spec: PR description). State no build status in prose ("all parts are built"): it follows from the AC coverage (lesson #1570).
 3. "Copy the shape of": per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.
    "Reuse and UX": name the existing components (`node scripts/kit/feiten.mjs componenten`); a new component only with a reason.
 4. "Routes and error codes": reuse existing codes from the facts; a new code gets a text. For every
@@ -46,7 +80,7 @@ Steps:
    - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
    - define each path parameter's shape and contract schema. Reject invalid input before external calls;
    - pre-steps preserve role and MFA errors. Test combined errors against the expected code;
-   - each AC can fail. Its `Test:` file names its ID (`pnpm ratchet`, ac-toets);
+   - each AC can fail. Its `Test:` file names its ID (`pnpm ratchet`, ac-toets); an AC over two code paths is two ACs (lesson #1553), and a testable rule under "Edge cases" is an AC too (lesson #1149);
    - flag any AC that expands a skill's `allowed-tools`. Claude Code auto mode can refuse this even with chat approval.
      Before building, confirm with the owner who can edit the frontmatter (lesson #1537);
    - an AC with a prohibition or absence ("no", "without", "never") about the same output as another AC names the exception with the id of that AC, for example "no row of B, except A's own rows from AC-5" (lesson #1081);

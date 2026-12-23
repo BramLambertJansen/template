@@ -55,7 +55,7 @@ Every response re-reads the whole context. These groups go in one response each;
    and their log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, locally and in the cloud (recipes:
    `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` only works outside the sandbox). Then fix the
    cause, commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec, the ACs and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
@@ -78,11 +78,11 @@ If the task says the PR never lands (a draft that is closed afterwards, such as 
 number, head SHA, CI and review rounds and the output the task asks for.
 
 A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
-spec, or is on route ultra is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
+spec, is on route ultra, or is full with a brief that adds or changes behavior (until the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
-   checks all three), and its route is not ultra (the script does not see that).
+   checks all three), and it is not ultra and not full with a brief that adds or changes behavior (the script does not see that).
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).

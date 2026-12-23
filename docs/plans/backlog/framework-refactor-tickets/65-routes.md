@@ -7,7 +7,7 @@ owner PR (D16).
 
 **Lands:** the owner (`docs/framework.md`, `AGENTS.md`, `.claude/**`, `starter/**`)
 
-**Status:** built (ADR 0126); the owner lands it after the small lite run
+**Status:** done (#1669, ADR 0126)
 
 **Source:** D13, D16, D18, D48, P14; plan §10 (skill route table); cleanup candidate 15 (the route names only)
 

@@ -53,7 +53,7 @@ string variants; no exceptions. The same source index is in `feiten.mjs componen
 `src/web/copy/woordenlijst.test.ts`.
 `scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
 Toast use is in `docs/gouden-pad.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
-Lite fixes without a mini spec, other functional UI with a mini spec; route and roles: framework §8 (R-WORK-03, R-WORK-18).
+Lite fixes without a document, other functional UI with a brief; route and roles: framework §8 (R-WORK-03, R-WORK-18).
 Built (#145, #146, #150): Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
 related Form fields, Combobox, FormComboboxField, Accordion, List and DescriptionList; findable catalogue examples. The
 current list is in `pnpm check:catalogus` and `node scripts/kit/feiten.mjs componenten`.

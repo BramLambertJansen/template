@@ -11,6 +11,8 @@ the architect on request). Owner decision: the thinking goes into the plan, so t
 a fresh one goes one level higher when it gets stuck and in round 3 of ADR 0105 (R-WORK-14)
 Revised: 2026-12-23: by [0126](0126-three-work-routes.md): risk work is the route ultra and no longer occurs on the lightest route; on lite the main session
 builds and writes the test (point 3); critical work is now a path of R-WORK-05, not a kind of work (point 4)
+Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): points 1 and 2, the architect writes specs only for ultra and for a mechanism others build
+on; full starts from a brief by the main session, which the reviewer reads before the build
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) (architect, model per spec, decision PR),
 [0057](0057-risicogestuurde-werkstraat.md) and [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (roles in the

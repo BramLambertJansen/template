@@ -9,12 +9,8 @@ template: mini
 Limited fixes need no mini spec; a mini spec shortens the document, not the roles — route and roles: framework §8
 (ADR 0058).
 
-A short spec for app work (ADR 0046 point 13), or a functional UI change in the template
-(ADR 0056). For that UI scope you add `scope: functionele-ui` to the front matter. Existing components in
-`src/core/web/ui` and fixed texts in `src/core/web/copy` may then go in the same PR with their UI tests and user
-documentation, without a prior source-code mandate. The owner judges the behaviour and the changed tests and merges the
-complete PR. Auth, API/contracts, other core, queries, dependencies, agent instructions and safeguards fall outside this
-UI scope; an app may not change core. A migration on existing rows, the roles/RLS model or `security definer` needs the
+A short spec for ultra work in an app (ADR 0046 point 13). Full work, also functional UI in the template, starts from a
+brief and needs no spec (ADR 0128); a mini spec with `scope: functionele-ui` from before that stays living. A migration on existing rows, the roles/RLS model or `security definer` needs the
 full template (`_template.md`). Every heading below stays and has content; if a heading does not apply, write
 "n/a — reason". A new or changed spec with a missing or empty heading turns `pnpm ratchet` red (spec
 spec-koppen). If an answer is missing, the agent asks for it.

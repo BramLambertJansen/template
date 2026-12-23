@@ -5,7 +5,7 @@ description: Build a new screen with existing kit components, queries, guard and
 
 # New screen
 
-A new page or interaction is at least full work (spec first), even with a small diff. Read `src/shared/permissions.ts` and the components in `src/web/ui/index.ts` and `src/core/web/ui`. Build nothing beside them; if no component fits, stop and propose a variant.
+A new page or interaction is at least full work (brief first, skill `spec`), even with a small diff. Read `src/shared/permissions.ts` and the components in `src/web/ui/index.ts` and `src/core/web/ui`. Build nothing beside them; if no component fits, stop and propose a variant.
 
 A new resource starts with `pnpm new:resource <name> --roles ...` (queries, list screen, route, menu item). Then, or for a single screen, follow `docs/gouden-pad.md` steps 8 to 11:
 

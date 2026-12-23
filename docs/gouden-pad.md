@@ -2,9 +2,9 @@
 
 Lite only for limited fixes within existing behavior; otherwise full or ultra — framework §8. This path describes full and ultra work.
 
-For other functional UI changes to existing components in the template, the mini spec with
-`scope: functionele-ui` may go together with code, tests and user documentation in one PR (ADR 0056). The mini spec shortens the
-document, not the roles: architect, tester and independent review stay as framework §8 requires them. The
+For other functional UI changes to existing components in the template, the brief,
+code, tests and user documentation go in one PR (ADR 0056, ADR 0128). The brief shortens the
+document, not the roles: they stay as framework §8 requires them. The
 [agent procedure](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
 The existing toast API is `useToast().success/error`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
 `/login` and `/uitnodiging` and across a shell switch (spec schillen). A separate `<Toaster />` no longer exists.
@@ -13,7 +13,7 @@ Hover and focus pause the countdowns; a new message does not restart existing co
 are closed or pushed out by the existing maximum. Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.
 Update this usage example when the placement changes; the agent instruction does not need to change with it.
 
-Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the spec,
+Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the brief (full) or the spec (ultra),
 then from database to screen. Each step points to the file that demonstrates it.
 
 ## Start with `pnpm new:resource <naam>`

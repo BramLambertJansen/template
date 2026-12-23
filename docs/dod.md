@@ -13,7 +13,8 @@ The reviewer first determines which phase from `docs/roadmap.md` the work belong
 - [ ] No existing migration changed. An existing test is changed only if the spec or task changes the tested behavior, and is listed with a reason in the PR (on lite, where the main session builds, a changed test or spec without a reason is blocking, R-WORK-03); no test removed or skipped without the owner's approval.
 - [ ] Runner checks follow R-RUNNER-01 to R-RUNNER-03: fixed command, isolated test stack, unchanged host code. With changed host code the agent uses the disposable CI. The main session collects actual results on the right SHA; no routine request to the owner to run tests themselves.
 - [ ] The chosen route (lite only for limited fixes within existing behavior; ultra for risk work, floor files and what guards the work; otherwise full) and the roles it requires match framework §8 (R-WORK-02 to R-WORK-04); a small code size does not change that.
-- [ ] For new features, pages, interactions, migrations, routes or permissions a fitting approved spec exists in `docs/specs/` (template: `docs/template/specs/`); a spec may be reused, an ADR only at the existing thresholds. Without that spec the PR is not done. The status `goedgekeurd` is in the proposal and the merge by the owner is the decision (R-WORK-08). Spec and build may go in one PR after a spec review (R-WORK-07); in an app, a path of R-WORK-05 goes first in a decision PR. The tests of the build name the AC ids, so that the AC coverage and the dead-path check of `check-docs` already run in that same PR; a built AC that loses its test is red in `pnpm ratchet` (R-WORK-08, ADR 0104).
+- [ ] New features, pages, interactions, migrations, routes or permissions on full: the PR holds the brief (R-WORK-07), the reviewer read it before the build, each done criterion has the test it names, whose title says the criterion, and every living spec it changes is updated. Without that the PR is not done.
+- [ ] On ultra a fitting approved spec exists in `docs/specs/` (template: `docs/template/specs/`); a spec may be reused, an ADR only at the existing thresholds. Without that spec the PR is not done. The status `goedgekeurd` is in the proposal and the merge by the owner is the decision (R-WORK-08). Spec and build may go in one PR after a spec review (R-WORK-07); in an app, a path of R-WORK-05 goes first in a decision PR. The tests of the build name the AC ids, so that the AC coverage and the dead-path check of `check-docs` already run in that same PR; a built AC that loses its test is red in `pnpm ratchet` (R-WORK-08, ADR 0104).
 
 ### Security and data (applies in every phase)
 
@@ -34,9 +35,9 @@ The reviewer first determines which phase from `docs/roadmap.md` the work belong
 
 ## Features (phase 1 section 3 "gebruikersbeheer" and every feature in phase 2)
 
-- [ ] Every acceptance criterion from the applicable approved spec, or for lite work the expected outcome from the task or PR, is covered by a substantive test; report missing criteria separately.
+- [ ] Every acceptance criterion from the applicable approved spec, on full every done criterion of the brief, or for lite work the expected outcome from the task or PR, is covered by a substantive test; report missing criteria separately.
 - [ ] For screen work: run `pnpm ui:check` (375 and 1280 px + axe) and record the result; claim no UI check as passed that did not run.
-- [ ] The feature follows the golden path (`docs/gouden-pad.md`); a resource with an owner per row starts with `pnpm new:resource <naam>` (first the spec skeleton, after `goedgekeurd` the code). If the generator does not fit (for example a view or security definer functions), report that in the PR.
+- [ ] The feature follows the golden path (`docs/gouden-pad.md`); a resource with an owner per row starts with `pnpm new:resource <naam>` (ultra: first the spec skeleton, after `goedgekeurd` the code). If the generator does not fit (for example a view or security definer functions), report that in the PR.
 
 ## Phase 3 — Release
 

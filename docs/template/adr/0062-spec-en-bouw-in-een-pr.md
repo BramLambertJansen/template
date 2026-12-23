@@ -20,6 +20,8 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 4: de spec gaat niet meer met de hand naar `gebouwd`; ze is gebouwd zodra elk levend AC een test op `main` heeft; geldt vanaf de bouw-PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
+Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): spec and build in one PR is now the form of ultra; full has a brief in the PR
+
 Changes [0046](0046-werkstraat-en-beslisroute.md) points 5, 10, 12, 14 and 15. Threshold: A3 (the lane check in
 `check-document-status` allows more) and A4 (agreements from an accepted ADR). Elaboration: [spec gebouwd-zonder-nummer](../specs/gebouwd-zonder-nummer.md), gebouwd-zonder-nummer/AC-13 and gebouwd-zonder-nummer/AC-14.
 
