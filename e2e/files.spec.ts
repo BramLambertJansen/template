@@ -167,7 +167,7 @@ test('bestandsopslag: the empty state opens the same upload dialog; Escape retur
   await expect(uploadButton(page)).toBeFocused();
 });
 
-test('files/AC-8:een type buiten de toegestane geeft in de dialoog "Dit bestandstype is niet toegestaan." en er gaat geen request naar /api/files', async ({
+test('files/AC-8: een type buiten de toegestane geeft in de dialoog "Dit bestandstype is niet toegestaan." en er gaat geen request naar /api/files', async ({
   page,
 }) => {
   await openFiles(page);
