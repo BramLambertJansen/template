@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Risk work only. Writes failing tests per acceptance criterion before the build, only in test paths.
+description: Ultra only. Writes failing tests per acceptance criterion before the build, only in test paths.
 model: sonnet
 effort: medium
 maxTurns: 60

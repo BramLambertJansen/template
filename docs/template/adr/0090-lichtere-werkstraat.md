@@ -9,6 +9,8 @@ Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in dec
 Revised: 2026-12-22: point 1, in the template the architect writes every spec except the mini spec (was: the main session,
 the architect on request). Owner decision: the thinking goes into the plan, so the developer can run at low effort;
 a fresh one goes one level higher when it gets stuck and in round 3 of ADR 0105 (R-WORK-14)
+Revised: 2026-12-23: by [0126](0126-three-work-routes.md): risk work is the route ultra and no longer occurs on the lightest route; on lite the main session
+builds and writes the test (point 3); critical work is now a path of R-WORK-05, not a kind of work (point 4)
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) (architect, model per spec, decision PR),
 [0057](0057-risicogestuurde-werkstraat.md) and [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (roles in the

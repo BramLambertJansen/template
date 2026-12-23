@@ -6,16 +6,16 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 
 # Writing a spec
 
-When: a new feature, page, interaction, migration, route or permission (full workflow, framework §8); a light fix
+When: a new feature, page, interaction, migration, route or permission (full and ultra, framework §8); lite work
 gets no spec. Reuse a fitting existing feature spec; the facts below show only open specs, look up a
 built one on request with `node scripts/kit/feiten.mjs specs --alle` or in `docs/specs/` (template: `docs/template/specs/`). An ADR is only needed at the
 existing decision thresholds.
 
 Who writes (ADR 0090): in an app the architect; in the template too, except the mini spec: the main session. The main session
 first asks the owner the open decisions and hands the answers over.
-Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests for risk work, otherwise the
+Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests on ultra, otherwise the
 developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
-an app critical work builds only once the spec with status `goedgekeurd` is on main (decision PR, R-WORK-05). The route changes
+an app a path of R-WORK-05 is built only once the spec with status `goedgekeurd` is on main (decision PR, R-WORK-05). The route changes
 nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
 
 Facts now:
@@ -57,5 +57,5 @@ Steps:
    - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
    - for an integration (skill `nieuwe-koppeling`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Integration", only the app ADR names the partner;
    - no `⚠ open` with `approved`: resolve the question with the owner first, or give it a `Recommendation:`.
-7. Have the reviewer check every spec in spec review mode (`.claude/agents/reviewer.md`), before building; the reviewer also checks whether the work is critical.
-8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). Critical work in an app: its own decision PR with only the spec, building in a following PR (R-WORK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.
+7. Have the reviewer check every spec in spec review mode (`.claude/agents/reviewer.md`), before building; the reviewer also checks whether the work is ultra or on a path of R-WORK-05.
+8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). A path of R-WORK-05 in an app: its own decision PR with only the spec, building in a following PR (R-WORK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.

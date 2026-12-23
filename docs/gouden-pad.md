@@ -1,6 +1,6 @@
 # Golden path: a feature through every layer
 
-Light only for limited fixes within existing behavior; otherwise full — framework §8. This path describes the full work.
+Lite only for limited fixes within existing behavior; otherwise full or ultra — framework §8. This path describes full and ultra work.
 
 For other functional UI changes to existing components in the template, the mini spec with
 `scope: functionele-ui` may go together with code, tests and user documentation in one PR (ADR 0056). The mini spec shortens the
@@ -283,7 +283,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
 6. **Integration tests** before the handler: cover disallowed roles, beheer without MFA, invalid input and ACs
    (`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`). A separate tester writes them for new or widened
-   permissions, otherwise the developer does (R-WORK-04).
+   permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
 7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts`, registered in `src/api/app.ts`).

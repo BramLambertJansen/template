@@ -63,8 +63,10 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer and PR template', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English.
-  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode asks for a verdict on "critical"', () => {
-    expect(sectie(reviewer, '## Spec review mode')).toMatch(/critical/i);
+  // CHANGED (ADR 0126, ticket 65): critical work is no longer a kind of work, the reviewer judges whether the work is on a
+  // path of R-WORK-05.
+  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode asks for a verdict on a path of R-WORK-05', () => {
+    expect(sectie(reviewer, '## Spec review mode')).toMatch(/a path of R-WORK-05 \(in doubt: yes\)/);
   });
 
   test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opens with "## In plain words", then "## Spec"', () => {

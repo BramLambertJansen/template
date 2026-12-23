@@ -16,8 +16,8 @@ Facts now:
 A new resource with an owner per row starts with `pnpm new:resource <naam> --rollen …` (main session): it writes the
 migration with the table pattern. In the route "Spec met bouw" a PR holds at most one new migration, with exactly one
 owner table (`docs/operations/agent-doorloop.md`): the fields and their column grants go into that generated migration as long as it
-is not yet committed. Other SQL forms (functions, views, roles, extra tables) are critical work: in an app first a
-decision PR (R-WORK-05).
+is not yet committed. Other SQL forms (functions, views, roles, extra tables) are ultra: in an app first a
+decision PR (R-WORK-04, R-WORK-05).
 
 Rules (AGENTS.md, `.claude/rules/database.md`):
 1. `db/migrations/<tijdstempel>_<naam>.sql`; never create roles. The timestamp is later than that of every existing migration (`check:migrations`); if it clashes because main got a later migration in the meantime, renew the timestamp of your own migration that is not yet merged.

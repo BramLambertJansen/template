@@ -8,7 +8,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *), Bash(pnpm pr:verify *), Bash
 
 Only after the reviewer (framework §8 step 5). See ADR 0046 points 25 and 26.
 
-Before the push, check that the chosen route and its roles match framework §8. No self-review; all final checks stay.
+Before the push, check that the chosen route and its roles match framework §8; on ultra the skill `security-review` ran too. No self-review; all final checks stay.
 
 Facts now:
 
@@ -77,12 +77,12 @@ If the task says the PR never lands (a draft that is closed afterwards, such as 
 `docs/operations/token-baseline.md`), stop after the CI loop: keep the draft, skip this section and "Cleanup" except its step 8 (lesson), and report the PR
 number, head SHA, CI and review rounds and the output the task asks for.
 
-A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`) or changes the status line of a
-spec is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
+A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`) changes the status line of a
+spec or is on route ultra is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
-   checks all three).
+   checks all three), and its route is not ultra (the script does not see that).
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
@@ -96,7 +96,7 @@ spec is merged by the owner with the button on GitHub: open the PR under their a
    an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
    loopt nog", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
-   critical merge, no more `pr:merge` (ADR 0069 point 5).
+   merge on a path of R-WORK-05, no more `pr:merge` (ADR 0069 point 5).
 
 ## Cleanup
 

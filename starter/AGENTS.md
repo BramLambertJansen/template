@@ -26,11 +26,11 @@ Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db
 
 ## Routes
 
-The main session picks the route and states it in the PR.
+The main session picks the route and states it in the PR; in doubt the higher one.
 
-- **Light** (limited fix within existing behaviour): developer writes a failing test, fixes; reviewer reviews.
-- **Full** (new feature, page, route, permission, migration): architect writes the spec, reviewer reviews the spec, developer builds tests first, reviewer reviews the code.
-- **Risk** (auth, permissions, RLS, money, integrations): as full, but the tester writes the tests before the build and the owner reviews and lands the PR in the GitHub UI.
+- **Lite** (limited fix within existing behaviour, nothing of ultra): the main session writes a failing test when behaviour changes, and fixes; a fresh reviewer reviews and blocks a changed existing test or spec without a reason in the PR.
+- **Full** (everything in between, such as a new feature or page): architect writes the spec, reviewer reviews the spec, developer builds tests first, reviewer reviews the code.
+- **Ultra** (auth, permissions, RLS, money, concurrency, a migration on existing rows, a dependency or provider, integrations, other security; also what guards the work: `.claude/**`, `.github/**`, the merge script, rules about roles, review and rights): as full, but the tester writes the tests before the build and the owner reviews and lands the PR in the GitHub UI, always. In a protected file a small text change that alters no rule, decision, right or instruction may be lite; the owner still lands it.
 
 ## Working agreements
 

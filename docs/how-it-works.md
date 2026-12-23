@@ -24,10 +24,10 @@ from the history are translated in `docs/glossary.md`.
 | Who | Does | Model |
 |---|---|---|
 | **Owner** | Decides what is built, approves the plain-language part, lands PRs on owner paths | — |
-| **Consultant** | Talks with the owner, asks every decision up front, picks the route, directs the subagents, ships. In Claude Code terms it is the *main session* | the session's model |
+| **Consultant** | Talks with the owner, asks every decision up front, picks the route, builds lite work, directs the subagents, ships. In Claude Code terms it is the *main session* | the session's model |
 | **Architect** | Writes the full specs, and ADRs when asked | Opus, high |
-| **Developer** | Builds against the spec and the tests | Sonnet, low (higher on risk or hard work) |
-| **Tester** | Writes failing tests before the build, only in test paths, only on risk work | Sonnet, medium |
+| **Developer** | Builds full and ultra work against the spec and the tests | Sonnet, low (higher on ultra or hard work) |
+| **Tester** | Writes failing tests before the build, only in test paths, only on ultra | Sonnet, medium |
 | **Reviewer** | Reviews spec or diff with a clean context; reads only | Opus, high |
 | **Docs** | Larger docs restructuring, on request | Sonnet, low |
 
@@ -37,34 +37,38 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 
 1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself.
 2. **Route.** The consultant picks the route and says why.
-3. **Spec.** Full work gets a spec (`docs/specs/_template.md`) with acceptance criteria, written by the architect (a mini spec: the consultant) from
+3. **Spec.** Full and ultra work gets a spec (`docs/specs/_template.md`) with acceptance criteria, written by the architect (a mini spec: the consultant) from
    the answers of the intake; the reviewer reviews it before the build.
-4. **Tests first.** On risk work the tester writes them; otherwise the developer does.
-5. **Build.** The developer builds until the tests pass.
+4. **Tests first.** On ultra the tester writes them, on full the developer, on lite the consultant (when behavior changes).
+5. **Build.** The developer builds until the tests pass; on lite the consultant does.
 6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs` and hands the result to a fresh reviewer.
 7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
-8. **Merge.** A PR with an owner path, or one that changes the status line of a spec, goes to the owner. Any other PR
+8. **Merge.** A PR with an owner path, one that changes the status line of a spec, or one on ultra goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
 9. **Learn.** A generic problem becomes a lesson issue.
 
 ## Routes
 
-The routes decide which steps run. **Today** the binding rules are `docs/framework.md` §8 (R-WORK-03 to R-WORK-05):
+The work sets the route, the path sets who lands it. One set of three routes holds for app and factory work; in doubt the consultant takes
+the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WORK-05):
 
-| Today | When | What happens |
-|---|---|---|
-| **light** | A limited fix or small adjustment within existing behavior | The developer writes a failing test when behavior changes, fixes it, a fresh reviewer reviews |
-| **full** | A new feature, page, interaction, route, permission, migration, and anything beyond the light limit | Spec and spec review, tests first, developer, fresh review |
-| **risk work** (part of full) | Auth and permissions, data isolation, money, concurrency, migrations on existing rows, dependencies, integrations, security | As full, plus a separate tester before the developer |
-| **critical work** (any route) | A path the path table marks for a decision, every ADR, a changed migration | The owner lands the PR |
+| | **lite** | **full** | **ultra** |
+|---|---|---|---|
+| When | A limited fix or small adjustment within existing behavior | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work |
+| Before the build | Nothing written | Spec and spec review | Spec and spec review |
+| Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
+| Build | The consultant | The developer | The developer, at medium effort |
+| Review | One fresh reviewer | A fresh reviewer | A fresh reviewer on the strongest model, and the skill `security-review` |
+| Lands | By path: the owner on an owner path, otherwise the consultant | By path | The owner, always |
 
-**Decided, not built** (D16, stage F of the refactor plan): the routes become **lite**, **full** and **ultra**, for app
-and factory work alike. lite replaces light, and the consultant builds instead of the developer. ultra covers at least
-today's risk work and every change to what guards the work (P14, D48); a small text change in a protected file keeps the route of the work, and the owner
-lands it. Ultra means a separate tester, the challenge questions, review on the strongest
-model, and the owner lands every ultra PR. Every intake then ends with a **plan card** (D42): a few plain lines on what
-is built, why it matters and which route it takes; full and ultra wait for a yes, and a complete assignment given to run unattended counts as that yes. Tickets 64 to 70 build this. Until the rename PR lands, the table
-above applies.
+In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
+lite; the owner still lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
+reason in the PR.
+
+**Decided, not built** (stage F of the refactor plan, tickets 66 to 68): a script that reads the lowest allowed route from the paths, a
+brief instead of a spec on full, challenge questions on ultra, and a **plan card** at the end of every intake (D42): a few plain lines on what
+is built, why it matters and which route it takes. Full and ultra then wait for a yes, and a complete assignment given to run
+unattended counts as that yes.
 
 ## Safeguards, hardest first
 
@@ -102,7 +106,7 @@ above applies.
 | **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
 | **mini spec** | The short spec form for functional UI in the template (`docs/specs/_mini.md`) | — |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
-| **route** | Which steps a piece of work runs: today light or full (with risk work), decided lite, full or ultra | "track", "tier" (not used) |
+| **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |
 | **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |
 | **gate path** | A path the role gate guards per role when writing | owner path, a CI gate |
 | **path table** | The list of paths with their write level and who merges | `.claude/gates.json` |
