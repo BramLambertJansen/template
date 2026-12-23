@@ -85,29 +85,29 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
 ## Acceptance criteria
 
 - **intake/AC-1** — In both skill files `name` is `intake`, `description` is at most 200 bytes and names the main session, the file is at most 5120 bytes, and
-  the headings of the table are there in that order. Test: `test/rails/intake-skill.test.ts` (new)
+  the headings of the table are there in that order. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-2** — Both files have exactly three `text` blocks, equal in both: the instruction under `## Clear instruction`, then the lite card and the full card under
   `## Plan card`, each with its labels in the order of the table; and `## Plan card` names
   the limit of 20 words. Per file one line of `## Plan card` names `lite` and going on (`go on`), and one names `full`, `ultra` and `yes`; a line of `## Clear instruction` has
-  `only the instruction` and `no card`. Test: `test/rails/intake-skill.test.ts` (new)
+  `only the instruction` and `no card`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-3** — In both files `### Challenge questions` names `ultra` and has exactly four list items, each with a question mark.
-  Test: `test/rails/intake-skill.test.ts` (new)
+  Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-4** — In the template `## Plan card` names `feiten.mjs route`, R-WORK-03 and R-WORK-04, `## After the yes` names R-WORK-20 and R-REPO-01.
-  Test: `test/rails/intake-skill.test.ts` (new)
+  Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-5** — In the starter `## Plan card` names `AGENTS.md`, and that a small text change may be lite; the file names no `feiten.mjs` and no R-id: the starter ships neither the script nor the rulebook.
-  Test: `test/rails/intake-skill.test.ts` (new)
+  Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-6** — In both files `## Unattended run` names goal, scope, done criteria, `### Plan card` and `tester`, one line names `headings` and one `lead session`; in the template also `## In plain words`,
-  and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts` (new)
+  and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-7** — A PR body with the full card twice, read from the skill file (the `text` block with the label `Watch`) with every hint filled in, each in a `text` block, and one line `Route: ultra: x` under `## What and why` gives route `ultra` from
-  `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts` (new)
-- **intake/AC-8** — In both files `## Sources` names both sources, `MIT` and both copyright holders. Test: `test/rails/intake-skill.test.ts` (new)
+  `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts`
+- **intake/AC-8** — In both files `## Sources` names both sources, `MIT` and both copyright holders. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
-  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.md` lists it. Test: `test/rails/intake-docs.test.ts` (new)
+  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.md` lists it. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
-  names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts` (new)
+  names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86`,
   `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-doorloop.md:419`. `## Routes` of `docs/how-it-works.md` has no
-  `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts` (new)
+  `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts`
 
 ## Edge cases
 

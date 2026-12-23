@@ -7,6 +7,8 @@ description: Write the brief (full) or the spec (ultra) before building a new fe
 
 All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec**. A lite fix gets neither. In doubt the higher route. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
 
+Before this comes the skill `intake`: the main session starts there and comes here after the yes on the plan card; a subagent skips it.
+
 ## Brief (full)
 
 The main session writes it before the build, at most 20 lines, one statement per line. It is no file in the repo: it goes in the PR body, whole into the handover to the `developer`, and first to the `reviewer`.

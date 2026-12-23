@@ -56,8 +56,9 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 
 ## Working agreements
 
+- A request to build or change something starts with the skill `intake`, main session only (a subagent skips it): questions up front, then a plan card; full and ultra wait for a yes (R-WORK-02).
 - Commands for the user: explanation (terminal, worktree, outcome) in text; commands bare in one block, one per line, values filled in, no numbers or prompt characters; split only for interaction, verification or another terminal; not in prose (R-WORK-21).
-- If a decision is missing: ask right away, no assumption (R-WORK-20), via the question prompt (concrete, bundled, apart from explanation); without a question tool: say so and ask separately; no confirmation for permitted work (R-WORK-21).
+- If a decision is missing: ask right away, no assumption (R-WORK-20), via the question prompt (concrete, bundled, apart from explanation); without a question tool: say so and ask separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
 - Behavior, API, configuration or conventions changed: the doc goes along in the same PR, briefly with `bestand:regel` (R-WORK-15).
 - New feature/page/interaction, migration or route: full a brief (main session, skill `spec`), ultra (every permission) a spec (architect), after its review build in the same PR; a separate tester only on ultra; a path of R-WORK-05: the owner approves the PR, in an app first a decision PR (R-WORK-04, R-WORK-05, R-WORK-07).
 - Route: lite (limited fix, main session builds), full, or ultra (risk work, safeguards); in doubt the higher (R-WORK-03, R-WORK-04). Follow `docs/dod.md` aware of the phase; deliver only with a passing result of existing checks (or owner approval), report what does not exist yet (R-WORK-22).

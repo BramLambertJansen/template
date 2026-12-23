@@ -9,6 +9,8 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec** (framework §8); lite
 work gets neither. In doubt the higher route.
 
+Before this comes the skill `intake`: the main session starts there and comes here after the yes on the plan card; a subagent skips it.
+
 Facts now:
 
 !`node scripts/kit/feiten.mjs specs routes permissies foutcodes`
