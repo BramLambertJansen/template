@@ -378,14 +378,15 @@ select is(
 select is(pg_temp.scalar($$select app.has_counted_beheer()$$), 'true', 'precondition: app.has_counted_beheer() is true with r-eig');
 
 -- ===== rollenregister/AC-7: the last countable admin (owner) =====
--- The actor is r-dea: an admin role with MFA (enough for the database), not countable itself.
+-- The actor is r-inv: an admin role with MFA and not blocked or deactivated (enough for the database), not countable
+-- itself: it has no credential account.
 select is(
-  pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
+  pg_temp.attempt_as('app_authenticated', 'r-inv', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
   'P0001|LAST_ADMIN',
   'rollenregister/AC-7: blocking the last countable admin (owner) gives LAST_ADMIN'
 );
 select is(
-  pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_deactivated('r-eig', true)$$),
+  pg_temp.attempt_as('app_authenticated', 'r-inv', 'mfa', $$select app.set_account_deactivated('r-eig', true)$$),
   'P0001|LAST_ADMIN',
   'rollenregister/AC-7: deactivating the last countable admin (owner) gives LAST_ADMIN'
 );
@@ -443,12 +444,12 @@ select is(
   'setup: r-adm is a second countable admin (admin)'
 );
 select is(
-  pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
+  pg_temp.attempt_as('app_authenticated', 'r-inv', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
   '00000',
   'rollenregister/AC-7: with a countable admin added blocking owner does succeed'
 );
 select is(
-  pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', false)$$),
+  pg_temp.attempt_as('app_authenticated', 'r-inv', 'mfa', $$select app.set_account_blocked('r-eig', false)$$),
   '00000',
   'setup: r-eig unblocked again'
 );
@@ -513,6 +514,8 @@ select is(
   'true',
   'rollenregister/AC-3: owner with an mfa session: app.is_mfa_admin() is true'
 );
+-- Until here r-dea is deactivated, and a deactivated account is no admin (rollenregister/AC-18).
+update better_auth."user" set deactivated_at = null where id = 'r-dea';
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-dea', 'mfa', $$select app.is_mfa_admin()$$),
   'true',

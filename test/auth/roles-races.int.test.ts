@@ -9,6 +9,7 @@ import {
   cleanupTestRoles,
   hasCountedBeheer,
   isLastAdmin,
+  messageOf,
   migratorPool,
   onlyCountedBeheer,
   reasonOf,
@@ -92,11 +93,11 @@ async function blockedAmong(ids: string[]): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
-// Fixed overlap for AC-10a. assign_role and set_account_blocked check the actor (app.is_mfa_admin()) before the lock of the
-// last-admin rule. If one side commits before the other does that check, the loser is already demoted or
-// blocked and gets FORBIDDEN instead of LAST_ADMIN: a wait alone does not guarantee the overlap (CI run
-// 45889240479). So a third connection holds the lock until both calls are past their actor check and wait on the lock;
-// then the rule decides within the lock, as the AC asks.
+// Fixed overlap for AC-10a. assign_role and set_account_blocked check the actor (app.is_mfa_admin()) before and
+// after the lock of the last-admin rule. If one side commits before the other starts, the first check already refuses
+// and the test says nothing about the second one: a wait alone does not guarantee the overlap (CI run 45889240479). So
+// a third connection holds the lock until both calls are past their first check and wait on the lock; then the check
+// after the lock decides, as the AC asks.
 async function whileLockHeld(
   start: () => [Promise<unknown>, Promise<unknown>],
 ): Promise<[PromiseSettledResult<unknown>, PromiseSettledResult<unknown>]> {
@@ -120,23 +121,23 @@ async function whileLockHeld(
   }
 }
 
-function expectOneWinner(results: PromiseSettledResult<unknown>[]): void {
+function expectOneWinner(results: PromiseSettledResult<unknown>[], loserCode: 'FORBIDDEN' | 'LAST_ADMIN'): void {
   expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
   const losers = results.filter((result) => result.status === 'rejected');
   expect(losers).toHaveLength(1);
-  // Exactly LAST_ADMIN: the loser is not already demoted (FORBIDDEN) but runs into the rule within the lock.
-  expect(losers.map(reasonOf).map(isLastAdmin)).toStrictEqual([true]);
+  // Exactly this code: FORBIDDEN when the race took the loser's own admin role, LAST_ADMIN when its actor stays valid.
+  expect(losers.map(reasonOf).map(messageOf)).toStrictEqual([loserCode]);
 }
 
 describe('two admins with different admin roles (AC-10a)', () => {
-  test('rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets LAST_ADMIN', async () => {
+  test('rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets FORBIDDEN', async () => {
     try {
       await registerTestRoles(migrator);
       const [a, b] = await twoBeheerders();
 
       const results = await whileLockHeld(() => [degrade(a, b), degrade(b, a)]);
 
-      expectOneWinner(results);
+      expectOneWinner(results, 'FORBIDDEN');
       const winner = results[0].status === 'fulfilled' ? a : b;
       expect(await beheerdersAmong([a, b])).toStrictEqual([winner]);
       expect(await hasCountedBeheer(migrator)).toBe(true);
@@ -145,14 +146,14 @@ describe('two admins with different admin roles (AC-10a)', () => {
     }
   });
 
-  test('rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets LAST_ADMIN', async () => {
+  test('rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets FORBIDDEN', async () => {
     try {
       await registerTestRoles(migrator);
       const [a, b] = await twoBeheerders();
 
       const results = await whileLockHeld(() => [block(a, b), block(b, a)]);
 
-      expectOneWinner(results);
+      expectOneWinner(results, 'FORBIDDEN');
       const winner = results[0].status === 'fulfilled' ? a : b;
       const loser = winner === a ? b : a;
       expect(await blockedAmong([a, b])).toStrictEqual([loser]);
@@ -162,14 +163,14 @@ describe('two admins with different admin roles (AC-10a)', () => {
     }
   });
 
-  test('rollenregister/AC-10a: one admin demotes the other while that one blocks them: exactly one succeeds', async () => {
+  test('rollenregister/AC-10a: one admin demotes the other while that one blocks them: exactly one succeeds, the other gets FORBIDDEN', async () => {
     try {
       await registerTestRoles(migrator);
       const [a, b] = await twoBeheerders();
 
       const results = await whileLockHeld(() => [degrade(a, b), block(b, a)]);
 
-      expectOneWinner(results);
+      expectOneWinner(results, 'FORBIDDEN');
       const degraded = results[0].status === 'fulfilled';
       expect(degraded ? await beheerdersAmong([a, b]) : await blockedAmong([a, b])).toStrictEqual([a]);
       expect(await hasCountedBeheer(migrator)).toBe(true);
@@ -183,17 +184,17 @@ describe('register_role against blocking the last admin (AC-10b)', () => {
   test('rollenregister/AC-10b: register_role(eigenaar, false) and blocking the last admin: exactly one succeeds, the other gets LAST_ADMIN', async () => {
     try {
       await registerTestRoles(migrator);
-      // A: the admin who gets blocked; E: eigenaar, counted. Z: an admin who does not count themselves (deactivated) and
-      // blocks, so that their own role does not change during the race.
+      // A: the admin who gets blocked; E: eigenaar, counted. Z: an admin who does not count themselves (invited: no
+      // credential account) but is a valid actor, and blocks, so that their own role does not change during the race.
       const [a, e, z] = [uniqueId('race-adm'), uniqueId('race-eig'), uniqueId('race-zon')];
       await addAccount(migrator, a, { role: 'admin' });
       await addAccount(migrator, e, { role: 'eigenaar' });
-      await addAccount(migrator, z, { role: 'toezicht', deactivated: true });
+      await addAccount(migrator, z, { role: 'toezicht', credential: false });
       await onlyCountedBeheer(migrator, [a, e, z]);
 
       const results = await Promise.allSettled([registerInTransaction('eigenaar', false), block(z, a)]);
 
-      expectOneWinner(results);
+      expectOneWinner(results, 'LAST_ADMIN');
       const { rows } = await migrator.query<{ beheer: boolean }>(
         "select beheer from app.roles where name = 'eigenaar'",
       );
