@@ -26,6 +26,7 @@ and there is always a way in (locally seed accounts and a dev role switcher, els
   fixed TOTP secret for the admin; the README gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
   Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/eerste-admin.md`);
   on a database that is not local or test only a person in their own terminal (spec production-database-guard).
+  What it does with an existing account: "Emergency recovery with `admin:create`" below.
 - **The last admin** cannot be demoted, blocked or deleted (database rule; UI for it is out of scope).
 
 ## Data changes (with grants)
@@ -41,6 +42,97 @@ and there is always a way in (locally seed accounts and a dev role switcher, els
 - **`app.accounts`:** `security definer` view of `app_definer` over `better_auth."user"` + `user_roles` (id, name, email, role, status, created),
   visible only to an admin with MFA. Status: `actief` (password set) or `uitgenodigd`.
 - Roles (`app_definer`, `auth_service`) already exist (`db/init`); no new roles.
+- **`app.audit_second_factor_reset(p_user_id text) returns void`** (new migration, expand only; no table, no grant on a table):
+  `security definer`, owner `app_definer`, `set search_path = ''`, `revoke all … from public` and no `grant`: `app_migrator` runs it as a
+  member of `app_definer`, like `app.register_role`. Function catalog: class `intern`. In this order:
+  1. not (`session_user = 'app_migrator'` and `app.current_user_id() is null`) → 42501 `FORBIDDEN`;
+  2. no such row in `better_auth."user"` (also for null) → `NOT_FOUND`;
+  3. insert `core.account.reset_mfa`, `target_type` `account`, `target_id` = `p_user_id`, `actor_id` null, `request_id` =
+     `app.request_id()` (null in a script), `details` `{}`. `db_role` gets its default and shows the script (ADR 0051 points 1 and 2).
+
+### Emergency recovery with `admin:create`
+
+For an existing account, in this order. Every step commits before the next one starts.
+
+| Step | When | What | Connection |
+|---|---|---|---|
+| 1 | always | `app.assign_role(…, 'admin')`, as today | migrator |
+| 2 | both reset flags, and the account has a password | overwrite the password with the hash of a random one (32 random bytes) that is never shown or stored; then `auth.endOpenAccess(userId, null)` | auth |
+| 3 | `--reset-mfa` | one transaction: lock the user row (`for no key update`; no row: stop); if step 2 overwrote a password, lock the credential row the same way and stop unless it still holds the hash that step 2 wrote; delete the row in `better_auth."twoFactor"`, set `twoFactorEnabled` to false, and call `app.audit_second_factor_reset` if TOTP was on or there was a row to delete | migrator |
+| 4 | `--reset-mfa` | `auth.endOpenAccess(userId, null)`, after the commit of step 3 | auth |
+| 5 | `--reset-password` | send the reset mail (1 hour), or the invitation (7 days) for an account without a password, as today | auth |
+
+- **Overwrite, do not delete:** without its credential account the person would be "invited" again: a link of 7 days instead of 1 hour, and no
+  longer a counted admin (`app.has_counted_beheer()`). The value is a real hash (`context.password.hash`, `internalAdapter.updatePassword`):
+  on anything else Better Auth throws while verifying, so a login would give a 500 instead of the 401 of a wrong password.
+- **Ending what was open** is the mechanism of spec [eigen-account](eigen-account.md): sessions, waiting logins and open links. It
+  follows each change, so with both flags it runs twice: after step 2 the sessions, waiting logins and links from before are ended while the second
+  factor is still on, and step 4 catches what started in between. It replaces `deleteUserSessions` here.
+- **A password that was being set during step 2:** a request that is already running can write its own password over the random one, and
+  clearing TOTP would then leave an account that opens with that password alone. Hence the comparison in step 3; a difference is the "stopped
+  halfway" case, with TOTP still on, and the next run overwrites that password too.
+  - A reset is caught completely: it consumes its link and writes the password in one transaction, and the ending in step 2 waits for that
+    link row. After step 2 no link from before can write any more. This holds for an account with a password: an invited
+    account skips step 2, so its invitation link stays usable until step 4 and a password set with it in that moment remains. Accepted: the link
+    was in the mailbox that gets the new one.
+  - **What is left:** `/change-password` reads the old hash, then computes two hashes and only then writes. A request that read before step 2 and
+    writes after the commit of step 3 is not seen; that takes only a fraction of a second, but it is longer than steps 2 and 3 themselves. Its caller
+    had a session (`mfa` with TOTP on) and the old password, and keeps the new password and a new session, now without TOTP. Using the
+    mailed link ends both. If that request finished after the mail, it ended the link as well: a link that does not work is a reason to run
+    the command again. Accepted: closing it means changing the endpoint of Better Auth.
+  - **Lock order** user row, credential row, `twoFactor` row; step 3 takes no `verification` or `session` row. Better Auth writes the credential row
+    after the sessions (`/change-password`) or after the link and the sessions (reset) and then needs at most a `key share` on the user row, for
+    the new session. That does not conflict with `for no key update`, but it does with `for update`, which could deadlock here.
+    `endOpenAccess`, revoking an invitation and `app.delete_account` take `verification` before the user row, and only the last two go on to the
+    credential row, through the cascade: they wait for step 3 or step 3 waits for them, never both.
+- **Step 4 waits for the commit of step 3:** it writes the same user row through another connection and would otherwise block on it.
+- **Step 5 is last:** before step 4 its own link would be ended too.
+- **`--reset-password` alone** changes nothing until the link is used: the old password, TOTP and the sessions stay, as today.
+- **Step 3 is SQL on the migrator connection**, not the Better Auth adapter, so that clearing and its audit row succeed or fail together.
+  `app_migrator` owns these tables; giving `app_definer` rights on `twoFactor` is not needed.
+
+What a failure leaves, and what to do:
+
+| Fails | State | Recovery |
+|---|---|---|
+| Step 1, or overwriting in step 2 | password and TOTP as before | run the same command again |
+| Ending in step 2 | old password unusable, TOTP on; sessions, waiting logins and links as before | run the same command again |
+| Step 3 | TOTP on, no audit row; with both flags the old password is unusable and the sessions, waiting logins and links from before are ended. After a different hash the password that someone else set works, with TOTP | run the same command again |
+| Step 4 | TOTP off, audit row written. Both flags: what was open before step 2 is ended. `--reset-mfa` alone: sessions and open links from before stay | run the same command again: step 4 runs again, without a second audit row |
+| Step 5 (mail) | everything before it is done; with both flags there is no way in until a link arrives | repair `SMTP_URL`, run with `--reset-password` |
+
+A process that is killed leaves the state of the step it was in. Output, verbatim (`<email>` filled in); a `✓` appears only when its step is
+complete, ending included:
+
+- step 2: `✓ old password disabled; sessions, waiting logins and open password links ended.`
+- step 4: `✓ 2FA cleared; sessions, waiting logins and open password links ended; at the next login the admin sets up TOTP again.`
+- error in step 2, 3 or 4, on stderr, exit code 1:
+  `✗ <email>: stopped halfway; the steps with ✓ are done. Fix the cause and run the same command again.`
+  On the next line follows only the class and code of the error (such as `DatabaseError 55P03`), never its message, which can hold a host, user
+  or row; or, for the two reasons of the script itself: `the account no longer exists` or `another password was set while this command ran`
+- the texts of steps 1 and 5 stay as they are.
+
+**Mail server check.** Right after the database guard, so before any connection, the command compares the target with the mail server:
+a value that the shell does not set comes unseen from `.env.local`, and then the link of a real admin ends up in a local Mailpit.
+`checkMailTarget({ script, origin, databaseUrls, smtpUrl })` in `scripts/db/database-guard.mjs` returns `null` or the refusal text; the script prints
+`✗ <text>` and exits 1. It applies with every flag, also when no mail would go out.
+
+- **Target is local** when the host of `APP_ORIGIN` is `127.0.0.1`, `localhost` or `[::1]` and every database host is one of those or `test-db`
+  (the lists of that file). Any other host makes the target not local.
+- **Mail server is local** when its host is one of those three, starts with `127.`, is `0.0.0.0`, or is `mailpit` or `test-mailpit` (`compose.yaml`). Capitals
+  and one dot at the end do not count. Only the host in the URL counts, not a parameter.
+- Target not local and mail server local → refused. Every other combination passes, also a local target with a real mail server.
+
+Order: first `APP_ORIGIN` (missing, then not usable), then `SMTP_URL` (the same), then the combination; the first problem is the only text. Texts,
+verbatim; they never hold a URL, host, user or password. `<target>` is `APP_ORIGIN` when that is not local, otherwise `the database`:
+
+- `admin:create refuses: <target> is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)`
+- `admin:create refuses: <NAME> is missing`, for `APP_ORIGIN` or `SMTP_URL` that is not set or empty; the same form as the database guard, and it
+  replaces the uncaught error of today
+- `admin:create refuses: APP_ORIGIN is not a usable URL`: not parseable, or another scheme than `http:` or `https:`
+- `admin:create refuses: SMTP_URL is not a usable mail URL (smtp://user:password@host:port)`: not parseable, another scheme than `smtp:` or
+  `smtps:`, or no host. Without a host nodemailer connects to `localhost` (`dist/esm/smtp-connection/index.js:138`), unless a parameter names one;
+  both are refused
 
 ## Routes and error codes
 
@@ -75,8 +167,11 @@ n/a — no new external service; the invitation mail goes through Better Auth ov
 
 ## Copy the shape of
 
-n/a — these are the first screens and routes of the template; there was no existing shape to copy yet (see Reuse and
-UX: no existing components yet).
+The first screens and routes of the template had no existing shape to copy (see Reuse and UX). For the emergency recovery:
+
+- `src/core/api/auth/end-open-access.ts` — begin, commit and rollback on one client, for step 3 in `scripts/admin-create.mjs`.
+- `db/migrations/20261104160000_integration_switches.sql` — a definer function that lets `app_migrator` without an actor through and writes its audit row.
+- `scripts/db/database-guard.mjs` — a pure check that returns `null` or the refusal text.
 
 ## Reuse and UX
 
@@ -123,6 +218,54 @@ UX: no existing components yet).
 - **accounts/AC-9** — Given one admin, when something changes his role or deletes the account, then that fails with `LAST_ADMIN`. Test: `test/auth/roles.int.test.ts`
 - **accounts/AC-10** — Given a logged-in user, when he chooses "Uitloggen", then the session is gone from the database and the next request gives 401. Test: `test/auth/auth.int.test.ts`
 
+Emergency recovery with `admin:create` (AC-11 to AC-28: spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md); the number 42 is skipped, a
+fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count as built):
+
+- **accounts/AC-29** — Given an admin with a password and TOTP, a session, a login that waits for its second step and an open reset link, when
+  `admin:create` runs with `--reset-mfa --reset-password`, then exit code 0; the old password gives the same 401 as a wrong one, the session gives 401, the
+  waiting login gets no session with a correct code, the earlier link gives 400 `INVALID_TOKEN`, and TOTP is off. There is one new mail, the reset
+  mail; its link expires within 1 hour, and after setting a password with it that password alone gives a session. The output has the verbatim lines
+  of step 2 and step 4, in that order. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-30** — Given the account of AC-29 and a transaction that holds its `twoFactor` row, when the command runs with both flags, then
+  exit code 1 and the "stopped halfway" text; the old password gives the same 401 as a wrong one, the session and the earlier link are gone, TOTP is
+  still on, the waiting login gets no session with a correct code, and there is no mail and no row `core.account.reset_mfa`. The output has the line of step 2 and not that of step 4. After the release the same command gives exit code 0, one such row and the reset mail.
+  Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-31** — Given an admin with a password and TOTP, when the command runs with both flags and an unreachable mail server, then exit code 1 and
+  the existing text that names `--reset-password`; the old password gives 401 and TOTP is off. Then `--reset-password` alone with a working mail
+  server gives exit code 0 and the reset mail, not the invitation. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-32** — Given an invited account without a password and with an open invitation link, when the command runs with both flags, then the
+  old link gives 400 `INVALID_TOKEN`, there is one new invitation mail, and the account still has no credential account. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-33** — Given the account of AC-29, when the command runs with `--reset-mfa` alone, then the session, the waiting login and the open link are
+  ended as in AC-29, no mail goes out, and the existing password alone gives a session with strength `password`. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-34** — Given an admin with TOTP, when the command runs with `--reset-mfa`, then there is exactly one row `core.account.reset_mfa` with `actor_id`
+  null, `db_role` `app_migrator`, `target_type` `account`, `target_id` the account, `request_id` null and `details` `{}`. Running it again adds no row,
+  and still ends a session that was opened in between. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-35** — Given an admin with TOTP and a lock on `app.audit_log` that stops an insert, when the command runs with `--reset-mfa`, then exit code 1 and
+  the "stopped halfway" text with code `55P03`, `twoFactorEnabled` and the `twoFactor` row are unchanged, and there is no row `core.account.reset_mfa`. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-36** — Given an admin with a password, TOTP and a session, when the command runs with `--reset-password` alone, then the reset mail goes out, the
+  session keeps working, TOTP stays on and the old password is still accepted, until the link is used. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-37** — `app.audit_second_factor_reset`: as `app_migrator` without an actor it writes exactly the row of AC-34; with an actor, also an admin
+  with MFA, it fails with 42501, and for an unknown or null ID with `NOT_FOUND`, without a row. `app_authenticated`, `api_user`, `auth_service`,
+  `app_jobs` and `PUBLIC` may not execute it. Test: `db/tests/second_factor_reset.sql`
+- **accounts/AC-38** — `checkMailTarget` gives the "is not local" text for a target with `https://app.example.invalid` or a database on `db.example.invalid`, together
+  with a mail server on `127.0.0.1`, `127.0.0.2`, `0.0.0.0`, `localhost`, `LOCALHOST`, `localhost.`, `[::1]`, `mailpit` or `test-mailpit`. It gives `null` for a mail
+  server on `smtp.example.invalid` or `localhost.example.invalid` with any target, and for a local mail server with `http://localhost:5173` and a database on
+  `127.0.0.1` or `test-db`. Test: `test/scripts/mail-target.test.ts`
+- **accounts/AC-39** — `checkMailTarget` gives the "not a usable" text for `SMTP_URL` or `APP_ORIGIN` with any target, for each case named with those texts,
+  and the "is missing" text when one is undefined or empty. With both missing or unusable the text names `APP_ORIGIN`; an unusable `SMTP_URL` wins
+  over the "is not local" text. No refusal contains the URL, the host, the user or the password. Test: `test/scripts/mail-target.test.ts`
+- **accounts/AC-40** — Given `scripts/admin-create.mjs` with local database URLs on a closed port, `APP_ORIGIN=https://app.example.invalid` and a local `SMTP_URL`, then exit
+  code 1 and stderr is only the refusal of AC-38, so no connection was tried; with a refused database URL the text of the database guard comes
+  first. Test: `test/scripts/mail-target.test.ts`
+- **accounts/AC-41** — Given an admin with a password, TOTP and an open reset link, and a second connection that holds the `verification` row of that
+  link `for update`, when the command runs with `--reset-mfa` alone, then exit code 1 and the "stopped halfway" text without the line of step 4;
+  TOTP is off, there is one row `core.account.reset_mfa` and the link still exists. After the release the same command gives exit code 0 and the
+  line of step 4; the link is gone and there is still one such row. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-43** — Given the account of AC-29 and a second connection that holds the `verification` row of its link `for update`, when the command
+  runs with both flags, waits for that row, and another password is then written to the credential row before the release, then exit code 1 and the
+  "stopped halfway" text with the reason `another password was set while this command ran`; TOTP is still on, there is no row `core.account.reset_mfa` and no mail, and that other password gives no session without
+  a code. The same command again gives exit code 0, and that password then gives the same 401 as a wrong one. Test: `test/auth/admin-create-recovery.int.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -137,7 +280,14 @@ UX: no existing components yet).
 | The last two admins demote each other at the same time | exactly one succeeds | `LAST_ADMIN` |
 | Password shorter than 12 characters | field error "Minstens 12 tekens." | `VALIDATION` |
 | Session expired (idle 12 h, absolute 7 d) | to `/login` with a message | `UNAUTHENTICATED` |
-| Admin loses his TOTP phone | `pnpm admin:create --email …` (runbook); no UI | — |
+| Admin loses his TOTP phone and has no recovery code | `pnpm admin:create --email … --reset-mfa` (runbook); no UI | — |
+| Both flags, and the reset link expires unused | the old password stays unusable; run again with `--reset-password`, or another admin sends a reset link | — |
+| `--reset-mfa` alone on an invited account | its open invitation link ends too; `--reset-password` sends a new one | — |
+| `--reset-mfa` while TOTP is off and nothing is being set up | everything open is ended, no audit row | — |
+| A blocked or deactivated account | the command does not lift that; the account still cannot log in (runbook) | — |
+| Two people run the command at the same time | the later run can end the link of the earlier one; the newest mail counts | — |
+| Real environment whose mail server listens on localhost (a relay on the machine, a tunnel) | refused; use the full host name of that server (OV-1) | — |
+| Remote database through a tunnel on localhost | counts as local; a real `APP_ORIGIN` still makes the target not local | — |
 | Seed or `admin:create` against a non-local database / outside `local` | the seed refuses; `admin:create` does work elsewhere, after a person types the host name (spec production-database-guard) | — |
 
 ## Also affects
@@ -146,11 +296,29 @@ UX: no existing components yet).
 - Framework §3 gets the exception for `/api/dev/login-as` (with an ADR); `src/shared/permissions.ts` gets `me:read`, `accounts:read`, `accounts:invite`.
 - Error codes `INVALID_CREDENTIALS`, `INVALID_TOTP`, `INVITATION_INVALID`, `ALREADY_ACTIVE`, `LAST_ADMIN`, `MFA_REQUIRED`, `RATE_LIMITED` in the registry;
   texts in `src/web/copy/errors.ts`. Limits in `src/shared/limits.ts`: password ≥ 12, page size 25, invitation 7 days.
+- **Emergency recovery (AC-29 to AC-43)**, risk work and critical (auth, `security definer`, audit log); the owner lands it:
+  - `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, a new migration, `db/schema.snapshot.sql` (generated, from CI). `check:migrations`,
+    `check:secdef` and the function catalog `db/tests/functies.sql` (one row, class `intern`) apply; no policy, permission, route, error code, UI text
+    or row in `test/security/resources.ts`.
+  - `docs/operations/eerste-admin.md`: the table under "Steps" and the paragraph after it (what each flag ends, and when), the output under
+    "Verification", what to do after a failure, and the mail server check with its host name advice.
+  - `docs/framework.md` R-DB-16 and its copy in `.claude/rules/api.md`: the 2FA reset of the emergency command through
+    `app.audit_second_factor_reset`; the writers in `.claude/rules/database.md`.
+  - Existing tests that change, because the migration adds a definer function (R-TEST-02): `test/rails/check-secdef.test.ts`, whose exact list of
+    definer functions per migration gets one entry, and `db/tests/functies.sql`, one row in the catalog. No other assertion changes.
+  - Ticket 33 (`docs/plans/backlog/framework-refactor-tickets/33-second-factor-and-recovery.md`): tick the three boxes of the second PR.
+  - `.kit/starter.json`: `test/scripts/mail-target.test.ts` (new), next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
+  - Changelog fragment with "Bij een update": the migration, the new refusal, and that `--reset-mfa` also ends open links.
+  - No action list or screen validates audit actions: the CHECK on `action` accepts the new one (it allows no digits, hence `reset_mfa`), and
+    `GET /api/me/export` shows the row to the person with actor `systeem`.
+  - No ADR: ADR 0051 point 2 and ADR 0043 point 5 already cover it.
 
 ## Out of scope
 
 Self-registration, magic link, "forgot password", backup codes for TOTP, changing a role or blocking/deleting an account through the UI,
 editing a profile, session management per device, searching and filtering in the account list, changing an email address.
+For the emergency recovery: an audit row for the other steps of `admin:create` (OV-3), a real environment with a local `APP_ORIGIN` (OV-4),
+and the same mail server check in the API itself.
 
 ## Test plan
 
@@ -161,7 +329,28 @@ editing a profile, session management per device, searching and filtering in the
   race tests "invite the same address twice" and "last two admins"; `/api/dev/login-as` 404 outside `local`; seed guard.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-8 and AC-10, with the invitation mail from Mailpit; axe at 375 and 1280 px for
   login, TOTP, invitation, home, dashboard and accounts; a test that the production bundle contains no dev switcher.
+- **Emergency recovery:** a separate tester writes AC-29 to AC-43 first; `checkMailTarget` exists as a stub before that.
+  - Integration (CI for whoever has no Docker): start the script as `test/auth/roles.int.test.ts` does, accounts through `createAccountTestApp`. It hashes
+    with the cheap test scrypt and also verifies the default hash that the script writes. AC-30 holds the `twoFactor` row `for update` and AC-35
+    takes `lock table app.audit_log in share mode`, both on a second migrator connection; `app_migrator` gives up after 5 seconds
+    (`lock_timeout` in `db/init/01-roles.sql`), so give these tests a longer timeout and release in a `finally`. The account in AC-35 is already admin,
+    otherwise step 1 fails on the same lock.
+  - AC-41 and AC-43 hold the link row on a second auth connection; `auth_service` gives up after 5 seconds (`statement_timeout`). AC-43 starts the
+    script without blocking the test (`spawn`), waits until `pg_blocking_pids` shows that it waits for the holder (so step 2 has written its hash),
+    writes a hash of a known password through `authDb` and releases within those 5 seconds. A write after step 3 has no test: it is accepted.
+  - AC-36, the `null` cases of AC-38 and the second half of AC-40 are guards: they describe what holds today.
+  - pgTAP: its own file, so `db/tests/audit_log.sql` and its plan stay as they are. Another `session_user` cannot be tested there (no superuser);
+    the missing execute rights cover it.
 
 ## Open questions
 
-n/a — no open questions; the owner's decisions are under Routes and error codes and Reuse and UX.
+The owner's earlier decisions are under Routes and error codes and Reuse and UX. For the emergency recovery:
+
+- **OV-1** — May the command run against a real environment whose mail server is on localhost? Recommendation: no, and no flag to skip the check: that is
+  exactly the mix the check is for, and the full host name of the server is a way out. A flag can still be added later.
+- **OV-2** — Does `--reset-mfa` alone also end open reset and invitation links? Recommendation: yes, like every change of the second factor
+  (spec eigen-account, OV-11). A link that was still wanted is sent again with `--reset-password`.
+- **OV-3** — Does the command also leave an audit row when it disables the old password or sends a link? Recommendation: not in this PR; ticket 33 asks for
+  the second factor only. The reset link in `/admin/accounts` does leave a row, so it is a sensible next step.
+- **OV-4** — Must it also refuse a real database together with a local `APP_ORIGIN` and a real mail server? The mailed link then points to
+  localhost. Recommendation: not in this PR; the person sees the wrong link at once and runs the command again with the right `APP_ORIGIN`.

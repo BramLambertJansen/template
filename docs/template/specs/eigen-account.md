@@ -77,6 +77,9 @@ One mechanism for every change: `endOpenAccess(userId, keepSessionId | null)` in
 | Email address | step 2 (`nieuw`) of `confirmEmail` succeeds; replaces `revokeOtherSessions` there | the session of the caller |
 | Reset | `/reset-password` succeeds, also the first password through an invitation (OV-12) | none |
 
+The emergency command `admin:create` calls the same function outside a request, with no session that stays, after it disables the password or
+clears 2FA (spec [accountbeheer](accountbeheer.md), "Emergency recovery with `admin:create`").
+
 No change of the factor, so nothing ends: `verify-totp` as a login step, `verify-totp` with a session while TOTP is already on, a wrong code,
 `/two-factor/enable` (only prepares) and new recovery codes (ADR 0113). The before-hook records the state at the start;
 `ctx.context.newSession` is no proof of a change, because Better Auth also sets it when it refreshes a session.
@@ -312,7 +315,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 ## Out of scope
 
 Profile photo (`image`), deleting the account yourself (`/delete-user` stays closed), a screen for turning TOTP on or off yourself for `user`, "forgot password",
-IP per session (OV-3), mail on a new sign-in. The emergency command `admin:create` clears 2FA without these hooks; that is its own PR. Making `stap`, the path `/me/email/bevestigen` and the export fields English (`exportKern`,
+IP per session (OV-3), mail on a new sign-in. The emergency command `admin:create`: spec [accountbeheer](accountbeheer.md), AC-29 to AC-43. Making `stap`, the path `/me/email/bevestigen` and the export fields English (`exportKern`,
 follows `app.export_me()`): a later item under "API contracts" in `docs/english-conversion.md` (owner, 2026-12-06).
 
 ## Test plan

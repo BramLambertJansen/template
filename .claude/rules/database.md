@@ -38,7 +38,7 @@ How (not a norm):
 - pgTAP pitfalls (#1075): test `proconfig` with `p.proconfig @> array['search_path=""']`, not as `text[]` in `results_eq` (no collation); `-` binds tighter than `->`, so `(e -> 'x') - 'y'`; `app.assign_role` in a seed writes an audit row `core.role.assign` itself.
 - Example of R-DB-13: `app.accounts` is a view of `app_definer` on `better_auth."user"`; `app.set_account_blocked` writes `blocked_at`. dbmate writes `schema_migrations` in the same transaction.
 - `pnpm db:generate` runs in the runner on a fresh test database; commit the snapshot and `src/api/db/schema.ts` with the migration. IDs in `db/ids.json` with `brandedId()` from `src/core/shared/ids.ts`. An unknown column type (or `timestamp` without a time zone) makes the generator fail.
-- `app.request_id()` reads `app.request_id`, set by `withUser()` (R-DB-03). `app.audit_log`: deletion after the period through `app.retention_cutoff` (R-DB-17); writing through `app.audit`/`app.audit_account_action` and by `app.assign_role` and `app.set_account_blocked`.
+- `app.request_id()` reads `app.request_id`, set by `withUser()` (R-DB-03). `app.audit_log`: deletion after the period through `app.retention_cutoff` (R-DB-17); writing through `app.audit`/`app.audit_account_action` by `app.assign_role` and `app.set_account_blocked`, and by `app.audit_second_factor_reset` (`admin:create`).
 - `audit.ts` provides `createAuditFn` for `ctx.audit` (R-LAYER-06). `app.session_strength` is `password` or `mfa` (otherwise `withUser()` refuses); outside that `app.session_strength()` gives `none`.
 
 ## Built: where everything is

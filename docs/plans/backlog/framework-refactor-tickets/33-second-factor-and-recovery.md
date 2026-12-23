@@ -22,8 +22,7 @@ First PR, sessions and links (#1632, `eigen-account/AC-16` to `AC-30`):
 
 Second PR, the emergency command `admin:create`:
 
-- [ ] With both reset flags the old password is unusable before the second factor is cleared. Until this is built, one
-      line in `docs/operations/eerste-admin.md` gives the order: reset the password first, clear 2FA after it is set
-- [ ] Clearing 2FA with the command leaves an audit row (migration and pgTAP test)
-- [ ] The command refuses a non-local `APP_ORIGIN` or database together with a local SMTP host (a value can come unseen from
+- [x] With both reset flags the old password is unusable before the second factor is cleared
+- [x] Clearing 2FA with the command leaves an audit row (migration and pgTAP test)
+- [x] The command refuses a non-local `APP_ORIGIN` or database together with a local SMTP host (a value can come unseen from
       `.env.local`). It can build on `scripts/db/database-guard.mjs` (#1623)

@@ -55,6 +55,7 @@
     "test/rails/new-resource.test.ts",
     "test/scripts/commit-msg.test.ts",
     "test/scripts/database-guard.test.ts",
+    "test/scripts/mail-target.test.ts",
     "test/scripts/main-achterstand.test.ts",
     "test/security/fixtures.ts",
     "test/setup/git-env.ts",
