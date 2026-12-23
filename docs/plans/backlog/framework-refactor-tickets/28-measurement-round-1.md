@@ -13,7 +13,8 @@ Ticket 25 is paused until stage H. Of 38 only the merge of the string form count
 
 **Source:** stage E, D21, D10 trial, P7, P16
 
-- [ ] The first run counts its permission prompts from its events: 0 closes ticket 38. A prompt about an own check-in means the
+- [ ] The first run counts its permission prompts from its events: 0 closes ticket 38, if the run
+      set and cancelled a check-in. A prompt about an own check-in means the
       release of ADR 0125 does not work yet
 - [ ] The consultant stays on Opus in this round (P16)
 - [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5). Before the first run this rule

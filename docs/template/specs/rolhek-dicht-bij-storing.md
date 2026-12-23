@@ -48,7 +48,7 @@ n/a — no routes.
 - **rolhek-dicht/AC-4** — With `block`, invalid output is also a failure. A test runs every output form of the role gate
   as a process (deny, ask, allow, context only, empty) and requires: exit code 0 or 2, and stdout empty or one JSON object with only
   the field names from the Claude Code docs for PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
-  `permissionDecisionReason`, `additionalContext`). Test: `test/hooks/rolhek-uitvoer.test.ts`
+  `permissionDecisionReason`, `additionalContext`, and only next to `allow` also `updatedInput`, spec cloud-netwerkvorm AC-28). Test: `test/hooks/rolhek-uitvoer.test.ts`
 - **rolhek-dicht/AC-5** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md` (role gate closed on
   every failure; workflow and effect open on timeout; metrics hook, notification, status line always open), the comment in
   `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimum version and why). The rulebook does not

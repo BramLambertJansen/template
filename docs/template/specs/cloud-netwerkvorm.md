@@ -41,7 +41,7 @@ reproduction, the same day.
 | F17 | 23 December 2026, after the merge of point 9, one cloud run (ticket 38, draft PR #1651), counted from its events: subscribing, unsubscribing, `gh api` GET and PATCH, vitest and eslint gave no prompt. Two prompts remained, both from the role gate: `mcp__claude-code-remote__send_later` (its own check-in on CI, 50 minutes later) and `mcp__claude-code-remote__delete_trigger` (cancelling that check-in; the call held only `trigger_id`). |
 | F18 | 23 December 2026, in a cloud session: `delete_trigger` with `own_check_in: true` on a task that the same session had set with `send_later` and `initiation: human_request` gave `nothing was deleted` and named the condition (a one-time check-in set by the main conversation with `own_followup` or `own_initiative`). The same call on a check-in with `own_followup` deleted it. |
 | F19 | 23 December 2026, after the merge of point 10, the second cloud run (ticket 38, draft PR #1660, closed), counted from its events: `send_later` gave no prompt. `delete_trigger` came with `own_check_in: "true"` (a string), so the role gate asked: 2 prompts. After an approval the server answered `nothing was deleted`. |
-| F20 | 23 December 2026, reproduced locally with `claude -p` 2.1.357 and a mock MCP server: if the tool schema that the session holds lacks `own_check_in`, Claude Code passes the string `"true"`; with the field in the schema it passes the boolean. The answer of `send_later` itself says that the field is newer than the tool list the session may have. A PreToolUse answer with `permissionDecision: allow` and `updatedInput` (the whole input, with the boolean) makes the server receive `true`. |
+| F20 | 23 December 2026, reproduced locally with `claude -p` 2.1.357 and a mock MCP server: if the tool schema that the session holds lacks `own_check_in`, Claude Code passes the string `"true"`; with the field in the schema it passes the boolean. The answer of `send_later` itself says that the field is newer than the tool list the session may have. A PreToolUse answer with `permissionDecision: allow` and `updatedInput` (the whole input, with the boolean) makes the server receive `true`, measured with the schema that lacks the field. |
 
 **Not measured:** whether Claude Code also applies `pnpm test:db *` to the bare `pnpm test:db`. Whether a redirect such as `2>&1` after
 an otherwise fitting command breaks the exception (F9 shows that the role gate refuses such a form earlier). For those two points
@@ -308,7 +308,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   session and a `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-27** — `mcp__claude-code-remote__delete_trigger` with `{ trigger_id, own_check_in: "true" }` gives the main
   session no `ask`, no `deny`, `decision.allow` is `true` and `decision.updatedInput` is exactly `{ trigger_id, own_check_in: true }`
-  with the same `trigger_id`; the input object itself is not changed. With the boolean `true` there is no `updatedInput`. Test:
+  with the same `trigger_id`; an extra field in the input stays in it; the input object itself is not changed. With the boolean `true` there is no `updatedInput`. Test:
   `test/hooks/rolhek-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-28** — `uitvoer` of the decision of AC-27 prints `permissionDecision` `allow` and that `updatedInput` in
   `hookSpecificOutput`, with exit code 0. A decision with an `updatedInput` and also an `ask` or a `deny`, or without `allow`, prints no
@@ -373,7 +373,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
 - Point 10, string form (F19, F20): `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-uitvoer.mjs`, `test/hooks/rolhek-uitvoer.test.ts`,
   the changelog fragment and ticket 38. **Changed test expectation** (R-TEST-02, reason in the PR: F19, F20): in
-  `test/hooks/rolhek-follow-pr.test.ts` the string `"true"` moves from the `ask` rows of AC-24 to AC-27.
+  `test/hooks/rolhek-follow-pr.test.ts` the string `"true"` moves from the `ask` rows of AC-24 to AC-27, and
+  `test/hooks/rolhek-uitvoer.test.ts` accepts `updatedInput` next to an `allow`. Spec `rolhek-dicht-bij-storing` AC-4 names that field.
 
 ## Out of scope
 
