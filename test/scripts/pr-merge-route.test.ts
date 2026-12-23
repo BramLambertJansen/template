@@ -270,3 +270,12 @@ describe('minimum-route/AC-13: the route line against the reviewed route', () =>
     expect(redenen).toStrictEqual([lower('lite', 'full'), expect.stringMatching(/^review threads open: 1,/)]);
   });
 });
+
+describe('minimum-route/AC-13: a package without a readable minimum', () => {
+  test.each([
+    ['no minimum line', '## Route\n\nChosen: full: y\n\n## Signals\n\n- tests changed: 0\n'],
+    ['an unknown minimum', packaged('full: y', 'huge')],
+  ])('minimum-route/AC-13: a valid Chosen with %s names no route', (_name, packageText) => {
+    expect(reviewed('Route: full: x', packageText)).toStrictEqual([NO_ROUTE]);
+  });
+});

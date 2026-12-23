@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { branchFrom, headPackages, PACKAGE_DIR, packageSlug } from '../../rails/hooks/lib/signal-answers.mjs';
-import { branchMinimum, isLower, packagedRoute, parseRoute } from './route.mjs';
+import { branchMinimum, HIDDEN, isLower, packagedRoute, parseRoute } from './route.mjs';
 import { signals, signalsText } from './signals.mjs';
 
 // Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
@@ -151,6 +151,22 @@ function gekozenRoute(value) {
   return route;
 }
 
+/** `--spec` is printed as it is, so it may not hide or add lines. @param {string | undefined} value */
+function bewaakSpec(value) {
+  if (value !== undefined && HIDDEN.test(value))
+    throw new Stop('invalid spec: it holds a control or invisible character');
+}
+
+/** Whether the path table or the floor list differs from HEAD; when git cannot tell, it does. @param {string} root */
+function lijstenGewijzigd(root) {
+  const lijsten = ['.claude/gates.json', '.claude/gates.app.json', '.kit/floor.json'];
+  try {
+    return git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...lijsten]) !== '';
+  } catch {
+    return true;
+  }
+}
+
 /**
  * `## Route` of the package (minimum-route/AC-11).
  * @param {string} root @param {string} head @param {import('./route.mjs').ChosenRoute | null} gekozen
@@ -162,6 +178,9 @@ function routeRegels(root, head, gekozen) {
   return [
     `Chosen: ${chosen}`,
     ...minimum.lines,
+    ...(lijstenGewijzigd(root)
+      ? ['The path table or the floor list has uncommitted changes: the minimum is not that of the head']
+      : []),
     ...(below ? ['The chosen route is below the minimum: blocking, unless the reviewer agrees with the way down'] : []),
   ];
 }
@@ -264,16 +283,25 @@ function werkmapVuil(root) {
   return status.some((regel) => !regel.slice(3).startsWith(`${PACKAGE_DIR}/`));
 }
 
+/** Two branches can share a slug: never overwrite the package of another one. @param {string} root @param {string} rel */
+function bewaakDoel(root, rel) {
+  const doel = path.join(root, rel);
+  if (existsSync(doel) && !readFileSync(doel, 'utf8').startsWith(`# Review package ${branchVan(root)} @ `))
+    throw new Stop(`${rel} is of another branch: move it first`);
+}
+
 /** @param {readonly string[]} argv @param {string} cwd */
 export function maakPakket(argv, cwd) {
   const opties = leesOpties(argv);
   const gekozen = gekozenRoute(opties['route']);
+  bewaakSpec(opties['spec']);
   const root = git(cwd, ['rev-parse', '--show-toplevel']).trim();
   bewaakRoute(root, gekozen);
   const b = bereik(root, opties);
   const tekst = pakket(root, b, opties);
   const vuil = werkmapVuil(root);
   const rel = bestandsnaam(root, b);
+  bewaakDoel(root, rel);
   mkdirSync(path.join(root, PACKAGE_DIR), { recursive: true });
   // Also without a line in the repo's .gitignore the directory stays out of git status.
   writeFileSync(path.join(root, PACKAGE_DIR, '.gitignore'), '*\n');

@@ -340,7 +340,7 @@ reviewer; its `## Route` heading puts the chosen route next to the minimum of th
 the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-review:
 `--sinds <laatst gereviewde sha>`, then it contains only the fix commits. Further `--basis <ref>` (default `origin/main`) and
 `--spec <pad>`. The package is in `.reviewpakket/` (ignored); generated files appear only in Stat; an
-uncommitted change is not in it and gives a warning (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).
+uncommitted change is not in it and gives a warning; only an uncommitted path table or floor list counts for `## Route`, which then says so (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).
 The `## Signals` heading after `## Spec` has fixed lines that are counts, not findings: suppressions, `.kit` baselines,
 skip/only/todo and removed `expect` calls, deleted and changed tests, changed config files, tests after code and a
 readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers

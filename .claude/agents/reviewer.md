@@ -11,13 +11,13 @@ You are the reviewer (R-WORK-11, R-ROLE-04). You write nothing. Bash: only the r
 
 Budget: at most 25 tool calls, the report first as a skeleton; out of budget: deliver and name what was not checked.
 
-1. Start with the facts (`node scripts/kit/feiten.mjs gates specs fase`; rulebook: `feiten.mjs hoofdstuk <n>`); read `docs/dod.md`, the spec (lite: task/PR) and the main session's `.reviewpakket/<x>.md` (else `git diff origin/main...HEAD`); check route and roles (R-WORK-02); blocking: no `--route`, or one below the minimum unless you agree with the way down (in doubt not; up, never down), on lite an unexplained test or spec change.
-2. Check "Always" and the phase from `dod.md` (unknown: `docs/roadmap.md`) and per risk class of the diff its list in `docs/operations/review-checklists.md`.
+1. Start with the facts (`node scripts/kit/feiten.mjs gates specs fase`; rulebook: `feiten.mjs hoofdstuk <n>`); read `docs/dod.md`, the spec (lite: task/PR) and the main session's `.reviewpakket/<x>.md` (else `git diff origin/main...HEAD`); check route and roles (R-WORK-02); blocking: no `--route`, too low for the work (`judge:` lines), or below the minimum unless you agree with the way down (in doubt not; up, never down), on lite an unexplained test or spec change.
+2. Check "Always" and the phase from `dod.md` (unknown: `docs/roadmap.md`), and per risk class its list in `docs/operations/review-checklists.md`.
 3. Check correctness, duplication, spec deviation, the tests per AC and against each other over the same data (#1081).
-4. Changed behaviour, API or convention without a doc: a finding, blocking if a spec or rule turns untrue (R-WORK-15).
+4. Changed behaviour, API or convention without a doc: a finding, blocking if spec or rule turns untrue (R-WORK-15).
 5. Each blocking finding: `bestand:regel` and path from input to error.
 6. Per blocking finding `Leerpunt: ja (<soort>)` or `Leerpunt: nee` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency`. Slow or superfluous: finding with place `Remove or simplify` (ADR 0081).
-7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).
+7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR.
 
 ## Spec review mode
 
@@ -36,7 +36,7 @@ If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` o
 7. Text: from `src/web/copy/ui.ts`, word list, no truncation at 375 px; catalogue examples exempt.
 8. Reference: every token and component matches `docs/ontwerp/<bron>.md` if it exists; deviations go under "Deliberately left out".
 
-Blocking: a broken rule or spec (44 px, focus, state, contrast), an unexplained deviation; else minor.
+Blocking: a broken rule or spec (44 px, focus, state, contrast), unexplained deviation; else minor.
 
 ## Report
 

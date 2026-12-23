@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { globMatch, nederlandseGates, padNiveau, SCHRIJVEN, BESLUIT } from '../../rails/hooks/lib/padtabel.mjs';
+import { globMatch, nederlandseGates, padNiveau, SCHRIJVEN, BESLUIT, VLOER } from '../../rails/hooks/lib/padtabel.mjs';
 import { KERN_BESTANDEN, vloerBestanden } from './floor.mjs';
 import { leesPadtabel } from './merge-door.mjs';
 import { veld } from './veld.mjs';
@@ -22,7 +22,7 @@ const FENCE = /^\s*(`{3,}(?=[^`]*$)|~{3,})/;
 const LINE = /^(?:[-*] )?Route:([\s\S]*)$/;
 // What only looks like that line (indented, quoted, bold, another list mark or case) counts too, so it cannot hide.
 const LOOKS_LIKE = /^[\s>#*_+\-\d.)]*route[\s*_]*:/i;
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+export const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
 /**
  * `<lite|full|ultra>: <reason>` (minimum-route/AC-1); null when it is malformed.
@@ -129,10 +129,13 @@ function ultraReasons(/** @type {Change} */ change, /** @type {Rules} */ rules) 
   const { schrijven, besluit, bronnen } = padNiveau(file, rules.tabel);
   const migrations = rules.migraties.filter((glob) => globMatch(glob, file));
   const adr = rules.architect.filter((glob) => glob.split('/').includes('adr') && globMatch(glob, file));
+  // Its row always says altijdVragen: a lower level means the table was loosened.
+  const floored = schrijven === 'altijdVragen' ? [] : VLOER.filter((glob) => globMatch(glob, file));
   return [
     ...(rules.floor.has(file) ? ['floor file'] : []),
     ...(KERN_BESTANDEN.has(file) ? ['git hooks'] : []),
     ...(schrijven === 'altijdVragen' ? [`write altijdVragen (${bronnen.schrijven.join(', ')})`] : []),
+    ...(floored.length > 0 ? [`floor of the path table (${floored.join(', ')})`] : []),
     ...(besluit === 'besluit-pr' ? [`decision besluit-pr (${bronnen.besluit.join(', ')})`] : []),
     ...(change.inBase && migrations.length > 0 ? [`existing migration (${migrations.join(', ')})`] : []),
     ...(rules.code && adr.length > 0 ? [`ADR with code (${adr.join(', ')})`] : []),

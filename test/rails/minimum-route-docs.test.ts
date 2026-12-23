@@ -71,6 +71,7 @@ describe('minimum-route/AC-12: the texts on the chosen route and the minimum', (
     const text = source();
 
     expect(text).toContain('--route');
+    expect(text).toMatch(/\btoo low for the work\b/i);
     expect(text).toMatch(/below[^.;]*\bminimum\b/i);
     expect(text).toMatch(/\bblocking\b/i);
     expect(text).toMatch(/\bway down\b/i);

@@ -129,8 +129,8 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    commit. Never `reset --hard`; report what has not been cleaned up yet.
 4. Remove another worktree of that branch first: `git worktree remove <pad>` without `--force` (otherwise git refuses to delete the branch).
    The worktree you run in yourself is cleaned up by the runtime or the owner; if step 3 detached the branch there, step 5 simply works.
-5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages: `rm .reviewpakket/<slug>-*.md`, with
-   `<slug>` the branch name with `/` as `-`; an old package holds the next work on the same branch to its route.
+5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
+   `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.
 6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (one line: it still exists).
    Locally: then `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
    (spec cloud-netwerkvorm; the role gate refuses `git push origin --delete`). Never `main`; the role gate refuses that too.

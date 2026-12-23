@@ -185,9 +185,11 @@ describe('minimum-route/AC-11: the section', () => {
     const { text } = pack(repo, '--route', 'ultra: x');
     const section = routeSection(text);
 
-    expect(section).toHaveLength(2);
-    expect(section[0]).toBe('Chosen: ultra: x');
-    expect(section[1]).toMatch(/^minimum route: ultra \(.+\)$/);
+    expect(section).toStrictEqual([
+      'Chosen: ultra: x',
+      expect.stringMatching(/^minimum route: ultra \(.+\)$/),
+      'The path table or the floor list has uncommitted changes: the minimum is not that of the head',
+    ]);
     expect(text).toContain('## Diff');
   });
 
@@ -263,4 +265,84 @@ describe('minimum-route/AC-11: the route goes up, never down', () => {
     expect(refused.stderr).toContain('has route ultra: the route goes up, never down');
     expect(refused.code).toBe(1);
   });
+});
+
+const UNCOMMITTED = 'The path table or the floor list has uncommitted changes: the minimum is not that of the head';
+
+describe('minimum-route/AC-11: git cannot tell', () => {
+  test('minimum-route/AC-11: without origin/main, --basis still gives a package on "ultra (<cause>)"', () => {
+    const repo = makeRepo();
+    git(repo, 'update-ref', '-d', 'refs/remotes/origin/main');
+
+    const section = routeSection(pack(repo, '--basis', 'main', '--route', 'ultra: x').text);
+
+    expect(section).toHaveLength(2);
+    expect(section[1]).toMatch(/^minimum route: ultra \(.+\)$/);
+  });
+});
+
+describe('minimum-route/AC-11: uncommitted lists', () => {
+  const append = (rel: string) => (repo: string) => {
+    write(repo, rel, `${readFileSync(path.join(repo, rel), 'utf8')}\n`);
+  };
+
+  test.each<[string, (repo: string) => void]>([
+    ['an unstaged path table', append('.claude/gates.json')],
+    [
+      'a staged floor list',
+      (repo) => {
+        append('.kit/floor.json')(repo);
+        git(repo, 'add', '.kit/floor.json');
+      },
+    ],
+    [
+      'an untracked app file',
+      (repo) => {
+        write(repo, '.claude/gates.app.json', '{"paden": {}}\n');
+      },
+    ],
+  ])('minimum-route/AC-11: %s is named after the lines of the script', (_name, change) => {
+    const repo = makeRepo();
+    change(repo);
+
+    const section = routeSection(pack(repo, '--route', 'lite: x').text);
+
+    expect(section).toStrictEqual(['Chosen: lite: x', ...FULL_LINES, UNCOMMITTED, BELOW]);
+  });
+
+  test('minimum-route/AC-11: another uncommitted file is not named', () => {
+    const repo = makeRepo();
+    write(repo, 'notes.txt', 'x\n');
+
+    expect(routeSection(pack(repo).text)).not.toContain(UNCOMMITTED);
+  });
+});
+
+describe('minimum-route/AC-11: two branches with one slug on one head', () => {
+  test('minimum-route/AC-11: the second stops and leaves the file of the first', () => {
+    const repo = makeRepo();
+    const first = pack(repo, '--route', 'ultra: the first');
+    git(repo, 'checkout', '-q', '-b', 'feat-x');
+
+    const result = run(repo, '--route', 'lite: the second');
+
+    expect(result.stderr).toBe(`reviewpakket: ${first.rel} is of another branch: move it first\n`);
+    expect(result.code).toBe(1);
+    expect(readFileSync(path.join(repo, first.rel), 'utf8')).toBe(first.text);
+  });
+});
+
+describe('minimum-route/AC-11: --spec', () => {
+  test.each(['a.md\n## Route', 'a\u2028b.md', 'a\u200Bb.md'])(
+    'minimum-route/AC-11: --spec %j stops: exit 1, no package',
+    (value) => {
+      const repo = makeRepo();
+
+      const result = run(repo, '--spec', value);
+
+      expect(result.stderr).toBe('reviewpakket: invalid spec: it holds a control or invisible character\n');
+      expect(result.code).toBe(1);
+      expect(packages(repo)).toStrictEqual([]);
+    },
+  );
 });

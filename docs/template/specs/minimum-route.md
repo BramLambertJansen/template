@@ -58,6 +58,7 @@ The highest level that holds counts, per path and for the whole; its reasons are
 | ultra | in `vloerBestanden` | `floor file` |
 | ultra | in `KERN_BESTANDEN` | `git hooks` |
 | ultra | write `altijdVragen` | `write altijdVragen (<globs>)` |
+| ultra | matches `VLOER` of `padtabel.mjs` and write is lower, so the branch loosened its row | `floor of the path table (<globs>)` |
 | ultra | decision `besluit-pr` | `decision besluit-pr (<globs>)` |
 | ultra | matches `migraties` and is in the base | `existing migration (<glob>)` |
 | ultra | matches a glob of `schrijfrecht.architect` with the segment `adr`, and the list also holds a file that is no `.md` | `ADR with code (<glob>)` |
@@ -184,12 +185,14 @@ PR 2:
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Open PR without a route line when PR 1 lands | refused until the line is added | n/a |
-| Intake names a directory that does not exist yet | read as a file, so it can come out too low; the skill text says to name files, and the real diff corrects it | n/a |
-| An uncommitted change to the path table or floor list | counts; the package already warns that the worktree is dirty | n/a |
+| Intake names a directory that does not exist yet | read as a file, so it can come out too low; name files (R-WORK-02), and the real diff corrects it | n/a |
+| An uncommitted change to the path table or floor list | counts; under `## Route`, after the lines of the script, the package says `The path table or the floor list has uncommitted changes: the minimum is not that of the head` | n/a |
 | Open branch with a package from before PR 2 | refused until it is packaged again with `--route` | n/a |
+| Two branches with one slug (`feat/x`, `feat-x`) on one head | the second stops: `reviewpakket: <file> is of another branch: move it first`, exit 1 | n/a |
+| `--spec` with a control or invisible character | stops as an invalid value, exit 1, no package | n/a |
 | Packages made on a detached HEAD | all named `detached`, so an earlier one can stop an unrelated one: delete it by hand | n/a |
 | Typo in `README.md` (no row) | full; the way down applies | n/a |
-| The branch lowers a row in `.claude/gates.json` | that file itself is `altijdVragen`: ultra | n/a |
+| The branch lowers a row in `.claude/gates.json` | that file itself is ultra, also when its own row is gone (`VLOER`) | n/a |
 
 ## Also affects
 

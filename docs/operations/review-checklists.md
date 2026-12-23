@@ -7,12 +7,12 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 - Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
 - If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), then a full review of that part again, also when the previous sha is no ancestor of HEAD (rebase, amend, force-push). Read the callers of a changed export.
 - Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner's approving review on the head; only then the main session runs `pnpm pr:merge`. `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123). The signals do not replace the review (R-WORK-17, R-ROLE-05).
-- Blocking: no `--route`, or a route below the minimum unless you agree with the way down, in doubt not; up, never down (R-WORK-02); on lite a changed test or spec without its reason.
+- Blocking: no `--route`, a route too low for the work, or below the minimum unless you agree with the way down, in doubt not; up, never down (R-WORK-02); on lite a changed test or spec without its reason.
 - A path of R-WORK-05 in an app: spec first in a decision PR; a status transition next to it is a finding (ADR 0089 point 8).
 
 ## Role gate and hooks
 
-- Read gh with `ghCommandWords`, not by the position of group and action (#399).
+- Read gh with `ghCommandWords`, not by position (#399).
 - Options per program: abbreviations, `--optie=waarde` and write options such as `git diff --output`, `sort -o`, `find -delete` (#395, #409).
 - Every write form of every admitted program counts as a write target; the attack tests stay green unchanged.
 - A refusal must stop a real attack and have a false-positive test.

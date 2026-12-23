@@ -198,3 +198,40 @@ describe('minimum-route/AC-7: the judge lines', () => {
     expect(minimum(files).judge).toStrictEqual([]);
   });
 });
+
+describe('minimum-route/AC-9: a path table without a list the rules read', () => {
+  test.each(['migraties', 'schrijfrecht', 'testpaden'])('minimum-route/AC-9: without %s it throws', (key) => {
+    const table = Object.fromEntries(Object.entries(made({})).filter(([name]) => name !== key));
+
+    expect(() => minimum(['src/a.ts'], made({}))).not.toThrow();
+    expect(() => minimum(['src/a.ts'], table)).toThrow(`${key}${key === 'schrijfrecht' ? '.architect' : ''} is not`);
+  });
+});
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/** The real path table without these rows. */
+function without(...globs: string[]): unknown {
+  if (!isRecord(TABLE) || !isRecord(TABLE['paden'])) throw new Error('the path table has paden');
+  const rows = Object.entries(TABLE['paden']).filter(([glob]) => !globs.includes(glob));
+  return { ...TABLE, paden: Object.fromEntries(rows) };
+}
+
+describe('minimum-route/AC-6: the floor of the path table', () => {
+  const GATES = '.claude/gates.json';
+
+  test.each([
+    ['its own row is gone', without(GATES)],
+    ['its own row is gone and .claude/** is loosened too', without(GATES, '.claude/**')],
+  ])('minimum-route/AC-6: %s: still ultra', (_name, table) => {
+    const result = minimum([GATES], table);
+
+    expect(result.raises).toStrictEqual([
+      { path: GATES, route: 'ultra', reason: `floor of the path table (${GATES})` },
+    ]);
+  });
+
+  test('minimum-route/AC-6: with write altijdVragen the output does not name the floor of the path table', () => {
+    expect(minimum([GATES]).raises[0]?.reason).not.toContain('floor of the path table');
+  });
+});
