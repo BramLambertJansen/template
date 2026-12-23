@@ -59,7 +59,8 @@ check and the limit of 500 look at every changed path, deleted ones too: deletin
 
 **Command.** In a scoped run `test:unit` is
 `pnpm exec vitest related --run --project unit --project web --passWithNoTests <changed paths, deleted ones too> <by-path tests>`.
-A test file passed to `related` runs itself. The base is no longer an argument.
+A path that starts with `-` gets `./` in front, so Vitest never reads a file name as an option (its parser takes paths behind
+`--` out of the list). A test file passed to `related` runs itself. The base is no longer an argument.
 
 **By-path tests**, each only when the test file exists. The lists are read from the fixtures at push time and never copied
 into the script, so a fixture or class that another PR changes needs no edit here.
@@ -122,10 +123,13 @@ commando(script: string, files: { format; lint; related }): { command: string; a
 - **push-gate-by-path/AC-18** — Given the fixtures of this repository, when any path changes, then `byPathTests` reads them all without `fout`, so no push falls back on a real fixture. Test: `test/scripts/push-by-path.test.ts`
 - **push-gate-by-path/AC-19** — Given a deleted file that steers every check, such as one under `rails/eslint/`, then the plan is the whole `gate:fast`; deleted paths also count for the limit of 500 (a second case). Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-20** — Given a by-path test that is itself changed and is chosen by more than one path, then the command holds it once. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-21** — Given a changed file whose name starts with `-`, such as `--testNamePattern=x`, then the `test:unit` command holds it as `./--testNamePattern=x`. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-22** — Given a base that git cannot read, then `planVoor` gives `null`, so the whole `gate:fast` runs. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-23** — Given a steering file or more than 500 changed paths (one case each) and an unreadable fixture, then the reason names the steering file or the number, not the fixture. Test: `test/scripts/gate-push.test.ts`
 
 AC-14 and AC-15 hold only in the template: elsewhere (`inTemplate` false) they check nothing and are not skipped, like the
 strings parts. They run Vitest directly in a `git clone --shared` with
-linked packages, an own module cache (`VITEST_FS_MODULE_CACHE_PATH`) and a test timeout of 60 s; the clone needs the full history,
+linked packages, an own module cache (`VITEST_FS_MODULE_CACHE_PATH`) and a test timeout of 180 s (about 20 s together when nothing else runs); the clone needs the full history,
 because a strings part reads its base commit.
 
 ## Edge cases

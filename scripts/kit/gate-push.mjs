@@ -103,7 +103,9 @@ export function commando(script, { format, lint, related }) {
         };
   if (script === 'test:unit') {
     const vitest = ['exec', 'vitest', 'related', '--run', '--project', 'unit', '--project', 'web', '--passWithNoTests'];
-    return { command: 'pnpm', args: [...vitest, ...related] };
+    // Behind `--` Vitest drops the paths, so a file name that looks like an option gets `./` in front.
+    const paths = related.map((file) => (file.startsWith('-') ? `./${file}` : file));
+    return { command: 'pnpm', args: [...vitest, ...paths] };
   }
   return { command: 'pnpm', args: [script] };
 }

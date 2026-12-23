@@ -102,6 +102,12 @@ describe('gate:push commands', () => {
     });
   });
 
+  test('push-gate-by-path/AC-21: a path that starts with a dash is no option for Vitest', () => {
+    const files = { format: [], lint: [], related: ['--testNamePattern=x', 'src/a-b.ts'] };
+
+    expect(commando('test:unit', files)?.args.slice(-2)).toStrictEqual(['./--testNamePattern=x', 'src/a-b.ts']);
+  });
+
   test('a gate without files is skipped (null); the other fast gates run as in gate:fast', () => {
     expect(commando('lint', { format: ['a.md'], lint: [], related: ['a.md'] })).toBeNull();
     expect(commando('ratchet', bestanden)).toStrictEqual({ command: 'pnpm', args: ['ratchet'] });
@@ -255,6 +261,32 @@ describe('gate:push plan from a real repository', () => {
     const args = unitArgs(scoped(dir, basis));
 
     expect(args.slice(UNIT.length).toSorted()).toStrictEqual(['src/a.ts', 'src/b.ts', PART]);
+  });
+});
+
+describe('gate:push without a readable base, and the order of the reasons', () => {
+  const unreadable = { tests: null, fout: `${STRINGS} is unreadable` };
+
+  test('push-gate-by-path/AC-22: a base that git cannot read gives null', () => {
+    const { dir } = repository();
+
+    expect(planVoor(dir, 'no-such-ref')).toBeNull();
+  });
+
+  test('push-gate-by-path/AC-23: a steering file wins over an unreadable fixture', () => {
+    expect(plan(gewijzigd('package.json'), unreadable)).toStrictEqual({
+      volledig: true,
+      reden: 'package.json steers every check',
+    });
+  });
+
+  test('push-gate-by-path/AC-23: more than 500 paths win over an unreadable fixture', () => {
+    const veel = Array.from({ length: 501 }, (_, i) => `docs/x${String(i)}.md`);
+
+    expect(plan(gewijzigd(...veel), unreadable)).toStrictEqual({
+      volledig: true,
+      reden: '501 changed files, more than 500',
+    });
   });
 });
 
