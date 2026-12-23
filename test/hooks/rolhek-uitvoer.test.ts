@@ -6,7 +6,8 @@ import { uitvoer } from '../../rails/hooks/lib/rolhek-uitvoer.mjs';
 // gate has exit code 0 or 2, and stdout empty or one JSON object with only the field names from the Claude Code docs
 // for PreToolUse. First the pure form (rails/hooks/lib/rolhek-uitvoer.mjs), then the real script as a process.
 const BUITEN = ['hookSpecificOutput'];
-const BINNEN = ['hookEventName', 'permissionDecision', 'permissionDecisionReason', 'additionalContext'];
+// `updatedInput`: rolhek-dicht AC-4 and cloud-netwerkvorm AC-28, only next to an allow.
+const BINNEN = ['hookEventName', 'permissionDecision', 'permissionDecisionReason', 'additionalContext', 'updatedInput'];
 
 function keysOf(value: unknown): string[] {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.keys(value) : [];
@@ -38,6 +39,9 @@ function vormfouten(result: { exitCode: number | null; stdout: string }): string
       .map((key) => `unknown inner key ${key}`),
   );
   if (child(binnen, 'hookEventName') !== 'PreToolUse') fouten.push('hookEventName is not PreToolUse');
+  if (keysOf(binnen).includes('updatedInput') && child(binnen, 'permissionDecision') !== 'allow') {
+    fouten.push('updatedInput without permissionDecision allow');
+  }
   return fouten;
 }
 
@@ -111,6 +115,41 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per form', () => {
   });
 });
 
+describe('cloud-netwerkvorm/AC-28 uitvoer prints updatedInput only next to an allow', () => {
+  const updatedInput = { trigger_id: 'trig_01', own_check_in: true };
+
+  test('cloud-netwerkvorm/AC-28 allow with updatedInput: exit 0, permissionDecision allow and that updatedInput', () => {
+    const decision = { deny: [], ask: [], context: [], allow: true, updatedInput };
+    const result = uitvoer(decision);
+
+    expect(result.exitCode).toBe(0);
+    expect(vormfouten(result)).toStrictEqual([]);
+    expect(JSON.parse(result.stdout)).toStrictEqual({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', updatedInput },
+    });
+  });
+
+  test.each([
+    ['an ask', { deny: [], ask: ['a'], context: [], allow: true, updatedInput }],
+    ['a deny', { deny: ['d'], ask: [], context: [], allow: true, updatedInput }],
+    ['no allow', { deny: [], ask: [], context: [], updatedInput }],
+    ['no allow, with context', { deny: [], ask: [], context: ['c'], updatedInput }],
+  ])('cloud-netwerkvorm/AC-28 updatedInput with %s is not printed', (_naam, decision) => {
+    const result = uitvoer(decision);
+
+    expect(vormfouten(result)).toStrictEqual([]);
+    expect(result.stdout).not.toContain('updatedInput');
+  });
+
+  test('cloud-netwerkvorm/AC-28 the form check refuses updatedInput without permissionDecision allow', () => {
+    const stdout = JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', updatedInput },
+    });
+
+    expect(vormfouten({ exitCode: 0, stdout })).toStrictEqual(['updatedInput without permissionDecision allow']);
+  });
+});
+
 // Process level: the real hook script, as test/hooks/rolhek-script.test.ts runs it (app origin, no maintenance mode).
 const root = process.cwd();
 const APP_ORIGIN = {
@@ -147,8 +186,8 @@ function soort(result: { exitCode: number | null; stdout: string }) {
   };
 }
 
-// Allow (automatic runner or "Status uit main") needs a trusted base from main (runnerIsTrusted, authority from
-// the anchor); as a process that cannot be set up without a trusted runner setup, so allow is only under uitvoer().
+// Allow for the automatic runner or "Status uit main" needs a trusted base from main (runnerIsTrusted, authority from
+// the anchor), which a process here cannot have; the allow as a process is the own check-in (cloud-netwerkvorm AC-28).
 describe('rolhek-dicht/AC-4: the role gate as a process', () => {
   test.each([
     {
@@ -180,6 +219,21 @@ describe('rolhek-dicht/AC-4: the role gate as a process', () => {
       expect(soort(result)).toMatchObject(verwacht);
     },
   );
+
+  test('cloud-netwerkvorm/AC-28 the string own_check_in as a process gives an allow with the boolean', () => {
+    const tool_input = { trigger_id: 'trig_01', own_check_in: 'true' };
+    const tool_name = 'mcp__claude-code-remote__delete_trigger';
+    const result = run(JSON.stringify({ tool_name, tool_input, cwd: root }));
+
+    expect(vormfouten(result), result.stdout + result.stderr).toStrictEqual([]);
+    expect(JSON.parse(result.stdout)).toStrictEqual({
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'allow',
+        updatedInput: { trigger_id: 'trig_01', own_check_in: true },
+      },
+    });
+  });
 
   test('rolhek-dicht/AC-4: deny as a process puts the reason on stderr', () => {
     // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice

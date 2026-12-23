@@ -52,7 +52,7 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  * unreadable and the file is on disk or in HEAD (fails closed).
  * `bestaand`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #887): only then is a test file an
  * existing test; 'zonder-origin' = both unreadable. When it is missing, every test file on disk counts as existing.
- * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean }} Decision
+ * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} Decision
  * @typedef {{ kind: 'write' | 'delete', after: string | null }} Change
  * @typedef {import('./shell.mjs').Command} Command
  */
@@ -508,7 +508,8 @@ const CHECK_IN_CANCEL_REDEN =
  * MCP tools (WS-06): only exact names from mcpLezen may pass; otherwise the main session asks the owner and a subagent
  * (also an unknown one) is refused, because a connector can write outside the repo (framework §10). Exceptions for the
  * main session (ADR 0125): an allow for PR_FOLLOW_TOOLS, for setting a check-in and for cancelling with `own_check_in: true`
- * (the server checks that it is its own); without that field a refusal that names it.
+ * (the server checks that it is its own); without that field a refusal that names it. The string "true", which a session
+ * with an older tool schema sends, is replaced by the boolean.
  * @param {{ tool: string, input: unknown, role: string }} call
  * @param {Ctx} ctx
  * @param {Decision} decision
@@ -518,8 +519,9 @@ function decideMcp({ tool, input, role }, ctx, decision) {
   if (role === 'hoofdsessie') {
     const cancels = tool === CHECK_IN_CANCEL;
     const own = typeof input === 'object' && input !== null && 'own_check_in' in input ? input.own_check_in : undefined;
-    if (PR_FOLLOW_TOOLS.includes(tool) || tool === CHECK_IN_SET || (cancels && own === true)) {
+    if (PR_FOLLOW_TOOLS.includes(tool) || tool === CHECK_IN_SET || (cancels && (own === true || own === 'true'))) {
       decision.allow = true;
+      if (cancels && own === 'true') decision.updatedInput = { ...Object(input), own_check_in: true };
       return;
     }
     if (cancels && own === undefined) {

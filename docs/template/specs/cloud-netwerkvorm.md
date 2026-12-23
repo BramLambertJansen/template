@@ -17,7 +17,8 @@ Trigger (framework §1): on 20 November 2026 two cloud sessions got stuck on the
 of F1 up to and including F4: handover from the owner, measured around 16:35 UTC. Source of F5 up to and including F7: this session. Source of
 F8 up to and including F12: this session, a new cloud session after the merge of PR #890, 21 November 2026 (test plan step 0). Source of
 F13 and F14: a cloud session on 26 November 2026 (roadmap item "Cloud network shape: follow-up to the review of the build"). Source of F17 and F18: the cloud run of
-ticket 38 and the session that analysed it, 23 December 2026.
+ticket 38 and the session that analysed it, 23 December 2026. Source of F19 and F20: the second cloud run of ticket 38 and a local
+reproduction, the same day.
 
 | # | Fact |
 |---|---|
@@ -39,6 +40,8 @@ ticket 38 and the session that analysed it, 23 December 2026.
 | F16 | December 2026: the measured cloud runs asked the owner about `subscribe_pr_activity` after opening the PR and `unsubscribe_pr_activity` after green (`docs/operations/token-baseline.md`, defect 13). The platform tells the session to subscribe. |
 | F17 | 23 December 2026, after the merge of point 9, one cloud run (ticket 38, draft PR #1651), counted from its events: subscribing, unsubscribing, `gh api` GET and PATCH, vitest and eslint gave no prompt. Two prompts remained, both from the role gate: `mcp__claude-code-remote__send_later` (its own check-in on CI, 50 minutes later) and `mcp__claude-code-remote__delete_trigger` (cancelling that check-in; the call held only `trigger_id`). |
 | F18 | 23 December 2026, in a cloud session: `delete_trigger` with `own_check_in: true` on a task that the same session had set with `send_later` and `initiation: human_request` gave `nothing was deleted` and named the condition (a one-time check-in set by the main conversation with `own_followup` or `own_initiative`). The same call on a check-in with `own_followup` deleted it. |
+| F19 | 23 December 2026, after the merge of point 10, the second cloud run (ticket 38, draft PR #1660, closed), counted from its events: `send_later` gave no prompt. `delete_trigger` came with `own_check_in: "true"` (a string), so the role gate asked: 2 prompts. After an approval the server answered `nothing was deleted`. |
+| F20 | 23 December 2026, reproduced locally with `claude -p` 2.1.357 and a mock MCP server: if the tool schema that the session holds lacks `own_check_in`, Claude Code passes the string `"true"`; with the field in the schema it passes the boolean. The answer of `send_later` itself says that the field is newer than the tool list the session may have. A PreToolUse answer with `permissionDecision: allow` and `updatedInput` (the whole input, with the boolean) makes the server receive `true`, measured with the schema that lacks the field. |
 
 **Not measured:** whether Claude Code also applies `pnpm test:db *` to the bare `pnpm test:db`. Whether a redirect such as `2>&1` after
 an otherwise fitting command breaks the exception (F9 shows that the role gate refuses such a form earlier). For those two points
@@ -46,6 +49,8 @@ the design chooses the safe side (point 2). Whether `gh api -X DELETE "repos/{ow
 not (F14), and in auto mode the classifier refuses it first (F13). That `send_later` delivers only into the own session, and that
 `own_check_in: true` also deletes nothing when another session or the owner set the task: both come from the tool documentation
 (point 10). F18 measured only the condition on `initiation`, within one session.
+That the string is the reason the server deleted nothing in F19 is inferred from F18 and F20. Whether the real server accepts the
+string `"false"`, which a session with the old schema probably sends for another task (inferred from F20), is not measured.
 
 ## Roles and who sees what
 
@@ -167,8 +172,9 @@ not (F14), and in auto mode the classifier refuses it first (F13). That `send_la
     |---|---|
     | `send_later`, any input | `decision.allow` |
     | `delete_trigger`, `own_check_in` is the boolean `true` | `decision.allow` |
+    | `delete_trigger`, `own_check_in` is exactly the string `"true"` | `decision.allow`, with `decision.updatedInput` = the input with `own_check_in: true` |
     | `delete_trigger`, `own_check_in` absent | `deny`, rule id `mcp-not-read-only`, with the reason below |
-    | `delete_trigger`, any other value (`false`, `"true"`, `null`, `1`) | `ask`, as before |
+    | `delete_trigger`, any other value (`false`, `"false"`, `"True"`, `" true"`, `null`, `1`) | `ask`, as before |
 
     The reason is `Cancelling a scheduled task: pass own_check_in: true for a check-in this session set itself, or
     own_check_in: false for any other task; the owner then gets the question`.
@@ -177,6 +183,11 @@ not (F14), and in auto mode the classifier refuses it first (F13). That `send_la
     - With `own_check_in: true` the server checks that this session set the check-in itself (`send_later` with `initiation`
       `own_followup` or `own_initiative`) and otherwise deletes nothing. The role gate cannot see who set a task, so it relies on
       that check. Measured for `initiation` (F18); for a task of another session or the owner documented, not measured.
+    - The string `"true"` is what Claude Code sends when the session holds an older tool schema (F20); the session cannot repair that
+      itself. The role gate therefore replaces it with the boolean and leaves every other field as it was. That opens nothing more
+      than the boolean does: the server still decides. The boolean itself gives no `updatedInput`.
+    - `Decision` gets an optional `updatedInput`. `uitvoer` prints it only next to `permissionDecision: allow`, never with an `ask` or a
+      `deny`.
     - Absent is a refusal, not a question: the measured run left the field out (F17), so a question would bring the prompt back. A
       refusal costs one call and no person. This is a design choice, not part of the owner's decision.
     - A subagent gets a `deny` for both names, whatever the input, with the existing reason `is not in mcpLezen`. Every other
@@ -286,15 +297,22 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **cloud-netwerkvorm/AC-23** — `mcp__claude-code-remote__delete_trigger` with only `trigger_id`, and with an empty input, gives the
   main session a `deny` with the reason of Design point 10 literally and rule id `mcp-not-read-only`, no `ask`, and
   `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
-- **cloud-netwerkvorm/AC-24** — `mcp__claude-code-remote__delete_trigger` with `own_check_in` `false`, `"true"`, `null` or `1` gives
-  the main session an `ask` with `is not in mcpLezen`, no `deny`, and `decision.allow` is not `true`. Test:
-  `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-24** — `mcp__claude-code-remote__delete_trigger` with `own_check_in` `false`, `"false"`, `"True"`,
+  `" true"`, `null` or `1` gives the main session an `ask` with `is not in mcpLezen`, no `deny`, no `updatedInput`, and `decision.allow` is not
+  `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-25** — `mcp__claude-code-remote__send_later`, and `mcp__claude-code-remote__delete_trigger` with
-  `own_check_in` `true`, `false` and absent, give a `deny` for every subagent of AC-19, with `is not in mcpLezen` in the reason, and
-  `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  `own_check_in` `true`, `"true"`, `false` and absent, give a `deny` for every subagent of AC-19, with `is not in mcpLezen` in the
+  reason, no `updatedInput`, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-26** — `mcp__claude-code-remote__create_trigger`, `…__update_trigger`, `…__fire_trigger`,
   `mcp__other__send_later` and `mcp__other__delete_trigger`, each with `own_check_in: true` in the input, give an `ask` for the main
   session and a `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-27** — `mcp__claude-code-remote__delete_trigger` with `{ trigger_id, own_check_in: "true" }` gives the main
+  session no `ask`, no `deny`, `decision.allow` is `true` and `decision.updatedInput` is exactly `{ trigger_id, own_check_in: true }`
+  with the same `trigger_id`; an extra field in the input stays in it; the input object itself is not changed. With the boolean `true` there is no `updatedInput`. Test:
+  `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-28** — `uitvoer` of the decision of AC-27 prints `permissionDecision` `allow` and that `updatedInput` in
+  `hookSpecificOutput`, with exit code 0. A decision with an `updatedInput` and also an `ask` or a `deny`, or without `allow`, prints no
+  `updatedInput`. Test: `test/hooks/rolhek-uitvoer.test.ts`
 
 ## Edge cases
 
@@ -315,6 +333,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 | GraphQL `deleteRef` on main | accepted: the role gate does not see the ref (ID), the ruleset is the boundary (OV-9) |
 | `delete_trigger` with `own_check_in: true` on a task the session did not set | the role gate allows; the server deletes nothing (documented; F18 measures only the `initiation` condition) |
 | Cancelling a check-in set with another `initiation` | the server does not count it as own; the session passes `false` and the owner gets the question |
+| Another task, from a session with the older tool schema | `false` probably arrives as `"false"` (inferred from F20): the owner gets the question; whether the server then deletes the task is not measured |
 
 ## Also affects
 
@@ -352,6 +371,10 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38. The
   fixtures `strings/v.json`, `docs/deel-d/base.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
   `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
+- Point 10, string form (F19, F20): `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-uitvoer.mjs`, `test/hooks/rolhek-uitvoer.test.ts`,
+  the changelog fragment and ticket 38. **Changed test expectation** (R-TEST-02, reason in the PR: F19, F20): in
+  `test/hooks/rolhek-follow-pr.test.ts` the string `"true"` moves from the `ask` rows of AC-24 to AC-27, and
+  `test/hooks/rolhek-uitvoer.test.ts` accepts `updatedInput` next to an `allow`. Spec `rolhek-dicht-bij-storing` AC-4 names that field.
 
 ## Out of scope
 
@@ -374,7 +397,10 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
    plan `framework-refactor`). Measured on 23 December 2026 (F17): the `allow` of the hook removes the prompt for the two tools
    of point 9; the target was not met, because two prompts about the own check-in remained (point 10).
 3. **After the merge of point 10:** a second cloud run up to a green draft PR shows 0 prompts, counted from its events. It counts
-   for point 10 only if the run set and cancelled a check-in.
+   for point 10 only if the run set and cancelled a check-in. Measured on 23 December 2026 (F19): `send_later` gave no prompt, but the
+   target was not met, because `own_check_in` arrived as a string.
+4. **After the merge of the string form:** no third run started by hand. The first run of measurement round 1 (ticket 28) counts the
+   prompts and is the final proof for ticket 38; it counts for point 10 only if the run set and cancelled a check-in.
 
 ## Open questions
 
@@ -415,4 +441,4 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   23 December 2026: release exactly these two, for the main session only (ADR 0125).
 - **OV-15 ✅ decided** (F17) — May the main session set and cancel a check-in without a question? Owner, 23 December 2026: yes for its
   own check-in, both setting and cancelling; deleting any other scheduled task stays a question (ADR 0125). The refusal when `own_check_in` is absent is a
-  design choice of point 10.
+  design choice of point 10, and so is replacing the string `"true"` (F20).

@@ -45,7 +45,7 @@ was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
-| No measured cloud run can reach 0 prompts: the role gate asks for `subscribe_pr_activity` (ticket 38) | `token-baseline.md`, defect 13 |
+| No measured cloud run has reached 0 prompts yet. The role gate no longer asks about following a PR; the run of 23 December 2026 still asked twice about cancelling its own check-in, fixed after it (ticket 38) | `token-baseline.md`, defect 13; ticket 38 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven in its own repository on 23 December 2026, database tests, e2e and security suite included; before that offline only | `split-inventory.md` §6 (ticket 41) |
 | Bugs and security gaps found in the product by reading, apart from the refactor | tickets 33 to 35 |

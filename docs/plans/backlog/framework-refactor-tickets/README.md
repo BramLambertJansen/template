@@ -52,7 +52,7 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | open |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
-| 38 | No prompt for following a PR | none | 4, before 28 | **open**, release built; cloud run after the merge |
+| 38 | No prompt for following a PR | none | 4, before 28 | **open**, release built; the first run of 28 is the proof |
 | 39 | The instruments count the right thing | none | 4, before 28 | open |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
 | 41 | Starter proof | none | now, app track | built, the owner lands it |
