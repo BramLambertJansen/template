@@ -173,7 +173,7 @@ select throws_ok($$select app.set_account_blocked('b-admin2', true)$$, '42501', 
 do $$ begin perform set_config('app.user_id', 'b-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select lives_ok($$select app.set_account_blocked('b-admin2', true)$$, 'app.set_account_blocked: blocking one of two countable admins is allowed');
 
-do $$ begin perform set_config('app.user_id', 'b-admin2', true); perform set_config('app.session_strength', 'mfa', true); end $$;
+do $$ begin perform set_config('app.user_id', 'b-invadmin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select throws_ok($$select app.set_account_blocked('b-admin', true)$$, 'P0001', 'LAST_ADMIN', 'app.set_account_blocked: blocking the other one when one admin is already blocked: LAST_ADMIN (AC-13)');
 reset role;
 select results_eq(

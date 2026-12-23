@@ -9,17 +9,34 @@ interface ErrorLogContext {
 }
 type LogWriter = (message: string, entry: Readonly<Record<string, string>>) => void;
 
-// SQLSTATE (5 characters) or a registry code of AppError; free text or driver codes (ECONNRESET) are dropped.
-const SQLSTATE = /^[0-9A-Z]{5}$/;
+// SQLSTATE or a registry code of AppError; free text or driver codes (ECONNRESET) are dropped. A SQLSTATE is 5 digits
+// or capitals with at least one digit: without that a driver code such as EPIPE looks like one.
+const SQLSTATE = /^(?=[A-Z]*[0-9])[0-9A-Z]{5}$/;
 const APP_CODE = /^[A-Z][A-Z0-9_]*$/;
+// Also bounds a cause that refers to itself.
+const MAX_CAUSE_DEPTH = 3;
 
-function readCode(error: unknown): string | undefined {
+// The first SQLSTATE in the error or its causes, with the error that carries it: Drizzle wraps the pg error in `cause`.
+// Nothing else of the chain is read.
+export function findSqlState(error: unknown): { readonly code: string; readonly carrier: Error } | undefined {
   try {
-    if (!(error instanceof Error)) return undefined;
+    let current = error;
+    for (let depth = 0; depth <= MAX_CAUSE_DEPTH && current instanceof Error; depth += 1) {
+      const code: unknown = Reflect.get(current, 'code');
+      if (typeof code === 'string' && SQLSTATE.test(code)) return { code, carrier: current };
+      current = current.cause;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readAppCode(error: unknown): string | undefined {
+  try {
+    if (!(error instanceof Error) || error.name !== 'AppError') return undefined;
     const code: unknown = Reflect.get(error, 'code');
-    if (typeof code !== 'string') return undefined;
-    const isAppCode = error.name === 'AppError' && APP_CODE.test(code);
-    return SQLSTATE.test(code) || isAppCode ? code : undefined;
+    return typeof code === 'string' && APP_CODE.test(code) ? code : undefined;
   } catch {
     return undefined;
   }
@@ -40,7 +57,7 @@ function buildEntry(context: ErrorLogContext, error: unknown): Record<string, st
   if (context.requestId !== undefined) entry['requestId'] = context.requestId;
   if (context.route !== undefined) entry['route'] = context.route;
   entry['errorClass'] = readErrorClass(error);
-  const code = readCode(error);
+  const code = readAppCode(error) ?? findSqlState(error)?.code;
   if (code !== undefined) entry['code'] = code;
   if (context.label !== undefined) entry['label'] = context.label;
   return entry;

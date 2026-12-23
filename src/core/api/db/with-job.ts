@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient } from 'pg';
 import { JOB_LOCK_NAMESPACE } from '../jobs/lock.ts';
 import { watchClient } from './client-lease.ts';
+import { commit, CommitRolledBackError } from './commit.ts';
 import type { JobRef, JobResult, Tx, WithJob, WithJobOptions } from './types.ts';
 
 // The only role a job runs as (ADR 0050 point 5): no table rights, only execute on functions of class job.
@@ -53,7 +54,7 @@ export function createWithJob(pool: Pool): WithJob {
     const client = await pool.connect();
     const lease = watchClient(client);
     let destroy = false;
-    const state = { started: false };
+    const state = { started: false, commitStarted: false };
     try {
       return await lease.run(async () => {
         await assertJobsRole(client);
@@ -64,11 +65,15 @@ export function createWithJob(pool: Pool): WithJob {
           return { ran: false } as const;
         }
         const value = await lease.run(() => work(drizzle({ client })));
-        await client.query('commit');
+        state.commitStarted = true;
+        await commit(client);
         return { ran: true, value } as const;
       });
     } catch (error) {
-      destroy = lease.broken() || error instanceof WrongJobsRoleError || (state.started && !(await rollback(client)));
+      // After an own commit that became a rollback the transaction has already ended.
+      const ended = state.commitStarted && error instanceof CommitRolledBackError;
+      const open = state.started && !ended;
+      destroy = lease.broken() || error instanceof WrongJobsRoleError || (open && !(await rollback(client)));
       throw error;
     } finally {
       lease.release(destroy);

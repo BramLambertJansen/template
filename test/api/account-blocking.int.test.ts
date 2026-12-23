@@ -280,7 +280,7 @@ describe('two admins block each other at the same time (edge case of the last-ad
     return rows.map((row) => row.id);
   }
 
-  test('in the database: exactly one succeeds, the other gets LAST_ADMIN and one non-blocked admin remains', async () => {
+  test('in the database: exactly one succeeds, the other gets FORBIDDEN and one non-blocked admin remains', async () => {
     const [a, b] = [await mfaAdmin('Race A'), await mfaAdmin('Race B')];
     await onlyAdmins(a.userId, b.userId);
     const block = (actor: string, target: string) =>
@@ -293,11 +293,11 @@ describe('two admins block each other at the same time (edge case of the last-ad
 
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
     const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
-    expect(rejected?.reason).toMatchObject({ code: 'LAST_ADMIN' });
+    expect(rejected?.reason).toMatchObject({ code: 'FORBIDDEN' });
     expect(await blockedOf([a.userId, b.userId])).toHaveLength(1);
   });
 
-  test('via the API: exactly one 200; the other fails with 409 LAST_ADMIN (or 401 if its session was already gone)', async () => {
+  test('via the API: exactly one 200; the other fails with 403 FORBIDDEN (or 401 if its session was already gone)', async () => {
     const [a, b] = [await mfaAdmin('Race C'), await mfaAdmin('Race D')];
     await onlyAdmins(a.userId, b.userId);
 
@@ -309,8 +309,8 @@ describe('two admins block each other at the same time (edge case of the last-ad
     const statuses = responses.map((response) => response.status).sort();
     expect(statuses.filter((status) => status === 200)).toHaveLength(1);
     const loser = responses.find((response) => response.status !== 200);
-    expect([409, 401]).toContain(loser?.status);
-    if (loser?.status === 409) expect(await json(loser)).toMatchObject({ code: 'LAST_ADMIN' });
+    expect([403, 401]).toContain(loser?.status);
+    if (loser?.status === 403) expect(await json(loser)).toMatchObject({ code: 'FORBIDDEN' });
     expect(await blockedOf([a.userId, b.userId])).toHaveLength(1);
   });
 });

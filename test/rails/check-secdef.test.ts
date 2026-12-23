@@ -214,6 +214,11 @@ test('the migrations in db/migrations are green, and without `owner to app_defin
     'db/migrations/20261209120000_delete_account_recheck.sql:10: app.delete_account',
     // CHANGED (spec accountbeheer, accounts/AC-37): new definer function app.audit_second_factor_reset.
     'db/migrations/20261210120000_audit_second_factor_reset.sql:6: app.audit_second_factor_reset',
+    // CHANGED (spec rollenregister, AC-18 to AC-22): four functions replaced, with a second actor check after the lock.
+    'db/migrations/20261223120000_admin_recheck.sql:10: app.is_mfa_admin',
+    'db/migrations/20261223120000_admin_recheck.sql:24: app.set_account_blocked',
+    'db/migrations/20261223120000_admin_recheck.sql:72: app.set_account_deactivated',
+    'db/migrations/20261223120000_admin_recheck.sql:120: app.assign_role',
   ]);
 });
 

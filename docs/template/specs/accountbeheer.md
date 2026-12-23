@@ -299,7 +299,7 @@ TLS and sender of `admin:create` (ticket 35):
 | Re-inviting an active account | refused | `ALREADY_ACTIVE` |
 | Re-inviting | the old link expires, the new one is valid for 7 days | — |
 | Two admins invite the same address at the same time | exactly one succeeds | `ALREADY_EXISTS` |
-| The last two admins demote each other at the same time | exactly one succeeds | `LAST_ADMIN` |
+| The last two admins demote each other at the same time | exactly one succeeds (spec [rollenregister](rollenregister.md), AC-10) | `FORBIDDEN` |
 | Password shorter than 12 characters | field error "Minstens 12 tekens." | `VALIDATION` |
 | Session expired (idle 12 h, absolute 7 d) | to `/login` with a message | `UNAUTHENTICATED` |
 | Admin loses his TOTP phone and has no recovery code | `pnpm admin:create --email … --reset-mfa` (runbook); no UI | — |

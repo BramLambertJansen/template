@@ -71,14 +71,35 @@ CREATE FUNCTION app.assign_role(p_user_id text, p_role text) RETURNS void
     AS $$
   declare
     v_previous text;
+    v_inserted boolean := false;
   begin
     if not app.is_mfa_admin()
        and not (session_user = 'app_migrator' and app.current_user_id() is null) then
       raise exception 'FORBIDDEN' using errcode = '42501';
     end if;
-    select r.role into v_previous from public.user_roles r where r.user_id = p_user_id for update;
-    insert into public.user_roles (user_id, role) values (p_user_id, p_role)
-      on conflict (user_id) do update set role = excluded.role;
+    -- A first role takes no last-admin lock, so an invitation never waits for it: the trigger does not run on an insert
+    -- and an admin more cannot break the rule.
+    if not exists (select 1 from public.user_roles r where r.user_id = p_user_id) then
+      insert into public.user_roles (user_id, role) values (p_user_id, p_role)
+        on conflict (user_id) do nothing;
+      v_inserted := found;
+    end if;
+    -- A change of role, also when another transaction inserted the row first. Always the lock first, then the row, as in
+    -- app.delete_account.
+    if not v_inserted then
+      perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.user_roles:last_admin'));
+    end if;
+    -- Second check: the actor may have lost the right while this call waited, for the lock or, in the insert, for another
+    -- transaction that inserted the same row and then rolled back.
+    if not app.is_mfa_admin()
+       and not (session_user = 'app_migrator' and app.current_user_id() is null) then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
+    if not v_inserted then
+      select r.role into v_previous from public.user_roles r where r.user_id = p_user_id for update;
+      insert into public.user_roles (user_id, role) values (p_user_id, p_role)
+        on conflict (user_id) do update set role = excluded.role;
+    end if;
     if v_previous is distinct from p_role then
       insert into app.audit_log (actor_id, action, target_type, target_id, request_id, details)
         values (
@@ -614,7 +635,9 @@ CREATE FUNCTION app.is_mfa_admin() RETURNS boolean
          select 1
          from public.user_roles r
          join app.roles ro on ro.name = r.role
+         join better_auth."user" u on u.id = r.user_id
          where r.user_id = app.current_user_id() and ro.beheer
+           and u.blocked_at is null and u.deactivated_at is null
        )
   $$;
 
@@ -849,6 +872,10 @@ CREATE FUNCTION app.set_account_blocked(p_user_id text, p_blocked boolean) RETUR
       raise exception 'FORBIDDEN' using errcode = '42501';
     end if;
     perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.user_roles:last_admin'));
+    -- Second check: the actor may have lost the right while this call waited for the lock.
+    if not app.is_mfa_admin() then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
     select u.blocked_at into v_blocked_at from better_auth."user" u where u.id = p_user_id;
     if not found then
       raise exception 'NOT_FOUND';
@@ -901,6 +928,10 @@ CREATE FUNCTION app.set_account_deactivated(p_user_id text, p_deactivated boolea
       raise exception 'FORBIDDEN' using errcode = '42501';
     end if;
     perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.user_roles:last_admin'));
+    -- Second check: the actor may have lost the right while this call waited for the lock.
+    if not app.is_mfa_admin() then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
     select u.deactivated_at into v_deactivated_at from better_auth."user" u where u.id = p_user_id;
     if not found then
       raise exception 'NOT_FOUND';

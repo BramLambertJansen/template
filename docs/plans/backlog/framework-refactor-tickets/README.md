@@ -49,7 +49,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
-| 35 | Hardening of the API and the database | none | now, apart from the refactor | part done (#1658, #1664); database PR #1662 open |
+| 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
 | 38 | No prompt for following a PR | none | 4, before 28 | built (#1647, #1655, #1663); the small lite run is the proof |
@@ -78,7 +78,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 61 | Lessons from an app | 17, 55 | 8 (F2) | waits |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |
 | 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |
-| 64 | What landing and the retro cost today | none | 8 (F1) | open |
+| 64 | What landing and the retro cost today | none | 8 (F1) | done |
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 8 (F1) | built, the owner lands it |
 | 66 | The minimum route from a script | 65 | 8 (F1) | waits |
 | 67 | A brief for full, a spec only for ultra | 65 | 8 (F1) | waits |

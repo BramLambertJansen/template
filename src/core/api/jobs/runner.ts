@@ -1,6 +1,6 @@
 import type { WithJob } from '../db/types.ts';
 import { JOBS_INTERVAL_SECONDS } from '../../shared/limits.ts';
-import { readErrorClass, writeBestEffort } from '../http/safe-error-log.ts';
+import { findSqlState, readErrorClass, writeBestEffort } from '../http/safe-error-log.ts';
 import { MAX_CORE_JOB_KEY, MAX_JOB_KEY, MIN_APP_JOB_KEY } from './lock.ts';
 
 export type JobLog = (line: Readonly<Record<string, unknown>>) => void;
@@ -84,21 +84,12 @@ export function validateJobs(config: Pick<JobsConfig, 'core' | 'app'>): void {
 }
 
 // The error class without a message (R-SEC-02): the name of the class, and for a database error the SQLSTATE. Never
-// message, SQL or address. Drizzle wraps the pg error (DrizzleQueryError with the driver error in `cause`), so the
-// SQLSTATE is also searched for in a short cause chain; then the class of the error that carries the code applies.
-const SQLSTATE = /^[0-9A-Z]{5}$/;
-const MAX_CAUSE_DEPTH = 3;
-
+// message, SQL or address. With a SQLSTATE in the cause chain the class of the error that carries it applies.
 export function errorClass(error: unknown): string {
   try {
     if (!(error instanceof Error)) return typeof error;
-    let current: unknown = error;
-    for (let depth = 0; depth <= MAX_CAUSE_DEPTH && current instanceof Error; depth += 1) {
-      const code: unknown = Reflect.get(current, 'code');
-      if (typeof code === 'string' && SQLSTATE.test(code)) return `${readErrorClass(current)}:${code}`;
-      current = current.cause;
-    }
-    return readErrorClass(error);
+    const found = findSqlState(error);
+    return found === undefined ? readErrorClass(error) : `${readErrorClass(found.carrier)}:${found.code}`;
   } catch {
     return 'Error';
   }
