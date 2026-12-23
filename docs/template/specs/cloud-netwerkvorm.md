@@ -35,6 +35,7 @@ F13 and F14: a cloud session on 26 November 2026 (roadmap item "Cloud network sh
 | F13 | (e) In auto mode the classifier of Claude Code refuses `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/claude/dreamy-ritchie-54law3"` (the own working branch, just pushed with `git push origin HEAD`) as a destructive action; the role gate let the command through. |
 | F14 | (e) After approval from the owner the same command in the cloud gives `Write access to this GitHub API path is not permitted through this proxy. (HTTP 403)`. `git ls-remote origin refs/heads/claude/dreamy-ritchie-54law3` still shows the branch afterwards. So in the cloud this route deletes no branch. |
 | F15 | 26 November 2026: the template repo has `delete_branch_on_merge: true` (`gh api "repos/{owner}/{repo}"`); `git ls-remote --heads origin` shows 16 branches, among them `main`, after well over 900 PRs. |
+| F16 | 21 December 2026: the measured cloud runs asked the owner about `subscribe_pr_activity` after opening the PR and `unsubscribe_pr_activity` after green (`docs/operations/token-baseline.md`, defect 13). The platform tells the session to subscribe. |
 
 **Not measured:** whether Claude Code also applies `pnpm test:db *` to the bare `pnpm test:db`. Whether a redirect such as `2>&1` after
 an otherwise fitting command breaks the exception (F9 shows that the role gate refuses such a form earlier). For those two points
@@ -47,6 +48,7 @@ not (F14), and in auto mode the classifier refuses it first (F13).
   in the wrong form the command fails anyway.
 - **MCP file-writing tools** (point 3): the main session gets a question to the owner, a subagent a refusal. That
   also applies if such a tool is in `mcpLezen`.
+- **Following a PR** (point 9): the main session without a question, a subagent a refusal.
 - No UI and no end user.
 
 ## Design
@@ -144,6 +146,12 @@ not (F14), and in auto mode the classifier refuses it first (F13).
      `docs/operations/recepten.md` (at the top). The existing check `docs:recept-rolhek` stays the same and does not know the marker:
      so in a `SKILL.md` it does not help. An app tests with `.claude/gates.app.json` if that file exists.
 
+9. **Following a PR** (ADR 0125, OV-14). For the main session `decideMcp` answers exactly
+   `mcp__claude-code-remote__subscribe_pr_activity` and `mcp__claude-code-remote__unsubscribe_pr_activity` with
+   `decision.allow`, so that the hook gives `permissionDecision: allow` and no permission rule asks after it. The two names are a
+   constant in `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`, which applies to every role. A subagent and every other
+   name keep the outcome they had.
+
 ## Data changes (with grants)
 
 n/a — no table or migration; the change is in the role gate, the skill opleveren and the start message.
@@ -230,6 +238,15 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   the role gate, except in a block directly under `<!-- terminal: eigenaar -->`. The test catches `git push -u origin HEAD`, a
   line with a `#` comment and `pnpm test:db | tail`, and skips only the marked block. Test:
   `test/rails/docs-codeblok-rolhek.test.ts`
+- **cloud-netwerkvorm/AC-18** — `mcp__claude-code-remote__subscribe_pr_activity` and
+  `mcp__claude-code-remote__unsubscribe_pr_activity` give, for the main session and with the real `mcpLezen`, no `ask`, no `deny`
+  and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0. Test:
+  `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-19** — The same two names give a `deny` for architect, developer, tester, reviewer, docs and an unknown
+  subagent, with `is not in mcpLezen` in the reason, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-20** — `mcp__claude-code-remote__send_message`, `mcp__claude-code-remote__subscribe_pr_activity_all`,
+  `mcp__claude-code-remote__resubscribe_pr_activity` and `mcp__other__subscribe_pr_activity` give an `ask` for the main session and a
+  `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
 
 ## Edge cases
 
@@ -334,3 +351,5 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   403 and auto mode refuses it even earlier? Owner, 26 November 2026: in the cloud skip the step and rely on
   `delete_branch_on_merge` (F15); `git ls-remote --heads origin <headRefName>` checks, and the final message reports a left-behind branch
   to the owner. The local route stays `gh api -X DELETE`. Role gate, AC-3 and AC-13 stay the same.
+- **OV-14 ✅ decided** — Release `subscribe_pr_activity` and `unsubscribe_pr_activity`, or forbid them in `opleveren`? Owner,
+  23 December 2026: release exactly these two, for the main session only (ADR 0125).

@@ -15,6 +15,7 @@ Revised: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md
 Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: points 1 and 2, the first alternative and the consequences: the job `leerpunt-bewijs` is removed; the section `## Leerpunt` with its evidence line stays, and "red on the old code" is a convention (owner; figures and landing order in spec [leerpunt-bewijs-weg](../specs/leerpunt-bewijs-weg.md))
+Revised: 2026-12-23: changed by [0125](0125-follow-a-pr-without-a-prompt.md), in point 4: a third exception, following a PR in the cloud, for the main session without a question
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (since the revision of 2026-11-20 two).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an
