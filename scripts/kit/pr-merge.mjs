@@ -1,13 +1,14 @@
 // `pnpm pr:merge <nr>` (ADR 0069 point 3, ADR 0093 point 3): the only route by which the main session merges a PR itself. Everything
 // is read via GitHub's REST API, not from the local `origin/main`; every missing condition gives its own
 // line and exit 1 without a write. Only when everything holds: squash merge with the head SHA as condition. The conditions: the
-// mode `merge` from `.claude/gates.json` on main, the PR itself, the path check, the required checks on the head, a green main
+// mode `merge` from `.claude/gates.json` on main, the PR itself, the path check, the required checks on the head, a green main,
+// the `Route:` line of the description (spec minimum-route/AC-2: ultra, or no single valid line, is the owner's)
 // and, read last, the review threads (spec github-route, ADR 0120 point 3: each opened by a bot and answered or outdated).
 // Path check (spec agent-samenvoegen): the files of the PR against the path table on the tip of main, combined with
 // `.claude/gates.app.json` when it exists; when one touches a protected path, or the list or the path table cannot be read, the
 // owner merges; that also holds for a PR that touches the status line of a spec (AC-12). GitHub no longer makes that distinction (no code-owner review in the ruleset): this
-// script is a safety net there, no boundary, and does not check the ruleset. It reads the description only for the
-// `## Signals` section (spec signal-answers, AC-9 and AC-10: every non-zero line of the review package answered, a
+// script is a safety net there, no boundary, and does not check the ruleset. Besides the `Route:` line it reads
+// the description only for the `## Signals` section (spec signal-answers, AC-9 and AC-10: every non-zero line of the review package answered, a
 // circumvention only with the owner's approving review on the head). "refused then retried: not measured" (or "none" without
 // measurement data) counts only on a PR that changes only documents and only when the temporary exception lifted nothing
 // (AC-15 to AC-17, ADR 0123); only then the files of the PR are read for it, and the landing prints what was not measured. That the owner merges on
@@ -29,9 +30,10 @@ import {
 } from '../../rails/hooks/lib/signal-answers.mjs';
 import { eersteGoedkeurder } from './codeowners.mjs';
 import { isDocument } from './docs-lane.mjs';
-import { floorShape } from './floor.mjs';
+import { KERN_BESTANDEN, vloerBestanden } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { branchVan, pakketNamen } from './reviewpakket.mjs';
+import { routeLine } from './route.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
@@ -224,22 +226,6 @@ function padOordeel(api, { repo, nummer, mainSha, gates }) {
 }
 
 const ONLEESBAAR_VLOER = 'the files of the PR or the floor list on main cannot be read: the owner lands it';
-/**
- * Next to the files the list names: the floor files themselves (spec floor-list), this landing script, and the attack
- * corpora and security registry, which are no test files and so cannot stand in the list (agent-samenvoegen/AC-14).
- */
-const VLOER_EIGEN = [
-  '.kit/floor.json',
-  'scripts/kit/floor.mjs',
-  'scripts/kit/floor-tests.mjs',
-  'scripts/kit/floor-gate.mjs',
-  'scripts/kit/pr-merge.mjs',
-  'scripts/kit/merge-door.mjs',
-  'test/hooks/rolhek-aanvalscorpus.ts',
-  'test/hooks/rolhek-padcorpus.ts',
-  'test/security/resources.ts',
-];
-const KERN_BESTANDEN = new Set(['lefthook.yml', 'lefthook-local.yml']);
 const KERN_MAPPEN = ['.claude/', '.github/', 'rails/hooks/'];
 
 /** A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL under db/tests/. @param {string} bestand */
@@ -250,16 +236,6 @@ function isTestbestand(bestand) {
 
 /** Settings, hooks or workflows (AC-14 c). @param {string} bestand */
 const kernPad = (bestand) => KERN_BESTANDEN.has(bestand) || KERN_MAPPEN.some((map) => bestand.startsWith(map));
-
-/** The files the floor list protects, with the floor files themselves; throws on an invalid list. @param {unknown} lijst */
-function vloerBestanden(lijst) {
-  if (lijst === null || floorShape(lijst).length > 0) throw new Error('floor list unreadable');
-  const uitkomsten = Object.values(veld(lijst, 'outcomes') ?? {});
-  const genoemdInLijst = uitkomsten.flatMap((entries) =>
-    Array.isArray(entries) ? entries.map((entry) => tekst(veld(entry, 'file'))) : [],
-  );
-  return new Set([...VLOER_EIGEN, ...genoemdInLijst]);
-}
 
 /** The test path that a file deletes (AC-14 b), or null. @param {unknown} item */
 function verwijderdeTest(item) {
@@ -554,15 +530,38 @@ export function threadReasons(api, { repo, nummer }) {
   }
 }
 
+const ROUTE_UNREADABLE = 'the route of the PR cannot be read: the owner lands it';
+const ROUTE_PROBLEMS = {
+  missing: 'the PR description has no Route: line: add "Route: <lite|full|ultra>: <reason>" outside a comment',
+  malformed: 'the PR description has a malformed Route: line: use "Route: <lite|full|ultra>: <reason>"',
+  double: 'the PR description has more than one Route: line: keep one',
+};
+
 /**
- * What `main()` decides on: `landVerdict`, then `threadReasons` as the last read before the merge call. With a reason there
- * are no notices.
+ * The route reason of a PR (spec minimum-route/AC-2), from the description on GitHub; the temporary exception never lifts
+ * it. Never throws. @param {Api} api @param {{ repo: string, nummer: number }} doel @returns {string[]}
+ */
+function routeReasons(api, { repo, nummer }) {
+  try {
+    const body = veld(api(`repos/${repo}/pulls/${String(nummer)}`), 'body');
+    if (body !== null && typeof body !== 'string') return [ROUTE_UNREADABLE];
+    const line = routeLine(body ?? '');
+    if ('problem' in line) return [ROUTE_PROBLEMS[line.problem]];
+    return line.route === 'ultra' ? ['the route of the PR is ultra: the owner lands it'] : [];
+  } catch {
+    return [ROUTE_UNREADABLE];
+  }
+}
+
+/**
+ * What `main()` decides on: `landVerdict`, the route reason, then `threadReasons` as the last read before the merge call.
+ * With a reason there are no notices.
  * @param {Api} api @param {Parameters<typeof landVerdict>[1]} doel
  * @returns {{ redenen: string[], notities: string[] }}
  */
 export function mergeVerdict(api, doel) {
   const land = landVerdict(api, doel);
-  const redenen = [...land.redenen, ...threadReasons(api, doel)];
+  const redenen = [...land.redenen, ...routeReasons(api, doel), ...threadReasons(api, doel)];
   return { redenen, notities: redenen.length > 0 ? [] : land.notities };
 }
 

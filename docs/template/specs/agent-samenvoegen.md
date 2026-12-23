@@ -158,7 +158,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   five paths as in AC-3:
   (a) a path (`filename` or `previous_filename`) that is `.kit/floor.json`, `scripts/kit/floor.mjs`,
   `scripts/kit/floor-tests.mjs`, `scripts/kit/floor-gate.mjs`, the landing script itself (`scripts/kit/pr-merge.mjs`,
-  `scripts/kit/merge-door.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
+  `scripts/kit/merge-door.mjs`, `scripts/kit/route.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
   `test/hooks/rolhek-padcorpus.ts`, `test/security/resources.ts`; no test files, so they cannot stand in the floor list;
   every new route or resource changes the registry, so the owner lands that PR) or a `file` in the floor list on main:
   `touches a floor file (<paden>): the owner lands it`;
@@ -211,6 +211,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `spec status line: <pad>` per file of (b), with `<pad>` its `filename` (the new path of a rename); and the reasons
   of `hardeRedenen` over all items as they are. It does not name the other files: one change is one PR, and splitting it
   could land half of a change that the owner then refuses (owner, 2026-12-22).
+  With the optional route as argument it adds or changes a line for ultra and refuses another argument with exit 1 (spec
+  minimum-route/AC-3).
   It exits 0 with every conclusion: it informs and never blocks, and no hook or CI job runs it. It does not apply the
   temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge
   base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
@@ -258,7 +260,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 
 ## Also affects
 
-- AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/pr-merge.mjs`; the listed titles are in spec floor-list AC-5.
+- AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/floor.mjs` (moved from the merge script, spec minimum-route/AC-4); the listed titles are in spec floor-list AC-5.
 - AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
   `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
   the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (step 1, owner approval 2026-12-22).

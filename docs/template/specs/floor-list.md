@@ -265,7 +265,7 @@ For the outcomes `agent-boundaries` and `data-access` (ticket 32, one build PR):
 fourth follows with spec production-database-guard, in its own PR with the two rows it adds to AC-4) and a changelog fragment in `docs/template-changelog.d/`. `docs/how-it-works.md` and `docs/vision.md`
 name no outcome or number and stay as they are.
 
-For the gaps (ticket 40, one build PR): `.kit/floor.json`, `scripts/kit/pr-merge.mjs` (`VLOER_EIGEN`, spec agent-samenvoegen
+For the gaps (ticket 40, one build PR): `.kit/floor.json`, `scripts/kit/floor.mjs` (`VLOER_EIGEN`, spec agent-samenvoegen
 AC-14; the budget exemption of floor-gate AC-6 keeps its four files, so growth of the landing script still counts), the
 ticket `docs/plans/backlog/framework-refactor-tickets/40-floor-gaps.md` (checkboxes), the row on the floor list in plan
 `docs/plans/backlog/framework-refactor.md` §2, and a changelog fragment in `docs/template-changelog.d/`.

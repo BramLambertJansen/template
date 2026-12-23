@@ -19,7 +19,7 @@ Facts now:
 Every response re-reads the whole context. These groups go in one response each; no step, check or stop below goes.
 
 - After the reviewed commit: the push and `git fetch origin main`.
-- After a successful push and fetch: the PR template, the lesson search, `pnpm pr:preflight`, `pnpm meting --trend` and `pnpm leespad`.
+- After a successful push and fetch: the PR template, the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
 - The title and body files, complete except what only exists after CI. The PR itself in the next response.
 - After green, as the last work of the session: `pnpm meting --pr-tabel --branch <branch>`, the retro and any measurement the
   task asks for, each once. Then update the description once.
@@ -37,8 +37,9 @@ Every response re-reads the whole context. These groups go in one response each;
    the PR resolves one, the description gets `Closes #<nr>` and the section `## Lesson` with evidence, so that GitHub closes it at the
    merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
    keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
-   Before opening the PR: `git fetch origin main`, then `pnpm pr:preflight` (who lands it, no gate) and put its output in the PR
+   Before opening the PR: `git fetch origin main`, then `pnpm pr:preflight <route>` (who lands it, no gate) and put its output in the PR
    description. On exit 1 fix the named cause. Never split one change to land part of it without the owner.
+   The description has the line `Route: <lite|full|ultra>: <reason>` under `## What and why`: the route that was followed.
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
@@ -82,7 +83,8 @@ spec, or is on route ultra is merged by the owner with the button on GitHub: ope
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
-   checks all three), and its route is not ultra (the script does not see that).
+   checks all three), and its route is not ultra. The script refuses ultra, and a description without exactly one
+   `Route: <lite|full|ultra>: <reason>` line outside a comment.
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).

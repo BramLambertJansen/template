@@ -383,7 +383,8 @@ spec. This lifts only those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` 
 HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The hard
 refusals (a floor file, a deleted test file, anything under `.claude/`, `.github/` or `rails/hooks/`, a lefthook file) and
 the head check (a review package in `.reviewpakket/` for exactly this head) are never lifted (spec agent-samenvoegen,
-AC-14 to AC-16, ticket 09). It never covers a PR on route ultra: the owner lands that (R-WORK-04, ADR 0126). The script
+AC-14 to AC-16, ticket 09). It never covers a PR on route ultra or without a valid
+`Route:` line (R-WORK-04, ADR 0126, spec minimum-route). The script
 prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to runner checks" (above) still means the owner
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;
 remove the exception code and this section once repo split step 3 is done.
