@@ -6,7 +6,7 @@
 
 **Lands:** the owner (tests, `scripts/**`)
 
-**Status:** ready-for-agent
+**Status:** done (#1635, #1636)
 
 **Source:** lessons #1347 and #1171; P9, D23
 
@@ -16,5 +16,5 @@
       Today the test knows no exception, while D23 lets a refusal outside the hard core go; without a form an agent is
       tempted to weaken the test
 - [x] The rows of `test/starter/guard.test.ts` are compared with the base in the same way
-- [ ] #1171: `fragmentBehoud` in `scripts/kit/check-docs.mjs` reports a failed git read instead of treating it as "no
+- [x] #1171: `fragmentBehoud` in `scripts/kit/check-docs.mjs` reports a failed git read instead of treating it as "no
       change"; the other strict git reads are looked through once. No general lint rule

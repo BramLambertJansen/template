@@ -11,5 +11,5 @@ the retro (P7) needs it.
 
 **Source:** stage D, cleanup candidate 3
 
-- [ ] Checked under V5 first
-- [ ] Floor test list before and after in the PR
+- [x] Checked under V5 first
+- [x] Floor test list before and after in the PR

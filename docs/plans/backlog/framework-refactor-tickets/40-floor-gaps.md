@@ -7,7 +7,7 @@ cannot thin them out unseen. Titles, two small tests and a few protected files; 
 
 **Lands:** the owner (`.kit/**`, tests)
 
-**Status:** built (spec `floor-list` AC-5 to AC-8, spec `agent-samenvoegen` AC-14); done when the owner lands it
+**Status:** done (spec `floor-list` AC-5 to AC-8, spec `agent-samenvoegen` AC-14; #1627)
 
 **Source:** review of 22 December 2026; spec `floor-list` (known limits)
 

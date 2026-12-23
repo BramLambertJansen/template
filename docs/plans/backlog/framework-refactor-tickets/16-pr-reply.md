@@ -7,7 +7,7 @@ that replaces `pr:resolve`.
 
 **Lands:** per the spec `github-route`
 
-**Status:** ready-for-agent
+**Status:** build PR a2 done (#1631); build PR b open
 
 **Source:** ADR 0120, spec `github-route`
 

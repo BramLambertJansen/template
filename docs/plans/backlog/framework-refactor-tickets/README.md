@@ -8,10 +8,10 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now: 33 and 36 first. Then two tracks side by side, as a guideline the app track
+work is filed as an issue (D37). Order now: 36 first. Then two tracks side by side, as a guideline the app track
 first when both need the owner. App: 41, 42, with 40, 49, 50 and 52 alongside, then the build of F2. Tokens: 11, 14 (part C), with 38, 39 and 46, then 28.
 Alongside: 16, 17, 30, 34, 35, 37 and 45; 43 and 48 before stage G. F1 and F3 get their tickets after round 1, because the results
-change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 52 can start now, the rest waits for 40 and 42, and 63 for 41.
+change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 and 52 are done; the rest waits for 42, and 63 for 41.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C open |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
-| 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | built, the owner lands it |
+| 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | part done (#1631), build PR b open |
 | 17 | `issue:leerpunt` | 15 | 4, before the lesson route of F2 | open |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
@@ -47,24 +47,24 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | open |
 | 31 | External sweep after measurement round 1 | 28 | after 7 | waits |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
-| 33 | Second factor and account recovery | none | now, apart from the refactor | open |
+| 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | open |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | open |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
 | 38 | No prompt for following a PR | none | 4, before 28 | **open, owner chooses** |
 | 39 | The instruments count the right thing | none | 4, before 28 | open |
-| 40 | Gaps in the floor list | none | 5, before F2 and G | built, the owner lands it |
+| 40 | Gaps in the floor list | none | 5, before F2 and G | done |
 | 41 | Starter proof | none | now, app track | open |
 | 42 | Canary | 41 | app track, before F2 is built; second run after F1 and F2 | waits |
-| 43 | Close two holes in the guard tests | none | before 9 (G) | open |
+| 43 | Close two holes in the guard tests | none | before 9 (G) | done |
 | 44 | Gate before the first production data | stage E (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | open |
 | 46 | Fewer calls on lite | none | 4, before 28 | open |
 | 47 | Design of F2, the starter part | none; the build waits for 40 and 42, except 49, 50 and 52 | 8 (F2), app track | done |
 | 48 | A guard PR shows what shrank | none | before 9 (G), best before F2 is built | open |
-| 49 | A class for every shipped file | none | 8 (F2) | built, the owner lands it |
-| 50 | Workflow versions from the template (#1609) | none | 8 (F2) | built, the owner lands it |
+| 49 | A class for every shipped file | none | 8 (F2) | done |
+| 50 | Workflow versions from the template (#1609) | none | 8 (F2) | done |
 | 51 | Kit part and app part in shared files | 40, 42, 49, 52 | 8 (F2) | waits |
 | 52 | Account module in core: decision and spec | none | 8 (F2) | done |
 | 53 | Account list to core | 51, 52 | 8 (F2) | waits |
