@@ -90,12 +90,12 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 - `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
   run does not find them.
 
-**The command**, literally, one line in the recipe. The `cd` is part of it: the copy lies outside the worktree, so a `cd` in a call of its own does not
+**The command**, literally, one line in the recipe. `env -C` ties the folder to it as one simple command: the copy lies outside the worktree, so a `cd` in a call of its own does not
 last and the run would work in the real worktree. The task comes from a file, so the shell expands nothing in it. Runs of one
 skill may go in parallel:
 
 ```text
-cd <copy> && claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
+env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
 **The filter**, literally, one line in the recipe. It prints the folder, the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what was
@@ -120,7 +120,7 @@ shows that its text works, not that it loads on its path. A refused command (a c
   target) starts with `plugins/evals/`, so the tasks never ship with the starter. Test: `test/rails/skill-trial.test.ts`
 - **skill-trial/AC-2** — Given `.claude/gates.json`, when `padNiveau()` reads `plugins/evals/x/tasks.md` and every tracked file under `plugins/evals/`, then `besluit` is not `agent`. On a small made-up configuration
   with the row `"plugins/**": { "besluit": "agent" }` it is, so the test can fail. Test: `test/rails/skill-trial.test.ts`
-- **skill-trial/AC-3** — Given the recipe, when its code blocks are read, then exactly one line holds `claude -p`. It starts with `cd <copy> && claude -p`, so that folder and run stay together. That line has `--max-budget-usd` with a number,
+- **skill-trial/AC-3** — Given the recipe, when its code blocks are read, then exactly one line holds `claude -p`. It starts with `env -C <copy> claude -p`, so that folder and run stay together. That line has `--max-budget-usd` with a number,
   `--strict-mcp-config`, `--setting-sources project`, `--permission-mode acceptEdits` and a `--disallowedTools` with `git push` and `gh`, it has no `bypassPermissions` or `--dangerously-skip-permissions`, and `decide()` does not refuse it for
   the main session once each `<…>` is filled in and the `<` before the task file is kept. Test: `test/rails/skill-trial.test.ts`
 

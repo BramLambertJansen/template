@@ -90,11 +90,11 @@ line, also a failed one on a text in between. Without a baseline: `- #<nr>: step
   their full path, so the run does not find them.
 - Put the literal task in a file `<task>`, also outside the copy: on the command line the shell would expand a backtick, `$` or quote in it.
 
-**Start the run** with this line, as one Bash call. The `cd` belongs in it: in a call of its own it does not last, because the copy lies outside the worktree, and the run would
+**Start the run** with this line. `env -C` starts it in the copy; a `cd` in a call of its own does not last, because the copy lies outside the worktree, and the run would
 work in the real worktree. It stops at $2. Runs of one skill can go at the same time:
 
 ```sh
-cd <copy> && claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
+env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
 **Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded), what was refused, the price and the final message:

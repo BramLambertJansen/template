@@ -50,7 +50,7 @@ const runCommands = (text: string) => blockLines(text).filter((line) => line.inc
 function missingOptions(line: string): string[] {
   const denied = /--disallowedTools((?: +"[^"]*")+)/.exec(line)?.[1] ?? '';
   const needed: [string, boolean][] = [
-    ['cd in the same call', line.startsWith('cd <copy> && claude -p ')],
+    ['env -C <copy>', line.startsWith('env -C <copy> claude -p ')],
     ['--max-budget-usd with a number', /--max-budget-usd \d+(\.\d+)?(\s|$)/.test(line)],
     ['--strict-mcp-config', /--strict-mcp-config(\s|$)/.test(line)],
     ['--setting-sources project', /--setting-sources project(\s|$)/.test(line)],
@@ -131,12 +131,12 @@ describe('skill-trial', () => {
 
   test('skill-trial/AC-3: the recipe has one bounded command for a run that the role gate allows', () => {
     const good =
-      'cd <copy> && claude -p --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl';
+      'env -C <copy> claude -p --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl';
     const bad = 'claude -p "<task>" --max-budget-usd <n> --permission-mode default "Bash(git push *)" "Bash(gh *)"';
     expect(runCommands(`claude -p "prose"\n\n\`\`\`text\n${good}\n\`\`\``)).toStrictEqual([good]);
     expect(missingOptions(good)).toStrictEqual([]);
     expect(missingOptions(bad)).toStrictEqual([
-      'cd in the same call',
+      'env -C <copy>',
       '--max-budget-usd with a number',
       '--strict-mcp-config',
       '--setting-sources project',
