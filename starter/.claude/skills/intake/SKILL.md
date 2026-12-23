@@ -5,7 +5,7 @@ description: Turn a request to build, change or sharpen something into a clear i
 
 # Intake with the plan card
 
-Settle here what is missing in the request, so the work after the yes runs without questions. **No edit before the user can read the card.** On lite that card is the first text you write, also for a one-word fix.
+Settle here what is missing in the request, so the work after the yes runs without questions.
 
 ## When
 
@@ -13,7 +13,7 @@ A request to build, change or sharpen something. Not: a question, research, a re
 
 ## Route first
 
-Pick a provisional route ("Routes" in `AGENTS.md`); it only sets how much you ask. lite: no question unless something that matters is missing, then straight to the lite card.
+Pick a provisional route ("Routes" in `AGENTS.md`); it only sets how much you ask. lite: no question unless something that matters is missing, then the lite card.
 
 ## Facts and questions
 
@@ -51,7 +51,7 @@ Assumptions: <what you filled in yourself>
 
 First the final route: from "Routes" in `AGENTS.md`, on the files you expect; in doubt the higher. The user may raise it, never go below what that list asks. One exception: a small text change that alters no rule, decision, right or instruction may be lite; say so in `Route`, in doubt the higher.
 
-- lite: write this card as a message, then go on in the same turn.
+- lite, also for one word: write this card in a message, in the same response as the first edit, and go on. The closing report opens with it, so the user always sees it.
 
 ```text
 What: <what changes>
