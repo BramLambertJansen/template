@@ -22,7 +22,8 @@ interface Opties {
   readonly doctor?: string;
   readonly lastRun?: string | null;
   readonly counts?: string;
-  readonly gh?: string;
+  /** CHANGED (github-route/AC-20): the PR and its check runs as `gh api` REST gives them, not `gh pr view`. */
+  readonly gh?: { readonly pr: Record<string, unknown>; readonly checkRuns: readonly Record<string, unknown>[] };
   readonly changed?: readonly string[];
 }
 
@@ -36,7 +37,11 @@ function maak(opties: Opties = {}) {
         calls.push(line);
         if (line.startsWith('git rev-parse')) return { code: 0, output: `${opties.branch ?? 'feat/x'}\n` };
         if (line.startsWith('git rev-list')) return { code: 0, output: opties.counts ?? '0\t0' };
-        if (command === 'gh') return opties.gh === undefined ? { code: 1, output: '' } : { code: 0, output: opties.gh };
+        if (command === 'gh') {
+          if (opties.gh === undefined) return { code: 1, output: '' };
+          const checks = line.includes('/check-runs?') ? opties.gh.checkRuns : [];
+          return { code: 0, output: JSON.stringify(line.includes('/pulls?') ? [opties.gh.pr] : checks) };
+        }
         if (line.includes('feiten.mjs specs')) return { code: 0, output: SPECS };
         if (command === 'scripts/doctor.sh') return { code: 0, output: opties.doctor ?? STACK_UIT };
         return { code: 0, output: '' };
@@ -149,25 +154,15 @@ describe('sessionstart-slank AC-4: lag and PR status stay', () => {
   });
 
   test('sessionstart-slank AC-4: a merged PR reports the fresh origin/main', () => {
-    const gh = JSON.stringify({
-      number: 9,
-      state: 'MERGED',
-      isDraft: false,
-      reviewDecision: 'APPROVED',
-      statusCheckRollup: [],
-    });
+    const pr = { number: 9, state: 'closed', draft: false, merged_at: '2026-10-20T10:00:00Z', sha: 'abc' };
+    const gh = { pr, checkRuns: [] };
 
     expect(tekst({ gh })).toContain('fresh origin/main');
   });
 
   test('sessionstart-slank AC-4: a PR with a red check stays visible', () => {
-    const gh = JSON.stringify({
-      number: 9,
-      state: 'OPEN',
-      isDraft: false,
-      reviewDecision: '',
-      statusCheckRollup: [{ name: 'lint', status: 'COMPLETED', conclusion: 'FAILURE' }],
-    });
+    const pr = { number: 9, state: 'open', draft: false, merged_at: null, sha: 'abc' };
+    const gh = { pr, checkRuns: [{ name: 'lint', conclusion: 'failure' }] };
 
     expect(tekst({ gh })).toContain('PR #9 (open): checks 0 green, 1 red (lint), 0 running');
   });

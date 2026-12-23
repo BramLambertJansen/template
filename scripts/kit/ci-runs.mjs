@@ -1,0 +1,15 @@
+// The `gh api` REST read of the CI runs of a branch, shared by meting.mjs and meting-trend.mjs (spec github-route): REST
+// also works in cloud sessions, the GraphQL reads of gh do not.
+
+/**
+ * The `gh` arguments for one page of 100 runs; each run as `{ createdAt, headSha, conclusion }`.
+ * @param {string} branch @param {number} page
+ */
+export function runsArgs(branch, page) {
+  return [
+    'api',
+    `repos/{owner}/{repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=100&page=${String(page)}`,
+    '--jq',
+    '[.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion}]',
+  ];
+}

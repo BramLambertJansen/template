@@ -4791,7 +4791,7 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": ";\nconst b = (a.find((x) => x.startsWith('--branch=')) ?? '').slice(9) || a[a.indexOf('--branch') + 1] || a[a.indexOf('-b') + 1] || '';\nconst nieuw = prs.slice(0, 10).some((p) => p.head.ref === b);\nconst run = (c) => ({ databaseId: 1, conclusion: c, status: 'completed', headBranch: b, createdAt: '2026-10-20T09:00:00Z' });\nlet uit = '[]';\nif (a[0] === 'api' && a[1].includes('/pulls?')) uit = JSON.stringify(prs);\nelse if (a[0] === 'run' && a[1] === 'list') uit = JSON.stringify(nieuw ? [run('failure'), run('failure'), run('success')] : [run('success')]);\nprocess.stdout.write(uit);",
+      "text": ";\nconst b = decodeURIComponent(/branch=([^&]*)/.exec(a[1] ?? '')?.[1] ?? '');\nconst nieuw = prs.slice(0, 10).some((p) => p.head.ref === b);\nconst run = (c) => ({ databaseId: 1, conclusion: c, status: 'completed', headBranch: b, createdAt: '2026-10-20T09:00:00Z' });\nlet uit = '[]';\nif (a[0] === 'api' && a[1].includes('/pulls?')) uit = JSON.stringify(prs);\nelse if (a[0] === 'api' && a[1].includes('/actions/runs?')) uit = JSON.stringify(nieuw ? [run('failure'), run('failure'), run('success')] : [run('success')]);\nprocess.stdout.write(uit);",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7172,19 +7172,25 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
+      "text": "docs/operations/recepten.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
       "text": "agent-recepten\u002fAC-8: opleveren in the cloud",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten\u002fAC-8: the CI loop names the log of a job via gh api",
+      "text": "agent-recepten\u002fAC-8: the CI loop names the log of a job via the card, which reads it with gh api",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten\u002fAC-8: Cleanup names the events of the PR",
+      "text": "agent-recepten\u002fAC-8: Cleanup names the card row that says whether the PR landed",
       "class": "other-track",
       "owner": "phase-8"
     },

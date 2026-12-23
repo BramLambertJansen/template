@@ -31,12 +31,13 @@ function tijdelijk(prefix: string): string {
   return dir;
 }
 
-/** Fake gh that on every call writes `uitvoer` (a JavaScript expression over `a`, the arguments) and logs the call. */
-function nepGh(uitvoer: string): { gh: string; log: string } {
+/** Fake gh that on every call writes `uitvoer` (a JavaScript expression over `a`, the arguments, and `d`, the data) and logs the call. */
+function nepGh(uitvoer: string, data: unknown = null): { gh: string; log: string } {
   const dir = tijdelijk('metrics-without-gh-');
   const log = path.join(dir, 'log');
   const gh = path.join(dir, 'gh');
-  const body = `const a = process.argv.slice(2); require('node:fs').appendFileSync(${JSON.stringify(log)}, a.join(' ') + '\\n');
+  writeFileSync(path.join(dir, 'data.json'), JSON.stringify(data));
+  const body = `const a = process.argv.slice(2); const d = require('./data.json'); require('node:fs').appendFileSync(${JSON.stringify(log)}, a.join(' ') + '\\n');
 process.stdout.write(${uitvoer});`;
   writeFileSync(gh, `#!/usr/bin/env node\n${body}\n`);
   chmodSync(gh, 0o755);
@@ -148,10 +149,13 @@ describe('meting without external review: pnpm meting --trend as a process', { t
       head: { ref: `b${String(500 - i)}` },
       merged_at: '2026-10-20T10:00:00Z',
     }));
-    const nieuw = JSON.stringify(lijst.slice(0, 10).map((p) => `--branch=${p.head.ref}`));
-    const rood = JSON.stringify(JSON.stringify([{ conclusion: 'failure' }, { conclusion: 'failure' }]));
     const { gh, log } = nepGh(
-      `a[0] === 'api' && a[1].includes('/pulls?') ? ${JSON.stringify(JSON.stringify(lijst))} : a[0] === 'run' && ${nieuw}.includes(a[2]) ? ${rood} : '[]'`,
+      "JSON.stringify(a[0] === 'api' && a[1].includes('/pulls?') ? d.pulls : a[0] === 'api' && d.recent.some((q) => a[1].includes(q)) ? d.failed : [])",
+      {
+        pulls: lijst,
+        recent: lijst.slice(0, 10).map((p) => `branch=${p.head.ref}&`),
+        failed: [{ conclusion: 'failure' }, { conclusion: 'failure' }],
+      },
     );
     const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), '--trend', ...extra], {
       cwd: root,
@@ -189,7 +193,9 @@ describe('meting without external review: pnpm meting --trend as a process', { t
   test('gh is no longer asked for review comments: one PR list and a run list per PR', () => {
     const { aanroepen } = trendCli([]);
     expect(aanroepen.filter((a) => a.includes('/comments'))).toStrictEqual([]);
-    expect(aanroepen.filter((a) => a.startsWith('api '))).toHaveLength(1);
-    expect(aanroepen.filter((a) => a.startsWith('run list'))).toHaveLength(20);
+    // CHANGED (github-route/AC-20): the runs per PR come through `gh api` REST, not `gh run list`.
+    expect(aanroepen).toHaveLength(21);
+    expect(aanroepen.filter((a) => a.startsWith('api ') && a.includes('/pulls?'))).toHaveLength(1);
+    expect(aanroepen.filter((a) => a.startsWith('api ') && a.includes('/actions/runs?'))).toHaveLength(20);
   });
 });

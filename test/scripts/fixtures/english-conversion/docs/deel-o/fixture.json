@@ -104,7 +104,7 @@
       {
         "task": "Status en head van een PR",
         "local": [
-          "gh api \"repos/{owner}/{repo}/pulls/<nr>\" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'"
+          "gh api \"repos/{owner}/{repo}/pulls/<nr>\" --jq '{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'"
         ],
         "cloud": []
       },
@@ -112,6 +112,27 @@
         "task": "Is de PR gemerged",
         "local": [
           "gh api --paginate \"repos/{owner}/{repo}/issues/<nr>/events\" --jq '.[] | {event, commit_id}'"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "De diff van de branch",
+        "local": [
+          "git diff origin/main...HEAD"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "Checks van een commit",
+        "local": [
+          "gh api --paginate \"repos/{owner}/{repo}/commits/<sha>/check-runs\" --jq '.check_runs[] | {id, name, status, conclusion}'"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "Gegevens van de repository",
+        "local": [
+          "gh api \"repos/{owner}/{repo}\" --jq '{name, default_branch, private}'"
         ],
         "cloud": []
       },

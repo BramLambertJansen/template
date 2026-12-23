@@ -24,6 +24,8 @@ Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 7, point 
 releases only its exact form under the anchor check
 Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 7, point 5: `pnpm pr:reply *` runs outside the sandbox and replaces the close
 script of 0098, which leaves the list and `ask`; the role gate releases only its exact form under the anchor check
+Revised: 2026-12-23: changed by [0120](0120-one-github-route.md) points 2 and 8, point 5: the allow rules for `gh pr` and `gh run` go; the role gate
+refuses those forms and releases the main session's own `gh api` reads
 
 Threshold: A3, making agent permissions explicit and widening them in a targeted way. Elaboration: [spec](../specs/claude-sandbox-werkstraat.md).
 

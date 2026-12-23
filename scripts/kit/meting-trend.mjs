@@ -1,11 +1,12 @@
 // Quality trend over the last twenty merged PRs (ADR 0065 point 4, leesbudget/AC-7): `pnpm meting --trend`.
 // Per measure the average over the newest ten against the ten before; only a real step is "let op: <maat> steeg"
 // (`echteStap`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
-// CI red (`gh run list` per head branch, conclusion failure) and review rounds (local metrics data; without data
+// CI red (the runs per head branch via `gh api`, conclusion failure) and review rounds (local metrics data; without data
 // "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
 // Fewer than twenty PRs: "too little data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
+import { runsArgs } from './ci-runs.mjs';
 import { veld } from './veld.mjs';
 
 const AANTAL = 20;
@@ -78,10 +79,10 @@ function gh({ gh: bin, timeout }, args) {
   }
 }
 
-/** Red runs on a branch. @param {GhOpties} opties @param {string} branch @returns {Waarde} */
+/** Red runs on a branch, over the newest hundred. @param {GhOpties} opties @param {string} branch @returns {Waarde} */
 function ciRood(opties, branch) {
   if (branch === '' || branch.startsWith('-')) return 'onbekend';
-  const runs = gh(opties, ['run', 'list', `--branch=${branch}`, '--json', 'conclusion', '--limit', '100']);
+  const runs = gh(opties, runsArgs(branch, 1));
   return Array.isArray(runs) ? runs.filter((r) => veld(r, 'conclusion') === 'failure').length : 'onbekend';
 }
 

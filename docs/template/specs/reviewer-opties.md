@@ -9,6 +9,8 @@ namespace: reviewer-opties
 
 The reviewer commands outside the read list of [rolhek-lezen](rolhek-lezen.md) also get a fixed option list, so that the reviewer does not write or load other code through an option. The review of main on 2 November 2026 found that for `pnpm check|test|gate`, `git diff|log|show|status`, `gh pr view|diff|checks` and `feiten.mjs` only the head was checked. As a result `pnpm test:unit --outputFile=<pad>` wrote a file, `-u` rewrote snapshots, `--config` loaded other code and `gh pr view --jq env` showed tokens from the environment. For those commands this spec replaces the sentence "stay as they are" from rolhek-lezen/AC-3; the rest of rolhek-lezen still applies.
 
+Revised 2026-12-23 ([github-route](github-route.md) AC-16): `gh pr view|diff|checks` lapse in every AC below. They are refused for every role with the `gh api` or `git diff` row that replaces them.
+
 ## Roles and who sees what
 
 n/a — the role gate (`rails/hooks/lib/rolhek.mjs`), role reviewer; no app users.

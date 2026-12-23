@@ -252,25 +252,23 @@ describe('cloud-netwerkvorm/AC-8 MCP file-write tools: ask for the main session,
 describe('cloud-netwerkvorm/AC-9 mcp__github__create_pull_request does not fall under the rule', () => {
   const PR = 'mcp__github__create_pull_request';
 
-  test('cloud-netwerkvorm/AC-9 no lefthook notice; decideMcp stays: main session ask, subagent deny, outside mcpLezen', () => {
-    const fouten = rolFouten(ROLLEN, (rol) => {
-      const uitslag = mcp(PR, rol);
-      const tekst = `${uitslag.deny}\n${uitslag.ask}`;
-      if (tekst.includes('lefthook')) return `unjustified lefthook notice: ${tekst}`;
-      const verwacht = rol === '' ? uitslag.ask : uitslag.deny;
-      return verwacht.includes(`${PR} is not in mcpLezen`) ? null : `the outcome of decideMcp is missing: ${tekst}`;
-    });
-    expect(fouten).toStrictEqual([]);
+  // github-route/AC-17 (R-TEST-02): outside the branch fallback the tool is refused for every role with the `pr:create`
+  // row, also when mcpLezen lists it. What AC-9 keeps: no lefthook notice comes with it.
+  const weigering = (rol: Rol, opties?: Opties): string | null => {
+    const { deny, ask } = mcp(PR, rol, opties);
+    if (`${deny}${ask}`.includes('lefthook')) return `unjustified lefthook notice: ${deny}${ask}`;
+    const genoemd = deny.includes('pnpm pr:create <title-file> <body-file>');
+    const kaart = deny.endsWith('All GitHub forms: docs/operations/recepten.md.');
+    return genoemd && kaart && ask === '' ? null : `not refused with the pr:create row: ${deny}${ask}`;
+  };
+
+  test('cloud-netwerkvorm/AC-9 no lefthook notice; refused for every role with the pr:create row', () => {
+    expect(rolFouten(ROLLEN, (rol) => weigering(rol))).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-9 with the name in mcpLezen it goes through without a notice', () => {
+  test('cloud-netwerkvorm/AC-9 with the name in mcpLezen it is still refused, without a lefthook notice', () => {
     const opties = { config: { ...config, mcpLezen: [PR] } };
-    expect(
-      rolFouten(ROLLEN, (rol) => {
-        const uitslag = mcp(PR, rol, opties);
-        return uitslag.deny === '' && uitslag.ask === '' ? null : `a notice anyway: ${uitslag.deny}${uitslag.ask}`;
-      }),
-    ).toStrictEqual([]);
+    expect(rolFouten(ROLLEN, (rol) => weigering(rol, opties))).toStrictEqual([]);
   });
 });
 

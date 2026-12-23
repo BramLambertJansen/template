@@ -154,16 +154,22 @@ const TASKS: readonly Expected[] = [
   ['exact', 'Open a PR'],
   // CHANGED (github-route/AC-15, R-TEST-02): the card gains the row for a refused `pr:create`; the fixture row follows it.
   ['prefix', 'Open a PR when the branch changes'],
-  ['exact', 'Wait for CI'],
+  // CHANGED (github-route/AC-16 and AC-21, R-TEST-02): the card replaces the porcelain forms. Task cells that now say
+  // who may run them and what they print are matched by prefix; "Is the PR merged" became "Events of a PR"; three rows
+  // are new (diff, checks of a commit, repository facts). The fixture rows follow.
+  ['prefix', 'Wait for CI'],
   ['exact', 'Runs of a commit'],
   ['exact', 'Red jobs of a run'],
   ['exact', 'Summary of the red jobs (main session only)'],
   ['exact', 'Log of a job'],
   ['prefix', 'Generated schema files after a migration'],
-  ['exact', 'State and head of a PR'],
-  ['exact', 'Is the PR merged'],
+  ['prefix', 'State and head of a PR'],
+  ['prefix', 'Events of a PR'],
+  ['prefix', 'The diff of the branch'],
+  ['prefix', 'Checks of a commit'],
+  ['prefix', 'Facts of the repository'],
   ['exact', 'Review comments'],
-  ['exact', 'PR comments'],
+  ['prefix', 'PR comments'],
   // CHANGED (github-route/AC-15, ADR 0120, R-TEST-02; AC-tekst klopt): one row answers a bot thread, one reads the root
   // ids, and three name the step when a script is refused; the fixture rows follow them. CHANGED (github-route/AC-23,
   // AC-24): the commands of `Open a PR` and `Answer a bot thread` in the fixture gain `--draft` and `.pr-text/`.
@@ -173,7 +179,7 @@ const TASKS: readonly Expected[] = [
   ['prefix', '`pr:reply` or `pr:merge` is refused'],
   ['prefix', '`pr:snapshot` is refused'],
   ['prefix', '`pr:log` is refused'],
-  ['exact', 'Open PRs'],
+  ['prefix', 'Open PRs'],
   ['exact', 'Search issues'],
   ['prefix', 'Search lessons'],
   ['prefix', 'View an issue'],

@@ -11,6 +11,9 @@ An agent that gives a network-sensitive or signing-sensitive command in a wrong 
 The refusal names the form that does run outside the sandbox. A detour that skips lefthook does not go through silently.
 The rule applies locally and in the cloud, because `excludedCommands` and the sandbox apply in both (OV-5).
 
+Revised 2026-12-23 ([github-route](github-route.md) AC-17): `mcp__github__create_pull_request` (point 3, AC-9) keeps its prompt only
+in the branch fallback of `pnpm pr:create` in the cloud; otherwise it is refused with that command. It still gets no message with `lefthook`.
+
 ## Trigger and measured facts
 
 Trigger (framework §1): on 20 November 2026 two cloud sessions got stuck on the route from spec `cloud-pr-route`. Source

@@ -154,14 +154,7 @@
       "Bash(git push origin docs/*)",
       "Bash(git push origin chore/*)",
       "Bash(git push origin test/*)",
-      "Bash(git push origin refactor/*)",
-      "Bash(gh pr create *)",
-      "Bash(gh pr view *)",
-      "Bash(gh pr list *)",
-      "Bash(gh pr diff *)",
-      "Bash(gh pr checks *)",
-      "Bash(gh run list *)",
-      "Bash(gh run view *)"
+      "Bash(git push origin refactor/*)"
     ]
   },
   "sandbox": {

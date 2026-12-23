@@ -188,6 +188,8 @@ export function rolhekContext(root, cwd) {
     // Spec github-route, branch fallback: only for the message on a refusal of the anchor check.
     kitFallback: () => kit().file,
     cloud: process.env['CLAUDE_CODE_REMOTE'] === 'true',
+    // Spec github-route AC-22: no free read while the environment points `gh` somewhere else.
+    ghTarget: process.env['GH_REPO'] !== undefined || process.env['GH_HOST'] !== undefined,
     // Lesson #888: only for the message on a refusal of the anchor check.
     ankerVerouderd: (/** @type {'merge' | 'kit'} */ modus) => ankerVerouderd(root, basis, modus),
   };

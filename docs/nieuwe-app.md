@@ -1095,11 +1095,18 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
 
 8. Push and open the PR. The agent also pushes a change in `.github/workflows/`: it works under your `gh` login with scope
    `workflow` (ADR 0093). `.github/**` is a protected path, so you (the owner) merge such a PR.
+   The update changes checked files, so `pnpm pr:create` does not run on this branch: you open the PR in your own terminal.
    Expected: a PR whose CI turns green (`gate:fast`, `gate:slow`, `check-core` and the other required checks).
 
    ```bash
    cd ~/code/<slug>
    git push origin HEAD
+   ```
+
+   <!-- terminal: eigenaar -->
+
+   ```bash
+   cd ~/code/<slug>
    gh pr create --fill --title "chore: template-update template-v<x.y.z>"
    ```
 

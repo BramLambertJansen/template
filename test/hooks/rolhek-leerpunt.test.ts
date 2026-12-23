@@ -244,17 +244,13 @@ describe('lesson form: aliases and bare backticks', () => {
     expect(verdict(bash(command, 'developer'))).toBe('deny');
   });
 
-  test.each([
-    'gh pr view 3',
-    'gh issue view 12',
-    'gh alias list',
-    'gh run view 1 --log-failed',
-    'gh -R o/x pr view 5',
-    'gh --repo o/x run list',
-    'gh version',
-  ])('leerlus/AC-7: developer → no deny on %s', (command) => {
-    expect(decide(bash(command, 'developer'), ctx()).deny).toStrictEqual([]);
-  });
+  // github-route/AC-16 (R-TEST-02): `gh pr view` and `gh run` reads are refused, so `gh issue` carries these forms.
+  test.each(['gh issue view 12', 'gh alias list', 'gh -R o/x issue view 5', 'gh --repo o/x issue list', 'gh version'])(
+    'leerlus/AC-7: developer → no deny on %s',
+    (command) => {
+      expect(decide(bash(command, 'developer'), ctx()).deny).toStrictEqual([]);
+    },
+  );
 });
 
 // Re-review round 4: `gh issue new` is the built-in alias of `gh issue create`; an unknown flag without `=` takes the
@@ -275,7 +271,8 @@ describe('lesson form: gh issue new and write words as option value', () => {
     'gh issue list --search create',
     'gh issue list --label comment',
     'gh issue ls --search close',
-    'gh pr list --label issue --search create',
+    // github-route/AC-16 (R-TEST-02): was `gh pr list`, now refused for every role.
+    'gh issue list --label issue --search create',
     'gh issue view 5 --comments',
     'gh issue status',
   ])('leerlus/AC-7: developer → no deny and no ask on %s', (command) => {

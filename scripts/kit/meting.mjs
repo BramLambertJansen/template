@@ -3,8 +3,8 @@
 // Reads `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR/METRICS_DIR or `<git common dir>/agent-meting`) and
 // counts per session and per branch: prompts (permission requests; that is also their name in the text output) per path
 // or command prefix and per mode (`m`, missing → unknown), refusals, turns, owner messages after the
-// task (an upper bound), pushes (successful `git push`) and CI rounds via `gh run list` (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
-// runs with `createdAt` from the first `t` of the session on that branch to the last `t` + 60 minutes, one round per
+// task (an upper bound), pushes (successful `git push`) and CI rounds via `gh api` REST (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
+// at most 200 runs, with `createdAt` from the first `t` of the session on that branch to the last `t` + 60 minutes, one round per
 // head SHA (a run without one counts as its own round); an error, timeout or invalid output gives "onbekend". It skips
 // broken lines and the file of events without a session id (metrics-files.mjs). Keys are free text: everything in Maps and
 // objects without a prototype.
@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { runsArgs } from './ci-runs.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
 
@@ -71,7 +72,7 @@ Count definitions (only received and stored Claude Code events):
   subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
   beurten (turns): Stop events (an upper bound).
   pushes: PostToolUse for git push; a trial push does not count.
-  ci-rondes: gh run list per branch, one round per head SHA, from the first event time to the last event time + 60 minutes.
+  ci-rondes: the CI runs per branch (gh api REST, at most 200), one round per head SHA, from the first event time to the last event time + 60 minutes.
   A gh error, timeout or missing time window gives unknown, no zero.
 
 Storage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).
@@ -272,21 +273,34 @@ function som(waarden) {
   return totaal;
 }
 
-/**
- * The CI runs of a branch via `<gh> run list` (without a shell, with a timeout) as `{ t, conclusie, sha }`; null on an error.
- * @param {{ gh: string, timeout: number }} opties
- * @param {string} branch
- * @param {string} json the fields to request
- * @returns {{ t: number | undefined, conclusie: unknown, sha: string | undefined }[] | null}
- */
-function runs({ gh, timeout }, branch, json) {
-  if (branch === 'onbekend' || branch === 'detached' || branch.startsWith('-')) return null;
-  try {
-    const args = ['run', 'list', `--branch=${branch}`, '--json', json, '--limit', '200'];
+/** At most 200 runs: a second page only after a full first one. @param {{ gh: string, timeout: number }} opties @param {string} branch */
+function runPaginas({ gh, timeout }, branch) {
+  /** @type {unknown[]} */
+  const alle = [];
+  for (const pagina of [1, 2]) {
+    const args = runsArgs(branch, pagina);
     const uit = execFileSync(gh, args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'ignore'] });
     /** @type {unknown} */
     const lijst = JSON.parse(uit);
     if (!Array.isArray(lijst)) return null;
+    alle.push(...lijst);
+    if (lijst.length < 100) break;
+  }
+  return alle;
+}
+
+/**
+ * The CI runs of a branch via `<gh> api` REST (without a shell, with a timeout per call) as `{ t, conclusie, sha }`; null
+ * on an error.
+ * @param {{ gh: string, timeout: number }} opties
+ * @param {string} branch
+ * @returns {{ t: number | undefined, conclusie: unknown, sha: string | undefined }[] | null}
+ */
+function runs(opties, branch) {
+  if (branch === 'onbekend' || branch === 'detached' || branch.startsWith('-')) return null;
+  try {
+    const lijst = runPaginas(opties, branch);
+    if (lijst === null) return null;
     return lijst.map((run) => {
       const velden = typeof run === 'object' && run !== null ? new Map(Object.entries(run)) : new Map();
       const sha = velden.get('headSha');
@@ -529,7 +543,7 @@ function perRolSamen(sessies) {
 export function prTabel(dir, branch, env) {
   const regels = [...lees(dir).values()].flat().filter((r) => r.b === branch);
   const tijden = bereik(regels.map((r) => r.t));
-  const lijst = runs(ghOpties(env), branch, 'databaseId,createdAt,conclusion');
+  const lijst = runs(ghOpties(env), branch);
   const reviews = reviewIds(regels);
   const sessies = [...overzicht(dir, { branch }, () => 'onbekend').values()];
   /** @type {number | 'onbekend'} */
@@ -656,7 +670,7 @@ export function ghRuns(env) {
   /** @type {Map<string, CiRun[] | null>} */
   const cache = new Map();
   return (branch) => {
-    if (!cache.has(branch)) cache.set(branch, runs(opties, branch, 'databaseId,createdAt,headSha'));
+    if (!cache.has(branch)) cache.set(branch, runs(opties, branch));
     return cache.get(branch) ?? null;
   };
 }

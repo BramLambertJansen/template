@@ -41,8 +41,10 @@ describe('indirect writers follow the role boundary', () => {
     expect(run(command).ask.length).toBeGreaterThan(0);
   });
 
+  // github-route/AC-16 (R-TEST-02): `gh pr create|view` are refused; the PR route is `pnpm pr:create`, reads are `gh api`.
   test('the main session keeps PR creation and the read-only formatter check', () => {
-    expect(run('gh pr create --title example --body example').deny).toEqual([]);
+    const create = { tool_name: 'Bash', tool_input: { command: 'pnpm pr:create title.txt body.txt' } };
+    expect(decide(create, { ...ctx, kitTrusted: true }).deny).toEqual([]);
     expect(run('pnpm format:check').ask).toEqual([]);
     expect(run('pnpm format:check', 'developer').deny).toEqual([]);
   });
@@ -59,7 +61,7 @@ describe('indirect writers follow the role boundary', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
 
-  test.each(['gh pr view 42', 'gh api repos/acme/example/pulls/42'])('read-only gh stays available: %s', (command) => {
+  test.each(['gh api repos/acme/example/pulls/42'])('read-only gh stays available: %s', (command) => {
     expect(run(command, 'developer').deny).toEqual([]);
   });
 

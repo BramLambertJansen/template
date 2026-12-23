@@ -248,7 +248,7 @@ test('ciRondes: one onbekend branch makes the session onbekend, the other branch
   const dir = map({ a: ciRegels });
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'gh');
   const body =
-    'if (process.argv.includes(\'--branch=y\')) process.exit(1); process.stdout.write(\'[{"databaseId":1,"createdAt":"2026-10-15T10:05:00Z"}]\');';
+    'if (process.argv.some((a) => a.includes(\'branch=y&\'))) process.exit(1); process.stdout.write(\'[{"databaseId":1,"createdAt":"2026-10-15T10:05:00Z"}]\');';
   writeFileSync(file, `#!/usr/bin/env node\n${body}\n`);
   chmodSync(file, 0o755);
 
@@ -257,7 +257,8 @@ test('ciRondes: one onbekend branch makes the session onbekend, the other branch
   });
 });
 
-test('gh gets run list --branch=<branch> --json databaseId,createdAt,headSha --limit 200', () => {
+// CHANGED (github-route/AC-20): the CI runs come through `gh api` REST, not `gh run list`.
+test('gh gets one api read of the runs of the branch, encoded, 100 per page', () => {
   const dir = map({ a: [s('feat/z', 'Stop')] });
   const log = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'args.txt');
   const file = path.join(path.dirname(log), 'gh');
@@ -269,7 +270,9 @@ test('gh gets run list --branch=<branch> --json databaseId,createdAt,headSha --l
 
   ciUit({ METING_GH: file }, dir);
 
-  expect(readFileSync(log, 'utf8')).toBe('run list --branch=feat/z --json databaseId,createdAt,headSha --limit 200');
+  expect(readFileSync(log, 'utf8')).toBe(
+    'api repos/{owner}/{repo}/actions/runs?branch=feat%2Fz&per_page=100&page=1 --jq [.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion}]',
+  );
 });
 
 test('without METING_DIR the overview reads <cwd>/.git/agent-meting', () => {

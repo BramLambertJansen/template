@@ -94,10 +94,10 @@ Below the table:
   word in a title or body no longer fall under them (agent-recepten/AC-9). The role gate stays the first boundary; do not
   try to get around either.
 - A job log can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
-- `gh pr …` and `gh issue …` do not work in the cloud (GraphQL); `gh run view` does not work inside the sandbox (#679). The card
-  therefore uses `gh api`, which runs outside the sandbox locally and in the cloud.
+- `gh issue …` does not work in the cloud (GraphQL). The card uses `gh api`, which runs outside the sandbox locally and in the
+  cloud; the `gh pr`, `gh run` and `gh repo view` forms it replaces are refused for every role (github-route/AC-16, 2026-12-23).
 - A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET), the reviewer with its
-  own read list (`rails/hooks/lib/rolhek.mjs`); in the cloud the `gh pr`, `gh run` and `gh issue` forms do not work. Since rolhek-lezen/AC-21 the reviewer reads there with the `gh api` read recipes.
+  own read list (`rails/hooks/lib/rolhek.mjs`). Since rolhek-lezen/AC-21 the reviewer reads there with the `gh api` read recipes.
 - Syncing `main` fails in the sandbox if `main` changes something under `.claude/skills` or `.claude/agents` (#789); then follow
   "Branch switches in a sandbox" in `docs/operations/agent-doorloop.md`.
 

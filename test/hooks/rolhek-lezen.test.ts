@@ -66,16 +66,8 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     // an option with a value always takes the next word as its value, also when it starts with `-` (pflag)
     'gh issue list --label --web',
     'gh issue view 5 --json -x',
-    // gh run view <id>: flags --log --log-failed, with value --json --jq --job
-    'gh run view 123',
-    'gh run view 123 --log',
-    'gh run view 123 --log-failed',
-    'gh run view 123 --job 456',
-    'gh run view 123 --json jobs --jq .jobs',
-    // gh run list: with value --branch --workflow --limit --json --jq
-    'gh run list',
-    'gh run list --branch main --workflow ci.yml --limit 5',
-    'gh run list --json databaseId,status --jq .status',
+    // github-route/AC-16 (R-TEST-02): `gh run` and `gh pr` reads are refused for every role (asserted in
+    // rolhek-github-route-replaced.test.ts). Cases below that test option parsing use `gh issue` or `gh api`.
     // pnpm leespad: flag --json, with value --ref
     'pnpm leespad',
     'pnpm leespad --json',
@@ -138,27 +130,35 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
       command: 'gh issue view 5 --comments --web',
       basis: 'gh issue view 5 --comments',
     },
-    { name: '--log has no value', command: 'gh run view 1 --log --web', basis: 'gh run view 1 --log' },
-    { name: 'run view --web', command: 'gh run view 1 --web', basis: 'gh run view 1' },
+    { name: 'a flag has no value', command: 'gh issue view 1 --comments -x', basis: 'gh issue view 1 --comments' },
+    { name: 'view --web', command: 'gh issue view 1 --web', basis: 'gh issue view 1' },
     { name: 'issue list --web', command: 'gh issue list --web', basis: 'gh issue list' },
-    { name: 'run list --web', command: 'gh run list --web', basis: 'gh run list' },
+    {
+      name: 'list --web after a value',
+      command: 'gh issue list --state open --web',
+      basis: 'gh issue list --state open',
+    },
     { name: 'issue view -R', command: 'gh issue view 5 -R o/r', basis: 'gh issue view 5' },
     { name: 'issue view --repo', command: 'gh issue view 5 --repo o/r', basis: 'gh issue view 5' },
     { name: 'issue list --repo=', command: 'gh issue list --repo=o/r', basis: 'gh issue list' },
-    { name: 'run view -R before the action', command: 'gh -R o/r run view 1', basis: 'gh run view 1' },
-    { name: 'run list --repo', command: 'gh run list --repo o/r', basis: 'gh run list' },
+    { name: 'view -R before the action', command: 'gh -R o/r issue view 1', basis: 'gh issue view 1' },
+    { name: 'list --repo', command: 'gh issue list --repo o/r', basis: 'gh issue list' },
     { name: 'gh api (read)', command: 'gh api repos/o/r/issues/5', basis: 'gh issue view 5' },
-    { name: 'gh api (runs)', command: 'gh api repos/o/r/actions/runs/1', basis: 'gh run view 1' },
+    {
+      name: 'gh api (runs)',
+      command: 'gh api repos/o/r/actions/runs/1',
+      basis: 'gh api "repos/{owner}/{repo}/actions/runs/1"',
+    },
     // other actions of the same groups
     { name: 'issue create', command: 'gh issue create --title x', basis: 'gh issue list' },
     { name: 'issue comment', command: 'gh issue comment 5', basis: 'gh issue view 5' },
     { name: 'issue close', command: 'gh issue close 5', basis: 'gh issue view 5' },
-    { name: 'run rerun', command: 'gh run rerun 1', basis: 'gh run view 1' },
-    { name: 'run download', command: 'gh run download 1', basis: 'gh run view 1' },
-    { name: 'run watch', command: 'gh run watch 1', basis: 'gh run view 1' },
+    { name: 'run rerun', command: 'gh run rerun 1', basis: 'gh issue view 1' },
+    { name: 'run download', command: 'gh run download 1', basis: 'gh issue view 1' },
+    { name: 'run cancel', command: 'gh run cancel 1', basis: 'gh issue view 1' },
     // --jq only with paths: no jq functions such as env (tokens from the environment)
     { name: '--jq env', command: 'gh issue view 5 --jq env', basis: 'gh issue view 5 --jq .title' },
-    { name: '--jq .x,env', command: 'gh run view 1 --jq .x,env', basis: 'gh run view 1 --jq .x,.y' },
+    { name: '--jq .x,env', command: 'gh issue view 1 --jq .x,env', basis: 'gh issue view 1 --jq .x,.y' },
     { name: '--jq without a dot', command: 'gh issue list --jq length', basis: 'gh issue list --jq .title' },
     // attached values and clusters are not in the list
     { name: '--json=…', command: 'gh issue view 5 --json=title', basis: 'gh issue view 5 --json title' },
@@ -166,10 +166,10 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { name: 'short -L5', command: 'gh issue list -L5', basis: 'gh issue list --limit 5' },
     { name: 'short -l', command: 'gh issue list -l bug', basis: 'gh issue list --label bug' },
     { name: 'short -s', command: 'gh issue list -s open', basis: 'gh issue list --state open' },
-    { name: 'short -q', command: 'gh run view 1 -q .x', basis: 'gh run view 1 --jq .x' },
-    { name: 'run view -v', command: 'gh run view 1 -v', basis: 'gh run view 1' },
-    { name: 'run view --exit-status', command: 'gh run view 1 --exit-status', basis: 'gh run view 1' },
-    { name: 'run view --attempt', command: 'gh run view 1 --attempt 2', basis: 'gh run view 1' },
+    { name: 'short -q', command: 'gh issue view 1 -q .x', basis: 'gh issue view 1 --jq .x' },
+    { name: 'view -v', command: 'gh issue view 1 -v', basis: 'gh issue view 1' },
+    { name: 'view --exit-status', command: 'gh issue view 1 --exit-status', basis: 'gh issue view 1' },
+    { name: 'view --attempt', command: 'gh issue view 1 --attempt 2', basis: 'gh issue view 1' },
     // `--search` is in the list since AC-16; an expanded value stays closed.
     {
       name: 'issue list --search with an expanded value',
@@ -204,11 +204,19 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     },
     { name: 'value with double quote', command: `pnpm leespad --ref 'a"b'`, basis: 'pnpm leespad --ref x' },
     { name: 'gh value with space', command: "gh issue list --label 'a b'", basis: 'gh issue list --label x' },
-    { name: 'gh value with $', command: "gh run view 1 --jq '$x'", basis: 'gh run view 1 --jq .x' },
+    { name: 'gh value with $', command: "gh issue view 1 --jq '$x'", basis: 'gh issue view 1 --jq .x' },
     // a second command or a redirection
     { name: 'second command', command: 'gh issue view 5; touch a', basis: 'gh issue view 5' },
-    { name: 'redirection', command: 'gh run view 1 --log > log.txt', basis: 'gh run view 1 --log' },
-    { name: 'pipe to a non-reader', command: 'gh run view 1 --log | node', basis: 'gh run view 1 --log' },
+    {
+      name: 'redirection',
+      command: 'gh api "repos/{owner}/{repo}/pulls/1" > log.txt',
+      basis: 'gh api "repos/{owner}/{repo}/pulls/1"',
+    },
+    {
+      name: 'pipe to a non-reader',
+      command: 'gh api "repos/{owner}/{repo}/pulls/1" | node',
+      basis: 'gh api "repos/{owner}/{repo}/pulls/1"',
+    },
   ])('$name → deny', ({ command, basis }) => {
     expect(verdict(basis, REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
@@ -325,8 +333,6 @@ describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () =>
   test.each([
     { command: 'gh issue view 5 --web', opties: ['--comments', '--json', '--jq'] },
     { command: 'gh issue list --web', opties: ['--label', '--state', '--limit', '--json', '--jq'] },
-    { command: 'gh run view 1 --web', opties: ['--log', '--log-failed', '--json', '--jq', '--job'] },
-    { command: 'gh run list --web', opties: ['--branch', '--workflow', '--limit', '--json', '--jq'] },
     { command: 'pnpm leespad --write', opties: ['--json', '--ref'] },
     {
       command: 'pnpm meting --write',
@@ -344,10 +350,6 @@ describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () =>
     'git log --oneline -5',
     'git show HEAD',
     'git status --short',
-    'gh pr view 1',
-    'gh pr view 1 --json files',
-    'gh pr diff 1',
-    'gh pr checks 1',
     'node scripts/kit/feiten.mjs gates specs fase',
     // leesbudget/AC-9: reviewer.md prescribes `feiten.mjs hoofdstuk`, ADR 0064 point 2.
     'node scripts/kit/feiten.mjs hoofdstuk 9',
@@ -365,11 +367,7 @@ describe('rolhek-lezen/AC-4: no variable before a command of the reviewer', () =
     'git status',
     'gh issue view 5',
     'gh issue list',
-    'gh run view 1',
-    'gh run list',
-    'gh pr view 1',
-    'gh pr diff 1',
-    'gh pr checks 1',
+    'gh api "repos/{owner}/{repo}/pulls/1"',
     'pnpm leespad',
     'pnpm meting --json',
     'node scripts/kit/feiten.mjs fase',
@@ -401,10 +399,6 @@ describe('rolhek-lezen/AC-5: main session, developer and tester unchanged outsid
     'gh issue view 5',
     'gh issue view 5 --comments',
     'gh issue list --state open',
-    'gh run view 1 --log-failed',
-    'gh run view 1 --log',
-    'gh run list --limit 5',
-    'gh run list --repo o/r',
     'gh issue view 5 --web',
   ];
   describe.each([undefined, 'developer', 'tester'].map((role) => ({ role, naam: rolNaam(role) })))(
@@ -1226,13 +1220,13 @@ describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the reposi
   });
 });
 
-describe('rolhek-lezen/AC-16: gh pr list and gh issue list with search', () => {
+describe('rolhek-lezen/AC-16: gh issue list with search', () => {
   test.each([
-    'gh pr list',
-    'gh pr list --state open --json number,title',
-    'gh pr list --limit 5 --label bug --base main --head feat/x --author someone --jq .title',
-    'gh pr list --search "ratchet in:title"',
-    "gh pr list --search 'is:merged'",
+    'gh issue list',
+    'gh issue list --state open --json number,title',
+    'gh issue list --limit 5 --label bug --author someone --jq .title',
+    'gh issue list --search "ratchet in:title"',
+    "gh issue list --search 'is:merged'",
     'gh issue list --search ratchet --state open',
     'gh issue list --search "ratchet in:title" --author someone',
   ])('rolhek-lezen/AC-16: allowed: %s', (command) => {
@@ -1240,20 +1234,20 @@ describe('rolhek-lezen/AC-16: gh pr list and gh issue list with search', () => {
   });
 
   test.each([
-    { command: 'gh pr list --state open --web', basis: 'gh pr list --state open' },
-    { command: 'gh pr list --state open -R x/y', basis: 'gh pr list --state open' },
-    { command: 'gh pr list --state open --repo x/y', basis: 'gh pr list --state open' },
-    { command: 'gh pr list --state open --search "$X"', basis: 'gh pr list --state open --search "x"' },
-    { command: 'gh pr list --state open --search "$(id)"', basis: 'gh pr list --state open --search "x"' },
-    { command: 'gh pr list --state open --search "a\tb"', basis: 'gh pr list --state open --search "a b"' },
-    { command: "gh pr list --state open --jq 'env'", basis: 'gh pr list --state open --jq .title' },
-    { command: 'gh pr list --state open --label "a b"', basis: 'gh pr list --state open --label x' },
-    { command: 'gh pr list --state open x', basis: 'gh pr list --state open' },
+    { command: 'gh issue list --state open --web', basis: 'gh issue list --state open' },
+    { command: 'gh issue list --state open -R x/y', basis: 'gh issue list --state open' },
+    { command: 'gh issue list --state open --repo x/y', basis: 'gh issue list --state open' },
+    { command: 'gh issue list --state open --search "$X"', basis: 'gh issue list --state open --search "x"' },
+    { command: 'gh issue list --state open --search "$(id)"', basis: 'gh issue list --state open --search "x"' },
+    { command: 'gh issue list --state open --search "a\tb"', basis: 'gh issue list --state open --search "a b"' },
+    { command: "gh issue list --state open --jq 'env'", basis: 'gh issue list --state open --jq .title' },
+    { command: 'gh issue list --state open --label "a b"', basis: 'gh issue list --state open --label x' },
+    { command: 'gh issue list --state open x', basis: 'gh issue list --state open' },
     { command: 'gh issue list --search "$X"', basis: 'gh issue list --search "x"' },
-    { command: 'gh pr list --state open && gh pr close 5', basis: 'gh pr list --state open' },
-    { command: 'gh pr list --state open; gh pr edit 5 --add-label x', basis: 'gh pr list --state open' },
-    { command: 'gh pr list --state open; gh pr merge 5', basis: 'gh pr list --state open' },
-    { command: 'gh pr list --search "merge"', basis: 'gh pr list --search "is:merged"' },
+    { command: 'gh issue list --state open && gh pr close 5', basis: 'gh issue list --state open' },
+    { command: 'gh issue list --state open; gh pr edit 5 --add-label x', basis: 'gh issue list --state open' },
+    { command: 'gh issue list --state open; gh pr merge 5', basis: 'gh issue list --state open' },
+    { command: 'gh issue list --search "merge"', basis: 'gh issue list --search "is:merged"' },
   ])('rolhek-lezen/AC-16: $command → deny', ({ command, basis }) => {
     afwijzing(basis, command, { role: REVIEWER });
   });
@@ -1261,14 +1255,17 @@ describe('rolhek-lezen/AC-16: gh pr list and gh issue list with search', () => {
   // Owner decision: the search text may not contain a qualifier `repo:`, `org:` or `user:` (another repository, also in
   // the middle of the value and in capitals); `is:merged` and `in:title` stay allowed.
   test.each([
-    { command: 'gh pr list --search "repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "org:x"', basis: 'gh pr list --search "ratchet in:title"' },
+    { command: 'gh issue list --search "repo:ander/x"', basis: 'gh issue list --search "ratchet in:title"' },
+    { command: 'gh issue list --search "org:x"', basis: 'gh issue list --search "ratchet in:title"' },
     { command: 'gh issue list --search "user:x"', basis: 'gh issue list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "Repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "ORG:x"', basis: 'gh pr list --search "ratchet in:title"' },
+    { command: 'gh issue list --search "Repo:ander/x"', basis: 'gh issue list --search "ratchet in:title"' },
+    { command: 'gh issue list --search "ORG:x"', basis: 'gh issue list --search "ratchet in:title"' },
     { command: 'gh issue list --search "User:x"', basis: 'gh issue list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "ratchet repo:a/b"', basis: 'gh pr list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "ratchet is:merged repo:a/b"', basis: 'gh pr list --search "ratchet is:merged"' },
+    { command: 'gh issue list --search "ratchet repo:a/b"', basis: 'gh issue list --search "ratchet in:title"' },
+    {
+      command: 'gh issue list --search "ratchet is:merged repo:a/b"',
+      basis: 'gh issue list --search "ratchet is:merged"',
+    },
   ])(
     'rolhek-lezen/AC-16: the search text with a qualifier to another repository: $command → deny',
     ({ command, basis }) => {
@@ -1276,11 +1273,11 @@ describe('rolhek-lezen/AC-16: gh pr list and gh issue list with search', () => {
     },
   );
 
-  // The safety net from WS-04 also applies outside the reviewer list: the main session may run `gh pr list`, but no
+  // The safety net from WS-04 also applies outside the reviewer list: the main session may run `gh issue list`, but no
   // merge after it.
-  test('rolhek-lezen/AC-16: gh pr list; gh pr merge 5 stays refused for the main session by the safety net (WS-04)', () => {
-    expect(verdictLees('gh pr list; gh pr view 5', undefined)).not.toBe('deny');
-    expect(verdictLees('gh pr list; gh pr merge 5', undefined)).toBe('deny');
+  test('rolhek-lezen/AC-16: gh issue list; gh pr merge 5 stays refused for the main session by the safety net (WS-04)', () => {
+    expect(verdictLees('gh issue list; gh issue view 5', undefined)).not.toBe('deny');
+    expect(verdictLees('gh issue list; gh pr merge 5', undefined)).toBe('deny');
   });
 });
 
@@ -1302,7 +1299,7 @@ describe('rolhek-lezen/AC-18: git grep for gh, api.github.com or git credential 
 
     test.each([
       { command: 'git credential fill', basis: "git grep -c -F -e 'git credential'" },
-      { command: 'echo x | gh pr view 5', basis: 'gh pr view 5' },
+      { command: 'echo x | gh issue view 5', basis: 'gh issue view 5' },
       { command: 'git grep -e gh | sh', basis: 'git grep -e gh | head -n 5' },
       { command: 'curl https://api.github.com/user', basis: "git grep -c -F -e 'api.github.com'" },
       { command: 'git grep -e "$(gh auth token)"', basis: 'git grep -e gh' },
@@ -1372,8 +1369,8 @@ describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing st
     'git rev-parse --show-toplevel',
     // AC-15 and AC-16
     'git -C /wt/ander status',
-    'gh pr list --state open --json number,title',
-    'gh pr list --search "ratchet in:title"',
+    'gh issue list --state open --json number,title',
+    'gh issue list --search "ratchet in:title"',
     'gh issue list --search ratchet --state open',
   ];
 
@@ -1433,8 +1430,10 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
     '"search/issues?q=REPO:{owner}/{repo}+ratchet"',
   ];
 
-  // The read recipes of the card with the placeholders filled in; only `gh api` without -X, -F or -f.
+  // The read recipes of the card with the placeholders filled in; only `gh api` without -X, -F or -f. A row that the card
+  // itself gives to every role except the reviewer (the bare repository read) is not the reviewer's.
   const recepten = receptRijen(readFileSync('docs/operations/recepten.md', 'utf8'))
+    .filter(({ taak }) => !taak.includes('except the reviewer'))
     .flatMap(({ lokaal, cloud }) => [lokaal, cloud])
     .flatMap((cel) => [...cel.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? ''))
     .filter((commando) => commando.startsWith('gh api ') && !/\s-[XFf]\s/.test(commando))
@@ -1442,7 +1441,7 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
       commando
         .replace(/<nr>/g, '5')
         .replace(/<(?:run-id|job-id)>/g, '123')
-        .replace(/<volledige-sha>/g, SHA)
+        .replace(/<(?:volledige-)?sha>/g, SHA)
         .replace(/<zoekwoord>/g, 'ratchet'),
     );
 
@@ -1494,7 +1493,6 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
     { name: 'user', command: 'gh api "user"' },
     { name: 'expanded endpoint', command: `gh api "${REPO}/pulls/$X"` },
     { name: 'pulls/<n>/reviews', command: `gh api "${REPO}/pulls/5/reviews"` },
-    { name: 'commits/<sha>/check-runs', command: `gh api "${REPO}/commits/${SHA}/check-runs"` },
     { name: '<n> with 13 digits', command: `gh api "${REPO}/pulls/1234567890123"` },
     { name: '<n> not numeric', command: `gh api "${REPO}/pulls/abc"` },
     { name: '<sha> too short', command: `gh api "${REPO}/commits/abc123"` },
@@ -1545,6 +1543,12 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
     { name: '--jq inputs', command: `gh api --jq '[inputs]' "${REPO}/pulls/5"` },
     { name: '--jq input_filename', command: `gh api --jq 'input_filename' "${REPO}/pulls/5"` },
     { name: '--jq $__loc__', command: `gh api --jq '$__loc__' "${REPO}/pulls/5"` },
+    { name: '--jq glued then', command: `gh api --jq 'if . then$ENV.GH_TOKEN end' "${REPO}/pulls/5"` },
+    { name: '--jq glued else', command: `gh api --jq 'if . then 1 else$ENV end' "${REPO}/pulls/5"` },
+    { name: '--jq glued try', command: `gh api --jq 'try$ENV catch .' "${REPO}/pulls/5"` },
+    { name: '--jq glued and', command: `gh api --jq '. and$ENV' "${REPO}/pulls/5"` },
+    { name: '--jq glued reduce', command: `gh api --jq 'reduce$ENV as $x (0;$x)' "${REPO}/pulls/5"` },
+    { name: '--jq glued $__prog_args', command: `gh api --jq '$__prog_args' "${REPO}/pulls/5"` },
     { name: '--jq import', command: `gh api --jq 'import "x" as y; .' "${REPO}/pulls/5"` },
     { name: '--jq include', command: `gh api --jq 'include "x"; .' "${REPO}/pulls/5"` },
     { name: '--jq IMPORT capitals', command: `gh api --jq 'IMPORT "x" as y; .' "${REPO}/pulls/5"` },

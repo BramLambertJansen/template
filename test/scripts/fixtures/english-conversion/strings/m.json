@@ -4828,7 +4828,7 @@
     },
     {
       "file": "test/hooks/rolhek-lezen.test.ts",
-      "text": "rolhek-lezen/AC-16: gh pr list and gh issue list with search",
+      "text": "rolhek-lezen/AC-16: gh issue list with search",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4852,7 +4852,7 @@
     },
     {
       "file": "test/hooks/rolhek-lezen.test.ts",
-      "text": "rolhek-lezen/AC-16: gh pr list; gh pr merge 5 stays refused for the main session by the safety net (WS-04)",
+      "text": "rolhek-lezen/AC-16: gh issue list; gh pr merge 5 stays refused for the main session by the safety net (WS-04)",
       "class": "other-track",
       "owner": "phase-8"
     },

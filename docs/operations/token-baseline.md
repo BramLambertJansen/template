@@ -11,10 +11,11 @@ decided as D3.
   `~/.claude/projects/<session start directory with non-alphanumerics replaced by "-">/` until container reclamation.
   Run `pnpm meting:tokens` last for tokens per role and model. From a worktree, pass the original transcript directory
   explicitly (usually `~/.claude/projects/-home-user-template`). A missing directory exits 1 and lists available projects
-  (`scripts/kit/meting-tokens.mjs:541`). Check the start path before retrying. Late checkouts invalidate the run.
+  (`scripts/kit/meting-tokens.mjs:543`). Apart from the totals it reports per run the GitHub calls and the git forms
+  (`scripts/kit/github-calls.mjs:1`); copy the listed git forms into the run's record. Check the start path before retrying. Late checkouts invalidate the run.
 - **Permission prompts and CI rounds come from the metrics store.** `pnpm meting --branch <branch>` counts permission
   prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`, one per head SHA) from
-  `gh run list` over the session's time window (`onbekend` without `gh`). The store lives in the container, so run it
+  `gh api` (REST) over the session's time window (`onbekend` without `gh`). The store lives in the container, so run it
   at the end of the session like `meting:tokens`. The verbatim brief below names only `meting:tokens` and changes in
   ticket 02; until then the lead session runs `pnpm meting --branch <branch>` after the run.
 - **History of cloud sessions is lost.** Past cloud containers keep no transcripts, so a look-back covers only sessions

@@ -96,14 +96,16 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     expect(verdict('gh api repos/o/r/statuses/abc -f state=success', agent)).toBe('deny');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 main session: gh pr create without a label and gh pr list --label stay allowed', () => {
-    expect(verdict('gh pr create --title t --body b')).toBe('allow');
-    expect(verdict('gh pr list --label bug')).toBe('allow');
-    expect(verdict('gh pr list -l bug')).toBe('allow');
+  // github-route/AC-16 (R-TEST-02): `gh pr create` and the porcelain reads are refused for every role, so the label ban
+  // proves its limits on `gh issue` reads, `gh pr edit` and a `gh api` read.
+  test('compacte-kennisbasis-rails/AC-17 main session: gh pr comment without a label and gh issue list --label stay allowed', () => {
+    expect(verdict('gh pr comment 1 --body b')).toBe('allow');
+    expect(verdict('gh issue list --label bug')).toBe('allow');
+    expect(verdict('gh issue list -l bug')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 main session: gh pr list --label=x stays a read filter', () => {
-    expect(verdict('gh pr list --label=bug')).toBe('allow');
+  test('compacte-kennisbasis-rails/AC-17 main session: gh issue list --label=x stays a read filter', () => {
+    expect(verdict('gh issue list --label=bug')).toBe('allow');
   });
 
   test('compacte-kennisbasis-rails/AC-17 main session: gh pr edit without a label (title, body) stays allowed', () => {
@@ -111,13 +113,13 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
   });
 
   test('compacte-kennisbasis-rails/AC-17 main session: read commands with an option value review or merge stay allowed (lesson #399)', () => {
-    expect(verdict('gh pr view 1 --json title')).toBe('allow');
-    expect(verdict('gh pr list --search review')).toBe('allow');
-    expect(verdict('gh pr view 1 --body review')).toBe('allow');
+    expect(verdict('gh issue view 1 --json title')).toBe('allow');
+    expect(verdict('gh issue list --search review')).toBe('allow');
+    expect(verdict('gh pr edit 1 --body review')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 gh pr checks stays allowed for the reviewer (lesson #399)', () => {
-    expect(verdict('gh pr checks 1', 'reviewer')).toBe('allow');
+  test('compacte-kennisbasis-rails/AC-17 reading check runs stays allowed for the reviewer (lesson #399)', () => {
+    expect(verdict('gh api "repos/{owner}/{repo}/commits/abc1234/check-runs"', 'reviewer')).toBe('allow');
   });
 
   test.each([

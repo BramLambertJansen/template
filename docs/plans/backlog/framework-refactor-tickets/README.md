@@ -30,8 +30,8 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B nearly (smaller model open); C rejected (#1656) |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
-| 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | part done (#1631), build PR b open |
-| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | waits for 16 |
+| 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
+| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | ready |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |

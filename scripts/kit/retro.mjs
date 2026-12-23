@@ -2,7 +2,7 @@
 // from script output: tokens per role and model of the whole branch sessions, CI rounds, the Signals answers of the
 // reviewer stops (spec signal-answers/AC-8) and the friction of the branch.
 // Reads the metrics files (rails/hooks/lib/meting.mjs `opslagmap`) and the Claude Code transcripts; writes nothing. The one
-// external call is the `gh run list` of scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
+// external call is the `gh api` read of the CI runs in scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { branch as currentBranch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
