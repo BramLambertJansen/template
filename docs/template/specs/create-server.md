@@ -60,7 +60,7 @@ variable and the rule, never the value.
   passes `true` outside `local`/`test`. `admin:create` has its own rule (spec [accountbeheer](accountbeheer.md), "Mail server check").
 - **Production image.** The `Dockerfile` already sets `NODE_ENV=production`; nothing else that starts the server sets it, and `ui:check` runs
   `APP_ENV=test` outside the image.
-- **Sender.** `senderAddress(appOrigin, mailFrom)` in `src/core/api/mail/sender.ts` (new) returns `mailFrom`, or
+- **Sender.** `senderAddress(appOrigin, mailFrom)` in `src/core/api/mail/sender.ts` returns `mailFrom`, or
   `no-reply@<host of APP_ORIGIN>` when it is not set, and `null` for an unusable value. The env schema, `composeServer` and
   `admin:create` use it, so the rule and the default exist once.
 - **`CLIENT_IP_HEADER`, text only.** The comment in `src/core/api/env.ts` and R-SEC-03 say that the host must set this header to exactly one address: with
@@ -116,15 +116,15 @@ The core test (`src/core/api/server/compose.test.ts`) uses simulated `parts`, an
   `smtp://`, `smtp://mail.example.test?requireTLS=false`, `smtps://mail.example.test?tls.rejectUnauthorized=false`,
   `smtp://mail.example.test?service=gmail`, `smtp://mail.example.test?pool=true` and `smtp://mail.example.test#x`. It accepts
   `smtp://mail.example.test:587`, the same address with a user name and a password that holds `%3F`, and `smtps://mail.example.test`. With `local` and `test` the refused values with a query pass. No message holds the
-  host, user, password or parameter of the value. Test: `src/core/api/env-mail.test.ts` (new)
+  host, user, password or parameter of the value. Test: `src/core/api/env-mail.test.ts`
 - **create-server/AC-15**: Given a local SMTP server that offers no STARTTLS and logs its commands, when a mailer with `requireTls: true` sends a mail, then
   sending fails and the server received no `AUTH`, `MAIL` or `DATA`; with `requireTls: false` the same server receives the mail.
-  Test: `src/core/api/mail/smtp-tls.test.ts` (new)
+  Test: `src/core/api/mail/smtp-tls.test.ts`
 - **create-server/AC-16**: With `NODE_ENV=production`, `parseEnv` refuses `APP_ENV` `local` and `test` with the message of the table and accepts `staging` and
-  `production`; without `NODE_ENV`, and with `NODE_ENV=test`, all four pass. Test: `src/core/api/env-mail.test.ts` (new)
+  `production`; without `NODE_ENV`, and with `NODE_ENV=test`, all four pass. Test: `src/core/api/env-mail.test.ts`
 - **create-server/AC-17**: `MAIL_FROM` `noreply@example.test` passes and `senderAddress` returns it; unset or empty gives `no-reply@<host of APP_ORIGIN>`.
   `parseEnv` refuses `App <noreply@example.test>`, `a@example.test, b@example.test`, `noreply`, a value with a line break and one longer than `MAX_EMAIL_LENGTH`, in
-  every `APP_ENV`, with the message of the table and without the value. Test: `src/core/api/env-mail.test.ts` (new)
+  every `APP_ENV`, with the message of the table and without the value. Test: `src/core/api/env-mail.test.ts`
 
 ## Edge cases
 
@@ -144,7 +144,7 @@ The core test (`src/core/api/server/compose.test.ts`) uses simulated `parts`, an
 - AC-12 and AC-13 (review 2026-12-01): `src/core/api/server/compose.ts`, `src/api/services.ts`, `src/api/app.ts`, the comments there
   and in `docs/gouden-pad.md` ("Files", Wiring), and a changelog fragment with a note for an app with its own
   `createServices` or `buildApp`. Spec bestandsopslag does not change in behavior: `ctx.services.files` stays the composed service.
-- **Start-up checks (AC-5, AC-14 to AC-17), risk work (trust boundary to the mail server):** `src/core/api/env.ts`, `src/core/api/server/compose.ts`, `src/core/api/mail/smtp.ts`, `src/core/api/mail/sender.ts` (new),
+- **Start-up checks (AC-5, AC-14 to AC-17), risk work (trust boundary to the mail server):** `src/core/api/env.ts`, `src/core/api/server/compose.ts`, `src/core/api/mail/smtp.ts`, `src/core/api/mail/sender.ts`,
   `scripts/check-image.sh`. `compose.yaml` and `.env.example` stay as they are: the variable is optional and the runner uses the default.
   - `docs/framework.md` R-SEC-05 (the three rules, and that `MAIL_FROM` is optional) and R-SEC-03 (one address in `CLIENT_IP_HEADER`), the latter also in its copy in `.claude/rules/api.md`.
   - Changelog fragment with "Bij een update": a deploy with a query in `SMTP_URL`, a mail server without STARTTLS or a wrong certificate, or an image

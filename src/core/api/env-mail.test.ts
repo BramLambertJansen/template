@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { MAX_EMAIL_LENGTH } from '../../shared/limits.ts';
+import { MAX_EMAIL_LENGTH } from '../shared/limits.ts';
 import { parseEnv } from './env.ts';
 import { senderAddress } from './mail/sender.ts';
 

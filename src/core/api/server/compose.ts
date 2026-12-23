@@ -25,8 +25,10 @@ import {
   type JobsConfig,
   type JobsRunner,
 } from '../jobs/index.ts';
+import { assert } from '../../shared/assert.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
-import type { Mail, SendMail } from '../mail/smtp.ts';
+import { senderAddress } from '../mail/sender.ts';
+import type { Mail, SendMail, SmtpMailerOptions } from '../mail/smtp.ts';
 import { writeJsonLine, type RequestLog } from '../obs/request-log.ts';
 import { guardWithUser } from '../outbound/index.ts';
 import type { FileLimits } from '../../shared/limits.ts';
@@ -108,7 +110,7 @@ export interface ServerParts {
   // The job core.purge (src/core/api/db/purge-app.ts): the SQL stays in the database module.
   readonly purgeAppTables: (withJob: WithJob, signal?: AbortSignal) => Promise<unknown>;
   readonly createAuth: (config: CreateAuthConfig) => Auth;
-  readonly createMailer: (smtpUrl: string, from: string) => SendMail;
+  readonly createMailer: (smtpUrl: string, from: string, options: SmtpMailerOptions) => SendMail;
   readonly startServer: (app: App, options: ServeOptions) => Promise<RunningServer>;
 }
 
@@ -197,6 +199,15 @@ function createStart({ parts, env, auth }: StartDeps, webApp: App, jobs: JobsCon
   };
 }
 
+// Outside local and test the mail server must offer TLS (spec create-server, "Start-up checks for mail and
+// environment"). The env schema already refuses an unusable MAIL_FROM.
+function createSendMail(env: Env, parts: ServerParts): SendMail {
+  const from = senderAddress(env.appOrigin, env.mailFrom);
+  assert(from !== null, 'MAIL_FROM is not a plain email address');
+  const requireTls = env.appEnv !== 'local' && env.appEnv !== 'test';
+  return parts.createMailer(env.smtpUrl, from, { requireTls });
+}
+
 export function composeServer<Services, Name extends string>(
   config: ServerConfig<Services, Name>,
   env: Env,
@@ -213,7 +224,7 @@ export function composeServer<Services, Name extends string>(
     parts.withJob,
     'withJob returns what work returns; the type of parts only lacks the generic T',
   );
-  const sendMail = parts.createMailer(env.smtpUrl, `no-reply@${new URL(env.appOrigin).hostname}`);
+  const sendMail = createSendMail(env, parts);
   // One instance for services, gateway, dev login and closing the pool.
   const auth = parts.createAuth({
     origin: env.authBaseUrl,

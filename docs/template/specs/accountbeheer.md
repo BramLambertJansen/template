@@ -279,13 +279,13 @@ TLS and sender of `admin:create` (ticket 35):
 - **accounts/AC-44** — `checkMailTarget` gives the "query or fragment" text for `smtp://smtp.example.invalid?requireTLS=false`,
   `smtps://smtp.example.invalid?tls.rejectUnauthorized=false` and `smtp://smtp.example.invalid#x`, with a local and with a remote target, and `null` for `smtp://127.0.0.1:1025?pool=true` with
   a local target, but the same text for `smtp://127.0.0.1:1025?service=gmail`. `mailNeedsTls` is `false` for every local mail server of AC-38 and `true` for `smtp.example.invalid` and `localhost.example.invalid`. The text does not hold
-  the URL, host, user, password or parameter. Test: `test/scripts/mail-target.test.ts` (new)
+  the URL, host, user, password or parameter. Test: `test/scripts/mail-target.test.ts`
 - **accounts/AC-45** — Given an SMTP server in the test that offers no STARTTLS and is reached through the machine's own host name (so not a local name), when
   `admin:create` runs for a new address, then exit code 1 with the existing "could not be sent (SMTP)" text, and that server received no `AUTH`, `MAIL` or `DATA`.
-  Test: `test/auth/admin-create-mail.int.test.ts` (new)
+  Test: `test/auth/admin-create-mail.int.test.ts`
 - **accounts/AC-46** — Given `MAIL_FROM=sender@template.test`, when `admin:create` invites a new address, then the mail in Mailpit comes from that address; without the
   variable it comes from `no-reply@<host of APP_ORIGIN>`. With `MAIL_FROM=not-an-address` and database URLs on a closed port: exit code 1 and only the `MAIL_FROM`
-  text, so no connection was tried. Test: `test/auth/admin-create-mail.int.test.ts` (new)
+  text, so no connection was tried. Test: `test/auth/admin-create-mail.int.test.ts`
 
 ## Edge cases
 
@@ -328,7 +328,7 @@ TLS and sender of `admin:create` (ticket 35):
   - Existing tests that change, because the migration adds a definer function (R-TEST-02): `test/rails/check-secdef.test.ts`, whose exact list of
     definer functions per migration gets one entry, and `db/tests/functies.sql`, one row in the catalog. No other assertion changes.
   - Ticket 33 (`docs/plans/backlog/framework-refactor-tickets/33-second-factor-and-recovery.md`): tick the three boxes of the second PR.
-  - `.kit/starter.json`: `test/scripts/mail-target.test.ts` (new), next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
+  - `.kit/starter.json`: `test/scripts/mail-target.test.ts`, next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
   - Changelog fragment with "Bij een update": the migration, the new refusal, and that `--reset-mfa` also ends open links.
   - No action list or screen validates audit actions: the CHECK on `action` accepts the new one (it allows no digits, hence `reset_mfa`), and
     `GET /api/me/export` shows the row to the person with actor `systeem`.
