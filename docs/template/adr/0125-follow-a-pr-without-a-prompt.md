@@ -39,4 +39,5 @@ is outside input, as it is when the session reads the same comment through `gh a
 
 - It takes effect after the merge: a session reads the role gate from `main`.
 - An event can wake a session after its work is done, which costs tokens; `opleveren` keeps waiting with `pnpm pr:verify --watch`.
+- A call without a role counts as the main session, as everywhere in the role gate, so it passes too.
 - If the platform renames the server or a tool, the prompt comes back; nothing opens.

@@ -35,7 +35,7 @@ F13 and F14: a cloud session on 26 November 2026 (roadmap item "Cloud network sh
 | F13 | (e) In auto mode the classifier of Claude Code refuses `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/claude/dreamy-ritchie-54law3"` (the own working branch, just pushed with `git push origin HEAD`) as a destructive action; the role gate let the command through. |
 | F14 | (e) After approval from the owner the same command in the cloud gives `Write access to this GitHub API path is not permitted through this proxy. (HTTP 403)`. `git ls-remote origin refs/heads/claude/dreamy-ritchie-54law3` still shows the branch afterwards. So in the cloud this route deletes no branch. |
 | F15 | 26 November 2026: the template repo has `delete_branch_on_merge: true` (`gh api "repos/{owner}/{repo}"`); `git ls-remote --heads origin` shows 16 branches, among them `main`, after well over 900 PRs. |
-| F16 | 21 December 2026: the measured cloud runs asked the owner about `subscribe_pr_activity` after opening the PR and `unsubscribe_pr_activity` after green (`docs/operations/token-baseline.md`, defect 13). The platform tells the session to subscribe. |
+| F16 | December 2026: the measured cloud runs asked the owner about `subscribe_pr_activity` after opening the PR and `unsubscribe_pr_activity` after green (`docs/operations/token-baseline.md`, defect 13). The platform tells the session to subscribe. |
 
 **Not measured:** whether Claude Code also applies `pnpm test:db *` to the bare `pnpm test:db`. Whether a redirect such as `2>&1` after
 an otherwise fitting command breaks the exception (F9 shows that the role gate refuses such a form earlier). For those two points
@@ -297,6 +297,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
     owner blocks, comment removed from the `gh api user` line), `docs/operations/recepten.md` (the marker) and
     `docs/ENVIRONMENT.md` (N-1, N-3, F14);
   - a fragment in `docs/template-changelog.d/`.
+- Point 9: `test/hooks/rolhek-follow-pr.test.ts` (new); R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
+  `.claude/gates.json`, ADR 0078 and spec `cloud-pr-route` R3 name the exception.
 
 ## Out of scope
 
@@ -315,6 +317,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
    a refspec (F12). Measured on 26 November 2026 on the own working branch (F13, F14): in the cloud the route gives HTTP 403
    from the proxy and the branch stays; in auto mode the classifier refuses it first (decision OV-13). Locally it has not been measured.
 1. Unit: the ACs above, in `pnpm gate:fast`.
+2. **After the merge of point 9:** one cloud run up to a green draft PR shows 0 prompts, counted from its events. Not measured
+   yet: that the `allow` of the hook removes the prompt for these tools (ticket 38 of the plan `framework-refactor`).
 
 ## Open questions
 
