@@ -1,7 +1,7 @@
 # Golden path: a feature through every layer
 
 The build order for the app. The route (lite, full, ultra) is stated in the PR; this path describes full and ultra work. Order:
-first the approved spec, then from database to screen. Each step points to the file that demonstrates it; copy from the
+first the reviewed brief (full) or the approved spec (ultra), then from database to screen. Each step points to the file that demonstrates it; copy from the
 account management feature (`src/api/routes/accounts.ts` and friends).
 
 ## Start with `pnpm new:resource <name>`
@@ -28,7 +28,7 @@ writing; if a target already exists, nothing is written.
 
 ## Steps
 
-1. **Spec** with status `approved`: `docs/specs/<name>.md` from `docs/specs/_template.md` (routes, error codes, texts, ACs,
+1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/specs/<name>.md` from `docs/specs/_template.md` (routes, error codes, texts, ACs,
    test plan).
 2. **Migration** with RLS (enabled and forced), explicit grants and policies using `(select app.current_user_id())`, or a
    view owned by `app_definer`. pgTAP per policy by name: `db/tests/`. A new function gets a line in
@@ -62,7 +62,7 @@ the right SHA.
 
 ## Path parameters and error order
 
-In the spec, record for every path parameter (such as `:id`) the allowed shape, the shared zod schema in the contract, the
+In the brief or spec, record for every path parameter (such as `:id`) the allowed shape, the shared zod schema in the contract, the
 error code and the moment of validation. A body schema alone does not cover a path parameter. The shape follows the
 domain: a UUID for a UUID resource, no UUID assumption for a Better Auth ID. A type brand proves no shape validation
 (`brandedId` in `src/core/shared/ids.ts` only checks length), so name the schema that really checks the shape. Check

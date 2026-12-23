@@ -1,11 +1,11 @@
 ---
 name: new-route
-description: Add a new API route (contract, defineRoute, permission, tests) following the golden path. Only with an approved spec.
+description: Add a new API route (contract, defineRoute, permission, tests) following the golden path. Only with an approved spec (ultra) or a reviewed brief (full).
 ---
 
 # New route
 
-First: a spec with `status: approved` in `docs/specs/` and a spec review without open blocking findings. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and the contracts in `src/shared/contracts/` for existing names.
+First: on ultra (also: a new or widened permission) a spec with `status: approved` in `docs/specs/`, on full a brief, reviewed without open blocking findings. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and the contracts in `src/shared/contracts/` for existing names.
 
 A new resource starts with `pnpm new:resource <name> --roles ...`: contract, permissions and handlers that return 501. Then, or for a single route, follow `docs/gouden-pad.md` steps 4 to 7 in this order:
 

@@ -2,9 +2,9 @@
 
 Lite only for limited fixes within existing behavior; otherwise full or ultra — framework §8. This path describes full and ultra work.
 
-For other functional UI changes to existing components in the template, the mini spec with
-`scope: functionele-ui` may go together with code, tests and user documentation in one PR (ADR 0056). The mini spec shortens the
-document, not the roles: architect, tester and independent review stay as framework §8 requires them. The
+For other functional UI changes to existing components in the template, the brief,
+code, tests and user documentation go in one PR (ADR 0056, ADR 0128). The brief shortens the
+document, not the roles: they stay as framework §8 requires them. The
 [agent procedure](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
 The existing toast API is `useToast().success/error`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
 `/login` and `/uitnodiging` and across a shell switch (spec schillen). A separate `<Toaster />` no longer exists.
@@ -13,7 +13,7 @@ Hover and focus pause the countdowns; a new message does not restart existing co
 are closed or pushed out by the existing maximum. Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.
 Update this usage example when the placement changes; the agent instruction does not need to change with it.
 
-Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the spec,
+Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the brief (full) or the spec (ultra),
 then from database to screen. Each step points to the file that demonstrates it.
 
 ## Start with `pnpm new:resource <naam>`
@@ -88,7 +88,7 @@ Include combined errors as acceptance criteria; a separate test per error does n
 | Valid session, within rate limit, invalid path parameter and external service unreachable | `VALIDATION`; external call not made |
 | Valid input, missing or disallowed role and external service unreachable | `FORBIDDEN` |
 | Valid input, allowed admin role without the required MFA and external service unreachable | `MFA_REQUIRED` |
-| Valid input and required rights/MFA, external service unreachable | Route-specific error code and order of the availability and owner checks explicit in the spec |
+| Valid input and required rights/MFA, external service unreachable | Route-specific error code and order of the availability and owner checks explicit in the brief or spec |
 
 ## Transaction boundary in the spec
 
@@ -99,7 +99,7 @@ transaction; changes and audit are rolled back. Saving a change and then throwin
 
 A call through `ctx.services` from the handler also happens inside that transaction. If the flow needs an external
 network call between two database steps without an open transaction or a held connection, first record an
-explicit kit mechanism in the spec. The kit has one: `defineRoute(contract, handler, { prepare })`
+explicit kit mechanism in the spec (such a flow is ultra). The kit has one: `defineRoute(contract, handler, { prepare })`
 (`src/core/api/http/prepare-route.ts`, example `complete` in `src/api/routes/files.ts`). `prepare` runs without an open
 transaction and without a connection, after the rate limit and the input validation but before role, permission and MFA; it gets only
 `input`, `actor` and `services` and may therefore only read, without side effects. An error from `prepare` only surfaces at
@@ -268,7 +268,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 
 ## Steps
 
-1. **Spec** with status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
+1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
 2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
    pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
    `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by
