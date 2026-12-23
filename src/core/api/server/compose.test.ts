@@ -304,7 +304,28 @@ describe('create-server/AC-5: the mailer', () => {
   ])('create-server/AC-5: createMailer gets SMTP_URL and the sender address for APP_ORIGIN %s', (appOrigin, from) => {
     const h = harness(envWith({ appOrigin }));
 
-    expect(h.parts.createMailer).toHaveBeenCalledExactlyOnceWith(ENV.smtpUrl, from);
+    expect(h.parts.createMailer).toHaveBeenCalledExactlyOnceWith(ENV.smtpUrl, from, { requireTls: false });
+  });
+
+  test.each([
+    ['local', false],
+    ['test', false],
+    ['staging', true],
+    ['production', true],
+  ] as const)('create-server/AC-5: with appEnv %s createMailer gets requireTls %s', (appEnv, requireTls) => {
+    const h = harness(envWith({ appEnv }));
+
+    expect(h.parts.createMailer).toHaveBeenCalledExactlyOnceWith(ENV.smtpUrl, 'no-reply@app.example.test', {
+      requireTls,
+    });
+  });
+
+  test('create-server/AC-5: MAIL_FROM is the sender address when it is set', () => {
+    const h = harness(envWith({ mailFrom: 'sender@compose.test' }));
+
+    expect(h.parts.createMailer).toHaveBeenCalledExactlyOnceWith(ENV.smtpUrl, 'sender@compose.test', {
+      requireTls: false,
+    });
   });
 });
 

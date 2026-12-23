@@ -25,7 +25,7 @@ const pools: pg.Pool[] = [migrator];
 const closers: (() => Promise<unknown>)[] = [];
 
 function appWith(passwordHashing?: TestPasswordHashing) {
-  const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test');
+  const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test', { requireTls: false });
   const pool = createPool(required('DATABASE_URL'));
   const withUser = createWithUser(pool);
   const auth = createAuth({

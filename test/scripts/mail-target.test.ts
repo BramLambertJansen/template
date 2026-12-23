@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import * as guard from '../../scripts/db/database-guard.mjs';
+import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec accountbeheer, "Mail server check" (accounts/AC-38 to AC-40), written before the build. No test reaches a
 // database or a mail server: the check is pure, and the spawned script gets only a closed local port or a host that ends
@@ -207,4 +208,45 @@ describe('accounts/AC-40: admin:create checks the mail server before any connect
     );
     expect(result.status).toBe(1);
   });
+});
+
+// Spec accountbeheer, "Mail server check", TLS (accounts/AC-44), written before the build.
+const QUERY = 'admin:create refuses: SMTP_URL has a query or fragment; a parameter can turn TLS off';
+const TARGETS = [{ label: 'a local target', target: {} }, ...REMOTE_TARGETS];
+
+describe('accounts/AC-44: TLS to a mail server that is not local', () => {
+  test.each([
+    `${smtpUrl('smtp.example.invalid')}?requireTLS=false`,
+    `smtps://${[USER, PASSWORD].join(':')}@smtp.example.invalid?tls.rejectUnauthorized=false`,
+    `${smtpUrl('smtp.example.invalid')}#x`,
+  ])('accounts/AC-44: a query or fragment is refused with any target, without the value (%#)', (smtp) => {
+    for (const { label, target } of TARGETS) {
+      const refusal = check({ ...target, smtp });
+
+      expect(refusal, label).toBe(QUERY);
+      for (const part of [USER, PASSWORD, 'example.invalid', 'requireTLS', 'rejectUnauthorized', 'smtp://']) {
+        expect(refusal, label).not.toContain(part);
+      }
+    }
+  });
+
+  test('accounts/AC-44: a local mail server may have a query, but not the parameter service', () => {
+    expect(check({ smtp: `${smtpUrl('127.0.0.1')}?pool=true` })).toBeNull();
+    expect(check({ smtp: `${smtpUrl('127.0.0.1')}?service=gmail` })).toBe(QUERY);
+  });
+
+  test('accounts/AC-44: mailNeedsTls is false for every local mail server of AC-38', () => {
+    expectNegativeTable({
+      base: smtpUrl('smtp.example.invalid'),
+      check: guard.mailNeedsTls,
+      cases: LOCAL_MAIL.map((host) => ({ name: host, change: () => smtpUrl(host) })),
+    });
+  });
+
+  test.each(['smtp.example.invalid', 'localhost.example.invalid'])(
+    'accounts/AC-44: mailNeedsTls is true for %s',
+    (host) => {
+      expect(guard.mailNeedsTls(smtpUrl(host))).toBe(true);
+    },
+  );
 });

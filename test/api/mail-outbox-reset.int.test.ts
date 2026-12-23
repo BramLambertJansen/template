@@ -26,7 +26,7 @@ const extraAuths: Auth[] = [];
 // Better Auth with its own `sendMail` (the reset mail goes via Mailing, not via sendInvitation): SMTP unreachable,
 // port 1 refuses the connection.
 function smtpDown(): Auth {
-  const unreachable = createSmtpMailer('smtp://127.0.0.1:1', 'no-reply@template.test');
+  const unreachable = createSmtpMailer('smtp://127.0.0.1:1', 'no-reply@template.test', { requireTls: false });
   const auth = createAuth({
     origin: APP_ORIGIN,
     secret: required('AUTH_SECRET'),

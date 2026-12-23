@@ -17,7 +17,7 @@ test('the SMTP timeouts are positive, finite numbers', () => {
 });
 
 test('createSmtpMailer passes url and timeouts as one transport options object to nodemailer', () => {
-  createSmtpMailer('smtp://localhost:1025', 'app@example.test');
+  createSmtpMailer('smtp://localhost:1025', 'app@example.test', { requireTls: false });
   expect(createTransport).toHaveBeenCalledTimes(1);
   expect(createTransport.mock.calls[0]).toHaveLength(1);
   expect(createTransport.mock.calls[0]?.[0]).toStrictEqual({ url: 'smtp://localhost:1025', ...SMTP_TIMEOUTS });
