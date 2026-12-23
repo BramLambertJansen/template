@@ -1,5 +1,5 @@
-import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { Link, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { can } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
 import { navItems } from '#web/lib/nav.ts';
@@ -43,6 +43,17 @@ function voorbeeldActions(): ReactNode {
   );
 }
 
+// Another user (second tab): run the can() guards again for the new role. Not at the first render.
+function useRecheckGuards(userId: string | undefined) {
+  const router = useRouter();
+  const previous = useRef(userId);
+  useEffect(() => {
+    if (userId === undefined) return;
+    if (previous.current !== undefined && previous.current !== userId) void router.invalidate();
+    previous.current = userId;
+  }, [userId, router]);
+}
+
 // Layout for logged-in screens (spec accountbeheer): sidebar per role, theme switch and profile menu with
 // "Mijn account" (spec eigen-account) above "Uitloggen". On /design-system ?schil=topbalk or ?schil=sidebar chooses the
 // shell with example navigation (spec schillen), only with design-system:read; elsewhere or without that permission
@@ -50,6 +61,7 @@ function voorbeeldActions(): ReactNode {
 export function AppLayout() {
   const me = useMe();
   const menuItems = useMenuItems();
+  useRecheckGuards(me.data?.id);
   // resolvedLocation: only when the new screen has rendered (also after a lazy route or loader), not at the start of
   // loading.
   const location = useRouterState({ select: (state) => state.resolvedLocation ?? state.location });
@@ -62,6 +74,8 @@ export function AppLayout() {
 
   const actor = actorFromMe(me.data);
   const keuze = schilKeuze(location.pathname, location.search, can(actor, 'design-system:read'));
+  // Keyed on the user, so no form keeps what the previous one typed.
+  const content = <Outlet key={me.data.id} />;
   if (keuze?.schil === 'topbalk') {
     return (
       <TopbarShell
@@ -72,7 +86,7 @@ export function AppLayout() {
         routeKey={location.pathname}
         buildInfo={buildInfo}
       >
-        <Outlet />
+        {content}
       </TopbarShell>
     );
   }
@@ -85,7 +99,7 @@ export function AppLayout() {
       routeKey={location.pathname}
       buildInfo={buildInfo}
     >
-      <Outlet />
+      {content}
     </SidebarShell>
   );
 }

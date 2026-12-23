@@ -43,6 +43,12 @@ function fixture(options: { versionFile?: string | null } = {}) {
     dir,
     'docker',
     `if [[ "$1" == run && "$*" == *"--entrypoint id"* ]]; then echo 1000; exit 0; fi
+# The APP_ENV rule (spec create-server, AC-16): the image refuses local and test; the last -e APP_ENV wins.
+app_env=''
+for arg in "$@"; do
+  if [[ "$arg" == APP_ENV=* ]]; then app_env="\${arg#APP_ENV=}"; fi
+done
+if [[ "$1" == run && ( "$app_env" == local || "$app_env" == test ) ]]; then echo '- APP_ENV: local and test are refused when NODE_ENV is production' >&2; exit 1; fi
 # The startup check (spec achtergrondtaken, jobs/AC-17): in the foreground with an unreachable jobs database the image stops.
 if [[ "$1" == run && " $* " != *" -d "* && "$*" == *"JOBS_DATABASE_URL=postgres://app_jobs:"*"@db.invalid"* ]]; then echo 'opstartcontrole: geen verbinding als app_jobs (Error)' >&2; exit 1; fi
 if [[ "$1" == inspect ]]; then

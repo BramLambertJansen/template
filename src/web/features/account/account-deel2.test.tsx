@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vite
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { textLinkClasses } from '#core/web/ui/text-link.tsx';
+import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
@@ -105,7 +106,9 @@ function show({
   render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </QueryClientProvider>
     </ErrorTextsProvider>,
   );

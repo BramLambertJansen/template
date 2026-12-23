@@ -69,7 +69,7 @@ export function useRevokeHost(): AskRevoke {
 // stays after a successful revoke (refetch failed). After a successful revoke the dialog goes away without a close
 // animation; the parent puts the focus in onRevoked (with the account). The refetch is not done yet then: onSettled
 // starts it without waiting for it, so the parent itself waits for the next dataUpdatedAt/errorUpdatedAt
-// (useFocusAfterRevoke). Closing by the user closes the dialog and puts the focus back on the menu button of the row
+// (useFocusAfterRowChange). Closing by the user closes the dialog and puts the focus back on the menu button of the row
 // (focusAfterDialog: the dialog does not know itself who opened it, and the native dialog would put the focus back on
 // the removed menu item). If that row is gone in the meantime, nothing happens.
 export function RevokeInvitationHost({

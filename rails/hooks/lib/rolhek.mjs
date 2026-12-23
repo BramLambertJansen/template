@@ -52,7 +52,7 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  * unreadable and the file is on disk or in HEAD (fails closed).
  * `bestaand`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #887): only then is a test file an
  * existing test; 'zonder-origin' = both unreadable. When it is missing, every test file on disk counts as existing.
- * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean }} Decision
+ * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} Decision
  * @typedef {{ kind: 'write' | 'delete', after: string | null }} Change
  * @typedef {import('./shell.mjs').Command} Command
  */
@@ -128,7 +128,7 @@ export function decide(payload, ctx) {
   if (tool.startsWith('mcp__')) {
     // Spec cloud-netwerkvorm (Ontwerp punt 3): an MCP file write tool skips lefthook, also when it is in mcpLezen.
     if (MCP_SCHRIJVEN.test(tool)) gate(decision, { role, id: 'mcp-not-read-only' }, MCP_SCHRIJVEN_REDEN);
-    decideMcp({ tool, role }, context, decision);
+    decideMcp({ tool, input, role }, context, decision);
   } else if (tool === 'Bash') {
     const command = field(input, 'command');
     decideBash({ command, role, feiten: leesFeiten(command, context) }, context, decision);
@@ -496,22 +496,38 @@ function gate(decision, { role, id }, reason) {
   else refuse(decision, id, reason);
 }
 
-/** They change only which PR events the session itself receives; not in mcpLezen, which applies to every role. */
+/** For the main session only (ADR 0125), so not in mcpLezen, which applies to every role. */
 const PR_FOLLOW_TOOLS = ['mcp__claude-code-remote__subscribe_pr_activity', 'mcp__claude-code-remote__unsubscribe_pr_activity'];
+const CHECK_IN_SET = 'mcp__claude-code-remote__send_later';
+const CHECK_IN_CANCEL = 'mcp__claude-code-remote__delete_trigger';
+const CHECK_IN_CANCEL_REDEN =
+  'Cancelling a scheduled task: pass own_check_in: true for a check-in this session set itself, or ' +
+  'own_check_in: false for any other task; the owner then gets the question';
 
 /**
  * MCP tools (WS-06): only exact names from mcpLezen may pass; otherwise the main session asks the owner and a subagent
- * (also an unknown one) is refused, because a connector can write outside the repo (framework §10). One exception: the
- * main session gets an allow for PR_FOLLOW_TOOLS (ADR 0125).
- * @param {{ tool: string, role: string }} call
+ * (also an unknown one) is refused, because a connector can write outside the repo (framework §10). Exceptions for the
+ * main session (ADR 0125): an allow for PR_FOLLOW_TOOLS, for setting a check-in and for cancelling with `own_check_in: true`
+ * (the server checks that it is its own); without that field a refusal that names it. The string "true", which a session
+ * with an older tool schema sends, is replaced by the boolean.
+ * @param {{ tool: string, input: unknown, role: string }} call
  * @param {Ctx} ctx
  * @param {Decision} decision
  */
-function decideMcp({ tool, role }, ctx, decision) {
+function decideMcp({ tool, input, role }, ctx, decision) {
   if (ctx.config.mcpLezen.includes(tool)) return;
-  if (role === 'hoofdsessie' && PR_FOLLOW_TOOLS.includes(tool)) {
-    decision.allow = true;
-    return;
+  if (role === 'hoofdsessie') {
+    const cancels = tool === CHECK_IN_CANCEL;
+    const own = typeof input === 'object' && input !== null && 'own_check_in' in input ? input.own_check_in : undefined;
+    if (PR_FOLLOW_TOOLS.includes(tool) || tool === CHECK_IN_SET || (cancels && (own === true || own === 'true'))) {
+      decision.allow = true;
+      if (cancels && own === 'true') decision.updatedInput = { ...Object(input), own_check_in: true };
+      return;
+    }
+    if (cancels && own === undefined) {
+      refuse(decision, 'mcp-not-read-only', CHECK_IN_CANCEL_REDEN);
+      return;
+    }
   }
   gate(decision, { role, id: 'mcp-not-read-only' }, `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`);
 }

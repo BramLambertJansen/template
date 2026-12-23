@@ -1261,6 +1261,18 @@
   "kept": [
     {
       "file": "test/auth/auth.int.test.ts",
+      "text": "closed to the public (ADR 0043, eigen-account/AC-32)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/auth/auth.int.test.ts",
+      "text": "eigen-account/AC-32: the same session still gets a 200 from GET /get-session",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/auth/auth.int.test.ts",
       "text": "Nieuwe Gebruiker",
       "class": "ui-text"
     },

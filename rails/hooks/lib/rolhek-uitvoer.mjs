@@ -2,7 +2,7 @@
 // exit 0 or 2, and stdout empty or one JSON object with the PreToolUse fields from the Claude Code docs.
 
 /**
- * @param {{ deny: string[], ask: string[], context: string[], allow?: boolean }} decision
+ * @param {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} decision
  * @returns {{ exitCode: 0 | 2, stdout: string, stderr: string }}
  */
 export function uitvoer(decision) {
@@ -12,7 +12,7 @@ export function uitvoer(decision) {
     ...(decision.ask.length > 0
       ? { permissionDecision: 'ask', permissionDecisionReason: decision.ask.join('; ') }
       : decision.allow === true
-        ? { permissionDecision: 'allow' }
+        ? { permissionDecision: 'allow', ...(decision.updatedInput ? { updatedInput: decision.updatedInput } : {}) }
         : {}),
     ...(decision.context.length > 0 ? { additionalContext: decision.context.join('\n') } : {}),
   };

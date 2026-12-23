@@ -1,11 +1,10 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import type { z } from 'zod';
 import type { accountItem } from '#shared/contracts/accounts.ts';
 import { copy } from '#web/copy/ui.ts';
 import { Button, DropdownMenu, useErrorText, type MenuItem } from '#web/ui/index.ts';
 import { useActivate, useReinvite, useUnblock } from './queries.ts';
-import { AccountStatusDialog } from './account-status-dialog.tsx';
-import { focusAfterDialog } from './focus-after-dialog.ts';
+import { useStatusHost } from './account-status-dialog.tsx';
 import { useResetLinkDialog } from './reset-link-dialog.tsx';
 import { useDeleteHost } from './delete-account-dialog.tsx';
 import { useRevokeHost } from './revoke-invitation-dialog.tsx';
@@ -84,18 +83,18 @@ export function AccountActions({
   const unblock = useUnblock();
   const activate = useActivate();
   const reinvite = useReinvite();
-  const [confirming, setConfirming] = useState<'block' | 'deactivate' | null>(null);
   // The menu button: after closing any dialog of this row the focus returns here (spec accountbeheer-uitbreiding).
   const trigger = useRef<HTMLButtonElement>(null);
   // The revoke dialog is with the host (AccountsPage), separate from the rows (spec accountbeheer-uitbreiding, focus
   // order).
   const revokeHost = useRevokeHost();
+  // The block and deactivate dialog too: a status filter can remove the row while it is open.
+  const statusHost = useStatusHost();
   // The delete dialog is also with a host (spec privacy, part C); without a host no "Verwijderen" item.
   const deleteHost = useDeleteHost();
   const errorText = useErrorText();
   const pending = unblock.isPending || activate.isPending || reinvite.isPending;
   const succeed = (text: string) => {
-    setConfirming(null);
     onMessage({ tone: 'info', text });
   };
   const fail = (error: unknown) => {
@@ -103,13 +102,15 @@ export function AccountActions({
   };
   const ask = (action: 'block' | 'deactivate') => {
     onMessage(null);
-    setConfirming(action);
+    statusHost.ask(account, action, trigger);
   };
   const resetLink = useResetLinkDialog(account, trigger, succeed);
   const run = (work: () => Promise<unknown>, text: string) => {
     onMessage(null);
+    const since = Date.now();
     work().then(() => {
       succeed(text);
+      statusHost.changed(account.id, since);
     }, fail);
   };
   const items = itemsFor(account, isOwn, {
@@ -145,11 +146,6 @@ export function AccountActions({
           },
   });
   if (items.length === 0) return null;
-  // Also after a successful block or deactivation: the dialog then closes through its close event, which ends up here.
-  const close = () => {
-    setConfirming(null);
-    focusAfterDialog(trigger);
-  };
   return (
     <>
       <DropdownMenu
@@ -160,8 +156,7 @@ export function AccountActions({
         }
         items={items.map((item) => ({ ...item, disabled: busy || pending }))}
       />
-      {/* The revoke and delete dialog live in their host, not in the row (spec accountbeheer-uitbreiding, privacy). */}
-      <AccountStatusDialog account={account} action={confirming} onClose={close} onChanged={succeed} />
+      {/* The other dialogs live in their host, not in the row (spec accountbeheer-uitbreiding, privacy). */}
       {resetLink.dialog}
     </>
   );

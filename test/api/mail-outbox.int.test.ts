@@ -56,7 +56,7 @@ function authWith(sendInvitation: (invitation: Invitation) => Promise<void>): Au
 }
 
 // SMTP unreachable: port 1 refuses the connection.
-const unreachable = createSmtpMailer('smtp://127.0.0.1:1', 'no-reply@template.test');
+const unreachable = createSmtpMailer('smtp://127.0.0.1:1', 'no-reply@template.test', { requireTls: false });
 const smtpDown = (): Auth => authWith((invitation) => unreachable(invitationMail(invitation)));
 
 beforeAll(async () => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { senderAddress } from './mail/sender.ts';
 
 // The only place with process.env (framework §4). The schema runs at startup: `env()` fails with all errors at once.
 // An app extends it with `readEnv(eigenSchema)` or `readEnv((ctx) => …)` with `secret(ctx)` from src/api/env.ts
@@ -49,6 +50,8 @@ const databaseUrl = url.refine(
 );
 
 const baseSchema = z.object({
+  // Only read for the APP_ENV rule below; the Dockerfile sets it to production.
+  NODE_ENV: z.string().optional(),
   APP_ENV: z.enum(['local', 'test', 'staging', 'production']),
   APP_ORIGIN: origin,
   API_HOST: z.preprocess(unsetIfEmpty, z.union([z.ipv4(), z.ipv6(), z.hostname()]).default(DEFAULT_API_HOST)),
@@ -75,11 +78,14 @@ const baseSchema = z.object({
   AUTH_BASE_URL: origin,
   AUTH_SECRET: z.string().min(1),
   SMTP_URL: url,
+  // Sender of every mail; its rule is below, the default is in senderAddress (mail/sender.ts).
+  MAIL_FROM: z.preprocess(unsetIfEmpty, z.string().optional()),
   // Directory with the build of the SPA (dist/web); set = the server serves the SPA next to /api on one origin
   // (ADR 0049). Empty locally: then Vite serves the SPA.
   WEB_DIR: z.preprocess(unsetIfEmpty, z.string().min(1).optional()),
   // Header with the client IP that the host sets and the client cannot forge (framework §6, Verharding); for the rate
-  // limit.
+  // limit. The host must set it to exactly one address: with two or more, no address counts and all users share one
+  // login limit.
   CLIENT_IP_HEADER: z
     .string()
     .regex(/^[a-z0-9-]+$/, 'lowercase letters, digits and hyphens')
@@ -139,12 +145,37 @@ function checkSecrets(raw: RawEnv, issue: Issue): void {
     issue('CLIENT_IP_HEADER', 'mandatory: otherwise the rate limit does not work');
 }
 
-// Outside local and test the secrets rules apply (framework §6); locally the demo values are exactly the intent.
+// nodemailer puts the query of the URL over our own options (?requireTLS=false, ?service=), so no query at all.
+function checkSmtpUrl(value: string, issue: Issue): void {
+  // An invalid URL already has a message from the field itself.
+  if (!URL.canParse(value)) return;
+  const { protocol, hostname } = new URL(value);
+  if (!/^smtps?:$/.test(protocol) || hostname === '') {
+    issue('SMTP_URL', 'must be an smtp: or smtps: URL with a host');
+  } else if (/[?#]/.test(value)) {
+    issue('SMTP_URL', 'no query or fragment: a parameter can turn TLS off');
+  }
+}
+
+// The rules that apply in every APP_ENV.
+function checkEverywhere(raw: RawEnv, issue: Issue): void {
+  if (raw.NODE_ENV === 'production' && (raw.APP_ENV === 'local' || raw.APP_ENV === 'test')) {
+    issue('APP_ENV', 'local and test are refused when NODE_ENV is production');
+  }
+  if (raw.MAIL_FROM !== undefined && senderAddress(raw.APP_ORIGIN, raw.MAIL_FROM) === null) {
+    issue('MAIL_FROM', 'must be a plain email address, without a name');
+  }
+}
+
+// Outside local and test the secrets and SMTP rules apply (framework §6); locally the demo values are exactly the intent.
 export const envSchema = baseSchema.superRefine((raw, ctx) => {
-  if (raw.APP_ENV === 'local' || raw.APP_ENV === 'test') return;
-  checkSecrets(raw, (path, message) => {
+  const issue: Issue = (path, message) => {
     ctx.addIssue({ code: 'custom', path: [path], message });
-  });
+  };
+  checkEverywhere(raw, issue);
+  if (raw.APP_ENV === 'local' || raw.APP_ENV === 'test') return;
+  checkSecrets(raw, issue);
+  checkSmtpUrl(raw.SMTP_URL, issue);
 });
 
 export interface Env {
@@ -159,6 +190,8 @@ export interface Env {
   readonly authBaseUrl: string;
   readonly authSecret: string;
   readonly smtpUrl: string;
+  // MAIL_FROM; optional in the type, like buildSha: without it the default of senderAddress (mail/sender.ts) applies.
+  readonly mailFrom?: string | undefined;
   readonly clientIpHeader: string | undefined;
   readonly webDir: string | undefined;
   // Optional in the type: an env object without this field (tests) is an environment without a build SHA.
@@ -185,6 +218,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
     authBaseUrl: raw.AUTH_BASE_URL,
     authSecret: raw.AUTH_SECRET,
     smtpUrl: raw.SMTP_URL,
+    mailFrom: raw.MAIL_FROM,
     clientIpHeader: raw.CLIENT_IP_HEADER,
     webDir: raw.WEB_DIR,
     buildSha: raw.BUILD_SHA,

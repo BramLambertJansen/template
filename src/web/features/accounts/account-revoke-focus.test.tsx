@@ -126,9 +126,9 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
     });
-    // AsyncView shows the error instead of the table; the row is still in the cached data, so the focus stays.
-    expect(screen.queryAllByRole('alert').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('region', { name: 'Accounts' })).toBeNull();
+    // AsyncView shows the error above the table; the row is still in the cached data, so the focus stays.
+    expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0);
+    expect(document.activeElement).not.toBe(screen.getByRole('region', { name: 'Accounts' }));
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Account uitnodigen' }));
   }, 15_000);
 

@@ -161,6 +161,12 @@ const groups: readonly ExampleTarget[] = [
     text: 'De foutpreview gebruikt de globale fouttekstenprovider.',
   },
   {
+    names: ['RefreshError'],
+    id: 'example-refresh-error',
+    vak: 'patronen',
+    text: 'Kies Verversen en laat het mislukken: de inhoud blijft staan, met een melding erboven.',
+  },
+  {
     names: ['NextPageError'],
     id: 'example-next-page',
     vak: 'patronen',

@@ -3,11 +3,11 @@
 **What to build:** a cloud run follows its PR without a permission prompt, so that the target of 0 prompts can be met at
 all.
 
-**Blocked by:** None. **Blocks 28**
+**Blocked by:** None. It no longer blocks 28 once the string form is on `main`
 
 **Lands:** the owner (role gate configuration or skill)
 
-**Status:** open: the release is built; the cloud run below needs it on `main`
+**Status:** built once the string form is on `main`; the first run of ticket 28 is the final proof (box 3)
 
 **Source:** defect 13 in `docs/operations/token-baseline.md`: the role gate asks for `subscribe_pr_activity` and
 `unsubscribe_pr_activity`, because `mcpLezen` in `.claude/gates.json` is empty. `opleveren` already says to wait with
@@ -18,7 +18,15 @@ after it opens a PR
       `mcpLezen` (ADR 0125). They change only which events the session receives. Subagents stay refused
 - [x] A test per role for the two names, and one for a neighbouring tool that still asks
       (`test/hooks/rolhek-follow-pr.test.ts`)
-- [ ] One unmeasured cloud run up to a green draft PR shows 0 prompts, counted from its events (defect 8)
-- [ ] That run also reads its PR and updates its description with `gh api`, and runs vitest and eslint directly: the temporary
+- [ ] A cloud run up to a green draft PR shows 0 prompts, counted from its events (defect 8). Since 23 December 2026 the first run
+      of ticket 28 counts for this; no third run started by hand, because the cause and the fix were reproduced locally
+- [x] That run also reads its PR and updates its description with `gh api`, and runs vitest and eslint directly: the temporary
       allow rules are gone since 23 December 2026 (ticket 36). If one of these prompts, choose a form that does not before
       ticket 28
+
+**Run of 23 December 2026** (draft PR #1651, closed): 2 prompts, `send_later` and `delete_trigger` of its own check-in.
+Subscribe, unsubscribe, `gh api` GET and PATCH, vitest and eslint gave none. Both prompts are released by ADR 0125
+decisions 5 and 6.
+
+**Second run, same day** (draft PR #1660, closed): `send_later` gave no prompt; `delete_trigger` gave 2, because the session sent
+`own_check_in` as the string `"true"`. Cause and fix: spec `cloud-netwerkvorm` F19 and F20, point 10.

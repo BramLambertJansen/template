@@ -125,7 +125,7 @@ function hostOf(value, protocols) {
 /** @param {string} host */
 function isLocalMailHost(host) {
   const name = host.toLowerCase().replace(/\.$/, '');
-  return MAILPIT_HOSTS.has(name) || name.startsWith('127.');
+  return MAILPIT_HOSTS.has(name) || /^127(?:\.\d{1,3}){3}$/.test(name);
 }
 
 /** @param {Record<string, string | undefined>} databaseUrls */
@@ -137,7 +137,29 @@ function localDatabases(databaseUrls) {
 }
 
 /**
- * Refuses a target that is not local together with a mail server that is. No text holds a URL, host, user or password.
+ * Whether mail to this server must go over TLS: every server that is not local (spec accountbeheer, "Mail server check").
+ *
+ * @param {string} smtpUrl  SMTP_URL
+ * @returns {boolean}  also `true` for a value that is not a usable mail URL
+ */
+export function mailNeedsTls(smtpUrl) {
+  const host = hostOf(smtpUrl, ['smtp:', 'smtps:']);
+  return host === null || !isLocalMailHost(host);
+}
+
+/**
+ * A query can turn TLS off. A local mail server may have one, but not `service`: nodemailer lets it replace the host.
+ *
+ * @param {string} smtpUrl  a parseable SMTP_URL
+ */
+function hasRefusedQuery(smtpUrl) {
+  if (mailNeedsTls(smtpUrl)) return /[?#]/.test(smtpUrl);
+  return new URL(smtpUrl).searchParams.has('service');
+}
+
+/**
+ * Refuses an unusable value, a query that can turn TLS off, and a target that is not local together with a mail server
+ * that is. No text holds a URL, host, user or password.
  *
  * @param {object} request
  * @param {string} request.script  name in the refusal text
@@ -154,6 +176,9 @@ export function checkMailTarget({ script, origin, databaseUrls, smtpUrl }) {
   const mailHost = hostOf(smtpUrl, ['smtp:', 'smtps:']);
   if (mailHost === null || mailHost === '') {
     return `${script} refuses: SMTP_URL is not a usable mail URL (smtp://user:password@host:port)`;
+  }
+  if (hasRefusedQuery(smtpUrl)) {
+    return `${script} refuses: SMTP_URL has a query or fragment; a parameter can turn TLS off`;
   }
   const localOrigin = HOSTS.local.has(originHost);
   if ((localOrigin && localDatabases(databaseUrls)) || !isLocalMailHost(mailHost)) return null;

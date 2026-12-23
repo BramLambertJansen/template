@@ -119,11 +119,17 @@ a value that the shell does not set comes unseen from `.env.local`, and then the
 
 - **Target is local** when the host of `APP_ORIGIN` is `127.0.0.1`, `localhost` or `[::1]` and every database host is one of those or `test-db`
   (the lists of that file). Any other host makes the target not local.
-- **Mail server is local** when its host is one of those three, starts with `127.`, is `0.0.0.0`, or is `mailpit` or `test-mailpit` (`compose.yaml`). Capitals
+- **Mail server is local** when its host is one of those three, is an IPv4 address in `127.0.0.0/8` (`127.` and three more numbers, not a name such as `127.example.com`), is `0.0.0.0`, or is `mailpit` or `test-mailpit` (`compose.yaml`). Capitals
   and one dot at the end do not count. Only the host in the URL counts, not a parameter.
 - Target not local and mail server local → refused. Every other combination passes, also a local target with a real mail server.
+- **TLS** (ticket 35): to a mail server that is not local, `admin:create` always demands TLS, whatever the target. The command does not know `APP_ENV`,
+  and only a local Mailpit has a reason to work without. `SMTP_URL` may then hold no `?` or `#`, and the mailer gets `requireTls: true` (spec
+  [create-server](create-server.md), "Start-up checks for mail and environment"); for a local mail server both do not apply, except that `service` in the query is
+  refused there too: nodemailer lets it replace the host, so the mail would leave the machine without TLS. `mailNeedsTls(smtpUrl)` next to
+  `checkMailTarget` gives that answer from the same host list.
+- **Sender:** `senderAddress` of that spec with `MAIL_FROM` from the environment, so the same address as the API. The script checks it right after `checkMailTarget`.
 
-Order: first `APP_ORIGIN` (missing, then not usable), then `SMTP_URL` (the same), then the combination; the first problem is the only text. Texts,
+Order: first `APP_ORIGIN` (missing, then not usable), then `SMTP_URL` (the same, then the query), then the combination, then `MAIL_FROM`; the first problem is the only text. Texts,
 verbatim; they never hold a URL, host, user or password. `<target>` is `APP_ORIGIN` when that is not local, otherwise `the database`:
 
 - `admin:create refuses: <target> is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)`
@@ -133,6 +139,8 @@ verbatim; they never hold a URL, host, user or password. `<target>` is `APP_ORIG
 - `admin:create refuses: SMTP_URL is not a usable mail URL (smtp://user:password@host:port)`: not parseable, another scheme than `smtp:` or
   `smtps:`, or no host. Without a host nodemailer connects to `localhost` (`dist/esm/smtp-connection/index.js:138`), unless a parameter names one;
   both are refused
+- `admin:create refuses: SMTP_URL has a query or fragment; a parameter can turn TLS off`
+- `admin:create refuses: MAIL_FROM is not a plain email address`
 
 ## Routes and error codes
 
@@ -266,6 +274,20 @@ fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count a
   "stopped halfway" text with the reason `another password was set while this command ran`; TOTP is still on, there is no row `core.account.reset_mfa` and no mail, and that other password gives no session without
   a code. The same command again gives exit code 0, and that password then gives the same 401 as a wrong one. Test: `test/auth/admin-create-recovery.int.test.ts`
 
+TLS and sender of `admin:create` (ticket 35):
+
+- **accounts/AC-44** — `checkMailTarget` gives the "query or fragment" text for `smtp://smtp.example.invalid?requireTLS=false`,
+  `smtps://smtp.example.invalid?tls.rejectUnauthorized=false` and `smtp://smtp.example.invalid#x`, with a local and with a remote target, and `null` for `smtp://127.0.0.1:1025?pool=true` with
+  a local target, but the same text for `smtp://127.0.0.1:1025?service=gmail`. `mailNeedsTls` is `false` for every local mail server of AC-38 and `true` for `smtp.example.invalid`, `localhost.example.invalid`,
+  `127.example.invalid` and `127.0.0.1%2eexample.invalid`. The text does not hold
+  the URL, host, user, password or parameter. Test: `test/scripts/mail-target.test.ts`
+- **accounts/AC-45** — Given an SMTP server in the test that offers no STARTTLS and is reached through the machine's own host name (so not a local name), when
+  `admin:create` runs for a new address, then exit code 1 with the existing "could not be sent (SMTP)" text, and that server received no `AUTH`, `MAIL` or `DATA`.
+  Test: `test/auth/admin-create-mail.int.test.ts`
+- **accounts/AC-46** — Given `MAIL_FROM=sender@template.test`, when `admin:create` invites a new address, then the mail in Mailpit comes from that address; without the
+  variable it comes from `no-reply@<host of APP_ORIGIN>`. With `MAIL_FROM=not-an-address` and database URLs on a closed port: exit code 1 and only the `MAIL_FROM`
+  text, so no connection was tried. Test: `test/auth/admin-create-mail.int.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -307,11 +329,14 @@ fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count a
   - Existing tests that change, because the migration adds a definer function (R-TEST-02): `test/rails/check-secdef.test.ts`, whose exact list of
     definer functions per migration gets one entry, and `db/tests/functies.sql`, one row in the catalog. No other assertion changes.
   - Ticket 33 (`docs/plans/backlog/framework-refactor-tickets/33-second-factor-and-recovery.md`): tick the three boxes of the second PR.
-  - `.kit/starter.json`: `test/scripts/mail-target.test.ts` (new), next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
+  - `.kit/starter.json`: `test/scripts/mail-target.test.ts`, next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
   - Changelog fragment with "Bij een update": the migration, the new refusal, and that `--reset-mfa` also ends open links.
   - No action list or screen validates audit actions: the CHECK on `action` accepts the new one (it allows no digits, hence `reset_mfa`), and
     `GET /api/me/export` shows the row to the person with actor `systeem`.
   - No ADR: ADR 0051 point 2 and ADR 0043 point 5 already cover it.
+- **TLS and sender (AC-44 to AC-46), risk work (recovery path):** `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, and in `docs/operations/eerste-admin.md` the section "The mail server check" (TLS, no
+  query) and the list of environment variables (`MAIL_FROM`, the same value as the API). No existing assertion changes. The changelog fragment of create-server names that
+  `admin:create` now needs TLS and refuses a query for every mail server that is not local, also with a local target.
 
 ## Out of scope
 

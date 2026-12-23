@@ -13,4 +13,5 @@ baseline protocol uses `pnpm meting --branch` so prompts and CI rounds come from
 
 - [ ] Per-model rows for input, cache read and output, with a test on a fixture with two models
 - [ ] Baseline protocol names `pnpm meting --branch`
-- [ ] No cost in dollars (owner decision 18 December)
+- [ ] No cost in dollars (owner decision 18 December; replaced on 23 December 2026: the cost at list price now stands next to
+      the tokens, spec `tokens-per-model`)

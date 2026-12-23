@@ -80,9 +80,9 @@ for (const status of [401, 403, 404, 422]) {
   });
 }
 
-test('zonder opt-in vervangt ook een serverfout de gegevens door de bestaande foutweergave', async () => {
+test('zonder opt-in blijven de gegevens bij een serverfout staan, met een melding erboven', async () => {
   show(() => Promise.reject(new ApiError('INTERNAL_ERROR', 500)), false);
   fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
   await screen.findByRole('alert');
-  expect(screen.queryByText('Anna')).toBeNull();
+  expect(screen.getByText('Anna')).toBeDefined();
 });

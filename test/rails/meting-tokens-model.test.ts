@@ -75,9 +75,15 @@ function fixture(): string {
 }
 
 function perModel(dir: string, role: string): readonly Row[] | undefined {
-  return unsafeCast<{ roles: { role: string; perModel: Row[] }[] }>(report(collect(dir)), 'report shape').roles.find(
-    (r) => r.role === role,
-  )?.perModel;
+  return unsafeCast<{ roles: { role: string; perModel: Row[] }[] }>(report(collect(dir)), 'report shape')
+    .roles.find((r) => r.role === role)
+    ?.perModel.map(({ model, calls, inputAndCacheCreation, cacheRead, output }) => ({
+      model,
+      calls,
+      inputAndCacheCreation,
+      cacheRead,
+      output,
+    }));
 }
 
 const MAIN_ROWS: Row[] = [
@@ -109,7 +115,7 @@ test('tokens-per-model/AC-2: each role has its own rows and ties sort by code un
   ]);
 });
 
-test('tokens-per-model/AC-3: text output has the per-model table after the role table and no cost', () => {
+test('tokens-per-model/AC-3: text output has the per-model table after the role table', () => {
   const text = render(report(collect(fixture())));
   const lines = text.split('\n');
   const at = lines.indexOf('Tokens per model:');
@@ -129,13 +135,8 @@ test('tokens-per-model/AC-3: text output has the per-model table after the role 
     '',
     lines[at + 10],
   ]);
-  expect(lines[at + 10]?.startsWith('Total tokens')).toBe(true);
-  let json = '';
-  main([fixture(), '--json'], { out: (t) => (json += t) });
-  for (const output of [text, json]) {
-    expect(output).not.toContain('$');
-    expect(output.toLowerCase()).not.toContain('cost');
-  }
+  // CHANGED (owner decision 23 December 2026): the cost table follows the token table; it is no longer forbidden.
+  expect(lines[at + 10]?.startsWith('Cost per model in dollars')).toBe(true);
 });
 
 test('tokens-per-model/AC-4: JSON roles hold perModel right after models with exact row keys', () => {
@@ -148,7 +149,14 @@ test('tokens-per-model/AC-4: JSON roles hold perModel right after models with ex
     expect(keys.indexOf('perModel')).toBe(keys.indexOf('models') + 1);
     expect(keys.at(-1)).toBe('perModel');
     for (const row of unsafeCast<Row[]>(role.perModel, 'perModel rows')) {
-      expect(Object.keys(row)).toStrictEqual(['model', 'calls', 'inputAndCacheCreation', 'cacheRead', 'output']);
+      expect(Object.keys(row)).toStrictEqual([
+        'model',
+        'calls',
+        'inputAndCacheCreation',
+        'cacheRead',
+        'output',
+        'cost',
+      ]);
     }
   }
 });

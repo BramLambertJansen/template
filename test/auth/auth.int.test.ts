@@ -1,14 +1,9 @@
 import { getMigrations } from 'better-auth/db/migration';
 import pg from 'pg';
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { APP_NAME } from '../../src/shared/app.ts';
-import { createAuthOptions, DISABLED_PATHS } from '../../src/core/api/auth/options.ts';
-
-const CLOSED = [
-  ...DISABLED_PATHS.map((path) => ({ method: 'POST', path })),
-  { method: 'GET', path: '/reset-password/abc?callbackURL=/' },
-];
+import { createAuthOptions, DISABLED_PATHS, DISABLED_PREFIXES } from '../../src/core/api/auth/options.ts';
 import { AccountAlreadyActiveError, inviteUser, reinviteUser } from '../../src/core/api/auth/index.ts';
 import {
   APP_ORIGIN,
@@ -76,13 +71,68 @@ describe('schema', () => {
   });
 });
 
-describe('closed to the public (ADR 0043)', () => {
-  test.each(CLOSED)('$method $path returns 404', async ({ method, path }) => {
-    const browser = new Browser(app);
-    const response =
-      method === 'GET' ? await browser.get(`/api/auth${path}`) : await browser.post(`/api/auth${path}`, {});
+// Spec eigen-account: the newly closed paths, literal, so that a path missing from DISABLED_PATHS is still requested.
+const NEWLY_CLOSED = [
+  '/sign-in/social',
+  '/link-social',
+  '/unlink-account',
+  '/list-accounts',
+  '/account-info',
+  '/refresh-token',
+  '/get-access-token',
+  '/verify-password',
+  '/delete-user/callback',
+  '/ok',
+  '/error',
+];
+const CLOSED_PREFIXES = [...new Set([...DISABLED_PREFIXES, '/reset-password/', '/callback/'])];
 
-    expect(response.status).toBe(404);
+// Every closed endpoint with its own registered method, parameters filled in. A closed path that is registered without a
+// path (/two-factor/view-backup-codes) is requested with POST.
+function closedEndpoints(): { method: string; path: string }[] {
+  const registered = Object.values(auth.api).flatMap((endpoint) => {
+    const path: unknown = Reflect.get(endpoint, 'path');
+    if (typeof path !== 'string') return [];
+    const options = z.object({ method: z.union([z.string(), z.array(z.string())]) });
+    const { method } = options.parse(Reflect.get(endpoint, 'options'));
+    return [method].flat().map((one) => ({ method: one, path }));
+  });
+  const exact = [...new Set([...DISABLED_PATHS, ...NEWLY_CLOSED])].flatMap((path) => {
+    const own = registered.filter((endpoint) => endpoint.path === path);
+    return own.length > 0 ? own : [{ method: 'POST', path }];
+  });
+  const prefixed = registered.filter((endpoint) => CLOSED_PREFIXES.some((prefix) => endpoint.path.startsWith(prefix)));
+  return [...exact, ...prefixed].map(({ method, path }) => ({
+    method,
+    path: path.replace(':id', 'abc').replace(':token', 'abc?callbackURL=/'),
+  }));
+}
+
+describe('closed to the public (ADR 0043, eigen-account/AC-32)', () => {
+  const signedIn = new Browser(app);
+  beforeAll(async () => {
+    const { email } = await invitedAndActivated('closed');
+    const response = await signedIn.post('/api/auth/sign-in/email', { email, password: PASSWORD });
+    expect(response.status).toBe(200);
+  });
+
+  // Anonymous and with a valid session.
+  test.each(closedEndpoints())('$method $path returns 404', async ({ method, path }) => {
+    const statuses: number[] = [];
+    for (const browser of [new Browser(app), signedIn]) {
+      const response =
+        method === 'GET' ? await browser.get(`/api/auth${path}`) : await browser.post(`/api/auth${path}`, {});
+      statuses.push(response.status);
+    }
+
+    expect(statuses).toStrictEqual([404, 404]);
+  });
+
+  test('eigen-account/AC-32: the same session still gets a 200 from GET /get-session', async () => {
+    const response = await signedIn.get('/api/auth/get-session');
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ session: { sessionStrength: 'password' } });
   });
 });
 

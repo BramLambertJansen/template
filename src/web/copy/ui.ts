@@ -204,6 +204,8 @@ export const copy = {
     more: 'Meer laden',
     loadingMore: 'Meer bestanden laden…',
     uploaded: 'Bestand geüpload.',
+    // The upload failed after the dialog was closed.
+    uploadFailed: (naam: string, fout: string) => `Uploaden van "${naam}" is niet gelukt. ${fout}`,
     deleted: 'Bestand verwijderd.',
     deleteDialog: {
       title: 'Bestand verwijderen?',
