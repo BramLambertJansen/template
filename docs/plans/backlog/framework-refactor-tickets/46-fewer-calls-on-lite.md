@@ -6,7 +6,7 @@
 
 **Lands:** the owner where a script, recipe or skill changes; the main session for the count
 
-**Status:** built, the owner lands it; round 1 (ticket 28) measures the number of calls
+**Status:** done (#1646); the small lite run and round 1 (ticket 28) measure the number of calls
 
 **Source:** council of 22 December 2026; plan §5. The two starting runs of lite took 45 and 47 calls. Without any MCP load
 lite would still be at about 72 % of its starting value, so ticket 11 alone does not reach 60 %

@@ -7,7 +7,7 @@ user sees or typed. Independent of the refactor.
 
 **Lands:** the main session for `src/web/**`; the owner for `src/core/web/**`
 
-**Status:** built, the owner lands it; all six points were reproduced with a failing test first
+**Status:** done (#1654); small leftovers are in #1657. All six points were reproduced with a failing test first
 
 **Source:** review of 22 December 2026, read in the code and not reproduced
 
