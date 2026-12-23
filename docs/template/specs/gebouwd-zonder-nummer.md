@@ -528,3 +528,5 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   helper call), and needs about 2 s of TypeScript parsing per tree in a module that may not import a parser. The `Test:` field
   drops none and closes the reproduction of #1247. `Recommendation:` the `Test:` field (AC-31), no title rule; the owner decides by
   landing the PR.
+- **OV-12** — An AC whose valid `Test:` paths are all marked withdrawn or example: built through any other test file, or not built? The
+  first lets one word reopen #1247. `Recommendation:` not built (AC-32); the owner decides by landing the PR.

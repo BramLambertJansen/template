@@ -28,7 +28,7 @@ the tree and uses git only for the comparison with the merge base that `check-ro
 ## Decision
 
 1. **The merge fact is the test on `main`.** An AC is built if a test file in the tree that its `Test:` field points to names
-   its full id (`<namespace>/AC-n` or `<specnaam>/AC-n`) as a whole word: the check of rule 6. An AC without such a field is
+   its full id (`<namespace>/AC-n` or `<specnaam>/AC-n`) as a whole word: the check of rule 6. An AC without any such path, marked or not, is
    built if any test file names the id. A `goedgekeurde` spec is built if
    every living own AC is built, and partly built (`n/m`) if a part is; a withdrawn AC (0095 point 6) does not count,
    and a spec on `voorstel` or `vervallen` is never built. Reading needs only the tree, also in a shallow clone.
