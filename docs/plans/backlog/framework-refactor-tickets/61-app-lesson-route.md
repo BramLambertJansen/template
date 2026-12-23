@@ -20,6 +20,6 @@
 - [ ] The app guard lets the exact forms through without a prompt and nothing around them
 - [ ] The fields of D30: where it got stuck, which check was bypassed, rounds, tokens. The measuring script does not ship today: ship a small one or
       leave the field open with that reason
-- [ ] A proposal for a skill extension goes the same way (D35); the eval result joins it when F3 has the harness
+- [ ] A proposal for a skill extension goes the same way (D35) and says what it changed in practice (D53)
 - [ ] A matching open lesson gets a comment instead of a second issue
 - [ ] When the token cannot write, the lesson goes in the app PR under `## Lesson (to file)`; the next session that can write files it

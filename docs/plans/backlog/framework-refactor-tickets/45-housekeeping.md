@@ -15,9 +15,9 @@
 - [ ] `SECURITY.md` that points to GitHub's private vulnerability reporting; owner: switch that on, and Dependabot alerts
 - [ ] `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` open with one line: no real app before F1 and F2 are done
 - [ ] Roadmap: the line that lets stage D remove the conversion tooling (now stage H, D4); ST-09 waits for F1 and F2 instead
-      of the English conversion, and its protocol uses `kit:update`; the Now item names F1 before the measurement round (D47); the known gaps of the role gate become input for P9
+      of the English conversion, and its protocol uses `kit:update`; the Now item no longer names a measurement round (D52; done with that decision); the known gaps of the role gate become input for P9
 - [ ] `dbmate`: one version in `mise.toml` and `compose.yaml`, one Renovate group and an equality test
-- [ ] #710: land the grouped minor updates before 28; nodemailer 11 apart, with `test:db`; betterleaks 2 only after a
+- [ ] #710: land the grouped minor updates; nodemailer 11 apart, with `test:db`; betterleaks 2 only after a
       planted secret is still refused. TypeScript 7 and Postgres 18 wait
 - [ ] Issues: #1557 closes as solved (`.claude/agents/developer.md`); #1286 gets one clause in `opleveren`. #1120
       stays open: look for a form that tells a cancelled run on an old SHA apart without letting it pass a required check

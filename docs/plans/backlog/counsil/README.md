@@ -1,6 +1,6 @@
 # Counsil: intake council (parked draft)
 
-**Status: parked, not built.** Written 18 December 2026. It becomes part of the orchestrator work in stage F of
+**Status: parked, not built; ticket 82 builds it.** Written 18 December 2026. It becomes part of the orchestrator work in stage F of
 `docs/plans/backlog/framework-refactor.md` ("Intake becomes step 0 of the `spec` skill"). Nothing here is live: the
 draft is not under `.claude/skills/`, `AGENTS.md` carries no reference to it, and no rule depends on it.
 

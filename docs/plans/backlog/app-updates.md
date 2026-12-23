@@ -108,7 +108,7 @@ Not chosen: making the same files kit-owned at their present path (less work, a 
 At birth the assembly writes `.kit/owned.json`: the starter repository, the kit repository, the tag, the commit of the kit it was made from, one release hash over all released files
 except this one, a hash per kit-owned file, and per seed
 file the hash it had when the app got it, its birth hash. That last hash stays, so an update can still tell an untouched seed file from an edited one. It
-refuses to assemble from a commit without a release tag, except with a flag for tests and the canary.
+refuses to assemble from a commit without a release tag, except with a flag for tests and the trial build (42).
 
 `check:kit` is a required check in an app. It runs like `check-core` today: on `pull_request_target`, with the workflow of `main`,
 and the PR only as git data. It reads the starter repository from `main`, fetches the tag that the PR names from there and
@@ -147,8 +147,8 @@ The owner lands those.
 - **Skills before F3.** Each kit skill and agent starts with one line: read `docs/app-skills/<name>.md` when it exists; it may add or
   narrow a step, on a floor step only add, and never lifts a rule. The assembly fails when a kit skill lacks that line. Own skills are
   `.claude/skills/app-<name>/`. F3 replaces the line with the composed skill (D35); the extension file keeps its place and form.
-- **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The eval result is added once F3 has the harness; until then the
-  proposal says what it changed in practice. When the kit adopts it, the skill and the hash of the adopted text go on a list in the
+- **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The
+  proposal says what it changed in practice (D53). When the kit adopts it, the skill and the hash of the adopted text go on a list in the
   release that only grows, so an app that skips a release still gets it. `kit:update` removes the extension (section 8).
 - **Something is missing** (D27): no patch on a kit file. The agent stops and files a lesson.
 
@@ -233,21 +233,20 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes na
 
 ## 12. Order
 
-49, 50 and 52 change nothing in what an app does and can start now. The rest changes the starter, so it waits for the first canary (42),
-and that waits for the starter proof (41). Ticket 40 comes before every ticket from 51 on, except 52
-and 63. Ticket 63 does not change what the starter holds, so it waits for the starter proof (41) and not for the canary.
+40, 41, 49, 50 and 52 are done, so 51, 57 and 63 can start. No ticket waits for the trial build in the starter
+(42): it comes when F2 is done (D52).
 
 | # | Ticket | Blocked by |
 |---|---|---|
 | 49 | A class for every shipped file | none |
 | 50 | Workflow versions from the template (#1609) | none |
-| 51 | Kit part and app part in shared files | 40, 42, 49, 52 |
+| 51 | Kit part and app part in shared files | 40, 49, 52 |
 | 52 | Account module in core: decision and spec | none |
 | 53 | Account list to core | 51, 52 |
 | 54 | The other account flows to core | 49, 53 |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 |
 | 56 | Landing floor of an app | 40, 55 |
-| 57 | App rules and skill extensions | 40, 42, 49 |
+| 57 | App rules and skill extensions | 40, 49 |
 | 58 | Kit migrations in an app | 55 |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 |
 | 60 | Notice of a new kit release | 55 |
@@ -255,7 +254,7 @@ and 63. Ticket 63 does not change what the starter holds, so it waits for the st
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 |
 | 63 | Release to the starter repository | 41, 50 |
 
-F2 is done when 62 is done. The first real app then still waits for F1 and the second canary (P19, P20).
+F2 is done when 62 is done. The first real app then still waits for F1 (P19). The trial build in the starter (42) comes between the two (D52).
 
 ## 13. The starter repository
 

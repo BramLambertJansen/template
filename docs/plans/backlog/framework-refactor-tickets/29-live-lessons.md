@@ -7,9 +7,9 @@ recipe or skill line), per P7.
 
 **Lands:** per lesson
 
-**Status:** built; the owner lands the PR and decides on #1208 and #1536
+**Status:** built; the owner lands the PR
 
-**Source:** lessons #1102, #1103, #1145, #1208 and #1536 (open). #1101 and #1181 are closed. Pattern: Pocock `triage` (sorting and briefs only). #1252 waits
+**Source:** lessons #1102, #1103, #1145, #1208 and #1536. #1101 and #1181 are closed. Pattern: Pocock `triage` (sorting and briefs only). #1252 waits
 for stage G (cleanup candidate 8).
 
 **Done ahead of 28** (owner, 22 December 2026): #1100 and #1367, together with #1237 from ticket 25.
@@ -24,5 +24,5 @@ for stage G (cleanup candidate 8).
   | #1208 | no text | baseline without 3/3: the spec review already names a pure addition, removal or reordering |
   | #1536 | no text, no lint rule: many tests read text files for a good reason | baseline without 3/3: the developer already reads the syntax tree |
 
-- [ ] The owner decides on #1208 and #1536: close as outdated, or keep open
+- [x] #1208 and #1536 closed as outdated (owner, 23 December 2026)
 - [ ] #1145 closed by the landing PR with its evidence per the lesson rules (ADR 0078)

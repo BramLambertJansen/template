@@ -1,21 +1,16 @@
 # 70: The three briefs on the new routes
 
-**What to build:** the fixed briefs of the measurement set say nothing that F1 made untrue, while the task in each stays the same, so
-round 1 still compares with the starting values.
+**Status:** lapsed on 23 December 2026 (D52): there is no measurement round that would use the briefs. They stay as they are, as part of the
+benchmark (ticket 71)
 
-**Blocked by:** 65, 67 and 68
+**Source:** D21, D47, D52
 
-**Lands:** the owner (`docs/operations/token-baseline.md`)
+**For whoever uses a brief again.** They still name the routes from before F1. Checked against the rules of 23 December 2026:
 
-**Status:** waits
-
-**Source:** D21, D47; the pass rules in `docs/operations/token-baseline.md` (a change is an owner decision with its date)
-
-- [ ] Only the sentences about the route change. Today: lite names the light route and lets the `developer` build; full names new criteria in the spec
-      (it already announces the brief of D22); ultra names "the full route" and "risk work". What the user gets, the limits and the stop point stay word for word
-- [ ] The introduction of the measurement set ("until stage F renames them") follows
-- [ ] The old and new text stand side by side in the PR, and the date and reason stand in the pass rules
-- [ ] Each brief is a complete assignment in the sense of ticket 68, so no run waits for a yes; it says so itself
-- [ ] Ultra still lets the main session write the spec, as in the starting runs; the report names it as a difference from the normal route
-- [ ] Before round 1 one check: a fresh reader names the route, the roles and the stop point from each brief alone, and gets them right
-- [ ] The second canary (ticket 42) gets the same change in its starter version of the ultra brief
+- Lite: "light route (lite once stage F renames it)" is the lite route, and the main session builds and writes the failing test, not the `developer`.
+- Full: the plan is the brief of the skill `spec` in the PR, with no architect, spec or ADR. A criterion of `bestandsopslag` that becomes untrue
+  still changes along (R-WORK-07).
+- Ultra: "the full route" and "risk work" are the ultra route. The main session writing the spec is a difference from ADR 0128.
+- An assignment counts as the yes on the plan card when it says it runs without the owner and holds goal, scope and done criteria (skill `intake`).
+- `node scripts/kit/feiten.mjs route` on the files of the starting runs gives lite for #1556, full for #1573 and #1575 and ultra for #1579 and #1580, so
+  each brief fits its route.
