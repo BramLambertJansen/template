@@ -650,3 +650,39 @@ nothing blocking and put medium last, by a small margin.
 **Low passes the trial.** Limits: one medium run per task, so part of the token difference can be chance; the project
 hooks were off; integration and e2e tests did not run; risk work was not tried. The developer is a small part of a
 task's total, so this does not replace the lever on the main session's context.
+
+### Earlier compaction with a ledger
+
+Ticket 14 part C, 23 December 2026. Per task one run as today and one that compacts near 150K tokens and keeps a ledger by
+hand. All four started from `8e9c43e2` and ended green (draft PRs #1644, #1645, #1650 and #1652, closed without merge).
+
+| | lite, as today | lite, early | full, as today | full, early |
+|---|---|---|---|---|
+| Tokens | 8.74M | 5.16M | 15.50M | 12.49M |
+| Cost at list price | $5.68 | $4.75 | $9.93 | $14.40 |
+| Main session only, summaries not counted | $3.34 | $3.26 | $5.68 | $7.55 |
+| Main session: average context | 169K | 112K | 271K | 113K |
+| Main session: calls | 37 | 35 | 42 | 62 |
+| Main session: compactions | 0 | 1 | 0 | 5 |
+| Files the main session read again after a compaction | – | 3 | – | 38 of 57 |
+| Blocking review findings | 0 | 0 | 0 | 2, in the spec review |
+| CI rounds until green | 2 | 2 | 2 | 2 |
+
+**Proposal: reject; do not build the hook.** Fewer tokens did not mean lower cost. In these runs a cache read cost a
+twentieth of new input on Opus and a cache write by the main session twice as much. A compaction writes 50K to 60K tokens to the cache again. On full,
+the main session saved $0.94 on reads and paid $2.57 more on writes. The full run also met the ticket's stop rule: more blocking review
+findings than the run as today.
+
+- **On lite** the main session cost the same. The lower total came from the helpers, which did not compact there, so it is
+  probably chance.
+- **On full** three compactions fell in the first eight minutes, while the run was still reading its sources.
+- **The setting also reaches the helpers**: on full the developer compacted twice and the reviewer once.
+- **The token target counts a cache read as much as a cache write.** A lever can therefore pass the 60 % target and cost more.
+
+Limits: one run per variant, so small differences can be chance. The project hooks were off, the permission mode was auto and
+the fixed load was 61K, so these totals do not compare with the starting values. The runner stopped the developer of the early full run after ten
+minutes and it was resumed; that raised the developer's cost, not the numbers of the main session row. Only one
+threshold was tried. How a subscription's usage limit weighs cache reads is not known here.
+
+Threshold: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000`; the runs as today had the same
+window without the override. Costs are `total_cost_usd` of Claude Code.

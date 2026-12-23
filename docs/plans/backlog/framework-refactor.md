@@ -35,7 +35,7 @@ only what is needed, change surgically, write no prose an agent does not act on.
 
 As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
-is still open.
+was tried on 23 December and rejected: earlier compaction gave fewer tokens, not lower cost.
 
 | Fact | Evidence |
 |---|---|
@@ -211,7 +211,7 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
-- **Tokens:** 11, then 14 part C, with 38, 39 and 46; then round 1 (28), then F1.
+- **Tokens:** 11, 14 part C (rejected), then 38, 39 and 46; then round 1 (28), then F1.
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
 
@@ -242,8 +242,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
    unused MCP servers, connectors and plugins, and give subagents narrow `tools`. Re-measure `Min ctx`.
 3. Small consultant context: scripts return the conclusion (B6, if P15 is accepted: `pr:log` only cause and line), so
-   the consultant fixes CI itself without a handover; until then a subagent may read a long log and return the cause; cap test and log output; compact at phase ends, after which the consultant picks up
-   from the context packet (§7) like any helper. A subagent only for isolation (`reviewer`, `tester`), parallel work or
+   the consultant fixes CI itself without a handover; until then a subagent may read a long log and return the cause; cap test and log output; no earlier compaction (ticket 14, part C). A subagent only for isolation (`reviewer`, `tester`), parallel work or
    a large read whose conclusion is enough. A CI fix is tightly coupled to what was just built: a fresh subagent has to
    rebuild that context. Its own load is smaller than the consultant's (§5), so the replay of ticket 28 also tries a CI fix in a helper.
 4. The tester fails before CI: see 7.
@@ -420,7 +419,7 @@ without a pass rule.
 | Planned | Use instead |
 |---|---|
 | Canary, mini-app, example app | The baseline brief in an assembled starter (P5) |
-| `werkpakket`, context packets | Fixed headings in the message for a helper's handover (R-WORK-14, owner decision 22 December 2026); for the consultant after a compaction, a short ledger per branch (B3, ticket 14) |
+| `werkpakket`, context packets | Fixed headings in the message for a helper's handover (R-WORK-14, owner decision 22 December 2026); a ledger for the consultant was tried and rejected (ticket 14, part C) |
 | Explorer agent | The built-in Explore subagent; an unknown agent type already gets read-only rights (`rolhek.mjs:397-400`) |
 | `fresh-reviewer` | The `reviewer` agent with `reviewpakket` |
 | Retro, learning log | Step 8 of `opleveren` (today the lesson step), reshaped into the retro with the four O10 questions |

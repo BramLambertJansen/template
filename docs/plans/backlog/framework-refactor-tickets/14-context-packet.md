@@ -12,7 +12,7 @@ and `docs/framework.md` are owner paths; check each with `node scripts/kit/feite
 C touches `rails/hooks/**` (decision level `besluit-pr`): a decision PR first, and the ultra route, because it changes
 a tool that guards the work (D13)
 
-**Status:** A done; B built, its effort trial is done, the smaller model is open; C starts with the spike
+**Status:** A done; B built, its effort trial is done, the smaller model is open; C rejected after the spike, so D lapses
 
 **Source:** B3, §6 (small consultant context), §7 (`werkpakket`, context packets),
 R-WORK-14, ADR 0057. Pattern: Superpowers `subagent-driven-development` (task brief, report file, ledger; MIT; external
@@ -84,6 +84,10 @@ edits. Before the trial `developer` and `tester` ran on Sonnet at medium effort,
 Owner decision, 22 December 2026: a trial. The spike below comes first, with a ledger kept by hand; the hook change is built
 only when the spike passes.
 
+Outcome, 23 December 2026: **rejected**, so the ledger and the hook change below are not built. Tokens fell (lite 41 %, full
+19 %), but the main session cost the same on lite and a third more on full, and the full run had two blocking
+review findings against none (`docs/operations/token-baseline.md`, "Earlier compaction with a ledger").
+
 - [ ] The consultant keeps `.reviewpakket/<slug>-ledger.md` (at most 40 lines, written at each phase end): route, spec
   path, HEAD sha, steps done with commits, rulings where the spec is silent (what, why, cost if wrong), open
   findings, next step. Owner decisions stay owner questions (R-WORK-20); a ruling covers only what the spec leaves to
@@ -92,11 +96,12 @@ only when the spike passes.
   `rails/hooks/werkstraat.mjs`, which does not read the payload's `source` today, prints the ledger path and its next
   step on that source, and warns when HEAD differs from the ledger's sha. The ledger replaces the consultant's packet
   of plan §7
-- [ ] The spike ends with adopt or reject before round 1 starts; the two do not share runs, because 28 waits for this answer
-- [ ] Spike: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (present in the installed Claude Code) to compact earlier, near the 130K
+- [x] The spike ends with adopt or reject before round 1 starts; the two do not share runs, because 28 waits for this answer
+- [x] Spike: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (present in the installed Claude Code) to compact earlier, near the 130K
   target. Two lite and two full runs: average context, tokens per accepted task, rework after a compaction (repeated
   reads and steps). Adopt only when tokens per accepted task drop and first-time-green and review findings are no worse;
-  setting it on the cloud environment or in settings is an owner decision
+  setting it on the cloud environment or in settings is an owner decision. Run as one run with and one without per task,
+  from one commit, because too much had changed since the starting runs to compare with those
 
 ## D. Docs
 

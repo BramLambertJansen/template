@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now: 36 first. Then two tracks side by side, as a guideline the app track
-first when both need the owner. App: 41, 42, then the build of F2. Tokens: 14 (part C), with 38, 39 and 46, then 28.
+first when both need the owner. App: 41, 42, then the build of F2. Tokens: 38, 39 and 46, then 28.
 Alongside: 16, 17, 30, 34, 35, 37 and 45; 48 before stage G. F1 and F3 get their tickets after round 1, because the results
 change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 and 52 are done; the rest waits for 42, and 63 for 41.
 
@@ -28,7 +28,7 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 
 | 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
-| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C open |
+| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C rejected |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | part done (#1631), build PR b open |
 | 17 | `issue:leerpunt` | 15 | 4, before the lesson route of F2 | open |
