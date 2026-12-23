@@ -1421,7 +1421,7 @@
   "kept": [
     {
       "file": "test/rails/ac-dekking.test.ts",
-      "text": "   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[] }",
+      "text": "   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[] }",
       "class": "commented-code"
     },
     {

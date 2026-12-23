@@ -47,7 +47,8 @@ Every response re-reads the whole context. These groups go in one response each;
    A GitHub form you needed that is not on the card: add it as a row in this PR when it fits the topic, otherwise file a lesson
    (kind `Friction in the workflow`, "missing recipe" in the title).
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
-   what it delivers; the shipping message to the owner also starts with it.
+   what it delivers; the shipping message to the owner also starts with it; on lite the plan card comes before it (skill `intake`).
+   A `### Plan card` that already stands there stays.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
    `gate:fast`. Start neither yourself before the push or for the handover, only to reproduce a red CI job (step 3).
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
@@ -85,7 +86,7 @@ If the task says the PR never lands (a draft that is closed afterwards, such as 
 number, head SHA, CI and review rounds and the output the task asks for.
 
 A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
-spec, is on route ultra, or is full with added or changed behavior (until the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
+spec, is on route ultra, or is full with added or changed behavior (also after a yes on the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script

@@ -56,10 +56,10 @@ path.
 ## Acceptance criteria
 
 Every criterion ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` after it as long as it
-does not exist. A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When a test names the id,
-the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,
-otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof is only a CI result or a step in the PR, it is no
-criterion but a line in the Test plan.
+does not exist. A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When that test file
+names the id, the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`,
+and name the id, otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof is only a CI result or a step in the
+PR, it is no criterion but a line in the Test plan.
 
 - **<namespace>/AC-1** — Given … when … then … Test: `test/<path>.test.ts` (new)
 

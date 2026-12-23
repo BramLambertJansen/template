@@ -37,7 +37,8 @@ n/a — no external service.
   (what a test path is) and `VERVALLEN_AC` with `vervallenAcs` (when an AC is withdrawn); export and reuse,
   no third parser.
 - `scripts/kit/ac-dekking.mjs` — `dekkingTegenBasis`: the built ACs in the worktree and on the merge-base, the trees and the
-  renames (AC-7, AC-8); `dekt` from `rails/hooks/lib/ac-dekking.mjs` for "the file names the id".
+  renames (AC-7, AC-8); `dekt` from `rails/hooks/lib/ac-dekking.mjs` for "the file names the id". The parser of an AC item and its
+  `Toets:` fields is there too, because the coverage reads the same fields (gebouwd-zonder-nummer/AC-31, AC-32).
 
 ## Reuse and UX
 
@@ -78,17 +79,18 @@ normalizing: every run of whitespace (also line ends and indentation) becomes on
   Test: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-6** — The check is in `strikt` of `scripts/kit/ratchet.mjs`: a violation is always red and
   `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-7** — Given an own AC that is built in the worktree (it is in `gebouwd` of the AC coverage of
-  ADR 0104: a test file names `<ns>/AC-n`, also with status `voorstel`) and that is new or changed against the merge-base as AC-2 and AC-3 determine it, or was not yet
-  built there, then the check tests every `Toets:` path of that item that has the form of AC-1 and is not directly (after whitespace
+- **ac-toets/AC-7** — Given an own AC that is named in the worktree (it is in `genoemd` of the AC coverage of
+  ADR 0104: any test file names `<ns>/AC-n`, also with status `voorstel`) and that is new or changed against the merge-base as AC-2 and AC-3 determine it, or was not yet
+  named there, or is in `gebouwd` now and was not there, then the check tests every `Toets:` path of that item that has the form of AC-1 and is not directly (after whitespace
   with at most one line end) followed by `(vervallen)` or `(voorbeeld)`: if `(nieuw)` follows it, red with
   key `docs:ac-toets:<bestand>:<AC-n>:nieuw:<pad>`; if the path does not exist in the worktree (tracked), red with
   `docs:ac-toets:<bestand>:<AC-n>:bestaat-niet:<pad>`; if that file does not name `<naam>/AC-n` or `<namespace>/AC-n` as a whole
-  word (`dekt`), red with `docs:ac-toets:<bestand>:<AC-n>:noemt-niet:<pad>`. Every message names the file, the AC and the path.
+  word (`dekt`), red with `docs:ac-toets:<bestand>:<AC-n>:noemt-niet:<pad>`. Every message names the file, the AC and the path and starts
+  with `<bestand>: <AC-n> is named by a test, but the Test: path `: the AC need not count as built (gebouwd-zonder-nummer/AC-31).
   Test: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-8** — No message of AC-7 for an AC that is not built in the worktree (`(nieuw)` may then stay),
-  for an AC that was already built on the merge-base and whose item is equally normalized (existing specs: no
-  mass change), for a withdrawn AC (AC-4) and for a spec with `status: vervallen`. An AC item without `Toets:`
+- **ac-toets/AC-8** — No message of AC-7 for an AC that no test file names in the worktree (`(nieuw)` may then stay),
+  for an AC that a test file already named on the merge-base, that this PR does not newly bring into `gebouwd`, and whose item is
+  equally normalized (existing specs: no mass change), for a withdrawn AC (AC-4) and for a spec with `status: vervallen`. An AC item without `Toets:`
   falls under AC-1, not under AC-7. Test: `test/rails/ac-toets.test.ts`
 
 ## Edge cases
@@ -106,13 +108,18 @@ normalizing: every run of whitespace (also line ends and indentation) becomes on
 | Spec tracked but not committed | the worktree counts as the new state | n/a |
 | Spec not tracked | counts only after `git add` | n/a |
 | Build PR leaves `(nieuw)` after the path | red (AC-7) | n/a |
-| Another test file names the id, the `Toets:` path does not | red (AC-7): the path points to the real test | n/a |
+| Another test file names the id, the `Toets:` path does not | red (AC-7): the path points to the real test; the AC does not count as built (gebouwd-zonder-nummer/AC-31) | n/a |
 | Spec in a decision PR, build in a following PR (app) | the build PR makes the AC built, so AC-7 tests it there | n/a |
 | Built AC with two `Toets:` paths (unit and e2e) | each path must exist and name the id (AC-7), deliberately stricter than AC-1 | n/a |
-| Newly built AC with a non-existent path without a marker | AC-7 `bestaat-niet` (strict) and rule 14 `dood-pad` (baseline) | n/a |
-| Built AC, unchanged, test file renamed later | no message of AC-7; rule 14 of `check-docs` (dead path, baseline) | n/a |
+| AC that a test newly names, with a non-existent path without a marker | AC-7 `bestaat-niet` (strict); in a `goedgekeurde` spec also rule 14 `dood-pad` (baseline), which reads the same `genoemd` (gebouwd-zonder-nummer/AC-22) | n/a |
+| Built AC, unchanged, test file renamed later | no message of AC-7; AC loss (gebouwd-zonder-nummer/AC-18, strict) and rule 14 of `check-docs` (dead path, baseline) | n/a |
 
 ## Also affects
+
+With gebouwd-zonder-nummer/AC-31: the message of AC-7 in `scripts/kit/ac-toets.mjs` changes. No existing test asserts its old text
+(`git grep -n -F 'is built, but'` finds only the script); `test/rails/ac-toets.test.ts` gets the new text per key. The parameters `gebouwdNu`
+and `gebouwdToen` of `toetsPadViolations` keep their names, because `test/rails/expand-document-words.test.ts` passes them by name;
+their JSDoc says that they hold `genoemd`, which is the set they hold today.
 
 `scripts/kit/ac-toets.mjs`, `scripts/kit/ratchet.mjs` (strict, messages and header comment),
 `scripts/kit/check-docs.mjs` (exports for reuse), `scripts/kit/ac-dekking.mjs` (AC-7, AC-8),

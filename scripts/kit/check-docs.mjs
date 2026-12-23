@@ -20,14 +20,17 @@
 //     (key `docs:gates-app:<…>`); the mirrors and check 5 run on the merged object (`samengevoegd`).
 //  5. `schrijfrecht` of a role does not overlap with the derived gates (WS-02), except the exceptions in SCHRIJFRECHT_VRIJ.
 //  6. A ratchet against the merge-base with origin/main (ADR 0104, gebouwd-zonder-nummer/AC-18): an AC that was built
-//     there in a `goedgekeurde` spec (a test file names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word, the
-//     derivation in rails/hooks/lib/ac-dekking.mjs) still is in the worktree (key `docs:ac:<spec>:<AC-n>`), unless the AC
-//     has the withdrawn form (`Vervallen door ADR <nummer>`, ADR accepted) or the spec disappears or becomes `vervallen`.
+//     there in a `goedgekeurde` spec (a test file from its `Test:` field, or any test file without such a field, names
+//     `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; rails/hooks/lib/ac-dekking.mjs, AC-31) still is in the
+//     worktree (key `docs:ac:<spec>:<AC-n>`), unless the AC has the withdrawn form (`Vervallen door
+//     ADR <nummer>`, ADR accepted) or the spec disappears or becomes `vervallen`.
 //     Besides, no new status line `status: gebouwd` (`docs:<spec>:status-gebouwd`, AC-19) and no new marker
-//     `(nog niet gebouwd)` on an AC (`docs:<spec>:merkteken:<AC-n>`, AC-21). When the tree at the merge-base is unreadable,
-//     only `docs:ac:basis-onleesbaar` (AC-29). In `docsKrimp`: strict, never in the baseline.
+//     `(nog niet gebouwd)` on an AC (`docs:<spec>:merkteken:<AC-n>`, AC-21), and no spec that this PR builds while it is
+//     still `voorstel` (`docs:<spec>:proposed-built`, AC-33), except a template spec in an app (AC-35). When the tree at the
+//     merge-base is unreadable, only `docs:ac:basis-onleesbaar` (AC-29). In `docsKrimp`: strict, never in the baseline.
 //  7. Spec discipline: no list item with `⚠ open` in "Open vragen" when approved (`:open-vraag`); every path in
-//     "Kopieer de vorm van" exists when proposed, and when approved as long as the spec is not fully built (`:vorm`, AC-23).
+//     "Kopieer de vorm van" exists when proposed, and when approved as long as some live AC is named by no test file
+//     (`:vorm`, AC-23: `genoemd` of the AC coverage, because a new baseline key would turn an app red).
 //  8. `framework §N` outside §1–§12, §11a and the `## <n>.` headings of the rulebook (not in the ADR directories);
 //     9. backtick paths in the rulebook; 10. R-ids in .claude/rules/* and the rulebook; 11. hard limits only on
 //     `AGENTS.md` (9 KB, 100 lines) and `CLAUDE.md` (50 lines), keys `docs:AGENTS.md:budget:<bytes>` and
@@ -38,11 +41,12 @@
 //  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): in the template byte-equal to `APP_STUB` from
 //     scripts/kit/app-init.mjs (an app rewrites the file, so the template does not change it), and tracked everywhere when
 //     `CLAUDE.md` has the line `@docs/app.md`.
-//  14. A spec with at least one built AC (state `gebouwd` or `deels`, ADR 0104) names between backticks no repo path (src/,
-//     scripts/, rails/, test/, e2e/, db/, deploy/, .claude/, .github/, with extension) that does not exist, unless followed
-//     by `(vervallen)`, `(nieuw)` or `(voorbeeld)` after whitespace with at most one line break (ADR 0095), or in the list
-//     item of a not-built AC (gebouwd-zonder-nummer/AC-22, lesson #738, key `docs:<spec>:dood-pad:<pad>`); except the
-//     optional app file `.claude/gates.app.json` (spec app-padtabel). "Kopieer de vorm van" checks rule 7 while it applies.
+//  14. An approved spec with at least one AC that any test file names (`genoemd`, ADR 0104) names between
+//     backticks no repo path (src/, scripts/, rails/, test/, e2e/, db/, deploy/, .claude/, .github/, with extension) that does
+//     not exist, unless followed by `(vervallen)`, `(nieuw)` or `(voorbeeld)` after whitespace with at most one line break
+//     (ADR 0095), or in the list item of an AC that no test file names (gebouwd-zonder-nummer/AC-22, lesson #738, key
+//     `docs:<spec>:dood-pad:<pad>`); except the optional app file `.claude/gates.app.json` (spec app-padtabel).
+//     "Kopieer de vorm van" checks rule 7 while it applies.
 //  15. Every changelog fragment in docs/template-changelog.d/ (spec template-release AC-1, key
 //     `docs:changelog-fragment:<bestand>`): name, front matter with one `soort`, at least one list item and as the only
 //     heading `### Bij een update` with a list item below it (`fragmentFout` in scripts/kit/template-release.mjs). In
@@ -88,10 +92,10 @@ import {
 } from '../../rails/hooks/lib/padtabel.mjs';
 import { onderhoudVan, templateVan } from '../../rails/hooks/lib/rolhek.mjs';
 import { acIds } from '../../rails/hooks/lib/document-state.mjs';
-import { AC_NR } from '../../rails/hooks/lib/ac-id.mjs';
 import { alternation, canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { bothNames, eitherName, selectDutch } from '../../rails/hooks/lib/document-words.mjs';
 import {
+  AC_ITEM,
   acDekking,
   ADR_STATUS,
   adrStatus,
@@ -99,6 +103,7 @@ import {
   gebouwdRegel,
   SPEC_BESTAND,
   specNamen,
+  standVan,
 } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap, dekkingTegenBasis } from './ac-dekking.mjs';
 import { acTekstViolations } from './ac-tekst.mjs';
@@ -247,10 +252,10 @@ export async function docsKrimp(root = '.') {
 }
 
 /**
- * Rule 6 against the merge-base with origin/main (ADR 0104): AC loss (AC-18), a new `status: gebouwd` (AC-19) and a new
- * marker (AC-21). Without a base this checks nothing; `zonderBasis` gives the strict violation for that (AC-26, spec
- * gate-basis). An unreadable tree at the merge-base gives only `docs:ac:basis-onleesbaar` (AC-29);
- * so does a failed rename read.
+ * Rule 6 against the merge-base with origin/main (ADR 0104): AC loss (AC-18), a new `status: gebouwd` (AC-19), a new
+ * marker (AC-21) and a proposed spec that this PR builds (AC-33). Without a base this checks nothing; `zonderBasis`
+ * gives the strict violation for that (AC-26, spec gate-basis). An unreadable tree at the merge-base gives only
+ * `docs:ac:basis-onleesbaar` (AC-29); so does a failed rename read.
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -266,6 +271,10 @@ function dekkingKrimp(root) {
     const oudPad = stand.hernoemd[file] ?? file;
     return { file, text: bomen.nu.lees(file) ?? '', oud: oudBoom.lees(oudPad), oudFile: oudPad };
   });
+  const { bestanden, lees } = bomen.nu;
+  // AC-35: an app may not change docs/template/, so a template update may bring a proposed spec with its tests.
+  const template = inTemplate(bestanden, (file) => lees(file) ?? '{}');
+  const eigenSpecs = specs.filter(({ file }) => template || !file.startsWith('docs/template/'));
   return [
     ...acVerlies({ basis, nu: stand.nu, hernoemd: stand.hernoemd }, bomen.nu),
     ...specs.flatMap((spec) => [
@@ -273,6 +282,7 @@ function dekkingKrimp(root) {
       ...merktekenViolations(spec),
       ...specKoppenViolations(spec),
     ]),
+    ...eigenSpecs.flatMap(({ file, oudFile }) => voorstelGebouwd(file, stand.nu.get(file), basis.get(oudFile))),
     ...acTekstViolations({ basis: oudBoom, nu: bomen.nu, hernoemd: stand.hernoemd }),
   ];
 }
@@ -321,6 +331,24 @@ function merktekenViolations({ file, text, oud }) {
 }
 
 /**
+ * AC-33, AC-34: a spec that is `voorstel` in the worktree, was not `goedgekeurd` on the merge-base and gets a built AC
+ * that was not built there; one violation per spec with those ACs in natural order.
+ * @param {string} file @param {Dekking | undefined} nu @param {Dekking | undefined} oud
+ * @returns {Violation[]}
+ */
+function voorstelGebouwd(file, nu, oud) {
+  if (nu?.eigenaar !== 'voorstel' || oud?.eigenaar === 'goedgekeurd') return [];
+  const acs = nu.gebouwd.filter((ac) => !oud?.gebouwd.includes(ac));
+  if (acs.length === 0) return [];
+  return [
+    {
+      key: `docs:${file}:proposed-built`,
+      message: `${file}: this PR builds ${acs.join(', ')}, but the spec is still proposed; set status: approved, the owner's merge is the decision (R-WORK-08, ADR 0104)`,
+    },
+  ];
+}
+
+/**
  * AC-18: an AC that was built on the merge-base in a `goedgekeurde` spec still is in the worktree, or has the withdrawn
  * form there. A spec that disappears or becomes `vervallen` lets go of its tests (OV-8). A renamed spec (`hernoemd`:
  * new path to old path) compares with its old name; the key carries the new name.
@@ -339,7 +367,7 @@ function acVerlies({ basis, nu, hernoemd }, nuBoom) {
       .filter((ac) => !nieuw.gebouwd.includes(ac) && !nieuw.vervallen.includes(ac))
       .map((ac) => ({
         key: `docs:ac:${naam}:${ac}`,
-        message: `${file}: ${ac} was built on main, but no test file names ${namespace ?? naam}/${ac} any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`,
+        message: `${file}: ${ac} was built on main, but no test file that counts for it names ${namespace ?? naam}/${ac} any more; restore the test, put the test file that names the id directly after its own Test: label (one path per label), or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`,
       }));
   });
 }
@@ -941,8 +969,9 @@ function statusViolations(files, read, dekking) {
 }
 
 /**
- * Rules 3, 7 and 14 for one spec. The owner status reads an old `status: gebouwd` as `goedgekeurd`; the state comes from
- * the AC coverage of the tree (ADR 0104).
+ * Rules 3, 7 and 14 for one spec. The owner status reads an old `status: gebouwd` as `goedgekeurd`; the state of rules 7
+ * and 14 comes from `genoemd` of the AC coverage (ADR 0104): both write to the baseline, where `gebouwd` would give an app
+ * new keys (AC-22, AC-23).
  * @param {{ file: string, text: string }} spec @param {readonly string[]} files @param {Dekking | undefined} dekking
  * @returns {Violation[]}
  */
@@ -958,13 +987,14 @@ function specViolations({ file, text }, files, dekking) {
         message: `${file}: status not one of proposed | approved | built | withdrawn`,
       },
     ];
-  const stand = dekking?.stand ?? 'niet';
-  // Rule 7 (`:vorm`) when proposed and when approved as long as the spec is not fully built (AC-23).
+  const genoemd = dekking?.genoemd ?? [];
+  const stand = standVan(status, genoemd, dekking?.levend ?? []);
+  // Rule 7 (`:vorm`) when proposed and when approved as long as not every live AC is named (AC-23).
   const vormGeldt = status === 'voorstel' || (status === 'goedgekeurd' && stand !== 'gebouwd');
   return [
     ...dubbel,
     ...specVormViolations(file, text, status),
-    ...(stand === 'niet' ? [] : doodPadViolations({ file, text, vormGeldt }, files, dekking?.gebouwd ?? [])),
+    ...(stand === 'niet' ? [] : doodPadViolations({ file, text, vormGeldt }, files, genoemd)),
     ...disciplineViolations({ file, text, status, vormGeldt }, files),
   ];
 }
@@ -1032,12 +1062,6 @@ function disciplineViolations({ file, text, status, vormGeldt }, files) {
 // Rule 14: a full repo path under a code directory, with extension and without glob or placeholder; a line number does not count.
 const REPOPAD = /^(?:src|scripts|rails|test|e2e|db|deploy|\.claude|\.github)\/[\w.\-/]*\.[a-z]+$/;
 
-// The list item of an AC (`- **<voorvoegsel>/AC-n**`, `AC_NR`: gebouwd-zonder-nummer/AC-30), with continuation lines
-// and indented sub-bullets; the item ends at a non-indented `-` or `#`, or an empty line.
-const AC_ITEM = new RegExp(
-  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
-  'gm',
-);
 // A path between backticks with the marker after it: spaces or tabs, or one line break with indentation (`WIT`), no empty line.
 // The markers in Dutch or English, without `(nog niet gebouwd)` (spec english-conversion-expand/AC-10).
 const PAD_MET_MERKTEKEN = new RegExp(
@@ -1046,31 +1070,31 @@ const PAD_MET_MERKTEKEN = new RegExp(
 );
 
 /**
- * The text that rule 14 checks: without the list item of an own AC that is not built (AC-22), and without "Kopieer de
- * vorm van" as long as rule 7 checks that section (no double report).
- * @param {{ file: string, text: string, vormGeldt: boolean }} spec @param {readonly string[]} gebouwd
+ * The text that rule 14 checks: without the list item (`AC_ITEM`, gebouwd-zonder-nummer/AC-30) of an own AC that
+ * no test file names (AC-22), and without "Kopieer de vorm van" as long as rule 7 checks that section (no double report).
+ * @param {{ file: string, text: string, vormGeldt: boolean }} spec @param {readonly string[]} genoemd
  */
-function doodPadTekst({ file, text, vormGeldt }, gebouwd) {
+function doodPadTekst({ file, text, vormGeldt }, genoemd) {
   const { eigen } = specNamen(file, text);
   const zonderItems = text
     .replaceAll('\r\n', '\n')
-    .replace(AC_ITEM, (item, voor, ac) => (eigen.has(voor) && !gebouwd.includes(ac) ? '' : item));
+    .replace(AC_ITEM, (item, voor, ac) => (eigen.has(voor) && !genoemd.includes(ac) ? '' : item));
   const vorm = vormGeldt ? sectie(zonderItems, 'Kopieer de vorm van') : undefined;
   return vorm === undefined ? zonderItems : zonderItems.replace(vorm, '\n');
 }
 
 /**
- * Rule 14 (lesson #738, ADR 0104): a spec with at least one built AC names no repo path that does not exist, unless
- * `(vervallen)`, `(nieuw)` or `(voorbeeld)` follows it, after whitespace with at most one line break (ADR 0095), or it
- * is in the list item of a not-built AC (gebouwd-zonder-nummer/AC-22, R-DOC-10).
+ * Rule 14 (lesson #738, ADR 0104): an approved spec with at least one AC that a test file names, names no repo path that
+ * does not exist, unless `(vervallen)`, `(nieuw)` or `(voorbeeld)` follows it, after whitespace with at most one line break
+ * (ADR 0095), or it is in the list item of an AC that no test file names (gebouwd-zonder-nummer/AC-22, R-DOC-10).
  * One key per path, so the ratchet keeps existing hits in the baseline.
  * @param {{ file: string, text: string, vormGeldt: boolean }} spec @param {readonly string[]} files
- * @param {readonly string[]} gebouwd the built own ACs (`AC-n`)
+ * @param {readonly string[]} genoemd the own ACs that any test file names (`AC-n`)
  * @returns {Violation[]}
  */
-function doodPadViolations({ file, text, vormGeldt }, files, gebouwd) {
+function doodPadViolations({ file, text, vormGeldt }, files, genoemd) {
   const bestaand = new Set(files);
-  const dood = [...doodPadTekst({ file, text, vormGeldt }, gebouwd).matchAll(PAD_MET_MERKTEKEN)]
+  const dood = [...doodPadTekst({ file, text, vormGeldt }, genoemd).matchAll(PAD_MET_MERKTEKEN)]
     .filter((match) => match[2] === undefined)
     .map((match) => (match[1] ?? '').replace(/:\d+(-\d+)?$/, ''))
     // The app file is optional and exists only in an app with own path rows (spec app-padtabel).

@@ -74,7 +74,7 @@ function parsed(result: { stdout?: string }): Record<string, unknown> | null {
 const SIGNALS_REASON = (labels: string, name = NAME): string =>
   `Reviewer: answer every non-zero line of ## Signals in .reviewpakket/${name} on its own line: \`<label>: Circumvention: none\` or \`<label>: signal <file>:<line>\`. Unanswered: ${labels}.`;
 const NOTICE =
-  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs before the review).';
+  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).';
 const RUNNER_REASON =
   'Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: pnpm test:db.';
 

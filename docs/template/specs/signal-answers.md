@@ -157,7 +157,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - **signal-answers/AC-6** — After the heading check (a report without the heading is blocked as before, without notice),
   without a package of the head (`deps.reviewPackage()` gives `null`) the gate does not block on signals and adds the
   notice (a `systemMessage`, not a block)
-  `Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs before the review).`
+  `Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).`
   next to the outcome of the runner evidence (a runner-evidence block keeps its reason and gets the notice too). `deps`
   without `reviewPackage` (callers from before this spec) skip the signals check without notice and without a metrics
   line, so their tests and recorded `calls` do not change. Test: `test/hooks/werkstraat-signal-answers.test.ts`

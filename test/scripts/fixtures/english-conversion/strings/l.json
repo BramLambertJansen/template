@@ -246,6 +246,16 @@
     },
     {
       "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "(nog niet gebouwd)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "(nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
       "text": "voorstel",
       "class": "parsed-dutch"
     },

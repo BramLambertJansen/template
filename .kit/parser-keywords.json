@@ -2458,6 +2458,16 @@
     },
     {
       "literal": "(nog niet gebouwd)",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nieuw)",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nog niet gebouwd)",
       "file": "scripts/kit/ac-toets.mjs",
       "class": "document"
     },

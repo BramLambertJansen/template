@@ -416,7 +416,7 @@ Existing mini specs with `scope: functionele-ui` stay living (R-WORK-07); there 
 
 - **Brief with build (full, ADR 0128):** the brief under `## Spec` in the PR, with code, tests, docs and the changed criteria of living specs. Nothing
   from the ultra list of R-WORK-04: no path of R-WORK-05 with code, no new or changed table, column, policy, grant, view or database function.
-  A deleted existing test is out here too. The owner merges it when it adds or changes behavior, until the plan card exists.
+  A deleted existing test is out here too. The owner merges it when it adds or changes behavior, also after a yes on the plan card.
 - **Spec with build (ultra, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
   content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, the roadmap, `scripts/`,
   `rails/`, other `src/core`, agent instructions and generated files such as the schema snapshot), in the template also an ADR or path of R-WORK-05 (ADR 0090 point 4;
@@ -734,18 +734,20 @@ withdrawn (ADR 0091): `pr:verify` no longer reads `<git-dir>/rolhek-effect`; the
 An agent sets no PR label (R-ROLE-08). The ruleset demands the required checks on the final head SHA, no approval;
 a label does not count (R-CI-07).
 
-**`gebouwd` follows from the AC coverage** (ADR 0104). An AC is built when a test file names its full id
-(`<namespace>/AC-n`) as a whole word; a `goedgekeurde` spec is built when every living own AC is, otherwise
+**`gebouwd` follows from the AC coverage** (ADR 0104). An AC is built when the test file directly after its own
+`Test:` label (one path per label; without such a field any test file) names its full id (`<namespace>/AC-n`) as a
+whole word; a `goedgekeurde` spec is built when every living own AC is, otherwise
 `deels <n>/<m>` (`node scripts/kit/feiten.mjs specs`, `rails/hooks/lib/ac-dekking.mjs`). Nobody writes a status line
 `gebouwd` or the marker `(nog niet gebouwd)` after an AC: the role gate refuses a new built line for every role, and
-`pnpm ratchet` refuses a new built line, a new marker and an AC that was built on the merge base with `origin/main`
-and no longer has a test in the worktree (strict channel, never in the baseline). If the spec names a roadmap id (`ST-<n>` or
+`pnpm ratchet` refuses a new built line, a new marker, a spec that the PR builds while it is still `voorstel` (in an app not for `docs/template/specs/`),
+and an AC that was built on the merge base with `origin/main` and no longer is in the worktree: a test that moves takes
+its `Test:` path along (strict channel, never in the baseline). If the spec names a roadmap id (`ST-<n>` or
 "roadmap stuk <n>"), `check:roadmap` demands a change of `docs/roadmap.md` in the PR that builds it fully; the tick
 points to a test path or check name. `feiten.mjs specs` already shows that id at the start behind an open spec, with one line
 `roadmap:` to include `docs/roadmap.md` in the approval request (`scripts/kit/feiten-tekst.mjs`, roadmap/AC-18).
-For a spec with a built AC, `check-docs` refuses a repo path that does not exist
+For an approved spec with an AC that any test file names, `check-docs` refuses a repo path that does not exist
 without `(vervallen)`, `(nieuw)` or `(voorbeeld)` after it (the marker may be on the next line), except inside the
-list item of an AC not yet built. Without a base (no `origin/main`, no merge base or a shallow clone on main)
+list item of an AC that no test file names. Without a base (no `origin/main`, no merge base or a shallow clone on main)
 `pnpm ratchet` is red locally and in CI with `no base: …`; fetch it with `git fetch origin main` (spec gate-basis). On main
 itself, with a clean worktree, the gates compare the last commit with its first parent (`scripts/kit/basis.mjs`).
 

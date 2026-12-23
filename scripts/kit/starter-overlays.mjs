@@ -163,8 +163,8 @@ export function deriveSpecSkeletonOverlay(source) {
       ['what you take over; `check-docs` checks the\npath.', 'what you take over.'],
       ['\n  (`node scripts/kit/feiten.mjs componenten`)', ''],
       [
-        'A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When a test names the id, the AC\n' +
-          'is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,\n' +
+        'A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When that test file names the id,\n' +
+          'the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,\n' +
           'otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof',
         'Remove `(new)` in the PR that builds the criterion. If the proof',
       ],
