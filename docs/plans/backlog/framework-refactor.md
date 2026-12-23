@@ -3,7 +3,7 @@
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`; updated 19 December (work list in
 `framework-refactor-tickets/`), 21 December (own skills plugin, D31–D41) and 22 December (plan card and clear instruction, D42–D43; review of the whole
 template: §2, P16, P19, P20, P22, P23 and D44 decided after a council review, tickets 33–48) and 23 December (F1 before measurement round 1,
-D47–D48; tickets 64–70).
+D47–D51; tickets 64–72).
 Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. Frozen records, for evidence only:
 
 - `framework-refactor-review.md`: the 16 December review, owner decisions O1–O25, answers to R1–R25;
@@ -17,10 +17,13 @@ The 15 December proposal is in git history: `git show ed419170:docs/plans/backlo
 
 ## 1. Goals
 
+**Above every goal: quality.** What is built, in the template and in every app, gets better or stays as good, never worse. That
+holds for apps of every size, small and large. The goals below count only within this (D51).
+
 The owner keeps hitting usage limits and full context windows. In order:
 
-1. Fewer tokens and less owner time building **with** the template (apps).
-2. Fewer tokens building **the** template (factory).
+1. Lower cost (tokens and money) and less owner time building **with** the template (apps).
+2. Lower cost building **the** template (factory).
 3. The safety floor intact: authentication, authorization, data isolation, secrets, supply chain, negative security
    tests, review of risk work, required checks, agent boundaries, data access.
 4. A system that learns from every run, mainly by sharpening its skills.
@@ -104,7 +107,9 @@ and 46) are on `main` since 23 December 2026. The small lite run of D47 showed n
 | D46 | The starter has a repository of its own, `BramLambertJansen/app-starter`, as its production version. Every release of the kit is assembled into it through a PR that the owner lands and tags; apps start from it and fetch updates and the check from it, never from the kit. Nobody edits it by hand. This revises one part of D26: the verifier runs from the starter tag, not from the kit tag. The owner's condition: if it becomes too much work or upkeep, the repository goes. Design: `app-updates.md` §13 | **Accepted** 22 December 2026 (owner choice); built in ticket 63 |
 | D47 | Order: one small lite run now as a first impression, then F1, then the full measurement round (round 1) once, after F1 and before stage G. The small run belongs to no round and decides no target. The refactor goes on after round 1, also when every target is met. Why: the full round costs an estimated $52 to $82 (six runs; token tables of `token-baseline.md` times list prices), and F1 changes the routes it measures, so measuring first would mean paying twice. The price: round 1 measures the levers and F1 together; the small run is the only number between them (n=1, a coarse signal) | **Accepted** 23 December 2026 (owner); revises the order of D15 and P19 |
 | D48 | The work sets the route, the path sets who lands it. A small text change in a protected file (an ADR, the PR template) that alters no rule, decision, right or instruction takes the route of the work, as today, and the owner still lands it. A change to what guards the work itself stays ultra, also when it is only text (D13), and so does all risk work (R-WORK-04) | **Accepted** 23 December 2026 (owner); revises P14, which put all critical work on ultra |
+| D49 | At the end of the refactor the measurements are cleaned up. What stays: the last benchmark per kind of task (price in dollars, tokens, calls, quality; the canary counts as one), the fixed briefs, the measuring scripts, the side-by-side review (D51), and in one or two sentences with the decision each conclusion that explains a choice. What goes: the separate runs, interim results and trials, and with them the starting values and the pass rules of the rounds; git history keeps them. Not before the last measurement that is compared with the starting values: the lite and full run after F and G (D21), the second canary (ticket 42), and a comparison still open under D10. Until then nothing is deleted | **Accepted** 23 December 2026 (owner) |
 | D50 | Learn only from what repeats or is serious. A one-off stays as one line in its PR; a lesson issue comes at the second occurrence, or at once in the few cases that ADR 0127 point 2 lists. Each app keeps its own problems and sends those of the template itself | **Accepted** 23 December 2026 (owner: the stricter filter, apps send); the details of ADR 0127 on its landing; built in tickets 59, 61, 69 and 72 |
+| D51 | Quality comes before cost, also in the measurements. The work has to get better, and cheaper only at the same or a better quality; it never goes down. A task of the measurement set fails when its result is worse than that of the starting run, however few tokens it took: a blind side-by-side review decides (`token-baseline.md`, "Side-by-side review"). The framework is meant for apps of every size, so a choice is judged for small and large apps alike. The principle stands in `docs/vision.md`, R-PRIN-10 and §1 | **Accepted** 23 December 2026 (owner); sharpens D21. The owner accepts the method by landing it |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -210,7 +215,8 @@ F2 do not wait for stage E (P19, D47).
    - the retro loop;
    - the modular foundation (D26, D27);
    - the app lesson route (D30, on top of `issue:leerpunt`).
-9. **Stage G**, then **stage H**. F3 (skills) comes before G, as before; neither waits for a real app (P19).
+9. **Stage G**, then **stage H**. F3 (skills) comes before G, as before; neither waits for a real app (P19). The last step of H
+   cleans up the measurements (D49, ticket 71).
 
 Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and security gaps in the product) do not wait for
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
@@ -373,7 +379,8 @@ After round 1 (F1 already ran before it, D47):
   skills and agents; the update channel `docs/template-changelog.md` is replaced here, not in G), English for what
   remains (with ticket 25: reuse or remove the conversion tooling, see stage D), open items to issues (D12), with a
   label and title convention first (all titles English, R-CODE-10). After F
-  and G, run lite and full again so that the renames and the guard merge cannot undo the gains.
+  and G, run lite and full again so that the renames and the guard merge cannot undo the gains. After that run, clean up the
+  measurements (D49, ticket 71).
 
 ## 5. Targets and stop rule (D3)
 
@@ -382,6 +389,7 @@ After round 1 (F1 already ran before it, D47):
 | Permission prompts after the brief | 3 | 0 |
 | Interventions by a lead session or the owner | 1 | 0 |
 | CI runs until green | 3 | ≤ 2 |
+| Quality of the built result | the starting runs | no worse on any point of the side-by-side review (D51); decides before cost |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K; reported, not a pass rule (owner decision, 23 December 2026) |
 | Cost at list price | not measured | reported next to the tokens, not targeted (same decision) |
@@ -448,9 +456,11 @@ without a pass rule (ticket 64).
 
 ## 8. Vision page draft (for D1)
 
-> **Purpose.** The owner says what; agents build, test, review and deliver an app that finishes itself, safely, at the
-> lowest cost in tokens and owner time. Building with the template comes first: a change that makes factory work cheaper
-> but app work dearer is refused.
+> **Purpose.** The owner says what; agents build, test, review and deliver an app that finishes itself, safely. Quality
+> comes before cost: the result gets better or stays as good, never worse, and only then as cheap as possible in tokens,
+> money and owner time. It is meant for apps of every size: the way of working holds in a large app and stays light in a
+> small one. Building with the template comes first: a change that makes factory work cheaper but app work dearer is
+> refused.
 >
 > **V1** The owner decides what, agents decide how. The consultant asks every decision up front, in rounds, each with a
 > recommendation, and looks up every fact itself. Rights, privacy, money, data loss and product choices go to the owner.
@@ -505,6 +515,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 17 | `docs/roadmap-archief.md` and the closed roadmap items: out of the tree with D12 | H |
 | 18 | ST-14 remnants (roadmap): duplicate blocks in `.github/workflows` (a composite action), superfluous `.gitkeep` files in protected folders | TBD, G |
 | 19 | Skills and agents nobody uses (count from `meting` and the retros), and skill text longer than the budget in `check:budget` | G |
+| 20 | The measurements in `docs/operations/token-baseline.md`: keep the last benchmark, the briefs and the conclusions, drop the separate runs (D49, ticket 71) | H, last |
 
 ## 10. Way of working: skills, roles, routes and external sources
 
