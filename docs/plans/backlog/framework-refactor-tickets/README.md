@@ -8,7 +8,7 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now (D47): one small lite run as a first impression, then F1 (64 to 70), then 28 once, before
+work is filed as an issue (D37). Order now (D47): one small lite run as a first impression (done on 23 December), then F1 (64 to 70), then 28 once, before
 stage G. The app track runs next to it, as a guideline first when both need the owner: 42, then the rest of F2. Alongside: 16, 17, 29, 30, 35, 37
 and 45; 48 before stage G. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place. F3 gets its tickets after round 1, because that round's retro gives its first skill changes.
