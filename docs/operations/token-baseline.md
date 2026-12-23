@@ -114,7 +114,8 @@ decision, written here with its date; runs already measured are never judged aga
 | Permission prompts after the brief | every run of the round has 0, counted by the lead session from the run's events (defect 8); a run in auto mode fails this target (D20) |
 | Interventions by a lead session or the owner | every run of the round has 0 |
 | CI runs until green | every run of the round has at most 2 |
-| Consultant average context | every run of the round has at most 130K tokens |
+| Consultant average context | reported, no pass rule (owner decision, 2026-12-23) |
+| Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code), no pass rule (owner decision, 2026-12-23) |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
 | Consultant share of tokens | reported, no pass rule |
 | Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule, also now that the target of at most 80K by `/context` is set (owner decision, 2026-12-22) |
@@ -122,6 +123,10 @@ decision, written here with its date; runs already measured are never judged aga
 Owner decision, 2026-12-21 (defect 12): a CI run until green counts once per head SHA. `pnpm meting --branch` now
 counts one `ci-rondes` per distinct head SHA in the session window, so the workflow runs of one push count as one
 round; a run without a head SHA counts on its own. Runs already measured keep the `ci-rondes` they recorded.
+
+Owner decision, 2026-12-23: the average context of the main session no longer decides a round (it was at most 130K), and
+the cost at list price is reported next to the tokens. In the spike of ticket 14 part C the full run came down to 113K
+and still cost more ("Earlier compaction with a ledger" below).
 
 A task passes the round when it passes every target. The token work ends (§5) when a round passes all three tasks and
 one run of the ultra brief in a freshly assembled starter (the canary, P5) ends green; that run has no token target.
@@ -650,3 +655,49 @@ nothing blocking and put medium last, by a small margin.
 **Low passes the trial.** Limits: one medium run per task, so part of the token difference can be chance; the project
 hooks were off; integration and e2e tests did not run; risk work was not tried. The developer is a small part of a
 task's total, so this does not replace the lever on the main session's context.
+
+### Earlier compaction with a ledger
+
+Ticket 14 part C, 23 December 2026. Per task one run as today and one that compacts near 150K tokens and keeps a ledger
+by hand. All four started from `8e9c43e2` and ended green (draft PRs #1644, #1645, #1650 and #1652, closed without merge).
+
+| | lite, as today | lite, early | full, as today | full, early |
+|---|---|---|---|---|
+| Tokens, as billed | 8.74M | 5.32M | 15.83M | 13.72M |
+| Cost at list price | $5.68 | $4.75 | $9.93 | $14.40 |
+| Main session only, summaries not counted | $3.34 | $3.26 | $5.68 | $7.55 |
+| Main session: average context | 169K | 112K | 271K | 113K |
+| Main session: calls | 37 | 35 | 42 | 62 |
+| Main session: compactions | 0 | 1 | 0 | 5 |
+| Files the main session read again after a compaction | – | 3 | – | 38 of 57 |
+| Blocking review findings | 0 | 0 | 0 | 2, in the spec review |
+| CI rounds until green | 2 | 2 | 2 | 2 |
+
+**Rejected (the owner decides by landing this record): the hook is not built.** By the ticket's adopt rule lite passed:
+fewer tokens, first-time-green and findings no worse. Full did not: fewer tokens, but two blocking review findings
+against none. That is one pair of runs, so it can be chance. The stronger reason is one the rule does not name: fewer
+tokens did not mean lower cost. In these runs a cache read cost a twentieth of new input on Opus, and a cache write by
+the main session twice as much as new input. Each compaction writes the context to the cache again, here 52K to 118K
+tokens. On full, the main session saved $0.94 on reads and paid $2.57 more on writes.
+
+- **On lite** the main session cost about the same. The lower total came from the helpers, which did not compact there,
+  so it is probably chance.
+- **On full** three compactions fell in the first eight minutes, during the reading and the spec.
+- **The setting also reaches the helpers**: on full the developer compacted twice and the reviewer once.
+- **The token target counts a cache read as much as a cache write.** A lever can therefore pass the 60 % target and
+  cost more.
+
+Limits:
+
+- One run per variant, one threshold, main session at medium effort.
+- The project hooks were off, the permission mode was auto and the fixed load was 61K, so these totals do not compare
+  with the starting values.
+- The runner stopped the developer of the early full run after ten minutes and it was resumed. That raised the
+  developer's cost; the main session row hardly changed.
+- Two earlier lite runs do not count: the sandbox of the test setup blocked the commit in one, and the other was stopped
+  for the same setup.
+- "Read again" is counted from file paths in the commands, so it is an estimate.
+- How a subscription's usage limit weighs cache reads is not known here.
+
+Threshold: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000`; the runs as today had the
+same window without the override. Costs are `total_cost_usd` of Claude Code, tokens the `modelUsage` of the same result.

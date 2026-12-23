@@ -33,9 +33,9 @@ only what is needed, change surgically, write no prose an agent does not act on.
 
 ## 2. Where we stand
 
-As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
+As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
-is still open.
+was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
 
 | Fact | Evidence |
 |---|---|
@@ -211,7 +211,7 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
-- **Tokens:** 11, then 14 part C, with 38, 39 and 46; then round 1 (28), then F1.
+- **Tokens:** 11, 14 part C (rejected), then 38, 39 and 46; then round 1 (28), then F1.
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
 
@@ -242,8 +242,7 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 2. Fixed load: take one `/context` dump in a cloud session and add it to `docs/operations/token-baseline.md`. Then switch off
    unused MCP servers, connectors and plugins, and give subagents narrow `tools`. Re-measure `Min ctx`.
 3. Small consultant context: scripts return the conclusion (B6, if P15 is accepted: `pr:log` only cause and line), so
-   the consultant fixes CI itself without a handover; until then a subagent may read a long log and return the cause; cap test and log output; compact at phase ends, after which the consultant picks up
-   from the context packet (§7) like any helper. A subagent only for isolation (`reviewer`, `tester`), parallel work or
+   the consultant fixes CI itself without a handover; until then a subagent may read a long log and return the cause; cap test and log output; no earlier compaction (ticket 14, part C). A subagent only for isolation (`reviewer`, `tester`), parallel work or
    a large read whose conclusion is enough. A CI fix is tightly coupled to what was just built: a fresh subagent has to
    rebuild that context. Its own load is smaller than the consultant's (§5), so the replay of ticket 28 also tries a CI fix in a helper.
 4. The tester fails before CI: see 7.
@@ -369,15 +368,16 @@ After stage E:
 | Interventions by a lead session or the owner | 1 | 0 |
 | CI runs until green | 3 | ≤ 2 |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
-| Consultant average context | 251K | ≤ 130K |
+| Consultant average context | 251K | ≤ 130K; reported, not a pass rule (owner decision, 23 December 2026) |
+| Cost at list price | not measured | reported next to the tokens, not targeted (same decision) |
 | Fixed load | about 93K (`Min ctx`; 78K after #1626); 99.2K by `/context` at the start of ticket 11 | ≤ 80K by `/context`, without messages (79.4K on 22 December 2026); reported, not a pass rule |
 | Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of the task's own starting value (D21): lite 5.0M, full 27.0M, ultra 30.1M |
 | Floor | — | floor test list not shorter; no floor file removed; negative security tests green |
 
 The consultant share, and the total of a run that does not end green, are reported, not targeted. A share target
 rewards moving work to a subagent even when the total rises (each helper reads its own load again), so the token target
-is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). The fixed load has a target that
-is reported and does not decide a round. One run is n=1 (run 2 and
+is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). The fixed load and the average
+context have a target that is reported and does not decide a round. One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
 every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits; the Sonnet trial of D10 then still runs as a separate comparison, unless the owner drops it), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
@@ -410,7 +410,7 @@ without a pass rule.
 |---|---|---|
 | Remove the `ask` rules (B1; first part done) | Largest in time | Run 3 waited more than an hour on prompts |
 | Fixed load (B2) | Large | About 93K (`Min ctx`, before ticket 11) re-read on every consultant call |
-| Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens |
+| Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens. Earlier compaction rejected (ticket 14, part C) |
 | Tester fails before CI (B4) | Medium | Each CI round costs 15–20 minutes and a consultant fix loop |
 | `omitClaudeMd`, shorter always-loaded files | Small, about 2 % | 12,465 bytes is about 3.3K tokens per call |
 | Recipes instead of exploring | Unknown until measured | The hour on `new:resource` was the prompt, not a missing recipe |
@@ -420,7 +420,7 @@ without a pass rule.
 | Planned | Use instead |
 |---|---|
 | Canary, mini-app, example app | The baseline brief in an assembled starter (P5) |
-| `werkpakket`, context packets | Fixed headings in the message for a helper's handover (R-WORK-14, owner decision 22 December 2026); for the consultant after a compaction, a short ledger per branch (B3, ticket 14) |
+| `werkpakket`, context packets | Fixed headings in the message for a helper's handover (R-WORK-14, owner decision 22 December 2026); a ledger for the consultant was tried and rejected (ticket 14, part C) |
 | Explorer agent | The built-in Explore subagent; an unknown agent type already gets read-only rights (`rolhek.mjs:397-400`) |
 | `fresh-reviewer` | The `reviewer` agent with `reviewpakket` |
 | Retro, learning log | Step 8 of `opleveren` (today the lesson step), reshaped into the retro with the four O10 questions |
