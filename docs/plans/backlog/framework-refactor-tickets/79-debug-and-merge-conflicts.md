@@ -1,0 +1,17 @@
+# 79: Skills `debug` and `merge-conflicts`
+
+**What to build:** a fault is first reproduced and explained, then fixed; a conflict is solved by knowing why both sides changed. Two PRs.
+
+**Blocked by:** 74
+
+**Lands:** the owner (`.claude/**`, `starter/**`)
+
+**Status:** waits
+
+**Source:** `../skills-plugin.md` §3; superpowers `systematic-debugging`; supermatt `diagnosing-bugs`, `resolving-merge-conflicts`; backend-design `debugging-discipline`
+
+- [ ] `debug`: reproduce, narrow down, name the cause with evidence, a test that fails on the old code, then the fix. No fix before the cause
+- [ ] It covers a red CI job, a wavering test and a wrong result, and points to `pnpm pr:log` instead of reading whole logs
+- [ ] After two failed fixes it stops, as the stop rule in `CLAUDE.md` says
+- [ ] `merge-conflicts`: per conflict why each side changed, both kept where possible, then the checks. It keeps the forms the role gate asks and the rules for migrations and protected files
+- [ ] Tried as in ticket 74: for `debug` three faults that really happened; for `merge-conflicts` one plain conflict, and one where taking either side is wrong

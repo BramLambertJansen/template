@@ -7,7 +7,7 @@ so that an agent in a large app finds its place without searching around.
 
 **Lands:** the owner (`scripts/**`, `starter/**`)
 
-**Status:** built, the owner lands it; the last box is counted in ticket 28
+**Status:** done (#1673); the last box is counted from real PRs
 
 **Source:** the owner on 23 December 2026: meant for maintaining large apps later, and it has to stay up to date. A low search count in
 today's small template is therefore no reason to drop it
@@ -24,4 +24,4 @@ falls behind. Its idea of showing what uses a file is taken over.
 - [x] On the twelve searches of `../graphify-run.md` it finds more of the expected files than graphify, in a shorter answer
 - [x] It goes along to apps: on the list in `.kit/starter.json`, without factory code, named in the starter's instructions, so `kit:update` (59) keeps it current there
 - [x] The instructions of the template and the starter name it in one line; the fixed load grows by no more than that line
-- [ ] Counted in the full measurement round (28): how many searches an agent does before its first edit
+- [ ] Counted in a few real PRs, from their retros (28): how many searches an agent does before its first edit
