@@ -45,7 +45,7 @@ The reviewer walks only the lists of the classes in the diff. Each line slipped 
 
 - Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/gouden-pad.md`) and an error in it leaves a recoverable state.
 - Uniqueness, money or status transition: race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).
-- Cache: a mutation invalidates its own resource and what the spec names under "Also affects" (R-WEB-02); logout and a 401 clear the cache before navigation.
+- Cache: a mutation invalidates its own resource and what brief or spec names under "Also affects" (R-WEB-02); logout and a 401 clear it before navigation.
 - Ownership in every changed handler: the actor from `ctx.actor`, not from the input; access to a resource from the input goes through RLS (R-DB-04).
 
 ## Docs and instructions

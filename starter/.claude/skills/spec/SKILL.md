@@ -5,7 +5,7 @@ description: Write the brief (full) or the spec (ultra) before building a new fe
 
 # Writing a brief or a spec
 
-A new feature, page, interaction, migration, route or permission gets a **brief** on full and a **spec** on ultra. A lite fix gets neither. In doubt the higher route. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
+All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec**. A lite fix gets neither. In doubt the higher route. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
 
 ## Brief (full)
 
@@ -19,16 +19,20 @@ Done when:
 Paths: start from <3 to 5 files, and the shape to copy>; may change <files or folders>
 Tests that change: <existing test and why>, or none; searched <pattern>
 Layers: <new import between zones or to the database, and the rule that allows it>, or none
+Also affects: <other queries to invalidate, screens, generator, catalog, user docs, checks>, or none; searched <pattern>
 Living specs: <namespace/AC-n and its new text>, or none; searched <test files, names>
 Choices: <question: option taken, why>, or none
 ```
 
 - "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors (`docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new text verbatim. What applies gets a line that can fail; two code paths are two lines. The test title says the same as the line: on full the tests are the only record.
+- "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
+- "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.
 - "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e.
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md`.
 - "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
 - Reuse existing components and error codes; a new one only with a reason under "Choices". A missing owner decision is no choice: ask it first.
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features build on gets a spec, also on full.
+- A line that changes after the review goes under "Choices" with its old and new text, and the reviewer reads it again.
 - Work of the ultra list in it, also when it shows up during the build: stop, go to ultra, write the spec from the brief.
 
 ## Spec (ultra)

@@ -88,7 +88,7 @@ Include combined errors as acceptance criteria; a separate test per error does n
 | Valid session, within rate limit, invalid path parameter and external service unreachable | `VALIDATION`; external call not made |
 | Valid input, missing or disallowed role and external service unreachable | `FORBIDDEN` |
 | Valid input, allowed admin role without the required MFA and external service unreachable | `MFA_REQUIRED` |
-| Valid input and required rights/MFA, external service unreachable | Route-specific error code and order of the availability and owner checks explicit in the spec |
+| Valid input and required rights/MFA, external service unreachable | Route-specific error code and order of the availability and owner checks explicit in the brief or spec |
 
 ## Transaction boundary in the spec
 
@@ -99,7 +99,7 @@ transaction; changes and audit are rolled back. Saving a change and then throwin
 
 A call through `ctx.services` from the handler also happens inside that transaction. If the flow needs an external
 network call between two database steps without an open transaction or a held connection, first record an
-explicit kit mechanism in the spec. The kit has one: `defineRoute(contract, handler, { prepare })`
+explicit kit mechanism in the spec (such a flow is ultra). The kit has one: `defineRoute(contract, handler, { prepare })`
 (`src/core/api/http/prepare-route.ts`, example `complete` in `src/api/routes/files.ts`). `prepare` runs without an open
 transaction and without a connection, after the rate limit and the input validation but before role, permission and MFA; it gets only
 `input`, `actor` and `services` and may therefore only read, without side effects. An error from `prepare` only surfaces at
@@ -268,7 +268,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 
 ## Steps
 
-1. **Spec** with status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
+1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
 2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
    pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
    `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by

@@ -383,7 +383,7 @@ spec. This lifts only those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` 
 HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The hard
 refusals (a floor file, a deleted test file, anything under `.claude/`, `.github/` or `rails/hooks/`, a lefthook file) and
 the head check (a review package in `.reviewpakket/` for exactly this head) are never lifted (spec agent-samenvoegen,
-AC-14 to AC-16, ticket 09). It never covers a PR on route ultra: the owner lands that (R-WORK-04, ADR 0126). The script
+AC-14 to AC-16, ticket 09). It never covers a PR on route ultra or on full with a brief that adds or changes behavior: the owner lands those (R-WORK-04, ADR 0126, ADR 0128). The script
 prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to runner checks" (above) still means the owner
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;
 remove the exception code and this section once repo split step 3 is done.
@@ -403,8 +403,9 @@ fixtures and test setup stay outside; a mixed PR follows the strictest route. An
 (path table) the owner merges. An app repository does not get this core exception.
 Existing mini specs with `scope: functionele-ui` stay living (R-WORK-07); there are no new ones.
 
-- **Brief with build (full, ADR 0128):** the brief under `## Spec` in the PR, with code, tests, docs and the changed criteria of living specs. The
-  limits of the next form hold here too. The owner merges it when it adds or changes behavior, until the plan card exists.
+- **Brief with build (full, ADR 0128):** the brief under `## Spec` in the PR, with code, tests, docs and the changed criteria of living specs. Nothing
+  from the ultra list of R-WORK-04: no path of R-WORK-05 with code, no new or changed table, column, policy, grant, view or database function.
+  A deleted existing test is out here too. The owner merges it when it adds or changes behavior, until the plan card exists.
 - **Spec with build (ultra, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
   content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, the roadmap, `scripts/`,
   `rails/`, other `src/core`, agent instructions and generated files such as the schema snapshot), in the template also an ADR or path of R-WORK-05 (ADR 0090 point 4;

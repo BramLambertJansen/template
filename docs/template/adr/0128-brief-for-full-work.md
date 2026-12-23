@@ -26,11 +26,12 @@ question is what a spec protects on full, and what must take that over.
    | Behavior nobody can find later | The test title says the criterion, so the tests are the record |
    | A test that breaks only in CI (#1102) | The line "Tests that change", with the search that was done |
    | A layer rule that stops the build halfway (#1103) | The line "Layers" |
+   | A stale screen or a forgotten place elsewhere | The line "Also affects", with the search that was done |
    | A living spec that becomes untrue (#1210) | The line "Living specs"; the changed criterion is updated there in the same PR |
    | A design flaw found after the build | The reviewer reads the brief before the build |
 
 3. **Too big for a brief means split, or a spec.** A criterion is never dropped to fit 20 lines. A mechanism other features build on gets a spec,
-   also on full. This keeps the living record where a larger app needs one.
+   also on full; a new component in `src/core/web/ui` is one, because every app builds on the kit. This keeps the living record where a larger app needs one.
 4. **The architect writes only specs and ADRs.** New work for functional UI in the template uses the brief instead of the mini spec. Existing
    specs and mini specs stay living and keep their coverage checks; the mini form stays for short ultra work in an app.
 5. **The reviewer still reads every brief before the build**, in a short form. Whether that earns its cost is a question after measurement round 1.
@@ -48,5 +49,9 @@ question is what a spec protects on full, and what must take that over.
 
 - Accepted risk: on full no script proves any more that each criterion has a test (AC coverage), and none is red when that test is later
   lost by a rename. The reviewer, the `Signals` lines and the ban on deleting tests remain.
+- Accepted risk: no earlier commit shows that the brief came before the build, or that a line changed later. A change after the review stands in
+  the brief with old and new, and the reviewer reads it again.
+- The form was tried on two existing specs (`stappenformulier`, `lijstpagina`). It first missed kept input, focus, Back and reload, late answers
+  and the places elsewhere; the rules now ask for those. Both specs are too big for one brief: such work is split or keeps a spec.
 - Accepted risk: the design on full has no separate writer with a clean context; the review before the build is the only second look.
 - Measurement round 1 compares review rounds and blocking findings on full with the runs before; more of them means the brief is too thin.
