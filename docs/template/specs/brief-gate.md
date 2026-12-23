@@ -100,11 +100,13 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
 - **brief-gate/AC-11**: A body whose `Route:` line (`routeLine` in `scripts/kit/route.mjs`) says `full` and that has neither a brief nor a spec under
   `## Spec` is an error of `briefGate`, with `criteria` `null`. Another route gives no error, and neither does a missing or malformed line:
   `pnpm pr:merge` refuses that one.
-  Test: `test/rails/brief-gate.test.ts` (new cases)
+  Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-12**: On full a spec may take the place of the brief (R-WORK-07: a mechanism others build on). The section names it when it holds,
-  outside HTML comments, a path `docs/specs/<name>.md` or `docs/template/specs/<name>.md`, in backticks or as a link target, whose name does not start
-  with `_` and for which `read` gives text. The CLI then prints the "a spec instead" line with the first such path.
-  Test: `test/rails/brief-gate.test.ts` (new cases)
+  outside HTML comments, a path `docs/specs/<name>.md` or `docs/template/specs/<name>.md` in backticks or as a link target, `<name>` being letters,
+  digits and hyphens, for which `read` gives text. Then `briefGate` gives no error and also returns `spec`, the first such path; in every other
+  case there is no key `spec`. The CLI prints the "a spec instead" line for it. On another route, or without a valid `Route:` line, the message stays
+  "no brief under ## Spec, nothing to check".
+  Test: `test/rails/brief-gate.test.ts`
 
 ## Edge cases
 
