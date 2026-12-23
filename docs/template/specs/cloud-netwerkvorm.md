@@ -171,12 +171,13 @@ from the tool documentation (point 10).
 
     The reason is `Cancelling a scheduled task: pass own_check_in: true for a check-in this session set itself, or
     own_check_in: false for any other task; the owner then gets the question`.
-    - `send_later` delivers a message once, only back into the same session.
+    - `send_later` delivers a message once, only back into the same session. So the role gate allows it with every `initiation`, also
+      `human_request`; the server does not count that one as an own check-in when it is cancelled.
     - With `own_check_in: true` the server checks that this session set the check-in itself (`send_later` with `initiation`
       `own_followup` or `own_initiative`) and otherwise deletes nothing. The role gate cannot see who set a task, so it relies on
       that check (measured, F18).
     - Absent is a refusal, not a question: the measured run left the field out (F17), so a question would bring the prompt back. A
-      refusal costs one call and no person.
+      refusal costs one call and no person. This is a design choice, not part of the owner's decision.
     - A subagent gets a `deny` for both names, whatever the input, with the existing reason `is not in mcpLezen`. Every other
       name keeps its outcome: `create_trigger`, `update_trigger`, `fire_trigger` and `send_message` of this server, and
       `send_later` and `delete_trigger` of another server.
@@ -276,8 +277,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **cloud-netwerkvorm/AC-20** — `mcp__claude-code-remote__send_message`, `mcp__claude-code-remote__subscribe_pr_activity_all`,
   `mcp__claude-code-remote__resubscribe_pr_activity` and `mcp__other__subscribe_pr_activity` give an `ask` for the main session and a
   `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
-- **cloud-netwerkvorm/AC-21** — `mcp__claude-code-remote__send_later` gives, for the main session and with the real `mcpLezen`, no
-  `ask`, no `deny` and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0.
+- **cloud-netwerkvorm/AC-21** — `mcp__claude-code-remote__send_later` gives, for the main session and with the real `mcpLezen`, with
+  `initiation` `own_followup`, with `human_request` and with an empty input, no `ask`, no `deny` and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0.
   Test: `test/hooks/rolhek-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-22** — `mcp__claude-code-remote__delete_trigger` with `{ trigger_id, own_check_in: true }` gives the main
   session the outcome of AC-21. Test: `test/hooks/rolhek-follow-pr.test.ts`
@@ -347,7 +348,9 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   - a fragment in `docs/template-changelog.d/`.
 - Point 9: `test/hooks/rolhek-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
   `.claude/gates.json`, ADR 0078 and spec `cloud-pr-route` R3 name the exception.
-- Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38.
+- Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38. The
+  fixtures `strings/v.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
+  `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
 
 ## Out of scope
 
@@ -410,4 +413,5 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **OV-14 ✅ decided** — Release `subscribe_pr_activity` and `unsubscribe_pr_activity`, or forbid them in `opleveren`? Owner,
   23 December 2026: release exactly these two, for the main session only (ADR 0125).
 - **OV-15 ✅ decided** (F17) — May the main session set and cancel a check-in without a question? Owner, 23 December 2026: yes for its
-  own check-in, both setting and cancelling; deleting any other scheduled task stays a question (ADR 0125).
+  own check-in, both setting and cancelling; deleting any other scheduled task stays a question (ADR 0125). The refusal when `own_check_in` is absent is a
+  design choice of point 10.

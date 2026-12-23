@@ -29,8 +29,8 @@ session set a check-in for itself with `send_later`, in case CI stayed silent, a
    asks.
 5. **Setting an own check-in.** The role gate allows `mcp__claude-code-remote__send_later` for the main session.
 6. **Cancelling only an own check-in.** For the main session, `mcp__claude-code-remote__delete_trigger` is allowed only with
-   `own_check_in: true`. Without that field the role gate refuses and names the form, because a question would bring back the
-   prompt for a call that only misses a field. With any other value the owner gets the question.
+   `own_check_in: true`. Without that field the role gate refuses and names the form (a design choice, not the owner's words),
+   because a question would bring back the prompt for a call that only misses a field. With any other value the owner gets the question.
 
 ## Why this is safe
 
