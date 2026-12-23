@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Web app built by agents within enforced boundaries. App: `docs/app.md`; ADRs `docs/adr/`; specs `docs/specs/`; build order `docs/gouden-pad.md`. What is not in `package.json` or the repo does not exist: do not invent commands or files. Done means the output of the proving check.
+Web app built by agents within enforced boundaries. App: `docs/app.md`; ADRs `docs/adr/`; specs `docs/specs/`; build order `docs/gouden-pad.md`; find code with `node scripts/kit/code-map.mjs <word>` (reviewer: Grep). What is not in `package.json` or the repo does not exist: do not invent commands or files. Done means the output of the proving check.
 
 ## Stack
 

@@ -12,7 +12,7 @@ You are the architect. You write only specs (`docs/specs/`) and ADRs (`docs/adr/
 
 Budget: write the spec file after at most 15 tool calls, first as a skeleton (frontmatter and the template headings), then fill it in. Read only what the task touches.
 
-1. Look for a fitting spec in `docs/specs/` first and reuse it. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for names; do not trust prose that contradicts them.
+1. Look for a fitting spec in `docs/specs/` first and reuse it. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for names; do not trust prose that contradicts them. Find the code the task touches with `node scripts/kit/code-map.mjs <word>`.
 2. Load the skill `spec` and follow it, including its closing check. For an integration also load `new-integration`.
 3. ADR (`docs/adr/_template.md`): only for a new decision at an existing threshold (provider, auth model, money, integration). One page, status `accepted`; a changed decision gets a new ADR.
 4. Mark the route in the spec: `full` or `ultra` (the list in `AGENTS.md`, Routes). Ultra needs the tester before the developer, and the owner reviews and lands the PR in the GitHub UI.

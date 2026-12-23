@@ -3,7 +3,7 @@
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`; updated 19 December (work list in
 `framework-refactor-tickets/`), 21 December (own skills plugin, D31–D41) and 22 December (plan card and clear instruction, D42–D43; review of the whole
 template: §2, P16, P19, P20, P22, P23 and D44 decided after a council review, tickets 33–48) and 23 December (F1 before measurement round 1,
-D47–D51; tickets 64–72).
+D47–D51; tickets 64–73).
 Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. Frozen records, for evidence only:
 
 - `framework-refactor-review.md`: the 16 December review, owner decisions O1–O25, answers to R1–R25;

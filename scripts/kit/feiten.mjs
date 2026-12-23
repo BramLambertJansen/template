@@ -4,6 +4,8 @@
 //        chapter <n> (for 8 also 8a, 8b…; as `pnpm leespad` counts); unknown: error message and exit 1 (ADR 0065).
 //        node scripts/kit/feiten.mjs pad <pad>: write level and decision from the path table, with the globs that give them
 //        (ADR 0079), and who merges (`merge eigenaar` or `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
+//        node scripts/kit/feiten.mjs where <word...>: where something is in the code, without a word the areas; the
+//        words stay as typed (spec code-map, code-map.mjs).
 // English sections, `path`, `chapter` and `--all` read as the Dutch ones (english-conversion-expand/AC-19, D2).
 // Without a section everything; every role asks in step 1 of its agent file only for what it needs (.claude/agents/*.md).
 // `specs`, `adr` and `fase` show a capped list with a count line by default; `--alle` shows everything (meting-stuurt/AC-5).
@@ -33,7 +35,7 @@ if (process.env['CLAUDECODE'] === '1')
  * @returns {string[]}
  */
 function nederlandseArgs(ruw, tabel) {
-  if (tabel === null) return [...ruw];
+  if (tabel === null || ruw[0] === 'where') return [...ruw];
   const { canonical, dutchFlags } = tabel;
   /** @type {string[]} */
   let vlaggen;
@@ -120,6 +122,19 @@ if (probleem !== null) {
   console.error(probleem);
   process.exit(1);
 }
+
+/** Answers `where` from the code map and stops (spec code-map). @param {string[]} rest */
+async function whereAnswer(rest) {
+  const { codeMap, write } = await import('./code-map.mjs');
+  const answer = await codeMap(
+    rest.map((arg) => (arg === '--alle' ? '--all' : arg)),
+    { command: 'node scripts/kit/feiten.mjs where', allFlag: '--alle' },
+  );
+  await write(answer);
+  process.exit();
+}
+
+if (args[0] === 'where') await whereAnswer(args.slice(1));
 
 const { specsTekst, toText } = await import('./feiten-tekst.mjs');
 const { codeSecties, gereserveerdeAdrNummers, lezerSecties, plain, VOLGORDE, werkmap } =
