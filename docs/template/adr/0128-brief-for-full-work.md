@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Revised: 2026-12-23: by [0126](0126-three-work-routes.md) point 6: point 6 no longer ends when the plan card exists (ticket 68, spec intake)
+
 Threshold: A3 (fewer checks before and after the build on full) and A4 (changes [0056](0056-functionele-ui-in-een-pr.md),
 [0062](0062-spec-en-bouw-in-een-pr.md), [0090](0090-lichtere-werkstraat.md) and [0126](0126-three-work-routes.md)). Decision D22 of the
 owner in the plan `framework-refactor`, 18 December 2026; ticket 67. The kit component in point 3 and points 5 and 6 are
@@ -37,8 +39,8 @@ question is what a spec protects on full, and what must take that over.
    specs and mini specs stay living and keep their coverage checks; the mini form stays for short ultra work in an app.
 5. **The reviewer still reads every brief before the build**, in a short form. Whether that earns its cost is a question after measurement round 1.
 6. **The owner still lands new behavior on full.** Today a new feature reaches the owner because its spec is on an owner path. Without that
-   file the main session could land it alone. So until the plan card (ticket 68) asks for a yes before the build, a full PR that adds or changes
-   behavior is landed by the owner. `pnpm pr:merge` does not see this; it is an agreement.
+   file the main session could land it alone. The yes on the plan card is about the plan, not the result, so a full PR that adds or changes
+   behavior is landed by the owner. Looked at again after measurement round 1. `pnpm pr:merge` does not see this; it is an agreement.
 
 ## Alternatives
 

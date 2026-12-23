@@ -35,7 +35,8 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 
 ## How one piece of work runs
 
-1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself.
+1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself. It ends with a **plan card**:
+   a few plain lines on what is built, why it matters and which route it takes (skill `intake`).
 2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
    route and says why, never below that minimum except a small text change (the way down).
 3. **Brief or spec.** Full work gets a brief of at most 20 lines, written by the consultant; ultra work gets a spec (`docs/specs/_template.md`),
@@ -57,20 +58,19 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | | **lite** | **full** | **ultra** |
 |---|---|---|---|
 | When | A limited fix or small adjustment within existing behavior | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work |
+| Plan card | Two lines and the route, then on | The whole card, wait for a yes | The whole card with what can go wrong, wait for a yes; challenge questions first |
 | Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
 | Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
 | Build | The consultant | The developer | The developer, at medium effort |
 | Review | One fresh reviewer | A fresh reviewer | A fresh reviewer on the strongest model, and the skill `security-review` |
-| Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (until the plan card), otherwise by path | The owner, always |
+| Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (also after a yes on the card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
 lite; the owner still lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
 reason in the PR.
 
-**Decided, not built** (stage F of the refactor plan, ticket 68):
-challenge questions on ultra, and a **plan card** at the end of every intake (D42): a few plain lines on what
-is built, why it matters and which route it takes. Full and ultra then wait for a yes, and a complete assignment given to run
-unattended counts as that yes.
+A complete assignment to run without the owner counts as the yes; its card is in the PR. When the route goes up there, a new card comes in the PR
+and the work goes on along the heavier route.
 
 ## Safeguards, hardest first
 
@@ -110,6 +110,7 @@ unattended counts as that yes.
 | **brief** | At most 20 lines that full work starts from: goal, done criteria each with its test, what may break, choices. In the handover and the PR, not a file (ADR 0128) | a spec, a baseline brief |
 | **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
+| **plan card** | The end of the intake: at most five short lines and the route, in the user's language. A yes is about the plan, never the right to land | a plan, a brief |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |
 | **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |
 | **gate path** | A path the role gate guards per role when writing | owner path, a CI gate |

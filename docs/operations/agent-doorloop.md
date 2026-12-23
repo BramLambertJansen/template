@@ -416,7 +416,7 @@ Existing mini specs with `scope: functionele-ui` stay living (R-WORK-07); there 
 
 - **Brief with build (full, ADR 0128):** the brief under `## Spec` in the PR, with code, tests, docs and the changed criteria of living specs. Nothing
   from the ultra list of R-WORK-04: no path of R-WORK-05 with code, no new or changed table, column, policy, grant, view or database function.
-  A deleted existing test is out here too. The owner merges it when it adds or changes behavior, until the plan card exists.
+  A deleted existing test is out here too. The owner merges it when it adds or changes behavior, also after a yes on the plan card.
 - **Spec with build (ultra, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
   content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, the roadmap, `scripts/`,
   `rails/`, other `src/core`, agent instructions and generated files such as the schema snapshot), in the template also an ADR or path of R-WORK-05 (ADR 0090 point 4;

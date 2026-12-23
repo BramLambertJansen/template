@@ -82,7 +82,7 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 8 (F1) | done |
 | 66 | The minimum route from a script | 65 | 8 (F1) | done: the landing script (#1677) and the route script (#1680) |
 | 67 | A brief for full, a spec only for ultra | 65 | 8 (F1) | built, the owner lands it; its two checks follow |
-| 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | waits |
+| 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | built, the owner lands it |
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 8 (F1) | waits |
 | 70 | The three briefs on the new routes | 65, 67, 68 | 8 (F1), last before 28 | waits |
 | 71 | Clean up the measurements | 28, a second round if there is one, 42 (second run), the comparison of D10 if still open, stage G and the lite and full run after it | 9 (H), last | waits |

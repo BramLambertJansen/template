@@ -36,6 +36,7 @@ The main session picks the route and states it in the PR; in doubt the higher on
 
 ## Working agreements
 
+- Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes, and a complete unattended assignment is that yes.
 - Quality comes before cost: never trade correctness, safety, tests or clarity for fewer tokens or a faster finish; at equal quality, choose the cheaper way. Choose the simplest design that needs no rewrite as data, users and modules grow, and build nothing the task or spec does not ask for.
 - A decision is missing, a spec contradicts itself or a rule stands in the way: stop and ask; circumvent or weaken nothing.
 - Behaviour, API or conventions changed: update the doc in the same PR.

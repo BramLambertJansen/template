@@ -1,7 +1,8 @@
 ## In plain words
 
 <!-- Three to six sentences for someone without technical knowledge, without jargon, R-ids or file names: what did we do,
-why was it needed, and what does it bring (the gain for the user, the owner or the workflow). -->
+why was it needed, and what does it bring (the gain for the user, the owner or the workflow).
+A run without the owner adds its plan card here under `### Plan card`, in a `text` block (skill `intake`). -->
 
 ## Spec
 
