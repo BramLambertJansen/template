@@ -85,6 +85,14 @@ export const DISABLED_PATHS: readonly string[] = [
   '/verify-email',
 ];
 
+// Every registered endpoint is here or closed above (spec eigen-account, AC-31): an update of Better Auth that adds one
+// makes endpoints.test.ts red.
+export interface AuthEndpoint {
+  readonly method: 'GET' | 'POST';
+  readonly path: string;
+}
+export const OPEN_ENDPOINTS: readonly AuthEndpoint[] = [];
+
 // __Host-: only Secure, Path=/ and without Domain (ADR 0041). Better Auth would itself put __Secure- in front; so
 // useSecureCookies is off and every cookie sets `secure: true` itself.
 const HOST_COOKIES = ['session_token', 'session_data', 'dont_remember', 'two_factor'] as const;
