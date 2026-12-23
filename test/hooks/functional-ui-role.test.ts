@@ -43,7 +43,10 @@ test('ADR 0056: the known developer gets the UI scope in the template as a revie
   expect(result.ask).toEqual([]);
   expect(result.deny).toEqual([]);
   expect(result.context.join('\n')).toContain('functional UI (ADR 0056)');
-  expect(result.context.join('\n')).toContain('scope are judged in CI');
+  // CHANGED (template-repo/AC-4, ADR 0128): the notice names the brief instead of the mini spec.
+  expect(result.context).toContain(
+    `${FILE}: functional UI (ADR 0056): no prior decision; new behavior starts from a brief in the PR, a new component in the kit from a spec, a limited fix from neither (ADR 0128); the owner reviews it in the PR`,
+  );
 });
 
 test('ADR 0056: the same source action gives no UI exception in an app; check-core and the lane stay responsible', () => {

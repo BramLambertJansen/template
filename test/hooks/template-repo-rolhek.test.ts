@@ -141,7 +141,10 @@ describe('template-repo/AC-4: the core UI notice compares origin with template.r
     expect(result.ask).toStrictEqual([]);
     expect(result.deny).toStrictEqual([]);
     expect(result.context.join('\n')).toContain(MELDING);
-    expect(result.context.join('\n')).toContain('scope are judged in CI');
+    // CHANGED (template-repo/AC-4, ADR 0128): the notice names the brief instead of the mini spec.
+    expect(result.context).toContain(
+      `${FILE}: functional UI (ADR 0056): no prior decision; new behavior starts from a brief in the PR, a new component in the kit from a spec, a limited fix from neither (ADR 0128); the owner reviews it in the PR`,
+    );
   });
 
   test('template-repo/AC-4: the template itself (maintenance and template equal) gives the same outcome', () => {
