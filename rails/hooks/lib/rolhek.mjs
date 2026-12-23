@@ -496,15 +496,23 @@ function gate(decision, { role, id }, reason) {
   else refuse(decision, id, reason);
 }
 
+/** They change only which PR events the session itself receives; not in mcpLezen, which applies to every role. */
+const PR_FOLLOW_TOOLS = ['mcp__claude-code-remote__subscribe_pr_activity', 'mcp__claude-code-remote__unsubscribe_pr_activity'];
+
 /**
  * MCP tools (WS-06): only exact names from mcpLezen may pass; otherwise the main session asks the owner and a subagent
- * (also an unknown one) is refused, because a connector can write outside the repo (framework §10).
+ * (also an unknown one) is refused, because a connector can write outside the repo (framework §10). One exception: the
+ * main session gets an allow for PR_FOLLOW_TOOLS (ADR 0125).
  * @param {{ tool: string, role: string }} call
  * @param {Ctx} ctx
  * @param {Decision} decision
  */
 function decideMcp({ tool, role }, ctx, decision) {
   if (ctx.config.mcpLezen.includes(tool)) return;
+  if (role === 'hoofdsessie' && PR_FOLLOW_TOOLS.includes(tool)) {
+    decision.allow = true;
+    return;
+  }
   gate(decision, { role, id: 'mcp-not-read-only' }, `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`);
 }
 
