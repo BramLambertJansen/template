@@ -42,7 +42,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24, stage H | 9 | paused until H |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
-| 28 | Measurement round 1 and developer comparison | 65 to 70 (F1); built: 11, 13, 19–24, 26, 27, 38, 39, 46 | 7, after F1 and before G | waits |
+| 28 | Measurement round 1 and developer comparison | 65 to 70 (F1), 29 (review lines); built: 11, 13, 19–24, 26, 27, 38, 39, 46 | 7, after F1 and before G | waits |
 | 29 | Live lessons outside the plan | none; two of the five go with 67 | before 28 | open |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | open |
 | 31 | External sweep after measurement round 1 | 28 | after 7, before the tickets of F3 | waits |
@@ -79,7 +79,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |
 | 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |
 | 64 | What landing and the retro cost today | none | 8 (F1) | open |
-| 65 | The routes lite, full and ultra | none | 8 (F1) | open |
+| 65 | The routes lite, full and ultra | none; lands after the small lite run | 8 (F1) | open |
 | 66 | The minimum route from a script | 65 | 8 (F1) | waits |
 | 67 | A brief for full, a spec only for ultra | 65 | 8 (F1) | waits |
 | 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | waits |

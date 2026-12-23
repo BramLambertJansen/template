@@ -14,4 +14,5 @@
       price and the prompts from the green check to the end of the session. PRs that already landed count, if their events are still readable
 - [ ] Per PR what the lesson step delivered: an issue, a change, or nothing
 - [ ] The way of counting is written down, so the same count can be done after F1
-- [ ] After F1: the same for two or three real PRs, next to the first numbers. No pass rule; a clear rise goes to the owner
+
+The same count after F1 is a box of ticket 28, so this ticket is done with the numbers from before.

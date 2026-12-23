@@ -15,8 +15,10 @@ route does not hang on an agent's judgment alone.
       line with the reason. It reuses the path table and `.kit/floor.json`; no second list of paths
 - [ ] It says what it cannot see: money, concurrency or a wider trust boundary do not show in a path. The output names the risk list, and the
       consultant answers it. An unknown path, a failed read or an empty list never gives lite
-- [ ] D48: a protected path raises who lands it, not by itself the route. For such a path the script counts the work as
-      ultra, unless the consultant states with a reason that only text changes; the reviewer checks that statement
+- [ ] D48: an owner path decides who lands it, not by itself the route. The paths that guard the work (the list of ticket 65) give ultra. The one way down is a statement by the consultant, with
+      its reason, that the change alters no rule, decision, right or instruction. The `reviewer` checks exactly that, not only whether it is text; in doubt it stays ultra
+- [ ] The guard paths come from existing lists (`besluit-pr` in the path table, the floor files). Where a file mixes rules (`AGENTS.md`, `docs/framework.md`, agent files, skills), the
+      script names the file and the consultant and `reviewer` judge the content
 - [ ] `reviewpakket.mjs` prints the minimum of the real diff next to the chosen route. The reviewer treats a chosen route below it as blocking; the route
       goes up, never down (D42)
 - [ ] The PR body holds one line with the route and its reason. `pnpm pr:merge` refuses a PR on ultra, or without that line, so the owner lands every ultra

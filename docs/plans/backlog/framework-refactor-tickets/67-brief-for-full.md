@@ -14,6 +14,7 @@
       the option taken. At most 20 lines. It is written before the build, goes to the `developer` in the handover (R-WORK-14) and opens the PR body
 - [ ] The `reviewer` still reads it before the build, in its short form: today every plan is reviewed first, and D22 does not drop that. Whether it
       earns its cost is a question for the owner after round 1
+- [ ] R-WORK-04, R-WORK-07, R-WORK-18 and `docs/dod.md` ask for a spec for every new feature today: each says after this what holds for full and what for ultra
 - [ ] When full work changes behavior that a living spec describes, the changed criterion is updated in that spec, so no spec becomes untrue. New
       behavior beside it needs no new criterion
 - [ ] `architect` writes only for ultra. The mini spec (R-WORK-18) becomes the brief; the existing mini specs stay

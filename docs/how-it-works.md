@@ -63,7 +63,7 @@ and factory work alike. lite replaces light, and the consultant builds instead o
 today's risk work and every change to what guards the work (P14, D48); a small text change in a protected file keeps the route of the work, and the owner
 lands it. Ultra means a separate tester, the challenge questions, review on the strongest
 model, and the owner lands every ultra PR. Every intake then ends with a **plan card** (D42): a few plain lines on what
-is built, why it matters and which route it takes; full and ultra wait for a yes, and an assignment given to run unattended counts as that yes. Tickets 64 to 70 build this. Until the rename PR lands, the table
+is built, why it matters and which route it takes; full and ultra wait for a yes, and a complete assignment given to run unattended counts as that yes. Tickets 64 to 70 build this. Until the rename PR lands, the table
 above applies.
 
 ## Safeguards, hardest first

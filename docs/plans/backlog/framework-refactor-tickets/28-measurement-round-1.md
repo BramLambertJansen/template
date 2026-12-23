@@ -3,7 +3,7 @@
 **What to build:** the three measurement tasks run again, once, after stages B to D and F1 and before stage G (D47), and are compared, each with its own starting
 measurement, against §5; the developer comparison runs in or right after this round.
 
-**Blocked by:** 65 to 70 (F1, D47). Already built or settled: 11, 13, 14 (part C rejected), 19 to 24, 26, 27, 38, 39 and 46. No
+**Blocked by:** 65 to 70 (F1, D47), and the three review lines of 29. Already built or settled: 11, 13, 14 (part C rejected), 19 to 24, 26, 27, 38, 39 and 46. No
 blockers themselves (22 December 2026): 09, 16 and 18, because they hardly touch a run that stops at a green draft PR; 16 and 17 count only through 69.
 Ticket 25 is paused until stage H
 
@@ -44,6 +44,8 @@ count as one of the two lite runs.
       consultant's real average context and also tries the reverse: a CI fix in a helper
 - [ ] Fold the developer only when tokens per accepted task drop by at least 20 % and first-time-green,
       `reviewer` findings and correction rounds are no worse (margin one per task); then the owner decides separately
+- [ ] Next to the round: landing, retro and lessons of two or three real PRs on the new routes, counted as in ticket 64 and set next to its numbers. No pass rule; a
+      clear rise goes to the owner
 - [ ] The comparison is about the full route only: on lite the consultant already builds (D16, ticket 65)
 - [ ] The round's retro becomes the first skill and agent changes (P7)
 - [ ] The refactor goes on after this round, also when every target is met (D47): the tickets of F3, then stage G

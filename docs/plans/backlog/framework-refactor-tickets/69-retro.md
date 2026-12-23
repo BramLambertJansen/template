@@ -1,6 +1,6 @@
 # 69: Retro with four questions and a shorter lesson step
 
-**What to build:** every PR ends with a short retro that says what to do better, and step 8 of `opleveren` goes from about 65 to about 20 lines.
+**What to build:** every PR ends with a short retro that says what to do better, and step 8 of `opleveren` goes from 66 to about 20 lines.
 
 **Blocked by:** 17 (`issue:leerpunt` takes over the command forms), 64 (numbers from before) and 65 (both change `opleveren`)
 
