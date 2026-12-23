@@ -2,8 +2,11 @@
 
 The proof of the framework refactor (`docs/plans/backlog/framework-refactor.md`, stage E). This page holds the
 measurement set of three fixed tasks (D21) with their pass rules, how it is measured, and today's numbers. The canary
-(D5, proposed form P5: the ultra brief in a freshly assembled starter) is separate. Targets are in the plan's §5,
-decided as D3.
+(D5, proposed form P5: the ultra brief in a freshly assembled starter) is separate.
+
+**Owner decision, 2026-12-23 (plan D52): there are no measurement rounds and no token target any more.** No round was run after the starting runs.
+The pass rules, the third-run rule and every "round 1" below are a record of a plan that lapsed: start no run from them.
+The briefs, the starting values and the conclusions stay as a benchmark, and the side-by-side review as a method nobody has to run; ticket 71 drops the rest. Real PRs are counted with the same commands.
 
 ## What can be measured where
 
@@ -139,8 +142,9 @@ and still cost more ("Earlier compaction with a ledger" below).
 
 A task passes the round when it passes every target. The token work ends (§5) when a round passes all three tasks and
 one run of the ultra brief in a freshly assembled starter (the canary, P5) ends green; that run has no token target.
-Otherwise it ends after two rounds (D21) and the owner decides. The rerun of lite and full after stages F and G uses
-the same rules against the same starting values.
+Otherwise it ends after two rounds (D21) and the owner decides.
+
+These pass rules decide nothing any more (plan D52, see the top of this page).
 
 ### Side-by-side review (D51)
 

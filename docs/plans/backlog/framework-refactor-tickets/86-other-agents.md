@@ -13,6 +13,6 @@
 - [ ] One source per agent for template and starter; the differences in the adapter file (ticket 74)
 - [ ] Harvest per role: what the source agents and skills say and ours do not, only when a retro or finding shows the need
 - [ ] What a skill now says (`tdd`, `debug`, build skills) goes out of the agent text
-- [ ] Rights, model and effort stay as they are. Folding a role or a smaller model is another question: see "Planned, no ticket yet" in the README
+- [ ] Rights, model and effort stay as they are. Folding a role or a smaller model is another question (ticket 28)
 - [ ] `docs`: is it used at all? Count over the last 100 PRs; not used: propose to the owner to drop it
 - [ ] Tried as in ticket 74, two tasks per agent that changed; the pay-off of the harvest is judged in the retros

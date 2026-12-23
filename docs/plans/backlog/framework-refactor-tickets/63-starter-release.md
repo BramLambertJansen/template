@@ -2,11 +2,11 @@
 
 **What to build:** every release of the kit stands in `BramLambertJansen/app-starter` as its production version, made by one command.
 
-**Blocked by:** 41, 50
+**Blocked by:** 41, 50; both done
 
 **Lands:** the owner (`scripts/**`, and the release PR in the starter repository). Risk work: it writes to another repository
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** D46; `../app-updates.md` §13
 

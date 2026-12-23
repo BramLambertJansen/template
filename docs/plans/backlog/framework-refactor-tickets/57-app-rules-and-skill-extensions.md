@@ -2,11 +2,11 @@
 
 **What to build:** an app adds its own rules and sharpens a kit skill without editing a kit file.
 
-**Blocked by:** 40, 42, 49
+**Blocked by:** 40, 49; both done
 
 **Lands:** the owner (`starter/**`)
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** D26, D35; `../app-updates.md` §7
 
