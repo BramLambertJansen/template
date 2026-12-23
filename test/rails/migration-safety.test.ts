@@ -170,6 +170,44 @@ describe('migration-safety/AC-5: drop or rename on an existing table', () => {
   });
 });
 
+describe('migration-safety/AC-5: a table or column written in another form', () => {
+  test.each(
+    redCases('drop-or-rename', [
+      'alter table only (t) drop column a;',
+      'alter table if exists only (public.t) rename to z;',
+      'alter table U&"t" drop column a;',
+      'alter table u&"d!0061t" uescape \'!\' drop column a;',
+      'alter table app.U&"t" drop column a;',
+      'alter table t drop column U&"a";',
+      'alter table t rename column U&"a" to b;',
+      'alter table $1 drop column a;',
+    ]),
+  )('migration-safety/AC-5: red: $sql', ({ body, errors }) => {
+    expect(check(up(...body))).toStrictEqual(expected(errors));
+  });
+
+  test.each([
+    { rule: 'column-rewrite' as const, sql: 'alter table t add column U&"a" serial;' },
+    { rule: 'column-rewrite' as const, sql: 'alter table t add column a U&"serial";' },
+    { rule: 'constraint' as const, sql: 'alter table t add constraint U&"c" check (a > 0);' },
+    { rule: 'empty-table' as const, sql: 'truncate only (t);' },
+    { rule: 'empty-table' as const, sql: 'delete from only (t);' },
+    { rule: 'index' as const, sql: 'create index i on only (t) (a);' },
+  ])('migration-safety/AC-5: red: $sql', ({ rule, sql }) => {
+    expect(check(up(sql))).toStrictEqual(expected([[rule, FIRST]]));
+  });
+
+  test('migration-safety/AC-5: red: a U& name is never new', () => {
+    const sql = up('create table U&"n" (id int);', 'drop table U&"n";');
+
+    expect(check(sql)).toStrictEqual(expected([['drop-or-rename', FIRST + 1]]));
+  });
+
+  test('migration-safety/AC-5: green: a new table between only parentheses', () => {
+    expect(check(up('create table n (id int);', 'alter table only (n) drop column id;'))).toStrictEqual([]);
+  });
+});
+
 describe('migration-safety/AC-6: drop schema, drop owned and cascade', () => {
   test.each(
     redCases('drop-or-rename', [
@@ -243,9 +281,54 @@ describe('migration-safety/AC-8: statements that change no existing row', () => 
     'insert into t default values;',
     'select id from t for update;',
     'with x as (select id from t for update) select id from x;',
+    'insert into t ("userId", a) values (\'x\', 1);',
+    'insert into t ("userId") values (\'x\') on conflict do nothing;',
+    'insert into t as x (a) values (1);',
+    'insert into t as "X" ("userId") values (1);',
+    'insert into t (U&"a") values (1);',
+    'insert into t ("userId") overriding system value values (1);',
   ])('migration-safety/AC-8: green next to a schema change: %s', (sql) => {
     expect(check(up('alter table t add column b int;', sql))).toStrictEqual([]);
     expect(check(up(sql, 'alter table t add column b int;'))).toStrictEqual([]);
+  });
+});
+
+describe('migration-safety/AC-7: after the list of a with', () => {
+  test.each([
+    'with b as (select id from t) update t set a = 1;',
+    'with b as (select id from t) insert into t select * from b;',
+  ])('migration-safety/AC-7: red: %s', (sql) => {
+    expect(check(up('alter table t add column b int;', sql))).toStrictEqual(expected([['backfill', FIRST + 1]]));
+  });
+});
+
+describe('migration-safety/AC-7: a temporary table is no schema change', () => {
+  const change = 'update t set a = 1 where a = 2;';
+
+  test.each([
+    'create temp table m as select 1 as a;',
+    'create temporary table m (a int);',
+    'create global temp table m (a int);',
+    'create local temporary table m (a int);',
+  ])('migration-safety/AC-7: green: %s', (create) => {
+    expect(check(up(create, change))).toStrictEqual([]);
+  });
+
+  test.each(['create table m (a int);', 'create unlogged table m (a int);'])(
+    'migration-safety/AC-7: red: %s',
+    (create) => {
+      expect(check(up(create, change))).toStrictEqual(expected([['backfill', FIRST + 1]]));
+    },
+  );
+});
+
+describe('migration-safety/AC-8: a parenthesized query is no list of columns', () => {
+  test.each([
+    'insert into t (select * from u);',
+    'insert into t ((select * from u));',
+    'insert into t ("userId") select * from u;',
+  ])('migration-safety/AC-8: red next to a schema change: %s', (sql) => {
+    expect(check(up('alter table t add column b int;', sql))).toStrictEqual(expected([['backfill', FIRST + 1]]));
   });
 });
 
@@ -282,6 +365,16 @@ describe('migration-safety/AC-9: a called function that changes rows', () => {
     },
     { name: 'insert values with a call', make: fill, call: 'insert into u values (app.fill());' },
     { name: 'create table as', make: fill, call: 'create table n as select app.fill();' },
+    {
+      name: 'an escape-string body',
+      make: "create function app.fill() returns void language sql as e'\\nupdate t set a = 1';",
+      call: 'select app.fill();',
+    },
+    {
+      name: 'begin atomic with a case and a second statement',
+      make: 'create function app.fill() returns void language sql begin atomic select case when true then 1 end; select id from t for update; end;',
+      call: 'select app.fill();',
+    },
   ])('migration-safety/AC-9: red: $name', ({ make, call }) => {
     expect(check(up(make, schema, call))).toStrictEqual(expected([['backfill', FIRST + 2]]));
   });
@@ -321,6 +414,17 @@ describe('migration-safety/AC-10: a called function that changes the schema', ()
     },
     { name: 'only the call says f', make: plFunction('app.f', 'drop table t'), call: 'select f();' },
     { name: 'only the function says f', make: plFunction('f', 'drop table t'), call: 'select app.f();' },
+    {
+      name: 'an escape-string body',
+      make: "create function app.f() returns void language sql as e'\\ndrop table t';",
+      call: 'select app.f();',
+    },
+    {
+      name: 'begin atomic with a case and a second statement',
+      make: "create function app.f() returns void language sql begin atomic select case when true then 1 end; select 'truncate'; end;",
+      call: 'select app.f();',
+    },
+    { name: 'a U& function name', make: plFunction('app.U&"f"', 'drop table t'), call: 'select app.f();' },
   ])('migration-safety/AC-10: red: $name', ({ make, call }) => {
     expect(check(up(make, call))).toStrictEqual(expected([['dynamic-sql', FIRST + 1]]));
   });
@@ -351,6 +455,19 @@ describe('migration-safety/AC-11: column type', () => {
   });
 });
 
+describe('migration-safety/AC-11: a name written in another form', () => {
+  test.each(
+    redCases('column-type', [
+      'alter table t alter column U&"a" type bigint;',
+      'alter table t alter U&"a" set data type bigint;',
+      'alter table only (t) alter column a type bigint;',
+      'alter table U&"t" alter column a type bigint;',
+    ]),
+  )('migration-safety/AC-11: red: $sql', ({ body, errors }) => {
+    expect(check(up(...body))).toStrictEqual(expected(errors));
+  });
+});
+
 describe('migration-safety/AC-12: set not null', () => {
   test('migration-safety/AC-12: red: alter column a set not null', () => {
     const sql = up('alter table t alter column a set not null;');
@@ -371,6 +488,7 @@ describe('migration-safety/AC-13: empty table', () => {
       'delete from t;',
       'delete from t returning (select 1 where true);',
       'with x as (delete from t returning id) select id from x where true;',
+      'with b as (select 1) delete from t;',
     ]),
   )('migration-safety/AC-13: red without a schema change: $sql', ({ body, errors }) => {
     expect(check(up(...body))).toStrictEqual(expected(errors));
@@ -420,6 +538,10 @@ const FREE_DEFAULTS = [
   'current_time',
   'localtimestamp',
   'localtime',
+  "'1'::double precision",
+  "'x'::character varying(20)",
+  "'2026-01-01'::timestamp with time zone",
+  "'2026-01-01'::timestamp without time zone",
 ];
 
 describe('migration-safety/AC-15: a new column that rewrites the table', () => {
@@ -560,6 +682,18 @@ describe('migration-safety/AC-17: a table that is not new', () => {
 
   test('migration-safety/AC-17: red: drop table n, t', () => {
     expect(check(up(CREATE_N, 'drop table n, t;'))).toStrictEqual(expected(shifted('drop-or-rename', 1)));
+  });
+});
+
+describe('migration-safety/AC-17: Postgres folds ASCII only', () => {
+  test('migration-safety/AC-17: red: drop table É after create table "é"', () => {
+    const sql = up('create table "é" (id int);', 'drop table É;');
+
+    expect(check(sql)).toStrictEqual(expected([['drop-or-rename', FIRST + 1]]));
+  });
+
+  test('migration-safety/AC-17: green: the same name in another ASCII case', () => {
+    expect(check(up('create table "né" (id int);', 'drop table Né;'))).toStrictEqual([]);
   });
 });
 

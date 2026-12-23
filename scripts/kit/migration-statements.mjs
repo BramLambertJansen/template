@@ -5,6 +5,12 @@
 /** @typedef {{ code: Token[], line: number, first: boolean }} Statement `code`: without comments; `first`: first on its line. */
 /** @typedef {{ parts: string[], end: number }} Name `parts` as Postgres folds them, `end`: the position after the name. */
 
+// Marks a part written as U&"…": its escapes are not decoded, so which name it is stays unknown.
+const UNSURE = '\u0001';
+
+/** @param {string} part @returns {boolean} a part of a name that may be any name */
+export const isUnsure = (part) => part.startsWith(UNSURE);
+
 /**
  * @param {Token | undefined} token
  * @returns {string} the word in lower case, or '' for every other token
@@ -43,10 +49,19 @@ export function skipAny(code, i, words) {
   return j;
 }
 
-/** @param {Token | undefined} token @returns {string | undefined} the name of a word or a quoted name */
-function identifier(token) {
-  if (token?.soort === 'word') return token.tekst.toLowerCase();
-  return token?.soort === 'qname' ? token.tekst.slice(1, -1).replaceAll('""', '"') : undefined;
+/**
+ * One part of a name: a word (Postgres folds ASCII only), a quoted name or `U&"…" [uescape '…']`.
+ * @param {readonly Token[]} code
+ * @param {number} i
+ * @returns {{ part: string, end: number } | undefined}
+ */
+function identifierAt(code, i) {
+  const token = code[i];
+  const quoted = code[i + 2];
+  if (word(token) === 'u' && isChar(code[i + 1], '&') && quoted?.soort === 'qname')
+    return { part: `${UNSURE}${quoted.tekst}`, end: word(code[i + 3]) === 'uescape' ? i + 5 : i + 3 };
+  if (token?.soort === 'word') return { part: token.tekst.replace(/[A-Z]+/g, (s) => s.toLowerCase()), end: i + 1 };
+  return token?.soort === 'qname' ? { part: token.tekst.slice(1, -1).replaceAll('""', '"'), end: i + 1 } : undefined;
 }
 
 /**
@@ -56,29 +71,32 @@ function identifier(token) {
  * @returns {Name | undefined}
  */
 export function nameAt(code, i) {
-  const head = identifier(code[i]);
+  const head = identifierAt(code, i);
   if (head === undefined) return undefined;
-  const parts = [head];
-  let end = i + 1;
+  const parts = [head.part];
+  let { end } = head;
   while (isChar(code[end], '.')) {
-    const next = identifier(code[end + 1]);
+    const next = identifierAt(code, end + 1);
     if (next === undefined) break;
-    parts.push(next);
-    end += 2;
+    parts.push(next.part);
+    end = next.end;
   }
   return { parts, end };
 }
 
 /**
- * A table reference: `[only] name [*]`.
+ * A table reference: `[only] name [*]` or `only (name)`.
  * @param {readonly Token[]} code
  * @param {number} i
  * @returns {Name | undefined}
  */
 export function tableAt(code, i) {
-  const name = nameAt(code, skip(code, i, 'only'));
-  if (name === undefined) return undefined;
-  return { parts: name.parts, end: isChar(code[name.end], '*') ? name.end + 1 : name.end };
+  const start = skip(code, i, 'only');
+  const wrapped = start > i && isChar(code[start], '(');
+  const name = nameAt(code, wrapped ? start + 1 : start);
+  if (name === undefined || (wrapped && !isChar(code[name.end], ')'))) return undefined;
+  const end = wrapped ? name.end + 1 : name.end;
+  return { parts: name.parts, end: isChar(code[end], '*') ? end + 1 : end };
 }
 
 /**
@@ -256,9 +274,14 @@ export function hasOwnWhere(code, i) {
  */
 export function insertsValuesOnly(code, i) {
   const depth = depths(code);
-  const close = (/** @type {number} */ open) => depth.findIndex((d, k) => k > open && d === depth[open]);
-  let j = skip(code, i, 'as') === i ? i : i + 2;
-  if (isChar(code[j], '(') && !['select', 'with', 'values', 'table', ''].includes(word(code[j + 1]))) j = close(j) + 1;
+  // The closing parenthesis of the one at `open`: the first later token at the same depth.
+  const close = (/** @type {number} */ open) => {
+    for (let k = open + 1; k < depth.length; k += 1) if (depth[k] === depth[open]) return k;
+    return -1;
+  };
+  let j = word(code[i]) === 'as' ? (nameAt(code, i + 1)?.end ?? i + 2) : i;
+  const query = isChar(code[j + 1], '(') || ['select', 'with', 'values', 'table'].includes(word(code[j + 1]));
+  if (isChar(code[j], '(') && !query) j = close(j) + 1;
   if (word(code[j]) === 'overriding') j += 3;
   if (skip(code, j, 'default', 'values') > j) return true;
   if (word(code[j]) !== 'values') return false;

@@ -1,6 +1,7 @@
 // The safety rules of check:migrations (spec migration-safety): an added migration that would lock or lose data in a
 // filled database is red, unless the migration itself gives a reason. Reading: migration-statements.mjs; the actions of
-// `alter table`: migration-columns.mjs. A form that is not understood counts as an existing table (red).
+// `alter table`: migration-columns.mjs. A table name that cannot be read, or is written as U&"…", counts as an existing
+// table (red).
 import { upDeel } from './check-secdef.mjs';
 import { actionRules } from './migration-columns.mjs';
 import {
@@ -10,6 +11,7 @@ import {
   hasOwnWhere,
   insertsValuesOnly,
   isChar,
+  isUnsure,
   nameAt,
   readStatements,
   rowChanges,
@@ -82,14 +84,20 @@ const DDL_WORDS = ['create', 'alter', 'drop', 'truncate', 'execute'];
 /** @param {string[]} parts */
 const key = (parts) => parts.join('\0');
 /** @param {File} file @param {string[] | undefined} parts @returns {boolean} made earlier here, under the whole name */
-const isNew = (file, parts) => parts !== undefined && file.fresh.has(key(parts));
+const isNew = (file, parts) => parts !== undefined && !parts.some(isUnsure) && file.fresh.has(key(parts));
 /** @param {string[]} a @param {string[]} b @returns {boolean} the last part is enough when a side has no schema */
-const mayBeSame = (a, b) => a.at(-1) === b.at(-1) && (a.length === 1 || b.length === 1 || key(a) === key(b));
+function mayBeSame(a, b) {
+  if ([a, b].some((parts) => isUnsure(parts.at(-1) ?? ''))) return true;
+  return a.at(-1) === b.at(-1) && (a.length === 1 || b.length === 1 || key(a) === key(b));
+}
 
-/** @param {readonly Token[]} code */
+/** @param {readonly Token[]} code @returns {boolean} a temporary table made here is no schema change */
 function isSchemaChange(code) {
   if (!['create', 'alter', 'drop'].includes(word(code[0]))) return false;
-  return SCHEMA_OBJECTS.has(word(code[skipAny(code, 1, SCHEMA_MODIFIERS)]));
+  const i = skipAny(code, 1, SCHEMA_MODIFIERS);
+  const temporary = code.slice(1, i).some((token) => ['temp', 'temporary'].includes(word(token)));
+  if (temporary && word(code[0]) === 'create' && word(code[i]) === 'table') return false;
+  return SCHEMA_OBJECTS.has(word(code[i]));
 }
 
 /**
@@ -181,13 +189,15 @@ function rows(code, file) {
  */
 function alterTable(code, file) {
   const table = tableAt(code, skip(code, 2, 'if', 'exists'));
-  const actions = splitActions(code.slice(table?.end ?? 2));
+  // Without the name it is unknown where the actions start.
+  if (table === undefined) return ['drop-or-rename'];
+  const { parts } = table;
+  const actions = splitActions(code.slice(table.end));
   const validates = (/** @type {Token[]} */ action) => skip(action, 0, 'validate', 'constraint') > 0;
-  const parts = table?.parts ?? [];
   const other = actions.some((action) => !validates(action));
   const changed = other || file.altered.some((name) => mayBeSame(name, parts));
   if (other) file.altered.push(parts);
-  if (isNew(file, table?.parts)) {
+  if (isNew(file, parts)) {
     moveTable(actions[0] ?? [], file, parts);
     return [];
   }
@@ -255,8 +265,8 @@ function truncate(code, file) {
  */
 function setting(code, file) {
   const value = code.findIndex((token) => isChar(token, '=') || word(token) === 'to');
-  const named = code.slice(1, value === -1 ? code.length : value).map((_, k) => nameAt(code, k + 1)?.parts.join('.'));
-  if (!named.some((name) => ['search_path', 'schema', 'all'].includes(name?.toLowerCase() ?? ''))) return [];
+  const named = code.slice(1, value === -1 ? code.length : value).flatMap((_, k) => nameAt(code, k + 1)?.parts ?? []);
+  if (!named.some((name) => isUnsure(name) || ['search_path', 'schema', 'all'].includes(name.toLowerCase()))) return [];
   for (const name of file.fresh) if (!name.includes('\0')) file.fresh.delete(name);
   return [];
 }

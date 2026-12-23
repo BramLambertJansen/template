@@ -1,6 +1,6 @@
 // The actions of `alter table` for the safety rules (spec migration-safety, rules 2, 3, 5, 6 and 9), on the tokens of one
 // action. Whether the table is new is judged by the caller (scripts/kit/migration-safety.mjs).
-import { depths, isChar, nameAt, skip, word } from './migration-statements.mjs';
+import { depths, isChar, isUnsure, nameAt, skip, word } from './migration-statements.mjs';
 
 /** @typedef {import('./postgres-tokens.mjs').Token} Token */
 
@@ -116,12 +116,13 @@ function isFreeDefault(code, i) {
  */
 function newColumn(action, i) {
   const column = skip(action, skip(action, i, 'column'), 'if', 'not', 'exists');
-  const rest = action.slice(column + 1);
+  const rest = action.slice(nameAt(action, column)?.end ?? column + 1);
   const depth = depths(rest);
   const top = rest.map((token, k) => (depth[k] === 0 ? word(token) : ''));
   const inline = top.some((w, k) => w === 'check' || w === 'unique' || (w === 'primary' && top[k + 1] === 'key'));
   const constraint = inline || (top.includes('references') && top.includes('default'));
-  const serial = SERIALS.has(nameAt(rest, 0)?.parts.at(-1) ?? '');
+  const type = nameAt(rest, 0)?.parts.at(-1) ?? '';
+  const serial = SERIALS.has(type) || isUnsure(type);
   const rewrite =
     serial ||
     top.includes('generated') ||
@@ -135,7 +136,7 @@ function newColumn(action, i) {
  * @returns {string[]}
  */
 function added(action) {
-  const i = word(action[1]) === 'constraint' ? 3 : 1;
+  const i = word(action[1]) === 'constraint' ? (nameAt(action, 2)?.end ?? 2) : 1;
   const kind = word(action[i]);
   const depth = depths(action);
   const notValid = action.some((_, k) => depth[k] === 0 && skip(action, k, 'not', 'valid') > k);
@@ -154,7 +155,8 @@ function added(action) {
  */
 function altered(action) {
   if (word(action[1]) === 'constraint') return [];
-  const after = skip(action, 1, 'column') + 1;
+  const column = skip(action, 1, 'column');
+  const after = nameAt(action, column)?.end ?? column + 1;
   if (word(action[after]) === 'type' || skip(action, after, 'set', 'data', 'type') > after) return ['column-type'];
   return skip(action, after, 'set', 'not', 'null') > after ? ['not-null'] : [];
 }

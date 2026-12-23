@@ -51,7 +51,7 @@ No migration, table, grant or policy. Only a static check in `pnpm check:migrati
   `for update` and `on conflict do update` do not count.
 - **Schema change** (4), before or after the row change: `create`, `alter` or `drop` of a `table`, `index`, `policy` or `trigger`, with every action of
   `alter table`, also row level security and `owner to`. On an existing table these keep a lock until commit; policy, RLS and
-  owner statements take ACCESS EXCLUSIVE, so nobody can even read. Functions, views, grants and comments are none.
+  owner statements take ACCESS EXCLUSIVE, so nobody can even read. Functions, views, grants, comments and a temporary table are none.
 - **Call** (4b, 8): the name followed by `(` in a statement that starts with `select`, `with`, `call`, `values`, `insert`, `update`, `delete` or `merge`, or in
   a `create table … as`. "Made here" is an earlier `create [or replace] function` or `procedure` in this file; its body is the quoted text, or from `begin
   atomic` up to its closing `end`. A word is a whole word: `updated_at` is not `update`. Rule 4b exists because an `update` by the migrator on a table with forced RLS and no policy for it changes 0 rows, so a
@@ -69,6 +69,8 @@ Not new, because it may exist already or is not recognized: `if not exists`, `se
   made here, the table in 2d), the last part is enough when either side has no schema.
 - A top-level `set` or `reset` that names `search_path`, `schema` or `all` makes every unqualified new name existing again.
 - `drop table` removes the name; `rename to` moves it within its schema. A list (`drop table a, b`) is free only when every table is new.
+- `only (t)` and `U&"t"` are read as names. A `U&` name is never new and matches the call of any function made here. An `alter table` whose table name cannot be
+  read is red (`drop-or-rename`).
 
 ### Reason
 
@@ -140,9 +142,9 @@ n/a — no external service.
   `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-7** — `update t`, `insert into t select`, `merge into t`, `delete from t where` and `with x as (update t … returning id) select` are
   red (`backfill`) next to each kind of schema change, before or after it: `alter table t add column`, `alter table t enable row level security`, `create policy … on t`,
-  `create trigger … on t`, `create table`. They are green alone and next to only a function, view, grant or comment. Test:
+  `create trigger … on t`, `create table`. They are green alone and next to only a function, view, grant, comment or `create temp table`. The same row change after the list of a `with` is red too. Test:
   `test/rails/migration-safety.test.ts`
-- **migration-safety/AC-8** — Next to a schema change these are green: `insert into t values`, also with `on conflict (id) do update set`, `select id from t for
+- **migration-safety/AC-8** — Next to a schema change these are green: `insert into t values`, also with a quoted column (`"userId"`) or `on conflict (id) do update set`, `select id from t for
   update` and `with x as (select id from t for update) select`. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-9** — Next to a schema change, `select app.fill()` is red (`backfill`) when this file makes `app.fill` with an `update` in its body, also with `create or replace`, when one
   side says `fill`, when the word is only in `for update`, and with a `begin atomic` body. It is green when the body only reads (`updated_at`, `created_at`), without a schema
@@ -209,12 +211,15 @@ n/a — no external service.
 
 ### Known limits
 
-The check reads text, not an SQL tree, and does not know how full a table is. Not seen:
+The check reads text, not an SQL tree, and does not know how full a table is. The best known forms that it does not see:
 
 - `delete` without `where` in the body of a called function; a function made in an earlier migration, or only called by another function;
-  `where true`; `explain analyze`; `copy`; a call in `create materialized view … as`; a function name written as `U&"…"`; `set_config('search_path', …)`.
+  `where true`; `explain analyze`; `copy`; a call in `create materialized view … as`; `set_config('search_path', …)`;
+  a function made here that a trigger runs, that is renamed before the call, or that is called with a database name; a temporary table that hides an existing one after
+  `discard temp` or `commit`.
+- `drop extension` without `cascade`, which takes the tables of the extension along; an `update` or a `merge … then delete` in a migration of its own that wipes values.
 - `add column` with a domain as its type (it can rewrite the table), a constraint on a domain, `alter column … set expression`, `create table … partition
-  of` or `attach partition` on an existing parent, `reindex`, `cluster`, `set logged`, `set tablespace`; `validate constraint` after a policy or trigger statement.
+  of` or `attach partition` on an existing parent, `attach partition` of an existing table to a new parent, `detach partition`, `reindex`, `cluster`, `set logged`, `set unlogged`, `set access method`, `set tablespace`, `lock table`, `create rule`; `validate constraint` after a policy or trigger statement.
 - `add primary key using index` on a column that is not yet `not null` reads the whole table.
 - An app made from the starter has no `.claude/gates.json`, so it counts as the template (`isTemplate`) and the exemption does not apply. Every kit migration of today
   passes in the version the app starts with; a later kit migration that breaks a rule carries its own reason. It would be stuck only when a later kit adds a rule
