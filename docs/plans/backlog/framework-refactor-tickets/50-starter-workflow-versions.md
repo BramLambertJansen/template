@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`scripts/**`, `starter/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1633)
 
 **Source:** #1609; `../app-updates.md` §3
 

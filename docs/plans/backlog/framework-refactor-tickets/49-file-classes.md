@@ -7,7 +7,7 @@ change.
 
 **Lands:** the owner (`.kit/**`, `scripts/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1633)
 
 **Source:** `../app-updates.md` §3; D26
 
