@@ -56,7 +56,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 
 ## Working agreements
 
-- Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes (R-WORK-02).
+- Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes, and a complete unattended assignment is that yes (R-WORK-02).
 - Commands for the user: explanation (terminal, worktree, outcome) in text; commands bare in one block, one per line, values filled in, no numbers or prompt characters; split only for interaction, verification or another terminal; not in prose (R-WORK-21).
 - If a decision is missing: ask right away, no assumption (R-WORK-20), via the question prompt (concrete, bundled, apart from explanation); without a question tool: say so and ask separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
 - Behavior, API, configuration or conventions changed: the doc goes along in the same PR, briefly with `bestand:regel` (R-WORK-15).

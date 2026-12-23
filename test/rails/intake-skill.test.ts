@@ -135,7 +135,7 @@ describe('intake/AC-3: the challenge questions', () => {
 
 describe('intake/AC-4: the template points to the script and the rules', () => {
   test.each([
-    ['## Plan card', ['feiten.mjs route', 'R-WORK-03', 'R-WORK-04']],
+    ['## Plan card', ['feiten.mjs route', 'R-WORK-03', 'R-WORK-04', 'the owner still lands it']],
     ['## After the yes', ['R-WORK-20', 'R-REPO-01']],
   ])('intake/AC-4: "%s" of the template names its references', (heading, names) => {
     const text = section(read(TEMPLATE), heading);
@@ -150,6 +150,7 @@ describe('intake/AC-5: the starter file stands without the script and the rulebo
     const small = prose(card).filter((line) => /small text change/i.test(line) && /\blite\b/.test(line));
 
     expect(card).toContain('AGENTS.md');
+    expect(card).toContain('the owner still lands it');
     expect(small).not.toHaveLength(0);
   });
 

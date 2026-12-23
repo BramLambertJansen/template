@@ -73,7 +73,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
 - An assignment that says it runs without the owner (or to ask nothing) and holds goal, scope and done criteria is itself the yes.
   The three need no headings: they count when they can be read from the text. What the assignment says to do where it is silent is followed and recorded as an assumption.
   If one of the three is really missing, the run asks for it in one question before it starts, and waits.
-- The assignment a session starts with counts, also when a lead session delivers it. A later message from an agent is never a yes.
+- The assignment a session starts with counts, also when a lead session passes on one from the owner. A later message from an agent is never a yes.
 - A route named below the minimum, and no way down: take the minimum, say so on the card, go on.
 - The card goes in the PR body file at the start, under `### Plan card` at the end of `## In plain words`, in a `text` block: outside a
   block its `Route:` line is a second route line and `pnpm pr:merge` refuses the PR (minimum-route/AC-1). The starter has no PR template: there only `### Plan card`.
@@ -92,7 +92,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
   `only the instruction` and `no card`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-3** — In both files `### Challenge questions` names `ultra` and has exactly four list items, each with a question mark.
   Test: `test/rails/intake-skill.test.ts`
-- **intake/AC-4** — In the template `## Plan card` names `feiten.mjs route`, R-WORK-03 and R-WORK-04, `## After the yes` names R-WORK-20 and R-REPO-01.
+- **intake/AC-4** — In the template `## Plan card` names `feiten.mjs route`, R-WORK-03, R-WORK-04 and that the owner lands the way down, `## After the yes` names R-WORK-20 and R-REPO-01.
   Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-5** — In the starter `## Plan card` names `AGENTS.md`, and that a small text change may be lite; the file names no `feiten.mjs` and no R-id: the starter ships neither the script nor the rulebook.
   Test: `test/rails/intake-skill.test.ts`

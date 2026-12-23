@@ -1,7 +1,7 @@
 # Golden path: a feature through every layer
 
 The build order for the app. The route (lite, full, ultra) is stated in the PR; this path describes full and ultra work. Order:
-first the reviewed brief (full) or the approved spec (ultra), then from database to screen. Each step points to the file that demonstrates it; copy from the
+first the intake with the plan card (skill `intake`), then the reviewed brief (full) or the approved spec (ultra), and from there from database to screen. Each step points to the file that demonstrates it; copy from the
 account management feature (`src/api/routes/accounts.ts` and friends).
 
 ## Start with `pnpm new:resource <name>`

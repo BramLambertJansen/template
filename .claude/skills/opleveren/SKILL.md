@@ -43,7 +43,8 @@ Every response re-reads the whole context. These groups go in one response each;
    The description has the line `Route: <lite|full|ultra>: <reason>` under `## What and why`: the route that was followed.
    On full with added or changed behavior the owner lands it, also when `pr:preflight` names the main session (ADR 0128).
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
-   what it delivers; the shipping message to the owner also starts with it.
+   what it delivers; the shipping message to the owner also starts with it; on lite the plan card comes before it (skill `intake`).
+   A `### Plan card` that already stands there stays.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
    `gate:fast`. Start neither yourself before the push or for the handover, only to reproduce a red CI job (step 3).
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
