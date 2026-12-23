@@ -42,7 +42,7 @@ With an infinite query (`useInfiniteQuery`), AsyncView keeps the loaded rows whe
 Below the content, "Meer laden is niet gelukt." appears with the error text, the error reference and
 "Opnieuw proberen", which fetches only that page (`src/core/web/ui/async-view.tsx`). With `refresh` the error is in the
 stale notice of `refresh`, and that "Opnieuw proberen" too fetches only the next page. The feature has to do nothing. A
-failed background refresh still follows `refresh` (`docs/ui-ux-patterns.md`).
+failed background refresh keeps the data too, with its own notice (`docs/ui-ux-patterns.md`).
 
 ## Default texts
 

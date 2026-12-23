@@ -1,6 +1,8 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
+import type { z } from 'zod';
 import type { CanActor } from '#core/shared/can.ts';
 import { createGuard } from '#core/web/lib/guard.ts';
+import type { meOutput } from '#shared/contracts/me.ts';
 import { permissions } from '#shared/permissions.ts';
 import { roles } from '#shared/roles.ts';
 import { api } from './api.ts';
@@ -13,7 +15,24 @@ export interface RouterContext {
 export const LOGIN_PATH = '/login';
 const REDIRECT_ORIGIN = 'https://redirect.invalid';
 
-export const meQuery = queryOptions({ queryKey: ['me'], queryFn: () => api.call('GET /me', {}) });
+// The session cookie is shared between tabs: another tab may have signed in as someone else. Then nothing of the
+// previous user stays in this one: every other query (also under `me`) and every mutation goes.
+function forgetPreviousUser(client: QueryClient): void {
+  client.removeQueries({ predicate: ({ queryKey }) => queryKey.length !== 1 || queryKey[0] !== 'me' });
+  client.getMutationCache().clear();
+}
+
+export const meQuery = queryOptions({
+  queryKey: ['me'],
+  queryFn: async ({ client }) => {
+    const me = await api.call('GET /me', {});
+    const previous = client.getQueryData<z.output<typeof meOutput>>(['me']);
+    if (previous !== undefined && previous.id !== me.id) forgetPreviousUser(client);
+    return me;
+  },
+  // Back on the tab: check at once, not only after the staleTime.
+  refetchOnWindowFocus: 'always',
+});
 
 // /api/me gives no session strength, but an admin role only gets /me with an MFA session (me:read; core requires MFA
 // for every permission of an admin role from the registry). For another role the strength does not count in can().

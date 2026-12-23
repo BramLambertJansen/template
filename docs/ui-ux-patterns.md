@@ -20,13 +20,16 @@ and with working examples on `/design-system`. No new API route, permission, mig
   navigation the user can stay or discard changes and continue the original navigation. Reloading/
   closing uses the native browser warning. With `busy` the confirmation may not interrupt a running save.
   Mount the guard as long as the form exists; local cancelling is confirmed explicitly in the detail recipe.
+- A failed background refresh never throws away what `AsyncView` already shows (`src/core/web/ui/async-view.tsx`,
+  `retainsData`): on a network or server error and on a 429 the content stays mounted; any other ApiError with a 4xx
+  status replaces it with the error view. Without the option a `role="alert"` notice with "Verversen is niet gelukt.",
+  the error text, the error reference and "Opnieuw proberen" stands above the content.
 - `AsyncView` optionally gets `refresh`: labels for refreshing and stale content. First load/error/empty stay
-  the same branches. Background refresh keeps the same mounted content and shows a status. After a network/server error
-  the data stays with a warning and retry; ApiError with a 4xx status hides the data. Without the option
-  the existing error handling still applies. Exception: if only the next page of an infinite list fails, the
-  data always stays, also on a 4xx and without `refresh` ([one main, errors in a confirmation and a failed next
-  page](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons need a concrete layout and are outside this first
-  build.
+  the same branches. Background refresh keeps the same mounted content and shows a status; after an error its own
+  stale warning with retry replaces the default notice. Exception to the 4xx rule: if only the next page of an
+  infinite list fails, the data always stays, also on a 4xx and without `refresh` ([one main, errors in a confirmation
+  and a failed next page](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons need a concrete layout and are
+  outside this first build.
 - `EditableSection` is a controlled detail/edit section: existing DescriptionList as summary, existing Form
   as editor. Opening focuses the section heading; closing restores focus to Bewerken if the editor focus is lost or is on
   its own heading, also when a confirmation dialog closes in the same render (then after the closing). A deliberate
