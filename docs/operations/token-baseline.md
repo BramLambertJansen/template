@@ -520,6 +520,43 @@ a calculation and an upper bound of the gain from grouping alone, not a measurem
 ticket 11 is not in it. The ticket aims at about 35 calls; round 1 (ticket 28) measures it. The instructions are in `CLAUDE.md`
 ("Economical with context") and the skill `opleveren` ("Together in one response").
 
+### lite between the levers and F1
+
+One lite run on 23 December 2026 (draft PR #1668, closed without merge), after the levers of stages B to D and before F1
+(D47). It is a first impression (n=1), not part of round 1, and decides no target. It started with `create_session` from
+12372eaf, brief verbatim, permission mode default, **green on 2f1ca880**. Models: main and reviewer claude-opus-5-5, as in the
+starting runs; developer claude-sonnet-5-6 (was 5-5) at low effort. #1666 and #1662 landed on `main` during the run.
+
+| Role | Calls | Input + cache creation | Cache read | Output | Cost at list price |
+|---|---|---|---|---|---|
+| main | 56 | 156,510 | 6,956,457 | 17,076 | $2.98 |
+| developer | 13 | 191,955 | 538,905 | 9,509 | $0.63 |
+| reviewer | 17 | 75,170 | 861,851 | 18,014 | $0.91 |
+| **total** | 86 | 423,635 | 8,357,213 | 44,599 | **$4.52** |
+
+| | Starting runs | This run |
+|---|---|---|
+| Tokens | 7.62M and 9.09M, mean 8.36M | 8.83M (106 % of the starting value) |
+| Cost at list price | about $3.95 and $4.30 | $4.52 |
+| Calls of the main session | 45 and 47 | 56 |
+| Average context of the main session | 141K and 146K | 127K |
+| Fixed load (`Min ctx`) | 93K | 77K |
+| CI rounds until green | 1 and 1 | 1 |
+| Permission prompts before green | at least 1 in each | 0, counted from the events |
+
+**No gain shown.** Each call is lighter, but there were more of them; the difference is within the noise of the starting runs.
+The cost of the starting runs is an estimate from their tables: main-session writes at the 1-hour price, helper writes at the
+5-minute price.
+
+- **Opening the draft PR** took about ten calls of searching and retrying. `pnpm pr:create` opens no draft and refuses text files in
+  `.reviewpakket/`; `pnpm pr:verify` then refuses the worktree that holds them.
+- **The clone was shallow again**, so `ratchet` and a unit test were red until `git fetch --unshallow origin main` (defect 11,
+  #1562).
+- **Defect 9 came back**: the role gate refused the developer an existing test that the change breaks, so the main session
+  edited it.
+- **Review**: one blocking finding (a space lost from an existing e2e title), fixed before CI ran.
+- **Ticket 38**: following and unfollowing the PR gave no prompt. The run set no check-in of its own, so that part is not proven.
+
 ### full task runs that do not count
 
 Two runs of the full brief on 21 December 2026 (draft PRs #1567 and #1568, both green, both closed without merge) are
