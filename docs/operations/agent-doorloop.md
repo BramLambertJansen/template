@@ -315,7 +315,8 @@ A spec (architect, on ultra) or ADR gets the intended status right away; the own
 ### Targeted feedback and one full local final gate
 
 Developer stop uses the same typecheck, lint on changed code and related unit/DOM tests as Stop.
-The full unit suite and the other `gate:fast` parts are not repeated at every handover.
+The full unit suite and the other `gate:fast` parts are not repeated at every handover, and nobody starts them by hand while
+building or before the push: the pre-push and CI run them. By hand only to reproduce a red CI job.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
 

@@ -24,8 +24,11 @@ What a gate can enforce is not in here. If this file or `AGENTS.md` grows over i
 
 - Read with the Read tool and search with Grep and Glob if the session has them, otherwise with `git grep -n -F -e '<tekst>'`, which works for every role (R-WORK-21).
 - Delegate research when that yields independently useful work; handover per R-WORK-14, ask for a compact conclusion.
-- Every response re-reads the whole context. Put calls that do not need each other's result in one response: reads, searches, checks, measurements (each Bash call still one simple command). A failed call does not stop the rest, so a step that needs the previous one to succeed waits for the next response.
+- Every response re-reads the whole context. Put calls that do not need each other's result in one response: reads, searches, small edits, checks, measurements (each Bash call still one simple command). A failed call does not stop the rest, so a step that needs the previous one to succeed waits for the next response.
 - Start a helper in the foreground (`run_in_background: false`) unless you have other work meanwhile.
 - Read `db/schema.snapshot.sql` instead of all migrations.
+- While building, run only the tests that belong to the change, including those that read a changed file by path (`git grep -l -F -e '<path>' -- test`). The pre-push and CI run the rest: start the whole unit suite or `gate:fast` yourself only to reproduce a red CI job.
+- When behavior on a screen changes, its browser test in `e2e/` belongs to the build, not to a fix round after the review.
+- Review in a fixed order: commit, then `node scripts/kit/reviewpakket.mjs`, then the review of that head.
 
 Subagents (`.claude/agents/`), skills and hooks are in place (R-WORK-17, R-ROLE-01): for required roles use the matching agents. Only the agent `reviewer` counts as review (R-ROLE-05); an ad-hoc subagent is research, not review, and may only read (R-ROLE-02). Framework §8 (requirements for the roles) sets out when the owner reviews.

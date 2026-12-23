@@ -38,6 +38,7 @@ Rules, for the writer and the reviewer:
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that
   changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
 - "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.
+- A change of behavior on a screen has at least one "Done when" line whose test is in `e2e/`, so the browser test is there before the review.
 - "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e (lesson #1102).
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md` and `.dependency-cruiser.mjs` (lesson #1103).
 - "Living specs": search the specs for the behavior and for every test file that changes (`git grep -n -F -e '<test file>' -- docs/specs docs/template/specs`).
