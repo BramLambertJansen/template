@@ -85,3 +85,4 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | waits |
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 8 (F1) | waits |
 | 70 | The three briefs on the new routes | 65, 67, 68 | 8 (F1), last before 28 | waits |
+| 71 | Clean up the measurements | 28, a second round if there is one, stage G and the lite and full run after it | 9 (H), last | waits |
