@@ -33,9 +33,9 @@ only what is needed, change surgically, write no prose an agent does not act on.
 
 ## 2. Where we stand
 
-As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
+As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
-was tried on 23 December and rejected: earlier compaction gave fewer tokens, not lower cost.
+was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
 
 | Fact | Evidence |
 |---|---|
@@ -409,7 +409,7 @@ without a pass rule.
 |---|---|---|
 | Remove the `ask` rules (B1; first part done) | Largest in time | Run 3 waited more than an hour on prompts |
 | Fixed load (B2) | Large | About 93K (`Min ctx`, before ticket 11) re-read on every consultant call |
-| Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens |
+| Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens. Earlier compaction rejected (ticket 14, part C) |
 | Tester fails before CI (B4) | Medium | Each CI round costs 15–20 minutes and a consultant fix loop |
 | `omitClaudeMd`, shorter always-loaded files | Small, about 2 % | 12,465 bytes is about 3.3K tokens per call |
 | Recipes instead of exploring | Unknown until measured | The hour on `new:resource` was the prompt, not a missing recipe |

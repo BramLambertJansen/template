@@ -84,9 +84,9 @@ edits. Before the trial `developer` and `tester` ran on Sonnet at medium effort,
 Owner decision, 22 December 2026: a trial. The spike below comes first, with a ledger kept by hand; the hook change is built
 only when the spike passes.
 
-Outcome, 23 December 2026: **rejected**, so the ledger and the hook change below are not built. Tokens fell (lite 41 %, full
-19 %), but the main session cost the same on lite and a third more on full, and the full run had two blocking
-review findings against none (`docs/operations/token-baseline.md`, "Earlier compaction with a ledger").
+Outcome, 23 December 2026: **rejected**, so the ledger and the hook change below are not built. Tokens fell (lite 39 %, full
+13 %), but the main session cost the same on lite and a third more on full. Lite met the adopt rule below; full did not,
+with two blocking review findings against none (`docs/operations/token-baseline.md`, "Earlier compaction with a ledger").
 
 - [ ] The consultant keeps `.reviewpakket/<slug>-ledger.md` (at most 40 lines, written at each phase end): route, spec
   path, HEAD sha, steps done with commits, rulings where the spec is silent (what, why, cost if wrong), open
