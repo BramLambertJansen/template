@@ -3,7 +3,8 @@
 Status: accepted
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1 to 3 and 5, [0078](0078-leerlus-met-bewijs.md) points 1 and 7,
-[0081](0081-leerlus-schrappen-en-vereenvoudigen.md) point 4 and [0101](0101-leerpunt-bijwerken-en-sluiten.md) point 6 (the timing). Threshold: A4 (accepted ADRs change). Trigger: question of the owner, 23 December
+[0081](0081-leerlus-schrappen-en-vereenvoudigen.md) point 4 and [0101](0101-leerpunt-bijwerken-en-sluiten.md) point 6 (the timing).
+Threshold: A4 (accepted ADRs change). Trigger: question of the owner, 23 December
 2026: was each lesson issue necessary, how do the factory and the apps each learn, and how do apps send template problems back well and
 efficiently. The owner chose two things that day: the stricter filter, and that apps send lessons themselves. The rest is a proposal
 that his merge makes binding.
