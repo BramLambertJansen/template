@@ -3,7 +3,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { APP_NAME } from '../../src/shared/app.ts';
-import { createAuthOptions, DISABLED_PATHS } from '../../src/core/api/auth/options.ts';
+import { createAuthOptions, DISABLED_PATHS, DISABLED_PREFIXES } from '../../src/core/api/auth/options.ts';
 import { AccountAlreadyActiveError, inviteUser, reinviteUser } from '../../src/core/api/auth/index.ts';
 import {
   APP_ORIGIN,
@@ -85,7 +85,7 @@ const NEWLY_CLOSED = [
   '/ok',
   '/error',
 ];
-const CLOSED_PREFIXES = ['/reset-password/', '/callback/'];
+const CLOSED_PREFIXES = [...new Set([...DISABLED_PREFIXES, '/reset-password/', '/callback/'])];
 
 // Every closed endpoint with its own registered method, parameters filled in. A closed path that is registered without a
 // path (/two-factor/view-backup-codes) is requested with POST.
