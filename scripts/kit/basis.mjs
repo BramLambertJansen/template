@@ -24,6 +24,31 @@ function git(root, args) {
   return { ok: r.status === 0, uit: (r.stdout ?? '').trim(), status: r.status, err };
 }
 
+/**
+ * A git read whose failure the caller must report (lesson #1171): `fout` names the call and what git said, otherwise
+ * `uit` is the untrimmed output.
+ * @param {string} root @param {readonly string[]} args
+ * @returns {{ uit: string, fout: null } | { uit: null, fout: string }}
+ */
+export function leesGit(root, args) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status === 0) return { uit: r.stdout, fout: null };
+  const err = [r.error?.message, (r.stderr ?? '').trim()].filter(Boolean).join('; ');
+  return { uit: null, fout: `git ${args.join(' ')} failed with status ${r.status}: ${err}` };
+}
+
+/**
+ * A file at `ref`: `tekst` null when it is not in that tree; `fout` set when git could not tell or could not read it.
+ * @param {string} root @param {string} ref @param {string} file
+ * @returns {{ tekst: string | null, fout: string | null }}
+ */
+export function bestandOpBasis(root, ref, file) {
+  const lijst = leesGit(root, ['ls-tree', '--name-only', ref, '--', file]);
+  if (lijst.fout !== null || lijst.uit === '') return { tekst: null, fout: lijst.fout };
+  const inhoud = leesGit(root, ['show', `${ref}:${file}`]);
+  return { tekst: inhoud.uit, fout: inhoud.fout };
+}
+
 /** The short name of a ref (`refs/remotes/origin/main` → `origin/main`). @param {string} base */
 export const korteNaam = (base) => base.replace(/^refs\/remotes\//, '');
 

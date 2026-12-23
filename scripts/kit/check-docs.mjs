@@ -107,8 +107,10 @@ import { APP_STUB } from './app-init.mjs';
 import { CODEOWNERS, codeownersTekst, eersteGoedkeurder, HERSTEL } from './codeowners.mjs';
 import {
   basisVan,
+  bestandOpBasis,
   grensMeldingen,
   grensViolations,
+  leesGit,
   normenMeldingenUitGit,
   normenUitGit,
   zonderBasis,
@@ -247,7 +249,8 @@ export async function docsKrimp(root = '.') {
 /**
  * Rule 6 against the merge-base with origin/main (ADR 0104): AC loss (AC-18), a new `status: gebouwd` (AC-19) and a new
  * marker (AC-21). Without a base this checks nothing; `zonderBasis` gives the strict violation for that (AC-26, spec
- * gate-basis). An unreadable tree at the merge-base gives only `docs:ac:basis-onleesbaar` (AC-29).
+ * gate-basis). An unreadable tree at the merge-base gives only `docs:ac:basis-onleesbaar` (AC-29);
+ * so does a failed rename read.
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -256,6 +259,8 @@ function dekkingKrimp(root) {
   const { sha, basis, bomen } = stand;
   if (sha === null || basis === null || bomen.basis === null) return [];
   if (bomen.basis.onleesbaar) return [basisOnleesbaar(sha)];
+  if (stand.hernoemFout !== null)
+    return [{ key: 'docs:ac:basis-onleesbaar', message: `ac-dekking: the renames are unknown; ${stand.hernoemFout}` }];
   const oudBoom = bomen.basis;
   const specs = [...stand.nu.keys()].map((file) => {
     const oudPad = stand.hernoemd[file] ?? file;
@@ -390,6 +395,11 @@ function notATranslation(before, after, { prefixes, keywords }) {
   return null;
 }
 
+/** A retention check that could not read the base (lesson #1171). @param {string} regel @param {string} fout @returns {Violation} */
+function nietGelezen(regel, fout) {
+  return { key: `docs:${regel}:unreadable-base`, message: `${regel}: the merge-base cannot be read; ${fout}` };
+}
+
 /**
  * Rule 19 (lesson #837, spec english-conversion-docs D1): a released section of docs/template-changelog.md on the
  * merge-base with origin/main stays, keeps its heading line byte for byte, and changes only by a translation out of
@@ -402,13 +412,14 @@ function notATranslation(before, after, { prefixes, keywords }) {
 function changelogBehoud(root) {
   const basis = basisVan(root);
   if (basis === null) return [];
-  const oud = spawnSync('git', ['show', `${basis}:${CHANGELOG}`], { cwd: root, encoding: 'utf8' });
-  if (oud.status !== 0) return [];
+  const oud = bestandOpBasis(root, basis, CHANGELOG);
+  if (oud.fout !== null) return [nietGelezen('changelog-behoud', oud.fout)];
+  if (oud.tekst === null) return [];
   const pad = path.join(root, CHANGELOG);
   const nu = releaseTeksten(existsSync(pad) ? readFileSync(pad, 'utf8') : '');
   const context = { prefixes: activeRidPrefixes(root) ?? [], keywords: readParserKeywords(root) };
   const fix = `restore it and put the change in a fragment in ${FRAGMENT_MAP}/`;
-  return [...releaseTeksten(oud.stdout)].flatMap(([versie, sectie]) => {
+  return [...releaseTeksten(oud.tekst)].flatMap(([versie, sectie]) => {
     const head = nu.get(versie);
     const key = `docs:changelog-behoud:${versie}`;
     if (head === sectie) return [];
@@ -437,11 +448,9 @@ function changelogBehoud(root) {
 function fragmentBehoud(root) {
   const basis = basisVan(root);
   if (basis === null) return [];
-  const diff = spawnSync('git', ['diff', '--name-status', '--no-renames', '-z', basis, '--', `${FRAGMENT_MAP}/`], {
-    cwd: root,
-    encoding: 'utf8',
-  });
-  const velden = diff.status === 0 ? diff.stdout.split('\0').filter(Boolean) : [];
+  const diff = leesGit(root, ['diff', '--name-status', '--no-renames', '-z', basis, '--', `${FRAGMENT_MAP}/`]);
+  if (diff.fout !== null) return [nietGelezen('fragment-behoud', diff.fout)];
+  const velden = diff.uit.split('\0').filter(Boolean);
   /** @type {Violation[]} */
   const violations = [];
   for (let i = 0; i + 1 < velden.length; i += 2) {

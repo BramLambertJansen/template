@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { acDekking, SPEC_BESTAND, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { basisVan } from './leesbudget.mjs';
+import { basisVan, leesGit } from './leesbudget.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
@@ -116,7 +116,13 @@ export function boomOpBasis(root, sha) {
  * @param {string} root @param {string} basis @returns {Record<string, string>} new path to old path
  */
 export function hernoemingen(root, basis) {
-  const velden = (git(root, ['diff', '-M', '--name-status', '-z', basis])?.toString('utf8') ?? '').split('\0');
+  return leesHernoemd(root, basis).hernoemd;
+}
+
+/** `hernoemingen` plus the reason when git could not tell (lesson #1171). @param {string} root @param {string} basis */
+function leesHernoemd(root, basis) {
+  const diff = leesGit(root, ['diff', '-M', '--name-status', '-z', basis]);
+  const velden = (diff.uit ?? '').split('\0');
   /** @type {Record<string, string>} */
   const hernoemd = {};
   for (let i = 0; i < velden.length;) {
@@ -126,27 +132,30 @@ export function hernoemingen(root, basis) {
       i += 3;
     } else i += 2;
   }
-  return hernoemd;
+  return { hernoemd, fout: diff.fout };
 }
 
 /**
  * The coverage at the merge-base `sha` with origin/main and in the worktree, with the trees and the renames (spec: new
  * path to old path). Without a merge-base `sha` and `basis` are null and `hernoemd` is empty (AC-26); with an unreadable
- * tree at the merge-base `bomen.basis.onleesbaar` is true (AC-29).
+ * tree at the merge-base `bomen.basis.onleesbaar` is true (AC-29); `hernoemFout` says why the renames are unknown.
  * @param {string} root
- * @returns {{ sha: string | null, basis: Map<string, Dekking> | null, nu: Map<string, Dekking>, hernoemd: Record<string, string>, bomen: { basis: BasisBoom | null, nu: Boom } }}
+ * @returns {{ sha: string | null, basis: Map<string, Dekking> | null, nu: Map<string, Dekking>, hernoemd: Record<string, string>, hernoemFout: string | null, bomen: { basis: BasisBoom | null, nu: Boom } }}
  */
 export function dekkingTegenBasis(root) {
   const nuBoom = boomWerkmap(root);
   const nu = acDekking(nuBoom);
   const sha = basisVan(root);
-  if (sha === null) return { sha, basis: null, nu, hernoemd: {}, bomen: { basis: null, nu: nuBoom } };
+  if (sha === null)
+    return { sha, basis: null, nu, hernoemd: {}, hernoemFout: null, bomen: { basis: null, nu: nuBoom } };
   const basisBoom = boomOpBasis(root, sha);
+  const { hernoemd, fout: hernoemFout } = leesHernoemd(root, sha);
   return {
     sha,
     basis: acDekking(basisBoom),
     nu,
-    hernoemd: hernoemingen(root, sha),
+    hernoemd,
+    hernoemFout,
     bomen: { basis: basisBoom, nu: nuBoom },
   };
 }
