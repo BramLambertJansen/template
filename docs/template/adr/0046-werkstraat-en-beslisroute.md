@@ -26,6 +26,8 @@ Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 
 Revised: 2026-11-23 (#927): punt 20, het rolhek kijkt in de tip van `origin/main` of het anker, niet in de merge-base met HEAD, want een agent kan HEAD verzetten; `check:migrations` in CI blijft de merge-base gebruiken
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
+Revised: 2026-12-23: P6 and point 37, a workflow change is judged on the retros of real PRs, no measurement before and after (R-PRIN-07, owner decision)
+
 Supersedes 0025, 0027, 0030 and 0038; takes over the parts of 0029 that still applied through 0038 point 8. Threshold: A4.
 
 ## Context
@@ -43,7 +45,8 @@ who decides (review by code owners, ruleset), and the template no longer has its
 - **P2 Rails stay:** never weaken a check, test, hook, RLS rule or type for the sake of autonomy.
 - **P3 Prompts only for what takes effect before review:** code that runs on the owner's machine or in CI, and the agent's own instructions and permissions.
 - **P4 One round per decision.** **P5 What a check can do is a check:** every acceptance criterion is a test.
-- **P6 Measure before and after** a change to the workflow. **P7 One source per fact,** which describes how things work now.
+- **P6 Judge on real work:** the retros of the next PRs show whether a change to the workflow helped. **P7 One source per
+  fact,** which describes how things work now.
 
 **Decision route**
 
@@ -142,9 +145,9 @@ who decides (review by code owners, ruleset), and the template no longer has its
 36. Per decision: PRs until the final status on main, and lead time; target a median of one PR (baseline: 2 PRs, 2u03m). Per
     session and branch: prompts, refusals, turns, CI rounds and corrections by the owner (every owner message after the task,
     as an upper bound; owner decision 2026-10-15), through fail-open hooks without network and without prompt content or secrets.
-37. A baseline measurement and the same measurement after every workflow change. Revisit after the first 5 decisions if the
-    median is > 1 PR or the lead time is not below the baseline; at once on one unintended status on main; and if prompts do
-    not fall or refusals, blocking findings or corrections rise.
+37. No baseline measurement and no repeat of it for a workflow change: the retros of the next PRs show whether it helped
+    (R-PRIN-07). Revisit at once on one unintended status on main, and when prompts, refusals, blocking findings or
+    corrections rise.
 
 **Limit of trust.** Main rests on the code owner's review and the ruleset on GitHub (0089). A role name is no independent
 evidence of review. The Claude hooks are runtime-specific; CI and GitHub stay the boundary for other runtimes.

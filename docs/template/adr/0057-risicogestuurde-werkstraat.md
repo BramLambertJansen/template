@@ -14,6 +14,7 @@ Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in dec
 Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 2, pre-push runs the fast gates scoped to the branch; CI runs them whole
 Revised: 2026-12-22: point 3, the handover gets fixed headings in the message (R-WORK-14, owner decision, ticket 14 part B)
 Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 2 and "Selective CI is dropped": a docs-only PR runs a short lane, every other PR full CI
+Revised: 2026-12-23: the last paragraph, no comparison of the same task before and after; the retros of real PRs show it (R-PRIN-07, owner decision)
 
 Changes the fixed role order from framework §8 and [0046](0046-werkstraat-en-beslisroute.md), the organization condition
 from [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8 and the activation of [0054](0054-gebouwd-in-de-bouw-pr.md).
@@ -53,6 +54,6 @@ Selective CI is dropped: the owner wants full CI (since 0122 with one exception:
 content cache and extra permanent registries now bring more maintenance than proven gain. Extra specialists stay
 available when the risk calls for it, without mandatory hand-offs for every small change.
 
-Compare before and after the same resource task: owner questions, role switches, local full gates, CI rounds and lead time,
-through the existing metrics. Claim token gains only with consumption figures that are actually available. The number of checks, negative
+The retros and the metrics table of real PRs show whether this route works: owner questions, role switches, local full
+gates, CI rounds and lead time, through the existing metrics (R-PRIN-07). Claim token gains only with consumption figures that are actually available. The number of checks, negative
 security cases and the independent review may not decrease.
