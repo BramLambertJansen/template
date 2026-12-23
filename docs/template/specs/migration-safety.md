@@ -16,7 +16,7 @@ card of 23 December 2026: extend the existing check, no new tool, and the seven 
 ## Roles and who sees what
 
 - Tester: the new tests before the build. Existing tests, fixtures and migrations stay unchanged.
-- Developer: `scripts/kit/migration-safety.mjs`, the call in `scripts/kit/check-migrations.mjs`, `.kit/starter.json` and the docs.
+- Developer: `scripts/kit/migration-safety.mjs` and its two readers, the call in `scripts/kit/check-migrations.mjs`, `.kit/starter.json` and the docs.
 - Reviewer and owner judge whether a written reason is good; the check only sees that there is one.
 
 ## Data changes (with grants)
@@ -57,7 +57,7 @@ No migration, table, grant or policy. Only a static check in `pnpm check:migrati
   atomic` up to its closing `end`. A word is a whole word: `updated_at` is not `update`. Rule 4b exists because an `update` by the migrator on a table with forced RLS and no policy for it changes 0 rows, so a
   real backfill goes through a function (R-DB-08): the policy in an earlier migration, the function and its call in one of their own.
 - **Free default** (9): `null`, `true`, `false`, a number with or without a sign, a string; such a literal as `<literal>::<type>`, `cast(<literal> as
-  <type>)` or `<type> '…'`, where a type may have a schema, a length and `[]`; `now()`, `transaction_timestamp()`, `statement_timestamp()`, also with `pg_catalog.`; `current_timestamp`, `current_date`, `current_time`,
+  <type>)` or `<type> '…'`, where a type may have a schema, a length, `[]` and more words (`double precision`, `timestamp with time zone`); `now()`, `transaction_timestamp()`, `statement_timestamp()`, also with `pg_catalog.`; `current_timestamp`, `current_date`, `current_time`,
   `localtimestamp`, `localtime`. It is followed by the end of the action or by `not null`, `null`, `constraint`, `check`, `unique`, `primary key` or `references`. Everything else is
   red, also `(1)`, `array[]::text[]` and a stable function of the app that would not rewrite the table.
 
@@ -95,7 +95,7 @@ n/a — no external service.
 ## Reuse and UX
 
 - Existing components: `lexPostgres`, `upDeel`, `ouderToegevoegd`, `inTemplate`, `isTemplate`. New: `scripts/kit/migration-safety.mjs` with one export,
-  `migrationSafetyLines(files)`, `files: { naam, sql }[]`, returning `string[]`. It imports nothing from `check-migrations.mjs` (no cycle).
+  `migrationSafetyLines(files)`, `files: { naam, sql }[]`, returning `string[]`; it reads statements with `scripts/kit/migration-statements.mjs` and the actions of `alter table` with `scripts/kit/migration-columns.mjs`. It imports nothing from `check-migrations.mjs` (no cycle).
 - States, focus order and keyboard: n/a, no screen.
 - All visible text verbatim. A rule: `db/migrations/<file>:<line>: <what>; allowed: <safe form>, or a reason directly above the
   statement: -- unsafe-ok(<rule>): <reason> (R-DB-07)`, with `<rule>` filled in.
@@ -123,77 +123,77 @@ n/a — no external service.
 "Red" is exactly the error of that rule on the line of the statement; "green" is an empty list. `t` is an existing table.
 
 - **migration-safety/AC-1** — `create index i on t`, `create unique index`, an index without a name and `create index if not exists i on only t` are red
-  (`index`); with `concurrently` green, also next to another statement. Test: `test/rails/migration-safety.test.ts` (new)
+  (`index`); with `concurrently` green, also next to another statement. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-2** — On `t`, `add constraint … check` and `foreign key` are red (`constraint`), with `not valid` green; `unique` and `primary
   key` are red, also as `unique (a) using index tablespace x`, with `unique using index i` green; `exclude` is red. Test:
-  `test/rails/migration-safety.test.ts` (new)
+  `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-3** — `validate constraint` on `t` after `add constraint … not valid` or `add column` on `t` in the same file is red (`constraint`), also
-  when one of them says `public.t`; alone, or after another `validate constraint`, it is green. Test: `test/rails/migration-safety.test.ts` (new)
+  when one of them says `public.t`; alone, or after another `validate constraint`, it is green. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-4** — `alter table t add column` with an inline `check`, `unique` or `primary key`, or with `default 1 references p (id)`, also with `on
   delete set default` as the only `default`, is red (`constraint`), also written as `add a` and `add column if not exists a`; plain, `not null default 0` and `references p (id)` are green. Test:
-  `test/rails/migration-safety.test.ts` (new)
+  `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-5** — `drop table t`, `drop table if exists t`, and on `alter table t` or `alter table if exists only t`: `drop column a`, `drop column if exists
   a`, `drop a`, `rename to`, `rename column a to b`, `rename a to b` and `set schema` are red (`drop-or-rename`), also as the second action; `drop constraint`, `alter column a
-  drop default`, `alter column a drop not null` and `rename constraint` are green, and so is `drop constraint c cascade`. Test: `test/rails/migration-safety.test.ts` (new)
+  drop default`, `alter column a drop not null` and `rename constraint` are green, and so is `drop constraint c cascade`. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-6** — `drop schema s`, `alter schema s rename to z`, `drop owned by r` and `cascade` on `drop type`, `drop domain`, `drop
   extension` and `drop function` are red (`drop-or-rename`); `drop function f()` and `drop trigger g on t` without `cascade` are green. Test:
-  `test/rails/migration-safety.test.ts` (new)
+  `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-7** — `update t`, `insert into t select`, `merge into t`, `delete from t where` and `with x as (update t … returning id) select` are
   red (`backfill`) next to each kind of schema change, before or after it: `alter table t add column`, `alter table t enable row level security`, `create policy … on t`,
   `create trigger … on t`, `create table`. They are green alone and next to only a function, view, grant or comment. Test:
-  `test/rails/migration-safety.test.ts` (new)
+  `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-8** — Next to a schema change these are green: `insert into t values`, also with `on conflict (id) do update set`, `select id from t for
-  update` and `with x as (select id from t for update) select`. Test: `test/rails/migration-safety.test.ts` (new)
+  update` and `with x as (select id from t for update) select`. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-9** — Next to a schema change, `select app.fill()` is red (`backfill`) when this file makes `app.fill` with an `update` in its body, also with `create or replace`, when one
   side says `fill`, when the word is only in `for update`, and with a `begin atomic` body. It is green when the body only reads (`updated_at`, `created_at`), without a schema
-  change, and when only `alter function`, `grant` or `revoke` names it. Test: `test/rails/migration-safety.test.ts` (new)
+  change, and when only `alter function`, `grant` or `revoke` names it. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-10** — Without a schema change, `select app.f()` is red (`dynamic-sql`) when this file makes `app.f` with `drop table t`, `alter table`, `create`, `truncate`
-  or `execute` in its body, also with `create or replace` and when one side says `f`; making `app.f` without a call is green. Test: `test/rails/migration-safety.test.ts` (new)
+  or `execute` in its body, also with `create or replace` and when one side says `f`; making `app.f` without a call is green. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-11** — `alter table t alter column a type bigint` and `alter a set data type bigint` are red (`column-type`); `alter column a
-  set default 1` is green. Test: `test/rails/migration-safety.test.ts` (new)
+  set default 1` is green. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-12** — `alter table t alter column a set not null` is red (`not-null`); `drop not null` is green. Test:
-  `test/rails/migration-safety.test.ts` (new)
+  `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-13** — `truncate t`, `truncate table only t`, `delete from t`, `delete from t returning (select 1 where true)` and `with x as (delete
   from t returning id) select id from x where true` are red (`empty-table`) without a schema change too; `delete from t where a = 1` alone is
-  green. Test: `test/rails/migration-safety.test.ts` (new)
-- **migration-safety/AC-14** — `do $$ … $$`, `prepare` and `execute` are red (`dynamic-sql`). Test: `test/rails/migration-safety.test.ts` (new)
+  green. Test: `test/rails/migration-safety.test.ts`
+- **migration-safety/AC-14** — `do $$ … $$`, `prepare` and `execute` are red (`dynamic-sql`). Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-15** — On `t`, `add column` with `default gen_random_uuid()`, `clock_timestamp()`, `now() + interval '1 day'` or `app.f()`, with `serial`, `generated always as
   identity` or `generated always as (a + 1) stored` is red (`column-rewrite`), also as `add a bigserial` and `add column if not exists a bigserial`; every form under "Free default" is green, also before `not null`, with `'{}'::jsonb`, `'{}'::text[]`, `0::numeric(10,2)` and `'a'::app.kind`, and so is
-  `alter column a set default gen_random_uuid()`. Test: `test/rails/migration-safety.test.ts` (new)
+  `alter column a set default gen_random_uuid()`. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-16** — After `create table n`, also `unlogged`, `temp`, `as` and quoted, every statement of rules 1 to 7 and 9 on `n` without `cascade` is
-  green, also as `N` or `"n"`. Test: `test/rails/migration-safety.test.ts` (new)
+  green, also as `N` or `"n"`. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-17** — The same statements are red before the `create table n`, after `create table if not exists n`, after `drop table n`, on `"N"` or
-  `public.n`, after `reset search_path`, and in `drop table n, t`. Test: `test/rails/migration-safety.test.ts` (new)
+  `public.n`, after `reset search_path`, and in `drop table n, t`. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-18** — After `create table app.n` and `alter table app.n rename to users`, `drop table app.users` is green; `drop table users` and `drop table app.n` are
-  red. Test: `test/rails/migration-safety.test.ts` (new)
+  red. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-19** — Two files in one call share nothing: a table, function, schema change or reason in the first does not count in the
-  second. Test: `test/rails/migration-safety.test.ts` (new)
+  second. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-20** — For each of the nine rules a statement that breaks it is green with `-- unsafe-ok(<rule>): <reason>` directly above, also with another
   `--` line between them. A statement that breaks two rules with one reason keeps the error of the other rule, and a next statement with the
-  same rule stays red. Test: `test/rails/migration-safety.test.ts` (new)
+  same rule stays red. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-21** — An `unsafe-ok` with an empty reason, an unknown rule, a rule the statement does not break, a blank line below it, in a
   `/* */` comment, behind code or inside the statement gives the bad-reason error on its line; a broken rule there stays red
-  too. Test: `test/rails/migration-safety.test.ts` (new)
+  too. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-22** — An unterminated quote, comment or dollar quote, or a mention of `backslash_quote`, gives the unreadable error, also with an
-  `unsafe-ok` in the file. Test: `test/rails/migration-safety.test.ts` (new)
+  `unsafe-ok` in the file. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-23** — `drop table t` as text in a comment, a string, the body of a function that is not called or after `-- migrate:down` gives no
-  error from `migrationSafetyLines`; under `-- migrate:up transaction:false` it is red as usual. Test: `test/rails/migration-safety.test.ts` (new)
+  error from `migrationSafetyLines`; under `-- migrate:up transaction:false` it is red as usual. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-24** — The messages are literally those under "Reuse and UX", one per rule plus the bad-reason and unreadable ones. Test:
-  `test/rails/migration-safety.test.ts` (new)
-- **migration-safety/AC-25** — The migration that `pnpm new:resource` writes is green. Test: `test/rails/migration-safety.test.ts` (new)
+  `test/rails/migration-safety.test.ts`
+- **migration-safety/AC-25** — The migration that `pnpm new:resource` writes is green. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-26** — The committed `20261114120000_roles_register.sql`, given to `migrationSafetyLines`, has exactly one error: `constraint` on line
-  152. Test: `test/rails/migration-safety.test.ts` (new)
-- **migration-safety/AC-27** — `migratieOordeel` is red on an added migration with `drop table t`. Test: `test/rails/migration-safety-added.test.ts` (new)
+  152. Test: `test/rails/migration-safety.test.ts`
+- **migration-safety/AC-27** — `migratieOordeel` is red on an added migration with `drop table t`. Test: `test/rails/migration-safety-added.test.ts`
 - **migration-safety/AC-28** — `migratieOordeel` gives no error for that file when it is already in the comparison point, or when the comparison point has no
-  migrations at all. Test: `test/rails/migration-safety-added.test.ts` (new)
+  migrations at all. Test: `test/rails/migration-safety-added.test.ts`
 - **migration-safety/AC-29** — In an app, an added migration with an error, older or newer than the newest existing one, is green when the template ref has it
   with the same name and content, and red when the content differs. In the template itself it is red. Test:
-  `test/rails/migration-safety-added.test.ts` (new)
+  `test/rails/migration-safety-added.test.ts`
 - **migration-safety/AC-30** — In an app without a readable template ref, an added migration with an error gives `templateOntbreekt: true` and keeps
   its errors; the CLI then fetches the template and is green when the file is unchanged there. A newer added migration without an error
-  fetches nothing. Test: `test/rails/migration-safety-added.test.ts` (new)
+  fetches nothing. Test: `test/rails/migration-safety-added.test.ts`
 - **migration-safety/AC-31** — `files` in `.kit/starter.json` names `scripts/kit/migration-safety.mjs`. Test:
-  `test/rails/migration-safety-added.test.ts` (new)
+  `test/rails/migration-safety-added.test.ts`
 
 ## Edge cases
 
@@ -212,7 +212,7 @@ n/a — no external service.
 The check reads text, not an SQL tree, and does not know how full a table is. Not seen:
 
 - `delete` without `where` in the body of a called function; a function made in an earlier migration, or only called by another function;
-  `where true`; `explain analyze`; `copy`.
+  `where true`; `explain analyze`; `copy`; a call in `create materialized view … as`; a function name written as `U&"…"`; `set_config('search_path', …)`.
 - `add column` with a domain as its type (it can rewrite the table), a constraint on a domain, `alter column … set expression`, `create table … partition
   of` or `attach partition` on an existing parent, `reindex`, `cluster`, `set logged`, `set tablespace`; `validate constraint` after a policy or trigger statement.
 - `add primary key using index` on a column that is not yet `not null` reads the whole table.
@@ -235,7 +235,7 @@ The check reads text, not an SQL tree, and does not know how full a table is. No
   `execute`; a written reason lifts it. `docs/template/specs/migratiepoorten.md`, "Known limits": the sentence on refusing `execute` in a `do` block points here. If the
   owner refuses OV-1, both stay as they are.
 - `docs/plans/backlog/framework-refactor-tickets/58-kit-migrations-in-an-app.md`: a line that the exemption of this check follows `.kit/owned.json` too.
-- `.kit/starter.json`: only a line in `files`; the class is there already (`scripts/**` is `kit`). `starter/package.json` and the starter CI already run
+- `.kit/starter.json`: only the three modules in `files`; the class is there already (`scripts/**` is `kit`). `starter/package.json` and the starter CI already run
   `check:migrations`.
 - `.kit/floor.json`: no titles. The floor list proves ten fixed outcomes (floor-list/AC-1), all about security, landing or agent limits; downtime and lost rows are none
   of them, and the migration tests already listed there guard RLS and committed migrations.
