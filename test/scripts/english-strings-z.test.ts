@@ -197,6 +197,9 @@ const SAMPLES: Readonly<Record<string, string>> = {
   testpad: 'test/x.test.ts',
   'test path': 'test/x.test.ts',
   a: '1',
+  // CHANGED (ADR 0107, revision 2026-12-23): the line form has free counts instead of three and three.
+  n: '3',
+  b: '3',
   model: 'sample-model',
   reden: 'sample reason',
   reason: 'sample reason',

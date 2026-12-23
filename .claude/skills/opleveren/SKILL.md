@@ -202,7 +202,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    `- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>`; that test fails on the old code: you have
    seen it, no CI job checks it, the reviewer reads it. For an integration or e2e test: `evidence no test: <reason>`, and then the owner merges.
    For a text step (`step Skill`, `Path rule` or `AGENTS.md`; ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
-   `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)` with a block
+   `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)` with a block
    `### Scenario #<nr>`, or `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`; the owner merges.
    For `step Remove or simplify`: `evidence metrics: <before> → <after> (<source>)` with numbers, the issue has that place,
    the existing tests stay green and the owner merges.

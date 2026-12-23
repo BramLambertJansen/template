@@ -799,7 +799,8 @@ checks (R-REPO-02, ADR 0093).
 
 ## Adding a shared skill
 
-A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`):
+A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`). First
+try it as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill); then:
 
 1. Put it in `.claude/skills/<name>/SKILL.md` and delete the copy under `starter/.claude/skills/`.
 2. Add `{ "path": ".claude/skills/<name>", "exclude": [] }` to `trees` in `.kit/starter.json`; the assembly sends it along unchanged.

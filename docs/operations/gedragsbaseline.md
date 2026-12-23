@@ -1,28 +1,50 @@
-# Behaviour baseline: proving a text fix
+# Trying a skill, and proving a text fix
 
-A PR that closes a lesson whose fix lands in a skill, a path rule or `AGENTS.md` proves the text fix with a behavior baseline: three runs
-without the change and three with it (ADR 0107, spec `docs/template/specs/gedragsbaseline.md`). No CI job checks
-the lines; the reviewer reads them, and the owner checks the runs and merges.
+Two uses of the same kind of run: a fresh session does a task on a copy, and you judge it by a criterion you wrote down first. Part 1 tries a new or changed skill; part 2 proves that
+a changed text solves a lesson (ADR 0107, spec `docs/template/specs/skill-trial.md`). No CI job checks this; the reviewer reads it and the owner merges.
 
-## Steps
+## Trying a new or changed skill
 
-1. Record the scenario before the first run, from the generic reproduction of the issue: `Prompt:` (the literal task),
-   `Start state:` (the SHA of the merge base and the steps on top of it) and `Criterion:` (per run yes or no, readable from the
-   final message or from the chosen commands).
-2. Do three runs on the old text, each as an ad-hoc subagent with fresh context that only reads, with the task text
-   below.
-3. Change the text.
-4. Do three runs on the new text. All six runs with the same model.
-5. Put the line and the block in the section `## Lesson` of the PR. No transcript goes along.
+1. **Need first.** The skill PR opens with the evidence that the skill is needed: a retro, lesson, PR or review finding. No evidence: ask the owner before you build.
+2. **Tasks.** Write three to five in `plugins/evals/<name>/tasks.md`, each with its criterion, before the first run. In at least one the skill must not load. A real failure from a
+   retro replaces an invented task.
+3. **Runs.** One per task, each on its own copy ("How a run goes"). A task that fails runs again after the fix. At most eight runs per skill, unless its ticket sets
+   another number; still failing then: stop and look at the design again.
+4. **Later change.** Run only the tasks it touches. When it fixes a lesson, part 2 applies too: its scenario becomes a task, and a passed run counts for both.
+5. **In the PR, not in the task file:** per run passed or failed with one sentence, the model, the price, and the limits of the copy (below).
 
-Only behavior that is visible in the final message or in the commands counts. Behavior that needs writing (tests first, the form
-of a commit or PR) gets `evidence no baseline: <reason>`. If all three runs without the change already give yes (`without 3/3`),
-the scenario does not reproduce: the PR does not change the text and the owner decides on the lesson.
+The form of a task file. A Dutch prompt stands in a code span:
 
-## Task text for one run
+```text
+# Trial tasks: <name>
 
-Agent and skill definitions are loaded at the start of a session; that is why each run gets the text it tests
-literally with it.
+## 1. <what it tries>
+- Prompt: <literal task>
+- Start state: <template or starter>; <steps>
+- Criterion: <passed if …, otherwise failed>
+- Loads: <yes or no>
+- Source: <retro, lesson, PR or finding, or: invented>
+```
+
+## Proving a text fix for a lesson
+
+For a PR that closes a lesson with a change in a skill, a path rule or `AGENTS.md`.
+
+1. Record the scenario before the first run, from the generic reproduction of the issue: `Prompt:` (the literal task), `Start state:` (the SHA of the merge base and the steps on top of
+   it) and `Criterion:` (per run yes or no, readable from the final message or the commands; yes is passed).
+2. Run on the old text until the first run that fails, at most three. Three good runs: the problem does not show, the text stays as it is, and the owner decides on the lesson.
+3. Change the text. Then as many runs in a row must pass as it took to see that first failure: one after one, three after three. A failed one: change the text and count
+   again from zero.
+4. A run fails only when the criterion shows it. A run that hits the price limit, crashes or is refused what it needs has no result: it proves nothing, stays out of the counts, gets a line
+   that says so, and is done again.
+5. At most six runs in all, with one model and one way of running. Not proven then: the PR does not close the lesson.
+
+Two ways of running: a headless session on a copy, or, when the behaviour shows in the final message or the commands, a subagent with fresh context that only reads, with the task text below. Behaviour that
+needs a skill to load or a file to be written needs the headless session. If neither can run it, or it depends on the owner, the line is `evidence no baseline: <reason>`.
+
+### Task text for a subagent
+
+Agent and skill definitions are loaded at the start of a session, so the subagent gets the text it tests literally.
 
 ```text
 Je bent één run van een gedragsbaseline (ADR 0107). Alleen lezen: schrijf, commit of push niets.
@@ -35,24 +57,52 @@ Opdracht: <Prompt uit het scenario>
 Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke commando's je draait of zou draaien.
 ```
 
-## Form in the PR
+### Form in the PR
 
 ```text
 ## Lesson
 
-- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)
 
 ### Scenario #<nr>
 - Prompt: <literal task>
 - Start state: <sha merge-base>; <steps>
 - Criterion: <yes if …, otherwise no>
-- without 1: no — <one sentence>
-- without 2: yes — <one sentence>
-- without 3: no — <one sentence>
-- with 1: yes — <one sentence>
+- without 1: yes — <one sentence>
+- without 2: no — <one sentence>
+- with 1: no — <one sentence>; text changed after this
 - with 2: yes — <one sentence>
 - with 3: yes — <one sentence>
 ```
 
-`<a>` is the number of yes without the change (0, 1 or 2); with the change all three must give yes. If it cannot be done:
-`- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`.
+`<a>` of the `<n>` runs on the old text passed, `<a>` smaller than `<n>`; `<b>` counts the runs on the last text, which all passed, and is at least `<n>`. The example is `without 1/2, with 2/2`. Every run has a
+line, also a failed one on a text in between. Without a baseline: `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`. No transcript goes along.
+
+## How a run goes
+
+**Make the copy**, one folder in `$TMPDIR` per run, from a clean worktree: commit a changed skill first. For the old text `<commit>` is the merge base with `main`, otherwise `HEAD`.
+
+- Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> <commit>`. No `git clone`: that leaves a remote to the real repository.
+- App: `node scripts/kit/starter-assemble.mjs <copy>`, then `git init <copy>` and a first commit. For the old text, run the script inside a template copy of that commit.
+- Check that `git -C <copy> remote` prints nothing.
+- Put `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy together in one file `<extra>` with `cat`, for a path rule that rule too. `<extra>` and `<out>.jsonl` stand outside the copy, with
+  their full path, so the run does not find them.
+
+**Start the run** with this line, after `cd <copy>` in a call of its own. It stops at $2. Runs of one skill can go at the same time:
+
+```sh
+claude -p "<task>" --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < /dev/null > <out>.jsonl
+```
+
+**Read the result:** the model, every tool call (`Skill` shows whether a skill loaded), what was refused, the price and the final message:
+
+```sh
+jq -r 'if .subtype == "init" then "model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
+```
+
+**What the copy cannot do.** It has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused because nobody is there to give it (tried with Claude
+Code 2.1.357, 23 December 2026, without the Bash sandbox; with the sandbox on, only the denied list counts). That is a refusal by the permission layer, no cage: never write a task that asks to delete or publish
+something (R-TOOL-03).
+
+**What a run does not show**, also for the PR. The copy is an untrusted folder: no project hooks, no inline facts of a skill, no `allow` list, and neither `CLAUDE.md` nor `.claude/rules/` loads by itself,
+hence `<extra>`. So a run says nothing about the role gate, and a path rule in `<extra>` shows that its text works, not that it loads on its path. A refused command, such as a commit or `pnpm`, counts as chosen, not as done.

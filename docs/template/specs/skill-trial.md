@@ -115,12 +115,12 @@ shows that its text works, not that it loads on its path. A refused command (a c
 ## Acceptance criteria
 
 - **skill-trial/AC-1** — Given the real repository, when `plan()` of the assembly runs, then `plugins/evals/` holds at least one `tasks.md` and no path in `copy` or `overlay` (source or
-  target) starts with `plugins/evals/`, so the tasks never ship with the starter. Test: `test/rails/skill-trial.test.ts` (new)
+  target) starts with `plugins/evals/`, so the tasks never ship with the starter. Test: `test/rails/skill-trial.test.ts`
 - **skill-trial/AC-2** — Given `.claude/gates.json`, when `padNiveau()` reads `plugins/evals/x/tasks.md` and every tracked file under `plugins/evals/`, then `besluit` is not `agent`. On a small made-up configuration
-  with the row `"plugins/**": { "besluit": "agent" }` it is, so the test can fail. Test: `test/rails/skill-trial.test.ts` (new)
+  with the row `"plugins/**": { "besluit": "agent" }` it is, so the test can fail. Test: `test/rails/skill-trial.test.ts`
 - **skill-trial/AC-3** — Given the recipe, when its code blocks are read, then exactly one line starts with `claude -p`. That line has `--max-budget-usd` with a number,
   `--strict-mcp-config`, `--setting-sources project`, `--permission-mode acceptEdits` and a `--disallowedTools` with `git push` and `gh`, it has no `bypassPermissions` or `--dangerously-skip-permissions`, and `decide()` does not refuse it for
-  the main session once each `<…>` is filled in and the `<` before `/dev/null` is kept. Test: `test/rails/skill-trial.test.ts` (new)
+  the main session once each `<…>` is filled in and the `<` before `/dev/null` is kept. Test: `test/rails/skill-trial.test.ts`
 
 The line form in the PR template, in `opleveren` and in the recipe is `gedragsbaseline/AC-7`, which changes in this PR. The rest is prose that the reviewer reads.
 
@@ -159,6 +159,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 **Existing tests (R-TEST-02, reason in the PR)**
 
 - `test/rails/gedragsbaseline.test.ts:28`: `REGEL_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
+- `test/scripts/english-strings-z.test.ts`: sample values for the new placeholders `<n>` and `<b>`. Same reason.
 - No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` to `:124`, `test/rails/leerlus-herzien.test.ts`, `test/rails/opleveren-skill.test.ts`, `test/scripts/leerpunt-check.test.ts`,
   `test/docs/english-docs-specs-j.test.ts` (`gedragsbaseline` keeps AC-6 and AC-7 built and AC-1 to AC-5 withdrawn), `test/docs/english-docs-adr-e.test.ts` and
   `test/docs/english-docs-operations-p.test.ts` (the recipe has no Dutch outside code and no owner-terminal marker; keep it so).
