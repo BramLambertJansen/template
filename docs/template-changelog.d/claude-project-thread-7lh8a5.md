@@ -2,5 +2,5 @@
 kind: changed
 ---
 
-- The starter's `AGENTS.md` says that quality comes before cost, and that what is built has to hold in a large app and stay
-  simple in a small one (plan D51, `docs/vision.md`).
+- The starter's `AGENTS.md` says that quality comes before cost, and asks for the simplest design that needs no rewrite when an
+  app grows (plan D51, `docs/vision.md`).
