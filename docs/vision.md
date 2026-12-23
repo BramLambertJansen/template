@@ -22,7 +22,7 @@ in 90 days.
 **V6** Shrink before you grow. Reading budgets and the factory size only go down. Nothing new without a trigger; the
 smallest form wins: configuration, an existing tool, a skill, a check, code.
 
-**V7** Proven by building: no release while the tests, the reviews or a trial build in the starter show a problem.
+**V7** Proven by building: no release when the baseline run or the canary regresses.
 
 **V8** Each agent file sets model and effort. The consultant escalates per call only with a reason in the PR. A helper
 gets one handover and works from it.
