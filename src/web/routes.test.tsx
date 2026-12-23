@@ -112,7 +112,8 @@ describe('routes van de app', () => {
     show('/bestanden', user);
 
     expect(await screen.findByText('Je hebt nog geen bestanden.')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Bestand uploaden' })).toBeDefined();
+    // One in the page header, one in the empty state.
+    expect(screen.getAllByRole('button', { name: 'Bestand uploaden' })).toHaveLength(2);
   });
 
   test('files/AC-18: anoniem op /bestanden: naar /login met redirect, zonder menu', async () => {

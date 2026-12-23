@@ -31,7 +31,8 @@ async function openFiles(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Bestanden' })).toBeVisible();
 }
 
-const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true });
+// The upload button in the page header: first in the DOM; an empty list shows a second one with the same label.
+const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true }).first();
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Bestand uploaden' });
 
 // Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the new row, the toast and the dialog
