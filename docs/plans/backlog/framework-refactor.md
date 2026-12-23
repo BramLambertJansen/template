@@ -412,15 +412,15 @@ Input for ticket 28, next to the retros.
 > in 90 days.
 > **V6** Shrink before you grow. Reading budgets and the factory size only go down. Nothing new without a trigger; the
 > smallest form wins: configuration, an existing tool, a skill, a check, code.
-> **V7** Proven by building: no release when the baseline run or the canary regresses.
+> **V7** Proven by building: no release while the tests, the reviews or a trial build in the starter show a problem.
 > **V8** Each agent file sets model and effort. The consultant escalates per call only with a reason in the PR. A helper
 > gets one handover and works from it.
 > **V9** Git is the memory. No external memory service.
 > **V10** Unattended, in the cloud and on WSL. After intake a planned run shows no permission prompt. A prompt the owner
 > cannot judge is a fault: allow it by rule, deny it, or move the decision to intake.
 > **V11** Agent text is plain, short English. Delete what does not change behavior.
-> **V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed only on measured
-> gain.
+> **V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed on what real work
+> shows.
 > **V13** One set of routes, skills and guard for kit and app. The kit profile has more rights, the app profile fewer.
 > The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work
 > (guard, checks, the landing script, floor files) goes through the ultra route, and the owner lands it.
