@@ -74,7 +74,7 @@ a line that itself declares growth.
   that grows (skill-size-credit/AC-1) are errors on a pull request (`GITHUB_EVENT_NAME` is `pull_request`) unless `PR_BODY` declares growth; elsewhere they are
   notices with exit 0. An agent that is not on the base is a raise. A model or effort outside `MODEL_RANK` or
   `EFFORT_RANK` on the head is an error in the template, also outside a pull request, and no line covers it. Equal and
-  shrinkage are green.
+  shrinkage are green when no agent is raised and no skill grows.
   Test: `test/rails/budget.test.ts`
 - **budget-per-pr/AC-4**: A body declares growth with a line `Factory-growth: <reason>` that may start with `- ` or `* ` and
   may end in `\r`. The literal `<reason>`, an empty reason, another spelling and a line inside an HTML comment declare

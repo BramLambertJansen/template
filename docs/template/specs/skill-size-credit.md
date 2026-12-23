@@ -16,7 +16,7 @@ Ultra: it changes two safeguards.
 | Role | Does | May not |
 |---|---|---|
 | author of a skill | names growth on the `Factory-growth:` line; adds the source entry, the notice and the credit line in one PR | treat the line as consent |
-| reviewer | compares the licence text with the source at the pinned commit, and judges `pattern` or `text` | — |
+| reviewer | compares the licence text, NOTICE and change line with the source at the pinned commit, and judges `pattern` or `text` | — |
 | owner | lands every PR that touches `plugins/`, a skill or the manifest | — |
 
 ## Data changes (with grants)
@@ -55,23 +55,20 @@ Output, a row only when its two numbers differ, each with the prefix `check:budg
 - `skill descriptions: <old> -> <new> words in total`
 - When the factory itself does not grow: `a skill grows; <the same ending as for an agent>`. With a raised agent too, one line: `an agent is raised and a skill grows; …`.
 - Growing rows follow the growth lines: `notice: ` outside a pull request and in an app, and also printed by `pnpm pr:preflight`. A row that shrinks is only in `check:budget` and has no `notice: `.
-- The line that starts with `no growth: ` appears only when no agent is raised and no skill grows.
+- With a skill that grows no line starts with `no growth: `.
 
 ### Credit (binding)
 
-**In the skill**, the last section. `pattern`: only ideas, no wording. `text`: wording taken over, also in part. Between the heading and the next `## ` there is nothing else:
+**In the skill** the section is exactly one line: the ids, separated by commas, and the path of the notices:
 
 ```text
 ## Sources
 
-- `supermatt`: pattern
-- `mattpocock-skills`: pattern
-
-Licences: `plugins/THIRD-PARTY-NOTICES.md`.
+`supermatt`, `mattpocock-skills`. Licences: `plugins/THIRD-PARTY-NOTICES.md`.
 ```
 
-**`plugins/sources.json`**: one entry per source repository, with one pinned commit. The paths stand per skill, so ten skills can share a source and ticket 89 can show the
-difference per skill. A new skill is read at the pinned commit; moving the pin is a decision for every skill in the entry.
+**`plugins/sources.json`**: per source one pinned commit, and per skill the paths and the `use`: `pattern` (only ideas) or `text` (wording taken over, also in part). A new skill is
+read at the pinned commit; moving the pin is a decision for every skill in the entry, or the repository gets a second entry with its own id. `version` is optional.
 
 ```json
 {
@@ -98,16 +95,17 @@ difference per skill. A new skill is read at the pinned commit; moving the pin i
 }
 ```
 
-**`plugins/THIRD-PARTY-NOTICES.md`**: a title, one sentence, and per source a heading `## <id>`, a line with repository, version and commit, and the literal licence file in a `text` block.
+**`plugins/THIRD-PARTY-NOTICES.md`**: a title, one sentence, and per source a heading `## <id>`, a line with repository, commit and version if there is one, and the literal licence file in
+a `text` block. For Apache-2.0 the block also holds the NOTICE of the source if it has one, and for `text` a line says what was changed (`docs/plans/backlog/skills-plugin.md` §9).
 
-**Accepted licences**, each with the phrase that its text must hold: `MIT` ("Permission is hereby granted, free of charge") and `Apache-2.0` ("Apache License"). Another
-licence is refused until the owner adds it to that list, so a source without a licence, or a proprietary one, cannot slip in.
+**Accepted licences**, each with the phrase that its block must hold: `MIT` ("Permission is hereby granted, free of charge") and `Apache-2.0` ("Apache License"). Any other is refused until
+the owner adds it to that list. `copyright` may be an empty list for `Apache-2.0` only.
 
-**The check** is a rule of `scripts/kit/check-docs.mjs`, in `docsKrimp()`, so strict and never in the baseline. It reads `.claude/skills/*/SKILL.md` and
-`starter/.claude/skills/*/SKILL.md`; the key of `skills` is the name of the folder. Keys `docs:credit:<…>`. The starter has no ratchet, so an app is not checked.
+**The check** is a rule of `scripts/kit/check-docs.mjs`, in `docsKrimp()` behind `inTemplate()`: strict, never in the baseline, and not in an app. It reads `.claude/skills/*/SKILL.md` and
+`starter/.claude/skills/*/SKILL.md`; the key under `skills` is the name of the folder. Keys `docs:credit:<…>`.
 
-**Shipping:** only the notices go to the starter: in `files` of `.kit/starter.json`, at the same path, class `kit`. An update replaces the file together with the skills it
-belongs to. `sources.json` stays here: nothing in an app reads it. An app that borrows something itself keeps its own file for that.
+**Shipping:** only the notices go to the starter, in `files` of `.kit/starter.json`, at the same path, class `kit`: an update replaces them together with the skills. Nothing in an app reads
+`sources.json`.
 
 ## Acceptance criteria
 
@@ -119,14 +117,19 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
 - **skill-size-credit/AC-2** — Given the same, when a skill has fewer words or is gone, then its row is there and it asks no line; when no skill changed, or only one under
   `starter/.claude/skills/`, there is no skill row. A renamed skill gives two rows, `skill <old name>: 100 -> - words` and `skill <new name>: - -> 100 words`; the second one asks the line, as a new skill in
   AC-1, and there is no descriptions row when that total is equal. Test: `test/rails/budget.test.ts`
-- **skill-size-credit/AC-3** — Given a skill that grows, when the check runs outside a pull request or in an app, then the growing rows start with `notice: ` and it exits 0. `pnpm pr:preflight` prints
-  the growing rows of the committed head. Test: `test/rails/budget.test.ts`
-- **skill-size-credit/AC-4** — Given a skill with `## Sources`, then it is refused when a non-empty line has another form than above, when the `Licences:` line is missing, when there is no source line, when an
-  id has no entry, or when that entry does not name this skill with the same use. A skill without that heading passes, except as in AC-5. Test: `test/rails/skill-credit.test.ts` (new)
-- **skill-size-credit/AC-5** — Given an entry, then it is refused when a skill it names does not exist or does not name the entry in `## Sources`. Test: `test/rails/skill-credit.test.ts` (new)
+- **skill-size-credit/AC-3** — Given a skill that grows and one that shrinks, when the check runs outside a pull request or in an app, then the growing row starts with `notice: `, the
+  shrinking one does not, and it exits 0. Test: `test/rails/budget.test.ts`
+- **skill-size-credit/AC-9** — `pnpm pr:preflight` prints the growing rows of the committed head, and not the shrinking ones. Test: `test/scripts/pr-preflight.test.ts`
+- **skill-size-credit/AC-10** — Given a factory that does not grow, when a skill grows, then one line starts with `a skill grows; `, or with `an agent is raised and a skill grows; ` when an agent is
+  raised too, and no line starts with `no growth: `. When the factory grows as well, only the factory line asks. Test: `test/rails/budget.test.ts`
+- **skill-size-credit/AC-4** — Given a skill with `## Sources`, then it is refused when the section is not that one line, an id stands in it twice or has no entry, or the entry does not name this
+  skill. Every file with the heading is checked, also when both trees have a skill of that name. A skill without the heading passes, except as in AC-5. Test: `test/rails/skill-credit.test.ts` (new)
+- **skill-size-credit/AC-5** — Given an entry, then it is refused when for a skill it names no file with that name, in either tree, has its id in `## Sources`. Test: `test/rails/skill-credit.test.ts` (new)
 - **skill-size-credit/AC-6** — Given `plugins/sources.json`, then it is refused when it is missing while a skill has `## Sources`, is not JSON, or has a double id, or an entry with a missing or empty
-  field, a commit that is not 40 hexadecimal characters, a repository that does not start with `https://`, a licence outside the list or a use other than `pattern` and `text`. An entry is
-  also refused when the notices have no heading `## <id>` with a code block that holds the phrase of the licence and every `copyright` line. Test: `test/rails/skill-credit.test.ts` (new)
+  field (except `version`, and `copyright` for `Apache-2.0`), a commit that is not 40 hexadecimal characters, a repository that does not start with `https://`, a licence outside the list or a
+  `use` other than `pattern` and `text`. Two ids with one repository pass. Test: `test/rails/skill-credit.test.ts` (new)
+- **skill-size-credit/AC-11** — An entry is refused when the notices have no heading `## <id>` with a code block that holds the phrase of its licence and every `copyright` line. Test: `test/rails/skill-credit.test.ts` (new)
+- **skill-size-credit/AC-12** — `docsKrimp()` reports a credit violation in the template and none in an app with the same files. Test: `test/rails/skill-credit.test.ts` (new)
 - **skill-size-credit/AC-7** — In `plan()` of the assembly `plugins/THIRD-PARTY-NOTICES.md` is in `copy` with class `kit`, and `plugins/sources.json` is not in the starter. Test: `test/rails/skill-credit.test.ts` (new)
 - **skill-size-credit/AC-8** — `padNiveau()` on `.claude/gates.json` gives for both files in `plugins/` a `besluit` that is not `agent`; with a made-up row `"plugins/**": { "besluit": "agent" }` it
   is, so the test can fail. Test: `test/rails/skill-credit.test.ts` (new)
@@ -139,13 +142,13 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
 | A skill enters or leaves the manifest | no size row: the path stays the same | n/a |
 | The factory shrinks, but one skill grows | asks the line; stricter than today, on purpose | n/a |
 | Both the factory and a skill grow | one request, in the factory line, and the skill rows | n/a |
-| A source rests on another one | its licence file names every holder; all go in `copyright`. A second licence goes in the same block | n/a |
+| A source rests on another one | every holder goes in `copyright`; a second licence goes in the same block | n/a |
 | A borrowed skill without `## Sources` and without an entry | no script sees it; the reviewer asks where it came from | n/a |
 | A source is no longer used by any skill | the entry goes, with its notice | n/a |
 
 ## Also affects
 
-- **Specs, changed with this one:** `budget-per-pr` AC-3, AC-7 and the output list; `intake` AC-8 and its `## Sources` row.
+- **Specs, changed with this one:** `budget-per-pr` AC-3, AC-7 and the output list; `intake` AC-8 and its `## Sources` row; `skill-trial`, the sentence on the manifest under "Paths".
 - **Existing tests (R-TEST-02, reason in the PR):** `test/rails/budget.test.ts:284`, the helper `side()` gets the new field of a side, without other changes to existing tests there;
   `test/rails/intake-skill.test.ts:219`, AC-8 asks both ids and no longer `MIT` and the holders, which stand in the notices now.
 - **Skill:** `## Sources` of `.claude/skills/intake/SKILL.md` gets the form above. It becomes shorter, so it stays within 5120 bytes (intake/AC-1). The main session edits it, with the owner's approval.
@@ -153,15 +156,16 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
 - **Manifest:** `.kit/starter.json`, one line in `files` and one in `classes.kit`.
 - **`disable-model-invocation`:** only for a skill that nobody but the user starts. The model cannot load it, and an agent cannot get it preloaded. One sentence in "Adding a shared skill", no
   check. `starter/.claude/skills/new-integration/SKILL.md:4` has it today, while `starter/.claude/agents/architect.md:16` and `starter/.claude/agents/developer.md:15` tell those agents to load
-  that skill: the line goes (OV-1).
-- **Texts about the check:** header, `HELP` and types in `scripts/kit/budget.mjs`, the description at `scripts/kit/gates.mjs:69`, `docs/operations/agent-doorloop.md:114`, the hint at
+  that skill: the line goes in this PR, and the PR text says so. `docs/plans/backlog/starter-design.md:202` and `:203` chose it because the skill is rarely used; that sentence goes too.
+- **Texts about the check:** header, `HELP` and types in `scripts/kit/budget.mjs`, the description at `scripts/kit/gates.mjs:71`, `docs/operations/agent-doorloop.md:114`, the hint at
   `.github/pull_request_template.md:14`, and a rule 25 in the header of `scripts/kit/check-docs.mjs`.
 - **Docs:** `docs/operations/agent-doorloop.md`, "Adding a shared skill": the growth line, the three places of a credit and the sentence above. A changelog fragment.
 - **Paths:** no rule in `.claude/gates.json`. A path without one is already the owner's (`node scripts/kit/feiten.mjs pad plugins/sources.json`), so a rule would change nothing; AC-8 turns red
   when a wider rule hands it over.
 - **Budget:** the PR needs a `Factory-growth:` line: `sources.json` and the scripts count. `intake` ends with fewer words than on the base.
 - **Plan:** ticket 74: tick "Size" and "Credit". The last box moves to ticket 57, whose second box gets "for a shared skill once, in `starter/.claude/repo.md`" (spec shared-skills); so 74
-  closes and no longer blocks 75 to 84.
+  closes and no longer blocks 75 to 84. Ticket 77 gets a line: credit for an agent that takes text is decided there. `docs/plans/backlog/skills-plugin.md:113` says one entry per source, with the
+  paths per skill.
 
 No migration, route, permission or resource: `check:migrations`, `check:secdef`, `test:db` and `test/security/resources.ts` are not touched.
 
@@ -173,12 +177,11 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Test plan
 
-- The `tester` writes the tests first: AC-1 to AC-3 next to the existing ones, the rest in the new file. AC-8 holds from the start and guards a later change.
-- The credit rule is one exported pure function over the file list and a reader, so each refusal is a small table on one good set. One test runs `docsKrimp()` on the real repository.
+- The `tester` writes the tests first: AC-1 to AC-3, AC-9 and AC-10 next to the existing ones, the rest in the new file. AC-8 holds from the start and guards a later change.
+- The credit rule is one exported pure function over the file list and a reader, so each refusal is a small table on one good set. One test runs it on the real repository.
 - By hand, in the PR: `pnpm check:budget` on this branch, and `diff` of both blocks in the notices with the licence files at the pinned commits.
 - The skill `security-review` runs next to the reviewer (R-WORK-04).
 
 ## Open questions
 
-- **OV-1** — The starter skill `new-integration` cannot be loaded by the agents that must use it. `docs/plans/backlog/starter-design.md:203` chose that line because the skill is rarely used. Take it out?
-  Recommendation: yes, in this PR. It is one line, and it costs an app 23 words of description per session.
+None.

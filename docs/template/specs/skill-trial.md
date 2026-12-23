@@ -171,7 +171,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 - `plugins/evals/**` needs no rule in `.claude/gates.json`. A path without a rule is already the owner's: `node scripts/kit/feiten.mjs pad plugins/evals/x/tasks.md` says so, and `pr:merge`
   refuses it. A rule becomes needed as soon as a wider one, such as `plugins/**`, goes to the agent (D34, tickets 88 and 91). AC-2 turns red then, and the rule comes in that PR.
-- `pnpm check:budget` counts `plugins/` as factory: the PR needs a `Factory-growth:` line. The starter gets nothing: `.kit/starter.json` does not name `plugins/`.
+- `pnpm check:budget` counts `plugins/` as factory: the PR needs a `Factory-growth:` line. The starter gets no tasks: `.kit/starter.json` does not name `plugins/evals/`.
 
 **Docs**
 
