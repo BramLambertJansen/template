@@ -87,7 +87,7 @@ function meldingen(bestand: string, tekst: string): string[] {
   });
 }
 
-const corpus = execFileSync('git', ['ls-files', '--', 'docs/**.md', '.claude/skills/**.md'], {
+const corpus = execFileSync('git', ['ls-files', '--', 'docs/**.md', '.claude/skills/**.md', '.claude/repo.md'], {
   cwd: ROOT,
   encoding: 'utf8',
 })

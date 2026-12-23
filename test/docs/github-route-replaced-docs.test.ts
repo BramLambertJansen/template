@@ -42,6 +42,7 @@ const files = execFileSync(
     'CLAUDE.md',
     ':(glob).claude/agents/*.md',
     ':(glob).claude/skills/*/SKILL.md',
+    '.claude/repo.md',
     ':(glob).claude/rules/*.md',
     'docs/ENVIRONMENT.md',
     ':(glob)docs/operations/*.md',

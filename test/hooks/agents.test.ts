@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
 
 // The five roles and the skills (framework §8, ADR 0045): fixed frontmatter, so the workflow does not shift unnoticed.
 // The role gate (.claude/gates.json) sets write access per role, not the tools list; only the reviewer is limited here.
@@ -89,10 +90,17 @@ describe('skills', () => {
     );
   });
 
-  test.each(skills)('%s: name, description and the live facts via !-injection', (skill) => {
+  test.each(skills)('%s: name and description', (skill) => {
     const meta = frontmatter(`.claude/skills/${skill}/SKILL.md`);
 
     expect([meta['name'], (meta['description'] ?? '').length > 20]).toStrictEqual([skill, true]);
+  });
+
+  // CHANGED (spec shared-skills): a skill that also goes to the starter reads the repo file instead (AC-4 there).
+  const { trees } = manifestRules(JSON.parse(readFileSync('.kit/starter.json', 'utf8')));
+  const own = skills.filter((skill) => !trees.some(({ dir }) => dir === `.claude/skills/${skill}`));
+
+  test.each(own)('%s: the live facts via !-injection', (skill) => {
     expect(readFileSync(`.claude/skills/${skill}/SKILL.md`, 'utf8')).toContain('!`node scripts/kit/feiten.mjs');
   });
 });

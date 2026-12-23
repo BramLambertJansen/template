@@ -76,6 +76,7 @@ const SET = [
   'CLAUDE.md',
   '.claude/agents/*.md',
   '.claude/skills/*/SKILL.md',
+  '.claude/repo.md',
   '.claude/rules/*.md',
   'docs/ENVIRONMENT.md',
   'docs/operations/*.md',
