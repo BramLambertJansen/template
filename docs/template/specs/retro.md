@@ -142,7 +142,7 @@ Criteria.
   in `scripts/kit/metrics-files.mjs` leaves that file out, and `retro.mjs`, `frictie.mjs` and `meting.mjs` read only what it
   returns: with such events next to the fixture of AC-1 the result is the same as without them, and `pnpm meting` shows
   no session for them. `isMeasured(dir)` is false for a missing directory and for one that holds only that file; the
-  review package then gives `unknown (no measurement data)` (signals/AC-9). Tests: `test/scripts/retro.test.ts`,
+  review package then gives `unknown (no measurement data)` (signals/AC-9). Test: `test/scripts/retro.test.ts`,
   `test/scripts/metrics-files.test.ts`
 - **retro/AC-8** — A test run leaves the real metrics directory alone. The global setup `test/setup/tmp-root.ts` points
   `METING_DIR` into the temporary directory of the run (and removes `METRICS_DIR`), so a hook that a test starts writes
