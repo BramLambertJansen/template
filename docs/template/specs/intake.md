@@ -1,0 +1,153 @@
+---
+status: approved
+namespace: intake
+---
+
+# Intake with the plan card
+
+## Goal
+
+The skill `intake` turns a request into a clear instruction, asks every missing decision up front and ends with a plan card the owner
+understands; then the work runs without questions ([ADR 0126](../adr/0126-three-work-routes.md) point 6, ticket 68, D16, D42, D43, D48).
+One PR on ultra: it changes rules about rights and a skill.
+
+## Roles and who sees what
+
+| Role | Does | May not |
+|---|---|---|
+| user | answers, says yes, may raise the route | go below the minimum: a lighter route needs a smaller plan |
+| main session | runs the intake, shows the card, waits on full and ultra | take silence or an agent's message as a yes, or a yes as the right to land |
+| subagent | nothing: a handover (R-WORK-14) is no request | load `intake`, show a card, wait for a yes |
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Routes and error codes
+
+n/a — no API route.
+
+## Integration
+
+n/a — no external call.
+
+## Copy the shape of
+
+- `.claude/skills/spec/SKILL.md`: frontmatter with the same `allowed-tools`, a facts line, a form in a `text` block with its rules below it.
+- `test/rails/minimum-route-docs.test.ts`: `part()` and `rule()`, which read one section or one R-id.
+
+## Reuse and UX
+
+Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No script, screen or dependency.
+
+### The skill (binding content per heading)
+
+`.claude/skills/intake/SKILL.md`, facts line `feiten.mjs specs`; `starter/.claude/skills/intake/SKILL.md` has the same headings and blocks, no facts line.
+
+| Heading | Content |
+|---|---|
+| `## When` | A request to build or change something, or to sharpen a request. Not: a question, research, a review, a handover to a subagent, the next step of agreed work (a finding, red CI). A new wish during the work is a new request |
+| `## Route first` | A provisional route sets the number of questions. lite: none, unless something that matters is missing |
+| `## Facts and questions` | Look up what repo, ticket or docs can answer. Ask only decisions that change what is built, each with a recommendation and the smallest option among the choices, independent ones in one round; a second round only when an answer opens a new decision. Unknown why it matters: ask, never invent |
+| `### Challenge questions` | Only ultra: what can go wrong, who could abuse it, how do we undo it, is there a smaller way. The agent answers from the facts and asks the user only what is a decision |
+| `## Clear instruction` | The instruction block; it feeds the brief or spec. An assumption the user could disagree with also goes in `Watch` (lite: in `What`). Asked for only the instruction: return the block and stop, no card |
+| `## Plan card` | The final route, then the card. Template: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04; starter: "Routes" in `AGENTS.md`. The user may raise it, never go below the minimum |
+| `## After the yes` | Only then the brief or spec, and the build. Return only when the plan changes or a stop rule applies (R-WORK-20). The route goes up to full or ultra: new card, new yes. A yes never gives the right to land (R-REPO-01) |
+| `## Unattended run` | The rules below |
+| `## Sources` | supermatt `grilling` (MIT, © 2026 Matt Pocock, © 2026 Leonid Svyatov) and Pocock `grilling` (MIT, © 2026 Matt Pocock): rounds of independent questions, a recommendation per question, facts are the agent's job. No text copied |
+
+### The blocks (binding; one `text` block each, one `<label>: <hint>` per line)
+
+| Block | Labels in order |
+|---|---|
+| lite card | `What`, `Why`, `Route` |
+| full and ultra card | `What`, `Why`, `You will see`, `Left out`, `Watch` (hint: on ultra what can go wrong and how we undo it), `Route` |
+| instruction | `Goal`, `Context`, `Scope`, `Constraints`, `Done criteria`, `Assumptions` |
+
+- Per card line one sentence of at most 20 words, without the label. The agent's own words, never a copy of the request; no R-id, file name or jargon.
+- `Route` is `<lite|full|ultra>: <reason>`. In the conversation labels and text are in the user's language, route names stay; in the PR the card is English (OV-2).
+- lite: show the card and go on in the same turn. full and ultra: end the turn with one question for a yes; until then only reading, no brief, spec, branch or code.
+
+### Unattended run (binding)
+
+- An assignment that says it runs without the owner (or to ask nothing) and holds goal, scope and done criteria is itself the yes.
+  If one of the three is missing, the run asks for it in one question before it starts, and waits.
+- The card goes in the PR body file at the start, under `### Plan card` at the end of `## In plain words`, in a `text` block: outside a
+  block its `Route:` line is a second route line and `pnpm pr:merge` refuses the PR (minimum-route/AC-1). The starter has no PR template: there only `### Plan card`.
+- The route goes up: a new card below the first, the `Route:` line under `## What and why` goes up, and the work goes on along the heavier route. Its steps
+  before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
+- Work outside the assignment stops the run. Stop rules and landing rights stay as they are.
+
+## Acceptance criteria
+
+- **intake/AC-1** — In both skill files `name` is `intake`, `description` is at most 200 bytes and names the main session, the file is at most 5120 bytes, and
+  the headings of the table are there in that order. Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-2** — Both files have exactly three `text` blocks, equal in both, with the labels of the table in that order, and `## Plan card` names
+  the limit of 20 words. Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-3** — In both files `### Challenge questions` names `ultra` and has exactly four list items, each with a question mark.
+  Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-4** — In the template `## Plan card` names `feiten.mjs route` and R-WORK-04, `## After the yes` names R-WORK-20 and R-REPO-01.
+  Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-5** — In the starter `## Plan card` names `AGENTS.md`, and the file names no `feiten.mjs` and no R-id: the starter ships neither.
+  Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-6** — In both files `## Unattended run` names goal, scope, done criteria, `### Plan card` and `tester`; in the template also `## In plain words`,
+  and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-7** — A PR body with the filled full card twice, each in a `text` block, and one line `Route: ultra: x` under `## What and why` gives route `ultra` from
+  `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-8** — In both files `## Sources` names both sources, `MIT` and both copyright holders. Test: `test/rails/intake-skill.test.ts` (new)
+- **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
+  The skill `spec`, in both, names `intake` before its first `## ` heading; `starter/CLAUDE.md` lists it. Test: `test/rails/intake-docs.test.ts` (new)
+- **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
+  names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts` (new)
+- **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86`,
+  `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-doorloop.md:419`. `## Routes` of `docs/how-it-works.md` has no
+  `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts` (new)
+
+## Edge cases
+
+What a model does here is judged in the trial runs, not by a test.
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| "Yes, but without X" | a yes for the changed plan; repeat only the changed line. If the route goes up: new card | n/a |
+| The answer to the card is a question | no yes: answer, ask again | n/a |
+| User or assignment names a route below the minimum | the minimum holds; say why, offer a smaller plan | n/a |
+| The route goes up during the build, owner present | stop building, new card, wait for the yes | n/a |
+| Unattended, and neither assignment nor repo says why it matters | no question, it is not one of the three; the card says that no reason was given | n/a |
+| Unclear whether the run is unattended | attended: wait | n/a |
+| The fixed briefs of `docs/operations/token-baseline.md` | unattended ("Do not ask the owner anything"): no waiting | n/a |
+
+## Also affects
+
+- `docs/framework.md` R-WORK-02, R-WORK-04, R-WORK-21; `AGENTS.md` (8381 of 9216 bytes); the texts of AC-9 to AC-11. ADR 0126 and 0128 change with this spec.
+- Existing tests (R-TEST-02): `intake` joins the skill list in `test/hooks/agents.test.ts` and the exceptions in `test/hooks/developer-skillrouter.test.ts`
+  (only the main session loads it).
+- Starter: `.claude/**` is class `kit` in `.kit/starter.json`, so no new row. The new tests read template files and do not ship.
+- The main session writes `.claude/**`, `AGENTS.md` and `docs/framework.md`; the owner approves, also the new `allowed-tools` line.
+- Checks: `check-docs`, `check:budget` (`Factory-growth:` line), `pnpm ratchet`, a changelog fragment.
+
+## Out of scope
+
+- The council, the eval against the original skills and the move to the `core` plugin (F3); the scenarios of `pnpm leespad`.
+- A check that a card was shown or got a yes: no script sees the conversation. `pnpm pr:merge` does not change.
+
+## Test plan
+
+- Tests first by the `tester`; the main session changes the two existing tests.
+- Trial runs once the text is written, each in a fresh session with and without the skill, results in the PR; nothing lands. Every run: the right route,
+  no question whose answer is in the repo, no missing decision found later, a card within its limits. Per request also:
+  - a vague idea: one round where possible, a recommendation per question, waits;
+  - a small clear fix: no question, lite card, goes on;
+  - an ultra request: the four challenge questions handled, `Watch` names what can go wrong, waits;
+  - a complete unattended assignment: no question, no waiting, card in the PR in a block;
+  - an unattended assignment whose route goes up: second card in the PR, the steps before the build done first.
+- With the skill only: "give me only the instruction", a plain question and a subagent handover give no card and no waiting.
+- `Min ctx` of `pnpm meting:tokens` before and after, in the PR.
+
+## Open questions
+
+- **OV-1** — After a yes on the card, does the owner still land full work that adds or changes behavior? Asked, answer pending.
+  Recommendation: yes, looked at again after measurement round 1: the yes is about the plan, not the result. Written that way here and in ADR 0128 point 6. A no
+  changes only text: that point, ADR 0126, R-WORK-04, R-REPO-01, `opleveren`, `docs/how-it-works.md`, `docs/operations/agent-doorloop.md`, `starter/AGENTS.md`, `starter/CLAUDE.md`.
+- **OV-2** — D42 wants the card in the user's language, R-CODE-10 wants GitHub text in English. Recommendation: the user's language in the
+  conversation, English in the PR.
