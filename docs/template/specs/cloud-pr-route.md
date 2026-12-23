@@ -49,7 +49,7 @@ report of the owner's session, 20 November 2026.
 |---|---|---|
 | R1 | "Running pnpm/Git outside the sandbox" is a rejected alternative; the existing runner exceptions are preserved. | ADR 0061, Alternatives and point 5 |
 | R2 | The test compares `sandbox.excludedCommands` with a recorded list. | `test/rails/claude-sandbox-werkstraat.test.ts:60`, `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` |
-| R3 | Of the `mcp__` tools the role gate lets through only the names from `mcpLezen`; every other one is a question (main session) or a refusal (subagent), except following a PR (main session, ADR 0125). | `rails/hooks/lib/rolhek.mjs:510` |
+| R3 | Of the `mcp__` tools the role gate lets through only the names from `mcpLezen`; every other one is a question (main session) or a refusal (subagent), except following a PR and its own check-in (main session, ADR 0125). | `rails/hooks/lib/rolhek.mjs:516` |
 | R4 | The run-through and the allow rules use `gh pr create`, `gh pr view`, `gh pr list`, `gh pr diff` and `gh pr checks`. | `.claude/settings.json`, `docs/operations/agent-doorloop.md` |
 | R5 | `pnpm pr:verify` reads GitHub with `gh api <endpoint>` and runs code from the worktree (`scripts/`). | `scripts/kit/github-evidence.mjs:29` |
 | R6 | `Bash(gh api *merge*)` is in `deny`; the role gate also refuses the word `merge` next to `gh` or `/pulls/` (deliberate false report). A command with the word "mergen" in the PR text was refused with `Permission to use Bash with command … has been denied`, without a rule or reason. Which of the two it was has not been reported. | `.claude/settings.json`; `docs/operations/agent-doorloop.md`, "Ordinary commits, pushes and PR creation in Claude Code"; report of the session |

@@ -272,6 +272,7 @@ network form also applies to `pnpm meting`: only as a standalone command, not in
 | Push | `git push origin HEAD` | the narrow form; `deny` and the role gate refuse push to `main` and force |
 | Open PR | `pnpm pr:create <title-file> <body-file>` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`; `gh pr create` does not work in the cloud (GraphQL). Claude Code then asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised) |
 | Follow the PR | `mcp__claude-code-remote__subscribe_pr_activity` and `…__unsubscribe_pr_activity` | without a question, main session only (ADR 0125); waiting for CI stays `pnpm pr:verify <nummer> --watch` |
+| Own check-in | `mcp__claude-code-remote__send_later`; `…__delete_trigger` with `own_check_in: true` | without a question, main session only, cancels only its own (ADR 0125) |
 | Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only; `gh pr …` and `gh issue …` use GraphQL and do not work |
 
 Locally `pnpm pr:create` is the same route. Every action with git,

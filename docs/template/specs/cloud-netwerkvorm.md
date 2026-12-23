@@ -16,7 +16,8 @@ The rule applies locally and in the cloud, because `excludedCommands` and the sa
 Trigger (framework §1): on 20 November 2026 two cloud sessions got stuck on the route from spec `cloud-pr-route`. Source
 of F1 up to and including F4: handover from the owner, measured around 16:35 UTC. Source of F5 up to and including F7: this session. Source of
 F8 up to and including F12: this session, a new cloud session after the merge of PR #890, 21 November 2026 (test plan step 0). Source of
-F13 and F14: a cloud session on 26 November 2026 (roadmap item "Cloud network shape: follow-up to the review of the build").
+F13 and F14: a cloud session on 26 November 2026 (roadmap item "Cloud network shape: follow-up to the review of the build"). Source of F17 and F18: the cloud run of
+ticket 38 and the session that analysed it, 23 December 2026.
 
 | # | Fact |
 |---|---|
@@ -36,11 +37,15 @@ F13 and F14: a cloud session on 26 November 2026 (roadmap item "Cloud network sh
 | F14 | (e) After approval from the owner the same command in the cloud gives `Write access to this GitHub API path is not permitted through this proxy. (HTTP 403)`. `git ls-remote origin refs/heads/claude/dreamy-ritchie-54law3` still shows the branch afterwards. So in the cloud this route deletes no branch. |
 | F15 | 26 November 2026: the template repo has `delete_branch_on_merge: true` (`gh api "repos/{owner}/{repo}"`); `git ls-remote --heads origin` shows 16 branches, among them `main`, after well over 900 PRs. |
 | F16 | December 2026: the measured cloud runs asked the owner about `subscribe_pr_activity` after opening the PR and `unsubscribe_pr_activity` after green (`docs/operations/token-baseline.md`, defect 13). The platform tells the session to subscribe. |
+| F17 | 23 December 2026, after the merge of point 9, one cloud run (ticket 38, draft PR #1651), counted from its events: subscribing, unsubscribing, `gh api` GET and PATCH, vitest and eslint gave no prompt. Two prompts remained, both from the role gate: `mcp__claude-code-remote__send_later` (its own check-in on CI, 50 minutes later) and `mcp__claude-code-remote__delete_trigger` (cancelling that check-in; the call held only `trigger_id`). |
+| F18 | 23 December 2026, in a cloud session: `delete_trigger` with `own_check_in: true` on a task that the same session had set with `send_later` and `initiation: human_request` gave `nothing was deleted` and named the condition (a one-time check-in set by the main conversation with `own_followup` or `own_initiative`). The same call on a check-in with `own_followup` deleted it. |
 
 **Not measured:** whether Claude Code also applies `pnpm test:db *` to the bare `pnpm test:db`. Whether a redirect such as `2>&1` after
 an otherwise fitting command breaks the exception (F9 shows that the role gate refuses such a form earlier). For those two points
 the design chooses the safe side (point 2). Whether `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` deletes a branch locally; in the cloud it does
-not (F14), and in auto mode the classifier refuses it first (F13).
+not (F14), and in auto mode the classifier refuses it first (F13). That `send_later` delivers only into the own session, and that
+`own_check_in: true` also deletes nothing when another session or the owner set the task: both come from the tool documentation
+(point 10). F18 measured only the condition on `initiation`, within one session.
 
 ## Roles and who sees what
 
@@ -49,6 +54,8 @@ not (F14), and in auto mode the classifier refuses it first (F13).
 - **MCP file-writing tools** (point 3): the main session gets a question to the owner, a subagent a refusal. That
   also applies if such a tool is in `mcpLezen`.
 - **Following a PR** (point 9): the main session without a question, a subagent a refusal.
+- **Own check-in** (point 10): the main session sets and cancels its own without a question; for any other scheduled task the owner
+  gets a question. A subagent gets a refusal.
 - No UI and no end user.
 
 ## Design
@@ -150,7 +157,31 @@ not (F14), and in auto mode the classifier refuses it first (F13).
    `mcp__claude-code-remote__subscribe_pr_activity` and `mcp__claude-code-remote__unsubscribe_pr_activity` with
    `decision.allow`, so that the hook gives `permissionDecision: allow` and no permission rule asks after it. The two names are a
    constant in `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`, which applies to every role. A subagent and every other
-   name keep the outcome they had.
+   name keep the outcome they had, except the two names of point 10.
+
+10. **Own check-in** (ADR 0125, OV-15, F17). For the main session `decideMcp` also decides on exactly
+    `mcp__claude-code-remote__send_later` and `mcp__claude-code-remote__delete_trigger`. The names are constants in
+    `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`; `decideMcp` gets the tool input for this.
+
+    | Call by the main session | Outcome |
+    |---|---|
+    | `send_later`, any input | `decision.allow` |
+    | `delete_trigger`, `own_check_in` is the boolean `true` | `decision.allow` |
+    | `delete_trigger`, `own_check_in` absent | `deny`, rule id `mcp-not-read-only`, with the reason below |
+    | `delete_trigger`, any other value (`false`, `"true"`, `null`, `1`) | `ask`, as before |
+
+    The reason is `Cancelling a scheduled task: pass own_check_in: true for a check-in this session set itself, or
+    own_check_in: false for any other task; the owner then gets the question`.
+    - `send_later` delivers a message once, only back into the same session. So the role gate allows it with every `initiation`, also
+      `human_request`; the server does not count that one as an own check-in when it is cancelled.
+    - With `own_check_in: true` the server checks that this session set the check-in itself (`send_later` with `initiation`
+      `own_followup` or `own_initiative`) and otherwise deletes nothing. The role gate cannot see who set a task, so it relies on
+      that check. Measured for `initiation` (F18); for a task of another session or the owner documented, not measured.
+    - Absent is a refusal, not a question: the measured run left the field out (F17), so a question would bring the prompt back. A
+      refusal costs one call and no person. This is a design choice, not part of the owner's decision.
+    - A subagent gets a `deny` for both names, whatever the input, with the existing reason `is not in mcpLezen`. Every other
+      name keeps its outcome: `create_trigger`, `update_trigger`, `fire_trigger` and `send_message` of this server, and
+      `send_later` and `delete_trigger` of another server.
 
 ## Data changes (with grants)
 
@@ -158,7 +189,7 @@ n/a — no table or migration; the change is in the role gate, the skill oplever
 
 ## Routes and error codes
 
-n/a — no API route or error code; the refusal reasons of the role gate are in Design point 2, 3 and 5.
+n/a — no API route or error code; the refusal reasons of the role gate are in Design point 2, 3, 5 and 10.
 
 ## Integration
 
@@ -247,6 +278,23 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **cloud-netwerkvorm/AC-20** — `mcp__claude-code-remote__send_message`, `mcp__claude-code-remote__subscribe_pr_activity_all`,
   `mcp__claude-code-remote__resubscribe_pr_activity` and `mcp__other__subscribe_pr_activity` give an `ask` for the main session and a
   `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-21** — `mcp__claude-code-remote__send_later` gives, for the main session and with the real `mcpLezen`, with
+  `initiation` `own_followup`, with `human_request` and with an empty input, no `ask`, no `deny` and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0.
+  Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-22** — `mcp__claude-code-remote__delete_trigger` with `{ trigger_id, own_check_in: true }` gives the main
+  session the outcome of AC-21. Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-23** — `mcp__claude-code-remote__delete_trigger` with only `trigger_id`, and with an empty input, gives the
+  main session a `deny` with the reason of Design point 10 literally and rule id `mcp-not-read-only`, no `ask`, and
+  `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-24** — `mcp__claude-code-remote__delete_trigger` with `own_check_in` `false`, `"true"`, `null` or `1` gives
+  the main session an `ask` with `is not in mcpLezen`, no `deny`, and `decision.allow` is not `true`. Test:
+  `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-25** — `mcp__claude-code-remote__send_later`, and `mcp__claude-code-remote__delete_trigger` with
+  `own_check_in` `true`, `false` and absent, give a `deny` for every subagent of AC-19, with `is not in mcpLezen` in the reason, and
+  `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+- **cloud-netwerkvorm/AC-26** — `mcp__claude-code-remote__create_trigger`, `…__update_trigger`, `…__fire_trigger`,
+  `mcp__other__send_later` and `mcp__other__delete_trigger`, each with `own_check_in: true` in the input, give an `ask` for the main
+  session and a `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
 
 ## Edge cases
 
@@ -265,6 +313,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 | `pnpm pr:merge 12 \| tail` | `decideKitScript` already refuses; this rule may give a second message |
 | `git push origin main` | only `push to main is forbidden; open a PR`, no network shape message (AC-16) |
 | GraphQL `deleteRef` on main | accepted: the role gate does not see the ref (ID), the ruleset is the boundary (OV-9) |
+| `delete_trigger` with `own_check_in: true` on a task the session did not set | the role gate allows; the server deletes nothing (documented; F18 measures only the `initiation` condition) |
+| Cancelling a check-in set with another `initiation` | the server does not count it as own; the session passes `false` and the owner gets the question |
 
 ## Also affects
 
@@ -299,6 +349,9 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   - a fragment in `docs/template-changelog.d/`.
 - Point 9: `test/hooks/rolhek-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
   `.claude/gates.json`, ADR 0078 and spec `cloud-pr-route` R3 name the exception.
+- Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38. The
+  fixtures `strings/v.json`, `docs/deel-d/base.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
+  `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
 
 ## Out of scope
 
@@ -317,8 +370,11 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
    a refspec (F12). Measured on 26 November 2026 on the own working branch (F13, F14): in the cloud the route gives HTTP 403
    from the proxy and the branch stays; in auto mode the classifier refuses it first (decision OV-13). Locally it has not been measured.
 1. Unit: the ACs above, in `pnpm gate:fast`.
-2. **After the merge of point 9:** one cloud run up to a green draft PR shows 0 prompts, counted from its events. Not measured
-   yet: that the `allow` of the hook removes the prompt for these tools (ticket 38 of the plan `framework-refactor`).
+2. **After the merge of point 9:** one cloud run up to a green draft PR shows 0 prompts, counted from its events (ticket 38 of the
+   plan `framework-refactor`). Measured on 23 December 2026 (F17): the `allow` of the hook removes the prompt for the two tools
+   of point 9; the target was not met, because two prompts about the own check-in remained (point 10).
+3. **After the merge of point 10:** a second cloud run up to a green draft PR shows 0 prompts, counted from its events. It counts
+   for point 10 only if the run set and cancelled a check-in.
 
 ## Open questions
 
@@ -357,3 +413,6 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   to the owner. The local route stays `gh api -X DELETE`. Role gate, AC-3 and AC-13 stay the same.
 - **OV-14 ✅ decided** — Release `subscribe_pr_activity` and `unsubscribe_pr_activity`, or forbid them in `opleveren`? Owner,
   23 December 2026: release exactly these two, for the main session only (ADR 0125).
+- **OV-15 ✅ decided** (F17) — May the main session set and cancel a check-in without a question? Owner, 23 December 2026: yes for its
+  own check-in, both setting and cancelling; deleting any other scheduled task stays a question (ADR 0125). The refusal when `own_check_in` is absent is a
+  design choice of point 10.
