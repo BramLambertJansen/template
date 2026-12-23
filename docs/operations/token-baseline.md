@@ -550,9 +550,8 @@ runs is an estimate from their tables at the list prices of 2026-12-23: main-ses
 writes at the 5-minute price.
 
 - **Most of the extra cost is the developer**: $0.63 against about $0.35, main and reviewer about the same. It waited twice for the
-  full local test run, about 12 and 7 minutes (`sleep 420`). A helper's cache lasts 5 minutes, so after each wait it
+  full local test run, about 12 and 7 minutes. A helper's cache lasts 5 minutes, so after each wait it
   wrote its whole context again: 125K tokens, $0.31.
-
 - **Opening the draft PR** took about ten calls of searching and retrying. `pnpm pr:create` opens no draft and refuses text files in
   `.reviewpakket/`; with those files in the root of the worktree instead, `pnpm pr:verify` refuses because the tree is not clean.
 - **The clone was shallow again**, so `ratchet` and a unit test were red until `git fetch --unshallow origin main`. The fix for

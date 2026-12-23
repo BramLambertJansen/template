@@ -216,7 +216,7 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
-- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled; the small lite run is done; now F1 (64–70), then round 1 (28), then F3 and G (D47).
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now F1 (64–70), then round 1 (28), then F3 and G (D47).
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
 
