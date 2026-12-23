@@ -234,7 +234,8 @@ const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
 const REQUIRED = ['gate:fast', 'check-core'];
 const RETRIED = 'refused then retried';
 const NOTICE = `NOT MEASURED (ADR 0123): ${RETRIED}; accepted because the PR changes only documents`;
-const PACKAGE = `## Signals\n\n- tests changed: 0\n- ${RETRIED}: unknown (no measurement data)\n`;
+// minimum-route/AC-13: a package names its reviewed route.
+const PACKAGE = `## Route\n\nChosen: lite: fixture\nminimum route: lite\n\n## Signals\n\n- tests changed: 0\n- ${RETRIED}: unknown (no measurement data)\n`;
 const BODY = `Route: lite: fixture\n\n## Signals\n\n${RETRIED}: not measured\n`;
 const FLOOR: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/floor.json'), 'utf8'));
 const DOEL = {

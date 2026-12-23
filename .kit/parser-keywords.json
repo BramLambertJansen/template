@@ -1517,6 +1517,21 @@
       "class": "document"
     },
     {
+      "literal": "schrijfrecht",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
       "literal": "eind",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3619,6 +3634,36 @@
     {
       "literal": "scripts/kit/pr-merge.mjs",
       "file": "scripts/kit/floor.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "decision besluit-pr (",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/route.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "write altijdVragen (",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     }
   ]

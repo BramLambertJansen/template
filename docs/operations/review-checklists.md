@@ -5,9 +5,9 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 ## Way of working
 
 - Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
-- If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), then a full review of that part again, as also when the previous sha is no ancestor of HEAD (rebase, amend or force-push). Read the callers of a changed export.
+- If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), then a full review of that part again, also when the previous sha is no ancestor of HEAD (rebase, amend, force-push). Read the callers of a changed export.
 - Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner's approving review on the head; only then the main session runs `pnpm pr:merge`. `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123). The signals do not replace the review (R-WORK-17, R-ROLE-05).
-- Blocking: a route too low (R-WORK-02), on lite a changed test or spec without its reason.
+- Blocking: no `--route`, or a route below the minimum unless you agree with the way down, in doubt not; up, never down (R-WORK-02); on lite a changed test or spec without its reason.
 - A path of R-WORK-05 in an app: spec first in a decision PR; a status transition next to it is a finding (ADR 0089 point 8).
 
 ## Role gate and hooks
@@ -26,7 +26,7 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 
 ## Text checks
 
-- An absence test runs via `expectAbsent` (`rails/afwezigheid`, #402); check that `recognizes` names every form and language variant from the source, also the Dutch word ("mandaat").
+- An absence test runs via `expectAbsent` (`rails/afwezigheid`, #402); check that `recognizes` names every form and language variant from the source, also Dutch.
 - Every dropped norm keeps an R-id or a reason; `check-docs` refuses norm words under "How (not a norm)" (rule 12, #393).
 
 ## Scale and scripts
@@ -51,7 +51,6 @@ App logic that slipped through.
 
 ## Docs and instructions
 
-- Behavior, API or conventions changed: doc in the PR (R-WORK-15).
 - A converted test names reason and rule in the PR; deleting or skipping needs owner approval.
 - If a definition `- **R-…**` changes or disappears: is the norm not hollowed out, is a moved norm in substance at the new R-id, is the drop reason acceptable (`docs/normen-vervallen.md`, ADR 0067)? Is a norm without an R-id missing? No check catches that.
 - Agents read `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` (ADR header) and `Besloten, nog niet gebouwd`/`Decided, not yet built` (path rule) in both forms.

@@ -36,12 +36,14 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 ## How one piece of work runs
 
 1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself.
-2. **Route.** The consultant picks the route and says why.
+2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
+   route and says why, never below that minimum except a small text change (the way down).
 3. **Spec.** Full and ultra work gets a spec (`docs/specs/_template.md`) with acceptance criteria, written by the architect (a mini spec: the consultant) from
    the answers of the intake; the reviewer reviews it before the build.
 4. **Tests first.** On ultra the tester writes them, on full the developer, on lite the consultant (when behavior changes).
 5. **Build.** The developer builds until the tests pass; on lite the consultant does.
-6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs` and hands the result to a fresh reviewer.
+6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`, which puts the minimum of the real diff
+   next to the chosen route, and hands the result to a fresh reviewer.
 7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
 8. **Merge.** A PR with an owner path, one that changes the status line of a spec, or one on ultra goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
@@ -65,7 +67,7 @@ In a protected file, such as a decision record, only a small text change that al
 lite; the owner still lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
 reason in the PR.
 
-**Decided, not built** (stage F of the refactor plan, tickets 66 to 68): a script that reads the lowest allowed route from the paths, a
+**Decided, not built** (stage F of the refactor plan, tickets 67 and 68): a
 brief instead of a spec on full, challenge questions on ultra, and a **plan card** at the end of every intake (D42): a few plain lines on what
 is built, why it matters and which route it takes. Full and ultra then wait for a yes, and a complete assignment given to run
 unattended counts as that yes.

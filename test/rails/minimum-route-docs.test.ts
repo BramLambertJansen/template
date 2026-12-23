@@ -5,6 +5,7 @@ import { routeLine } from '../../scripts/kit/route.mjs';
 import { expectAbsent } from '../support/absence';
 
 // Spec minimum-route/AC-5 (PR 1): the PR template asks for the route line, and the texts say that `pr:merge` checks it.
+// AC-12 (PR 2): the texts on `--route` and the minimum.
 const ROOT = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
 const TEMPLATE_LINE = 'Route: <lite|full|ultra>: <reason>';
@@ -23,7 +24,7 @@ describe('minimum-route/AC-5: the PR template', () => {
   test('minimum-route/AC-5: the route line stands under "What and why", outside a comment', () => {
     const section = part('.github/pull_request_template.md', /^## What and why$/, /^## /);
 
-    const outside = section.replace(/<!--[\s\S]*?-->/g, '').split('\n');
+    const outside = section.split(/<!--[\s\S]*?-->/).flatMap((text) => text.split('\n'));
 
     expect(outside).toContain(TEMPLATE_LINE);
   });
@@ -54,5 +55,56 @@ describe('minimum-route/AC-5: the texts say that pr:merge refuses ultra and a mi
     expectAbsent(text, NOT_SEEN, {
       recognizes: ['the script does not see the route', 'does not see that', 'does not see the route yet'],
     });
+  });
+});
+
+const flat = (text: string) => text.replace(/\s+/g, ' ');
+const SKILL = '.claude/skills/opleveren/SKILL.md';
+const rule = (id: string) => flat(part('docs/framework.md', new RegExp(`^- \\*\\*${id}\\*\\*`), /^(- \*\*R-|## )/));
+
+describe('minimum-route/AC-12: the texts on the chosen route and the minimum', () => {
+  test.each([
+    ['reviewer.md', () => flat(read('.claude/agents/reviewer.md'))],
+    ['the review checklists', () => flat(read('docs/operations/review-checklists.md'))],
+    ['R-WORK-02', () => rule('R-WORK-02')],
+  ])('minimum-route/AC-12: %s: no --route or below the minimum blocks, up and never down', (_name, source) => {
+    const text = source();
+
+    expect(text).toContain('--route');
+    expect(text).toMatch(/below[^.;]*\bminimum\b/i);
+    expect(text).toMatch(/\bblocking\b/i);
+    expect(text).toMatch(/\bway down\b/i);
+    expect(text).toMatch(/\bdoubt\b/i);
+    expect(text).toMatch(/\bnever down\b/i);
+  });
+
+  test.each([
+    ['the skill opleveren', () => read(SKILL)],
+    ['R-WORK-11', () => rule('R-WORK-11')],
+  ])('minimum-route/AC-12: %s names --route', (_name, source) => {
+    expect(source()).toContain('--route');
+  });
+
+  test.each([
+    ['the "Merging" part of the skill', () => flat(part(SKILL, /^## Merging$/, /^## /))],
+    ['R-REPO-01', () => rule('R-REPO-01')],
+  ])('minimum-route/AC-12: %s says that pr:merge refuses an ultra minimum', (_name, source) => {
+    const sentences = source()
+      .split(/(?<=[.;]) /)
+      // The spec name "minimum-route" does not count.
+      .filter(
+        (sentence) => /refus/i.test(sentence) && /\bultra\b/i.test(sentence) && /\bminimum\b(?!-route)/i.test(sentence),
+      );
+
+    expect(sentences).not.toHaveLength(0);
+  });
+
+  test('minimum-route/AC-12: "Cleanup" of the skill removes the packages of the branch', () => {
+    const cleanup = flat(part(SKILL, /^## Cleanup$/, /^## /));
+
+    expect(cleanup).toMatch(/\.reviewpakket|review packages?/i);
+    expect(cleanup).toMatch(
+      /(remove|delete|\brm\b)[^.;]*(\.reviewpakket|review packages?)|(\.reviewpakket|review packages?)[^.;]*(removed|deleted)/i,
+    );
   });
 });

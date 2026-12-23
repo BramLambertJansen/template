@@ -90,15 +90,16 @@ const DOEL = {
   nu: new Date('2026-12-31T23:59:59Z'),
   branch: 'feat-x',
   pakketten: ['feat-x-abcdef1.md'],
-  packageText: '## Signals\n\n- tests changed: 0\n',
+  // minimum-route/AC-13: a package names its reviewed route; `lite` is below no route line.
+  packageText: '## Route\n\nChosen: lite: fixture\nminimum route: lite\n\n## Signals\n\n- tests changed: 0\n',
 };
 
 type Verdict = { redenen: string[]; notities: string[] };
 
-function verdict(w: World, calls: string[] = []): Verdict {
+function verdict(w: World, calls: string[] = [], doel: Record<string, unknown> = DOEL): Verdict {
   const fn = loaded['mergeVerdict'];
   if (typeof fn !== 'function') throw new Error('pr-merge.mjs exports mergeVerdict');
-  const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), DOEL]);
+  const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), doel]);
   if (!isRecord(result) || !Array.isArray(result['redenen']) || !Array.isArray(result['notities']))
     throw new Error('mergeVerdict gave no verdict');
   return { redenen: result['redenen'].map(String), notities: result['notities'].map(String) };
@@ -187,5 +188,85 @@ describe('minimum-route/AC-2: order and the temporary exception', () => {
     expect(passing.redenen).toStrictEqual([]);
     expect(passing.notities).toStrictEqual([expect.stringMatching(/TEMPORARY EXCEPTION until 2027-01-01/)]);
     expect(verdict(described('Route: ultra: x', { file: OWNER_PATH })).redenen).toStrictEqual([ULTRA]);
+  });
+});
+
+// Spec minimum-route/AC-13: the route line against `## Route` of the review package of the head.
+const MIN_ULTRA = 'the minimum route is ultra: the owner lands it';
+const NO_ROUTE = 'the review package of the head names no route: package it again with --route';
+const lower = (line: string, reviewed: string) =>
+  `the route line (${line}) is lower than the reviewed route (${reviewed}): the route goes up, never down`;
+const NONE = 'none (no --route given): blocking';
+
+const packaged = (chosen: string, minimum = 'full') =>
+  `## Spec\n\nno spec in the diff\n\n## Route\n\nChosen: ${chosen}\nminimum route: ${minimum}\n\n## Signals\n\n- tests changed: 0\n`;
+
+const reviewed = (body: unknown, packageText: string | null | undefined) =>
+  verdict(described(body), [], { ...DOEL, packageText }).redenen;
+
+describe('minimum-route/AC-13: the route line against the reviewed route', () => {
+  test.each([
+    ['lite', 'full'],
+    ['lite', 'ultra'],
+    ['full', 'ultra'],
+  ])('minimum-route/AC-13: line %s below the reviewed route %s is refused', (line, chosen) => {
+    expect(reviewed(`Route: ${line}: x`, packaged(`${chosen}: y`))).toStrictEqual([lower(line, chosen)]);
+  });
+
+  test.each([
+    ['full', 'full'],
+    ['full', 'lite'],
+  ])('minimum-route/AC-13: line %s on reviewed %s adds nothing, one step lower does', (line, chosen) => {
+    expect(reviewed('Route: lite: x', packaged('full: y'))).toStrictEqual([lower('lite', 'full')]);
+    expect(reviewed(`Route: ${line}: x`, packaged(`${chosen}: y`))).toStrictEqual([]);
+  });
+
+  test('minimum-route/AC-13: an ultra line on a lower reviewed route gives only the ultra line reason', () => {
+    expect(reviewed('Route: ultra: x', packaged('full: y'))).toStrictEqual([ULTRA]);
+    expect(reviewed('Route: full: x', packaged('ultra: y'))).toStrictEqual([lower('full', 'ultra')]);
+  });
+
+  test.each([
+    ['Chosen: none', packaged(NONE)],
+    ['no ## Route section', '## Signals\n\n- tests changed: 0\n'],
+  ])('minimum-route/AC-13: a package with %s names no route', (_name, packageText) => {
+    expect(reviewed('Route: full: x', packageText)).toStrictEqual([NO_ROUTE]);
+  });
+
+  test.each([
+    ['without a cause, the way down used', packaged('lite: y', 'ultra')],
+    ['with a cause', packaged('lite: y', 'ultra (floor list unreadable)')],
+    ['above the line', packaged('ultra: y', 'ultra')],
+    ['and no chosen route', packaged(NONE, 'ultra')],
+  ])('minimum-route/AC-13: an ultra minimum %s gives only its own reason', (_name, packageText) => {
+    expect(reviewed('Route: lite: x', packageText)).toStrictEqual([MIN_ULTRA]);
+  });
+
+  test('minimum-route/AC-13: without a valid route line the comparison is left out, the ultra minimum is not', () => {
+    expect(reviewed('Some text.', packaged('full: y'))).toStrictEqual([MISSING]);
+    expect(reviewed('Some text.', packaged('lite: y', 'ultra')).toSorted()).toStrictEqual(
+      [MIN_ULTRA, MISSING].toSorted(),
+    );
+  });
+
+  test('minimum-route/AC-13: no package or an unreadable one adds nothing', () => {
+    expect(reviewed('Route: lite: x', packaged(NONE))).toStrictEqual([NO_ROUTE]);
+    expect(reviewed('Route: lite: x', null)).toStrictEqual([]);
+    expect(reviewed('Route: lite: x', undefined)).toStrictEqual([SIGNALS_UNREADABLE]);
+  });
+
+  test('minimum-route/AC-13: only ## Route counts, not the same lines elsewhere in the package', () => {
+    const elsewhere = '## Log\n\nChosen: ultra: x\nminimum route: ultra\n\n## Diff\n\n+Chosen: ultra: x\n';
+
+    expect(reviewed('Route: lite: x', `${packaged('full: y')}\n${elsewhere}`)).toStrictEqual([lower('lite', 'full')]);
+    expect(reviewed('Route: lite: x', `## Signals\n\n- tests changed: 0\n\n${elsewhere}`)).toStrictEqual([NO_ROUTE]);
+  });
+
+  test('minimum-route/AC-13: the thread reason stays last', () => {
+    const w = world({ pr: pull({ body: 'Route: lite: x' }), comments: [openThread] });
+
+    const { redenen } = verdict(w, [], { ...DOEL, packageText: packaged('full: y') });
+
+    expect(redenen).toStrictEqual([lower('lite', 'full'), expect.stringMatching(/^review threads open: 1,/)]);
   });
 });

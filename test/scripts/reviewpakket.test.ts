@@ -117,7 +117,8 @@ describe('reviewpakket', () => {
     expect(regels[0]).toBe(`# Review package feat/x @ ${kort(c2)}`);
     expect(regels[1]).toBe(`Base: ${kort(basis)}`);
     const koppen = regels.filter((regel) => regel.startsWith('## '));
-    expect(koppen).toStrictEqual(['## Spec', '## Signals', '## Log', '## Stat', '## Diff']);
+    // minimum-route/AC-11 adds ## Route between ## Spec and ## Signals.
+    expect(koppen).toStrictEqual(['## Spec', '## Route', '## Signals', '## Log', '## Stat', '## Diff']);
     expect(sectie(tekst, 'Spec')).toContain('docs/template/specs/a.md');
     expect(sectie(tekst, 'Log')).toContain(git(repo, 'log', '--oneline', `${basis}..HEAD`));
     expect(sectie(tekst, 'Stat')).toContain(git(repo, 'diff', '--stat', `${basis}..HEAD`));
