@@ -4166,6 +4166,111 @@
       "class": "dutch-on-purpose"
     },
     {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "open lessons",
+      "class": "other-track",
+      "owner": "detector-false-positive"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "docs/operations/recepten.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-14: the target check comes before every write action",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "pnpm issue:leerpunt comment <nr> <body-file>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "pnpm issue:leerpunt update <nr> <title-file> <body-file>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "pnpm issue:leerpunt close-duplicate <nr> <nr>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-14: the form for updating or closing (%s)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-14: for a duplicate the script posts \"duplicaat van #\" before closing",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-14: the cloud uses the same forms, no MCP issue tool",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "pnpm issue:leerpunt comment 5 body.txt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-14: no other label than leerpunt is set, only at creation",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-15: nieuwe-app.md says a fork changes template.repository and names no gh issue rule",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "pnpm issue:leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-17 opleveren step 8: closing in the cloud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-17: close-resolved closes as completed, and never as not planned by the agent",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs\u002fAC-18: names close-resolved, which posts `opgelost: ` and closes as completed",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "pnpm issue:leerpunt close-resolved <nr> '#<nr>'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "`opgelost: <reference>`",
+      "class": "parsed-dutch"
+    },
+    {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
       "text": "leerlus-bewijs\u002fAC-12: gates.json has a template.repository",
       "class": "other-track",
@@ -4232,6 +4337,30 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
+      "text": "leerlus-bewijs\u002fAC-12: no allow rule for gh issue %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
+      "text": "leerlus-bewijs\u002fAC-12: the old lesson form of $naam falls under no allow rule",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
+      "text": "leerlus-bewijs\u002fAC-19: close $naam falls under no allow rule",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
+      "text": "leerlus-bewijs\u002fAC-19: no gh issue rule at all",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/rails/leerpunt-settings.test.ts",
       "text": " --label leerpunt *)",
       "class": "other-track",
@@ -4258,6 +4387,12 @@
     {
       "file": "test/rails/leerpunt-settings.test.ts",
       "text": "gh issue create --label leerpunt --repo ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-settings.test.ts",
+      "text": "leerlus\u002fAC-8 and issue-leerpunt\u002fAC-1: no allow rule names gh issue",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7197,6 +7332,42 @@
     {
       "file": "test/rails/opleveren-skill.test.ts",
       "text": "agent-recepten\u002fAC-8: every gh api endpoint with {owner} is between quotes",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "leerlus\u002fAC-3: the final step names issue:leerpunt create, template.repository and the app exception",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "pnpm issue:leerpunt create <title-file> <body-file>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "pnpm issue:leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "issues?state=all&labels=leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "leerlus-bewijs\u002fAC-8: the final step names the write route and the section ## Lesson",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "with issue:leerpunt, the same locally and in the cloud",
       "class": "other-track",
       "owner": "phase-8"
     },

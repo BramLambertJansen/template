@@ -523,6 +523,42 @@
       "text": "All GitHub forms: docs/operations/recepten.md.",
       "class": "other-track",
       "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "pnpm issue:leerpunt create <title-file> <body-file> once the PR has landed.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "issue:leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "issue-leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "Only the main session writes a lesson via pnpm issue:leerpunt (ADR 0120)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "The lesson script runs only as exactly `pnpm issue:leerpunt create <title-file> <body-file>`, ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": " (string, substitution or wrapper): the role gate does not look in there; a lesson is written with pnpm issue:leerpunt (ADR 0059). ",
+      "class": "other-track",
+      "owner": "phase-8"
     }
   ],
   "deferred": [],

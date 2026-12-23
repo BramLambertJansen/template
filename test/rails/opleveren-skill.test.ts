@@ -209,7 +209,7 @@ describe('leerlus: framework and ST-09 protocol', () => {
 
 describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the kit script is the write route, locally and in the cloud; was the MCP
-  // issue tool in the cloud.
+  // issue tool in the cloud. Updating and closing (leerlus-bewijs/AC-14) use the same script.
   test('leerlus-bewijs/AC-8: the final step names the write route and the section ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const stap = flat(stap8(skill));
