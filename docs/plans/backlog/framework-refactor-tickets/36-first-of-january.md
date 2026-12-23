@@ -13,15 +13,17 @@
 
 - [x] The nine temporary allow rules (`.claude/settings.json`) are gone by the date (owner approval, 23 December 2026). Only the one on
       `gh api …/pulls*` matters in practice: that command runs outside the sandbox and also covers writes. The others run
-      in the sandbox and stay without a prompt. Keeping any of them is a new owner decision
+      in the sandbox and stay without a prompt, as long as the Bash sandbox is active. Keeping any of them is a new owner decision
 - [x] The settings test (`test/rails/claude-sandbox-werkstraat.test.ts`) follows in the same PR: the nine rules and any `gh api`
       allow rule stay out. Its fixture never held the allow list
-- [x] Check that a measured run still reads its PR without a prompt; if not, settle it before ticket 28. Reading does: the forms on
-      the recipe card (`"repos/{owner}/{repo}/pulls/…"`) never matched the rule, and in the session of #1561 (default mode)
-      `gh api` reads of `issues` and `commits`, which no allow rule covered, ran without a prompt. A write did match: the
-      session of #1575 updated its PR description with `gh api -X PATCH …/pulls/1575`. Ticket 38 checks that form
+- [x] Check that a measured run still reads its PR without a prompt; if not, settle it before ticket 28. Observed in two
+      earlier runs, cause not established: the forms on the recipe card (`"repos/{owner}/{repo}/pulls/…"`) never matched the
+      rule; in the session of #1561 `gh api` reads of `issues` and `commits`, which no allow rule covered, ran without a prompt;
+      in that of #1575 so did `gh api -X PATCH repos/…/pulls/1575`, which the rule did not match either. Ticket 38 proves it
+      without the rules
 - [ ] Early January, one PR: the exception code in `scripts/kit/pr-merge.mjs` and its text in `AGENTS.md`,
       `docs/framework.md`, `docs/operations/agent-doorloop.md` and spec `agent-samenvoegen` go, without waiting for the
       repo split. The "not measured" answer on docs-only PRs (ADR 0123) keeps working
 - [x] **Owner decided (23 December 2026):** until the date, PRs on `AGENTS.md`, `CLAUDE.md`, `docs/framework.md`,
-      `src/core/api/auth/**` and `db/init/**` do not wait for the owner; the exception keeps covering them
+      `src/core/api/auth/**` and `db/init/**` do not wait for the owner; the exception keeps covering them,
+      except floor files and deleted tests
