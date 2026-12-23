@@ -87,7 +87,8 @@ describe('code map on this repo: feiten.mjs where', () => {
     const unknown = run('feiten.mjs', 'where', '--nope');
     expect(unknown.status).toBe(2);
     expect(unknown.stderr).toContain('Usage: ');
-  });
+    // Four runs over the whole repo: more than the default 15 s when the full suite runs beside it.
+  }, 60_000);
 
   test('code-map/AC-14: a reader that stops ends the output of where quietly', async () => {
     const feiten = path.join(REPO, 'scripts/kit/feiten.mjs');
