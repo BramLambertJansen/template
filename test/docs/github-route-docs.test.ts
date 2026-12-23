@@ -35,6 +35,14 @@ describe('toolbox card', () => {
     expect(cloud).toBe('same');
   });
 
+  test('github-route/AC-15: the card names --draft and .pr-text/, for the answer to a bot thread too', () => {
+    const [, create = ''] = onlyRow('Open a PR');
+    const [, reply = ''] = onlyRow('Answer a bot thread');
+    expect(create).toContain('`--draft` as the last word');
+    expect(create).toContain('`.pr-text/`');
+    expect(reply).toContain('`.pr-text/`');
+  });
+
   test('github-route/AC-15: one row for the branch fallback, locally and in the cloud', () => {
     const [task = '', local = '', cloud = ''] = onlyRow(FALLBACK);
     expect(task).toContain('main session only');

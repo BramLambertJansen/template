@@ -17,7 +17,7 @@ applies to agent commands or skills.
 | New branch | Check protected paths first ([Starting new work](agent-doorloop.md#starting-new-work)). Then `git fetch origin main && git switch --no-track -c <naam> origin/main`. Verify HEAD and status. | Verify the cloud base first (same section). Keep the platform branch unless the owner approves a new one. With approval, follow the local steps. |
 | Commit | Check staging first (see #1104 below). Run `git commit -F <bestand>` alone. | same |
 | Push | `git push origin HEAD` | same |
-| Open a PR | Main session only, after the push: `pnpm pr:create <title-file> <body-file>`, or `pnpm pr:create <title-file> <body-file> <branch>` for a branch that is not checked out; prints `PR #<n> <url>`. The two files are untracked files inside the worktree: keep them out of commits | same |
+| Open a PR | Main session only, after the push: `pnpm pr:create <title-file> <body-file>`, or `pnpm pr:create <title-file> <body-file> <branch>` for a branch that is not checked out; `--draft` as the last word opens a draft, only when the task asks for one; prints `PR #<n> <url>`. Write the two files in `.pr-text/` in the worktree root (ignored); elsewhere they block `pr:verify` | same |
 | Open a PR when the branch changes `scripts/`, `rails/` or a host file (`pnpm pr:create` is then refused; main session only) | The owner runs the command of the refusal, see [below](#open-a-pr-when-prcreate-is-refused); prints the PR URL | MCP `mcp__github__create_pull_request` (head the working branch, base `main`); the owner confirms the prompt |
 | Wait for CI | `pnpm pr:verify <nr> --watch` | same |
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
@@ -29,7 +29,7 @@ applies to agent commands or skills.
 | Is the PR merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
 | Review comments | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | same |
 | PR comments | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
-| Answer a bot thread (the root id from the next row) | Main session only: `pnpm pr:reply <nr> <id> <body-file>`; prints `reply on #<nr> <url>`. The body file is an untracked file inside the worktree: keep it out of commits | same |
+| Answer a bot thread (the root id from the next row) | Main session only: `pnpm pr:reply <nr> <id> <body-file>`; prints `reply on #<nr> <url>`. Write the body file in `.pr-text/` in the worktree root | same |
 | Root ids of the review threads (main session and developer); prints one object per thread root | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| select(.in_reply_to_id == null) \| {id, path, line, user: .user.login, body}'` | same |
 | Merge (no owner path, no status line of a spec, not ultra or full with changed behavior, every review thread opened by a bot and answered or outdated) | Main session only: `pnpm pr:merge <nr>`; prints `PR #<nr> merged at <sha>.` with the sample line, or one line per missing condition | same |
 | `pr:reply` or `pr:merge` is refused because the branch changes `scripts/`, `rails/` or a host file (main session) | The owner lands this PR on GitHub | same |
@@ -53,6 +53,7 @@ applies to agent commands or skills.
 
 Locally, when the branch changes `scripts/`, `rails/` or a host file. The refusal prints this command with its values; the
 owner runs it in the worktree. It skips the file rules and prints the PR URL.
+For a draft the refusal ends the command with `--draft`.
 
 <!-- terminal: eigenaar -->
 ```sh

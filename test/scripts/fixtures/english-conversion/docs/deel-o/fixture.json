@@ -35,7 +35,10 @@
         "local": [
           "pnpm pr:create <title-file> <body-file>",
           "pnpm pr:create <title-file> <body-file> <branch>",
-          "PR #<n> <url>"
+          "--draft",
+          "PR #<n> <url>",
+          ".pr-text/",
+          "pr:verify"
         ],
         "cloud": []
       },
@@ -130,7 +133,8 @@
         "task": "Een botgesprek beantwoorden",
         "local": [
           "pnpm pr:reply <nr> <id> <body-file>",
-          "reply on #<nr> <url>"
+          "reply on #<nr> <url>",
+          ".pr-text/"
         ],
         "cloud": []
       },

@@ -12,6 +12,7 @@ import { payloadCwd, projectRoot } from './lib/root.mjs';
 import { branchFrom, PACKAGE_DIR, readHeadPackage } from './lib/signal-answers.mjs';
 import { rolhekContext } from './lib/rolhek-context.mjs';
 import { createRun } from './lib/run.mjs';
+import { completeHistory } from './lib/git-history.mjs';
 import { toolchainHerstel } from './lib/toolchain-herstel.mjs';
 import { changedFiles, postEdit, sessionStart, stop, subagentStop } from './lib/werkstraat.mjs';
 
@@ -154,20 +155,26 @@ function handle(payload) {
   }
 }
 
-/** SessionStart `toolchain-herstel`: async, and every error as one line on stdout with exit 0 (the session always starts). */
+/** SessionStart `toolchain-herstel`: async; a toolchain line and a history line at most, every error too, with exit 0. */
 async function toolchainHerstelEntry() {
   // Outside the cloud never any output, not even with a broken payload (spec cloud-toolchain-zelfherstel/AC-1).
   if (process.env['CLAUDE_CODE_REMOTE'] !== 'true') process.exit(0);
   let tekst;
+  let history = '';
   try {
     const payload = readPayload();
     const root = projectRoot(payloadCwd(payload), process.cwd());
-    tekst = (await toolchainHerstel(payload, { root, env: process.env })).stdout ?? '';
+    const deps = { root, env: process.env };
+    // Also after a failed toolchain part (spec cloud-toolchain-zelfherstel/AC-14).
+    const toolchain = await toolchainHerstel(payload, deps).finally(() => {
+      history = completeHistory(payload, deps);
+    });
+    tekst = toolchain.stdout ?? '';
   } catch (error) {
     const melding = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim();
     tekst = `✗ toolchain-herstel failed: ${melding} (report this; the session starts as usual)\n`;
   }
-  await new Promise((klaar) => process.stdout.write(tekst, klaar));
+  await new Promise((klaar) => process.stdout.write(tekst + history, klaar));
   process.exit(0);
 }
 
