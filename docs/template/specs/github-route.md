@@ -41,7 +41,7 @@ percent-encoded; bodies as JSON on `--input -`. A 404 in the last column is a re
 |---|---|---|---|---|
 | GET | `repos/{repo}/git/ref/heads/{branch}` | pr:create | `.object.sha` | push first |
 | GET | `repos/{repo}/pulls` (`head`, `state=open`) | pr:create | `[.[].number]` | — |
-| POST | `repos/{repo}/pulls` (`title`, `body`, `head`, `base: main`) | pr:create | `{number, html_url}` | — |
+| POST | `repos/{repo}/pulls` (`title`, `body`, `head`, `base: main`, with `--draft` also `draft: true`) | pr:create | `{number, html_url}` | — |
 | GET | `repos/{repo}/pulls/comments/{id}` | pr:reply | `{in_reply_to_id, pull_request_url, user.type}` | not a bot thread |
 | GET | `repos/{repo}/pulls/{n}` | pr:reply | `{state, base.ref}` | not an open PR |
 | POST | `repos/{repo}/pulls/{n}/comments/{id}/replies` | pr:reply | `.html_url` | — |
@@ -98,10 +98,9 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
     - `pr:create`, in the cloud (`CLAUDE_CODE_REMOTE=true`): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. Open the PR with mcp__github__create_pull_request (owner <owner>, repo <repo>, head
       <branch>, base main), title and body the content of <title-file> and <body-file>; the owner confirms the permission
-      prompt.` With `--draft` this follows after `prompt.`: ` This opens a normal PR, not a draft.` (the role gate keeps refusing
-      `draft: true` there). The role gate does not refuse that tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048`
+      prompt.` With `--draft` the message has `base main, draft true` instead of `base main`. The role gate does not refuse that tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048`
       for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
-      `head` the checked-out branch and no `draft: true`; the permission prompt stays.
+      `head` the checked-out branch, `draft` true or left out; the permission prompt stays.
     - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --repo <owner>/<repo>
       --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'; it prints the PR URL. The owner command
@@ -162,7 +161,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | `gh issue …`, GitHub MCP issue tools | spec issue-leerpunt | c |
 
 - File rules (helper, before any call): the path is listed by the hardened `git ls-files --cached --others
-  --exclude-standard` (a file of the worktree; the title and body files are untracked and not ignored, so they show in `git status`: the card says to keep them out of commits); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
+  --exclude-standard` (a file of the worktree) or lies directly in `.pr-text/` (next point); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
   `nlink` 1, read from that descriptor. Title: one trailing newline stripped, one non-empty line ≤ 256 characters, no control
   characters. Body: UTF-8, ≤ 65,536 bytes. No word check. A path under `TMPDIR` is never accepted: the measurement showed that an excluded command sees
   `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-meting.md`). One exception: when `TMPDIR` holds the
@@ -172,7 +171,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   ignored; every other file rule holds for it, and an ignored file anywhere else stays refused. Reason (run of 2026-12-23, #1668): `pr:create`
   demanded a file that `git status` shows, and `pr:verify` refuses exactly such a file, so every PR cost a copy, a retry and a
   removal. In `.pr-text/` the files are out of `git status`, so also out of a commit. An untracked file that is not ignored
-  keeps working. The refusal of an ignored file elsewhere names the place: `not a file of the worktree; put it in .pr-text/`.
+  keeps working. The refusal of every path that is neither names the place: `not a file of the worktree; put it in .pr-text/`.
 - Output, verbatim, one line ≤ 512 bytes. Success on stdout, exit 0: `PR #<n> <url>` · `reply on #<n> <url>`. Refusal on
   stderr, exit 1: the line from Edge cases. GitHub error on stderr, exit 2: `<script>: GitHub <status> on <METHOD> <path
   template>`. Unexpected error, exit 2: `<script>: failed (<error name>)`.
@@ -255,7 +254,7 @@ Build PR a:
   no such script, so an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
-  `pr:create` (both forms), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
+  `pr:create` (with and without `<branch>`, and `--draft`), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
   and the branch-fallback cases, each with the exact form as in this spec, what it prints and the roles that may run it; the
   session-start line names the card. Test: `test/docs/github-route-docs.test.ts`
 
@@ -267,8 +266,8 @@ Build PR b:
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
   both settings files has no `gh pr` or `gh run` rule. Test: `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
-  cloud (`CLAUDE_CODE_REMOTE=true`) in the branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and no
-  `draft: true`, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
+  cloud (`CLAUDE_CODE_REMOTE=true`) in the branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and
+  `draft` true, false or left out, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
   check, a local session, or another value, then it is refused with the `pnpm pr:create` card row.
   Test: `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
@@ -303,22 +302,24 @@ Build PR b:
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
   `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route.test.ts`,
   `test/rails/claude-sandbox-werkstraat.test.ts`
+Drafts and text files (2026-12-23, after the measured run #1668; one PR of its own, tester first):
+
 - **github-route/AC-23** (risk) — Given the case of AC-6 with `--draft` as the last word, with and without `<branch>`, then
   `pr:create` posts the same PR with `draft: true` and prints the same line; the role gate releases both forms to the main session as in
   AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX). Test:
-  `test/scripts/pr-create-draft.test.ts`, `test/hooks/rolhek-github-route-draft.test.ts`
+  `test/scripts/pr-create-draft.test.ts` (new), `test/hooks/rolhek-github-route-draft.test.ts` (new)
 - **github-route/AC-24** (risk) — Given title and body files directly in an ignored `.pr-text/`, then `pr:create` and `pr:reply`
   accept them; given a file there that is a link, has `nlink` 2, is named `.env*` or `*secret*`, a file in a subdirectory of
   `.pr-text/`, a `.pr-text` that is itself a link, or an ignored file elsewhere, then no call is made and the file-rule line is printed; `.gitignore` of this
   repository ignores `.pr-text/`, so `verifyWorktree` of `pr:verify` passes with the files in place. Test:
-  `test/scripts/pr-text-files.test.ts`
+  `test/scripts/pr-text-files.test.ts` (new)
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A file breaks a file rule | `<script>: <file> is not allowed (<rule>)` | exit 1 |
-| An ignored file outside `.pr-text/` | the line above with the rule `not a file of the worktree; put it in .pr-text/` | exit 1 |
+| A file that is not listed and not directly in `.pr-text/` (ignored, under `.git/`, in a subdirectory of `.pr-text/`) | the line above with the rule `not a file of the worktree; put it in .pr-text/` | exit 1 |
 | Branch `main`, detached without `<branch>`, invalid `<branch>` | `pr:create: no PR from main, a detached HEAD or an invalid branch` | exit 1 |
 | Remote branch 404 or not the local ref | `pr:create: push the branch first (git push origin <branch>)` | exit 1 |
 | `origin` is not the repository the anchor names | `pr:create: origin is not the repository that .claude/gates.json on main names`; the role gate refuses with the same line first | exit 1 |
@@ -344,6 +345,7 @@ Build PR b:
   for apps (PR a1, a2).
 - `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
+- Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-doorloop.md`, a changelog fragment.
 - Checks: `docs:recept-rolhek`, `check-docs`, the pinned settings fixture; no migration or resource.
 
 ## Out of scope

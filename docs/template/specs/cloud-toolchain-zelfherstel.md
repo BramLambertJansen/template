@@ -50,11 +50,12 @@ start (the first attempt without it gave a session without the hook).
 
 **Not measured**
 
+- The duration of the fetch of Design point 10 in the hook; by hand in run #1668 it took about 5 s. The limit of 45 s is an estimate.
 - **M5** (from cloud-zelfinstallatie) — The cold duration of the whole script, including Node from `nodejs.org` (Test plan, step 3c).
 
 ## Roles and who sees what
 
-No app users. The session (agent and owner) sees one line in the start context, only if the hook did something,
+No app users. The session (agent and owner) sees one toolchain line in the start context, and at most one line on the history (AC-14), only if the hook did something,
 did nothing for a reason that calls for repair, or failed; the full output of the script is in a log file outside
 the repo.
 
@@ -173,7 +174,7 @@ Visible text, verbatim (one line, `<…>` filled in):
    its own of 540 s, well within the 600 s of the entry, it sends `SIGTERM` to the whole group and after 5 s `SIGKILL`
    (`rails/hooks/lib/run.mjs` stops only the top process).
 7. **Synchronous.** The hook waits for the script: in the background the first `feiten.mjs` ran in the middle of the installation. The
-   waiting time falls only in a session that could not work otherwise.
+   waiting time falls only in a session that could not work otherwise, plus a few seconds for the history of a shallow clone (point 10).
 8. **Node 22.** Every module in the import tree of `rails/hooks/werkstraat.mjs` uses only `node:` modules and modules
    under `rails/hooks/`: on a cold VM without a configured environment the hook runs on `/opt/node22` (F2, D7) and then
    installs everything (zero manual work). CI does not run Node 22; step 3c measures it once.
@@ -183,12 +184,16 @@ Visible text, verbatim (one line, `<…>` filled in):
    in the cloud the message with the cause "omgevingscache van vóór een pin-bump". `toolchainProbleem` stays pure: a
    new parameter `cloud` (default `false`) chooses that text; only the entry point fills it, `feiten.mjs` from
    `CLAUDE_CODE_REMOTE`, passed on via `toolchainProbleemIn`.
-10. **Complete git history.** The clone of a cloud session is made after the cached setup (M10), so the hook completes it, in a module of its own,
-    `rails/hooks/lib/git-history.mjs`, that `toolchain-herstel` runs after the toolchain part, also when that part stopped or failed. Only
-    in the cloud and on `startup`, and only if the clone is shallow (the file `shallow` in the git common directory; no process
-    for that). It runs the same fetch as `scripts/cloud-setup.sh`: `git fetch --quiet --unshallow origin
-    +refs/heads/main:refs/remotes/origin/main`, with the git options of point 5, without a prompt (`GIT_TERMINAL_PROMPT=0`) and with a limit of 45 s, so
-    that together with the 540 s of point 6 it stays within the 600 s of the entry. A failure gives the `!` line and exit 0.
+10. **Complete git history.** The clone of a cloud session is made after the cached setup (M10), so the hook completes it, in a
+    module of its own, `rails/hooks/lib/git-history.mjs`: `completeHistory(payload, { root, env, limitMs?, elapsedMs? })` returns `''` or the
+    `!` line with its newline and never throws. The entry runs it after the toolchain part, also when that part stopped or failed, and
+    writes both texts. Only in the cloud and on `startup`, and only if the clone is shallow (the file `shallow` in the git common
+    directory, found without a process). It runs the same fetch as `scripts/cloud-setup.sh`: `git fetch --quiet --unshallow origin
+    +refs/heads/main:refs/remotes/origin/main`, with the git options of point 5 plus `-c core.hooksPath=/dev/null` and
+    `GIT_TERMINAL_PROMPT=0`; past its limit it gets `SIGTERM` (`SIGKILL` could leave `.git/shallow.lock`). One budget for the
+    whole entry: the limit is the smaller of `HISTORY_LIMIT_MS` (45 s) and `BUDGET_MS` (575 s) minus the time since the start of the hook process;
+    the other 25 s are for the loader. With less than 1 s left it does not fetch and gives the line. State decides, not the exit
+    code alone: the line comes only if the fetch failed and the file `shallow` is still there.
 
 ## Acceptance criteria
 
@@ -197,7 +202,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   deviate. Test: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-2** — Given cloud and `startup`, a Node that is `passend`, a `pnpm --version` equal to
   `packageManager` and all marker files present, when the hook runs, then the only started command is
-  `pnpm --version` with `cwd` `$HOME`, there is no output and no log file, and exit 0. Test: `test/hooks/toolchain-herstel.test.ts`
+  `pnpm --version` with `cwd` `$HOME`, there is no output and no log file, and exit 0; on a shallow clone AC-14 adds its fetch. Test: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-3** — For a table of Node versions, `mise.toml` with and without a Node pin,
   `packageManager` values (valid, missing, invalid) and present or absent marker files, with a `pnpm` stub on
   `PATH` that gives a fixed version regardless of its `cwd`, and the Node version injected the same way on both sides,
@@ -272,12 +277,15 @@ Visible text, verbatim (one line, `<…>` filled in):
   `✗ toolchain-herstel failed:`, the exit code is 0, and the message is not only on stderr (unlike the current
   `catch` in `rails/hooks/werkstraat.mjs`, which for events other than `stop` and `subagent-stop` writes only to stderr).
   Test: `test/hooks/toolchain-herstel.test.ts`
-- **cloud-toolchain-zelfherstel/AC-14** — Given cloud and `startup`, a matching toolchain and a shallow clone of a repo, when
-  `werkstraat toolchain-herstel` runs, then the clone is no longer shallow, `origin/main` has its whole history and there is no
-  output. Given a clone that is not shallow, then it starts no git process for this. Given `CLAUDE_CODE_REMOTE` not `true` or another `source`, then
-  the clone stays shallow. Given a remote that cannot be reached or a fetch that passes the limit, then the stdout is the `!` line of
-  Reuse and UX and the exit code 0; a toolchain line stays, each on its own line. The limit plus `DEADLINE_MS` and `KILL_GRACE_MS` is
-  below 600 s, and a `core.fsmonitor` in the config of the clone does not run. Test: `test/hooks/git-history.test.ts`
+- **cloud-toolchain-zelfherstel/AC-14** — (risk) Exception to the one line of AC-6, AC-7, AC-8 and AC-13: those count the
+  toolchain line, and at most the history line of this AC follows it. Given cloud and `startup`, a matching toolchain and a shallow clone, also in a
+  linked worktree, when `werkstraat toolchain-herstel` runs, then the clone is no longer shallow, `origin/main` has its whole
+  history and there is no output. Given a clone that is not shallow, then no git process starts for this. Given
+  `CLAUDE_CODE_REMOTE` not `true` or another `source`, then the clone stays shallow. Given a remote that cannot be reached, a
+  fetch that passes `limitMs`, or an `elapsedMs` that leaves less than 1 s of `BUDGET_MS`, then the result is the `!` line of Reuse and UX, exit code
+  0, and in the last case no fetch started; a fetch that fails while the clone is complete gives no line. A toolchain line stays, each on its own line. `BUDGET_MS` plus 20 s is below the
+  600 s of the entry. A `reference-transaction` hook that the config of the clone names with `core.hooksPath` does not run.
+  Test: `test/hooks/git-history.test.ts` (new)
 
 ## Edge cases
 
@@ -285,7 +293,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 |---|---|
 | Local (WSL), any source | nothing (AC-1) |
 | Cloud, `resume`, `clear`, `compact`, `fork` | nothing (AC-1); `feiten.mjs` reports a deviation with the cloud cause (AC-11) |
-| Cloud, cache is right | only `pnpm --version`, no output (AC-2) |
+| Cloud, cache is right | only `pnpm --version`, no output (AC-2); a shallow clone is completed first (AC-14) |
 | Cloud, cache from before a pin bump, input equal to `main` | script runs, `✓` line (AC-7); every new session repeats that until the field changes |
 | Branch with a pin bump that is not yet on `main` (Renovate branch) | input deviates: `!` line, no installation (AC-6) |
 | Branch from before the bump, cache matches the branch | detection "klopt": nothing |
@@ -306,7 +314,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Protected (level per path: `node scripts/kit/feiten.mjs pad <pad>`):
   - `.claude/settings.json` (new SessionStart entry) and `.claude/hooks/laden.mjs` (Design, point 2): the Bash sandbox cannot
     write them, so Edit in the main session with the owner's approval;
-  - `rails/hooks/**` (`werkstraat.mjs`, new `lib/toolchain-herstel.mjs`);
+  - `rails/hooks/**` (`werkstraat.mjs`, new `lib/toolchain-herstel.mjs`; for AC-14 `lib/git-history.mjs`);
   - `scripts/kit/toolchain.mjs` (parameter `cloud`) and `scripts/kit/feiten.mjs` (passes it on);
   - `docs/framework.md` (R-TOOL-01), ADR 0061 and 0085 (`Herzien:` lines in this PR, R-CI-05), ADR 0112.
   No change to `scripts/cloud-setup.sh` or `scripts/cloud-omgeving.sh`.
@@ -314,7 +322,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Spec `cloud-werkmap-herstel`, "Also affects" (the rule that `scripts/kit/toolchain.mjs` does not change): revised by this
   spec; the test there that the repair message in the main checkout does not name the worktree script still holds.
 - Spec `cloud-zelfinstallatie`: OV-1, the weighing under "What this spec does not build" and "Out of scope" refer to this spec.
-- `docs/ENVIRONMENT.md` (Opzetten, Problemen), `README.md` (Cloud) if it describes the cache.
+- `docs/ENVIRONMENT.md` (Opzetten, What the script does, Problemen), `README.md` (Cloud) if it describes the cache.
 - `CHANGELOG.md` and `docs/template-changelog.md`: an app gets the hook with a template update.
 - `docs/roadmap.md`: the item "Cloud: toolchain repairs itself after a pin bump" is ticked off with the PR number
   (`pnpm check:roadmap`).
@@ -342,6 +350,9 @@ OV-2 (synchronous) and the timeout.
 comparison with the anchor, repair with `deps` and deadline) and of the parameter `cloud`, so that every test fails on an assertion
 and not on an import. Then AC-1 up to and including AC-13 with stubs, without a network; every negative test fails on the current
 code (R-PRIN-04).
+
+**AC-14 (2026-12-23)**: the same order, against local remotes without a network; after the merge the first new cloud session checks it:
+`git rev-parse --is-shallow-repository` prints `false`.
 
 **Step 3 — after the merge, in the cloud**: (a) an environment with a cache from before a pin bump: a new session on
 a branch equal to `main` gives the `✓` line and `feiten.mjs` no `✗ toolchain missing`; (b) a second new session
