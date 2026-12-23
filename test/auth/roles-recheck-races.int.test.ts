@@ -311,6 +311,85 @@ describe('two assignments to the same account without a role (AC-21)', () => {
   });
 });
 
+// B's assignment in a withUser transaction, with the pid of its backend so that the wait can be observed.
+async function startAssign(actor: string, target: string) {
+  const pid = Promise.withResolvers<number>();
+  const call = withUser({ userId: UserId.parse(actor), sessionStrength: 'mfa' }, async (tx) => {
+    const { rows } = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`);
+    pid.resolve(rows[0]?.pid ?? 0);
+    await tx.execute(sql`select app.assign_role(${target}, 'admin')`);
+  });
+  const settled = Promise.allSettled([call]);
+  return { call, settled, pid: await Promise.race([pid.promise, call.then(() => 0)]) };
+}
+
+// The outcome of a call that must not wait: 'waiting' when it has not finished within 2 s.
+async function withoutWaiting(call: Promise<unknown>): Promise<string> {
+  const timeout = Promise.withResolvers<string>();
+  const timer = setTimeout(() => {
+    timeout.resolve('waiting');
+  }, 2000);
+  const finished = Promise.allSettled([call]).then(([result]) => outcomeOf(result));
+  try {
+    return await Promise.race([finished, timeout.promise]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// T1 (`first`) keeps its assignment to `target` open, B waits on it, A blocks B and commits, T1 rolls back.
+async function rollBackAfterBlock(ids: { a: string; b: string; target: string }, first: pg.PoolClient) {
+  await first.query('begin');
+  const started: Promise<unknown>[] = [];
+  try {
+    await first.query("select app.assign_role($1, 'user')", [ids.target]);
+    const second = await startAssign(ids.b, ids.target);
+    started.push(second.settled);
+    const locktypes = await waitedLocktypes(second.pid, second.call);
+    const blocking = run(ids.a, sql`select app.set_account_blocked(${ids.b}, true)`);
+    started.push(Promise.allSettled([blocking]));
+    const block = await withoutWaiting(blocking);
+    const stillWaiting = await waitedLocktypes(second.pid, second.call);
+    await first.query('rollback');
+    const [result] = await second.settled;
+    return { locktypes, block, stillWaiting, second: outcomeOf(result) };
+  } finally {
+    await first.query('rollback');
+    await Promise.all(started);
+  }
+}
+
+describe('the first assignment rolls back after the actor of the second is blocked (AC-21)', () => {
+  test('rollenregister/AC-21: the second gives FORBIDDEN, the account keeps no role and there is no audit row of B', async () => {
+    const ids = await admins('rc21-rb-a', 'rc21-rb-b');
+    const [a = '', b = ''] = ids;
+    const target = uniqueId('rc21-rb-new');
+    const first = await migrator.connect();
+    try {
+      await addAccount(migrator, target);
+      const race = await rollBackAfterBlock({ a, b, target }, first);
+
+      expect({
+        ...race,
+        blocked: (await accountState(b))?.blocked,
+        target: await accountState(target),
+        auditRowsByB: await auditRowsBy(b),
+      }).toStrictEqual({
+        locktypes: ['transactionid'],
+        block: 'succeeded',
+        stillWaiting: ['transactionid'],
+        second: 'FORBIDDEN',
+        blocked: true,
+        target: null,
+        auditRowsByB: 0,
+      });
+    } finally {
+      first.release();
+      await cleanup([...ids, target]);
+    }
+  });
+});
+
 describe('the only two counted admins demote themself (AC-22)', () => {
   test('rollenregister/AC-22: both wait, exactly one succeeds, the other gets LAST_ADMIN and stays an admin', async () => {
     const ids = await admins('rc22-a', 'rc22-b');

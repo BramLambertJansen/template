@@ -8,29 +8,38 @@ import { parseErrorBody } from '../http/error-body.test-helper.ts';
 import { request } from '../http/request.test-helper.ts';
 import { defineRoute, errors, fakeDeps, notesContract } from '../route/fixture.test-helper.ts';
 import { CommitRolledBackError } from './commit.ts';
+import { createWithJob } from './with-job.ts';
 import { createWithUser } from './with-user.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
 // Fault injection at the driver boundary (like with-user-outcome.test.ts): Postgres answers the commit with number
-// `rolledBackCommit` with the command ROLLBACK, without an error.
-function fakePool(rolledBackCommit: number): Pool {
+// `rolledBackCommit` with the command ROLLBACK, without an error. `events` records the queries and the release.
+function fakePool(rolledBackCommit: number, events: string[] = []): Pool {
   let commits = 0;
   const client = Object.assign(new EventEmitter(), {
     query: (text: string) => {
+      events.push(text);
       let command = 'SELECT';
       if (text === 'commit') {
         commits += 1;
         command = commits === rolledBackCommit ? 'ROLLBACK' : 'COMMIT';
       }
-      const rows = text.includes('current_user')
+      // The last two answer the role check and the try-lock of withJob.
+      const rows = text.includes('current_user = session_user as clean')
         ? [{ clean: true }]
         : text.startsWith('select role')
           ? [{ role: 'user' }]
-          : [];
+          : text.includes('current_user')
+            ? [{ ok: true }]
+            : text.includes('pg_try_advisory_xact_lock')
+              ? [{ locked: true }]
+              : [];
       return Promise.resolve({ command, rows });
     },
-    release: () => undefined,
+    release: (destroy: boolean) => {
+      events.push(`release:${String(destroy)}`);
+    },
   });
   return unsafeCast<Pool>(
     { connect: () => Promise.resolve(client) },
@@ -72,4 +81,27 @@ test('veilige-runtime-logging/AC-8: a rate-limit count whose commit became a rol
 
   await expect(result).rejects.toBeInstanceOf(CommitRolledBackError);
   expect(work).not.toHaveBeenCalled();
+});
+
+// The same error class thrown by the work: the own commit never ran, so the transaction is still open.
+const thrownByWork = () => Promise.reject(new CommitRolledBackError());
+
+test('veilige-runtime-logging/AC-8: withUser rolls back before the release when the work throws the error', async () => {
+  const events: string[] = [];
+  const result = createWithUser(fakePool(0, events))(
+    { userId: UserId.parse('commit-user'), sessionStrength: 'password' },
+    thrownByWork,
+    { requestId: 'commit-request' },
+  );
+
+  await expect(result).rejects.toBeInstanceOf(CommitRolledBackError);
+  expect(events.slice(-2)).toStrictEqual(['rollback', 'release:false']);
+});
+
+test('veilige-runtime-logging/AC-8: withJob rolls back before the release when the work throws the error', async () => {
+  const events: string[] = [];
+  const result = createWithJob(fakePool(0, events))({ name: 'test.commit', key: 100 }, thrownByWork);
+
+  await expect(result).rejects.toBeInstanceOf(CommitRolledBackError);
+  expect(events.slice(-2)).toStrictEqual(['rollback', 'release:false']);
 });
