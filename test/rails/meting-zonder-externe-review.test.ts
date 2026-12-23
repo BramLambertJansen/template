@@ -150,11 +150,11 @@ describe('meting without external review: pnpm meting --trend as a process', { t
       merged_at: '2026-10-20T10:00:00Z',
     }));
     const { gh, log } = nepGh(
-      "JSON.stringify(a[0] === 'api' && a[1].includes('/pulls?') ? d.lijst : a[0] === 'api' && d.nieuw.some((q) => a[1].includes(q)) ? d.rood : [])",
+      "JSON.stringify(a[0] === 'api' && a[1].includes('/pulls?') ? d.pulls : a[0] === 'api' && d.recent.some((q) => a[1].includes(q)) ? d.failed : [])",
       {
-        lijst,
-        nieuw: lijst.slice(0, 10).map((p) => `branch=${p.head.ref}&`),
-        rood: [{ conclusion: 'failure' }, { conclusion: 'failure' }],
+        pulls: lijst,
+        recent: lijst.slice(0, 10).map((p) => `branch=${p.head.ref}&`),
+        failed: [{ conclusion: 'failure' }, { conclusion: 'failure' }],
       },
     );
     const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), '--trend', ...extra], {
