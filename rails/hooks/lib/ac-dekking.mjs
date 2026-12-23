@@ -1,9 +1,10 @@
 // The AC coverage of specs (ADR 0104, spec gebouwd-zonder-nummer): whether a spec is built follows from the tree. An AC is
-// built when a test file names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a `goedgekeurde` spec is built
-// when every live own AC is, otherwise partly (OV-9: without a live AC `niet`). Pure: no fs, no git and nothing from
-// scripts/kit, so that the role gate loads this without a git layer (the git layer is in scripts/kit/ac-dekking.mjs).
+// built when a test file from its own `Test:` field (without a valid path there: any test file, AC-31, AC-32) names
+// `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a `goedgekeurde` spec is built when every live own AC is,
+// otherwise partly (OV-9: without a live AC `niet`). Pure: no fs, no git and nothing from scripts/kit, so that the role
+// gate loads this without a git layer (the git layer is in scripts/kit/ac-dekking.mjs).
 import path from 'node:path';
-import { alternation, canonical, escape, longestFirst, readWords } from './bilingual.mjs';
+import { alternation, canonical, conceptOf, escape, longestFirst, readWords } from './bilingual.mjs';
 import { AC_NR, acVolgorde } from './ac-id.mjs';
 import { acIds } from './document-state.mjs';
 
@@ -12,8 +13,10 @@ export { AC_NR } from './ac-id.mjs';
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} Eigenaarstatus */
 /**
- * `gebouwd` and `levend` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order; `vervallen` the own withdrawn ACs (AC-5).
- * @typedef {{ eigenaar: Eigenaarstatus | undefined, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[], vervallen: string[] }} Dekking
+ * `gebouwd`, `genoemd` and `levend` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order: `gebouwd` the live ACs that a
+ * test file that counts for them names, `genoemd` those that any test file names (AC-31); `vervallen` the own withdrawn
+ * ACs (AC-5).
+ * @typedef {{ eigenaar: Eigenaarstatus | undefined, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[], vervallen: string[] }} Dekking
  */
 
 // Test paths from .claude/gates.json (`testpaden`): `*.test.*`, `*.spec.*`, `db/tests/**`, `e2e/**`, `test/**`.
@@ -128,30 +131,90 @@ export function specNamen(file, text) {
 /** Unique ids in natural order (AC-5, AC-5b, AC-10; AC-30). @param {readonly string[]} ids */
 const oplopend = (ids) => [...new Set(ids)].sort(acVolgorde);
 
-/** The index per tree, so that `dekkingVanSpec` reads the test files of the same tree once. */
-/** @type {WeakMap<Boom, ReadonlySet<string>>} */
-const INDEX = new WeakMap();
+// An AC item: `- **<ns>/AC-n**` (`AC_NR`, gebouwd-zonder-nummer/AC-30) in column 0 plus the continuation lines up to a
+// line that starts with `-` or `#` or is empty; rule 14 of check-docs.mjs and ac-toets.mjs read it too.
+export const AC_ITEM = new RegExp(
+  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
+  'gm',
+);
+// The words come from ./bilingual.mjs in Dutch and English (spec english-conversion-expand/AC-10, AC-12).
+// The markers of rule 14 do not count as a change (owner decision 2026-11-19); `(nog niet gebouwd)` is no marker of
+// rule 14 and stays.
+export const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
+// Not directly after a backtick: `` `Toets:` `` as code in the text is no field and may not swallow the real field. The
+// English `Test:` is a common word, so it also needs no letter before it (decision D9).
+export const LABEL = `(?:${conceptOf('testField')
+  .pairs.map(([nl, en]) => `(?<!\`)${escape(nl)}|(?<![\`\\p{L}\\p{N}_])${escape(en)}`)
+  .join('|')})`;
+// A `Toets:` path with the marker after it: after whitespace with at most one line break, like rule 14 (ac-toets/AC-7).
+export const TOETS_MET_MERKTEKEN = new RegExp(
+  `${LABEL}\\s+\`([^\`\\n]*)\`(?:(?:[ \\t]*\\n)?[ \\t]*(${MERKTEKENS.flat().map(escape).join('|')}))?`,
+  'gu',
+);
+const MET_EXTENSIE = /[^/]+\.[a-z0-9]+$/i;
 
-/** All ids with a prefix that the test files of the tree name as a whole word. @param {Boom} boom */
-function genoemdInTests(boom) {
-  const bekend = INDEX.get(boom);
-  if (bekend !== undefined) return bekend;
-  /** @type {Set<string>} */
-  const genoemd = new Set();
-  for (const pad of boom.bestanden) {
-    if (!TESTBESTAND.test(pad)) continue;
-    for (const [, id = ''] of (boom.lees(pad) ?? '').matchAll(GENOEMD)) genoemd.add(id);
-  }
-  INDEX.set(boom, genoemd);
-  return genoemd;
+/** A test path with extension and without placeholder (ac-toets/AC-1). @param {string} pad */
+export function geldigPad(pad) {
+  return !pad.includes('<') && TESTBESTAND.test(pad) && MET_EXTENSIE.test(pad);
 }
 
 /**
- * The coverage of one spec against an already indexed set of named ids.
- * @param {{ file: string, text: string }} spec @param {Boom} boom @param {ReadonlySet<string>} genoemd
+ * The paths of the `Test:` fields that count per own AC (AC-32): a valid path without a marker or with `(nieuw)`. The
+ * fields of two items with the same id add up. An AC whose valid paths are all marked withdrawn or example has an empty
+ * entry; an AC without any valid path has no entry.
+ * @param {string} text @param {ReadonlySet<string | undefined>} eigen @returns {Map<string, string[]>}
+ */
+function toetsPaden(text, eigen) {
+  /** @type {Map<string, string[]>} */
+  const paden = new Map();
+  for (const [item, voor, ac = ''] of text.replaceAll('\r\n', '\n').matchAll(AC_ITEM)) {
+    if (!eigen.has(voor)) continue;
+    const geldig = [...item.matchAll(TOETS_MET_MERKTEKEN)].filter(([, pad = '']) => geldigPad(pad));
+    if (geldig.length === 0) continue;
+    const velden = geldig
+      .filter(([, , merk]) => merk === undefined || canonical('pathMarker', merk) === '(nieuw)')
+      .map(([, pad = '']) => pad);
+    paden.set(ac, [...(paden.get(ac) ?? []), ...velden]);
+  }
+  return paden;
+}
+
+/** The index per tree, so that `dekkingVanSpec` reads the test files of the same tree once. */
+/** @typedef {{ perBestand: ReadonlyMap<string, ReadonlySet<string>>, alle: ReadonlySet<string> }} Index the named ids per test file and in all of them */
+/** @type {WeakMap<Boom, Index>} */
+const INDEX = new WeakMap();
+
+/** The ids with a prefix that each test file of the tree names as a whole word. @param {Boom} boom @returns {Index} */
+function genoemdInTests(boom) {
+  const bekend = INDEX.get(boom);
+  if (bekend !== undefined) return bekend;
+  const perBestand = new Map(
+    boom.bestanden
+      .filter((pad) => TESTBESTAND.test(pad))
+      .map((pad) => [pad, new Set([...(boom.lees(pad) ?? '').matchAll(GENOEMD)].map(([, id = '']) => id))]),
+  );
+  const index = { perBestand, alle: new Set([...perBestand.values()].flatMap((ids) => [...ids])) };
+  INDEX.set(boom, index);
+  return index;
+}
+
+/**
+ * The state of a spec from its owner status and a set of its live ACs: `gebouwd`, or `genoemd` for the rules that write
+ * to the baseline (AC-22, AC-23).
+ * @param {Eigenaarstatus | undefined} eigenaar @param {readonly string[]} ids @param {readonly string[]} levend
+ * @returns {Dekking['stand']}
+ */
+export function standVan(eigenaar, ids, levend) {
+  if (eigenaar !== 'goedgekeurd' || ids.length === 0) return 'niet';
+  return ids.length === levend.length ? 'gebouwd' : 'deels';
+}
+
+/**
+ * The coverage of one spec against the index of the tree.
+ * @param {{ file: string, text: string }} spec @param {Boom} boom @param {Index} index
  * @returns {Dekking}
  */
-function dekkingMet({ file, text }, boom, genoemd) {
+function dekkingMet({ file, text }, boom, index) {
   const { naam, namespace, eigen } = specNamen(file, text);
   // An own AC is a list item `- **<naam of namespace>/AC-n**`; another prefix is a cross-reference.
   const eigenAcs = [...acIds(text).alle].flatMap((id) => {
@@ -161,12 +224,17 @@ function dekkingMet({ file, text }, boom, genoemd) {
   const vervallen = vervallenAcs({ file, text, eigen }, boom.bestanden, boom.lees);
   const levend = oplopend(eigenAcs.filter((ac) => !vervallen.has(ac)));
   const namen = [naam, ...(namespace === undefined ? [] : [namespace])];
-  const gebouwd = levend.filter((ac) => namen.some((voor) => genoemd.has(`${voor}/${ac}`)));
+  const velden = toetsPaden(text, eigen);
+  const noemt = (/** @type {ReadonlySet<string> | undefined} */ ids, /** @type {string} */ ac) =>
+    ids !== undefined && namen.some((voor) => ids.has(`${voor}/${ac}`));
+  const genoemd = levend.filter((ac) => noemt(index.alle, ac));
+  const gebouwd = genoemd.filter((ac) => {
+    const paden = velden.get(ac);
+    return paden === undefined || paden.some((pad) => noemt(index.perBestand.get(pad), ac));
+  });
   const eigenaar = eigenaarStatus(text);
-  const vol = levend.length > 0 && gebouwd.length === levend.length;
-  /** @type {Dekking['stand']} */
-  const stand = eigenaar !== 'goedgekeurd' || gebouwd.length === 0 ? 'niet' : vol ? 'gebouwd' : 'deels';
-  return { eigenaar, stand, gebouwd, levend, vervallen: oplopend([...vervallen]) };
+  const stand = standVan(eigenaar, gebouwd, levend);
+  return { eigenaar, stand, gebouwd, genoemd, levend, vervallen: oplopend([...vervallen]) };
 }
 
 /**
@@ -182,13 +250,13 @@ export function dekkingVanSpec(spec, boom) {
  * @param {Boom} boom @returns {Map<string, Dekking>}
  */
 export function acDekking(boom) {
-  const genoemd = genoemdInTests(boom);
+  const index = genoemdInTests(boom);
   /** @type {Map<string, Dekking>} */
   const kaart = new Map();
   for (const file of boom.bestanden) {
     if (!SPEC_BESTAND.test(file)) continue;
     const text = boom.lees(file);
-    if (text !== null) kaart.set(file, dekkingMet({ file, text }, boom, genoemd));
+    if (text !== null) kaart.set(file, dekkingMet({ file, text }, boom, index));
   }
   return kaart;
 }

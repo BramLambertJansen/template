@@ -1510,6 +1510,16 @@
     },
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "Toets: \\`",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "\\` (nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "ac-dekking-basis-",
       "class": "other-track",
       "owner": "phase-8"
@@ -1559,7 +1569,25 @@
     },
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-18: a renamed test file is green when Test: names the new path, red when it does not",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-18: a test moved to a file that Test: does not name is red, with Test: moved along green",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "gebouwd-zonder-nummer/AC-18: also when the spec on the merge-base still had an old built line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-18: green: on main only a file outside the Test: field named the AC, and that goes away",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1607,6 +1635,12 @@
     },
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-18: lesson #1247: the id gone from its test is red, also when a sample string elsewhere holds it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "gebouwd-zonder-nummer/AC-18: the AC line removed from a spec that stays, without the withdrawn form",
       "class": "other-track",
       "owner": "phase-8"
@@ -1614,6 +1648,12 @@
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "gebouwd-zonder-nummer/AC-18: the id removed from the test: docs:ac:<spec>:<AC-n> with the text from the spec",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-18: the real test deleted and its path marked (withdrawn) is red, also when a sample elsewhere holds the id",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1703,6 +1743,12 @@
     },
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-26: AC-33 gives no violation without a merge-base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is red with GITHUB_ACTIONS=%s and starts with <wat>: no base:",
       "class": "other-track",
       "owner": "phase-8"
@@ -1727,6 +1773,12 @@
     },
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-29: a missing blob gives no proposed-built from an empty base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "gebouwd-zonder-nummer/AC-29: a missing tree object (git ls-tree fails): exactly one docs:ac:basis-onleesbaar with the text from the spec",
       "class": "other-track",
       "owner": "phase-8"
@@ -1746,6 +1798,78 @@
     {
       "file": "test/rails/ac-dekking-basis.test.ts",
       "text": "gebouwd-zonder-nummer/AC-29: green: a readable base without test files, specs or ADRs does not give docs:ac:basis-onleesbaar",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-33: a renamed proposed spec is compared under its old name; the key carries the new one",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-33: a spec that was already %s on main and gets its first test is red",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-33: a spec that was withdrawn on main and returns as proposed with a new test is red",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-33: lesson #1138: a new proposed spec with its tests is red once, with the spec's text",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-33: the text names only the ACs that this PR builds, in natural order",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-34: green: a proposed spec of which no AC is built, also next to other tests",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-34: green: every built AC was already built on main, also when the spec text or its name changes",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-34: green: from %s to proposed, also with a new test and under a new name",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-34: green: only a test file outside the Test: fields names the id; the file of the field makes it red",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-34: green: the spec is %s in the worktree",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-35: an app %s: only the spec in docs/specs/ is red",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-35: the template (onderhoud.repository): both specs are red",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1781,6 +1905,11 @@
       "class": "parsed-dutch"
     },
     {
+      "file": "test/rails/ac-dekking-basis.test.ts",
+      "text": "with a gates.json without onderhoud.repository",
+      "class": "parsed-dutch"
+    },
+    {
       "file": "test/rails/ac-dekking.test.ts",
       "text": "  - **v/AC-4** — Vervallen door ADR 0100 (indented is no item).",
       "class": "parsed-dutch"
@@ -1812,12 +1941,22 @@
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
+      "text": "(nieuw) on the next line",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
       "text": "(vervallen)",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
       "text": "(voorbeeld)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "(voorbeeld) on the next line",
       "class": "parsed-dutch"
     },
     {
@@ -1887,9 +2026,19 @@
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
+      "text": ":dood-pad:src/weg.ts",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
       "text": ":vorm",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "AC-16: gebouwd and genoemd do not depend on the owner status",
+      "class": "parsed-dutch"
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
@@ -1909,7 +2058,22 @@
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
+      "text": "AC-31: gebouwd follows the Test: field of the AC, genoemd any test file",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
       "text": "AC-6 (rewritten): the markers (vervallen), (nieuw) and (voorbeeld) for a spec with a built AC",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "Toets:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "Toets: \\`",
       "class": "parsed-dutch"
     },
     {
@@ -1924,7 +2088,22 @@
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
+      "text": "Vervallen door ADR 0100 (reason). Was: two.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
       "text": "\\` (does not exist yet)\\n\\n## Hergebruik en UX",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "\\` (nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "\\` (vervallen)",
       "class": "parsed-dutch"
     },
     {
@@ -1935,6 +2114,16 @@
     {
       "file": "test/rails/ac-dekking.test.ts",
       "text": "\\` still (nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "\\`\\n  (nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "\\`\\n  (voorbeeld)",
       "class": "parsed-dutch"
     },
     {
@@ -2078,6 +2267,12 @@
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-16: status %s gives the same gebouwd, genoemd and levend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
       "text": "gebouwd-zonder-nummer/AC-16: the module imports nothing from node:fs, node:child_process or scripts/kit",
       "class": "other-track",
       "owner": "phase-8"
@@ -2138,6 +2333,12 @@
     },
     {
       "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-22: an AC that only a file outside its Test: field names gives the same keys as a built AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
       "text": "gebouwd-zonder-nummer/AC-22: the item of an unbuilt AC ends at an empty line or a line with - or #",
       "class": "other-track",
       "owner": "phase-8"
@@ -2145,6 +2346,12 @@
     {
       "file": "test/rails/ac-dekking.test.ts",
       "text": "gebouwd-zonder-nummer/AC-23: an old built line without full coverage counts as approved with stand niet or deels: reported",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-23: not reported when a file outside the Test: fields names every live AC, reported when it names only some",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2175,6 +2382,12 @@
     {
       "file": "test/rails/ac-dekking.test.ts",
       "text": "gebouwd-zonder-nummer/AC-30: AC-5b is built exactly when a test file names <naam>/AC-5b",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-30: AC-5b named outside its Test: field is not built, inside it is",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2235,6 +2448,108 @@
     {
       "file": "test/rails/ac-dekking.test.ts",
       "text": "gebouwd-zonder-nummer/AC-30: the withdrawn form of AC-5b removes exactly AC-5b from levend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: %s in another test file only names the AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: a path on disk that is not in the file list of the tree does not count",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: a withdrawn AC is not in genoemd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: an AC that no test file names as a whole word is in neither set",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: feiten specs counts an AC that only another test file names as not built",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: lesson #1247: a sample string in another test file does not build the AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: one of several fields that names the id is enough",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: the field may be on a continuation line, also with CRLF; a field outside the item is not of the AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: the field of another item, of a suffixed AC or of a cross-reference does not count for this AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-31: the file of the field builds the AC with the namespace or the spec name, also when another file names it too",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: a field counts: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: a marked path in one item and no path in another item with the same id: not built",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: next to a field that counts it adds nothing: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: only the path directly after its own label is a field",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: the same id in two items: the fields of both count",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: with only marked valid paths no test file builds the AC: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-32: without a valid path any test file builds the AC: %s",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2843,6 +3158,12 @@
     },
     {
       "file": "test/rails/ac-toets.test.ts",
+      "text": "ac-toets/AC-7: an AC that another file named on the base and that its own Test: file (%s) now builds is red on (nieuw)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
       "text": "ac-toets/AC-7: an AC that was not yet built on the base and now is, is checked even when the spec itself does not change",
       "class": "other-track",
       "owner": "phase-8"
@@ -2880,6 +3201,12 @@
     {
       "file": "test/rails/ac-toets.test.ts",
       "text": "ac-toets/AC-7: the id counts as a whole word, so x/AC-10 or another prefix is no x/AC-1",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
+      "text": "ac-toets/AC-7: the message of :%s: says that a test names the AC, not that it is built",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2927,6 +3254,18 @@
     },
     {
       "file": "test/rails/ac-toets.test.ts",
+      "text": "ac-toets/AC-8: an unchanged AC that a file outside its Test: path already named on the base gives no message",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
+      "text": "ac-toets/AC-8: an unchanged AC with (nieuw) that this PR does not newly build gives no message",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
       "text": "ac-toets/AC-8: files outside SPEC_BESTAND are not checked by AC-7",
       "class": "other-track",
       "owner": "phase-8"
@@ -2966,6 +3305,11 @@
       "text": "ac-toets: the test paths of a built AC",
       "class": "other-track",
       "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
+      "text": "bestaat-niet",
+      "class": "parsed-dutch"
     },
     {
       "file": "test/rails/ac-toets.test.ts",
@@ -3022,6 +3366,16 @@
     {
       "file": "test/rails/ac-toets.test.ts",
       "text": "names `Toets:` as code",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
+      "text": "nieuw",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/rails/ac-toets.test.ts",
+      "text": "noemt-niet",
       "class": "parsed-dutch"
     },
     {

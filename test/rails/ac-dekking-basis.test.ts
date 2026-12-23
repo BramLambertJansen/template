@@ -7,8 +7,9 @@ import { docsKrimp, docsMeldingen, docsViolations } from '../../scripts/kit/chec
 import { roadmapVanRepo } from '../../scripts/kit/check-roadmap.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the AC coverage against the merge base with
-// origin/main. AC-18 (an AC loses its test), AC-19 (new `status: gebouwd`), AC-21 (new marker) and AC-26 (no merge
-// base). Each case is a temporary git repo with `origin/main` on the base commit and then the worktree as head
+// origin/main. AC-18 (an AC loses its test), AC-19 (new `status: gebouwd`), AC-21 (new marker), AC-26 (no merge
+// base), AC-29 (unreadable base) and AC-33 to AC-35 (built while still proposed). Each case is a temporary git repo
+// with `origin/main` on the base commit and then the worktree as head
 // (tracked, not committed). The violations are in the strict channel: `docsKrimp` (the ratchet run
 // `check-docs (krimp)`), and never in `docsViolations`, because only that one goes into `.kit/baseline.json` via
 // `pnpm ratchet:update`. The tests therefore run no ratchet process: they test both functions against the same repo.
@@ -45,6 +46,8 @@ const ADR_TEKST = '# 0100 — Proces\n\nStatus: geaccepteerd\n';
 
 const ac = (n: number, namespace = 'xn') => `- **${namespace}/AC-${String(n)}** — Given something, then something.`;
 const acMerk = (n: number) => `- **xn/AC-${String(n)}** (nog niet gebouwd) — Given something, then something.`;
+/** An AC item with its own `Test:` field. */
+const acVeld = (n: number, veld: string, namespace = 'xn') => `${ac(n, namespace)} ${veld}`;
 const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: does something', () => {});\n`).join('');
 
 /** A spec; without `namespace` it has no namespace line and the spec name is the prefix of its ACs. */
@@ -119,7 +122,7 @@ async function groen(r: Repo, deel: (sleutel: string) => boolean) {
 // --- AC-18 -----------------------------------------------------------------------------------------------------------------
 
 const verlies = (ac: string, id = 'xn') =>
-  `${SPEC}: ${ac} was built on main, but no test file names ${id}/${ac} any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`;
+  `${SPEC}: ${ac} was built on main, but no test file that counts for it names ${id}/${ac} any more; restore the test, put the test file that names the id directly after its own Test: label (one path per label), or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`;
 const isAcSleutel = (sleutel: string) => sleutel.startsWith('docs:ac:');
 const GEBOUWD_BASIS = { [SPEC]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
 
@@ -168,7 +171,7 @@ describe('AC-18: an AC that was built on the merge-base and no longer is, is red
       basis: GEBOUWD_BASIS,
       head: { [SPEC]: null, [nieuw]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1') },
     });
-    const melding = `${nieuw}: AC-2 was built on main, but no test file names xn/AC-2 any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`;
+    const melding = `${nieuw}: AC-2 was built on main, but no test file that counts for it names xn/AC-2 any more; restore the test, put the test file that names the id directly after its own Test: label (one path per label), or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`;
     await rood(r, 'docs:ac:y:AC-2', melding);
     expect(await krimpSleutels(r)).not.toContain('docs:ac:x:AC-2');
   });
@@ -232,6 +235,72 @@ describe('AC-18: an AC that was built on the merge-base and no longer is, is red
     },
   );
 });
+
+describe('AC-18: only a test file from the Test: field keeps an AC built (AC-31)', () => {
+  const VELDEN = [acVeld(1, `Test: \`${TEST}\``), acVeld(2, `Test: \`${TEST}\``)];
+  const BASIS = { [SPEC]: spec('goedgekeurd', VELDEN), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
+  const ELDERS = 'test/elders.test.ts';
+
+  // Lesson #1247: the real test is gone, a sample string elsewhere still holds the id.
+  test('gebouwd-zonder-nummer/AC-18: lesson #1247: the id gone from its test is red, also when a sample string elsewhere holds it', async () => {
+    const voorbeeld = "expect(parse('- **xn/AC-2** — Text without a path.')).toEqual([]);\n";
+    const nieuw = await repo({ basis: BASIS, head: { [TEST]: testTekst('xn/AC-1'), [ELDERS]: voorbeeld } });
+    await rood(nieuw, 'docs:ac:x:AC-2', verlies('AC-2'));
+    const alOpMain = await repo({
+      basis: { ...BASIS, [ELDERS]: voorbeeld },
+      head: { [TEST]: testTekst('xn/AC-1') },
+    });
+    expect((await krimpSleutels(alOpMain)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-2']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-18: the real test deleted and its path marked (withdrawn) is red, also when a sample elsewhere holds the id', async () => {
+    const voorbeeld = "expect(parse('- **xn/AC-2** — Text without a path.')).toEqual([]);\n";
+    const weg = 'test/weg.test.ts';
+    const metVeld = (veld: string) => spec('goedgekeurd', [acVeld(1, `Test: \`${TEST}\``), acVeld(2, veld)]);
+    const r = await repo({
+      basis: { [SPEC]: metVeld(`Test: \`${weg}\``), [TEST]: testTekst('xn/AC-1'), [weg]: testTekst('xn/AC-2') },
+      head: { [SPEC]: metVeld(`Test: \`${weg}\` (withdrawn)`), [weg]: null, [ELDERS]: voorbeeld },
+    });
+    await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
+    expect((await krimpSleutels(r)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-2']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-18: a test moved to a file that Test: does not name is red, with Test: moved along green', async () => {
+    const head = { [TEST]: testTekst('xn/AC-1'), [ELDERS]: testTekst('xn/AC-2') };
+    const r = await repo({ basis: BASIS, head });
+    await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
+    const mee = spec('goedgekeurd', [acVeld(1, `Test: \`${TEST}\``), acVeld(2, `Test: \`${ELDERS}\``)]);
+    await groen(await repo({ basis: BASIS, head: { ...head, [SPEC]: mee } }), isAcSleutel);
+  });
+
+  test('gebouwd-zonder-nummer/AC-18: a renamed test file is green when Test: names the new path, red when it does not', async () => {
+    const head = { [TEST]: null, 'test/y.test.ts': BASIS[TEST] };
+    const r = await repo({ basis: BASIS, head });
+    expect((await krimpSleutels(r)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-1', 'docs:ac:x:AC-2']);
+    const mee = spec(
+      'goedgekeurd',
+      [1, 2].map((n) => acVeld(n, 'Test: `test/y.test.ts`')),
+    );
+    await groen(await repo({ basis: BASIS, head: { ...head, [SPEC]: mee } }), isAcSleutel);
+  });
+
+  // Both sides are derived with the same code, so an AC that only another file named was not built on main either.
+  test('gebouwd-zonder-nummer/AC-18: green: on main only a file outside the Test: field named the AC, and that goes away', async () => {
+    const basis = { [SPEC]: spec('goedgekeurd', VELDEN), [TEST]: testTekst('xn/AC-1'), [ELDERS]: testTekst('xn/AC-2') };
+    await groen(await repo({ basis, head: { [ELDERS]: null } }), isAcSleutel);
+  });
+});
+
+// Shared by AC-26, AC-29 and AC-33 to AC-35. Without a gates.json with `onderhoud.repository` a fixture is an app.
+const GATES = '.claude/gates.json';
+const TEMPLATE_REPO = { repository: 'acme/template' };
+const APP_GATES = JSON.stringify({ template: TEMPLATE_REPO });
+const TEMPLATE = { [GATES]: JSON.stringify({ onderhoud: TEMPLATE_REPO, template: TEMPLATE_REPO }) };
+const voorstelSleutel = (specpad: string) => `docs:${specpad}:proposed-built`;
+const VOORSTEL_SLEUTEL = voorstelSleutel(SPEC);
+const isVoorstelSleutel = (sleutel: string) => sleutel.endsWith(':proposed-built');
+const voorstelMelding = (acs: string, specpad = SPEC) =>
+  `${specpad}: this PR builds ${acs}, but the spec is still proposed; set status: approved, the owner's merge is the decision (R-WORK-08, ADR 0104)`;
 
 // --- AC-19 -----------------------------------------------------------------------------------------------------------------
 
@@ -392,6 +461,15 @@ describe('AC-26: without a merge-base with origin/main only the tree rules check
     },
   );
 
+  test('gebouwd-zonder-nummer/AC-26: AC-33 gives no violation without a merge-base', async () => {
+    const gebouwdVoorstel = { [SPEC]: spec('voorstel'), [TEST]: testTekst('xn/AC-1') };
+    // Control: with a merge base the same head is red.
+    const metBasis = await repo({ basis: TEMPLATE, head: gebouwdVoorstel });
+    await rood(metBasis, VOORSTEL_SLEUTEL);
+    const r = await repo({ basis: TEMPLATE, zonderBasis: true, head: gebouwdVoorstel });
+    await groen(r, isVoorstelSleutel);
+  });
+
   test('gebouwd-zonder-nummer/AC-26: AC-16, AC-22 and AC-23 give the same result as with a merge-base (dead path and :vorm on the tree)', async () => {
     const vorm = spec('goedgekeurd', [ac(1), ac(2), '', 'See `scripts/kit/weg.mjs`.']).replace(
       '## Hergebruik en UX',
@@ -442,9 +520,9 @@ describe('AC-29: a merge-base with an unreadable tree is red, no silent green wi
   // CHANGED (gate-basis/AC-10): with merge-base = HEAD a git error in `git diff HEAD` is now `geen-basis`, so the fixture
   // puts the unreadable object only in the merge-base: the head is its own commit and touches `test/`, so HEAD's `test`
   // tree is a different object. The object is resolved from origin/main, not from HEAD.
-  async function onleesbaar(pad: string) {
+  async function onleesbaar(pad: string, basis: Record<string, string> = BASIS) {
     const r = await repo({
-      basis: BASIS,
+      basis,
       head: { 'docs/notitie.md': '# Note\n', 'test/notitie.md': '# Note\n' },
     });
     git(r.dir, 'commit', '-qm', 'head');
@@ -478,6 +556,18 @@ describe('AC-29: a merge-base with an unreadable tree is red, no silent green wi
     expect(sleutels.filter((s) => s === ONLEESBAAR_SLEUTEL)).toHaveLength(1);
   });
 
+  test('gebouwd-zonder-nummer/AC-29: a missing blob gives no proposed-built from an empty base', async () => {
+    const gebouwdVoorstel = { [SPEC]: spec('voorstel'), [TEST]: testTekst('xn/AC-1') };
+    // Control: against a readable base without the spec and its test the same files are red.
+    await rood(await repo({ basis: TEMPLATE, head: gebouwdVoorstel }), VOORSTEL_SLEUTEL);
+    for (const pad of [SPEC, TEST]) {
+      const { r } = await onleesbaar(pad, { ...TEMPLATE, ...gebouwdVoorstel });
+      const sleutels = await krimpSleutels(r);
+      expect(sleutels.filter(isVoorstelSleutel), pad).toStrictEqual([]);
+      expect(sleutels.filter(isBasisSleutel), pad).toStrictEqual([ONLEESBAAR_SLEUTEL]);
+    }
+  });
+
   test('gebouwd-zonder-nummer/AC-29: green: a readable base without test files, specs or ADRs does not give docs:ac:basis-onleesbaar', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ac-dekking-basis-'));
     dirs.push(dir);
@@ -504,5 +594,139 @@ describe('AC-29: a merge-base with an unreadable tree is red, no silent green wi
     expect(boomOpBasis(leesbaar.dir, sha)).toMatchObject({ onleesbaar: false });
     const { r, sha: kapot } = await onleesbaar(TEST);
     expect(boomOpBasis(r.dir, kapot)).toMatchObject({ onleesbaar: true });
+  });
+});
+
+// --- AC-33 to AC-35 ----------------------------------------------------------------------------------------------------------
+
+const voorstelSleutels = async (r: Repo) => (await krimpSleutels(r)).filter(isVoorstelSleutel);
+const NIEUW_VELD = `Toets: \`${TEST}\` (nieuw)`;
+
+describe('AC-33: a spec that this PR builds may not stay proposed (strict channel)', () => {
+  // Lesson #1138: a new spec with `status: voorstel` and `(nieuw)` paths, and its tests, in one branch.
+  test("gebouwd-zonder-nummer/AC-33: lesson #1138: a new proposed spec with its tests is red once, with the spec's text", async () => {
+    const head = {
+      [SPEC]: spec('voorstel', [acVeld(1, NIEUW_VELD), acVeld(2, NIEUW_VELD)]),
+      [TEST]: testTekst('xn/AC-1', 'xn/AC-2'),
+    };
+    const r = await repo({ basis: TEMPLATE, head });
+    await rood(r, VOORSTEL_SLEUTEL, voorstelMelding('AC-1, AC-2'));
+    expect(await voorstelSleutels(r)).toStrictEqual([VOORSTEL_SLEUTEL]);
+  });
+
+  test.each(['voorstel', 'proposed'])(
+    'gebouwd-zonder-nummer/AC-33: a spec that was already %s on main and gets its first test is red',
+    async (status) => {
+      const r = await repo({ basis: { ...TEMPLATE, [SPEC]: spec(status) }, head: { [TEST]: testTekst('xn/AC-2') } });
+      await rood(r, VOORSTEL_SLEUTEL, voorstelMelding('AC-2'));
+    },
+  );
+
+  test('gebouwd-zonder-nummer/AC-33: the text names only the ACs that this PR builds, in natural order', async () => {
+    const regels = [ac(10), ac(1), '- **xn/AC-5b** — Given something.', ac(5), ac(2), ac(7)];
+    const r = await repo({
+      basis: { ...TEMPLATE, [SPEC]: spec('voorstel', regels), [TEST]: testTekst('xn/AC-1') },
+      head: { [TEST]: testTekst('xn/AC-10', 'xn/AC-5b', 'xn/AC-5', 'xn/AC-2', 'xn/AC-1') },
+    });
+    await rood(r, VOORSTEL_SLEUTEL, voorstelMelding('AC-2, AC-5, AC-5b, AC-10'));
+    expect(await voorstelSleutels(r)).toStrictEqual([VOORSTEL_SLEUTEL]);
+  });
+
+  test('gebouwd-zonder-nummer/AC-33: a renamed proposed spec is compared under its old name; the key carries the new one', async () => {
+    const nieuw = 'docs/template/specs/y.md';
+    const r = await repo({
+      basis: { ...TEMPLATE, [SPEC]: spec('voorstel'), [TEST]: testTekst('xn/AC-1') },
+      head: { [SPEC]: null, [nieuw]: spec('voorstel'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') },
+    });
+    await rood(r, voorstelSleutel(nieuw), voorstelMelding('AC-2', nieuw));
+    expect(await voorstelSleutels(r)).toStrictEqual([voorstelSleutel(nieuw)]);
+  });
+
+  test('gebouwd-zonder-nummer/AC-33: a spec that was withdrawn on main and returns as proposed with a new test is red', async () => {
+    const r = await repo({
+      basis: { ...TEMPLATE, [SPEC]: spec('vervallen') },
+      head: { [SPEC]: spec('voorstel'), [TEST]: testTekst('xn/AC-1') },
+    });
+    await rood(r, VOORSTEL_SLEUTEL, voorstelMelding('AC-1'));
+  });
+});
+
+describe('AC-34: no violation of AC-33', () => {
+  const NIEUW = { [SPEC]: spec('voorstel'), [TEST]: testTekst('xn/AC-1') };
+
+  /** Control for the green cases: a proposed spec that arrives with its test is red. */
+  async function controleVoorstel() {
+    await rood(await repo({ basis: TEMPLATE, head: NIEUW }), VOORSTEL_SLEUTEL, voorstelMelding('AC-1'));
+  }
+
+  test.each(['goedgekeurd', 'vervallen'])(
+    'gebouwd-zonder-nummer/AC-34: green: the spec is %s in the worktree',
+    async (status) => {
+      await controleVoorstel();
+      const head = { ...NIEUW, [SPEC]: spec(status) };
+      await groen(await repo({ basis: TEMPLATE, head }), isVoorstelSleutel);
+      const basis = { ...TEMPLATE, [SPEC]: spec('voorstel') };
+      await groen(await repo({ basis, head }), isVoorstelSleutel);
+    },
+  );
+
+  test('gebouwd-zonder-nummer/AC-34: green: a proposed spec of which no AC is built, also next to other tests', async () => {
+    await controleVoorstel();
+    const r = await repo({ basis: TEMPLATE, head: { ...NIEUW, [TEST]: testTekst('extra/AC-1') } });
+    await groen(r, isVoorstelSleutel);
+  });
+
+  test('gebouwd-zonder-nummer/AC-34: green: every built AC was already built on main, also when the spec text or its name changes', async () => {
+    await controleVoorstel();
+    const tekst = spec('voorstel', [`${ac(1)} And more.`, ac(2), ac(3)]);
+    const basis = { ...TEMPLATE, ...NIEUW };
+    await groen(await repo({ basis, head: { [SPEC]: tekst } }), isVoorstelSleutel);
+    const hernoemd = { [SPEC]: null, 'docs/template/specs/y.md': spec('voorstel') };
+    await groen(await repo({ basis, head: hernoemd }), isVoorstelSleutel);
+  });
+
+  test.each(['goedgekeurd', 'gebouwd # #5'])(
+    'gebouwd-zonder-nummer/AC-34: green: from %s to proposed, also with a new test and under a new name',
+    async (status) => {
+      await controleVoorstel();
+      const basis = { ...TEMPLATE, [SPEC]: spec(status), [TEST]: testTekst('xn/AC-1') };
+      const tests = { [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
+      await groen(await repo({ basis, head: { ...tests, [SPEC]: spec('voorstel') } }), isVoorstelSleutel);
+      const hernoemd = { ...tests, [SPEC]: null, 'docs/template/specs/y.md': spec('voorstel') };
+      await groen(await repo({ basis, head: hernoemd }), isVoorstelSleutel);
+    },
+  );
+
+  test('gebouwd-zonder-nummer/AC-34: green: only a test file outside the Test: fields names the id; the file of the field makes it red', async () => {
+    const voorstel = spec('voorstel', [acVeld(1, NIEUW_VELD)]);
+    const buiten = { [SPEC]: voorstel, 'test/elders.test.ts': testTekst('xn/AC-1') };
+    await groen(await repo({ basis: TEMPLATE, head: buiten }), isVoorstelSleutel);
+    const binnen = await repo({ basis: TEMPLATE, head: { ...buiten, [TEST]: testTekst('xn/AC-1') } });
+    await rood(binnen, VOORSTEL_SLEUTEL, voorstelMelding('AC-1'));
+  });
+});
+
+describe('AC-35: in an app a proposed template spec may arrive with its tests', () => {
+  const APP_SPEC = 'docs/specs/y.md';
+  const HEAD = {
+    [SPEC]: spec('voorstel'),
+    [APP_SPEC]: spec('voorstel', [ac(1, 'yn')], 'yn'),
+    [TEST]: testTekst('xn/AC-1', 'yn/AC-1'),
+  };
+
+  test.each([
+    ['without a gates.json', {}],
+    ['with a gates.json without onderhoud.repository', { [GATES]: APP_GATES }],
+  ])('gebouwd-zonder-nummer/AC-35: an app %s: only the spec in docs/specs/ is red', async (_naam, basis) => {
+    const r = await repo({ basis, head: HEAD });
+    await rood(r, voorstelSleutel(APP_SPEC), voorstelMelding('AC-1', APP_SPEC));
+    expect(await voorstelSleutels(r)).toStrictEqual([voorstelSleutel(APP_SPEC)]);
+  });
+
+  test('gebouwd-zonder-nummer/AC-35: the template (onderhoud.repository): both specs are red', async () => {
+    const r = await repo({ basis: TEMPLATE, head: HEAD });
+    await rood(r, VOORSTEL_SLEUTEL, voorstelMelding('AC-1'));
+    await rood(r, voorstelSleutel(APP_SPEC), voorstelMelding('AC-1', APP_SPEC));
+    expect(await voorstelSleutels(r)).toHaveLength(2);
   });
 });

@@ -5,15 +5,18 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  AC_NR,
+  AC_ITEM,
   dekt,
   eigenaarStatus,
+  geldigPad,
+  LABEL,
+  MERKTEKENS,
   SPEC_BESTAND,
   specNamen,
-  TESTBESTAND,
+  TOETS_MET_MERKTEKEN,
   vervallenAcs,
 } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { alternation, canonical, conceptOf, escape } from '../../rails/hooks/lib/bilingual.mjs';
+import { alternation, canonical, escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { eitherName } from '../../rails/hooks/lib/document-words.mjs';
 import { dekkingTegenBasis } from './ac-dekking.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
@@ -23,16 +26,9 @@ import { dutchRid, ridPrefixEntries } from './rename-map.mjs';
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ id: string, regel: number, tekst: string }} AcItem */
 
-// An AC item: `- **<ns>/AC-n**` (`AC_NR`, gebouwd-zonder-nummer/AC-30) in column 0 plus the continuation lines up to a
-// line that starts with `-` or `#` or is empty, the same boundary as `NIEUWE_AC` in check-docs.mjs.
-const AC_ITEM = new RegExp(
-  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
-  'gm',
-);
-// The words come from rails/hooks/lib/bilingual.mjs in Dutch and English (spec english-conversion-expand/AC-10, AC-12).
-// The markers of rule 14 do not count as a change (owner decision 2026-11-19); `(nog niet gebouwd)` is no marker of
-// rule 14 and stays.
-const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
+// The parser of an AC item (`AC_NR`, gebouwd-zonder-nummer/AC-30) and its `Toets:` fields, in Dutch and English (spec
+// english-conversion-expand/AC-10, AC-12), comes from rails/hooks/lib/ac-dekking.mjs, because the coverage reads the same
+// fields (gebouwd-zonder-nummer/AC-31, AC-32).
 const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.map(([nl]) => escape(nl)).join('|')})`, 'g');
 // The English markers are common words (decision D9): they read as a marker only directly after the closing backtick
 // of a literal, with spaces or one line break between, as `TOETS_MET_MERKTEKEN` reads them. Every literal is consumed
@@ -41,18 +37,7 @@ const ENGELS_MERKTEKEN = new RegExp(
   `(\`[^\`\\n]*\`)(?:([ \\t]*(?:\\n[ \\t]*)?)(${MERKTEKENS.map(([, en]) => escape(en)).join('|')}))?`,
   'g',
 );
-// Not directly after a backtick: `` `Toets:` `` as code in the text is no field and may not swallow the real field. The
-// English `Test:` is a common word, so it also needs no letter before it (decision D9).
-const LABEL = `(?:${conceptOf('testField')
-  .pairs.map(([nl, en]) => `(?<!\`)${escape(nl)}|(?<![\`\\p{L}\\p{N}_])${escape(en)}`)
-  .join('|')})`;
 const TOETS = new RegExp(`${LABEL}\\s+\`([^\`\\n]*)\``, 'gu');
-const MET_EXTENSIE = /[^/]+\.[a-z0-9]+$/i;
-// A `Toets:` path with the marker after it: after whitespace with at most one line break, like rule 14 (ac-toets/AC-7).
-const TOETS_MET_MERKTEKEN = new RegExp(
-  `${LABEL}\\s+\`([^\`\\n]*)\`(?:(?:[ \\t]*\\n)?[ \\t]*(${MERKTEKENS.flat().map(escape).join('|')}))?`,
-  'gu',
-);
 // The English forms that stay in the normalised text, written as their Dutch form (decision D2).
 const LABEL_VOOR_PAD = new RegExp(`${LABEL}(?=\\s+\`)`, 'gu');
 const EEN_ENGELS_MERKTEKEN = new RegExp(`^${ENGELS_MERKTEKEN.source}$`);
@@ -109,11 +94,6 @@ export function geldigeToets(tekst) {
   return [...tekst.matchAll(TOETS)].some(([, pad = '']) => geldigPad(pad));
 }
 
-/** A test path with extension and without placeholder (ac-toets/AC-1). @param {string} pad */
-function geldigPad(pad) {
-  return !pad.includes('<') && TESTBESTAND.test(pad) && MET_EXTENSIE.test(pad);
-}
-
 /**
  * The AC items of the own namespace, with line number and normalised text.
  * @param {string} tekst @param {ReadonlySet<string | undefined>} eigen @returns {AcItem[]}
@@ -155,9 +135,11 @@ export function specViolations({ file, nu, toen }, vervallen) {
 }
 
 /**
- * AC-7 and AC-8: an own AC that is built in the worktree (`gebouwdNu`) and is new or changed against the merge-base, or
- * was not built there (`gebouwdToen`), has per `Toets:` path (except `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an
- * existing file (`lees` does not return null) that names the id as a whole word.
+ * AC-7 and AC-8: an own AC that any test file names in the worktree (`gebouwdNu`) and that is new or changed against the
+ * merge-base, was not named there or is newly built (both: not in `gebouwdToen`), has per `Toets:` path (except
+ * `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an existing file (`lees` does not return null) that names the id as a
+ * whole word. Both sets come from `genoemd` of the AC coverage, not `gebouwd`: the AC need not count as built
+ * (gebouwd-zonder-nummer/AC-31); `gebouwdToen` leaves out the ACs that this PR newly brings into `gebouwd`.
  * @param {{ file: string, nu: string, toen: { file: string, tekst: string } | null }} spec
  * @param {{ gebouwdNu: ReadonlySet<string>, gebouwdToen: ReadonlySet<string>, lees: (pad: string) => string | null }} dekking
  * @returns {Violation[]}
@@ -189,7 +171,7 @@ export function toetsPadViolations({ file, nu, toen }, { gebouwdNu, gebouwdToen,
 }
 
 const UITLEG = {
-  nieuw: 'is still marked (new); remove the marker now that the AC is built',
+  nieuw: 'is still marked (new); remove the marker now that a test names the AC',
   'bestaat-niet': 'does not exist (tracked); point to the test file that names the id',
   'noemt-niet': 'does not name the id; point to the test file that names the id',
 };
@@ -198,12 +180,12 @@ const UITLEG = {
 function toetsPadFout({ file, id, pad }, fout) {
   return {
     key: `docs:ac-toets:${file}:${id}:${fout}:${pad}`,
-    message: `${file}: ${id} is built, but the Test: path \`${pad}\` ${UITLEG[fout]} (ac-toets/AC-7)`,
+    message: `${file}: ${id} is named by a test, but the Test: path \`${pad}\` ${UITLEG[fout]} (ac-toets/AC-7)`,
   };
 }
 
 /**
- * AC-7 and AC-8 for every spec in the worktree, also an unchanged one: an AC becomes built when a test is added.
+ * AC-7 and AC-8 for every spec in the worktree, also an unchanged one: a test can newly name or build an AC.
  * With an unreadable tree at the merge-base this checks nothing; check-docs already reports it (`docs:ac:basis-onleesbaar`).
  * @param {string} root @returns {Violation[]}
  */
@@ -216,6 +198,8 @@ function toetsPadUitGit(root) {
   return [...nu.entries()].flatMap(([file, dekking]) => {
     const oudPad = hernoemd[file] ?? file;
     const oudeTekst = oudBoom.lees(oudPad);
+    const oud = basis.get(oudPad);
+    const nieuwGebouwd = new Set(dekking.gebouwd.filter((ac) => !oud?.gebouwd.includes(ac)));
     return toetsPadViolations(
       {
         file,
@@ -223,8 +207,8 @@ function toetsPadUitGit(root) {
         toen: oudeTekst === null ? null : { file: oudPad, tekst: oudeTekst },
       },
       {
-        gebouwdNu: new Set(dekking.gebouwd),
-        gebouwdToen: new Set(basis.get(oudPad)?.gebouwd ?? []),
+        gebouwdNu: new Set(dekking.genoemd),
+        gebouwdToen: new Set(oud?.genoemd.filter((ac) => !nieuwGebouwd.has(ac))),
         lees: leesPad,
       },
     );

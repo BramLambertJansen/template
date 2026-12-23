@@ -15,13 +15,13 @@ import { isEnglish } from '../../scripts/kit/language-detector.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the pure AC coverage of
 // `rails/hooks/lib/ac-dekking.mjs` and what check:docs (rule 6 id recognition, rule 7 `:vorm`, rule 14 dead path) and
-// `feiten specs` read from it. AC-5, AC-6 (rewritten), AC-16, AC-17, AC-22, AC-23 and AC-25. The cases against the
-// merge base are in test/rails/ac-dekking-basis.test.ts.
+// `feiten specs` read from it. AC-5, AC-6 (rewritten), AC-16, AC-17, AC-22, AC-23, AC-25 and AC-30 to AC-32. The cases
+// against the merge base are in test/rails/ac-dekking-basis.test.ts.
 //
 // The API the tests pin (rails/hooks/lib/ac-dekking.mjs, pure: no fs, no git):
 //   eigenaarStatus(text)                  `status: gebouwd…` (any comment) → 'goedgekeurd'; else status; none → undefined
 //   gebouwdRegel(text)                    the literal status line if it starts with `status: gebouwd`, else null
-//   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[] }
+//   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[] }
 //   acDekking(boom)                       → Map<specpad, Dekking>; boom = { bestanden, lees }
 // The module takes over TESTBESTAND, SPEC_BESTAND and heelWoord from scripts/kit/check-docs.mjs (which re-exports
 // them).
@@ -36,6 +36,7 @@ interface Dekking {
   eigenaar: string | undefined;
   stand: string;
   gebouwd: string[];
+  genoemd: string[];
   levend: string[];
 }
 interface AcDekkingModule {
@@ -488,6 +489,24 @@ describe('AC-22: rule 14 checks every spec with at least one built AC, except th
     expect(await doodPaden(metProza([`See \`${DOOD}\`.`], 'voorstel'))).toStrictEqual([]);
     expect(await doodPaden(metProza([`See \`${DOOD}\`.`], 'vervallen'))).toStrictEqual([]);
   });
+
+  // Rule 14 reads `genoemd`, so AC-31 adds and removes no baseline key.
+  test('gebouwd-zonder-nummer/AC-22: an AC that only a file outside its Test: field names gives the same keys as a built AC', async () => {
+    const regels = [
+      ac('demo', 1, `Given \`${DOOD}\`, then something. Test: \`test/demo.test.ts\``),
+      ac('demo', 2, 'Given `scripts/kit/later.mjs`, then something.'),
+      '',
+      'See `src/weg.ts`.',
+    ];
+    const zonder = {
+      [DEMO]: specTekst('goedgekeurd', 'demo', regels),
+      'test/demo.test.ts': testTekst('extra/AC-9'),
+    };
+    const buiten = { ...zonder, 'test/elders.test.ts': testTekst('demo/AC-1') };
+    const verwacht = [`docs:${DEMO}:dood-pad:src/weg.ts`, DOOD_KEY];
+    expect((await doodPaden(buiten)).sort()).toStrictEqual([...verwacht].sort());
+    expect(await doodPaden(zonder), 'control: no test file names an AC').toStrictEqual([]);
+  });
 });
 
 describe('AC-23: rule 7 (:vorm) checks "Kopieer de vorm van" as long as the spec is not fully built', () => {
@@ -516,6 +535,18 @@ describe('AC-23: rule 7 (:vorm) checks "Kopieer de vorm van" as long as the spec
   test('gebouwd-zonder-nummer/AC-23: an old built line without full coverage counts as approved with stand niet or deels: reported', async () => {
     expect(await vorm(metVorm('gebouwd # #12', [ac('demo', 1)], {}))).toStrictEqual([VORM_KEY]);
     expect(await vorm(metVorm('gebouwd', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([VORM_KEY]);
+  });
+
+  // Rule 7 reads `genoemd`, so AC-31 adds and removes no baseline key.
+  test('gebouwd-zonder-nummer/AC-23: not reported when a file outside the Test: fields names every live AC, reported when it names only some', async () => {
+    const regels = [1, 2].map((n) => ac('demo', n, 'Given something. Test: `test/demo.test.ts`'));
+    const elders = (...ids: string[]) => ({
+      'test/demo.test.ts': testTekst('extra/AC-9'),
+      'test/elders.test.ts': testTekst(...ids),
+    });
+    for (const status of ['goedgekeurd', 'gebouwd # #12'])
+      expect(await vorm(metVorm(status, regels, elders('demo/AC-1', 'demo/AC-2'))), status).toStrictEqual([]);
+    expect(await vorm(metVorm('goedgekeurd', regels, elders('demo/AC-1')))).toStrictEqual([VORM_KEY]);
   });
 });
 
@@ -725,5 +756,262 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
 
   test('gebouwd-zonder-nummer/AC-30: language-detector masks n/AC-5b as an id, the rest stays English', () => {
     expect(isEnglish('The user opens the list and sees n/AC-5b in the overview.', [])).toBe(true);
+  });
+});
+
+// --- AC-31 and AC-32: only a test file from the AC's own `Test:` field builds it ---------------------------------------
+
+const EIGEN = 'test/sample.test.ts';
+const ELDERS = 'test/elders.test.ts';
+const SAMPLE = specPad('sample-spec');
+const veldAc = (n: number, velden: string) => ac('sample', n, `Given something, then something. ${velden}`);
+
+/** The coverage of one spec `sample-spec` (namespace `sample`) with these AC lines and these other files. */
+async function dekkingVan(regels: string[], files: Record<string, string>, status = 'goedgekeurd'): Promise<Dekking> {
+  const { acDekking } = await laad();
+  const dekking = acDekking(boom({ [SAMPLE]: specTekst(status, 'sample', regels), ...files })).get(SAMPLE);
+  expect(dekking, 'the spec is in the coverage').toBeDefined();
+  return unsafeCast<Dekking>(dekking, 'defined, checked above');
+}
+
+describe('AC-31: gebouwd follows the Test: field of the AC, genoemd any test file', () => {
+  const TWEE = [veldAc(1, `Test: \`${EIGEN}\``), veldAc(3, `Test: \`${EIGEN}\``)];
+
+  // Lesson #1247: the real test of AC-3 is gone, a spec parser test elsewhere holds the id in a sample string.
+  test('gebouwd-zonder-nummer/AC-31: lesson #1247: a sample string in another test file does not build the AC', async () => {
+    const voorbeeld =
+      "test('refuses an item without a path', () => {\n  expect(parse('- **sample/AC-3** — Text without a path.')).toEqual([]);\n});\n";
+    const dekking = await dekkingVan(TWEE, { [EIGEN]: testTekst('sample/AC-1'), [ELDERS]: voorbeeld });
+    expect(dekking).toMatchObject({
+      stand: 'deels',
+      gebouwd: ['AC-1'],
+      genoemd: ['AC-1', 'AC-3'],
+      levend: ['AC-1', 'AC-3'],
+    });
+  });
+
+  test.each([
+    ['a title', testTekst('sample/AC-3')],
+    ['a title with the spec name', testTekst('sample-spec/AC-3')],
+    ['a comment', '// See sample/AC-3 for the reason.\n'],
+  ])('gebouwd-zonder-nummer/AC-31: %s in another test file only names the AC', async (_naam, inhoud) => {
+    const dekking = await dekkingVan(TWEE, { [EIGEN]: testTekst('sample/AC-1'), [ELDERS]: inhoud });
+    expect(dekking).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1', 'AC-3'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: the file of the field builds the AC with the namespace or the spec name, also when another file names it too', async () => {
+    const dekking = await dekkingVan(TWEE, {
+      [EIGEN]: testTekst('sample/AC-1', 'sample-spec/AC-3'),
+      [ELDERS]: testTekst('sample/AC-1'),
+    });
+    expect(dekking).toMatchObject({ stand: 'gebouwd', gebouwd: ['AC-1', 'AC-3'], genoemd: ['AC-1', 'AC-3'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: an AC that no test file names as a whole word is in neither set', async () => {
+    const dekking = await dekkingVan(TWEE, {
+      [EIGEN]: testTekst('sample/AC-1', 'sample/AC-30', 'sample/AC-3b', 'other/sample/AC-3'),
+      'docs/note.md': 'sample/AC-3\n',
+    });
+    expect(dekking).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1'], levend: ['AC-1', 'AC-3'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: one of several fields that names the id is enough', async () => {
+    const velden = `Test: \`test/missing.test.ts\` and Test: \`${EIGEN}\` and Test: \`e2e/sample.spec.ts\``;
+    const bestanden = { [EIGEN]: testTekst('sample/AC-2'), 'e2e/sample.spec.ts': testTekst('sample/AC-1') };
+    expect(await dekkingVan([veldAc(1, velden)], bestanden)).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1'] });
+    const buiten = { [EIGEN]: testTekst('sample/AC-2'), [ELDERS]: testTekst('sample/AC-1') };
+    expect(await dekkingVan([veldAc(1, velden)], buiten)).toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: a path on disk that is not in the file list of the tree does not count', async () => {
+    const { acDekking } = await laad();
+    const files: Record<string, string> = {
+      [SAMPLE]: specTekst('goedgekeurd', 'sample', TWEE),
+      [EIGEN]: testTekst('sample/AC-1', 'sample/AC-3'),
+      [ELDERS]: testTekst('sample/AC-1'),
+    };
+    const tree: Boom = { bestanden: [SAMPLE, ELDERS], lees: (pad) => files[pad] ?? null };
+    expect(acDekking(tree).get(SAMPLE)).toMatchObject({ stand: 'niet', gebouwd: [], genoemd: ['AC-1'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: the field may be on a continuation line, also with CRLF; a field outside the item is not of the AC', async () => {
+    const vervolg = [ac('sample', 1), `  Test:\n  \`${EIGEN}\``];
+    const files = { [EIGEN]: testTekst('sample/AC-9'), [ELDERS]: testTekst('sample/AC-1') };
+    expect(await dekkingVan(vervolg, files)).toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+    const crlf = vervolg.join('\n').split('\n').join('\r\n');
+    expect(await dekkingVan([crlf], files), 'CRLF').toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+    const buiten = [ac('sample', 1), '', `The rest is proven elsewhere. Test: \`${EIGEN}\``];
+    expect(await dekkingVan(buiten, files), 'outside the item').toMatchObject({ gebouwd: ['AC-1'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: the field of another item, of a suffixed AC or of a cross-reference does not count for this AC', async () => {
+    const regels = [
+      veldAc(5, `Test: \`${EIGEN}\``),
+      acRaw('sample', 'AC-5b', `Given something. Test: \`${ELDERS}\``),
+      acRaw('foreign', 'AC-5', `Cross-reference. Test: \`${ELDERS}\``),
+    ];
+    const dekking = await dekkingVan(regels, {
+      [EIGEN]: testTekst('sample/AC-5b'),
+      [ELDERS]: testTekst('sample/AC-5'),
+    });
+    expect(dekking).toMatchObject({ gebouwd: [], genoemd: ['AC-5', 'AC-5b'], levend: ['AC-5', 'AC-5b'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: a withdrawn AC is not in genoemd', async () => {
+    const regels = [veldAc(1, `Test: \`${EIGEN}\``), ac('sample', 2, 'Vervallen door ADR 0100 (reason). Was: two.')];
+    const dekking = await dekkingVan(regels, {
+      [ADR_TEMPLATE]: adr('geaccepteerd'),
+      [EIGEN]: testTekst('sample/AC-1', 'sample/AC-2'),
+    });
+    expect(dekking).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1'], levend: ['AC-1'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-31: feiten specs counts an AC that only another test file names as not built', () => {
+    const map = 'docs/template/specs';
+    const bestanden: Record<string, string> = {
+      [SAMPLE]: specTekst('goedgekeurd', 'sample', TWEE),
+      [EIGEN]: testTekst('sample/AC-1'),
+      [ELDERS]: testTekst('sample/AC-3'),
+    };
+    const lezer = {
+      lees: (pad: string) => bestanden[pad] ?? null,
+      lijst: (gevraagd: string) => (gevraagd === map ? ['sample-spec.md'] : []),
+      boom: () => boom(bestanden),
+    };
+    expect(specs(lezer, map)).toStrictEqual([
+      { spec: 'sample-spec.md', status: 'deels 1/2', stand: 'deels', gebouwd: 1, levend: 2 },
+    ]);
+  });
+});
+
+describe('AC-16: gebouwd and genoemd do not depend on the owner status', () => {
+  test.each(['voorstel', 'goedgekeurd', 'vervallen'])(
+    'gebouwd-zonder-nummer/AC-16: status %s gives the same gebouwd, genoemd and levend',
+    async (status) => {
+      const regels = [1, 2, 3].map((n) => veldAc(n, `Test: \`${EIGEN}\``));
+      const files = { [EIGEN]: testTekst('sample/AC-1'), [ELDERS]: testTekst('sample/AC-2') };
+      expect(await dekkingVan(regels, files, status)).toMatchObject({
+        stand: status === 'goedgekeurd' ? 'deels' : 'niet',
+        gebouwd: ['AC-1'],
+        genoemd: ['AC-1', 'AC-2'],
+        levend: ['AC-1', 'AC-2', 'AC-3'],
+      });
+    },
+  );
+});
+
+describe('AC-30: a suffixed AC is built only by a test file that counts for it', () => {
+  test('gebouwd-zonder-nummer/AC-30: AC-5b named outside its Test: field is not built, inside it is', async () => {
+    const regels = [veldAc(5, `Test: \`${EIGEN}\``), acRaw('sample', 'AC-5b', `Given something. Test: \`${EIGEN}\``)];
+    const buiten = { [EIGEN]: testTekst('sample/AC-5'), [ELDERS]: testTekst('sample/AC-5b') };
+    expect(await dekkingVan(regels, buiten)).toMatchObject({ gebouwd: ['AC-5'], genoemd: ['AC-5', 'AC-5b'] });
+    const binnen = { [EIGEN]: testTekst('sample/AC-5b') };
+    expect(await dekkingVan(regels, binnen)).toMatchObject({ gebouwd: ['AC-5b'], genoemd: ['AC-5b'] });
+  });
+});
+
+describe('AC-32: which Test: field counts', () => {
+  /** The field's own file exists but only another test file names the id. */
+  const elders = { [EIGEN]: testTekst('sample/AC-9'), [ELDERS]: testTekst('sample/AC-1') };
+  const B = 'test/b.test.ts';
+
+  test.each([
+    ['Test:', `Test: \`${EIGEN}\``],
+    ['Toets:', `Toets: \`${EIGEN}\``],
+    ['(new)', `Test: \`${EIGEN}\` (new)`],
+    ['(nieuw)', `Toets: \`${EIGEN}\` (nieuw)`],
+    ['(nieuw) on the next line', `Toets: \`${EIGEN}\`\n  (nieuw)`],
+  ])('gebouwd-zonder-nummer/AC-32: a field counts: %s', async (_naam, velden) => {
+    expect(await dekkingVan([veldAc(1, velden)], elders)).toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+    expect(await dekkingVan([veldAc(1, velden)], { [EIGEN]: testTekst('sample/AC-1') })).toMatchObject({
+      gebouwd: ['AC-1'],
+    });
+  });
+
+  const GEMARKEERD: [string, string][] = [
+    ['(withdrawn)', `Test: \`${EIGEN}\` (withdrawn)`],
+    ['(vervallen)', `Toets: \`${EIGEN}\` (vervallen)`],
+    ['(example)', `Test: \`${EIGEN}\` (example)`],
+    ['(voorbeeld) on the next line', `Toets: \`${EIGEN}\`\n  (voorbeeld)`],
+  ];
+  const ZONDER_GELDIG_PAD: [string, string][] = [
+    ['a placeholder', 'Test: `test/<name>.test.ts`'],
+    ['a command', 'Test: `pnpm test:unit`'],
+    ['a bare directory', 'Test: `test/`'],
+    ['a file that is no test file', 'Test: `src/sample.ts`'],
+    ['the label as code', `The label \`Test:\` stands before \`${EIGEN}\`.`],
+    ['no field', 'No path here.'],
+  ];
+
+  // With only valid paths that are marked withdrawn or example the AC has no test left: nothing builds it.
+  test.each([
+    ...GEMARKEERD,
+    ['two marked paths', `Test: \`${EIGEN}\` (withdrawn) and Test: \`${B}\` (example)`],
+    ['a marked path next to a placeholder', `Test: \`${EIGEN}\` (withdrawn) and Test: \`test/<name>.test.ts\``],
+  ])(
+    'gebouwd-zonder-nummer/AC-32: with only marked valid paths no test file builds the AC: %s',
+    async (_naam, velden) => {
+      const nietGebouwd = { stand: 'niet', gebouwd: [], genoemd: ['AC-1'], levend: ['AC-1'] };
+      expect(await dekkingVan([veldAc(1, velden)], elders)).toMatchObject(nietGebouwd);
+      expect(
+        await dekkingVan([veldAc(1, velden)], { [EIGEN]: testTekst('sample/AC-1') }),
+        'the marked file itself names the id',
+      ).toMatchObject(nietGebouwd);
+    },
+  );
+
+  test('gebouwd-zonder-nummer/AC-32: a marked path in one item and no path in another item with the same id: not built', async () => {
+    const regels = [veldAc(1, `Test: \`${EIGEN}\` (withdrawn)`), acRaw('sample-spec', 'AC-1', 'No path here.')];
+    expect(await dekkingVan(regels, elders)).toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+  });
+
+  // Without a path of the valid form, marked or not, any test file builds the AC.
+  test.each([...ZONDER_GELDIG_PAD, ['a marked command', 'Test: `pnpm test:unit` (withdrawn)']])(
+    'gebouwd-zonder-nummer/AC-32: without a valid path any test file builds the AC: %s',
+    async (_naam, velden) => {
+      expect(await dekkingVan([veldAc(1, velden)], elders)).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1'] });
+    },
+  );
+
+  test.each([...GEMARKEERD, ...ZONDER_GELDIG_PAD])(
+    'gebouwd-zonder-nummer/AC-32: next to a field that counts it adds nothing: %s',
+    async (_naam, velden) => {
+      const regels = [veldAc(1, `${velden} Test: \`${B}\``)];
+      const files = { [EIGEN]: testTekst('sample/AC-1'), 'src/sample.ts': '// sample/AC-1\n' };
+      expect(await dekkingVan(regels, { ...files, [B]: testTekst('sample/AC-9') })).toMatchObject({
+        gebouwd: [],
+        genoemd: ['AC-1'],
+      });
+      expect(await dekkingVan(regels, { [B]: testTekst('sample/AC-1') })).toMatchObject({ gebouwd: ['AC-1'] });
+    },
+  );
+
+  test('gebouwd-zonder-nummer/AC-32: only the path directly after its own label is a field', async () => {
+    const alleenB = { [EIGEN]: testTekst('sample/AC-9'), [B]: testTekst('sample/AC-1') };
+    for (const velden of [`Test: \`${EIGEN}\`, \`${B}\``, `Test: \`${EIGEN}\` and \`${B}\``]) {
+      expect(await dekkingVan([veldAc(1, velden)], alleenB), velden).toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+      expect(await dekkingVan([veldAc(1, velden)], { [EIGEN]: testTekst('sample/AC-1') }), velden).toMatchObject({
+        gebouwd: ['AC-1'],
+      });
+    }
+    const beide = [veldAc(1, `Test: \`${EIGEN}\` Test: \`${B}\``)];
+    expect(await dekkingVan(beide, alleenB)).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1'] });
+  });
+
+  test('gebouwd-zonder-nummer/AC-32: the same id in two items: the fields of both count', async () => {
+    const regels = [
+      veldAc(1, `Test: \`${EIGEN}\``),
+      acRaw('sample-spec', 'AC-1', `Given something else. Test: \`${B}\``),
+    ];
+    for (const pad of [EIGEN, B])
+      expect(await dekkingVan(regels, { [pad]: testTekst('sample/AC-1') }), pad).toMatchObject({
+        gebouwd: ['AC-1'],
+        genoemd: ['AC-1'],
+        levend: ['AC-1'],
+      });
+    expect(await dekkingVan(regels, { [ELDERS]: testTekst('sample/AC-1') })).toMatchObject({
+      gebouwd: [],
+      genoemd: ['AC-1'],
+    });
   });
 });

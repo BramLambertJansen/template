@@ -246,6 +246,18 @@ describe('ac-toets: the test paths of a built AC', { timeout: 60_000 }, () => {
     expect(zonderPaden(dir)).toEqual([]);
   });
 
+  test.each([
+    ['nieuw', `Toets: \`${T_X}\` (nieuw)`, T_X],
+    ['bestaat-niet', `Toets: \`${T_WEG}\``, T_WEG],
+    ['noemt-niet', `Toets: \`${T_Y}\``, T_Y],
+  ])('ac-toets/AC-7: the message of :%s: says that a test names the AC, not that it is built', (fout, toets, pad) => {
+    const dir = gebouwd(toets, { [T_Y]: noemt('x/AC-2') });
+    const sleutel = `docs:ac-toets:${SPEC}:AC-1:${fout}:${pad}`;
+    const melding = acToetsUitGit(dir).find((violation) => violation.key === sleutel)?.message ?? '';
+    const begin = `${SPEC}: AC-1 is named by a test, but the Test: path \`${pad}\` `;
+    expect(melding.slice(0, begin.length)).toBe(begin);
+  });
+
   test('ac-toets/AC-7: a marker on a new line (at most one line break) also counts as (nieuw)', () => {
     expect(paden(gebouwd(`Toets: \`${T_X}\`\n  (nieuw)`))).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
   });
@@ -343,6 +355,23 @@ describe('ac-toets: the test paths of a built AC', { timeout: 60_000 }, () => {
     expect(paden(metWijziging)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
   });
 
+  // On the base another file already named the id, so `genoemd` does not change; the AC comes newly into `gebouwd`.
+  test.each([
+    ['a new test file', {}],
+    ['an existing test file', { [T_Y]: noemt('x/AC-2') }],
+  ])(
+    'ac-toets/AC-7: an AC that another file named on the base and that its own Test: file (%s) now builds is red on (nieuw)',
+    (_naam, eerder) => {
+      const basis = { [SPEC]: spec(item('1', `Toets: \`${T_Y}\` (nieuw)`)), [T_X]: noemt('x/AC-1'), ...eerder };
+      expect(paden(repo(basis, { [T_Y]: noemt('x/AC-1', 'x/AC-2') }))).toEqual([
+        `docs:ac-toets:${SPEC}:AC-1:nieuw:${T_Y}`,
+      ]);
+      // Without the marker the same build is green.
+      const zonder = { [SPEC]: spec(item('1', `Toets: \`${T_Y}\``)), [T_Y]: noemt('x/AC-1', 'x/AC-2') };
+      expect(paden(repo(basis, zonder))).toEqual([]);
+    },
+  );
+
   test('ac-toets/AC-7: status proposed or approved with a built AC is checked', () => {
     for (const status of ['voorstel', 'goedgekeurd']) {
       expect(paden(gebouwd(`Toets: \`${T_X}\` (nieuw)`, {}, status)), status).toEqual([
@@ -375,6 +404,25 @@ describe('ac-toets: AC-8 when AC-7 stays silent', { timeout: 60_000 }, () => {
     const tweede = spec(`${item('1', `Toets: \`${T_WEG}\``)}\n${item('2', `Toets: \`${T_WEG}\``)}`);
     const dir = repo(basis, { [SPEC]: tweede, [T_Y]: noemt('x/AC-2') });
     expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-2:bestaat-niet:${T_WEG}`]);
+  });
+
+  // The base set is `genoemd` too: the AC is not built (gebouwd-zonder-nummer/AC-31), but a test file already named it.
+  test('ac-toets/AC-8: an unchanged AC that a file outside its Test: path already named on the base gives no message', () => {
+    const tekst = spec(item('1', `Toets: \`${T_Y}\``));
+    const basis = { [SPEC]: tekst, [T_X]: noemt('x/AC-1'), [T_Y]: noemt('x/AC-2') };
+    expect(paden(repo(basis, { [T_X]: noemt('x/AC-1', 'x/AC-3') }))).toEqual([]);
+    // Control: without the name on the base the same worktree is red.
+    expect(paden(repo({ ...basis, [T_X]: noemt('x/AC-3') }, { [T_X]: noemt('x/AC-1') }))).toEqual([
+      `docs:ac-toets:${SPEC}:AC-1:noemt-niet:${T_Y}`,
+    ]);
+  });
+
+  test('ac-toets/AC-8: an unchanged AC with (nieuw) that this PR does not newly build gives no message', () => {
+    const tekst = spec(item('1', `Toets: \`${T_Y}\` (nieuw)`));
+    // Named on the base by another file only, and still not built.
+    expect(paden(repo({ [SPEC]: tekst, [T_X]: noemt('x/AC-1') }, { [T_Y]: noemt('x/AC-2') }))).toEqual([]);
+    // Already built on the base by its own file.
+    expect(paden(repo({ [SPEC]: tekst, [T_Y]: noemt('x/AC-1') }, { [T_X]: noemt('x/AC-1') }))).toEqual([]);
   });
 
   test('ac-toets/AC-8: an AC that was not built on the base and now is (same text) is checked', () => {
