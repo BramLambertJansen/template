@@ -179,6 +179,29 @@ CREATE FUNCTION app.audit_log_guard_delete() RETURNS trigger
 ALTER FUNCTION app.audit_log_guard_delete() OWNER TO app_definer;
 
 --
+-- Name: audit_second_factor_reset(text); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.audit_second_factor_reset(p_user_id text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    if not (session_user = 'app_migrator' and app.current_user_id() is null) then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
+    if not exists (select 1 from better_auth."user" u where u.id = p_user_id) then
+      raise exception 'NOT_FOUND';
+    end if;
+    insert into app.audit_log (actor_id, action, target_type, target_id, request_id, details)
+      values (null, 'core.account.reset_mfa', 'account', p_user_id, app.request_id(), '{}'::jsonb);
+  end
+  $$;
+
+
+ALTER FUNCTION app.audit_second_factor_reset(p_user_id text) OWNER TO app_definer;
+
+--
 -- Name: claim_file_deletions(integer, integer); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -2076,6 +2099,13 @@ REVOKE ALL ON FUNCTION app.audit_log_guard() FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION app.audit_log_guard_delete() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION audit_second_factor_reset(p_user_id text); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.audit_second_factor_reset(p_user_id text) FROM PUBLIC;
 
 
 --
