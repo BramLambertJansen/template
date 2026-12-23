@@ -709,7 +709,7 @@ same window without the override. Costs are `total_cost_usd` of Claude Code, tok
 ### Landing and lessons before F1
 
 Ticket 64, 23 December 2026. What three PRs cost from the green check to the end of their work, before stage F1 changes the
-routes, the retro and the lesson step. No pass rule. All three built a spec in an ordinary cloud session, touched owner paths
+routes, the retro and the lesson step. No pass rule; amounts are rounded. All three built a spec in an ordinary cloud session, touched owner paths
 and were landed by the owner. Read back from the session events; no new runs.
 
 | | #1535 (ticket 06) | #1538 (ticket 22) | #1631 (ticket 16) |
@@ -717,7 +717,7 @@ and were landed by the owner. Read back from the session events; no new runs.
 | Landing: green until the merge | $0.47 (1.93M, 8 calls) | $0.62 (1.87M, 7 calls) | $2.06 (1.91M, 10 calls) |
 | Wrap-up: cleanup, CI on `main`, final report | $0.28 (1.00M, 4 calls) | $0.42 (1.69M, 6 calls) | $0.95 (3.06M, 14 calls) |
 | Lessons: search, write, file | $0.36 (1.27M, 5 calls) | $0.76 (3.13M, 11 calls) | $0.23 (0.64M, 3 calls) |
-| Calls missing from the events | – | – | $0.18 (0.78M) |
+| Use outside the main-session calls | – | – | $0.18 (0.78M) |
 | **Total** | **$1.11 (4.20M)** | **$1.80 (6.68M)** | **$3.42 (6.38M)** |
 | Share of the whole session's cost | 10 % | 13 % | 10 % |
 | Permission prompts | 1 | 3 | 3 |
@@ -755,9 +755,11 @@ How to count it again (box of ticket 28):
    exact cost and tokens of what lies between. Tokens are input, cache write, cache read and output together.
 5. **Split.** Count each message id once and give it to one step by its main purpose. Input and cache come from the call's own
    `usage`; the output there is incomplete, so divide the output of the `result` over its calls by the length of their text and
-   tool input. What the `result` has and the calls do not is the row "missing from the events".
+   tool input. Prices are those of
+   `scripts/kit/token-prices.mjs`. What `modelUsage` counts on top of the calls is the row "outside the main-session calls"; the
+   events do not say what it was.
 6. **Prompts and questions.** A prompt is a `control_request` of subtype `can_use_tool`. A question in chat is a turn that ends with
-   one to the owner.
+   one to the owner; repeating a question that is still open does not count again.
 
 Limits:
 
@@ -765,6 +767,6 @@ Limits:
   here.
 - The totals of #1535 and #1631 are exact; that of #1538 starts halfway a turn, so its output before and after green is
   divided by step 5 (at most a few cents). The split between the steps is an estimate.
-- $0.60 of the wrap-up of #1631 went to finding out why `main` was red, which another PR had caused.
+- About $0.50 of the wrap-up of #1631 went to finding out why `main` was red, which another PR had caused.
 - After F1, compare dollars at the same model prices, and name the context size next to them: a session with a smaller context
   lands cheaper whatever the route does.

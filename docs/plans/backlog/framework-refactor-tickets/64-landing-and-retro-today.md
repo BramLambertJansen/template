@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`docs/operations/token-baseline.md`)
 
-**Status:** built, the owner lands it (`docs/operations/token-baseline.md`, "Landing and lessons before F1")
+**Status:** done (`docs/operations/token-baseline.md`, "Landing and lessons before F1")
 
 **Source:** plan §5 ("record their tokens and prompts for two or three real PRs before and after F1, without a pass rule"), D47
 

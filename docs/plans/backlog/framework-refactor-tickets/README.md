@@ -78,7 +78,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 61 | Lessons from an app | 17, 55 | 8 (F2) | waits |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |
 | 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |
-| 64 | What landing and the retro cost today | none | 8 (F1) | built, the owner lands it |
+| 64 | What landing and the retro cost today | none | 8 (F1) | done |
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 8 (F1) | open |
 | 66 | The minimum route from a script | 65 | 8 (F1) | waits |
 | 67 | A brief for full, a spec only for ultra | 65 | 8 (F1) | waits |
