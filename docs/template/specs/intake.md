@@ -66,7 +66,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
 
 - Per card line one sentence of at most 20 words, without the label. The agent's own words, never a copy of the request; no R-id, file name or jargon.
 - `Route` is `<lite|full|ultra>: <reason>`; the reason also says in plain words what the route means for the user. In the conversation labels and text are in the user's language, route names stay; in the PR the card is English (OV-2).
-- lite: show the card and go on in the same turn. full and ultra: ask for the yes through the question prompt, without one as a separate question that ends the turn (R-WORK-21); until then only reading, no brief, spec, branch or code.
+- lite: write the card before or with the first edit and go on in the same turn; the closing report opens with it, because a user often reads only that. full and ultra: ask for the yes through the question prompt, without one as a separate question that ends the turn (R-WORK-21); until then only reading, no brief, spec, branch or code.
 
 ### Unattended run (binding)
 
@@ -88,7 +88,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
   the headings of the table are there in that order. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-2** — Both files have exactly three `text` blocks, equal in both: the instruction under `## Clear instruction`, then the lite card and the full card under
   `## Plan card`, each with its labels in the order of the table; and `## Plan card` names
-  the limit of 20 words. Per file one line of `## Plan card` names `lite` and going on (`go on`), and one names `full`, `ultra` and `yes`; a line of `## Clear instruction` has
+  the limit of 20 words. Per file one line of `## Plan card` names `lite`, going on (`go on`) and the closing report, and one names `full`, `ultra` and `yes`; a line of `## Clear instruction` has
   `only the instruction` and `no card`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-3** — In both files `### Challenge questions` names `ultra` and has exactly four list items, each with a question mark.
   Test: `test/rails/intake-skill.test.ts`

@@ -106,7 +106,9 @@ describe('intake/AC-2: the blocks and the plan card', () => {
   test.each(BOTH)('intake/AC-2: %s names the word limit, who goes on and who waits for a yes', (file) => {
     const text = read(file);
     const card = prose(section(text, '## Plan card'));
-    const goesOn = card.filter((line) => /\blite\b/.test(line) && /\bgo(es)? on\b/i.test(line));
+    const goesOn = card.filter((line) =>
+      [/\blite\b/, /\bgo(es)? on\b/i, /closing report/i].every((word) => word.test(line)),
+    );
     const waits = card.filter((line) => [/\bfull\b/, /\bultra\b/, /\byes\b/i].every((word) => word.test(line)));
     const instruction = prose(section(text, '## Clear instruction')).filter(
       (line) => /only the instruction/i.test(line) && /\bno card\b/i.test(line),
