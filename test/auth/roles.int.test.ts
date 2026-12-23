@@ -68,10 +68,10 @@ describe('last admin', () => {
     });
 
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
-    // Whoever comes second is already demoted (FORBIDDEN) or runs into the rule within the lock (LAST_ADMIN).
+    // Whoever comes second is already demoted: the check after the lock refuses (spec rollenregister, AC-10a).
     const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
     const message: unknown = rejected?.reason instanceof Error ? rejected.reason.message : rejected?.reason;
-    expect(['LAST_ADMIN', 'FORBIDDEN']).toContain(message);
+    expect(message).toBe('FORBIDDEN');
     expect(remaining).toStrictEqual([winner]);
   });
 });

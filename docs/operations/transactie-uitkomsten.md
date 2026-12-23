@@ -7,12 +7,16 @@ The observer is called after the connection is released; an error in that observ
 | Outcome | Evidence | Consequences |
 |---|---|---|
 | `committed` | COMMIT is confirmed | The registered afterCommit actions may run; no rollback cleanup |
-| `rolledBack` | ROLLBACK is confirmed and COMMIT had not been sent yet | Rollback cleanup runs in reverse order, also for cleanup registered late |
+| `rolledBack` | ROLLBACK is confirmed and COMMIT had not been sent yet, or Postgres answered COMMIT with ROLLBACK | Rollback cleanup runs in reverse order, also for cleanup registered late |
 | `unknown` | COMMIT confirmation is missing, rollback fails or the connection drops | No destructive cleanup and no afterCommit actions; no automatic retry |
 
 After COMMIT is sent, the database may have stored the change while the confirmation gets lost.
 Such a connection is destroyed. A later ROLLBACK would not prove that the earlier COMMIT was not executed.
 An unknown outcome is therefore never treated automatically as rolled back.
+
+Postgres answers COMMIT with ROLLBACK, without an error, when an earlier statement failed and the code caught that
+error. `withUser()` and `withJob()` then throw `CommitRolledBackError` (`src/core/api/db/commit.ts`) and reuse the
+connection; let a database error through instead of catching it (R-DB-04).
 
 ## Recovery
 

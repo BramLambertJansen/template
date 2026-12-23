@@ -184,7 +184,7 @@ describe('blocking and unblocking (audit/AC-25)', () => {
     expect(await rowsFor(requestIdOf(response))).toStrictEqual([]);
   });
 
-  test('two admins block each other at the same time: only the successful block has a row, the other LAST_ADMIN without a row', async () => {
+  test('two admins block each other at the same time: only the successful block has a row, the other is refused without a row', async () => {
     const [a, b] = [await mfaAdmin('Race A'), await mfaAdmin('Race B')];
     const { rows } = await t.migrator.query<{ user_id: string }>(
       "select user_id from public.user_roles where role = 'admin' and user_id not in ($1, $2)",

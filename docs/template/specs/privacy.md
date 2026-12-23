@@ -72,7 +72,8 @@ Order, all in the caller's transaction (ADR 0051 point 11, R-PRIV-02):
    `db/schema.snapshot.sql:711`), then `app.is_mfa_admin()` again with the same `FORBIDDEN` (42501): a request that waited
    for the lock while another request deleted its actor or removed its admin role stops here (AC-20). This relies on READ
    COMMITTED in `withUser`: the check after the lock is a new statement in a volatile function and sees the commits made
-   while it waited;
+   while it waited. Since ticket 35 `app.is_mfa_admin()` is also false for a blocked or deactivated actor, so both checks refuse that one
+   (spec [rollenregister](rollenregister.md), AC-18 and AC-19); this function itself does not change;
 3. the account does not exist: `NOT_FOUND`; it is the actor himself: `OWN_ACCOUNT`;
 4. audit row `core.account.delete`, target type `account`, target the ID, `details` `{}`;
 5. `delete from better_auth.verification` where `value = p_user_id` (forms `reset-password:*`, `src/core/api/auth/invitations.ts:79`
@@ -262,7 +263,7 @@ n/a — no external service.
 | Rate limit rows with the ID as bucket | stay until their period from `app.retention`; no personal data beyond the ID | — |
 | `2fa-attempts-*` rows in `verification` | stay until they expire; they hold no ID of the user | — |
 | Storage adapter missing | keys are in `app.file_deletions`; cleanup waits for file storage part C | — |
-| Actor deleted or no longer admin while waiting for the last-admin lock | refused after the lock, nothing changes (AC-20); a blocked or deactivated actor is not caught there | `FORBIDDEN` |
+| Actor deleted, no longer admin, blocked or deactivated while waiting for the last-admin lock | refused after the lock, nothing changes (AC-20; blocked or deactivated: rollenregister/AC-19) | `FORBIDDEN` |
 | Account with several roles (role register) | known limit: `kern.account.rol` (`src/shared/contracts/me.ts:99`) holds one role, so only the first by name is exported (`order by r.role limit 1` in `app.export_me`); the template has one role per account. A list `rollen` with a new export `formaat` follows when an app gets several roles per account | — |
 
 ## Also affects

@@ -281,6 +281,7 @@
       "test/datapad/**",
       "test/integrations/**",
       "test/isolatie/**",
+      "test/jobs/commit-rolled-back.int.test.ts",
       "test/jobs/*harness.ts",
       "test/jobs/mail-*.int.test.ts",
       "test/jobs/purge*.ts",

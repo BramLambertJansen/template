@@ -49,7 +49,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
-| 35 | Hardening of the API and the database | none | now, apart from the refactor | part done (#1658, #1664); database PR #1662 open |
+| 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
 | 38 | No prompt for following a PR | none | 4, before 28 | built (#1647, #1655, #1663); the small lite run is the proof |

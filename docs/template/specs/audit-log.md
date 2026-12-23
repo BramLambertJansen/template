@@ -109,7 +109,7 @@ In this order:
 3. insert with `actor_id = app.current_user_id()`, `target_type = 'account'`, `target_id = p_target_id`, `details = '{}'`,
    `request_id = app.request_id()`.
 
-**`app.assign_role`** (`create or replace`, same signature, owner and grants): reads the current role before the upsert; after the upsert,
+**`app.assign_role`** (`create or replace`, same signature, owner and grants): reads the current role before the write (order and lock: spec [rollenregister](rollenregister.md), "Admin check around the lock"); after the write,
 only on a real change (OV-B3), a row `core.role.assign`, `target_type` `account`, `target_id` = `p_user_id`, `details`
 `{"role": <nieuw>, "previous": <oud>}` (`previous` omitted for a new account, OV-B3), `actor_id` = `app.current_user_id()`
 (null for a script), `request_id` = `app.request_id()`.

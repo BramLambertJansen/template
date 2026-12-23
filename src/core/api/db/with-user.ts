@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient } from 'pg';
 import { AppError, translateDatabaseError } from '../errors.ts';
 import { watchClient } from './client-lease.ts';
+import { commit, CommitRolledBackError } from './commit.ts';
 import { reportTransactionOutcome } from './transaction-observer.ts';
 
 import type { Actor, ActorRole, RateLimit, TransactionOutcome, WithUser } from './types.ts';
@@ -67,7 +68,7 @@ export function rateLimited(retryAfter: number): AppError {
 async function transaction<T>(client: PoolClient, begin: string, run: () => Promise<T>): Promise<T> {
   await client.query(begin);
   const result = await run();
-  await client.query('commit');
+  await commit(client);
   return result;
 }
 
@@ -113,16 +114,17 @@ export function createWithUser(pool: Pool): WithUser {
         const role = await enterActor(client, actor, requestId);
         const result = await lease.run(() => work(drizzle({ client }), role));
         state.commitStarted = true;
-        await client.query('commit');
+        await commit(client);
         state.outcome = 'committed';
         return result;
       });
     } catch (error) {
-      destroy = lease.broken() || error instanceof LeakedConnectionError || state.commitStarted;
-      if (!destroy) {
-        destroy = !(await rollback(client));
-        if (!destroy && state.started) state.outcome = 'rolledBack';
-      }
+      // A commit that became a rollback is a confirmed end of the transaction: there is nothing left to roll back. Only
+      // from the own commit: the same error thrown by the work leaves the transaction open.
+      const ended = state.commitStarted && error instanceof CommitRolledBackError;
+      destroy = lease.broken() || error instanceof LeakedConnectionError || (state.commitStarted && !ended);
+      if (!destroy && !ended) destroy = !(await rollback(client));
+      if ((ended || !destroy) && state.started) state.outcome = 'rolledBack';
       throw translateDatabaseError(error);
     } finally {
       lease.release(destroy);
