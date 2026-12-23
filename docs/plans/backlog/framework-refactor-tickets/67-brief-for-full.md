@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`docs/framework.md`, `docs/specs/**`, `.claude/**`, `scripts/**`)
 
-**Status:** built (ADR 0128), the owner lands it; the two checks follow in their own PR
+**Status:** built (ADR 0128), on main since 2026-12-23 (#1676, #1681); the owner lands the last PR, with the two checks
 
 **Source:** D22; plan §4 stage F (last paragraph); lessons #1102, #1103, #1138, #1149, #1247 and #1553
 
@@ -21,7 +21,7 @@
 - [x] The build skills that say "only with an approved spec" say: an approved spec on ultra, the brief on full. `migratie` on new or existing user data and
       a new permission stay ultra, so they keep the spec
 - [x] The brief has one line each for #1102 (name the existing tests with an exact list) and #1103 (name imports and the layer rule), as part of ticket 29
-- [ ] Two checks for the specs that remain: only a test file from the AC's own `Test:` field counts as coverage (#1247; instead of "only a test
+- [x] Two checks for the specs that remain: only a test file from the AC's own `Test:` field counts as coverage (#1247; instead of "only a test
       title", which would drop 136 of 1579 built ACs that are proven in another form; decided by the owner landing the PR), and a spec with tests
       in the same PR is approved (#1138).
       Own PR: they change scripts the role gate loads, so they need a spec change and the tester. The notice in `rails/hooks/lib/rolhek.mjs` that still

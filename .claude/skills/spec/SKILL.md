@@ -73,7 +73,7 @@ Steps:
    spec-koppen). Quote texts verbatim. End each testable criterion with `Test:` and the file naming `<namespace>/AC-n`.
    Append `(new)` for a missing file. In the build PR, the developer leaves the spec unchanged (R-ROLE-01).
    The main session or architect verifies that the file names the AC ID and removes `(new)` from the spec (R-WORK-08).
-   A test naming the ID makes the AC built. `pnpm ratchet` rejects a new or changed AC without a valid `Test:` and
+   That test file naming the ID makes the AC built; another test file does not count. A spec that the PR builds is `approved`. `pnpm ratchet` rejects a new or changed AC without a valid `Test:` and
    a built AC with `(new)`, a missing file, a missing ID or lost coverage (ac-toets/AC-7, ADR 0104).
    Put CI-only or PR-step evidence in the Test plan (mini spec: PR description). State no build status in prose ("all parts are built"): it follows from the AC coverage (lesson #1570).
 3. "Copy the shape of": per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.

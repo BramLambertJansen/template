@@ -840,7 +840,7 @@ function decideByRole({ rel, change, role }, ctx, decision) {
   // Spec template-repo AC-4: exactly equal to `template.repository`; missing counts as unequal.
   const template = config.template?.repository;
   if (melding && isCoreUiSource(rel) && template !== undefined && ctx.authority?.repository === template)
-    decision.context.push(`${rel}: functional UI (ADR 0056): no prior decision; the applicable mini spec and scope are judged in CI and by the owner; limited fixes need no new mini spec (ADR 0058)`);
+    decision.context.push(`${rel}: functional UI (ADR 0056): no prior decision; new behavior starts from a brief in the PR, a new component in the kit from a spec, a limited fix from neither (ADR 0128); the owner reviews it in the PR`);
   else if (melding && ctx.onderhoud === true && voorReview.some((glob) => globMatch(glob, rel)))
     decision.context.push(`${rel} is a gate path (framework §10, maintenance mode ADR 0045): name it in the PR (owner review)`);
   else if (melding)
