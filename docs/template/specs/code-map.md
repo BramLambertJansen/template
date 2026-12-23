@@ -32,7 +32,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/tokens.mjs` — a shipping script with exported functions and a small CLI at the bottom, on which `feiten.mjs` is a view
+- `scripts/tokens.mjs` — a shipping script with exported functions and a small CLI at the bottom, on which `scripts/kit/feiten.mjs` is a view
 - `test/scripts/tokens-module.test.ts` — the test that both entries give the same answer
 - `scripts/kit/feiten.mjs` — the subcommands for a path and a chapter: a subcommand whose next words stay literal, output written before the exit
 
