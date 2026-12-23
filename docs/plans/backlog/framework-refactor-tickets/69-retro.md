@@ -8,7 +8,7 @@
 
 **Status:** waits
 
-**Source:** P7, O10, D9, D28, D49, P23; plan §4 stage F and §7
+**Source:** P7, O10, D9, D28, D50, P23; plan §4 stage F and §7
 
 - [ ] The retro starts with need, then cost: was this ticket needed, what was read but not used. "Nothing" is a good answer
 - [ ] What stands out during the work gets its line in the PR at that moment (ADR 0126 point 1), with a fixed name of the signal, so repeats can be counted

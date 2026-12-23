@@ -8,7 +8,7 @@
 
 **Status:** waits
 
-**Source:** D27, D30, D49; `../app-updates.md` §11
+**Source:** D27, D30, D50; `../app-updates.md` §11
 
 - [ ] First: try from a real app session, local and cloud, whether it can write an issue in the kit repository. The outcome is recorded here
 - [ ] The app sorts before it sends (ADR 0126 points 2 to 4): its own problems stay in the app; a template problem goes at the second occurrence, or at once when
