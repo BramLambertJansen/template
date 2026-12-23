@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Revised: 2026-12-22: changed by [0124](0124-account-module-in-core.md) points 6 and 7, points 9 and 13: `src/core/api/db/schema.ts` (generated tables, no connection) is also importable outside `src/core/api/db`; the account module in core uses the query builder
+
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0004 and 0012. Threshold: A4. Consolidation without a change in substance

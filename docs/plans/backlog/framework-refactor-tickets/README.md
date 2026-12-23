@@ -63,10 +63,10 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 
 | 46 | Fewer calls on lite | none | 4, before 28 | open |
 | 47 | Design of F2, the starter part | none; the build waits for 40 and 42, except 49, 50 and 52 | 8 (F2), app track | done |
 | 48 | A guard PR shows what shrank | none | before 9 (G), best before F2 is built | open |
-| 49 | A class for every shipped file | none | 8 (F2) | open |
-| 50 | Workflow versions from the template (#1609) | none | 8 (F2) | open |
+| 49 | A class for every shipped file | none | 8 (F2) | built, the owner lands it |
+| 50 | Workflow versions from the template (#1609) | none | 8 (F2) | built, the owner lands it |
 | 51 | Kit part and app part in shared files | 40, 42, 49, 52 | 8 (F2) | waits |
-| 52 | Account module in core: decision and spec | none | 8 (F2) | open |
+| 52 | Account module in core: decision and spec | none | 8 (F2) | done |
 | 53 | Account list to core | 51, 52 | 8 (F2) | waits |
 | 54 | The other account flows to core | 49, 53 | 8 (F2) | waits |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 8 (F2) | waits |
