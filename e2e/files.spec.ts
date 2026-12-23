@@ -47,6 +47,17 @@ async function uploadViaUi(page: Page, file: { name: string; mimeType: string; b
   await expect(dialog(page)).toBeHidden();
 }
 
+// Tab from the file field to the submit button of the dialog and press Enter.
+async function submitWithKeyboard(page: Page): Promise<void> {
+  const submit = dialog(page).getByRole('button', { name: 'Uploaden', exact: true });
+  for (let stap = 0; stap < 5; stap += 1) {
+    if ((await submit.and(page.locator(':focus')).count()) === 1) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(submit).toBeFocused();
+  await page.keyboard.press('Enter');
+}
+
 const listAnswer = z.object({ items: z.array(z.object({ id: z.string(), filename: z.string() })) });
 const apiFiles = (page: Page) => page.request.get('/api/files');
 
@@ -139,16 +150,53 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
   const chooser = await fileChooser.opened;
   await chooser.setFiles(pdf('toetsenbord.pdf', 3072));
 
-  const submit = dialog(page).getByRole('button', { name: 'Uploaden', exact: true });
-  for (let stap = 0; stap < 5; stap += 1) {
-    if ((await submit.and(page.locator(':focus')).count()) === 1) break;
-    await page.keyboard.press('Tab');
-  }
-  await expect(submit).toBeFocused();
-  await page.keyboard.press('Enter');
+  await submitWithKeyboard(page);
 
   await expect(page.getByRole('status').filter({ hasText: 'Bestand geüpload.' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'toetsenbord.pdf' })).toBeVisible();
+  await expect(uploadButton(page)).toBeFocused();
+});
+
+// Opens the dialog with the upload button in the empty state: the last one in the DOM (the header button is first).
+async function openFromEmptyState(page: Page): Promise<void> {
+  const buttons = page.getByRole('button', { name: 'Bestand uploaden', exact: true });
+  await expect(page.getByText('Je hebt nog geen bestanden.')).toBeVisible();
+  await expect(buttons).toHaveCount(2);
+  await buttons.last().focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog(page)).toBeVisible();
+}
+
+test('files/AC-22: cancelling the dialog opened from the empty state moves the focus to the header upload button', async ({
+  page,
+}) => {
+  await openFiles(page);
+  await openFromEmptyState(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(uploadButton(page)).toBeFocused();
+
+  await openFromEmptyState(page);
+  await dialog(page).getByRole('button', { name: 'Annuleren' }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(uploadButton(page)).toBeFocused();
+});
+
+test('files/AC-22: a keyboard upload from the empty state ends with the focus on the header upload button', async ({
+  page,
+}) => {
+  await openFiles(page);
+  await openFromEmptyState(page);
+  await expect(dialog(page).getByLabel('Bestand')).toBeFocused();
+  const fileChooser = await armFileChooser(page);
+  await page.keyboard.press('Enter');
+  const chooser = await fileChooser.opened;
+  await chooser.setFiles(pdf('first.pdf', 3072));
+  await submitWithKeyboard(page);
+
+  await expect(page.getByRole('row').filter({ hasText: 'first.pdf' })).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Bestand uploaden', exact: true })).toHaveCount(1);
   await expect(uploadButton(page)).toBeFocused();
 });
 
