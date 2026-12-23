@@ -133,7 +133,10 @@ function diffRegels(root, range, gewijzigd) {
     lijst = gegenereerdeLijst(root);
   } catch {
     // The shorter list leaves less out, so no changed file gets hidden.
-    melding = ['', 'The list `gegenereerd` of .claude/gates.json cannot be read: only the fixed list is left out.'];
+    melding = [
+      '',
+      'The list of generated files in .claude/gates.json cannot be read: only the fixed list is left out.',
+    ];
   }
   const weg = gewijzigd.filter((pad) => lijst.includes(pad)).sort();
   const uitsluiting = weg.map((pad) => `:(exclude,literal)${pad}`);
