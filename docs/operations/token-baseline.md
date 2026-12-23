@@ -114,7 +114,8 @@ decision, written here with its date; runs already measured are never judged aga
 | Permission prompts after the brief | every run of the round has 0, counted by the lead session from the run's events (defect 8); a run in auto mode fails this target (D20) |
 | Interventions by a lead session or the owner | every run of the round has 0 |
 | CI runs until green | every run of the round has at most 2 |
-| Consultant average context | every run of the round has at most 130K tokens |
+| Consultant average context | reported, no pass rule (owner decision, 2026-12-23) |
+| Cost at list price | reported next to the tokens (`total_cost_usd` of Claude Code), no pass rule (owner decision, 2026-12-23) |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
 | Consultant share of tokens | reported, no pass rule |
 | Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule, also now that the target of at most 80K by `/context` is set (owner decision, 2026-12-22) |
@@ -122,6 +123,10 @@ decision, written here with its date; runs already measured are never judged aga
 Owner decision, 2026-12-21 (defect 12): a CI run until green counts once per head SHA. `pnpm meting --branch` now
 counts one `ci-rondes` per distinct head SHA in the session window, so the workflow runs of one push count as one
 round; a run without a head SHA counts on its own. Runs already measured keep the `ci-rondes` they recorded.
+
+Owner decision, 2026-12-23: the average context of the main session no longer decides a round (it was at most 130K), and
+the cost at list price is reported next to the tokens. In the spike of ticket 14 part C the full run came down to 113K
+and still cost more ("Earlier compaction with a ledger" below).
 
 A task passes the round when it passes every target. The token work ends (§5) when a round passes all three tasks and
 one run of the ultra brief in a freshly assembled starter (the canary, P5) ends green; that run has no token target.
