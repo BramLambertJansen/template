@@ -10,6 +10,7 @@ import { frictie, frictieTekst } from './frictie.mjs';
 import { ciRondes, ghRuns, omgevingFouten, sessieVensters } from './meting.mjs';
 import { collect, defaultDirectory, mega, modelTable, report } from './meting-tokens.mjs';
 import { sessionFiles } from './metrics-files.mjs';
+import { costHeading, costTable, costText } from './token-cost.mjs';
 
 /** @typedef {import('./meting.mjs').Venster} Venster */
 /** @typedef {import('./meting.mjs').CiRun} CiRun */
@@ -105,7 +106,11 @@ export function retroTekst(result, branch) {
     '',
     ...modelTable(result.report),
     '',
-    `Total tokens ${mega(result.report.total.tokens)}`,
+    costHeading(),
+    '',
+    ...costTable(result.report),
+    '',
+    `Total tokens ${mega(result.report.total.tokens)}; cost ${costText(result.report)}`,
     '',
     `CI rounds: ${rounds} (gh runs of the branch in the session windows, one round per head SHA)`,
     '',
@@ -127,6 +132,8 @@ The block for the \`## Retro\` heading of a PR description, from local measureme
   also counts work a session did before the branch existed (a cloud session explores first) and, locally, work on
   other branches. A session started in another checkout has its transcripts under another project directory and then adds no
   tokens. --transcripts picks the transcript directory (default ~/.claude/projects/<repo root>).
+- cost per model: what those tokens cost at Anthropic's list price of the printed date, as \`pnpm meting:tokens\` computes it;
+  an estimate, and not the bill of a subscription.
 - CI rounds: gh runs of the branch created within a session window (first event to last event + 60 minutes), one round
   per head SHA, as \`pnpm meting --branch\` counts them; unknown when gh fails or there is no branch session.
 - signals: the answers of the reviewer's stops to the non-zero lines of \`## Signals\` in the review package, summed over the

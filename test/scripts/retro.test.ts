@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { frictie, frictieTekst } from '../../scripts/kit/frictie.mjs';
 import { type CiRun, ghCi, ghRuns, omgevingFouten, overzicht, sessieVensters } from '../../scripts/kit/meting.mjs';
 import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
+import { PRICES_DATE, PRICES_SOURCE } from '../../scripts/kit/token-prices.mjs';
 import ts from 'typescript';
 import { envWith } from '../support/env-pairs.ts';
 
@@ -171,6 +172,7 @@ describe('retro/AC-2 CI rounds', () => {
   });
 });
 
+// CHANGED (owner decision 23 December 2026): the cost table and the cost in the total line.
 // CHANGED (signal-answers/AC-8): both blocks gain the Signals line after the CI rounds line.
 const fixtureBlock = (friction: string): string => `## Retro
 
@@ -184,7 +186,16 @@ Tokens per role and model:
 | reviewer | model-a | 1 | 1.00M | 2.00M | 5K |
 | main | model-m | 2 | 0.30M | 1.50M | 3K |
 
-Total tokens 16.32M
+Cost per model in dollars, at list price of ${PRICES_DATE} (${PRICES_SOURCE}):
+
+| Role | Model | Input | Cache write | Cache read | Output | Total |
+|---|---|---|---|---|---|---|
+| reviewer | model-z | ? | ? | ? | ? | ? |
+| reviewer | model-a | ? | ? | ? | ? | ? |
+| main | model-m | ? | ? | ? | ? | ? |
+| all | all | ? | ? | ? | ? | ? |
+
+Total tokens 16.32M; cost ? at list price (5 calls without a list price: model-a, model-m, model-z)
 
 CI rounds: 1 (gh runs of the branch in the session windows, one round per head SHA)
 
@@ -231,8 +242,14 @@ describe('retro/AC-3 the block', () => {
     const friction = frictieTekst(result.friction, B).replace(/\n$/, '');
     const text = retroTekst(result, B);
     expect(text).toBe(fixtureBlock(friction));
-    expect(text).not.toContain('$');
-    expect(text.toLowerCase()).not.toContain('cost');
+  });
+
+  test('retro/AC-3 shows the cost at list price per kind of token', () => {
+    const dir = tmp();
+    write(path.join(dir, 's1.jsonl'), [call('m1', 'claude-opus-5-6', [1_000_000, 1_000_000, 5_000_000, 100_000])]);
+    const text = retroTekst(retro({ metingDir: metricsDir(), transcriptDir: dir, branch: B, runs: noRuns }), B);
+    expect(text).toContain('| main | claude-opus-5-6 | $4.00 | $5.00 | $1.00 | $2.00 | $12.00 |\n');
+    expect(text).toContain('\nTotal tokens 7.10M; cost $12.00 at list price\n');
   });
 
   test('retro/AC-3 without a branch session: 0 sessions, only the table header, unknown CI rounds', () => {
@@ -251,7 +268,12 @@ Tokens per role and model:
 | Role | Model | Calls | Input+create | Cache read | Output |
 |---|---|---|---|---|---|
 
-Total tokens 0.00M
+Cost per model in dollars, at list price of ${PRICES_DATE} (${PRICES_SOURCE}):
+
+| Role | Model | Input | Cache write | Cache read | Output | Total |
+|---|---|---|---|---|---|---|
+
+Total tokens 0.00M; cost $0.00 at list price
 
 CI rounds: unknown (gh runs of the branch in the session windows, one round per head SHA)
 
