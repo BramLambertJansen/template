@@ -62,6 +62,21 @@ address ends everything that was open on the account before it: other sessions, 
 - **`disabledPaths` added** (404, a test per path): `/update-user`, `/update-session`, `/list-sessions`, `/revoke-session`, `/revoke-sessions`,
   `/revoke-other-sessions`, `/send-verification-email` (anonymous: once `sendVerificationEmail` exists it mails every account with `emailVerified =
   false`, so every invitation) and `/verify-email` (GET; confirming goes via the own POST route). No new plugin (core of Better Auth 1.7.7).
+- **Open and closed endpoints of Better Auth** (ticket 35, better-auth 1.7.30). Better Auth also registers endpoints the template does not use, and an update can add one. A
+  test compares what is registered (every entry of `auth.api` with a `path`, per method) with two lists: `OPEN_ENDPOINTS`, next to `DISABLED_PATHS` in
+  `src/core/api/auth/options.ts`, and the closed ones. Neither list may miss an endpoint or name one that no longer exists.
+  - **Open**, verbatim: `GET /get-session`, `POST /get-session`, `POST /sign-out`, `POST /sign-in/email`, `POST /reset-password`, `POST /change-email`,
+    `POST /change-password`, `POST /two-factor/enable`, `POST /two-factor/disable`, `POST /two-factor/get-totp-uri`, `POST /two-factor/verify-totp`,
+    `POST /two-factor/verify-backup-code`, `POST /two-factor/generate-backup-codes`. The SPA does not call `get-session`, `disable` and `get-totp-uri`; they stay open
+    because specs describe their behaviour (AC-19, AC-20) and the integration tests use them.
+  - **Newly closed** in `disabledPaths`: `/sign-in/social`, `/link-social`, `/unlink-account`, `/list-accounts`, `/account-info`, `/refresh-token`, `/get-access-token`,
+    `/verify-password`, `/delete-user/callback`, `/ok` and `/error`. In `DISABLED_PREFIXES`, because `disabledPaths` compares literally: `/callback/` (`GET` and `POST /callback/:id`).
+  - No code in `src`, `scripts`, `test` or `e2e` uses a newly closed path. `/verify-password` lets a session guess its own password without the rules of `/change-password`.
+    The redirects to `/error` come only from endpoints that are closed as well.
+  - **`/ok` is no health check:** that is `GET /api/health` (`Dockerfile`, `HEALTHCHECK`). A host that probes `/api/auth/ok` gets a 404; the changelog names it.
+  - **One exception:** `/two-factor/view-backup-codes` stays in `DISABLED_PATHS` (ADR 0113) although better-auth 1.7.30 registers it without a path (server-only).
+    If an update gives it a path again, it is closed at once.
+  - Internal calls through `auth.api.*` keep working, as now with `/request-password-reset`.
 - `SessionInfo` in `src/core/api/auth/auth.ts` gets `sessionId`, so that a route knows which session is "this" one.
 
 ### Ending what was open
@@ -254,6 +269,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-30** — Given a user with sessions in browsers A and B and an open reset link, when A confirms step 2 of an email change and ending
   what was open fails on a lock, then `INTERNAL_ERROR`, the address is changed, A and B keep working, `session_version` and the link are
   unchanged, and there is no mail "Je e-mailadres is gewijzigd" at the old address. Test: `test/api/end-open-access-races.int.test.ts`
+- **eigen-account/AC-31** — Given the endpoints that `createAuthOptions` registers, with `sendMail`, then each method and path is either in `OPEN_ENDPOINTS` or closed by
+  `DISABLED_PATHS` or `DISABLED_PREFIXES`, never both, and every entry of the three lists matches a registered endpoint, except `/two-factor/view-backup-codes`. The comparison names the endpoint when a plugin adds
+  one that is on no list, when a listed path is not registered, and when an open path gets a second method. Test: `src/core/api/auth/endpoints.test.ts` (new)
+- **eigen-account/AC-32** — Every closed endpoint gives 404 with its own registered method (not only with `POST`; `/two-factor/view-backup-codes` with `POST`), also with a valid session; `:id` and `:token` are filled in. The same
+  session still gets a 200 from `GET /get-session`. Test: `test/auth/auth.int.test.ts` (new)
 
 ## Edge cases
 
@@ -282,6 +302,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Wrong code or wrong password on a session that is due for its refresh | the session is refreshed, its strength does not change | `INVALID_CODE` / `INVALID_PASSWORD` (Better Auth) |
 | Ending what was open fails after the change | change stays, error to the caller; what is still open: table in "Ending what was open" | 500 or `INTERNAL_ERROR` |
 | Session expires while filling in | to `/login` with a message, then back to `/account` | `UNAUTHENTICATED` |
+| An update of Better Auth adds, renames or removes an endpoint | AC-31 is red until someone puts it on a list; the update does not land unseen | — |
+| An app needs a closed endpoint (such as social login) | core is closed for an app: a template change with an ADR (R-AUTH-01) | — |
 
 ## Also affects
 
@@ -310,6 +332,12 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     while the first password now raises that of the account), `src/core/api/auth/runtime-warning-log.test.ts` (its `Auth` fixture expects
     `internalAdapter.deleteSessions` in `confirmEmail`) and `test/api/account-delete.int.test.ts` (`seededTarget` expects two sessions after
     enrolling TOTP in one of them).
+- **Open and closed endpoints (AC-31, AC-32):** `src/core/api/auth/options.ts`; risk work (auth). No migration, permission or error code.
+  - Existing test that changes: `CLOSED` in `test/auth/auth.int.test.ts` sends `POST` to every path, also to the ones that only know `GET`; it takes the registered method. No
+    assertion gets weaker.
+  - `docs/framework.md` R-AUTH-04: every endpoint is on the open or on the closed list, with this spec next to ADR 0043. No new ADR: ADR 0043 point 3 stays,
+    and no login method, plugin or session rule changes.
+  - Changelog fragment with "Bij een update": the closed paths, for an app that calls one itself or probes `/api/auth/ok`.
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Out of scope
@@ -342,6 +370,8 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   SESSION_REFRESH_SECONDS` away; set it through `authDb` as `test/auth/login-tracking.int.test.ts` does (`ageSession` alone does not do it), and
   check afterwards that `"updatedAt"` moved, otherwise the test proves nothing. AC-26 and AC-27 fail on the code from before this change; of
   AC-28 only the refreshed variants do.
+- **Endpoints (AC-31, AC-32):** AC-31 needs no database (a pool that never connects) and tests its own comparison with an extra plugin endpoint and with a removed path.
+  AC-32 replaces the loop over `CLOSED`; the existing tests on inviting and resetting prove that internal calls keep working.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
   have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
@@ -374,3 +404,5 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
 - **OV-14** — Do we accept the three races from "Edge cases": a login that passed the password check just before the change, a reset link that is still
   in the mail outbox during the change, and two reset links used at the same moment? Recommendation: accept; the first and third last milliseconds
   and the first exists with a reset today; the second goes only to the address of the account, after a request by an admin.
+- **OV-15** — A test that compares the lists, or a gateway that refuses every endpoint outside `OPEN_ENDPOINTS` at runtime? Recommendation: the test, as ticket 35 asks: it is a
+  mandatory check on every update, and closing stays in one mechanism (ADR 0043 point 3).
