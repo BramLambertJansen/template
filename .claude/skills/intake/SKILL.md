@@ -88,7 +88,7 @@ Per line one sentence of at most 20 words, in your own words, without jargon, fi
 
 An assignment that says it runs without the owner, or to ask nothing, and holds goal, scope and done criteria is itself the yes.
 
-- The three need no headings: they count when the text holds them. One really missing: ask it before you start, and wait. In doubt: wait.
+- The three need no headings: they count when the text holds them. One missing: ask it before you start, and wait. In doubt if unattended: wait.
 - The assignment the session starts with counts, also when a lead session passes on one from the owner.
 - Where it is silent, do what it says to do then and record the assumption. No reason why: the card says so. A route below the minimum, and no way down: take the minimum and say so.
 - Before the first edit the card goes in the PR body file of `opleveren`, in English, under `### Plan card` at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The closing report repeats it in the user's language.
@@ -97,4 +97,4 @@ An assignment that says it runs without the owner, or to ask nothing, and holds 
 
 ## Sources
 
-Patterns, no copied text: supermatt `grilling` (MIT, © 2026 Matt Pocock, © 2026 Leonid Svyatov) and Pocock `grilling` (MIT, © 2026 Matt Pocock).
+Patterns only, no text: supermatt `grilling` (MIT, © 2026 Matt Pocock, © 2026 Leonid Svyatov) and Pocock `grilling` (MIT, © 2026 Matt Pocock).

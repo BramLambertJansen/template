@@ -94,7 +94,7 @@ Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No scri
   Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-4** — In the template `## Plan card` names `feiten.mjs route`, R-WORK-03, R-WORK-04 and that the owner lands the way down, `## After the yes` names R-WORK-20 and R-REPO-01.
   Test: `test/rails/intake-skill.test.ts`
-- **intake/AC-5** — In the starter `## Plan card` names `AGENTS.md`, and that a small text change may be lite; the file names no `feiten.mjs` and no R-id: the starter ships neither the script nor the rulebook.
+- **intake/AC-5** — In the starter `## Plan card` names `AGENTS.md`, and that a small text change may be lite and the owner still lands it; the file names no `feiten.mjs` and no R-id: the starter ships neither the script nor the rulebook.
   Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-6** — In both files `## Unattended run` names goal, scope, done criteria, `### Plan card` and `tester`, one line names `headings` and one `lead session`; in the template also `## In plain words`,
   and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts`
