@@ -133,9 +133,9 @@ PR 1:
 PR 2:
 
 - **minimum-route/AC-6** — `minimumRoute` gives per row of "Rules per path" the level and reason, and the highest level over several paths.
-  `src/core/shared/x.ts` (write `gate`) and
+  `src/core/shared/x.ts` (example) (write `gate`) and
   `src/shared/permissions.ts` (decision `eigenaar`) stay lite. `starter/AGENTS.md` is full and `starter/.claude/settings.json` is ultra. A changed
-  template ADR is full alone or with other `.md` files, and ultra next to `src/web/x.tsx`. Test: `test/scripts/route.test.ts`
+  template ADR is full alone or with other `.md` files, and ultra next to `src/web/x.tsx` (example). Test: `test/scripts/route.test.ts`
 - **minimum-route/AC-7** — The judge lines appear per row of their table, only at the levels of its last column; `src/shared/permissions.ts` and
   `src/core/shared/can.ts` get theirs alone and next to a spec, a test file gets none. Test: `test/scripts/route.test.ts`
 - **minimum-route/AC-8** — The CLI prints the output above, verbatim, for its example, and works without pnpm on the PATH. A migration path is `inBase` when it exists
