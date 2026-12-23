@@ -439,7 +439,7 @@ function bewezen(message, deps) {
 // `reviewReport` pair (the reader accepts both); the notice is a systemMessage, never a block.
 const ANSWER_NONE = conceptOf('reviewReport').pairs[4]?.[1] ?? '';
 const NO_PACKAGE_NOTICE =
-  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs before the review).';
+  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).';
 
 /**
  * The Signals check of a reviewer stop (signal-answers/AC-5 to AC-7): without `deps.reviewPackage` nothing happens; with

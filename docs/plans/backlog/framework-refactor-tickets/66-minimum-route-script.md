@@ -7,7 +7,7 @@ route does not hang on an agent's judgment alone.
 
 **Lands:** the owner (`scripts/**`); the change to the landing script is its own PR
 
-**Status:** built (spec `minimum-route`), the owner lands it: PR 1 the landing script (#1677), PR 2 the route script
+**Status:** done (spec `minimum-route`): the landing script (#1677) and the route script (#1680)
 
 **Source:** plan §4 stage F ("how the minimum route is read"), D16, D42, D48, P15
 

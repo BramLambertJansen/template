@@ -29,6 +29,6 @@ What a gate can enforce is not in here. If this file or `AGENTS.md` grows over i
 - Read `db/schema.snapshot.sql` instead of all migrations.
 - While building, run only the tests that belong to the change, including those that read a changed file by path (`git grep -l -F -e '<path>' -- '*.test.*'`), and the single checks that fit it (`typecheck`, `lint`, `ratchet`, `test:db`, `ui:check`). Start the whole unit suite or `gate:fast` yourself only to reproduce a red CI job; the pre-push and CI run them.
 - When behavior on a screen changes, its browser test in `e2e/` is written and run (`pnpm ui:check`, without a runner in CI) as part of the build, not in a fix round after the review.
-- Review in a fixed order: commit, then `node scripts/kit/reviewpakket.mjs` (after fixes with `--sinds`), then the review of that head.
+- Review in a fixed order: commit, then `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"` (after fixes also `--sinds`), then the review of that head.
 
 Subagents (`.claude/agents/`), skills and hooks are in place (R-WORK-17, R-ROLE-01): for required roles use the matching agents. Only the agent `reviewer` counts as review (R-ROLE-05); an ad-hoc subagent is research, not review, and may only read (R-ROLE-02). Framework §8 (requirements for the roles) sets out when the owner reviews.

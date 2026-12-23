@@ -80,7 +80,7 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |
 | 64 | What landing and the retro cost today | none | 8 (F1) | done |
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 8 (F1) | done |
-| 66 | The minimum route from a script | 65 | 8 (F1) | built, the owner lands it: the landing script (#1677) and the route script |
+| 66 | The minimum route from a script | 65 | 8 (F1) | done: the landing script (#1677) and the route script (#1680) |
 | 67 | A brief for full, a spec only for ultra | 65 | 8 (F1) | built, the owner lands it; its two checks follow |
 | 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | waits |
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 8 (F1) | waits |
