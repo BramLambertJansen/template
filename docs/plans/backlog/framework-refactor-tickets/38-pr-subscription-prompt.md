@@ -7,7 +7,7 @@ all.
 
 **Lands:** the owner (role gate configuration or skill)
 
-**Status:** built (#1647, #1655, #1663); the small lite run before F1 (ticket 28, D47) is the final proof (box 3)
+**Status:** built (#1647, #1655, #1663); the small lite run had 0 prompts but set no check-in, so the first run of round 1 is the final proof (box 3)
 
 **Source:** defect 13 in `docs/operations/token-baseline.md`: the role gate asks for `subscribe_pr_activity` and
 `unsubscribe_pr_activity`, because `mcpLezen` in `.claude/gates.json` is empty. `opleveren` already says to wait with

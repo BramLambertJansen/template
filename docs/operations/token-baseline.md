@@ -506,7 +506,7 @@ What could go without dropping a check, a review or an owner question:
 
 | | Run 1 | Run 2 |
 |---|---|---|
-| Causes already removed on `main`: shallow clone (#1562), changelog fragment in the budget (#1615) | 4 | 8 |
+| Causes already removed on `main`: shallow clone (#1562; came back in the run of 23 December below), changelog fragment in the budget (#1615) | 4 | 8 |
 | Reads, edits and measurements that did not need each other's result, but went one by one | 9 | 6 |
 | Bringing in `main` without a conflict | 6 | 0 |
 | Waiting responses and follow-ups for a helper in the background | 1 | 5 |
@@ -544,14 +544,19 @@ starting runs; developer claude-sonnet-5-6 (was 5-5) at low effort. #1666 and #1
 | CI rounds until green | 1 and 1 | 1 |
 | Permission prompts before green | at least 1 in each | 0, counted from the events |
 
-**No gain shown.** Each call is lighter, but there were more of them; the difference is within the noise of the starting runs.
-The cost of the starting runs is an estimate from their tables: main-session writes at the 1-hour price, helper writes at the
-5-minute price.
+**No gain shown.** Each call of the main session is lighter, but there were 22 % more of them (ticket 46 aims at about 35). The
+difference in tokens is within the noise of the starting runs; the cost is above both, with n=1. The cost of the starting
+runs is an estimate from their tables at the list prices of 2026-12-23: main-session writes at the 1-hour price, helper
+writes at the 5-minute price.
+
+- **Most of the extra cost is the developer**: $0.63 against about $0.35, main and reviewer about the same. It waited twice for the
+  full local test run, about 12 and 7 minutes (`sleep 420`). A helper's cache lasts 5 minutes, so after each wait it
+  wrote its whole context again: 125K tokens, $0.31.
 
 - **Opening the draft PR** took about ten calls of searching and retrying. `pnpm pr:create` opens no draft and refuses text files in
-  `.reviewpakket/`; `pnpm pr:verify` then refuses the worktree that holds them.
-- **The clone was shallow again**, so `ratchet` and a unit test were red until `git fetch --unshallow origin main` (defect 11,
-  #1562).
+  `.reviewpakket/`; with those files in the root of the worktree instead, `pnpm pr:verify` refuses because the tree is not clean.
+- **The clone was shallow again**, so `ratchet` and a unit test were red until `git fetch --unshallow origin main`. The fix for
+  defect 11 (#1562) was on `main` and did not help here; the cause is not known, so the defect is open again.
 - **Defect 9 came back**: the role gate refused the developer an existing test that the change breaks, so the main session
   edited it.
 - **Review**: one blocking finding (a space lost from an existing e2e title), fixed before CI ran.
