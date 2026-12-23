@@ -18,7 +18,8 @@ import { weinigGeheugen } from './geheugen.mjs';
 import { bewaakPush } from './push-drift.mjs';
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
-/** @typedef {{ volledig: true, reden: string } | { volledig: false, format: string[], lint: string[] }} Plan */
+/** @typedef {{ changed: string[], existing: string[], added: string[] }} Diff changed = every path, existing = without deleted */
+/** @typedef {{ volledig: true, reden: string } | { volledig: false, format: string[], lint: string[], related: string[] }} Plan */
 
 /** Files that steer every check: a change to one of them runs the whole gate:fast. */
 const ALLES_RAAKT = [
@@ -53,22 +54,30 @@ const MAX_BESTANDEN = 500;
 
 /**
  * What gate:push runs for the changed files.
- * @param {readonly string[]} gewijzigd paths changed against the base, deleted files left out
+ * @param {Diff} diff
+ * @param {ReturnType<typeof import('./push-by-path.mjs').byPathTests>} byPath
  * @returns {Plan}
  */
-export function plan(gewijzigd) {
+export function plan(diff, byPath) {
+  void byPath; // stub: the by-path tests are not added to `related` yet
+  const gewijzigd = diff.existing;
   const raakt = gewijzigd.find((pad) => ALLES_RAAKT.some((patroon) => patroon.test(pad)));
   if (raakt !== undefined) return { volledig: true, reden: `${raakt} steers every check` };
   if (gewijzigd.length > MAX_BESTANDEN)
     return { volledig: true, reden: `${String(gewijzigd.length)} changed files, more than ${String(MAX_BESTANDEN)}` };
-  return { volledig: false, format: [...gewijzigd], lint: gewijzigd.filter((pad) => LINTBAAR.test(pad)) };
+  return {
+    volledig: false,
+    format: [...gewijzigd],
+    lint: gewijzigd.filter((pad) => LINTBAAR.test(pad)),
+    related: [],
+  };
 }
 
 /**
  * The command per fast gate in a scoped run; null for a gate without files, which then counts as green.
  * @param {string} script
- * @param {{ format: readonly string[], lint: readonly string[] }} bestanden
- * @param {string} basis
+ * @param {{ format: readonly string[], lint: readonly string[], related: readonly string[] }} files
+ * @param {string} [basis] until `test:unit` uses `related`; without it that command is not built yet
  * @returns {{ command: string, args: string[] } | null}
  */
 export function commando(script, { format, lint }, basis) {
@@ -91,11 +100,13 @@ export function commando(script, { format, lint }, basis) {
             ...lint,
           ],
         };
-  if (script === 'test:unit')
+  if (script === 'test:unit') {
+    if (basis === undefined) return null;
     return {
       command: 'pnpm',
       args: ['exec', 'vitest', 'run', '--project', 'unit', '--project', 'web', '--changed', basis, '--passWithNoTests'],
     };
+  }
   return { command: 'pnpm', args: [script] };
 }
 
@@ -134,6 +145,24 @@ export function namenUitDiff(uitvoer) {
 }
 
 /**
+ * @param {string} uitvoer the output of `git diff -z --name-status --no-renames`
+ * @returns {Diff}
+ */
+export function diffUitGit(uitvoer) {
+  throw new Error('not implemented', { cause: uitvoer });
+}
+
+/**
+ * The plan for the diff between the base and HEAD in `root`; null when git fails.
+ * @param {string} root
+ * @param {string} basis
+ * @returns {Plan | null}
+ */
+export function planVoor(root, basis) {
+  throw new Error('not implemented', { cause: { root, basis } });
+}
+
+/**
  * The files changed between the base and HEAD, without deleted ones; null when git fails.
  * @param {string} basis
  * @returns {string[] | null}
@@ -153,7 +182,8 @@ function heleGateFast() {
 async function draaiPoort() {
   const { basis, fout } = vergelijkingsbasis(process.cwd());
   const gewijzigd = basis === null ? null : gewijzigdeBestanden(basis);
-  const keuze = gewijzigd === null ? null : plan(gewijzigd);
+  const keuze =
+    gewijzigd === null ? null : plan({ changed: gewijzigd, existing: gewijzigd, added: [] }, { tests: [], fout: null });
   if (basis === null || keuze === null || keuze.volledig) {
     const reden = keuze?.volledig === true ? keuze.reden : (fout ?? 'the changed files could not be read');
     console.info(`gate:push: whole gate:fast (${reden})`);
