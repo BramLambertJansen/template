@@ -7,7 +7,7 @@ that replaces `pr:resolve`.
 
 **Lands:** per the spec `github-route`
 
-**Status:** build PR a2 done (#1631), the owner's ruleset click is open; build PR b open
+**Status:** build PR a2 done (#1631), the owner's ruleset click done (23 December 2026); build PR b open
 
 **Source:** ADR 0120, spec `github-route`
 

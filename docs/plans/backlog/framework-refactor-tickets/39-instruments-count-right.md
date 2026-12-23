@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`scripts/**`, tests)
 
-**Status:** done (spec `retro` AC-2, AC-7 and AC-8; #1622)
+**Status:** done (#1648; spec `retro` AC-2, AC-7 and AC-8; #1622)
 
 **Source:** lesson #1622; `docs/operations/token-baseline.md`, owner decision of 21 December 2026 on CI rounds
 

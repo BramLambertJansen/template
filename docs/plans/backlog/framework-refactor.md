@@ -2,7 +2,8 @@
 
 **Status: living plan, the only one.** Revised 18 December 2026 at `bbdf9218`; updated 19 December (work list in
 `framework-refactor-tickets/`), 21 December (own skills plugin, D31–D41) and 22 December (plan card and clear instruction, D42–D43; review of the whole
-template: §2, P16, P19, P20, P22, P23 and D44 decided after a council review, tickets 33–48).
+template: §2, P16, P19, P20, P22, P23 and D44 decided after a council review, tickets 33–48) and 23 December (F1 before measurement round 1,
+D47–D48; tickets 64–70).
 Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/operations/token-baseline.md`. Frozen records, for evidence only:
 
 - `framework-refactor-review.md`: the 16 December review, owner decisions O1–O25, answers to R1–R25;
@@ -35,7 +36,8 @@ only what is needed, change surgically, write no prose an agent does not act on.
 
 As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
-was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
+was tried and rejected: earlier compaction gave fewer tokens, not lower cost. The other levers of stage B that round 1 waited for (tickets 38, 39
+and 46) are on `main` since 23 December 2026. Next: one small lite run, then F1, then round 1 (D47).
 
 | Fact | Evidence |
 |---|---|
@@ -45,7 +47,7 @@ was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
-| No measured cloud run has reached 0 prompts yet. The role gate no longer asks about following a PR; the run of 23 December 2026 still asked twice about cancelling its own check-in, fixed after it (ticket 38) | `token-baseline.md`, defect 13; ticket 38 |
+| No measured cloud run has reached 0 prompts yet. The role gate no longer asks about following a PR; the run of 23 December 2026 still asked twice about cancelling its own check-in, fixed after it (#1663; the small lite run of D47 proves it) | `token-baseline.md`, defect 13; ticket 38 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven in its own repository on 23 December 2026, database tests, e2e and security suite included; before that offline only | `split-inventory.md` §6 (ticket 41) |
 | Bugs and security gaps found in the product by reading, apart from the refactor | tickets 33 to 35 |
@@ -68,7 +70,7 @@ was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
 | D12 | Roadmap, plans and briefs move to GitHub Issues | Accepted; P10 and D37 keep this file until stage H |
 | D13 | One toolset, two profiles (V13). Kit and app share routes, skills and one guard; the kit profile has more rights, the app profile fewer. The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work goes ultra and the owner lands it | Accepted; P6 drops the kind guard. Reworded 19 December 2026 from "the framework is not built with the framework" |
 | D14 | Design track | Later, as its own brief |
-| D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after stage E | **Accepted** 18 December 2026; the 1 January date is replaced by the round cap in D21 (owner decision, 18 December 2026). F2 starts earlier: P19 |
+| D15 | Order: first the cheap levers and the floor (stages B–E); the starter is frozen until D1 lands; split, English and the learning machinery after stage E | **Accepted** 18 December 2026; the 1 January date is replaced by the round cap in D21 (owner decision, 18 December 2026). F2 starts earlier: P19. F1 comes before stage E: D47 |
 | D16 | Routes are **lite / full / ultra** for app and factory work (confirms O18). They replace light/full/risk work and every other set. lite: small fix or text, no floor path, the consultant builds, one fresh reviewer. full: a new feature, skill, check or recipe, a spec or plan first, a failing test first, builder then reviewer. ultra: a floor path, challenge questions, a separate tester, review on the strongest model, the owner lands it. The rulebook, starter and glossary keep today's names until stage F renames them in one owner PR | **Accepted** 18 December 2026 |
 | D17 | Part names: **template**, **starter**, **app**; inside the template: **product**, **agent setup**, **factory**. After the split the template is called the **kit**. "House", "ecosystem" and "building site" are no longer used | **Accepted** 18 December 2026 |
 | D18 | Our own name for the main session is the **consultant**. "Main session" stays the Claude Code term in code, the role gate and the rulebook | **Accepted** 18 December 2026 |
@@ -95,11 +97,13 @@ was tried and rejected: earlier compaction gave fewer tokens, not lower cost.
 | D39 | New own skills: `context` (fresh session, subagent reads, hand-over packet), `preflight` (run the CI checks for the touched paths before a push), a proof block in `deliver` that lists what was not checked, the eval harness, and `council` (parked draft; default-on in ultra only after a measurement). Mutation testing: not now | **Accepted** 21 December 2026 |
 | D40 | External plugins after the move: `typescript-lsp`, `context7` (local only), `claude-security` (never forked; its always-on hooks go through the admission check) and, in the factory, `skill-creator`. Source plugins are switched off once their skills are replaced; the fixed load is measured before and after | **Accepted** 21 December 2026; changed 22 December 2026 (owner, ticket 11): the source plugins except `agentic-council` go off now, before their replacement |
 | D41 | The template is MIT licensed. `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts and Apache-2.0 notices of the sources | **Accepted** 21 December 2026 (owner delegated the choice); the `LICENSE` file lands in its own PR |
-| D42 | Every intake ends with a **plan card** in the conversation, in the user's language, before the spec and the build. At most five short lines without jargon: what, why it matters, what you will see, what we leave out, what to watch; plus one line with the route and its reason. If the agent does not know why it matters, it asks. lite: two lines (what and why) plus the route, and the agent goes on without waiting. full and ultra: the agent waits for a yes; on ultra the "what to watch" line names what can go wrong. After the yes it works on and returns only when the plan changes or a stop rule applies (R-WORK-20). No Claude Code plan mode: it is read-only, so no spec can be written in it, it does not make a plan understandable, and it stalls an unattended session. **Route:** provisional at the start of the intake (it sets how many questions), final on the card. One rule for changing it: the work sets the minimum route (P14); the user may always go higher, never below the minimum. If the build touches more than expected, the route goes up, never down, and a new full or ultra route gets a new card and a new yes. Someone who wants it lighter makes the plan smaller | **Accepted** 22 December 2026 (owner); built in stage F with the `intake` skill, for every route. Until then `docs/framework.md` §8 applies; the PR that builds it changes R-WORK-21 and its copy in `AGENTS.md` (the card is an exception to "no confirmation for allowed work") and R-WORK-02 (the user may raise the route). **Open, owner decides in stage F:** what counts as the yes in an unattended run (such as the fixed briefs of D21), and what such a run does when the route goes up |
+| D42 | Every intake ends with a **plan card** in the conversation, in the user's language, before the spec and the build. At most five short lines without jargon: what, why it matters, what you will see, what we leave out, what to watch; plus one line with the route and its reason. If the agent does not know why it matters, it asks. lite: two lines (what and why) plus the route, and the agent goes on without waiting. full and ultra: the agent waits for a yes; on ultra the "what to watch" line names what can go wrong. After the yes it works on and returns only when the plan changes or a stop rule applies (R-WORK-20). No Claude Code plan mode: it is read-only, so no spec can be written in it, it does not make a plan understandable, and it stalls an unattended session. **Route:** provisional at the start of the intake (it sets how many questions), final on the card. One rule for changing it: the work sets the minimum route (P14); the user may always go higher, never below the minimum. If the build touches more than expected, the route goes up, never down, and a new full or ultra route gets a new card and a new yes. Someone who wants it lighter makes the plan smaller | **Accepted** 22 December 2026 (owner); built in stage F with the `intake` skill, for every route. Until then `docs/framework.md` §8 applies; the PR that builds it changes R-WORK-21 and its copy in `AGENTS.md` (the card is an exception to "no confirmation for allowed work") and R-WORK-02 (the user may raise the route). **Unattended run** (owner, 23 December 2026): a complete assignment that is given to run without the owner (such as the fixed briefs of D21) is itself the yes. When the route goes up, the run puts the new card in the PR and goes on along the heavier route; when the work falls outside the assignment, it stops. Ultra work still reaches `main` only when the owner lands it |
 | D43 | `intake` covers two owner requests; no extra skills, to limit the fixed load. **Clear instruction:** it rewrites a vague idea into goal, context, scope, constraints and done criteria. It asks for every missing decision and names other assumptions. On request it returns only the instruction, also for use elsewhere; then no plan card, as nothing is built. **Own words:** the plan card (D42) restates the request in the agent's own words, never as a copy, on every route before any code | **Accepted** 22 December 2026 (owner asked for both; one skill is the agent's choice); built in stage F |
 | D44 | The plan does not go backwards. Nothing in it is dropped, narrowed or closed to save work; work may move or get sharper, and dropping a part takes an explicit owner decision | **Accepted** 22 December 2026 (owner) |
 | D45 | ST-17 is done in F2, before the first real app: the account code (login, invitation, own account, account management) moves into core as one module that the app registers. Fixes then reach every app through an update; an app changes theme, texts, menu and paths, not the screens. Design: `app-updates.md` §5 | **Accepted** 22 December 2026 (owner choice); built in tickets 52 to 54 |
 | D46 | The starter has a repository of its own, `BramLambertJansen/app-starter`, as its production version. Every release of the kit is assembled into it through a PR that the owner lands and tags; apps start from it and fetch updates and the check from it, never from the kit. Nobody edits it by hand. This revises one part of D26: the verifier runs from the starter tag, not from the kit tag. The owner's condition: if it becomes too much work or upkeep, the repository goes. Design: `app-updates.md` §13 | **Accepted** 22 December 2026 (owner choice); built in ticket 63 |
+| D47 | Order: one small lite run now as a first impression, then F1, then the full measurement round (round 1) once, after F1 and before stage G. The small run belongs to no round and decides no target. The refactor goes on after round 1, also when every target is met. Why: the full round costs an estimated $52 to $82 (six runs; token tables of `token-baseline.md` times list prices), and F1 changes the routes it measures, so measuring first would mean paying twice. The price: round 1 measures the levers and F1 together; the small run is the only number between them (n=1, a coarse signal) | **Accepted** 23 December 2026 (owner); revises the order of D15 and P19 |
+| D48 | The work sets the route, the path sets who lands it. A small text change in a protected file (an ADR, the PR template) that alters no rule, decision, right or instruction takes the route of the work, as today, and the owner still lands it. A change to what guards the work itself stays ultra, also when it is only text (D13), and so does all risk work (R-WORK-04) | **Accepted** 23 December 2026 (owner); revises P14, which put all critical work on ultra |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -143,7 +147,7 @@ owner and are assumed as written. The table below keeps the reasons.
 | P11 | Merging is all or nothing. Remove the `ask` rule on `pnpm pr:merge`. The script itself refuses a PR that touches an owner path or a floor file, deletes a test, or changes settings, hooks or workflows; such a PR the owner lands. Every other green, reviewed PR the agent merges without a prompt. This is also the form of D2 | A merge that still asks the owner protects nothing extra and blocks hands-off runs |
 | P12 | "Workflow" is used only for a CI workflow file and the Claude Code Workflow tool. The agent process is called "the routes", the whole "the way of working". Changes the frozen glossary row `werkstraat → workflow` | "Workflow" means three different things today |
 | P13 | The skills that build one kind of thing (`migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`) are "build skills". "Recipes" stays the command card `docs/operations/recepten.md` (`feiten.mjs recepten`) | "Recipe" means both today |
-| P14 | The ultra route covers at least today's risk work (R-WORK-04) and critical work (R-WORK-05); lite covers at most today's light limit (R-WORK-03) | Renaming must not lower the rigor of any path |
+| P14 | The ultra route covers at least today's risk work (R-WORK-04) and critical work (R-WORK-05; revised by D48: only where the work itself asks for it); lite covers at most today's light limit (R-WORK-03) | Renaming must not lower the rigor of any path |
 | P15 | What a script can do, a script does. A step with a fixed input and a checkable answer moves from agent prose to a script that returns only the conclusion (pass or fail, file, line). Each such script has a test. The model keeps intake, specs, building, review judgment and reading the retro. First candidate: `pr:preflight`, which checks every changed file against the path table and prints one line per owner path | A script costs no tokens per run and gives every agent the same answer. #1499 changed an owner path (`docs/operations/token-baseline.md`) unnoticed, which a preflight would have shown; a fixed script output also tells an agent what to do next without reading prose |
 
 **Decided 22 December 2026** (owner, after the review of the template and a council review of this plan). Smaller owner
@@ -152,7 +156,7 @@ choices are in tickets 35 to 38, 44 and 45.
 | ID | Decision | Why |
 |---|---|---|
 | P16 | Round 1 keeps the consultant on Opus; the Sonnet trial of D10 moves to round 2 as its only planned change | With every lever and the model changed at once, at two runs per task, nobody can say what helped, so P7 cannot revert what did not |
-| P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. F2 starts now, next to the token work; F1 waits for round 1. The first real app waits for F1 and F2, not for F3; F3, G and H do not wait for an app. All of D26 to D43 stays | Stage F is one long stage, and the foundation for the first app would wait for the measurements and the skills plugin |
+| P19 | Split stage F into F1 (routes, intake, retro), F2 (starter, foundation, updates, app lessons) and F3 (skills), as in §4. F2 starts now, next to the token work; F1 waits for round 1 (revised by D47: F1 comes before round 1). The first real app waits for F1 and F2, not for F3; F3, G and H do not wait for an app. All of D26 to D43 stays | Stage F is one long stage, and the foundation for the first app would wait for the measurements and the skills plugin |
 | P20 | The canary is always run, not only "if budget is left" (stage E), because the stop rule of §5 needs it; its first run comes right after ticket 41 and is the starting value for app work; a second run, after F1 and F2 and before the first real app, may not be dearer than that beyond a wide margin set beforehand (n=1 is an alarm, not proof) | The vision refuses a change that makes app work dearer, and nothing measures app work today |
 | P22 | A gate "before the first production data" (ticket 44), separate from "before the first real app" | Backup, monitoring, release and incidents each have a roadmap item, but nothing in the order joins them |
 | P23 | D34 stays the goal. Until stage F has built a safe form for it, the owner also lands non-floor skills and agents | The landing script refuses every change under `.claude/`, and that refusal is part of the floor work. Loosening it for D34 needs its own design and test |
@@ -165,7 +169,8 @@ approval per rule.
 
 ## 4. Stages
 
-Every PR is one revert away and keeps the floor tests green. Stage letters follow the execution order.
+Every PR is one revert away and keeps the floor tests green. Stage letters follow the execution order, except that F1 and the build of
+F2 do not wait for stage E (P19, D47).
 
 **Order of work (18 December 2026).** Five dependencies fix the order:
 
@@ -198,8 +203,8 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
    - the `Signals` block for the reviewer (D29);
    - stage C (`.kit/floor.json` with the list check, `check:budget` blocking, vision page).
 6. **Stage D cleanup**, with the signals and the floor list in place.
-7. **Stage E:** the measurement set, at most two rounds.
-8. **Stage F:**
+7. **Stage E:** the measurement set, at most two rounds. Round 1 runs after F1 (D47).
+8. **Stage F** (F1 before step 7, F2 next to it, F3 after round 1):
    - the routes;
    - the retro loop;
    - the modular foundation (D26, D27);
@@ -211,7 +216,7 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
-- **Tokens:** 11, 14 part C (rejected), then 38, 39 and 46; then round 1 (28), then F1.
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled; now one small lite run, then F1 (64–70), then round 1 (28), then F3 and G (D47).
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
 
@@ -296,7 +301,8 @@ lessons from the conversion (about 26) and the tracking issues #1382, #1383 and 
 H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
 tooling it describes.
 
-**E. Proof:** the measurement set (D21) after B–D, at most two rounds. Compare each task with its own starting
+**E. Proof:** the measurement set (D21) after B–D and F1 (D47), at most two rounds. A small lite run before F1 gives a first impression; it counts
+for no round. Compare each task with its own starting
 measurement against §5. After round two the owner decides: adjust, continue or finish. D10 (model of the consultant) is
 tried in these rounds. The first measurement round's retro is the first turn of the learning loop (P7): its repeats become the first skill and agent changes. The
 canary (P5, P20, ticket 42) is the first measurement for apps. It is always run, as soon as the starter has proven itself without
@@ -317,7 +323,7 @@ R-TEST-02), and R-WORK-04, R-WORK-10, R-WORK-11 and R-WORK-17 name the role. So 
 stay out of this comparison: their separation is the protection (role gate, `tools`, R-ROLE-05). `architect` and
 `docs` follow the same test afterwards; folding `architect` in an app changes R-WORK-03 and needs the owner.
 
-After stage E:
+After round 1 (F1 already ran before it, D47):
 
 - **Ponytail pilot** (before G, so its audit can rank the cleanup). Hypothesis: Ponytail's "shortest route" cuts code and
   tokens per task; today it is used only selectively (review §6.2). 3 to 5 representative template tasks (a small route,
@@ -334,17 +340,25 @@ After stage E:
   the `spec` skill (a spec only for ultra work, D22) and ends with the plan card (D42, D43). Work out there how the minimum route is
   read from the expected paths (`feiten.mjs pad`) and the risk list of R-WORK-04, when in doubt the higher route, and
   checked again on the real diff. The intake council (§7) is part of
-  this step, measured against §5 first. Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the modular
+  this step, measured against §5 first; it moves to F3 with the other skills (`skills-plugin.md` §8). Add the retro and the learning loop (P7). Close the starter floor gap (P3). Build the modular
   foundation in this order (D26 to D28, D30): the layer list in `.kit/starter.json` and the `CLAUDE.app.md` import;
   `.kit/owned.json` and its check; the fixture proof test; the verifier fetched from the starter tag (D46); `pnpm kit:update`; then
   `issue:leerpunt` with the body linter and the lesson route from an app (first verify that an app session can write to
-  the kit repo), and cut step 8 of `opleveren` from about 60 to about 20 lines. The cut of step 8 waits
-  until round 1 has run. Finish all of this before the first real app, except the report over extensions (D30). Work out the roles, skill route and the
+  the kit repo), and cut step 8 of `opleveren` from 66 to about 20 lines. The cut of step 8 no longer waits
+  for round 1 (D47), only for the numbers of ticket 64 and for `issue:leerpunt`. Finish all of this before the first real app, except the report over extensions (D30). Work out the roles, skill route and the
   external-source rule of §10 here, and build the own skills plugin in the order of `skills-plugin.md` §8 (D31–D43),
   starting with the eval harness.
 
   Split (P19). F1: routes, intake, plan card, retro. F2: everything else the first real app needs, `kit:update` and the lesson
-  route included. F3: the skills plugin. The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 63 build it, in the order of
+  route included. F3: the skills plugin.
+
+  **F1** is tickets 64 to 70. They were to wait for round 1 because its results would change them. That reason is gone: the owner has
+  fixed what F1 holds (D16, D18, D22, D42, D43, D48), and F1 changes what round 1 measures. What round 1 can still change is kept open: `developer` stays
+  the builder on full, named in one place, so a fold (developer comparison) stays a small change. F3 still gets its tickets after round 1:
+  its first skill changes come from that round's retro. Cleanup candidate 11 (§9) is not in F1: it stays in stage F, is put to the owner when F1 is
+  done, and gets its ticket then.
+
+  The design of F2 is `app-updates.md` (ticket 47); tickets 49 to 63 build it, in the order of
   its §12. Two things there are conditions for the first real app: the proof of an update from tag N to N+1 with zero changed app files
   (59), and one real update in a real repository (62). **ST-17** is part of F2 (D45): tickets 52 to 54.
 
@@ -380,7 +394,7 @@ is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is mea
 context have a target that is reported and does not decide a round. One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
-every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits; the Sonnet trial of D10 then still runs as a separate comparison, unless the owner drops it), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
+every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits; the Sonnet trial of D10 then still runs as a separate comparison, unless the owner drops it), or after two rounds (D21), never later without the owner. The end of the token work does not end the refactor: F2, F3, G and H go on (D47). Scope is cut by the cap, never floor work.
 
 **130K is not enough by itself** (computed from the starting runs on 22 December 2026). With today's number of calls
 and today's subagent use, 60 % needs a lower average context of the consultant:
@@ -402,7 +416,7 @@ decides with the mean of all three. A protection is never traded for the last po
 
 The targets cover the work up to a green draft PR. Landing, the retro and lessons are outside every brief, while stage F
 changes exactly those steps: record their tokens and prompts for two or three real PRs before and after F1,
-without a pass rule.
+without a pass rule (ticket 64).
 
 ## 6. Token levers, ranked by measured share
 
@@ -548,13 +562,13 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 |---|---|
 | A cleanup removes a check that guarded the floor | Stage C before any removal; each removal PR states the floor test list before and after |
 | Measuring never ends, or costs more than it saves | D21: at most two rounds, then the owner decides; floor work is never cut. The developer comparison starts as a cheap replay (ticket 28) |
-| Round 1 cannot tell which lever helped | P16; per lever its own indicator (ticket 28); on lite a difference under about 20 % is noise |
+| Round 1 cannot tell which lever helped | P16; per lever its own indicator (ticket 28); on lite a difference under about 20 % is noise. F1 is in the same round (D47): the small lite run before F1 separates the two on lite only, and coarsely |
 | A cleanup thins out a security test, on the floor list or not | Ticket 40 before F2 is built and before stage G; the floor list sees names, not content, so ticket 48 shows the counts |
 | The owner lands nearly everything and clicks through | Ticket 48: a PR that touches a guard shows by script what shrank, what it changes and how to undo it. A guard change is never bundled with other work; guideline: at most three such PRs a week |
 | An app gets production data before backup, monitoring and a release route exist | Ticket 44 (P22) |
 | The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part (a series of separate PRs, one topic each); plan-only PRs still land by the agent |
 | The starter is used before stage F closes its floor gap | No real app before F1 and F2; until F2 is built the starter gets repairs only (ticket 41) |
-| The measurement set is used before the cleanup and nothing is left to compare | The measurement set only after B–D (stage E) |
+| The measurement set is used before the cleanup and nothing is left to compare | The measurement set only after B–D and F1 (stage E, D47) |
 | Merging the two guards loses a refusal, or the app gets the kit's room | P9: each profile runs every test of the guard it replaces before old code goes; the app profile is tested to refuse what the kit profile allows; the owner lands it |
 | Settings changes break the pinned fixtures | B1 updates `test/rails/claude-sandbox-werkstraat.test.ts` in the same owner PR |
 | The plan forks again into several documents | One living file; other documents carry a frozen header; terms live only in `docs/how-it-works.md` |

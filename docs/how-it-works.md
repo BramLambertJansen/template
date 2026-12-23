@@ -16,7 +16,7 @@ from the history are translated in `docs/glossary.md`.
 | **App code** | The part of the product an app owns | `src/api/`, `src/web/`, `src/shared/` |
 | **Agent setup** | What makes agents build the right way: instructions, agents, skills, rules, hooks, settings | `AGENTS.md`, `CLAUDE.md`, `.claude/` |
 | **Factory** | What exists only to maintain the template itself | most of `scripts/kit/`, `rails/`, `docs/template/`, `test/hooks/`, `test/rails/`, `test/docs/` |
-| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Not proven in a repository of its own yet (plan ticket 41) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
+| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
 | **App** | A repository made from the starter. None exists yet | — |
 
 ## Who does what
@@ -60,9 +60,10 @@ The routes decide which steps run. **Today** the binding rules are `docs/framewo
 
 **Decided, not built** (D16, stage F of the refactor plan): the routes become **lite**, **full** and **ultra**, for app
 and factory work alike. lite replaces light, and the consultant builds instead of the developer. ultra covers at least
-today's risk work and critical work (proposal P14): a separate tester, the challenge questions, review on the strongest
+today's risk work and every change to what guards the work (P14, D48); a small text change in a protected file keeps the route of the work, and the owner
+lands it. Ultra means a separate tester, the challenge questions, review on the strongest
 model, and the owner lands every ultra PR. Every intake then ends with a **plan card** (D42): a few plain lines on what
-is built, why it matters and which route it takes; full and ultra wait for a yes. Until the rename PR lands, the table
+is built, why it matters and which route it takes; full and ultra wait for a yes, and a complete assignment given to run unattended counts as that yes. Tickets 64 to 70 build this. Until the rename PR lands, the table
 above applies.
 
 ## Safeguards, hardest first
