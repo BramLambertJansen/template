@@ -8,7 +8,8 @@
 
 **Status:** waits
 
-**Source:** `../app-updates.md` §4
+**Source:** `../app-updates.md` §4; spec `account-module` ("Kit part of the registers") for where the kit part lives in core. It needs `overrideTexts`, the kit
+table with grants in `definePermissions` and the two-part error codes and limits from this ticket
 
 - [ ] Every row of the table in §4 has a kit part and an app part, except the entries of the account code, which follow in 53 and 54. Behaviour, texts and
       permissions stay the same. The entries of `/design-system`, such as its permission, belong to the kit part

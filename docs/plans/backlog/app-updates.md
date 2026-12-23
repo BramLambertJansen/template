@@ -81,7 +81,8 @@ Four things make the split work in practice:
   the registered tables, and the app part supplies its own sample rows.
 - **Exception lists.** In the three lists of `security.sql`, and for a client or auth function in the function list, an added row
   weakens a protection. An app row there may not name a kit table or kit function.
-- **Own roles.** The app part may give the app's own roles a kit permission, listed per role. It never removes or changes a kit role. The
+- **Own roles.** The app part may give the app's own roles a kit permission, listed per role. It never removes or changes a kit role, and a role without
+  `beheer` cannot get a permission that only `beheer` roles have (ADR 0124). The
   permission table, the oracle, `MFA_ROLLEN` and the expected table in `permissions.test.ts` read both parts.
 - **Own texts.** A kit test does not depend on a text that an app may override: it reads the text in force, or renders with the
   kit texts. A test of the exact wording checks the kit part only.

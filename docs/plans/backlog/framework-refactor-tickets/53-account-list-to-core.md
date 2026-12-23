@@ -8,9 +8,12 @@
 
 **Status:** waits
 
+**Spec:** `docs/template/specs/account-module.md`, PR 1 (core schema and rails) and PR 2 (session base and account list). The list screen renders its dialogs, so the whole screen
+folder and all ten contracts move in PR 2; the nine action routes follow in 54
+
 **Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
 
-- [ ] Contract, permission, query, API client and screen of the list are in `src/core`; the app registers them in its composition roots
+- [ ] Contract, permission, query and screen of the list are in `src/core`; the app registers them in its composition roots. The module makes its own API client
 - [ ] Core imports no app code and the browser bundle holds no API code; the layer checks prove it
 - [ ] The rules `klassen`, `lijstquery`, `hono` and `api-alleen-querybouwer` apply to the module in core, each with a failing fixture
 - [ ] HTTP path, contract, error codes and texts are unchanged. Existing tests stay green; a test that only moves is named in the PR. An app that
