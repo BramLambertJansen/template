@@ -37,7 +37,7 @@ only what is needed, change surgically, write no prose an agent does not act on.
 As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
 was tried and rejected: earlier compaction gave fewer tokens, not lower cost. The other levers of stage B that round 1 waited for (tickets 38, 39
-and 46) are on `main` since 23 December 2026. Next: one small lite run, then F1, then round 1 (D47).
+and 46) are on `main` since 23 December 2026. The small lite run of D47 showed no gain (n=1). Next: F1, then round 1.
 
 | Fact | Evidence |
 |---|---|
@@ -47,7 +47,7 @@ and 46) are on `main` since 23 December 2026. Next: one small lite run, then F1,
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
-| No measured cloud run has reached 0 prompts yet. The role gate no longer asks about following a PR; the run of 23 December 2026 still asked twice about cancelling its own check-in, fixed after it (#1663; the small lite run of D47 proves it) | `token-baseline.md`, defect 13; ticket 38 |
+| The small lite run of D47 is the first measured cloud run with 0 prompts. It set no check-in of its own, so the fix for cancelling one (#1663) is not proven there yet | `token-baseline.md`, defect 13; ticket 38 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven in its own repository on 23 December 2026, database tests, e2e and security suite included; before that offline only | `split-inventory.md` §6 (ticket 41) |
 | Bugs and security gaps found in the product by reading, apart from the refactor | tickets 33 to 35 |
@@ -216,7 +216,7 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
-- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled; now one small lite run, then F1 (64–70), then round 1 (28), then F3 and G (D47).
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now F1 (64–70), then round 1 (28), then F3 and G (D47).
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
 

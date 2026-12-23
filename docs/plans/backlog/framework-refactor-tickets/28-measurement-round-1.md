@@ -16,11 +16,12 @@ Ticket 25 is paused until stage H
 **Before F1: one small lite run** (D47), an estimated $4 to $6. It is a first impression, not part of round 1: it decides no target and does not
 count as one of the two lite runs.
 
-- [ ] The lite brief as it stands today, on the light route of today, before ticket 65 lands. Tokens, cost, calls, CI rounds and prompts are recorded in
+- [x] The lite brief as it stands today, on the light route of today, before ticket 65 lands. Tokens, cost, calls, CI rounds and prompts are recorded in
       `docs/operations/token-baseline.md` as "between the levers and F1" (n=1)
 - [ ] It counts its permission prompts from its events: 0 closes ticket 38, if the run
       set and cancelled a check-in. A prompt about an own check-in means the
-      release of ADR 0125 does not work yet; any prompt is fixed before round 1
+      release of ADR 0125 does not work yet; any prompt is fixed before round 1. Result: 0 prompts, but no check-in was set, so
+      this box and ticket 38 stay open for the first run of round 1
 
 **Round 1:**
 

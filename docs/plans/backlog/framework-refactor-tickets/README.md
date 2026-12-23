@@ -8,7 +8,7 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now (D47): one small lite run as a first impression, then F1 (64 to 70), then 28 once, before
+work is filed as an issue (D37). Order now (D47): one small lite run as a first impression (done on 23 December), then F1 (64 to 70), then 28 once, before
 stage G. The app track runs next to it, as a guideline first when both need the owner: 42, then the rest of F2. Alongside: 16, 17, 29, 30, 35, 37
 and 45; 48 before stage G. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place. F3 gets its tickets after round 1, because that round's retro gives its first skill changes.
@@ -52,7 +52,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
-| 38 | No prompt for following a PR | none | 4, before 28 | built (#1647, #1655, #1663); the small lite run is the proof |
+| 38 | No prompt for following a PR | none | 4, before 28 | built (#1647, #1655, #1663); 0 prompts in the small lite run, the check-in is still to be proven in round 1 |
 | 39 | The instruments count the right thing | none | 4, before 28 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
 | 41 | Starter proof | none | now, app track | done (#1643) |
