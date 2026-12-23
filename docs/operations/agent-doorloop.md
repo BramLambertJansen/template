@@ -41,7 +41,9 @@ the existing facts and toolchain tests guard the output and error handling.
 
 The Stop feedback (also SubagentStop of the developer) looks at the worktree plus what the branch has committed since
 `origin/main` (`changedFiles` in `rails/hooks/lib/werkstraat.mjs`); a clean worktree with red committed code therefore still gives feedback.
-Each red check gets its own share of the 40 lines (`feedback` in `rails/hooks/lib/werkstraat.mjs`).
+Each red check gets its own share of the 40 lines (`feedback` in `rails/hooks/lib/werkstraat.mjs`). While a developer or
+tester runs in the background, the Stop of the main session checks nothing; the check comes at the first Stop without one
+(spec `stop-waits-for-builder`).
 
 ## SessionStart context
 
