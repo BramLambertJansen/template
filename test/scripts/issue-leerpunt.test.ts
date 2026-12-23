@@ -45,7 +45,8 @@ const patched = (state_reason: string): Route => ({
 });
 
 function issue(extra: Record<string, unknown> = {}): Route {
-  return { body: { state: 'open', labels: [{ name: 'leerpunt' }], body: 'SECRET-BODY', ...extra } };
+  const repository_url = `https://api.github.com/repos/${REPO}`;
+  return { body: { state: 'open', labels: [{ name: 'leerpunt' }], repository_url, body: 'SECRET-BODY', ...extra } };
 }
 const pull = (merged: string | null = '2026-12-01T00:00:00Z', ref = 'main'): Route => ({
   body: { merged_at: merged, base: { ref }, body: 'SECRET-BODY' },
@@ -122,6 +123,11 @@ const NOT_A_LESSON = [
   { name: 'is a PR', route: issue({ pull_request: { url: 'u' } }) },
   { name: 'has no label leerpunt', route: issue({ labels: [{ name: 'bug' }] }) },
   { name: 'is closed', route: issue({ state: 'closed' }) },
+  // GitHub answers a transferred issue with a redirect, which gh follows to the other repository.
+  {
+    name: 'moved to another repository',
+    route: issue({ repository_url: 'https://api.github.com/repos/other/template' }),
+  },
 ];
 
 describe('issue:leerpunt target check', () => {

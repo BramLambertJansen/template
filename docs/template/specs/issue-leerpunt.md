@@ -35,7 +35,7 @@ evidence of a closing. A 404 in the last column is a refusal (exit 1); every oth
 
 | Method | Path template | Schema | 404 |
 |---|---|---|---|
-| GET | `repos/{repo}/issues/{n}` | `{state, pull_request, labels}` | not a lesson |
+| GET | `repos/{repo}/issues/{n}` | `{state, repository_url, pull_request, labels}` | not a lesson |
 | POST | `repos/{repo}/issues` (`title`, `body`, `labels: ["leerpunt"]`) | `{number, html_url}` | — |
 | POST | `repos/{repo}/issues/{n}/comments` (`body`) | `.html_url` | — |
 | PATCH | `repos/{repo}/issues/{n}` (`title`, `body`; or `state: closed`, `state_reason`) | `{state, state_reason}` | — |
@@ -91,7 +91,7 @@ github-route).
 - **issue-leerpunt/AC-3** — Given `create`, then it posts one issue to `template.repository` with labels exactly
   `["leerpunt"]` and prints only `lesson #<n> <url>`. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-4** — Given `comment`, `update`, `close-duplicate` or `close-resolved` on a number that gives 404, is a
-  PR, has no label `leerpunt` or is closed, then no write call happens, the target-check line is printed, exit 1. Test:
+  PR, has no label `leerpunt`, is closed or moved to another repository, then no write call happens, the target-check line is printed, exit 1. Test:
   `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-5** — Given `close-duplicate <n> <m>`, then it refuses (exit 1) when `m` equals `n`, `m` gives 404 or
   is not an open lesson, or `GET user` gives an id outside `leerpunt.accounts`; otherwise it posts `duplicaat van #<m>`,
@@ -122,7 +122,7 @@ github-route).
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A file breaks a file rule | `issue:leerpunt: <file> is not allowed (<rule>)` | exit 1 |
-| Issue 404, a PR, no label or closed | `issue:leerpunt: #<n> is not an open lesson` | exit 1 |
+| Issue 404, moved to another repository, a PR, no label or closed | `issue:leerpunt: #<n> is not an open lesson` | exit 1 |
 | Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
 | Evidence 404, unmerged or not in `main` | `issue:leerpunt: <reference> is not on main` | exit 1 |

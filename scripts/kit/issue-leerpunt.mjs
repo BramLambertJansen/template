@@ -50,15 +50,16 @@ function textOf(answer, key) {
   return value;
 }
 
-/** The target check: an open issue with the lesson label, no PR. @param {Lessons} to @param {string} n */
+/** The target check: an open issue of `template.repository` itself (gh follows a transfer), with the lesson label, no PR. @param {Lessons} to @param {string} n */
 function checkLesson({ repo }, n) {
   const issue = readOrMissing({
     template: 'repos/{repo}/issues/{n}',
     params: { repo, n },
-    jq: '{state, pr: (.pull_request != null), labels: [.labels[].name]}',
+    jq: '{state, repository_url, pr: (.pull_request != null), labels: [.labels[].name]}',
   });
   const labels = veld(issue, 'labels');
-  const lesson = veld(issue, 'state') === 'open' && veld(issue, 'pr') === false;
+  const here = String(veld(issue, 'repository_url')).toLowerCase().endsWith(`/repos/${repo.toLowerCase()}`);
+  const lesson = here && veld(issue, 'state') === 'open' && veld(issue, 'pr') === false;
   if (!lesson || !Array.isArray(labels) || !labels.includes(LABEL))
     throw new Refusal(`${SCRIPT}: #${n} is not an open lesson`);
 }
