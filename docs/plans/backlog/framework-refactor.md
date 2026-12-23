@@ -17,10 +17,13 @@ The 15 December proposal is in git history: `git show ed419170:docs/plans/backlo
 
 ## 1. Goals
 
+**Above every goal: quality.** What is built, in the template and in every app, gets better or stays as good, never worse. That
+holds for apps of every size, small and large. The goals below count only within this (D51).
+
 The owner keeps hitting usage limits and full context windows. In order:
 
-1. Fewer tokens and less owner time building **with** the template (apps).
-2. Fewer tokens building **the** template (factory).
+1. Lower cost (tokens and money) and less owner time building **with** the template (apps).
+2. Lower cost building **the** template (factory).
 3. The safety floor intact: authentication, authorization, data isolation, secrets, supply chain, negative security
    tests, review of risk work, required checks, agent boundaries, data access.
 4. A system that learns from every run, mainly by sharpening its skills.
@@ -105,7 +108,7 @@ and 46) are on `main` since 23 December 2026. The small lite run of D47 showed n
 | D47 | Order: one small lite run now as a first impression, then F1, then the full measurement round (round 1) once, after F1 and before stage G. The small run belongs to no round and decides no target. The refactor goes on after round 1, also when every target is met. Why: the full round costs an estimated $52 to $82 (six runs; token tables of `token-baseline.md` times list prices), and F1 changes the routes it measures, so measuring first would mean paying twice. The price: round 1 measures the levers and F1 together; the small run is the only number between them (n=1, a coarse signal) | **Accepted** 23 December 2026 (owner); revises the order of D15 and P19 |
 | D48 | The work sets the route, the path sets who lands it. A small text change in a protected file (an ADR, the PR template) that alters no rule, decision, right or instruction takes the route of the work, as today, and the owner still lands it. A change to what guards the work itself stays ultra, also when it is only text (D13), and so does all risk work (R-WORK-04) | **Accepted** 23 December 2026 (owner); revises P14, which put all critical work on ultra |
 | D49 | At the end of the refactor the measurements are cleaned up. What stays: the last benchmark per kind of task (price in dollars, tokens, calls, quality; the canary counts as one), the fixed briefs, the measuring scripts, the side-by-side review (D51), and in one or two sentences with the decision each conclusion that explains a choice. What goes: the separate runs, interim results and trials, and with them the starting values and the pass rules of the rounds; git history keeps them. Not before the last measurement that is compared with the starting values: the lite and full run after F and G (D21), the second canary (ticket 42), and a comparison still open under D10. Until then nothing is deleted | **Accepted** 23 December 2026 (owner) |
-| D51 | Quality comes before cost, also in the measurements. The work has to get better, and cheaper only at the same or a better quality; it never goes down. A task of the measurement set fails when its result is worse than that of the starting run, however few tokens it took: a blind side-by-side review decides (`token-baseline.md`, "Side-by-side review"). The yardstick includes larger apps, because the framework has to carry them | **Accepted** 23 December 2026 (owner); sharpens D21. The owner accepts the method by landing it |
+| D51 | Quality comes before cost, also in the measurements. The work has to get better, and cheaper only at the same or a better quality; it never goes down. A task of the measurement set fails when its result is worse than that of the starting run, however few tokens it took: a blind side-by-side review decides (`token-baseline.md`, "Side-by-side review"). The framework is meant for apps of every size, so a choice is judged for small and large apps alike. The principle stands in `docs/vision.md`, R-PRIN-10 and §1 | **Accepted** 23 December 2026 (owner); sharpens D21. The owner accepts the method by landing it |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -452,9 +455,11 @@ without a pass rule (ticket 64).
 
 ## 8. Vision page draft (for D1)
 
-> **Purpose.** The owner says what; agents build, test, review and deliver an app that finishes itself, safely, at the
-> lowest cost in tokens and owner time. Building with the template comes first: a change that makes factory work cheaper
-> but app work dearer is refused.
+> **Purpose.** The owner says what; agents build, test, review and deliver an app that finishes itself, safely. Quality
+> comes before cost: the result gets better or stays as good, never worse, and only then as cheap as possible in tokens,
+> money and owner time. It is meant for apps of every size: the way of working holds in a large app and stays light in a
+> small one. Building with the template comes first: a change that makes factory work cheaper but app work dearer is
+> refused.
 >
 > **V1** The owner decides what, agents decide how. The consultant asks every decision up front, in rounds, each with a
 > recommendation, and looks up every fact itself. Rights, privacy, money, data loss and product choices go to the owner.
