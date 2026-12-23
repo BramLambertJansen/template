@@ -43,7 +43,7 @@ stays in one place; 71 is a file for the same reason. F3 gets its tickets after 
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Measurement round 1 and developer comparison | 65 to 70 (F1), 29 (review lines); built: 11, 13, 19–24, 26, 27, 38, 39, 46 | 7, after F1 and before G | waits |
-| 29 | Live lessons outside the plan | none; two of the five go with 67 | before 28 | open |
+| 29 | Live lessons outside the plan | none | before 28 | built, the owner lands it |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | External sweep after measurement round 1 | 28 | after 7, before the tickets of F3 | waits |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
