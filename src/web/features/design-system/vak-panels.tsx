@@ -24,7 +24,7 @@ import {
   ToastSection,
 } from './page-examples.tsx';
 import { NextPageExample } from './next-page-example.tsx';
-import { RefreshExample } from './refresh-example.tsx';
+import { RefreshErrorExample, RefreshExample } from './refresh-example.tsx';
 import { RelativeTimeSection } from './relative-time-examples.tsx';
 import { SchillenSection } from './schillen-examples.tsx';
 import { TextLinkSection } from './text-link-example.tsx';
@@ -107,6 +107,7 @@ export const vakPanels: Readonly<Record<VakId, ReactNode>> = {
       <EditableDetailsExample />
       <WizardExample />
       <RefreshExample />
+      <RefreshErrorExample />
       <NextPageExample />
     </Panel>
   ),
