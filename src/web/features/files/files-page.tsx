@@ -116,10 +116,35 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
+// The upload dialog opens from the header or the empty state. The native <dialog> returns the focus to its opener; the
+// spec wants the header button, so after the empty state we move it there. The effect runs after the Dialog's close().
+function useUploadDialog() {
+  const headerButton = useRef<HTMLButtonElement>(null);
+  const fromEmptyState = useRef(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (open || !fromEmptyState.current) return;
+    fromEmptyState.current = false;
+    headerButton.current?.focus();
+  }, [open]);
+  return {
+    headerButton,
+    open,
+    setOpen,
+    openFromHeader: () => {
+      setOpen(true);
+    },
+    openFromEmptyState: () => {
+      fromEmptyState.current = true;
+      setOpen(true);
+    },
+  };
+}
+
 // /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
 export function FilesPage() {
   const files = useFiles();
-  const [uploading, setUploading] = useState(false);
+  const upload = useUploadDialog();
   const [deleting, setDeleting] = useState<FileItem | null>(null);
   const rows = files.data?.pages.flatMap((page) => page.items) ?? [];
   const focus = useFocusAfterDelete(files.data !== undefined && rows.length === 0);
@@ -129,11 +154,7 @@ export function FilesPage() {
       <PageHeader
         title={copy.files.title}
         actions={
-          <Button
-            onClick={() => {
-              setUploading(true);
-            }}
-          >
+          <Button ref={upload.headerButton} onClick={upload.openFromHeader}>
             {copy.files.upload}
           </Button>
         }
@@ -143,7 +164,10 @@ export function FilesPage() {
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>
-            <EmptyState title={copy.files.empty} />
+            <EmptyState
+              title={copy.files.empty}
+              action={<Button onClick={upload.openFromEmptyState}>{copy.files.upload}</Button>}
+            />
           </div>
         }
       >
@@ -167,7 +191,7 @@ export function FilesPage() {
           </div>
         )}
       </AsyncView>
-      <UploadDialog open={uploading} onOpenChange={setUploading} />
+      <UploadDialog open={upload.open} onOpenChange={upload.setOpen} />
       <DeleteDialog
         file={deleting}
         onClose={() => {

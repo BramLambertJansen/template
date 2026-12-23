@@ -31,7 +31,8 @@ async function openFiles(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Bestanden' })).toBeVisible();
 }
 
-const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true });
+// The page header button; with an empty list the empty state has a second one after it.
+const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true }).first();
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Bestand uploaden' });
 
 // Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the new row, the toast and the dialog
@@ -151,7 +152,22 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
   await expect(uploadButton(page)).toBeFocused();
 });
 
-test('files/AC-8: een type buiten de toegestane geeft in de dialoog "Dit bestandstype is niet toegestaan." en er gaat geen request naar /api/files', async ({
+test('bestandsopslag: the empty state opens the same upload dialog; Escape returns the focus to the header upload button', async ({
+  page,
+}) => {
+  await openFiles(page);
+  const buttons = page.getByRole('button', { name: 'Bestand uploaden', exact: true });
+  await expect(buttons).toHaveCount(2);
+  await buttons.last().click();
+
+  await expect(dialog(page).getByLabel('Bestand')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await expect(dialog(page)).toBeHidden();
+  await expect(uploadButton(page)).toBeFocused();
+});
+
+test('files/AC-8:een type buiten de toegestane geeft in de dialoog "Dit bestandstype is niet toegestaan." en er gaat geen request naar /api/files', async ({
   page,
 }) => {
   await openFiles(page);
