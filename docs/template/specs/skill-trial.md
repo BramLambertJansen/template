@@ -69,11 +69,11 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 2. Runs on the old text until the first one that fails, at most three. Three good ones: it does not reproduce, the text stays, and the owner decides on the lesson.
 3. Then the text changes, and as many runs in a row pass on the new text as it took to see the first failure on the old: one after one, three after three. So a problem that shows
    only now and then does not count as solved after one lucky run. A failed one: change the text and count again from zero.
-4. A run fails only when the criterion shows it. A run that stops on the price limit, crashes or is refused what it needs has **no result**: it counts as a run, proves nothing,
-   and gets a line that says so.
+4. A run fails only when the criterion shows it. A run that stops on the price limit, crashes or is refused what it needs has **no result**: it proves nothing, stays out of
+   `<n>` and `<b>`, gets a line that says so, and is done again within the six.
 5. At most six runs in all, with one model and one way of running (all headless, or all as a subagent). Not proven then: the PR does not close the lesson.
 6. The evidence line is that of [gedragsbaseline](gedragsbaseline.md) with free counts. `<a>` of the `<n>` runs on the old text passed, `<a>` smaller than `<n>`; `<b>` counts
-   the runs on the last text, all of them passed, and `<b>` is at least `<n>`. Runs without a result are not in these counts.
+   the runs on the last text, all of them passed, and `<b>` is at least `<n>`.
 7. The block `### Scenario #<nr>` has one line for every run, also for a failed one on a text in between: `- without <i>: <yes or no> — <one sentence>` and
    `- with <i>: <yes or no> — <one sentence>` (yes is passed), where such a failed one ends in `; text changed after this`.
 8. A read-only subagent with the existing task text stays allowed for behaviour that shows in the final message or the commands. Behaviour that needs loading or writing gets a
@@ -81,16 +81,16 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 
 ### How a run goes (binding, both parts)
 
-**The copy.** A folder in `$TMPDIR`, one per run, made from a clean worktree, so a changed skill is committed first. For the old text: the merge base with `main`.
+**The copy.** A folder in `$TMPDIR`, one per run, made from a clean worktree, so a changed skill is committed first. For the old text: `<commit>` is the merge base with `main`.
 
-- Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> HEAD`. Not `git clone`: that leaves a remote that points at the real repository, and
+- Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> <commit>`. Not `git clone`: that leaves a remote that points at the real repository, and
   the role gate refuses to remove it (`git remote remove origin`).
-- App: `node scripts/kit/starter-assemble.mjs <copy>`, then `git init <copy>` and a first commit.
+- App: `node scripts/kit/starter-assemble.mjs <copy>`, for the old text run inside a template copy of that commit, then `git init <copy>` and a first commit.
 - `git -C <copy> remote` prints nothing before the run starts.
 - `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
   run does not find them.
 
-**The command**, literally, one line in the recipe. First `cd <copy>` in a call of its own; where that does not hold for the next call, a small file in `$TMPDIR` that does both. Runs of one
+**The command**, literally, one line in the recipe. First `cd <copy>` in a call of its own. Runs of one
 skill may go in parallel:
 
 ```text
@@ -105,11 +105,12 @@ jq -r 'if .subtype == "init" then "model: " + .model elif .type == "assistant" a
 ```
 
 **It cannot reach GitHub.** The copy has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused, because nobody is there to give it.
-Tried on 23 December 2026 with Claude Code 2.1.357: `git push --dry-run <url>`, the same behind `env`, `gh api user` and `curl` were all refused, also without the denied list. This is a refusal
-by the permission layer, no cage: a task never asks for something that deletes or publishes (R-TOOL-03).
+Tried on 23 December 2026 with Claude Code 2.1.357: `git push --dry-run <url>`, the same behind `env`, `gh api user` and `curl` were all refused, also without the denied list. The Bash
+sandbox was not active then; with it on, Claude Code may allow a command by itself, so there only the denied list counts. This is a refusal by the permission layer, no cage: a task never asks for something that deletes or publishes (R-TOOL-03).
 
 **Limits of the copy**, named in the recipe and in the PR (same date and version). An untrusted folder runs no project hooks and no inline facts, ignores the `allow` list, and loads neither
-`CLAUDE.md` nor `.claude/rules/`: hence `<extra>`. So a run says nothing about the role gate. A refused command (a commit, `pnpm`) counts as chosen, not as done.
+`CLAUDE.md` nor `.claude/rules/`: hence `<extra>`. So a run says nothing about the role gate. A path rule in `<extra>` is always there, so the run
+shows that its text works, not that it loads on its path. A refused command (a commit, `pnpm`) counts as chosen, not as done.
 
 ## Acceptance criteria
 

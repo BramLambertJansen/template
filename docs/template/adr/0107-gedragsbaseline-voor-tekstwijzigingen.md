@@ -34,10 +34,10 @@ many runs and several models, is large (L) and waits for the measurement basis o
    - an ad-hoc subagent that only reads (R-ROLE-02), with the text it tests (old or new) literally in its instruction, because agent
      and skill definitions are loaded at the start of a session. It fits behaviour visible in the final message or in the chosen commands;
    - a headless session on a copy without a remote and without `git push` and `gh`, with the text in place. It also fits behaviour that needs loading or writing.
-4. **Passed.** At least one failed run on the old text, and the last text passes every run done on it, at least as many as were done on
-   the old. A run fails only when the criterion shows it; one that stops on the price limit, crashes or is refused what it needs has no
-   result and proves nothing, but counts towards the six of point 6. Three good runs
-   on the old text mean that the scenario does not reproduce. Then the PR does not change the text, and the owner decides on the lesson.
+4. **Passed.** At least one failed run on the old text, and the last text passes every run done on it, at least as many as the old text had.
+   A run fails only when the criterion shows it. One that stops on the price limit, crashes or is refused what it needs has no result:
+   it proves nothing, stays out of both counts and is done again within the six of point 6. Three good runs on the old text mean that
+   the scenario does not reproduce. Then the PR does not change the text, and the owner decides on the lesson.
 5. **Recording.** The record is in the PR description, section `## Lesson`, with this line:
    `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)`: `<a>` of the `<n>` runs on
    the old text passed, with `<a>` smaller than `<n>`, and all `<b>` runs on the last text did, `<b>` at least `<n>`. Below it comes a block
