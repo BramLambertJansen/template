@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
@@ -9,13 +9,10 @@ import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
 // The upload button in the empty state of /bestanden, with a mocked API (the real flow is in e2e). jsdom does not know
-// showModal and does not give focus back on close, so the stub records what had focus when the dialog opened: that is
-// the element the browser returns focus to.
-const focusedAtOpen: (Element | null)[] = [];
+// showModal and close and does not give focus back on close; the stubs only open and close.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    focusedAtOpen.push(document.activeElement);
     this.setAttribute('open', '');
   };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
@@ -29,7 +26,6 @@ afterAll(() => {
   else Object.defineProperty(HTMLDialogElement.prototype, 'showModal', original);
 });
 afterEach(() => {
-  focusedAtOpen.length = 0;
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -80,18 +76,38 @@ test('the empty state has an upload button that opens the upload dialog', async 
   expect(await screen.findByRole('dialog', { name: 'Bestand uploaden' })).toBeTruthy();
 });
 
-test('opening from the empty state leaves the header upload button as the focus return target', async () => {
-  show([]);
-  await screen.findByText('Je hebt nog geen bestanden.');
-  const [header, action] = uploadButtons();
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-  action?.focus();
-  fireEvent.click(action ?? document.body);
+const closings = {
+  'the cancel button': (dialog: HTMLElement) => {
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Annuleren' }));
+  },
+  // What Escape amounts to: the browser closes the <dialog> itself.
+  'a browser-side close': (dialog: HTMLElement) => {
+    act(() => {
+      if (dialog instanceof HTMLDialogElement) dialog.close();
+    });
+  },
+};
 
-  await screen.findByRole('dialog', { name: 'Bestand uploaden' });
-  expect(focusedAtOpen).toHaveLength(1);
-  expect(focusedAtOpen[0]).toBe(header);
-});
+test.each(Object.entries(closings))(
+  'closing the dialog opened from the empty state by %s focuses the header upload button',
+  async (_name, close) => {
+    show([]);
+    await screen.findByText('Je hebt nog geen bestanden.');
+    const [header, action] = uploadButtons();
+    await act(nextFrame);
+    expect(document.activeElement).not.toBe(header);
+
+    action?.focus();
+    fireEvent.click(action ?? document.body);
+    close(await screen.findByRole('dialog', { name: 'Bestand uploaden' }));
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(header);
+    });
+  },
+);
 
 test('with files there is only the header upload button', async () => {
   show([stored]);

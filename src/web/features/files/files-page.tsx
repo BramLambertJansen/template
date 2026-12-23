@@ -116,6 +116,26 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
+// After the upload dialog closes, however it was opened or closed, the focus to the header button: the empty-state
+// button is gone after an upload. An effect, because closing after an upload comes from a promise; the next frame, so
+// the dialog has run close() and the page is no longer inert.
+function useFocusAfterUpload(uploading: boolean) {
+  const button = useRef<HTMLButtonElement>(null);
+  const wasUploading = useRef(false);
+  useEffect(() => {
+    if (uploading) {
+      wasUploading.current = true;
+      return;
+    }
+    if (!wasUploading.current) return;
+    wasUploading.current = false;
+    requestAnimationFrame(() => {
+      button.current?.focus();
+    });
+  }, [uploading]);
+  return button;
+}
+
 // /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
 export function FilesPage() {
   const files = useFiles();
@@ -123,7 +143,7 @@ export function FilesPage() {
   const [deleting, setDeleting] = useState<FileItem | null>(null);
   const rows = files.data?.pages.flatMap((page) => page.items) ?? [];
   const focus = useFocusAfterDelete(files.data !== undefined && rows.length === 0);
-  const headerUpload = useRef<HTMLButtonElement>(null);
+  const headerUpload = useFocusAfterUpload(uploading);
 
   return (
     <div className="flex flex-col gap-6">
@@ -150,8 +170,6 @@ export function FilesPage() {
               action={
                 <Button
                   onClick={() => {
-                    // The dialog returns focus to whatever had it on opening; this button is gone after an upload.
-                    headerUpload.current?.focus();
                     setUploading(true);
                   }}
                 >
