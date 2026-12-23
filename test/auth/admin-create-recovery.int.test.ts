@@ -102,6 +102,8 @@ describe('both flags on an admin with a password and TOTP', { timeout: TEST_TIME
     expect(await h.auditRows(account.userId)).toStrictEqual([]);
     expect(run.stdout).toContain(STEP_2);
     expect(run.stdout).not.toContain(STEP_4);
+    // TOTP is still on here, so only the ending can stop this login.
+    await h.expectDeadLogin(account.waiting, account.uri);
 
     const again = adminCreate(account.email, BOTH_FLAGS);
 
@@ -201,6 +203,9 @@ describe('one flag', { timeout: TEST_TIMEOUT }, () => {
     );
 
     expect(run.status, run.stdout).toBe(1);
+    expect(run.stderr).toContain(halfway(account.email));
+    // lock_not_available: the lock stopped it, not something else.
+    expect(run.stderr).toContain('55P03');
     expect(await h.factorOf(account.userId)).toStrictEqual(before);
     expect(await h.auditRows(account.userId)).toStrictEqual([]);
   });
@@ -292,7 +297,9 @@ describe('a held link row', { timeout: TEST_TIMEOUT }, () => {
     const run = await writeDuringStep2(account, other);
 
     expect(run?.status, run?.stdout).toBe(1);
+    expect(run?.stdout).toContain(STEP_2);
     expect(run?.stderr).toContain(halfway(account.email));
+    expect(run?.stderr).toContain('another password was set while this command ran');
     await h.expectTotpOn(account.userId);
     expect(await h.auditRows(account.userId)).toStrictEqual([]);
     expect(await h.mailCounts(account.email)).toStrictEqual(before);

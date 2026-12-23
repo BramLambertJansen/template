@@ -72,7 +72,9 @@ For an existing account, in this order. Every step commits before the next one s
   clearing TOTP would then leave an account that opens with that password alone. Hence the comparison in step 3; a difference is the "stopped
   halfway" case, with TOTP still on, and the next run overwrites that password too.
   - A reset is caught completely: it consumes its link and writes the password in one transaction, and the ending in step 2 waits for that
-    link row. After step 2 no link from before can write any more.
+    link row. After step 2 no link from before can write any more. This holds for an account with a password: an invited
+    account skips step 2, so its invitation link stays usable until step 4 and a password set with it in that moment remains. Accepted: the link
+    was in the mailbox that gets the new one.
   - **What is left:** `/change-password` reads the old hash, then computes two hashes and only then writes. A request that read before step 2 and
     writes after the commit of step 3 is not seen; that takes only a fraction of a second, but it is longer than steps 2 and 3 themselves. Its caller
     had a session (`mfa` with TOTP on) and the old password, and keeps the new password and a new session, now without TOTP. Using the
@@ -104,8 +106,10 @@ complete, ending included:
 
 - step 2: `✓ old password disabled; sessions, waiting logins and open password links ended.`
 - step 4: `✓ 2FA cleared; sessions, waiting logins and open password links ended; at the next login the admin sets up TOTP again.`
-- error in step 2, 3 or 4, on stderr before the error itself, exit code 1:
+- error in step 2, 3 or 4, on stderr, exit code 1:
   `✗ <email>: stopped halfway; the steps with ✓ are done. Fix the cause and run the same command again.`
+  On the next line follows only the class and code of the error (such as `DatabaseError 55P03`), never its message, which can hold a host, user
+  or row; or, for the two reasons of the script itself: `the account no longer exists` or `another password was set while this command ran`
 - the texts of steps 1 and 5 stay as they are.
 
 **Mail server check.** Right after the database guard, so before any connection, the command compares the target with the mail server:
@@ -224,7 +228,7 @@ fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count a
   of step 2 and step 4, in that order. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-30** — Given the account of AC-29 and a transaction that holds its `twoFactor` row, when the command runs with both flags, then
   exit code 1 and the "stopped halfway" text; the old password gives the same 401 as a wrong one, the session and the earlier link are gone, TOTP is
-  still on, and there is no mail and no row `core.account.reset_mfa`. The output has the line of step 2 and not that of step 4. After the release the same command gives exit code 0, one such row and the reset mail.
+  still on, the waiting login gets no session with a correct code, and there is no mail and no row `core.account.reset_mfa`. The output has the line of step 2 and not that of step 4. After the release the same command gives exit code 0, one such row and the reset mail.
   Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-31** — Given an admin with a password and TOTP, when the command runs with both flags and an unreachable mail server, then exit code 1 and
   the existing text that names `--reset-password`; the old password gives 401 and TOTP is off. Then `--reset-password` alone with a working mail
@@ -236,8 +240,8 @@ fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count a
 - **accounts/AC-34** — Given an admin with TOTP, when the command runs with `--reset-mfa`, then there is exactly one row `core.account.reset_mfa` with `actor_id`
   null, `db_role` `app_migrator`, `target_type` `account`, `target_id` the account, `request_id` null and `details` `{}`. Running it again adds no row,
   and still ends a session that was opened in between. Test: `test/auth/admin-create-recovery.int.test.ts`
-- **accounts/AC-35** — Given an admin with TOTP and a lock on `app.audit_log` that stops an insert, when the command runs with `--reset-mfa`, then exit code 1,
-  `twoFactorEnabled` and the `twoFactor` row are unchanged, and there is no row `core.account.reset_mfa`. Test: `test/auth/admin-create-recovery.int.test.ts`
+- **accounts/AC-35** — Given an admin with TOTP and a lock on `app.audit_log` that stops an insert, when the command runs with `--reset-mfa`, then exit code 1 and
+  the "stopped halfway" text with code `55P03`, `twoFactorEnabled` and the `twoFactor` row are unchanged, and there is no row `core.account.reset_mfa`. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-36** — Given an admin with a password, TOTP and a session, when the command runs with `--reset-password` alone, then the reset mail goes out, the
   session keeps working, TOTP stays on and the old password is still accepted, until the link is used. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-37** — `app.audit_second_factor_reset`: as `app_migrator` without an actor it writes exactly the row of AC-34; with an actor, also an admin
@@ -259,7 +263,7 @@ fixture in `test/rails/check-docs-ac.test.ts` names it and would make it count a
   line of step 4; the link is gone and there is still one such row. Test: `test/auth/admin-create-recovery.int.test.ts`
 - **accounts/AC-43** — Given the account of AC-29 and a second connection that holds the `verification` row of its link `for update`, when the command
   runs with both flags, waits for that row, and another password is then written to the credential row before the release, then exit code 1 and the
-  "stopped halfway" text; TOTP is still on, there is no row `core.account.reset_mfa` and no mail, and that other password gives no session without
+  "stopped halfway" text with the reason `another password was set while this command ran`; TOTP is still on, there is no row `core.account.reset_mfa` and no mail, and that other password gives no session without
   a code. The same command again gives exit code 0, and that password then gives the same 401 as a wrong one. Test: `test/auth/admin-create-recovery.int.test.ts`
 
 ## Edge cases

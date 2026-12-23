@@ -103,6 +103,10 @@ async function sendResetOrInvitation(userId) {
   console.info('✓ link to set a new password sent; once it is set, all sessions expire.');
 }
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
+// The connection is idle during step 2. Without a listener a drop would end the process with a dump of the client.
+migrator.on('error', (error) => {
+  console.error(`migrator connection lost: ${describeError(error)}`);
+});
 
 /** A reason to stop that this script words itself, so it is safe to print. */
 class RecoveryStopped extends Error {}
