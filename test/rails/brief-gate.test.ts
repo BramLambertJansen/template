@@ -154,6 +154,11 @@ describe('brief-gate/AC-2: nothing under Done when is lost', () => {
     const body = lines('## Spec', '```', 'Goal: g', 'Done when:', '- a', '```', 'prose after', '- no');
     expect(briefItems(body)).toEqual(['a']);
   });
+
+  test('brief-gate/AC-2: code in backticks on one line opens no block', () => {
+    const body = lines('## Spec', '```x``` text', 'Done when:', '- a', '```', '- b');
+    expect(briefItems(body)).toEqual(['a', '? ```', 'b']);
+  });
 });
 
 describe('brief-gate/AC-3: briefGate and the shape of an entry', () => {
@@ -225,6 +230,9 @@ describe('brief-gate/AC-4: the path', () => {
     'src/a.test.js',
     'test/a.md',
     'docs/a.test.md',
+    './test/a.test.ts',
+    'test/./a.test.ts',
+    'test//a.test.ts',
   ];
   test.each(refused)('brief-gate/AC-4: %s is not a test file and is not read', (file) => {
     const result = gate(brief(item('shows x', file)), { [file]: tests('shows x') });

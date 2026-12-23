@@ -57,7 +57,8 @@ function specSection(body) {
  */
 function closesOuterFence(list, line, at) {
   const [, mark, after = ''] = FENCE.exec(line) ?? [];
-  if (mark === undefined) return false;
+  // A backtick fence has no backtick after it: ```code``` on one line opens nothing.
+  if (mark === undefined || (mark.startsWith('`') && after.includes('`'))) return false;
   if (list.fence === null) {
     list.fence = { mark, at };
     return false;
@@ -131,7 +132,11 @@ function splitEntry(entry) {
 
 /** @param {string} file */
 const isTestPath = (file) =>
-  !path.isAbsolute(file) && !file.split('/').includes('..') && /\.(?:tsx?|sql)$/.test(file) && TESTBESTAND.test(file);
+  !path.isAbsolute(file) &&
+  !file.split('/').includes('..') &&
+  path.posix.normalize(file) === file &&
+  /\.(?:tsx?|sql)$/.test(file) &&
+  TESTBESTAND.test(file);
 
 /** A criterion or title as they are compared (AC-5). @param {string} text */
 function comparable(text) {

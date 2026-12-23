@@ -63,14 +63,14 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
   fence of a code block opened before `Done when`, or the end of the section, every non-blank line lands in the list of `briefItems`: a list
   item (`- ` or `* ` after at most three spaces, also with `[ ] ` or `[x] `) without its marker, another indented line joined with one space to the
   entry before it, and any other line, also text after the colon of `Done when:`, an indented line without an entry before it and any other fence
-  line, as an entry with `? ` in front. A second `Done when` label adds to the same list.
+  line (also ```` ```x``` ```` on one line, which opens nothing), as an entry with `? ` in front. A second `Done when` label adds to the same list.
   Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-3**: `briefGate({ body, read })` returns `{ errors, criteria }`, `criteria` being the number of entries (`null` without a
   brief). An empty list is an error. An entry is valid only as `<criterion>`, a dash (`—`, `–`, `--` or `-`) with white space on both sides, and
   exactly one path in backticks at the end, optionally followed by `(new)` and a full stop; the last such dash splits, so a criterion may
   hold a dash itself. Every other entry, and always one that starts with `? `, is a "write it as" error, which prints the entry without `? `.
   Test: `test/rails/brief-gate.test.ts`
-- **brief-gate/AC-4**: The path must be relative, without a `..` segment, and a test path (`TESTBESTAND` in
+- **brief-gate/AC-4**: The path must be relative, normalized (no `./`, `//` or `..` segment), and a test path (`TESTBESTAND` in
   `rails/hooks/lib/ac-dekking.mjs`) that ends in `.ts`, `.tsx` or `.sql`; otherwise the error is "is not a test file" and `read` is not
   called. When `read(file)` gives `null`, the error is "does not exist".
   Test: `test/rails/brief-gate.test.ts`
@@ -115,7 +115,8 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
 
 - A full PR without a brief: the body does not say its route yet. Ticket 66 adds that line; until then the reviewer checks it (`docs/dod.md`).
 - Whether the test really proves the line, and a test that skips itself in its body (`test.skip()`, `ctx.skip()`) or through an option
-  (`{ skip: true }`): the reviewer's work.
+  (`{ skip: true }`): the reviewer's work. So is a suite switched off in a rare form that `liveTitles` does not read: a tagged template
+  (`` describe.skip.each`…` ``), parentheses around the callee or `describe['skip']`. A tagged-template test does not count as a title.
 - Any plain SQL string can prove a line, also one that is test data.
 - A title that a later PR renames or removes: the brief is not in the repo, so nothing ties the two after landing. The ban on deleting tests
   and the reviewer remain.
