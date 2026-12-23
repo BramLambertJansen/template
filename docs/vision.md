@@ -1,8 +1,10 @@
 # Vision
 
-**Purpose.** The owner says what; agents build, test, review and deliver an app that finishes itself, safely, at the
-lowest cost in tokens and owner time. Building with the template comes first: a change that makes factory work cheaper
-but app work dearer is refused.
+**Purpose.** The owner says what; agents build, test, review and deliver an app that finishes itself, safely. Quality
+comes before cost: the result gets better or stays as good, never worse, and only then as cheap as possible in tokens,
+money and owner time. It is meant for apps of every size: the way of working holds in a large app and stays light in a
+small one. Building with the template comes first: a change that makes factory work cheaper but app work dearer is
+refused.
 
 **V1** The owner decides what, agents decide how. The consultant asks every decision up front, in rounds, each with a
 recommendation, and looks up every fact itself. Rights, privacy, money, data loss and product choices go to the owner.

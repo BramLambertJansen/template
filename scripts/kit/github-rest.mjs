@@ -14,6 +14,8 @@ const LINE_BYTES = 512;
 const MAX_BYTES = 65_536;
 const MAX_TITLE = 256;
 const SHOWN_NAME = 200;
+// The ignored directory for title and body files: out of `git status`, so `pr:verify` accepts it (spec github-route, AC-24).
+const TEXT_FILE = /^\.pr-text\/[^/]+$/;
 // The scripts run outside the sandbox: a `core.fsmonitor` or hook of the worktree config must not run.
 const GIT_CONFIG = ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null'];
 
@@ -123,6 +125,7 @@ function pathRule(root, file) {
     if (lstatSync(current).isSymbolicLink()) return 'a link in the path';
   }
   const slashed = rel.split(path.sep).join('/');
+  if (TEXT_FILE.test(slashed)) return null;
   const listed = git(root, [
     '--literal-pathspecs',
     'ls-files',
@@ -133,7 +136,7 @@ function pathRule(root, file) {
     '--',
     slashed,
   ]);
-  return listed.split('\0').includes(slashed) ? null : 'not a file of the worktree';
+  return listed.split('\0').includes(slashed) ? null : 'not a file of the worktree; put it in .pr-text/';
 }
 
 /** The bytes of a regular file with one name, read from one descriptor; a string is the rule it breaks. @param {string} file */

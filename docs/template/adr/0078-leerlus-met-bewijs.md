@@ -17,6 +17,7 @@ Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in dec
 Revised: 2026-12-22: points 1 and 2, the first alternative and the consequences: the job `leerpunt-bewijs` is removed; the section `## Leerpunt` with its evidence line stays, and "red on the old code" is a convention (owner; figures and landing order in spec [leerpunt-bewijs-weg](../specs/leerpunt-bewijs-weg.md))
 Revised: 2026-12-23: changed by [0125](0125-follow-a-pr-without-a-prompt.md), in point 4: a third exception, following a PR in the cloud, for the main session without a question
 Revised: 2026-12-23: changed by [0125](0125-follow-a-pr-without-a-prompt.md) (decisions 5 and 6), in point 4: the third exception also covers the own check-in of the main session
+Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md), in point 1: a lesson without a test or baseline is reported as "not proven yet"; in point 7: a weakness that opens a running app or its data never goes in public text; in force once tickets 61 and 69 are built
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (two since the revision of 2026-11-20, three since that of 2026-12-23).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an
