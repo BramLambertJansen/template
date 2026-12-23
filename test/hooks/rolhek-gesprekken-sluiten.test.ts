@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { codeownersTekst, eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098), tests before the build: AC-7 and
-// AC-8 the role gate on `pnpm pr:resolve <nr>` (only the main session, only exactly that form), AC-9 and AC-10 the bare
-// mutations and the delete route for review comments (closed for every role), AC-11 the configuration. The shape
-// follows test/hooks/rolhek-pr-merge.test.ts. The existing tests in that file pass unchanged (AC-9).
+// spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098): AC-9 and AC-10, the bare
+// mutations and the delete route for review comments, closed for every role. The shape follows
+// test/hooks/rolhek-pr-merge.test.ts.
+// CHANGED (owner decision, 2026-12-22, ADR 0120, R-TEST-02): the tests of AC-7, AC-8 and AC-11 left with the close script;
+// `pnpm pr:reply` replaces it (test/hooks/rolhek-github-route-reply.test.ts).
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 // `expectNegativeTable` fails with the rows that are not guarded (since lesson #875 already as an AssertionError); here
@@ -58,86 +58,8 @@ const alsRol = (rol: string): Opties => (rol === 'hoofdsessie' ? {} : { agent: r
 const weigertMet = (command: string, reden: string, rol: string) =>
   beslis(command, alsRol(rol)).deny.join('; ').includes(reden);
 
-const REDEN_SUBAGENT = 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)';
-const REDEN_BUITEN_ROOT =
-  'pnpm pr:resolve only from the repo root, with mode "niet-kritiek" in the anchor and scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)';
-const REDEN_VORM = 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)';
 const REDEN_MUTATIE = 'gh api: only the owner sets labels, reviews and statuses';
 const REDEN_WISROUTE = 'gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)';
-
-describe('botgesprekken-sluiten/AC-7 role gate on pnpm pr:resolve', () => {
-  test.each(['pnpm pr:resolve 12', '  pnpm  pr:resolve 7 '])(
-    'botgesprekken-sluiten/AC-7: main session, trusted, from the repo root: allow (%s)',
-    (command) => {
-      expect(verdict(command).uitslag).toBe('allow');
-    },
-  );
-
-  test('botgesprekken-sluiten/AC-7: main session, not trusted (mode or files differ): deny with the reason', () => {
-    const uitslag = verdict('pnpm pr:resolve 12', { vertrouwd: false });
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_BUITEN_ROOT);
-  });
-
-  test('botgesprekken-sluiten/AC-7: outside the repo root: deny with the same reason', () => {
-    const uitslag = verdict('pnpm pr:resolve 12', { cwd: '/repo/src' });
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_BUITEN_ROOT);
-  });
-
-  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
-    'botgesprekken-sluiten/AC-7: subagent %s: always deny with the reason for the main session',
-    (agent) => {
-      const uitslag = verdict('pnpm pr:resolve 12', { agent });
-      expect(uitslag.uitslag).toBe('deny');
-      expect(uitslag.reden).toContain(REDEN_SUBAGENT);
-    },
-  );
-
-  test('botgesprekken-sluiten/AC-7: an untrusted subagent also gets the reason for the main session', () => {
-    const uitslag = verdict('pnpm pr:resolve 12', { agent: 'developer', vertrouwd: false });
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_SUBAGENT);
-  });
-});
-
-describe('botgesprekken-sluiten/AC-8 role gate: other forms of the close script are closed', () => {
-  test.each([
-    'node scripts/kit/pr-resolve.mjs 12',
-    'pnpm pr:resolve 12 && echo klaar',
-    'pnpm pr:resolve 12 --force',
-    'npm run pr:resolve 12',
-    'pnpm run pr:resolve 12',
-    'pnpm pr:resolve 012',
-    'pnpm pr:resolve $(echo 12)',
-    'env X=1 node scripts/kit/pr-resolve.mjs 12',
-    '/usr/bin/node scripts/kit/pr-resolve.mjs 12',
-    'sh -c "pnpm pr:resolve 12"',
-    "bash -c 'node scripts/kit/pr-resolve.mjs 12'",
-    'cd scripts/kit && node pr-resolve.mjs 12',
-    'pnpm p\\r:resolve 12',
-    "git -c alias.x='!node scripts/kit/pr-resolve.mjs 12' x",
-    'rg --pre node x scripts/kit/pr-resolve.mjs',
-    'LESSOPEN="|node %s" less scripts/kit/pr-resolve.mjs',
-    'node scripts/kit/pr-res*.mjs 12',
-    'node scripts/kit/pr-resolv?.mjs 12',
-    'node scripts/kit/pr-resol[v]e.mjs 12',
-    'cd scripts/kit && node pr-r*.mjs 12',
-    'pnpm pr:*ve 12',
-  ])('botgesprekken-sluiten/AC-8: other form: deny with the reason for the form (%s)', (command) => {
-    const uitslag = verdict(command);
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_VORM);
-  });
-
-  test.each([
-    'cat scripts/kit/pr-resolve.mjs',
-    'git log -- scripts/kit/pr-resolve.mjs',
-    'grep -n x scripts/kit/pr-resolve.mjs',
-  ])('botgesprekken-sluiten/AC-8: reading stays free (%s)', (command) => {
-    expect(verdict(command).uitslag).not.toBe('deny');
-  });
-});
 
 // The bare mutations: for the main session and every subagent the same reason as for labels, reviews and statuses
 // (AC-9).
@@ -242,80 +164,5 @@ describe('botgesprekken-sluiten/AC-10 delete route closed: changing or deleting 
         expect(weigertMet(command, REDEN_WISROUTE, agent)).toBe(false);
       }
     }
-  });
-});
-
-// AC-11: the configuration. `.claude/settings.json` and the fixture get the rules directly after those of the merge
-// script; the path table and CODEOWNERS the row for the close script.
-function sectie(waarde: unknown): Record<string, unknown> {
-  return typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde)
-    ? Object.fromEntries(Object.entries(waarde))
-    : {};
-}
-
-function teksten(waarde: unknown): string[] {
-  return Array.isArray(waarde) ? waarde.filter((item): item is string => typeof item === 'string') : [];
-}
-
-function regels(bestand: string) {
-  const ruw = sectie(JSON.parse(readFileSync(bestand, 'utf8')));
-  // The fixture has `ask` and `excludedCommands` at the top level, settings.json under `permissions` and `sandbox`.
-  const permissions = sectie(ruw['permissions']);
-  const sandbox = sectie(ruw['sandbox']);
-  return {
-    ask: teksten(permissions['ask'] ?? ruw['ask']),
-    allow: teksten(permissions['allow']),
-    excluded: teksten(sandbox['excludedCommands'] ?? ruw['excludedCommands']),
-  };
-}
-
-/** The rule directly after `na`, or `undefined` when `na` is missing or last. */
-const direktNa = (lijst: string[], na: string) => {
-  const index = lijst.indexOf(na);
-  return index === -1 ? undefined : lijst[index + 1];
-};
-
-describe('botgesprekken-sluiten/AC-11 configuration', () => {
-  test.each(['.claude/settings.json', 'test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json'])(
-    'botgesprekken-sluiten/AC-11: %s has Bash(pnpm pr:resolve *) in ask, directly after Bash(pnpm pr:merge *)',
-    (bestand) => {
-      expect(direktNa(regels(bestand).ask, 'Bash(pnpm pr:merge *)')).toBe('Bash(pnpm pr:resolve *)');
-    },
-  );
-
-  test.each(['.claude/settings.json', 'test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json'])(
-    'botgesprekken-sluiten/AC-11: %s has pnpm pr:resolve * in excludedCommands, directly after pnpm pr:merge *',
-    (bestand) => {
-      expect(direktNa(regels(bestand).excluded, 'pnpm pr:merge *')).toBe('pnpm pr:resolve *');
-    },
-  );
-
-  test('botgesprekken-sluiten/AC-11: no rule in permissions.allow names pr:resolve', () => {
-    expect(regels('.claude/settings.json').allow.filter((regel) => regel.includes('pr:resolve'))).toStrictEqual([]);
-  });
-
-  test('botgesprekken-sluiten/AC-11: package.json has the script line for the close script', () => {
-    const scripts = sectie(sectie(JSON.parse(readFileSync('package.json', 'utf8')))['scripts']);
-    expect(scripts['pr:resolve']).toBe('node scripts/kit/pr-resolve.mjs');
-  });
-
-  const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-  const eigenaar = eersteGoedkeurder(gates) ?? '';
-
-  test('botgesprekken-sluiten/AC-11: .claude/gates.json has the row for the close script with decision besluit-pr', () => {
-    expect(sectie(sectie(gates)['paden'])['scripts/kit/pr-resolve.mjs']).toStrictEqual({ besluit: 'besluit-pr' });
-  });
-
-  test('botgesprekken-sluiten/AC-11: .github/CODEOWNERS has a line for the close script with the owner', () => {
-    const regelsTekst = readFileSync('.github/CODEOWNERS', 'utf8').split('\n');
-    expect(regelsTekst.map((regel) => regel.trim().split(/\s+/))).toContainEqual([
-      '/scripts/kit/pr-resolve.mjs',
-      `@${eigenaar}`,
-    ]);
-  });
-
-  test('botgesprekken-sluiten/AC-11: .github/CODEOWNERS equals the output of scripts/kit/codeowners.mjs for this path table', () => {
-    expect(eigenaar).not.toBe('');
-    expect(readFileSync('.github/CODEOWNERS', 'utf8')).toBe(codeownersTekst(gates, eigenaar));
   });
 });

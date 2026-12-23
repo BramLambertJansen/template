@@ -7,13 +7,14 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as authority from '../../rails/hooks/lib/runner-authority.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
-// Lesson #888: the role gate rightly refuses `pnpm pr:resolve|merge|log` when the anchor lags after a merge on main,
+// Lesson #888: the role gate rightly refuses `pnpm pr:reply|merge|log` when the anchor lags after a merge on main,
 // but the message (only `script.basis`) is then incomprehensible. Owner decision: keep refusing, explain it.
 // Tests before the fix: `ankerVerouderd(root, basis)` in runner-authority.mjs and the ctx field `ankerVerouderd` in
 // rolhek.mjs.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const HINT = 'the anchor is behind origin/main';
-const RESOLVE = 'pnpm pr:resolve 860';
+// CHANGED (spec github-route, ADR 0120, R-TEST-02): `pr:reply` replaces the close script.
+const REPLY = 'pnpm pr:reply 860 12 body.txt';
 const MERGE = 'pnpm pr:merge 860';
 
 interface Opties {
@@ -46,8 +47,8 @@ function beslis(command: string, opties: Opties = {}) {
 }
 
 describe('anker-verouderd: the message of the role gate', () => {
-  test('pr:resolve, not trusted, anchor stale: deny with the hint, never allow', () => {
-    const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: true });
+  test('pr:reply, not trusted, anchor stale: deny with the hint, never allow', () => {
+    const decision = beslis(REPLY, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: true });
     const tekst = decision.deny.join('; ');
     expect(tekst).toContain(HINT);
     expect(tekst).toContain('new session');
@@ -55,15 +56,15 @@ describe('anker-verouderd: the message of the role gate', () => {
     expect(decision.allow).not.toBe(true);
   });
 
-  test('pr:resolve, not trusted, ankerVerouderd false: deny without the hint', () => {
-    const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: false });
+  test('pr:reply, not trusted, ankerVerouderd false: deny without the hint', () => {
+    const decision = beslis(REPLY, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: false });
     expect(decision.deny.length).toBeGreaterThan(0);
     expect(decision.deny.join('; ')).not.toContain(HINT);
     expect(decision.allow).not.toBe(true);
   });
 
-  test('pr:resolve, not trusted, without the field: deny without the hint', () => {
-    const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false });
+  test('pr:reply, not trusted, without the field: deny without the hint', () => {
+    const decision = beslis(REPLY, { kitTrusted: false, mergeTrusted: false });
     expect(decision.deny.length).toBeGreaterThan(0);
     expect(decision.deny.join('; ')).not.toContain(HINT);
     expect(decision.allow).not.toBe(true);
@@ -79,24 +80,24 @@ describe('anker-verouderd: the message of the role gate', () => {
   });
 
   test('ankerVerouderd as a function that returns true: the hint too', () => {
-    const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: () => true });
+    const decision = beslis(REPLY, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: () => true });
     expect(decision.deny.join('; ')).toContain(HINT);
     expect(decision.allow).not.toBe(true);
   });
 
   test('a developer gets no hint: that stays the subagent refusal', () => {
-    const decision = beslis(RESOLVE, {
+    const decision = beslis(REPLY, {
       agent: 'developer',
       kitTrusted: false,
       mergeTrusted: false,
       ankerVerouderd: true,
     });
-    expect(decision.deny.join('; ')).toContain('Only the main session resolves conversations via pnpm pr:resolve');
+    expect(decision.deny.join('; ')).toContain('Only the main session answers a bot thread via pnpm pr:reply');
     expect(decision.deny.join('; ')).not.toContain(HINT);
   });
 
   test('review K1: outside the repo root no hint, because then the cwd is the reason', () => {
-    const decision = beslis(RESOLVE, {
+    const decision = beslis(REPLY, {
       kitTrusted: false,
       mergeTrusted: false,
       ankerVerouderd: true,

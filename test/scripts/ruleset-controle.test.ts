@@ -258,7 +258,8 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
       ['dismiss_stale_reviews_on_push', false],
       ['require_code_owner_review', true],
       ['require_last_push_approval', true],
-      ['required_review_thread_resolution', false],
+      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC-tekst klopt): false is the expected value now.
+      ['required_review_thread_resolution', true],
       ['allowed_merge_methods', ['merge', 'squash', 'rebase']],
       ['allowed_merge_methods', ['merge']],
     ].map(([naam = '', waarde]): Geval => ({

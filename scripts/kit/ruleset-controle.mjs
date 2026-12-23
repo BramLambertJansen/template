@@ -24,7 +24,7 @@ const PULL_REQUEST = /** @type {const} */ ([
   ['dismiss_stale_reviews_on_push', true],
   ['require_code_owner_review', false],
   ['require_last_push_approval', false],
-  ['required_review_thread_resolution', true],
+  ['required_review_thread_resolution', false],
 ]);
 const MERGE_INSTELLINGEN = /** @type {const} */ ([
   ['allow_merge_commit', true],

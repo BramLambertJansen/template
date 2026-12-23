@@ -30,7 +30,7 @@ afterEach(() => {
 const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 const CREATE = 'pnpm pr:create title.txt body.txt';
 const LOG = 'pnpm pr:log 12';
-const EXISTING = [LOG, 'pnpm pr:snapshot 12', 'pnpm pr:merge 12', 'pnpm pr:resolve 12'];
+const EXISTING = [LOG, 'pnpm pr:snapshot 12', 'pnpm pr:merge 12'];
 const HOSTS = 'scripts, rails and host files (package.json, .npmrc, …) equal to the anchor';
 const LOG_BASIS = `pnpm pr:log only from the repo root, with ${HOSTS} (ADR 0102)`;
 const CREATE_BASIS = 'equal to the anchor (ADR 0120)';
@@ -522,11 +522,6 @@ describe('role gate: branch fallback', () => {
     {
       command: 'pnpm pr:merge 12',
       expected: (file: string) => `${refusedHere('pr:merge', file)} The owner lands this PR on GitHub. ${CARD}`,
-    },
-    // pr:resolve shares the message of pr:merge in a1; the spec does not say which script word it starts with.
-    {
-      command: 'pnpm pr:resolve 12',
-      expected: (file: string) => `${file} ${NO_COPY} The owner lands this PR on GitHub. ${CARD}`,
     },
   ];
   test.each(PLACES.flatMap((kind) => scripts.map((script) => ({ kind, ...script }))))(

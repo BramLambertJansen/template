@@ -23,15 +23,18 @@ applies to agent commands or skills.
 | Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
-| Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, saved under `$TMPDIR`, then read around `##[error]`; only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
+| Log of a job | Main session and developer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log; saved under `$TMPDIR`, then read around `##[error]`; only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
 | Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
 | State and head of a PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
 | Is the PR merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
 | Review comments | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | same |
 | PR comments | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
-| Reply to a review comment | `gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>` | same |
-| Resolve answered bot threads | `pnpm pr:resolve <nr>` | n/a (the script reads and resolves via GraphQL, which the proxy refuses; it stops with that message and the owner resolves the thread on GitHub) |
-| Merge (no owner path, no status line of a spec) | `pnpm pr:merge <nr>` | same |
+| Answer a bot thread (the root id from the next row) | Main session only: `pnpm pr:reply <nr> <id> <body-file>`; prints `reply on #<nr> <url>`. The body file is an untracked file inside the worktree: keep it out of commits | same |
+| Root ids of the review threads (main session and developer); prints one object per thread root | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| select(.in_reply_to_id == null) \| {id, path, line, user: .user.login, body}'` | same |
+| Merge (no owner path, no status line of a spec, every review thread opened by a bot and answered or outdated) | Main session only: `pnpm pr:merge <nr>`; prints `PR #<nr> merged at <sha>.` with the sample line, or one line per missing condition | same |
+| `pr:reply` or `pr:merge` is refused because the branch changes `scripts/`, `rails/` or a host file (main session) | The owner lands this PR on GitHub | same |
+| `pr:snapshot` is refused for that reason (main session) | Put the schema change in a PR of its own, without this change | same |
+| `pr:log` is refused for that reason (main session) | Read the failed job: job ids from check-runs or the rows "Runs of a commit" and "Red jobs of a run", then the row "Log of a job" | same |
 | Open PRs | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
 | Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | same |
 | Search lessons (a word such as `merge` or a script name: see "Search for a reserved word" in `docs/operations/recepten.md`; only in the template, where `{owner}/{repo}` equals `template.repository`; in an app cloud session `{owner}/{repo}` points to the app: no cloud form, report that the reconciliation was not possible and leave it to the owner) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |

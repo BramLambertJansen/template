@@ -180,7 +180,7 @@ const PLAIN_WORD = '(?!-)[\\w./@+-]+';
 
 /**
  * The scripts the main session runs only as exactly `pnpm <script> <args>`, with the anchor as trusted base:
- * `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and, among others, `pnpm pr:create` (ADR 0120). Per
+ * `pnpm pr:merge` (ADR 0069 point 4) and, among others, `pnpm pr:create` and `pnpm pr:reply` (ADR 0120). Per
  * script the exact form and, as a safety net on the text without `\`, `'` and `"` (as with gh), every other way to start
  * it: the script word anywhere, and the file name next to every program that is no known read program (`/usr/bin/node …`,
  * `sh -c "…"`, `env node …`). False positive (`grep pr:merge package.json`) is accepted on purpose; reading is possible
@@ -194,7 +194,8 @@ const PLAIN_WORD = '(?!-)[\\w./@+-]+';
  */
 const KIT_SCRIPTS = [
   kitScript({ naam: 'merge', bron: 'ADR 0069', subagent: 'Only the main session merges via pnpm pr:merge (ADR 0069)', vorm: 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' }),
-  kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)', vorm: 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)' }),
+  kitScript({ naam: 'reply', bron: 'ADR 0120', subagent: 'Only the main session answers a bot thread via pnpm pr:reply (ADR 0120)', vorm: 'The reply script runs only as exactly `pnpm pr:reply <nr> <id> <body-file>` (ADR 0120)',
+    args: `[1-9]\\d{0,19} [1-9]\\d{0,19} ${PLAIN_WORD}`, kaart: `. ${KAART}` }),
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
   kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit',
     uitweg: () => 'Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around ##[error].' }),
@@ -245,6 +246,17 @@ function createUitweg({ ctx, args }) {
   return `The owner runs in ${ctx.root}, in a terminal: gh pr create --repo ${repository} --head ${head} --base main ` +
     `--title "$(cat '${title}')" --body-file '${body}'; it prints the PR URL. The owner command skips the file rules.`;
 }
+
+// The replaced forms marked a (spec github-route, ADR 0120 point 8): refused for every role with the rows that replace them.
+const REPLACED_RESOLVE = {
+  script: /(?:^|[^\w.-])pr:resolve(?=$|[^\w.-])/,
+  bestand: /pr-resolve/,
+  doelen: ['pr-resolve.mjs', 'pr:resolve', 'scripts/kit/pr-resolve.mjs', './scripts/kit/pr-resolve.mjs'],
+};
+const REPLY_ROWS = 'Answer a bot thread with `pnpm pr:reply <nr> <id> <body-file>`; the root ids: ' +
+  '`gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq ' +
+  "'.[] | select(.in_reply_to_id == null) | {id, path, line, user: .user.login, body}'`";
+const RESOLVE_REPLACED = `The close script and the GraphQL mutation resolveReviewThread are replaced (ADR 0120). ${REPLY_ROWS}. ${KAART}`;
 
 // Only programs that start nothing; `rg --pre`, `less` (LESSOPEN) and a git alias can.
 const PR_MERGE_LEZERS = new Set(['cat', 'head', 'tail', 'grep', 'wc', 'ls', 'diff', 'stat']);
@@ -335,7 +347,7 @@ function globRaakt(woord, doelen) {
  * heredoc in it and no segment with the name has an expanded word. So no other segment can set shell state (`exec >f`,
  * `hash -p`, `PATH=…`, `alias`) that changes a reader. A segment without a program, with only assignments, is no
  * `startNiets`.
- * @param {string} command @param {KitScript} script
+ * @param {string} command @param {{ script: RegExp, bestand: RegExp, doelen: string[] }} script
  */
 function startKitScript(command, script) {
   const tekst = command.replace(/[\\'"]/g, '');
@@ -348,14 +360,18 @@ function startKitScript(command, script) {
 }
 
 /**
- * `pnpm pr:merge <nr>` (ADR 0069 point 4, spec agent-samenvoegen AC-9) and `pnpm pr:resolve <nr>` (ADR 0098, spec
- * botgesprekken-sluiten AC-7 and AC-8): only the main session, only exactly that form, and without a prompt only when
- * the mode and `MERGE_FILES` from the anchor match; otherwise a refusal with the reason.
+ * `pnpm pr:merge <nr>` (ADR 0069 point 4, spec agent-samenvoegen AC-9), `pnpm pr:reply` (spec github-route) and the other
+ * kit scripts: only the main session, only exactly that form, and without a prompt only when `MERGE_FILES` from the anchor
+ * match (for some also the mode); otherwise a refusal with the reason. A replaced script is refused for every role.
  * @param {{ command: string, role: string }} bash @param {Ctx} ctx @param {Decision} decision
  */
 function decidePrMerge({ command, role }, ctx, decision) {
+  if (startKitScript(command, REPLACED_RESOLVE)) refuse(decision, 'kit-script', RESOLVE_REPLACED);
   for (const script of KIT_SCRIPTS) decideKitScript({ command, role }, { ctx, script }, decision);
 }
+
+// The scripts that check themselves that `origin` is the repository the anchor names (spec github-route).
+const EIGEN_REPO = new Set(['create', 'reply']);
 
 /**
  * @param {{ command: string, role: string }} bash @param {{ ctx: Ctx, script: KitScript }} doel @param {Decision} decision
@@ -370,8 +386,8 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   else if (decision.deny.length + decision.ask.length > 0) return;
   else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) {
     // Without an authority the script itself stops: it reads the repository the same way.
-    if (script.naam !== 'create' || !ctx.authority || isPinned(ctx.authority)) decision.allow = true;
-    else refuse(decision, 'kit-script', `pr:create: origin is not the repository that .claude/gates.json on main names${script.kaart}`);
+    if (!EIGEN_REPO.has(script.naam) || !ctx.authority || isPinned(ctx.authority)) decision.allow = true;
+    else refuse(decision, 'kit-script', `pr:${script.naam}: origin is not the repository that .claude/gates.json on main names${script.kaart}`);
   } else refuse(decision, 'kit-script', ankerReden(ctx, script, tekst.split(' ').slice(2)));
 }
 
@@ -2903,6 +2919,7 @@ export function ghForbidden(rawArgs, expanded = []) {
   if (api !== null) found.push(...apiUnreadable(api, expanded));
   if (api !== null && apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
   if (api !== null && apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
+  if (api !== null && apiResolvesThread(api)) found.push(RESOLVE_REPLACED);
   if (api !== null && apiWritesReviewComment(api))
     found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
   if ((group === 'pr' && prAction === 'merge') || (api !== null && apiMerges(api)))
@@ -2937,6 +2954,11 @@ const MERGE_MUTATION = /\b(?:mergePullRequest|enablePullRequestAutoMerge|mergeBr
 function apiMerges({ endpoint, args }) {
   if (isGraphql(endpoint)) return args.some((arg) => MERGE_MUTATION.test(arg));
   return MERGE_API.test(endpoint);
+}
+
+/** The replaced GraphQL mutation (spec github-route). @param {ApiCall} api */
+function apiResolvesThread({ endpoint, args }) {
+  return isGraphql(endpoint) && args.some((arg) => /\bresolveReviewThread\b/.test(arg));
 }
 
 /** @param {ApiCall} api */

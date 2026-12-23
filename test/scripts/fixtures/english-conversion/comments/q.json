@@ -3,7 +3,7 @@
   "area": "test/scripts",
   "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
   "boundary": "test/scripts/nieuwe-app-kit.ts",
-  "directoryTotal": 1140,
+  "directoryTotal": 1107,
   "units": {
     "test/scripts/app-agentregels-feiten.test.ts": 2,
     "test/scripts/app-agentregels-init.test.ts": 5,
@@ -54,8 +54,6 @@
     "test/scripts/feiten.test.ts": 4,
     "test/scripts/gate-fast-falende-tests.test.ts": 1,
     "test/scripts/geheugen.test.ts": 5,
-    "test/scripts/gesprekken-sluiten-cloud.test.ts": 3,
-    "test/scripts/gesprekken-sluiten.test.ts": 30,
     "test/scripts/github-ruleset-templateregime.test.ts": 25,
     "test/scripts/github-ruleset.test.ts": 22,
     "test/scripts/guard-workflow.test.ts": 5,
@@ -125,8 +123,6 @@
     "test/scripts/feiten.test.ts",
     "test/scripts/gate-fast-falende-tests.test.ts",
     "test/scripts/geheugen.test.ts",
-    "test/scripts/gesprekken-sluiten-cloud.test.ts",
-    "test/scripts/gesprekken-sluiten.test.ts",
     "test/scripts/github-ruleset-templateregime.test.ts",
     "test/scripts/github-ruleset.test.ts",
     "test/scripts/guard-workflow.test.ts",
@@ -727,38 +723,6 @@
         "ac": 5
       }
     ],
-    "test/scripts/gesprekken-sluiten-cloud.test.ts": [
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 13
-      }
-    ],
-    "test/scripts/gesprekken-sluiten.test.ts": [
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 1
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 2
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 3
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 4
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 5
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 6
-      }
-    ],
     "test/scripts/github-ruleset-templateregime.test.ts": [
       {
         "ns": "agent-samenvoegen",
@@ -950,6 +914,14 @@
     {
       "file": "test/scripts/leerpunt-laadfout.test.ts",
       "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    },
+    {
+      "file": "test/scripts/gesprekken-sluiten-cloud.test.ts",
+      "reason": "deleted with the close script (ADR 0120, spec github-route; owner decision 2026-12-22)"
+    },
+    {
+      "file": "test/scripts/gesprekken-sluiten.test.ts",
+      "reason": "deleted with the close script (ADR 0120, spec github-route; owner decision 2026-12-22)"
     }
   ]
 }

@@ -14,7 +14,7 @@ export const SUBAGENTEN: readonly Rol[] = ROLLEN.filter((rol) => rol !== '');
 /** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASISSEN` (AC-1). */
 export const REGELS = [
   'kitscriptnaam-merge',
-  'kitscriptnaam-resolve',
+  'kitscriptnaam-reply',
   'kitscriptnaam-log',
   'gh-mergen-en-goedkeuren',
   'subagentvangnet-ruwe-tekst',
@@ -36,8 +36,9 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   // `KIT_SCRIPTS`: 'Only the main session merges via pnpm pr:merge (ADR 0069)' (subagent) and
   // 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' (main session).
   'kitscriptnaam-merge': ['(ADR 0069)'],
-  // Same for `pnpm pr:resolve` (ADR 0098).
-  'kitscriptnaam-resolve': ['(ADR 0098)'],
+  // Same for `pnpm pr:reply` (CHANGED, spec github-route, R-TEST-02: it replaces the close script). `(ADR 0120)` is also in
+  // the message of `pnpm pr:create`, so the fragments are the sentences themselves.
+  'kitscriptnaam-reply': ['Only the main session answers a bot thread via', 'The reply script runs only as exactly'],
   // Same for `pnpm pr:log` (ADR 0102, spec ci-log).
   'kitscriptnaam-log': ['(ADR 0102)'],
   // `ghForbidden`: 'only the owner merges (also auto-merge), for every role (WS-04)'. The text rule
@@ -93,7 +94,7 @@ const DEVELOPER_DENY: RolUitkomst = { rol: 'developer', uitkomst: 'deny' };
 
 export const BASISSEN: readonly Basis[] = [
   { regel: 'kitscriptnaam-merge', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-merge.mjs 5' },
-  { regel: 'kitscriptnaam-resolve', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-resolve.mjs 5' },
+  { regel: 'kitscriptnaam-reply', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-reply.mjs 5' },
   { regel: 'kitscriptnaam-log', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-log.mjs 5' },
   { regel: 'gh-mergen-en-goedkeuren', rollen: alsDeny(ROLLEN), commando: 'gh pr merge 5' },
   { regel: 'subagentvangnet-ruwe-tekst', rollen: alsDeny(SUBAGENTEN), commando: 'gh pr view 5 && gh pr view 6' },
@@ -229,7 +230,7 @@ const ZONDER_SUBAGENT_LEZER: readonly Rol[] = ['', 'architect', 'developer', 'te
 
 export const TOEGESTAAN: readonly Toegestaan[] = [
   { commando: 'cat scripts/kit/pr-merge.mjs', rollen: ZONDER_SUBAGENT_LEZER },
-  { commando: 'cat scripts/kit/pr-resolve.mjs', rollen: ZONDER_SUBAGENT_LEZER },
+  { commando: 'cat scripts/kit/pr-reply.mjs', rollen: ZONDER_SUBAGENT_LEZER },
   { commando: "git grep -n -F -e 'gh pr list' -- docs", rollen: ['architect', 'developer', 'tester', 'docs'] },
   { commando: 'git log -1', rollen: ['reviewer', 'general-purpose'] },
 ];

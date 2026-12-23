@@ -75,8 +75,6 @@
     "test/scripts/feiten.test.ts",
     "test/scripts/gate-fast-falende-tests.test.ts",
     "test/scripts/geheugen.test.ts",
-    "test/scripts/gesprekken-sluiten-cloud.test.ts",
-    "test/scripts/gesprekken-sluiten.test.ts",
     "test/scripts/github-evidence-helpers.test.ts",
     "test/scripts/github-ruleset-templateregime.test.ts",
     "test/scripts/github-ruleset.test.ts",
@@ -954,38 +952,6 @@
     ],
     "test/scripts/gate-fast-falende-tests.test.ts": [],
     "test/scripts/geheugen.test.ts": [],
-    "test/scripts/gesprekken-sluiten-cloud.test.ts": [
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 13
-      }
-    ],
-    "test/scripts/gesprekken-sluiten.test.ts": [
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 1
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 2
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 3
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 4
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 5
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 6
-      }
-    ],
     "test/scripts/github-evidence-helpers.test.ts": [],
     "test/scripts/github-ruleset-templateregime.test.ts": [
       {
@@ -6560,102 +6526,6 @@
       "owner": "phase-7"
     },
     {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": " open, ",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "- open: ",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "- open: ? (",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "botgesprekken-sluiten/AC-3: a protected path gives the reason of padRedenen, with at most five paths and \"and <n> more\"",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "botgesprekken-sluiten/AC-3: the mode on main is not niet-kritiek when %s",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "botgesprekken-sluiten/AC-6 nummerUit(args, \"pr:resolve\")",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "eigenaar",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "eigenaar/app",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "merge is \"eigenaar\"",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "niet-kritiek",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "nummerUit",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "nummerUit is an export of scripts/kit/pr-merge.mjs",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "onderhoud",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "sluitGesprekken returns { uit, fout, code }",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "the mode on main is not \"niet-kritiek\": the owner resolves the threads",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/gesprekken-sluiten.test.ts",
-      "text": "uit",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
       "file": "test/scripts/github-evidence-helpers.test.ts",
       "text": "ZONDER_BIN",
       "class": "other-track",
@@ -9019,6 +8889,14 @@
     {
       "file": "test/scripts/leerpunt-laadfout.test.ts",
       "reason": "deleted with the lesson-evidence job (spec leerpunt-bewijs-weg)"
+    },
+    {
+      "file": "test/scripts/gesprekken-sluiten-cloud.test.ts",
+      "reason": "deleted with the close script (ADR 0120, spec github-route; owner decision 2026-12-22)"
+    },
+    {
+      "file": "test/scripts/gesprekken-sluiten.test.ts",
+      "reason": "deleted with the close script (ADR 0120, spec github-route; owner decision 2026-12-22)"
     }
   ]
 }

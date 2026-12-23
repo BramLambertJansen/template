@@ -52,7 +52,7 @@ n/a — change to existing hooks; no new build pattern.
    route (relative path from the worktree root, or the absolute path to a worktree). The absolute path runs the same
    code as the relative form from that worktree; the relative form itself stays as it is (edge cases).
 3. **Kit script name as a path.** The rule from spec rolhek-lezen AC-17 stays unchanged (owner decision, OV-1): the name
-   `pr-merge`, `pr-resolve` or `pr-log` in a command counts as starting, except for readers and `git add`/`commit`/….
+   `pr-merge`, `pr-reply` or `pr-log` in a command counts as starting, except for readers and `git add`/`commit`/….
    If the command names the file name (also via a glob, `globRaakt`, `rails/hooks/lib/rolhek.mjs:276`) and not the
    script word (`pr:merge`), and a program in the command is `vitest`, `eslint`, `prettier` or `tsc` (bare or after
    `pnpm exec`), then the refusal gets the route added: test or lint the folder (`pnpm exec vitest run test/scripts`,
@@ -104,7 +104,7 @@ n/a — change to existing hooks; no new build pattern.
   relative form. Test: `test/hooks/rolhek-weigerroute.test.ts`
 - **rolhek-weigerroute/AC-3** — Given every role, when a test, lint or format tool names a kit script only as a
   file name or glob (`pnpm exec vitest run test/scripts/pr-merge.test.ts`, `pnpm exec eslint
-  scripts/kit/pr-resolve.mjs`, `pnpm exec vitest run test/scripts/pr-*`), then it stays a refusal (the rule of
+  scripts/kit/pr-reply.mjs`, `pnpm exec vitest run test/scripts/pr-*`), then it stays a refusal (the rule of
   rolhek-lezen/AC-17 stays) and the reason names the folder as the route; `node scripts/kit/pr-log.mjs 12` stays refused
   without the folder route, with the existing text; `pnpm exec vitest run test/scripts` and `pnpm exec eslint scripts/kit`
   are not refused for the name. Test: `test/hooks/rolhek-weigerroute.test.ts`

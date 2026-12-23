@@ -12,4 +12,4 @@ that replaces `pr:resolve`.
 **Source:** ADR 0120, spec `github-route`
 
 - [ ] Built to the spec's acceptance criteria, with tests
-- [ ] `pr:resolve` removed or forwarded as the spec says
+- [x] `pr:resolve` removed or forwarded as the spec says

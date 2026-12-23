@@ -209,7 +209,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>` and `.claude/gates.json`, at
 |---|---|---|
 | `docs/template/specs/english-conversion-expand.md` | `gate` | `eigenaar` |
 | `rails/hooks/lib/*.mjs` (new and existing) | `voorReview` | `besluit-pr` |
-| `scripts/kit/*.mjs` (new and existing) | `voorReview` | `eigenaar`, except `besluit-pr` for `status-git`, `github-evidence`, `pr-verify` (G), `check-roadmap` (E), `gates` (not touched), `pr-merge` (F), `pr-resolve` (F) and `pr-log` |
+| `scripts/kit/*.mjs` (new and existing) | `voorReview` | `eigenaar`, except `besluit-pr` for `status-git`, `github-evidence`, `pr-verify` (G), `check-roadmap` (E), `gates` (not touched), `pr-merge` (F), `pr-reply` and `pr-log` |
 | `scripts/*.sh` (`runner.sh`, `db-generate.sh`, `check-snapshot.sh`, `github-ruleset.sh`) | `voorReview` | `eigenaar` |
 | `test/**` | `gate` | `eigenaar` |
 | `.kit/rename-map.json`, `.kit/parser-keywords.json` | `voorReview` | `eigenaar` |
@@ -573,7 +573,7 @@ Deel F — config keys and values
   `rails/hooks/lib/werkstraat.mjs`, `isTemplate` and `inTemplate` in `scripts/kit/template-release.mjs` (the guard of
   every template-only channel), and in `scripts/kit/`: `check-docs` (`appViolations`, `SCHRIJFRECHT_ALLES`),
   `check-docs-drift`, `check-core`, `check-migrations`, `check-roadmap`, `draai-proef`, `leerpunt-check`, `mapindeling`,
-  `merge-door`, `pr-merge`, `pr-resolve`, `pr-verify`, `reviewpakket`, `schaduw`, `template-status`, `codeowners`,
+  `merge-door`, `pr-merge`, `pr-verify`, `reviewpakket`, `schaduw`, `template-status`, `codeowners`,
   `feiten` (`pad`), `recept-rolhek` and `app-init`; readers that go through the shared loader are reached through it.
   An English-only `selfLoading`, `maintenance` or `generated` still protects, and an English-only `maintenance` keeps
   every template-only channel active. `vrij` is the default write level and never written in a row

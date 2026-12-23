@@ -228,8 +228,8 @@ start of a session: new, resumed, after `/clear`, after compaction or on a fork 
 After that session start the loader deletes unpacked versions that do not belong to the anchor and have not been used for more than a day
 (`ruimOp` and `markeerGebruik` in `.claude/hooks/laden.mjs`); the anchor, symlinks and other names stay, and the output and
 exit code of the hook do not change.
-During a session it does not move along with `main`. You notice that with `pnpm pr:merge <nummer>` and `pnpm pr:resolve <nummer>`
-(ADR 0098; there the refusal ends with "(ADR 0098)"): the role gate lets them through only if `scripts/`, `rails/` and
+During a session it does not move along with `main`. You notice that with `pnpm pr:merge <nummer>` and `pnpm pr:reply`
+(ADR 0120; there the refusal holds "(ADR 0120)"): the role gate lets them through only if `scripts/`, `rails/` and
 the host files (`package.json`, `.npmrc`, …) in the worktree are equal to the merge base with the anchor (`trustedMerge` in
 `rails/hooks/lib/runner-authority.mjs`). If after the session start a PR lands on `main` that changes one of those paths, and the
 worktree is at or beyond that new `main`, the role gate refuses with "scripts, rails and host files … equal to the anchor

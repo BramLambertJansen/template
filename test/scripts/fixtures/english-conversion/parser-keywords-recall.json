@@ -233,7 +233,6 @@
     "scripts/kit/normen.mjs": ["geschrapt"],
     "scripts/kit/pnpm-installeer.mjs": ["modus", "werkmap"],
     "scripts/kit/pr-merge.mjs": ["kritiek", "niet"],
-    "scripts/kit/pr-resolve.mjs": ["kritiek", "niet"],
     "scripts/kit/pr-verify.mjs": ["negeer", "werkmap", "zonder"],
     "scripts/kit/recept-rolhek.mjs": ["dicht", "nooit", "verboden", "weigeren", "weigert"],
     "scripts/kit/recepten.mjs": ["idem", "lokaal", "taak"],

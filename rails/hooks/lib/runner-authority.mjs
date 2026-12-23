@@ -13,9 +13,9 @@ export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.n
 const MISE_FILES = ['mise.toml', 'mise*.toml', '.mise*.toml', '.tool-versions', '.config/mise*.toml',
   ...['mise', '.mise', '.config/mise'].flatMap((dir) => [`${dir}/*.toml`, `${dir}/conf.d`])];
 
-// `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and `pnpm pr:log` (ADR 0102) and `pnpm pr:snapshot` (ADR 0119) follow the script line in
+// `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:log` (ADR 0102) and `pnpm pr:snapshot` (ADR 0119) follow the script line in
 // package.json and load their script in scripts/kit/ with imports from scripts/ and rails/: those files plus the host
-// files must equal the anchor (`pnpm pr:create` too, ADR 0120). pnpm loads a pnpmfile and `.pnp.cjs` by itself.
+// files must equal the anchor (`pnpm pr:create` and `pnpm pr:reply` too, ADR 0120). pnpm loads a pnpmfile and `.pnp.cjs` by itself.
 export const MERGE_FILES = [...HOST_FILES, 'rails', '.pnpmfile.mjs', '.pnp.cjs', ...MISE_FILES];
 const MERGE_BIN = ['gh', 'git', 'node', 'gh.exe', 'git.exe', 'node.exe'];
 
@@ -140,7 +140,7 @@ export function ankerVerouderd(root, basis, modus = 'kit') {
 }
 
 /**
- * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:resolve` (ADR 0098) without a prompt: mode `niet-kritiek` in the anchor
+ * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:reply` (ADR 0120) without a prompt: mode `niet-kritiek` in the anchor
  * and the check of `trustedKitScript`. Without a base (null) the answer is no.
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [basis]

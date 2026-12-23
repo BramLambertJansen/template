@@ -144,7 +144,8 @@ agent's own check from the playbook, not instead of it.
      - `BYPASS`: `bypass_actors` not empty or `current_user_can_bypass` not `never`. Details: those field names.
      - `REGELS`: a rule `deletion`, `non_fast_forward` or `pull_request` is missing, a rule type beside the four, or in
        `pull_request` one deviates: `required_approving_review_count` 0, `dismiss_stale_reviews_on_push` true,
-       `require_code_owner_review` and `require_last_push_approval` false, `required_review_thread_resolution` true,
+       `require_code_owner_review` and `require_last_push_approval` false, `required_review_thread_resolution` false
+       (`pnpm pr:merge` checks the threads itself, ADR 0120),
        `allowed_merge_methods` exactly merge and squash. Details: rule type, or `pull_request.<parameter>`.
      - `CHECKS`: the rule `required_status_checks` is missing, the names as a set are not exactly `requiredChecks`,
        an `integration_id` is not 15368, or `strict_required_status_checks_policy` is true. Details: the missing and

@@ -1792,6 +1792,11 @@
       "class": "document"
     },
     {
+      "literal": "leerpunt",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
       "literal": "niet-kritiek",
       "file": "scripts/kit/pr-merge.mjs",
       "class": "document"
@@ -1799,16 +1804,6 @@
     {
       "literal": "niet-kritiek",
       "file": "scripts/kit/pr-preflight.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "niet-kritiek",
-      "file": "scripts/kit/pr-resolve.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "reden",
-      "file": "scripts/kit/pr-resolve.mjs",
       "class": "document"
     },
     {

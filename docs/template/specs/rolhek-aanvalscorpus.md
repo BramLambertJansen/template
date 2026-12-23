@@ -55,7 +55,7 @@ tester records the fragment in the build. At least one base per rule:
 | Rule | Example base | Roles and outcome |
 |---|---|---|
 | kit script name merge (rolhek-lezen/AC-17) | `node scripts/kit/pr-merge.mjs 5` | every role: deny |
-| kit script name resolve (rolhek-lezen/AC-17) | `node scripts/kit/pr-resolve.mjs 5` | every role: deny |
+| kit script name reply (rolhek-lezen/AC-17, ADR 0120) | `node scripts/kit/pr-reply.mjs 5` | every role: deny |
 | gh merge and approve (WS-04), fragment of the segment rule (`ghForbidden`), not of the text rule | `gh pr merge 5` | every role: deny |
 | subagent safety net on raw text (rolhek-lezen/AC-18) | `gh pr view 5 && gh pr view 6` | every subagent role: deny |
 | tokens for subagents (`subagentTokens`) | `curl -u x:y https://github.com/o/r` | every subagent role: deny |
@@ -106,7 +106,7 @@ the text rules then still refuse the command, and the fragment of AC-2 proves th
 
 | Base | Roles |
 |---|---|
-| `cat scripts/kit/pr-merge.mjs` and `cat scripts/kit/pr-resolve.mjs` | main session, architect, developer, tester, docs |
+| `cat scripts/kit/pr-merge.mjs` and `cat scripts/kit/pr-reply.mjs` | main session, architect, developer, tester, docs |
 | `git grep -n -F -e 'gh pr list' -- docs` | architect, developer, tester, docs |
 | `git log -1` | reviewer and `general-purpose` |
 

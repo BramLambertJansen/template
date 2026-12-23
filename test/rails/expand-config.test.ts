@@ -48,7 +48,7 @@ import { git, maakRepo, ruimOp } from './repo-kit';
 //   isTemplateRepo, driftVanRepo, docsViolations, onderhoudRepo, beschermdPad, mergeDoor, leesModus, padRedenen, werkmapNegeer,
 //   codeownersTekst, eersteGoedkeurder, planAppInit, templateStand, migratieOordeel  the check-* and pr-* modules of scripts/kit
 // Readers that only go through the shared loader (loadConfig) are reached through it: recept-rolhek, werkstraat (its testpaden
-// getter reads rolhekContext), zelfladend, the pr-resolve mode (leesModus). check-roadmap (reads the script's own
+// getter reads rolhekContext), zelfladend, the pr:merge mode (leesModus). check-roadmap (reads the script's own
 // .claude/gates.json), draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
 // without a new seam; see the report of the tester.
 const ROOT = path.resolve(import.meta.dirname, '../..');

@@ -12,6 +12,8 @@ Revised: 2026-12-22 (cloud measurement, owner decision): point 2, `--allow-escap
 in the cloud does not know it); point 11, build PR a lands in two parts, a1 (`pr:create`) and a2 (`pr:reply`);
 point 5, the repository is that of `origin`, which must equal the one `.claude/gates.json` in the anchor names; an app names none, so
 there `origin` decides (accepted risk: the role gate refuses a changed remote, a write it does not see it misses).
+Revised: 2026-12-22 (owner decision): point 3, the ruleset of the starter keeps `required_review_thread_resolution` until the
+starter's own merge script checks the threads.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a

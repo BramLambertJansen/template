@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
+import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
+import { isPinned } from '../../rails/hooks/lib/runner-authority.mjs';
 import { ZONDER_BIN } from './github-evidence.mjs';
 
 const TIMEOUT_MS = 30_000;
@@ -36,6 +38,15 @@ export function git(root, args) {
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: 64 * 1024 * 1024,
   });
+}
+
+/** The repository of `origin`; in the template it must be the one the anchor names. @param {string} root @param {string} script */
+export function repository(root, script) {
+  const authority = readAuthority({ root, base: 'refs/remotes/origin/main' });
+  if (authority === null) throw new Error('no readable trusted base');
+  if (!isPinned(authority))
+    throw new Refusal(`${script}: origin is not the repository that .claude/gates.json on main names`);
+  return authority.repository;
 }
 
 /** `{name}` in the template from `params`, percent-encoded per path segment. @param {string} template @param {Record<string, string>} params */

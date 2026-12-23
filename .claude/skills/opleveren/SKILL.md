@@ -72,15 +72,14 @@ spec is merged by the owner with the button on GitHub: open the PR under their a
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
-3. Threads are resolved; an external review is no condition. Answer a processed bot finding in its thread
-   (`gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>`); after the push with the fix,
-   `pnpm pr:resolve <nr>` closes every answered and outdated bot thread (ADR 0098). The owner closes every other open thread.
-   In the cloud (`CLAUDE_CODE_REMOTE=true`) `pr:resolve` does not work, because GitHub GraphQL is blocked there; the script stops
-   with that message. There the owner also closes the answered bot threads.
+3. Every bot thread is answered or outdated; an external review is no condition. Answer a processed bot finding in its thread,
+   after the push with the fix, with `pnpm pr:reply <nr> <id> <body-file>` (`<id>`: the root id, read as on the card
+   `docs/operations/recepten.md`), locally and in the cloud (ADR 0120). Nobody closes a thread. With a thread opened by a
+   human, the owner merges.
 4. `pnpm pr:merge <nr>` checks mode, paths and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
-   without a review package of that head (`node scripts/kit/reviewpakket.mjs`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). GitHub itself refuses
-   an open thread at the merge (ruleset). Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
+   without a review package of that head (`node scripts/kit/reviewpakket.mjs`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
+   an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
    loopt nog", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
    critical merge, no more `pr:merge` (ADR 0069 point 5).

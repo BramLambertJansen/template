@@ -399,18 +399,6 @@
       },
       {
         "ns": "botgesprekken-sluiten",
-        "ac": 11
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 7
-      },
-      {
-        "ns": "botgesprekken-sluiten",
-        "ac": 8
-      },
-      {
-        "ns": "botgesprekken-sluiten",
         "ac": 9
       }
     ],
@@ -2570,7 +2558,7 @@
     },
     {
       "file": "test/hooks/rolhek-anker-verouderd.test.ts",
-      "text": "pr:resolve, not trusted, ankerVerouderd false: deny without the hint",
+      "text": "pr:reply, not trusted, ankerVerouderd false: deny without the hint",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -3776,23 +3764,6 @@
       "text": "hoofdsessie",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
-      "text": "pnpm pr:resolve only from the repo root, with mode \"niet-kritiek\" in the anchor and scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
-      "text": "pnpm pr:resolve 12 && echo klaar",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
-      "text": "botgesprekken-sluiten/AC-11: .claude/gates.json has the row for the close script with decision besluit-pr",
-      "class": "other-track",
-      "owner": "phase-8"
     },
     {
       "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
@@ -5050,6 +5021,30 @@
         "ac": 7
       },
       "reason": "the shadow code or test that named it is removed; the AC is changed by spec schaduwmodus-weg"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "ac": {
+        "ns": "botgesprekken-sluiten",
+        "ac": 7
+      },
+      "reason": "the test of the close script is removed; the AC is withdrawn by ADR 0120"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "ac": {
+        "ns": "botgesprekken-sluiten",
+        "ac": 8
+      },
+      "reason": "the test of the close script is removed; the AC is withdrawn by ADR 0120"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "ac": {
+        "ns": "botgesprekken-sluiten",
+        "ac": 11
+      },
+      "reason": "the test of the close script is removed; the AC is withdrawn by ADR 0120"
     }
   ]
 }

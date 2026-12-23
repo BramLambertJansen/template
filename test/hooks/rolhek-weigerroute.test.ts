@@ -86,7 +86,7 @@ describe('rolhek-weigerroute/AC-2 reviewer and facts', () => {
 describe('rolhek-weigerroute/AC-3 kit script name as a path', () => {
   test.each([
     'pnpm exec vitest run test/scripts/pr-merge.test.ts',
-    'pnpm exec eslint scripts/kit/pr-resolve.mjs',
+    'pnpm exec eslint scripts/kit/pr-reply.mjs',
     'pnpm exec vitest run test/scripts/pr-*',
   ])('rolhek-weigerroute/AC-3: `%s` stays refused, with the directory route', (command) => {
     const { uitslag, reden } = verdict(command, 'developer');
@@ -136,7 +136,7 @@ const ROUTES: { commando: string; rol: Rol; fragment: string }[] = [
     fragment: 'Read, Grep or Glob tool',
   },
   {
-    commando: 'pnpm exec eslint scripts/kit/pr-resolve.mjs',
+    commando: 'pnpm exec eslint scripts/kit/pr-reply.mjs',
     rol: 'main session',
     fragment: 'pnpm exec eslint scripts/kit',
   },

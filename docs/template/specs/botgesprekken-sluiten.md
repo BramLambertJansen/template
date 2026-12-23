@@ -7,6 +7,10 @@ namespace: botgesprekken-sluiten
 
 ## Goal
 
+Since ADR 0120 (spec [github-route](github-route.md)) `pnpm pr:reply` replaces the close script and `pnpm pr:merge` checks the
+threads itself. Of this spec only AC-9 and AC-10 still apply: closing, changing, deleting or hiding stays refused for every
+role. The rest describes the withdrawn script.
+
 A PR without a protected path with a processed and answered bot finding reaches `main` without a click from the owner:
 `pnpm pr:resolve <nummer>` resolves exactly the review conversations that a bot opened, that a human with write access
 answered after the last bot comment and that GitHub reports as outdated (ADR 0098).
@@ -19,7 +23,7 @@ answered after the last bot comment and that GitHub reports as outdated (ADR 009
   code change, and every conversation on a PR that touches a protected path.
 - **Subagents:** do not run the script and do not reply to, change, hide or delete anything in a conversation; the role
   gate refuses the direct `gh` form and every wrapper, but not an interpreter or an own script (R-ROLE-10).
-- **GitHub:** the ruleset requires resolved conversations (R-REPO-02, unchanged).
+- **GitHub:** the ruleset requires resolved conversations (R-REPO-02; no longer since ADR 0120).
 
 ## Data changes (with grants)
 
@@ -49,7 +53,7 @@ n/a — no external service of the app: the script reads and resolves review con
 
 ## Reuse and UX
 
-No UI. New: `scripts/kit/pr-resolve.mjs` with script line `"pr:resolve": "node scripts/kit/pr-resolve.mjs"`, and two
+No UI. New: `scripts/kit/pr-resolve.mjs` (withdrawn) with script line `"pr:resolve": "node scripts/kit/pr-resolve.mjs"`, and two
 exports: `gesprekRedenen(gesprek)` and `sluitGesprekken({ rest, graphql }, { repo, nummer, head })`, which returns `{ uit, fout, code }`:
 `fout` are the lines for stderr (a stop), `uit` those for stdout (per conversation and the closing line); on a stop
 `uit` is empty. `rest` is the `Api` of the merge script (`gh(endpoint)`: `gh api <endpoint>`, parsed JSON; a 404 keeps
@@ -99,7 +103,7 @@ On stdout, after the checks:
 
 ## Acceptance criteria
 
-- **botgesprekken-sluiten/AC-1** — `gesprekRedenen(gesprek)` gives at most one reason: the first that fails in the order
+- **botgesprekken-sluiten/AC-1** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: `gesprekRedenen(gesprek)` gives at most one reason: the first that fails in the order
   `cannot be read` (AC-2), `not opened by a bot; the owner resolves it`, `no answer after the last comment of
   a bot`, `not outdated: the line did not change`, `GitHub does not allow resolving`. Empty only if: the first comment
   in `comments.nodes` has `author.__typename` `Bot`; later in `nodes` than the last comment with `__typename` `Bot` there is
@@ -107,49 +111,49 @@ On stdout, after the checks:
   is `true`; and `viewerCanResolve` is `true`. A comment from another bot counts as a bot comment, not as a reply. A
   comment with `author` `null`, with a `__typename` other than `Bot` or `User`, or from a `User` with a different
   `authorAssociation` counts as neither; if such a comment is the first, the conversation was not opened by a bot.
-  The caller checks `isResolved` `true` before `gesprekRedenen` (AC-5). Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-2** — `cannot be read` applies to a conversation with: `id` not a non-empty string; `isResolved`,
+  The caller checks `isResolved` `true` before `gesprekRedenen` (AC-5). Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
+- **botgesprekken-sluiten/AC-2** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: `cannot be read` applies to a conversation with: `id` not a non-empty string; `isResolved`,
   `isOutdated` or `viewerCanResolve` not a boolean, or `isResolved` not `false`; `path` not a string; `comments.nodes` not
   a list or empty; `comments.totalCount` unequal to the number of `nodes`; `comments.pageInfo.hasNextPage` not `false`; a
   comment with `url` or `authorAssociation` not a string, `createdAt` not a valid ISO time, `author` not `null` and without
   a string in `__typename`, or `state` other than `SUBMITTED`; or a `createdAt` that decreases in the order of `nodes`. Such
-  a conversation is not resolved; the other conversations are checked as usual. Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-3** — Before any mutation `sluitGesprekken` checks the three tiers from "Reuse and UX": tier 1
+  a conversation is not resolved; the other conversations are checked as usual. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
+- **botgesprekken-sluiten/AC-3** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Before any mutation `sluitGesprekken` checks the three tiers from "Reuse and UX": tier 1
   stops at the first reason (local HEAD 40 hex characters; `rest` on `repos/<repo>/branches/main` does not throw and gives
   40 hex characters in `commit.sha`, otherwise `the tip of main cannot be read`; mode `merge` in `gates.json` at that SHA
   `niet-kritiek`, unreadable counts as `eigenaar` via `leesModus`); tier 2 follows AC-4; tier 3 gives all reasons together
   (`state` `OPEN`, `baseRefName` `main`, `isCrossRepository` `false`, `headRefOid` equal to the local HEAD, and no reason
   from `padRedenen` on the head of main, OV-2). Every reason gives `No thread resolved (ADR 0098):` with the reasons, exit 1,
-  no line per conversation, no closing line and zero calls of the mutation. Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-4** — Pagination: as long as `hasNextPage` is `true`, the script reads the next page with the
+  no line per conversation, no closing line and zero calls of the mutation. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
+- **botgesprekken-sluiten/AC-4** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Pagination: as long as `hasNextPage` is `true`, the script reads the next page with the
   variables `{ owner, name, number, after }` and `after` equal to `endCursor` (page 1: `after` `null`). After ten
   pages still `hasNextPage` `true`: `more than 1000 threads: the owner resolves them`. `the PR or the threads cannot
   be read` on: a throwing `graphql`; a body with `errors` or without an object at `data.repository.pullRequest`;
   `reviewThreads.nodes` not a list; `hasNextPage` not a boolean, or `true` without a non-empty `endCursor`; a later page with
   a different `state`, `baseRefName`, `isCrossRepository`, `headRefOid` or `totalCount` than the first (the PR fields come
   from the first page); or a total number of read conversations unequal to `reviewThreads.totalCount`. In all those cases
-  zero mutations. Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-5** — Writing: only after all pages and all checks does the script call `resolveReviewThread`
+  zero mutations. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
+- **botgesprekken-sluiten/AC-5** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Writing: only after all pages and all checks does the script call `resolveReviewThread`
   once per conversation with an empty `gesprekRedenen`, with the variables `{ threadId }` equal to the `id` of that
   conversation, and no other. A conversation with `isResolved` `true` gets no call and no line, and counts towards `<a>`.
   If the mutation throws, the body has `errors`, or `data.resolveReviewThread.thread` has no `isResolved` `true` with `id`
-  equal to the requested `id`, then that conversation becomes `- open: <pad> (<url>): resolving failed`, the others continue and the exit code is 1. Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-6** — Output, channel and exit code as in "Reuse and UX", verbatim: usage, base and
+  equal to the requested `id`, then that conversation becomes `- open: <pad> (<url>): resolving failed`, the others continue and the exit code is 1. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
+- **botgesprekken-sluiten/AC-6** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Output, channel and exit code as in "Reuse and UX", verbatim: usage, base and
   stop on stderr; lines per conversation and closing line on stdout. Exit 0 only if no open conversation remains after the
   run (also for a PR without conversations: `PR #<nr>: 0 resolved, 0 open, 0 were already resolved.`). `nummerUit(args, 'pr:resolve')`
   refuses `0`, `012`, `12a`, no argument and more than one argument with `Usage: pnpm pr:resolve <nummer>`;
-  `test/scripts/pr-merge.test.ts` passes unchanged. Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-7** — Role gate: `pnpm pr:resolve <nr>` (spaces normalized as for the merge script) from the
+  `test/scripts/pr-merge.test.ts` passes unchanged. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
+- **botgesprekken-sluiten/AC-7** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Role gate: `pnpm pr:resolve <nr>` (spaces normalized as for the merge script) from the
   main session, from the repo root, with `mergeTrusted` true and without an earlier deny or ask, gives allow. Not trusted or
   outside the root: deny with `pnpm pr:resolve only from the repo root, with mode "niet-kritiek" in the anchor and scripts,
   rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)`. Every subagent (developer, tester,
   architect, reviewer, docs, unknown): deny with `Only the main session resolves conversations via pnpm pr:resolve (ADR
   0098)`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-8** — Role gate, other forms: deny with ``The resolve script runs only as exactly `pnpm
+- **botgesprekken-sluiten/AC-8** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Role gate, other forms: deny with ``The resolve script runs only as exactly `pnpm
   pr:resolve <nummer>` (ADR 0098)`` for the same table as for the merge script with `pr-resolve` and `pr:resolve` instead
   of the merge names (among others `node scripts/kit/pr-resolve.mjs 12`, `pnpm pr:resolve 12 && echo klaar`, `pnpm run
   pr:resolve 12`, `sh -c "pnpm pr:resolve 12"`, `pnpm pr:resolve $(echo 12)`, `node scripts/kit/pr-res*.mjs 12`, `pnpm
-  pr:*ve 12`). Reading stays free: `cat`, `grep` and `git log` on `scripts/kit/pr-resolve.mjs` give no deny. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
+  pr:*ve 12`). Reading stays free: `cat`, `grep` and `git log` on `scripts/kit/pr-resolve.mjs` (withdrawn) give no deny. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-9** — Bare mutations closed, for the main session and every subagent, with the existing reason `gh api:
   only the owner sets labels, reviews and statuses`: `gh api graphql -f query='mutation { resolveReviewThread(input:
   {threadId: "x"}) { thread { id } } }'` and the same with `unresolveReviewThread`, `deletePullRequestReviewComment`,
@@ -195,7 +199,7 @@ On stdout, after the checks:
   percent-encoded dots in either case) and collapsing repeated slashes. Exclude the query and fragment before
   resolving the path. Keep the original match as well. A read or a reply to a comment keeps its existing rules.
   Test: `test/hooks/rolhek-review-comment-path.test.ts`.
-- **botgesprekken-sluiten/AC-11** — Configuration: `.claude/settings.json` and the fixture
+- **botgesprekken-sluiten/AC-11** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Configuration: `.claude/settings.json` and the fixture
   `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` each have `Bash(pnpm pr:resolve *)` in `permissions.ask`
   right after `Bash(pnpm pr:merge *)`, and `pnpm pr:resolve *` in `sandbox.excludedCommands` right after `pnpm pr:merge *` (the
   tests compare with `toEqual`, so in order); no rule in `permissions.allow` names `pr:resolve`;
@@ -212,11 +216,11 @@ On stdout, after the checks:
   a protected path. (b) After the merge, in a session whose anchor contains the merge: `pnpm run pr:resolve <nr>` gives the
   deny of AC-8. (c) On the first PR without a protected path with a processed and answered bot conversation: `pnpm pr:resolve <nr>`
   runs without a prompt and resolves the conversation, and `pnpm pr:merge <nr>` merges without a click from the owner.
-- **botgesprekken-sluiten/AC-13** — Cloud: the cloud proxy refuses GitHub GraphQL (`docs/ENVIRONMENT.md`), and the script
+- **botgesprekken-sluiten/AC-13** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Cloud: the cloud proxy refuses GitHub GraphQL (`docs/ENVIRONMENT.md`), and the script
   reads and resolves only via GraphQL. With `CLAUDE_CODE_REMOTE=true`, `pnpm pr:resolve <nr>` therefore stops after a valid
   number and before the anchor, with the cloud line from "Reuse and UX" on stderr and exit 1, even if `git` and `gh` cannot
   be found; without that value (or with another one) the script continues as above. Test:
-  `test/scripts/gesprekken-sluiten-cloud.test.ts`.
+  `test/scripts/gesprekken-sluiten-cloud.test.ts` (withdrawn).
 
 ## Edge cases
 
@@ -251,7 +255,7 @@ On stdout, after the checks:
   `minimizeComment` (AC-9); `SELF_REVIEW_API` does not change.
 - `rails/hooks/lib/runner-authority.mjs`: `trustedMerge` and `MERGE_FILES` apply unchanged (the script falls under
   `scripts`, its imports under `scripts` and `rails`); only their comments also name `pnpm pr:resolve` (ADR 0098).
-- Tests: `test/scripts/gesprekken-sluiten.test.ts` and `test/hooks/rolhek-gesprekken-sluiten.test.ts` (new; names without
+- Tests: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn) and `test/hooks/rolhek-gesprekken-sluiten.test.ts` (new; names without
   the script name, because the role gate refuses shell text with that name).
 - Protected paths, approval of the owner (2026-11-18): `.claude/gates.json` (the row from AC-11, and in the `$comment` at
   `merge`: the mode also governs `pnpm pr:resolve`, ADR 0098) and `.github/CODEOWNERS` (regenerated with `node
@@ -296,7 +300,7 @@ fake API fixtures follow that shape (bot `NONE`, reply `OWNER`, `state` `SUBMITT
 `resolveReviewThread` and `state` `PENDING`; the fixtures follow the GraphQL schema, and if the real answer differs, then
 AC-5 gives `resolving failed` and exit 1 and AC-12 shows that. AC-1 and AC-2 as unit tests on `gesprekRedenen` with
 `expectNegativeTable`, with a resolvable conversation as the base and one row per condition. AC-3 to AC-6 in
-`test/scripts/gesprekken-sluiten.test.ts` with:
+`test/scripts/gesprekken-sluiten.test.ts` (withdrawn) with:
 
 - a fake `rest` that supplies what the script and `padRedenen` read: `repos/<repo>/branches/main` (`{ commit: { sha } }`),
   `repos/<repo>/contents/.claude/gates.json?ref=<sha>` (`{ content: <base64> }`), for

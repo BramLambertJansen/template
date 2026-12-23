@@ -80,6 +80,7 @@ the writing ones were not), in the card's Dutch form of that date:
 
 Below the table:
 
+- Since ADR 0120 the card has one row for both the reply and the closing of a bot thread: `pnpm pr:reply <nr> <id> <body-file>`.
 - `gh` fills in `{owner}` and `{repo}` itself from the remote. Put such an endpoint in quotes: on 21 November 2026, in a
   cloud session, `gh api repos/{owner}/{repo}/issues/891/events --jq '…'` without quotes gave `HTTP 401` three times, and
   with quotes the answer.

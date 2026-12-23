@@ -89,7 +89,7 @@
 /scripts/kit/check-roadmap.mjs   @bramlambertjansen
 /scripts/kit/gates.mjs           @bramlambertjansen
 /scripts/kit/pr-merge.mjs        @bramlambertjansen
-/scripts/kit/pr-resolve.mjs      @bramlambertjansen
+/scripts/kit/pr-reply.mjs        @bramlambertjansen
 /scripts/kit/pr-log.mjs          @bramlambertjansen
 /scripts/kit/pr-snapshot.mjs     @bramlambertjansen
 /scripts/kit/pr-create.mjs       @bramlambertjansen
