@@ -12,7 +12,8 @@
 
 - [ ] The retro starts with need, then cost: was this ticket needed, what was read but not used. "Nothing" is a good answer
 - [ ] What stands out during the work gets the line `- signal: <name>; <place>; <evidence>` (ADR 0126 point 1). One command searches the merged PRs of the
-      repository and the open lessons for that name and prints the hits; tested with none, one and two hits
+      repository and the open lessons for that name and prints the hits; tested with none, one and two hits,
+      and with a name that is the start of another name
 - [ ] Lessons are written while CI runs, before landing (ADR 0126 point 8)
 - [ ] Under the numbers of `retro.mjs` the `## Retro` heading gets the four questions of O10: the agents, the way of working, the use of subagents, the interaction with the
       owner. One line each, with evidence (a number, `file:line` or a PR) or "nothing"; no evidence, no finding

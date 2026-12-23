@@ -2,8 +2,8 @@
 
 Status: accepted
 
-Changes [0059](0059-leerlus-van-app-naar-template.md) points 1 to 3 and 5, [0078](0078-leerlus-met-bewijs.md) points 1 and 7, and
-[0081](0081-leerlus-schrappen-en-vereenvoudigen.md) point 4. Threshold: A4 (accepted ADRs change). Trigger: question of the owner, 23 December
+Changes [0059](0059-leerlus-van-app-naar-template.md) points 1 to 3 and 5, [0078](0078-leerlus-met-bewijs.md) points 1 and 7,
+[0081](0081-leerlus-schrappen-en-vereenvoudigen.md) point 4 and [0101](0101-leerpunt-bijwerken-en-sluiten.md) point 6 (the timing). Threshold: A4 (accepted ADRs change). Trigger: question of the owner, 23 December
 2026: was each lesson issue necessary, how do the factory and the apps each learn, and how do apps send template problems back well and
 efficiently. The owner chose two things that day: the stricter filter, and that apps send lessons themselves. The rest is a proposal
 that his merge makes binding.
@@ -45,7 +45,7 @@ keeping once its repair has been verified ([one model](https://arxiv.org/pdf/261
 9. **Clean up at each kit release and each new model.** Rules and checks outside the safety floor that no longer catch or change anything are proposed for removal (V5).
 10. **Not everything is public.** A weakness that lets someone into a running app, or at its data, never goes in a public issue, comment or PR text, also when
     point 2 says "at once": the agent reports it to the owner directly. This partly reverses 0078 point 7 ("public is fine"), which was chosen
-    when no app existed; it stays for gaps in the role gate. This point applies from the merge of this ADR.
+    before there was any app to protect; it stays for gaps in the role gate. This point must be in force before the first real app.
 
 ## Alternatives
 
@@ -57,7 +57,7 @@ keeping once its repair has been verified ([one model](https://arxiv.org/pdf/261
 
 - A one-off is easier to miss, and so is a problem that hits several apps once each. After the first kit release with a real app, check which one-offs should
   have been issues.
-- Except for point 10, the present rules apply until tickets 61, 69 and 72 land. They change the texts: R-WORK-13, R-PRIN-12, the lesson step of
+- The present rules apply until tickets 61, 69 and 72 land. They change the texts: R-WORK-13, R-PRIN-12, the lesson step of
   `opleveren`, `docs/how-it-works.md`, and the specs `issue-leerpunt` and `frictie`.
 - Counting depends on the same name for the same signal. A refusal or check has a fixed one, an observation does not always.
 - In a session without project hooks, such as a project thread, commands are not counted; the retro reports "not measured".
