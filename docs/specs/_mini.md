@@ -9,8 +9,8 @@ template: mini
 Limited fixes need no mini spec; a mini spec shortens the document, not the roles — route and roles: framework §8
 (ADR 0058).
 
-A short spec for ultra work in an app (ADR 0046 point 13). Full work, also functional UI in the template, starts from a
-brief and needs no spec (ADR 0128); a mini spec with `scope: functionele-ui` from before that stays living. A migration on existing rows, the roles/RLS model or `security definer` needs the
+A short spec for ultra work in an app (ADR 0046 point 13). Full work, also functional UI on existing components in the
+template, starts from a brief (ADR 0128); a mini spec with `scope: functionele-ui` from before that stays living. A migration on existing rows, the roles/RLS model or `security definer` needs the
 full template (`_template.md`). Every heading below stays and has content; if a heading does not apply, write
 "n/a — reason". A new or changed spec with a missing or empty heading turns `pnpm ratchet` red (spec
 spec-koppen). If an answer is missing, the agent asks for it.

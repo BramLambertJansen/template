@@ -4,7 +4,8 @@ Status: accepted
 
 Threshold: A3 (fewer checks before and after the build on full) and A4 (changes [0056](0056-functionele-ui-in-een-pr.md),
 [0062](0062-spec-en-bouw-in-een-pr.md), [0090](0090-lichtere-werkstraat.md) and [0126](0126-three-work-routes.md)). Decision D22 of the
-owner in the plan `framework-refactor`, 18 December 2026; ticket 67. Points 5 and 6 are a proposal: the owner decides on them by landing.
+owner in the plan `framework-refactor`, 18 December 2026; ticket 67. The kit component in point 3 and points 5 and 6 are
+a proposal: the owner decides on them by landing.
 
 ## Context
 
@@ -32,11 +33,11 @@ question is what a spec protects on full, and what must take that over.
 
 3. **Too big for a brief means split, or a spec.** A criterion is never dropped to fit 20 lines. A mechanism other features build on gets a spec,
    also on full; a new component in `src/core/web/ui` is one, because every app builds on the kit. This keeps the living record where a larger app needs one.
-4. **The architect writes only specs and ADRs.** New work for functional UI in the template uses the brief instead of the mini spec. Existing
+4. **The architect writes only specs and ADRs.** New work on existing components in the template uses the brief instead of the mini spec. Existing
    specs and mini specs stay living and keep their coverage checks; the mini form stays for short ultra work in an app.
 5. **The reviewer still reads every brief before the build**, in a short form. Whether that earns its cost is a question after measurement round 1.
 6. **The owner still lands new behavior on full.** Today a new feature reaches the owner because its spec is on an owner path. Without that
-   file the main session could land it alone. So until the plan card (ticket 68) asks for a yes before the build, a full PR with a brief that adds or changes
+   file the main session could land it alone. So until the plan card (ticket 68) asks for a yes before the build, a full PR that adds or changes
    behavior is landed by the owner. `pnpm pr:merge` does not see this; it is an agreement.
 
 ## Alternatives
