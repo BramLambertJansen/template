@@ -107,6 +107,9 @@ decision, written here with its date; runs already measured are never judged aga
   again before any lever lands.
 - **Measurement round.** At least two accepted runs per task, under the same conditions as the starting runs apart from
   the levers under test (and the consultant model of the D10 trial, recorded per run).
+- **Third run on a close result** (plan §5; the owner decides by landing this line, 2026-12-23, before the first run of
+  round 1). When the mean of a task's two accepted runs is 55 to 65 % of its starting value, that task gets a third run,
+  and the mean of all three decides the token target. A protection is never traded for the last points.
 
 | Target (plan §5) | A task passes when |
 |---|---|
