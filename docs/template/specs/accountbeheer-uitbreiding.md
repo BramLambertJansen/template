@@ -37,8 +37,8 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   No grant on `better_auth.session`: revoking sessions goes through Better Auth (ADR 0043 excludes sessions for `app_definer`).
 - **`app.set_account_blocked(p_user_id text, p_blocked boolean) returns void`** — `security definer`, owner `app_definer`, `search_path = ''`,
   execute to `app_authenticated`, class `client` in the function catalogue. Requires `app.is_mfa_admin()` (otherwise 42501), refuses `p_user_id =
-  app.current_user_id()` (`OWN_ACCOUNT`) and an account without a credential (`ACCOUNT_INVITED`), takes the advisory lock of the last-admin rule,
-  fails with `LAST_ADMIN` when no active, unblocked admin remains, and sets `blocked_at`.
+  app.current_user_id()` (`OWN_ACCOUNT`) and an account without a credential (`ACCOUNT_INVITED`), takes the advisory lock of the last-admin rule and
+  then checks the admin again (ticket 35, spec [rollenregister](rollenregister.md), "Admin check around the lock"), fails with `LAST_ADMIN` when no active, unblocked admin remains, and sets `blocked_at`.
 - **`app.user_roles_keep_one_admin()`** (new migration, `create or replace`): counts only admins with a credential account and `blocked_at is null`
   (now an invited admin counts, who cannot log in; OV-7).
 - **`app.accounts`** (`create or replace view`): status `blocked` when `blocked_at` is set, before `active`/`invited`.
@@ -164,7 +164,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
 - **accounts/AC-12** — Given that blocked account, when the admin chooses "Deblokkeren", then the `user` can log in again and the status is "Actief".
   Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
-- **accounts/AC-13** — Given two admins of which one is blocked, when something blocks or demotes the other, then that fails with `LAST_ADMIN`.
+- **accounts/AC-13** — Given two admins of which one is blocked, when something blocks or demotes the other, then that fails with `LAST_ADMIN`;
+  when the blocked admin tries it himself, with 42501 (ticket 35).
   Test: `db/tests/account_blocking.sql`
 - **accounts/AC-14** — Given an admin, when he views his own row, then "Blokkeren" is not in the menu, and the API refuses with `OWN_ACCOUNT`.
   Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
@@ -213,7 +214,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Blocking an account that is already blocked, unblocking an active one | no error, nothing changes (idempotent) | — |
 | Blocking or a reset link for an invited account | refused; revoke or re-invite | `ACCOUNT_INVITED` |
 | Reset link for a blocked account | refused | `ACCOUNT_BLOCKED` |
-| The last two unblocked admins block each other at the same time | exactly one succeeds | `LAST_ADMIN` |
+| The last two unblocked admins block each other at the same time | exactly one succeeds; the other is blocked itself by then (rollenregister/AC-10) | `FORBIDDEN`, or `UNAUTHENTICATED` when its session is already gone |
 | Logging in during the blocking | the session may come into being, but the next request gives 401 | `UNAUTHENTICATED` |
 | Revoking while the invitee accepts at the same time | exactly one succeeds (see Routes; remaining window: 500) | `ALREADY_ACTIVE` or `INVITATION_INVALID` |
 | Revoking an account that has meanwhile become active, blocked or deactivated | refused | `ALREADY_ACTIVE` |
