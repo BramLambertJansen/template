@@ -35,7 +35,7 @@ const FENCE = '```';
 const INTRO =
   'Counts over aaaaaaa..bbbbbbb, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.';
 
-// All ten lines of the block, four non-zero (one `unknown (detached HEAD)`), indented lockfile rows below the last line,
+// Ten lines of the block, four non-zero (one `unknown (detached HEAD)`), indented lockfile rows below the last line,
 // and a `## Log` section whose list lines are no signal lines.
 const PACKAGE = [
   '# Review package feat-x @ bbbbbbb',

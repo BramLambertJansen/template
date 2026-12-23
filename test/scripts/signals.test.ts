@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -118,6 +118,7 @@ const LABELS = [
   'expect calls removed',
   'tests deleted',
   'tests changed',
+  'test titles lost',
   'config files changed',
   'refused then retried',
   'tests after code',
@@ -140,8 +141,8 @@ function suppressions(counts: Counts): string {
   return JSON.stringify(Object.fromEntries(files));
 }
 
-describe('signals/AC-1 the block and its ten lines', () => {
-  test('signals/AC-1: the headings, the intro line and ten zero lines on a branch that only changes src/a.ts', () => {
+describe('signals/AC-1 the block and its eleven lines', () => {
+  test('signals/AC-1: the headings, the intro line and eleven zero lines on a branch that only changes src/a.ts', () => {
     const { repo, base } = makeRepo();
     const head = commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
     const text = packageText(repo);
@@ -158,6 +159,7 @@ describe('signals/AC-1 the block and its ten lines', () => {
       '- expect calls removed: 0',
       '- tests deleted: 0',
       '- tests changed: 0',
+      '- test titles lost: 0',
       '- config files changed: 0',
       '- refused then retried: 0',
       '- tests after code: no test change',
@@ -787,5 +789,229 @@ describe('signals/AC-13 the docs name the block', () => {
     expect(paragraph).toMatch(/counts[^.]*not findings/);
     expect(paragraph).toContain('refused then retried');
     expect(paragraph).toContain('frictie.mjs');
+  });
+});
+
+/** The `test titles lost` line and the rows under it. */
+function titlesLost(repo: string): string[] {
+  const lines = signalLines(repo);
+  const at = lines.findIndex((line) => line.startsWith('- test titles lost: '));
+  if (at === -1) return ['(no line "test titles lost")'];
+  const rest = lines.slice(at + 1);
+  const end = rest.findIndex((line) => !line.startsWith('  - '));
+  return [lines[at] ?? '', ...rest.slice(0, end === -1 ? rest.length : end)];
+}
+
+/** The lost titles of a repo with `before` on main after one commit of `after`. */
+function lost(before: Record<string, string>, after: Record<string, string | null>): string[] {
+  const { repo } = makeRepo(before);
+  commit(repo, 'test: change titles', after);
+  return titlesLost(repo);
+}
+
+/** A test file with one live test per title. */
+const titled = (...titles: string[]): string =>
+  titles.map((title) => `test(${JSON.stringify(title)}, () => {});\n`).join('');
+
+describe('signals/AC-14 test titles lost', () => {
+  test('signals/AC-14: a renamed, removed or skipped test and a deleted file give rows; a renamed describe does not', () => {
+    const before = {
+      'test/a.test.ts': `describe('group', () => {\n${titled('old name', 'removed', 'switched off', 'stays')}});\n`,
+      'test/b.test.ts': titled('in a deleted file'),
+    };
+    const after = {
+      'test/a.test.ts': `describe('other group', () => {\n${titled('new name', 'stays')}test.skip('switched off', () => {});\n});\n`,
+      'test/b.test.ts': null,
+    };
+
+    expect(lost(before, after)).toStrictEqual([
+      '- test titles lost: 4',
+      '  - test/a.test.ts: "old name"',
+      '  - test/a.test.ts: "removed"',
+      '  - test/a.test.ts: "switched off"',
+      '  - test/b.test.ts: "in a deleted file"',
+    ]);
+  });
+
+  test('signals/AC-14: a title that moves to another file, or with a renamed file, counts 0', () => {
+    const moved = lost(
+      { 'test/a.test.ts': titled('moves', 'stays') },
+      { 'test/a.test.ts': titled('stays'), 'test/new.test.ts': titled('moves') },
+    );
+    expect(moved).toStrictEqual(['- test titles lost: 0']);
+
+    const { repo } = makeRepo({ 'test/r1.test.ts': `${body('r')}${titled('kept')}` });
+    move(repo, 'test/r1.test.ts', 'test/r2.test.ts');
+    commit(repo, 'test: rename', {});
+    expect(titlesLost(repo)).toStrictEqual(['- test titles lost: 0']);
+  });
+
+  test('signals/AC-14: a renamed file that drops a title, or becomes no test file, gives rows with the old path', () => {
+    const { repo } = makeRepo({
+      'test/r1.test.ts': `${body('r')}${titled('dropped', 'kept')}`,
+      'test/s1.test.ts': `${body('s')}${titled('no longer run')}`,
+    });
+    move(repo, 'test/r1.test.ts', 'test/r2.test.ts');
+    move(repo, 'test/s1.test.ts', 'src/s1.ts');
+    commit(repo, 'test: rename', { 'test/r2.test.ts': `${body('r')}${titled('kept')}` });
+
+    expect(titlesLost(repo)).toStrictEqual([
+      '- test titles lost: 2',
+      '  - test/r1.test.ts: "dropped"',
+      '  - test/s1.test.ts: "no longer run"',
+    ]);
+  });
+
+  test('signals/AC-14: the same title in two files loses as many as disappear, from the first files without it', () => {
+    // Removed from both and added to one new file: one of the two is lost, the first in byte order.
+    const oneBack = lost(
+      { 'test/a.test.ts': titled('dup', 'a'), 'test/b.test.ts': titled('dup', 'b') },
+      { 'test/a.test.ts': titled('a'), 'test/b.test.ts': titled('b'), 'test/c.test.ts': titled('dup') },
+    );
+    expect(oneBack).toStrictEqual(['- test titles lost: 1', '  - test/a.test.ts: "dup"']);
+
+    // The first file keeps it: the row names the file whose HEAD text no longer has it.
+    const secondOnly = lost(
+      { 'test/a.test.ts': titled('dup'), 'test/b.test.ts': titled('dup', 'b') },
+      { 'test/a.test.ts': titled('dup', 'more'), 'test/b.test.ts': titled('b') },
+    );
+    expect(secondOnly).toStrictEqual(['- test titles lost: 1', '  - test/b.test.ts: "dup"']);
+  });
+
+  test('signals/AC-14: a title counts at most once per file', () => {
+    const oneLeft = lost({ 'test/a.test.ts': titled('twice', 'twice') }, { 'test/a.test.ts': titled('twice') });
+    expect(oneLeft).toStrictEqual(['- test titles lost: 0']);
+
+    const noneLeft = lost({ 'test/a.test.ts': titled('twice', 'twice') }, { 'test/a.test.ts': titled('other') });
+    expect(noneLeft).toStrictEqual(['- test titles lost: 1', '  - test/a.test.ts: "twice"']);
+  });
+
+  test('signals/AC-14: files under a directory fixtures/ are not read, on either side', () => {
+    const inFixtures = lost(
+      { 'test/fixtures/a.test.ts': titled('fixture'), 'fixtures/b.test.ts': titled('root fixture') },
+      { 'test/fixtures/a.test.ts': null, 'fixtures/b.test.ts': titled('changed') },
+    );
+    expect(inFixtures).toStrictEqual(['- test titles lost: 0']);
+
+    const movedIn = lost(
+      { 'test/a.test.ts': titled('hidden', 'stays') },
+      { 'test/a.test.ts': titled('stays'), 'test/fixtures/a.test.ts': titled('hidden') },
+    );
+    expect(movedIn).toStrictEqual(['- test titles lost: 1', '  - test/a.test.ts: "hidden"']);
+  });
+
+  test('signals/AC-14: a quote or a line break in a title is printed as JSON.stringify gives it', () => {
+    const rows = lost({ 'test/q.test.ts': titled('say "hi"', 'two\nlines') }, { 'test/q.test.ts': null });
+
+    expect(rows).toStrictEqual([
+      '- test titles lost: 2',
+      `  - test/q.test.ts: ${JSON.stringify('say "hi"')}`,
+      `  - test/q.test.ts: ${JSON.stringify('two\nlines')}`,
+    ]);
+  });
+
+  test('signals/AC-14: 31 lost titles give 30 rows and "  - … 1 more"', () => {
+    const names = Array.from({ length: 31 }, (_, i) => `t${String(i).padStart(2, '0')}`);
+    const rows = lost({ 'test/many.test.ts': titled(...names.toReversed()) }, { 'test/many.test.ts': null });
+
+    expect(rows).toStrictEqual([
+      '- test titles lost: 31',
+      ...names.slice(0, 30).map((name) => `  - test/many.test.ts: "${name}"`),
+      '  - … 1 more',
+    ]);
+  });
+});
+
+/** A pgTAP text with one assertion per statement line. */
+const pgtap = (...statements: string[]): string => `${['begin;', ...statements, 'rollback;'].join('\n')}\n`;
+const ok = (title: string): string => `select ok(true, '${title}');`;
+
+describe('signals/AC-15 test titles lost in db/tests', () => {
+  test('signals/AC-15: a renamed, removed or deleted pgTAP title gives a row; a move and a doubled quote read right', () => {
+    const rows = lost(
+      {
+        'db/tests/a.sql': pgtap(ok('old name'), ok("the user''s row"), ok('moves'), "select is(1, 1, 'removed'\n);"),
+        'db/tests/b.sql': pgtap(ok('in a deleted file')),
+      },
+      {
+        'db/tests/a.sql': pgtap(ok('new name')),
+        'db/tests/b.sql': null,
+        'db/tests/c.sql': pgtap(ok('moves')),
+      },
+    );
+
+    expect(rows).toStrictEqual([
+      '- test titles lost: 4',
+      '  - db/tests/a.sql: "old name"',
+      '  - db/tests/a.sql: "removed"',
+      `  - db/tests/a.sql: ${JSON.stringify("the user's row")}`,
+      '  - db/tests/b.sql: "in a deleted file"',
+    ]);
+  });
+
+  test('signals/AC-15: a schema-qualified call, an insert, skip(), todo(), todo_start() and other .sql have no title', () => {
+    const rows = lost(
+      {
+        'db/tests/a.sql': pgtap(
+          "select app.assign_role('lc-admin', 'admin');",
+          "insert into t (name) values ('inserted');",
+          "select skip('skip reason');",
+          "select todo('todo reason');",
+          "select todo_start('start reason');",
+          "select set_config('x', 'not last', true) as y;",
+          "-- select ok(true, 'in a comment');",
+          ok('the only title'),
+        ),
+        'db/migrations/1_x.sql': pgtap(ok('in a migration')),
+      },
+      { 'db/tests/a.sql': pgtap(), 'db/migrations/1_x.sql': null },
+    );
+
+    expect(rows).toStrictEqual(['- test titles lost: 1', '  - db/tests/a.sql: "the only title"']);
+  });
+
+  test('signals/AC-15: a file unreadable on one side counts 1 with its own row, the other files keep theirs', () => {
+    const rows = lost(
+      {
+        'db/tests/a.sql': pgtap(ok('lost in a')),
+        'db/tests/broken-base.sql': pgtap(ok('never read'), "select 'open;"),
+        'db/tests/broken-head.sql': pgtap(ok('also never read')),
+      },
+      {
+        'db/tests/a.sql': pgtap(),
+        'db/tests/broken-base.sql': pgtap(),
+        'db/tests/broken-head.sql': pgtap('/* open'),
+      },
+    );
+
+    expect(rows).toStrictEqual([
+      '- test titles lost: 3',
+      '  - db/tests/a.sql: "lost in a"',
+      '  - db/tests/broken-base.sql: unreadable',
+      '  - db/tests/broken-head.sql: unreadable',
+    ]);
+  });
+
+  test('signals/AC-15: every file now in db/tests can be read', () => {
+    const dir = path.join(REPO_ROOT, 'db/tests');
+    const names = readdirSync(dir)
+      .filter((name) => name.endsWith('.sql'))
+      .toSorted();
+    const copies = names.map((name) => ({
+      file: `db/tests/${name}`,
+      text: readFileSync(path.join(dir, name), 'utf8'),
+    }));
+    // One probe title per file on the base only: each file must give exactly that row, so each one was read.
+    const before = copies.map(({ file, text }): [string, string] => [file, `${text}\n${ok(`probe ${file}`)}\n`]);
+    const after = copies.map(({ file, text }): [string, string] => [file, `${text}\n-- changed\n`]);
+    const expected = copies.map(({ file }) => `  - ${file}: "probe ${file}"`);
+    const more = expected.length > 30 ? [`  - … ${String(expected.length - 30)} more`] : [];
+
+    expect(names.length).toBeGreaterThan(0);
+    expect(lost(Object.fromEntries(before), Object.fromEntries(after))).toStrictEqual([
+      `- test titles lost: ${String(names.length)}`,
+      ...expected.slice(0, 30),
+      ...more,
+    ]);
   });
 });

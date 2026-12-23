@@ -1,6 +1,6 @@
 // Signals block of the review package (spec signals): fixed lines of counts of possible circumvention and of the
-// mechanical review checks (suppressions, baselines, skips, removed `expect`, deleted and changed tests, config edits, a
-// refused command followed by a similar one, tests after code, a readable lockfile diff). Counts, not findings: the
+// mechanical review checks (suppressions, baselines, skips, removed `expect`, deleted and changed tests, lost test titles,
+// config edits, a refused command followed by a similar one, tests after code, a readable lockfile diff). Counts, not findings: the
 // reviewer answers each non-zero line (`Omzeiling: geen` / `Circumvention: none` or `signal <file>:<line>`), which the
 // reviewer's SubagentStop gate and `pnpm pr:merge` check (spec signal-answers). `signals` returns data, `signalsText` the
 // lines of the block; reviewpakket.mjs writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
@@ -12,6 +12,7 @@ import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
 import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
 import { frictie } from './frictie.mjs';
+import { lostTitlesLine } from './lost-titles.mjs';
 import { isMeasured } from './metrics-files.mjs';
 import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
 
@@ -385,7 +386,7 @@ function lockfileLine(ctx) {
 }
 
 /**
- * The signals of a range as data: ten lines in a fixed order (spec signals, AC-1).
+ * The signals of a range as data: eleven lines in a fixed order (spec signals, AC-1).
  * @param {string} root
  * @param {SignalsRange} range `from` and `head` are commits; `branch` is the branch of the package (`detached` when none)
  * @param {Record<string, string | undefined>} env
@@ -403,6 +404,7 @@ export function signals(root, range, env) {
     expectsLine(ctx),
     deletedLine(ctx),
     changedLine(ctx),
+    lostTitlesLine(ctx.changes, (side, file) => show(root, range[side], file) ?? ''),
     configLine(ctx),
     retriedLine(ctx),
     afterCodeLine(ctx),

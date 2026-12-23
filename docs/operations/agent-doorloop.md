@@ -127,7 +127,8 @@ notice. The line makes a drop visible, it is no consent: the landing script stil
 
 `pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
 a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;
-before the PR exists, give the body file: `pnpm check:brief <body-file>`. Without a brief it has nothing to check.
+before the PR exists, give the body file: `pnpm check:brief <body-file>`. On `Route: full` a body without a brief
+needs a spec under `## Spec`; on another route there is nothing to check without a brief.
 
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
@@ -312,10 +313,12 @@ The main session chooses the route: lite, full or ultra, in doubt the higher —
 A spec (architect, on ultra) or ADR gets the intended status right away; the owner merges
 (decision) or closes the PR (rejection). Nobody writes `gebouwd`: it follows from the AC coverage (ADR 0104).
 
-### Targeted feedback and one full local final gate
+### Targeted feedback; the full gate in pre-push and CI
 
 Developer stop uses the same typecheck, lint on changed code and related unit/DOM tests as Stop.
-The full unit suite and the other `gate:fast` parts are not repeated at every handover.
+The full unit suite and the other `gate:fast` parts are not repeated at every handover, and nobody starts the whole unit
+suite or the whole `gate:fast` by hand before the push: the pre-push and CI run them. By hand only to reproduce a red CI job.
+Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
 
@@ -348,7 +351,7 @@ the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-revi
 `--spec <pad>`. The package is in `.reviewpakket/` (ignored); generated files appear only in Stat; an
 uncommitted change is not in it and gives a warning; only an uncommitted path table or floor list counts for `## Route`, which then says so (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).
 The `## Signals` heading after `## Spec` has fixed lines that are counts, not findings: suppressions, `.kit` baselines,
-skip/only/todo and removed `expect` calls, deleted and changed tests, changed config files, tests after code and a
+skip/only/todo and removed `expect` calls, deleted and changed tests, lost test titles, changed config files, tests after code and a
 readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers
 every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
 `frictie.mjs` and covers the whole branch, also in a fix package. The SubagentStop gate checks the answers: a report
@@ -391,7 +394,7 @@ HEAD), the required checks on the head, a green main and an unreadable file list
 refusals (a floor file, a deleted test file, anything under `.claude/`, `.github/` or `rails/hooks/`, a lefthook file) and
 the head check (a review package in `.reviewpakket/` for exactly this head) are never lifted (spec agent-samenvoegen,
 AC-14 to AC-16, ticket 09). It never covers a PR on route ultra, without a valid
-`Route:` line, or on full with added or changed behavior (R-WORK-04, ADR 0126, ADR 0128, spec minimum-route; the script does not see the last). The script
+`Route:` line, with a line below the reviewed route, with an ultra minimum or no route in the review package, or on full with added or changed behavior (R-WORK-04, ADR 0126, ADR 0128, spec minimum-route; the script does not see the last). The script
 prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to runner checks" (above) still means the owner
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;
 remove the exception code and this section once repo split step 3 is done.
@@ -400,7 +403,7 @@ remove the exception code and this section once repo split step 3 is done.
 
 A decision costs one PR: the merge is the decision. Architect or main session puts the status line in the proposal; commit order,
 content after the status and committer do not matter (ADR 0046 point 7). The three PR forms below are a convention, checked by the
-reviewer; no check tests them anymore (ADR 0089 points 5 and 8). The main session opens the PR under the owner's account; there is no GitHub App and no token (ADR 0093 point 1). On an owner path and with a spec status, the decision is the merge by the owner (framework R-REPO-03: a gate path is about writing, an owner path about merging). A PR with an owner path the owner merges with the button on GitHub: `pnpm pr:merge` refuses with `touches a protected path (…): the owner lands it` (the script text still calls it that). A PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`; also in an app) the script refuses with `changes the status line of a spec (…): the owner lands it`. A PR on route ultra the owner merges too: the script reads the one `Route:` line of the PR description and refuses ultra and a missing or malformed line (spec minimum-route). A PR on full with added or changed behavior the owner merges as well; that the script does not see (ADR 0128). Any other PR without an owner path and without a status line the main session merges itself via `pnpm pr:merge` as soon as the required checks are green and `.reviewpakket/` holds a package of the head; a floor file, a deleted test file or a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file the script always refuses (ADR 0069, ADR 0093 point 3, spec agent-samenvoegen AC-14 to AC-16, skill `opleveren`). A bot finding it processes, it answers in the thread with `pnpm pr:reply <nr> <id> <body-file>` (the root ids: `docs/operations/recepten.md`); nothing resolves a thread. `pnpm pr:merge` refuses while a review thread was not opened by a bot, or is neither answered (by an account in `leerpunt.accounts`, after the last bot comment) nor outdated; the owner lands such a PR (ADR 0120 point 3). When the PR that added this rule lands, the owner clears "Require conversation resolution before merging" in the `main` ruleset (Settings, Rules, Rulesets); otherwise GitHub refuses every `pr:merge` with an open thread. In the template an owner path is every path whose decision in the path table is not `agent`; in an app a path with `besluit-pr` or write `voorReview` or higher, a migration, `src/core/**` and `docs/template/**` (`beschermdPad` in `scripts/kit/merge-door.mjs`; ADR 0093 point 4); per path `node scripts/kit/feiten.mjs pad <pad>` shows it as `merge eigenaar` or `merge hoofdsessie`. That is a safety net, not a boundary: GitHub does not stop a merge under the owner's account.
+reviewer; no check tests them anymore (ADR 0089 points 5 and 8). The main session opens the PR under the owner's account; there is no GitHub App and no token (ADR 0093 point 1). On an owner path and with a spec status, the decision is the merge by the owner (framework R-REPO-03: a gate path is about writing, an owner path about merging). A PR with an owner path the owner merges with the button on GitHub: `pnpm pr:merge` refuses with `touches a protected path (…): the owner lands it` (the script text still calls it that). A PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`; also in an app) the script refuses with `changes the status line of a spec (…): the owner lands it`. A PR on route ultra the owner merges too: the script reads the one `Route:` line of the PR description and `## Route` of the review package, and refuses ultra, a missing or malformed line, a line below the reviewed route, an ultra minimum and a package without a route (spec minimum-route). A PR on full with added or changed behavior the owner merges as well; that the script does not see (ADR 0128). Any other PR without an owner path and without a status line the main session merges itself via `pnpm pr:merge` as soon as the required checks are green and `.reviewpakket/` holds a package of the head; a floor file, a deleted test file or a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file the script always refuses (ADR 0069, ADR 0093 point 3, spec agent-samenvoegen AC-14 to AC-16, skill `opleveren`). A bot finding it processes, it answers in the thread with `pnpm pr:reply <nr> <id> <body-file>` (the root ids: `docs/operations/recepten.md`); nothing resolves a thread. `pnpm pr:merge` refuses while a review thread was not opened by a bot, or is neither answered (by an account in `leerpunt.accounts`, after the last bot comment) nor outdated; the owner lands such a PR (ADR 0120 point 3). When the PR that added this rule lands, the owner clears "Require conversation resolution before merging" in the `main` ruleset (Settings, Rules, Rulesets); otherwise GitHub refuses every `pr:merge` with an open thread. In the template an owner path is every path whose decision in the path table is not `agent`; in an app a path with `besluit-pr` or write `voorReview` or higher, a migration, `src/core/**` and `docs/template/**` (`beschermdPad` in `scripts/kit/merge-door.mjs`; ADR 0093 point 4); per path `node scripts/kit/feiten.mjs pad <pad>` shows it as `merge eigenaar` or `merge hoofdsessie`. That is a safety net, not a boundary: GitHub does not stop a merge under the owner's account.
 
 **Functional UI in the template (ADR 0056/0058):** a lite fix follows framework §8, without a document.
 Other functional UI starts from a brief (ADR 0128); a spec or mandate merged beforehand is not

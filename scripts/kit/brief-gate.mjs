@@ -1,12 +1,14 @@
 // Brief gate (spec brief-gate, `pnpm check:brief [<body-file>]`): every line under "Done when:" of the brief in the PR
-// body names a test file that exists and holds a live test whose title says the line. The body is text by whoever writes
-// the PR: it is read and printed, nothing from it runs, and no pattern here backtracks more than linearly over it.
+// body names a test file that exists and holds a live test whose title says the line; on `Route: full` a body without a
+// brief has to name an existing spec. The body is text by whoever writes the PR: it is read and printed, nothing from it
+// runs, and no pattern here backtracks more than linearly over it.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { liveTitles } from './floor-tests.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
+import { routeLine } from './route.mjs';
 
 const PREFIX = 'check:brief: ';
 const LABEL =
@@ -18,8 +20,12 @@ const LEAD = /^[ \t]*(?:[-*] )?/;
 const ITEM = /^ {0,3}[-*] (?:\[[ x]\] )?(.*)$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const SKIP_CALL = /^(?:skip|todo|todo_start)$/i;
+// A spec path in backticks or as a link target (AC-12).
+const SPEC_PATH =
+  /`(docs\/(?:template\/)?specs\/[A-Za-z0-9-]+\.md)`|\]\((docs\/(?:template\/)?specs\/[A-Za-z0-9-]+\.md)\)/g;
+const NEEDS_SPEC = 'Route: full needs a brief ("Goal:", "Done when:") or an existing spec in backticks under ## Spec';
 
-/** @typedef {{ errors: string[], criteria: number | null }} Result */
+/** @typedef {{ errors: string[], criteria: number | null, spec?: string }} Result */
 /** @typedef {{ name: string, rest: string }} Label */
 /** @typedef {{ mark: string, at: number }} Fence an open code block and the line that opened it */
 /** @typedef {{ entries: string[], start: number, open: boolean, fence: Fence | null }} List */
@@ -211,12 +217,30 @@ function fileErrors(file, lines, read) {
 }
 
 /**
+ * A body without a brief: on full an existing spec under `## Spec` has to take its place (AC-11, AC-12).
+ * @param {string} body @param {(file: string) => string | null} read @returns {Result}
+ */
+function withoutBrief(body, read) {
+  const route = routeLine(body);
+  if (!('route' in route) || route.route !== 'full') return { errors: [], criteria: null };
+  const section = specSection(body);
+  // "Living specs" belongs to a brief: its other labels are written in a form that the gate cannot read.
+  const broken = section.some((line) => labelOf(line.replace(LEAD, ''))?.name === 'living specs');
+  const named = broken ? [] : section.join('\n').matchAll(SPEC_PATH);
+  for (const [, ticked, linked] of named) {
+    const file = ticked ?? linked ?? '';
+    if (read(file) !== null) return { errors: [], criteria: null, spec: file };
+  }
+  return { errors: [NEEDS_SPEC], criteria: null };
+}
+
+/**
  * The errors of the brief in a PR body, without prefix, and the number of its entries (null without a brief).
  * @param {{ body: string | null, read: (file: string) => string | null }} input @returns {Result}
  */
 export function briefGate({ body, read }) {
   const entries = briefItems(body);
-  if (entries === null) return { errors: [], criteria: null };
+  if (entries === null) return withoutBrief(body ?? '', read);
   if (entries.length === 0) return { errors: ['the brief has no criteria under "Done when:"'], criteria: 0 };
   /** @type {{ at: number, error: string }[]} */
   const errors = [];
@@ -261,13 +285,12 @@ function main([bodyFile], env) {
   const body = bodyFile === undefined ? (env['PR_BODY'] ?? '') : textOf(bodyFile);
   if (body === null) return fail(`${bodyFile ?? ''}: cannot be read`);
   if (body === '') return void process.stdout.write(output('no PR body, nothing to check'));
-  const { errors, criteria } = briefGate({ body, read: textOf });
+  const { errors, criteria, spec } = briefGate({ body, read: textOf });
   for (const error of errors) fail(error);
   if (errors.length > 0) return;
+  const without = spec === undefined ? 'nothing to check' : `a spec instead: ${spec}`;
   const done =
-    criteria === null
-      ? 'no brief under ## Spec, nothing to check'
-      : `${String(criteria)} done criteria, each with its test`;
+    criteria === null ? `no brief under ## Spec, ${without}` : `${String(criteria)} done criteria, each with its test`;
   process.stdout.write(output(done));
 }
 

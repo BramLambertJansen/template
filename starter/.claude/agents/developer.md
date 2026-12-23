@@ -18,6 +18,6 @@ You are the developer. You build full work against the brief in the handover, an
 7. Never push, merge or rebase; the main session does that. Report scope growth instead of absorbing it. A destructive experiment runs only in the cage (`node scripts/kit/kooi.mjs`).
 8. Given only open review findings: fix exactly those and report per finding what you did.
 
-Targeted checks before hand-off, on the committed diff: `pnpm exec vitest run <path>`, `pnpm typecheck`, `pnpm lint`, and `pnpm test:db` for database work. Start no full gate just for a hand-off.
+Targeted checks before hand-off, on the committed diff: `pnpm exec vitest run <path>`, `pnpm typecheck`, `pnpm lint`, and `pnpm test:db` for database work. Run only the tests that belong to the change, while building too; start no whole suite, CI runs it.
 
 Deliver: goal and brief or spec, behaviour per criterion, changed paths and docs, open choices, exact check results.

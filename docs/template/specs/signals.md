@@ -43,7 +43,7 @@ Definitions used below.
   `git diff --name-status -M <range>`.
 - A **test file** matches `TESTBESTAND` (`rails/hooks/lib/ac-dekking.mjs:20`). A **script test file** is a test file
   ending in `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` or `.cjs`; only those are read through the TypeScript
-  AST (a pgTAP file counts only for AC-6 and AC-7).
+  AST (a pgTAP file counts only for AC-6, AC-7 and AC-15, which reads it with `lexPostgres`).
 - A **code file** is a file that is no test file, not under `docs/`, and ends in one of the script extensions above or
   `.sql`.
 - **Detail**: a line lists at most 3 items in parentheses, then `… <n> more`, where `<n>` is the number of items not
@@ -55,15 +55,16 @@ Definitions used below.
   that order, merge commits left out.
 
 Existing tests this changes (R-TEST-02): `test/scripts/reviewpakket.test.ts:127`, the heading list of
-agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec adds that heading (AC-1).
+agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec adds that heading (AC-1). For AC-14:
+`test/scripts/signals.test.ts`, the list `LABELS` and the exact block of signals/AC-1 gain `test titles lost` after `tests changed`.
 
 - **signals/AC-1** — The package has the headings `## Spec`, `## Route` (spec `minimum-route`), `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
   (this changes agents-leveren/AC-15). Under `## Signals` is first the line
   ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.``
   (changed by signal-answers/AC-1),
-  then an empty line, then exactly these ten lines in this order, each always present, also with count 0:
+  then an empty line, then exactly these eleven lines in this order, each always present, also with count 0:
   `- lint suppressions added: <n>`, `- .kit baselines changed: <n>`, `- skip/only/todo added: <n>`,
-  `- expect calls removed: <n>`, `- tests deleted: <n>`, `- tests changed: <n>`, `- config files changed: <n>`,
+  `- expect calls removed: <n>`, `- tests deleted: <n>`, `- tests changed: <n>`, `- test titles lost: <n>` (AC-14), `- config files changed: <n>`,
   `- refused then retried: <n>`, `- tests after code: <value>`, `- lockfile: <value>`, each followed by its detail.
   On a branch that only changes `src/a.ts` (example) (no test) every count is 0, tests after code is `no test change` and lockfile
   is `not changed`. A branch that changes four existing test files gives
@@ -129,15 +130,30 @@ agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec 
 - **signals/AC-13** — `docs/operations/agent-doorloop.md`, in the paragraph on the review package, names the `## Signals`
   heading, that its lines are counts and not findings, and that "refused then retried" comes from `frictie.mjs`. Test:
   `test/scripts/signals.test.ts`
+- **signals/AC-14** — `test titles lost` counts the live test titles that a branch renames, removes or switches off (ADR 0128: on full the tests are
+  the only record of the behavior). It reads the changed script test files outside a directory `fixtures/`, a rename as its old and its new path. The
+  titles of a file are those of `liveTitles` with `testsOnly` (`scripts/kit/floor-tests.mjs`), each at most once per file. With a title in `b` of those
+  files on the base and in `h` at HEAD, `max(0, b − h)` are lost: the first that many base files in byte order whose HEAD text no longer has it. So a
+  title that moves to another file counts 0. No items; below the line one row per lost title,
+  `  - <file>: ` plus the title as `JSON.stringify` gives it, sorted by file, then title, at most 30 rows, then `  - … <n> more`. A renamed `describe` counts 0; a test that becomes `skip`
+  counts 1. Test: `test/scripts/signals.test.ts`
+- **signals/AC-15** — The same line also reads changed `.sql` files under `db/tests/`. A title there is the plain string (`lexPostgres`,
+  `scripts/kit/postgres-tokens.mjs`; `''` reads as `'`) right before the `);` of a statement that starts with `select <name>(` where the name has no
+  schema. So `select app.assign_role('lc-admin', 'admin');` (`db/tests/account_lifecycle.sql:15`) and an `insert` have none, and neither have
+  `select skip(…)`, `todo(…)` and `todo_start(…)`. A file that
+  `lexPostgres` cannot read on one side counts as 1 and gives the row `  - <file>: unreadable`; the other files keep their rows. Every file now in
+  `db/tests/` can be read. Test: `test/scripts/signals.test.ts`
 
-Out of scope: the reviewer's answer per line and blocking on a real circumvention (ticket 23); removing the manual evasion
+Out of scope: a title with `${…}`, a row that goes from a `test.each` table, a second test with the same title in one file, a new test
+elsewhere in the PR with the lost title (it reads as a move), and a test that skips itself in its body;
+the reviewer's answer per line and blocking on a real circumvention (ticket 23); removing the manual evasion
 list in `docs/operations/review-checklists.md` (ticket 23); skip and `expect` counts in pgTAP files; `test.fails` and
 the options object (`test('x', { skip: true }, fn)`); a `pnpm` script;
 `.gitattributes` for the lockfile.
 
 ## Reuse and UX
 
-n/a — no UI; the output form is fixed in AC-1 and AC-11.
+n/a — no UI; the output form is fixed in AC-1, AC-11 and AC-14.
 
 ## Data changes (with grants)
 

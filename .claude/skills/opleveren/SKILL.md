@@ -19,7 +19,7 @@ Facts now:
 Every response re-reads the whole context. These groups go in one response each; no step, check or stop below goes.
 
 - After the reviewed commit: the push and `git fetch origin main`.
-- After a successful push and fetch: the PR template, the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
+- After a successful push and fetch: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
 - The title and body files, complete except what only exists after CI. The PR itself in the next response:
   `pnpm pr:create .pr-text/title.txt .pr-text/body.md` (that ignored directory), with `--draft` last when the task asks for a draft.
 - After green, as the last work of the session: `pnpm meting --pr-tabel --branch <branch>`, the retro and any measurement the
@@ -39,16 +39,19 @@ Every response re-reads the whole context. These groups go in one response each;
    merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
    keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
    Before opening the PR: `git fetch origin main`, then `pnpm pr:preflight <route>` (who lands it, no gate) and put its output in the PR
-   description. On full also `pnpm check:brief <body-file>`; it must count the criteria, "no brief" means the form is wrong. On exit 1 fix the named cause. Never split one change to land part of it without the owner.
+   description. On full also `pnpm check:brief <body-file>`. On exit 1 fix the named cause. Never split one change to land part of it without the owner.
    The description has the line `Route: <lite|full|ultra>: <reason>` under `## What and why`: the route that was followed.
+   On full with added or changed behavior the owner lands it, also when `pr:preflight` names the main session (ADR 0128).
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
-   `gate:fast`. Do not start either again only for the handover.
+   `gate:fast`. Start neither yourself before the push or for the handover, only to reproduce a red CI job (step 3).
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
 2. Wait with one `pnpm pr:verify <nr> --watch` in the foreground, with the longest time limit the tool allows; if that runs out, run it
    again. Its green result is the evidence for that head SHA; verify again only after a new commit or a rerun job. If the platform wakes the
    session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at the wake: still pending, end the turn again; red, step 3 (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
+   Follow the PR in one way, never both: the watch, or a subscription to its events (then no `--watch`: `pnpm pr:verify <nr>` at each wake
+   stays the evidence, one own check-in covers a CI that stays silent, and unsubscribe when the work on the PR is done).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
    "When pr:verify does not start or the worktree refuses" (lesson #329); the same verification stays mandatory. In the cloud, when
    the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).

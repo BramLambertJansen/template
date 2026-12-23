@@ -27,6 +27,7 @@ Choices: <question: option taken, why>, or none
 - "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors (`docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new text verbatim. What applies gets a line that can fail; two code paths are two lines. The test title says the same as the line: on full the tests are the only record.
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
 - "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.
+- A change of behavior on a screen has at least one "Done when" line whose test is in `e2e/`, so the browser test is there before the review.
 - "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e.
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md`.
 - "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
