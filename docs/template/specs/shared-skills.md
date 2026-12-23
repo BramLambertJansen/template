@@ -40,22 +40,20 @@ Reused: the manifest, `plan()` and `manifestFiles()` of the assembly, class `kit
 
 ### The form of a shared skill (binding)
 
-- The first line under the title:
-
-```text
-Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with your other first reads: it says what holds in this repository.
-```
+- The first line under the title: "Read `.claude/repo.md`, the repo file, first, together with your other first reads: it says what holds in this repository." The path is a link to
+  `../../repo.md`.
 
 - No inline command (`!` before a code span), no facts line and no `allowed-tools`. In an untrusted folder an inline command does not run, so a read is needed there anyway,
   and one that fails stops the whole skill, for example in a subfolder. The link is relative to the folder of the skill, so it holds from every folder.
 - It points to a heading as `"<Heading>" in the repo file`, in exactly that form, so a test can find it.
 - `intake` stays within its 5120 bytes (intake/AC-1).
-- It names no rule id, no `feiten.mjs` and no path that only one of the two repositories has.
+- It names no rule id, no framework chapter, no `feiten.mjs`, and no path, `pnpm` script, script file or skill that only one of the two repositories has.
 
 ### The repo file (binding)
 
 The same `## ` headings in the same order in both, by topic and never by skill. A heading exists only when a shared skill points to it. At most 1536 bytes
-each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only in that of the template.
+each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only in that of the template. The line of ticket 57 that reads an app's own addition to a skill
+goes here once, in the file of the starter, not in every skill.
 
 | Heading | Template | Starter |
 |---|---|---|
@@ -85,18 +83,21 @@ each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only 
 
 - **shared-skills/AC-1** — In `plan()` of the assembly every file of a shared skill is in `copy`, has class `kit` and is the target of no overlay, so the starter gets the source
   unchanged. `starter/.claude/repo.md` is an overlay to `.claude/repo.md` with class `kit`. Test: `test/rails/shared-skills.test.ts` (new)
-- **shared-skills/AC-2** — No shared skill and not `starter/.claude/repo.md` matches `/feiten\.mjs/` or `/\bR-[A-Z]+-\d+/`. Hits today in the source, all to go:
-  `.claude/skills/intake/SKILL.md:4`, `:13`, `:57`, `:82`, `:85`. Allowed: `.claude/repo.md`, and an ADR or decision number. Test: `test/rails/shared-skills.test.ts` (new)
-- **shared-skills/AC-3** — Every path in backticks (a code span outside a fence, with a `/` and without a space) in a shared skill exists in the template and in the
+- **shared-skills/AC-2** — No shared skill and not `starter/.claude/repo.md` matches `/feiten\.mjs/`, `/\bR-[A-Z]+-\d+/` or `/\bframework §/i`. Hits today in the source, all to go:
+  `.claude/skills/intake/SKILL.md:4`, `:13`, `:21`, `:57`, `:82`, `:85`. Allowed: `.claude/repo.md`, and an ADR or decision number. Test: `test/rails/shared-skills.test.ts` (new)
+- **shared-skills/AC-3** — Every path in a code span of a shared skill (with a `/`, without a space or a `<placeholder>`) exists in the template and in the
   paths of `plan()`. Test: `test/rails/shared-skills.test.ts` (new)
+- **shared-skills/AC-8** — In a shared skill every `pnpm <script>` exists in `package.json` and in `starter/package.json`, every script file after `node` exists in the template and in
+  the paths of `plan()`, and no code span is the name of a skill that only one of the two has. Hit today: `.claude/skills/intake/SKILL.md:94` (`opleveren`, `pnpm pr:merge` exists in both).
+  Fences count too. Test: `test/rails/shared-skills.test.ts` (new)
 - **shared-skills/AC-4** — In every shared skill the first non-empty line under the `# ` title has a link that resolves from the folder of the skill to `.claude/repo.md`, and the word `Read`.
-  The skill has no `allowed-tools` and no inline command (`` /!`/ ``). Hits today: `.claude/skills/intake/SKILL.md:4` and `:13`. Test: `test/rails/shared-skills.test.ts` (new)
+  The skill has no `allowed-tools` and no inline command (`` /!`/ ``, or a line that opens a fence with three backticks and `!`). Hits today: `.claude/skills/intake/SKILL.md:4` and `:13`. Test: `test/rails/shared-skills.test.ts` (new)
 - **shared-skills/AC-5** — Both repo files have the same `## ` headings in the same order, those are exactly the headings that the shared skills point to, each has text
   under it, and each file is at most 1536 bytes. Test: `test/rails/shared-skills.test.ts` (new)
 - **shared-skills/AC-6** — The skill names that stand in both `.claude/skills/` and `starter/.claude/skills/` are exactly `spec` (until ticket 84). Today `intake` and `spec`.
   Test: `test/rails/shared-skills.test.ts` (new)
 - **shared-skills/AC-7** — `receptRolhekViolations()` reports a command in `.claude/repo.md` that the role gate refuses (`git push -u origin HEAD`), as it does in a `SKILL.md`: commands
-  that move from a skill to the repo file stay checked. Test: `test/rails/shared-skills.test.ts` (new)
+  that move from a skill to the repo file stay in this check. Test: `test/rails/shared-skills.test.ts` (new)
 
 ## Edge cases
 
@@ -112,8 +113,12 @@ each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only 
 - **Existing tests (R-TEST-02, by the main session, reason in the PR):** `test/rails/intake-skill.test.ts` reads one skill and the two repo files (spec intake, AC-1 to AC-8);
   `test/hooks/agents.test.ts:92` asks the facts line only of a skill that is not shared; for a shared one AC-4 holds instead.
 - **Rights:** `intake` loses its `allowed-tools` and gets nothing back. `feiten.mjs` stays allowed in `.claude/settings.json:136` and `:137`.
-  The main session edits the skill with Edit, after the owner's approval.
+  The main session edits the skill with Edit, after the owner's approval. The Bash sandbox shields `.claude/skills/`, not `.claude/repo.md` (`docs/ENVIRONMENT.md:190`): the repo file only
+  points to the rules on landing and stopping, which stay where they are, and its path stays with the owner.
 - **Recipe check:** `INSTRUCTIES` in `scripts/kit/recept-rolhek.mjs:21` gets `.claude/repo.md` (AC-7), and the file list in the spec agent-recepten ("The check", point 1) with it.
+- **Tests that list the skill files:** `test/docs/github-route-replaced-docs.test.ts:44`, `test/docs/github-route-reply-docs.test.ts:78` and `test/rails/docs-codeblok-rolhek.test.ts:90` get
+  `.claude/repo.md` in their list, so text that moves there stays checked (main session, only wider).
+- **Plan:** the first box of ticket 74 and `docs/plans/backlog/skills-plugin.md` §2 say "adapter file"; they get the word "repo file".
 - **Paths:** `.claude/repo.md` and `starter/.claude/repo.md` are owner paths already (`**/.*/**`), and `pr:merge` refuses `.claude/`. No change in `.claude/gates.json` or `.kit/floor.json`.
 - **Budget:** a skill in the manifest no longer counts as factory (budget-per-pr/AC-1), and that is no shrinkage (AC-2 there); `.claude/repo.md` does count. The PR needs a `Factory-growth:` line.
 - **Reading path:** `pnpm leespad` counts no `intake` and no repo file; its scenarios do not change.
@@ -125,7 +130,7 @@ each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only 
 
 - The trial recipe with ADR 0107, size rows and credit (ticket 74, later PRs); moving `spec` and the build skills (ticket 84).
 - An app's own additions to a skill or to the repo file (ticket 57): both are class `kit`, so an update replaces them.
-- Any change in what `intake` asks, shows or allows.
+- Any change in what `intake` asks, shows or allows, except the facts line, `allowed-tools` (Edge cases, Rights) and the facts pointer that is new for the starter.
 
 ## Test plan
 
