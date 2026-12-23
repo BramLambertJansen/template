@@ -658,8 +658,8 @@ by hand. All four started from `8e9c43e2` and ended green (draft PRs #1644, #164
 
 | | lite, as today | lite, early | full, as today | full, early |
 |---|---|---|---|---|
-| Tokens, summaries included | 8.74M | 5.32M | 15.83M | 13.72M |
-| Cost at list price, summaries included | $5.68 | $4.75 | $9.93 | $14.40 |
+| Tokens, as billed | 8.74M | 5.32M | 15.83M | 13.72M |
+| Cost at list price | $5.68 | $4.75 | $9.93 | $14.40 |
 | Main session only, summaries not counted | $3.34 | $3.26 | $5.68 | $7.55 |
 | Main session: average context | 169K | 112K | 271K | 113K |
 | Main session: calls | 37 | 35 | 42 | 62 |
