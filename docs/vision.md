@@ -34,8 +34,8 @@ cannot judge is a fault: allow it by rule, deny it, or move the decision to inta
 
 **V11** Agent text is plain, short English. Delete what does not change behavior.
 
-**V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed on what real
-work shows.
+**V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed only on measured
+gain.
 
 **V13** One set of routes, skills and guard for kit and app. The kit profile has more rights, the app profile fewer.
 The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work

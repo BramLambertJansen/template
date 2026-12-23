@@ -480,8 +480,8 @@ without a pass rule (ticket 64).
 > **V10** Unattended, in the cloud and on WSL. After intake a planned run shows no permission prompt. A prompt the owner
 > cannot judge is a fault: allow it by rule, deny it, or move the decision to intake.
 > **V11** Agent text is plain, short English. Delete what does not change behavior.
-> **V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed on what real
-> work shows.
+> **V12** Learn from every run: a retro per PR, lessons in the lowest form that holds, skills changed only on measured
+> gain.
 > **V13** One set of routes, skills and guard for kit and app. The kit profile has more rights, the app profile fewer.
 > The factory does not apply the product's build skills to its own scripts. A change to a tool that guards the work
 > (guard, checks, the landing script, floor files) goes through the ultra route, and the owner lands it.
