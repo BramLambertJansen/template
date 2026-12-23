@@ -72,6 +72,13 @@ describe('cloud-netwerkvorm/AC-20 every other name keeps its outcome', () => {
     expect([decision.allow]).not.toContain(true);
   });
 
+  test('cloud-netwerkvorm/AC-20 a file-writing tool of another server still asks the main session', () => {
+    const decision = beslis('mcp__x__push_files');
+    expect(decision.deny).toStrictEqual([]);
+    expect(decision.ask.join('\n')).toContain('mcp__x__push_files is not in mcpLezen');
+    expect([decision.allow]).not.toContain(true);
+  });
+
   const gevallen = ANDERE_NAMEN.flatMap((tool) => SUBAGENTS.map((rol) => [rol, tool] as const));
 
   test.each(gevallen)('cloud-netwerkvorm/AC-20 %s gets a deny for %s', (rol, tool) => {
