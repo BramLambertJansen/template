@@ -9,8 +9,8 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D47): one small lite run as a first impression, then F1 (64 to 70), then 28 once, before
-stage G. The app track runs next to it, as a guideline first when both need the owner: 42, then the rest of F2. Alongside: 16, 17, 29, 30, 35, 37
-and 45; 48 before stage G. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+stage G. The app track runs next to it, as a guideline first when both need the owner: 42, then the rest of F2. Alongside: 16, 17, 29, 35, 37, 45
+and 71; 48 before stage G. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place. F3 gets its tickets after round 1, because that round's retro gives its first skill changes.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -44,7 +44,7 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Measurement round 1 and developer comparison | 65 to 70 (F1), 29 (review lines); built: 11, 13, 19–24, 26, 27, 38, 39, 46 | 7, after F1 and before G | waits |
 | 29 | Live lessons outside the plan | none; two of the five go with 67 | before 28 | open |
-| 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | open |
+| 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | External sweep after measurement round 1 | 28 | after 7, before the tickets of F3 | waits |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
@@ -85,3 +85,4 @@ stays in one place. F3 gets its tickets after round 1, because that round's retr
 | 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | waits |
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 8 (F1) | waits |
 | 70 | The three briefs on the new routes | 65, 67, 68 | 8 (F1), last before 28 | waits |
+| 71 | A map of the code, made from the code | none | alongside, asked by the owner | open |
