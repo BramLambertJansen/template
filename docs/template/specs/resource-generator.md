@@ -116,7 +116,7 @@ n/a — no external service.
 |---|---|---|
 | `PATCH /api/<naam>/abc` on a generated, built route | the contract refuses before the handler | `VALIDATION` |
 | Uppercase UUID | `z.uuid()` accepts it; so does Postgres | — |
-| Error on "Meer laden" with 4xx (e.g. 429) | AsyncView keeps data only on 5xx: the list still gives way to the error view. This is the kit limitation from WP14, out of scope | — |
+| Error on "Meer laden" with 4xx (e.g. 429) | AsyncView keeps the loaded rows and shows the error with "Opnieuw proberen", which fetches only that page (spec web-kit-correctheid) | — |
 | `nav.ts` with several lists before `navItems` | the anchor searches only from `export const navItems`: no effect | — |
 
 ## Also affects

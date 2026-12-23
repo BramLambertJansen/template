@@ -75,8 +75,9 @@ n/a — existing components and screens, no new API, permission or error code.
   `reset-link-dialog.tsx`, `revoke-invitation-dialog.tsx`.
 - **AsyncView.** On `isFetchNextPageError` of an infinite query with data: the children stay, below them an alert
   with `uiTexts.loadMoreFailed`, the error text, `ErrorReference` and "Opnieuw proberen" (`fetchNextPage`, busy while
-  fetching). With `refresh` the stale message shows the error (as resource-generator/AC-6 records) and its "Opnieuw proberen" then calls `fetchNextPage` instead of `refetch`. The list's own "Meer laden" stays; both fetch the same next page. A failed background refresh stays as the spec `ui-ux-patterns` records it: without `refresh`
-  the error view replaces the data (existing test `async-view-refresh.test.tsx`), with `refresh` it stays.
+  fetching). With `refresh` the stale message shows the error (as resource-generator/AC-6 records) and its "Opnieuw proberen" then calls `fetchNextPage` instead of `refetch`. The list's own "Meer laden" stays; both fetch the same next page. A failed background refresh keeps the data too, with and without `refresh`: on a server or network error
+  and on a 429 (`async-view-retain.test.tsx`); any other 4xx replaces the data with the error view (`async-view-refresh.test.tsx`).
+  Without `refresh` an alert with `uiTexts.refreshFailed` and "Opnieuw proberen" is above the children.
 - **Texts.** New in `src/core/web/copy/ui.ts`: `noResults` ("Geen resultaten."), `clearFilters` ("Filters wissen"),
   `loadMoreFailed` ("Meer laden is niet gelukt."). `close` already existed. Used in `data-table.tsx`, `dialog.tsx`,
   `gallery.tsx` (two places) and `list-toolbar.tsx`.
