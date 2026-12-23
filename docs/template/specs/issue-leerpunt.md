@@ -38,7 +38,7 @@ evidence of a closing. A 404 in the last column is a refusal (exit 1); every oth
 | GET | `repos/{repo}/issues/{n}` | `{state, repository_url, pull_request, labels}` | not a lesson |
 | POST | `repos/{repo}/issues` (`title`, `body`, `labels: ["leerpunt"]`) | `{number, html_url}` | — |
 | POST | `repos/{repo}/issues/{n}/comments` (`body`) | `.html_url` | — |
-| PATCH | `repos/{repo}/issues/{n}` (`title`, `body`; or `state: closed`, `state_reason`) | `{state, state_reason}` | — |
+| PATCH | `repos/{repo}/issues/{n}` (`title`, `body`; or `state: closed`, `state_reason`) | `{title, state, state_reason}` | — |
 | GET | `user` | `.id` | — |
 | GET | `repos/{repo}/pulls/{n}` | `.merged_at` | not on main |
 | GET | `repos/{repo}/compare/main...{sha}` | `.status` | not on main |
@@ -127,7 +127,7 @@ github-route).
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
 | Evidence 404, unmerged or not in `main` | `issue:leerpunt: <reference> is not on main` | exit 1 |
 | ADR on `main` whose `Status:` line is not exactly `accepted` | `issue:leerpunt: <reference> is not an accepted ADR` | exit 1 |
-| The answer of a PATCH does not show the change (redirect, not applied) | `issue:leerpunt: failed (Error)` | exit 2 |
+| The answer of a PATCH does not show the change (title, state and reason; the body is not compared) | `issue:leerpunt: failed (Error)` | exit 2 |
 | A checked file differs | the no-root message of Reuse and UX (lesson in the PR body) | refusal |
 | Other GitHub error or timeout | `issue:leerpunt: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
