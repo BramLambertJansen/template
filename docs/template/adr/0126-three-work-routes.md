@@ -1,0 +1,49 @@
+# 0126 — Three work routes: lite, full and ultra
+
+Status: accepted
+
+Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
+[0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
+`framework-refactor`, 18 and 23 December 2026; ticket 65. Point 4 is a proposal in that ticket: the owner decides on it by landing.
+
+## Context
+
+The rules had two routes (light, full), plus risk work inside both and critical work across both: four names for one question, how
+much rigor the work needs. A light fix also paid for a handover to a developer.
+
+## Decision
+
+1. **One set of three routes, for app and factory work.** R-WORK-03 and R-WORK-04 hold the content; in doubt the higher route.
+
+   | | lite | full | ultra |
+   |---|---|---|---|
+   | When | at most the old light limit | everything between lite and ultra | risk work, a floor file, what guards the work |
+   | Before the build | nothing written | spec, spec review | spec, spec review |
+   | Tests | main session, failing test first when behavior changes | developer, failing test first | tester, before the builder |
+   | Build | main session | developer | developer, medium effort |
+   | Review | one fresh reviewer | reviewer | reviewer on the strongest model and the skill `security-review` |
+   | Lands | by path | by path | the owner, always |
+
+2. **The old risk list stays whole** as the definition of ultra. Risk work could be light with a tester; now it is always ultra.
+3. **The work sets the route, the path sets who lands it.** Critical work is no longer a kind of work: R-WORK-05 names the paths on
+   which the owner decides. There and in rules and agent instructions, only a small text change that alters no rule, decision, right or
+   instruction may be lite. A change to what guards the work is ultra, also when it is only text;
+   a typo or link there that changes no meaning falls under the exception before it.
+4. **On lite the main session builds.** The role gate refuses the developer existing tests and specs and allows them to the main
+   session (R-ROLE-01), so one protection is lost. In its place the reviewer treats every changed existing test or spec without a
+   reason in the PR as blocking, next to the `Signals` lines. The reviewer stays fresh and separate (R-ROLE-05).
+5. **Ultra is always landed by the owner**, also without an owner path and also during the temporary exception of R-REPO-01.
+   `pnpm pr:merge` does not see the route yet (ticket 66), so until then this is an agreement.
+
+## Alternatives
+
+- **Keep the developer on lite:** the handover costs more than the work, and the fresh reviewer is the independent check.
+- **All critical work on ultra:** a typo in an ADR would need a tester and a security review (D48 revised this).
+
+## Consequences
+
+- The starter has no skill `security-review`: there ultra means tester, reviewer and owner, until the skill ships.
+- Accepted risk: on lite one session writes the test and the code, and may change an existing test. The review is the only
+  independent check there.
+- Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.
+- The challenge questions, the plan card, the brief for full and the route line in the PR follow in tickets 66 to 68.

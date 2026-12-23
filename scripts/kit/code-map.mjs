@@ -570,9 +570,9 @@ function grouped(hits, all) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Rendering
 
-/** @param {FileEntry} entry */
-function fileLine(entry) {
-  const names = entry.names.map((found) => [...found.name].slice(0, MAX_NAME_CHARS).join(''));
+/** @param {FileEntry} entry @param {boolean} all with `--all` a name stays whole */
+function fileLine(entry, all) {
+  const names = entry.names.map(({ name }) => (all ? name : [...name].slice(0, MAX_NAME_CHARS).join('')));
   if (entry.moreNames > 0) names.push(`+${entry.moreNames}`);
   let line = `- ${entry.path}:${entry.line}${names.length > 0 ? ` · ${names.join(', ')}` : ''}`;
   if (!('usedBy' in entry)) return line;
@@ -590,7 +590,7 @@ const joined = (lines) => `${lines.join('\n')}\n`;
  * @param {Group[]} groups @param {string | null} intro @param {Call} call
  */
 function answerText(groups, intro, call) {
-  const blocks = groups.map((group) => ({ ...group, lines: group.files.map(fileLine) }));
+  const blocks = groups.map((group) => ({ ...group, lines: group.files.map((entry) => fileLine(entry, call.all)) }));
   for (;;) {
     const text = joined([
       ...(intro === null ? [] : [intro]),

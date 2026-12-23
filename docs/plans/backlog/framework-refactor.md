@@ -37,7 +37,7 @@ only what is needed, change surgically, write no prose an agent does not act on.
 As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
 was tried and rejected: earlier compaction gave fewer tokens, not lower cost. The other levers of stage B that round 1 waited for (tickets 38, 39
-and 46) are on `main` since 23 December 2026. Next: one small lite run, then F1, then round 1 (D47).
+and 46) are on `main` since 23 December 2026. The small lite run of D47 showed no gain (n=1). Next: F1, then round 1.
 
 | Fact | Evidence |
 |---|---|
@@ -47,7 +47,7 @@ and 46) are on `main` since 23 December 2026. Next: one small lite run, then F1,
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
-| No measured cloud run has reached 0 prompts yet. The role gate no longer asks about following a PR; the run of 23 December 2026 still asked twice about cancelling its own check-in, fixed after it (#1663; the small lite run of D47 proves it) | `token-baseline.md`, defect 13; ticket 38 |
+| The small lite run of D47 is the first measured cloud run with 0 prompts. It set no check-in of its own, so the fix for cancelling one (#1663) is not proven there yet | `token-baseline.md`, defect 13; ticket 38 |
 | Starter guard: 2,411 lines and a 1,575-line test, against a target of about 150 | `starter/hooks/guard.mjs`, `test/starter/guard.test.ts` |
 | Starter proven in its own repository on 23 December 2026, database tests, e2e and security suite included; before that offline only | `split-inventory.md` §6 (ticket 41) |
 | Bugs and security gaps found in the product by reading, apart from the refactor | tickets 33 to 35 |
@@ -104,6 +104,7 @@ and 46) are on `main` since 23 December 2026. Next: one small lite run, then F1,
 | D46 | The starter has a repository of its own, `BramLambertJansen/app-starter`, as its production version. Every release of the kit is assembled into it through a PR that the owner lands and tags; apps start from it and fetch updates and the check from it, never from the kit. Nobody edits it by hand. This revises one part of D26: the verifier runs from the starter tag, not from the kit tag. The owner's condition: if it becomes too much work or upkeep, the repository goes. Design: `app-updates.md` §13 | **Accepted** 22 December 2026 (owner choice); built in ticket 63 |
 | D47 | Order: one small lite run now as a first impression, then F1, then the full measurement round (round 1) once, after F1 and before stage G. The small run belongs to no round and decides no target. The refactor goes on after round 1, also when every target is met. Why: the full round costs an estimated $52 to $82 (six runs; token tables of `token-baseline.md` times list prices), and F1 changes the routes it measures, so measuring first would mean paying twice. The price: round 1 measures the levers and F1 together; the small run is the only number between them (n=1, a coarse signal) | **Accepted** 23 December 2026 (owner); revises the order of D15 and P19 |
 | D48 | The work sets the route, the path sets who lands it. A small text change in a protected file (an ADR, the PR template) that alters no rule, decision, right or instruction takes the route of the work, as today, and the owner still lands it. A change to what guards the work itself stays ultra, also when it is only text (D13), and so does all risk work (R-WORK-04) | **Accepted** 23 December 2026 (owner); revises P14, which put all critical work on ultra |
+| D50 | Learn only from what repeats or is serious. A one-off stays as one line in its PR; a lesson issue comes at the second occurrence, or at once in the few cases that ADR 0127 point 2 lists. Each app keeps its own problems and sends those of the template itself | **Accepted** 23 December 2026 (owner: the stricter filter, apps send); the details of ADR 0127 on its landing; built in tickets 59, 61, 69 and 72 |
 
 Still in force unless a row above or an accepted proposal changes them: O1–O25 (review §1), S1–S4 (split-inventory
 §5), starter decisions 1–12 (starter-design §6).
@@ -216,7 +217,7 @@ any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, tick
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 41 (starter proof), then the first canary (42), with 40, 49, 50 and 52 alongside; then the build of F2 (51–63, `app-updates.md` §12).
-- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled; now one small lite run, then F1 (64–70), then round 1 (28), then F3 and G (D47).
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now F1 (64–70), then round 1 (28), then F3 and G (D47).
 
 The first real app needs F1 and F2. The `ask` on landing goes only after 37 and 40 (ticket 09).
 

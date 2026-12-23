@@ -7,6 +7,8 @@ Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 3: the job `leerpunt-bewijs` is removed, the form and the place of the issue are a convention
 
+Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md), in point 4: such a signal becomes a lesson at the second occurrence, until then a line in its PR; in force once ticket 69 is built
+
 Changes [0078](0078-leerlus-met-bewijs.md) points 1, 2, 3 and 8 and [0059](0059-leerlus-van-app-naar-template.md) points 1, 2 and 4.
 Threshold: A4 (two accepted ADRs change). Worked out in: [spec leerlus-herzien](../specs/leerlus-herzien.md). Trigger:
 question from the owner (5 November 2026, thread "Zelflerend systeem opnieuw beoordelen"): a signal when a piece is inefficient

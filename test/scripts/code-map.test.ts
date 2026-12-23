@@ -652,10 +652,11 @@ describe('code map: more names', () => {
     expect(used).toStrictEqual({ 'src/shared/special/pulley.ts': 0, 'src/special/pulley.ts': 1 });
   });
 
-  test('code-map/AC-8: a name in the text answer is cut at 80 characters', () => {
+  test('code-map/AC-8: a name in the text answer is cut at 80 characters, not with --all', () => {
     const long = `gasket ${'g'.repeat(200)}`;
     const dir = repo({ 'docs/a.md': `# ${long}\n` });
     expect(run(dir, 'gasket').stdout).toContain(`· ${long.slice(0, 80)}\n`);
+    expect(run(dir, 'gasket', '--all').stdout).toContain(`· ${long}\n`);
     expect(hits(where(dir, 'gasket'))[0]?.names[0]?.name).toBe(long);
   });
 });

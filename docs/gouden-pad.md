@@ -1,6 +1,6 @@
 # Golden path: a feature through every layer
 
-Light only for limited fixes within existing behavior; otherwise full — framework §8. This path describes the full work.
+Lite only for limited fixes within existing behavior; otherwise full or ultra — framework §8. This path describes full and ultra work.
 
 For other functional UI changes to existing components in the template, the mini spec with
 `scope: functionele-ui` may go together with code, tests and user documentation in one PR (ADR 0056). The mini spec shortens the
@@ -45,7 +45,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      generator does not write this file (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
    - the lines `'<naam>:read'` and `'<naam>:write'` for `PERMISSIE_ORACLE`, as a printed change
      (`--- test/security/fixtures.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
-3. A new resource always follows the full workflow from framework §8: the separate tester writes the tests first
+3. A new resource is always ultra (framework §8): the separate tester writes the tests first
    (pgTAP per policy, integration, e2e), puts the declaration in
    `test/security/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
    column grants to the generated, not yet committed migration (a PR holds at most one new migration,
@@ -283,7 +283,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
 6. **Integration tests** before the handler: cover disallowed roles, beheer without MFA, invalid input and ACs
    (`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`). A separate tester writes them for new or widened
-   permissions, otherwise the developer does (R-WORK-04).
+   permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
 7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts`, registered in `src/api/app.ts`).

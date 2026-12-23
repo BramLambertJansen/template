@@ -111,6 +111,16 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | issue-form heading `Soort`, title prefix `Leerpunt: ` | `Kind`, `Lesson: ` |
 | scenario run lines `ja` / `nee` | `yes` / `no` |
 
+## Renamed routes
+
+Since [ADR 0126](template/adr/0126-three-work-routes.md) (2026-12-23) the routes have new names. The frozen rows above stay, because
+older issues, PRs, ADRs and specs use those words. Read them as:
+
+- light (Dutch: licht) → **lite**
+- full (Dutch: volledig), without risk work → **full**
+- risk work (Dutch: risicowerk) → **ultra**; "risk work" stays as the name of the list in R-WORK-04
+- critical work (Dutch: kritiek werk) → a path of R-WORK-05: it sets who lands the PR; code there is ultra, a small text change can be lite
+
 ## Proposed terms
 
 Proposed in the phase 0 PR and in the PR of each part of `docs/template/specs/english-conversion-expand.md`; the owner
