@@ -8,7 +8,7 @@
 
 **Status:** ready-for-agent
 
-**Source:** D28, D50; ADR 0126 point 7
+**Source:** D28, D50; ADR 0127 point 7
 
 - [ ] First look at the counts of a few real sessions. When they name nothing useful, the ticket stops there and says so
 - [ ] `frictie.mjs` counts failed calls (`PostToolUseFailure`) per command prefix, next to the refusals. The event log keeps at most two words, without

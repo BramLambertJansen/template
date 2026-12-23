@@ -12,7 +12,7 @@ Revised: 2026-11-18 (#801): gewijzigd door [0094](0094-templaterelease-als-eenhe
 Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 1–4, in punt 4: een les die op Skill, Padregel of AGENTS.md landt, bewijst het gedrag met een baseline van drie runs zonder en drie met de wijziging
 Revised: 2026-11-22: gewijzigd door [0105](0105-begrensde-fixlus.md) punt 6, in punt 1: een "mislukte correctiepoging" is een fix na een blokkerende reviewbevinding (de fix na ronde 1 en die van de verse developer), geen reviewronde
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
-Revised: 2026-12-23: changed by [0126](0126-stricter-learning-loop.md): a lesson becomes an issue at the second occurrence or when it is serious (points 1 to 3), an app sorts first and sends the template problems itself (points 2 and 3), the lesson step runs before the merge (point 1), a solved lesson that returns takes another form (point 5); in force once tickets 61 and 69 are built
+Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md): a lesson becomes an issue at the second occurrence or when it is serious (points 1 to 3), an app sorts first and sends the template problems itself (points 2 and 3), the lesson step runs before the merge (point 1), a solved lesson that returns takes another form (point 5); in force once tickets 61 and 69 are built
 
 Threshold: A3 (the agent gets a new write permission outside its own repo: creating an issue in the template repo).
 Owner decision 2026-10-27; the merge by the owner makes it binding. Elaboration: [spec leerlus](../specs/leerlus.md).

@@ -16,7 +16,7 @@
 - [ ] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it. The tied
       keys of §3 take the kit's version, and an app-side change to a script that a required check runs blocks. The other merged files keep the entries of the app
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full
-      `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0126 point 5)
+      `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0127 point 5)
 - [ ] `--take-kit <path>` is for the owner only and prepares the lesson that D27 asks for
 - [ ] An adopted extension with the adopted hash is removed in its own commit, also when the kit adopted it in a skipped release; a changed one stays and is named (D35). This is the only exception to
       zero changed app files

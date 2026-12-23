@@ -228,7 +228,7 @@ foreign URLs, email addresses, secrets, paths that are not in the kit (D30 says 
 public, so this linter is a hard condition. When the token cannot write to the kit, the lesson goes under
 `## Lesson (to file)` in the PR of the app. First step of the ticket: try it from a real app session.
 
-What an app sends, and when, is in ADR 0126 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once in the cases
+What an app sends, and when, is in ADR 0127 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once in the cases
 of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes name the lessons a release solves and the update lists the markers that can go.
 
 ## 12. Order
