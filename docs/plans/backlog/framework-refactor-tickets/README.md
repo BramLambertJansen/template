@@ -50,7 +50,7 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 
 | 33 | Second factor and account recovery | none | now, apart from the refactor | open |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | open |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | open |
-| 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | open |
+| 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
 | 38 | No prompt for following a PR | none | 4, before 28 | **open, owner chooses** |
 | 39 | The instruments count the right thing | none | 4, before 28 | open |

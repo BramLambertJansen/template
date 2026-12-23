@@ -161,16 +161,7 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)",
       "Bash(gh run list *)",
-      "Bash(gh run view *)",
-      "Bash(pnpm exec vitest run *)",
-      "Bash(pnpm exec eslint *)",
-      "Bash(pnpm exec prettier --check *)",
-      "Bash(git fetch origin *)",
-      "Bash(git switch --no-track -c *)",
-      "Bash(git checkout * -- *)",
-      "Bash(git merge origin/main --no-commit --no-ff)",
-      "Bash(node scripts/kit/starter-assemble.mjs *)",
-      "Bash(gh api repos/BramLambertJansen/template/pulls*)"
+      "Bash(gh run view *)"
     ]
   },
   "sandbox": {
