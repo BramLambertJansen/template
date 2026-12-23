@@ -1,5 +1,5 @@
-// The work route of a PR (spec minimum-route, ADR 0126): the parsers of the `Route:` line. Shared by `pnpm pr:merge`,
-// `pnpm pr:preflight` and the review package, so only built-in modules and no import of `pr-merge.mjs`.
+// The work route of a PR (spec minimum-route, ADR 0126): the parsers of the `Route:` line. Shared by `pnpm pr:merge`
+// and `pnpm pr:preflight`, so only built-in modules and no import of `pr-merge.mjs`.
 
 /** @typedef {'lite' | 'full' | 'ultra'} Route */
 /** @typedef {{ route: Route, reason: string }} ChosenRoute */
@@ -11,6 +11,9 @@ const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 // A backtick fence has no backtick after it on the same line, else it is inline code.
 const FENCE = /^\s*(`{3,}(?=[^`]*$)|~{3,})/;
 const LINE = /^(?:[-*] )?Route:([\s\S]*)$/;
+// What only looks like that line (indented, quoted, bold, another list mark or case) counts too, so it cannot hide.
+const LOOKS_LIKE = /^[\s>#*_+\-\d.)]*route[\s*_]*:/i;
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
 /**
  * `<lite|full|ultra>: <reason>` (minimum-route/AC-1); null when it is malformed.
@@ -21,7 +24,7 @@ export function parseRoute(value) {
   const route = ROUTES.find((name) => name === value.slice(0, colon));
   const reason = value.slice(colon + 1).trim();
   if (colon === -1 || route === undefined) return null;
-  if (reason === '' || reason === '<reason>' || /\p{Cc}/u.test(value)) return null;
+  if (!/[\p{L}\p{N}]/u.test(reason) || reason === '<reason>' || HIDDEN.test(value)) return null;
   return { route, reason };
 }
 
@@ -30,7 +33,7 @@ function visibleLines(body) {
   let fence = '';
   return body
     .replace(COMMENT, '')
-    .split(/\r?\n/)
+    .split(/\r\n|\r|\n/)
     .filter((line) => {
       if (fence === '') {
         fence = FENCE.exec(line)?.[1] ?? '';
@@ -48,11 +51,9 @@ function visibleLines(body) {
  * @param {string} body @returns {ChosenRoute | { problem: 'missing' | 'malformed' | 'double' }}
  */
 export function routeLine(body) {
-  const values = visibleLines(body).flatMap((line) => {
-    const value = LINE.exec(line)?.[1];
-    return value === undefined ? [] : [value.trim()];
-  });
-  if (values.length === 0) return { problem: 'missing' };
-  if (values.length > 1) return { problem: 'double' };
-  return parseRoute(values[0] ?? '') ?? { problem: 'malformed' };
+  const [line, ...others] = visibleLines(body).filter((text) => LOOKS_LIKE.test(text));
+  if (line === undefined) return { problem: 'missing' };
+  if (others.length > 0) return { problem: 'double' };
+  const value = LINE.exec(line)?.[1];
+  return (value === undefined ? null : parseRoute(value.trim())) ?? { problem: 'malformed' };
 }

@@ -43,6 +43,7 @@ describe('minimum-route/AC-5: the texts say that pr:merge refuses ultra and a mi
   test.each([
     ['R-REPO-01', 'docs/framework.md', /^- \*\*R-REPO-01\*\*/, /^- \*\*R-REPO-02\*\*/],
     ['ADR 0126 point 5', 'docs/template/adr/0126-three-work-routes.md', /^5\. \*\*Ultra/, /^## /],
+    ['the paragraph on who merges', 'docs/operations/agent-doorloop.md', /^reviewer; no check tests them/, /^$/],
     ['the skill opleveren', '.claude/skills/opleveren/SKILL.md', /^## Merging$/, /^## /],
   ] as const)('minimum-route/AC-5: %s', (...[, file, start, end]) => {
     const text = part(file, start, end).replace(/\s+/g, ' ');

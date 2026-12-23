@@ -92,7 +92,7 @@ spec, or is on route ultra is merged by the owner with the button on GitHub: ope
    after the push with the fix, with `pnpm pr:reply <nr> <id> <body-file>` (`<id>`: the root id, read as on the card
    `docs/operations/recepten.md`), locally and in the cloud (ADR 0120). Nobody closes a thread. With a thread opened by a
    human, the owner merges.
-4. `pnpm pr:merge <nr>` checks mode, paths and mandatory checks via GitHub and names what is missing. It always refuses a
+4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
    without a review package of that head (`node scripts/kit/reviewpakket.mjs`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
    an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main

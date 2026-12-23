@@ -49,6 +49,18 @@ describe('minimum-route/AC-1: no route', () => {
     ['a control character', 'Route: full: a\u0007b', 'malformed'],
     ['two different lines', 'Route: lite: a\nRoute: ultra: b', 'double'],
     ['two equal lines', 'Route: full: a\nRoute: full: a', 'double'],
+    ['a valid line and an indented one', 'Route: lite: a\n Route: ultra: b', 'double'],
+    ['a valid line and one in lower case', 'Route: lite: a\nroute: ultra: b', 'double'],
+    ['a valid line and a bold one', 'Route: lite: a\n**Route: ultra: b**', 'double'],
+    ['a valid line and one with a bold name', 'Route: lite: a\n**Route**: ultra: b', 'double'],
+    ['a valid line and a quoted one', 'Route: lite: a\n> Route: ultra: b', 'double'],
+    ['a valid line and one with a plus mark', 'Route: lite: a\n+ Route: ultra: b', 'double'],
+    ['a valid line and one after a bare CR', 'Route: lite: a\ntext\rRoute: ultra: b', 'double'],
+    ['only an indented line', ' Route: lite: a', 'malformed'],
+    ['only a line in lower case', 'route: lite: a', 'malformed'],
+    ['a reason of a zero-width space', 'Route: lite: \u200B', 'malformed'],
+    ['a reason with a hidden character', 'Route: lite: a\u202Eb', 'malformed'],
+    ['a reason without a letter or digit', 'Route: lite: ...', 'malformed'],
     ['a valid and a malformed line', 'Route: full: a\nRoute: Ultra: b', 'double'],
   ])('minimum-route/AC-1: %s gives no route', (_name, body, problem) => {
     expect(routeLine(body)).toStrictEqual({ problem });

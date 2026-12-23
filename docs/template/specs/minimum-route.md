@@ -97,11 +97,13 @@ Paths in input order, each once. `not in a path` is always there, `way down` onl
 
 - **PR line:** `Route: <lite|full|ultra>: <reason>`, optionally after `- ` or `* `; names in lower case. HTML comments
   and code fences (three or more backticks or `~`), also unclosed, do not count; comments go first, then fences. `routeLine(body)` reads it with `parseRoute(value)`, also the parser of `--route`.
-  An empty reason, `<reason>` or a control character is malformed.
+  A reason without a letter or digit, `<reason>`, or a control or invisible
+  character is malformed. A visible line that only looks like one (another case, indented, quoted, bold or another list mark) counts as malformed.
 - **Package:** `reviewpakket.mjs --route "<route>: <reason>"` gives `## Route` between `## Spec` and `## Signals`: first
   `Chosen: <route>: <reason>` or `Chosen: none (no --route given): blocking`, then the lines of the script over the whole branch, always from the merge base with `refs/remotes/origin/main`, then, when
   chosen is lower, `The chosen route is below the minimum: blocking, unless the reviewer agrees with the way down`.
-- **Up, never down:** the script stops when an earlier package of this branch (every file in `.reviewpakket/` with the slug of the branch) has a
+- **Up, never down:** the script stops when an earlier package of this branch (every file in `.reviewpakket/`
+  named `<slug>-<sha7>.md` or `<slug>-<sha7>-fix-<sha7>.md`, as `headPackages` reads them, and whose heading names this branch) has a
   `Chosen:` route and `--route` is lower or missing. After the merge the cleanup of `opleveren` removes the packages of the branch.
 
 ## Acceptance criteria
@@ -109,7 +111,7 @@ Paths in input order, each once. `not in a path` is always there, `way down` onl
 PR 1:
 
 - **minimum-route/AC-1** — `routeLine(body)` gives the route and reason for exactly one valid line, also with CRLF or a list mark. No line,
-  a line only in a comment or fence, an unknown name, `Route: Ultra: x`, an empty reason, the unfilled
+  a line only in a comment or fence, a lookalike, an unknown name, `Route: Ultra: x`, an empty reason, the unfilled
   template line and two lines (also equal, or one malformed) each give no route. Test: `test/scripts/route-line.test.ts`
 - **minimum-route/AC-2** — `mergeVerdict` of `pr-merge.mjs` adds one reason after those of `landVerdict` and before the thread rule, which
   stays the last read: `the route of the PR is ultra: the owner lands it`;
@@ -173,7 +175,8 @@ PR 2:
   `the route line (<route>) is lower than the reviewed route (<route>): the route goes up, never down`. A package without a chosen route gives
   `the review package of the head names no route: package it again with --route`. A package whose `## Route` has `minimum route: ultra`, with or
   without a cause, gives
-  `the minimum route is ultra: the owner lands it`, also when the way down was used. No package at all adds nothing: the head check refuses then.
+  `the minimum route is ultra: the owner lands it`, also when the way down was used. No package, or an unreadable one, adds nothing: the head check
+  or the Signals reason refuses then. An ultra minimum gives only its own reason, and without a valid route line the comparison is left out.
   Test: `test/scripts/pr-merge-route.test.ts` (new)
 
 ## Edge cases
@@ -183,6 +186,7 @@ PR 2:
 | Open PR without a route line when PR 1 lands | refused until the line is added | n/a |
 | Intake names a directory that does not exist yet | read as a file, so it can come out too low; the skill text says to name files, and the real diff corrects it | n/a |
 | An uncommitted change to the path table or floor list | counts; the package already warns that the worktree is dirty | n/a |
+| Open branch with a package from before PR 2 | refused until it is packaged again with `--route` | n/a |
 | Typo in `README.md` (no row) | full; the way down applies | n/a |
 | The branch lowers a row in `.claude/gates.json` | that file itself is `altijdVragen`: ultra | n/a |
 
