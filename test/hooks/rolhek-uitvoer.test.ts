@@ -186,8 +186,8 @@ function soort(result: { exitCode: number | null; stdout: string }) {
   };
 }
 
-// Allow (automatic runner or "Status uit main") needs a trusted base from main (runnerIsTrusted, authority from
-// the anchor); as a process that cannot be set up without a trusted runner setup, so allow is only under uitvoer().
+// Allow for the automatic runner or "Status uit main" needs a trusted base from main (runnerIsTrusted, authority from
+// the anchor), which a process here cannot have; the allow as a process is the own check-in (cloud-netwerkvorm AC-28).
 describe('rolhek-dicht/AC-4: the role gate as a process', () => {
   test.each([
     {
@@ -219,6 +219,21 @@ describe('rolhek-dicht/AC-4: the role gate as a process', () => {
       expect(soort(result)).toMatchObject(verwacht);
     },
   );
+
+  test('cloud-netwerkvorm/AC-28 the string own_check_in as a process gives an allow with the boolean', () => {
+    const tool_input = { trigger_id: 'trig_01', own_check_in: 'true' };
+    const tool_name = 'mcp__claude-code-remote__delete_trigger';
+    const result = run(JSON.stringify({ tool_name, tool_input, cwd: root }));
+
+    expect(vormfouten(result), result.stdout + result.stderr).toStrictEqual([]);
+    expect(JSON.parse(result.stdout)).toStrictEqual({
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'allow',
+        updatedInput: { trigger_id: 'trig_01', own_check_in: true },
+      },
+    });
+  });
 
   test('rolhek-dicht/AC-4: deny as a process puts the reason on stderr', () => {
     // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice
