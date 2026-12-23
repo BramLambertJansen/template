@@ -507,7 +507,7 @@ What could go without dropping a check, a review or an owner question:
 | **left** | 22 | 25 |
 
 Taking those calls out of the recorded cache reads gives 4.3M and 5.9M tokens, on average 61 % of the starting value. That is
-a calculation and an upper bound of the gain, not a measurement: a real run does not group perfectly, and the smaller fixed load of
+a calculation and an upper bound of the gain from grouping alone, not a measurement: a real run does not group perfectly, and the smaller fixed load of
 ticket 11 is not in it. The ticket aims at about 35 calls; round 1 (ticket 28) measures it. The instructions are in `CLAUDE.md`
 ("Economical with context") and the skill `opleveren` ("Together in one response").
 
