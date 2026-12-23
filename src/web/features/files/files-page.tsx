@@ -116,6 +116,19 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
+// After the upload dialog closes, the focus goes to the upload button in the page header (files/AC-22). The dialog only
+// returns it to its opener, and the button in the empty state is gone after an upload. The effect of Dialog runs first,
+// so the dialog is already closed here.
+function useFocusAfterUpload(uploading: boolean) {
+  const button = useRef<HTMLButtonElement>(null);
+  const wasUploading = useRef(uploading);
+  useEffect(() => {
+    if (wasUploading.current && !uploading) button.current?.focus();
+    wasUploading.current = uploading;
+  }, [uploading]);
+  return button;
+}
+
 // /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
 export function FilesPage() {
   const files = useFiles();
@@ -123,6 +136,7 @@ export function FilesPage() {
   const [deleting, setDeleting] = useState<FileItem | null>(null);
   const rows = files.data?.pages.flatMap((page) => page.items) ?? [];
   const focus = useFocusAfterDelete(files.data !== undefined && rows.length === 0);
+  const uploadButton = useFocusAfterUpload(uploading);
 
   return (
     <div className="flex flex-col gap-6">
@@ -130,6 +144,7 @@ export function FilesPage() {
         title={copy.files.title}
         actions={
           <Button
+            ref={uploadButton}
             onClick={() => {
               setUploading(true);
             }}
@@ -143,7 +158,18 @@ export function FilesPage() {
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>
-            <EmptyState title={copy.files.empty} />
+            <EmptyState
+              title={copy.files.empty}
+              action={
+                <Button
+                  onClick={() => {
+                    setUploading(true);
+                  }}
+                >
+                  {copy.files.upload}
+                </Button>
+              }
+            />
           </div>
         }
       >
