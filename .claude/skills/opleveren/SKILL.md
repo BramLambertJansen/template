@@ -44,12 +44,13 @@ Every response re-reads the whole context. These groups go in one response each;
    The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
    The existing pre-push hook runs `pnpm gate:push` (`gate:fast` scoped to the branch's changes); CI runs the whole
-   `gate:fast`. Start neither yourself, not before the push and not for the handover.
+   `gate:fast`. Start neither yourself before the push or for the handover, only to reproduce a red CI job (step 3).
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
 2. Wait with one `pnpm pr:verify <nr> --watch` in the foreground, with the longest time limit the tool allows; if that runs out, run it
    again. Its green result is the evidence for that head SHA; verify again only after a new commit or a rerun job. If the platform wakes the
    session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at the wake: still pending, end the turn again; red, step 3 (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
-   Follow the PR in one way, never both: the watch, or a subscription to its events (then no `--watch`, and unsubscribe when the work on the PR is done).
+   Follow the PR in one way, never both: the watch, or a subscription to its events (then no `--watch`: `pnpm pr:verify <nr>` at each wake
+   stays the evidence, one own check-in covers a CI that stays silent, and unsubscribe when the work on the PR is done).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
    "When pr:verify does not start or the worktree refuses" (lesson #329); the same verification stays mandatory. In the cloud, when
    the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).

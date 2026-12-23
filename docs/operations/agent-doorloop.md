@@ -312,11 +312,12 @@ The main session chooses the route: lite, full or ultra, in doubt the higher —
 A spec (architect, on ultra) or ADR gets the intended status right away; the owner merges
 (decision) or closes the PR (rejection). Nobody writes `gebouwd`: it follows from the AC coverage (ADR 0104).
 
-### Targeted feedback and one full local final gate
+### Targeted feedback; the full gate in pre-push and CI
 
 Developer stop uses the same typecheck, lint on changed code and related unit/DOM tests as Stop.
-The full unit suite and the other `gate:fast` parts are not repeated at every handover, and nobody starts them by hand while
-building or before the push: the pre-push and CI run them. By hand only to reproduce a red CI job.
+The full unit suite and the other `gate:fast` parts are not repeated at every handover, and nobody starts the whole unit
+suite or the whole `gate:fast` by hand before the push: the pre-push and CI run them. By hand only to reproduce a red CI job.
+Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
 
