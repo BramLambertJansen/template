@@ -60,7 +60,7 @@ Every response re-reads the whole context. These groups go in one response each;
    and their log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, locally and in the cloud (recipes:
    `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` only works outside the sandbox). Then fix the
    cause, commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
@@ -87,8 +87,9 @@ spec, is on route ultra, or is full with added or changed behavior (until the pl
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
-   checks all three), and its route is not ultra and not full with added or changed behavior. The script refuses ultra (it does not see the second), and a description without exactly one
-   `Route: <lite|full|ultra>: <reason>` line outside a comment.
+   checks all three), and its route is not ultra and not full with added or changed behavior. The script does not see the
+   second. It refuses ultra, an ultra minimum in the review package (also when the way down was used), a description without exactly one
+   `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
@@ -98,7 +99,7 @@ spec, is on route ultra, or is full with added or changed behavior (until the pl
    human, the owner merges.
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
-   without a review package of that head (`node scripts/kit/reviewpakket.mjs`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
+   without a review package of that head (`node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
    an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
    loopt nog", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
@@ -112,7 +113,7 @@ In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch -
 cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the
 recipe row "New work after a merge on the same branch". If the owner gave permission for a separate branch per topic, the
 next branch starts as it does locally, from a freshly fetched main; leave the merged branch in place (the container is
-temporary). Steps 1, 2, 6, 7 and 8 do apply.
+temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packages in step 5.
 
 1. Trigger: `gh pr view <nr> --json state,mergedAt,mergeCommit,headRefName,headRefOid` with `state` equal to `MERGED`
    (the field `merged` does not exist in `gh`). In the cloud (`gh pr` goes through GraphQL there): an event `merged` from
@@ -131,7 +132,8 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    commit. Never `reset --hard`; report what has not been cleaned up yet.
 4. Remove another worktree of that branch first: `git worktree remove <pad>` without `--force` (otherwise git refuses to delete the branch).
    The worktree you run in yourself is cleaned up by the runtime or the owner; if step 3 detached the branch there, step 5 simply works.
-5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`.
+5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
+   `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.
 6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (one line: it still exists).
    Locally: then `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
    (spec cloud-netwerkvorm; the role gate refuses `git push origin --delete`). Never `main`; the role gate refuses that too.

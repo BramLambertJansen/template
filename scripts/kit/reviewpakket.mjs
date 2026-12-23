@@ -1,6 +1,7 @@
-// Review packet (spec agents-leveren, point 1d): `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>]`.
+// Review packet (spec agents-leveren, point 1d): `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>] [--route "<route>: <reason>"]`.
 // Writes one Markdown file with the headings `# Reviewpakket <branch> @ <sha7>`, `Basis:` (or first `Fixdiff sinds:`),
-// `## Spec`, `## Signals`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
+// `## Spec`, `## Route` (spec minimum-route/AC-11: the chosen route and the minimum of the whole branch; a later package
+// of the branch never goes down), `## Signals`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
 // the only line on stdout. The base is `git merge-base <--basis|origin/main> HEAD`; with `--sinds`, Log, Stat and Diff run
 // from that commit (re-review); `## Signals` (scripts/kit/signals.mjs) holds counts of possible circumvention over the same range.
 // Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
@@ -12,14 +13,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
-import { branchFrom, PACKAGE_DIR, packageSlug } from '../../rails/hooks/lib/signal-answers.mjs';
+import { branchFrom, headPackages, PACKAGE_DIR, packageSlug } from '../../rails/hooks/lib/signal-answers.mjs';
+import { branchMinimum, HIDDEN, isLower, packagedRoute, parseRoute } from './route.mjs';
 import { signals, signalsText } from './signals.mjs';
 
 // Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
 const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/CODEOWNERS'];
-const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;
+const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/\r\n]+\.md$/;
 const GELDIGE_REF = /^[A-Za-z0-9_][A-Za-z0-9._/~^@{}-]*$/;
-const OPTIES = ['--basis', '--sinds', '--spec'];
+const OPTIES = ['--basis', '--sinds', '--spec', '--route'];
 const WERKMAP_MELDING = 'the working tree has uncommitted changes; they are not in the package';
 
 class Stop extends Error {}
@@ -76,7 +78,7 @@ export function branchVan(cwd) {
   });
 }
 
-/** @param {string} root */
+/** The fixed generated files plus those of the repo; throws on a path table that is no JSON. @param {string} root */
 function gegenereerdeLijst(root) {
   const gates = path.join(root, '.claude/gates.json');
   if (!existsSync(gates)) return VAST_GEGENEREERD;
@@ -124,12 +126,92 @@ function specRegels(gewijzigd, spec) {
 
 /** @param {string} root @param {string} range @param {readonly string[]} gewijzigd */
 function diffRegels(root, range, gewijzigd) {
-  const lijst = gegenereerdeLijst(root);
+  let lijst = VAST_GEGENEREERD;
+  /** @type {string[]} */
+  let melding = [];
+  try {
+    lijst = gegenereerdeLijst(root);
+  } catch {
+    // The shorter list leaves less out, so no changed file gets hidden.
+    melding = [
+      '',
+      'The list of generated files in .claude/gates.json cannot be read: only the fixed list is left out.',
+    ];
+  }
   const weg = gewijzigd.filter((pad) => lijst.includes(pad)).sort();
   const uitsluiting = weg.map((pad) => `:(exclude,literal)${pad}`);
   const diff = git(root, ['diff', range, '--', '.', ...uitsluiting]);
   const regels = diff.trim() === '' ? [] : blok(diff, 'diff');
-  return weg.length > 0 ? [...regels, '', `Left out (generated, listed in Stat): ${weg.join(', ')}`] : regels;
+  const weggelaten = weg.length > 0 ? ['', `Left out (generated, listed in Stat): ${weg.join(', ')}`] : [];
+  return [...regels, ...weggelaten, ...melding];
+}
+
+/** The chosen route of `--route`, null without the option; an invalid value stops. @param {string | undefined} value */
+function gekozenRoute(value) {
+  if (value === undefined) return null;
+  const route = parseRoute(value);
+  if (route === null) throw new Stop(`invalid route ${value}; use "<lite|full|ultra>: <reason>"`);
+  return route;
+}
+
+/** `--spec` is printed as it is, so it may not hide a line or be a heading. @param {string | undefined} value */
+function bewaakSpec(value) {
+  if (value !== undefined && (HIDDEN.test(value) || value.trimStart().startsWith('#')))
+    throw new Stop('invalid spec: it is a heading or holds a control or invisible character');
+}
+
+/** Whether the path table or the floor list differs from HEAD; a git failure stops the script. @param {string} root */
+function lijstenGewijzigd(root) {
+  const lijsten = ['.claude/gates.json', '.claude/gates.app.json', '.kit/floor.json'];
+  return git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...lijsten]) !== '';
+}
+
+/**
+ * `## Route` of the package (minimum-route/AC-11).
+ * @param {string} root @param {string} head @param {import('./route.mjs').ChosenRoute | null} gekozen
+ */
+function routeRegels(root, head, gekozen) {
+  const minimum = branchMinimum(root, head);
+  const chosen = gekozen === null ? 'none (no --route given): blocking' : `${gekozen.route}: ${gekozen.reason}`;
+  const below = gekozen !== null && isLower(gekozen.route, minimum.route);
+  return [
+    `Chosen: ${chosen}`,
+    ...minimum.lines,
+    ...(lijstenGewijzigd(root)
+      ? ['The path table or the floor list has uncommitted changes: the minimum is not that of the head']
+      : []),
+    ...(below ? ['The chosen route is below the minimum: blocking, unless the reviewer agrees with the way down'] : []),
+  ];
+}
+
+/** The package names; `[]` without the folder, any other read error throws. @param {string} dir */
+function eerdereNamen(dir) {
+  try {
+    return readdirSync(dir);
+  } catch (fout) {
+    if (fout instanceof Error && 'code' in fout && fout.code === 'ENOENT') return [];
+    throw fout;
+  }
+}
+
+/**
+ * The route goes up, never down (minimum-route/AC-11): stops when an earlier package of this branch names a higher route
+ * than `--route`, or when there is no `--route`.
+ * @param {string} root @param {import('./route.mjs').ChosenRoute | null} gekozen
+ */
+function bewaakRoute(root, gekozen) {
+  const branch = branchVan(root);
+  const dir = path.join(root, PACKAGE_DIR);
+  for (const naam of eerdereNamen(dir)) {
+    const sha = /-([0-9a-f]{7})(?:-fix-[0-9a-f]{7})?\.md$/.exec(naam)?.[1];
+    if (sha === undefined || headPackages([naam], branch, sha.padEnd(40, '0')).length === 0) continue;
+    const tekst = readFileSync(path.join(dir, naam), 'utf8');
+    // Another branch can have the same slug: the heading names the branch.
+    if (!tekst.startsWith(`# Review package ${branch} @ `)) continue;
+    const eerder = packagedRoute(tekst).chosen;
+    if (eerder !== null && (gekozen === null || isLower(gekozen.route, eerder)))
+      throw new Stop(`${PACKAGE_DIR}/${naam} has route ${eerder}: the route goes up, never down`);
+  }
 }
 
 /**
@@ -151,6 +233,10 @@ function pakket(root, b, opties) {
     '## Spec',
     '',
     ...specRegels(gewijzigd, opties['spec']),
+    '',
+    '## Route',
+    '',
+    ...routeRegels(root, b.head, gekozenRoute(opties['route'])),
     '',
     '## Signals',
     '',
@@ -196,14 +282,25 @@ function werkmapVuil(root) {
   return status.some((regel) => !regel.slice(3).startsWith(`${PACKAGE_DIR}/`));
 }
 
+/** Two branches can share a slug: never overwrite the package of another one. @param {string} root @param {string} rel */
+function bewaakDoel(root, rel) {
+  const doel = path.join(root, rel);
+  if (existsSync(doel) && !readFileSync(doel, 'utf8').startsWith(`# Review package ${branchVan(root)} @ `))
+    throw new Stop(`${rel} is of another branch: move it first`);
+}
+
 /** @param {readonly string[]} argv @param {string} cwd */
 export function maakPakket(argv, cwd) {
   const opties = leesOpties(argv);
+  const gekozen = gekozenRoute(opties['route']);
+  bewaakSpec(opties['spec']);
   const root = git(cwd, ['rev-parse', '--show-toplevel']).trim();
+  bewaakRoute(root, gekozen);
   const b = bereik(root, opties);
   const tekst = pakket(root, b, opties);
   const vuil = werkmapVuil(root);
   const rel = bestandsnaam(root, b);
+  bewaakDoel(root, rel);
   mkdirSync(path.join(root, PACKAGE_DIR), { recursive: true });
   // Also without a line in the repo's .gitignore the directory stays out of git status.
   writeFileSync(path.join(root, PACKAGE_DIR, '.gitignore'), '*\n');

@@ -2,7 +2,8 @@
 // is read via GitHub's REST API, not from the local `origin/main`; every missing condition gives its own
 // line and exit 1 without a write. Only when everything holds: squash merge with the head SHA as condition. The conditions: the
 // mode `merge` from `.claude/gates.json` on main, the PR itself, the path check, the required checks on the head, a green main,
-// the `Route:` line of the description (spec minimum-route/AC-2: ultra, or no single valid line, is the owner's)
+// the `Route:` line of the description (spec minimum-route/AC-2: ultra, or no single valid line, is the owner's) against
+// `## Route` of the review package of the head (AC-13: no lower line, no ultra minimum)
 // and, read last, the review threads (spec github-route, ADR 0120 point 3: each opened by a bot and answered or outdated).
 // Path check (spec agent-samenvoegen): the files of the PR against the path table on the tip of main, combined with
 // `.claude/gates.app.json` when it exists; when one touches a protected path, or the list or the path table cannot be read, the
@@ -33,7 +34,7 @@ import { isDocument } from './docs-lane.mjs';
 import { KERN_BESTANDEN, vloerBestanden } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { branchVan, pakketNamen } from './reviewpakket.mjs';
-import { routeLine } from './route.mjs';
+import { isLower, packagedRoute, routeLine } from './route.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
@@ -538,19 +539,46 @@ const ROUTE_PROBLEMS = {
 };
 
 /**
- * The route reason of a PR (spec minimum-route/AC-2), from the description on GitHub; the temporary exception never lifts
- * it. Never throws. @param {Api} api @param {{ repo: string, nummer: number }} doel @returns {string[]}
+ * The route line of the description on GitHub as a reason or a route (spec minimum-route/AC-2). Never throws.
+ * @param {Api} api @param {{ repo: string, nummer: number }} doel
+ * @returns {{ redenen: string[], route: import('./route.mjs').Route | null }}
  */
-function routeReasons(api, { repo, nummer }) {
+function describedRoute(api, { repo, nummer }) {
   try {
     const body = veld(api(`repos/${repo}/pulls/${String(nummer)}`), 'body');
-    if (body !== null && typeof body !== 'string') return [ROUTE_UNREADABLE];
+    if (body !== null && typeof body !== 'string') return { redenen: [ROUTE_UNREADABLE], route: null };
     const line = routeLine(body ?? '');
-    if ('problem' in line) return [ROUTE_PROBLEMS[line.problem]];
-    return line.route === 'ultra' ? ['the route of the PR is ultra: the owner lands it'] : [];
+    if ('problem' in line) return { redenen: [ROUTE_PROBLEMS[line.problem]], route: null };
+    const redenen = line.route === 'ultra' ? ['the route of the PR is ultra: the owner lands it'] : [];
+    return { redenen, route: line.route };
   } catch {
-    return [ROUTE_UNREADABLE];
+    return { redenen: [ROUTE_UNREADABLE], route: null };
   }
+}
+
+/**
+ * The route line against `## Route` of the review package of the head (spec minimum-route/AC-13). No package, or an
+ * unreadable one, gives nothing: the head check or the Signals reason refuses then.
+ * @param {string | null | undefined} packageText @param {import('./route.mjs').Route | null} line null without a valid one
+ * @returns {string[]}
+ */
+function reviewedReasons(packageText, line) {
+  if (typeof packageText !== 'string') return [];
+  const { chosen, minimum } = packagedRoute(packageText);
+  if (minimum === 'ultra') return ['the minimum route is ultra: the owner lands it'];
+  if (chosen === null || minimum === null)
+    return ['the review package of the head names no route: package it again with --route'];
+  if (line === null || !isLower(line, chosen)) return [];
+  return [`the route line (${line}) is lower than the reviewed route (${chosen}): the route goes up, never down`];
+}
+
+/**
+ * The route reasons of a PR; the temporary exception never lifts them.
+ * @param {Api} api @param {{ repo: string, nummer: number, packageText: string | null | undefined }} doel
+ */
+function routeReasons(api, doel) {
+  const { redenen, route } = describedRoute(api, doel);
+  return [...redenen, ...reviewedReasons(doel.packageText, route)];
 }
 
 /**
