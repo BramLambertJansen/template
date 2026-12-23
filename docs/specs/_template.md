@@ -8,7 +8,7 @@ namespace: <resource>
 Every heading below stays and has content. If a heading does not apply, write "n/a — reason", for example
 "n/a — no database." A new or changed spec with a missing or empty heading turns `pnpm ratchet` red (spec
 spec-koppen). Mandatory in substance as soon as the work touches it: Data changes (with grants) for a migration, Routes
-and error codes for a route or permission, Integration for an external service, Also affects for ultra work
+and error codes for a route or permission, Integration for an external service, Also affects for risk work
 (R-WORK-04); the spec review checks that nothing is missing. If an answer is missing, the agent asks for it.
 
 ## Goal
