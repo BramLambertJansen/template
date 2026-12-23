@@ -24,8 +24,11 @@ before the first scored run and by the maker of ticket 71, so it says something 
 |---|---|---|
 | `graphify query`, as it comes | 10 of 31 | 4.4 KB |
 | `graphify query --no-tests` (23 files, tests left out) | 15 of 23 | 9.9 KB |
+| our own map of ticket 71, the same day | 26 of 31 | 1.6 KB |
 
-- **Why it misses.** It starts from the few names that fit best and walks on from there. `upload` ends in a test helper that is called
+- **What our map misses.** Five files that hold the word only inside a function and not in a path or exported name, such as the upload route in `files.ts`. The
+  first build found 24; then the base name of a test (`accounts.int.test.ts`) and tables in the snapshot were ranked better, for every search alike.
+- **Why graphify misses.** It starts from the few names that fit best and walks on from there. `upload` ends in a test helper that is called
   `upload()`; the upload dialog, the API client and the route are not in the answer.
 - **Staying up to date.** The graph is a stored file of 23 MB with its cache. The first run took 21 seconds, a refresh 7. Between refreshes it is
   behind, unless a hook rebuilds it. A map that is computed at each question has no such moment.

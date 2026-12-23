@@ -80,7 +80,7 @@ Reading imports (`ts.preProcessFile`) is no parse. Every search loads `typescrip
   (`db/`, `src/api/db/`), shared (`src/shared/`), API (`src/api/`), screen (`src/web/`), other.
 - Order: `documents`, `database`, `shared`, `API`, `screen`, `core`, `other`, `tests`. An empty group is not shown.
 
-**Order in a group:** more matching words; then a file with a name that has exactly the words (`startFileContract`; of a database name without its schema, so `accounts` puts the snapshot with `app.accounts` first), then the best place of the match (whole base name: the part before the first dot,
+**Order in a group:** more matching words; then a file with a name that has exactly the words (`startFileContract`; of a database name without its schema, so `accounts` puts the snapshot with `app.accounts` first; within a file the name written as typed goes first), then the best place of the match (whole base name: the part before the first dot,
 part of the base name, folder, name only; with several words the weakest place counts); then a file that declares the name before one that re-exports it;
 then more users; then path.
 
