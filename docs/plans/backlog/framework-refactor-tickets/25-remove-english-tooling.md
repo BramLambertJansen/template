@@ -20,7 +20,8 @@ that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
       the tooling is reused: #1423, #1419, #1404, #1402,
       #1393, #1392, #1387, #1384, #1383, #1382, #1379, #1372, #1349, #1321, #1320, #1318, #1295, #1249, #1246, #1226,
       #1222, #1206, #1184, #1180, #1179, #1230, #1213
-- [ ] Also triaged here: #1577. Until stage H a PR that changes a listed file or string edits its fixture; retiring the
+- [ ] When the part tests go, rules 2 and 3 of the push gate go too (`scripts/kit/push-by-path.mjs`, ticket 76)
+- [ ] Also triaged here: #1577 (since ticket 76 red before the push). Until stage H a PR that changes a listed file or string edits its fixture; retiring the
       finished part tests earlier would reopen D4
 - Moved out on 22 December 2026: #1102, #1145 and #1208 to ticket 29; #1128, #1138, #1149, #1210 and #1247 to stage F
   (plan §4); #1286 to ticket 45

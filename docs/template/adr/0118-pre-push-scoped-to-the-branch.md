@@ -42,7 +42,8 @@ local run duplicated CI and slowed every round of the workflow.
 
 ## Consequences
 
-A push takes about a minute for most changes, and seconds to half a minute longer when a guarded file changes; a sweep
-over many conversion files takes longer still. A red that only the other by-path tests or cross-file lint find shows up in CI
+A push takes about a minute for most changes. The by-path tests add 2 to 8 seconds to the tests and nothing to the push for
+one guarded file, because the checks beside them take longer; a sweep over many conversion files can take over a minute more.
+A red that only the other by-path tests or cross-file lint find shows up in CI
 instead of before the push; the CI loop of `opleveren` handles it. Apps built from the template get the same
 pre-push.

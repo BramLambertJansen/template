@@ -89,7 +89,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
 | 74 | How we make and try a skill | none | 7 (F3) | open |
 | 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | waits |
-| 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | open |
+| 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | built, the owner lands it |
 | 77 | A sharper reviewer | 29 (its review lines) and 74 | 7 (F3) | waits |
 | 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | waits |
 | 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | waits |
