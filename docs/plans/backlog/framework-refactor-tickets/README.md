@@ -8,10 +8,10 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now: 36 first. Then two tracks side by side, as a guideline the app track
-first when both need the owner. App: 41, 42, then the build of F2. Tokens: 38, 39 and 46, then 28.
-Alongside: 16, 17, 30, 34, 35, 37 and 45; 48 before stage G. F1 and F3 get their tickets after round 1, because the results
-change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 and 52 are done; the rest waits for 42, and 63 for 41.
+work is filed as an issue (D37). Order now (D47): one small lite run as a first impression, then F1 (64 to 70), then 28 once, before
+stage G. The app track runs next to it, as a guideline first when both need the owner: 42, then the rest of F2. Alongside: 16, 17, 29, 30, 35, 37
+and 45; 48 before stage G. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+stays in one place. F3 gets its tickets after round 1, because that round's retro gives its first skill changes.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -28,10 +28,10 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 
 | 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
-| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C rejected |
+| 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B nearly (smaller model open); C rejected (#1656) |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | part done (#1631), build PR b open |
-| 17 | `issue:leerpunt` | 15 | 4, before the lesson route of F2 | open |
+| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | waits for 16 |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |
@@ -42,25 +42,25 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 
 | 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24, stage H | 9 | paused until H |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
-| 28 | Measurement set round 1 and developer comparison | 11, 14 (C), 38, 39, 46; built: 13, 19–24, 26, 27 | 7 | waits |
-| 29 | Live lessons outside the plan | 28 | after 7 | waits |
+| 28 | Measurement round 1 and developer comparison | 65 to 70 (F1); built: 11, 13, 19–24, 26, 27, 38, 39, 46 | 7, after F1 and before G | waits |
+| 29 | Live lessons outside the plan | none; two of the five go with 67 | before 28 | open |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 9 (G) | open |
-| 31 | External sweep after measurement round 1 | 28 | after 7 | waits |
+| 31 | External sweep after measurement round 1 | 28 | after 7, before the tickets of F3 | waits |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
-| 34 | Small fixes in the web app | none | now, apart from the refactor | open |
-| 35 | Hardening of the API and the database | none | now, apart from the refactor | open |
+| 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
+| 35 | Hardening of the API and the database | none | now, apart from the refactor | part done (#1658, #1664); database PR #1662 open |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | open |
-| 38 | No prompt for following a PR | none | 4, before 28 | **open**, release built; the first run of 28 is the proof |
-| 39 | The instruments count the right thing | none | 4, before 28 | open |
+| 38 | No prompt for following a PR | none | 4, before 28 | built (#1647, #1655, #1663); the small lite run is the proof |
+| 39 | The instruments count the right thing | none | 4, before 28 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
-| 41 | Starter proof | none | now, app track | built, the owner lands it |
-| 42 | Canary | 41 | app track, before F2 is built; second run after F1 and F2 | waits |
+| 41 | Starter proof | none | now, app track | done (#1643) |
+| 42 | Canary | 41 | app track, first run before F1 or F2 changes its starter; second run after F1 and F2 | open |
 | 43 | Close two holes in the guard tests | none | before 9 (G) | done |
 | 44 | Gate before the first production data | stage E (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | open |
-| 46 | Fewer calls on lite | none | 4, before 28 | open |
+| 46 | Fewer calls on lite | none | 4, before 28 | done (#1646); 28 measures it |
 | 47 | Design of F2, the starter part | none; the build waits for 40 and 42, except 49, 50 and 52 | 8 (F2), app track | done |
 | 48 | A guard PR shows what shrank | none | before 9 (G), best before F2 is built | open |
 | 49 | A class for every shipped file | none | 8 (F2) | done |
@@ -78,3 +78,10 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 40, 49, 50 
 | 61 | Lessons from an app | 17, 55 | 8 (F2) | waits |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 8 (F2), before the first real app | waits |
 | 63 | Release to the starter repository | 41, 50 | 8 (F2) | waits |
+| 64 | What landing and the retro cost today | none | 8 (F1) | open |
+| 65 | The routes lite, full and ultra | none | 8 (F1) | open |
+| 66 | The minimum route from a script | 65 | 8 (F1) | waits |
+| 67 | A brief for full, a spec only for ultra | 65 | 8 (F1) | waits |
+| 68 | Intake with the plan card | 64, 66, 67 | 8 (F1) | waits |
+| 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 8 (F1) | waits |
+| 70 | The three briefs on the new routes | 65, 67, 68 | 8 (F1), last before 28 | waits |

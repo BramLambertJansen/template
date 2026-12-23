@@ -1,24 +1,36 @@
 # 28: Measurement set round 1 and developer comparison
 
-**What to build:** the three measurement tasks run again after stages B to D and are compared, each with its own starting
+**What to build:** the three measurement tasks run again, once, after stages B to D and F1 and before stage G (D47), and are compared, each with its own starting
 measurement, against §5; the developer comparison runs in or right after this round.
 
-**Blocked by:** 11, 14 (part C: spike adopted or rejected), 38, 39 and 46; the already built 13, 19 to 24, 26 and 27. No
-longer blockers (22 December 2026): 09, 16, 17 and 18, because they hardly touch a run that stops at a green draft PR.
-Ticket 25 is paused until stage H. Of 38 only the merge of the string form counts as a blocker (23 December 2026)
+**Blocked by:** 65 to 70 (F1, D47). Already built or settled: 11, 13, 14 (part C rejected), 19 to 24, 26, 27, 38, 39 and 46. No
+blockers themselves (22 December 2026): 09, 16 and 18, because they hardly touch a run that stops at a green draft PR; 16 and 17 count only through 69.
+Ticket 25 is paused until stage H
 
 **Lands:** the main session (results); the owner decides after round two at the latest (D21)
 
-**Status:** ready-for-human (the owner starts the runs)
+**Status:** waits for F1; the preparation is done (#1661, #1663, #1665). Then ready-for-human (the owner starts the runs)
 
-**Source:** stage E, D21, D10 trial, P7, P16
+**Source:** stage E, D21, D10 trial, P7, P16, D47
 
-- [ ] The first run counts its permission prompts from its events: 0 closes ticket 38, if the run
+**Before F1: one small lite run** (D47), an estimated $4 to $6. It is a first impression, not part of round 1: it decides no target and does not
+count as one of the two lite runs.
+
+- [ ] The lite brief as it stands today, on the light route of today, before ticket 65 lands. Tokens, cost, calls, CI rounds and prompts are recorded in
+      `docs/operations/token-baseline.md` as "between the levers and F1" (n=1)
+- [ ] It counts its permission prompts from its events: 0 closes ticket 38, if the run
       set and cancelled a check-in. A prompt about an own check-in means the
-      release of ADR 0125 does not work yet
+      release of ADR 0125 does not work yet; any prompt is fixed before round 1
+
+**Round 1:**
+
+- [ ] Six runs from one commit, one lite run first: any permission prompt fails the target for that run, so fix it before starting the rest.
+      Started with `create_session` under the conditions of the starting runs (`token-baseline.md`, "Starting a run"); no migration lands on `main` during the ultra
+      runs, because they fetch the generated schema through CI
+- [ ] F1 and the levers of stages B to D are measured together. The report says so, and sets the lite result next to the small run above
 - [ ] The consultant stays on Opus in this round (P16)
-- [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5). Before the first run this rule
-      also goes, with its date, into the pass rules of `docs/operations/token-baseline.md` (owner path)
+- [ ] A task whose two runs average 55 to 65 % of the starting value gets a third run (plan §5). The rule
+      is in the pass rules of `docs/operations/token-baseline.md` since 23 December 2026 (#1665)
 - [ ] Per task: target met or not, with the numbers; next to the raw total a weighted total per model (cache write 1.25, cache
       read 0.1, output 5, as in the effort trial) and the cost at list price (`total_cost_usd`): on Opus the main session paid
       2 for a write and 0.05 for a read (ticket 14, part C). The raw total stays the pass rule.
@@ -32,4 +44,6 @@ Ticket 25 is paused until stage H. Of 38 only the merge of the string form count
       consultant's real average context and also tries the reverse: a CI fix in a helper
 - [ ] Fold the developer only when tokens per accepted task drop by at least 20 % and first-time-green,
       `reviewer` findings and correction rounds are no worse (margin one per task); then the owner decides separately
+- [ ] The comparison is about the full route only: on lite the consultant already builds (D16, ticket 65)
 - [ ] The round's retro becomes the first skill and agent changes (P7)
+- [ ] The refactor goes on after this round, also when every target is met (D47): the tickets of F3, then stage G

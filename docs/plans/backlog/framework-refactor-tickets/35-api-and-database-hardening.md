@@ -7,7 +7,7 @@ refactor; one PR per group.
 
 **Lands:** the owner (`src/core/api/**`, `db/migrations/**`). Auth and migration parts are risk work (R-WORK-04)
 
-**Status:** ready-for-agent
+**Status:** part done: login endpoints (#1658) and start-up checks (#1664) on `main`; the database part is open as #1662, which also ticks the boxes
 
 **Source:** review of 22 December 2026, read in the code and not reproduced
 

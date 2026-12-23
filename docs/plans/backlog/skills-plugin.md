@@ -148,7 +148,8 @@ skill and agent may be merged by the agent (D34); `.claude/gates.json` changes i
    `THIRD-PARTY-NOTICES.md`, the compose script with linter and tests, the generated-files check.
 3. Move today's skills and agents into `kit` unchanged; prove everything works as before.
 4. Core skills one at a time, by pain: `context`, `preflight`, `reviewer` harvest, `deliver`, `debug`, `tdd`, `intake`,
-   `council`, `plan`, `retro`, `merge-conflicts`. Each with an eval against the best source.
+   `council`, `plan`, `retro`, `merge-conflicts`. Each with an eval against the best source. `intake` and the retro exist by then: F1 builds
+   them first as plain skill text (tickets 68 and 69), and here they get their eval and move into `core`.
 5. Switch source plugins off once their skills are replaced; measure the fixed load before and after.
 6. Setup script and the cloud list.
 7. Upstream sync with its weekly cron.
