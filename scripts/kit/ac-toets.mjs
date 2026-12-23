@@ -136,9 +136,10 @@ export function specViolations({ file, nu, toen }, vervallen) {
 
 /**
  * AC-7 and AC-8: an own AC that any test file names in the worktree (`gebouwdNu`) and that is new or changed against the
- * merge-base, or was not named there (`gebouwdToen`), has per `Toets:` path (except `(vervallen)` or `(voorbeeld)`) no
- * `(nieuw)`, and an existing file (`lees` does not return null) that names the id as a whole word. Both sets hold
- * `genoemd` of the AC coverage, not `gebouwd`: the AC need not count as built (gebouwd-zonder-nummer/AC-31).
+ * merge-base, was not named there or is newly built (both: not in `gebouwdToen`), has per `Toets:` path (except
+ * `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an existing file (`lees` does not return null) that names the id as a
+ * whole word. Both sets come from `genoemd` of the AC coverage, not `gebouwd`: the AC need not count as built
+ * (gebouwd-zonder-nummer/AC-31); `gebouwdToen` leaves out the ACs that this PR newly brings into `gebouwd`.
  * @param {{ file: string, nu: string, toen: { file: string, tekst: string } | null }} spec
  * @param {{ gebouwdNu: ReadonlySet<string>, gebouwdToen: ReadonlySet<string>, lees: (pad: string) => string | null }} dekking
  * @returns {Violation[]}
@@ -184,7 +185,7 @@ function toetsPadFout({ file, id, pad }, fout) {
 }
 
 /**
- * AC-7 and AC-8 for every spec in the worktree, also an unchanged one: a test can newly name an AC.
+ * AC-7 and AC-8 for every spec in the worktree, also an unchanged one: a test can newly name or build an AC.
  * With an unreadable tree at the merge-base this checks nothing; check-docs already reports it (`docs:ac:basis-onleesbaar`).
  * @param {string} root @returns {Violation[]}
  */
@@ -197,6 +198,8 @@ function toetsPadUitGit(root) {
   return [...nu.entries()].flatMap(([file, dekking]) => {
     const oudPad = hernoemd[file] ?? file;
     const oudeTekst = oudBoom.lees(oudPad);
+    const oud = basis.get(oudPad);
+    const nieuwGebouwd = new Set(dekking.gebouwd.filter((ac) => !oud?.gebouwd.includes(ac)));
     return toetsPadViolations(
       {
         file,
@@ -205,7 +208,7 @@ function toetsPadUitGit(root) {
       },
       {
         gebouwdNu: new Set(dekking.genoemd),
-        gebouwdToen: new Set(basis.get(oudPad)?.genoemd ?? []),
+        gebouwdToen: new Set(oud?.genoemd.filter((ac) => !nieuwGebouwd.has(ac))),
         lees: leesPad,
       },
     );

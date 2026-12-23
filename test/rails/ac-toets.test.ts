@@ -355,6 +355,23 @@ describe('ac-toets: the test paths of a built AC', { timeout: 60_000 }, () => {
     expect(paden(metWijziging)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
   });
 
+  // On the base another file already named the id, so `genoemd` does not change; the AC comes newly into `gebouwd`.
+  test.each([
+    ['a new test file', {}],
+    ['an existing test file', { [T_Y]: noemt('x/AC-2') }],
+  ])(
+    'ac-toets/AC-7: an AC that another file named on the base and that its own Test: file (%s) now builds is red on (nieuw)',
+    (_naam, eerder) => {
+      const basis = { [SPEC]: spec(item('1', `Toets: \`${T_Y}\` (nieuw)`)), [T_X]: noemt('x/AC-1'), ...eerder };
+      expect(paden(repo(basis, { [T_Y]: noemt('x/AC-1', 'x/AC-2') }))).toEqual([
+        `docs:ac-toets:${SPEC}:AC-1:nieuw:${T_Y}`,
+      ]);
+      // Without the marker the same build is green.
+      const zonder = { [SPEC]: spec(item('1', `Toets: \`${T_Y}\``)), [T_Y]: noemt('x/AC-1', 'x/AC-2') };
+      expect(paden(repo(basis, zonder))).toEqual([]);
+    },
+  );
+
   test('ac-toets/AC-7: status proposed or approved with a built AC is checked', () => {
     for (const status of ['voorstel', 'goedgekeurd']) {
       expect(paden(gebouwd(`Toets: \`${T_X}\` (nieuw)`, {}, status)), status).toEqual([
@@ -398,6 +415,14 @@ describe('ac-toets: AC-8 when AC-7 stays silent', { timeout: 60_000 }, () => {
     expect(paden(repo({ ...basis, [T_X]: noemt('x/AC-3') }, { [T_X]: noemt('x/AC-1') }))).toEqual([
       `docs:ac-toets:${SPEC}:AC-1:noemt-niet:${T_Y}`,
     ]);
+  });
+
+  test('ac-toets/AC-8: an unchanged AC with (nieuw) that this PR does not newly build gives no message', () => {
+    const tekst = spec(item('1', `Toets: \`${T_Y}\` (nieuw)`));
+    // Named on the base by another file only, and still not built.
+    expect(paden(repo({ [SPEC]: tekst, [T_X]: noemt('x/AC-1') }, { [T_Y]: noemt('x/AC-2') }))).toEqual([]);
+    // Already built on the base by its own file.
+    expect(paden(repo({ [SPEC]: tekst, [T_Y]: noemt('x/AC-1') }, { [T_X]: noemt('x/AC-1') }))).toEqual([]);
   });
 
   test('ac-toets/AC-8: an AC that was not built on the base and now is (same text) is checked', () => {

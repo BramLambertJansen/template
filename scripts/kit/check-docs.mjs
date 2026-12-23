@@ -92,10 +92,10 @@ import {
 } from '../../rails/hooks/lib/padtabel.mjs';
 import { onderhoudVan, templateVan } from '../../rails/hooks/lib/rolhek.mjs';
 import { acIds } from '../../rails/hooks/lib/document-state.mjs';
-import { AC_NR } from '../../rails/hooks/lib/ac-id.mjs';
 import { alternation, canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { bothNames, eitherName, selectDutch } from '../../rails/hooks/lib/document-words.mjs';
 import {
+  AC_ITEM,
   acDekking,
   ADR_STATUS,
   adrStatus,
@@ -1062,12 +1062,6 @@ function disciplineViolations({ file, text, status, vormGeldt }, files) {
 // Rule 14: a full repo path under a code directory, with extension and without glob or placeholder; a line number does not count.
 const REPOPAD = /^(?:src|scripts|rails|test|e2e|db|deploy|\.claude|\.github)\/[\w.\-/]*\.[a-z]+$/;
 
-// The list item of an AC (`- **<voorvoegsel>/AC-n**`, `AC_NR`: gebouwd-zonder-nummer/AC-30), with continuation lines
-// and indented sub-bullets; the item ends at a non-indented `-` or `#`, or an empty line.
-const AC_ITEM = new RegExp(
-  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
-  'gm',
-);
 // A path between backticks with the marker after it: spaces or tabs, or one line break with indentation (`WIT`), no empty line.
 // The markers in Dutch or English, without `(nog niet gebouwd)` (spec english-conversion-expand/AC-10).
 const PAD_MET_MERKTEKEN = new RegExp(
@@ -1076,8 +1070,8 @@ const PAD_MET_MERKTEKEN = new RegExp(
 );
 
 /**
- * The text that rule 14 checks: without the list item of an own AC that no test file names (AC-22), and without
- * "Kopieer de vorm van" as long as rule 7 checks that section (no double report).
+ * The text that rule 14 checks: without the list item (`AC_ITEM`, gebouwd-zonder-nummer/AC-30) of an own AC that
+ * no test file names (AC-22), and without "Kopieer de vorm van" as long as rule 7 checks that section (no double report).
  * @param {{ file: string, text: string, vormGeldt: boolean }} spec @param {readonly string[]} genoemd
  */
 function doodPadTekst({ file, text, vormGeldt }, genoemd) {

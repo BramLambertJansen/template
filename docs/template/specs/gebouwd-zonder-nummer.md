@@ -318,8 +318,9 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-32** — A `Test:` or `Toets:` field counts for AC-31 when its path has the valid form of ac-toets/AC-1 and no
   marker or `(new)`/`(nieuw)` follows it; a path followed by `(withdrawn)`/`(vervallen)` or `(example)`/`(voorbeeld)`, a
-  placeholder, a command and a bare directory do not count. An AC item without a counting field is built when any test file
-  names the id, as before AC-31. If the same id stands in two items, the fields of both count. Only the path directly after its
+  placeholder, a command and a bare directory do not count. An AC without any path of the valid form in its fields is built when
+  any test file names the id, as before AC-31. An AC that has such paths, all of them marked withdrawn or example, is not in
+  `gebouwd`, whatever another test file names; it stays in `genoemd`. If the same id stands in two items, the fields of both count. Only the path directly after its
   own label is a field: ``Test: `a`, `b` `` and ``Test: `a` and `b` `` count `a` alone, ``Test: `a` Test: `b` `` counts both.
   Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-33** — Given a spec that is `voorstel` in the worktree and was not `goedgekeurd` on the merge-base (also a
@@ -348,10 +349,11 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 | Test file renamed or test moved, `Test:` not updated | red (AC-18): the living spec points at the wrong file; the same PR updates `Test:`. Before AC-31 a renamed file was already red through the dead-path check | n/a |
 | Sample string with a real AC id in another test file | does not build the AC (AC-31) | n/a |
 | Sample string or comment with the id in the AC's own test file, real test gone | still counts as built (accepted risk); `test titles lost` in the review package shows the removed test | n/a |
-| Template update brings AC-31 to an app | no new red: the merge-base checks derive both sides with the same code, and rules 7 and 14 keep reading any test file (AC-22, AC-23). `feiten specs` can show an app spec as `deels` when a `Test:` file does not name its AC; the changelog fragment says how to repair it | n/a |
+| Template update brings AC-31 to an app | no new red: the merge-base checks derive both sides with the same code, and rules 7 and 14 keep reading any test file (AC-22, AC-23). `feiten specs` can show an app spec as `deels` when a `Test:` file does not name its AC; the changelog fragment says how to repair it. If that spec names a roadmap id, the repair makes it fully built in that PR, so `check:roadmap` asks for a change of `docs/roadmap.md` (AC-24) | n/a |
+| Real test deleted and its `Test:` path marked `(withdrawn)`, id still in a sample elsewhere | not built, so red (AC-18, AC-32); withdraw the AC itself with an ADR | n/a |
 | Template update brings a proposed template spec with its tests | green in the app (AC-35): the app may not change `docs/template/` (`check-core`) | n/a |
 | App moves a template test that a spec in `docs/template/specs/` names | red (AC-18), and the app cannot change that spec: put the test back where the template has it | n/a |
-| AC without a counting `Test:` field | any test file builds it, so lesson #1247 stays open for it (AC-32). On 2026-12-23 that is 0 of the 2008 live ACs in the template; `ac-toets` demands the field for each new or changed AC | n/a |
+| AC without a valid path in a `Test:` field | any test file builds it, so lesson #1247 stays open for it (AC-32). On 2026-12-23 that is 0 of the 2008 live ACs in the template; `ac-toets` demands the field for each new or changed AC | n/a |
 | ``Test: `a`, `b` `` and only `b` names the id | not built (AC-32); `ac-toets` AC-7 reports `a` when the AC is new or changed. In the template 0 ACs on 2026-12-23 (84 ACs hold a further path without a label, and `a` names the id in each built one) | n/a |
 | Spec is deleted or goes to `vervallen` | the tests of its built ACs may go; AC-18 stays green (decision OV-8) | n/a |
 | AC line disappears from a live spec without the withdrawn form | red if the AC was built on the merge-base (AC-18) | n/a |

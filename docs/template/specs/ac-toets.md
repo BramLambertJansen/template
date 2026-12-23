@@ -81,7 +81,7 @@ normalizing: every run of whitespace (also line ends and indentation) becomes on
   `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-7** — Given an own AC that is named in the worktree (it is in `genoemd` of the AC coverage of
   ADR 0104: any test file names `<ns>/AC-n`, also with status `voorstel`) and that is new or changed against the merge-base as AC-2 and AC-3 determine it, or was not yet
-  named there, then the check tests every `Toets:` path of that item that has the form of AC-1 and is not directly (after whitespace
+  named there, or is in `gebouwd` now and was not there, then the check tests every `Toets:` path of that item that has the form of AC-1 and is not directly (after whitespace
   with at most one line end) followed by `(vervallen)` or `(voorbeeld)`: if `(nieuw)` follows it, red with
   key `docs:ac-toets:<bestand>:<AC-n>:nieuw:<pad>`; if the path does not exist in the worktree (tracked), red with
   `docs:ac-toets:<bestand>:<AC-n>:bestaat-niet:<pad>`; if that file does not name `<naam>/AC-n` or `<namespace>/AC-n` as a whole
@@ -89,8 +89,8 @@ normalizing: every run of whitespace (also line ends and indentation) becomes on
   with `<bestand>: <AC-n> is named by a test, but the Test: path `: the AC need not count as built (gebouwd-zonder-nummer/AC-31).
   Test: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-8** — No message of AC-7 for an AC that no test file names in the worktree (`(nieuw)` may then stay),
-  for an AC that a test file already named on the merge-base and whose item is equally normalized (existing specs: no
-  mass change), for a withdrawn AC (AC-4) and for a spec with `status: vervallen`. An AC item without `Toets:`
+  for an AC that a test file already named on the merge-base, that this PR does not newly bring into `gebouwd`, and whose item is
+  equally normalized (existing specs: no mass change), for a withdrawn AC (AC-4) and for a spec with `status: vervallen`. An AC item without `Toets:`
   falls under AC-1, not under AC-7. Test: `test/rails/ac-toets.test.ts`
 
 ## Edge cases

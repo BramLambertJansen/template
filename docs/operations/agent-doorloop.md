@@ -738,7 +738,7 @@ a label does not count (R-CI-07).
 whole word; a `goedgekeurde` spec is built when every living own AC is, otherwise
 `deels <n>/<m>` (`node scripts/kit/feiten.mjs specs`, `rails/hooks/lib/ac-dekking.mjs`). Nobody writes a status line
 `gebouwd` or the marker `(nog niet gebouwd)` after an AC: the role gate refuses a new built line for every role, and
-`pnpm ratchet` refuses a new built line, a new marker, a spec that the PR builds while it is still `voorstel`,
+`pnpm ratchet` refuses a new built line, a new marker, a spec that the PR builds while it is still `voorstel` (in an app not for `docs/template/specs/`),
 and an AC that was built on the merge base with `origin/main` and no longer is in the worktree: a test that moves takes
 its `Test:` path along (strict channel, never in the baseline). If the spec names a roadmap id (`ST-<n>` or
 "roadmap stuk <n>"), `check:roadmap` demands a change of `docs/roadmap.md` in the PR that builds it fully; the tick

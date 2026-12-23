@@ -11,4 +11,6 @@ soort: gewijzigd
 
 - Nothing turns red by the update itself. If `node scripts/kit/feiten.mjs specs` now shows a spec of the app as `deels`, put
   the test file that names the id directly after its own `Test:` label in that AC (one path per label).
+  If that spec names a roadmap id (`ST-<n>`), touch its line in `docs/roadmap.md` in the same PR, for example by adding the
+  test path after the tick: `pnpm check:roadmap` sees the spec as fully built in that PR.
 - A PR that adds the tests of a spec in `docs/specs/` also sets that spec to `status: approved`.

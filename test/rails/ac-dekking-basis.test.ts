@@ -253,6 +253,18 @@ describe('AC-18: only a test file from the Test: field keeps an AC built (AC-31)
     expect((await krimpSleutels(alOpMain)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-2']);
   });
 
+  test('gebouwd-zonder-nummer/AC-18: the real test deleted and its path marked (withdrawn) is red, also when a sample elsewhere holds the id', async () => {
+    const voorbeeld = "expect(parse('- **xn/AC-2** — Text without a path.')).toEqual([]);\n";
+    const weg = 'test/weg.test.ts';
+    const metVeld = (veld: string) => spec('goedgekeurd', [acVeld(1, `Test: \`${TEST}\``), acVeld(2, veld)]);
+    const r = await repo({
+      basis: { [SPEC]: metVeld(`Test: \`${weg}\``), [TEST]: testTekst('xn/AC-1'), [weg]: testTekst('xn/AC-2') },
+      head: { [SPEC]: metVeld(`Test: \`${weg}\` (withdrawn)`), [weg]: null, [ELDERS]: voorbeeld },
+    });
+    await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
+    expect((await krimpSleutels(r)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-2']);
+  });
+
   test('gebouwd-zonder-nummer/AC-18: a test moved to a file that Test: does not name is red, with Test: moved along green', async () => {
     const head = { [TEST]: testTekst('xn/AC-1'), [ELDERS]: testTekst('xn/AC-2') };
     const r = await repo({ basis: BASIS, head });

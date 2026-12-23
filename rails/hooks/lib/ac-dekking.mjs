@@ -1,5 +1,5 @@
 // The AC coverage of specs (ADR 0104, spec gebouwd-zonder-nummer): whether a spec is built follows from the tree. An AC is
-// built when a test file from its own `Test:` field (without such a field: any test file, AC-31, AC-32) names
+// built when a test file from its own `Test:` field (without a valid path there: any test file, AC-31, AC-32) names
 // `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a `goedgekeurde` spec is built when every live own AC is,
 // otherwise partly (OV-9: without a live AC `niet`). Pure: no fs, no git and nothing from scripts/kit, so that the role
 // gate loads this without a git layer (the git layer is in scripts/kit/ac-dekking.mjs).
@@ -132,7 +132,7 @@ export function specNamen(file, text) {
 const oplopend = (ids) => [...new Set(ids)].sort(acVolgorde);
 
 // An AC item: `- **<ns>/AC-n**` (`AC_NR`, gebouwd-zonder-nummer/AC-30) in column 0 plus the continuation lines up to a
-// line that starts with `-` or `#` or is empty, the same boundary as `NIEUWE_AC` in check-docs.mjs.
+// line that starts with `-` or `#` or is empty; rule 14 of check-docs.mjs and ac-toets.mjs read it too.
 export const AC_ITEM = new RegExp(
   `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
   'gm',
@@ -160,7 +160,8 @@ export function geldigPad(pad) {
 
 /**
  * The paths of the `Test:` fields that count per own AC (AC-32): a valid path without a marker or with `(nieuw)`. The
- * fields of two items with the same id add up; an AC without such a field has no entry or an empty one.
+ * fields of two items with the same id add up. An AC whose valid paths are all marked withdrawn or example has an empty
+ * entry; an AC without any valid path has no entry.
  * @param {string} text @param {ReadonlySet<string | undefined>} eigen @returns {Map<string, string[]>}
  */
 function toetsPaden(text, eigen) {
@@ -168,8 +169,10 @@ function toetsPaden(text, eigen) {
   const paden = new Map();
   for (const [item, voor, ac = ''] of text.replaceAll('\r\n', '\n').matchAll(AC_ITEM)) {
     if (!eigen.has(voor)) continue;
-    const velden = [...item.matchAll(TOETS_MET_MERKTEKEN)]
-      .filter(([, pad = '', merk]) => geldigPad(pad) && (merk === undefined || canonical('pathMarker', merk) === '(nieuw)'))
+    const geldig = [...item.matchAll(TOETS_MET_MERKTEKEN)].filter(([, pad = '']) => geldigPad(pad));
+    if (geldig.length === 0) continue;
+    const velden = geldig
+      .filter(([, , merk]) => merk === undefined || canonical('pathMarker', merk) === '(nieuw)')
       .map(([, pad = '']) => pad);
     paden.set(ac, [...(paden.get(ac) ?? []), ...velden]);
   }
@@ -226,8 +229,8 @@ function dekkingMet({ file, text }, boom, index) {
     ids !== undefined && namen.some((voor) => ids.has(`${voor}/${ac}`));
   const genoemd = levend.filter((ac) => noemt(index.alle, ac));
   const gebouwd = genoemd.filter((ac) => {
-    const paden = velden.get(ac) ?? [];
-    return paden.length === 0 || paden.some((pad) => noemt(index.perBestand.get(pad), ac));
+    const paden = velden.get(ac);
+    return paden === undefined || paden.some((pad) => noemt(index.perBestand.get(pad), ac));
   });
   const eigenaar = eigenaarStatus(text);
   const stand = standVan(eigenaar, gebouwd, levend);

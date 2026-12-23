@@ -928,11 +928,13 @@ describe('AC-32: which Test: field counts', () => {
     });
   });
 
-  const TELT_NIET: [string, string][] = [
+  const GEMARKEERD: [string, string][] = [
     ['(withdrawn)', `Test: \`${EIGEN}\` (withdrawn)`],
     ['(vervallen)', `Toets: \`${EIGEN}\` (vervallen)`],
     ['(example)', `Test: \`${EIGEN}\` (example)`],
     ['(voorbeeld) on the next line', `Toets: \`${EIGEN}\`\n  (voorbeeld)`],
+  ];
+  const ZONDER_GELDIG_PAD: [string, string][] = [
     ['a placeholder', 'Test: `test/<name>.test.ts`'],
     ['a command', 'Test: `pnpm test:unit`'],
     ['a bare directory', 'Test: `test/`'],
@@ -941,15 +943,37 @@ describe('AC-32: which Test: field counts', () => {
     ['no field', 'No path here.'],
   ];
 
-  // With only such a field the AC reads as one without a field: any test file builds it.
-  test.each(TELT_NIET)(
-    'gebouwd-zonder-nummer/AC-32: without a counting field any test file builds the AC: %s',
+  // With only valid paths that are marked withdrawn or example the AC has no test left: nothing builds it.
+  test.each([
+    ...GEMARKEERD,
+    ['two marked paths', `Test: \`${EIGEN}\` (withdrawn) and Test: \`${B}\` (example)`],
+    ['a marked path next to a placeholder', `Test: \`${EIGEN}\` (withdrawn) and Test: \`test/<name>.test.ts\``],
+  ])(
+    'gebouwd-zonder-nummer/AC-32: with only marked valid paths no test file builds the AC: %s',
+    async (_naam, velden) => {
+      const nietGebouwd = { stand: 'niet', gebouwd: [], genoemd: ['AC-1'], levend: ['AC-1'] };
+      expect(await dekkingVan([veldAc(1, velden)], elders)).toMatchObject(nietGebouwd);
+      expect(
+        await dekkingVan([veldAc(1, velden)], { [EIGEN]: testTekst('sample/AC-1') }),
+        'the marked file itself names the id',
+      ).toMatchObject(nietGebouwd);
+    },
+  );
+
+  test('gebouwd-zonder-nummer/AC-32: a marked path in one item and no path in another item with the same id: not built', async () => {
+    const regels = [veldAc(1, `Test: \`${EIGEN}\` (withdrawn)`), acRaw('sample-spec', 'AC-1', 'No path here.')];
+    expect(await dekkingVan(regels, elders)).toMatchObject({ gebouwd: [], genoemd: ['AC-1'] });
+  });
+
+  // Without a path of the valid form, marked or not, any test file builds the AC.
+  test.each([...ZONDER_GELDIG_PAD, ['a marked command', 'Test: `pnpm test:unit` (withdrawn)']])(
+    'gebouwd-zonder-nummer/AC-32: without a valid path any test file builds the AC: %s',
     async (_naam, velden) => {
       expect(await dekkingVan([veldAc(1, velden)], elders)).toMatchObject({ gebouwd: ['AC-1'], genoemd: ['AC-1'] });
     },
   );
 
-  test.each(TELT_NIET)(
+  test.each([...GEMARKEERD, ...ZONDER_GELDIG_PAD])(
     'gebouwd-zonder-nummer/AC-32: next to a field that counts it adds nothing: %s',
     async (_naam, velden) => {
       const regels = [veldAc(1, `${velden} Test: \`${B}\``)];
