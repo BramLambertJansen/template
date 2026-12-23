@@ -47,8 +47,7 @@ function RowActions({ file, busy, onDelete }: RowActionsProps) {
     <Inline gap="sm">
       <Button
         variant="ghost"
-        busy={download.isPending}
-        disabled={busy}
+        busy={busy || download.isPending}
         onClick={() => {
           download.mutate(file.id, {
             onError: (error) => {
@@ -61,7 +60,7 @@ function RowActions({ file, busy, onDelete }: RowActionsProps) {
       </Button>
       <Button
         variant="ghost"
-        disabled={busy}
+        busy={busy}
         onClick={() => {
           onDelete(file);
         }}

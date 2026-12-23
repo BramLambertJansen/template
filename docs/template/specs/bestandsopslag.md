@@ -426,28 +426,28 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 
 - **files/AC-34** — Given a user with `ready` files "Jaarverslag 2026.pdf", "concept-JAARVERSLAG.pdf", "a_b.pdf" and "axb.pdf", a `pending` file
   "jaarverslag-pending.pdf", and another user with a `ready` file "Jaarverslag van B.pdf", when the first user calls `GET /api/files?q=jaarverslag`,
-  then `items` holds exactly the first two; with `q=a_b` exactly "a_b.pdf". Test: `test/api/files-search-sort.int.test.ts` (new)
+  then `items` holds exactly the first two; with `q=a_b` exactly "a_b.pdf". Test: `test/api/files.int.test.ts`
 - **files/AC-35** — Given own files uploaded in the order "b.pdf", "A.pdf", "C.pdf", "a.pdf", when `GET /api/files?sort=name-asc` comes, then the order
   is "a.pdf", "A.pdf", "b.pdf", "C.pdf" (equal names newest first; at an equal time the highest id first), and without `sort` "a.pdf", "C.pdf",
   "A.pdf", "b.pdf". With `limit=1` following `nextCursor` gives for both sort orders the same order, each file exactly once, also
   together with `q`. Given two files with the same name and the same `created_at`, then the one with the highest id comes first, also with
-  `limit=1`. Test: `test/api/files-search-sort.int.test.ts` (new)
+  `limit=1`. Test: `test/api/files.int.test.ts`
 - **files/AC-36** — Given a cursor of the other sort order, or a `name-asc` cursor with an empty name, a name above `MAX_FILENAME_LENGTH`, a name with a
   control character, a time that is not an ISO datetime or an id that is not a uuid, when `GET /api/files?sort=name-asc&cursor=…` comes, then 400 with
   `VALIDATION`; an unknown `sort` too. Given a last row with a name of `MAX_FILENAME_LENGTH` characters of three bytes each, then the next
-  page with its `nextCursor` gives 200. Test: `test/api/files-search-sort.int.test.ts` (new)
+  page with its `nextCursor` gives 200. Test: `test/api/files.int.test.ts`
 - **files/AC-37** — Given `/bestanden`, when the user types "offerte", then after 300 ms `?q=offerte` is in the URL and only matching files show; when
   they choose "Naam A–Z", then `sort=name-asc` is added, the list starts at the first page in that order, and Back restores the previous
   sort order. After a reload field, sorting and list are the same. `?sort=onzin` shows the list with "Nieuwste eerst", without an error.
-  Test: `src/web/features/files/files-search-sort.test.tsx` (new), `e2e/files-search-sort.spec.ts` (new)
+  Test: `src/web/features/files/files-search-sort.test.tsx`, `e2e/lijstpagina-files.spec.ts`
 - **files/AC-38** — Given no files and no search, then "Je hebt nog geen bestanden." shows; given a search without results, then only "Geen
   bestanden gevonden. Pas je zoekopdracht aan." shows, and "Filters wissen" empties the search, keeps the sort order and puts the focus on the
   search field. While the answer to a changed search is loading after an empty result, "Bezig met laden…" shows and neither of the two
-  empty states. Test: `src/web/features/files/files-search-sort.test.tsx` (new), `e2e/files-search-sort.spec.ts` (new)
+  empty states. Test: `src/web/features/files/files-search-sort.test.tsx`, `e2e/lijstpagina-files.spec.ts`
 - **files/AC-39** — Given `/bestanden` with a search with results and with one without, at 375 and 1280 px, then no axe violations; the line above the
   table gives the number of rows ("1 bestand getoond.", "2 bestanden getoond. Er zijn er meer."), and "Bezig met laden…" while the
   rows still belong to the previous search.
-  Test: `src/web/features/files/files-search-sort.test.tsx` (new), `e2e/files-search-sort.spec.ts` (new)
+  Test: `src/web/features/files/files-search-sort.test.tsx`, `e2e/lijstpagina-files.spec.ts`
 
 ## Edge cases
 
@@ -494,8 +494,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `src/shared/limits.ts`, `src/web/copy/ui.ts` (texts, `fileTypeLabels`), `db/ids.json`, `src/web/lib/nav.ts`.
 - **Part D**: `src/shared/contracts/files.ts`, `src/shared/limits.ts` (`MAX_FILE_ID_LENGTH`), `src/api/routes/files.ts`,
   `src/web/features/files/` (`queries.ts`, `files-page.tsx`), `src/web/routes/_app/bestanden.tsx` (`validateSearch`), `src/web/copy/ui.ts`,
-  `docs/gouden-pad.md` (section "Files"), `.kit/starter.json` (the class pattern of the file tests also covers the two new files
-  outside `src/`), a fragment in `docs/template-changelog.d/`. `docs/roadmap.md` stays: ST-11 is the record of parts A to C. The security suite (`GET /files` in `test/security/resources.ts`) and the existing file tests
+  `docs/gouden-pad.md` (section "Files"), a fragment in `docs/template-changelog.d/`. `docs/roadmap.md` stays: ST-11 is the record of
+  parts A to C. The security suite (`GET /files` in `test/security/resources.ts`) and the existing file tests
   stay unchanged and green; no migration, permission, error code, component or variant.
 - **`docs/framework.md` §3** (build PR of part A, by the build or main session): a row "File storage" in the ports table; the rule about a
   direct data API of the provider: for storage only signed URLs from the API, Storage policies, public buckets and listing stay off, and
@@ -535,7 +535,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **E2E** (`e2e/files.spec.ts`, axe at 375 and 1280 px): AC-7, AC-17, AC-22, plus the error messages of AC-8 and AC-9 in the UI.
 - **Part C**: integration with `runJobsOnce` (AC-24 to AC-26, AC-28, AC-29, AC-32), with an adapter that can give an error; AC-27 and the
   limits of the claim functions in pgTAP (`db/tests/file_deletions.sql`).
-- **Part D** (not risk work: the isolation does not change; the developer writes the tests first, in new files): integration AC-34 to AC-36,
+- **Part D** (not risk work: the isolation does not change; the developer writes the tests first): integration AC-34 to AC-36,
   component tests with a mocked API AC-37 to AC-39, e2e with axe AC-37 to AC-39.
 
 ## Open questions

@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { JOB_LOCK_NAMESPACE } from '../../src/core/api/jobs/index.ts';
+import { encodeCursor } from '../../src/core/shared/cursor.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { MAX_FILE_BYTES, MAX_FILENAME_LENGTH } from '../../src/core/shared/limits.ts';
 import { FILE_LIMITS } from '../../src/shared/limits.ts';
@@ -705,5 +706,144 @@ describe('files/AC-30 and the edge cases: a failing storage at complete', { time
       files.control.failStat = false;
     }
     expect(await rowOf(a, pending)).toStrictEqual(voor);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Search and sort (part D, files/AC-34 to AC-36). File names in order tests differ only in letters before ".pdf", so the
+// order does not depend on the collation.
+// One after the other, so created_at increases in the given order.
+async function userWith(...names: string[]): Promise<{ who: Account; ids: string[] }> {
+  const who = await newUser();
+  const ids: string[] = [];
+  for (const name of names) ids.push((await readyFile(who, name)).id);
+  return { who, ids };
+}
+
+const queryOf = (params: Record<string, string>) => `?${new URLSearchParams(params).toString()}`;
+
+const list = (who: Account, params: Record<string, string> = {}) => listAll(who, queryOf(params));
+
+const namesOf = async (who: Account, params: Record<string, string> = {}) =>
+  (await list(who, params)).items.map((item) => item.filename);
+
+// Follows nextCursor page by page; returns every item in the order received.
+async function follow(who: Account, params: Record<string, string>) {
+  const items: { id: string; filename: string }[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: z.infer<typeof listAnswer> = await list(who, { ...params, ...(cursor === null ? {} : { cursor }) });
+    items.push(...page.items);
+    cursor = page.nextCursor;
+    expect(items.length).toBeLessThan(20);
+  } while (cursor !== null);
+  return items;
+}
+
+async function expectValidation(who: Account, params: Record<string, string>): Promise<void> {
+  await expectFailure(await call(who, `GET /api/files${queryOf(params)}`), 400, 'VALIDATION');
+}
+
+// Only the owner of the table, with FORCE off for this transaction, can set created_at (no grant for the app role).
+async function sameCreatedAt(ids: readonly string[]): Promise<void> {
+  const client = await t.migrator.connect();
+  try {
+    await client.query('begin');
+    await client.query('alter table public.files no force row level security');
+    const result = await client.query(
+      `update public.files set created_at = '2026-01-01T12:00:00.123456Z' where id = any($1::uuid[])`,
+      [ids],
+    );
+    expect(result.rowCount).toBe(ids.length);
+    await client.query('alter table public.files force row level security');
+    await client.query('commit');
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+describe('files/AC-34: search on file name', { timeout: LANG }, () => {
+  test('files/AC-34: q finds only own ready files, case-insensitive, with "_" literal', async () => {
+    const { who } = await userWith('Jaarverslag 2026.pdf', 'concept-JAARVERSLAG.pdf', 'a_b.pdf', 'axb.pdf');
+    await start(who, startBody({ filename: 'jaarverslag-pending.pdf' }));
+    await userWith('Jaarverslag van B.pdf');
+
+    expect((await namesOf(who, { q: 'jaarverslag' })).sort()).toStrictEqual(
+      ['Jaarverslag 2026.pdf', 'concept-JAARVERSLAG.pdf'].sort(),
+    );
+    expect(await namesOf(who, { q: 'a_b' })).toStrictEqual(['a_b.pdf']);
+    expect(await namesOf(who, { q: 'a_b', sort: 'name-asc' })).toStrictEqual(['a_b.pdf']);
+  });
+});
+
+describe('files/AC-35: sort orders and pages', { timeout: LANG }, () => {
+  const byName = ['a.pdf', 'A.pdf', 'b.pdf', 'C.pdf'];
+  const byTime = ['a.pdf', 'C.pdf', 'A.pdf', 'b.pdf'];
+
+  test('files/AC-35: name-asc and the default order, in one page and page by page, also with q', async () => {
+    const { who } = await userWith('b.pdf', 'A.pdf', 'C.pdf', 'a.pdf');
+
+    expect(await namesOf(who, { sort: 'name-asc' })).toStrictEqual(byName);
+    expect(await namesOf(who)).toStrictEqual(byTime);
+    for (const [sort, expected] of [
+      ['name-asc', byName],
+      ['nieuwste', byTime],
+    ] as const) {
+      const paged = await follow(who, { sort, limit: '1' });
+      expect(paged.map((item) => item.filename)).toStrictEqual(expected);
+      const searched = await follow(who, { sort, limit: '1', q: 'pdf' });
+      expect(searched.map((item) => item.filename)).toStrictEqual(expected);
+    }
+    const onlyA = await follow(who, { sort: 'name-asc', limit: '1', q: 'a.p' });
+    expect(onlyA.map((item) => item.filename)).toStrictEqual(['a.pdf', 'A.pdf']);
+  });
+
+  test('files/AC-35: equal name and created_at: the highest id first, also with limit=1', async () => {
+    const { who, ids } = await userWith('same.pdf', 'same.pdf', 'same.pdf');
+    await sameCreatedAt(ids);
+    const expected = [...ids].sort().reverse();
+
+    expect((await list(who, { sort: 'name-asc' })).items.map((item) => item.id)).toStrictEqual(expected);
+    expect((await follow(who, { sort: 'name-asc', limit: '1' })).map((item) => item.id)).toStrictEqual(expected);
+  });
+});
+
+describe('files/AC-36: cursor and sort input', { timeout: LANG }, () => {
+  const time = '2026-01-01T12:00:00.000000+00:00';
+  const id = '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b';
+  const nameCursor = (name: string, at = time, last = id) => encodeCursor(['name-asc', name, at, last]);
+
+  test('files/AC-36: a foreign or tampered cursor and an unknown sort give VALIDATION', async () => {
+    const { who } = await userWith('a.pdf', 'b.pdf');
+    await list(who, { sort: 'name-asc', cursor: nameCursor('a.pdf') });
+    const newest = (await list(who, { limit: '1' })).nextCursor ?? '';
+    const named = (await list(who, { sort: 'name-asc', limit: '1' })).nextCursor ?? '';
+
+    await expectValidation(who, { sort: 'name-asc', cursor: newest });
+    await expectValidation(who, { sort: 'nieuwste', cursor: named });
+    for (const cursor of [
+      nameCursor(''),
+      nameCursor('x'.repeat(MAX_FILENAME_LENGTH + 1)),
+      nameCursor('a\u0000.pdf'),
+      nameCursor('a\n.pdf'),
+      nameCursor('a.pdf', 'yesterday'),
+      nameCursor('a.pdf', time, 'no-uuid'),
+    ]) {
+      await expectValidation(who, { sort: 'name-asc', cursor });
+    }
+    await expectValidation(who, { sort: 'onzin' });
+  });
+
+  test('files/AC-36: the cursor of the longest name of three-byte characters gives the next page', async () => {
+    const name = '€'.repeat(MAX_FILENAME_LENGTH);
+    const { who, ids } = await userWith(name, name);
+
+    const first = await list(who, { sort: 'name-asc', limit: '1' });
+    const second = await list(who, { sort: 'name-asc', limit: '1', cursor: first.nextCursor ?? '' });
+
+    expect([...first.items, ...second.items].map((item) => item.id)).toStrictEqual([ids[1], ids[0]]);
   });
 });
