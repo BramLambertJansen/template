@@ -514,7 +514,7 @@ describe('brief-gate/AC-10: registry and CI', () => {
   });
 });
 
-const NEEDS = 'Route: full needs a brief or an existing spec under ## Spec';
+const NEEDS = 'Route: full needs a brief ("Goal:", "Done when:") or an existing spec in backticks under ## Spec';
 const FULL = 'Route: full: a new gate';
 const SPEC_FILE = 'docs/specs/x.md';
 const routed = (route: string, ...spec: string[]) => lines(route, '', '## Spec', '', ...spec);
@@ -580,6 +580,11 @@ describe('brief-gate/AC-12: a spec in place of the brief', () => {
     ['an underscore name', '`docs/specs/_template.md`', 'docs/specs/_template.md'],
     ['a subdirectory', '`docs/specs/a/b.md`', 'docs/specs/a/b.md'],
     ['another directory', '`docs/adr/x.md`', 'docs/adr/x.md'],
+    [
+      'a brief with labels it cannot read',
+      `**Goal** - x\n**Done when** - y\nLiving specs: \`${SPEC_FILE}\``,
+      SPEC_FILE,
+    ],
     ['a path outside ## Spec', `text\n## Summary\n\`${SPEC_FILE}\``, SPEC_FILE],
   ];
   test.each(not)('brief-gate/AC-12: does not take %s', (_name, text, file) => {

@@ -5,8 +5,8 @@ The reviewer walks only the lists of the classes in the diff. Each line slipped 
 ## Way of working
 
 - Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
-- If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), a full review of that part, also when the previous sha is no ancestor of HEAD (rebase, amend). Read the callers of a changed export.
-- Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention stays blocking until the owner's approving review on the head, then `pnpm pr:merge`. `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123). `test titles lost`: `geen` only for a rename with the same meaning or an approved removal. The signals do not replace the review (R-ROLE-05).
+- If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), a full review of that part again, also when the previous sha is no ancestor of HEAD (rebase, amend). Read the callers of a changed export.
+- Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention is blocking until the owner's approving review on the head, then `pnpm pr:merge`. `unknown (no measurement data)` gets `<label>: not measured`, never `Omzeiling: geen` (ADR 0123). `test titles lost`: `geen` only for a same-meaning rename, a change by spec or an approved removal. The signals do not replace the review (R-ROLE-05).
 - Blocking: a route too low (R-WORK-02), on lite a changed test or spec without its reason.
 - A path of R-WORK-05 in an app: spec first in a decision PR; a status transition next to it is a finding (ADR 0089 point 8).
 

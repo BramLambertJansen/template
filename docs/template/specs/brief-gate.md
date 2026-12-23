@@ -46,7 +46,7 @@ n/a: no UI. Output, each line with the prefix `check:brief: `:
 - `"<criterion>": no live test in <file> has this title`
 - `"<criterion>": its test in <file> already proves another line`
 - `<body-file>: cannot be read`
-- `Route: full needs a brief or an existing spec under ## Spec` / `no brief under ## Spec, a spec instead: <path>`
+- `Route: full needs a brief ("Goal:", "Done when:") or an existing spec in backticks under ## Spec` / `no brief under ## Spec, a spec instead: <path>`
 
 ## Acceptance criteria
 
@@ -103,9 +103,9 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
   Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-12**: On full a spec may take the place of the brief (R-WORK-07: a mechanism others build on). The section names it when it holds,
   outside HTML comments, a path `docs/specs/<name>.md` or `docs/template/specs/<name>.md` in backticks or as a link target, `<name>` being letters,
-  digits and hyphens, for which `read` gives text. Then `briefGate` gives no error and also returns `spec`, the first such path; in every other
-  case there is no key `spec`. The CLI prints the "a spec instead" line for it. On another route, or without a valid `Route:` line, the message stays
-  "no brief under ## Spec, nothing to check".
+  digits and hyphens, for which `read` gives text. Then `briefGate` gives no error and also returns `spec`, the first such path. A section with the label
+  `Living specs` never counts this way: it is a brief whose other labels are misspelled. In every other case there is no key `spec`. The CLI prints the
+  "a spec instead" line for a returned `spec`. On another route, or without a valid `Route:` line, the message stays "no brief under ## Spec, nothing to check".
   Test: `test/rails/brief-gate.test.ts`
 
 ## Edge cases

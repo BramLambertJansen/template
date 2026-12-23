@@ -23,7 +23,7 @@ const SKIP_CALL = /^(?:skip|todo|todo_start)$/i;
 // A spec path in backticks or as a link target (AC-12).
 const SPEC_PATH =
   /`(docs\/(?:template\/)?specs\/[A-Za-z0-9-]+\.md)`|\]\((docs\/(?:template\/)?specs\/[A-Za-z0-9-]+\.md)\)/g;
-const NEEDS_SPEC = 'Route: full needs a brief or an existing spec under ## Spec';
+const NEEDS_SPEC = 'Route: full needs a brief ("Goal:", "Done when:") or an existing spec in backticks under ## Spec';
 
 /** @typedef {{ errors: string[], criteria: number | null, spec?: string }} Result */
 /** @typedef {{ name: string, rest: string }} Label */
@@ -223,7 +223,10 @@ function fileErrors(file, lines, read) {
 function withoutBrief(body, read) {
   const route = routeLine(body);
   if (!('route' in route) || route.route !== 'full') return { errors: [], criteria: null };
-  const named = specSection(body).join('\n').matchAll(SPEC_PATH);
+  const section = specSection(body);
+  // "Living specs" belongs to a brief: its other labels are written in a form that the gate cannot read.
+  const broken = section.some((line) => labelOf(line.replace(LEAD, ''))?.name === 'living specs');
+  const named = broken ? [] : section.join('\n').matchAll(SPEC_PATH);
   for (const [, ticked, linked] of named) {
     const file = ticked ?? linked ?? '';
     if (read(file) !== null) return { errors: [], criteria: null, spec: file };
