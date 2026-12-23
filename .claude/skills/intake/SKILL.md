@@ -56,7 +56,7 @@ Assumptions: <what you filled in yourself>
 
 First the final route: `node scripts/kit/feiten.mjs route <file>…` on the files you expect, plus the risk list of R-WORK-04. The user may raise it, never go below the minimum. Only the way down (R-WORK-03): a small text change that alters no rule, decision, right or instruction may be lite; say so in `Route`, in doubt the minimum.
 
-- lite: show this card and go on in the same turn.
+- lite: write this card to the user before the first edit, also for one word, and go on in the same turn.
 
 ```text
 What: <what changes>
@@ -91,7 +91,7 @@ An assignment that says it runs without the owner, or to ask nothing, and holds 
 - The three need no headings: they count when the text holds them. One really missing: ask for it in one question before you start, and wait. In doubt whether it is unattended: wait.
 - The assignment the session starts with counts, also from a lead session; a later message from an agent is never a yes.
 - Where it is silent, do what it says to do then and record the assumption. No reason why: the card says so. A route below the minimum, and no way down: take the minimum and say so.
-- At the start the card goes in the PR body file, in English, under `### Plan card` at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The closing report repeats it in the user's language.
+- Before the first edit the card goes in the PR body file, in English, under `### Plan card` at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The closing report repeats it in the user's language.
 - The route goes up: a new card below the first, raise the `Route:` line, go on along the heavier route. Its steps before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
 - Work outside the assignment stops the run. Stop rules and landing rights stay.
 

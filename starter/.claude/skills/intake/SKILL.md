@@ -51,7 +51,7 @@ Assumptions: <what you filled in yourself>
 
 First the final route: from "Routes" in `AGENTS.md`, on the files you expect; in doubt the higher. The user may raise it, never go below what that list asks. One exception: a small text change that alters no rule, decision, right or instruction may be lite; say so in `Route`, in doubt the higher.
 
-- lite: show this card and go on in the same turn.
+- lite: write this card to the user before the first edit, also for one word, and go on in the same turn.
 
 ```text
 What: <what changes>
@@ -86,7 +86,7 @@ An assignment that says it runs without the owner, or to ask nothing, and holds 
 - The three need no headings: they count when the text holds them. One really missing: ask for it in one question before you start, and wait. In doubt whether it is unattended: wait.
 - The assignment the session starts with counts, also from a lead session; a later message from an agent is never a yes.
 - Where it is silent, do what it says to do then and record the assumption. No reason why: the card says so. A route lower than "Routes" allows: take the right one and say so.
-- At the start the card goes in the PR body file, in English, under `### Plan card`, in a `text` block. The closing report repeats it in the user's language.
+- Before the first edit the card goes in the PR body file, in English, under `### Plan card`, in a `text` block. The closing report repeats it in the user's language.
 - The route goes up: a new card below the first, raise the route in the PR, go on along the heavier route. Its steps before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
 - Work outside the assignment stops the run. Stop rules and landing rights stay.
 

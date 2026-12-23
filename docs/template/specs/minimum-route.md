@@ -202,7 +202,7 @@ PR 2:
   `test/scripts/pr-preflight.test.ts` gets the line of AC-3 only where the PR has something to land and the mode is `niet-kritiek`, and so does the exact
   `LANDING` output there (line 491).
 - PR 2, existing test: the package in `test/scripts/pr-merge-gesprekken.test.ts` gets a `## Route`.
-- PR 2: agents-leveren AC-15 and the heading lists in `test/scripts/reviewpakket.test.ts` and `test/scripts/signals.test.ts` (signals/AC-1); `docs/how-it-works.md` ("Decided, not built"); R-WORK-02 and R-WORK-11.
+- PR 2: agents-leveren AC-15 and the heading lists in `test/scripts/reviewpakket.test.ts` and `test/scripts/signals.test.ts` (signals/AC-1); `docs/how-it-works.md`; R-WORK-02 and R-WORK-11.
   `reviewer.md` (3886 of 3900 bytes) and `review-checklists.md` (4595 of 4600) are full (`test/rails/review-checklists.test.ts:35`, `:64`): cut text there.
 - Both: a changelog fragment, a `Factory-growth:` line, `.kit/parser-keywords.json`. The main session edits `.claude/` with the
   owner's approval. Checks: `check-docs`, `check:budget`, `pnpm ratchet`.
