@@ -1,25 +1,40 @@
-import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { z } from 'zod';
 import { MAX_EMAIL_LENGTH, SESSION_FRESH_SECONDS } from '../../shared/limits.ts';
 import type { Mailing } from './mailing.ts';
 import { type AccountLifecycle, SECOND_FACTOR_PATHS } from './account-lifecycle.ts';
 import type { ClaimOnce } from './one-time-use.ts';
 import { claimBackupCode } from './backup-code-claim.ts';
-import type { ResetSessionBump } from './reset-password.ts';
+import type { EndOpenAccess } from './end-open-access.ts';
+import type { ResetOwner } from './reset-password.ts';
 import { claimTotpCode } from './totp-claim.ts';
 import { dropRejectedSession, SESSION_RECOVERY_PATHS } from './session-guard.ts';
 
-// Hooks around Better Auth (ADR 0043, ADR 0051; spec eigen-account). Every rule has an integration test
-// (test/auth/*.int.test.ts, test/api/eigen-account*.int.test.ts). session_strength: 'password' on login; 'mfa' after
-// TOTP; on /change-password the new session takes over strength and createdAt from the old one (OV-8).
+// Hooks around Better Auth (ADR 0043, ADR 0051; spec eigen-account). Every rule has an integration test (test/auth; in
+// test/api: eigen-account*, end-open-access* and second-factor-strength). session_strength: 'password' on login; 'mfa'
+// after TOTP; on /change-password the new session takes over strength and createdAt from the old one (OV-8). A change of
+// the second factor, the password or a reset ends what was open (end-open-access.ts), always last in the after hook.
 
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
 // Paths for which a user with TOTP needs an MFA session (spec eigen-account, AC-14).
 const MFA_PATHS: ReadonlySet<string> = new Set(['/change-password', '/change-email']);
+// The same without the revokeOtherSessions demand: new backup codes (ADR 0113 point 5), reading the TOTP secret and
+// turning TOTP off. Better Auth only asks a session and the password.
+const MFA_SETTINGS_PATHS: ReadonlySet<string> = new Set([
+  '/two-factor/generate-backup-codes',
+  '/two-factor/get-totp-uri',
+  '/two-factor/disable',
+]);
+// The paths on which the after hook needs the session from the start of the request.
+const START_SESSION_PATHS: ReadonlySet<string> = new Set([
+  '/change-password',
+  '/two-factor/disable',
+  ...SECOND_FACTOR_PATHS,
+]);
 
 const sessionFacts = z.object({
-  session: z.object({ sessionStrength: z.enum(['password', 'mfa']), createdAt: z.date() }),
+  session: z.object({ token: z.string(), sessionStrength: z.enum(['password', 'mfa']), createdAt: z.date() }),
   user: z.object({
     name: z.string(),
     email: z.string(),
@@ -29,9 +44,13 @@ const sessionFacts = z.object({
 
 type SessionFacts = z.infer<typeof sessionFacts>;
 
-// The old session of a running /change-password (the after hook no longer sees it: Better Auth has deleted it by then).
-// Key: the AuthContext object of this one call, which before and after hooks share.
-const previousSession = new WeakMap<object, SessionFacts['session']>();
+// What the before hook saw at the start of the request: the after hook can no longer read it (Better Auth replaces or
+// deletes the session and consumes the reset link). Key: the AuthContext object of this one call, which before and after
+// hooks share.
+interface Starts {
+  readonly session: WeakMap<object, SessionFacts>;
+  readonly resetOwner: WeakMap<object, string>;
+}
 
 function fail(status: 'BAD_REQUEST' | 'FORBIDDEN' | 'UNAUTHORIZED', code: string, message: string): never {
   throw new APIError(status, { code, message });
@@ -50,14 +69,6 @@ async function rejectBackupCodeOptions(ctx: HookContext): Promise<void> {
   if (isFlagRequested(ctx.body, 'trustDevice') || isFlagRequested(ctx.body, 'disableSession')) {
     fail('BAD_REQUEST', 'VALIDATION', 'trustDevice and disableSession are off (ADR 0113)');
   }
-}
-
-// New backup codes require an mfa session (ADR 0113 point 5); Better Auth only demands a session and password. Not via
-// MFA_PATHS: those demand revokeOtherSessions. Without a session the endpoint refuses by itself.
-async function requireMfaForBackupCodes(ctx: HookContext): Promise<void> {
-  if (ctx.path !== '/two-factor/generate-backup-codes') return;
-  const facts = await currentSession(ctx);
-  if (facts !== null) requireMfaWhenEnabled(facts);
 }
 
 function isRevokeRequested(body: unknown): boolean {
@@ -112,18 +123,119 @@ async function answerTakenAddress(ctx: HookContext, facts: SessionFacts, mailing
   return ctx.json({ status: true });
 }
 
-// lifecycle: login and session rules (ADR 0052); claimOnce: one-time TOTP codes (ADR 0075). createAuthOptions always
-// passes them.
+// The session behind an MFA check. Better Auth also answers null when reading the session failed, so null is a refusal
+// here and not left to the endpoint: its own second read could succeed and would skip the check. Same 401 as Better Auth.
+async function requiredSession(ctx: HookContext): Promise<SessionFacts> {
+  return (await currentSession(ctx)) ?? fail('UNAUTHORIZED', 'UNAUTHORIZED', 'Unauthorized');
+}
+
+async function requireMfaForSettings(ctx: HookContext): Promise<void> {
+  if (MFA_SETTINGS_PATHS.has(ctx.path)) requireMfaWhenEnabled(await requiredSession(ctx));
+}
+
+async function guardAccountPaths(ctx: HookContext, mailing: Mailing | null, now: () => number) {
+  if (ctx.path === '/verify-email') {
+    // Safety net next to disabledPaths: without a session Better Auth creates a session itself at step 2.
+    if ((await currentSession(ctx)) === null) fail('UNAUTHORIZED', 'UNAUTHENTICATED', 'No session');
+    return undefined;
+  }
+  if (!MFA_PATHS.has(ctx.path)) return undefined;
+  const facts = await requiredSession(ctx);
+  requireMfaWhenEnabled(facts);
+  if (ctx.path === '/change-email') {
+    requireFreshSession(facts, now());
+    rejectTooLongEmail(ctx.body);
+    return answerTakenAddress(ctx, facts, mailing);
+  }
+  // Revoking other sessions is mandatory (framework §6); the field comes from the body.
+  if (!isRevokeRequested(ctx.body)) fail('BAD_REQUEST', 'VALIDATION', 'revokeOtherSessions must be true');
+  return undefined;
+}
+
+// lifecycle: login and session rules (ADR 0052); claimOnce: one-time TOTP codes (ADR 0075); resetOwner and
+// endOpenAccess: spec eigen-account, "Ending what was open". createAuthOptions always passes them.
 export interface HookParts {
   readonly lifecycle?: AccountLifecycle | undefined;
   readonly claimOnce: ClaimOnce;
-  // After a reset of an account with a credential: session_version up (spec accountbeheer-uitbreiding,
-  // reset-password.ts).
-  readonly resetSessionBump?: ResetSessionBump | undefined;
+  readonly resetOwner: ResetOwner;
+  readonly endOpenAccess: EndOpenAccess;
+}
+
+async function recordStart(ctx: HookContext, starts: Starts, resetOwner: ResetOwner): Promise<void> {
+  if (ctx.path === '/reset-password') {
+    const userId = await resetOwner(ctx.body);
+    if (userId !== null) starts.resetOwner.set(ctx.context, userId);
+  } else if (START_SESSION_PATHS.has(ctx.path)) {
+    const facts = await currentSession(ctx);
+    if (facts !== null) starts.session.set(ctx.context, facts);
+  }
+}
+
+// Better Auth runs after hooks on an error too; ctx.context.returned is then the APIError.
+function succeeded(ctx: HookContext): boolean {
+  return !isAPIError(ctx.context.returned);
+}
+
+// The session this endpoint made itself, or null: on an error, without a new session, or when newSession is only the
+// session from the start, which Better Auth puts there when it refreshes it.
+function createdSession(ctx: HookContext, start: SessionFacts | undefined) {
+  const created = ctx.context.newSession?.session;
+  if (!succeeded(ctx) || created === undefined || created.token === start?.session.token) return null;
+  return created;
+}
+
+// TOTP on: verify-totp with a session whose user had it off. TOTP off: disable while it was on. A login step (no
+// session at the start) changes nothing.
+function changesFactor(path: string, start: SessionFacts | undefined): boolean {
+  if (start === undefined) return false;
+  const wasOn = start.user.twoFactorEnabled === true;
+  return path === '/two-factor/disable' ? wasOn : path === '/two-factor/verify-totp' && !wasOn;
+}
+
+interface AfterState {
+  readonly parts: HookParts;
+  readonly starts: Starts;
+}
+
+// The second factor paths. An existing session is never raised or lowered (ADR 0043 point 4). Order: strength, then the
+// login registration (ADR 0052, compares with the version from the start), then ending what was open.
+async function afterSecondFactor(ctx: HookContext, { parts, starts }: AfterState, now: number): Promise<void> {
+  const start = starts.session.get(ctx.context);
+  const created = createdSession(ctx, start);
+  if (created === null) return;
+  const sessionStrength = ctx.path === '/two-factor/disable' ? 'password' : 'mfa';
+  await ctx.context.internalAdapter.updateSession(created.token, { sessionStrength });
+  await parts.lifecycle?.afterEndpoint(ctx, now);
+  if (changesFactor(ctx.path, start)) await parts.endOpenAccess(created.userId, created.id);
+}
+
+const changedPassword = z.object({ user: z.record(z.string(), z.unknown()) });
+
+async function afterChangePassword(ctx: HookContext, { parts, starts }: AfterState) {
+  const previous = starts.session.get(ctx.context);
+  const created = createdSession(ctx, previous);
+  if (created !== null) {
+    if (previous !== undefined) {
+      // OV-8: no new TOTP step, but also no extension of the absolute lifetime or of freshAge.
+      const { sessionStrength, createdAt } = previous.session;
+      await ctx.context.internalAdapter.updateSession(created.token, { sessionStrength, createdAt });
+    }
+    await parts.endOpenAccess(created.userId, created.id);
+  }
+  // Without a token in the JSON (it is already in the cookie); on an error the answer stays as it is.
+  const result = changedPassword.safeParse(ctx.context.returned);
+  return result.success ? ctx.json({ user: result.data.user }) : undefined;
+}
+
+async function afterReset(ctx: HookContext, { parts, starts }: AfterState): Promise<void> {
+  const userId = starts.resetOwner.get(ctx.context);
+  if (userId !== undefined && succeeded(ctx)) await parts.endOpenAccess(userId, null);
 }
 
 export function createHooks(mailing: Mailing | null, now: () => number = Date.now, parts: HookParts) {
-  const { lifecycle, claimOnce, resetSessionBump } = parts;
+  const { lifecycle, claimOnce, resetOwner } = parts;
+  const starts: Starts = { session: new WeakMap(), resetOwner: new WeakMap() };
+  const state: AfterState = { parts, starts };
   const before = createAuthMiddleware(async (ctx) => {
     if (ctx.path !== '/get-session' && !SESSION_RECOVERY_PATHS.has(ctx.path)) {
       if (await dropRejectedSession(ctx, now())) {
@@ -136,59 +248,22 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
       fail('BAD_REQUEST', 'TRUST_DEVICE_DISABLED', 'trustDevice is off (ADR 0043)');
     }
     await claimTotpCode(ctx, claimOnce);
-    await requireMfaForBackupCodes(ctx);
+    await requireMfaForSettings(ctx);
     await rejectBackupCodeOptions(ctx);
     await claimBackupCode(ctx, claimOnce);
-    await resetSessionBump?.before(ctx);
-    if (ctx.path === '/verify-email') {
-      // Safety net next to disabledPaths: without a session Better Auth creates a session itself at step 2.
-      if ((await currentSession(ctx)) === null) fail('UNAUTHORIZED', 'UNAUTHENTICATED', 'No session');
-      return;
-    }
-    if (!MFA_PATHS.has(ctx.path)) return;
-    const facts = await currentSession(ctx);
-    if (facts === null) return;
-    requireMfaWhenEnabled(facts);
-    if (ctx.path === '/change-email') {
-      requireFreshSession(facts, now());
-      rejectTooLongEmail(ctx.body);
-      return answerTakenAddress(ctx, facts, mailing);
-    }
-    // Revoking other sessions is mandatory (framework §6); the field comes from the body.
-    if (!isRevokeRequested(ctx.body)) fail('BAD_REQUEST', 'VALIDATION', 'revokeOtherSessions must be true');
-    previousSession.set(ctx.context, facts.session);
+    await recordStart(ctx, starts, resetOwner);
+    return guardAccountPaths(ctx, mailing, now);
   });
 
   const after = createAuthMiddleware(async (ctx) => {
     if (ctx.path === '/get-session' && (await dropRejectedSession(ctx, now()))) return ctx.json(null);
-    if (ctx.path === '/change-password') return afterChangePassword(ctx);
-    await resetSessionBump?.after(ctx);
-    const session = ctx.context.newSession?.session;
-    if (session !== undefined && SECOND_FACTOR_PATHS.has(ctx.path)) {
-      await ctx.context.internalAdapter.updateSession(session.token, { sessionStrength: 'mfa' });
-    } else if (session !== undefined && ctx.path === '/two-factor/disable') {
-      await ctx.context.internalAdapter.updateSession(session.token, { sessionStrength: 'password' });
+    if (ctx.path === '/change-password') return afterChangePassword(ctx, state);
+    if (ctx.path === '/reset-password') return afterReset(ctx, state);
+    if (ctx.path === '/two-factor/disable' || SECOND_FACTOR_PATHS.has(ctx.path)) {
+      return afterSecondFactor(ctx, state, now());
     }
     await lifecycle?.afterEndpoint(ctx, now());
   });
 
   return { before, after };
-}
-
-const changedPassword = z.object({ user: z.record(z.string(), z.unknown()) });
-
-async function afterChangePassword(ctx: HookContext) {
-  const previous = previousSession.get(ctx.context);
-  previousSession.delete(ctx.context);
-  const created = ctx.context.newSession?.session;
-  if (previous !== undefined && created !== undefined) {
-    // OV-8: no new TOTP step, but also no extension of the absolute lifetime or of freshAge.
-    await ctx.context.internalAdapter.updateSession(created.token, {
-      sessionStrength: previous.sessionStrength,
-      createdAt: previous.createdAt,
-    });
-  }
-  // Without a token in the JSON (it is already in the cookie); on an error the answer stays as it is.
-  const result = changedPassword.safeParse(ctx.context.returned);
-  return result.success ? ctx.json({ user: result.data.user }) : undefined;
 }

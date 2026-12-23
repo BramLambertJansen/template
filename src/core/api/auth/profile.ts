@@ -138,9 +138,10 @@ async function claimLink(auth: Auth, input: ConfirmEmailInput, now: number = Dat
   return facts;
 }
 
-// Step 1 (old address) sends the link to the new address; step 2 changes the address, revokes the other sessions and
-// notifies the old address (OV-7). Every error of Better Auth (expired, forged, other user, unknown account) and an
-// address that got taken in between (23505) is one error: EmailLinkInvalidError.
+// Step 1 (old address) sends the link to the new address; step 2 changes the address, ends what was open (other
+// sessions, waiting logins, reset links; end-open-access.ts) and notifies the old address (OV-7). Every error of Better
+// Auth (expired, forged, other user, unknown account) and an address that got taken in between (23505) is one error:
+// EmailLinkInvalidError.
 export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promise<'oud' | 'nieuw'> {
   const { step, oldEmail, newEmail } = await claimLink(auth, input);
   try {
@@ -150,7 +151,8 @@ export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promis
     throw error;
   }
   if (step === 'nieuw') {
-    await revokeOtherSessions(auth, input);
+    // Outside the try above: an error here reaches the caller and no notice goes out.
+    await auth.endOpenAccess(input.userId, input.sessionId);
     // A failed notice does not undo the change: the address has already changed.
     try {
       await auth.mailing?.changed({ name: input.name, email: oldEmail }, newEmail);
