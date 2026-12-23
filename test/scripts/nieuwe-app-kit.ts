@@ -146,8 +146,20 @@ export function luister(poort: number, host: string): Promise<boolean> {
   });
 }
 
-/** A port that is free now (and released again afterwards). */
-export function vrijePoort(): Promise<number> {
+const handedOut = new Set<number>();
+
+/**
+ * A port that is free now (and released again afterwards), never the same one twice: the system may hand out a released
+ * port again, and then an occupied and a free port in one test would be the same.
+ */
+export async function vrijePoort(): Promise<number> {
+  let poort = await portFromSystem();
+  while (handedOut.has(poort)) poort = await portFromSystem();
+  handedOut.add(poort);
+  return poort;
+}
+
+function portFromSystem(): Promise<number> {
   return new Promise((klaar, mislukt) => {
     const server = createServer();
     server.once('error', mislukt);
