@@ -25,7 +25,7 @@ change them; those of F2 are 49 to 63 (design: `../app-updates.md`). 49, 50 and 
 | 08 | Floor list | none | 4 (pulled forward) | done |
 | 09 | Merge without a prompt | 07, 08; `ask` rule also 37, 40 | 4 | part done, `ask` rule open |
 | 10 | Kit scripts from a worktree | 07 | 4 | done |
-| 11 | Fixed load | 07 | 4 | **open, first for round 1** |
+| 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
 | 13 | Terse `pr:verify --watch` and `pr:log` | 07 | 4 | done |
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done, B nearly, C open |

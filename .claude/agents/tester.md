@@ -1,6 +1,7 @@
 ---
 name: tester
 description: Writes tests before the implementation, only in test paths. Only for risk work (R-WORK-04), in the full and the light route; elsewhere the developer writes the tests first (framework §8, ADR 0058, 0090).
+tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: medium
 maxTurns: 60

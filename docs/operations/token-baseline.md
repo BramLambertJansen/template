@@ -117,7 +117,7 @@ decision, written here with its date; runs already measured are never judged aga
 | Consultant average context | every run of the round has at most 130K tokens |
 | Floor | on the round's `main`, against `main` at the first starting run: the floor test list (`.kit/floor.json` once stage C lands it, before that the test files under `test/security/` and `db/tests/`) is not shorter, no floor file is removed, the negative security tests are green |
 | Consultant share of tokens | reported, no pass rule |
-| Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule: its target is only set after the `/context` dump of stage B2, which comes after the starting runs |
+| Fixed load | reported per run (`Min ctx` of `pnpm meting:tokens`), no pass rule, also now that the target of at most 80K by `/context` is set (owner decision, 2026-12-22) |
 
 Owner decision, 2026-12-21 (defect 12): a CI run until green counts once per head SHA. `pnpm meting --branch` now
 counts one `ci-rondes` per distinct head SHA in the session window, so the workflow runs of one push count as one
@@ -216,14 +216,40 @@ which is measured another way.
 | System tools, system prompt, always-loaded files, MCP server instructions | 42.9K | 42.9K |
 
 - The deny rules work and stay. The instructions of the denied servers stay loaded: that row did not change.
-- The skill listing did not shrink: Claude Code caps it at a share of the context window
-  ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md)), and with fewer skills the rest
-  can show more of their description.
+- Deferred, outside the fixed load: MCP tools 3.7K (was 24.6K), system tools 17K (unchanged). Most tools of the two denied
+  servers were deferred, which fits the drop.
+- The skill listing did not shrink. The likely cause: Claude Code caps it at a share of the context window
+  ([`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference.md), by default 1 %), and with fewer
+  skills the rest can show more of their description. Not proven: 10K is 2.5 % of the 400K window that `/context` shows.
 
 Owner decision, 22 December 2026, second round: seven tools of `claude-code-remote` denied (`docs/ENVIRONMENT.md`). The
-skill listing keeps its default share: halving it would save about 5K, but descriptions of our own skills could drop out
-and Claude picks a skill by its description. The effect of this round is not measured yet: that needs a new session. The
-target follows from that measurement, with `/context`, without messages.
+skill listing keeps its default share: halving it might save about 5K, but descriptions of our own skills could drop out
+and Claude picks a skill by its description.
+
+**After the second round** (#1626), a new cloud session the same day: 91.3K in use, 11.9K messages, fixed load
+**79.4K tokens** (20 % less than the 99.2K at the start). Only the loaded MCP tools changed: 22.9K, was 32.4K. Deferred: MCP
+tools 2.3K, system tools 17K.
+
+**Target (owner, 22 December 2026): at most 80K**, measured with `/context`, without messages; reported, not a pass rule. These rounds measured tokens only; whether the quality of
+the work holds is for measurement round 1 (ticket 28).
+
+**`Min ctx` again**: a session started with `create_session`, as a measurement run is, began at **78K** (was 93K). This is
+the first call with a one-command prompt, on `main` after #1626 (`pnpm meting:tokens`). A split per part was not
+available for that session.
+
+**Subagents**: `developer`, `tester` and `docs` got a fixed `tools` list (`.claude/agents/`). Each was started with the same
+prompt that only asks for its tool names, so the total is about its starting context (one run each; the
+developer twice before, both 38.5K):
+
+| Agent | Before | After |
+|---|---|---|
+| developer (keeps `Skill`) | 38.5K | 32.2K |
+| tester | 38.0K | 20.7K |
+| docs | not measured | 19.8K |
+
+`Skill` brings the skill listing along, which likely explains most of the difference between the developer and the tester.
+
+`AGENTS.md` went from 8,827 to 8,287 bytes, 89.9 % of its budget (#1182). The notice starts at 85 %, so it still shows.
 
 ### Baseline task run
 

@@ -1,6 +1,7 @@
 ---
 name: developer
 description: Builds scoped changes with targeted checks. Full work follows the spec; risk work follows the tester, elsewhere (also a light behaviour fix) the developer first writes the failing tests. A separate review, the pre-push and the full CI remain (framework §8).
+tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 model: sonnet
 effort: low
 maxTurns: 150

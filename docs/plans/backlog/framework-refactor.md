@@ -33,15 +33,15 @@ only what is needed, change surgically, write no prose an agent does not act on.
 
 ## 2. Where we stand
 
-As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the stage B
-levers the two that decide the token target are still open: the fixed load (ticket 11) and the consultant's context
-(ticket 14, part C).
+As of 22 December 2026 (`f0a9ec0a`): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
+levers that decide the token target, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
+is still open.
 
 | Fact | Evidence |
 |---|---|
 | Run 3 (reference): 46.3M tokens, 96.4 % cache reads; consultant (main session) 73.3 % with an average context of 251K | `docs/operations/token-baseline.md`, run 3 |
 | Three starting values: lite 8.4M, full 45.1M, ultra 50.1M tokens; the consultant's average context is about 250K on full and ultra | same file, starting measurements |
-| Fixed load at the first call of a cloud session: about 93K tokens by `Min ctx`. Composition measured on 22 December 2026: 99.2K by `/context`, 40 % MCP tools. After the plugins and servers switched off that day (#1625): 88.9K (ticket 11) | same file, `Min ctx` and fixed load |
+| Fixed load at the first call of a cloud session: about 93K tokens by `Min ctx`. Composition measured on 22 December 2026: 99.2K by `/context`, 40 % MCP tools. After the plugins, servers and tools switched off that day (#1625, #1626): 79.4K (ticket 11) | same file, `Min ctx` and fixed load |
 | Three `ask` rules stopped run 3, about an hour on `new:resource`. They were removed on 18 December (#1498); `pnpm pr:merge`, `pr:resolve`, `format`, `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` still ask, among others | `.claude/settings.json` `permissions.ask`; baseline run 3 |
 | Two of the three CI runs in run 3 were red: the first by design (tests before the build), the second on five test defects and one build defect; the cloud has no `test:db` | `docs/operations/token-baseline.md`, run 3 |
 | The floor list, the vision page and a blocking `check:budget` exist. The list names the security outcomes of the product and a keep list for cleanup candidate 10 (ticket 40) | `.kit/floor.json`, `docs/vision.md`, `scripts/kit/budget.mjs` |
@@ -370,13 +370,14 @@ After stage E:
 | CI runs until green | 3 | ≤ 2 |
 | Consultant share of tokens | 73.3 % | reported, not targeted |
 | Consultant average context | 251K | ≤ 130K |
-| Fixed load | about 93K (`Min ctx`); 99.2K by `/context` | set after the `/context` dump of the second round (B2, ticket 11) |
+| Fixed load | about 93K (`Min ctx`; 78K after #1626); 99.2K by `/context` at the start of ticket 11 | ≤ 80K by `/context`, without messages (79.4K on 22 December 2026); reported, not a pass rule |
 | Tokens per accepted task (the main token target) | 46.3M | ≤ 60 % of the task's own starting value (D21): lite 5.0M, full 27.0M, ultra 30.1M |
 | Floor | — | floor test list not shorter; no floor file removed; negative security tests green |
 
 The consultant share, and the total of a run that does not end green, are reported, not targeted. A share target
 rewards moving work to a subagent even when the total rises (each helper reads its own load again), so the token target
-is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). One run is n=1 (run 2 and
+is tokens per accepted task (`docs/operations/token-baseline.md`, "How it is measured"). The fixed load has a target that
+is reported and does not decide a round. One run is n=1 (run 2 and
 run 3 differed by 33M tokens; run 2 was a continuation of run 1, not a clean run, so the true spread is unknown), so
 each target is set per task from at least two starting measurements. Token work stops when a measurement round meets
 every target and one canary (P5) ends green (the second one of ticket 42: the first runs before the levers; when round 1 meets every target, no second round is needed while that canary waits; the Sonnet trial of D10 then still runs as a separate comparison, unless the owner drops it), or after two rounds (D21), never later without the owner. Scope is cut by the cap, never floor work.
@@ -386,7 +387,7 @@ and today's subagent use, 60 % needs a lower average context of the consultant:
 
 | Task | Consultant calls (mean) | Subagents (mean) | Average context needed for 60 % |
 |---|---|---|---|
-| lite | 46 | 1.75M | about 71K, below today's fixed load of 93K |
+| lite | 46 | 1.75M | about 71K, below the fixed load of 93K before ticket 11 |
 | full | 136 | 11.1M | about 118K |
 | ultra | 140 | 15.4M | about 105K |
 
@@ -394,7 +395,7 @@ So at today's number of calls lite cannot pass without a much smaller fixed load
 about 72 % of its starting value (council, 22 December 2026), so the number of calls is a lever of its own: ticket 46.
 
 A helper is lighter than the consultant: in lite run 1 the reviewer averaged about 41K per call and the developer 66K, below the
-93K the consultant starts with.
+93K the consultant started with before ticket 11.
 
 **Close results.** When the mean of the two accepted runs of a task is between 55 and 65 % of its starting value, a third run
 decides with the mean of all three. A protection is never traded for the last points.
@@ -408,7 +409,7 @@ without a pass rule.
 | Lever | Expected gain | Why |
 |---|---|---|
 | Remove the `ask` rules (B1; first part done) | Largest in time | Run 3 waited more than an hour on prompts |
-| Fixed load (B2) | Large | About 93K re-read on every consultant call |
+| Fixed load (B2) | Large | About 93K (`Min ctx`, before ticket 11) re-read on every consultant call |
 | Small consultant context (B3) | Large | Average context 251K, re-read on every call; 73.3 % of tokens |
 | Tester fails before CI (B4) | Medium | Each CI round costs 15–20 minutes and a consultant fix loop |
 | `omitClaudeMd`, shorter always-loaded files | Small, about 2 % | 12,465 bytes is about 3.3K tokens per call |
