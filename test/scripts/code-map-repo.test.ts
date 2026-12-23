@@ -2,13 +2,16 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { codeMap, namesOf } from '../../scripts/kit/code-map.mjs';
 import { feitenAanroepen } from '../../scripts/kit/leespad-feiten.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { contracts } from '../../src/shared/contracts/index.ts';
+import { expectAbsent } from '../support/absence.ts';
 
 // The code map on this repo (docs/template/specs/code-map.md, factory only).
+// Most tests here start the real scripts on the whole repo; next to the full suite that takes a few times as long.
+vi.setConfig({ testTimeout: 30_000 });
 const REPO = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(REPO, file), 'utf8');
 const run = (script: string, ...args: string[]) =>
@@ -65,7 +68,7 @@ describe('code map on this repo: names', () => {
       where.groups.flatMap((group) => group.files.flatMap((file) => file.names.map((n) => n.name))),
     );
     expect(wanted.filter((name) => !found.has(name))).toStrictEqual([]);
-  }, 30_000);
+  });
 });
 
 describe('code map on this repo: feiten.mjs where', () => {
@@ -79,11 +82,21 @@ describe('code map on this repo: feiten.mjs where', () => {
     expect(json('feiten.mjs', 'where', word).where.words).toStrictEqual([word]);
   });
 
-  test('code-map/AC-14: --alle and --all give the same, and the count line names --alle', () => {
-    const dutch = run('feiten.mjs', 'where', 'files', '--alle');
+  // `button` is a word with more hits than the short answer shows, in few enough files to search quickly.
+  test('code-map/AC-14: --alle and --all give the same whole answer', () => {
+    const dutch = run('feiten.mjs', 'where', 'button', '--alle');
     expect(dutch.status, dutch.stderr).toBe(0);
-    expect(dutch.stdout).toBe(run('feiten.mjs', 'where', 'files', '--all').stdout);
-    expect(run('feiten.mjs', 'where', 'files').stdout).toMatch(/more in \S+: --alle\n/);
+    expectAbsent(dutch.stdout, /\d+ more in \S+: --al/, {
+      recognizes: ['2 more in src: --alle', '2 more in src: --all'],
+    });
+    expect(dutch.stdout).toBe(run('feiten.mjs', 'where', 'button', '--all').stdout);
+  });
+
+  test('code-map/AC-14: the count line names --alle', () => {
+    expect(run('feiten.mjs', 'where', 'button').stdout).toMatch(/more in \S+: --alle\n/);
+  });
+
+  test('code-map/AC-14: an unknown option of where gives the usage', () => {
     const unknown = run('feiten.mjs', 'where', '--nope');
     expect(unknown.status).toBe(2);
     expect(unknown.stderr).toContain('Usage: ');
