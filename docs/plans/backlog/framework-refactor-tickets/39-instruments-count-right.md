@@ -2,7 +2,7 @@
 
 **What to build:** the `## Retro` block and the friction numbers show what the session did, and nothing else.
 
-**Blocked by:** None. **Blocks 28**, whose retro feeds the first skill changes; no pass rule depends on it
+**Blocked by:** None. The retros of ticket 69 and 28 use these numbers
 
 **Lands:** the owner (`scripts/**`, tests)
 

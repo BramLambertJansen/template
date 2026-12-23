@@ -22,12 +22,12 @@
 - [ ] Step 8 keeps the decisions (is this a lesson, does it already exist, which outcome); the forms, the target check and the fields move to `pnpm issue:leerpunt`. The PR shows
       per removed rule where it lives now, or why it can go
 - [ ] Nothing of the outside-text rule or the ban on app code, app data and secrets in a lesson is lost
-- [ ] Learning loop: at each measurement round and kit release the consultant groups the retros since the last time. What came back at least twice becomes a change in the
-      lowest form that holds: remove, check, skill, agent text. The next run is the test; no gain means it is reverted
-- [ ] Until D34 has a safe form, the owner lands every skill or agent change, with the measured gain in the PR (P23)
+- [ ] Learning loop: at each kit release, and once during F3, the consultant groups the retros of real PRs since the last time. What came back at least twice becomes a change in the
+      lowest form that holds: remove, check, skill, agent text. The retros of the next real PRs are the test; what does not help is reverted (D52)
+- [ ] Until D34 has a safe form, the owner lands every skill or agent change, with the problem it solves in the PR (P23, D52)
 - [ ] Step 8, R-WORK-13 and R-PRIN-12 follow ADR 0127 point 2: a one-off stays in the PR; an issue at the second occurrence, or at once in the cases listed there.
       A weakness that opens a running app or its data goes to the owner, never in public text (point 10). `no test:` and `no baseline:` are reported as "not proven yet"
-- [ ] A task that never lands (the briefs) still gets its retro, so round 1 delivers the first turn of the loop
+- [ ] A task that never lands (the briefs) still gets its retro.
 - [ ] `docs/how-it-works.md` names these four questions; the starter gets the short form
 
 Not here: the lesson route from an app (ticket 61), `skill-sharpen` and the eval harness (F3).

@@ -4,6 +4,8 @@ Status: accepted
 
 Revised: 2026-12-23: by [0126](0126-three-work-routes.md) point 6: point 6 no longer ends when the plan card exists (ticket 68, spec intake)
 
+Revised: 2026-12-23: the moments that waited for measurement round 1 move to the end of the refactor, because there are no rounds any more (plan D52)
+
 Threshold: A3 (fewer checks before and after the build on full) and A4 (changes [0056](0056-functionele-ui-in-een-pr.md),
 [0062](0062-spec-en-bouw-in-een-pr.md), [0090](0090-lichtere-werkstraat.md) and [0126](0126-three-work-routes.md)). Decision D22 of the
 owner in the plan `framework-refactor`, 18 December 2026; ticket 67. The kit component in point 3 and points 5 and 6 are
@@ -37,10 +39,10 @@ question is what a spec protects on full, and what must take that over.
    also on full; a new component in `src/core/web/ui` is one, because every app builds on the kit. This keeps the living record where a larger app needs one.
 4. **The architect writes only specs and ADRs.** New work on existing components in the template uses the brief instead of the mini spec. Existing
    specs and mini specs stay living and keep their coverage checks; the mini form stays for short ultra work in an app.
-5. **The reviewer still reads every brief before the build**, in a short form. Whether that earns its cost is a question after measurement round 1.
+5. **The reviewer still reads every brief before the build**, in a short form. Whether that earns its cost is a question for the end of the refactor (ticket 28).
 6. **The owner still lands new behavior on full.** Today a new feature reaches the owner because its spec is on an owner path. Without that
    file the main session could land it alone. The yes on the plan card is about the plan, not the result, so a full PR that adds or changes
-   behavior is landed by the owner. Looked at again after measurement round 1. `pnpm pr:merge` does not see this; it is an agreement.
+   behavior is landed by the owner. Looked at again at the end of the refactor (ticket 28). `pnpm pr:merge` does not see this; it is an agreement.
 
 ## Alternatives
 
@@ -60,4 +62,4 @@ question is what a spec protects on full, and what must take that over.
 - The form was tried on two existing specs (`stappenformulier`, `lijstpagina`). It first missed kept input, focus, Back and reload, late answers
   and the places elsewhere; the rules now ask for those. Both specs are too big for one brief: such work is split or keeps a spec.
 - Accepted risk: the design on full has no separate writer with a clean context; the review before the build is the only second look.
-- Measurement round 1 compares review rounds and blocking findings on full with the runs before; more of them means the brief is too thin.
+- The retros of real full PRs show review rounds and blocking findings; more of them than before means the brief is too thin.

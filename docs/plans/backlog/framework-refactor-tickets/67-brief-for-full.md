@@ -6,14 +6,14 @@
 
 **Lands:** the owner (`docs/framework.md`, `docs/specs/**`, `.claude/**`, `scripts/**`)
 
-**Status:** built (ADR 0128), on main since 2026-12-23 (#1676, #1681); the owner lands the last PR, with the two checks
+**Status:** done (ADR 0128; #1676, #1681, #1687)
 
 **Source:** D22; plan §4 stage F (last paragraph); lessons #1102, #1103, #1138, #1149, #1247 and #1553
 
 - [x] The brief: goal, in and out of scope, done criteria each with its test, paths and existing tests that will break, open choices with
       the option taken. At most 20 lines. It is written before the build, goes to the `developer` in the handover (R-WORK-14) and opens the PR body
 - [x] The `reviewer` still reads it before the build, in its short form: today every plan is reviewed first, and D22 does not drop that. Whether it
-      earns its cost is a question for the owner after round 1
+      earns its cost is a question for the owner at the end of the refactor (28)
 - [x] R-WORK-04, R-WORK-07, R-WORK-18 and `docs/dod.md` ask for a spec for every new feature today: each says after this what holds for full and what for ultra
 - [x] When full work changes behavior that a living spec describes, the changed criterion is updated in that spec, so no spec becomes untrue. New
       behavior beside it needs no new criterion

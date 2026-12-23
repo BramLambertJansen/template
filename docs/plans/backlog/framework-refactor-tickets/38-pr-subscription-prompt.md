@@ -3,11 +3,11 @@
 **What to build:** a cloud run follows its PR without a permission prompt, so that the target of 0 prompts can be met at
 all.
 
-**Blocked by:** None. It no longer blocks 28: the string form is on `main` (#1663)
+**Blocked by:** None
 
 **Lands:** the owner (role gate configuration or skill)
 
-**Status:** built (#1647, #1655, #1663); the small lite run had 0 prompts but set no check-in, so the first run of round 1 that sets and removes one is the final proof (box 3)
+**Status:** built (#1647, #1655, #1663); the small lite run had 0 prompts but set no check-in, so the first ordinary cloud session that sets and removes one is the final proof (box 3)
 
 **Source:** defect 13 in `docs/operations/token-baseline.md`: the role gate asks for `subscribe_pr_activity` and
 `unsubscribe_pr_activity`, because `mcpLezen` in `.claude/gates.json` is empty. `opleveren` already says to wait with
@@ -19,8 +19,8 @@ after it opens a PR
 - [x] A test per role for the two names, and one for a neighbouring tool that still asks
       (`test/hooks/rolhek-follow-pr.test.ts`)
 - [ ] A cloud run up to a green draft PR shows 0 prompts, counted from its events (defect 8). The small lite run
-      of ticket 28 (23 December 2026, #1668) had 0 prompts but set no check-in of its own, so the first run of round 1 that sets
-      and removes one counts for this; no run started by hand for it, because the cause and the fix were reproduced locally
+      of ticket 28 (23 December 2026, #1668) had 0 prompts but set no check-in of its own, so the first ordinary cloud run up to a green draft PR that sets
+      and removes one, with the project hooks on, counts for this (D52: there is no measurement round any more); no run started by hand for it, because the cause and the fix were reproduced locally
 - [x] That run also reads its PR and updates its description with `gh api`, and runs vitest and eslint directly: the temporary
       allow rules are gone since 23 December 2026 (ticket 36). If one of these prompts, choose a form that does not before
       ticket 28

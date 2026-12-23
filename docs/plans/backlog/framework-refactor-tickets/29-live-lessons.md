@@ -3,7 +3,7 @@
 **What to build:** the open lessons that the plan does not cover are each fixed in the lowest form that holds (check,
 recipe or skill line), per P7.
 
-**Blocked by:** None since F1 comes before round 1 (D47). #1102 and #1103 go with ticket 67; the other three can start at once and land before 28, which waits for them
+**Blocked by:** None. #1102 and #1103 go with ticket 67; the other three can start at once
 
 **Lands:** per lesson
 
