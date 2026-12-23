@@ -6,7 +6,7 @@
 
 **Lands:** the owner (ADR, core). The architect writes both
 
-**Status:** done; ADR 0124 and spec `account-module` (`docs/template/specs/account-module.md`), in force once the owner lands them
+**Status:** done (#1634); ADR 0124 and spec `account-module` (`docs/template/specs/account-module.md`)
 
 **Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
 

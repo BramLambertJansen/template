@@ -130,6 +130,26 @@ test('allow holds no pnpm install form and no broad node or pnpm rule', () => {
   expect(allow).not.toContain('Bash(pnpm *)');
 });
 
+// Owner decision of 17 December 2026 (D25, ticket 36): these nine rules were temporary and end before 1 January 2027.
+// `gh api` runs outside the sandbox and an allow rule on it also covers writes, so no form of it returns to allow.
+test.each([
+  'Bash(pnpm exec vitest run *)',
+  'Bash(pnpm exec eslint *)',
+  'Bash(pnpm exec prettier --check *)',
+  'Bash(git fetch origin *)',
+  'Bash(git switch --no-track -c *)',
+  'Bash(git checkout * -- *)',
+  'Bash(git merge origin/main --no-commit --no-ff)',
+  'Bash(node scripts/kit/starter-assemble.mjs *)',
+  'Bash(gh api repos/BramLambertJansen/template/pulls*)',
+])('temporary allow rule stays gone: %s', (rule) => {
+  expect(allow).not.toContain(rule);
+});
+
+test('no gh api rule in allow', () => {
+  expect(allow.filter((rule) => rule.startsWith('Bash(gh api'))).toEqual([]);
+});
+
 test('no global pnpm directory made writable or readable in sandbox.filesystem', () => {
   const paden = [...strings(filesystem['allowWrite']), ...strings(filesystem['allowRead'])];
   expect(paden.filter((pad) => /pnpm|\.local\/(share|state)|\.cache/i.test(pad) && pad !== '~/.cache/gh')).toEqual([]);

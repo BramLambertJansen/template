@@ -19,3 +19,6 @@ after it opens a PR
       R-ROLE-12 names it, so a release needs its own list or a changed rule. Subagents stay refused
 - [ ] A test per role for the two names, and one for a neighbouring tool that still asks
 - [ ] One unmeasured cloud run up to a green draft PR shows 0 prompts, counted from its events (defect 8)
+- [ ] That run also reads its PR and updates its description with `gh api`, and runs vitest and eslint directly: the temporary
+      allow rules are gone since 23 December 2026 (ticket 36). If one of these prompts, choose a form that does not before
+      ticket 28

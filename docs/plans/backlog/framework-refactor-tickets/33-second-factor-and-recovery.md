@@ -7,7 +7,7 @@ it, as R-AUTH-02 and ADR 0041 already require. Independent of the refactor.
 
 **Lands:** the owner (core auth, `scripts/**`). Risk work (R-WORK-04): spec first, a separate tester
 
-**Status:** ready-for-agent
+**Status:** done (#1632, #1637)
 
 **Source:** review of 22 December 2026, read in the code and not reproduced: `src/core/api/auth/hooks.ts`,
 `src/core/api/auth/reset-password.ts`, `src/core/api/auth/profile.ts`, `scripts/admin-create.mjs`
@@ -20,7 +20,7 @@ First PR, sessions and links (#1632, `eigen-account/AC-16` to `AC-30`):
 - [x] A password change and a confirmed email change remove open reset links
 - [x] A reset works the same however the token is passed, or accepts it in the body only
 
-Second PR, the emergency command `admin:create`:
+Second PR, the emergency command `admin:create` (#1637, `accounts/AC-29` to `AC-41`, `AC-43`):
 
 - [x] With both reset flags the old password is unusable before the second factor is cleared
 - [x] Clearing 2FA with the command leaves an audit row (migration and pgTAP test)
