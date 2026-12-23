@@ -46,6 +46,7 @@ n/a: no UI. Output, each line with the prefix `check:brief: `:
 - `"<criterion>": no live test in <file> has this title`
 - `"<criterion>": its test in <file> already proves another line`
 - `<body-file>: cannot be read`
+- `Route: full needs a brief or an existing spec under ## Spec` / `no brief under ## Spec, a spec instead: <path>`
 
 ## Acceptance criteria
 
@@ -96,6 +97,14 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
 - **brief-gate/AC-10**: `check:brief` is a script in `package.json` and a fast gate in `scripts/kit/gates.mjs`, so CI runs it in the job that sets
   `PR_BODY` (`.github/workflows/ci.yml`).
   Test: `test/rails/brief-gate.test.ts`
+- **brief-gate/AC-11**: A body whose `Route:` line (`routeLine` in `scripts/kit/route.mjs`) says `full` and that has neither a brief nor a spec under
+  `## Spec` is an error of `briefGate`, with `criteria` `null`. Another route gives no error, and neither does a missing or malformed line:
+  `pnpm pr:merge` refuses that one.
+  Test: `test/rails/brief-gate.test.ts` (new cases)
+- **brief-gate/AC-12**: On full a spec may take the place of the brief (R-WORK-07: a mechanism others build on). The section names it when it holds,
+  outside HTML comments, a path `docs/specs/<name>.md` or `docs/template/specs/<name>.md`, in backticks or as a link target, whose name does not start
+  with `_` and for which `read` gives text. The CLI then prints the "a spec instead" line with the first such path.
+  Test: `test/rails/brief-gate.test.ts` (new cases)
 
 ## Edge cases
 
@@ -113,14 +122,12 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
 
 ## Out of scope
 
-- A full PR without a brief: that needs the `Route:` line (spec minimum-route) and comes with the second PR of ticket 66; until then the
-  reviewer checks it (`docs/dod.md`).
+- Whether a spec that is named instead of a brief fits the work: the reviewer's work.
 - Whether the test really proves the line, and a test that skips itself in its body (`test.skip()`, `ctx.skip()`) or through an option
   (`{ skip: true }`): the reviewer's work. So is a suite switched off in a rare form that `liveTitles` does not read: a tagged template
   (`` describe.skip.each`…` ``), parentheses around the callee or `describe['skip']`. A tagged-template test does not count as a title.
 - Any plain SQL string can prove a line, also one that is test data.
-- A title that a later PR renames or removes: the brief is not in the repo, so nothing ties the two after landing. The ban on deleting tests
-  and the reviewer remain.
+- A title that a later PR renames or removes: the line `test titles lost` of the review package (signals/AC-14) names it.
 - The starter: it ships none of these gates, so there the reviewer alone checks the lines.
 
 ## Test plan
