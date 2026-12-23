@@ -23,7 +23,7 @@ describe('minimum-route/AC-5: the PR template', () => {
   test('minimum-route/AC-5: the route line stands under "What and why", outside a comment', () => {
     const section = part('.github/pull_request_template.md', /^## What and why$/, /^## /);
 
-    const outside = section.replace(/<!--[\s\S]*?-->/g, '').split('\n');
+    const outside = section.split(/<!--[\s\S]*?-->/).flatMap((text) => text.split('\n'));
 
     expect(outside).toContain(TEMPLATE_LINE);
   });
