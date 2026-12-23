@@ -7,13 +7,14 @@ namespace: gebouwd-zonder-nummer
 
 ## Goal
 
-Whether a spec is built follows from the tree: an AC is built when a test file names its full id as a whole word, and
-a `goedgekeurde` spec is built when every live own AC is, otherwise partly built (`n/m`). Nobody writes
+Whether a spec is built follows from the tree: an AC is built when a test file that its `Test:` field points to names its
+full id as a whole word (without such a field: any test file, AC-31 and AC-32), and a `goedgekeurde` spec is built when every live own AC is, otherwise partly built (`n/m`). Nobody writes
 `status: gebouwd` or the marker `(nog niet gebouwd)` any more; the checks that depended on "built" fire in the PR that
 changes the state, against the merge-base with `origin/main` (ADR 0104, which changes ADR 0095 points 1–5 and 7).
 
 This spec is the one live spec for this mechanism. AC-1 to AC-15 described the build of ADR 0095; what of that
-ADR 0104 withdraws is below in the withdrawn form. AC-16 and later are the build of ADR 0104.
+ADR 0104 withdraws is below in the withdrawn form. AC-16 and later are the build of ADR 0104; AC-31 to AC-34 close two
+holes in it (lessons #1247 and #1138).
 
 ## Roles and who sees what
 
@@ -47,7 +48,7 @@ n/a — no external service.
 - `scripts/kit/ac-toets.mjs` — the diff shape against the merge-base and the message without a base.
 - `scripts/kit/feiten-secties.mjs` — `specs(lezer, map)` and `uitLezer`.
 - `rails/hooks/lib/document-state.mjs` — `acIds`, `documentInfo`, `MARKERING`.
-- `test/rails/check-docs-dood-pad.test.ts` and `test/rails/vergeten-gebouwd.test.ts` (withdrawn) — fixtures in a temporary git repo per
+- `test/rails/check-docs-dood-pad.test.ts` and `test/rails/ac-dekking-basis.test.ts` — fixtures in a temporary git repo per
   case.
 
 ## Reuse and UX
@@ -64,7 +65,7 @@ No UI. One shared derivation in two layers, so that the role gate loads no git l
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} Eigenaarstatus */
 /** @typedef {{ eigenaar: Eigenaarstatus | undefined, stand: 'niet' | 'deels' | 'gebouwd',
- *              gebouwd: string[], levend: string[] }} Dekking */   // AC-ids `AC-n` or `AC-n<letter>`, oplopend
+ *              gebouwd: string[], genoemd: string[], levend: string[] }} Dekking */   // AC-ids `AC-n` or `AC-n<letter>`, oplopend
 
 export function eigenaarStatus(text)       // `status: gebouwd…` (elk commentaar) → 'goedgekeurd' (AC-17)
 export function gebouwdRegel(text)         // de letterlijke statusregel als die met `status: gebouwd` begint, anders null
@@ -83,8 +84,18 @@ names only one does not cover the other.
 `eigenaar === 'goedgekeurd'` and `0 < gebouwd.length < levend.length`; otherwise `niet`. `n/m` is
 `gebouwd.length/levend.length`.
 
-`gebouwd` and `levend` hold regardless of the owner status: they follow only from the AC lines, the withdrawn form and the
-test files. Only `stand` depends on the owner status.
+`gebouwd`, `genoemd` and `levend` hold regardless of the owner status: they follow only from the AC lines, the withdrawn form
+and the test files. Only `stand` depends on the owner status.
+
+**Which test file counts (AC-31, AC-32).** `gebouwd` holds the live ACs that a file from their own `Test:` field names;
+`genoemd` holds the live ACs that any test file names. A sample string, comment or cross-reference in another test file
+therefore no longer builds an AC (lesson #1247). Only `ac-toets` AC-7 and AC-8 read `genoemd`: they have to see that the id
+stands in another file than the one the field names. Every other reader uses `gebouwd`.
+
+The parser of an AC item and its `Test:` fields (`AC_ITEM`, `LABEL`, `TOETS_MET_MERKTEKEN`, `MERKTEKENS`, `geldigPad`) moves from
+`scripts/kit/ac-toets.mjs` to `rails/hooks/lib/ac-dekking.mjs`, and `ac-toets` imports it from there: one parser, and the module
+still imports nothing from `scripts/kit/` and no TypeScript parser. The index per tree becomes one set of ids per test file, so
+each test file is still read once.
 
 A `goedgekeurde` spec without a live own AC (no ACs, or all withdrawn) has state `niet` (decision OV-9). That departs
 from the letter of ADR 0104 point 1, from which `gebouwd` follows (every live AC is built); this way such a spec does not
@@ -105,7 +116,7 @@ The merge-base comes from `basisVan` in `scripts/kit/leesbudget.mjs`; `scripts/k
 `scripts/kit/check-docs.mjs` is merged into it. The own variants in `scripts/kit/ac-toets.mjs` and `scripts/kit/schaduw.mjs` (withdrawn) stay
 (out of scope). `hernoemd` follows `git diff -M --name-status <basis>` and serves
 only specs: a spec that was under another name on the base is compared with the coverage of that old name.
-A renamed test file does not need `hernoemd`; that is already covered by "a test file names the id". `<spec>` in the
+A renamed test file does not need `hernoemd`: the `Test:` field moves along in the same PR (AC-18). `<spec>` in the
 key `docs:ac:<spec>:<AC-n>` is the file name without `.md` of the spec in the worktree (like `spec.naam` in
 `acViolations`, `scripts/kit/check-docs.mjs`).
 
@@ -130,7 +141,9 @@ Users:
 Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`):
 
 - AC loss, key `docs:ac:<spec>:<AC-n>`:
-  `<specpad>: <AC-n> was built on main, but no test file names <id>/<AC-n> any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`.
+  `<specpad>: <AC-n> was built on main, but no test file that counts for it names <id>/<AC-n> any more; restore the test, point Test: at the test file that names the id, or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`.
+- Built in this PR but still proposed, key `docs:<specpad>:proposed-built` (AC-33), with the ACs joined by `, `:
+  `<specpad>: this PR builds <AC-n, AC-m>, but the spec is still proposed; set status: approved, the owner's merge is the decision (R-WORK-08, ADR 0104)`.
 - New status line, key `docs:<specpad>:status-gebouwd`:
   `<specpad>: nobody writes status: built any more; built follows from the AC coverage, the status line carries only proposed, approved or withdrawn (ADR 0104)`.
 - New marker, key `docs:<specpad>:merkteken:<AC-n>`:
@@ -203,7 +216,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `goedgekeurd` with a test for every live own AC: state `gebouwd`, `n/n`; with a test for some: `deels`, `n/m`;
   without: `niet`, `0/m`; `voorstel` or `vervallen` with tests for every AC: `niet`, with the same `gebouwd` and `levend` as
   for `goedgekeurd`; `goedgekeurd` without ACs or with only withdrawn ACs: `niet`, `0/0` (OV-9). An AC counts as built when a
-  test file (`TESTBESTAND`) names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a bare `AC-n`, an
+  test file (`TESTBESTAND`) that counts for it (AC-31, AC-32) names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a bare `AC-n`, an
   `andere/<namespace>/AC-n` or an id in a non-test file does not count. A cross-reference `andere-spec/AC-n` in the spec is
   not an own AC. Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-17** — Given a spec with status line `status: gebouwd`, `status: gebouwd # #12` or
@@ -213,13 +226,14 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `(nog niet gebouwd)` on an AC that was already on the merge-base does not change the derivation: with a test built, without not.
   Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-18** — Given a merge-base on which a spec has the owner status `goedgekeurd` (also via an
-  old `gebouwd` line) and AC-n is built, when `pnpm ratchet` runs and in the worktree no test file names that id any more
-  (test gone, id gone from the test, or the AC line gone from a spec that keeps existing and is not `vervallen`), then the result is red
+  old `gebouwd` line) and AC-n is built, when `pnpm ratchet` runs and in the worktree no test file that counts for it (AC-31, AC-32) names
+  that id any more (test gone, id gone from the test, also when another test file still holds the id in a sample string, the
+  test moved to a file that `Test:` does not name, or the AC line gone from a spec that keeps existing and is not `vervallen`), then the result is red
   with the key `docs:ac:<spec>:<AC-n>` (`<spec>` the file name without `.md` in the worktree) and the text from Reuse and
   UX, in the strict channel (not in `.kit/baseline.json` even with `pnpm ratchet:update`). A spec that is in the worktree under a
   new name (`git diff -M`) is compared with its old name on the base; if it loses a built AC there, the
   key is the one with the new name. Green: the AC has the withdrawn form of AC-5 in the worktree; the test file is
-  renamed and still names the id; the spec is renamed and its tests still name the id; the spec is deleted in the worktree; the
+  renamed, still names the id, and `Test:` names the new path or the AC has no `Test:` field; the spec is renamed and its tests still name the id; the spec is deleted in the worktree; the
   spec is at `vervallen` in the worktree (OV-8); the AC was not built on the merge-base; the spec was
   `voorstel` or `vervallen` on the merge-base. Test: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-19** — Given a spec whose status line in the worktree starts with `status: gebouwd` and
@@ -264,7 +278,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   with `--json` every spec has `{ spec, status, stand, gebouwd, levend }`. The test calls the pure function `specs(lezer, map)`
   with an in-memory reader (with `boom`), not the CLI. Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-26** — Given a worktree without a merge-base with `origin/main` (also a shallow clone), when
-  `pnpm ratchet` and `check:roadmap` run, then AC-18, AC-19, AC-21 and AC-24 give no violation of their own, `docsKrimp`
+  `pnpm ratchet` and `check:roadmap` run, then AC-18, AC-19, AC-21, AC-24 and AC-33 give no violation of their own, `docsKrimp`
   gives, locally and in CI, the strict violation `docs:normen:geen-basis` with the text from spec gate-basis and
   `docsMeldingen` no longer contains a message without a base, `check:roadmap` keeps its existing message
   `roadmap:basis`, and AC-16, AC-22, AC-23 and AC-25 give the same result as with a merge-base.
@@ -282,14 +296,34 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - **gebouwd-zonder-nummer/AC-29** — Given a worktree with a merge-base with `origin/main` whose tree is not
   readable (`git ls-tree` or `git cat-file --batch` ends with an error, or `cat-file` reports an object as missing), when `pnpm ratchet`
   runs, then there is exactly one strict violation `docs:ac:basis-onleesbaar` with the text from Reuse and UX, and no
-  AC loss, `status-gebouwd` or marker on the grounds of an empty base. A readable base without test files, specs or
+  AC loss, `status-gebouwd`, marker or `proposed-built` on the grounds of an empty base. A readable base without test files, specs or
   ADRs does not give that violation. Test: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-30** — Given a `goedgekeurde` spec with own ACs `AC-1`, `AC-5`, `AC-5b` and `AC-10`, when
   `acDekking` runs, then `levend` is `AC-1`, `AC-5`, `AC-5b`, `AC-10` in that order, and `AC-5b` counts as built exactly
-  when a test file names `<naam>/AC-5b` as a whole word; a test that names only `<naam>/AC-5` does not build `AC-5b`, one
+  when a test file that counts for it names `<naam>/AC-5b` as a whole word; a test that names only `<naam>/AC-5` does not build `AC-5b`, one
   that names only `<naam>/AC-1a` does not build `AC-1`, and `AC-5bc` or `AC-5B` is no AC id. The withdrawn form (AC-5),
   `acIds`, `ac-toets`, the AC items of `check-docs`, `ac-tekst`, `invariance-markdown` and `language-detector` read a suffixed
   id as one id. Test: `test/rails/ac-dekking.test.ts`
+- **gebouwd-zonder-nummer/AC-31** — Given a live own AC whose item has `Test:` fields that count (AC-32), when `acDekking` runs, then
+  the AC is in `gebouwd` exactly when at least one of those paths is a file of the tree and names `<naam>/AC-n` or
+  `<namespace>/AC-n` as a whole word. If only another test file names the id (a title, a comment, or a sample such as
+  `'- **x/AC-3** — Text without a path.'`), the AC is not in `gebouwd` but is in `genoemd`; an AC that no test file names is in
+  neither. A path that is on disk but not in the file list of the tree does not count.
+  Test: `test/rails/ac-dekking.test.ts`
+- **gebouwd-zonder-nummer/AC-32** — A `Test:` or `Toets:` field counts for AC-31 when its path has the valid form of ac-toets/AC-1 and no
+  marker or `(new)`/`(nieuw)` follows it; a path followed by `(withdrawn)`/`(vervallen)` or `(example)`/`(voorbeeld)`, a
+  placeholder, a command and a bare directory do not count. An AC item without a counting field is built when any test file
+  names the id, as before AC-31. If the same id stands in two items, the fields of both count.
+  Test: `test/rails/ac-dekking.test.ts`
+- **gebouwd-zonder-nummer/AC-33** — Given a spec that is `voorstel` in the worktree and was not `goedgekeurd` on the merge-base (also a
+  new spec, and one compared under its old name after a rename), when `pnpm ratchet` runs and at least one AC is in `gebouwd` in
+  the worktree and was not on the merge-base, then the result is red with exactly one violation for that spec, key
+  `docs:<specpad>:proposed-built` and the text from Reuse and UX with only those ACs in natural order, in the strict channel (not
+  in `.kit/baseline.json` even with `pnpm ratchet:update`). Test: `test/rails/ac-dekking-basis.test.ts`
+- **gebouwd-zonder-nummer/AC-34** — No violation of AC-33 when: the spec is `goedgekeurd` in the worktree; the spec is `voorstel` and no AC
+  is built; every built AC was already built on the merge-base, also when the spec text changes; the spec goes from `goedgekeurd`
+  to `voorstel` (R-WORK-08: always allowed, also with code); or a test file outside the `Test:` fields names the id.
+  Test: `test/rails/ac-dekking-basis.test.ts`
 
 ## Edge cases
 
@@ -300,7 +334,10 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 | Test names an AC id without testing the behaviour | counts as built, as now; the reviewer checks it (ADR 0104) | n/a |
 | New AC in a built spec | content change, so a decision (ADR 0080 point 4); without a test the state drops to `deels`, without a marker (AC-21) | n/a |
 | AC loses its test in a refactor | red in that PR (AC-18); the test back, or the AC is withdrawn by an accepted ADR | n/a |
-| Test file renamed | follows `git diff -M`; if the new name names the id, green (AC-18) | n/a |
+| Test file renamed or test moved, `Test:` not updated | red (AC-18): the living spec points at the wrong file; the same PR updates `Test:`. Before AC-31 a renamed file was already red through the dead-path check | n/a |
+| Sample string with a real AC id in another test file | does not build the AC (AC-31) | n/a |
+| Sample string or comment with the id in the AC's own test file, real test gone | still counts as built (accepted risk); `test titles lost` in the review package shows the removed test | n/a |
+| Template update brings AC-31 to an app | base and worktree are derived with the same code, so nothing turns red; an AC whose `Test:` file does not name it shows as not built | n/a |
 | Spec is deleted or goes to `vervallen` | the tests of its built ACs may go; AC-18 stays green (decision OV-8) | n/a |
 | AC line disappears from a live spec without the withdrawn form | red if the AC was built on the merge-base (AC-18) | n/a |
 | Spec renamed | AC-18 and AC-24 compare with the old name on the merge-base (`hernoemd`); the key carries the new name | n/a |
@@ -309,13 +346,29 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 | App converts its `gebouwd` lines | `gebouwd` to `goedgekeurd` is green in every check (AC-19, AC-24) and allowed in the role gate (AC-20) | n/a |
 | Old form `gebouwd # #<n>; gevalideerd: <sha>` | `check-docs` refuses it as now (`docs:<specpad>:gevalideerd`) | n/a |
 | Partly built spec names a path still to come, outside an AC item | dead-path message; put `(nieuw)` after it (accepted risk, ADR 0104) | n/a |
-| Spec at `voorstel` already has tests with its AC ids | state `niet`; making it `goedgekeurd` is an owner status, after that the state follows (AC-16) | n/a |
+| Spec at `voorstel` whose tests were already on the merge-base | state `niet`, no violation (AC-34); making it `goedgekeurd` is an owner status, after that the state follows (AC-16) | n/a |
+| Spec at `voorstel` built over several PRs | red in the first PR that builds an AC (AC-33); after `goedgekeurd` the next ones are green | n/a |
 | No merge-base (sandbox, CI with `fetch-depth: 1`) | only the tree rules check; `docs:normen:geen-basis` is red locally and in CI (AC-26, spec gate-basis) | n/a |
 | Merge-base exists, tree there unreadable (missing object, git error) | red: `docs:ac:basis-onleesbaar` (AC-29); no silent green with an empty base | n/a |
-| Cross-reference `andere-spec/AC-n` in a test | counts as built for that other spec if it defines the AC (AC-16); not an own AC of this spec | n/a |
+| Cross-reference `andere-spec/AC-n` in a test | builds that AC only if its `Test:` field names this file, or it has no such field (AC-31, AC-32); not an own AC of this spec | n/a |
 | Sub-label `<ns>/AC-10a` in a test while the spec defines only `AC-10` | names the id `AC-10a`, which the spec does not define; it does not build `AC-10` (AC-30) | n/a |
 
 ## Also affects
+
+**Build of AC-31 to AC-34 (lessons #1247 and #1138)**
+
+- `rails/hooks/lib/ac-dekking.mjs` (parser moved in, `genoemd`, index per file), `scripts/kit/ac-toets.mjs` (imports the parser;
+  `toetsPadUitGit` reads `genoemd` on both sides), `scripts/kit/check-docs.mjs` (`dekkingKrimp`: AC-33; the text of AC-18; the header
+  comment of rule 6), `.kit/parser-keywords.json` (the literals that move, among them `(nieuw)` and `(nog niet gebouwd)`).
+- No change in code, narrower `gebouwd` through the shared derivation: `check-roadmap`, `feiten specs`, `leespad`, rule 20
+  (`scripts/kit/ac-tekst.mjs`), rules 7 and 14 of `check-docs`. Not affected: `foutcode-status`, `spec-koppen`, `rolhek` and
+  `task-authority`; they import only the status readers, so the role gate never computes coverage.
+- Existing tests that change: `test/rails/ac-dekking-basis.test.ts` (the AC-18 text, two places). Search:
+  `git grep -n -F 'but no test file names'`.
+- Rule text, in the build PR: `docs/framework.md` R-WORK-08 ("has a test file that names its id" becomes "is named by a test file
+  from its `Test:` field"; a spec that a PR builds is not `voorstel`), `docs/operations/agent-doorloop.md` ("`gebouwd` follows from
+  the AC coverage"), `docs/dod.md` (the roadmap line), `docs/specs/_template.md` and `docs/specs/_mini.md` ("when a test names the
+  id"), skill `spec` step 2, ADR 0104 (points 1 and 3, in this proposal), a changelog fragment.
 
 **Conversion (one mechanical commit, ADR 0104 point 5)**
 
@@ -406,15 +459,16 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - Deriving `gebouwd` from the git history, a trailer or the PR description (ADR 0104, Alternatives).
 - The conversion of `docs/specs/` in an app.
 - Checking whether a test really tests the behaviour of its AC (stays with the reviewer).
+- Counting only live test titles (OV-11).
 - The rules of `check-roadmap` for ticks.
 
 ## Test plan
 
 - Unit, pure: `test/rails/ac-dekking.test.ts` (new), with an in-memory tree per case: AC-5, AC-6, AC-16, AC-17,
-  AC-22, AC-23 and AC-25 (via `specs(lezer, map)` with an in-memory reader), and AC-30. In addition an import test: the
+  AC-22, AC-23 and AC-25 (via `specs(lezer, map)` with an in-memory reader), and AC-30 to AC-32. In addition an import test: the
   import specifiers of `rails/hooks/lib/ac-dekking.mjs` (new) contain no `node:fs`, `node:child_process` or `scripts/kit`.
 - Against the merge-base: `test/rails/ac-dekking-basis.test.ts` (new), a temporary git repo with `origin/main` per
-  case: AC-18, AC-19, AC-21, AC-26 and AC-29; per case also that `.kit/baseline.json` has no new key after `ratchet:update`.
+  case: AC-18, AC-19, AC-21, AC-26, AC-29, AC-33 and AC-34; per case also that `.kit/baseline.json` has no new key after `ratchet:update`.
 - `check-roadmap`: `test/rails/check-roadmap-dekking.test.ts` (new), with `roadmapMeldingen` and in-memory sources: AC-24.
 - Role gate: `test/hooks/rolhek-gebouwd-afgeleid.test.ts` (new), per role and per state of the trusted base: AC-20.
 - File tests: `test/rails/gebouwd-zonder-nummer.test.ts`: AC-27 and AC-28; AC-10 to AC-12 and AC-14 stay.
@@ -443,3 +497,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   ADR 0104 point 1 (owner, 2026-11-23); AC-16 tests it.
 - **OV-10 ✅ decided** — An AC id may carry one lowercase letter suffix (`AC-5b`) everywhere; no rename of existing
   suffixed ACs (owner, 2026-12-08, issue #1302); AC-30 tests it.
+- **OV-11** — Ticket 67 says "only a test title counts" (#1247). Measured on 2026-12-23: titles only would drop 136 of the 1579
+  built ACs of approved specs, all proven in another form (a comment above the test, a pgTAP comment, a row of a test table, a
+  helper call), and needs about 2 s of TypeScript parsing per tree in a module that may not import a parser. The `Test:` field
+  drops none and closes the reproduction of #1247. `Recommendation:` the `Test:` field (AC-31), no title rule.

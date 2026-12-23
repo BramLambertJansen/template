@@ -3,6 +3,7 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-23: only a test file from the `Test:` field of an AC counts (point 1, lesson #1247); a PR that builds a spec does not leave it proposed (point 3, lesson #1138)
 
 Changes [0054](0054-gebouwd-in-de-bouw-pr.md) points 1, 3 and 5, [0080](0080-specarchief-en-bouwvorm.md) points 4, 5 and 6,
 [0062](0062-spec-en-bouw-in-een-pr.md) point 4, [0095](0095-gebouwd-zonder-pr-nummer.md) points 1, 2, 3, 4, 5 and 7,
@@ -26,8 +27,9 @@ the tree and uses git only for the comparison with the merge base that `check-ro
 
 ## Decision
 
-1. **The merge fact is the test on `main`.** An AC is built if a test file in the tree names its full id
-   (`<namespace>/AC-n` or `<specnaam>/AC-n`) as a whole word: the check of rule 6. A `goedgekeurde` spec is built if
+1. **The merge fact is the test on `main`.** An AC is built if a test file in the tree that its `Test:` field points to names
+   its full id (`<namespace>/AC-n` or `<specnaam>/AC-n`) as a whole word: the check of rule 6. An AC without such a field is
+   built if any test file names the id. A `goedgekeurde` spec is built if
    every living own AC is built, and partly built (`n/m`) if a part is; a withdrawn AC (0095 point 6) does not count,
    and a spec on `voorstel` or `vervallen` is never built. Reading needs only the tree, also in a shallow clone.
 2. **The status line carries only owner statuses** (`voorstel`, `goedgekeurd`, `vervallen`). Nobody writes
@@ -38,7 +40,8 @@ the tree and uses git only for the comparison with the merge base that `check-ro
      `docs:ac:<spec>:<AC-n>`), unless it is withdrawn in the same PR;
    - rule 14 (dead path) checks every spec with at least one built AC; the list item of a non-built AC is exempt;
    - rule 7 (`:vorm`) checks a spec as long as it is not fully built;
-   - `check-roadmap`: if a spec becomes fully built in this PR and names a roadmap id, `docs/roadmap.md` changes along.
+   - `check-roadmap`: if a spec becomes fully built in this PR and names a roadmap id, `docs/roadmap.md` changes along;
+   - a spec that is still `voorstel` while this PR builds one of its ACs is a violation, unless it was `goedgekeurd` on the merge base.
    Without a merge base with `origin/main` the check reports that, as rule 18 does now.
 4. **The marker `(nog niet gebouwd)` after an AC id is dropped.** A new AC without a test is not built by itself; a new
    AC in a built spec stays a change of content, so a decision (0080 point 4). `check-docs` refuses the marker on a
@@ -66,7 +69,8 @@ the tree and uses git only for the comparison with the merge base that `check-ro
   specs; `check-docs` refuses more (a new `gebouwd` line, a new marker). What falls away: the explicit claim "done"
   by a role, and the report that existed only for that.
 - Accepted risk: a spec of which one AC gets no test does not turn red but stays visibly partly built (`feiten`,
-  AC table of the reviewer). A test that names an AC id without testing the behaviour counts, as now (0095, Consequences).
+  AC table of the reviewer). A test that names an AC id without testing the behaviour counts, as now (0095, Consequences);
+  so does a comment or sample string with the id in the AC's own test file.
 - Accepted risk: on a partly built spec rule 14 can report a path outside an AC item that is still to come; `(nieuw)` after it.
 - Apps: after the template update their `gebouwd` stays valid as `goedgekeurd`; the decision PR (R-WORK-05) does not change.
 - **The build PR contains:** one shared derivation (for `check-docs`, `check-roadmap`, `feiten` and the role gate); per point a test
