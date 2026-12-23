@@ -1,6 +1,7 @@
 // `pnpm issue:leerpunt` (spec issue-leerpunt, ADR 0120): creates, comments, updates and closes a lesson issue in
 // `template.repository` through REST, the same locally and in the cloud. Every write to an issue has the target check
 // before it, every closing also the account check. Runs outside the sandbox under the anchor check of the role gate.
+import { Buffer } from 'node:buffer';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { call, git, GitHubError, readInput, Refusal, run } from './github-rest.mjs';
@@ -70,7 +71,13 @@ function checkAccount({ accounts }) {
     throw new Refusal(`${SCRIPT}: account ${String(id)} is not in leerpunt.accounts; a closing would not count`);
 }
 
-/** Is a merged PR into main, a commit of main or an ADR on main? @param {string} repo @param {string} reference */
+/** Whether the first `Status:` line of the file says `accepted` and nothing else. @param {unknown} content base64 */
+function isAccepted(content) {
+  const text = Buffer.from(String(content), 'base64').toString('utf8');
+  return /^Status:.*$/m.exec(text)?.[0].trimEnd() === 'Status: accepted';
+}
+
+/** Is a merged PR into main, a commit of main or an ADR on main? An ADR that is not accepted is its own refusal. @param {string} repo @param {string} reference */
 function onMain(repo, reference) {
   const pull = PULL_REFERENCE.exec(reference)?.[1];
   if (pull !== undefined) {
@@ -85,8 +92,10 @@ function onMain(repo, reference) {
   }
   const template = 'repos/{repo}/contents/{path}';
   const query = { ref: 'main' };
-  const found = readOrMissing({ template, params: { repo, path: reference }, query, jq: '{type}' });
-  return veld(found, 'type') === 'file';
+  const found = readOrMissing({ template, params: { repo, path: reference }, query, jq: '{type, content}' });
+  if (veld(found, 'type') !== 'file') return false;
+  if (!isAccepted(veld(found, 'content'))) throw new Refusal(`${SCRIPT}: ${reference} is not an accepted ADR`);
+  return true;
 }
 
 /** @param {Lessons} to @param {string} file @param {'title' | 'body'} kind */
@@ -99,10 +108,18 @@ function postComment({ repo }, n, body) {
   return textOf(created, 'html_url');
 }
 
-/** @param {Lessons} to @param {string} n @param {Record<string, string>} body */
+/**
+ * Patches the issue and checks the answer: a redirect or an unapplied PATCH is an error, not a success line. A title
+ * compares trimmed (GitHub trims it); the body is not compared.
+ * @param {Lessons} to @param {string} n @param {Record<string, string>} body
+ */
 function patchIssue({ repo }, n, body) {
   const template = 'repos/{repo}/issues/{n}';
-  call({ method: 'PATCH', template, params: { repo, n }, body, jq: '{state, state_reason}' });
+  const answer = call({ method: 'PATCH', template, params: { repo, n }, body, jq: '{title, state, state_reason}' });
+  const applied = Object.entries(body).every(
+    ([key, sent]) => key === 'body' || String(veld(answer, key)).trim() === sent.trim(),
+  );
+  if (!applied) throw new Error('the answer does not show the PATCH');
 }
 
 /** @param {Lessons} to @param {string[]} args */

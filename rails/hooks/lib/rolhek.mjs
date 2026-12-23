@@ -216,7 +216,7 @@ const KIT_SCRIPTS = [
   kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit',
     uitweg: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),
   // Spec issue-leerpunt: the one writer of lesson issues.
-  kitScript({ naam: 'issue', woord: 'issue:leerpunt', basisnaam: 'issue-leerpunt', bron: 'ADR 0120', vertrouwd: 'kit',
+  kitScript({ naam: 'issue', woord: 'issue:leerpunt', basisnaam: 'issue-leerpunt', document: true, bron: 'ADR 0120', vertrouwd: 'kit',
     subagent: 'Only the main session writes a lesson via pnpm issue:leerpunt (ADR 0120)',
     vorm: 'The lesson script runs only as exactly `pnpm issue:leerpunt create <title-file> <body-file>`, ' +
       '`… comment <nr> <body-file>`, `… update <nr> <title-file> <body-file>`, `… close-duplicate <nr> <nr>` or ' +
@@ -229,21 +229,24 @@ const KIT_SCRIPTS = [
 
 /**
  * @param {{ naam: string, bron: string, subagent: string, vorm: string, vertrouwd?: 'merge' | 'kit', args?: string,
- *   kaart?: string, uitweg?: KitScript['uitweg'], woord?: string, basisnaam?: string }} script `woord` and `basisnaam`:
- *   the script word and the file name without `.mjs`, `pr:<naam>` and `pr-<naam>` when left out.
+ *   kaart?: string, uitweg?: KitScript['uitweg'], woord?: string, basisnaam?: string, document?: boolean }} script `woord`
+ *   and `basisnaam`: the script word and the file name without `.mjs`, `pr:<naam>` and `pr-<naam>` when left out;
+ *   `document`: `<basisnaam>.md` names a document, not the script.
  * @returns {KitScript}
  */
 function kitScript(script) {
   const { naam, bron, subagent, vorm, vertrouwd = 'merge', args = '[1-9]\\d*', kaart = '', uitweg } = script;
   const { woord = `pr:${naam}`, basisnaam = `pr-${naam}` } = script;
   const bestand = `${basisnaam}.mjs`;
+  // The lesson script shares its name with its spec and changelog fragment: exactly `<name>.md` is a document.
+  const nietVerder = script.document === true ? '(?!\\.md(?=$|[\\s;&|<>()]))' : '';
   const modus = vertrouwd === 'merge' ? 'with mode "niet-kritiek" in the anchor and ' : 'with ';
   return {
     naam,
     woord,
     exact: new RegExp(`^pnpm ${woord} ${args}$`),
     script: new RegExp(`(?:^|[^\\w.-])${woord}(?=$|[^\\w.-])`),
-    bestand: new RegExp(vertrouwd === 'merge' ? basisnaam : `${basisnaam}(?![\\w-])`),
+    bestand: new RegExp(vertrouwd === 'merge' ? basisnaam : `${basisnaam}(?![\\w-])${nietVerder}`),
     doelen: [bestand, woord, `scripts/kit/${bestand}`, `./scripts/kit/${bestand}`],
     subagent,
     vorm,
@@ -2833,13 +2836,13 @@ function ghIssueAction(args) {
 
 /**
  * A gh issue write action the role gate does not see as a command of its own: in `$( )` or backticks, in `sh -c`/`-lc`,
- * or behind a program that runs a command (`xargs`, `eval`).
+ * or behind a program that runs a command (`xargs`, `eval`) or a wrapper (`setsid`, `stdbuf`).
  * @param {string} program
  * @param {readonly string[]} args
  */
 function verborgenGhIssue(program, args) {
   const shell = SHELLS.has(program) && args.some((arg) => /^-[a-z]*c[a-z]*$/.test(arg));
-  if (shell || COMMAND_RUNNERS.has(program)) return GH_ISSUE_WRITE_TEXT.test(args.join(' '));
+  if (shell || COMMAND_RUNNERS.has(program) || COMMAND_WRAPPERS.has(program)) return GH_ISSUE_WRITE_TEXT.test(args.join(' '));
   // The parser splits backticks without quotes over several words; then check the whole command.
   if (args.some((arg) => arg.includes('`'))) return GH_ISSUE_WRITE_TEXT.test(args.join(' '));
   return args.some((arg) => /\$\(/.test(arg) && GH_ISSUE_WRITE_TEXT.test(arg));

@@ -368,3 +368,57 @@ describe('template.repository opens no gh issue form', () => {
     expectOnlyReplaced(leerpunt(`--repo ${repo}`), undefined, { ...ctx(), config: forkConfig });
   });
 });
+
+// Spec issue-leerpunt: the file name of the script also ends the spec and the changelog fragment; only `<name>.md` is a
+// document, every name that could run the script stays refused.
+describe('the script name in a document name', () => {
+  test.each([
+    'git add docs/template/specs/issue-leerpunt.md',
+    'git add docs/template-changelog.d/claude-issue-leerpunt.md docs/x.md',
+    'git log --oneline -- docs/template/specs/issue-leerpunt.md',
+    'git add docs/template/specs/issue-leerpunt.md && git status',
+    'git commit -F .pr-text/m.txt "docs/template/specs/issue-leerpunt.md"',
+    'git -C /repo add docs/template/specs/issue-leerpunt.md',
+    'pnpm exec prettier --check docs/template/specs/issue-leerpunt.md',
+    'git mv docs/template/specs/issue-leerpunt.md docs/template/specs/archive/issue-leerpunt.md',
+  ])('issue-leerpunt/AC-1: %s names a document → not refused', (command) => {
+    expect(decide(bash(command), ctx()).deny).toStrictEqual([]);
+  });
+
+  test.each([
+    'node scripts/kit/issue-leerpunt',
+    'node scripts/kit/issue-leerpunt.mjs comment 5 b.txt',
+    'node scripts/kit/issue-leerpunt.js',
+    'node scripts/kit/issue-leerpunt.ts',
+    'node x/issue-leerpunt.md.mjs',
+    'node x/issue-leerpunt.mdx',
+    'node x/issue-leerpunt.md-run',
+    'node x/issue-leerpunt.md/run.mjs',
+    'node x/issue-leerpunt.md*',
+    'node x/issue-leerpunt.md{,.mjs}',
+    'node x/issue-leerpunt.md$EXT',
+    'git add docs/issue-leerpunt.md; node scripts/kit/issue-leerpunt.mjs',
+  ])('issue-leerpunt/AC-1: %s could run the script → refused', (command) => {
+    expect(decide(bash(command), ctx()).deny).not.toStrictEqual([]);
+  });
+});
+
+// Review of the build: the wrappers of the role gate run another command too, like the command runners.
+describe('gh issue behind a command wrapper', () => {
+  test.each([
+    'setsid gh issue comment 5 --body x',
+    'stdbuf -o0 gh issue create -t a -b b',
+    'flock /tmp/l gh issue edit 5 --title t',
+    'doas gh issue reopen 5',
+    'unbuffer gh issue delete 5',
+    'chroot / gh issue lock 5',
+  ])('leerlus/AC-6: %s → ask for the main session, deny for a subagent', (command) => {
+    expect(decide(bash(command), ctx()).ask.join('\n')).toContain('gh issue inside');
+    expect(verdict(bash(command))).not.toBe('allow');
+    for (const agent of SUBAGENTS) expect(verdict(bash(command, agent)), agent).toBe('deny');
+  });
+
+  test('leerlus/AC-6: sudo is peeled off, so the replacement refuses the command itself', () => {
+    expect(decide(bash('sudo gh issue close 5'), ctx()).deny.join('\n')).toContain('`gh issue close` is replaced');
+  });
+});

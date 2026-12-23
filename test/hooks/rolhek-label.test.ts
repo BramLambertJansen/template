@@ -85,7 +85,7 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     expect(verdict(command, agent)).toBe('deny');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 main session: read filters and edits without a label keep their verdict (allow)', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: read filters and edits without a label get no label refusal', () => {
     expect(verdict('gh issue list --label bug')).toBe('replaced');
     // CHANGED (ADR 0101, leerlus-bewijs/AC-11): a gh issue edit without --repo is now ask for the main session; so this
     // line tests the intent (an edit without a label is not refused) in the valid form with the template repo.
@@ -102,13 +102,13 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
 
   // github-route/AC-16 (R-TEST-02): `gh pr create` and the porcelain reads are refused for every role, so the label ban
   // proves its limits on `gh issue` reads, `gh pr edit` and a `gh api` read.
-  test('compacte-kennisbasis-rails/AC-17 main session: gh pr comment without a label and gh issue list --label stay allowed', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: gh pr comment stays allowed and gh issue list --label gets no label refusal', () => {
     expect(verdict('gh pr comment 1 --body b')).toBe('allow');
     expect(verdict('gh issue list --label bug')).toBe('replaced');
     expect(verdict('gh issue list -l bug')).toBe('replaced');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 main session: gh issue list --label=x stays a read filter', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: gh issue list --label=x gets no label refusal', () => {
     expect(verdict('gh issue list --label=bug')).toBe('replaced');
   });
 
@@ -116,7 +116,7 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     expect(verdict('gh pr edit 1 --title t --body b')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 main session: read commands with an option value review or merge stay allowed (lesson #399)', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: an option value review or merge adds no refusal (lesson #399)', () => {
     expect(verdict('gh issue view 1 --json title')).toBe('replaced');
     expect(verdict('gh issue list --search review')).toBe('replaced');
     expect(verdict('gh pr edit 1 --body review')).toBe('allow');

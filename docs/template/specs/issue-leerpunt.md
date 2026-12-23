@@ -42,7 +42,7 @@ evidence of a closing. A 404 in the last column is a refusal (exit 1); every oth
 | GET | `user` | `.id` | — |
 | GET | `repos/{repo}/pulls/{n}` | `.merged_at` | not on main |
 | GET | `repos/{repo}/compare/main...{sha}` | `.status` | not on main |
-| GET | `repos/{repo}/contents/{path}` (`ref=main`) | `.type` | not on main |
+| GET | `repos/{repo}/contents/{path}` (`ref=main`) | `{type, content}` (`Status:` line `accepted`, else refused) | not on main |
 
 ## Copy the shape of
 
@@ -97,12 +97,13 @@ github-route).
   is not an open lesson, or `GET user` gives an id outside `leerpunt.accounts`; otherwise it posts `duplicaat van #<m>`,
   then closes as duplicate. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-6** — Given `close-resolved <n> <reference>`, then it refuses (exit 1) an unmerged or missing (404) PR,
-  a SHA not in `main` or unknown (404), an ADR path not on `main` (404) or an account outside `leerpunt.accounts`; otherwise
+  a SHA not in `main` or unknown (404), an ADR path not on `main` (404), an ADR whose `Status:` line is not exactly `accepted`
+  (ADR 0109 point 1) or an account outside `leerpunt.accounts`; otherwise
   it posts `opgelost: <reference>` (an ADR path as `ADR <NNNN>`), then closes as completed. Test: `test/scripts/issue-leerpunt.test.ts`
 - **issue-leerpunt/AC-7** — Given any outcome, then the script writes exactly one line of at most 512 bytes in a shape from
   Reuse and UX, without response body, JSON or stack trace; a 4xx other than the 404 refusals of AC-4 to AC-6, a 5xx or a
   timeout gives the GitHub error line and exit 2; every import is a `node:` module or a relative path under `scripts/` or
-  `rails/`. Test: `test/scripts/issue-leerpunt.test.ts`
+  `rails/`. Test: `test/scripts/issue-leerpunt.test.ts`, `test/scripts/github-rest.test.ts` (the timeout)
 - **issue-leerpunt/AC-8** — Given the file set of github-route/AC-20, then no line matches `mcp__github__` (outside the
   fallback of github-route/AC-17), `gh issue (create|comment|edit|close|view|list|status)` or a `gh` argument list starting
   with `'issue'`, except the allowlist of that AC. Test: `test/docs/github-route-docs.test.ts`
@@ -125,8 +126,13 @@ github-route).
 | Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
 | Evidence 404, unmerged or not in `main` | `issue:leerpunt: <reference> is not on main` | exit 1 |
+| ADR on `main` whose `Status:` line is not exactly `accepted` | `issue:leerpunt: <reference> is not an accepted ADR` | exit 1 |
+| The answer of a PATCH does not show the change (redirect, not applied) | `issue:leerpunt: failed (Error)` | exit 2 |
 | A checked file differs | the no-root message of Reuse and UX (lesson in the PR body) | refusal |
 | Other GitHub error or timeout | `issue:leerpunt: GitHub <status> on <METHOD> <path template>` | exit 2 |
+
+There is no retry: a PATCH that fails after the comment was posted leaves the comment, and a second run posts it again, so check
+the lesson before retrying a closing.
 
 ## Also affects
 

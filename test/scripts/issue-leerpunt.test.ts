@@ -1,4 +1,5 @@
 // Spec issue-leerpunt (ADR 0120): `pnpm issue:leerpunt` writes lesson issues through `gh api` REST, here against a stub `gh`.
+import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -35,6 +36,13 @@ const PULL = `GET repos/${REPO}/pulls/12`;
 const COMPARE = `GET repos/${REPO}/compare/main...${SHA}`;
 const CONTENTS = `GET repos/${REPO}/contents/${ADR}`;
 const NOT_FOUND: Route = { status: 404, body: { message: 'Not Found' } };
+const adrFile = (text: string): Route => ({
+  body: { type: 'file', content: `${Buffer.from(text).toString('base64')}\n` },
+});
+const ACCEPTED = adrFile('# 0120 — One route\n\nStatus: accepted\n\n## Context\n');
+const patched = (state_reason: string): Route => ({
+  body: { title: 'feat: the title', state: 'closed', state_reason, body: 'SECRET-BODY' },
+});
 
 function issue(extra: Record<string, unknown> = {}): Route {
   return { body: { state: 'open', labels: [{ name: 'leerpunt' }], body: 'SECRET-BODY', ...extra } };
@@ -50,11 +58,11 @@ function lessonFixture(): ScriptFixture {
     [OTHER]: issue(),
     [CREATE]: { body: { number: 7, html_url: NEW_URL, body: 'SECRET-BODY' } },
     [COMMENT]: { body: { html_url: COMMENT_URL, body: 'SECRET-BODY' } },
-    [PATCH]: { body: { state: 'closed', state_reason: 'completed', body: 'SECRET-BODY' } },
+    [PATCH]: patched('completed'),
     [USER]: { body: { id: ACCOUNT, login: 'someone' } },
     [PULL]: pull(),
     [COMPARE]: { body: { status: 'behind' } },
-    [CONTENTS]: { body: { type: 'file', content: 'SECRET' } },
+    [CONTENTS]: ACCEPTED,
   });
   return fixture;
 }
@@ -131,6 +139,7 @@ describe('issue:leerpunt target check', () => {
 describe('issue:leerpunt close-duplicate', () => {
   test('issue-leerpunt/AC-5: the duplicate comment first, then the close as duplicate', () => {
     const fixture = lessonFixture();
+    fixture.routes[PATCH] = patched('duplicate');
     const result = runLesson(fixture, ['close-duplicate', '5', '3']);
     expect(result).toStrictEqual(printed('lesson #5 closed as duplicate of #3'));
     expect(writes(fixture)).toStrictEqual([
@@ -171,7 +180,7 @@ const EVIDENCE = [
   { reference: '#12', key: PULL, route: pull() },
   { reference: SHA, key: COMPARE, route: { body: { status: 'identical' } } },
   { reference: SHA, key: COMPARE, route: { body: { status: 'behind' } } },
-  { reference: ADR, key: CONTENTS, route: { body: { type: 'file' } } },
+  { reference: ADR, key: CONTENTS, route: ACCEPTED },
 ];
 const NO_EVIDENCE = [
   { name: 'an unmerged PR', reference: '#12', key: PULL, route: pull(null) },
@@ -223,6 +232,68 @@ describe('issue:leerpunt close-resolved', () => {
     const line = `issue:leerpunt: ${reference} is not on main`;
     expect(runLesson(fixture, ['close-resolved', '5', reference])).toStrictEqual(refused(line));
     expect(writes(fixture)).toStrictEqual([]);
+  });
+});
+
+const NOT_ACCEPTED = [
+  { name: 'proposed', route: adrFile('# x\n\nStatus: proposed\n') },
+  { name: 'superseded', route: adrFile('# x\n\nStatus: superseded by 0121\n') },
+  { name: 'accepted with more on the line', route: adrFile('# x\n\nStatus: accepted in part\n') },
+  { name: 'without a Status line', route: adrFile('# x\n\nThe status is accepted.\n') },
+  {
+    name: 'proposed with an accepted line further on',
+    route: adrFile('# x\n\nStatus: proposed\n\nStatus: accepted\n'),
+  },
+];
+
+describe('issue:leerpunt close-resolved on an ADR', () => {
+  test.each(NOT_ACCEPTED)('issue-leerpunt/AC-6: an ADR that is $name is refused without a write', ({ route }) => {
+    const fixture = lessonFixture();
+    fixture.routes[CONTENTS] = route;
+    const line = `issue:leerpunt: ${ADR} is not an accepted ADR`;
+    expect(runLesson(fixture, ['close-resolved', '5', ADR])).toStrictEqual(refused(line));
+    expect(writes(fixture)).toStrictEqual([]);
+  });
+
+  test('issue-leerpunt/AC-6: an accepted ADR with CRLF line ends counts', () => {
+    const fixture = lessonFixture();
+    fixture.routes[CONTENTS] = adrFile('# x\r\n\r\nStatus: accepted\r\n');
+    expect(runLesson(fixture, ['close-resolved', '5', ADR]).status).toBe(0);
+  });
+});
+
+const MOVED: Route = { body: { message: 'Moved Permanently', url: 'u' } };
+const UNAPPLIED = [
+  { name: 'a redirect answer on update', args: ['update', '5', 'title.txt', 'body.txt'], route: MOVED },
+  {
+    name: 'another title on update',
+    args: ['update', '5', 'title.txt', 'body.txt'],
+    route: { body: { title: 'old' } },
+  },
+  { name: 'a redirect answer on a closing', args: ['close-resolved', '5', '#12'], route: MOVED },
+  {
+    name: 'an issue still open',
+    args: ['close-resolved', '5', '#12'],
+    route: { body: { state: 'open', state_reason: null } },
+  },
+  { name: 'another state_reason', args: ['close-duplicate', '5', '3'], route: patched('completed') },
+];
+
+describe('issue:leerpunt PATCH answer', () => {
+  test.each(UNAPPLIED)('issue-leerpunt/AC-7: $name is exit 2, not a success line', ({ args, route }) => {
+    const fixture = lessonFixture();
+    fixture.routes[PATCH] = route;
+    const stderr = 'issue:leerpunt: failed (Error)\n';
+    expect(runLesson(fixture, args)).toStrictEqual({ status: 2, stdout: '', stderr });
+  });
+
+  // Recorded behaviour, no retry logic (spec, Edge cases): the comment is already there, a second run posts it again.
+  test('issue-leerpunt/AC-7: a PATCH that fails after the comment leaves the comment, and a retry posts it again', () => {
+    const fixture = lessonFixture();
+    fixture.routes[PATCH] = { status: 503, body: { message: 'Unavailable' } };
+    for (const attempt of [1, 2])
+      expect(runLesson(fixture, ['close-duplicate', '5', '3']).status, String(attempt)).toBe(2);
+    expect(writes(fixture).filter(([call]) => call === COMMENT)).toHaveLength(2);
   });
 });
 

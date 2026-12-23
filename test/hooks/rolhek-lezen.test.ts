@@ -217,7 +217,12 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { name: 'gh value with space', command: "gh issue list --label 'a b'", basis: 'gh issue list --label x' },
     { name: 'gh value with $', command: "gh issue view 1 --jq '$x'", basis: 'gh issue view 1 --jq .x' },
     // a second command or a redirection
-    { name: 'second command', command: 'gh issue view 5; touch a', basis: 'gh issue view 5' },
+    // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue view` is replaced; a `gh api` read carries the case.
+    {
+      name: 'second command',
+      command: 'gh api "repos/{owner}/{repo}/pulls/5"; touch a',
+      basis: 'gh api "repos/{owner}/{repo}/pulls/5"',
+    },
     {
       name: 'redirection',
       command: 'gh api "repos/{owner}/{repo}/pulls/1" > log.txt',
