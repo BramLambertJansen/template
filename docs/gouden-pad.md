@@ -45,7 +45,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      generator does not write this file (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
    - the lines `'<naam>:read'` and `'<naam>:write'` for `PERMISSIE_ORACLE`, as a printed change
      (`--- test/security/fixtures.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
-3. A new resource always follows the full workflow from framework §8: the separate tester writes the tests first
+3. A new resource is always ultra (framework §8): the separate tester writes the tests first
    (pgTAP per policy, integration, e2e), puts the declaration in
    `test/security/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
    column grants to the generated, not yet committed migration (a PR holds at most one new migration,

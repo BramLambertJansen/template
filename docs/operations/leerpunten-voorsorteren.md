@@ -27,7 +27,7 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
    - **Small**: lite work (R-WORK-03); an agent can pick it up and merge it itself if the PR touches no
      owner path and no status line of a spec (framework R-REPO-01, ADR 0093) and the checks are green, with a test that fails on the base.
    - **Decision needed**: the owner must choose first; name the choice in one sentence.
-   - **Ultra**: touches auth, role gate, hooks, safeguards, gates, ruleset or other core; owner merge needed, in an app first a decision PR.
+   - **Ultra or a path of R-WORK-05**: touches auth, role gate, hooks, safeguards, gates or ruleset; owner merge needed, in an app first a decision PR.
 5. Name repeats: issues with `eerder: #nnn`, and issues about the same mechanism without that reference. Put
    at the top each pair of a closed removal lesson and a later lesson with `eerder:` pointing to it. Ask per cluster which
    older rule or check makes the new one redundant. If ten or more removal lessons are closed, name that number and the

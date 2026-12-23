@@ -27,7 +27,8 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 2. **The old risk list stays whole** as the definition of ultra. Risk work could be light with a tester; now it is always ultra.
 3. **The work sets the route, the path sets who lands it.** Critical work is no longer a kind of work: R-WORK-05 names the paths on
    which the owner decides. There and in rules and agent instructions, only a small text change that alters no rule, decision, right or
-   instruction may be lite. A change to what guards the work is ultra, also when it is only text.
+   instruction may be lite. A change to what guards the work is ultra, also when it is only text;
+   a typo or link there that changes no meaning falls under the exception before it.
 4. **On lite the main session builds.** The role gate refuses the developer existing tests and specs and allows them to the main
    session (R-ROLE-01), so one protection is lost. In its place the reviewer treats every changed existing test or spec without a
    reason in the PR as blocking, next to the `Signals` lines. The reviewer stays fresh and separate (R-ROLE-05).
@@ -41,6 +42,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 
 ## Consequences
 
+- The starter has no skill `security-review`: there ultra means tester, reviewer and owner, until the skill ships.
 - Accepted risk: on lite one session writes the test and the code, and may change an existing test. The review is the only
   independent check there.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.

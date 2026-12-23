@@ -77,8 +77,8 @@ If the task says the PR never lands (a draft that is closed afterwards, such as 
 `docs/operations/token-baseline.md`), stop after the CI loop: keep the draft, skip this section and "Cleanup" except its step 8 (lesson), and report the PR
 number, head SHA, CI and review rounds and the output the task asks for.
 
-A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`) changes the status line of a
-spec or is on route ultra is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
+A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
+spec, or is on route ultra is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script

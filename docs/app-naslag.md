@@ -64,7 +64,7 @@ file belongs to the template, and a row of your own in it causes a conflict at e
 ```
 
 - The highest level is `voorReview` with `besluit-pr`: the developer and the other roles do not write there, the main session
-  asks first, and work on the path is critical work (the owner merges the PR). For merging, in an app a row with
+  asks first, and the path is a path of R-WORK-05 (the owner merges the PR). For merging, in an app a row with
   `besluit-pr` or with write `voorReview` protects: `pnpm pr:merge` then stops and the owner merges; a row with
   only `eigenaar` or `gate` does not (ADR 0093 point 4, spec agent-samenvoegen AC-2). `altijdVragen` and decision `agent` are only possible
   in the template; a glob that is already in `.claude/gates.json` you do not repeat, tighten it with a more specific glob of your own.
