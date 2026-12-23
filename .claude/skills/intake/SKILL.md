@@ -91,7 +91,7 @@ An assignment that says it runs without the owner, or to ask nothing, and holds 
 - The three need no headings: they count when the text holds them. One really missing: ask it before you start, and wait. In doubt: wait.
 - The assignment the session starts with counts, also when a lead session passes on one from the owner.
 - Where it is silent, do what it says to do then and record the assumption. No reason why: the card says so. A route below the minimum, and no way down: take the minimum and say so.
-- Before the first edit the card goes in the PR body (`.pr-text/body.md`), in English, under `### Plan card` at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The closing report repeats it in the user's language.
+- Before the first edit the card goes in the PR body file of `opleveren`, in English, under `### Plan card` at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The closing report repeats it in the user's language.
 - The route goes up: a new card below the first, raise the `Route:` line under `## What and why`, go on along the heavier route. Its steps before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
 - Work outside the assignment stops the run. Stop rules and landing rights stay.
 
