@@ -71,11 +71,15 @@ function verwijder(dir: string, bestand: string) {
 
 const preflight = (dir: string) => draai(dir, [process.execPath, SCRIPT]);
 
-/** Exit 0 and exactly these lines on stdout, in this order. */
+// minimum-route/AC-3: without an argument this line follows, when there is something to land in mode `niet-kritiek`.
+const ROUTE_UNKNOWN = 'on route ultra the owner lands it';
+
+/** Exit 0 and exactly these lines on stdout, in this order, with the route line where AC-3 adds it. */
 function meldt(dir: string, regels: string[]) {
   const uit = preflight(dir);
   expect(uit.status, uit.stderr).toBe(0);
-  expect(uit.stdout).toBe(`${regels.join('\n')}\n`);
+  const zonder = regels[0] === NIETS || regels[0] === 'lands: the owner (mode)';
+  expect(uit.stdout).toBe(`${[...regels, ...(zonder ? [] : [ROUTE_UNKNOWN])].join('\n')}\n`);
 }
 
 /** Exit 1, nothing on stdout and one line with the cause on stderr. */
@@ -434,7 +438,7 @@ function explicit(dir: string) {
 
 const GROWTH = /^check:budget: (notice: )?factory grows by 10 bytes, 1 files; /m;
 const TEN = { 'scripts/new.mjs': 'x'.repeat(10) };
-const LANDING = [vanEigenaar(1, 1), eigenaar('scripts/new.mjs')];
+const LANDING = [vanEigenaar(1, 1), eigenaar('scripts/new.mjs'), ROUTE_UNKNOWN];
 
 /** The stdout lines of a template fixture whose only change is `scripts/new.mjs`: landing lines come first. */
 function landingFirst(stdout: string): string[] {

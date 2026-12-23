@@ -7,7 +7,7 @@ route does not hang on an agent's judgment alone.
 
 **Lands:** the owner (`scripts/**`); the change to the landing script is its own PR
 
-**Status:** waits
+**Status:** in progress (spec `minimum-route`): PR 1, the landing script, is built; PR 2, the route script, follows
 
 **Source:** plan §4 stage F ("how the minimum route is read"), D16, D42, D48, P15
 
@@ -21,7 +21,7 @@ route does not hang on an agent's judgment alone.
       script names the file and the consultant and `reviewer` judge the content
 - [ ] `reviewpakket.mjs` prints the minimum of the real diff next to the chosen route. The reviewer treats a chosen route below it as blocking; the route
       goes up, never down (D42)
-- [ ] The PR body holds one line with the route and its reason. `pnpm pr:merge` refuses a PR on ultra, or without that line, so the owner lands every ultra
+- [x] The PR body holds one line with the route and its reason. `pnpm pr:merge` refuses a PR on ultra, or without that line, so the owner lands every ultra
       PR also when no owner path is touched. `pnpm pr:preflight` then names the owner too; today it reads paths only
 - [ ] A test per kind of path and per failure; corpus: the paths of ten landed PRs, with the expected route written down first
 - [ ] The starter has no such script: there the list in its `AGENTS.md` decides, until F2 brings the landing floor (ticket 56)

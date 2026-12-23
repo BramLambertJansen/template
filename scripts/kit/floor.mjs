@@ -94,3 +94,34 @@ export function floorShape(value, outcomes = FLOOR_OUTCOMES) {
     errors.push(`floor list: outcomes out of order, expected ${outcomes.join(', ')}`);
   return [...errors, ...known.flatMap((key) => outcomeErrors(listed[key], key))];
 }
+
+/**
+ * Next to the files the list names: the floor files themselves (spec floor-list), the landing script, the route script that
+ * decides who lands (spec minimum-route/AC-4), and the attack corpora and security registry, which are no test files and
+ * so cannot stand in the list (agent-samenvoegen/AC-14).
+ */
+export const VLOER_EIGEN = Object.freeze([
+  '.kit/floor.json',
+  'scripts/kit/floor.mjs',
+  'scripts/kit/floor-tests.mjs',
+  'scripts/kit/floor-gate.mjs',
+  'scripts/kit/pr-merge.mjs',
+  'scripts/kit/merge-door.mjs',
+  'scripts/kit/route.mjs',
+  'test/hooks/rolhek-aanvalscorpus.ts',
+  'test/hooks/rolhek-padcorpus.ts',
+  'test/security/resources.ts',
+]);
+
+/** The git hook files: hard refusals of the landing script (agent-samenvoegen/AC-14). @type {ReadonlySet<string>} */
+export const KERN_BESTANDEN = new Set(['lefthook.yml', 'lefthook-local.yml']);
+
+/** The files the floor list protects, with the floor files themselves; throws on an invalid list. @param {unknown} lijst */
+export function vloerBestanden(lijst) {
+  if (!isObject(lijst) || !isObject(lijst['outcomes']) || floorShape(lijst).length > 0)
+    throw new Error('floor list unreadable');
+  const named = Object.values(lijst['outcomes']).flatMap((entries) =>
+    Array.isArray(entries) ? entries.flatMap((entry) => (isObject(entry) ? [String(entry['file'])] : [])) : [],
+  );
+  return new Set([...VLOER_EIGEN, ...named]);
+}

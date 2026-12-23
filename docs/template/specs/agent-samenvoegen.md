@@ -158,7 +158,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   five paths as in AC-3:
   (a) a path (`filename` or `previous_filename`) that is `.kit/floor.json`, `scripts/kit/floor.mjs`,
   `scripts/kit/floor-tests.mjs`, `scripts/kit/floor-gate.mjs`, the landing script itself (`scripts/kit/pr-merge.mjs`,
-  `scripts/kit/merge-door.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
+  `scripts/kit/merge-door.mjs`, `scripts/kit/route.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
   `test/hooks/rolhek-padcorpus.ts`, `test/security/resources.ts`; no test files, so they cannot stand in the floor list;
   every new route or resource changes the registry, so the owner lands that PR) or a `file` in the floor list on main:
   `touches a floor file (<paden>): the owner lands it`;
@@ -191,7 +191,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
   active. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
-  description), and `mergeVerdict` after those the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
+  description), and `mergeVerdict` after those the route reason of minimum-route/AC-2 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
   says before the PR exists what the owner must land. It reads the committed changes of the branch against
   `refs/remotes/origin/main` (three dots, so from the merge base; `-M`, `-z`, `--no-ext-diff`); uncommitted and
@@ -202,7 +202,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   a reason for it, with `.kit/floor.json` of `origin/main` (a missing or unreadable floor list: every item).
   After the lines below it prints the factory growth and raised-agent lines of the committed head (budget-per-pr/AC-7).
   The first line on stdout is always the conclusion, exactly one of, with `<n>` the number of items and `<m>` that of
-  owner files:
+  owner files (the lines without a route argument, or with `lite` or `full`):
   `lands: nothing to land (no committed changes against origin/main)`, whatever the mode or floor list;
   `lands: the owner (mode)` when the mode is not `niet-kritiek`, with no further line;
   `lands: the main session (<n> changed files, none for the owner)`, with no further line;
@@ -211,6 +211,9 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `spec status line: <pad>` per file of (b), with `<pad>` its `filename` (the new path of a rename); and the reasons
   of `hardeRedenen` over all items as they are. It does not name the other files: one change is one PR, and splitting it
   could land half of a change that the owner then refuses (owner, 2026-12-22).
+  The optional route argument (spec minimum-route/AC-3): without it `on route ultra the owner lands it` follows after
+  the lines of the last two; with `ultra` the third becomes `lands: the owner (route ultra)` and after the fourth and its
+  lines comes `route ultra: the owner lands it`. Any other argument list is refused with exit 1.
   It exits 0 with every conclusion: it informs and never blocks, and no hook or CI job runs it. It does not apply the
   temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge
   base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
@@ -258,7 +261,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 
 ## Also affects
 
-- AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/pr-merge.mjs`; the listed titles are in spec floor-list AC-5.
+- AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/floor.mjs` (moved from the merge script, spec minimum-route/AC-4); the listed titles are in spec floor-list AC-5.
 - AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
   `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
   the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (step 1, owner approval 2026-12-22).

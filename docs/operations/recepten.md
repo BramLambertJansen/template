@@ -31,7 +31,7 @@ applies to agent commands or skills.
 | PR comments | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
 | Answer a bot thread (the root id from the next row) | Main session only: `pnpm pr:reply <nr> <id> <body-file>`; prints `reply on #<nr> <url>`. Write the body file in `.pr-text/` in the worktree root | same |
 | Root ids of the review threads (main session and developer); prints one object per thread root | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| select(.in_reply_to_id == null) \| {id, path, line, user: .user.login, body}'` | same |
-| Merge (no owner path, no status line of a spec, every review thread opened by a bot and answered or outdated) | Main session only: `pnpm pr:merge <nr>`; prints `PR #<nr> merged at <sha>.` with the sample line, or one line per missing condition | same |
+| Merge (no owner path, no status line of a spec, a `Route:` line that is not ultra, every review thread opened by a bot and answered or outdated) | Main session only: `pnpm pr:merge <nr>`; prints `PR #<nr> merged at <sha>.` with the sample line, or one line per missing condition | same |
 | `pr:reply` or `pr:merge` is refused because the branch changes `scripts/`, `rails/` or a host file (main session) | The owner lands this PR on GitHub | same |
 | `pr:snapshot` is refused for that reason (main session) | Put the schema change in a PR of its own, without this change | same |
 | `pr:log` is refused for that reason (main session) | Read the failed job: job ids from check-runs or the rows "Runs of a commit" and "Red jobs of a run", then the row "Log of a job" | same |
@@ -67,8 +67,10 @@ blocks nothing; `pnpm pr:merge` stays leading.
 
 ```sh
 git fetch origin main
-pnpm pr:preflight
+pnpm pr:preflight <route>
 ```
+
+`<route>` is `lite`, `full` or `ultra`; without it the script reads paths only and adds that the owner lands ultra.
 
 ## Retry a cancelled required job
 
