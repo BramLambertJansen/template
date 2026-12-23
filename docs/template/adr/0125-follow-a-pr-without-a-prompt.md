@@ -40,7 +40,8 @@ session did not have.
 
 `send_later` delivers a message once, only back into the same session: the session writes to itself, and the role gate judges
 every call that follows. With `own_check_in: true` the server checks that this session set the check-in itself and otherwise
-deletes nothing. The role gate cannot check that itself; it was measured on 23 December 2026 (spec, F18).
+deletes nothing. The role gate cannot check that itself. Measured on 23 December 2026: a task with another `initiation`
+stays (spec, F18). Documented, not measured: a task of another session or of the owner stays.
 
 ## Alternatives
 

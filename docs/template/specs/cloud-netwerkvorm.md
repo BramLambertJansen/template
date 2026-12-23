@@ -43,8 +43,9 @@ ticket 38 and the session that analysed it, 23 December 2026.
 **Not measured:** whether Claude Code also applies `pnpm test:db *` to the bare `pnpm test:db`. Whether a redirect such as `2>&1` after
 an otherwise fitting command breaks the exception (F9 shows that the role gate refuses such a form earlier). For those two points
 the design chooses the safe side (point 2). Whether `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` deletes a branch locally; in the cloud it does
-not (F14), and in auto mode the classifier refuses it first (F13). That `send_later` delivers only into the own session comes
-from the tool documentation (point 10).
+not (F14), and in auto mode the classifier refuses it first (F13). That `send_later` delivers only into the own session, and that
+`own_check_in: true` also deletes nothing when another session or the owner set the task: both come from the tool documentation
+(point 10). F18 measured only the condition on `initiation`, within one session.
 
 ## Roles and who sees what
 
@@ -175,7 +176,7 @@ from the tool documentation (point 10).
       `human_request`; the server does not count that one as an own check-in when it is cancelled.
     - With `own_check_in: true` the server checks that this session set the check-in itself (`send_later` with `initiation`
       `own_followup` or `own_initiative`) and otherwise deletes nothing. The role gate cannot see who set a task, so it relies on
-      that check (measured, F18).
+      that check. Measured for `initiation` (F18); for a task of another session or the owner documented, not measured.
     - Absent is a refusal, not a question: the measured run left the field out (F17), so a question would bring the prompt back. A
       refusal costs one call and no person. This is a design choice, not part of the owner's decision.
     - A subagent gets a `deny` for both names, whatever the input, with the existing reason `is not in mcpLezen`. Every other
@@ -312,7 +313,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 | `pnpm pr:merge 12 \| tail` | `decideKitScript` already refuses; this rule may give a second message |
 | `git push origin main` | only `push to main is forbidden; open a PR`, no network shape message (AC-16) |
 | GraphQL `deleteRef` on main | accepted: the role gate does not see the ref (ID), the ruleset is the boundary (OV-9) |
-| `delete_trigger` with `own_check_in: true` on a task the session did not set | the role gate allows; the server deletes nothing (F18) |
+| `delete_trigger` with `own_check_in: true` on a task the session did not set | the role gate allows; the server deletes nothing (documented; F18 measures only the `initiation` condition) |
 | Cancelling a check-in set with another `initiation` | the server does not count it as own; the session passes `false` and the owner gets the question |
 
 ## Also affects
