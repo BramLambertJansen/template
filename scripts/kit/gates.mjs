@@ -44,7 +44,7 @@ export const gates = [
   {
     script: 'check:migrations',
     bewaakt:
-      'no committed migration changed or removed against origin/main, names and versions unique (framework §10); no SQL after migrate:down, RLS nowhere off or unforced outside the shape of R-DB-17 (spec migratiepoorten); an added migration that locks or loses data in a filled database gives a reason (spec migration-safety)',
+      'no committed migration changed or removed against origin/main, names and versions unique (framework §10); no SQL after migrate:down and no line that only looks like it, RLS nowhere off or unforced outside the shape of R-DB-17 (spec migratiepoorten); an added migration that locks or loses data in a filled database gives a reason (spec migration-safety)',
     snel: true,
   },
   {

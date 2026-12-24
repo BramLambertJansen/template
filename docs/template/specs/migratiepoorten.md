@@ -56,7 +56,8 @@ stays green under every new rule; that is itself a criterion (AC-13).
    `\n` or `\r`. Statements in it are an error; a comment ends at `\n` or `\r`, as in Postgres. A line that looks like
    the marker but is none for dbmate is itself an error: dbmate runs what follows as up, so every rule reads it as up too.
    It looks like the marker when it is `--` or more dashes, `migrate`, `:` and `down`, in upper or lower case, with any
-   whitespace before and between them and any text after them.
+   whitespace before and between them and any text after them; without the `:` only when nothing follows, so that
+   `-- migrate down the old rows` stays a comment.
    A migration with `-- migrate:up transaction:false` and `no force row level security` fails: the exception of R-DB-17
    relies on the migration transaction.
 5. **No RLS off.** `disable row level security` always fails. `no force row level security` fails, except on
@@ -171,7 +172,7 @@ n/a — no external service.
   check-migrations and check-secdef. Test: `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-14** (risk) — The down marker is what dbmate takes for one. `-- migrate:downx`, `-- migrate:down:`,
   the marker with a no-break space before or after `migrate:down`, the marker after a lone `\r` or U+2028, and the marker
-  indented, in upper case, with three dashes or with a space after the colon are no marker:
+  indented, in upper case, with three dashes, with a space around the colon or without the colon are no marker:
   check-migrations fails on that line, and the text after it still counts as up: a security definer function there without
   an owner fails in check-secdef and `disable row level security` there fails in check-migrations with the R-DB-05 message.
   With a space, a tab, an option, `\r\n` or the end of the file after `migrate:down`, and with `--` and `migrate:down` on two

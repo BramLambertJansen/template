@@ -60,6 +60,8 @@ const GEVALLEN: Geval[] = [
   geen('upper case', '-- MIGRATE:DOWN'),
   geen('three dashes', '--- migrate:down'),
   geen('a space after the colon', '-- migrate: down'),
+  geen('a space before the colon', '-- migrate :down'),
+  geen('no colon', '-- migrate down'),
   wel('the plain marker', '-- migrate:down'),
   wel('a tab after --', '--\tmigrate:down'),
   wel('a form feed on both sides', '--\fmigrate:down\f'),
@@ -133,4 +135,17 @@ describe('migratiepoorten/AC-14: a comment ends at a lone carriage return', () =
       expect(secdefRegels([{ naam: NAAM, sql }])).toStrictEqual([OWNER(2)]);
     },
   );
+});
+
+test('migratiepoorten/AC-14: a comment that starts with the words "migrate down" is green', () => {
+  const sql = '-- migrate:up\n-- migrate down the old rows\ncreate table app.n (id int);\n';
+
+  expect(migratieVormRegels([{ naam: NAAM, sql }])).toStrictEqual([]);
+});
+
+// Apart from the table: Postgres refuses a byte order mark, so the statement after it starts on another line.
+test('migratiepoorten/AC-14: a byte order mark before the dashes is no marker for check:migrations', () => {
+  const sql = '-- migrate:up\n\ufeff-- migrate:down\ncreate table app.n (id int);\n';
+
+  expect(migratieVormRegels([{ naam: NAAM, sql }])).toStrictEqual([LIJKT(2)]);
 });

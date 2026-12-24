@@ -327,7 +327,7 @@ function rlsFouten(sql) {
 function downFouten(sql) {
   // Wider than the marker on purpose: \s and ^ of JavaScript also know the no-break space, \r and U+2028.
   const up = upDeel(sql);
-  const lijkt = [...up.matchAll(/^[^\S\n]*--+\s*migrate\s*:\s*down/gim)].map(({ index }) => ({
+  const lijkt = [...up.matchAll(/^[^\S\n]*--+\s*migrate(?:\s*:\s*down|\s+down[^\S\n]*$)/gim)].map(({ index }) => ({
     regel: up.slice(0, index).split('\n').length,
     melding: DOWN_LIKE,
   }));
