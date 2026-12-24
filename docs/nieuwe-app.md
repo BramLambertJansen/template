@@ -154,6 +154,9 @@ Stop when all of this is true, not earlier:
 Write Dutch to the user. Keep literally in English what the user sees on their screen: buttons, menu paths,
 commands, paths, product names (Use this template, Settings → Rules → Rulesets, Reopen in WSL). *Verder*, *klaar* and *ga door* mean: go on.
 
+The starter repository (`BramLambertJansen/app-starter`) is not part of this setup. Each kit release reaches it through
+`pnpm starter:release`, run in the template ([kit release](operations/kit-release.md)).
+
 ## Standaardwaarden (niet vragen)
 
 | What | Value |
