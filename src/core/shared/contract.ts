@@ -77,7 +77,8 @@ function assertQueryInput(contract: Pick<Contract, 'method' | 'path' | 'input'>)
 
 // Input is always .strict() (AGENTS.md: unknown fields are an error); the path starts with / and contains no /api; GET and
 // DELETE fields fit in a query string (spec route-valkuilen, point 3).
-export function createContracts<Permission extends string>(permissions: Permissions<Permission>) {
+// Only `names` is read, so a constant contract of a core module needs no table of the app (ADR 0124).
+export function createContracts<Permission extends string>(permissions: Pick<Permissions<Permission>, 'names'>) {
   return {
     defineContract: <const M extends Method, const P extends `/${string}`, I extends z.ZodObject, O extends z.ZodType>(
       contract: Contract<M, P, I, O, Permission>,
