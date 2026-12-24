@@ -170,7 +170,6 @@ describe('the overlay of the measuring script', () => {
   }
 
   test('build-skills: the measuring-script overlay has no Dutch flag table and no spec path', () => {
-    // Typed as a string: the overlay names of the script are a closed union that does not hold this one yet.
     const wanted: string = `starter/${SOURCE}`;
     const derived = derivedOverlays(REPO).find(({ overlay }) => overlay === wanted);
 

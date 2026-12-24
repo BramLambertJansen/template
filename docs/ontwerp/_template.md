@@ -1,6 +1,6 @@
 # Design: <source>
 
-Mapping document of the skill `adopt-design`. Copy this template to `docs/ontwerp/<bron>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
+Mapping document of the skill `adopt-design`. Copy this template to `docs/ontwerp/<source>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
 measurement output do not go into the repo; name only the origin, the date and the path here.
 
 ## Source
@@ -9,7 +9,7 @@ measurement output do not go into the repo; name only the origin, the date and t
 - Origin: <from whom, from where; who holds the rights>
 - Date: <YYYY-MM-DD>
 - Measured: yes (`node scripts/kit/ontwerp-meten.mjs`) / no (read statically or estimated from an image)
-- Output: `.runner-output/ontwerp/<naam>/` (375.png, 1280.png, stijlen.json; not committed)
+- Output: `.runner-output/ontwerp/<source>/` (375.png, 1280.png, stijlen.json; not committed)
 - Mode: no input / existing style plus reference / styling refactor (only when the task literally asks for it)
 
 ## Tokens

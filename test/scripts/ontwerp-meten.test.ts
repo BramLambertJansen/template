@@ -394,6 +394,26 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
     expect(await roep('verzoekToegestaan', bron, url(path.join(map, 'inside.css')))).toBe(false);
   });
 
+  test('ontwerp-overnemen/AC-10: a hidden file or a file in a hidden folder beside the source is refused', async () => {
+    mkdirSync(path.join(map, '.hidden'), { recursive: true });
+    for (const file of ['.settings', path.join('.hidden', 'real.css')]) {
+      writeFileSync(path.join(map, file), 'x');
+
+      expect(await roep('verzoekToegestaan', bron, url(path.join(map, file))), file).toBe(false);
+    }
+  });
+
+  test('ontwerp-overnemen/AC-10: a source in a hidden folder may load the files beside it', async () => {
+    const hidden = path.join(map, '.own');
+    mkdirSync(hidden, { recursive: true });
+    writeFileSync(path.join(hidden, 'index.html'), '<!doctype html>');
+    writeFileSync(path.join(hidden, 'real.css'), 'x');
+
+    expect(await roep('verzoekToegestaan', path.join(hidden, 'index.html'), url(path.join(hidden, 'real.css')))).toBe(
+      true,
+    );
+  });
+
   test('ontwerp-overnemen/AC-10: a source via a symlinked directory may load its own files', async () => {
     const via = path.join(basis, 'via');
 

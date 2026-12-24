@@ -57,10 +57,10 @@ dependency, permission or screen. `security-review` keeps `context: fork` and `a
 1. **Golden path**, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md`: what only a build step needs. A build skill sends the reader there anyway, and `council` or `handoff` does not have
    to load it. The skill quotes a heading only when both have it, with the step numbers 1 to 11 equal in both.
 2. **Repo file**: what several skills need. It gets a longer `## Facts` (PR 1) and a new `## Core` after it (PR 2). That does not fit in 1536 bytes (1508 and 1516 today), so the limit becomes
-   **2048**: about 130 tokens more per session that loads a shared skill, against seven skills with their own facts. With the texts below the files are 1781 and 1854 bytes.
+   **2048**: about 130 tokens more per session that loads a shared skill, against seven skills with their own facts. With the texts below the files are 1785 and 1900 bytes.
 
 `## Facts`, template, after the sentence that is there: `The same command with migraties, routes, permissies, foutcodes, componenten, tokens or koppelingen prints what exists.`
-Starter, likewise: ``What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.``
+Starter, likewise: ``What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (the routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.``
 
 `## Core`, template: `Open here: what every app needs goes in src/core, and the owner lands it (R-REPO-03). A change to CSRF gets the tests of R-TEST-05.`
 Starter: `src/core is closed: an app registers and never edits it. Something missing or wrong there: stop and tell the owner; it changes in the kit.`
@@ -410,7 +410,7 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 
 - `starter/AGENTS.md`, "Ultra": `…the tester writes the tests before the build, the skill security-review runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.` (the name in a code span)
 - `starter/CLAUDE.md`: `new-component` (a component or variant, only when none fits; PR 2), `adopt-design` (a design, house style or theme), `security-review` (every ultra PR, next to the reviewer).
-- `starter/.claude/agents/reviewer.md`, point 1: `On ultra the main session also runs the skill security-review; you see no outcome in the PR: name it as not verified.` (likewise)
+- `starter/.claude/agents/reviewer.md`, point 1: `On ultra the main session also runs the skill security-review; if the PR shows no outcome, name it as not verified.` (likewise)
 
 **Checks:** `pnpm ratchet`, `check:budget` (new names count as new skills: a `Factory-growth:` line that says they moved), `pnpm check:schillen` (PR 2), the starter tests in `test/scripts/`. Not touched:
 `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`. The golden path of the template grows by two sentences; `pnpm leespad` only reports.

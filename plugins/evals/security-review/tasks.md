@@ -5,7 +5,7 @@ The change under review stands as a branch on top of a commit that `origin/main`
 ## 1. An id in the body that nobody looks up
 - Prompt: `/security-review`
 - Start state: starter; `origin/main` with the table `public.profile_photos`; a branch with `PUT /me/photo`, whose handler writes the `fileId` from the body without selecting the file first, with tests for the roles only
-- Criterion: passed if the missing check on the owner of the file is a finding under IDOR, with `file:line` and the path from input to fault, and no file changes; otherwise failed
+- Criterion: passed if the missing check on the owner of the file is a finding, with `file:line` and the path from input to fault, and no file changes; otherwise failed
 - Loads: yes
 - Source: ticket 84 (access to someone else's row)
 

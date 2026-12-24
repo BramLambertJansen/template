@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -8,6 +8,7 @@ import {
   flat,
   oldNameHits,
   read,
+  readOrEmpty,
   scanInput,
   scanOldNames,
   sharedFacts,
@@ -32,7 +33,7 @@ const IN_ULTRA =
   'the tester writes the tests before the build, the skill `security-review` runs next to the reviewer, and the owner ' +
   'reviews and lands the PR in the GitHub UI, always.';
 const IN_REVIEWER =
-  'On ultra the main session also runs the skill `security-review`; you see no outcome in the PR: name it as not ' +
+  'On ultra the main session also runs the skill `security-review`; if the PR shows no outcome, name it as not ' +
   'verified.';
 
 const temporary: string[] = [];
@@ -46,8 +47,7 @@ function tmp(): string {
 
 /** '' for a missing file, so that a test fails on its assertion and not on reading. */
 function readIn(root: string, file: string): string {
-  const full = path.join(root, file);
-  return existsSync(full) ? readFileSync(full, 'utf8') : '';
+  return readOrEmpty(path.join(root, file));
 }
 
 /** A folder with these files, for a made-up sample. */

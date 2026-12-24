@@ -249,7 +249,8 @@ function lokaalPad(url) {
 }
 
 /**
- * Whether this request may pass. For a file only file: inside the file's directory, for a URL only the same origin.
+ * Whether this request may pass. For a file only file: inside the file's directory, but no hidden file or folder there
+ * (settings, git), for a URL only the same origin.
  * @param {string} bron absolute path to an .html file or an https URL
  * @param {string} url
  */
@@ -262,7 +263,7 @@ export function verzoekToegestaan(bron, url) {
   if (doel === null) return false;
   const map = path.dirname(bron);
   const relatief = path.relative(echtPad(map) ?? path.resolve(map), doel);
-  return !relatief.startsWith('..') && !path.isAbsolute(relatief);
+  return !path.isAbsolute(relatief) && !relatief.split(path.sep).some((deel) => deel.startsWith('.'));
 }
 
 /** @param {string} pad @returns {string | null} */

@@ -10,11 +10,11 @@
 
 **Source:** D16, P13; `../skills-plugin.md` §3 (Build skills); cleanup candidate 15; backend-design
 
-- [ ] Names as in the starter: `migration`, `new-route`, `new-screen`, `new-integration`; further `new-component` and `adopt-design`. `spec` and `security-review` keep theirs
-- [ ] The app gets the ones it lacks today: `new-component`, `adopt-design` and `security-review` (its ultra route has no security check of its own now)
-- [ ] Added where the golden path does not say it yet: errors designed before the happy path, repeating a request safely, the outbox, N+1 and unbounded lists, access to someone else's row.
+- [x] Names as in the starter: `migration`, `new-route`, `new-screen`, `new-integration`; further `new-component` and `adopt-design`. `spec` and `security-review` keep theirs
+- [x] The app gets the ones it lacks today: `new-component`, `adopt-design` and `security-review` (its ultra route has no security check of its own now)
+- [x] Added where the golden path does not say it yet: errors designed before the happy path, repeating a request safely, the outbox, N+1 and unbounded lists, access to someone else's row.
       What a check already enforces gets no text
-- [ ] Every rule of the old skills has a place in the new one; the PR shows the list
-- [ ] The parser and test fixtures that name the old paths follow (`.kit/parser-keywords.json`, `check-schillen.mjs` among others)
+- [x] Every rule of the old skills has a place in the new one; the PR shows the list
+- [x] The parser and test fixtures that name the old paths follow (`.kit/parser-keywords.json`, `check-schillen.mjs` among others)
 - [ ] Tried as in ticket 74, two or three tasks per skill that changed in content; a skill that is only renamed gets no trial
 - [ ] Advice, no condition (P19): do it before ticket 62, because an extension carries the name of its skill
