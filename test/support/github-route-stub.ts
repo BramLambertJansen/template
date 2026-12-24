@@ -18,7 +18,7 @@ const option = (...names) => {
 const input = option('--input') === '-' ? fs.readFileSync(0, 'utf8') : null;
 const fields = argv.some((word) => ['-f', '-F', '--field', '--raw-field'].includes(word));
 const method = option('-X', '--method') ?? (input !== null || fields ? 'POST' : 'GET');
-const word = argv.find((entry) => /^\\/?repos\\//.test(entry)) ?? '';
+const word = argv.find((entry) => /^\\/?(repos\\/|user$)/.test(entry)) ?? '';
 const endpoint = decodeURIComponent(word.replace(/^\\//, '').split('?')[0]);
 fs.appendFileSync(dir + '/log.jsonl', JSON.stringify({ argv, input, method, endpoint }) + '\\n');
 const routes = JSON.parse(fs.readFileSync(dir + '/routes.json', 'utf8'));

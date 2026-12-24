@@ -13,7 +13,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide as gate, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { onlyReplacedIssue, withoutReplacedIssue } from '../support/replaced-issue.ts';
 import { receptRijen } from '../../scripts/kit/recepten.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
@@ -31,11 +32,21 @@ const ctx = {
 
 type Verdict = 'allow' | 'ask' | 'deny' | 'context';
 
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` reads are replaced forms, refused for every role. The cases below
+// that use them are about the reviewer's option lists, quoting and pipes, so they judge the other rules of the gate.
+const decide: typeof gate = (...args) => {
+  const decision = gate(...args);
+  return { ...decision, deny: withoutReplacedIssue(decision.deny) };
+};
+
+const bashPayload = (command: string, role?: string) => ({
+  tool_name: 'Bash',
+  tool_input: { command },
+  ...(role === undefined ? {} : { agent_type: role }),
+});
+
 function run(command: string, role?: string) {
-  return decide(
-    { tool_name: 'Bash', tool_input: { command }, ...(role === undefined ? {} : { agent_type: role }) },
-    ctx,
-  );
+  return decide(bashPayload(command, role), ctx);
 }
 
 function verdict(command: string, role?: string): Verdict {
@@ -206,7 +217,12 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { name: 'gh value with space', command: "gh issue list --label 'a b'", basis: 'gh issue list --label x' },
     { name: 'gh value with $', command: "gh issue view 1 --jq '$x'", basis: 'gh issue view 1 --jq .x' },
     // a second command or a redirection
-    { name: 'second command', command: 'gh issue view 5; touch a', basis: 'gh issue view 5' },
+    // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue view` is replaced; a `gh api` read carries the case.
+    {
+      name: 'second command',
+      command: 'gh api "repos/{owner}/{repo}/pulls/5"; touch a',
+      basis: 'gh api "repos/{owner}/{repo}/pulls/5"',
+    },
     {
       name: 'redirection',
       command: 'gh api "repos/{owner}/{repo}/pulls/1" > log.txt',
@@ -392,20 +408,22 @@ describe('rolhek-lezen/AC-4: no variable before a command of the reviewer', () =
 });
 
 describe('rolhek-lezen/AC-5: main session, developer and tester unchanged outside AC-2', () => {
-  const LEZEN = [
-    'git ls-files',
-    'git ls-files -o',
-    'git ls-files -- src',
-    'gh issue view 5',
-    'gh issue view 5 --comments',
-    'gh issue list --state open',
-    'gh issue view 5 --web',
-  ];
+  const LEZEN = ['git ls-files', 'git ls-files -o', 'git ls-files -- src'];
   describe.each([undefined, 'developer', 'tester'].map((role) => ({ role, naam: rolNaam(role) })))(
     '$naam',
     ({ role }) => {
       test.each(LEZEN)('%s → allow as now', (command) => {
         expect(verdict(command, role)).toBe('allow');
+      });
+
+      // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the `gh issue` reads of this list are refused now.
+      test.each([
+        'gh issue view 5',
+        'gh issue view 5 --comments',
+        'gh issue list --state open',
+        'gh issue view 5 --web',
+      ])('%s → refused by the replacement only', (command) => {
+        expect(onlyReplacedIssue(gate(bashPayload(command, role), ctx).deny)).toBe(true);
       });
     },
   );
@@ -1442,7 +1460,11 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
         .replace(/<nr>/g, '5')
         .replace(/<(?:run-id|job-id)>/g, '123')
         .replace(/<(?:volledige-)?sha>/g, SHA)
-        .replace(/<zoekwoord>/g, 'ratchet'),
+        .replace(/<zoekwoord>/g, 'ratchet')
+        // CHANGED (issue-leerpunt/AC-9, R-TEST-02): the lesson reads of the card name the template repo.
+        .replace(/<template\.repository>/g, String(ctx.config.template?.repository))
+        .replace(/<term>/g, 'ratchet')
+        .replace(/<n>/g, '5'),
     );
 
   const positief: string[] = [

@@ -1440,11 +1440,6 @@
       "class": "dutch-on-purpose"
     },
     {
-      "file": "test/hooks/expand-cli-gate.test.ts",
-      "text": "english-conversion-expand/AC-20: the Dutch control, label leerpunt, is free for the main session",
-      "class": "dutch-on-purpose"
-    },
-    {
       "file": "test/hooks/expand-reports.test.ts",
       "text": "../../rails/hooks/lib/melding.mjs",
       "class": "other-track",
@@ -4114,6 +4109,60 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: if template.repository is missing, the refusal stays",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: another template.repository does not reopen a form",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16 close as resolved: the former forms → refused",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16 close as resolved: every deviation → refused too",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: reopen stays ask",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: without or with another template.repository the refusal stays",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every role",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-17: main session, %s → refused",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "pnpm issue:leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/hooks/rolhek-leerpunt.test.ts",
       "text": "../../rails/hooks/lib/rolhek.mjs",
       "class": "other-track",
@@ -4248,6 +4297,138 @@
     {
       "file": "test/hooks/rolhek-leerpunt.test.ts",
       "text": "leerlus/AC-5: another onderhoud.repository is not the target",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git add docs/template/specs/issue-leerpunt.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git add docs/template-changelog.d/claude-issue-leerpunt.md docs/x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git log --oneline -- docs/template/specs/issue-leerpunt.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git add docs/template/specs/issue-leerpunt.md && git status",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git commit -F .pr-text/m.txt \"docs/template/specs/issue-leerpunt.md\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git -C /repo add docs/template/specs/issue-leerpunt.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "pnpm exec prettier --check docs/template/specs/issue-leerpunt.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git mv docs/template/specs/issue-leerpunt.md docs/template/specs/archive/issue-leerpunt.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "issue-leerpunt/AC-1: %s names a document → not refused",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node scripts/kit/issue-leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node scripts/kit/issue-leerpunt.mjs comment 5 b.txt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node scripts/kit/issue-leerpunt.js",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node scripts/kit/issue-leerpunt.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.md.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.mdx",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.md-run",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.md/run.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.md*",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.md{,.mjs}",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "node x/issue-leerpunt.md$EXT",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "git add docs/issue-leerpunt.md; node scripts/kit/issue-leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "issue-leerpunt/AC-1: %s could run the script → refused",
       "class": "other-track",
       "owner": "phase-8"
     },

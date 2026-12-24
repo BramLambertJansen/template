@@ -89,6 +89,12 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json",
+      "text": "pnpm issue:leerpunt *",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/rails/fixtures/depcruise/src/api/routes/koppeling-adapter.ts",
       "text": "../integrations/proef/adapter.ts",
       "class": "other-track",

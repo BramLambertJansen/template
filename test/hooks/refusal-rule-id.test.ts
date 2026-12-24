@@ -193,7 +193,8 @@ const GEVALLEN: readonly Geval[] = [
   { groep: 'reviewer read list', payload: bash('node -e 1', 'reviewer') },
   { groep: 'new:resource by a subagent', payload: bash('pnpm new:resource foo', 'developer') },
   { groep: 'subagent eval', payload: bash('eval "ls"', 'developer') },
-  { groep: 'subagent gh', payload: bash('gh issue create', 'developer') },
+  // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue create` is a replaced form; `reopen` still meets the subagent rule.
+  { groep: 'subagent gh', payload: bash('gh issue reopen 5', 'developer') },
   { groep: 'subagent token', payload: bash('curl -u x:y https://github.com/o/r', 'developer') },
   { groep: 'two reasons in one call', payload: bash('git commit --no-verify -m x && gh pr review 12 --approve') },
   { groep: 'built status', payload: write('docs/specs/z.md', 'status: gebouwd\n') },

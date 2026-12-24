@@ -7,9 +7,9 @@ for the app lesson route (D30, stage F).
 
 **Lands:** per the spec `github-route`
 
-**Status:** ready (build PR b, ticket 16, done)
+**Status:** built; the owner lands it
 
 **Source:** ADR 0120, spec `github-route`, D30, lesson #1113
 
-- [ ] Built to the spec's acceptance criteria, with tests
-- [ ] A recipe names the command, closing #1113
+- [x] Built to the spec's acceptance criteria, with tests
+- [x] A recipe names the command, closing #1113

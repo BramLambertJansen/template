@@ -4,6 +4,7 @@ Status: proposed
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 4 and "Why this is safe": the job `leerpunt-bewijs` is removed
+Revised: 2026-12-23: by [0120](0120-one-github-route.md) point 8 (spec [issue-leerpunt](../specs/issue-leerpunt.md)): points 3 and 5: closing as resolved runs through `pnpm issue:leerpunt close-resolved`, not through `gh issue` or the MCP issue tool, and takes one reference instead of a list of references
 
 Changes [0101](0101-leerpunt-bijwerken-en-sluiten.md) points 2, 4 and 5 and [0078](0078-leerlus-met-bewijs.md) points 3
 and 5; supplements R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09. Threshold: A3 (a widening of the role gate and of the

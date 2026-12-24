@@ -19,6 +19,7 @@ Revised: 2026-12-23: changed by [0125](0125-follow-a-pr-without-a-prompt.md), in
 Revised: 2026-12-23: changed by [0125](0125-follow-a-pr-without-a-prompt.md) (decisions 5 and 6), in point 4: the third exception also covers the own check-in of the main session
 Revised: 2026-12-23: changed by [0120](0120-one-github-route.md) points 4 and 8, in point 4: `create_pull_request` only while `pnpm pr:create` is refused because the branch changes a checked file; the role gate refuses every other GitHub MCP tool except the issue tools
 Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md), in point 1: a lesson without a test or baseline is reported as "not proven yet"; in point 7: a weakness that opens a running app or its data never goes in public text; in force once tickets 61 and 69 are built
+Revised: 2026-12-23: by [0120](0120-one-github-route.md) point 8 (spec [issue-leerpunt](../specs/issue-leerpunt.md)): point 4: the MCP exception for lesson issues and the `gh issue` route lapse; a lesson is written through `pnpm issue:leerpunt`, locally and in the cloud
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (two since the revision of 2026-11-20, three since that of 2026-12-23).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an

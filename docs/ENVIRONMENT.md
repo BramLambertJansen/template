@@ -273,7 +273,8 @@ network form also applies to `pnpm meting`: only as a standalone command, not in
 | Open PR | `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]`, files in `.pr-text/` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`, only in that case (the role gate refuses it otherwise). Claude Code then asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised) |
 | Follow the PR | `mcp__claude-code-remote__subscribe_pr_activity` and `…__unsubscribe_pr_activity` | without a question, main session only (ADR 0125); either this and `pnpm pr:verify <nummer>` at each wake, or `pnpm pr:verify <nummer> --watch`, not both |
 | Own check-in | `mcp__claude-code-remote__send_later`; `…__delete_trigger` with `own_check_in: true` | without a question, main session only, cancels only its own; the role gate turns the string `"true"` into the boolean (ADR 0125) |
-| Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only, also locally: the main session reads this repository and the template without a prompt; the role gate refuses the `gh pr`, `gh run` and `gh repo view` reads and names the row of the card (ADR 0120). `gh issue …` uses GraphQL and does not work in the cloud |
+| Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only, also locally: the main session reads this repository and the template without a prompt; the role gate refuses the `gh pr`, `gh run` and `gh repo view` reads and names the row of the card (ADR 0120) |
+| Lessons | `pnpm issue:leerpunt create\|comment\|update\|close-duplicate\|close-resolved …` | REST, under the anchor check, main session only; the role gate refuses `gh issue` and the GitHub MCP issue tools (ADR 0120, spec `issue-leerpunt`) |
 
 Locally `pnpm pr:create` is the same route. Every action with git,
 gh and CI per runtime is in the [recipe card](operations/recepten.md) (`node scripts/kit/feiten.mjs recepten`).
@@ -383,9 +384,9 @@ established. Whether `gh api` gives a prompt locally is not measured.
 - **`HTTP 401: Bad credentials`** on every `gh` call, with `echo "$GH_TOKEN"` equal to `proxy-injected`: `gh` runs
   inside the Bash sandbox and does not reach the token proxy. Only `gh api` is outside the sandbox; use that (see
   [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)).
-- **`HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API`**: `gh pr …` and
-  `gh issue …` use GraphQL, which the GitHub proxy refuses. Read via `gh api` (REST) or `pnpm pr:verify`, open a PR
-  with `pnpm pr:create`.
+- **`HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API`**: porcelain such as
+  `gh pr …` uses GraphQL, which the GitHub proxy refuses. Read via `gh api` (REST) or `pnpm pr:verify`, open a PR
+  with `pnpm pr:create`, write a lesson with `pnpm issue:leerpunt`.
 - **`environment-runner code-sign` … `connection refused`, then `fatal: failed to write commit object`**: the commit ran
   inside the sandbox and does not reach the signing service. Check that `git commit *` is in `sandbox.excludedCommands`
   and that the session started on a branch with that rule.

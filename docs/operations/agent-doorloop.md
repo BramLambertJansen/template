@@ -501,7 +501,7 @@ without a core change and a newer core that keeps app code stay possible; missin
 a full fetch. This guards core; it does not replace the substantive review of app code.
 
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
-read list (REST GET via `gh api`, `gh issue view/list`) and no GraphQL, not even a read query. For every role the `gh` reads and the PR creation
+read list (REST GET via `gh api`) and no GraphQL, not even a read query. For every role the `gh` reads, the PR creation and `gh issue`
 that the [recipe card](recepten.md) replaces are refused with the row to use instead (ADR 0120 point 8, `rails/hooks/lib/replaced-forms.mjs`)
 (R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/rolhek-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `zekerGelezen` in
@@ -560,7 +560,7 @@ If the role gate blocks because of a malfunction (ADR 0045 point 3), Claude Code
 `.claude/hooks/rolhek.mjs` that stops the call because `onFailure` is set to `"block"`; there is then no
 `rolhek:` reason with it. Reading (Read, Grep, Glob), starting a subagent and asking the owner still work; every Bash command
 (also `git status`), every MCP tool (also from `mcpLezen`) and every write action does not, also in subagents. The session reports the
-error line as a lesson (`gh issue create … --label leerpunt`, as soon as Bash works again; otherwise to the owner), asks the
+error line as a lesson (`pnpm issue:leerpunt create`, as soon as Bash works again; otherwise to the owner), asks the
 owner and never switches the hook off and does not circumvent it (R-PRIN-09). At the third lesson about this the owner decides.
 
 The existing runner starts its own fresh test stack; for this the owner does not need to start a dev stack.

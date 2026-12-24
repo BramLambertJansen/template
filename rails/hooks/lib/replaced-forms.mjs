@@ -14,6 +14,18 @@ const LIST = '`gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq ' 
 const CREATE = 'Main session only, after the push: `pnpm pr:create <title-file> <body-file>`';
 const REPO = '`gh api "repos/{owner}/{repo}" --jq \'{name, default_branch, private}\'` (not for the reviewer)';
 
+// The lesson forms (spec issue-leerpunt, row c): the reads with `template.repository`, the writes through the kit script.
+const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
+  "--jq '[.items[] | {number, title}]'`";
+const LESSON_VIEW = '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
+  "'{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`";
+const LESSON_MAIN = 'Main session only: ';
+const LESSON_CREATE = `${LESSON_MAIN}\`pnpm issue:leerpunt create <title-file> <body-file>\``;
+const LESSON_COMMENT = `${LESSON_MAIN}\`pnpm issue:leerpunt comment <nr> <body-file>\``;
+const LESSON_UPDATE = `${LESSON_MAIN}\`pnpm issue:leerpunt update <nr> <title-file> <body-file>\``;
+const LESSON_CLOSE = `${LESSON_MAIN}\`pnpm issue:leerpunt close-duplicate <nr> <nr>\` or ` +
+  '`pnpm issue:leerpunt close-resolved <nr> <reference>`';
+
 /** @type {ReadonlyMap<string, string>} `<group> <action>` as gh finds it, built-in aliases included. */
 const FORMS = new Map([
   ['pr view', VIEW],
@@ -29,6 +41,15 @@ const FORMS = new Map([
   ['pr create', CREATE],
   ['pr new', CREATE],
   ['repo view', REPO],
+  ['issue list', LESSON_SEARCH],
+  ['issue ls', LESSON_SEARCH],
+  ['issue view', LESSON_VIEW],
+  ['issue status', LESSON_VIEW],
+  ['issue create', LESSON_CREATE],
+  ['issue new', LESSON_CREATE],
+  ['issue comment', LESSON_COMMENT],
+  ['issue edit', LESSON_UPDATE],
+  ['issue close', LESSON_CLOSE],
 ]);
 
 // An option that changes which row replaces the form.
@@ -72,15 +93,31 @@ export function githubToolName(tool) {
 }
 
 /**
- * A tool of a GitHub MCP server. Issue tools are not judged here (spec
- * issue-leerpunt); the file writing tools have their own refusal in the caller.
+ * The lesson rows that replace a GitHub MCP issue tool (spec issue-leerpunt), by its name and `method`; an unknown one
+ * gets every script form.
+ * @param {string} name @param {unknown} input
+ */
+function issueToolRow(name, input) {
+  if (/list|search/i.test(name)) return LESSON_SEARCH;
+  if (/read|get/i.test(name)) return LESSON_VIEW;
+  if (/comment/i.test(name)) return LESSON_COMMENT;
+  const method = typeof input === 'object' && input !== null && 'method' in input ? input.method : undefined;
+  const writes = name === 'issue_write' || /^(?:create|update)_issue$/i.test(name);
+  if (writes && (name === 'create_issue' || method === 'create')) return LESSON_CREATE;
+  if (writes && (name === 'update_issue' || method === 'update')) return `${LESSON_UPDATE}. ${LESSON_CLOSE}`;
+  return `${LESSON_CREATE}. ${LESSON_COMMENT}. ${LESSON_UPDATE}. ${LESSON_CLOSE}`;
+}
+
+/**
+ * A tool of a GitHub MCP server; the file writing tools have their own refusal in the caller.
  * @param {{ tool: string, input: unknown, role: string }} call
  * @param {import('./rolhek.mjs').Ctx} ctx
  * @returns {string | null}
  */
 export function githubMcpRefusal({ tool, input, role }, ctx) {
   const name = githubToolName(tool);
-  if (name === null || /issue/i.test(name)) return null;
+  if (name === null) return null;
+  if (/issue/i.test(name)) return `${tool} is replaced (ADR 0120). ${issueToolRow(name, input)}. ${KAART}`;
   if (name !== 'create_pull_request') return `${tool} has no row on the card. ${UNKNOWN_TASK} ${KAART}`;
   if (role === 'hoofdsessie' && inFallback(input, ctx)) return null;
   return `${tool} is replaced (ADR 0120). ${CREATE}. ${KAART}`;

@@ -30,7 +30,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B done (smaller model lapsed, D52); C rejected (#1656) |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
-| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | ready |
+| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | built, the owner lands it |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |

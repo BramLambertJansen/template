@@ -124,7 +124,8 @@ describe('english-conversion-docs/AC-17: st-09-praktijkproef keeps section 5 and
     expect(lines(ST)).toContain(FINAL);
     const section = sectionOf(ST, FINAL);
     expect(section).toContain('leerpunt');
-    expect(section).toContain('gh issue list --label leerpunt --state all');
+    // CHANGED (issue-leerpunt/AC-8, R-TEST-02): `gh issue list` is refused; the section names the baseline query.
+    expect(section).toContain('"Baseline count of lessons"');
   });
 
   test('english-conversion-docs/AC-17: the ST09-09 row names the chain with English key words', () => {

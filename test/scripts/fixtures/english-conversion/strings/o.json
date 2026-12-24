@@ -8474,6 +8474,12 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/rails/claude-sandbox-werkstraat.test.ts",
+      "text": "pnpm issue:leerpunt *",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/rails/codeowners-templateregime.test.ts",
       "text": "altijdVragen",
       "class": "other-track",

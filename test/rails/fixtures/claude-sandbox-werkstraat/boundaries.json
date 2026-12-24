@@ -127,6 +127,7 @@
     "pnpm pr:snapshot *",
     "pnpm pr:create *",
     "pnpm pr:reply *",
+    "pnpm issue:leerpunt *",
     "pnpm test:db *",
     "pnpm ui:check *",
     "pnpm gate:slow *",

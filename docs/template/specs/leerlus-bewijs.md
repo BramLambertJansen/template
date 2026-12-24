@@ -140,6 +140,10 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   Test: `test/rails/leerpunt-sjabloon.test.ts`
 - **leerlus-bewijs/AC-10** — Spec `leerlus.md` gets `status: gebouwd # #312`; the ST-09 protocol counts "opgepakt" as
   closed with closing evidence or obsolete (ADR 0078 point 6). Test: `test/rails/leerpunt-sjabloon.test.ts`
+Revised 2026-12-23 ([issue-leerpunt](issue-leerpunt.md), ADR 0120 point 8): the `gh issue` forms and the MCP issue tools of
+AC-11, AC-12 and AC-14 to AC-19 are refused for every role; the same actions run as `pnpm issue:leerpunt`, and the allow rules
+of AC-12 are gone.
+
 - **leerlus-bewijs/AC-11** — Changed by ADR 0109 (AC-16): `gh issue close <nr>` may also have exactly one `--reason
   completed` instead of `--duplicate-of`; every other value of `--reason`/`-r` stays ask. Otherwise unchanged:
   Updating and closing in the role gate (ADR 0101 point 5). Valid forms for the main session, on which

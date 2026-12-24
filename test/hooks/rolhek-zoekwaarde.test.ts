@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { withoutReplacedIssue } from '../support/replaced-issue.ts';
 import * as rolhek from '../../rails/hooks/lib/rolhek.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
@@ -9,6 +10,8 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // dynamically, so the test fails on an assertion and not on an import.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue list` is a replaced form. The verdict here is that of the other
+// rules, so the search-value rule of the reader stays proven and no attack passes on the replacement alone.
 function verdict(command: string) {
   const decision = decide(
     { tool_name: 'Bash', tool_input: { command }, agent_type: 'reviewer' },
@@ -22,7 +25,8 @@ function verdict(command: string) {
       branch: 'feat/x',
     },
   );
-  if (decision.deny.length > 0) return { uitslag: 'deny', reden: decision.deny.join('; ') };
+  const deny = withoutReplacedIssue(decision.deny);
+  if (deny.length > 0) return { uitslag: 'deny', reden: deny.join('; ') };
   if (decision.ask.length > 0) return { uitslag: 'ask', reden: decision.ask.join('; ') };
   return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
 }

@@ -235,7 +235,7 @@ describe('GitHub errors', () => {
     expect(ghCalls(fixture)).toHaveLength(at.calls);
   });
 
-  test('github-route/AC-9: a call past its timeout is a GitHubError with status timeout, without retry', () => {
+  test('github-route/AC-9, issue-leerpunt/AC-7: a call past its timeout is a GitHubError with status timeout, without retry', () => {
     const fixture = scriptFixture();
     fixture.routes[LIST] = { sleepMs: 10_000, body: [] };
     expect(callInChild(fixture, 1_000)).toStrictEqual({

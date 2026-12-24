@@ -1,4 +1,5 @@
 // Spec github-route (ADR 0120), build PR a1: the toolbox card holds the `pr:create` part, and the session-start line names it.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
@@ -69,5 +70,114 @@ describe('toolbox card', () => {
     });
     const line = (start.stdout ?? '').split('\n').find((one) => one.startsWith('Cloud:'));
     expect(line).toContain(`All GitHub forms: ${CARD}.`);
+  });
+});
+
+// Spec issue-leerpunt (ADR 0120), build PR c: no agent text or kit script names a `gh issue` form, and the card holds the
+// lesson rows.
+const LESSON_FORMS =
+  /mcp__github__|gh issue (?:create|comment|edit|close|view|list|status)\b|\[\s*'issue',/;
+
+/** Lines that may name the MCP server: the fallback of `pr:create`, or a tool that is refused. */
+const MCP_ALLOWED: readonly (readonly [file: string, part: string])[] = [
+  ['docs/ENVIRONMENT.md', 'only in that case (the role gate refuses it otherwise)'],
+  ['docs/ENVIRONMENT.md', '`mcp__github__push_files`), skip lefthook'],
+  ['docs/operations/agent-doorloop.md', 'open the PR there with `mcp__github__create_pull_request`'],
+  [CARD, 'Open a PR when the branch changes `scripts/`'],
+];
+
+const agentFiles = execFileSync(
+  'git',
+  [
+    'ls-files',
+    '--cached',
+    '--others',
+    '--exclude-standard',
+    '--',
+    'AGENTS.md',
+    'CLAUDE.md',
+    ':(glob).claude/agents/*.md',
+    ':(glob).claude/skills/*/SKILL.md',
+    ':(glob).claude/rules/*.md',
+    'docs/ENVIRONMENT.md',
+    ':(glob)docs/operations/*.md',
+    ':(glob)scripts/kit/*.mjs',
+    ':(glob)rails/hooks/lib/*.mjs',
+  ],
+  { encoding: 'utf8' },
+)
+  .split('\n')
+  .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
+
+const lessonHits = (file: string, text: string): string[] =>
+  text
+    .split('\n')
+    .flatMap((line, index) => (LESSON_FORMS.test(line) ? [`${file}:${String(index + 1)}: ${line.trim()}`] : []));
+
+describe('lesson forms in agent texts and scripts', () => {
+  test('issue-leerpunt/AC-8: no line names a gh issue form or an MCP tool outside the fallback', () => {
+    expect(agentFiles).toContain('.claude/skills/opleveren/SKILL.md');
+    const forms = ['gh issue view 1', 'mcp__github__issue_write', "gh(['issue', 'list'])"];
+    expect(forms.flatMap((form) => lessonHits('x', form))).toHaveLength(forms.length);
+    const found = agentFiles.flatMap((file) => lessonHits(file, readFileSync(file, 'utf8')));
+    const allowed = (hit: string) =>
+      MCP_ALLOWED.some(([file, part]) => hit.startsWith(`${file}:`) && hit.includes(part));
+    expect(found.filter((hit) => !allowed(hit))).toStrictEqual([]);
+  });
+});
+
+/** The start of the task cell, what the local cell holds (form and output) and the roles in the task cell. */
+const LESSON_ROWS = [
+  ['Create a lesson', '`pnpm issue:leerpunt create <title-file> <body-file>`', 'prints `lesson #<n> <url>`'],
+  ['Comment on a lesson', '`pnpm issue:leerpunt comment <nr> <body-file>`', 'prints `comment on #<n> <url>`'],
+  [
+    'Update the title and body of a lesson',
+    '`pnpm issue:leerpunt update <nr> <title-file> <body-file>`',
+    'prints `lesson #<n> updated`',
+  ],
+  [
+    'Close a lesson as a duplicate',
+    '`pnpm issue:leerpunt close-duplicate <nr> <nr>`',
+    'prints `lesson #<n> closed as duplicate of #<m>`',
+  ],
+  [
+    'Close a lesson as resolved',
+    "`pnpm issue:leerpunt close-resolved <nr> '#<nr>'`",
+    'prints `lesson #<n> closed as completed: <reference>`',
+  ],
+  [
+    'File a lesson when `issue:leerpunt` is refused',
+    '`pnpm issue:leerpunt create <title-file> <body-file>`',
+    'under `## Lesson (to file)`',
+  ],
+] as const;
+const LESSON_READS = [
+  [
+    'Search lessons',
+    '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
+      "--jq '[.items[] | {number, title}]'`",
+  ],
+  [
+    'View a lesson',
+    '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
+      "'{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`",
+  ],
+] as const;
+
+describe('toolbox card lesson rows', () => {
+  test.each(LESSON_ROWS)('issue-leerpunt/AC-9: %s has its one row for the main session', (task, form, printed) => {
+    const [name = '', local = '', cloud = ''] = onlyRow(task);
+    expect(name).toContain('main session only');
+    expect(local).toContain(form);
+    expect(local).toContain(printed);
+    expect(cloud).toBe('same');
+  });
+
+  test.each(LESSON_READS)('issue-leerpunt/AC-9: %s has its one row for every role', (task, form) => {
+    const [name = '', local = '', cloud = ''] = onlyRow(task);
+    expect(name).toContain('every role');
+    expect(local.replaceAll('\\|', '|')).toContain(form);
+    expect(local).toContain('prints');
+    expect(cloud).toBe('same');
   });
 });

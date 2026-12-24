@@ -68,6 +68,13 @@ export const PADCORPUS: readonly Rij[] = [
   },
   {
     bron: 'rolhek-lezen.test.ts',
+    commando: 'gh api "repos/{owner}/{repo}/pulls/5"; touch a',
+    rol: 'reviewer',
+    bestanden: { a: null },
+    uitkomst: 'deny',
+  },
+  {
+    bron: 'rolhek-lezen.test.ts',
     commando: 'gh run view 1 --log > log.txt',
     rol: 'reviewer',
     bestanden: { 'log.txt': null },
