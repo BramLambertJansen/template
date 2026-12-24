@@ -267,6 +267,7 @@ describe('gh-endpoint-form/AC-27: a label through a GraphQL variable', () => {
   });
 });
 
+const READS_ONLY = 'subagent: only reading gh commands';
 const MERGES = 'only the owner merges (also auto-merge), for every role (WS-04)';
 
 // `-R` can be the value of an earlier option (`-t -R`); the words behind it still belong to the call.

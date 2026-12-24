@@ -135,9 +135,7 @@ segment, and it has one of:
 
 The last segment is any text, not a number: GitHub reads `1720abc` as 1720. The reason, for every role:
 
-```text
-gh api: a write to one issue or pull request with a labels field, --input, a query or a field name that is not a plain word can set labels, and only the owner does that (R-ROLE-08); give each field with -f or -F
-```
+> `gh api: a write to one issue or pull request with a labels field, --input, a query or a field name that is not a plain word can set labels, and only the owner does that (R-ROLE-08); give each field with -f or -F`
 
 *Labels through GraphQL.* A call that holds the word `mutation` and has a field with `label` in its name (any letter case, any bracket form, with or without `=`) is refused with the
 existing reason `gh api: only the owner sets labels, reviews and statuses`. The names inside a GraphQL input are fixed, so the word cannot be left out. A query without a mutation may
