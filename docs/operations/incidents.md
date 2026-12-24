@@ -32,7 +32,7 @@ harm, keep the evidence, repair, learn. An app fills in the first table before i
 | One account is abused | An administrator blocks it on `/admin/accounts`; its sessions end at once |
 | An administrator account is abused | Another administrator blocks it. None left: `pnpm admin:create --email <address> --reset-mfa --reset-password` ([runbook](eerste-admin.md)). Always both flags: with one of them the attacker can still get in |
 | `AUTH_SECRET` leaked, or every session has to end | [Rotating `AUTH_SECRET`](auth-secret.md) |
-| A database password leaked | [Rotating a secret](rollen.md#rotating-a-secret), then close existing connections: they keep working until they end |
+| A database password leaked | [Rotating a secret](rollen.md#rotating-a-secret), then close existing connections: they keep working until they end. Could someone have read the data? Then also step 2 of [After a leak](auth-secret.md#after-a-leak) |
 | An external service fails or leaks | `pnpm integration:switch --name <name> --off`; running instances follow within 30 seconds. Then replace its key at that service |
 | Mail does not arrive | [Mail outbox](mail-outbox.md) |
 | A background job fails | [Background jobs](achtergrondtaken.md) |
