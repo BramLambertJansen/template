@@ -40,7 +40,7 @@ The first number is how many PRs there are; above 100: again with `&page=2`. Kee
 
 Ask this as seriously as what must be added; a run that only adds is not finished.
 
-- A skill that no retro names behind `Skills loaded:`. Was there work it was meant for? Then its description fails; otherwise propose to remove it, or say why it waits for rare work. A retro without that line says nothing about it.
+- A skill that no retro names behind `Skills loaded:`. Was there work it was meant for? Then its description fails; otherwise propose to remove it, or say why it waits for rare work. Count a skill as unused only from retros that read every session; a skill behind `read as a file:` is perhaps used. No line, `not measured` or `[fill in]` says nothing about it.
 - A rule, check or step that cost something and caught nothing, or that something else covers by now. What guards the work itself (tests, the reviewer, rights, landing) goes only by a decision of the owner: name what takes over the risk.
 - Prompts for permission that keep coming back: run the built-in skill `fewer-permission-prompts` for its list only and write nothing to the settings. Its list is a proposal for a PR of its own, which the owner lands.
 
@@ -87,7 +87,7 @@ Change the sentence that failed before you add one, and take out what the change
 
 ## 6. Try it
 
-Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill>/tasks.md`, in place of an invented one. It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. How many runs: "Proving a text fix for a lesson" there. One good run on the old text proves nothing; after three the text stays as it is and the owner decides on the lesson. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
+Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill or agent>/tasks.md`, in place of an invented one. It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. How many runs: "Proving a text fix for a lesson" there. One good run on the old text proves nothing; after three the text stays as it is and the owner decides on the lesson. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
 
 ## 7. Land it, and look again
 

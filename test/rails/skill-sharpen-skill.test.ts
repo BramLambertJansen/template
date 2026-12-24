@@ -71,6 +71,12 @@ describe('skill-sharpen skill', () => {
     expect(section('3. ')).toMatch(/caught nothing, or that something else covers.*only by a decision of the owner/s);
   });
 
+  test('skill-sharpen counts a skill as unused only from retros that read every session, and a skill read as a file as perhaps used', () => {
+    expect(section('3. ')).toContain(
+      'Count a skill as unused only from retros that read every session; a skill behind `read as a file:` is perhaps used.',
+    );
+  });
+
   test('skill-sharpen leaves permission prompts to fewer-permission-prompts and the settings change to the owner', () => {
     expect(section('3. ')).toMatch(/`fewer-permission-prompts` for its list only and write nothing.*the owner lands/);
   });
