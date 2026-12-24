@@ -6,7 +6,7 @@
 
 **Lands:** the owner (floor skills, role gate names, `starter/**`). Ultra; one PR per skill or pair
 
-**Status:** built, the owner lands it (spec `build-skills`)
+**Status:** done (#1711, #1719, #1722, #1725; spec `build-skills`)
 
 **Source:** D16, P13; `../skills-plugin.md` §3 (Build skills); cleanup candidate 15; backend-design
 
