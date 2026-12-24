@@ -1807,6 +1807,12 @@
     },
     {
       "file": "test/scripts/bewaking.test.ts",
+      "text": "onbekend.jsonl",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/bewaking.test.ts",
       "text": "project hooks from .claude/settings.json do not run (no recent metrics found in /r/.git/agent-meting)",
       "class": "other-track",
       "owner": "phase-8"
