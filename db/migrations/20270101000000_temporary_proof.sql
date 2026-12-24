@@ -42,3 +42,5 @@ alter table public.al_a enable row level security;
 alter table public.al_a force row level security;
 alter table public.al_b enable row level security;
 alter table public.al_b force row level security;
+
+-- migrate:down
