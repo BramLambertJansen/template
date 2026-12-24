@@ -88,6 +88,7 @@
       "skills": {
         "migration": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects"] },
         "new-screen": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects", "skills/query-discipline"] },
+        "new-integration": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects"] },
         "new-route": {
           "use": "pattern",
           "paths": [

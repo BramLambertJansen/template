@@ -139,6 +139,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/new-integration",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/new-component",
       "exclude": []
     },

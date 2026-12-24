@@ -21,7 +21,7 @@ Budget: at most 25 tool calls, report skeleton first; out of budget: deliver, na
 
 ## Spec review mode
 
-Before building, for every spec with an owner status or new content in the PR. Brief (full): max 10 calls, rules under "Brief" in `.claude/skills/spec/SKILL.md`. In an app, a path of R-WORK-05 (in doubt: yes) without a prior decision PR is blocking. Does it cover the task without clashing with specs or ADRs? Check step 6 of that skill against the repo (names: `feiten.mjs routes permissies foutcodes`, `nieuwe-koppeling`: `feiten.mjs koppelingen`) and "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, against the kit, not just an ADR. Per finding blocking or minor; owner decisions (question, options, recommendation). No style.
+Before building, for every spec with an owner status or new content in the PR. Brief (full): max 10 calls, rules under "Brief" in `.claude/skills/spec/SKILL.md`. In an app, a path of R-WORK-05 (in doubt: yes) without a prior decision PR is blocking. Does it cover the task without clashing with specs or ADRs? Check step 6 of that skill against the repo (names: `feiten.mjs routes permissies foutcodes`, `new-integration`: `feiten.mjs koppelingen`) and "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, against the kit, not just an ADR. Per finding blocking or minor; owner decisions (question, options, recommendation). No style.
 
 ## UX mode
 

@@ -3566,7 +3566,7 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": ".claude/skills/nieuwe-koppeling/SKILL.md",
+      "text": ".claude/skills/new-integration/SKILL.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3596,7 +3596,7 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "nieuwe-koppeling",
+      "text": "new-integration",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3733,7 +3733,7 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag\u002fAC-13: %s names nieuwe-koppeling and feiten.mjs koppelingen",
+      "text": "koppeling-agentlaag\u002fAC-13: %s names new-integration and feiten.mjs koppelingen",
       "class": "other-track",
       "owner": "phase-8"
     },

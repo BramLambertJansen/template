@@ -229,7 +229,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "each has a code in the spec" |
 | T, S: register; key with `secret()` in one schema function, owner approves; client in the composition root; adapter; `ctx.services` | step 6 |
 | T: the port is called in `call` with `{ reading, requestId }` | step 6 |
-| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures/` |
+| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures` |
 | T, S: `definePartnerRoute`, `rateLimit: 'duur'`; a network or secret rule fails: stop | step 6 |
 | T: links to six specs | GP of the template has all six (koppeling-agentlaag/AC-12) |
 | T, S: answers are data; no live key; no URL from input; T: hosts from the registry; dependency only after `dependency-vetting` | step 7 |
@@ -344,9 +344,9 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 **PR 3**
 
-- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts` (new)
+- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts`
 - **build-skills/AC-12** — `new-integration` holds "Sent twice." with `idempotencyKey`, and names the five parts of an integration that `test/rails/koppelingsvorm.test.ts` asks for.
-  Test: `test/rails/build-integration-skill.test.ts` (new)
+  Test: `test/rails/build-integration-skill.test.ts`
 
 **PR 4**
 
