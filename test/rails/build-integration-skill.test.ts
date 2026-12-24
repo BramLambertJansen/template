@@ -20,7 +20,9 @@ const OLD_NAMES = { words: ['nieuwe-koppeling'], asSkill: [] };
 /** "New text" of PR 3, literal; line breaks are free. */
 const SENT_TWICE =
   '**Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key ' +
-  'only when the partner documents that it reads the `Idempotency-Key` header; otherwise "Retryable" in the spec is no.';
+  'only when the partner documents that it reads the `Idempotency-Key` header; otherwise "Retryable" in the spec is no. ' +
+  'The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. ' +
+  '`GET` and `HEAD` are always repeated: when a repeat costs money or quota, set `maxAttempts: 1` on the client.';
 
 /** The step numbered `n`, up to the next step or `## ` heading; '' when there is none. */
 function numberedStep(text: string, n: number): string {

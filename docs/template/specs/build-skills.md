@@ -123,7 +123,11 @@ because the first try may have worked: `onSettled`, as `useUploadFile` in `src/w
 
 ```text
 **Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header;
-otherwise "Retryable" in the spec is no.
+otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. `GET` and `HEAD` are
+always repeated: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
+
+Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`;
+a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
 ```
 
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
@@ -226,7 +230,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: build no client, retry, outbox, webhook check, token storage; T: no admin screen, `pnpm integration:switch`, off without a row | step 3 |
 | T, S: what the ADR holds | step 4 |
 | T, S: per call method, path, timeout, retryable, schema, error code; T: the client's default timeout, noted | step 5 |
-| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "each has a code in the spec" |
+| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "both are `UPSTREAM_UNAVAILABLE`" |
 | T, S: register; key with `secret()` in one schema function, owner approves; client in the composition root; adapter; `ctx.services` | step 6 |
 | T: the port is called in `call` with `{ reading, requestId }` | step 6 |
 | T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures` |
