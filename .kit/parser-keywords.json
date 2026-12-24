@@ -3687,6 +3687,11 @@
       "class": "document"
     },
     {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/push-by-path.mjs",
+      "class": "document"
+    },
+    {
       "literal": "\\`pnpm issue:leerpunt comment <nr> <body-file>\\`",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "report"
