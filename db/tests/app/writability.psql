@@ -4,9 +4,4 @@
 --   insert into app_d_probe_rij (tabel, rij, waarden, verwacht, reden) values (...);
 -- tabel is a plain '...' as format('%I.%I') gives it; a row for a kit table is refused. The deletes run in the order of
 -- the rows in app_d_probe. The sample rows themselves go in writability-rows.psql.
-insert into app_i_registratie (tabel, rol, kolom, invoer, reden)
-  values ('public.al_events', 'app_definer', 'code', '{"owner_id": "sbf-files"}'::jsonb, 'trigger al_events_fill');
-insert into app_d_probe values ('public.al_notes', array['id']);
-insert into app_d_probe_rij values
-  ('public.al_notes', 'old', '{"id": "00000000-0000-0000-0000-000000000001"}', 'deleted', 'older than one hour'),
-  ('public.al_notes', 'new', '{"id": "00000000-0000-0000-0000-000000000002"}', 'protected', 'within the period');
+insert into app_d_probe_rij values ('public.al_projects', 'x', '{"id": "00000000-0000-0000-0000-00000000000a"}', 'deleted', 'no probe');
