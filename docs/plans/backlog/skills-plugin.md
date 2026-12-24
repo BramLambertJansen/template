@@ -26,7 +26,7 @@ in itself.
 |---|---|---|---|---|
 | `core` | Generic process skills | yes | yes | yes, knows nothing of the template |
 | `kit` | Build skills, `spec`, `security-review`, `preflight`, `dependency-vetting`, the agents, and extensions on core skills | yes | yes | no |
-| `factory` | Trial tasks, `skill-sharpen` with proposal triage, `upstream-sync` | yes | no | partly |
+| `factory` | Trial tasks, `skill-sharpen` with proposal triage, the upstream check (a script and a workflow) | yes | no | partly |
 
 - **First plain files, then the plugin form.** Until ticket 91 a skill is one file under `.claude/skills/<name>/`, also for the starter: the assembly takes it
   from there, and what differs per repository stands in the repo file (`.claude/repo.md`, spec shared-skills, ticket 74). The packaging below comes last, when the content is finished.
@@ -63,7 +63,7 @@ in itself.
 | `dependency-vetting` | kit | supermatt `dependency-vetting` (trust runs from the upstream project to the install command; stop on a mismatch) | floor (R-SEC-06) |
 | `skill-sharpen` | factory | superpowers `writing-skills` (match the form to the failure; red-green for skills); `skill-creator`; supermatt `writing-for-agents`; `prompt-design` | all |
 | Trial recipe (in place of `eval`) | factory | `docs/operations/gedragsbaseline.md`; the trials of ticket 68 | all |
-| `upstream-sync` (new) | factory | own | all |
+| Upstream check (new; a script and a workflow, not a skill: ticket 89) | factory | own | all |
 | proposal triage (part of `skill-sharpen`) | factory | supermatt `triage` (label state machine, redundancy and prior-rejection check, verify the claim before the brief) | all |
 | Build skills | kit | `migration`, `new-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
 

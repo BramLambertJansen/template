@@ -161,7 +161,7 @@ commit messages do hold links to Claude sessions. The history can stay; the cont
 | `gate:fast` checks on rails, docs, roadmap, budget and floor | they read factory files that an app does not have |
 | `check:schillen`, `check:storage-adapters` | not a choice but a gap: they guard app code. The first imports `rails/hooks/lib/bilingual.mjs`, the second needs its test on the manifest |
 | `codeql.yml` | manual only: a private repository without GitHub Advanced Security cannot upload the results |
-| `toolchain.yml`, `dependency-achterstand.yml`, `leerpunt.yml` | upkeep of the template; versions reach an app with a kit release |
+| `toolchain.yml`, `dependency-achterstand.yml`, `leerpunt.yml`, `upstream.yml` | upkeep of the template; versions reach an app with a kit release |
 
 The security suite (`test/security/*.int.test.ts`) does run in the starter, as part of `test:db`.
 
