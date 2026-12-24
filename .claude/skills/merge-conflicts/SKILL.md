@@ -16,7 +16,7 @@ Both sides had a reason. Nothing of either is lost unless you can say why.
 
 ## 2. Know why, per conflict
 
-Read what both sides did since they parted, with the commit messages: `git log --merge -p -- <file>`; not clear enough, then the PR, ticket or spec behind it. Then send this as a message, one line per conflict, before you solve the first:
+Read what both sides did since they parted, with the commit messages: `git log --merge -p -- <file>`; not clear enough, then the PR, ticket or spec behind it. You have this line for a conflict before you solve it; the lines go in the commit message and open the closing report:
 
 ```text
 <file>: this branch <what and why>; the other side <what and why>; keep <both, or which one and why>
@@ -38,11 +38,11 @@ Read what both sides did since they parted, with the commit messages: `git log -
 
 ## 5. Look where git saw nothing
 
-Git only compares lines. Search for what each side renamed, removed, numbered or made stricter, and see if the other side still uses the old form. No markers left: `git diff --check`. Compare with the main branch (`git diff <main branch>`): you see only the work of this branch, all of it.
+Git only compares lines. Search for what each side renamed, removed, numbered or made stricter, and see if the other side still uses the old form. No markers left: `git diff --check HEAD`, which also sees staged files. Compare with the side you brought in (`git diff MERGE_HEAD`): you see only the work of this branch, all of it.
 
 ## 6. Check, then commit
 
-Run the checks for the conflicted files and the tests that both sides touched; red, then skill `debug`. The commit message says per conflict what was kept and why. Bringing in is new work: the review looks at it again.
+Run the checks for the conflicted files and the tests that both sides touched; red, then skill `debug`. The commit message holds the lines of step 2. Bringing in is new work: the review looks at it again.
 
 ## Sources
 

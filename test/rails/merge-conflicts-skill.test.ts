@@ -46,6 +46,9 @@ describe('merge-conflicts skill', () => {
     const block = /^```text\n([\s\S]*?)^```$/m.exec(section(SKILL, '2. Know why, per conflict'))?.[1] ?? '';
 
     expect(block).toMatch(/this branch <what and why>; the other side <what and why>; keep </);
+    expect(section(SKILL, '2. Know why, per conflict')).toContain(
+      'before you solve it; the lines go in the commit message',
+    );
   });
 
   test('merge-conflicts keeps both sides where it can', () => {
@@ -64,7 +67,8 @@ describe('merge-conflicts skill', () => {
     expect(bullet('4. Files with a rule of their own', 'Migration')).toMatch(/on the main branch never changes/);
   });
 
-  test('merge-conflicts sends a protected file to the repo file', () => {
+  test('merge-conflicts sends a protected file to the repo file, and stops when it cannot be written', () => {
+    expect(bullet('4. Files with a rule of their own', 'Protected file')).toMatch(/not possible, then stop/);
     expect(bullet('4. Files with a rule of their own', 'Protected file')).toContain('"Conflicts" in the repo file');
   });
 
@@ -76,22 +80,21 @@ describe('merge-conflicts skill', () => {
     expect(section(SKILL, '5. Look where git saw nothing')).toMatch(/renamed, removed, numbered or made stricter/);
   });
 
-  test('merge-conflicts stops when a protected file cannot be written', () => {
-    expect(bullet('4. Files with a rule of their own', 'Protected file')).toMatch(/not possible, then stop/);
-  });
-
   test('opleveren sends a conflict to merge-conflicts', () => {
     expect(read('.claude/skills/opleveren/SKILL.md')).toContain('skill `merge-conflicts`');
   });
 
   test('taking whole files is only for a branch with Invariance trailers', () => {
+    expect(section(SKILL, '3. Solve')).toMatch(
+      /Never take a whole file from one side to be done.*Only a branch for which "Conflicts"/,
+    );
     expect(section(read('.claude/repo.md'), 'Conflicts')).toContain('`Invariance:` trailers');
     expect(read('docs/operations/recepten.md')).toMatch(
       /Only on a branch whose commits\s+carry an `Invariance:` trailer/,
     );
   });
 
-  test('both repo files give the merge and commit forms that the role gate allows', () => {
+  test('both repo files give the merge and commit forms', () => {
     const forms = ['.claude/repo.md', 'starter/.claude/repo.md'].map((file) => section(read(file), 'Conflicts'));
 
     for (const text of forms) {

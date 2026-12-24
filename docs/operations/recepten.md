@@ -187,7 +187,7 @@ went through another tool after a refusal is reported to the reviewer as "refuse
   `git checkout origin/main -- <paden>` and `git commit -F <bestand>` (trailer `Invariance: none`). Without fetching
   again, run `git merge --no-commit origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`.
   Restore your edits with Edit and `git commit -F <bestand>` (again `Invariance: none`).
-  Both merge routes require a clean merge. The tree must match `git merge-tree --write-tree` for the parents.
+  On such a branch both merge routes require a clean merge. The tree must match `git merge-tree --write-tree` for the parents.
   Manual resolution, even taking one side, triggers `merge commit changes files beyond its parents`
   (english-conversion-tools AC-31, english-conversion-strings rule 5, `scripts/kit/invariance.mjs`).
   After restoring the lines, run `pnpm check:invariance origin/main..HEAD`. For files taken whole in the commit

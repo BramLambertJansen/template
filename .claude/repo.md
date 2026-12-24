@@ -28,4 +28,4 @@ R-REPO-01.
 
 ## Conflicts
 
-`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Before the merge: the rows on `docs/operations/recepten.md` for a path the sandbox cannot write (`.claude/`). A branch with `Invariance:` trailers: the row on the same lines there. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`; no database here: after the push `pnpm pr:snapshot <nr>`.
+`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Before the merge: the row on `docs/operations/recepten.md` for a path the sandbox cannot write (`.claude/`); does `main` change one and is there a conflict too, then stop and report it. A branch with `Invariance:` trailers: the row on the same lines there. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`; no database here: after the push `pnpm pr:snapshot <nr>`.
