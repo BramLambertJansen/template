@@ -12,7 +12,7 @@ A request that names the package is not that yes: the owner has not seen what yo
 
 ## When
 
-Something new from outside, or a move to another name or publisher. Also for one run, unless a rule of this repository allows such a run: then do step 2 and follow that rule. Not: an update under the same name; the update bot and `pnpm-workspace.yaml` guard that. A subagent that needs something new stops and reports it; the main session vets.
+Something new from outside, or a move to another name or publisher. Also for one run, unless a written rule of this repository for one-off outside tools allows it without a yes: then do step 2, and only if it is proven follow that rule. Not: an update under the same name; the update bot and `pnpm-workspace.yaml` guard that. A subagent that needs something new stops and reports it; the main session vets.
 
 ## 1. Need
 
@@ -58,7 +58,7 @@ Real: <proven, not proven or mismatch: the page, the command there, the publishe
 Licence: <which, and whether it fits>
 Age: <release date of this version>
 Upkeep: <last release, known leaks, maintainers>
-Comes along: <packages, scripts, size; for what pnpm does not guard: rights, data and each check that failed>
+Comes along: <packages, scripts, size; for a plugin, skill, server or tool: rights, data and each check that failed>
 Not checked: <what you could not see, or nothing>
 ```
 
