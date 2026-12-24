@@ -112,9 +112,11 @@ its own.
 `new-screen`, PR 2, with the queries:
 
 ```text
-**One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`).
-**Sent twice.** The button that writes is `busy` while its mutation runs. After an error the list is fetched again, because the first try may have worked: `useUploadFile` in
-`src/web/features/files/queries.ts`.
+**One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`); when it asks another
+permission than the list does: stop and ask.
+**Sent twice.** The button that writes cannot be used again while its mutation runs: `busy`, or `<Form>` with `await mutateAsync(…)` in `onSubmit`. That does not stop every second
+request, the route does (skill `new-route`, "Sent twice."): when a second one costs something and the route lets it through, stop and ask. After an error the list is fetched again,
+because the first try may have worked: `onSettled`, as `useUploadFile` in `src/web/features/files/queries.ts`; a generated hook has `onSuccess`, so change it.
 ```
 
 `new-integration`, PR 3, under the spec step:
@@ -190,7 +192,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | S: no raw controls, colours or arbitrary values | dropped: lint refuses it in both, and `starter/AGENTS.md` says it |
 | T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/woordenlijst.test.ts` |
 | S: read `src/shared/permissions.ts` and the components of `src/web/ui/index.ts` and `src/core/web/ui` | "Facts"; the index gives those of core too |
-| T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4 |
+| T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4: the router gives every route one (`src/web/lib/router.ts`) |
 | T: another shell: "Een tweede schil" | step 4: `docs/gouden-pad.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
 | T, S: e2e per criterion, axe at 375 and 1280 px, no horizontal scrolling | step 5 |
 | T: `uxScreenshot` for the reviewer | step 5; `e2e/support/ux.ts` ships already |

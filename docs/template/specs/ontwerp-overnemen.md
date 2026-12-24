@@ -197,7 +197,7 @@ n/a — no external service; a URL as design source is only read.
 
 ## Copy the shape of
 
-- `.claude/skills/new-component/SKILL.md` — front matter, `!` facts, "nothing fits: stop and propose a variant".
+- `.claude/skills/new-component/SKILL.md` — front matter, "nothing fits: stop and propose a variant".
 - `.claude/skills/new-screen/SKILL.md` — numbered build steps with evidence at the end.
 - `.claude/agents/reviewer.md` — section "Spec review mode" as the shape for "UX mode"; report under `## Bevindingen`.
 - `test/rails/security-review-skill.test.ts` — text test on a skill and its front matter.
