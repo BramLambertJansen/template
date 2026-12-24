@@ -8,6 +8,7 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
+        "dependency-vetting": { "use": "pattern", "paths": ["skills/dependency-vetting"] },
         "handoff": { "use": "pattern", "paths": ["skills/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
         "council": { "use": "text", "paths": ["skills/jury"] },

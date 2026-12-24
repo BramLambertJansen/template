@@ -107,6 +107,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/dependency-vetting",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/handoff",
       "exclude": []
     },
