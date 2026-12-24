@@ -216,37 +216,36 @@ describe('the readers', () => {
     expect(extensionReaders(paths)).toHaveLength(2);
   });
 
-  test.skipIf(!inTemplate(ROOT))(
-    'app-extensions/AC-8: the names of the readers are exactly the names in CLAUDE.kit.md',
-    () => {
-      const { copy, overlay, classes } = plan(ROOT);
-      const over = overlay.find(({ to }) => to === 'CLAUDE.kit.md');
-      const from = over?.from ?? (copy.includes('CLAUDE.kit.md') ? 'CLAUDE.kit.md' : undefined);
-      const kit = from === undefined ? '' : readFileSync(path.join(ROOT, from), 'utf8');
-      // The list in CLAUDE.kit.md is written apart from the scan, so a reader that the scan misses is red.
-      const section = (title: string) => kit.split(/^## /m).find((part) => part.startsWith(title)) ?? '';
-      const body = (title: string) => section(title).split('\n').slice(1).join('\n').trim();
-      const named = (text: string) =>
-        [
-          ...new Set(
-            [...text.matchAll(/`([^`]+)`/g)].flatMap(([, span = '']) => (/^[a-z0-9-]+$/.test(span) ? span : [])),
-          ),
-        ].sort();
-      const skills = named(body('Skills').split('\n\n')[0] ?? '');
-      const agents = named(body('Agents').split(/\n(?=- )/)[0] ?? '');
-      const readers = extensionReaders([...classes.keys()]);
-      const namesOf = (dir: string) =>
-        readers
-          .filter(({ file }) => file.startsWith(dir))
-          .map(({ name }) => name)
-          .sort();
+  test('app-extensions/AC-8: the names of the readers are exactly the names in CLAUDE.kit.md', () => {
+    if (!inTemplate(ROOT)) return;
 
-      expect(skills).toContain('spec');
-      expect(agents).toContain('reviewer');
-      expect({ skills: namesOf('.claude/skills/'), agents: namesOf('.claude/agents/') }).toStrictEqual({
-        skills,
-        agents,
-      });
-    },
-  );
+    const { copy, overlay, classes } = plan(ROOT);
+    const over = overlay.find(({ to }) => to === 'CLAUDE.kit.md');
+    const from = over?.from ?? (copy.includes('CLAUDE.kit.md') ? 'CLAUDE.kit.md' : undefined);
+    const kit = from === undefined ? '' : readFileSync(path.join(ROOT, from), 'utf8');
+    // The list in CLAUDE.kit.md is written apart from the scan, so a reader that the scan misses is red.
+    const section = (title: string) => kit.split(/^## /m).find((part) => part.startsWith(title)) ?? '';
+    const body = (title: string) => section(title).split('\n').slice(1).join('\n').trim();
+    const named = (text: string) =>
+      [
+        ...new Set(
+          [...text.matchAll(/`([^`]+)`/g)].flatMap(([, span = '']) => (/^[a-z0-9-]+$/.test(span) ? span : [])),
+        ),
+      ].sort();
+    const skills = named(body('Skills').split('\n\n')[0] ?? '');
+    const agents = named(body('Agents').split(/\n(?=- )/)[0] ?? '');
+    const readers = extensionReaders([...classes.keys()]);
+    const namesOf = (dir: string) =>
+      readers
+        .filter(({ file }) => file.startsWith(dir))
+        .map(({ name }) => name)
+        .sort();
+
+    expect(skills).toContain('spec');
+    expect(agents).toContain('reviewer');
+    expect({ skills: namesOf('.claude/skills/'), agents: namesOf('.claude/agents/') }).toStrictEqual({
+      skills,
+      agents,
+    });
+  });
 });

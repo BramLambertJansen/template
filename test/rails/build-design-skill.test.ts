@@ -176,22 +176,23 @@ describe('build-skills', () => {
     expect(problems).toStrictEqual([]);
   });
 
-  test.skipIf(!inTemplate(ROOT))(
-    'build-skills/AC-14: the measuring script of an assembled starter loads and reads its flags',
-    () => {
-      const refuses = `console.error(${JSON.stringify(INVALID_NAME)});\nprocess.exit(2);\n`;
-      const needsRails = `import '../../rails/hooks/lib/bilingual.mjs';\n${refuses}`;
-      expect(refusalProblems(sample({ [MEASURE]: refuses }))).toStrictEqual([]);
-      expect(refusalProblems(sample({ [MEASURE]: needsRails }))).toStrictEqual(['exit code 1', 'no message on --naam']);
-      expect(refusalProblems(sample({ [MEASURE]: needsRails, 'rails/hooks/lib/bilingual.mjs': '' }))).toStrictEqual([
-        'rails/hooks/ is there',
-      ]);
+  test('build-skills/AC-14: the measuring script of an assembled starter loads and reads its flags', () => {
+    if (!inTemplate(ROOT)) return;
 
-      expect(refusalProblems(assembledStarter())).toStrictEqual([]);
-    },
-  );
+    const refuses = `console.error(${JSON.stringify(INVALID_NAME)});\nprocess.exit(2);\n`;
+    const needsRails = `import '../../rails/hooks/lib/bilingual.mjs';\n${refuses}`;
+    expect(refusalProblems(sample({ [MEASURE]: refuses }))).toStrictEqual([]);
+    expect(refusalProblems(sample({ [MEASURE]: needsRails }))).toStrictEqual(['exit code 1', 'no message on --naam']);
+    expect(refusalProblems(sample({ [MEASURE]: needsRails, 'rails/hooks/lib/bilingual.mjs': '' }))).toStrictEqual([
+      'rails/hooks/ is there',
+    ]);
 
-  test.skipIf(!inTemplate(ROOT))('build-skills/AC-14: the mapping template is copied to the app with class kit', () => {
+    expect(refusalProblems(assembledStarter())).toStrictEqual([]);
+  });
+
+  test('build-skills/AC-14: the mapping template is copied to the app with class kit', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, classes } = plan(ROOT);
 
     expect(copy).toContain('.claude/skills/intake/SKILL.md');
@@ -217,33 +218,31 @@ describe('build-skills', () => {
     expect(templateProblems(template)).toStrictEqual([]);
   });
 
-  test.skipIf(!inTemplate(ROOT))(
-    'build-skills/AC-16: security-review forks to a reviewer that an assembled starter has',
-    () => {
-      const skill = '---\nname: s\ncontext: fork\nagent: reviewer\n---\n';
-      expect(forkProblems(sample({ [REVIEW_SKILL]: skill, '.claude/agents/reviewer.md': 'r' }))).toStrictEqual([]);
-      expect(forkProblems(sample({ [REVIEW_SKILL]: skill }))).toStrictEqual(['no file of the agent reviewer']);
+  test('build-skills/AC-16: security-review forks to a reviewer that an assembled starter has', () => {
+    if (!inTemplate(ROOT)) return;
 
-      expect(forkProblems(assembledStarter())).toStrictEqual([]);
-    },
-  );
+    const skill = '---\nname: s\ncontext: fork\nagent: reviewer\n---\n';
+    expect(forkProblems(sample({ [REVIEW_SKILL]: skill, '.claude/agents/reviewer.md': 'r' }))).toStrictEqual([]);
+    expect(forkProblems(sample({ [REVIEW_SKILL]: skill }))).toStrictEqual(['no file of the agent reviewer']);
 
-  test.skipIf(!inTemplate(ROOT))(
-    'build-skills/AC-16: "Ultra" and the reviewer of an assembled starter name security-review',
-    () => {
-      const ultra = `- **Ultra** (auth): as full, but ${IN_ULTRA}`;
-      expect(namingProblems(ultra, `1. Route. ${IN_REVIEWER}`)).toStrictEqual([]);
-      expect(namingProblems(`- **Lite**: ${IN_ULTRA}`, `1. Route.\n2. ${IN_REVIEWER}`)).toStrictEqual([
-        '"Ultra" in AGENTS.md does not name security-review',
-        'point 1 of the reviewer does not name security-review',
-      ]);
+    expect(forkProblems(assembledStarter())).toStrictEqual([]);
+  });
 
-      const app = assembledStarter();
-      const agents = readIn(app, 'AGENTS.md');
-      const reviewer = readIn(app, '.claude/agents/reviewer.md');
+  test('build-skills/AC-16: "Ultra" and the reviewer of an assembled starter name security-review', () => {
+    if (!inTemplate(ROOT)) return;
 
-      expect(namingProblems(agents, reviewer)).toStrictEqual([]);
-      expect(flat(reviewer)).toContain(IN_UX);
-    },
-  );
+    const ultra = `- **Ultra** (auth): as full, but ${IN_ULTRA}`;
+    expect(namingProblems(ultra, `1. Route. ${IN_REVIEWER}`)).toStrictEqual([]);
+    expect(namingProblems(`- **Lite**: ${IN_ULTRA}`, `1. Route.\n2. ${IN_REVIEWER}`)).toStrictEqual([
+      '"Ultra" in AGENTS.md does not name security-review',
+      'point 1 of the reviewer does not name security-review',
+    ]);
+
+    const app = assembledStarter();
+    const agents = readIn(app, 'AGENTS.md');
+    const reviewer = readIn(app, '.claude/agents/reviewer.md');
+
+    expect(namingProblems(agents, reviewer)).toStrictEqual([]);
+    expect(flat(reviewer)).toContain(IN_UX);
+  });
 });

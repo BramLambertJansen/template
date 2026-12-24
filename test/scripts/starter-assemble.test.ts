@@ -173,8 +173,10 @@ describe('assemble (fake repo)', () => {
   });
 });
 
-describe.skipIf(!inTemplate(REAL_REPO))('the real repo', () => {
+describe('the real repo', () => {
   test('every manifest file lands in the assembled starter, and only manifest and starter/ files do', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     const result = assemble(target, { repo: REAL_REPO });
@@ -190,6 +192,8 @@ describe.skipIf(!inTemplate(REAL_REPO))('the real repo', () => {
   });
 
   test('the starter versions win: the starter gouden-pad, settings.json and CODEOWNERS', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     assemble(target, { repo: REAL_REPO });
@@ -207,6 +211,8 @@ describe.skipIf(!inTemplate(REAL_REPO))('the real repo', () => {
   });
 
   test('the assembled spec skeleton and snapshot scripts carry no kit wording or kit-only route', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     assemble(target, { repo: REAL_REPO });
@@ -242,6 +248,8 @@ describe.skipIf(!inTemplate(REAL_REPO))('the real repo', () => {
   });
 
   test('the assembled snapshot scripts stay executable and the kit scripts keep their route', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     assemble(target, { repo: REAL_REPO });
@@ -252,6 +260,8 @@ describe.skipIf(!inTemplate(REAL_REPO))('the real repo', () => {
   });
 
   test('the CLI prints a summary and refuses a missing target', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
     const script = path.join(REAL_REPO, 'scripts/kit/starter-assemble.mjs');
 

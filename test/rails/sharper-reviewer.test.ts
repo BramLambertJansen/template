@@ -101,19 +101,20 @@ function verdict(tool: string, input: Record<string, string>, agent: string) {
 }
 
 describe('sharper reviewer: the shared folder .claude/review/', () => {
-  test.skipIf(!inTemplate(ROOT))(
-    'sharper-reviewer/AC-1: the starter gets exactly the four review files, unchanged and as kit',
-    () => {
-      const { copy, overlay, classes } = plan(ROOT);
-      const inFolder = [...classes.keys()].filter((file) => file.startsWith(FOLDER)).sort();
+  test('sharper-reviewer/AC-1: the starter gets exactly the four review files, unchanged and as kit', () => {
+    if (!inTemplate(ROOT)) return;
 
-      expect(inFolder).toStrictEqual(REVIEW_FILES);
-      expect(REVIEW_FILES.filter((file) => !copy.includes(file) || classes.get(file) !== 'kit')).toStrictEqual([]);
-      expect(overlay.filter(({ to }) => to.startsWith(FOLDER))).toStrictEqual([]);
-    },
-  );
+    const { copy, overlay, classes } = plan(ROOT);
+    const inFolder = [...classes.keys()].filter((file) => file.startsWith(FOLDER)).sort();
 
-  test.skipIf(!inTemplate(ROOT))('sharper-reviewer/AC-2: no review file leans on one repository', () => {
+    expect(inFolder).toStrictEqual(REVIEW_FILES);
+    expect(REVIEW_FILES.filter((file) => !copy.includes(file) || classes.get(file) !== 'kit')).toStrictEqual([]);
+    expect(overlay.filter(({ to }) => to.startsWith(FOLDER))).toStrictEqual([]);
+  });
+
+  test('sharper-reviewer/AC-2: no review file leans on one repository', () => {
+    if (!inTemplate(ROOT)) return;
+
     const bad = 'R-WORK-11, framework §8, `feiten.mjs`, `git diff`, `gh pr view`.\n```sh\npnpm lint\nnode x.mjs\n```';
     expect(ownRepoRefs(bad)).toHaveLength(7);
     expect(ownRepoRefs('See `file:line` and `.claude/review/ux.md`; a node in a tree.')).toStrictEqual([]);

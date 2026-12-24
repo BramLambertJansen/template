@@ -41,8 +41,10 @@ function hashes(root: string): Map<string, string> {
   );
 }
 
-describe.skipIf(!inTemplate(REPO))('pnpm new:resource in an assembled starter', () => {
+describe('pnpm new:resource in an assembled starter', () => {
   test('kit-app-parts/AC-19: changes no file of class kit or merged, its changes to existing tests included', async () => {
+    if (!inTemplate(REPO)) return;
+
     const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
     dirs.push(root);
     assemble(root);

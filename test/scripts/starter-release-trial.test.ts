@@ -1,6 +1,6 @@
 // Spec starter-release (ADR 0130): `pnpm starter:release --trial <sha>` compares a commit with the starter and writes
 // nothing on GitHub or in the worktree.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { commit, git, write } from '../support/github-route-fixture.ts';
@@ -61,7 +61,7 @@ test('starter-release/AC-14: a trial of an untagged commit writes nothing and ke
   expect(existsSync(path.join(dir, 'tree/run.sh'))).toBe(true);
   const diff = readFileSync(path.join(dir, 'release.diff'), 'utf8');
   // What git said during the fetch can hold a URL with credentials: it is not kept.
-  expect(existsSync(path.join(dir, 'fetch.log'))).toBe(false);
+  expect(readdirSync(dir).sort()).toStrictEqual(['index', 'release.diff', 'source', 'tree']);
   // From the starter to the release: the direction shows in the file headers.
   const header = (file: string) => diff.split('diff --git ').find((part) => part.startsWith(`a/${file} `)) ?? '';
   expect(header('run.sh')).toContain('new file mode 100755');

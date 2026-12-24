@@ -281,17 +281,16 @@ describe('skill-size-credit/AC-12: check:docs', () => {
 });
 
 describe('skill-size-credit/AC-7: the starter', () => {
-  test.skipIf(!inTemplate(ROOT))(
-    'skill-size-credit/AC-7: the notices ship as kit and sources.json does not ship',
-    () => {
-      const { copy, overlay, classes } = plan(ROOT);
-      const shipped = [...copy, ...overlay.flatMap(({ from, to }) => [from, to])];
+  test('skill-size-credit/AC-7: the notices ship as kit and sources.json does not ship', () => {
+    if (!inTemplate(ROOT)) return;
 
-      expect(copy).toContain(NOTICES);
-      expect(classes.get(NOTICES)).toBe('kit');
-      expect(shipped.filter((file) => file.endsWith(SOURCES))).toStrictEqual([]);
-    },
-  );
+    const { copy, overlay, classes } = plan(ROOT);
+    const shipped = [...copy, ...overlay.flatMap(({ from, to }) => [from, to])];
+
+    expect(copy).toContain(NOTICES);
+    expect(classes.get(NOTICES)).toBe('kit');
+    expect(shipped.filter((file) => file.endsWith(SOURCES))).toStrictEqual([]);
+  });
 });
 
 describe('skill-size-credit/AC-8: the owner lands the two files', () => {

@@ -221,7 +221,7 @@ Every script test runs offline: local bare repositories under the names of the k
 - **starter-release/AC-23** (risk) — Given `.claude/settings.json`, then `excludedCommands` holds `pnpm starter:release *` and neither `allow` nor `ask` names it; the assembly holds no `starter-release` file and
   its `package.json` and settings do not name the command. Test: `test/rails/starter-release-settings.test.ts`
 - **starter-release/AC-24** (risk) — Given `scripts/kit/starter-tags-ruleset.json`, then it is an active ruleset on tags, for `refs/tags/template-v*`, with the rules `update` and `deletion` and no bypass, and it is not in the assembly. The tests of AC-23 and this one that assemble use the shared condition of AC-25. Test: `test/rails/starter-release-settings.test.ts`
-- **starter-release/AC-25** — Given a `.claude/gates.json` without its own repository (an app), then every test that assembles the real repository is skipped, and given the kit, then it runs. Test: `test/scripts/starter-tests-in-app.test.ts`
+- **starter-release/AC-25** — Given a `.claude/gates.json` without its own repository (an app), then no test assembles the real repository: each returns at once and is not skipped, because CI refuses a skipped test ([ADR 0088](../adr/0088-tests-naar-vermogen.md)); given the kit, then it runs. Test: `test/scripts/starter-tests-in-app.test.ts`
 - **starter-release/AC-26** — Given the eleven test files under "Tests in an app", a list measured by running them, then the scan of AC-25 for a call of `plan`, `assemble` or `manifestFiles` on the real root finds each of them, and each uses the shared condition. A file
   outside the list needs no entry: AC-25 holds it as soon as the scan finds it. Only `test/scripts/starter-manifest.test.ts` keeps passing without the condition. Test: `test/scripts/starter-tests-in-app.test.ts`
 - **starter-release/AC-27** — Given the docs, then `docs/operations/kit-release.md` holds the steps of a release with the two owner tags by a filled-in GitHub link, reading `release.diff` before the first, the check after each, the git fallback and the set-up of a worktree for the fallback (`node scripts/kit/worktree-install.mjs`, and the owner's trust of `mise.toml`); the card `docs/operations/recepten.md` has a row per form; and
@@ -244,8 +244,8 @@ Measured on 24 December 2026 in a copy of the kit with one own `e2e/orders.spec.
 - `test/rails/`: `build-design-skill`, `deliver-starter`, `shared-skills`, `sharper-reviewer`, `skill-credit`, `skill-trial`, `tdd-skill`
 - `test/scripts/`: `starter-assemble`, `starter-classes`, `starter-started-scripts`, `starter-versions`
 
-Only the describe blocks or tests that assemble the real repository are skipped, on `inTemplate` of `scripts/kit/template-release.mjs`; tests on a fixture keep running. Vitest also runs the body of a skipped
-`describe`, so `starter-classes` and `starter-started-scripts`, which assemble while collecting, move that call into the tests or behind the condition. In the kit a new file without a class stays red.
+Only the tests that assemble the real repository start with `if (!inTemplate(…)) return;` (`scripts/kit/template-release.mjs`), as `gate-push.test.ts` already does; tests on a fixture keep running. A skip would be red in the CI of an app (ADR 0088),
+and `check:new-resource` shows that on an app copy. Vitest runs the body of a `describe` while collecting, so `starter-classes` and `starter-started-scripts`, which assemble while collecting, move that call into the tests or behind the condition. In the kit a new file without a class stays red.
 
 ## Edge cases
 

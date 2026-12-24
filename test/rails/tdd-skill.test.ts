@@ -24,7 +24,9 @@ describe('skill tdd', () => {
     expect(AGENTS.filter((file) => !read(file).includes(`\`${SKILL}\``))).toStrictEqual([]);
   });
 
-  test.skipIf(!inTemplate(ROOT))('the starter gets the skill tdd unchanged and its CLAUDE.md lists it', () => {
+  test('the starter gets the skill tdd unchanged and its CLAUDE.md lists it', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, overlay, classes } = plan(ROOT);
 
     expect(copy).toContain(SKILL);

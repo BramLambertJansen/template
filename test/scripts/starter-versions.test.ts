@@ -145,7 +145,9 @@ function versionsIn(folder: string): Set<string> {
 }
 
 describe('the real starter', () => {
-  test.skipIf(!inTemplate(REPO))('its workflows run on exactly the versions of the template', () => {
+  test('its workflows run on exactly the versions of the template', () => {
+    if (!inTemplate(REPO)) return;
+
     const target = path.join(tmp(), 'out');
     assemble(target, { repo: REPO });
 

@@ -226,14 +226,20 @@ describe('a repository that cannot be read', () => {
     rmSync(moved, { recursive: true });
   });
 
-  test('starter-release/AC-31: a git call that passes its time limit', () => {
+  test.each([
+    ['a release', ' fetch ', () => [TAG]],
+    // The child keeps the error output open, which the command reads for this call only.
+    ['the commit of a trial', ' fetch * SHA ', (sha: string) => ['--trial', sha]],
+  ])('starter-release/AC-31: a git call that passes its time limit: %s', (_, when, args) => {
     const kit = newKit();
+    const sha = revision(kit.kit, 'refs/heads/main');
+    const pattern = `*"${when.replace('SHA', sha).replaceAll('*', '"*"')}"*`;
     const file = path.join(kit.base, 'bin/git');
     renameSync(file, `${file}.real`);
-    executable(file, `#!/bin/sh\ncase " $* " in *" fetch "*) exec sleep 30;; esac\nexec '${file}.real' "$@"\n`);
+    executable(file, `#!/bin/sh\ncase " $* " in ${pattern}) sleep 30; exit 1;; esac\nexec '${file}.real' "$@"\n`);
     const script = pathToFileURL(path.join(kit.work, 'scripts/kit/starter-release.mjs')).href;
     const code = `const { release } = await import('${script}');
-      try { release(['${TAG}'], { timeoutMs: 500 }); } catch (error) { process.stdout.write(error.message); }`;
+      try { release(${JSON.stringify(args(sha))}, { timeoutMs: 1500 }); } catch (error) { process.stdout.write(error.message); }`;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
       cwd: kit.work,
       env: kit.env,

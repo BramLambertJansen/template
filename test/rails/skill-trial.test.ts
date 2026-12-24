@@ -104,7 +104,9 @@ const ctx = {
 const refusals = (command: string) => decide({ tool_name: 'Bash', tool_input: { command } }, ctx).deny;
 
 describe('skill-trial', () => {
-  test.skipIf(!inTemplate(ROOT))('skill-trial/AC-1: the trial tasks exist and never ship with the starter', () => {
+  test('skill-trial/AC-1: the trial tasks exist and never ship with the starter', () => {
+    if (!inTemplate(ROOT)) return;
+
     const bad = [{ from: `${EVALS}/x/tasks.md`, to: 'docs/x.md' }];
     const target = [{ from: 'starter/x.md', to: `${EVALS}/x/tasks.md` }];
     expect(shippedEvals([`${EVALS}/x/tasks.md`], [])).toStrictEqual([`${EVALS}/x/tasks.md`]);

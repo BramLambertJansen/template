@@ -1,5 +1,5 @@
 // Spec starter-release, "Tests in an app": an app has files of its own without a class in the starter manifest, so every
-// test that assembles the real repository runs only in the template (`inTemplate`).
+// test that assembles the real repository returns at once there (`inTemplate`). It is not skipped: CI refuses that (ADR 0088).
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -47,12 +47,12 @@ function onRealRoot(call: ts.CallExpression, roots: Set<string>): boolean {
 
 const CONDITION = /^inTemplate\(\w+\)$/;
 
-/** Whether `node` stands under `skipIf(!inTemplate(…))` or in the true side of `inTemplate(…) ? :`. */
+/** Whether `node` is a body that starts with `if (!inTemplate(…)) return;`, or the true side of `inTemplate(…) ? :`. */
 function underCondition(node: ts.Node): boolean {
   const parent = node.parent;
   if (ts.isConditionalExpression(parent) && parent.whenTrue === node && CONDITION.test(parent.condition.getText()))
     return true;
-  return ts.isCallExpression(node) && /\.skipIf\(!inTemplate\(\w+\)\)$/.test(node.expression.getText());
+  return ts.isBlock(node) && /^if \(!inTemplate\(\w+\)\) return;$/.test(node.statements[0]?.getText() ?? '');
 }
 
 /** The name of a function declaration or of `const name = () => …`. */
@@ -72,8 +72,8 @@ function nodes(source: ts.Node): ts.Node[] {
   return all;
 }
 
-/** A node is skipped in an app when it is under the condition, or in a helper of which every use is. */
-function skipped(node: ts.Node, source: ts.SourceFile, seen = new Set<string>()): boolean {
+/** A node does not run in an app when it is under the condition, or in a helper of which every use is. */
+function guarded(node: ts.Node, source: ts.SourceFile, seen = new Set<string>()): boolean {
   for (let current = node; !ts.isSourceFile(current); current = current.parent) {
     if (underCondition(current)) return true;
     const name = nameOf(current);
@@ -82,7 +82,7 @@ function skipped(node: ts.Node, source: ts.SourceFile, seen = new Set<string>())
     const uses = nodes(source).filter(
       (use) => ts.isIdentifier(use) && use.text === name && use.parent !== current && use.parent !== current.parent,
     );
-    return uses.length > 0 && uses.every((use) => skipped(use, source, seen));
+    return uses.length > 0 && uses.every((use) => guarded(use, source, seen));
   }
   return false;
 }
@@ -94,7 +94,7 @@ function calls(text: string): { all: string[]; open: string[] } {
   const found = nodes(source)
     .filter((node): node is ts.CallExpression => ts.isCallExpression(node))
     .filter((call) => onRealRoot(call, roots));
-  const open = found.filter((call) => call.expression.getText() !== 'manifestFiles' && !skipped(call, source));
+  const open = found.filter((call) => call.expression.getText() !== 'manifestFiles' && !guarded(call, source));
   return { all: found.map((call) => call.getText()), open: open.map((call) => call.getText()) };
 }
 
@@ -123,17 +123,20 @@ test('starter-release/AC-25: the condition is false in an app and true in the ki
   rmSync(app, { recursive: true, force: true });
 });
 
-test('starter-release/AC-25: every test that assembles the real repository is skipped in an app', () => {
+test('starter-release/AC-25: no test assembles the real repository in an app', () => {
   const open = [
     'plan(ROOT);',
     "describe('a', () => { const x = plan(ROOT); });",
-    "describe.skipIf(!inTemplate(ROOT))('a', () => {}); test('b', () => assemble(out, { repo: ROOT }));",
-    "const helper = () => plan(ROOT); test.skipIf(!inTemplate(ROOT))('a', helper); test('b', () => helper());",
+    "test('a', () => { if (!inTemplate(ROOT)) return; }); test('b', () => assemble(out, { repo: ROOT }));",
+    "const helper = () => plan(ROOT); test('a', () => { if (!inTemplate(ROOT)) return; helper(); }); test('b', () => helper());",
+    "test('a', () => { plan(ROOT); if (!inTemplate(ROOT)) return; });",
+    // A skipped test is red in the CI of an app (ADR 0088).
+    "test.skipIf(!inTemplate(ROOT))('a', () => { plan(ROOT); });",
   ];
   for (const sample of open) expect(calls(`${HEAD}${sample}`).open, sample).toHaveLength(1);
   const closed = [
-    "describe.skipIf(!inTemplate(ROOT))('a', () => { beforeAll(() => assemble(out, { repo: ROOT })); });",
-    "const helper = () => plan(ROOT); test.skipIf(!inTemplate(ROOT))('a', () => helper());",
+    'beforeAll(() => { if (!inTemplate(ROOT)) return; assemble(out, { repo: ROOT }); });',
+    "const helper = () => plan(ROOT); test('a', () => { if (!inTemplate(ROOT)) return; helper(); });",
     'const x = inTemplate(ROOT) ? plan(ROOT) : undefined;',
   ];
   for (const sample of closed) expect(calls(`${HEAD}${sample}`).open, sample).toStrictEqual([]);

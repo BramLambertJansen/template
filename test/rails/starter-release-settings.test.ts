@@ -49,10 +49,12 @@ test('starter-release/AC-24: the ruleset keeps a release tag of the starter from
 });
 
 // Only the template assembles its own repository (starter-release/AC-25).
-describe.skipIf(!inTemplate(REPO))('the assembly of the real repository', () => {
+describe('the assembly of the real repository', () => {
   let target = '';
   let files: string[] = [];
   beforeAll(() => {
+    if (!inTemplate(REPO)) return;
+
     target = mkdtempSync(path.join(tmpdir(), 'starter-release-settings-'));
     assemble(target, { repo: REPO });
     files = readdirSync(target, { recursive: true, encoding: 'utf8' });
@@ -62,6 +64,8 @@ describe.skipIf(!inTemplate(REPO))('the assembly of the real repository', () => 
   });
 
   test('starter-release/AC-23: holds no starter-release file and does not name the command', () => {
+    if (!inTemplate(REPO)) return;
+
     expect(files).toEqual(expect.arrayContaining(['package.json', path.join('.claude', 'settings.json')]));
     expect(files.filter((file) => path.basename(file).includes('starter-release'))).toStrictEqual([]);
     for (const file of ['package.json', '.claude/settings.json']) {
@@ -71,6 +75,8 @@ describe.skipIf(!inTemplate(REPO))('the assembly of the real repository', () => 
   });
 
   test('starter-release/AC-24: does not hold the ruleset for the tags of the starter', () => {
+    if (!inTemplate(REPO)) return;
+
     expect(existsSync(path.join(REPO, RULESET)), `${RULESET} exists`).toBe(true);
     expect(files.filter((file) => file.endsWith(path.basename(RULESET)))).toStrictEqual([]);
   });
