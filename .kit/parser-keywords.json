@@ -3725,6 +3725,11 @@
       "literal": "issue:leerpunt",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "report"
+    },
+    {
+      "literal": "VLOER_EIGEN",
+      "file": "scripts/kit/guard-shrink.mjs",
+      "class": "document"
     }
   ]
 }

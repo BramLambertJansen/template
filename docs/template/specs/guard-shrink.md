@@ -88,54 +88,54 @@ The criteria:
 
 - **guard-shrink/AC-1** — Under `## Signals`, right after `test titles lost`, is always the line `- guard files touched: <value>`.
   The value is `0` when the branch changes no floor file, otherwise `<n>, <d> with a drop`, with `<n>` the number of floor files among the
-  changed paths and `<d>` the number of rows with `DROP` (AC-9, AC-10 and AC-11), also when `<d>` is 0. Test: `test/scripts/guard-shrink.test.ts` (new)
+  changed paths and `<d>` the number of rows with `DROP` (AC-9, AC-10 and AC-11), also when `<d>` is 0. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-2** — With `--sinds <sha>` the line and its rows are the same as in the full package of that head: a drop
-  committed before `<sha>` stays visible. Test: `test/scripts/guard-shrink.test.ts` (new)
+  committed before `<sha>` stays visible. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-3** — A branch that takes a test file off `.kit/floor.json` and removes assertions from it still gives the
-  row of that file with `DROP`. Test: `test/scripts/guard-shrink.test.ts` (new)
+  row of that file with `DROP`. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-4** — A branch that takes `test/security/resources.ts` out of `VLOER_EIGEN` in `scripts/kit/floor.mjs` and removes an
   entry from it still gives its row with `DROP`: the entries at the base are the string literals in the array of that
-  declaration in the base text, looking through `Object.freeze(…)`, the real form that the fixture copies (`scripts/kit/floor.mjs:103`). Test: `test/scripts/guard-shrink.test.ts` (new)
+  declaration in the base text, looking through `Object.freeze(…)`, the real form that the fixture copies (`scripts/kit/floor.mjs:103`). Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-5** — When a list cannot be read at a side, the value is `floor list unreadable at <side>, <n>, <d> with a drop`, with `<side>` `the base`,
   `HEAD` or `the base and HEAD`, and the counts over the files that are known. A list that was already broken and a branch without a known
   floor file give exactly `floor list unreadable at the base and HEAD, 0, 0 with a drop`. Unreadable is: `.kit/floor.json` is no JSON or
   lacks the form under "Floor files", and at the base also: `scripts/kit/floor.mjs` exists without an array `VLOER_EIGEN` (`Object.freeze(…)` is looked through), or that
-  array has an element that is no string literal. The other entries of a damaged list still count as known. Test: `test/scripts/guard-shrink.test.ts` (new)
+  array has an element that is no string literal. The other entries of a damaged list still count as known. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-6** — `countsOf` counts assertions in a script by the definition: a fixture with each counted form, and with
   `expect.arrayContaining(…)`, `expect.not.objectContaining(…)`, `expect.any(…)`, `expect.assertions(1)`, `expect.hasAssertions()`,
   `expect.extend(…)`, `expect.fail()`, `assert.fail()`, `expected(…)` and `expect(` in a comment, a string and a template, gives the hand-counted number
-  of the counted forms alone. Test: `test/scripts/guard-shrink.test.ts` (new)
+  of the counted forms alone. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-7** — `countsOf` counts table rows in a script by the definition: a fixture with a flat list, a list of cell
-  lists, a list inside an object in a list, a spread, `as const`, a module-level object and an object inside a function (not counted) gives the hand-counted number. Test: `test/scripts/guard-shrink.test.ts` (new)
+  lists, a list inside an object in a list, a spread, `as const`, a module-level object and an object inside a function (not counted) gives the hand-counted number. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-8** — `countsOf` counts a `.sql` file by the definitions: a fixture with `select is(…)`, `select plan(2)`, `select skip(…)`, a
-  commented-out assertion, an assertion inside a dollar quote and an `insert … values` with two groups gives 1 assertion and 2 rows. Test: `test/scripts/guard-shrink.test.ts` (new)
+  commented-out assertion, an assertion inside a dollar quote and an `insert … values` with two groups gives 1 assertion and 2 rows. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-9** — Below the line is one row per touched floor file: `  - <path>: assertions <a> → <b>, table rows <c> → <d>`. For a
   path ending in `.mjs` or `.json` it is `  - <path>: no test file, read the change; table rows <c> → <d>`. The row ends in `, DROP`
-  when `<b>` is lower than `<a>` or `<d>` lower than `<c>`, also when the other number rises. A file missing at the base counts 0 there. Test: `test/scripts/guard-shrink.test.ts` (new)
+  when `<b>` is lower than `<a>` or `<d>` lower than `<c>`, also when the other number rises. A file missing at the base counts 0 there. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-10** — A floor file that is gone at the head ends in `, DROP (file gone)`, also when all its numbers were 0. A
-  rename gives that row for the old path; the new path has its own row only when it is a floor file. Test: `test/scripts/guard-shrink.test.ts` (new)
+  rename gives that row for the old path; the new path has its own row only when it is a floor file. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-11** — A `.sql` file that `lexPostgres` cannot read, or a `.json` file that is no JSON, gives `  - <path>: unreadable at <side>, DROP`, with
-  `<side>` as in AC-5. One that is unreadable at the base and gone at the head gives `  - <path>: unreadable at the base, DROP (file gone)`. Test: `test/scripts/guard-shrink.test.ts` (new)
+  `<side>` as in AC-5. One that is unreadable at the base and gone at the head gives `  - <path>: unreadable at the base, DROP (file gone)`. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-12** — On the real repo: every `.ts`, `.tsx` and `.sql` file named in `.kit/floor.json` has at least 1
   assertion; every file in `db/tests/` has as many as its own `select plan(<n>)`; `test/hooks/rolhek-padcorpus.ts` has at least `PADCORPUS.length`
-  rows (the imported list); and `test/security/resources.ts` without its line `'GET /me': …` has exactly one row less. Test: `test/scripts/guard-shrink.test.ts` (new)
+  rows (the imported list); and `test/security/resources.ts` without its line `'GET /me': …` has exactly one row less. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-13** — With `--basis <ref>` the line and its rows are the same as without it: the base is always the merge-base with
-  `origin/main`, as in `## Route` (`scripts/kit/route.mjs:275`). Test: `test/scripts/guard-shrink.test.ts` (new)
-- **guard-shrink/AC-14** — Every row is shown, without a cap. Rows with `DROP` come first, then the others; both groups are in byte order of the path. Test: `test/scripts/guard-shrink.test.ts` (new)
+  `origin/main`, as in `## Route` (`scripts/kit/route.mjs:275`). Test: `test/scripts/guard-shrink.test.ts`
+- **guard-shrink/AC-14** — Every row is shown, without a cap. Rows with `DROP` come first, then the others; both groups are in byte order of the path. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-15** — For a package in which a floor file is touched with equal numbers, `answerCheck` names `guard files touched` as unanswered until the
-  text answers it; so the SubagentStop gate makes the reviewer judge it. Test: `test/scripts/guard-shrink.test.ts` (new)
+  text answers it; so the SubagentStop gate makes the reviewer judge it. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-16** — `.github/pull_request_template.md` starts, on line 1, with the three lines of "Texts", then the comment,
-  then `## In plain words`. The comment under `## Signals` says that `guard files touched` is copied with all its rows. Test: `test/rails/guard-shrink-docs.test.ts` (new)
+  then `## In plain words`. The comment under `## Signals` says that `guard files touched` is copied with all its rows. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-17** — Given a body from the template with the three lines filled in, `Route: ultra: a reason`, a line
   `Floor-drop: secrets test/a.test.ts -- a reason`, an answer under `## Signals` and a brief with one criterion under `## Spec`, when the parsers read it, then `routeLine` gives
   `{ route: 'ultra', reason: 'a reason' }`, `declaredDrops` that one drop, `signalsSection` holds the answer and `briefItems` gives that one criterion. The same body with an
-  attribution line above the three lines gives the same four values. Test: `test/rails/guard-shrink-docs.test.ts` (new)
+  attribution line above the three lines gives the same four values. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-18** — `docs/operations/review-checklists.md`, `.claude/skills/opleveren/SKILL.md` and
-  `docs/operations/agent-doorloop.md` hold the texts of "Texts", line breaks aside. Test: `test/rails/guard-shrink-docs.test.ts` (new)
+  `docs/operations/agent-doorloop.md` hold the texts of "Texts", line breaks aside. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-19** — Without `origin/main` the package is still made (minimum-route/AC-11 with `--basis`), and the value is
-  `unknown (no merge-base with origin/main)`, without rows. That value is non-zero. Test: `test/scripts/guard-shrink.test.ts` (new)
+  `unknown (no merge-base with origin/main)`, without rows. That value is non-zero. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-20** — A branch that adds an outcome to `FLOOR_OUTCOMES` and to `.kit/floor.json` still reads the list at the base: a file named
-  only there has its row, and the value does not say `unreadable`. Test: `test/scripts/guard-shrink.test.ts` (new)
+  only there has its row, and the value does not say `unreadable`. Test: `test/scripts/guard-shrink.test.ts`
 
 ### Texts
 
@@ -201,7 +201,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 
 - `scripts/kit/signals.mjs` (the line, `base`, the head comment, "eleven" becomes "twelve") and `scripts/kit/reviewpakket.mjs` (passes `base`, head comment).
 - Specs, changed with this one: `signals` (AC-1, AC-12, out of scope), `signal-answers` (AC-1, the intro line) and `floor-list` (two edge rows).
-- `docs/how-it-works.md` (the Floor row), the checkboxes of ticket 48, and a new changelog fragment `docs/template-changelog.d/guard-shrink.md`.
+- `docs/how-it-works.md` (the Floor row), the checkboxes of ticket 48, and a new changelog fragment `docs/template-changelog.d/claude-project-thread-d6nkez.md`.
 - `pnpm check:budget`: a new kit script is growth, so the PR body needs a `Factory-growth:` line.
 - Not affected: `.kit/starter.json` lists none of these files or skills, so nothing ships to the starter and no new file needs a class;
   `rails/hooks/**` and `pnpm pr:merge` read the new line as any other. `gebouwd-zonder-nummer/AC-14` stays true: it names the first two headings.

@@ -1,3 +1,9 @@
+Protection: <which protection changes, in plain words; name every drop>
+Proof: <the test that proves it: file and title>
+Undo: <how to undo it>
+
+<!-- Only when this PR touches a floor file (`guard files touched` in the review package is not 0): these three lines come first. Otherwise delete them. -->
+
 ## In plain words
 
 <!-- Three to six sentences for someone without technical knowledge, without jargon, R-ids or file names: what did we do,
@@ -36,7 +42,8 @@ Route: <lite|full|ultra>: <reason>
 
 ## Signals
 
-<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>` (the Dutch form is read too). A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both. -->
+<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>` (the Dutch form is read too). A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both.
+Copy `guard files touched` with all its rows from the last review package. -->
 
 ## Major checklist
 

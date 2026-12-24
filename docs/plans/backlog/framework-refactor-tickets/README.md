@@ -61,7 +61,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 45 | Housekeeping | none | alongside | open |
 | 46 | Fewer calls on lite | none | 4 | done (#1646) |
 | 47 | Design of F2, the starter part | none | 7 (F2), app track | done |
-| 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | open |
+| 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | built, the owner lands it |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | open |
