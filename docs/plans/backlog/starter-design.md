@@ -51,7 +51,10 @@ KEEP row, plus one table per review round). Choices beyond the table: `Read`, `G
 too (#1); Edit, Write, MultiEdit and NotebookEdit outside the worktree are refused like #18, and a write under
 `.claude/hooks/` or to `.claude/settings*.json` asks; the tester allow-list also admits `git add <test paths>` and
 `git commit` without `-a` (the risk route needs the tester to commit first); `gh api graphql` mutations are refused as
-a whole; `gh` groups outside `pr issue run repo release search workflow api auth browse status` are refused (#11).
+a whole; `gh` groups outside `pr issue run repo release search workflow api auth browse status` are refused (#11). A
+file that `gh` sends from outside the worktree and the temp directory (also `/tmp`) asks (#33, spec
+`docs/template/specs/guard-gaps-followup.md`): `--body-file`, `--notes-file`, `--input`, `-F`, a `=@` field and the
+assets of `gh release upload` and `create` (also as `new`).
 
 What the hook is, honestly (decision 11). It is a best-effort first line, not a complete filter: bash can express the
 same action in more ways than any parser here reads, and three review rounds each found new ones. So the hook is an
@@ -174,9 +177,11 @@ whose cases the starter test copies.
 | 30 | Network-form drift, sandbox placeholders | `decideNetwerkvorm` `:3082`, `sandbox-plaatshouders.mjs` | KIT (cloud tooling) | `rolhek-netwerkvorm-context`, `sandbox-plaatshouders` |
 | 31 | Hooks loaded from `main`, werkstraat, SubagentStop feedback | `zelfladend.mjs`, `werkstraat.mjs` | KIT (decision 1: copy in app) | `rolhek-zelfladend`, `werkstraat` |
 | 32 | Throwing away work that was never committed (`clean`, `reset --hard`, forced `checkout`, `stash drop` and the like) | spec `starter-guard-gaps` | KEEP (ask) | `test/starter/guard.test.ts` |
+| 33 | A file that `gh` sends from outside the worktree and the temp directory | spec `guard-gaps-followup` | KEEP (ask) | `test/starter/guard.test.ts` |
 
 Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
 #32 was added later (the owner said yes on 24 December 2026): 32 categories, 21 KEEP, 11 KIT.
+#33 was added later (the owner said yes on 24 December 2026): 33 categories, 22 KEEP, 11 KIT.
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
 only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300

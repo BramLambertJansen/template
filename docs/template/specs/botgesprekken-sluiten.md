@@ -162,8 +162,8 @@ On stdout, after the checks:
   2026-11-18). The existing tests in `test/hooks/rolhek-pr-merge.test.ts` pass unchanged. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-10** — Delete route closed: `ghForbidden` refuses for every role, including the main session, with `gh api: only
   the owner changes or deletes a review comment, for every role (ADR 0098)` every writing call
-  (`apiMutates`: a method other than `GET`, or a field or `--input`) whose endpoint from `apiCall` (without host,
-  leading slashes and `api/v3/`) matches `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`. Table (o/r stands for a
+  (`apiMutates`: a method other than `GET`, or a field or `--input`) whose endpoint from `apiCall` (the normal form of spec
+  gh-endpoint-form) matches `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`. Table (o/r stands for a
   repo; "deny" means: this reason is in the deny):
 
   | Form | Main session | Subagent |
@@ -195,9 +195,8 @@ On stdout, after the checks:
   | `gh api -X POST repos/o/r/pulls/12/comments/1/replies -F body=@antwoord.md` | no deny | deny (existing: writing via `gh api`) |
 
   The refusals are in a table via `expectNegativeTable` with the allowed read form as the base.
-  For #822, also apply the same refusal to the path after resolving dot segments (`.`, `..`, including
-  percent-encoded dots in either case) and collapsing repeated slashes. Exclude the query and fragment before
-  resolving the path. Keep the original match as well. A read or a reply to a comment keeps its existing rules.
+  For #822 the refusal sees through dot segments, percent escapes and repeated slashes, not in the query or fragment: since spec
+  gh-endpoint-form that comes from the normal form. A write with `..` is always refused, as unreadable when it is no comment. A read or a reply to a comment keeps its existing rules.
   Test: `test/hooks/rolhek-review-comment-path.test.ts`.
 - **botgesprekken-sluiten/AC-11** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Configuration: `.claude/settings.json` and the fixture
   `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` each have `Bash(pnpm pr:resolve *)` in `permissions.ask`

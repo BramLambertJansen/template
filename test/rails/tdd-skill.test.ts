@@ -29,7 +29,7 @@ describe('skill tdd', () => {
     expect(copy).toContain(SKILL);
     expect(classes.get(SKILL)).toBe('kit');
     expect(overlay.map(({ to }) => to)).not.toContain(SKILL);
-    expect(read('starter/CLAUDE.md')).toContain('`tdd`');
+    expect(read('starter/CLAUDE.kit.md')).toContain('`tdd`');
   });
 
   test('the test rules that moved stand in the skill tdd and no longer in those four agent files', () => {

@@ -38,7 +38,7 @@ in itself.
   `core` moves to another repo. `plugin.json` supports `dependencies`, so `kit` and `factory` declare `core`.
 - **Core stays template-agnostic** through one repo file per repository that skills read (pattern of supermatt
   `setup-supermatt-skills`), and through extensions in `kit`.
-- **Extensions** have a fixed form: "after step N add" and, outside floor steps, "step N becomes stricter". On a floor
+- **Extensions** have a fixed form (places and examples: spec `app-extensions`): "after step N add" and, outside floor steps, "step N becomes stricter". On a floor
   step only additions are allowed: a script cannot judge whether a rewrite is stricter. A linter refuses anything else.
 - **Guard hooks and settings stay in `.claude/`.** Plugin hooks run outside the sandbox and a plugin is one switch to
   disable; the guard must come with every clone (D23). Convenience hooks that refuse nothing may live in a plugin.

@@ -97,14 +97,14 @@ the repo file, of which the template and the starter each have their own. The id
 - **intake/AC-4** — In the repo file of the template `## Routes` names `feiten.mjs route`, R-WORK-03 and R-WORK-04, `## Stop rules` names R-WORK-20 and `## Landing` names R-REPO-01.
   Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-5** — In the skill one line of `## Plan card` says that a small text change may be `lite` and that the owner still lands it. In the repo file of the starter `## Routes` and
-  `## Stop rules` name `AGENTS.md`, and `## Landing` names `CLAUDE.md`. Test: `test/rails/intake-skill.test.ts`
+  `## Stop rules` name `AGENTS.md`, and `## Landing` names `CLAUDE.kit.md`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-6** — In the skill `## Unattended run` names goal, scope, done criteria, `### Plan card`, a `text` block and `tester`, one line names `headings` and one `lead session`. In the repo
   file of the template `## Pull request` names `## In plain words` and `pr:merge`, and that section of the PR template names `### Plan card`, only in its comment. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-7** — A PR body with the full card twice, read from the skill (the `text` block with the label `Watch`) with every hint filled in, each in a `text` block, and one line `Route: ultra: x` under `## What and why` gives route `ultra` from
   `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-8** — In the skill `## Sources` names both sources by their id, `supermatt` and `mattpocock-skills`, and the path of the notices, which hold licence and holders (skill-size-credit/AC-11). Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
-  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.md` lists it. Test: `test/rails/intake-docs.test.ts`
+  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.kit.md` lists it. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
   names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86` (withdrawn),

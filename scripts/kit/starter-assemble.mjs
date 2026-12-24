@@ -4,13 +4,15 @@
 // else under `starter/` -> the same relative path at the root (a trailing `.overlay` is dropped). The manifest lists `files`, `rootFiles` and `trees`
 // (a directory copied whole, minus its `exclude` globs). `classes` says of every path in the app whose it is
 // (docs/plans/backlog/app-updates.md §3): a path with no class or with two stops the assembly. The versions in the
-// workflows come from the template's own (starter-versions.mjs). Refuses a non-empty target without --force and a target
+// workflows come from the template's own (starter-versions.mjs). A skill or agent that does not read the extension of
+// the app stops the assembly (starter-extensions.mjs). Refuses a non-empty target without --force and a target
 // inside this repo. Nothing outside the manifest and `starter/` is copied. Built-ins only.
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AssembleError } from './starter-error.mjs';
+import { checkReadingLines, extensionReaders, REPO_FILE } from './starter-extensions.mjs';
 import { isWorkflow, templateVersions, withTemplateVersions } from './starter-versions.mjs';
 
 export { AssembleError };
@@ -265,6 +267,20 @@ function overlays(repo, files) {
 }
 
 /**
+ * The reading line of every skill and agent, in the text that lands in the app (an overlay wins).
+ * @param {string} repo @param {string[]} paths @param {{ from: string, to: string, text?: string }[]} overlay
+ */
+function checkExtensions(repo, paths, overlay) {
+  const sources = new Map(overlay.map((file) => [file.to, file]));
+  const read = [...extensionReaders(paths).map(({ file }) => file), ...paths.filter((rel) => rel === REPO_FILE)];
+  const texts = read.map((rel) => {
+    const { from = rel, text } = sources.get(rel) ?? {};
+    return /** @type {const} */ ([rel, text ?? readFileSync(path.join(repo, from), 'utf8')]);
+  });
+  checkReadingLines(new Map(texts));
+}
+
+/**
  * What goes where. `copy` are manifest files; `overlay` are starter/ files with their target path, and with their text
  * when it is not the source as it stands; `classes` gives the class of every path in the app.
  * @param {string} repo
@@ -277,7 +293,9 @@ export function plan(repo) {
   const overlay = overlays(repo, files);
   const paths = [...new Set([...copy, ...overlay.map(({ to }) => to)])].sort();
   const rules = classRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
-  return { copy, overlay, classes: classify(paths, rules) };
+  const classes = classify(paths, rules);
+  checkExtensions(repo, paths, overlay);
+  return { copy, overlay, classes };
 }
 
 /** The real path of `file`, or of its nearest existing parent plus the missing rest. @param {string} file */

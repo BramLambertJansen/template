@@ -23,7 +23,6 @@ function denials(command: string, agent = '') {
 
 const paths = [
   'pulls/comments/1',
-  'pulls/comments/..',
   'pulls/./comments/1',
   'pulls/7/../comments/1',
   'pulls/%2e/comments/1',

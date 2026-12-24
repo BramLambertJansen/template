@@ -129,7 +129,7 @@ export function sharedFacts(): SharedFacts {
   return {
     trees: manifestRules(manifest).trees.map((tree) => String(tree.dir)),
     starterFolder: (name) => existsSync(path.join(ROOT, 'starter/.claude/skills', name)),
-    starterClaude: read('starter/CLAUDE.md'),
+    starterClaude: read('starter/CLAUDE.kit.md'),
     developers: Object.fromEntries(DEVELOPERS.map((file) => [file, read(file)])),
   };
 }
@@ -163,7 +163,7 @@ export function sharedSkillProblems(names: readonly string[], facts: SharedFacts
   return names.flatMap((name) => [
     ...(facts.trees.includes(`.claude/skills/${name}`) ? [] : [`${name}: no trees entry`]),
     ...(facts.starterFolder(name) ? [`${name}: a folder under starter/.claude/skills/`] : []),
-    ...(inStarterClaude.includes(`\`${name}\``) ? [] : [`${name}: not under "Skills" in starter/CLAUDE.md`]),
+    ...(inStarterClaude.includes(`\`${name}\``) ? [] : [`${name}: not under "Skills" in starter/CLAUDE.kit.md`]),
     ...Object.entries(facts.developers)
       .filter(([, text]) => !developerSkills(text).includes(name))
       .map(([file]) => `${name}: not in the skill list of ${file}`),

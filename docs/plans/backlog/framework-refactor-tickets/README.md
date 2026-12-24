@@ -50,7 +50,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
-| 37 | Reviewer verdict and text from outsiders | none | 4 | part 1 done (#1720), part 2 built, the owner lands it |
+| 37 | Reviewer verdict and text from outsiders | none | 4 | part 1 done (#1720), part 2 done (#1728), part 3 built, the owner lands it |
 | 38 | No prompt for following a PR | none | 4 | built (#1647, #1655, #1663); 0 prompts in the small lite run, the check-in is still to be seen in an ordinary cloud session |
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
@@ -70,7 +70,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 54 | The other account flows to core | 49, 53 | 7 (F2) | waits |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
-| 57 | App rules and skill extensions | 40, 49 | 7 (F2) | open |
+| 57 | App rules and skill extensions | 40, 49 | 7 (F2) | built, the owner lands it |
 | 58 | Kit migrations in an app | 55 | 7 (F2) | waits |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 | 7 (F2) | waits |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | waits |
@@ -127,7 +127,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H |
 | Update channel, roadmap and plan to issues, labels, conversion documents | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
 | A kit script that files the pieces of a plan as issues from the template; until then the skill `plan` writes a file here | ticket 81, D37, ADR 0120 | start of H |
-| The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | with 57 |
+| The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
 | Mutation testing | D39 | three retros name weak tests |
