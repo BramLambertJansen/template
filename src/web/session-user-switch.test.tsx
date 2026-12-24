@@ -46,7 +46,11 @@ async function show(path: string, first: typeof ANNA) {
   );
   await screen.findByRole('heading', { level: 1 });
   const refetchMe = () => act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
+  const loseSecondStep = () => {
+    secondStepMissing = true;
+  };
   return {
+    loseSecondStep,
     queryClient,
     router,
     meCalls: () => meCalls,
@@ -55,7 +59,7 @@ async function show(path: string, first: typeof ANNA) {
       await refetchMe();
     },
     becomeAdminWithoutSecondStep: async () => {
-      secondStepMissing = true;
+      loseSecondStep();
       await refetchMe();
     },
   };
@@ -104,6 +108,39 @@ test('een beheerder zonder tweede stap: de gegevens van de vorige gebruiker zijn
   expect(screen.queryByRole('button', { name: 'Profielmenu A' })).toBeNull();
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toBeUndefined();
   expect(tab.queryClient.getQueryData(['me'])).toBeUndefined();
+  expect(tab.router.state.location.search).toEqual({ redirect: '/account', sessie: 'verlopen' });
+});
+
+test('een beheerder zonder tweede stap: ook een scherm met niet-opgeslagen wijzigingen gaat naar inloggen', async () => {
+  const tab = await show('/account', ANNA);
+  await typeName();
+  // What UnsavedChangesGuard does through useBlocker: every ordinary navigation is stopped.
+  const blocker = vi.fn(() => true);
+  tab.router.history.block({ blockerFn: blocker, enableBeforeUnload: false });
+  // Not awaited: a stopped navigation never settles.
+  void tab.router.navigate({ to: '/' });
+  await waitFor(() => {
+    expect(blocker).toHaveBeenCalledTimes(1);
+  });
+  expect(tab.router.state.location.pathname).toBe('/account');
+
+  await tab.becomeAdminWithoutSecondStep();
+
+  await waitFor(() => {
+    expect(tab.router.state.location.pathname).toBe('/login');
+  });
+  expect(screen.queryByRole('textbox', { name: 'Naam' })).toBeNull();
+});
+
+test('een beheerder zonder tweede stap: een klik naar een ander scherm houdt dat scherm als terugkeeradres', async () => {
+  const tab = await show('/account', ANNA);
+  await tab.queryClient.invalidateQueries({ queryKey: ['me'], exact: true, refetchType: 'none' });
+  tab.loseSecondStep();
+
+  await act(() => tab.router.navigate({ to: '/bestanden' }));
+
+  await screen.findByLabelText('Wachtwoord');
+  expect(tab.router.state.location.search).toEqual({ redirect: '/bestanden', sessie: 'verlopen' });
 });
 
 test('hetzelfde id (naam gewijzigd) wist niets', async () => {

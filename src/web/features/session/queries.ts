@@ -19,7 +19,9 @@ export function useLeaveOnMissingSecondStep(error: Error | null) {
   const secondStepMissing = error instanceof ApiError && error.code === 'MFA_REQUIRED';
   useEffect(() => {
     if (!secondStepMissing || !expireSession(queryClient)) return;
-    void router.navigate({ to: '/login', search: { redirect: router.state.location.href, sessie: 'verlopen' } });
+    const search = { redirect: router.state.location.href, sessie: 'verlopen' } as const;
+    // ignoreBlocker: the warning about unsaved changes must not keep the form of the previous user on the screen.
+    void router.navigate({ to: '/login', search, ignoreBlocker: true });
   }, [secondStepMissing, queryClient, router]);
 }
 
