@@ -168,3 +168,10 @@ with `beforeLoad: guard(…)` and the layout component (shape: `src/web/routes/_
 `src/web/routes/_<name>/`. Give the shell its own navigation list in `src/web/lib/nav.ts`, filtered with `visibleNavItems`,
 and an e2e spec with `scanAxe` at 375 and 1280 px (shape: `e2e/shell.spec.ts`). `pnpm check:schillen` guards the shell
 rules.
+
+## Merge conflicts
+
+For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then
+`git commit -F <file>`, each alone. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`.
+`src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` stops on the markers). The guard asks a yes for the
+merge, `pnpm install` and `pnpm db:generate`: in an unattended run, stop and report it. Any other path the guard refuses is for the owner.
