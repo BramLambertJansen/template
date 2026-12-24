@@ -8,7 +8,7 @@ namespace: external-plugins
 Ticket 90 (`docs/plans/backlog/framework-refactor-tickets/90-external-plugins.md`, D40). Owner decision 24 December 2026.
 Route: **ultra** (risk work: `.claude/settings.json` and a skill are safeguards, R-WORK-04); the owner merges.
 
-Revised 2026-12-24 ([reviewer-opties](reviewer-opties.md) AC-6): the role gate allows the `git diff` form that the plugin uses from the root of the worktree, so the stamp `unverified` is no longer known and accepted. A split change is still refused.
+Revised 2026-12-24 ([reviewer-opties](reviewer-opties.md) AC-6): the role gate allows the `git diff` form that the plugin uses from the root of the worktree, so the stamp `unverified` is no longer known and accepted. The same day AC-9 to AC-11 of that spec also allowed the form for a split change (more than 25 files).
 
 ## Goal
 
@@ -68,8 +68,8 @@ n/a — the app calls no external service; the plugins are tools of the session.
     Synced plugins update themselves; the project cannot stop that, and the owner accepts it for the ones that stay.
   - When `claude-security` scans: next to `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an
     integration; other work only on request. A scan is never the review.
-  - No reason for the stamp `unverified` is accepted: the role gate allows the plain `git diff` form of the plugin (reviewer-opties/AC-6). A researcher that did not return counts the same, also in a
-    report that says verified. The page says to find the cause and name it in the PR, names the possible ones (a git form the gate still refuses, such as that of a split change, an empty
+  - No reason for the stamp `unverified` is accepted: the role gate allows the `git diff` forms of the plugin from the root of the worktree, also for a split change (reviewer-opties/AC-6 and AC-9). A researcher that did not return counts the same, also in a
+    report that says verified. The page says to find the cause and name it in the PR, names the possible ones (a git form the gate still refuses, such as that for the whole history, a file name with an unusual character, an empty
     range, a failing command), and says to scan from the root of the worktree.
   - The admission check of version 0.13.1 (24 December 2026): publisher Anthropic; a Bash guard that exits at once for calls that are not its own
     agents; a tip after a push (off, see below); usage counts through Claude Code's telemetry (off with `DISABLE_TELEMETRY`); no text at session start.
@@ -131,7 +131,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 ## Out of scope
 
-- The three `git diff` options in the role gate: spec [reviewer-opties](reviewer-opties.md) (AC-6 to AC-8), in its own PR.
+- The three `git diff` options in the role gate: spec [reviewer-opties](reviewer-opties.md) (AC-6 to AC-8), in its own PR; the form for a split change (AC-9 to AC-11) in the PR after that.
 - The deliver page and settings of the app (`starter/`), a setup script, the package `typescript-language-server`, the one-off audits (D38).
 
 ## Test plan
