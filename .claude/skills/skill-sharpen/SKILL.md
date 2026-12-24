@@ -18,13 +18,13 @@ Two parts, each on its own: **find** (steps 1 to 4) ends with a list for the own
 The earlier runs: every PR of this skill has the lines `Sharpened:` and `Effect:`. After a find run the first one holds the date up to which that run read the retros.
 
 ```sh
-gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] | {n: .number, sharpened: (.body | tostring | split("Sharpened: ") | .[1:][] | .[0:400])}'
+gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] | {n: .number, user: .user.login, sharpened: (.body | tostring | split("Sharpened: ") | .[1:][] | .[0:400])}'
 ```
 
 Then the retros from the latest of those dates on. No earlier run: from 2026-12-24, the first day with this retro.
 
 ```sh
-gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] | {n: .number, retro: (.body | tostring | split(" Retro") | .[1:] | join(" Retro") | split(" Checklist") | first)})'
+gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] | {n: .number, user: .user.login, retro: (.body | tostring | split(" Retro") | .[1:] | join(" Retro") | split(" Checklist") | first)})'
 ```
 
 The first number is how many PRs there are; above 100: again with `&page=2`. Keep these forms: the role gate refuses a filter with a line break or a pattern in it. A read that fails is "not read", never "nothing found". A PR that only quotes the heading `## Retro` in its text comes back too: skip it. Last, the open proposals: "Search lessons" on `docs/operations/recepten.md`, once per skill, check or file that the retros name.
@@ -55,7 +55,7 @@ Before you file a proposal, and again before the work on it starts, check three 
 - **Not rejected:** a closed lesson with `not_planned` is a no of the owner, unless its last comment says it was outdated. Only new evidence reopens it, and you say that it was rejected before.
 
 ```sh
-gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason}]'
+gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'
 ```
 
 Each proposal that is left becomes a lesson, one per problem: "Create a lesson" on `docs/operations/recepten.md`, or a comment on the open one about the same problem. `Proposed place` follows the form you chose; for an agent file take `AGENTS.md` and name the file. The text names the find run: `retros up to <YYYY-MM-DD>`. A weakness that opens a running app or its data goes to the owner directly, never in an issue or PR.

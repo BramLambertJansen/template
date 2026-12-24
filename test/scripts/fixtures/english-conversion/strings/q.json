@@ -7513,12 +7513,12 @@
     },
     {
       "file": "test/scripts/leerpunt-check.test.ts",
-      "text": "unknown value for Soort: valkuil",
+      "text": "unknown value for Soort",
       "class": "parsed-dutch"
     },
     {
       "file": "test/scripts/leerpunt-check.test.ts",
-      "text": "unknown value for Voorstel voor de plek: Lintregel of check",
+      "text": "unknown value for Voorstel voor de plek",
       "class": "parsed-dutch"
     },
     {
@@ -8118,17 +8118,12 @@
     },
     {
       "file": "test/scripts/leerpunt-hint.test.ts",
-      "text": "unknown value for Soort: Check",
+      "text": "unknown value for Soort",
       "class": "parsed-dutch"
     },
     {
       "file": "test/scripts/leerpunt-hint.test.ts",
-      "text": "unknown value for Soort: Skill",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/scripts/leerpunt-hint.test.ts",
-      "text": "unknown value for Voorstel voor de plek: ",
+      "text": "unknown value for Voorstel voor de plek",
       "class": "other-track",
       "owner": "phase-7"
     },

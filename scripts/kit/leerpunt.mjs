@@ -136,7 +136,7 @@ export function toetsBody(body, velden, nummer) {
     vorige = Math.max(vorige, index);
     if (veld.verplicht && leeg(gevonden.waarde)) fouten.push(`empty: ${veld.label}`);
     else if (veld.opties.length > 0 && !leeg(gevonden.waarde) && !veld.opties.includes(gevonden.waarde))
-      fouten.push(`unknown value for ${veld.label}: ${gevonden.waarde}`);
+      fouten.push(`unknown value for ${veld.label}`);
   }
   return [...dubbeleKoppen(koppen, nummer), ...fouten, ...onderbouwingFouten(koppen)];
 }
@@ -184,7 +184,7 @@ function keuzeHints(fouten, velden) {
   // The error line in either language: English from toetsBody, Dutch from before phase 6 (spec
   // english-conversion-strings, D8 K1: no phase 6 part removes a Dutch form from a reader).
   const onbekend = (/** @type {string} */ f, /** @type {string} */ label) =>
-    [`unknown value for ${label}: `, `onbekende waarde bij ${label}: `].some((kop) => f.startsWith(kop));
+    f === `unknown value for ${label}` || f.startsWith(`onbekende waarde bij ${label}: `);
   return velden
     .filter((veld) => veld.opties.length > 0 && fouten.some((f) => onbekend(f, veld.label)))
     .map(

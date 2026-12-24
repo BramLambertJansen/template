@@ -36,9 +36,9 @@ const bash = (command: string, stub: Stub = {}) => run('Bash', { ...stub, input:
 
 // The lesson reads of Reuse and UX; the repository may be written as the placeholder of the spec or filled in.
 const searchRead = (repo: string, term: string) =>
-  `gh api "search/issues?q=repo:${repo}+is:issue+is:open+label:leerpunt+${term}" --jq '[.items[] | {number, title}]'`;
+  `gh api "search/issues?q=repo:${repo}+is:issue+is:open+label:leerpunt+${term}" --jq '[.items[] | {number, title, user: .user.login}]'`;
 const viewRead = (repo: string, n: string) =>
-  `gh api "repos/${repo}/issues/${n}" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`;
+  `gh api "repos/${repo}/issues/${n}" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`;
 const eitherRepo = (read: (repo: string) => string) => [read('<template.repository>'), read(TEMPLATE)];
 
 const SEARCH = eitherRepo((repo) => searchRead(repo, '<term>'));

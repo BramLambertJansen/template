@@ -56,8 +56,7 @@ const englishPart = (part) =>
 
 /** One problem of `toetsBody` as a word and the English heading, never the value (which may be any text). @param {string} problem */
 function named(problem) {
-  // First: everything after the colon of an unknown value is that value, over as many lines as it has.
-  const unknown = /^unknown value for ([^:]+): /s.exec(problem)?.[1];
+  const unknown = /^unknown value for (.+)$/.exec(problem)?.[1];
   if (unknown !== undefined) return `unknown value: ${englishHeading(unknown)}`;
   const twice = /^issue(?: #\d+)?: heading "### ([^"]+)" and "### [^"]+" both present$/.exec(problem)?.[1];
   if (twice !== undefined) return `twice: ${englishHeading(twice)}`;
