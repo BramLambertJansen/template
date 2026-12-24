@@ -1,5 +1,11 @@
 // Spec starter-release (ADR 0129): what `pnpm starter:release` refuses, and that only the tag on GitHub counts.
+import { spawnSync } from 'node:child_process';
+import { readFileSync, renameSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
 import { afterAll, describe, expect, test, vi } from 'vitest';
+import { ASSEMBLER_FILES } from '../../scripts/kit/starter-release.mjs';
 import { commit, git, write } from '../support/github-route-fixture.ts';
 import {
   assembly,
@@ -7,6 +13,7 @@ import {
   changelog,
   CHANGELOG_FILE,
   commitOn,
+  executable,
   ghCalls,
   ghWrites,
   gitCalls,
@@ -22,6 +29,7 @@ import {
   removeKits,
   revision,
   setRef,
+  STARTER,
   starterCommit,
   TAG,
   version,
@@ -152,4 +160,108 @@ describe('only the kit releases', () => {
     const kit = newKit();
     expectStarterUntouched(kit, [TAG, 'other/widget'], USAGE);
   });
+});
+
+/** `template-v0.5.1` on `main` of the kit with these extra files. */
+function next(kit: Kit, files: Readonly<Record<string, string>>): string {
+  const sha = commitOn(kit, kit.kit, {
+    parent: revision(kit.kit, 'refs/heads/main'),
+    files: { [VERSION_FILE]: version('0.5.1'), [CHANGELOG_FILE]: changelog('0.5.1', '0.5.0', '0.4.0'), ...files },
+  });
+  setRef(kit.kit, 'refs/heads/main', sha);
+  setRef(kit.kit, `refs/tags/${NEXT}`, sha);
+  return sha;
+}
+
+test('starter-release/AC-7: another assembler at the tag refuses with the SHA from GitHub, not of the local tag', () => {
+  const kit = newKit();
+  const file = 'scripts/kit/starter-error.mjs';
+  const source = readFileSync(path.join(kit.work, file), 'utf8');
+  const sha = next(kit, { [file]: `${source}// changed\n` });
+  git(kit.work, ['tag', NEXT, 'HEAD']);
+  expect(revision(path.join(kit.work, '.git'), NEXT)).not.toBe(sha);
+  expectNoWrite(
+    kit,
+    [NEXT],
+    `${file} differs from ${NEXT}; run it in a worktree there: git fetch origin main, then git worktree add --detach <dir> ${sha}`,
+  );
+});
+
+/** Every file that `entry` reaches through relative imports, with itself. */
+function closure(entry: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(entry)) return seen;
+  seen.add(entry);
+  const source = ts.createSourceFile(entry, readFileSync(entry, 'utf8'), ts.ScriptTarget.Latest, true);
+  const follow = (specifier: ts.Node | undefined): void => {
+    if (specifier !== undefined && ts.isStringLiteralLike(specifier) && specifier.text.startsWith('.'))
+      closure(path.posix.join(path.posix.dirname(entry), specifier.text), seen);
+  };
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) follow(node.moduleSpecifier);
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) follow(node.arguments[0]);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return seen;
+}
+
+test('starter-release/AC-8: ASSEMBLER_FILES is the assembler with everything it imports', () => {
+  const found = [...closure('scripts/kit/starter-assemble.mjs')].sort();
+  expect(found).toContain('scripts/kit/starter-release-notes.mjs');
+  expect([...ASSEMBLER_FILES].sort()).toStrictEqual(found);
+});
+
+describe('a repository that cannot be read', () => {
+  test.each([
+    ['the kit', 'kit', KIT],
+    ['the starter', 'starter', STARTER],
+  ] as const)('starter-release/AC-31: %s cannot be reached', (_kind, side, repository) => {
+    const kit = newKit();
+    const moved = `${kit[side]}.gone`;
+    renameSync(kit[side], moved);
+    expect(release(kit, [TAG])).toStrictEqual(refused(`cannot read ${repository}`));
+    expect(pushes(kit)).toStrictEqual([]);
+    expect(ghCalls(kit)).toStrictEqual([]);
+    rmSync(moved, { recursive: true });
+  });
+
+  test('starter-release/AC-31: a git call that passes its time limit', () => {
+    const kit = newKit();
+    const file = path.join(kit.base, 'bin/git');
+    renameSync(file, `${file}.real`);
+    executable(file, `#!/bin/sh\ncase " $* " in *" fetch "*) exec sleep 30;; esac\nexec '${file}.real' "$@"\n`);
+    const script = pathToFileURL(path.join(kit.work, 'scripts/kit/starter-release.mjs')).href;
+    const code = `const { release } = await import('${script}');
+      try { release(['${TAG}'], { timeoutMs: 500 }); } catch (error) { process.stdout.write(error.message); }`;
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+      cwd: kit.work,
+      env: kit.env,
+      encoding: 'utf8',
+      timeout: 20_000,
+    });
+    expect(result.stdout).toBe(`starter:release: cannot read ${KIT}`);
+    expect(ghCalls(kit)).toStrictEqual([]);
+  });
+});
+
+test('starter-release/AC-33: a manifest that leaves a file without a class refuses with the message of the assembler', () => {
+  const kit = newKit();
+  next(kit, { '.kit/starter.json': JSON.stringify({ files: ['README.md', 'run.sh'], classes: { kit: ['run.sh'] } }) });
+  const before = refs(kit.starter);
+  const result = release(kit, [NEXT]);
+  expect([result.status, result.stdout]).toStrictEqual([1, '']);
+  expect(result.stderr).toMatch(
+    /^starter:release: the assembly refuses: \.kit\/starter\.json: "classes" gives no class: [^\n]*README\.md[^\n]*\n$/,
+  );
+  expect(refs(kit.starter)).toBe(before);
+  expect(pushes(kit)).toStrictEqual([]);
+});
+
+test('starter-release/AC-34: a starter that refuses the push gives no PR', () => {
+  const kit = newKit();
+  executable(path.join(kit.starter, 'hooks/pre-receive'), '#!/bin/sh\nexit 1\n');
+  const before = refs(kit.starter);
+  expect(release(kit, [TAG])).toStrictEqual(refused(`the push of ${BRANCH} failed`));
+  expect(refs(kit.starter)).toBe(before);
+  expect(ghWrites(kit)).toStrictEqual([]);
 });

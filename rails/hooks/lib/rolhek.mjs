@@ -187,6 +187,10 @@ const LESSON_REFERENCE = `(?:'#${ISSUE_NR}'|"#${ISSUE_NR}"|[0-9a-f]{40}|docs/tem
 const LESSON_ARGS = `(?:create ${PLAIN_WORD} ${PLAIN_WORD}|comment ${ISSUE_NR} ${PLAIN_WORD}|` +
   `update ${ISSUE_NR} ${PLAIN_WORD} ${PLAIN_WORD}|close-duplicate ${ISSUE_NR} ${ISSUE_NR}|` +
   `close-resolved ${ISSUE_NR} ${LESSON_REFERENCE})`;
+// Spec starter-release: the two forms of `pnpm starter:release`, and the branch fallback of both.
+const STARTER_ARGS = String.raw`(?:template-v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}|--trial [0-9a-f]{40})`;
+const STARTER_FALLBACK = 'Run it in a worktree on main: git fetch origin main, then git worktree add --detach <dir> origin/main; ' +
+  'set it up as in docs/operations/kit-release.md.';
 const LESSON_FALLBACK = 'Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same ' +
   'pnpm issue:leerpunt create <title-file> <body-file> once the PR has landed.';
 
@@ -225,6 +229,12 @@ const KIT_SCRIPTS = [
     args: LESSON_ARGS, kaart: `. ${KAART}`, uitweg: () => LESSON_FALLBACK }),
   kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', vertrouwd: 'kit',
     args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
+  // ADR 0129: the one writer in the starter repository.
+  kitScript({ naam: 'starter', woord: 'starter:release', basisnaam: 'starter-release', document: true, bron: 'ADR 0129', vertrouwd: 'kit',
+    subagent: 'Only the main session releases to the starter via pnpm starter:release (ADR 0129)',
+    vorm: 'The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or ' +
+      '`pnpm starter:release --trial <40-character SHA>` (ADR 0129)',
+    args: STARTER_ARGS, kaart: `. ${KAART}`, uitweg: () => STARTER_FALLBACK }),
 ];
 
 /**
@@ -408,7 +418,7 @@ function decidePrMerge({ command, role }, ctx, decision) {
 }
 
 // The scripts that check themselves that `origin` is the repository the anchor names (spec github-route).
-const EIGEN_REPO = new Set(['create', 'reply']);
+const EIGEN_REPO = new Set(['create', 'reply', 'starter']);
 
 /**
  * @param {{ command: string, role: string }} bash @param {{ ctx: Ctx, script: KitScript }} doel @param {Decision} decision

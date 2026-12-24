@@ -15,6 +15,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { assemble, globToRegExp, manifestFiles, overlayTarget } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Repo split step 3: scripts/kit/starter-assemble.mjs builds the starter from .kit/starter.json plus starter/.
 
@@ -172,7 +173,7 @@ describe('assemble (fake repo)', () => {
   });
 });
 
-describe('the real repo', () => {
+describe.skipIf(!inTemplate(REAL_REPO))('the real repo', () => {
   test('every manifest file lands in the assembled starter, and only manifest and starter/ files do', () => {
     const target = path.join(tmp(), 'out');
 
@@ -182,7 +183,9 @@ describe('the real repo', () => {
     const manifest = manifestFiles(REAL_REPO);
     for (const rel of manifest) expect(landed.has(rel), rel).toBe(true);
     const starterFiles = listAll(path.join(REAL_REPO, 'starter')).map((rel) => overlayTarget(rel));
-    expect([...landed].sort()).toEqual([...new Set([...manifest, ...starterFiles])].sort());
+    // Spec starter-release: the assembly derives the release notes.
+    const derived = ['.kit/release-notes.md'];
+    expect([...landed].sort()).toEqual([...new Set([...manifest, ...starterFiles, ...derived])].sort());
     expect(result.total).toBe(landed.size);
   });
 

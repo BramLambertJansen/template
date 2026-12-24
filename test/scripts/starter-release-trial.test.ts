@@ -2,14 +2,16 @@
 // nothing on GitHub or in the worktree.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterAll, expect, test, vi } from 'vitest';
-import { git } from '../support/github-route-fixture.ts';
+import { afterAll, describe, expect, test, vi } from 'vitest';
+import { commit, git, write } from '../support/github-route-fixture.ts';
 import {
   assembly,
   commitOn,
   ghCalls,
+  KIT,
   newKit,
   refs,
+  refused,
   release,
   removeKits,
   revision,
@@ -58,4 +60,47 @@ test('starter-release/AC-14: a trial of an untagged commit writes nothing and ke
   expect(existsSync(path.join(dir, 'tree/run.sh'))).toBe(true);
   const diff = readFileSync(path.join(dir, 'release.diff'), 'utf8');
   for (const file of ['run.sh', 'README.md', 'old-file.txt']) expect(diff).toContain(file);
+});
+
+describe('a trial of a commit with another assembler', () => {
+  const file = 'scripts/kit/starter-error.mjs';
+
+  function changed(onMain: boolean) {
+    const kit = newKit();
+    const source = readFileSync(path.join(kit.work, file), 'utf8');
+    const sha = commitOn(kit, kit.kit, {
+      parent: revision(kit.kit, 'refs/heads/main'),
+      files: { [file]: `${source}// changed\n` },
+    });
+    setRef(kit.kit, onMain ? 'refs/heads/main' : 'refs/heads/side', sha);
+    return { kit, sha };
+  }
+
+  test('starter-release/AC-30: in the history of main', () => {
+    const { kit, sha } = changed(true);
+    expect(release(kit, ['--trial', sha])).toStrictEqual(
+      refused(
+        `${file} differs from ${sha}; run it in a worktree there: git fetch origin main, then git worktree add --detach <dir> ${sha}`,
+      ),
+    );
+  });
+
+  test('starter-release/AC-30: outside the history of main', () => {
+    const { kit, sha } = changed(false);
+    expect(release(kit, ['--trial', sha])).toStrictEqual(
+      refused(
+        `${file} differs from ${sha}, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> in a checkout of it`,
+      ),
+    );
+  });
+});
+
+test('starter-release/AC-32: a trial of a commit that is only local writes nothing and refuses', () => {
+  const kit = newKit();
+  write(kit.work, 'README.md', 'only local\n');
+  const sha = commit(kit.work, ['README.md']);
+  const before = [refs(kit.kit), refs(kit.starter)];
+  expect(release(kit, ['--trial', sha])).toStrictEqual(refused(`${sha} is not a commit of ${KIT} on GitHub`));
+  expect([refs(kit.kit), refs(kit.starter)]).toStrictEqual(before);
+  expect(ghCalls(kit)).toStrictEqual([]);
 });

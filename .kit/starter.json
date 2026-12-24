@@ -295,6 +295,7 @@
   "classes": {
     "kit": [
       ".claude/**",
+      ".kit/release-notes.md",
       ".github/workflows/ci.yml",
       ".github/workflows/osv.yml",
       ".dependency-cruiser.mjs",
