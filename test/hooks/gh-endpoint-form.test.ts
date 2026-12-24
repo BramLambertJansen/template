@@ -183,6 +183,11 @@ const GRAPHQL = [
   'graphql//',
   'https://api.github.com/graphql',
   'HTTPS://API.GITHUB.COM//graphql',
+  'https://ghe.example.com/api/v3/graphql',
+  'https://ghe.example.com/api/graphql',
+  'HTTPS://GHE.EXAMPLE.COM/API/V3/graphql',
+  'api/v3/graphql',
+  '/api/graphql',
 ];
 
 describe('gh-endpoint-form/AC-10: graphql in another spelling', () => {
@@ -208,6 +213,31 @@ describe('gh-endpoint-form/AC-10: graphql in another spelling', () => {
       expect(deny(`gh api 'graphql' ${options}`, agent)).toContain(reason);
       expect(deny(`gh api '${endpoint}' ${options}`, agent)).toContain(reason);
     }
+  });
+});
+
+describe('gh-endpoint-form/AC-7: the query is left as typed', () => {
+  const read = (query: string) => `gh api 'repos/o/r/contents/a?ref=${query}'`;
+
+  test('gh-endpoint-form/AC-7: an escaped slash in the query is not decoded, and the query is not dropped', () => {
+    for (const agent of ['', 'developer']) {
+      expect(deny(read('feat/merge'), agent)).toContain(MERGES);
+      expect(deny(read('feat%2Fmerge'), agent)).toStrictEqual([]);
+      expect(deny(read('feat%252Fmerge'), agent)).toStrictEqual([]);
+    }
+  });
+
+  const patch = (query: string) => `gh api -X PATCH 'repos/o/r/contents/a?x=${query}'`;
+
+  test.each([
+    '/pulls/comments/1/y/..',
+    '/pulls/comments/1/y/%2e%2E',
+    '/pulls/comments/1/.',
+    '/pulls/comments/1/y/%2E./',
+    '/pulls%2Fcomments/1',
+  ])('gh-endpoint-form/AC-7: the query %s is not resolved', (query) => {
+    expect(deny(patch('/pulls/comments/1'))).toContain(COMMENT);
+    expect(deny(patch(query))).toStrictEqual([]);
   });
 });
 
@@ -260,6 +290,9 @@ describe('gh-endpoint-form/AC-12: the closed lists do not widen', () => {
     }
   }
 
+  // Only the main session's half can show `normalEndpoint(word) === word`. The reviewer's list is anchored on fixed words
+  // and digits, and the query stays as typed, so every word it accepts is already in the normal form: its half is a
+  // regression guard.
   const PLAIN = 'repos/{owner}/{repo}/pulls/5';
   const SPELLINGS = [letterEscape, repeatedEscape, slashEscape, dotSegments, slashes, fullUrl].flatMap((spell) =>
     spell(PLAIN, 'pulls'),
@@ -338,22 +371,53 @@ describe('gh-endpoint-form/AC-13: no recipe is lost', () => {
   });
 });
 
-const CAST = '/** @type {NormalEndpoint} */';
+/**
+ * The casts to `NormalEndpoint` in a JavaScript source: a parenthesis with a JSDoc `@type` naming it right before it,
+ * whatever the spacing. A `@type` on a declaration stands before the statement, not before a parenthesis.
+ */
+function casts(text: string, within?: string) {
+  const source = ts.createSourceFile('sample.mjs', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const tag = /\/\*\*[\s*]*@type\s*\{[^}]*\bNormalEndpoint\b[^}]*\}/;
+  let count = 0;
+  const visit = (node: ts.Node, inside: boolean): void => {
+    const here = inside || (ts.isFunctionDeclaration(node) && node.name?.text === within);
+    const trivia = () => source.text.slice(node.pos, node.getStart(source));
+    if (here && ts.isParenthesizedExpression(node) && tag.test(trivia())) count += 1;
+    ts.forEachChild(node, (child) => {
+      visit(child, here);
+    });
+  };
+  visit(source, within === undefined);
+  return count;
+}
 
 describe('gh-endpoint-form/AC-14: one way to make a NormalEndpoint', () => {
-  test('gh-endpoint-form/AC-14: rolhek.mjs holds one cast, inside normalEndpoint', () => {
-    const file = 'rails/hooks/lib/rolhek.mjs';
-    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
-    const declaration = source.statements.find(
-      (statement) => ts.isFunctionDeclaration(statement) && statement.name?.text === 'normalEndpoint',
-    );
-    // A cast is the comment directly before a parenthesis; a `@type` on a declaration is no cast.
-    const casts = (text: string) => text.split(`${CAST} (`).length - 1;
+  test.each([
+    'const f = (x) => /** @type {NormalEndpoint} */ (x);',
+    'function f(x) {\n  return /**@type{NormalEndpoint}*/(x);\n}',
+    'const a = /** @type { NormalEndpoint } */\n  (b);',
+    'g(\n  /**\n   * @type {NormalEndpoint}\n   */\n  (x),\n);',
+    "const a = /** @type {import('./x.mjs').NormalEndpoint} */ (b);",
+  ])('gh-endpoint-form/AC-14: counts the cast in %j', (sample) => {
+    expect(casts(sample)).toBe(1);
+  });
 
-    expect({
-      all: casts(source.getFullText()),
-      inside: casts(declaration?.getText(source) ?? ''),
-    }).toStrictEqual({ all: 1, inside: 1 });
+  test.each([
+    '/** @type {NormalEndpoint} */\nconst a = b;',
+    '/** @type {NormalEndpoint} */\nconst a = (b);',
+    'const a = /* @type {NormalEndpoint} */ (b);',
+    'const a = /** @type {string} */ (b);',
+    'const a = /** @type {NormalEndpoints} */ (b);',
+    '/** @param {NormalEndpoint} a */\nfunction f(a) {\n  return (a);\n}',
+    "const a = '/** @type {NormalEndpoint} */ (b)';",
+  ])('gh-endpoint-form/AC-14: counts no cast in %j', (sample) => {
+    expect(casts(sample)).toBe(0);
+  });
+
+  test('gh-endpoint-form/AC-14: rolhek.mjs holds one cast, inside normalEndpoint', () => {
+    const source = readFileSync('rails/hooks/lib/rolhek.mjs', 'utf8');
+
+    expect({ all: casts(source), inside: casts(source, 'normalEndpoint') }).toStrictEqual({ all: 1, inside: 1 });
   });
 });
 
@@ -363,6 +427,8 @@ describe('gh-endpoint-form/AC-16: unreadable as typed', () => {
     `repos/o/r/issues?x=a${char}b`,
     `repos/o/r/a${char}b/../issues/1`,
     `repos/o/r/a${char}b/%2e%2e/issues/1`,
+    // Only the character makes this one unreadable: the normal form drops the host with it.
+    `https://a${char}b.example.com/repos/o/r/issues`,
   ]);
 
   test.each(PATHS)('gh-endpoint-form/AC-16: a write to %s is refused for every role', (endpoint) => {

@@ -43,6 +43,7 @@ repository, through the GitHub proxy of a cloud session:
 |---|---|
 | `%XX` of a letter, `%2F`, `%2e`, `.`, `//`, a closing `/.`, `#x`, full URL, `//` after the host, other case in owner/repo | 200, the same object |
 | `..`, a double escape, a closing `/`, `%3F` | the proxy refuses (403 or 400); GitHub itself not measured |
+| an escaped space at the end (`merge%20`, `main%20`) | 404: another name, so the checks need not drop it |
 | Other case in a fixed word (`ISSUES`, `Branches`) or a branch name | 404 from GitHub: another address |
 | `%` without two hex digits | `gh` stops, nothing is sent |
 
