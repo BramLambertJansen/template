@@ -151,7 +151,7 @@ describe('reviewer-opties/AC-7: what stays refused next to the fixed git diff fo
 
   // The edge cases of the spec table: forms the plugin can send that stay refused.
   test.each([
-    `${DIFF_BASE} -- ':(literal)src/x.ts'`,
+    // CHANGED (reviewer-opties/AC-9, R-TEST-02): the row `-- ':(literal)src/x.ts'` went; AC-9 now allows it.
     // One unlisted option per row, so that a second one does not hide the first.
     `git -C '${ROOT}' diff --no-textconv --no-ext-diff --no-color -M --relative ${RANGE}`,
     `git -C '${ROOT}' diff --submodule=short --no-ext-diff --no-color -M --relative ${RANGE}`,
@@ -175,5 +175,85 @@ describe('reviewer-opties/AC-8: the three bare flags are for git diff alone', ()
     'git show --relative HEAD',
   ])('reviewer-opties/AC-8 refused: %s', (command) => {
     expect(run(command).deny).toEqual(OPTION_LIST_REFUSAL);
+  });
+});
+
+const LITERAL = "':(literal)src/x.ts'";
+const LITERAL_DIFF = `${DIFF_BASE} -- ${LITERAL}`;
+const LITERAL_25 = Array.from({ length: 25 }, (_, index) => `':(literal)src/x${String(index + 1)}.ts'`).join(' ');
+
+describe.each(['reviewer', 'claude-security:scan-researcher'])(
+  'reviewer-opties/AC-9: literal paths in the git diff form of %s',
+  (agent) => {
+    test.each([
+      LITERAL_DIFF,
+      `${DIFF_BASE} -- ${LITERAL_25}`,
+      `${DIFF_BASE} -- ${LITERAL} src/y.ts`,
+      `${DIFF_BASE} -- src/y.ts ${LITERAL}`,
+      LITERAL_DIFF.replace('git diff', `git -C '${ROOT}' diff`),
+    ])('reviewer-opties/AC-9 allowed: %s', (command) => {
+      expect({ verdict: verdict(command, agent), deny: run(command, agent).deny }).toEqual({
+        verdict: 'allow',
+        deny: [],
+      });
+    });
+  },
+);
+
+describe('reviewer-opties/AC-10: what stays refused after -- next to a literal path', () => {
+  test('reviewer-opties/AC-10 base: the form with one literal path is allowed', () => {
+    expect({ verdict: verdict(LITERAL_DIFF), deny: run(LITERAL_DIFF).deny }).toEqual({ verdict: 'allow', deny: [] });
+  });
+
+  const words = [
+    // Nothing or no path inside the repository after the prefix.
+    "':(literal)'",
+    "':(literal)/etc/passwd'",
+    "':(literal)../x'",
+    "':(literal)src/../../x'",
+    "':(literal)~/x'",
+    // An option, a `:` or a wildcard after the prefix.
+    "':(literal)-x'",
+    "':(literal):/src'",
+    "':(literal)src/*.ts'",
+    // The prefix twice, or another long pathspec magic.
+    "':(literal):(literal)src'",
+    "':(literal,icase)src'",
+    "':(exclude)src'",
+    "':(glob)src'",
+    "':(top)src'",
+    // The prefix not at the start.
+    "'src/:(literal)x.ts'",
+    // The short exclusion.
+    "':!src'",
+  ];
+  const rows = words.flatMap((word) => [
+    { place: 'alone', command: `${DIFF_BASE} -- ${word}`, word },
+    { place: 'last', command: `${LITERAL_DIFF} ${word}`, word },
+  ]);
+
+  test.each(rows)('reviewer-opties/AC-10 refused: $word $place after --', ({ command }) => {
+    const deny = run(command).deny;
+    expect(deny).toEqual(OPTION_LIST_REFUSAL);
+    expect(deny.join('\n')).toContain(':(literal)');
+  });
+});
+
+describe('reviewer-opties/AC-11: the literal prefix is only for git diff after --', () => {
+  const PATH_REFUSAL = [expect.stringContaining('a path or glob stays inside the repo')];
+
+  test.each([
+    { before: 'git diff', after: '', refusal: OPTION_LIST_REFUSAL },
+    { before: 'git diff', after: ' -- src', refusal: OPTION_LIST_REFUSAL },
+    { before: 'git log --', after: '', refusal: OPTION_LIST_REFUSAL },
+    { before: 'git show --', after: '', refusal: OPTION_LIST_REFUSAL },
+    { before: 'git status --', after: '', refusal: OPTION_LIST_REFUSAL },
+    { before: 'git ls-files --', after: '', refusal: PATH_REFUSAL },
+    { before: 'git grep -n -F -e x --', after: '', refusal: PATH_REFUSAL },
+    { before: 'pnpm test:unit --', after: '', refusal: OPTION_LIST_REFUSAL },
+  ])(`reviewer-opties/AC-11: $before ':(literal)src/x.ts'$after`, ({ before, after, refusal }) => {
+    const plain = `${before} src/x.ts${after}`;
+    expect({ verdict: verdict(plain), deny: run(plain).deny }).toEqual({ verdict: 'allow', deny: [] });
+    expect(run(`${before} ${LITERAL}${after}`).deny).toEqual(refusal);
   });
 });
