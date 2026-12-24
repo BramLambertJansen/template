@@ -53,9 +53,9 @@ hook, dependency or repo-file heading.
 | Heading | Holds |
 |---|---|
 | `## When` | Asked for: at any moment, also halfway. By itself: one sentence that offers it, once per finished piece (PR delivered or topic closed, and the next not started); it writes after a yes. Never halfway a task, never because the session is long. After a no or no answer it does not come back to it. Nothing to carry over: a new session is enough, no handover |
-| `## Before you write` | Look up, not from memory: repository, branch, SHA, uncommitted and unpushed work, PR, checks. Where the container disappears: commit and push the files of this work to the own work branch, never `main`, never past a hook; when that cannot be done, the message names what is lost |
-| `## The handover` | The block below, at most 25 lines, in the user's language. It points to PR, spec or ticket instead of repeating it. No secrets or personal data. The rule on permission, and the line on large reads |
-| `## Where it goes` | The two forms below. Too long: the detail goes in the PR or a doc first |
+| `## Before you write` | Look up, not from memory: repository, branch, SHA, uncommitted and unpushed work, PR, checks. Where the container disappears: commit and push the files of this work to the own work branch, never `main`, never past a hook. On request halfway: unfinished work on a PR that waits for review or landing is not pushed there without the user's yes; pushed unfinished work is called unfinished and unreviewed in `State`. What cannot be pushed is named as lost, with the advice to keep this session open until it is safe |
+| `## The handover` | The block below, at most 25 lines, in the user's language. It points to PR, spec or ticket instead of repeating it. No secrets or personal data, also not in what moves to the PR. The rule on permission, and the line on large reads |
+| `## Where it goes` | The two forms below. Too long: the detail goes in the PR text first |
 | `## Sources` | `supermatt` and `mattpocock-skills`, both `pattern` |
 
 The description says when to load it (asked to stop, hand over or start fresh; once when a piece is finished), that it never does so halfway by itself, and `Main session only`. The
@@ -64,17 +64,18 @@ skill has no `disable-model-invocation`, which both sources do have: with it the
 **The block**, with exactly these labels; an empty one says `none`. In the handover itself the text is in the user's language.
 
 ```text
-Handover, true on <date and time>. First check branch, SHA and PR. The decisions stand: do not ask them again.
+Handover, true on <date and time>. First check branch, SHA and PR; the state of now counts.
+The decisions stand: do not ask them again. A permission to land or to do something that cannot be undone does not carry over: ask it again.
 Goal: <what must be reached, and why>
-Decisions: <what, why, by whom>
+Decisions: <what, why, by whom; a yes on a plan card with its route and where the card is>
 State: <repository, folder, branch, SHA, PR; uncommitted and unpushed; checks with the SHA they ran on>
 Failed attempts: <what did not work, and why>
 Next step: <one concrete action>
 Paths: <files, PR, spec, ticket>
 ```
 
-**Permission.** A decision travels, a permission to land ("Landing" in the repo file) or to do something that cannot be undone does not: the handover reports it as said, and the next
-session asks again. This differs from `supermatt`, which carries authorization forward. The reason: a pasted handover looks like the user's own words.
+**Permission.** A decision travels, a permission to land ("Landing" in the repo file) or to do something that cannot be undone does not: `State` reports it as said, and the next
+session asks again. The rule stands in the block itself, because the reader has not loaded this skill. This differs from `supermatt`, which carries authorization forward. The reason: a pasted handover looks like the user's own words.
 
 **Large reads.** A read over several files or a long log, of which only the conclusion matters, goes to a helper that returns only the conclusion. It holds while writing, and `Next step`
 says it when the next session starts with one: this skill loads at the end, so the line has to reach the reader.
@@ -100,8 +101,9 @@ The description, plus one place per repository. In `.claude/skills/opleveren/SKI
 ```text
 ## Fresh session
 
-When the PR waits for the owner, or after Cleanup when you landed it yourself: load the skill `handoff`, which offers a fresh session once per piece.
-Cleanup that is still open is the `Next step` of the handover. The fixed closing sentence of Cleanup stays and is no second offer.
+When the PR waits for the owner, or agreed work remains after Cleanup: load the skill `handoff`, which offers a fresh session once per piece.
+A handover before Cleanup names Cleanup as open, with what it needs from this session: the signal moments and lessons of step 8.
+Otherwise the closing sentence of Cleanup is the offer.
 ```
 
 In `starter/CLAUDE.md`, in the list under "Skills": `` `handoff` (a piece is finished, or the user wants to stop or start fresh) ``.
@@ -110,7 +112,7 @@ In `starter/CLAUDE.md`, in the list under "Skills": `` `handoff` (a piece is fin
 
 `rails/hooks/statusregel.mjs` reads `context_window.used_percentage` from the payload and `rails/hooks/lib/statusregel.mjs` shows it as `42% context`, rounded to a whole number, between the
 stack and the model: `feat/x · 2 changed · stack ✓ · 42% context · Opus`. Null, missing, not a number or not finite: the part drops out. Everything else stays byte for byte equal.
-In a local session the share is relative to the point where Claude Code compacts by itself (documented since 2.1.336), so 100 % is that point and not the size of the model's window.
+In a local session the share is relative to the point where Claude Code compacts by itself (https://code.claude.com/docs/en/statusline, read on 24 December 2026; since 2.1.336), so 100 % is that point and not the size of the model's window.
 
 ## Acceptance criteria
 
@@ -123,13 +125,13 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
   Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-3** — `## Before you write` names branch, SHA, uncommitted, unpushed and PR, asks for a push to the own work branch and never `main`, and says that what is lost is named.
   Test: `test/rails/handoff-skill.test.ts` (new)
-- **handoff/AC-4** — `## The handover` has one `text` block that equals the block above, and the maximum of 25 lines. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-4** — `## The handover` has one `text` block that equals the block above, with the rule on permission in it, and the maximum of 25 lines. Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-5** — `## The handover` outside the block forbids secrets and personal data, and says that a permission to land or for a step that cannot be undone does not travel and is asked
   again. Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-6** — `## The handover` outside the block sends a read over several files or a long log to a helper that returns only the conclusion, and ties it to `Next step`.
   Test: `test/rails/handoff-skill.test.ts` (new)
-- **handoff/AC-7** — `## Where it goes` has, for the user's own computer, the temporary folder outside the worktree, and `/clear` and the `Read …` line as two separate code spans or
-  blocks, never in one. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-7** — `## Where it goes` has, for the user's own computer, the temporary folder outside the worktree, and `/clear` and the `Read …` line in two separate
+  `text` blocks, and `/clear` in no code span in the prose (shared-skills/AC-3 reads that as a path). Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-8** — `## Where it goes` puts the whole handover in the message for the cloud, a project thread and in doubt. Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-9** — The skill `opleveren` has the section `## Fresh session` with the text above, between `## Merging` and `## Cleanup`. Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-10** — "Skills" in `starter/CLAUDE.md` names `handoff`. Test: `test/rails/handoff-skill.test.ts` (new)
@@ -138,7 +140,7 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 - **handoff/AC-12** — Given a share, `statusregel()` puts `<n>% context` between stack and model, rounded (`42.4` gives `42% context`, `0` gives `0% context`); without a model it is the last part.
   Without a share the three existing expectations hold unchanged. Test: `test/hooks/statusregel.test.ts`
 - **handoff/AC-13** — Given the entry script with `context_window.used_percentage` of `42` in the payload, then its one line has `42% context`. Test: `test/hooks/statusregel.test.ts`
-- **handoff/AC-14** — Given the entry script with a share that is `null`, missing, `"42"` or `1e999` (not finite), or a `context_window` that is `null`, then its line has no `context` part, does have
+- **handoff/AC-14** — Given the entry script with a share that is `null`, missing, `"42"` or `1e999` (not finite; raw JSON text), or a `context_window` that is `null`, then its line has no `context` part, does have
   the branch and the model, and the exit code is 0. Test: `test/hooks/statusregel.test.ts`
 
 ## Edge cases
@@ -151,7 +153,7 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 | Uncommitted work on the user's own computer | stays in the worktree; `State` names folder and files, no commit needed | n/a |
 | The temporary file is gone after a restart | accepted: branch and PR hold the work, and decisions that stood only in the file are asked again | n/a |
 | The user already gave the next task | no offer: the next piece has started | n/a |
-| The landing comes after the offer was made | no second offer; the closing sentence of `opleveren` stays | n/a |
+| The landing comes after the offer was made | no second offer; the closing sentence of `opleveren` stays as it is | n/a |
 | Checks ran on an older SHA | `State` names that SHA; it is no result for the current one | n/a |
 
 ## Also affects
@@ -159,9 +161,8 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 - **New:** `.claude/skills/handoff/SKILL.md`, `plugins/evals/handoff/tasks.md`, the test above.
 - **Existing tests (R-TEST-02, main session, reason in the PR):** `test/hooks/agents.test.ts:78`, the list of skills gets `handoff`; `test/hooks/developer-skillrouter.test.ts:7`,
   `UITZONDERINGEN` gets `handoff`: no build skill, so no row in the router. `test/hooks/statusregel.test.ts` only gets cases.
-- **Tests that read a changed file, expected to stay green:** `test/rails/opleveren-leerpunt-melding.test.ts` (the closing sentence stays the last line of Cleanup), `test/rails/opleveren-skill.test.ts`,
-  `test/rails/minimum-route-docs.test.ts` (section Merging), `test/rails/shared-skills.test.ts`, `test/rails/skill-credit.test.ts`, `test/rails/skill-trial.test.ts`,
-  `test/scripts/english-comments-l.test.ts` and `english-strings-l` (new comments in English), `test/hooks/hooks-van-main.test.ts`.
+- **Tests that read a changed file** are found with `git grep -l -F -e '<path>' -- 'test/'` per changed file and stay green unchanged. Watch: the closing sentence stays the last line of
+  Cleanup (`test/rails/opleveren-leerpunt-melding.test.ts`), and new test titles and comments against `test/scripts/fixtures/english-conversion/` (`comments/n.json` and `strings/n.json` name `test/hooks/statusregel.test.ts`).
 - **Manifest:** `.kit/starter.json`, one `trees` entry `.claude/skills/handoff`. `plugins/sources.json`: `handoff` in both entries, `pattern`, paths `skills/handoff` and
   `skills/productivity/handoff`. The notices do not change.
 - **R-WORK-14** says "no separate file", and the local form is one. One sentence is added to `docs/framework.md`, nothing else in that rule changes: "This is the handover to a helper; one to a fresh session follows the
