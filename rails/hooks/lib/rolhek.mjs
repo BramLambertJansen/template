@@ -3236,6 +3236,8 @@ function shortCluster(options, arg, next) {
     const value = rest.replace(/^=(?=.)/s, '');
     if (API_VALUES.has(name)) return pushOption(options, { name, value, word: arg }, rest === '' ? next : null);
     options.push({ name, value: '', word: arg });
+    // `-i=t`: the text behind the `=` belongs to this option, so the word ends here.
+    if (value !== rest) break;
   }
   return false;
 }

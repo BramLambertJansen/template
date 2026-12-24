@@ -306,6 +306,24 @@ describe('gh-endpoint-form/AC-19: a -R that is the value of an earlier option', 
   });
 });
 
+// `gh` reads the text behind `=` as the value of a short option without a value (`-i=t`), not as another option.
+describe('gh-endpoint-form/AC-19: a value on an option that takes none', () => {
+  test.each(['-i=t', '-i=f', '-i=F', '-ii=t', '-i=X'])(
+    'gh-endpoint-form/AC-19: %s takes no word behind it',
+    (option) => {
+      const beside = `gh api ${option} -X PATCH repos/o/r/issues/1 -f title=x`;
+      refused(`gh api ${option} -X PATCH repos/o/r/issues/1 -f 'labels[]=x'`, LABEL, beside);
+      refused(`gh api ${option} repos/o/r/issues/1 -f 'labels[]=x'`, LABEL, beside);
+      refused(`gh api ${option} -X DELETE 'repos/o/r/git/refs/heads/{branch}'`, UNREADABLE, beside);
+      refused(
+        `gh api ${option} graphql -F 'query=@q.graphql'`,
+        QUERY,
+        `gh api ${option} graphql -f 'query={viewer{login}}'`,
+      );
+    },
+  );
+});
+
 describe('gh-endpoint-form/AC-19: which method counts', () => {
   test('gh-endpoint-form/AC-19: a later -X PATCH wins over -X GET', () => {
     refused(

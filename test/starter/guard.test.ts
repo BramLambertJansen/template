@@ -2241,6 +2241,20 @@ describe('gh-endpoint-form/AC-29: the starter guard refuses a label on one issue
   });
 });
 
+// `gh` reads the text behind `=` as the value of a short option without a value (`-i=t`), not as another option.
+describe('gh-endpoint-form/AC-29: a value on an option that takes none', () => {
+  test.each(['-i=t', '-i=f', '-i=F', '-ii=t', '-i=X'])(
+    'gh-endpoint-form/AC-29: %s takes no word behind it',
+    (option) => {
+      const beside = `gh api ${option} -X PATCH repos/o/r/issues/1 -f title=x`;
+      refusedBeside(`gh api ${option} -X PATCH repos/o/r/issues/1 -f 'labels[]=x'`, API.one, beside);
+      refusedBeside(`gh api ${option} repos/o/r/issues/1/labels -f 'labels[]=x'`, API.labels, beside);
+      refusedBeside(`gh api ${option} -X DELETE repos/o/r/git/refs/heads/x`, API.refs, beside);
+      refusedBeside(`gh api ${option} graphql -f query='mutation { a }'`, API.mutation, beside);
+    },
+  );
+});
+
 const apiGraphql = (args: string) => `gh api graphql ${args}`;
 const VIEWER = "-f query='query { viewer { login } }'";
 const BRANCH_QUERIES = [

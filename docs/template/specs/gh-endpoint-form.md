@@ -56,7 +56,7 @@ n/a — no database.
 
 ## Routes and error codes
 
-n/a — no HTTP route of the app. One new refusal text, under "Labels and branch names in a write".
+n/a — no HTTP route of the app. Two new refusal texts, one per gate, under "Labels and branch names in a write".
 
 ## Integration
 
@@ -121,7 +121,8 @@ the plain form's answer (`pulls/comments/1%2Freactions`). 120,000 generated call
 **Labels and branch names in a write** (extension, in `rolhek.mjs`; the starter guard at the end). "A writing call" is here: a given method other than `GET`, or no method and a field or
 `--input`. With `-X GET`, `gh` puts the fields in the query, so that is a read and keeps today's answer.
 
-*Attached values.* `gh` drops one `=` between a short option and its value (`-f=title=x`, `-X=PATCH`), so `shortCluster` does the same when more text follows it.
+*Attached values.* `gh` drops one `=` between a short option and its value (`-f=title=x`, `-X=PATCH`), so `shortCluster` does the same when more text follows it. On a short
+option without a value the text behind `=` is its value too (`-i=t`, measured with `gh`), so the word ends there and takes no word behind it.
 
 *Labels on one issue or PR.* `SELF_REVIEW_API` sees only `/labels` in the path, while a write to the issue or PR itself can set them too (R-ROLE-08; an issue number can
 be a PR). A writing call is refused when its normal form, before the first `?` or `#`, is `repos/<o>/<r>/` or `repositories/<id>/`, then `issues/` or `pulls/` and one last
@@ -209,7 +210,7 @@ plain spelling is refused; escapes and segments go into the fixed words.
 developer and the reviewer, by that exact reason; passes are "no refusal for the main session" (a subagent's writes stay refused by their own rule).
 
 - **gh-endpoint-form/AC-19** — A writing call on one issue or PR gets the label reason with a field `labels`, `labels[]`, `labels[][name]`, `Labels[]`, `[labels][]`, `"a[$K]"` or `"$K"`, and `labels[]` without `=`, through
-  `-f`, `-F`, `--field`, `--raw-field`, attached, attached with `=` (`-f=…`, `-F=…`) or not, with `-X PATCH`, `-X=PATCH` and without a method; and with `--input <file>`, `--input=-`, `?labels[]=x` or `?%6Cabels=x`; also behind `-t -R`, `-t -Rx` or `-q -R`. Test: `test/hooks/gh-write-target.test.ts`
+  `-f`, `-F`, `--field`, `--raw-field`, attached, attached with `=` (`-f=…`, `-F=…`) or not, with `-X PATCH`, `-X=PATCH` and without a method; and with `--input <file>`, `--input=-`, `?labels[]=x` or `?%6Cabels=x`; also behind `-i=t`, `-t -R`, `-t -Rx` or `-q -R`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-20** — With `-f 'labels[]=x'` the label reason also comes for `issues/1%20`, `issues/1abc`, `issues/1.json`, `issues/01`, `issues/%201`, `issues/1/`, `issues/%31`, `issues/1#a/b`, `issues/1?x=a/b`, a full URL,
   `repos/{owner}/{repo}/issues/1` and `repositories/9/issues/1`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-21** — These pass as today: on one issue or PR `-F body=@b.md`, `-f title='labels[]=x'`, `-f=title=x`, `-f state=closed`, `-f 'assignees[]=x'`, `-f 'assignees[]'`, and `-X GET` with `-f 'labels[]=x'`; `POST …/issues` with
@@ -232,7 +233,7 @@ For a `..` segment, a closing `.`, the endpoints of AC-16 and those of AC-23 tha
 shell reader of the starter stops there; for AC-27 the one for mutations.
 
 - **gh-endpoint-form/AC-28** — Every target in every spelling of AC-1 to AC-9 and AC-17, and the endpoints of AC-16, are refused. A write on `pulls/comments/1/reactions` passes. Test: `test/starter/guard.test.ts`
-- **gh-endpoint-form/AC-29** — One issue or PR is refused in every form of AC-19 and AC-20, also with `-iX PATCH`, `-iiX PATCH`, `-if`, `-X GET -X PATCH`, `-t -XGET` before and after `-X PATCH`, `-p -XGET`
+- **gh-endpoint-form/AC-29** — One issue or PR is refused in every form of AC-19 and AC-20, also with `-i=t`, `-iX PATCH`, `-iiX PATCH`, `-if`, `-X GET -X PATCH`, `-t -XGET` before and after `-X PATCH`, `-p -XGET`
   after it, and `-t -X <endpoint> --method PATCH`; so is `PUT …/issues/1/labels` with `-t -XGET` behind it. These pass: the forms of AC-21 except the writes on contents and refs, and a label field with
   `-X=GET` or `-X PATCH -X GET`. Test: `test/starter/guard.test.ts`
 - **gh-endpoint-form/AC-30** — The endpoints of AC-23, the queries of AC-25 and AC-26 and the calls of AC-27 are refused; for a field name with `$` in GraphQL any refusal is enough. These pass: the reads of

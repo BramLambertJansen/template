@@ -1219,8 +1219,11 @@ function apiOptionWord(a) {
     const name = API_SHORT.get(a.charAt(i)) ?? a.charAt(i);
     const rest = a.slice(i + 1);
     // As gh, one `=` before an attached value drops out.
-    if (API_VALUES.has(name)) return [...found, { name, value: rest === '' ? null : rest.replace(/^=(?=.)/s, '') }];
+    const value = rest.replace(/^=(?=.)/s, '');
+    if (API_VALUES.has(name)) return [...found, { name, value: rest === '' ? null : value }];
     found.push({ name, value: '' });
+    // `-i=t`: the text behind the `=` belongs to this option, so the word ends here.
+    if (value !== rest) break;
   }
   return found;
 }
