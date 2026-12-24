@@ -1900,6 +1900,8 @@ function plainWord(word, raw) {
  * @param {string} endpoint @param {Ctx} ctx
  */
 function isOwnEndpoint(endpoint, ctx) {
+  // The normal form would widen what passes: only a word that already is in that form.
+  if (normalEndpoint(endpoint) !== endpoint) return false;
   // Braces only as `{owner}` and `{repo}`: gh also fills in `{branch}`.
   if (!/^[A-Za-z0-9_.,:=&+()?/@-]+$/.test(endpoint.replace(/\{(?:owner|repo)\}/g, ''))) return false;
   if (OLD_PLACEHOLDER.test(endpoint)) return false;
@@ -1911,8 +1913,7 @@ function isOwnEndpoint(endpoint, ctx) {
   const [root, ...segments] = pad.split('/');
   // A secret scanning answer can hold the secret itself.
   if (segments[2]?.toLowerCase() === 'secret-scanning') return false;
-  return root === 'repos' && !segments.some((part) => ['', '.', '..'].includes(part)) &&
-    repos.includes(segments.slice(0, 2).join('/').toLowerCase());
+  return root === 'repos' && repos.includes(segments.slice(0, 2).join('/').toLowerCase());
 }
 
 /** The repositories of the free reads, in lower case. @param {Ctx} ctx */
@@ -1929,7 +1930,7 @@ function freeRepositories(ctx) {
  */
 function apiEndpointToegestaan({ word, raw, expands }, template) {
   const aangehaald = [`'${word}'`, `"${word}"`].includes(raw) && !raw.includes('\\');
-  if (!aangehaald || expands || OLD_PLACEHOLDER.test(word)) return false;
+  if (!aangehaald || expands || OLD_PLACEHOLDER.test(word) || normalEndpoint(word) !== word) return false;
   if (API_ENDPOINT.test(word) || isLessonRead(word, template)) return true;
   const rest = API_ZOEKEN.exec(word)?.[1];
   return rest !== undefined && !zoekScopeFout(rest.split(/[+()]+/));
@@ -3018,11 +3019,7 @@ const REVIEW_COMMENT_API = /(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i;
 
 /** A writing `gh api` call on a review comment: changing or deleting (ADR 0098, AC-10). @param {ApiCall} api */
 function apiWritesReviewComment(api) {
-  if (!apiMutates(api)) return false;
-  if (REVIEW_COMMENT_API.test(api.endpoint)) return true;
-  // Only resolve path segments. A query or fragment cannot change the target of the write.
-  const pathname = api.endpoint.split(/[?#]/, 1)[0] ?? '';
-  return REVIEW_COMMENT_API.test(path.posix.normalize('/' + pathname.replace(/%2e/gi, '.')));
+  return apiMutates(api) && REVIEW_COMMENT_API.test(api.endpoint);
 }
 
 // In an endpoint every `$`, `\` or backtick is unreadable; in a GraphQL query only expansion (`$(`, `${`, backtick, `\`,
@@ -3037,14 +3034,15 @@ const UNREADABLE_QUERY = /[`\\]|\$[({]/;
  * @param {readonly string[]} expanded
  * @returns {string[]}
  */
-function apiUnreadable({ endpoint, options }, expanded) {
+function apiUnreadable(api, expanded) {
+  const { endpoint, options, unreadable } = api;
   // The field `query`, or a field whose name itself is not literal (`-f "$K=…"`).
   const query = options.filter(({ name, value }) => FIELDS.has(name) && !/^(?!query=)[\w[\]]+=/.test(value));
   const hidden = (/** @type {ApiOption} */ { value, word }) =>
     expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value);
   if (isGraphql(endpoint) && (options.some(({ name }) => name === 'input') || query.some(hidden)))
     return ['gh api graphql with a non-literal query ($(…), shell variable, \\, @file or --input) is forbidden, for every role'];
-  if (UNREADABLE.test(endpoint) && apiMutates({ endpoint, options, args: [] }))
+  if (unreadable && apiMutates(api))
     return ['gh api: a writing call to an unreadable endpoint is forbidden, for every role'];
   return [];
 }
@@ -3056,14 +3054,14 @@ const API_READ_OPTIONS = new Set(['jq', 'paginate', 'include', 'silent']);
  * Reading through `gh api` for a subagent: a readable REST endpoint, no GraphQL and only known reading options.
  * @param {ApiCall} api
  */
-function apiReads({ endpoint, options }) {
-  return endpoint !== '' && !UNREADABLE.test(endpoint) && !isGraphql(endpoint) &&
+function apiReads({ endpoint, options, unreadable }) {
+  return endpoint !== '' && !unreadable && !isGraphql(endpoint) &&
     options.every(({ name, value }) => API_READ_OPTIONS.has(name) || (name === 'header' && /^accept:/i.test(value)));
 }
 
-/** @param {string} endpoint */
+/** @param {NormalEndpoint} endpoint */
 function isGraphql(endpoint) {
-  return /^graphql\/?(?:[?#]|$)/i.test(endpoint);
+  return /^graphql(?:[?#]|$)/i.test(endpoint);
 }
 
 const FIELDS = new Set(['field', 'raw-field', 'input']);
@@ -3072,23 +3070,43 @@ const FIELDS = new Set(['field', 'raw-field', 'input']);
 // Ontwerp punt 5, AC-14).
 const MAIN_REF = /(?:^|\/)(?:git\/refs\/heads\/main|branches\/main\/rename)$/i;
 
-/**
- * A writing `gh api` call (non-GET or with fields) on the ref `main`, after normalization: every percent escape is
- * decoded (after removing query and fragment), repeated until nothing changes any more (`%6Dain`, `%252F`), several `/`
- * become one and a closing `/` drops out (spec cloud-netwerkvorm/AC-13, AC-14).
- * @param {ApiCall} api
- */
+/** A writing `gh api` call (non-GET or with fields) on the ref `main`, before the query (cloud-netwerkvorm/AC-13). @param {ApiCall} api */
 function apiVerzetMain(api) {
-  // First remove the query and the fragment of the raw endpoint, then decode: a `%3F` or `%23` is a character in the
-  // path for GitHub, not its end (review N-1).
-  const endpoint = decodeerEscapes(api.endpoint.replace(/[?#].*$/s, '')).replace(/\/{2,}/g, '/').replace(/\/+$/, '');
-  return MAIN_REF.test(endpoint) && apiMutates(api);
+  return MAIN_REF.test(api.endpoint.replace(/[?#].*$/s, '')) && apiMutates(api);
 }
 
-/** Every `%XX` to its character, repeated until the endpoint no longer changes (AC-14). @param {string} tekst @returns {string} */
+/**
+ * Every `%XX` to its character, repeated until nothing changes any more, except `%3F` and `%23`: decoded they would look
+ * like the start of a query, while for GitHub they are characters in a name.
+ * @param {string} tekst @returns {string}
+ */
 function decodeerEscapes(tekst) {
-  const gedecodeerd = tekst.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(Number.parseInt(String(hex), 16)));
+  const gedecodeerd = tekst.replace(/%(?!3f|23)([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(Number.parseInt(String(hex), 16)));
   return gedecodeerd === tekst ? tekst : decodeerEscapes(gedecodeerd);
+}
+
+/** @typedef {string & { readonly normal: true }} NormalEndpoint */
+
+/**
+ * The one form of a `gh api` endpoint that every check gets (spec gh-endpoint-form): without host, escapes, dot segments,
+ * repeated or closing slashes, leading `/` and `api/v3/`. The query and fragment stay as typed, as do letter case and
+ * placeholders.
+ * @param {string} raw @returns {NormalEndpoint}
+ */
+function normalEndpoint(raw) {
+  const [, before = '', after = ''] = /^([^?#]*)(.*)$/s.exec(raw) ?? [];
+  const decoded = decodeerEscapes(before.replace(/^https?:\/\/[^/]*/i, ''));
+  const resolved = path.posix.normalize(`/${decoded}`).replace(/^\/|\/$/g, '').replace(/^api\/(?:v3\/)?/i, '');
+  return /** @type {NormalEndpoint} */ (resolved + after);
+}
+
+// A `..` segment anywhere or a closing `.` segment: how GitHub handles the first is not measured.
+const UNREADABLE_SEGMENT = /(?:^|\/)\.\.(?:\/|$)|(?:^|\/)\.\/*$/;
+
+/** Judged on the typed word, before normalizing. @param {string} typed */
+function unreadableEndpoint(typed) {
+  const [pad = ''] = typed.split(/[?#]/, 1);
+  return UNREADABLE.test(typed) || UNREADABLE_SEGMENT.test(decodeerEscapes(pad));
 }
 
 /** REST with a method other than GET or with fields/input (gh then sends POST). @param {ApiCall} api */
@@ -3099,7 +3117,8 @@ function apiMutates({ options }) {
 
 /**
  * @typedef {{ name: string, value: string, word: string }} ApiOption `word`: the argument the value was in.
- * @typedef {{ endpoint: string, options: ApiOption[], args: readonly string[] }} ApiCall
+ * @typedef {{ endpoint: NormalEndpoint, unreadable: boolean, options: ApiOption[], args: readonly string[] }} ApiCall
+ * `args`: the arguments, with the endpoint word in its normal form.
  */
 
 // Short options of gh api with their long name; the long names in API_VALUES take a value.
@@ -3108,14 +3127,14 @@ const API_VALUES = new Set(['method', 'header', 'raw-field', 'field', 'input', '
 
 /**
  * Reads `gh api` arguments: options (also clusters such as `-iX PUT`, `-XPUT`, `-ftitle=x`, `--method=PUT`) and the
- * endpoint, normalized without host (`https://api.github.com`, GHES `…/api/v3`) and leading `/`.
+ * endpoint, in the form of `normalEndpoint`.
  * @param {readonly string[]} args
  * @returns {ApiCall}
  */
 function apiCall(args) {
   /** @type {ApiOption[]} */
   const options = [];
-  let endpoint = null;
+  let at = -1;
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
     const next = args[index + 1] ?? '';
@@ -3124,10 +3143,11 @@ function apiCall(args) {
       ? pushOption(options, { name: long, value: inline.join('='), word: arg }, inline.length === 0 ? next : null)
       : arg.startsWith('-') && arg.length > 1 ? shortCluster(options, arg, next) : null;
     if (taken === true) index += 1;
-    else if (taken === null && endpoint === null) endpoint = arg;
+    else if (taken === null && at === -1) at = index;
   }
-  const normalized = (endpoint ?? '').replace(/^https?:\/\/[^/]*/i, '').replace(/^\/+/, '').replace(/^api\/(?:v3\/)?/i, '');
-  return { endpoint: normalized, options, args };
+  const typed = args[at] ?? '';
+  const endpoint = normalEndpoint(typed);
+  return { endpoint, unreadable: unreadableEndpoint(typed), options, args: args.map((arg, index) => (index === at ? endpoint : arg)) };
 }
 
 /**
