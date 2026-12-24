@@ -349,6 +349,8 @@ needs new evidence; no reuse of an old green result or generic cache.
 
 A handover has the fixed headings of R-WORK-14, in the message. Before a review the main session compares the changed files with its `may change`. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
 
+On ultra two extra readers go first, and their reports go whole to the reviewer (`.claude/review/README.md`); that file also says how a question of the reviewer is answered.
+
 Before every review the main session runs `node scripts/kit/reviewpakket.mjs` with `--route "<route>: <reason>"` and passes the path from stdout to the
 reviewer; its `## Route` heading puts the chosen route next to the minimum of the whole branch (spec minimum-route); the reviewer reads the package with Read instead of separate `git log`/`git diff` calls and does not run
 the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-review:

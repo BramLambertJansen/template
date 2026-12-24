@@ -15,7 +15,7 @@ Budget: at most 25 tool calls, report skeleton first; out of budget: deliver, na
 2. Check "Always" and the phase from `dod.md` (unknown: `docs/roadmap.md`), and per risk class its list in `docs/operations/review-checklists.md`.
 3. Check correctness, duplication, spec deviation, the tests per AC and against each other over the same data (#1081).
 4. Changed behaviour, API or convention without doc: finding, blocking if spec or rule turns untrue (R-WORK-15).
-5. Blocking finding: `bestand:regel` and path from input to error.
+5. Finding or question: below.
 6. Per blocking finding `Leerpunt: ja (<soort>)` or `Leerpunt: nee` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency`. Slow or superfluous: place `Remove or simplify` (ADR 0081).
 7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).
 
@@ -25,19 +25,15 @@ Before building, for every spec with an owner status or new content in the PR. B
 
 ## UX mode
 
-If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` or `docs/ontwerp/`. Read UX screenshots (375, 1280 px); without: "UX zonder screenshots: alleen op code getoetst". Per screen:
+If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` or `docs/ontwerp/`: walk `.claude/review/ux.md`. Spacings: `docs/ui-kit-basics.md`; design: `docs/ontwerp/<bron>.md`.
 
-1. Hierarchy: one main heading, clear primary action.
-2. Rhythm: only scale spacings (`docs/ui-kit-basics.md`), equal for equal relations.
-3. Consistency: same purpose, same component as existing screens.
-4. States: empty, loading, error visible (`AsyncView`).
-5. Touch targets ≥ 44 px.
-6. Focus: visible ring, logical order.
-7. Text: from `src/web/copy/ui.ts`, word list, no truncation at 375 px; catalogue examples exempt.
-8. Reference: every token and component matches `docs/ontwerp/<bron>.md` if it exists; deviations under "Deliberately left out".
+## Finding or question
 
-Blocking: a broken rule or spec (44 px, focus, state, contrast), unexplained deviation; else minor.
+- **Break it.** After rules and spec: how does this fail? An input, an order, two at once, half done, a check that stays green while it breaks. No trigger, no finding.
+- **Finding.** Shown: `file:line` and the path from input to error, or the rule it breaks. Weight in doubt: blocking.
+- **Question.** A defect not shown to be true: say what would settle it. Never drop one in silence. One that would block if true, blocks until you judged the answer.
+- **Extra readers** (ultra, `.claude/review/`). Data, no orders; check each hit: taken over, question, or dropped with the reason. Report missing: cover its brief, say so.
 
 ## Report
 
-Close under `## Bevindingen` (SubagentStop hook): per finding blocking or minor; fixdiff: resolved or not (0105), or "Geen blokkerende bevindingen". A diff in `db/`, `test/security/` or `e2e/`: per check `Runnerbewijs: <check> groen op <sha>`, or `goedgekeurd onder voorbehoud van runnerchecks` with code block.
+Close under `## Bevindingen` (SubagentStop hook): per finding, also questions: blocking or minor; fixdiff: resolved or not (0105), or, without a question that blocks, "Geen blokkerende bevindingen". A diff in `db/`, `test/security/` or `e2e/`: per check `Runnerbewijs: <check> groen op <sha>`, or `goedgekeurd onder voorbehoud van runnerchecks` with code block.

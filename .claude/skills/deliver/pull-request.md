@@ -52,7 +52,8 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
 8. **Red:** `pnpm pr:log <nr>` shows per red job the cause with its `file:line`. If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card. Fix the cause
    (skill `debug`), commit, push and wait again. No fixed number of rounds; stop at the same error three times in a row, or a gate path that must change.
 9. **Review again.** Every review gets the path of `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]`, on full also
-   the brief, and the three opening lines when the PR has them. The route goes up when the work turns out heavier, never down. After a fix, after bringing in
+   the brief, and the three opening lines when the PR has them. On ultra two extra readers go first, and a question of the reviewer is answered in the PR with evidence:
+   `.claude/review/README.md`. Every finding gets one line in the PR: `fixed`, `partly` or `not`, with the cause. The route goes up when the work turns out heavier, never down. After a fix, after bringing in
    `main` and after a commit with only a roadmap tick the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD`, per blocking finding
    resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). Something still unresolved: a fresh developer, one effort level
    higher, gets only the open findings, the spec with its ACs or the brief, and the branch; their fix gets such a review again. Still open then: stop and put

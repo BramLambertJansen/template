@@ -12,6 +12,7 @@
 
 - [ ] Names as in the starter: `migration`, `new-route`, `new-screen`, `new-integration`; further `new-component` and `adopt-design`. `spec` and `security-review` keep theirs
 - [ ] The app gets the ones it lacks today: `new-component`, `adopt-design` and `security-review` (its ultra route has no security check of its own now)
+- [ ] With `adopt-design` in the app, the UX line of the starter's reviewer names the design document too, as the one of the template does (ticket 77)
 - [ ] Added where the golden path does not say it yet: errors designed before the happy path, repeating a request safely, the outbox, N+1 and unbounded lists, access to someone else's row.
       What a check already enforces gets no text
 - [ ] Every rule of the old skills has a place in the new one; the PR shows the list
