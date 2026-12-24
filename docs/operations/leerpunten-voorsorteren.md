@@ -13,10 +13,11 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
 1. Read `AGENTS.md`, the part "Now" of `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) and
    [ADR 0081](../template/adr/0081-leerlus-schrappen-en-vereenvoudigen.md).
 2. Fetch all open issues with label `leerpunt`, and the closed issues with label `leerpunt-zonder-bewijs`. Read the text
-   and the comments of each issue. Read GitHub only with `gh api`: the role gate refuses the GitHub MCP tools. The forms are
-   in [the recipes](recepten.md): the row "Search lessons" without a term and with `--paginate`, once as it stands and once
-   with `is:closed` and `label:leerpunt-zonder-bewijs`; then "View a lesson" and "PR comments", which works for an issue
-   too. For a read without a row the line "Task not on this card" there applies.
+   and the comments of each issue. Read GitHub only with `gh api`: the role gate refuses the GitHub MCP tools. For the
+   lists use the command of [Baseline count of lessons](st-09-praktijkproef.md#baseline-count-of-lessons), once with
+   `state=open` and `labels=leerpunt` and once with `state=closed` and `labels=leerpunt-zonder-bewijs`. Per issue use the
+   rows "View a lesson" and "PR comments" (which works for an issue too) of [the recipes](recepten.md); for a read without a
+   row the line "Task not on this card" there applies.
 3. Check for each open issue whether it is already resolved on main: search for the issue number in `docs/template/specs/`,
    `docs/template/adr/`, `docs/template-changelog.md`, `docs/roadmap.md` and in merged PRs that name the number.
    `docs/specs/` and `docs/adr/` are for an app and in the template hold only templates (R-WORK-06, R-WORK-07).

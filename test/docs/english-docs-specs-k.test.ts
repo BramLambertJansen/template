@@ -78,7 +78,7 @@ const PINS: readonly Pin[] = [
   { name: 'mail-outbox', prefix: 'outbox', ids: range(47), mini: false, tailSha: '9f0426e7f496e3c07e7967b3a233f03a698c87cfd1511b4c4cb0ba02aa7e17c7' },
   { name: 'meting-kerncijfers', prefix: 'meting-kerncijfers', ids: range(4), mini: false, tailSha: 'e0ec98efe7491446a2005321873f0084a22224ad18ab0b90d76875d4bb52c48d' },
   { name: 'meting-stuurt', prefix: 'meting-stuurt', ids: range(7), mini: false, tailSha: '8be016b85493c6ccdd4f2bba86358c127e6b0c84cd4eca92b229af5a56de856a' },
-  { name: 'migratiepoorten', prefix: 'migratiepoorten', ids: range(13), mini: false, tailSha: 'a7be85a695f0ccce3efd5772cbdb66487c72f94d9bfe82d7d4f32759f0346352' },
+  { name: 'migratiepoorten', prefix: 'migratiepoorten', ids: range(14), mini: false, tailSha: 'a7be85a695f0ccce3efd5772cbdb66487c72f94d9bfe82d7d4f32759f0346352' },
   { name: NETWORK, prefix: NETWORK, ids: range(14), mini: false, tailSha: '51d6730783cf25a05b6840c349dbd2776fc63442e8b77d0633878babd3a2ce51' },
   { name: 'nieuwe-app-script', prefix: 'nieuwe-app-script', ids: range(19), mini: false, tailSha: '2762c34f50b40ca10237d0194a6180f46cf3e84ed08f433b980ec85010766c48' },
   { name: OFFLINE, prefix: OFFLINE, ids: range(15), mini: true, tailSha: NO_COMMENT },
@@ -95,7 +95,8 @@ const PINS: readonly Pin[] = [
   { name: 'pnpm-sandbox-installatie', prefix: 'pnpm-sandbox', ids: range(9), mini: false, tailSha: NO_COMMENT },
 ];
 const NAMES = PINS.map((pin) => pin.name);
-const LIVE_COUNTS = [47, 4, 7, 13, 14, 19, 15, 4, 10, 14, 14, 9];
+// CHANGED (migratiepoorten/AC-14, R-TEST-02): that spec got a criterion; its count was 13.
+const LIVE_COUNTS = [47, 4, 7, 14, 14, 19, 15, 4, 10, 14, 14, 9];
 
 const read = (file: string): string => readFileSync(file, 'utf8');
 const specFile = (name: string): string => `${SPEC_DIR}/${name}.md`;

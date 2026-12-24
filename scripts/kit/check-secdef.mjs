@@ -55,7 +55,8 @@ const VIEW_OVERAL =
 const ALTER_VIEW_OVERAL = /\balter\s+(?:materialized\s+)?(?:view|table)\b[^;]*?\b(?:owner\s+to|set\s*\(|reset\s*\()/gi;
 // Values Postgres (parse_bool) reads as true; anything else does not count as on.
 const WAAR = new Set(['t', 'tr', 'tru', 'true', 'y', 'ye', 'yes', 'on', '1']);
-const TOKEN = /--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|\$(?:[A-Za-z_]\w*)?\$|[^-/'"$;]+|[\s\S]/y;
+// Postgres ends a comment at \r too, so what follows a lone \r is code.
+const TOKEN = /--[^\n\r]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|\$(?:[A-Za-z_]\w*)?\$|[^-/'"$;]+|[\s\S]/y;
 const TEKST = /'(?:[^']|'')*'/g;
 const BODY = /\uE001[^\uE001\uE002]*\uE002/g;
 // Followed by `(` but no function call: SQL and PL/pgSQL syntax, and type modifiers (types fall outside this check).

@@ -56,7 +56,13 @@ const GEVALLEN: Geval[] = [
   geen('a no-break space before migrate:down', '--\u00a0migrate:down'),
   geen('a marker after a lone carriage return', '-- x\r-- migrate:down'),
   geen('a marker after a line separator', '-- x\u2028-- migrate:down'),
+  geen('an indented marker', '  -- migrate:down'),
+  geen('upper case', '-- MIGRATE:DOWN'),
+  geen('three dashes', '--- migrate:down'),
+  geen('a space after the colon', '-- migrate: down'),
   wel('the plain marker', '-- migrate:down'),
+  wel('a tab after --', '--\tmigrate:down'),
+  wel('a form feed on both sides', '--\fmigrate:down\f'),
   wel('a trailing space', '-- migrate:down '),
   wel('a trailing tab', '-- migrate:down\t'),
   wel('an option', '-- migrate:down transaction:false'),
@@ -92,7 +98,8 @@ test('migratiepoorten/AC-14: the marker at the end of the file without a newline
   expect(migratieVormRegels([{ naam: NAAM, sql }])).toStrictEqual([]);
 });
 
-test('migratiepoorten/AC-14: a drop of a new table after a mistyped marker still fails', () => {
+// Without the error on the marker line nothing would refuse this file: a drop of a table from the same file is allowed.
+test('migratiepoorten/AC-14: a mistyped marker before a drop of a new table fails on the marker line', () => {
   const sql = '-- migrate:up\ncreate table app.n (id int);\n-- migrate:down:\ndrop table app.n;\n';
 
   expect(migratieVormRegels([{ naam: NAAM, sql }])).toStrictEqual([LIJKT(3)]);
@@ -108,4 +115,22 @@ test('migratiepoorten/AC-14: a marker on two lines with only comments after it i
   const sql = '-- migrate:up\n--\nmigrate:down\n-- migrate:downx is only a comment here\n';
 
   expect(migratieVormRegels([{ naam: NAAM, sql }])).toStrictEqual([]);
+});
+
+// Postgres ends a comment at a lone \r, so what follows on that line is SQL.
+describe('migratiepoorten/AC-14: a comment ends at a lone carriage return', () => {
+  test('migratiepoorten/AC-14: SQL after it in the down section is SQL after the marker', () => {
+    const sql = '-- migrate:up\n-- migrate:down\n-- x\rdrop table x;\n';
+
+    expect(migratieVormRegels([{ naam: NAAM, sql }])).toStrictEqual([NA_DOWN(3)]);
+  });
+
+  test.each(['-- x', '-- migrate:downx'])(
+    'migratiepoorten/AC-14: check:secdef reads the function after %s',
+    (comment) => {
+      const sql = `-- migrate:up\n${comment}\r${DEFINER}\n`;
+
+      expect(secdefRegels([{ naam: NAAM, sql }])).toStrictEqual([OWNER(2)]);
+    },
+  );
 });
