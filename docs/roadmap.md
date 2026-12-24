@@ -401,7 +401,8 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   Review comment writes with dot segments are refused (#822, `rails/hooks/lib/rolhek.mjs:2905`, `test/hooks/rolhek-review-comment-path.test.ts`).
   Git fixture identity and config paths now come from `test/support/git-env.ts:2` (#785, covered by `test/support/git-env.test.ts`).
   trigger: #822, #825, #862, #785 and #742 (review comments "later" or "niet in deze PR")
-- [ ] **Migrations without dynamic SQL in a `do` block.** `check:migrations` also catches disabling RLS in `execute '…'` and
+- [x] **Migrations without dynamic SQL in a `do` block.** Built as rule 8 of spec `migration-safety` (AC-14, `test/rails/migration-safety.test.ts`):
+  every `do`, `prepare` and `execute` in an added migration is red, and a written reason lifts it. `check:migrations` also catches disabling RLS in `execute '…'` and
   `format(…)`, but not a sentence assembled from pieces (`'disable row ' || 'level security'`, `chr()`, escapes).
   Close it fail-closed: refuse every `execute` in a `do` block of a migration, with its own spec (extension of spec
   `migratiepoorten`, "Bekende grenzen"). Until then the runtime invariant guards the end state (RLS on and forced).
