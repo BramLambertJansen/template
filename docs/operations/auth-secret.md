@@ -2,7 +2,8 @@
 
 For whoever manages the secrets of an environment. A new value in `AUTH_SECRET` alone locks out everyone with a second
 factor. Better Auth has versioned secrets for this; they work today through an environment variable, without a code change.
-Every effect below is pinned on a real database in `test/auth/secret-rotation.int.test.ts` (better-auth 1.7.30).
+`test/auth/secret-rotation.int.test.ts` proves on a real database what happens to sessions, TOTP and recovery codes, also when
+going back. The rest of this page was read from the code of better-auth 1.7.30: check it again after an update.
 
 ## What the secret protects
 
@@ -22,7 +23,7 @@ Every effect below is pinned on a real database in `test/auth/secret-rotation.in
 - A planned rotation, on a schedule the app chooses.
 
 A leaked secret together with a copy of the database, or a backup, gives usable sessions and readable TOTP secrets.
-Rotating ends the sessions, but the TOTP secrets in that copy stay known: see "After a leak".
+Rotating ends the sessions, but the rest of that copy stays usable: see "After a leak".
 
 ## Before you start
 
@@ -56,18 +57,24 @@ Try it in staging first. For a leak in production: go straight on.
 5. Store both secrets wherever the app keeps its secrets for a restore: a backup from before the rotation needs the old one.
 
 `env()` does not know `BETTER_AUTH_SECRETS`: the rules for `AUTH_SECRET` (at least 32 bytes, no demo value) are not enforced
-on it, and a typing error in the **name** changes nothing without any message. Better Auth itself refuses a wrong shape, a
-double version and an empty value; for a short secret it only logs a warning. So the check below is not optional.
+on it, and a typing error in the **name** changes nothing without any message. For a short
+secret Better Auth only logs a warning. So the check below is not optional.
+
+With a wrong shape, a double version or an empty value the API stops right at the start, with a `BetterAuthError` that names
+`BETTER_AUTH_SECRETS` or `secrets`. Correct the value and start again. Did no instance start with the variable yet? Then you may
+still remove it to get the app back first.
 
 ## Check
 
 - A browser that was signed in before the restart is signed out. Still signed in: the variable did not arrive.
 - An administrator signs in with password and TOTP, with the authenticator entry they already had.
-- `GET /api/ready` answers 200, and the log shows no `invalid tag` or `Secret version … not found`.
+- `GET /api/ready` answers 200, and the log shows none of these: `invalid tag` (a wrong secret),
+  `Secret version … not found` (an entry was dropped) and `Input string must contain hex characters in even length` (an instance
+  without the variable).
 
 ## Going back
 
-Do not remove `BETTER_AUTH_SECRETS`: whoever set up TOTP or used a recovery code since then would get a 500. Put the old value
+Do not remove `BETTER_AUTH_SECRETS` once an instance has run with it: whoever set up TOTP or used a recovery code since then would get a 500. Put the old value
 in front as a **new** version instead, and restart all instances: `2:<old>,1:<new>`. After a leak you do not go back; make
 another new secret.
 
@@ -91,9 +98,14 @@ from better_auth."twoFactor";
 ## After a leak
 
 1. Rotate at once by the steps above; that ends every session.
-2. Could someone also have read the database or a backup? Then treat every TOTP secret and recovery code in it as known.
-   Administrators set up TOTP again: `pnpm admin:create --email <address> --reset-mfa`
-   ([administrator runbook](eerste-admin.md)).
+2. Could someone also have read the database or a backup? Then the rotation is not enough. Treat all of this as known:
+   - **Open invitations** (valid for 7 days): the link in the copy still works, and whoever uses it has the account. Choose
+     "Opnieuw uitnodigen" for every invited account on `/admin/accounts`; that ends the old link at once.
+   - **Open reset links** (valid for 1 hour): send a new one, which ends the old one, or keep the app offline for that hour.
+   - **TOTP secrets, recovery codes and password hashes.** For every administrator, both flags:
+     `pnpm admin:create --email <address> --reset-mfa --reset-password` ([administrator runbook](eerste-admin.md)). With only
+     `--reset-mfa`, someone who cracks the password can set up their own authenticator.
+   - **Passwords of ordinary users.** Send each a reset link ("Link sturen"); the old password works until they use it.
 3. Go through [incidents](incidents.md), also for the question whether personal data leaked.
 
 Do **not** run `admin:create` for an ordinary user: it gives the account the role admin. See "Not there yet".
