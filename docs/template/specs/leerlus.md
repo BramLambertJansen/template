@@ -95,7 +95,8 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   type for attachments or logs, and the description and the explanations of `bron` and `reproductie` explicitly exclude app code,
   app data or secrets. An extra field (for example `appnaam` or `logs`) makes the test fail.
   Test: `test/rails/leerpunt-sjabloon.test.ts`
-- **leerlus/AC-3** — The skill `opleveren` keeps the existing closing line and has the closing step from "Reuse and
+- **leerlus/AC-3** — Changed by retro/AC-14 (ADR 0127): the skill no longer holds the headings; `issue:leerpunt` checks them against the template (issue-leerpunt/AC-11), and
+  a one-off stays in its PR. The rest stays: The skill `opleveren` keeps the existing closing line and has the closing step from "Reuse and
   UX" directly after it, with `gh issue create`, `--label leerpunt`, `template.repository` (since spec `agent-recepten`, like the role gate) and the exception for an app-specific lesson
   (path rule, spec or ADR in `docs/specs/` or `docs/adr/`, no issue). The headings for the CLI text in the skill equal the labels of the
   template, in the same order; the test compares both files. Stop reason (b) also refers to this step.

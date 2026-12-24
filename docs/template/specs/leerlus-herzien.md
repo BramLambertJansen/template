@@ -96,11 +96,10 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
   Test: `test/scripts/leerlus-herzien.test.ts`
 - **leerlus-herzien/AC-5** — `sluitOordeel` counts a merged PR with a line `bewijs meting:` for that number as evidence
   (already true on the base; regression test). Test: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-6** — Step 8 of the skill `opleveren` gets the signal from ADR 0081 point 4 as its own sentence after the
-  signal moments (step, check, hook or instruction that noticeably cost time, rounds or tokens without catching anything, or code
-  that can be much shorter or faster with the same behaviour); in the CLI block `### Proposed place` also names
-  `Remove or simplify` and `### Rationale` follows directly after it; the line shape `evidence metrics:` is at the section
-  `## Lesson`. `.github/pull_request_template.md` keeps the existing line and gets the line shape from "Reuse and UX"
+- **leerlus-herzien/AC-6** — Step 8 of the skill `opleveren` names the signal from ADR 0081 point 4 with the signal moments, with the place `Remove or simplify`: a step, check, hook or
+  instruction that cost much without catching anything, or code that could be much shorter or faster with equal behaviour. In `.github/ISSUE_TEMPLATE/leerpunt.yml` `Proposed place` has the option
+  `Remove or simplify`, `Rationale` follows directly after it and its description names `Metrics:`, `Takeover:` and `Fallback:`; the line shape `evidence metrics:` is in the PR template (changed by
+  retro/AC-14: until then in a CLI block and at `## Lesson` in step 8). `.github/pull_request_template.md` keeps the existing line and gets the line shape from "Reuse and UX"
   as an extra line. `.claude/agents/reviewer.md` says that the reviewer may report such a part with place "Remove or simplify".
   `AGENTS.md` and `CLAUDE.md` do not grow. Test: `test/rails/leerlus-herzien.test.ts`
 

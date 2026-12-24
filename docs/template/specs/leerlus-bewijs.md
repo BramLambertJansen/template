@@ -129,7 +129,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   a checkout without `token:` and with `persist-credentials: false`. A test reads the file and fails on any other permission, on
   any call that closes, reopens or edits the body, and on any `${{ github.event.* }}` in a `run:` line (issue body only via
   `env` or a file). Test: `test/rails/leerpunt-workflow.test.ts`
-- **leerlus-bewijs/AC-8** — The skill `opleveren` step 8 names the MCP write path for the cloud (creating with label
+- **leerlus-bewijs/AC-8** — Changed by retro/AC-14: the write path and the line form are on the recipe card and in the PR template, step 8 names `## Lesson`. Was: The skill `opleveren` step 8 names the MCP write path for the cloud (creating with label
   `leerpunt` and the same body, template repo only; since ADR 0101 also updating, closing as duplicate and labels according to
   AC-14; was "creating only") and the section `## Lesson`; `.github/pull_request_template.md` has the
   section `## Lesson` with the line form. `docs/framework.md` R-SEC-09, R-ROLE-12 and R-WORK-13, `AGENTS.md` (rule on external
@@ -176,7 +176,7 @@ of AC-12 are gone.
   close reason, a comment from another author, a reference to itself, a target without label `leerpunt`, a
   target that is a PR or does not exist; then the label stays as in AC-6, without the job crashing. Table test. Test:
   `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-doel-ontbreekt.test.ts`
-- **leerlus-bewijs/AC-14** — The skill `opleveren` step 8 names, before filing, the search for affected open lessons
+- **leerlus-bewijs/AC-14** — Changed by retro/AC-14: step 8 keeps the search and the outcomes; the target check and the forms are on the recipe card and in the script. Was: The skill `opleveren` step 8 names, before filing, the search for affected open lessons
   (`gh issue list … --label leerpunt --state open --search`) and per affected lesson the three outcomes `opgelost` (via
   `Closes #<nr>` and `## Lesson`, already in the PR), `deels` and `zelfde les opnieuw`, with the closing line "no open lesson touched"; the
   target check before every write action (`gh issue view <nr> … --json labels`); the three gh forms in the form from AC-12; for a
@@ -200,14 +200,14 @@ of AC-12 are gone.
   row `close: -r` (`-r completed`), which goes from ask to valid; the rows `close: zonder --duplicate-of` and `close:
   --reason` (`"not planned"`) stay ask. For the builder: `-r` must be in `GH_KORT` as `--reason`. Test:
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts`
-- **leerlus-bewijs/AC-17** — Cloud (ADR 0109 point 3). The role gate keeps asking (ask) on `mcp__github__issue_write` and
+- **leerlus-bewijs/AC-17** — Changed by retro/AC-14: step 8 only says that not planned and reopening are for the owner; `completed` is on the recipe card. Was: Cloud (ADR 0109 point 3). The role gate keeps asking (ask) on `mcp__github__issue_write` and
   `mcp__github__add_issue_comment` for the main session and refusing for a subagent; `mcpLezen` in
   `.claude/gates.json` does not change. The skill `opleveren` step 8 says that the main session, with the MCP issue tool, sets the state `closed` on a
   lesson only with `state_reason` `completed` (after the comment from AC-18) or `duplicate`, and never
   `not_planned` or reopening (`state` `open`), and that in the cloud every MCP write action (comment, closing) is a
   permission prompt for the owner: without someone watching, this route stands still (like OV-4). Test: `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (ask and deny),
   `test/rails/leerpunt-bijwerken-docs.test.ts` (skill text)
-- **leerlus-bewijs/AC-18** — Order and text (ADR 0109 points 1 and 2). The skill `opleveren` step 8 names the outcome
+- **leerlus-bewijs/AC-18** — Changed by retro/AC-14: step 8 names the outcome and `deels` without a valid reference; the form, the posted comment and the references are on the recipe card. Was: Order and text (ADR 0109 points 1 and 2). The skill `opleveren` step 8 names the outcome
   "opgelost op main" with, in this order: the target check `gh issue view <nr> --repo <repo> --json labels,state,url` (label
   `leerpunt`, otherwise stop), then `gh issue comment --repo <repo> <nr> --body-file <pad>` with a text starting with
   `opgelost: ` followed by a comma-separated list of one or more references in the forms from AC-20 (`#<nr>` of
