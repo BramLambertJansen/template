@@ -27,8 +27,8 @@ import { expectAbsent } from '../support/absence.ts';
 // must be quoted. Empty lines and lines that start with `#` do not count. No other keys (also no
 // `render:`, `placeholder:` or `value:`), no `type: markdown`.
 //
-// CLI text in the skill: one fenced code block in .claude/skills/opleveren/SKILL.md with the lines `### <label>`; the
-// `### ` lines in that block are exactly the labels of the template, in the same order.
+// CLI text in the skill: none since spec retro (AC-14, ticket 69); step 8 points to the form and `issue:leerpunt` checks
+// the body against it (issue-leerpunt/AC-11).
 // Reviewer: .claude/agents/reviewer.md lists the nine kinds as backtick spans (`Doorgeglipte fout`, …), contiguous and
 // in the order of the template.
 
@@ -263,19 +263,14 @@ describe('leerpunt-sjabloon: no app data', () => {
   });
 });
 
-/** The `### ` lines from the fenced code block in the skill that contains `### Kind`. */
-function skillHeadings(text: string): string[] {
-  const blocks = [...text.matchAll(/^\s*```[^\n]*\n([\s\S]*?)^\s*```\s*$/gm)].map((match) => match[1] ?? '');
-  // CHANGED (leerlus/AC-3): AC text holds, its "Reuse and UX" moved with the form; the CLI block of the skill is English (spec english-conversion-strings, part Z); was /^\s*### Soort\s*$/m.
-  const block = blocks.find((body) => /^\s*### Kind\s*$/m.test(body)) ?? '';
-  return [...block.matchAll(/^\s*### (.+?)\s*$/gm)].map((match) => match[1] ?? '');
-}
-
 describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
+  // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the skill holds no CLI block to compare; the labels still follow
+  // the form, and `issue:leerpunt` checks a body against it (issue-leerpunt/AC-11). Title kept.
   test('leerlus/AC-3: the headings of the CLI text in opleveren are the labels of the template, in order', () => {
     const labels = form.fields.map((field) => field.label);
     expect(labels).toStrictEqual(VELDEN.map((veld) => veld.label));
-    expect(skillHeadings(read(SKILL))).toStrictEqual(labels);
+    expect(read(SKILL)).toContain('`.github/ISSUE_TEMPLATE/leerpunt.yml`');
+    expectAbsent(read(SKILL), /^\s*### Kind/m, { recognizes: ['   ### Kind'], allows: ['under `### Source`'] });
   });
 
   test('leerlus/AC-4: reviewer names the same list of kinds as the template', () => {

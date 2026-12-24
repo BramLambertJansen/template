@@ -3707,6 +3707,11 @@
       "class": "report"
     },
     {
+      "literal": " is:issue is:open label:leerpunt in:body \"signal: ",
+      "file": "scripts/kit/signal-search.mjs",
+      "class": "github"
+    },
+    {
       "literal": "duplicaat van #",
       "file": "scripts/kit/issue-leerpunt.mjs",
       "class": "document"

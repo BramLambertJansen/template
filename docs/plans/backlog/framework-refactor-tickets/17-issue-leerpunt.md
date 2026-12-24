@@ -7,7 +7,7 @@ for the app lesson route (D30, stage F).
 
 **Lands:** per the spec `github-route`
 
-**Status:** built; the owner lands it
+**Status:** done (#1694)
 
 **Source:** ADR 0120, spec `github-route`, D30, lesson #1113
 
