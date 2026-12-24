@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a short handover and say what to type to go on in a fresh session. Use when the user wants to stop, hand over or start fresh; offer it once when a piece is finished (PR delivered, topic closed), never by yourself halfway. Main session only.
+description: Write a short handover and say what to type to go on in a fresh session. Load it when the user wants to stop, hand over or start fresh, and when a piece is finished (PR delivered, topic closed), to offer it once; never by yourself halfway. Main session only.
 ---
 
 # Handover to a fresh session
