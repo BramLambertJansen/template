@@ -84,7 +84,7 @@ has no `gates.json`; its owner is the handle that replaces `@OWNER` in `.github/
 | R7 | `.claude/skills/skill-sharpen/SKILL.md`, step 1, first block | `gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] \| {n: .number, user: .user.login, sharpened: (.body \| tostring \| split("Sharpened: ") \| .[1:][] \| .[0:400])}'` |
 | R8 | the same skill, step 1, second block | `gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] \| {n: .number, user: .user.login, retro: (.body \| tostring \| split(" Retro") \| .[1:] \| join(" Retro") \| split(" Checklist") \| first)})'` |
 | R9 | the same skill, step 4 | `gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:leerpunt&per_page=50" --jq '[.items[] \| {number, title, state_reason, user: .user.login}]'` |
-| R10 | `docs/operations/st-09-praktijkproef.md`, "Baseline count of lessons"; the endpoint line stays | the filter `.[] \| select(.pull_request == null) \| {number, created_at, html_url, user: .user.login, body}` |
+| R10 | the protocol of the practice trial in `docs/operations/`, "Baseline count of lessons"; the endpoint line stays | the filter `.[] \| select(.pull_request == null) \| {number, created_at, html_url, user: .user.login, body}` |
 | R11 | `starter/.claude/repo.md`, "Issues", after "Search first:" | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] \| {number, title, user: .user.login}'` |
 
 - `LESSON_SEARCH` and `LESSON_VIEW` in `rails/hooks/lib/replaced-forms.mjs` become R2 and R3, literally.
