@@ -76,7 +76,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 - **When `claude-security` scans:** next to the skill `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an integration. Other
   work only on request. Ask for a scan of the changes of this branch against `main`. A scan is never the review. Not available in a session: say so in the PR and go on.
 - **Was the whole change read?** A scan of a change passes only when its report names the commits and files you expected and says that every researcher returned. The stamp `unverified`, or
-  `Researchers: x of y` with x below y, also under a report that says verified, means that a part was not read: find the cause and name it in the PR. It is a git command that the role gate
+  `Researchers: x of y` with x below y, also under a report that says verified, means that a part was not read: find the cause and name it in the PR. Often it is a git command that the role gate
   refuses, an empty range or a failing git command. The role gate allows the plain `git diff` form of the plugin (spec `reviewer-opties`, AC-6), not the form for a change of more than
   about 25 files, which the plugin splits, or for the whole history. Start the scan from the root of the worktree: in a subfolder its agents do not see changes outside that folder, and
   nothing says so.
