@@ -25,7 +25,7 @@ How (not a norm):
 
 `src/core/api/{env.ts,db,http,auth,mail}`, and in `src/core/shared`: `errors.ts` (`defineErrorCodes`), `can.ts` (`definePermissions`,
 MFA requirement for every admin role), `limits.ts`, `assert.ts`, `unsafe-cast.ts`, `ids.ts` (`brandedId`), `money.ts` (`Cents`), `cursor.ts`; the API client (with `uploadFile`);
-the dependency-cruiser rule core → app; `check-core`. File storage (spec bestandsopslag, deel A): the port in `src/core/api/storage/`
+the dependency-cruiser rule core → app; `check-core`. File storage (spec bestandsopslag): the port in `src/core/api/storage/`
 (`defineFileStorage`, `createFileService`, the local adapter, `fileStorageContract` in `testing.ts`), limits `FileLimits` in `limits.ts`.
 Background jobs: the runner `src/core/api/jobs` and the mail outbox (job `core.mail`, `sendCoreMail`; R-JOB-05). A job
 uses of Drizzle only the query builder with the tx from `withJob`, like a route with `withUser`.

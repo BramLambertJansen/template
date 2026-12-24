@@ -45,7 +45,7 @@ You do not build a value without a building block. Report the trait or call and 
 - stop at `callback`: machine route and inbox are missing (after ST-03).
 - stop at `push`: machine route and inbox are missing (after ST-03).
 - stop at `periodic`: sync in the runner is missing (after ST-03).
-- stop at `personal-data`: the integration registry does not accept this value yet (`src/core/api/integrations/register.ts`).
+- stop at `personal-data`: no building block yet; the registry refuses it (`src/core/api/integrations/register.ts`).
 
 If the partner has a quota or cost for the whole app (per day or month) that the limit per user does not cover: stop and
 report; there is no building block yet for a counter or cache across all users.
