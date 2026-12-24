@@ -1,4 +1,4 @@
-// Measuring script for the skill ontwerp-overnemen (docs/template/specs/ontwerp-overnemen.md): screenshots at 375 and 1280 px and a
+// Measuring script for the skill adopt-design (docs/template/specs/ontwerp-overnemen.md): screenshots at 375 and 1280 px and a
 // summary of the computed styles of a design reference, as a basis for theme tokens.
 // Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]
 // Output in --uit (default .runner-output/ontwerp/<naam>/, ignored by git): 375.png, 1280.png and stijlen.json.
@@ -19,7 +19,7 @@ export const GEBRUIK =
 export const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
 export const ALLEEN_HTML = 'Only a local .html file or an https URL.';
 export const GEEN_CHROMIUM =
-  'No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.';
+  'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
 /** @param {string} map */
 export const nietGenegeerd = (map) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;

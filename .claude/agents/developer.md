@@ -25,7 +25,7 @@ Load the skill before the step. Without the Skill tool you read .claude/skills/<
 | new page or route in the frontend | `new-screen` |
 | new component or variant | `new-component` |
 | integration with an external service | `new-integration` |
-| adopting a design, house style or theme | `ontwerp-overnemen` |
+| adopting a design, house style or theme | `adopt-design` |
 | Fault, red or wavering test you did not expect | `debug` |
 
 3. Paths with write `voorReview` or `altijdVragen` in the path table (`.claude/gates.json` → `paden`; read the level with `node scripts/kit/feiten.mjs pad <pad>`) you do not write (the role gate refuses; the main session does that with owner review); a path with write `gate` you may write, name it in the PR (ADR 0046 point 28, ADR 0079). In maintenance mode (template repo, ADR 0045) a `voorReview` path may be written too; name it in the PR. You do not change specs and existing tests; the role gate refuses it (ADR 0068). If a spec or existing test must change: stop and hand it back to the main session (spec: main session or architect; existing test for changed behaviour, or deleting and skipping: main session; a test that seems wrong: owner, then tester; R-TEST-02). A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when the gate would let it through. Report the path and the reason (#1106).

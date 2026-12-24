@@ -97,6 +97,10 @@
             "skills/query-discipline",
             "skills/security-discipline"
           ]
+        },
+        "security-review": {
+          "use": "pattern",
+          "paths": ["skills/security-discipline", "skills/error-handling-as-design"]
         }
       }
     }

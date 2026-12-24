@@ -267,7 +267,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | File | How | Class |
 |---|---|---|
-| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` (new) from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
+| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
 | `docs/ontwerp/_template.md` | in `files`; first without the spec link and `feiten.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
@@ -353,12 +353,12 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 **PR 4**
 
 - **build-skills/AC-13** — AC-1, AC-2 and AC-6 hold for `ontwerp-overnemen` and `adopt-design`; for `security-review` AC-2 holds without the two `developer.md` files, and AC-6.
-  Test: `test/rails/build-design-skill.test.ts` (new)
+  Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-14** — In an assembled starter without `rails/hooks/`, `node scripts/kit/ontwerp-meten.mjs x.html --naam ../x` exits 2 with the message on `--naam`; so the overlay loads and reads its flags.
-  `docs/ontwerp/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts` (new)
-- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `feiten.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts` (new)
+  `docs/ontwerp/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts`
+- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `feiten.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-16** — `security-review` keeps `context: fork` and `agent: reviewer`, and that agent exists in the assembled starter. "Ultra" in `starter/AGENTS.md` and
-  `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts` (new)
+  `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-17** — Point 9 of `security-review` names the id in the body and point 5 the hidden fault; the twelve points keep their numbers. Test: `test/rails/security-review-skill.test.ts`
 
 ## Edge cases
@@ -382,7 +382,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
-- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` (new) and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
+- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
   Its file, namespace and ids stay. stijlladder: the same in AC-7 and the text. Where these two name `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
 - agents-leveren (PR 3): the two lines on `architect.md` point 6 and koppeling-agentlaag/AC-13 get `new-integration`; above the quoted table of `developer.md`, in PR 1: "Spec build-skills gives these skills English names."
 - skill-size-credit (PR 3): the sentence on `starter/.claude/skills/new-integration/SKILL.md` goes to the past tense; the file is withdrawn.
@@ -397,7 +397,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|
 | 1 | both repo files, both golden paths, `docs/operations/agent-doorloop.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
 | 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` and `:215` to `:228` |
-| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, `.claude/skills/ontwerp-overnemen/SKILL.md:61` |
+| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
 | 2, tests | `test/rails/check-schillen.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-modus.test.ts:5` |
 | 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/feiten-tekst.mjs:313` |
 | 3, tests | `test/rails/koppeling-agentlaag.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/feiten-koppelingen.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |

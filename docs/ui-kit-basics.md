@@ -203,8 +203,8 @@ axis of its own: every theme works in both.
 Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themas.test.ts`, `test/ui/contrast-themas.test.ts` and
 `e2e/app-thema.spec.ts` (AC-14, AC-16).
 
-Adopting a design (HTML file, URL, image or nothing): the skill `ontwerp-overnemen`
-(`.claude/skills/ontwerp-overnemen/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
+Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
+(`.claude/skills/adopt-design/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
 a reference the existing style stays the base; with a reference,
 `node scripts/kit/ontwerp-meten.mjs <bron> --naam <naam>` measures screenshots at 375 and 1280 px and the computed
 styles (`oklch`, `rem`) into `.runner-output/ontwerp/<naam>/` (ignored by git; exit code 3 without Chromium).

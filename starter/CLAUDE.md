@@ -10,7 +10,7 @@ Claude Code additions to `AGENTS.md`. Neutral rules live there; only runtime spe
 
 ## Skills (`.claude/skills/`)
 
-Load the skill before the step: `intake` (every request to build or change something), `council` (several views on a large idea, only when the user wants it), `plan` (work of more than one PR, called by `intake`), `tdd` (every test, and code that changes behaviour), `debug` (a fault, a red or wavering test), `merge-conflicts` (a merge that stops on a conflict), `dependency-vetting` (a new package, tool, plugin, outside skill or MCP server), `spec`, `migration`, `new-route`, `new-screen`, `new-component` (a component or variant, only when none fits), `new-integration`, `handoff` (a piece is finished, or the user wants to stop or start fresh). Golden path: `docs/gouden-pad.md`. A skill that points to "the repo file" means `.claude/repo.md`.
+Load the skill before the step: `intake` (every request to build or change something), `council` (several views on a large idea, only when the user wants it), `plan` (work of more than one PR, called by `intake`), `tdd` (every test, and code that changes behaviour), `debug` (a fault, a red or wavering test), `merge-conflicts` (a merge that stops on a conflict), `dependency-vetting` (a new package, tool, plugin, outside skill or MCP server), `spec`, `migration`, `new-route`, `new-screen`, `new-component` (a component or variant, only when none fits), `new-integration`, `adopt-design` (a design, house style or theme), `security-review` (every ultra PR, next to the reviewer), `handoff` (a piece is finished, or the user wants to stop or start fresh). Golden path: `docs/gouden-pad.md`. A skill that points to "the repo file" means `.claude/repo.md`.
 
 ## Hooks and sandbox
 
