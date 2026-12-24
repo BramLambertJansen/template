@@ -140,51 +140,51 @@ that name all protected paths of the PR.
 
 - **land-own-skills/AC-1** — `ownSkills` in the real `.claude/gates.json` is exactly the nine paths; each exists; none belongs to `security-review`, `deliver`, `migration`,
   `new-route`, `new-integration`, `spec`, `dependency-vetting`, `skill-sharpen` or `intake`, and none lies under `.claude/agents/` or `plugins/`. Both lists are written out in the test.
-  Test: `test/scripts/own-skills.test.ts` (new)
+  Test: `test/scripts/own-skills.test.ts`
 - **land-own-skills/AC-2** — `ownSkillList(gates, repo)` gives the paths for the repository of `onderhoud`, and an empty set for: another repository, no `onderhoud`, no key,
   no list, an entry that is no string, a glob, a path with `..`, an agent file, another file in a skill folder, and a double entry. It never throws.
-  Test: `test/scripts/own-skills.test.ts` (new)
+  Test: `test/scripts/own-skills.test.ts`
 - **land-own-skills/AC-3** — A PR with a changed body and description of one listed skill and one new fragment has no reason and exactly the notice of point 5; so has one with two
   listed skills. The fixture trees hold the folder entries too, with changed shas. Both hold with a date before 2027-01-01 too, without a `TEMPORARY EXCEPTION` notice.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-4** — The PR of AC-3 with one thing different gives exactly the existing reason for it and no notice: `Route: ultra`, an ultra minimum in the package, no recorded
   verdict, no verdict folder, a blocked verdict, no package of the head, a red required check, an open thread of a person, mode `eigenaar`.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-5** — A second file gives today's reasons, with the listed skill named in them, and reason 2: a floor skill, `plugins/evals/debug/tasks.md`, an agent file,
   `.claude/gates.json`, a new file next to the listed `SKILL.md`, a test, an ordinary document. Today's reasons are literally those of the same PR without a list on `main`.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-6** — A listed file that is new, deleted, a symlink (`120000`), executable (`100755`) or a submodule (`160000`) on the new side gives today's reasons and reason 3, also when the
   file list of GitHub calls it `modified`; renamed to another path it gives reason 2.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-7** — No fragment, two new ones, a changed existing one, and one that is a symlink each give reason 4; `README.md` of that folder gives reason 2.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-8** — Frontmatter: a changed, added or removed `allowed-tools` line, an added `model` or `hooks` line, a changed `name`, two swapped lines, a second `description: `
   line, a removed closing `---` and text before line 1 each give reason 6.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-9** — A description that starts with `"`, `'`, `|`, `>`, `{`, `[`, `&`, `*` or `!`, is empty, holds `: `, ` #` or `---`, or ends with `:` gives reason 7 (empty: `description: ` with nothing behind the space). A comma, an em dash,
   a backtick, `(` and `a:b` inside the text do not.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-10** — `` !`date` `` in a sentence, in a list and in the description, a fence `` ```! ``, `` ``` ! ``, `` ```sh !x `` and `~~~!` each give reason 8, also when the merge base already had it. A `!` elsewhere does not.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-11** — A carriage return, tab, zero-width space, byte order mark, U+2028 or invalid UTF-8 in the new file gives reason 5.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-12** — Reason 9 for: no `Trials:` line, two, one only in a comment or code fence, a changed skill missing, a skill that did not change, a skill without a task, another ending than `: all passed`,
   text behind it, and a description that is `null`.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-13** — Reason 1, today's reasons and no crash when `compare`, a tree or a blob cannot be read, the PR has no `body` field (next to the reasons that already gives), a tree is `truncated` or lacks that field, an entry lacks mode, type or sha, or
   the bytes of a blob do not have its sha.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-14** — No `own skills:` reason, no notice, today's reasons, and no call to `compare`, `git/trees` or `git/blobs` for: a PR without a listed file, a list that is missing or malformed on `main`,
   an app (no `onderhoud`), and a skill that only the PR itself puts on the list.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-15** — `hardeRedenen` with the excused paths leaves them out of the reason about settings, hooks and workflows only: an excused path that is in the floor list still gives the floor
   reason. `beoordeelMerge` and `voorwaarden` without them refuse a listed skill as today.
-  Test: `test/scripts/pr-merge-own-skills.test.ts` (new)
+  Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-16** — `scripts/kit/own-skills.mjs` is in `VLOER_EIGEN`, so `pnpm pr:merge` refuses every change to it.
-  Test: `test/scripts/own-skills.test.ts` (new)
+  Test: `test/scripts/own-skills.test.ts`
 - **land-own-skills/AC-17** — The texts of point 7 are in place: R-WORK-04, R-REPO-01, `AGENTS.md`, `docs/dod.md`, `skill-sharpen` and `landing.md` name `ownSkills`, `gedragsbaseline.md` has the section, and its `Trials:` example passes the
   form check of the script when filled in.
-  Test: `test/rails/own-skills-docs.test.ts` (new)
+  Test: `test/rails/own-skills-docs.test.ts`
 
 ## Edge cases
 
