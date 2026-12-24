@@ -233,7 +233,7 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes na
 
 ## 12. Order
 
-40, 41, 49, 50 and 52 are done, so 51, 57 and 63 can start. No ticket waits for the trial build in the starter
+40, 41, 49, 50, 52 and 57 are done, so 51 and 63 can start. No ticket waits for the trial build in the starter
 (42): it comes when F2 is done (D52).
 
 | # | Ticket | Blocked by |

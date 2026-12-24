@@ -9,8 +9,8 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
-need the owner: 51, 57 and 63, then the rest of F2. Alongside: 29, 31, 37, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
-stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 83, 85, 89 and 90 are done; 84 and 87 (part 2) are in progress.
+need the owner: 51 and 63, then the rest of F2. Alongside: 29, 31, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
-| 37 | Reviewer verdict and text from outsiders | none | 4 | part 1 done (#1720), part 2 done (#1728), part 3 built, the owner lands it |
+| 37 | Reviewer verdict and text from outsiders | none | 4 | done (#1720, #1728, #1730), the point on the starter stays open |
 | 38 | No prompt for following a PR | none | 4 | built (#1647, #1655, #1663); 0 prompts in the small lite run, the check-in is still to be seen in an ordinary cloud session |
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
@@ -70,7 +70,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 54 | The other account flows to core | 49, 53 | 7 (F2) | waits |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
-| 57 | App rules and skill extensions | 40, 49 | 7 (F2) | built, the owner lands it |
+| 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | 55 | 7 (F2) | waits |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 | 7 (F2) | waits |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | waits |
@@ -97,14 +97,14 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | done (#1703) |
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | done (#1707) |
 | 83 | Skill `dependency-vetting` | 74 | 7 (F3) | done (#1708); trial with a real package left |
-| 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | built, the owner lands it |
+| 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | done (#1711, #1719, #1722, #1725) |
 | 85 | A check for migrations that hurt a full database | none | 7 (F3) | done (#1695) |
-| 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | built, the owner lands it |
-| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 done (#1713); part 2 built, the owner lands it (#1718) |
-| 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | built, the owner lands it |
+| 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | done (#1734) |
+| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | done (#1713, #1718) |
+| 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | done (#1732), one box waits for the first real landing |
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
-| 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits |
+| 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
 
 ## Planned, no ticket yet
 
