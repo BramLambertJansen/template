@@ -38,10 +38,7 @@ type Table = Record<string, PermissionRule>;
 type GrantTable = Readonly<Record<string, readonly string[] | undefined>>;
 type Grants<Name extends string> = Readonly<Partial<Record<Exclude<Name, BaseRole>, readonly KitPermission[]>>>;
 
-function assertKnownRoles(roles: Roles, subject: string, names: readonly string[]): void {
-  const unknown = names.filter((role) => roles.parse(role) === null);
-  if (unknown.length > 0) throw new Error(`${subject} noemt een rol buiten het register: ${unknown.join(', ')}`);
-}
+const outsideRegistry = (roles: Roles, names: readonly string[]) => names.filter((role) => roles.parse(role) === null);
 
 // A grant adds a kit permission to an own role. A role without `beheer` gets only what a role without `beheer` has in the
 // kit table ('app.use' is there for every role).
@@ -68,8 +65,16 @@ function assertTables(roles: Roles, tables: { kit: Table; own: Table }, grants: 
   const { kit, own } = tables;
   const twice = Object.keys(own).find((name) => Object.hasOwn(kit, name));
   if (twice !== undefined) throw new Error(`Permissie '${twice}' bestaat al in core`);
-  for (const [name, rule] of Object.entries(own)) assertKnownRoles(roles, `Permissie '${name}'`, rule.roles);
-  assertKnownRoles(roles, 'definePermissions: a grant', Object.keys(grants));
+  for (const [name, rule] of Object.entries(own)) {
+    const unknown = outsideRegistry(roles, rule.roles);
+    if (unknown.length > 0) {
+      throw new Error(`Permissie '${name}' noemt een rol buiten het register: ${unknown.join(', ')}`);
+    }
+  }
+  const strangers = outsideRegistry(roles, Object.keys(grants));
+  if (strangers.length > 0) {
+    throw new Error(`definePermissions: a grant names a role outside the registry: ${strangers.join(', ')}`);
+  }
   assertGrants(roles, kit, grants);
 }
 
