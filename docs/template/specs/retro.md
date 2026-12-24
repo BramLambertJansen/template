@@ -397,6 +397,7 @@ Existing tests that pin changed text. An assertion moves, it does not disappear;
 | `test/rails/gedragsbaseline.test.ts` | gedragsbaseline/AC-7: line forms, scenario heading and recipe path only in the PR template | the absence check on both texts. Ticket 74 changes the baseline line and lands first: take its form over |
 | `test/rails/leerpunt-bewijs-weg.test.ts` | AC-5: `evidence <test path>` no longer in step 8 | `## Lesson` in step 8, both in the PR template; no `leerpunt-bewijs` |
 | `test/scripts/issue-leerpunt.test.ts` | the fixture's title and body follow the form; its trusted base holds `leerpunt.yml` | every existing outcome |
+| `test/rails/meting-overzicht.test.ts`, `test/scripts/github-route-rest-reads.test.ts` | the exact `--jq` of the runs read gets `run_attempt` (AC-9) | the whole query, with that field |
 
 Read these too, expected green unchanged: `test/rails/opleveren-leerpunt-melding.test.ts`, `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/docs/rulebook-english.test.ts` (with the empty verbatim list of
 `opleveren` in `test/scripts/fixtures/english-conversion/rulebook/verbatim/`), `test/rails/meting-stuurt.test.ts`, `test/docs/github-route-docs.test.ts`, `test/scripts/feiten-recepten.test.ts`,
