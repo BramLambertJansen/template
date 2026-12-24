@@ -57,8 +57,8 @@ Try it in staging first. For a leak in production: go straight on.
 5. Store both secrets wherever the app keeps its secrets for a restore: a backup from before the rotation needs the old one.
 
 `env()` does not know `BETTER_AUTH_SECRETS`: the rules for `AUTH_SECRET` (at least 32 bytes, no demo value) are not enforced
-on it, and a typing error in the **name** changes nothing without any message. For a short
-secret Better Auth only logs a warning. So the check below is not optional.
+on it, and a typing error in the **name** changes nothing without any message. For a
+short secret Better Auth only logs a warning. So the check below is not optional.
 
 With a wrong shape, a double version or an empty value the API stops right at the start, with a `BetterAuthError` that names
 `BETTER_AUTH_SECRETS` or `secrets`. Correct the value and start again. Did no instance start with the variable yet? Then you may
@@ -74,9 +74,9 @@ still remove it to get the app back first.
 
 ## Going back
 
-Do not remove `BETTER_AUTH_SECRETS` once an instance has run with it: whoever set up TOTP or used a recovery code since then would get a 500. Put the old value
-in front as a **new** version instead, and restart all instances: `2:<old>,1:<new>`. After a leak you do not go back; make
-another new secret.
+Do not remove `BETTER_AUTH_SECRETS` once an instance has run with it: whoever set up TOTP or used a recovery code since then
+would get a 500. Put the old value in front as a **new** version instead, and restart all instances: `2:<old>,1:<new>`. After a
+leak you do not go back; make another new secret.
 
 ## Retiring the old secret
 
