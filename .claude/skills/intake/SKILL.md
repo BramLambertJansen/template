@@ -46,7 +46,7 @@ Assumptions: <what you filled in yourself>
 ```
 
 - An assumption the user could disagree with is a question first; if you may not ask, it goes in `Watch` (lite: `What`).
-- Asked for only the instruction: return this block and stop, no card.
+- Asked for only the instruction: return this block and stop, no card, on any route.
 
 ## Plan card
 
@@ -86,11 +86,11 @@ Per line one sentence of at most 20 words, in your own words, without jargon, fi
 
 An assignment that says it runs without the owner, or to ask nothing, and holds goal, scope and done criteria is itself the yes.
 
-- The three need no headings: they count when the text holds them. One missing: ask it before you start, and wait. In doubt if unattended: wait.
+- The three need no headings: they count when the text holds them. One missing: ask it first, and wait. In doubt if unattended: wait.
 - The assignment the session starts with counts, also when a lead session passes on one from the owner.
 - Where it is silent, do what it says to do then and record the assumption. No reason why: the card says so. A route below the minimum, and no way down: take the minimum and say so.
 - Before the first edit the card goes in the PR body file, in English, under `### Plan card`, in a `text` block; "Pull request" in the repo file says where. The closing report repeats it in the user's language.
-- The route goes up: a new card below the first, raise the route in the PR, go on along the heavier one. Its steps before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
+- The route goes up: a new card below the first, raise the route in the PR and follow it. Its steps before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
 - Work outside the assignment stops the run. Stop rules and landing rights stay.
 
 ## Sources

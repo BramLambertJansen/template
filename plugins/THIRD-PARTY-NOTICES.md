@@ -6,6 +6,8 @@ The skills in `.claude/skills/` build on the work of others; the last section of
 
 https://github.com/svyatov/supermatt, commit `6e83db0481765b6afbe7e855fd4d9e2281c8fd9e`, version 0.22.0.
 
+Changed: the skill `council` takes a few phrases of `jury`, reworded; it has no vote and no verdict.
+
 ```text
 MIT License
 
@@ -62,6 +64,8 @@ SOFTWARE.
 ## claude-council
 
 https://github.com/hex/claude-council, commit `76d4aab304cfdd5839c1b7e5597bf094bc91da1d`, version 2026.12.3.
+
+Changed: the skill `council` takes a few phrases of the local council, reworded for ideas instead of code; it has other roles and no scripts.
 
 ```text
 MIT License

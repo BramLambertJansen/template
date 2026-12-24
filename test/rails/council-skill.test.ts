@@ -35,6 +35,8 @@ test('council-skill: intake offers the council in one line with its price, befor
   const [offer = ''] = linesWith(facts, /\boffer\b/i, /`council`/);
   const [questions = ''] = linesWith(facts, /\bask only\b/i, /\bdecisions\b/i);
 
+  // The first trial put advice and question topics next to the offer.
+  expect(offer).toMatch(/\boffer only\b/i);
   expect(offer).toMatch(/\bone line\b/i);
   expect(offer).toMatch(/\bprice\b/i);
   // Without the wait the questions of the council would come after those of intake.

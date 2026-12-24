@@ -9,7 +9,7 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
-        "council": { "use": "pattern", "paths": ["skills/jury"] },
+        "council": { "use": "text", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] }
       }
     },
@@ -31,7 +31,7 @@
       "copyright": ["Copyright (c) 2025-2026 hex"],
       "skills": {
         "council": {
-          "use": "pattern",
+          "use": "text",
           "paths": ["skills/local-council-execution", "commands/ask.md", "docs/USAGE.md", "prompts/synthesis.md"]
         }
       }

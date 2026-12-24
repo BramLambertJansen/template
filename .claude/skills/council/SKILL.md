@@ -61,7 +61,7 @@ Questions: <at most three decisions only the user can take, each with your recom
 
 A member that fails: go on without it and name it. Fewer than three answers: say that this was no council.
 
-A second round only when the user asks for one; it costs about as much as the first. Again fresh members in one message: each gets the idea and all first answers, and says in at most 150 words where another role is wrong, what it takes back, and what would settle the rest.
+A second round only when the user asks for one; it costs about as much as the first. Again fresh members of type `Plan` in one message, with the same limits: change nothing, publish nothing, start no other agents. Each gets the idea and all first answers, and says in at most 150 words where another role is wrong, what it takes back, and what would settle the rest.
 
 ## The note
 
