@@ -49,11 +49,12 @@ stays green under every new rule; that is itself a criterion (AC-13).
 
 4. **No down.** After the down marker a migration contains only comments and whitespace (R-DB-07 "no down"). Applies
    to every file in `db/migrations/`. The check recognizes the marker as dbmate does (`downRegExp` in its
-   `pkg/dbmate/migration.go`, version in `mise.toml`): at the start of a line `--`, optional whitespace and
-   `migrate:down`, then whitespace or the end of the file; also inside a string or body (dbmate splits there too).
-   Whitespace is what Go calls `\s`: space, tab, `\n`, `\f` and `\r`, so the marker may continue on the next line and a
-   no-break space does not count. `-- migrate:downx` is a plain comment: dbmate runs what follows as up, so every rule
-   reads it as up. Statements after the marker are an error.
+   `pkg/dbmate/migration.go`, the same in 2.36.0 and 2.39.0): at the start of the file or directly after `\n` a `--`,
+   optional whitespace and `migrate:down`, then whitespace or the end of the file; also inside a string or body (dbmate
+   splits there too). Whitespace is what Go calls `\s`: space, tab, `\n`, `\f` and `\r`, so the marker may continue on the
+   next line and a no-break space does not count. The down section starts after the marker and its options, at the first
+   `\n` or `\r`. Statements in it are an error. A line that looks like the marker but is none for dbmate, such as
+   `-- migrate:downx`, is itself an error: dbmate runs what follows as up, so every rule reads it as up too.
    A migration with `-- migrate:up transaction:false` and `no force row level security` fails: the exception of R-DB-17
    relies on the migration transaction.
 5. **No RLS off.** `disable row level security` always fails. `no force row level security` fails, except on
@@ -166,18 +167,20 @@ n/a — no external service.
   shape. Test: `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-13** — All existing migrations in `db/migrations/` are green under the new rules of
   check-migrations and check-secdef. Test: `test/rails/check-migrations-vorm.test.ts`
-- **migratiepoorten/AC-14** (risk) — The down marker is what dbmate takes for one. After `-- migrate:downx`, `-- migrate:down:`,
-  or a marker with a no-break space before or after `migrate:down`, the text still counts as up: a faulty security definer
-  function there fails in check-secdef and `disable row level security` there fails in check-migrations. With a space, a
-  tab, an option, `\r\n` or the end of the file after `migrate:down`, and with `--` and `migrate:down` on two lines, it is the
-  marker: a statement after it fails as SQL after the marker. Test: `test/rails/down-marker.test.ts`
+- **migratiepoorten/AC-14** (risk) — The down marker is what dbmate takes for one. `-- migrate:downx`, `-- migrate:down:`,
+  the marker with a no-break space before or after `migrate:down`, and the marker after a lone `\r` or U+2028 are no marker:
+  check-migrations fails on that line, and the text after it still counts as up: a security definer function there without
+  an owner fails in check-secdef and `disable row level security` there fails in check-migrations with the R-DB-05 message.
+  With a space, a tab, an option, `\r\n` or the end of the file after `migrate:down`, and with `--` and `migrate:down` on two
+  lines, it is the marker: a statement after it, also after a lone `\r` on the marker line, fails on its own line as SQL
+  after the marker, and without one it is green. Test: `test/rails/down-marker.test.ts`
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | `-- migrate:down` is missing | no down section; green | — |
-| `-- migrate:downx` | no marker, as in dbmate (rule 4); what follows is read as up | — |
+| `-- migrate:downx` | no marker, as in dbmate (rule 4); fails, and what follows is read as up | — |
 | A line `-- migrate:down` in a string or function body | counts as a marker, as in dbmate (rule 4); the rest of the body is then after the marker and fails | — |
 | `no force` on `app.retention` in a migration that creates no table | allowed as long as the shape is exact; the reviewer checks the purpose (R-DB-17) | — |
 | Insert into `app.retention` inside the `no force` window with `on conflict` (`do update` or `do nothing`), `select`, `returning`, a function call, a cast or an escape string | fails with the R-DB-17 message: only literals (`'…'`, `null`, `interval '…'`) | — |

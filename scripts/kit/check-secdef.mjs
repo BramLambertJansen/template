@@ -117,16 +117,30 @@ export function statements(sql) {
     .filter(({ tekst }) => tekst.trim() !== '');
 }
 
-// The down marker as dbmate recognizes it: every line that starts like this, also in a string or body (spec
-// migratiepoorten).
-const DOWN_MARKERING = /^--\s*migrate:down/;
+// The down marker as dbmate recognizes it (`downRegExp` in its pkg/dbmate/migration.go), also in a string or body (spec
+// migratiepoorten, rule 4). Go: only \n starts a line, and \s is these five characters, so no no-break space.
+const DOWN_MARKERING = /(?<![^\n])--[\t\n\f\r ]*migrate:down(?=[\t\n\f\r ]|$)/;
 
 /**
  * The number (0-based) of the line with the down marker, or -1.
  * @param {string} sql
  */
 export function downRegel(sql) {
-  return sql.split('\n').findIndex((regel) => DOWN_MARKERING.test(regel));
+  const begin = DOWN_MARKERING.exec(sql)?.index;
+  return begin === undefined ? -1 : sql.slice(0, begin).split('\n').length - 1;
+}
+
+/**
+ * Only the down section: everything up to and including the marker and its options becomes whitespace, with the same
+ * lines; empty without a marker. The options end at \n or \r, because Postgres ends a comment at \r too.
+ * @param {string} sql
+ */
+export function downDeel(sql) {
+  const marker = DOWN_MARKERING.exec(sql);
+  if (marker === null) return '';
+  const eind = marker.index + marker[0].length;
+  const rest = sql.slice(eind);
+  return sql.slice(0, eind).replace(/[^\n]/g, '') + rest.replace(/^[^\n\r]*/, '');
 }
 
 /**

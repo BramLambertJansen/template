@@ -239,7 +239,7 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 | bare file name (`excluded-commands.test.ts`) | `pathExists` as in `check-docs` | n/a |
 | ST item with indented `  **Stand …:**` lines | belongs to the item; only `**` in column 0 closes it | n/a |
 | `docs/roadmap.md` does not exist in the base or head (app without a roadmap) | no roadmap messages; R3 can only pass via the status comment; R4 reports as soon as a spec refers to the roadmap | n/a |
-| `docs/roadmap.md` is in the fork point, but git cannot read it | `roadmap:unreadable-base` (AC-19) | n/a |
+| `docs/roadmap.md` or `docs/roadmap-archief.md` is in the fork point, but git cannot read it | `roadmap:unreadable-base` (AC-19) | n/a |
 | built spec renamed (`git mv`), status stays `gebouwd` | no message (rename detection, `git diff -M`) | n/a |
 | spec renamed and to `gebouwd` | transition; status in `basis` read at the old path | n/a |
 | spec copied under a new name (no rename) and `gebouwd` | counts as a new spec (AC-13) | n/a |
@@ -280,6 +280,8 @@ under existing gates), `.kit/baseline.json` (the check is not in the ratchet), C
 - Adding evidence afterwards to existing `[x]` items without evidence.
 - Ticks in other files (`docs/dod.md`, `docs/operations/…`).
 - Running in `guard.yml` (the version of `main`): not needed, because the check itself is in `scripts/**`, a gate path (OV-8).
+- Naming a failed read of the renames or of the specs on the base: a built spec then looks newly built, so the check can only
+  turn red, never pass unseen.
 - A warning variant (`⚠`, `::warning::`): withdrawn with OV-1.
 
 ## Test plan
