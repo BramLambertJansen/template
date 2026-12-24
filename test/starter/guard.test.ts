@@ -2495,6 +2495,30 @@ describe('gh-endpoint-form/AC-33: the starter guard on repositories/<id>', () =>
   });
 });
 
+describe('gh-endpoint-form/AC-36: the starter guard on an option in front of api', () => {
+  const IN_FRONT = 'gh api: an option in front of api is refused, write it behind api (#8)';
+
+  test.each([
+    'gh -XDELETE api repos/o/r',
+    'gh --method=DELETE api repositories/9',
+    'gh -XPATCH api repositories/9 -f description=x',
+    'gh -X DELETE api repos/o/r',
+    'gh -q api api -X DELETE repos/o/r',
+    'gh -q pr api -X DELETE repos/o/r',
+    'gh -i api repositories/9',
+  ])('gh-endpoint-form/AC-36: %s is refused', (command) => {
+    expect(denies(command)).not.toStrictEqual([]);
+    expect(denies('gh api -q api repos/o/r')).toStrictEqual([]);
+  });
+
+  test.each(['gh -XDELETE api repos/o/r', 'gh -q api api -X DELETE repos/o/r', 'gh -q pr api -X DELETE repos/o/r'])(
+    'gh-endpoint-form/AC-36: %s gives the reason that says what does work',
+    (command) => {
+      refusedBeside(command, IN_FRONT, 'gh api -XGET repos/o/r');
+    },
+  );
+});
+
 describe('gh-endpoint-form/AC-34: the starter guard on gh repo delete', () => {
   test.each([
     'gh repo delete',

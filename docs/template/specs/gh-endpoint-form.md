@@ -10,7 +10,7 @@ first; the owner lands the PR. The owner approved the plan on 24 December 2026.
 
 Extended on 24 December 2026 (same route, own PR, owner's yes): "Labels and branch names in a write", AC-19 to AC-30, OV-3 revised and OV-5 to OV-7. It also covers the starter guard (`starter/hooks/guard.mjs`).
 
-Extended again on 24 December 2026 (same route, own PR): "Deleting a repository", AC-31 to AC-35, in both gates.
+Extended again on 24 December 2026 (same route, own PR): "Deleting a repository", AC-31 to AC-36, in both gates.
 
 ## Goal
 
@@ -187,6 +187,8 @@ No ADR and no change to R-ROLE-08: the rule already covers labelling through `gh
 - the pattern for the repository itself in `API_WRITES` also takes `repositories/<id>`; as for `repos/<o>/<r>`, that holds for every write;
 - `GH_ADMIN` is tested on the group and action as today and also on the first two words that `gh` finds, by the same rules as `ghCommandWords` in the role gate (a small copy). Both readings count,
   so nothing that is refused today passes.
+- `gh` passes an option in front of `api` on to it, so the reader of `gh api` must see it. `api`, in today's reading or as `gh` finds it, that is not the first word behind `gh` is refused, for a read too:
+  "gh api: an option in front of api is refused, write it behind api (#8)". The role gate already refuses that form.
 
 No ADR: no right is widened. R-ROLE-10: no rule per program; both gates already read `gh`. R-ROLE-08 gets the words, see "Also affects".
 
@@ -262,7 +264,7 @@ shell reader of the starter stops there; for AC-27 the one for mutations.
   AC-24, `-F 'head={branch}'` on `POST …/pulls`, `{branch}` in a query through `-f`, and a query without a mutation with `labels[]=bug`. Test: `test/starter/guard.test.ts`
 
 AC-31, AC-32 and AC-35 are about the role gate: refused is for the main session, the developer and the reviewer, by the exact reason under "Deleting a repository"; passes are "no refusal for the main
-session". AC-33 and AC-34 are about the starter guard, read as AC-28 to AC-30.
+session". AC-33, AC-34 and AC-36 are about the starter guard, read as AC-28 to AC-30.
 
 - **gh-endpoint-form/AC-31** — DELETE on `repos/o/r` and on `repositories/9` is refused: as `-X DELETE`, `-X=DELETE`, `-XDELETE`, `-iX DELETE`, `--method delete`, `--method=DELETE`, `-X GET -X DELETE` and behind `-t -R`; and with
   `-X DELETE` for the address with a letter or `/` as escape, a leading, doubled or closing `/`, a `.` in the middle, `REPOS/O/R`, a full URL, `?x=1`, `#x`, `{owner}/{repo}` and `:owner/:repo`. These pass: a read of both addresses, also with
@@ -273,6 +275,8 @@ session". AC-33 and AC-34 are about the starter guard, read as AC-28 to AC-30.
 - **gh-endpoint-form/AC-34** — In the starter guard every refused form of AC-32 and `gh repo --yes delete o/r` (today's reading) are refused with `gh repo delete changes the repository itself`, and `gh release -Ro/r --yes v1 delete` with the reason of `gh release delete`. These
   pass: `gh repo view o/delete`, `gh repo clone o/r delete` and `gh repo autolink delete 1`. Test: `test/starter/guard.test.ts`
 - **gh-endpoint-form/AC-35** — `gh repo delete --help` is refused in the role gate: an accepted false positive (R-ROLE-11). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **gh-endpoint-form/AC-36** — In the starter guard an option in front of `api` is refused, whatever it is: `gh -XDELETE api repos/o/r`, `gh --method=DELETE api repositories/9`, `gh -q api api -X DELETE repos/o/r`,
+  `gh -q pr api -X DELETE repos/o/r` and `gh -i api repositories/9`. The same option behind `api` gets the answer of the other criteria. Test: `test/starter/guard.test.ts`
 
 ## Edge cases
 
@@ -313,7 +317,7 @@ session". AC-33 and AC-34 are about the starter guard, read as AC-28 to AC-30.
   `-t -XGET` behind the method, guard that.
 - AC-28 to AC-30 run `decide` of the guard with the fake environment of its test file and compare the reasons in `deny`: `verdict()` there returns only "deny", and the nets on the word
   `merge` and on `$` would hide a missing rule.
-- AC-31 to AC-35: red before the build are the refusals of AC-31, AC-32, AC-33 and AC-35, and in AC-34 the forms with a value of an option before the action; the other refusals of AC-34 and every passing row guard what
+- AC-31 to AC-36: red before the build are the refusals of AC-31, AC-32, AC-33, AC-35 and AC-36, and in AC-34 the forms with a value of an option before the action; the other refusals of AC-34 and every passing row guard what
   works today. Each refusal has a passing form beside it and compares the exact reason. The tests only call `decide` with text: no row is ever run as a command.
 - Step in the PR: pass `args[0]` to `isGraphql` for a moment and show that `pnpm typecheck` fails.
 
