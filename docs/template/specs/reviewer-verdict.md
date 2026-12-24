@@ -186,50 +186,50 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   `spec only`). It returns `null` for: no line; two verdict lines, also equal ones; a line inside a code block; `Verdict: Approved abcdef1`;
   a sha of 6 characters or with capitals; `Verdict: approved` without a sha; text after the sha; `**Verdict: approved abcdef1**`; a
   valid line next to a second line that starts with `Verdict:` and is malformed. Spaces around the line are allowed.
-  Test: `test/hooks/review-verdict.test.ts` (new)
+  Test: `test/hooks/review-verdict.test.ts`
 - **reviewer-verdict/AC-2** — A report that passes the heading, Signals and runner checks and for which `verdictOf` gives `null` blocks
   with the first message of point 4, and nothing is recorded. When one of those earlier checks blocks, its reason stays the only one and
-  no approval is recorded; a `blocked` line in that same report is (AC-7). Test: `test/hooks/werkstraat-verdict.test.ts` (new)
+  no approval is recorded; a `blocked` line in that same report is (AC-7). Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-3** — An approving verdict (both forms) blocks with the second message when a line outside a code block is a list
   item (`-`, `*`, `1.` or `1)`) whose text starts, after any `*`, `_` or backtick and ignoring case, with the whole word `blocking`, unless
   after markup, `:` and spaces only `none` follows (a full stop allowed). So `- **Blocking** src/a.ts:1: x` and
   `- blocking: none of the tests fail` block; `- Blocking: none`, `- **Blocking:** none.`, `- resolved: blocking finding 1`, `- minor: x`,
   `No blocking findings` and `- nonblocking: x` do not. `Verdict: blocked` never gets this message.
-  Test: `test/hooks/werkstraat-verdict.test.ts` (new)
+  Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-4** — With a diff in `db/`: a report with the checks in a code block, no evidence line and `Verdict: approved <sha>`
   that also names the reservation blocks with the third message, `<checks>` as in ci-bewijs/AC-1. With
   `Verdict: approved subject to runner checks <sha>` as its only mention of the reservation it passes, and so does `Verdict: approved <sha>`
   with an evidence line per asked check on HEAD. `Verdict: blocked <sha>` and `Verdict: spec only` pass without evidence and without a
   reservation; the same report without a valid verdict line still blocks with the reason of ci-bewijs/AC-1.
-  Test: `test/hooks/werkstraat-verdict.test.ts` (new)
+  Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-5** — With a clean worktree, a package of the head, an agent id and a sha that starts HEAD, each of the three
   verdicts with a sha calls `recordVerdict` exactly once with `{ head, agent, verdict, package }`: the full HEAD, the `agent_id`, the
   verdict and the sha256 of the package text; the stop passes without a message. `Verdict: spec only` passes without a call and without a
-  message. Test: `test/hooks/werkstraat-verdict.test.ts` (new)
+  message. Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-6** — For both approving verdicts each cause that point 4 lists for them, except the write failure, gives the fourth
   message with that cause, no block and no call; with two causes at once the first in the table. Fixtures: `git rev-parse HEAD` fails; another sha; `agent_id`
   absent, or `../x`; `reviewPackage` gives `null`; `worktreeChanges` gives a path, or `null`. A `recordVerdict` that returns a cause gives the message with it. Next to the notice of signal-answers/AC-6
-  both texts are in one `systemMessage`, that notice first, with a space between. Test: `test/hooks/werkstraat-verdict.test.ts` (new)
+  both texts are in one `systemMessage`, that notice first, with a space between. Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-7** — `Verdict: blocked` is recorded once per stop, under the full commit its sha names: with HEAD at that commit, with
   HEAD at another commit (`package` `null`), without a package, with uncommitted changes, without a valid agent id (`agent` `unknown`),
   and in a report that then blocks on the heading or on Signals. A report for which `verdictOf` gives `null` holds no valid block:
   nothing is recorded and AC-2 answers. A sha that git does not resolve to one commit, or a
   `recordVerdict` that returns a cause, gives the fourth message with that cause, next to a block reason if there is one.
-  Test: `test/hooks/werkstraat-verdict.test.ts` (new)
+  Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-8** — `writeVerdict(dir, record)` makes the folder and writes the file of point 2: it first deletes the reviewer's
   own older file, then writes a temporary file in the same folder and renames it; any error throws. A second verdict of the same reviewer
   on the same head replaces the first, and one of another reviewer or head leaves it alone. When the new file cannot be written after the
-  delete, the older approval is gone. Test: `test/hooks/review-verdict.test.ts` (new)
+  delete, the older approval is gone. Test: `test/hooks/review-verdict.test.ts`
 - **reviewer-verdict/AC-9** — `readVerdicts(dir, head)` returns the list of `{ verdict, package }` of that head, `[]` when the folder exists
   without one, `null` only when the folder does not exist (ENOENT), and `undefined` when the folder cannot be listed for another reason or
   a file of that head cannot be read, is no JSON, or has another verdict word or a `package` that is neither `null` nor 64 lowercase hex
-  characters. A temporary file and a file of another head do not count, also a broken one. Test: `test/hooks/review-verdict.test.ts` (new)
+  characters. A temporary file and a file of another head do not count, also a broken one. Test: `test/hooks/review-verdict.test.ts`
 - **reviewer-verdict/AC-10** — The real hook (`node rails/hooks/werkstraat.mjs subagent-stop`, in the shape of signal-answers/AC-13) on a
   temporary repository with `refs/remotes/origin/main` set (without it there is no trusted base and no approval) writes the file for a reviewer's approval, and from a linked worktree into the folder of the main checkout. With
   `werkstraat/verdicts` made as a file instead of a folder it exits 0 with the message `writing failed (…)`. From a session whose `cwd` is
   the main checkout, a `blocked` on the head of the linked worktree is recorded under that head and an approval is not. The same payload with
   `agent_type` `developer`, `general-purpose`, `Reviewer`, `x:reviewer` or absent, or as event `stop`, writes nothing.
-  Test: `test/hooks/werkstraat-verdict-script.test.ts` (new)
+  Test: `test/hooks/werkstraat-verdict-script.test.ts`
 - **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, docs, reviewer and an unknown
   agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNiets`),
   with the text of point 7. Built as two calls of `startKitScript` that must both be true: one with only the file name, one with only the word.
@@ -240,33 +240,33 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   `node rails/hooks/werkstraat.mjs session-start`, `git log -- rails/hooks/werkstraat.mjs` and
   `git commit -m "fix subagent-stop in werkstraat.mjs"`. Writing, copying to and deleting
   `.git/werkstraat/verdicts/a.json` is refused for the main session (existing behaviour, pinned here).
-  Test: `test/hooks/rolhek-verdict-hook.test.ts` (new)
+  Test: `test/hooks/rolhek-verdict-hook.test.ts`
 - **reviewer-verdict/AC-12** — `verdictReasons(verdicts, { head, packageText })` in `scripts/kit/pr-merge.mjs` is pure and gives `[]` or one
   reason of point 5: `undefined` the first; any `blocked`, also next to an `approved`, in both orders, and also with another package
   hash, the second; else any reservation, also next to an `approved`, the third; else approvals of which none has the sha256 of
   `packageText`, the fourth; `[]` or `null` the fifth; one approval with that hash no reason. When `packageText` is no text, approvals
-  give no reason: the head check or the Signals reason refuses then. Test: `test/scripts/pr-merge-verdict.test.ts` (new)
+  give no reason: the head check or the Signals reason refuses then. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-13** — `mergeVerdict` takes `verdicts` and adds the reason after the route reasons and before the thread reason;
   without the key it counts as `undefined`, so it refuses. On a PR where every other check passes: a matching approval lands, the other
   states each give exactly their reason, also with an owner path that the temporary exception lifted; with a reason there are no
-  notices. Test: `test/scripts/pr-merge-verdict.test.ts` (new)
+  notices. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-14** — `recordedVerdicts(root, head)` in `scripts/kit/pr-merge.mjs` gives the result of `readVerdicts` on the
   `werkstraat/verdicts` folder in `git rev-parse --git-common-dir`, `undefined` when git fails. On a temporary repository a verdict
   written through the main checkout is read from a linked worktree and the other way round. `main()` calls it.
-  Test: `test/scripts/pr-merge-verdict.test.ts` (new)
+  Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-15** — The relief of point 6: with `verdicts` `null` and a docs-only PR whose Signals answer is "not measured",
   `mergeVerdict` gives no reason and two notices, the one of signal-answers/AC-17 and then `NOT PROVEN …`. The fifth reason comes instead
   with `verdicts` `[]`; with a code file in the PR; with a measured "refused then retried"; with an owner path or spec status line that the
   temporary exception lifted; and next to any other reason of `landVerdict`. A `blocked` record or `undefined` gives its own reason
-  on that same docs-only PR. Test: `test/scripts/pr-merge-verdict.test.ts` (new)
+  on that same docs-only PR. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-16** — `.claude/agents/reviewer.md` names `Verdict:`, the three verdict words and `Verdict: spec only` in its
   section "Report" and stays within 3900 bytes. `landing.md` of the skill `deliver` no longer says that the script does not check the
   approval. It, R-REPO-01, R-ROLE-05 and the review package section of `docs/operations/agent-doorloop.md` name this spec.
-  Test: `test/rails/reviewer-verdict-docs.test.ts` (new)
+  Test: `test/rails/reviewer-verdict-docs.test.ts`
 - **reviewer-verdict/AC-17** — `worktreeChanges({ root, base })` on a temporary repository gives `[]` for a clean worktree, an untracked empty
   `.bashrc`, an untracked path on `werkmapNegeer` of the base and a `node_modules` symlink; also `[]` when git writes a warning on stderr and
   exits 0; the path for a changed tracked file, an untracked file and a `.bashrc` with content; `null` outside a repository. The real hook
-  records an approval with the empty `.bashrc` in place. Test: `test/hooks/worktree-changes.test.ts` (new)
+  records an approval with the empty `.bashrc` in place. Test: `test/hooks/worktree-changes.test.ts`
 
 Existing tests that change (R-TEST-02, reason: `mergeVerdict` now also asks for a verdict; no expected outcome changes):
 

@@ -365,6 +365,18 @@ every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "r
 that leaves a non-zero line of the package of the head unanswered is blocked, and each reviewer stop is recorded as
 counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without a package of the head it only gives a
 notice.
+The report ends with one verdict line, `Verdict: approved <sha>`, `Verdict: approved subject to runner checks <sha>` or
+`Verdict: blocked <sha>` (a spec or brief review before the build: `Verdict: spec only`); an approval cannot stand next to
+a list item that starts with "blocking". The SubagentStop hook records head and verdict in
+`<git common dir>/werkstraat/verdicts/` (spec reviewer-verdict, `rails/hooks/lib/review-verdict.mjs`), and `pnpm pr:merge`
+reads it. An approval is recorded only with a clean worktree and a package of the head, so the session that starts the
+reviewer must be in the worktree of the branch; a `blocked` is recorded from any worktree of the clone. Per reviewer the
+latest verdict on a head counts; a `blocked` or a reservation of any reviewer wins over an approval, until a new commit or
+the same reviewer judges the answer to its question (R-WORK-11). A package made again after the approval needs a new
+review. Where the hooks never run there is no record and a PR with code stays with the owner; only a docs-only PR with
+"refused then retried: not measured" lands, with a printed `NOT PROVEN` notice, in a clone without a verdicts folder. The
+record stops mistakes and shortcuts through the ordinary tools, not a script that forges it, and says nothing about the
+quality of the review or the independence of the reviewer.
 The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
 line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
 Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123). `Circumvention: none` counts the same there.
@@ -400,7 +412,8 @@ spec. This lifts only those two refusals (`TIJDELIJK_TOT` and `tijdelijkActief` 
 HEAD), the required checks on the head, a green main and an unreadable file list or path table still refuse. The hard
 refusals (a floor file, a deleted test file, anything under `.claude/`, `.github/` or `rails/hooks/`, a lefthook file) and
 the head check (a review package in `.reviewpakket/` for exactly this head) are never lifted (spec agent-samenvoegen,
-AC-14 to AC-16, ticket 09). It never covers a PR on route ultra, without a valid
+AC-14 to AC-16, ticket 09). A verdict reason (spec reviewer-verdict: no recorded approval of the head, a `blocked`, a
+reservation, a changed package) is never lifted either. It never covers a PR on route ultra, without a valid
 `Route:` line, with a line below the reviewed route, with an ultra minimum or no route in the review package, or on full with added or changed behavior (R-WORK-04, ADR 0126, ADR 0128, spec minimum-route; the script does not see the last). The script
 prints a `TEMPORARY EXCEPTION` line per lifted reason. An approval "subject to runner checks" (above) still means the owner
 lands it, exception or not. From 2027-01-01 00:00 UTC the normal rules (R-REPO-01) apply again without a code change;

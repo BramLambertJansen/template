@@ -10,6 +10,9 @@ import path from 'node:path';
 import { bestand } from './lib/meting.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
 import { branchFrom, PACKAGE_DIR, readHeadPackage } from './lib/signal-answers.mjs';
+import { trustedBase } from './lib/authority-context.mjs';
+import { verdictsDir, writeVerdict } from './lib/review-verdict.mjs';
+import { worktreeChanges } from './lib/worktree-changes.mjs';
 import { rolhekContext } from './lib/rolhek-context.mjs';
 import { createRun } from './lib/run.mjs';
 import { completeHistory } from './lib/git-history.mjs';
@@ -50,6 +53,30 @@ function record(payload, line) {
   }
 }
 
+/**
+ * Writes the reviewer's verdict into the git common directory (spec reviewer-verdict/AC-10): null, or the cause.
+ * @param {string} root
+ * @param {ReturnType<typeof createRun>} run
+ * @param {import('./lib/review-verdict.mjs').VerdictRecord} verdict
+ */
+function recordVerdict(root, run, verdict) {
+  try {
+    const common = run('git', ['rev-parse', '--git-common-dir']);
+    if (common.code !== 0) return 'writing failed (the git common directory cannot be read)';
+    writeVerdict(verdictsDir(path.resolve(root, common.output.trim())), verdict);
+    return null;
+  } catch (error) {
+    const cause = error instanceof Error ? ('code' in error ? String(error.code) : error.message) : String(error);
+    return `writing failed (${cause})`;
+  }
+}
+
+/** The blocking changes against the trusted base; null without a base or a status. @param {string} root */
+function changesFromBase(root) {
+  const base = trustedBase(root, undefined);
+  return base === null ? null : worktreeChanges({ root, base: base.sha });
+}
+
 /** @param {string} root @param {unknown} payload */
 function makeDeps(root, payload) {
   const run = createRun(root);
@@ -57,6 +84,8 @@ function makeDeps(root, payload) {
     run,
     reviewPackage: () => reviewPackage(root, run),
     record: (/** @type {Record<string, unknown>} */ line) => record(payload, line),
+    recordVerdict: (/** @type {import('./lib/review-verdict.mjs').VerdictRecord} */ verdict) => recordVerdict(root, run, verdict),
+    worktreeChanges: () => changesFromBase(root),
     changed: () => changedFiles(run, (rel) => existsSync(path.join(root, rel))),
     read: (/** @type {string} */ rel) => {
       try {
