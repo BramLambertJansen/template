@@ -29,7 +29,7 @@ const row = (text: string, first: string): string =>
 describe('retro/AC-16 the rulebook', () => {
   test('retro/AC-16: R-WORK-13 keeps a one-off in the PR and names 0127', () => {
     expect(rule('R-WORK-13')).toContain(
-      'a one-off stays a - signal: line under ## Retro of its PR; a lesson issue only at the second occurrence, or at once in the cases of 0127 point 2; a weakness that opens a running app or its data goes to the owner directly, never in public text; ',
+      'a one-off stays a - signal: line under ## Retro of its PR; a lesson issue only at the second occurrence, or at once in the cases of 0127 point 2; a weakness that opens a running app or its data, also in template code that apps run, goes to the owner directly, never in public text; ',
     );
     expect(rule('R-WORK-13').match(/0127/g)?.length).toBeGreaterThan(1);
   });
@@ -90,6 +90,7 @@ describe('retro/AC-16 the starter', () => {
     expect(from).toBeGreaterThan(-1);
     expect(bullet.length).toBeLessThanOrEqual(3);
     expect(inOrder(flat(bullet.join(' ')))).toBe(true);
+    expect(flat(bullet.join(' '))).toContain('never in a PR or issue, also not as a gap in a protection.');
     expect(read('starter/AGENTS.md')).not.toContain('signal-search');
   });
 });

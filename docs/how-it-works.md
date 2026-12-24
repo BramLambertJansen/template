@@ -48,7 +48,7 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
 8. **Merge.** A PR with an owner path, one that changes the status line of a spec, one on ultra, or one on full with new or changed behavior goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
-9. **Learn.** A generic problem becomes a lesson issue.
+9. **Learn.** The PR ends with a short retro. A generic problem that came back, or is serious, becomes a lesson issue.
 
 ## Routes
 

@@ -189,12 +189,13 @@ What to do better, one line each. No evidence, no finding: write "nothing".
 
 What the numbers miss; "not measured" when nobody counted it:
 
-- Green on the first CI run: ${green}
+- Green on the first CI run of the branch: ${green}
 - Blocking review findings: [fill in]
 - Questions to the owner after the yes: [fill in]
 
 Signals, one line each, or "nothing". The name is a rule id, a check name, a command prefix, or a path with two or three words.
-Write \`+\` for \`:\`; of a pnpm or gh command only the part after it, joined with \`+\` (\`pr+merge\`).
+Write \`+\` for \`:\`; of a pnpm or gh command only the part after it, joined with \`+\` (\`pr+merge\`); no backticks around the name.
+A weakness that opens a running app, also in template code that apps run, goes to the owner directly, not in this text.
 
 - signal: [name]; [place]; [evidence]
 `;
@@ -313,7 +314,7 @@ describe('retro/AC-9 green on the first CI run', () => {
   });
   const green = (runs: CiRun[] | null, metrics: Record<string, unknown>[] = lines): string | undefined => {
     const input = { metingDir: metricsDir(metrics), transcriptDir: tmp(), branch: B, runs: () => runs };
-    return /^- Green on the first CI run: (.*)$/m.exec(retroTekst(retro(input), B))?.[1];
+    return /^- Green on the first CI run of the branch: (.*)$/m.exec(retroTekst(retro(input), B))?.[1];
   };
 
   test.each<[string, CiRun[], string]>([
@@ -330,6 +331,7 @@ describe('retro/AC-9 green on the first CI run', () => {
     ['a missing run_attempt', [{ t: ms(10, 5), sha: 'a', conclusie: 'success' }], '[fill in]'],
     ['no head SHA', [run(undefined, 'success')], '[fill in]'],
     ['no run in a window', [run('a', 'success', { t: ms(8, 0) })], '[fill in]'],
+    ['an earlier run outside every window', [run('b', 'success'), run('a', 'failure', { t: ms(8, 0) })], '[fill in]'],
   ])('retro/AC-9 %s', (_case, runs, expected) => {
     expect(green(runs)).toBe(expected);
   });

@@ -505,6 +505,16 @@ describe('issue:leerpunt lesson form: refused before any GitHub call', () => {
       problems: ['unknown value: Proposed place'],
     },
     { case: 'an unknown kind', body: withValue({ Kind: 'Something else' }), problems: ['unknown value: Kind'] },
+    {
+      case: 'a place of more than one line',
+      body: withValue({ 'Proposed place': 'Check\n\nin the lint step' }),
+      problems: ['unknown value: Proposed place'],
+    },
+    {
+      case: 'a value that looks like the double-heading message',
+      body: withValue({ Kind: 'PLANTED "### x" both present' }),
+      problems: ['unknown value: Kind'],
+    },
     { case: 'an empty value', body: withValue({ Cost: '' }), problems: ['empty: Cost'] },
     {
       case: 'headings in the wrong order',

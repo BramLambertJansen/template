@@ -68,6 +68,10 @@ describe('signal-search and retro at the role gate', () => {
     expect(gate('node scripts/kit/feiten.mjs gates | head -3')).toStrictEqual({ deny: '', ask: '' });
   });
 
+  test('retro/AC-13: the developer may search', () => {
+    expect(gate(searchFor('R-SEC-09'), 'developer')).toStrictEqual({ deny: '', ask: '' });
+  });
+
   test.each([searchFor('R-SEC-09'), RETRO])('retro/AC-13: the reviewer is refused %s', (command) => {
     expect(gate(command, 'reviewer').deny).not.toBe('');
   });

@@ -106,7 +106,8 @@ describe('leerlus: final step in opleveren', () => {
     const stap = flat(stap8(skill));
     expect(stap).toMatch(/^8\. Lesson \(ADR 0059\): Walk through the signal moments of this session/);
     expect(stap).toContain('report only the issue number (#<nr>), not the text');
-    expect(stap).toContain('Nothing: say "no lesson".');
+    // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the closing sentence of the outcomes; was 'Nothing: say "no lesson".'
+    expect(stap).toContain('Close with the outcome per lesson, or "no lesson".');
   });
 
   // CHANGED (templateregime AC-9, ADR 0089 point 6): the final step and spec leerlus name the folders of the app

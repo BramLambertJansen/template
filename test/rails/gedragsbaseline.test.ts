@@ -42,15 +42,15 @@ const TEKSTEN: [string, string][] = [
 
 describe('gedragsbaseline/AC-7 line forms and scenario block in template and skill', () => {
   // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the line forms, the scenario heading and the recipe path are only
-  // in the PR template; step 8 points there. The absence check below still reads both texts. Titles kept.
-  test('gedragsbaseline/AC-7: step 8 of opleveren names both line forms and the scenario heading', () => {
+  // in the PR template; step 8 points there. The absence check below still reads both texts.
+  test('gedragsbaseline/AC-7: the PR template names both line forms and the scenario heading', () => {
     expect(stap.replace(/\s+/g, ' ')).toContain('and `## Lesson` as in the PR template');
     expect(prSjabloon).toContain(REGEL_BASELINE);
     expect(prSjabloon).toContain(REGEL_GEEN);
     expect(prSjabloon).toContain(KOP_SCENARIO);
   });
 
-  test('gedragsbaseline/AC-7: step 8 refers to the recipe', () => {
+  test('gedragsbaseline/AC-7: the PR template refers to the recipe', () => {
     expect(prSjabloon).toContain('docs/operations/gedragsbaseline.md');
   });
 

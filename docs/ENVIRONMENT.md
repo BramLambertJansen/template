@@ -176,7 +176,7 @@ merge of main and safe task branch cleanup stay available. No Git allowWrite or 
 pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git push origin HEAD`, `gh api *`,
 `pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, as do
 `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` (only these two `node` commands, spec `retro`
-OV-4; both start `gh` and only read, and run worktree code there, accepted residual risk), and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
+OV-4; both start `gh` and only read; what runs is the code in the current directory, accepted residual risk; the role gate guards their form only once the patterns are on `main`), and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
 [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
 boundary (accepted residual risk). That also applies to `pnpm meting`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which

@@ -64,8 +64,8 @@ Before and after are numbers; the existing tests stay green; the owner merges. -
 
 ## Retro
 
-<!-- Every PR. Paste the output of `node scripts/kit/retro.mjs --branch <branch>` and replace every [fill in]. A weakness that opens a running app
-goes to the owner directly, never in this text. -->
+<!-- Every PR. Paste the output of `node scripts/kit/retro.mjs --branch <branch>` and replace every [fill in]. A weakness that opens a running app,
+also in template code that apps run, goes to the owner directly, never in this text. -->
 
 ## Checklist
 

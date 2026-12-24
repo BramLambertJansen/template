@@ -85,9 +85,11 @@ describe('leerlus-bewijs/AC-14 opleveren step 8: align, update and close', () =>
 
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the script does the target check and the forms are its subcommands; were the
   // `gh issue view|comment|edit|close` forms and, in the cloud, the MCP issue tool.
-  // CHANGED (retro/AC-14): read from R-WORK-13 instead of step 8.
+  // CHANGED (retro/AC-14): read from the full rule R-ROLE-07 instead of step 8.
   test('leerlus-bewijs/AC-14: the target check comes before every write action', () => {
-    expect(rWork13()).toMatch(/after the target check the main session may also update a lesson/);
+    expect(regelMet(framework, '**R-ROLE-07**')).toContain(
+      'checks before every write that the number is an open lesson and before a closing that the account counts',
+    );
   });
 
   // CHANGED (retro/AC-14): the forms are rows of the recipe card.

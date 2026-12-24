@@ -54,14 +54,14 @@ const englishPart = (part) =>
     .pairs.find(([dutch]) => dutch === `${part}:`)?.[1]
     .slice(0, -1) ?? part;
 
-/** One problem of `toetsBody` as a word and the English heading, never the value. @param {string} problem */
+/** One problem of `toetsBody` as a word and the English heading, never the value (which may be any text). @param {string} problem */
 function named(problem) {
-  const twice = /both present$/.test(problem) ? /"### ([^"]+)"/.exec(problem)?.[1] : undefined;
-  if (twice !== undefined) return `twice: ${englishHeading(twice)}`;
-  const [, word = '', label = ''] =
-    /^(missing|empty|order|rationale missing|unknown value for [^:]+): ?(.*)$/.exec(problem) ?? [];
-  const unknown = /^unknown value for (.+)$/.exec(word)?.[1];
+  // First: everything after the colon of an unknown value is that value, over as many lines as it has.
+  const unknown = /^unknown value for ([^:]+): /s.exec(problem)?.[1];
   if (unknown !== undefined) return `unknown value: ${englishHeading(unknown)}`;
+  const twice = /^issue(?: #\d+)?: heading "### ([^"]+)" and "### [^"]+" both present$/.exec(problem)?.[1];
+  if (twice !== undefined) return `twice: ${englishHeading(twice)}`;
+  const [, word = '', label = ''] = /^(missing|empty|order|rationale missing): (.*)$/.exec(problem) ?? [];
   return `${word}: ${word === 'rationale missing' ? englishPart(label) : englishHeading(label)}`;
 }
 
