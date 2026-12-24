@@ -99,7 +99,7 @@ running for one more round.
   path, `no test:`, `metrics:`, `baseline:`, `no baseline:`, in both languages); a line without `step …; evidence …`, or
   after the next `## ` heading, does not count, and a `### ` block does not end the section; a GraphQL response with
   `errors` or without the asked data throws instead of counting as "no PR". Test: `test/scripts/leerpunt-check.test.ts`
-- **leerpunt-bewijs-weg/AC-5** — Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` and
+- **leerpunt-bewijs-weg/AC-5** — Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` (withdrawn) and
   `docs/operations/gedragsbaseline.md`, when you read them, then none names `leerpunt-bewijs`; R-WORK-13 still names
   `## Leerpunt`, `baseline:`, 0078 and 0107, and step 8 and `.github/pull_request_template.md` still name `## Lesson` with
   `evidence <test path>`. Test: `test/rails/leerpunt-bewijs-weg.test.ts`

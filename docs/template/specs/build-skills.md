@@ -314,7 +314,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 ## Acceptance criteria
 
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
-`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `docs/roadmap-archief.md`,
+`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself), `docs/roadmap-archief.md`,
 `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
 `docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 

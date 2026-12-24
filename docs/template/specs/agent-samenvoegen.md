@@ -264,14 +264,14 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/floor.mjs` (moved from the merge script, spec minimum-route/AC-4); the listed titles are in spec floor-list AC-5.
 - AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
   `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
-  the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (step 1, owner approval 2026-12-22).
+  the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (withdrawn) (step 1, owner approval 2026-12-22).
 
 - `docs/template/adr/0093-agent-onder-eigenaaraccount.md` (new); `Herzien:` lines in ADR 0089, 0069, 0045, 0039 and 0091.
 - Follow-up, not in this PR (the role gate stays out of it): comments that still name the review of a code owner as the boundary
   in `rails/hooks/rolhek.mjs`, `rails/hooks/lib/document-state.mjs`, `.github/workflows/leerpunt-bewijs.yml` (withdrawn) and
   `test/scripts/github-ruleset.test.ts`.
 - `docs/framework.md`: R-REPO-01, R-REPO-02, R-CI-07, R-ROLE-10, R-WORK-05, R-DOC-09 and step 7 of §8; `AGENTS.md` (the rule
-  about who merges); `.claude/skills/opleveren/SKILL.md` (main session with Edit, owner approval);
+  about who merges); `.claude/skills/opleveren/SKILL.md` (withdrawn) (main session with Edit, owner approval);
   `docs/operations/agent-doorloop.md`. R-WORK-12 does not change.
 - `docs/nieuwe-app.md`: 4.1 (the caution about the App), 6.2 (ruleset without review by a code owner, no App, no token),
   phase 10 (what does not exist yet, and the line "Later aanzetten" about `--bypass-beheerder`), "A protected path of your own" (in an app
@@ -293,7 +293,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - Not: `rails/hooks/lib/rolhek.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
 - AC-14 to AC-16 (ticket 09 of the framework refactor, guard part; owner decisions 2026-12-19): `scripts/kit/pr-merge.mjs`
   (imports `scripts/kit/floor.mjs` and `scripts/kit/reviewpakket.mjs`), `scripts/kit/reviewpakket.mjs` (exports
-  `branchVan`, `pakketSlug` and `pakketNamen`; its output does not change), `.claude/skills/opleveren/SKILL.md` (step 4,
+  `branchVan`, `pakketSlug` and `pakketNamen`; its output does not change), `.claude/skills/opleveren/SKILL.md` (withdrawn) (step 4,
   owner approval 2026-12-19), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
   lifted), `AGENTS.md` and `docs/framework.md` R-REPO-01 (the temporary exception no longer covers "any PR"), the AC-12
   parenthetical above, ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of

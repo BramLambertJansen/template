@@ -2,10 +2,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Lesson #560 (owner decision 26-11-2026, option b; spec leerlus AC-3): the final step of `opleveren` reports only the
+// Lesson #560 (owner decision 26-11-2026, option b; spec leerlus AC-3): the lesson step of `deliver` reports only the
 // issue number of a lesson, not the text, and the skill ends with a fixed line that the session is done.
-const SKILL = '.claude/skills/opleveren/SKILL.md';
-const skill = existsSync(SKILL) ? readFileSync(SKILL, 'utf8') : '';
+const PARTS = ['SKILL', 'pull-request', 'landing', 'cleanup', 'lessons'];
+const part = (name: string): string => {
+  const file = `.claude/skills/deliver/${name}.md`;
+  return existsSync(file) ? readFileSync(file, 'utf8') : '';
+};
+const skill = PARTS.map(part).join('\n');
 const SPEC = readFileSync('docs/template/specs/leerlus.md', 'utf8');
 // GEWIJZIGD (english-conversion-rulebook/AC-18): the skill and the quote in spec leerlus are English. SESSIEREGEL and
 // MELDING take the English sentences (were 'Werkstraat schoon; begin een nieuwe sessie voor nieuw werk.' and 'meld
@@ -26,22 +30,11 @@ const VOORBEELDEN_EN = {
 /** Backticks removed and whitespace collapsed (line breaks in markdown). */
 const flat = (text: string): string => text.replace(/`/g, '').replace(/\s+/g, ' ');
 
-/** Text from the heading `## Cleanup` to the next level-2 heading, or to the end. */
-function opruimen(text: string): string {
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the heading is English; was /^## Opruimen/m.
-  const from = text.search(/^## Cleanup/m);
-  if (from === -1) return '';
-  const rest = text.slice(from);
-  const kop = rest.indexOf('\n') + 1;
-  const to = rest.slice(kop).search(/^## /m);
-  return to === -1 ? rest : rest.slice(0, kop + to);
-}
-
 describe('leerlus/AC-3 lesson #560: report the lesson only by number', () => {
   test('leerlus/AC-3 the final step reports only the issue number', () => {
-    const text = flat(skill);
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): the slice starts at step `8. Lesson`; was 'Loop de signaalmomenten'.
-    const start = text.indexOf('8. Lesson');
+    const text = flat(part('lessons'));
+    // CHANGED (deliver/AC-9, R-TEST-02): read from lessons.md, from its first line; was step `8. Lesson`.
+    const start = text.indexOf('Lesson (ADR 0059)');
     expect(start).toBeGreaterThanOrEqual(0);
     expect(text.slice(start)).toContain(MELDING);
   });
@@ -59,13 +52,13 @@ describe('leerlus/AC-3 lesson #560: report the lesson only by number', () => {
 });
 
 describe('leerlus/AC-3 lesson #560: the skill ends with the fixed session line', () => {
-  test('leerlus/AC-3 the last line of Cleanup names the session line, after the final step', () => {
-    const sectie = opruimen(skill);
-    const regels = sectie.split('\n').filter((regel) => regel.trim() !== '');
+  // CHANGED (deliver/AC-9, R-TEST-02): the last line of cleanup.md, the last file that a delivery reads.
+  test('leerlus/AC-3 the last line of cleanup.md names the session line, after the final report', () => {
+    const regels = part('cleanup')
+      .split('\n')
+      .filter((regel) => regel.trim() !== '');
     expect(flat(regels.at(-1) ?? '')).toContain(SESSIEREGEL);
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): after step `8. Lesson`; was 'Loop de signaalmomenten'.
-    const stap = flat(sectie).indexOf('8. Lesson');
-    expect(stap).toBeGreaterThanOrEqual(0);
-    expect(flat(sectie).indexOf(SESSIEREGEL)).toBeGreaterThan(stap);
+    expect(regels.findIndex((regel) => regel.startsWith('7. Final report'))).toBeGreaterThanOrEqual(0);
+    expect(PARTS.filter((name) => part(name).includes(SESSIEREGEL))).toStrictEqual(['cleanup']);
   });
 });

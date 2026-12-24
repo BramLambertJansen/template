@@ -98,11 +98,11 @@ skill may go in parallel:
 env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
-**The filter**, literally, one line in the recipe. It prints the folder, the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what was
-refused, the price and the final message:
+**The filter**, literally, one line in the recipe. It prints the folder, the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what the run
+said in between, what was refused, the price and the final message:
 
 ```text
-jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
+jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | if .type == "tool_use" then "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "text" then "says: " + .text[0:300] else empty end elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
 ```
 
 **What keeps it from GitHub.** The copy has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused, because nobody is there to give it.
@@ -144,7 +144,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 - `docs/operations/gedragsbaseline.md`: rewritten in the two parts above; the task text between `<<<` and `>>>` stays as it is.
 - `.github/pull_request_template.md:58` and `:60`: the new line form, and "one line per run" instead of "six run lines".
-- `.claude/skills/opleveren/SKILL.md:208`: the new line form. The main session edits it, with the owner's approval.
+- `.claude/skills/opleveren/SKILL.md:208` (withdrawn): the new line form. The main session edits it, with the owner's approval.
 - `docs/template/specs/gedragsbaseline.md`: changed with this spec. `docs/template/specs/leerlus-bewijs.md:69`: the new line form (main session or architect).
 - ADR 0059 and 0078 get a line, because 0107 changes them (R-CI-05); this is the one for 0059, in 0078 it says "in point 2". With "0107" as a link, as in their other lines. The older lines are
   history and stay:  `test/docs/english-docs-adr-c.test.ts` compares those of 0059 literally.

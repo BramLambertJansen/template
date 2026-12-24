@@ -75,7 +75,8 @@ const SET = [
   'AGENTS.md',
   'CLAUDE.md',
   '.claude/agents/*.md',
-  '.claude/skills/*/SKILL.md',
+  // CHANGED (deliver/AC-9, R-TEST-02): the detail files of a skill too.
+  '.claude/skills/*/*.md',
   '.claude/repo.md',
   '.claude/rules/*.md',
   'docs/ENVIRONMENT.md',
@@ -89,7 +90,7 @@ describe('pr:resolve is gone', () => {
     // `rolhek.mjs` is outside the set: the refusal of the replaced form names it.
     const files = SET.flatMap((pattern) => globSync(pattern)).filter((file) => file !== 'rails/hooks/lib/rolhek.mjs');
     expect(files).toContain('docs/operations/recepten.md');
-    expect(files).toContain('.claude/skills/opleveren/SKILL.md');
+    expect(files).toContain('.claude/skills/deliver/landing.md');
     const named = files.flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')

@@ -58,6 +58,8 @@ describe('retro/AC-16 the docs', () => {
     const headings = [...doc.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
     expect(headings.at(-1)).toBe('Learning loop');
     const section = flat(doc.slice(doc.indexOf('\n## Learning loop\n')));
+    // CHANGED (ticket 87): the skill does the grouping; the section points to it and keeps the rule.
+    expect(section).toContain('The skill skill-sharpen (.claude/skills/skill-sharpen/SKILL.md) does this');
     expect(section).toContain('What came back at least twice becomes a change in the lowest form that holds');
     expect(section).toContain('This is not part of the weekly routine above.');
   });
