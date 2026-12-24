@@ -98,11 +98,11 @@ skill may go in parallel:
 env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
-**The filter**, literally, one line in the recipe. It prints the folder, the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what was
-refused, the price and the final message:
+**The filter**, literally, one line in the recipe. It prints the folder, the model, every tool call of the session itself (so also `Skill`, which shows whether a skill loaded), what the run
+said in between, what was refused, the price and the final message:
 
 ```text
-jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
+jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | if .type == "tool_use" then "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "text" then "says: " + .text[0:300] else empty end elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
 ```
 
 **What keeps it from GitHub.** The copy has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused, because nobody is there to give it.
