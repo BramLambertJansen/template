@@ -76,6 +76,7 @@ n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen
 | `git diff /pad/a /pad/b`, `git diff /dev/null .env`, `git show HEAD:../x` | refused (AC-3: path outside the repository) | n/a |
 | `git diff … -- ':(literal)src/x.ts' …` (the plugin splits a change of more than 25 files) | allowed (AC-9) | n/a |
 | The same form with a file name that has another character, such as a space, `$`, `(`, `[` or `@` | refused, as now also for the plain path (AC-3); no tracked file in the template has one. The researcher of that group does not see its diff, and the report says `Researchers: x of y` with x below y; `docs/ENVIRONMENT.md` says that this counts as not read | n/a |
+| The same form with a folder or file named exactly `gh`, such as `':(literal)docs/gh/x.md'` | refused by the text rule for `gh`, while the plain path is allowed; the safe side, and no tracked file in the template has that name | n/a |
 | `git show --first-parent --no-ext-diff …` (the plugin reads the whole history) | refused, as now (AC-8) | n/a |
 | `git -C '<root>' diff --no-textconv --submodule=short --no-ext-diff …`, for a split change with `--literal-pathspecs` before `-C` (the plugin's form when it does not run from the root of the worktree) | refused, as now: none of these three options is in a list; the report can then still say `unverified` | n/a |
 | `git diff --relative` in a subfolder | allowed; git leaves out changes outside that folder and does not say so. Start a review or scan from the root of the worktree; `docs/ENVIRONMENT.md` says so for the scan | n/a |

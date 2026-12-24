@@ -1706,7 +1706,7 @@ function readListMessage(head, read) {
   const lijst = opties.length > 0 ? opties.join(', ') : 'no options; paths after --';
   const zoek = read.values.includes('--search') ? `; --search ${ZOEKREGEL}` : '';
   const literal = read.literal === true ? `; after -- also '${LITERAL}<path>'` : '';
-  return `reviewer: \`${head}\` only with: ${lijst}; values only [A-Za-z0-9_./,:-]${literal} (spec rolhek-lezen; framework §8)${zoek}`;
+  return `reviewer: \`${head}\` only with: ${lijst}${literal}; values only [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
 }
 
 /**
