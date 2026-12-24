@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createQueryClient } from '#core/web/lib/query.ts';
+import { createQueryClient } from '../../lib/query.ts';
 import { accountKeys, useBlock, useInvite } from './queries.ts';
 
 afterEach(() => {

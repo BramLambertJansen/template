@@ -152,7 +152,7 @@ n/a — no external service.
 - `src/api/routes/accounts.ts` — route with `tx`, database function that gives P0001 codes (deactivate, line 207)
 - `src/core/shared/account/contracts.ts` — `accountIdInput` and the contract shape of `deactivateContract`
 - `db/migrations/20261021120000_account_lifecycle.sql` — security definer function that writes in `better_auth`, with lock and audit
-- `src/web/features/accounts/revoke-invitation-dialog.tsx` — confirming an action after which the row disappears, with focus afterwards
+- `src/core/web/account/accounts/revoke-invitation-dialog.tsx` — confirming an action after which the row disappears, with focus afterwards
 - `src/web/features/account/account-page.tsx` — an extra section on the own-account page
 - `src/core/web/ui/export-csv-button.tsx` — downloading in the browser without a raw anchor in a feature
 - `test/api/account-revoke.int.test.ts` — integration test with forbidden roles and an admin without MFA

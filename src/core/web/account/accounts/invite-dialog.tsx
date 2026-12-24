@@ -1,16 +1,11 @@
-import { accountContracts } from '#shared/account.ts';
-import { errorTexts } from '#web/copy/errors.ts';
-import { copy } from '#web/copy/ui.ts';
-import { Button, Dialog, ErrorTextsProvider, Form, FormField, Input, Select, useZodForm } from '#web/ui/index.ts';
+import { Button } from '../../ui/button.tsx';
+import { Dialog } from '../../ui/dialog.tsx';
+import { ErrorTextsProvider, useErrorTexts } from '../../ui/error-texts.tsx';
+import { Form, FormField, useZodForm } from '../../ui/form.tsx';
+import { Input } from '../../ui/input.tsx';
+import { Select } from '../../ui/select.tsx';
+import { useAccount } from '../provider.tsx';
 import { useInvite } from './queries.ts';
-
-const { inviteInput } = accountContracts;
-const ROLLEN = accountContracts.roles.names;
-
-const roleOptions = ROLLEN.map((role) => ({ value: role, label: copy.accounts.roleName(role) }));
-
-// In this form ALREADY_EXISTS means: this email address already has an account (spec accountbeheer).
-const inviteErrorTexts = { ...errorTexts, ALREADY_EXISTS: copy.inviteDialog.exists };
 
 interface InviteDialogProps {
   readonly open: boolean;
@@ -27,7 +22,12 @@ function InviteForm({
   onDone: () => void;
   onInvited: (email: string) => void;
 }) {
-  const form = useZodForm(inviteInput, { naam: '', email: '', rol: 'user' });
+  const { texts, contracts, roleLabel } = useAccount();
+  const errorTexts = useErrorTexts();
+  const form = useZodForm(contracts.inviteInput, { naam: '', email: '', rol: 'user' });
+  const roleOptions = contracts.roles.names.map((role) => ({ value: role, label: roleLabel(role) }));
+  // In this form ALREADY_EXISTS means: this email address already has an account (spec accountbeheer).
+  const inviteErrorTexts = { ...errorTexts, ALREADY_EXISTS: texts.inviteDialog.exists };
   const submit = async (values: { naam: string; email: string; rol: string }) => {
     await invite.mutateAsync(values);
     onInvited(values.email);
@@ -38,21 +38,21 @@ function InviteForm({
       <Form
         form={form}
         onSubmit={submit}
-        submitLabel={copy.inviteDialog.submit}
+        submitLabel={texts.inviteDialog.submit}
         fieldForCode={{ ALREADY_EXISTS: 'email' }}
         secondaryAction={
           <Button variant="outline" busy={invite.isPending} onClick={onDone}>
-            {copy.inviteDialog.cancel}
+            {texts.inviteDialog.cancel}
           </Button>
         }
       >
-        <FormField form={form} name="naam" label={copy.inviteDialog.name}>
+        <FormField form={form} name="naam" label={texts.inviteDialog.name}>
           {(field) => <Input {...field} autoComplete="off" />}
         </FormField>
-        <FormField form={form} name="email" label={copy.inviteDialog.email}>
+        <FormField form={form} name="email" label={texts.inviteDialog.email}>
           {(field) => <Input {...field} type="email" autoComplete="off" />}
         </FormField>
-        <FormField form={form} name="rol" label={copy.inviteDialog.role}>
+        <FormField form={form} name="rol" label={texts.inviteDialog.role}>
           {(field) => <Select {...field} options={roleOptions} />}
         </FormField>
       </Form>
@@ -63,9 +63,10 @@ function InviteForm({
 // Invite (spec accounts/AC-5): the dialog traps the focus, Esc cancels; on opening an empty form. While the (short)
 // request runs it cannot be closed, so its error is never lost.
 export function InviteDialog({ open, onOpenChange, onInvited }: InviteDialogProps) {
+  const { texts } = useAccount();
   const invite = useInvite();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={copy.inviteDialog.title} dismissible={!invite.isPending}>
+    <Dialog open={open} onOpenChange={onOpenChange} title={texts.inviteDialog.title} dismissible={!invite.isPending}>
       <InviteForm
         invite={invite}
         onInvited={onInvited}

@@ -171,12 +171,12 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
 - **accounts/AC-15** — Given an invitation, when the admin confirms "Intrekken", then the account disappears from the list, the link gives
   `INVITATION_INVALID` and the same address can be invited again. Test: `test/api/account-revoke.int.test.ts`,
-  `e2e/account-revoke.spec.ts`, `src/web/features/accounts/account-revoke.test.tsx`
+  `e2e/account-revoke.spec.ts`, `src/core/web/account/accounts/account-revoke.test.tsx`
 - **accounts/AC-16** — Given an active `user`, when the admin sends a reset link, then there is a `core.password_reset` row in `app.mail_outbox` and after a
   round of the worker the reset mail in Mailpit (an earlier link no longer works; mail-outbox/AC-39); after setting a new password the old sessions are gone and only the new password works; the token row expires
   at the latest after `RESET_LINK_TTL_SECONDS`, also right after the mail has arrived; a login attempt that began with the old password before the reset
   gives no session after the reset. Test: `test/api/account-reset-link.int.test.ts`, `e2e/account-reset-link.spec.ts`,
-  `src/web/features/accounts/account-reset-link.test.tsx`
+  `src/core/web/account/accounts/account-reset-link.test.tsx`
 - **accounts/AC-17** — Given an admin who sets up TOTP, when the code is correct, then he sees 10 recovery codes; with one of them (instead of TOTP)
   he gets an MFA session, and the same code no longer works after that (`INVALID_BACKUP_CODE`). Test: `e2e/backup-codes.spec.ts`,
   `test/auth/backup-codes.int.test.ts`
@@ -242,9 +242,9 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `RESET_LINK_INVALID`; `setPassword` stays `INVITATION_INVALID`. The new mutations (`useRevokeInvitation`, later the one of the reset link)
   invalidate `accounts` in `onSettled` (like `useInvite` and `useBlock`): also after an error the actual list. The existing hooks stay as they are.
   The dialog of an action stays open until the user closes it, also when the status of the row changes after the refetch (otherwise the error disappears).
-- The separate button "Opnieuw uitnodigen" of an invited row (`src/web/features/accounts/row-actions.tsx`) becomes an item in the menu
+- The separate button "Opnieuw uitnodigen" of an invited row (`src/core/web/account/accounts/row-actions.tsx`) becomes an item in the menu
   "Acties voor {naam}". Behaviour change in existing tests (reason in the PR, R-TEST-02): `e2e/rate-limit.spec.ts` opens the menu per attempt and
-  chooses the item "Opnieuw uitnodigen"; `src/web/features/accounts/account-lifecycle.test.tsx` expects for `uitgenodigd` the items
+  chooses the item "Opnieuw uitnodigen"; `src/core/web/account/accounts/account-lifecycle.test.tsx` expects for `uitgenodigd` the items
   "Opnieuw uitnodigen" and "Uitnodiging intrekken". An error on re-inviting (without a dialog) stays in the `Notice` above the table (`role=alert`).
 - **Protected paths** (new ADR through `feiten.mjs`): ADR 0043 (backup codes closed, revised by ADR 0113; admin plugin rejected); ADR 0043 (allowlist; "no sessions"
   stays); framework §6 and ADR 0041 (`better_auth` closed except `auth_service`, now `update (blocked_at)` for `app_definer`); `db/tests/invarianten.sql`.

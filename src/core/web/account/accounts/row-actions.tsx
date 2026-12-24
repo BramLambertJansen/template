@@ -1,7 +1,11 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { copy } from '#web/copy/ui.ts';
-import { Button, DropdownMenu, useErrorText, type MenuItem } from '#web/ui/index.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { accountTexts } from '../../copy/account.ts';
+import { Button } from '../../ui/button.tsx';
+import { DropdownMenu, type MenuItem } from '../../ui/dropdown-menu.tsx';
+import { useErrorText } from '../../ui/error-texts.tsx';
+import type { AccountTexts } from '../types.ts';
+import { useAccount } from '../provider.tsx';
 import { useActivate, useReinvite, useUnblock } from './queries.ts';
 import { useStatusHost } from './account-status-dialog.tsx';
 import { useResetLinkDialog } from './reset-link-dialog.tsx';
@@ -27,30 +31,35 @@ export interface AccountHandlers {
 // Spec accountbeheer-uitbreiding: active "Resetlink sturen", "Blokkeren", "Deactiveren" (in that order); invited
 // "Opnieuw uitnodigen" and "Uitnodiging intrekken"; the own row no disabling actions and no reset link (own password
 // via /account). Spec privacy, part C (privacy/AC-18): "Verwijderen" as the last item for every account except the own.
-export function itemsFor(account: Account, isOwn: boolean, handlers: AccountHandlers): readonly MenuItem[] {
-  const remove: readonly MenuItem[] =
-    handlers.askDelete === undefined ? [] : [{ label: copy.accounts.delete, onSelect: handlers.askDelete }];
-  if (account.status === 'uitgenodigd') {
+export function itemsIn(texts: AccountTexts['accounts']) {
+  return (account: Account, isOwn: boolean, handlers: AccountHandlers): readonly MenuItem[] => {
+    const remove: readonly MenuItem[] =
+      handlers.askDelete === undefined ? [] : [{ label: texts.delete, onSelect: handlers.askDelete }];
+    if (account.status === 'uitgenodigd') {
+      return [
+        { label: texts.reinvite, onSelect: handlers.reinvite },
+        { label: texts.revoke, onSelect: handlers.askRevoke },
+        ...(isOwn ? [] : remove),
+      ];
+    }
+    if (isOwn) return [];
+    const resetLink: readonly MenuItem[] =
+      account.status === 'actief' ? [{ label: texts.resetLink, onSelect: () => handlers.askResetLink?.() }] : [];
     return [
-      { label: copy.accounts.reinvite, onSelect: handlers.reinvite },
-      { label: copy.accounts.revoke, onSelect: handlers.askRevoke },
-      ...(isOwn ? [] : remove),
+      ...resetLink,
+      account.geblokkeerd
+        ? { label: texts.unblock, onSelect: handlers.unblock }
+        : { label: texts.block, onSelect: handlers.askBlock },
+      account.gedeactiveerd
+        ? { label: texts.activate, onSelect: handlers.activate }
+        : { label: texts.deactivate, onSelect: handlers.askDeactivate },
+      ...remove,
     ];
-  }
-  if (isOwn) return [];
-  const resetLink: readonly MenuItem[] =
-    account.status === 'actief' ? [{ label: copy.accounts.resetLink, onSelect: () => handlers.askResetLink?.() }] : [];
-  return [
-    ...resetLink,
-    account.geblokkeerd
-      ? { label: copy.accounts.unblock, onSelect: handlers.unblock }
-      : { label: copy.accounts.block, onSelect: handlers.askBlock },
-    account.gedeactiveerd
-      ? { label: copy.accounts.activate, onSelect: handlers.activate }
-      : { label: copy.accounts.deactivate, onSelect: handlers.askDeactivate },
-    ...remove,
-  ];
+  };
 }
+
+// With the kit texts, for tests; the row uses the texts in force.
+export const itemsFor = itemsIn(accountTexts.accounts);
 
 // The menu button is busy while the list refreshes (search, filter, after a mutation) or an action is running, not
 // `disabled`: a disabled button loses focus in the browser (focus fixup), and it does not return when it is enabled
@@ -79,6 +88,7 @@ export function AccountActions({
   busy: boolean;
   onMessage: (message: AccountMessage) => void;
 }) {
+  const { texts } = useAccount();
   const unblock = useUnblock();
   const activate = useActivate();
   const reinvite = useReinvite();
@@ -112,15 +122,15 @@ export function AccountActions({
       statusHost.changed(account.id, since);
     }, fail);
   };
-  const items = itemsFor(account, isOwn, {
+  const items = itemsIn(texts.accounts)(account, isOwn, {
     unblock: () => {
-      run(() => unblock.mutateAsync(account.id), copy.accounts.unblocked(account.naam));
+      run(() => unblock.mutateAsync(account.id), texts.accounts.unblocked(account.naam));
     },
     activate: () => {
-      run(() => activate.mutateAsync(account.id), copy.accounts.activated(account.naam));
+      run(() => activate.mutateAsync(account.id), texts.accounts.activated(account.naam));
     },
     reinvite: () => {
-      run(() => reinvite.mutateAsync(account.id), copy.inviteDialog.sent(account.email));
+      run(() => reinvite.mutateAsync(account.id), texts.inviteDialog.sent(account.email));
     },
     askBlock: () => {
       ask('block');
@@ -150,7 +160,7 @@ export function AccountActions({
       <DropdownMenu
         trigger={
           <Button ref={trigger} variant="outline" busy={busy || pending} {...keepMenuShut(busy || pending)}>
-            {copy.accounts.rowActions(account.naam)}
+            {texts.accounts.rowActions(account.naam)}
           </Button>
         }
         items={items.map((item) => ({ ...item, disabled: busy || pending }))}

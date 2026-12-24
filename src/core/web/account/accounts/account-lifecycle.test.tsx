@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { Table, TableBody } from '#web/ui/index.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { Table, TableBody } from '../../ui/table.tsx';
+import { TestAccountProvider } from '../testing.tsx';
 import { AccountRow, accountStatusText } from './account-row.tsx';
 import { itemsFor } from './row-actions.tsx';
 
@@ -93,6 +94,7 @@ function show(account: Account) {
         <AccountRow account={account} myId={undefined} busy={false} onMessage={vi.fn()} />
       </TableBody>
     </Table>,
+    { wrapper: TestAccountProvider },
   );
 }
 

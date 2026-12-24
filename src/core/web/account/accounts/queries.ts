@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import type { accountContracts } from '#shared/account.ts';
-import { api } from '#web/lib/api.ts';
+import type { AccountContracts } from '../../../shared/account/contracts.ts';
+import { api } from '../api.ts';
 
 // Accounts (spec accountbeheer): list per page with cursor; inviting and inviting again invalidate the list.
 export const accountKeys = {
@@ -9,7 +9,7 @@ export const accountKeys = {
   list: (search: AccountsSearch) => [...accountKeys.all, 'list', search] as const,
 };
 
-export type AccountsSearch = z.output<typeof accountContracts.accountsSearch.web>;
+export type AccountsSearch = z.output<AccountContracts['accountsSearch']['web']>;
 
 const firstPage: string | null = null;
 
@@ -29,7 +29,7 @@ export function useAccounts(search: AccountsSearch) {
 export function useInvite() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: z.input<typeof accountContracts.inviteInput>) => api.call('POST /accounts/invite', input),
+    mutationFn: (input: z.input<AccountContracts['inviteInput']>) => api.call('POST /accounts/invite', input),
     // An error after commit may already have created a visible account: fetch the actual list in that case too.
     onSettled: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
   });

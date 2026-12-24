@@ -201,9 +201,9 @@ to `src/core/api/db/schema.ts`.
 
 - `accountItem` (`src/core/shared/account/contracts.ts`) gets `uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable()`
   (OV-9); `accountsListRoute` (`src/api/routes/accounts.ts:64`) reads `invitation` in the select and in `accountRow`.
-- Status column (`accountStatusText`, `src/web/features/accounts/account-row.tsx:10`, shown in `:34`; text `copy.accounts` in
+- Status column (`accountStatusText`, `src/core/web/account/accounts/account-row.tsx:11`, shown in `:44`; text `copy.accounts` in
   `src/web/copy/ui.ts:107`) and notice text (`copy.inviteDialog.sent`, `src/web/copy/ui.ts:179`, used after inviting
-  `src/web/features/accounts/accounts-page.tsx:228` and re-inviting `src/web/features/accounts/row-actions.tsx:112`) according to
+  `src/core/web/account/accounts/accounts-page.tsx:322` and re-inviting `src/core/web/account/accounts/row-actions.tsx:133`) according to
   "Reuse and UX".
 
 ### Part D — reset link via the outbox (decision OV-14, 2026-11-29)
@@ -260,9 +260,9 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 
 ## Reuse and UX
 
-- **Existing components:** `Table`/`TableCell` and `AsyncView` (account list; status cell in `src/web/features/accounts/account-row.tsx:34`),
-  the menu item "Opnieuw uitnodigen" in the action menu (`src/web/features/accounts/row-actions.tsx`) as recovery, `Notice` for the notice
-  after (re-)inviting (`src/web/features/accounts/accounts-page.tsx:157`, as now). No badge, no new component (decision OV-8).
+- **Existing components:** `Table`/`TableCell` and `AsyncView` (account list; status cell in `src/core/web/account/accounts/account-row.tsx:44`),
+  the menu item "Opnieuw uitnodigen" in the action menu (`src/core/web/account/accounts/row-actions.tsx`) as recovery, `Notice` for the notice
+  after (re-)inviting (`src/core/web/account/accounts/accounts-page.tsx:322`, as now). No badge, no new component (decision OV-8).
 - **Reuse API/database:** the route's `withUser` transaction, `withJob` (both variants) and `coreJobs`/`startJobs` (spec
   achtergrondtaken), the token deletion from `replaceResetToken`, the policy pattern `to app_definer` of `app.audit_log`, the view
   `app.accounts`, `app.retention`/`app.purge_expired` for cleanup, the test harnesses with Mailpit (`waitForMail` in
@@ -401,7 +401,7 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 - **outbox/AC-43** — With SMTP unreachable the route succeeds (200); the row gets `last_error = 'SMTP_ERROR'` and backoff, without address,
   link or text of the SMTP server in row or log; after SMTP recovers the reset mail is sent. Test: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-44** — After "Link sturen" the `Notice` shows the text from OV-16; the text "Resetlink verstuurd naar" no longer appears; e2e:
-  send reset link → mail arrives within a few seconds → setting a new password works. Test: `src/web/features/accounts/account-reset-link.test.tsx`,
+  send reset link → mail arrives within a few seconds → setting a new password works. Test: `src/core/web/account/accounts/account-reset-link.test.tsx`,
   `e2e/account-reset-link.spec.ts`
 
 ## Edge cases
@@ -469,7 +469,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
 - **Part D:** `src/core/api/auth/invitations.ts` (`sendResetLink`) and `core-mail.ts` (branch `core.password_reset`); OV-15 (a) chose no
   new code, so no migration. Existing tests with changed behavior (with a reason
   in the PR): `test/api/account-reset-link.int.test.ts` and `e2e/account-reset-link.spec.ts` (the reset mail arrives only after a round of the
-  worker: `runJobsOnce()` or waiting), `src/web/features/accounts/account-reset-link.test.tsx:134`–`:146` (notice text, OV-16). No new
+  worker: `runJobsOnce()` or waiting), `src/core/web/account/accounts/account-reset-link.test.tsx:137`–`:155` (notice text, OV-16). No new
   route, permission or resource, so no change in `test/security/resources.ts`; the permission test per forbidden role for the route stays
   as it is (AC-40).
   **Change of accounts/AC-16** (`docs/template/specs/accountbeheer-uitbreiding.md`, accounts/AC-16 and the edge case "Resetmail kan niet
@@ -480,7 +480,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behavior that no longer exists. The change goes
   into the PR of part D, with the Test paths of accounts/AC-16 unchanged.
 
-Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/core/shared/account/contracts.ts`, `src/web/features/accounts/`
+Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/core/shared/account/contracts.ts`, `src/core/web/account/accounts/`
 (`account-row.tsx`, `accounts-page.tsx`, `row-actions.tsx`), `src/web/copy/ui.ts`, `db/ids.json`, generated `db/schema.snapshot.sql` and
 `src/api/db/schema.ts`, `docs/operations/mail-outbox.md`, `docs/template/specs/audit-log.md` (edge cases about the mail in the table
 Randgevallen, "mail versturen faalt na `beforeMail`" and "service slaagt, commit faalt", dropped), `CHANGELOG.md`, `docs/roadmap.md` ST-03.
@@ -633,7 +633,7 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 | runbook: headings finding, recovering, at-least-once | unit (reads the file) + review | `test/docs/mail-outbox-runbook.test.ts` (new) | AC-28 |
 | contract, screen with three states, notice, axe | integration + e2e | `test/api/accounts.int.test.ts`, `e2e/mail-outbox.spec.ts` (new) | AC-29 to AC-33 |
 | reset link via the outbox: row, tokens before the commit, refusals, non-active account, TTL from sending, duplicate, SMTP outage | integration (real stack, Mailpit, unreachable SMTP URL) | `test/api/mail-outbox-reset.int.test.ts` (new) | AC-39 to AC-43 |
-| notice text and e2e reset link to new password | unit + e2e | `src/web/features/accounts/account-reset-link.test.tsx`, `e2e/account-reset-link.spec.ts` | AC-44 |
+| notice text and e2e reset link to new password | unit + e2e | `src/core/web/account/accounts/account-reset-link.test.tsx`, `e2e/account-reset-link.spec.ts` | AC-44 |
 
 Gates per part: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet`, `pnpm test:unit`, `pnpm check:migrations` and
 `pnpm check:secdef` (A), `pnpm test:db` and `pnpm check:snapshot` (all parts), `pnpm ui:check` (B, C, D); part D has no migration (OV-15 (a)).

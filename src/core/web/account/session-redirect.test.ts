@@ -1,5 +1,19 @@
 import { describe, expect, test } from 'vitest';
-import { safeRedirect } from './session.ts';
+import { createAccountContracts } from '../../shared/account/contracts.ts';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
+import { definePermissions } from '../../shared/can.ts';
+import { defineRoles } from '../../shared/roles.ts';
+import { accountTexts } from '../copy/account.ts';
+import { createAccountWeb } from './create-account-web.ts';
+
+const roles = defineRoles({});
+const { safeRedirect } = createAccountWeb({
+  permissions: definePermissions(roles, {}),
+  contracts: createAccountContracts(roles),
+  paths: defineAccountPaths({}),
+  texts: accountTexts,
+  roleLabels: {},
+});
 
 describe('safeRedirect', () => {
   test.each([

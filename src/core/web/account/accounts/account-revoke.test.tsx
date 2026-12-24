@@ -1,11 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { createQueryClient } from '#core/web/lib/query.ts';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { accountContracts } from '#shared/account.ts';
-import { errorTexts } from '#web/copy/errors.ts';
-import { ErrorTextsProvider, Table, TableBody } from '#web/ui/index.ts';
+import { createQueryClient } from '../../lib/query.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { ErrorTextsProvider } from '../../ui/error-texts.tsx';
+import { Table, TableBody } from '../../ui/table.tsx';
+import { accountContracts, errorTexts, TestAccountProvider } from '../testing.tsx';
 import { AccountRow } from './account-row.tsx';
 import { accountKeys, useAccounts } from './queries.ts';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
@@ -81,6 +81,7 @@ function show(account: Account = INVITED) {
         </RevokeInvitationHost>
       </QueryClientProvider>
     </ErrorTextsProvider>,
+    { wrapper: TestAccountProvider },
   );
   return { client, key, onMessage, onRevoked };
 }
@@ -239,6 +240,7 @@ function renderObserved(
         <ObservedRows search={search} />
       </QueryClientProvider>
     </ErrorTextsProvider>,
+    { wrapper: TestAccountProvider },
   );
 }
 

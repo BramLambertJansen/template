@@ -1,9 +1,9 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
-import { createQueryClient } from '#core/web/lib/query.ts';
-import { errorTexts } from '#web/copy/errors.ts';
-import { ErrorTextsProvider } from '#web/ui/index.ts';
+import { createQueryClient } from '../../lib/query.ts';
+import { ErrorTextsProvider } from '../../ui/error-texts.tsx';
+import { errorTexts, TestAccountProvider } from '../testing.tsx';
 import { AccountsPage } from './accounts-page.tsx';
 
 // Busy states on the accounts screen: the invite dialog stays while it submits; "Meer laden" keeps the focus.
@@ -57,6 +57,7 @@ function show() {
         <AccountsPage />
       </QueryClientProvider>
     </ErrorTextsProvider>,
+    { wrapper: TestAccountProvider },
   );
   const answer = (status: number, body: unknown) => {
     release(new Response(JSON.stringify(body), { status }));

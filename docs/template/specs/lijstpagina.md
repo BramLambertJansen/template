@@ -304,7 +304,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 ## Also affects
 
 - `src/core/shared/list-search.ts`, `src/core/web/lib/list-search.ts`, `src/core/web/ui/list-toolbar.tsx` (core, gate path), `MAX_SEARCH_LENGTH` in
-  `src/core/shared/limits.ts`; `src/core/shared/account/contracts.ts`, `src/api/routes/accounts.ts`, `src/web/features/accounts/*`, route `/_app/admin/accounts` (`validateSearch`).
+  `src/core/shared/limits.ts`; `src/core/shared/account/contracts.ts`, `src/api/routes/accounts.ts`, `src/core/web/account/accounts/*`, route `/_app/admin/accounts` (`validateSearch`).
 - Generator: `scripts/kit/templates/` (`contract.ts.tmpl`, `route.ts.tmpl`, `queries.ts.tmpl`, `page.tsx.tmpl`, `web-route.tsx.tmpl`, `spec.md.tmpl`) and
   `scripts/kit/check-new-resource.mjs`: gate paths (ADR 0016), so a gate change by the owner.
 - Framework §5 (Pagination, Routing) and `docs/gouden-pad.md` point to this pattern; `/design-system` gets an example of `ListToolbar`.

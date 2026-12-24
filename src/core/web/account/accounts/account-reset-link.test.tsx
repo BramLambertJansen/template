@@ -1,10 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { createQueryClient } from '#core/web/lib/query.ts';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { errorTexts } from '#web/copy/errors.ts';
-import { ErrorTextsProvider, Table, TableBody } from '#web/ui/index.ts';
+import { createQueryClient } from '../../lib/query.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { ErrorTextsProvider } from '../../ui/error-texts.tsx';
+import { Table, TableBody } from '../../ui/table.tsx';
+import { errorTexts, TestAccountProvider } from '../testing.tsx';
 import { AccountRow } from './account-row.tsx';
 import { accountKeys } from './queries.ts';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
@@ -74,6 +75,7 @@ function show(account: Account = ACTIVE, myId = 'admin-1') {
         </RevokeInvitationHost>
       </QueryClientProvider>
     </ErrorTextsProvider>,
+    { wrapper: TestAccountProvider },
   );
   return { client, key, onMessage };
 }
@@ -205,7 +207,7 @@ describe('accounts/AC-16: de menuknop tijdens het verversen van de lijst', () =>
   }
 
   test('accounts/AC-16: de knop blijft focusbaar en houdt de focus; het menu opent niet zolang de lijst ververst', () => {
-    const { rerender } = render(row(false));
+    const { rerender } = render(row(false), { wrapper: TestAccountProvider });
     const trigger = screen.getByRole('button', { name: 'Acties voor Anna' });
     trigger.focus();
     rerender(row(true));

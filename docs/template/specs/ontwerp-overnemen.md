@@ -173,7 +173,7 @@ design stands, and the checklist, the sentence on screenshots and the severity s
 - **Checklist**, per screen:
   1. Hierarchy: one main heading, primary action recognizable.
   2. Rhythm of spacing: only spacing from the scale, equal spacing for equal relations.
-  3. Consistency with existing screens (e.g. `src/web/features/accounts/accounts-page.tsx`): the same components for the
+  3. Consistency with existing screens (e.g. `src/core/web/account/accounts/accounts-page.tsx`): the same components for the
      same purpose.
   4. States: empty, loading and error visible (`AsyncView`).
   5. Touch targets ≥ 44 px.
@@ -209,7 +209,7 @@ n/a — no external service; a URL as design source is only read.
 - `test/scripts/feiten-tokens.test.ts` — test on a kit script with fixtures.
 - `e2e/semantische-tokens.spec.ts` — e2e in the runner of `pnpm ui:check`.
 - `test/ui/semantische-tokens.test.ts` — `fontGuard`, which the skill refers to.
-- `src/web/features/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`): the reference screen for consistency
+- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`): the reference screen for consistency
   in the UX checklist; unchanged.
 
 ## Reuse and UX

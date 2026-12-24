@@ -1,8 +1,8 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { ApiError } from '#core/web/lib/api-client.ts';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog } from '#web/ui/index.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { ApiError } from '../../lib/api-client.ts';
+import { ConfirmDialog } from '../../ui/confirm-dialog.tsx';
+import { useAccount } from '../provider.tsx';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useSendResetLink } from './queries.ts';
 
@@ -20,6 +20,7 @@ export function ResetLinkDialog({
   onClose: () => void;
   onSent: (text: string) => void;
 }) {
+  const { texts } = useAccount();
   const send = useSendResetLink();
   return (
     <ConfirmDialog
@@ -27,21 +28,21 @@ export function ResetLinkDialog({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={copy.accounts.resetLinkDialog.title}
-      description={copy.accounts.resetLinkDialog.description(account.naam)}
-      confirmLabel={copy.accounts.resetLinkDialog.confirm}
+      title={texts.accounts.resetLinkDialog.title}
+      description={texts.accounts.resetLinkDialog.description(account.naam)}
+      confirmLabel={texts.accounts.resetLinkDialog.confirm}
       destructive={false}
       busy={send.isPending}
       error={send.error}
       errorMessage={(error) =>
         error instanceof ApiError && error.code === 'ACCOUNT_DEACTIVATED'
-          ? copy.accounts.resetLinkDialog.deactivated
+          ? texts.accounts.resetLinkDialog.deactivated
           : undefined
       }
       onConfirm={() => {
         send.mutateAsync(account.id).then(
           () => {
-            onSent(copy.accounts.resetLinkSent(account.email));
+            onSent(texts.accounts.resetLinkSent(account.email));
           },
           () => undefined,
         );

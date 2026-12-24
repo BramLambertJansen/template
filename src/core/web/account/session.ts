@@ -1,6 +1,69 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { AccountPaths } from '../../shared/account/paths.ts';
+import type { CanActor, KitPermission, PermissionCheck } from '../../shared/can.ts';
+import type { GuardConfig } from '../lib/guard.ts';
+import type { AccountRouterContext, AccountWeb, LoginSearch } from './types.ts';
+import { meQuery } from './queries.ts';
 
-// After an established 401: clears the cache if there was a session in this tab and says whether there was one.
+// The session as the guard and the screens see it, with the permissions and the paths of the app.
+const REDIRECT_ORIGIN = 'https://redirect.invalid';
+
+// There was a session in this tab (the actor is in the cache): then a 401 is an expired session, not a first visit.
+function hadSession(queryClient: QueryClient): boolean {
+  return queryClient.getQueryData(meQuery.queryKey) !== undefined;
+}
+
+// An established 401 must never send back into the app through a fresh actor cache. Also clear data of the previous
+// account.
 export function expireSession(queryClient: QueryClient): boolean {
-  throw new Error('not implemented', { cause: queryClient });
+  if (!hadSession(queryClient)) return false;
+  queryClient.clear();
+  return true;
+}
+
+// Only a path within the app as the return path after login; never another origin (//host) or the login page itself.
+function safeRedirect(target: string | undefined, loginPath: string): string | null {
+  if (target === undefined || !target.startsWith('/') || target.startsWith('//')) return null;
+  try {
+    // URL also normalises backslashes, tabs/line breaks and dot segments, like the browser.
+    const normalized = target.replaceAll('\\', '/').replaceAll('\t', '').replaceAll('\r', '').replaceAll('\n', '');
+    if (normalized.startsWith('//')) return null;
+    const resolved = new URL(normalized, REDIRECT_ORIGIN);
+    return resolved.origin !== REDIRECT_ORIGIN || resolved.pathname.startsWith(loginPath) ? null : target;
+  } catch {
+    return null;
+  }
+}
+
+function loginHref(search: LoginSearch, loginPath: string): string {
+  const given = new URLSearchParams();
+  for (const [key, value] of Object.entries(search)) {
+    if (value !== undefined) given.set(key, String(value));
+  }
+  return given.size === 0 ? loginPath : `${loginPath}?${given.toString()}`;
+}
+
+type Session = Pick<AccountWeb, 'guardConfig' | 'loginHref' | 'safeRedirect' | 'homeFor' | 'actorFromMe'>;
+
+export function createSession(permissions: PermissionCheck<KitPermission>, paths: AccountPaths): Session {
+  // /api/me gives no session strength, but an admin role only gets /me with an MFA session (me:read; core requires MFA
+  // for every permission of an admin role from the registry). For another role the strength does not count in can().
+  const actorFromMe = (me: { readonly role: string }): CanActor => ({
+    role: me.role,
+    sessionStrength: permissions.roles.isBeheer(me.role) ? 'mfa' : 'password',
+  });
+  const guardConfig: Omit<GuardConfig<string, AccountRouterContext>, 'permissions'> = {
+    loadActor: async ({ queryClient }) => actorFromMe(await queryClient.query(meQuery)),
+    loginPath: paths.login,
+    loginSearch: ({ queryClient }) => (hadSession(queryClient) ? { sessie: 'verlopen' } : {}),
+  };
+  return {
+    guardConfig,
+    actorFromMe,
+    // After login (spec accountbeheer, spec rollenregister): whoever may see accounts goes to the admin start, the rest
+    // to the start of the app.
+    homeFor: (actor) => (permissions.can(actor, 'accounts:read') ? paths.adminHome : paths.home),
+    loginHref: (search) => loginHref(search, paths.login),
+    safeRedirect: (target) => safeRedirect(target, paths.login),
+  };
 }

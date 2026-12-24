@@ -252,7 +252,7 @@ n/a — no external service; the overviews read own tables and send nothing (the
   of class `job`.
 - `db/tests/accounts.sql` — pgTAP on the view per role.
 - `test/api/accounts.int.test.ts` — integration tests with a forbidden role, an admin role without MFA and invalid input.
-- `src/web/features/accounts/accounts-page.tsx` — list screen with `ListToolbar`, filters in the search params and "Meer laden".
+- `src/core/web/account/accounts/accounts-page.tsx` — list screen with `ListToolbar`, filters in the search params and "Meer laden".
 - `src/web/routes/_app/admin/accounts.tsx` — route with guard.
 - `e2e/accounts.spec.ts` — e2e with axe at 375 and 1280 px.
 

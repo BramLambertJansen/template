@@ -1,7 +1,9 @@
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog, Notice, useErrorText } from '#web/ui/index.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { ConfirmDialog } from '../../ui/confirm-dialog.tsx';
+import { useErrorText } from '../../ui/error-texts.tsx';
+import { Notice } from '../../ui/notice.tsx';
+import { useAccount } from '../provider.tsx';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useDeleteAccount } from './queries.ts';
 
@@ -20,6 +22,7 @@ export function DeleteAccountDialog({
   onClose: () => void;
   onDeleted: (text: string) => void;
 }) {
+  const { texts } = useAccount();
   const remove = useDeleteAccount();
   const errorText = useErrorText();
   return (
@@ -31,14 +34,14 @@ export function DeleteAccountDialog({
           onClose();
         }
       }}
-      title={copy.accounts.deleteDialog.title(account.naam)}
-      description={copy.accounts.deleteDialog.description}
-      confirmLabel={copy.accounts.deleteDialog.confirm}
+      title={texts.accounts.deleteDialog.title(account.naam)}
+      description={texts.accounts.deleteDialog.description}
+      confirmLabel={texts.accounts.deleteDialog.confirm}
       busy={remove.isPending}
       onConfirm={() => {
         remove.mutateAsync(account.id).then(
           () => {
-            onDeleted(copy.accounts.deleted(account.naam));
+            onDeleted(texts.accounts.deleted(account.naam));
           },
           () => undefined,
         );

@@ -1,9 +1,9 @@
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { assert } from '#core/shared/assert.ts';
-import { ApiError } from '#core/web/lib/api-client.ts';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog } from '#web/ui/index.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { assert } from '../../../shared/assert.ts';
+import { ApiError } from '../../lib/api-client.ts';
+import { ConfirmDialog } from '../../ui/confirm-dialog.tsx';
+import { useAccount } from '../provider.tsx';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useRevokeInvitation } from './queries.ts';
 
@@ -22,6 +22,7 @@ export function RevokeInvitationDialog({
   onClose: () => void;
   onRevoked: (text: string) => void;
 }) {
+  const { texts } = useAccount();
   const revoke = useRevokeInvitation();
   return (
     <ConfirmDialog
@@ -29,20 +30,20 @@ export function RevokeInvitationDialog({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={copy.accounts.revokeDialog.title}
-      description={copy.accounts.revokeDialog.description(account.email)}
-      confirmLabel={copy.accounts.revokeDialog.confirm}
+      title={texts.accounts.revokeDialog.title}
+      description={texts.accounts.revokeDialog.description(account.email)}
+      confirmLabel={texts.accounts.revokeDialog.confirm}
       busy={revoke.isPending}
       error={revoke.error}
       errorMessage={(error) =>
         error instanceof ApiError && error.code === 'ALREADY_ACTIVE'
-          ? copy.accounts.revokeDialog.alreadyActive
+          ? texts.accounts.revokeDialog.alreadyActive
           : undefined
       }
       onConfirm={() => {
         revoke.mutateAsync(account.id).then(
           () => {
-            onRevoked(copy.accounts.revoked(account.email));
+            onRevoked(texts.accounts.revoked(account.email));
           },
           () => undefined,
         );

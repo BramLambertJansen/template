@@ -180,6 +180,8 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/web/bundle-budget.ts',
   'src/web/copy/ui.ts',
   'src/web/features/layout/schil-voorbeeld.ts',
+  'src/web/lib/account.ts',
+  'src/web/lib/router.ts',
   'src/web/lib/session.ts',
   'src/web/styles/themes.ts',
   'src/web/ui/index.ts',

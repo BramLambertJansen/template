@@ -1,11 +1,11 @@
 import { Link, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useLogout, useMe } from '#core/web/account/queries.ts';
 import { can } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
 import { navItems } from '#web/lib/nav.ts';
 import { actorFromMe } from '#web/lib/session.ts';
 import { Button, SidebarShell, ThemeToggle, TopbarShell, visibleNavItems, type MenuItem } from '#web/ui/index.ts';
-import { useLogout, useMe } from '../session/queries.ts';
 import { useBuildInfo } from './queries.ts';
 import { schilKeuze, toontBuildInfo, voorbeeldNav } from './schil-voorbeeld.ts';
 

@@ -19,7 +19,7 @@ const { inviteContract } = accountContracts;
 // only puts a `core.password_reset` row in the outbox; the worker (one round, see test/jobs/mail-worker-harness.ts)
 // makes the link and sends the mail. SMTP outage is a real unreachable SMTP URL. OV-15 (recommendation): an account
 // that is not active gives last_error NOT_FOUND. The message text (outbox/AC-44) is in
-// src/web/features/accounts/account-reset-link.test.tsx and e2e/.
+// src/core/web/account/accounts/account-reset-link.test.tsx and e2e/.
 const t = createAccountTestApp();
 const jobsPool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'mail-outbox-reset-test', max: 4 });
 const withJob = createWithJob(jobsPool);

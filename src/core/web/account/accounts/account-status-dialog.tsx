@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, type ReactNode, type RefObject } from 'react';
-import { assert } from '#core/shared/assert.ts';
-import type { AccountItem } from '#core/shared/account/contracts.ts';
-import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog } from '#web/ui/index.ts';
+import type { AccountItem } from '../../../shared/account/contracts.ts';
+import { assert } from '../../../shared/assert.ts';
+import { ConfirmDialog } from '../../ui/confirm-dialog.tsx';
+import { useAccount } from '../provider.tsx';
 import { useBlock, useDeactivate } from './queries.ts';
 
 type Account = AccountItem;
@@ -22,6 +22,7 @@ function AccountStatusDialog({
   // `since`: when the action started; the list is updated after it.
   onChanged: (text: string, since: number) => void;
 }) {
+  const { texts } = useAccount();
   const block = useBlock();
   const deactivate = useDeactivate();
   const mutation = action === 'block' ? block : deactivate;
@@ -33,20 +34,21 @@ function AccountStatusDialog({
       }}
       title={
         action === 'block'
-          ? copy.accounts.blockDialog.title(account.naam)
-          : copy.accounts.deactivateDialog.title(account.naam)
+          ? texts.accounts.blockDialog.title(account.naam)
+          : texts.accounts.deactivateDialog.title(account.naam)
       }
       description={
         action === 'block'
-          ? copy.accounts.blockDialog.description(account.naam)
-          : copy.accounts.deactivateDialog.description
+          ? texts.accounts.blockDialog.description(account.naam)
+          : texts.accounts.deactivateDialog.description
       }
-      confirmLabel={action === 'block' ? copy.accounts.block : copy.accounts.deactivate}
+      confirmLabel={action === 'block' ? texts.accounts.block : texts.accounts.deactivate}
       busy={mutation.isPending}
       error={mutation.error}
       onConfirm={() => {
         const since = Date.now();
-        const text = action === 'block' ? copy.accounts.blocked(account.naam) : copy.accounts.deactivated(account.naam);
+        const text =
+          action === 'block' ? texts.accounts.blocked(account.naam) : texts.accounts.deactivated(account.naam);
         mutation.mutateAsync(account.id).then(
           () => {
             onChanged(text, since);
