@@ -266,3 +266,91 @@ describe('gh-endpoint-form/AC-27: a label through a GraphQL variable', () => {
     passes(graphql(fields));
   });
 });
+
+const MERGES = 'only the owner merges (also auto-merge), for every role (WS-04)';
+
+// `-R` can be the value of an earlier option (`-t -R`); the words behind it still belong to the call.
+describe('gh-endpoint-form/AC-19: a -R that is the value of an earlier option', () => {
+  test.each(['-t -R', '-t -Rx', '-q -R'])('gh-endpoint-form/AC-19: %s before a label field', (option) => {
+    refused(
+      `gh api -X PATCH repos/o/r/issues/1 ${option} -f 'labels[]=x'`,
+      LABEL,
+      "gh api -X PATCH repos/o/r/issues/1 -t x -f 'title=x'",
+    );
+  });
+
+  test.each(['-t -R', '-t -Rx'])('gh-endpoint-form/AC-23: %s before -X DELETE with a branch name', (option) => {
+    refused(
+      `gh api 'repos/o/r/git/refs/heads/{branch}' ${option} -X DELETE`,
+      UNREADABLE,
+      'gh api repos/o/r/git/refs/heads/feat/x -t x -X DELETE',
+    );
+  });
+
+  test("gh-endpoint-form/AC-23: a -R as option value does not turn a subagent's write into a read", () => {
+    expect(deny('gh api repos/o/r/git/refs/heads/feat/x -q -R', 'developer').join()).not.toContain(READS_ONLY);
+    expect(deny('gh api repos/o/r/git/refs/heads/feat/x -q -R -X DELETE', 'developer').join()).toContain(READS_ONLY);
+  });
+
+  test('gh-endpoint-form/AC-19: a real -R before the endpoint does not hide a merge', () => {
+    refused('gh api -R o/r -X PUT repos/o/r/pulls/5/merge', MERGES, 'gh api -R o/r repos/o/r/pulls/5');
+  });
+
+  test('gh-endpoint-form/AC-19: -R before api does not hide a label field', () => {
+    refused(
+      "gh -R o/r api -X PATCH repos/o/r/issues/1 -f 'labels[]=x'",
+      LABEL,
+      'gh -R o/r api -X PATCH repos/o/r/issues/1 -f title=x',
+    );
+  });
+});
+
+describe('gh-endpoint-form/AC-19: which method counts', () => {
+  test('gh-endpoint-form/AC-19: a later -X PATCH wins over -X GET', () => {
+    refused(
+      "gh api -X GET -X PATCH repos/o/r/issues/1 -f 'labels[]=x'",
+      LABEL,
+      "gh api -X PATCH -X GET repos/o/r/issues/1 -f 'labels[]=x'",
+    );
+  });
+
+  test.each(['-X=GET', '-X get', '-Xget'])('gh-endpoint-form/AC-21: %s with a label field is a read', (method) => {
+    passes(`gh api ${method} repos/o/r/issues/1 -f 'labels[]=x'`);
+  });
+});
+
+describe('gh-endpoint-form/AC-21: harmless fragments and field names', () => {
+  test.each([
+    "'repos/o/r/issues/1#a?b' -f title=x",
+    "-X PATCH repos/o/r/issues/1 -f 'a[b][c]=x'",
+    "-X PATCH repos/o/r/issues/1 -f 'a[b-c]=x'",
+  ])('gh-endpoint-form/AC-21: gh api %s', (args) => {
+    passes(`gh api ${args}`);
+  });
+});
+
+describe('gh-endpoint-form/AC-26: a file behind -F=', () => {
+  test('gh-endpoint-form/AC-26: -F=@file is a non-literal query', () => {
+    refused(graphql('-F=@q.graphql'), QUERY, graphql(PLAIN_QUERY));
+  });
+});
+
+describe('gh-endpoint-form/AC-27: the word mutation', () => {
+  const update = (word: string) =>
+    `-f query='${word}($i: UpdateIssueInput!) { updateIssue(input: $i) { clientMutationId } }'`;
+
+  test('gh-endpoint-form/AC-27: in capitals it still counts', () => {
+    refused(
+      graphql(`${update('MUTATION')} -f 'i[labelIds][]=x'`),
+      SELF,
+      graphql(`${update('MUTATION')} -f 'i[state]=CLOSED'`),
+    );
+  });
+
+  test.each(['query { permutation }', 'query { mutations }', 'query { clientMutationId }'])(
+    'gh-endpoint-form/AC-27: as a part of another word it does not count: %s',
+    (query) => {
+      passes(graphql(`-f query='${query}' -f 'labels[]=x'`));
+    },
+  );
+});

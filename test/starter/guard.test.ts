@@ -2029,10 +2029,13 @@ const spelled = (spells: Spell[]) =>
     ),
   );
 
+const MERGE_NET = 'the word merge next to gh is refused: merging goes through the merge script (#8)';
+
 /** The call is refused for this reason, and the same words sent as a read are not. */
 function refusedAsWrite(method: string, word: string, reason: string) {
   expect(denies(`gh api -X ${method} ${word}`)).toContain(reason);
-  expect(denies(`gh api -X GET ${word}`)).not.toContain(reason);
+  // As a read the words get no refusal at all, apart from the raw-text net on the word `merge`.
+  expect(denies(`gh api -X GET ${word}`).filter((why) => why !== MERGE_NET)).toStrictEqual([]);
 }
 
 describe('gh-endpoint-form/AC-28: the starter guard reads one form of an endpoint', () => {
@@ -2301,5 +2304,112 @@ describe('gh-endpoint-form/AC-30: the starter guard on branch names and GraphQL 
     apiGraphql(`${VIEWER} -f 'labels[]=bug'`),
   ])('gh-endpoint-form/AC-30: %s passes', (command) => {
     expect(denies(command)).toStrictEqual([]);
+  });
+});
+
+describe('gh-endpoint-form/AC-29: the starter guard with -R and a later method', () => {
+  const titled = 'gh api -X PATCH repos/o/r/issues/1 -t x -f title=x';
+
+  test.each(['-t -R', '-t -Rx', '-q -R'])('gh-endpoint-form/AC-29: %s before a label field', (option) => {
+    refusedBeside(`gh api -X PATCH repos/o/r/issues/1 ${option} -f 'labels[]=x'`, API.one, titled);
+  });
+
+  test.each(['-t -R', '-t -Rx'])('gh-endpoint-form/AC-30: %s before -X DELETE with a branch name', (option) => {
+    refusedBeside(
+      `gh api 'repos/o/r/git/refs/heads/{branch}' ${option} -X DELETE`,
+      API.nonLiteral,
+      `gh api 'repos/o/r/git/refs/heads/{branch}' ${option} -X GET`,
+    );
+  });
+
+  test('gh-endpoint-form/AC-29: -R before api does not hide a label field', () => {
+    refusedBeside("gh -R o/r api -X PATCH repos/o/r/issues/1 -f 'labels[]=x'", API.one, `${titled} -R o/r`);
+  });
+
+  test.each(['-X=GET', '-X get', '-Xget'])('gh-endpoint-form/AC-29: %s with a label field is a read', (method) => {
+    expect(denies(`gh api ${method} repos/o/r/issues/1 -f 'labels[]=x'`)).toStrictEqual([]);
+  });
+
+  test('gh-endpoint-form/AC-29: a fragment with a ? in it is no query', () => {
+    expect(denies("gh api 'repos/o/r/issues/1#a?b' -f title=x")).toStrictEqual([]);
+  });
+});
+
+describe('gh-endpoint-form/AC-28: the starter guard reads any text as the number of a pull request', () => {
+  const replies = 'gh api: replies to review comments are not set by the agent (#9)';
+
+  test.each([
+    ['repos/o/r/pulls/5%20/reviews', API.reviews],
+    ['repos/o/r/pulls/5abc/comments', API.reviews],
+    ['repos/o/r/pulls/5abc/merge', API.merge],
+    ['repos/o/r/pulls/5abc/comments/1/replies', replies],
+  ])('gh-endpoint-form/AC-28: a write to %s', (endpoint, reason) => {
+    refusedAsWrite('POST', `'${endpoint}'`, reason);
+  });
+
+  test('gh-endpoint-form/AC-29: any text as the number under repositories/<id>', () => {
+    const call = (issue: string) => `gh api repositories/9/issues/${issue}`;
+    refusedBeside(`${call('1abc')} -f 'labels[]=x'`, API.one, `${call('1abc')} -f title=x`);
+  });
+
+  // `%3F` and `%23` are characters in a name: they do not start a query, so what stands behind them still counts.
+  test.each([
+    ['repos/o/r/issues/5%3F/labels', API.labels],
+    ['repos/o/r/issues/5%23/labels', API.labels],
+    ['repos/o/r/pulls/5%3f/merge', API.merge],
+    ['repos/o/r/pulls/5%23/reviews', API.reviews],
+  ])('gh-endpoint-form/AC-28: the escape in %s does not start a query', (endpoint, reason) => {
+    refusedAsWrite('POST', `'${endpoint}'`, reason);
+  });
+
+  test.each(['repos/o/r/issues/1%3F/comments', 'repos/o/r/issues/1%23/comments'])(
+    'gh-endpoint-form/AC-29: %s is not the issue itself',
+    (endpoint) => {
+      expect(denies(`gh api '${endpoint}' -f 'labels[]=x'`)).toStrictEqual([]);
+    },
+  );
+});
+
+describe('gh-endpoint-form/AC-28: the starter guard with an api prefix or a glob', () => {
+  const mutation = "-f query='mutation { x }'";
+
+  test.each([
+    'api/graphql',
+    '/api/graphql',
+    'api/v3/graphql',
+    'https://ghe.example.com/api/graphql',
+    'https://ghe.example.com/api/v3/graphql',
+  ])('gh-endpoint-form/AC-28: %s is GraphQL', (endpoint) => {
+    refusedBeside(`gh api ${endpoint} ${mutation}`, API.mutation, `gh api ${endpoint} -f query='query { x }'`);
+  });
+
+  test.each(['api/repos/o/r', 'api/v3/repos/o/r', 'https://ghe.example.com/api/v3/repos/o/r'])(
+    'gh-endpoint-form/AC-28: %s is the repository itself',
+    (endpoint) => {
+      refusedAsWrite('PATCH', endpoint, 'gh api: repository settings through the API');
+    },
+  );
+
+  test.each(['api/repos/o/r/issues/1abc', 'api/v3/repos/o/r/pulls/1abc'])(
+    'gh-endpoint-form/AC-29: %s is one issue or pull request',
+    (endpoint) => {
+      refusedBeside(`gh api ${endpoint} -f 'labels[]=x'`, API.one, `gh api ${endpoint} -f title=x`);
+    },
+  );
+
+  test.each(['repos/o/r/issues/*', 'repos/o/r/issues/?', 'repos/o/r/pulls/[1]'])(
+    'gh-endpoint-form/AC-28: a write to the glob %s is a non-literal endpoint',
+    (endpoint) => {
+      refusedBeside(`gh api -X POST ${endpoint}`, API.nonLiteral, 'gh api -X POST repos/o/r/issues/1/comments');
+    },
+  );
+});
+
+describe('gh-endpoint-form/AC-30: a branch name outside the query of the starter guard', () => {
+  test.each([
+    `${VIEWER} -F b='{branch}'`,
+    '-F query=\'query { repository { ref(qualifiedName: "a:branches") { id } } }\'',
+  ])('gh-endpoint-form/AC-30: gh api graphql %s passes', (fields) => {
+    expect(denies(apiGraphql(fields))).toStrictEqual([]);
   });
 });

@@ -2404,7 +2404,7 @@ const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
  */
 function subagentGitHub({ program, args }) {
   const gh = withoutRepo(args);
-  if (program === 'gh' && !(gh[0] === 'api' ? apiReads(apiCall(gh.slice(1))) : SUBAGENT_GH.some((p) => p.test(gh.slice(0, 2).join(' ')))))
+  if (program === 'gh' && !(gh[0] === 'api' ? apiCalls(args).every(apiReads) : SUBAGENT_GH.some((p) => p.test(gh.slice(0, 2).join(' ')))))
     return [`subagent: only reading gh commands (\`gh ${gh.slice(0, 2).join(' ')}\` is not allowed); the main session does the rest`];
   return [];
 }
@@ -2954,22 +2954,38 @@ export function ghForbidden(rawArgs, expanded = []) {
   // The PR action comes from `ghCommandWords`, as cobra finds it, also after options (`gh pr --body x review 1`, lesson #399).
   // On `rawArgs`: `withoutRepo` also removes a `-R` that is the value of an earlier option (`gh pr --body -R review 1`).
   const [, prAction = ''] = ghCommandWords(rawArgs);
-  const api = group === 'api' ? apiCall(args.slice(1)) : null;
   /** @type {string[]} */
   const found = [];
   if (group !== '' && !GH_GROUPS.has(group)) found.push(`gh ${group}: unknown command (possibly an alias), refused for every role`);
   if (group === 'alias' && (action === 'set' || action === 'import')) found.push('gh alias set/import: an alias bypasses the role gate');
   if (group === 'pr' && prAction === 'review') found.push('gh pr review: the agent never approves itself (AGENTS.md)');
   if (zetLabel(rawArgs)) found.push('only the owner sets a PR label, for every role (R-ROLE-08)');
-  if (api !== null) found.push(...apiUnreadable(api, expanded));
-  if (api !== null && apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
-  if (api !== null && apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
-  if (api !== null && apiLabelsOne(api)) found.push(ONE_LABEL_REDEN);
-  if (api !== null && apiResolvesThread(api)) found.push(RESOLVE_REPLACED);
-  if (api !== null && apiWritesReviewComment(api))
-    found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
-  if ((group === 'pr' && prAction === 'merge') || (api !== null && apiMerges(api)))
+  const calls = group === 'api' ? apiCalls(rawArgs) : [];
+  found.push(...new Set(calls.flatMap((api) => apiForbidden(api, expanded))));
+  if ((group === 'pr' && prAction === 'merge') || calls.some(apiMerges))
     found.push('only the owner merges (also auto-merge), for every role (WS-04)');
+  return found;
+}
+
+/**
+ * The words after `gh api` in both readings: without `-R x`, and as typed, where a `-R` can be the value of an earlier
+ * option (`-t -R -f …`). `gh api` itself has no `-R`, so the second one is what `gh` reads; both must pass.
+ * @param {readonly string[]} rawArgs
+ */
+function apiCalls(rawArgs) {
+  const start = rawArgs.findIndex((_, index) => withoutRepo(rawArgs.slice(0, index + 1))[0] === 'api');
+  return [withoutRepo(rawArgs).slice(1), rawArgs.slice(start + 1)].map(apiCall);
+}
+
+/** What `gh api` may not do, for every role; merging stands in `ghForbidden`. @param {ApiCall} api @param {readonly string[]} expanded */
+function apiForbidden(api, expanded) {
+  const found = apiUnreadable(api, expanded);
+  if (apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
+  if (apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
+  if (apiLabelsOne(api)) found.push(ONE_LABEL_REDEN);
+  if (apiResolvesThread(api)) found.push(RESOLVE_REPLACED);
+  if (apiWritesReviewComment(api))
+    found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
   return found;
 }
 

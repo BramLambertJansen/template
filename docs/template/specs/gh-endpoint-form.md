@@ -150,6 +150,8 @@ whether it holds one of them, next to `ApiCall.unreadable` and not in it, becaus
 `gh` also fills them in the value of `-F`, not of `-f` (`magicFieldValue` in `fields.go`). In a REST body that is only a value and stays allowed; in the `query` field of a GraphQL call it
 can become the name of a mutation, so there it counts as a non-literal query, with that existing reason.
 
+*A `-R` that is a value.* `gh api` has no `-R`, so in `-t -R -f …` it is the value of `-t`. The role gate checks both readings, with and without `-R x`, and a subagent's read must be a read in both.
+
 *The starter guard* gives the same answers (AC-28 to AC-30), with the smallest change in `ghApi` and its helpers. It keeps its own copy, because the starter ships without `rails/`:
 
 - the words after `gh api` are read once, as `apiCall` does, into the options with their values and the endpoint: clusters (`-iiX PATCH`), attached values and one `=` after a short
@@ -209,7 +211,7 @@ plain spelling is refused; escapes and segments go into the fixed words.
 developer and the reviewer, by that exact reason; passes are "no refusal for the main session" (a subagent's writes stay refused by their own rule).
 
 - **gh-endpoint-form/AC-19** — A writing call on one issue or PR gets the label reason with a field `labels`, `labels[]`, `labels[][name]`, `Labels[]`, `[labels][]`, `"a[$K]"` or `"$K"`, and `labels[]` without `=`, through
-  `-f`, `-F`, `--field`, `--raw-field`, attached, attached with `=` (`-f=…`, `-F=…`) or not, with `-X PATCH`, `-X=PATCH` and without a method; and with `--input <file>`, `--input=-`, `?labels[]=x` or `?%6Cabels=x`. Test: `test/hooks/gh-write-target.test.ts`
+  `-f`, `-F`, `--field`, `--raw-field`, attached, attached with `=` (`-f=…`, `-F=…`) or not, with `-X PATCH`, `-X=PATCH` and without a method; and with `--input <file>`, `--input=-`, `?labels[]=x` or `?%6Cabels=x`; also behind `-t -R`, `-t -Rx` or `-q -R`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-20** — With `-f 'labels[]=x'` the label reason also comes for `issues/1%20`, `issues/1abc`, `issues/1.json`, `issues/01`, `issues/%201`, `issues/1/`, `issues/%31`, `issues/1#a/b`, `issues/1?x=a/b`, a full URL,
   `repos/{owner}/{repo}/issues/1` and `repositories/9/issues/1`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-21** — These pass as today: on one issue or PR `-F body=@b.md`, `-f title='labels[]=x'`, `-f=title=x`, `-f state=closed`, `-f 'assignees[]=x'`, `-f 'assignees[]'`, and `-X GET` with `-f 'labels[]=x'`; `POST …/issues` with
@@ -217,7 +219,7 @@ developer and the reviewer, by that exact reason; passes are "no refusal for the
 - **gh-endpoint-form/AC-22** — Accepted false positives (R-ROLE-11): on one issue or PR `--input` with a file that sets no label, and a label on an issue that is no PR, get the label
   reason. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **gh-endpoint-form/AC-23** — A writing call whose typed endpoint holds `{branch}` or `:branch` is refused as unreadable: DELETE and PATCH on `…/git/refs/heads/{branch}`, DELETE on `…/heads/:branch`,
-  `…/branches/{branch}/rename` with a field and no method, and `:branch` in the query. Test: `test/hooks/gh-write-target.test.ts`
+  `…/branches/{branch}/rename` with a field and no method, `:branch` in the query, and `-t -R` before `-X DELETE`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-24** — Unchanged: a read of `commits/{branch}` passes for the main session and the developer, also for the main session as `-X GET` with `-f per_page=5`; for the reviewer it stays
   refused. A write with `{owner}/{repo}` or `:owner/:repo`, on a branch named `branch` or `a:branches`, or with `-F 'head={branch}'` as a body field passes. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-25** — A GraphQL call whose `query` field through `-F` or `--field` holds `{branch}` or `:branch` gets the existing reason for a non-literal query. The same text through `-f`, and
