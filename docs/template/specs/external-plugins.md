@@ -8,6 +8,8 @@ namespace: external-plugins
 Ticket 90 (`docs/plans/backlog/framework-refactor-tickets/90-external-plugins.md`, D40). Owner decision 24 December 2026.
 Route: **ultra** (risk work: `.claude/settings.json` and a skill are safeguards, R-WORK-04); the owner merges.
 
+Revised 2026-12-24 ([reviewer-opties](reviewer-opties.md) AC-6): the role gate allows the `git diff` form that the plugin uses from the root of the worktree, so the stamp `unverified` is no longer known and accepted. A split change is still refused.
+
 ## Goal
 
 One list says which plugins from others this project uses, which are off and which were not taken, and the settings agree with it.
@@ -66,8 +68,9 @@ n/a — the app calls no external service; the plugins are tools of the session.
     Synced plugins update themselves; the project cannot stop that, and the owner accepts it for the ones that stay.
   - When `claude-security` scans: next to `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an
     integration; other work only on request. A scan is never the review.
-  - Its report is stamped `unverified` when the role gate refuses `--no-ext-diff`, `-M` or `--relative` on `git diff` (`GIT_DIFF_FLAGS`,
-    `rails/hooks/lib/rolhek.mjs:1555`); its agents then read the files. Only this reason is known and accepted; the page says how to tell it from an empty range or a failing command.
+  - No reason for the stamp `unverified` is accepted: the role gate allows the plain `git diff` form of the plugin (reviewer-opties/AC-6). A researcher that did not return counts the same, also in a
+    report that says verified. The page says to find the cause and name it in the PR, names the possible ones (a git form the gate still refuses, such as that of a split change, an empty
+    range, a failing command), and says to scan from the root of the worktree.
   - The admission check of version 0.13.1 (24 December 2026): publisher Anthropic; a Bash guard that exits at once for calls that are not its own
     agents; a tip after a push (off, see below); usage counts through Claude Code's telemetry (off with `DISABLE_TELEMETRY`); no text at session start.
 - **Rule on MCP** (OV-1). Only the pin lapses; read-only stays. Verbatim, in brackets behind "version pinned" in R-SEC-09, behind "only from `mcpLezen`" in R-ROLE-12
@@ -110,7 +113,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 |---|---|---|
 | The owner switches on a new plugin at claude.ai | It loads in this project too; no check sees the account. The owner adds a row, and a `false` key when it is `off` | n/a |
 | `claude-security` is not available in a session | Say so in the PR; `security-review` and the review go on as always | n/a |
-| The scan is `unverified` for another reason | Not the known case: name the reason in the PR | n/a |
+| The scan is `unverified`, or its report says `Researchers: x of y` with x below y | Never accepted as known: find the cause and name it in the PR | n/a |
 
 ## Also affects
 
@@ -128,7 +131,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 ## Out of scope
 
-- Widening the role gate for the three `git diff` options: a guard change gets its own PR.
+- The three `git diff` options in the role gate: spec [reviewer-opties](reviewer-opties.md) (AC-6 to AC-8), in its own PR.
 - The deliver page and settings of the app (`starter/`), a setup script, the package `typescript-language-server`, the one-off audits (D38).
 
 ## Test plan
@@ -138,7 +141,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
   failing test, fix; $0.50).
 - PR step: the fixed load before and after, as a number and not as a target.
 - PR step: the trial scan of 24 December 2026, on a copy with the role gate active and one planted fault (a policy that let every signed-in user read
-  every ready file): found, in 161 seconds, for $3.19, stamped `unverified` for the known reason.
+  every ready file): found, in 161 seconds, for $3.19, stamped `unverified` because the role gate then refused the plugin's `git diff` form.
 
 ## Open questions
 

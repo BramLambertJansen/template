@@ -6,7 +6,7 @@
 
 **Lands:** the owner (settings, and clicks on claude.ai)
 
-**Status:** built, the owner lands it (spec `external-plugins`)
+**Status:** done, #1717 (spec `external-plugins`)
 
 **Source:** D40; `../skills-plugin.md` §4; `../claude-code-plugins-sweep.md`; plan §10; ticket 11
 
@@ -19,4 +19,4 @@
 - [x] No `scripts/kit/plugins-setup.mjs` (owner): the official marketplace refuses a pin to a commit, and local sessions load the plugins of claude.ai too. The list is in `docs/ENVIRONMENT.md`
 - [x] Fixed load before and after in the PR and in `docs/operations/token-baseline.md`
 
-Left: the report of `claude-security` says `unverified` until the role gate lets three reading options of `git diff` through (`--no-ext-diff`, `-M`, `--relative`). That is a guard change, so a PR of its own.
+Done after this ticket: the role gate lets three reading options of `git diff` through (`--no-ext-diff`, `-M`, `--relative`; spec `reviewer-opties`, AC-6 to AC-8).
