@@ -29,7 +29,7 @@ test('dependency-vetting: the starter gets the skill dependency-vetting unchange
 });
 
 test('dependency-vetting: the CLAUDE.md of the starter lists dependency-vetting', () => {
-  expect(read('starter/CLAUDE.md')).toMatch(/^Load the skill before the step:.*`dependency-vetting`/m);
+  expect(read('starter/CLAUDE.kit.md')).toMatch(/^Load the skill before the step:.*`dependency-vetting`/m);
 });
 
 test('dependency-vetting: trust starts at the page of the project and ends at the exact install command, never the other way round', () => {

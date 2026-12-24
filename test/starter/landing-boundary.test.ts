@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -9,6 +9,7 @@ import {
   judgeMerge,
   mergeArgs,
   numberFrom,
+  ownedPatterns,
   ownerFiles,
   pathReasons,
   prReasons,
@@ -137,6 +138,64 @@ describe('owner paths', () => {
       'src/x/y/secret.ts',
       'x/docs/y.md',
     ]);
+  });
+});
+
+// Spec app-extensions, AC-15 to AC-17: the agent instructions of an app, at every depth, and its additions are the
+// owner's. `docs/app.md` stays outside (the row above).
+const AGENT_TEXT = [
+  'AGENTS.md',
+  'CLAUDE.md',
+  'CLAUDE.kit.md',
+  'CLAUDE.app.md',
+  'src/api/CLAUDE.md',
+  'docs/app-skills/spec.md',
+];
+const AGENT_PATTERNS = ['AGENTS.md', 'CLAUDE*.md', 'docs/app-skills/'];
+
+/** The patterns that `text` does not name as a code span, with or without the leading slash and `**\/`. */
+function unnamed(text: string): string[] {
+  const spans = [...text.matchAll(/`([^`]+)`/g)].map(([, span = '']) => span.replace(/^\/(\*\*\/)?/, ''));
+  return AGENT_PATTERNS.filter((pattern) => !spans.includes(pattern) && !spans.includes(`${pattern}**`));
+}
+
+/** '' for a missing file, so that the test fails on its assertion and not on reading. */
+const starterText = (file: string): string =>
+  existsSync(path.join(STARTER, file)) ? readFileSync(path.join(STARTER, file), 'utf8') : '';
+
+describe('owner paths for agent instructions', () => {
+  test('app-extensions/AC-15: the floor holds the agent instructions by itself, at every depth', () => {
+    const files = [...AGENT_TEXT, 'src/web/AGENTS.md'];
+    expect(ownerFiles(files, { codeowners: '# none\n' })).toEqual(files);
+  });
+
+  test('app-extensions/AC-16: the shipped CODEOWNERS matches the agent instructions without the floor', () => {
+    const owned = ownedPatterns(CODEOWNERS);
+    expect(AGENT_TEXT.filter((file) => !owned.some((pattern) => pattern.test(file)))).toEqual([]);
+  });
+
+  test.each(['/**/AGENTS.md', '/**/CLAUDE*.md', '/docs/app-skills/'])(
+    'app-extensions/AC-16: %s is in the floor and a CODEOWNERS line with an owner',
+    (pattern) => {
+      expect(FLOOR).toContain(pattern);
+      expect(CODEOWNERS.split('\n').map((line) => line.split(/\s+/)[0])).toContain(pattern);
+    },
+  );
+
+  test('app-extensions/AC-17: "Merging" and the landing boundary name the three owner patterns', () => {
+    const merging = /^## Merging$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(starterText('CLAUDE.kit.md'))?.[1] ?? '';
+    const boundary = starterText('docs/landing-boundary.md');
+    const ownerLands = /^- \*\*Owner lands:\*\*[\s\S]*?(?=^- )/m.exec(boundary)?.[0] ?? '';
+    const floorList = /or the fixed floor in\s+the script \(([\s\S]*?)\)/.exec(boundary)?.[1] ?? '';
+
+    expect(unnamed(merging)).toEqual([]);
+    expect(merging).toContain(
+      'the merge script, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, `.claude/**` and `.github/**`',
+    );
+    expect(ownerLands).toContain('.github/CODEOWNERS');
+    expect(unnamed(ownerLands)).toEqual([]);
+    expect(floorList).toContain('db/migrations/');
+    expect(unnamed(floorList)).toEqual([]);
   });
 });
 

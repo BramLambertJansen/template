@@ -808,7 +808,8 @@ checks (R-REPO-02, ADR 0093).
 
 A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`):
 
-1. Put it in `.claude/skills/<name>/SKILL.md` and delete the copy under `starter/.claude/skills/`.
+1. Put it in `.claude/skills/<name>/SKILL.md` and delete the copy under `starter/.claude/skills/`. No agent has the same name and it never starts with `app-`, because an app
+   extends it in `docs/app-skills/<name>.md` (spec `app-extensions`). Name it in "Skills" of `starter/CLAUDE.kit.md`.
 2. Add `{ "path": ".claude/skills/<name>", "exclude": [] }` to `trees` in `.kit/starter.json`; the assembly sends it along unchanged.
 3. The first line under the title tells the reader to read the repo file, as in `intake`. No facts line, no `allowed-tools`, no rule id and no command, path or skill
    that only one of the two repositories has.

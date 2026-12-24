@@ -13,7 +13,8 @@
 - [ ] `plugins/core`, `plugins/kit` and `plugins/factory` with a `marketplace.json`; `core` names nothing of the template, checked by a script
 - [ ] The compose script, its linter and the sources of floor skills are owner paths; the closed list of ticket 88 moves to the new source paths
 - [ ] `scripts/kit/skills-compose.mjs` writes `.claude/skills/` and `.claude/agents/` from the source; CI refuses a difference. Every session keeps running the skills of its own branch
-- [ ] An app's extension becomes one text with its skill (D35); a linter allows only adding or narrowing, on a floor step only adding. It replaces the reading line of ticket 57
+- [ ] An app's extension becomes one text with its skill (D35); a linter allows only adding or narrowing, on a floor step only adding. It replaces the reading line of ticket 57. Composing
+      inserts at the place an addition names (spec app-extensions); the spec of this ticket settles how the linter knows a floor step
 - [ ] Guard, hooks and settings stay in `.claude/` (D36)
 - [ ] Proof: the generated files equal those of before, and `core` works in an empty repository without the template
 

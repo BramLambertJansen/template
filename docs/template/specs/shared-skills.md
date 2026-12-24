@@ -53,18 +53,18 @@ Changed by deliver/AC-12: a detail file that differs per repository is in `exclu
 ### The repo file (binding)
 
 The same `## ` headings in the same order in both, by topic and never by skill. A heading exists only when a shared skill points to it. At most 2048 bytes
-each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only in that of the template. The line of ticket 57 that reads an app's own addition to a skill
-goes here once, in the file of the starter, not in every skill. What only a build step needs goes in the golden path of each repository (spec build-skills).
+each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only in that of the template. The line that reads an app's addition to a skill
+(spec app-extensions) stands above the first heading of the starter's file, once, not in every skill. What only a build step needs goes in the golden path of each repository (spec build-skills).
 
 | Heading | Template | Starter |
 |---|---|---|
 | `## Facts` | Run `node scripts/kit/feiten.mjs specs`: the open specs; the same command with other words prints what exists | Look in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code; the files that hold what exists |
 | `## Routes` | Framework §8. Minimum: `node scripts/kit/feiten.mjs route <file>…` plus the risk list of R-WORK-04. Way down: R-WORK-03 | "Routes" in `AGENTS.md`. Minimum: what that list asks, in doubt the higher. Way down: the exception under "Ultra" there |
-| `## Stop rules` | R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
+| `## Stop rules` | R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.kit.md` |
 | `## Tests` | framework §8, R-TEST-01 and R-TEST-02, the commands per kind of test, how code and text are read | "Tests" and "Routes" in `AGENTS.md`, the commands per kind of test |
 | `## Pull request` | The body file of the skill `deliver`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route followed is the `Route:` line under `## What and why` | No PR template: the plan card is a section of its own in the PR body file, and the PR states the route |
 | `## Issues` | No command: a write to GitHub goes only through a kit script (ADR 0120); the list of the skill `plan` goes in a file | The `gh api` command that files one issue, title and body from files, without a label, and the read-only search for an open one |
-| `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.md` |
+| `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.kit.md` |
 | `## Red CI` (skill `debug`) | `pnpm pr:log <nr>`; refused or not complete: the rows for red jobs on `docs/operations/recepten.md` | No script: the check runs of the commit, then the log of the red job through `gh api` in a file, read around `##[error]` |
 | `## Conflicts` (skill `merge-conflicts`) | "Conflicts with `main`" on `docs/operations/recepten.md`: the forms, a path the sandbox cannot write, the lockfile and the schema files | "Merge conflicts" in `docs/gouden-pad.md`: the same forms, and where the guard asks or refuses |
 
@@ -134,7 +134,7 @@ goes here once, in the file of the starter, not in every skill. What only a buil
 ## Out of scope
 
 - The trial recipe with ADR 0107, size rows and credit (ticket 74, later PRs); moving `spec`.
-- An app's own additions to a skill or to the repo file (ticket 57): both are class `kit`, so an update replaces them.
+- An app's own additions to a skill or to the repo file (spec app-extensions): both are class `kit`, so an update replaces them.
 - Any change in what `intake` asks, shows or allows, except the facts line, `allowed-tools` (Edge cases, Rights) and the facts pointer that is new for the starter.
 
 ## Test plan

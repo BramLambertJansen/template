@@ -29,6 +29,9 @@ export const FLOOR = [
   '/scripts/github-ruleset.mjs',
   '/.github/',
   '/.claude/',
+  '/**/AGENTS.md',
+  '/**/CLAUDE*.md',
+  '/docs/app-skills/',
 ];
 
 /** @typedef {(endpoint: string) => unknown} Api */

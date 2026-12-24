@@ -240,33 +240,33 @@ ticket 84 to 2,023 of its 2,048 bytes. That leaves 25: the next text for all ski
 "The app" is `plan()` on the real repository, with the text that lands. "Readers" are the result of `extensionReaders()` on its paths.
 
 - **app-extensions/AC-1** — In the app `CLAUDE.md` is exactly the four import lines, in that order; `CLAUDE.md`, `CLAUDE.kit.md`, `docs/app-skills/_template.md` and `.kit/adopted-extensions.json` have class `kit`, `CLAUDE.app.md` and
-  `docs/app.md` class `seed`. Test: `test/rails/app-extensions.test.ts` (new)
+  `docs/app.md` class `seed`. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-2** — `CLAUDE.kit.md` has the literal "App rules" before `## Agents`, and after it the headings "Agents", "Skills", "Hooks and sandbox", "Merging" and "Stop and ask" that `starter/CLAUDE.md` has today.
-  Test: `test/rails/app-extensions.test.ts` (new)
-- **app-extensions/AC-3** — `CLAUDE.app.md` in the app is the literal outline. Test: `test/rails/app-extensions.test.ts` (new)
+  Test: `test/rails/app-extensions.test.ts`
+- **app-extensions/AC-3** — `CLAUDE.app.md` in the app is the literal outline. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-4** — The five files that an app loads are together at most 10,500 bytes, and none of the four imported files imports another (an `@` with a path, outside code). A made-up file with `@docs/more.md` is found.
-  A later PR that needs more raises the number with its reason. Test: `test/rails/app-extensions.test.ts` (new)
+  A later PR that needs more raises the number with its reason. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-5** — A made-up repository with a skill that has neither the own line nor the link to the repo file, and one with an agent without the line, each stop the assembly with that file in the message and nothing
-  written; the line with the name of another skill counts as missing. With the line both pass. Test: `test/scripts/starter-extensions.test.ts` (new)
+  written; the line with the name of another skill counts as missing. With the line both pass. Test: `test/scripts/starter-extensions.test.ts`
 - **app-extensions/AC-6** — A made-up repository with a shared skill that links to the repo file stops the assembly when the repo file lacks its line, with `.claude/repo.md` in the message, and passes when it has it.
-  Test: `test/scripts/starter-extensions.test.ts` (new)
-- **app-extensions/AC-7** — `extensionReaders()` refuses a skill and an agent with one name, a skill `app-x` and a skill `_x`, each with the file in the message. Test: `test/scripts/starter-extensions.test.ts` (new)
+  Test: `test/scripts/starter-extensions.test.ts`
+- **app-extensions/AC-7** — `extensionReaders()` refuses a skill and an agent with one name, a skill `app-x` and a skill `_x`, each with the file in the message. Test: `test/scripts/starter-extensions.test.ts`
 - **app-extensions/AC-8** — The names of the readers are exactly the names in `CLAUDE.kit.md`: for skills the code spans that match `[a-z0-9-]+` in the first paragraph of "Skills", each counted once, for agents those in the first item of "Agents". This list is
-  written apart from the scan, so a reader that the scan misses is red. Test: `test/scripts/starter-extensions.test.ts` (new)
-- **app-extensions/AC-9** — `reviewer.md` in the app has the sentence on an extension that the PR changes, directly below its own line. Test: `test/rails/app-extensions.test.ts` (new)
+  written apart from the scan, so a reader that the scan misses is red. Test: `test/scripts/starter-extensions.test.ts`
+- **app-extensions/AC-9** — `reviewer.md` in the app has the sentence on an extension that the PR changes, directly below its own line. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-18** — The place of the reading line: in the repo file of the app above the first `## `, in `spec` the first non-empty line under the title, in an agent the first paragraph after the opening one; never inside a
-  fence. Test: `test/rails/app-extensions.test.ts` (new)
+  fence. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-10** — No Markdown file in the app points to a heading as `"<Heading>" in` followed by `CLAUDE.md`; every such pointer to `CLAUDE.kit.md` names a heading that exists there. Hits today:
-  `starter/.claude/repo.md:15` and `:31`, `starter/.claude/skills/deliver/landing.md:3`. Allowed: `CLAUDE.md` without a heading. Test: `test/rails/app-extensions.test.ts` (new)
+  `starter/.claude/repo.md:15` and `:31`, `starter/.claude/skills/deliver/landing.md:3`. Allowed: `CLAUDE.md` without a heading. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-11** — In every reader each `## ` and `### ` heading and each pair of heading and step number occurs once, so every place can be named. A made-up text with a double heading and one with a double step under one heading are
-  found. On 24 December 2026 all present readers, and the four skills that ticket 84 still adds, passed this. Test: `test/rails/app-extensions.test.ts` (new)
+  found. On 24 December 2026 all present readers, and the four skills that ticket 84 still adds, passed this. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-12** — `docs/app-skills/_template.md` is the literal text; both headings in its examples have one of the two forms, and each place matches exactly one place in the skill that the example extends.
-  Test: `test/rails/app-extensions.test.ts` (new)
+  Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-13** — `.kit/adopted-extensions.json` holds `$comment` and `adopted`; each entry has exactly `name` and `sha256` (64 characters `0-9a-f`), and no pair occurs twice. A made-up entry with another key, a short hash or a double pair is found.
-  Test: `test/scripts/adopted-extensions.test.ts` (new)
+  Test: `test/scripts/adopted-extensions.test.ts`
 - **app-extensions/AC-14** — Every pair on the merge base is in the file. With made-up lists: an added pair and another order pass, a removed pair and a changed hash are found; a base without the file has nothing to compare, an unreadable
-  base is red. Test: `test/scripts/adopted-extensions.test.ts` (new)
-- **app-extensions/AC-15** — `ownerFiles()` of the app's merge script returns `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, `CLAUDE.app.md`, `src/api/CLAUDE.md` and `docs/app-skills/spec.md` with a
+  base is red. Test: `test/scripts/adopted-extensions.test.ts`
+- **app-extensions/AC-15** — `ownerFiles()` of the app's merge script returns `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, `CLAUDE.app.md`, `src/api/CLAUDE.md` (example) and `docs/app-skills/spec.md` with a
   `CODEOWNERS` without patterns, so the floor holds them by itself.
   Test: `test/starter/landing-boundary.test.ts`
 - **app-extensions/AC-16** — `ownedPatterns()` of the shipped `CODEOWNERS` matches the same six paths by itself, without the floor. Test: `test/starter/landing-boundary.test.ts`

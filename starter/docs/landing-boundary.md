@@ -4,8 +4,8 @@ Who may land what in an app, and what actually enforces it (starter design secti
 
 - **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`, auth,
   integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`,
-  `.claude/**`, `.github/**`, the merge script and the ruleset setup. Dependency bumps (Renovate) therefore wait for
-  the owner.
+  `.claude/**`, `.github/**`, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, the merge script and the ruleset setup.
+  Dependency bumps (Renovate) therefore wait for the owner.
 - **Owner lands too:** every PR on route ultra, and every full PR that adds or changes behaviour, also without such a path; the merge script does not
   see this.
 - **Main session lands:** every other PR, with `pnpm pr:merge <number>` (`scripts/kit/pr-merge.mjs`).
@@ -83,8 +83,8 @@ refuses (exit 1, one line per reason) when:
 - a required check of the ruleset on `main` has no successful latest run on the head;
 - a changed file (or the old name of a rename) matches a CODEOWNERS pattern on the tip of `main`, or the fixed floor in
   the script (`db/migrations/`, `src/shared/permissions.ts`, `package.json`, `pnpm-lock.yaml`,
-  `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`, both scripts, `.github/`, `.claude/`); the floor holds even if the
-  PR rewrites CODEOWNERS;
+  `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`, both scripts, `.github/`, `.claude/`, every `AGENTS.md` and
+  `CLAUDE*.md`, `docs/app-skills/`); the floor holds even if the PR rewrites CODEOWNERS;
 - the file list or CODEOWNERS cannot be read, or the list is incomplete (GitHub caps it at 3000 files).
 
 Otherwise it squashes with the head SHA as condition, so a later push cannot slip in. It does not check that `main` is

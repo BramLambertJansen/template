@@ -5,6 +5,8 @@ description: Classify and build an integration with an external service followin
 
 # New integration
 
+Also read `docs/app-skills/new-integration.md` with your first reads: what this app adds to this text. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
+
 Every integration follows one pattern: you classify, the classification fixes the building blocks. It is ultra (tester first, the owner reviews and lands it in the GitHub UI). Classifying and writing the ADR and spec may start at once; building only with an app ADR in `docs/adr/` that names the partner, a spec with `status: approved` and a spec review without blocking findings. Read `src/api/integrations/index.ts` for what is registered and built.
 
 ## Classify (spec section "Integration")

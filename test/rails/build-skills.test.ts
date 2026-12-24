@@ -33,7 +33,7 @@ function sharedFacts(): SharedFacts {
   return {
     trees: manifestRules(manifest).trees.map((tree) => String(tree.dir)),
     starterFolder: (name) => existsSync(path.join(ROOT, 'starter/.claude/skills', name)),
-    starterClaude: read('starter/CLAUDE.md'),
+    starterClaude: read('starter/CLAUDE.kit.md'),
     developers: Object.fromEntries(DEVELOPERS.map((file) => [file, read(file)])),
   };
 }
@@ -161,7 +161,7 @@ describe('build-skills', () => {
     expect(sharedSkillProblems(['x'], bad)).toStrictEqual([
       'x: no trees entry',
       'x: a folder under starter/.claude/skills/',
-      'x: not under "Skills" in starter/CLAUDE.md',
+      'x: not under "Skills" in starter/CLAUDE.kit.md',
       'x: not in the skill list of a',
     ]);
     expect(sharedSkillProblems(['x'], good)).toStrictEqual([]);

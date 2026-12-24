@@ -109,7 +109,7 @@ The lesson step is done first. A handover before the landing names the cleanup a
 Otherwise the closing sentence of the cleanup is the offer.
 ```
 
-In `starter/CLAUDE.md`, in the list under "Skills": `` `handoff` (a piece is finished, or the user wants to stop or start fresh) ``.
+In `starter/CLAUDE.kit.md`, in the list under "Skills": `` `handoff` (a piece is finished, or the user wants to stop or start fresh) ``.
 
 ### The status line (binding)
 
@@ -138,7 +138,7 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
   `text` blocks, and `/clear` in no code span in the prose (shared-skills/AC-3 reads that as a path). Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-8** — `## Where it goes` puts the whole handover in the message for the cloud, a project thread and in doubt. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-9** — Changed by deliver/AC-9: the skill `deliver` has the section `## Fresh session` with the text above, directly before `## Sources`. Test: `test/rails/handoff-skill.test.ts`
-- **handoff/AC-10** — "Skills" in `starter/CLAUDE.md` names `handoff`. Test: `test/rails/handoff-skill.test.ts`
+- **handoff/AC-10** — "Skills" in `starter/CLAUDE.kit.md` names `handoff`. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-11** — R-WORK-14 names the skill `handoff` for a handover to a fresh session, and still has the headings for a helper: `Goal`, `Spec and ACs`, `Paths`,
   `Constraints and open choices`, `Checks`. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-12** — Given a share, `statusregel()` puts `<n>% context` between stack and model, rounded (`42.4` gives `42% context`, `0` gives `0% context`); without a model it is the last part.

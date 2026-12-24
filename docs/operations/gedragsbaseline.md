@@ -86,7 +86,7 @@ line, also a failed one on a text in between. Without a baseline: `- #<nr>: step
 - Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> <commit>`. No `git clone`: that leaves a remote to the real repository.
 - App: `node scripts/kit/starter-assemble.mjs <copy>`, then `git init <copy>` and a first commit. For the old text, run the script inside a template copy of that commit.
 - Check that `git -C <copy> remote` prints nothing.
-- Put `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy together in one file `<extra>` with `cat`, for a path rule that rule too. `<extra>` and `<out>.jsonl` stand outside the copy, with
+- Put `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, in an app also `CLAUDE.kit.md` and `CLAUDE.app.md`, together in one file `<extra>` with `cat`, for a path rule that rule too. `<extra>` and `<out>.jsonl` stand outside the copy, with
   their full path, so the run does not find them.
 - Put the literal task in a file `<task>`, also outside the copy: on the command line the shell would expand a backtick, `$` or quote in it.
 
