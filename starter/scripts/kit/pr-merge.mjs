@@ -109,6 +109,10 @@ export function prReasons(raw, { repo, head }) {
   if (at(raw, 'draft') !== false) reasons.push('the PR is a draft');
   if (text(at(raw, 'base', 'ref')) !== 'main') reasons.push('the base is not main');
   if (text(at(raw, 'head', 'repo', 'full_name')) !== repo) reasons.push('the head is not in this repository (fork)');
+  const branch = text(at(raw, 'head', 'ref'));
+  // Spec starter-release: the whole content changes, also where no owner path is.
+  if (branch.startsWith('release/template-v'))
+    reasons.push(`a kit release (${branch}): the owner lands it in the GitHub UI`);
   const prHead = text(at(raw, 'head', 'sha'));
   if (prHead !== head)
     reasons.push(`the head of the PR (${prHead.slice(0, 7)}) is not the local HEAD (${head.slice(0, 7)})`);

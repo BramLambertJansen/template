@@ -80,6 +80,7 @@ outside the owner paths merges with `pnpm pr:merge` on green checks only.
 refuses (exit 1, one line per reason) when:
 
 - the PR is not open, is a draft, has a base other than `main`, comes from a fork, or its head is not the local `HEAD`;
+- the head branch starts with `release/template-v`: a kit release is the owner's. This stops a mistake and is no boundary: an agent can edit its copy of the script or push the same commit under another name;
 - GitHub's `mergeable_state` is not `clean` (red or missing checks, missing review, conflicts);
 - a required check of the ruleset on `main` has no successful latest run on the head;
 - a changed file (or the old name of a rename) matches a CODEOWNERS pattern on the tip of `main`, or the fixed floor in
