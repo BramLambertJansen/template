@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Ticket 41 (docs/plans/backlog/framework-refactor-tickets/41-starter-proof.md): `pnpm dev` in an assembled app started
 // scripts/db-migrate.sh, which did not ship. Every script path that a shipped script, workflow, git hook, compose service
@@ -32,7 +33,7 @@ const EXCEPTIONS = new Map([
 ]);
 
 describe('the scripts that the starter starts', () => {
-  const files = listFiles();
+  const files = inTemplate(REPO) ? listFiles() : new Map<string, string>();
   const missing = [...files].flatMap(([rel, source]) =>
     startedScripts(rel, readFileSync(source, 'utf8'))
       .filter((script) => !files.has(script))
@@ -40,14 +41,20 @@ describe('the scripts that the starter starts', () => {
   );
 
   test('every script path exists in the assembled starter', () => {
+    if (!inTemplate(REPO)) return;
+
     expect(missing.filter((line) => !EXCEPTIONS.has(line))).toEqual([]);
   });
 
   test('every exception is still needed', () => {
+    if (!inTemplate(REPO)) return;
+
     expect([...EXCEPTIONS.keys()].filter((line) => !missing.includes(line))).toEqual([]);
   });
 
   test('pnpm dev, the git hooks and the image check find what they start', () => {
+    if (!inTemplate(REPO)) return;
+
     const scripts = [
       'scripts/db-migrate.sh',
       'scripts/db/migrate.mjs',

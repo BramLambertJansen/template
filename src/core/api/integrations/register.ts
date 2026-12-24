@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import { INTEGRATION_NAME_MAX_LENGTH } from '../../shared/limits.ts';
+import { readEnv } from '../env.ts';
 import { allowedHosts } from '../outbound/config.ts';
 import { OutboundConfigError } from '../outbound/errors.ts';
 import { createIntegrationClient } from './client.ts';
@@ -78,6 +80,20 @@ function checkTraits(def: IntegrationDef): void {
   }
 }
 
+const PROCESS_ENV = z.object({ APP_ENV: z.string().optional() });
+
+const isLocal = (appEnv: string): boolean => appEnv === 'local' || appEnv === 'test';
+
+// Spec koppelingsregister, Environment: a client with appEnv local or test is refused when APP_ENV of the process is
+// set to anything else, also an unknown value. The message never contains the value of APP_ENV.
+function checkEnvironment(name: string, appEnv: string): void {
+  const processEnv = readEnv(PROCESS_ENV).APP_ENV;
+  if (processEnv === undefined || isLocal(processEnv) || !isLocal(appEnv)) return;
+  throw new IntegrationConfigError(
+    `integrations.client: integration ${JSON.stringify(name)}: appEnv local or test is refused because APP_ENV of the process is not local or test`,
+  );
+}
+
 const isTraitKey = (key: string): key is keyof IntegrationTraits => Object.hasOwn(TRAITS, key);
 
 // The catalogue of traits (spec koppeling-agentlaag, OV-2): derived from TRAITS, built once and deeply frozen.
@@ -120,6 +136,7 @@ function frozenDef(def: IntegrationDef): IntegrationDef {
 }
 
 // Checks the registry at startup; throws IntegrationConfigError. Without a side effect: no env, no network.
+// Only client() reads APP_ENV, each time it makes a client.
 export function registerIntegrations(list: readonly IntegrationDef[]): Integrations {
   const defs = new Map<string, IntegrationDef>();
   for (const def of list) {
@@ -140,6 +157,7 @@ export function registerIntegrations(list: readonly IntegrationDef[]): Integrati
           `integrations.client: integration ${JSON.stringify(name)} is not in the registry`,
         );
       }
+      checkEnvironment(name, config.appEnv);
       return createIntegrationClient(def, config);
     },
   };

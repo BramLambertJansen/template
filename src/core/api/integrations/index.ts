@@ -11,6 +11,7 @@ export type {
   IntegrationClient,
   IntegrationClientConfig,
   IntegrationDef,
+  IntegrationRequest,
   Integrations,
   IntegrationTraitInfo,
   IntegrationTraits,

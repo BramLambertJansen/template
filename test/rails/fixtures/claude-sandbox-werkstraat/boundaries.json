@@ -159,6 +159,7 @@
     "pnpm pr:create *",
     "pnpm pr:reply *",
     "pnpm issue:leerpunt *",
+    "pnpm starter:release *",
     "pnpm test:db *",
     "pnpm ui:check *",
     "pnpm gate:slow *",

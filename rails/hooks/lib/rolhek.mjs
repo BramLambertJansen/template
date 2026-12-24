@@ -187,6 +187,10 @@ const LESSON_REFERENCE = `(?:'#${ISSUE_NR}'|"#${ISSUE_NR}"|[0-9a-f]{40}|docs/tem
 const LESSON_ARGS = `(?:create ${PLAIN_WORD} ${PLAIN_WORD}|comment ${ISSUE_NR} ${PLAIN_WORD}|` +
   `update ${ISSUE_NR} ${PLAIN_WORD} ${PLAIN_WORD}|close-duplicate ${ISSUE_NR} ${ISSUE_NR}|` +
   `close-resolved ${ISSUE_NR} ${LESSON_REFERENCE})`;
+// Spec starter-release: the two forms of `pnpm starter:release`, and the branch fallback of both.
+const STARTER_ARGS = String.raw`(?:template-v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}|--trial [0-9a-f]{40})`;
+const STARTER_FALLBACK = 'Run it in a worktree on main: git fetch origin main, then git worktree add --detach <dir> origin/main; ' +
+  'set it up as in docs/operations/kit-release.md.';
 const LESSON_FALLBACK = 'Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same ' +
   'pnpm issue:leerpunt create <title-file> <body-file> once the PR has landed.';
 
@@ -225,6 +229,12 @@ const KIT_SCRIPTS = [
     args: LESSON_ARGS, kaart: `. ${KAART}`, uitweg: () => LESSON_FALLBACK }),
   kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', vertrouwd: 'kit',
     args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
+  // ADR 0130: the one writer in the starter repository.
+  kitScript({ naam: 'starter', woord: 'starter:release', basisnaam: 'starter-release', document: true, bron: 'ADR 0130', vertrouwd: 'kit',
+    subagent: 'Only the main session releases to the starter via pnpm starter:release (ADR 0130)',
+    vorm: 'The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or ' +
+      '`pnpm starter:release --trial <40-character SHA>` (ADR 0130)',
+    args: STARTER_ARGS, kaart: `. ${KAART}`, uitweg: () => STARTER_FALLBACK }),
 ];
 
 /**
@@ -407,8 +417,9 @@ function decidePrMerge({ command, role }, ctx, decision) {
   for (const script of KIT_SCRIPTS) decideKitScript({ command, role }, { ctx, script }, decision);
 }
 
-// The scripts that check themselves that `origin` is the repository the anchor names (spec github-route).
-const EIGEN_REPO = new Set(['create', 'reply']);
+// The scripts that check themselves that `origin` is the repository the anchor names (spec github-route). `pr:merge`
+// does so too, but is decided by its own rule.
+const EIGEN_REPO = new Set(['create', 'reply', 'starter']);
 
 /**
  * @param {{ command: string, role: string }} bash @param {{ ctx: Ctx, script: KitScript }} doel @param {Decision} decision
@@ -2404,7 +2415,7 @@ const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
  */
 function subagentGitHub({ program, args }) {
   const gh = withoutRepo(args);
-  if (program === 'gh' && !(gh[0] === 'api' ? apiReads(apiCall(gh.slice(1))) : SUBAGENT_GH.some((p) => p.test(gh.slice(0, 2).join(' ')))))
+  if (program === 'gh' && !(gh[0] === 'api' ? apiCalls(args).every(apiReads) : SUBAGENT_GH.some((p) => p.test(gh.slice(0, 2).join(' ')))))
     return [`subagent: only reading gh commands (\`gh ${gh.slice(0, 2).join(' ')}\` is not allowed); the main session does the rest`];
   return [];
 }
@@ -2954,21 +2965,38 @@ export function ghForbidden(rawArgs, expanded = []) {
   // The PR action comes from `ghCommandWords`, as cobra finds it, also after options (`gh pr --body x review 1`, lesson #399).
   // On `rawArgs`: `withoutRepo` also removes a `-R` that is the value of an earlier option (`gh pr --body -R review 1`).
   const [, prAction = ''] = ghCommandWords(rawArgs);
-  const api = group === 'api' ? apiCall(args.slice(1)) : null;
   /** @type {string[]} */
   const found = [];
   if (group !== '' && !GH_GROUPS.has(group)) found.push(`gh ${group}: unknown command (possibly an alias), refused for every role`);
   if (group === 'alias' && (action === 'set' || action === 'import')) found.push('gh alias set/import: an alias bypasses the role gate');
   if (group === 'pr' && prAction === 'review') found.push('gh pr review: the agent never approves itself (AGENTS.md)');
   if (zetLabel(rawArgs)) found.push('only the owner sets a PR label, for every role (R-ROLE-08)');
-  if (api !== null) found.push(...apiUnreadable(api, expanded));
-  if (api !== null && apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
-  if (api !== null && apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
-  if (api !== null && apiResolvesThread(api)) found.push(RESOLVE_REPLACED);
-  if (api !== null && apiWritesReviewComment(api))
-    found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
-  if ((group === 'pr' && prAction === 'merge') || (api !== null && apiMerges(api)))
+  const calls = group === 'api' ? apiCalls(rawArgs) : [];
+  found.push(...new Set(calls.flatMap((api) => apiForbidden(api, expanded))));
+  if ((group === 'pr' && prAction === 'merge') || calls.some(apiMerges))
     found.push('only the owner merges (also auto-merge), for every role (WS-04)');
+  return found;
+}
+
+/**
+ * The words after `gh api` in both readings: without `-R x`, and as typed, where a `-R` can be the value of an earlier
+ * option (`-t -R -f …`). `gh api` itself has no `-R`, so the second one is what `gh` reads; both must pass.
+ * @param {readonly string[]} rawArgs
+ */
+function apiCalls(rawArgs) {
+  const start = rawArgs.findIndex((_, index) => withoutRepo(rawArgs.slice(0, index + 1))[0] === 'api');
+  return [withoutRepo(rawArgs).slice(1), rawArgs.slice(start + 1)].map(apiCall);
+}
+
+/** What `gh api` may not do, for every role; merging stands in `ghForbidden`. @param {ApiCall} api @param {readonly string[]} expanded */
+function apiForbidden(api, expanded) {
+  const found = apiUnreadable(api, expanded);
+  if (apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
+  if (apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
+  if (apiLabelsOne(api)) found.push(ONE_LABEL_REDEN);
+  if (apiResolvesThread(api)) found.push(RESOLVE_REPLACED);
+  if (apiWritesReviewComment(api))
+    found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
   return found;
 }
 
@@ -3010,8 +3038,36 @@ function apiResolvesThread({ endpoint, args }) {
 function apiWritesSelfReview(api) {
   // `minimizeComment` (and with it `unminimizeComment`): a bot finding does not disappear from view unseen (ADR 0098).
   if (isGraphql(api.endpoint))
-    return api.args.some((arg) => /mutation[\s\S]*(?:Review|Label|Status|CheckRun|minimizeComment)/i.test(arg));
+    return api.args.some((arg) => /mutation[\s\S]*(?:Review|Label|Status|CheckRun|minimizeComment)/i.test(arg)) || labelsByVariable(api);
   return apiMutates(api) && SELF_REVIEW_API.test(api.endpoint);
+}
+
+/** A mutation with a field whose name holds `label` (AC-27): the names inside a GraphQL input are fixed. @param {ApiCall} api */
+function labelsByVariable({ args, options }) {
+  return args.some((arg) => /\bmutation\b/i.test(arg)) &&
+    options.some(({ name, value }) => NAMED_FIELDS.has(name) && /label/i.test(value.split('=', 1)[0] ?? ''));
+}
+
+/**
+ * Whether the name of a field (up to the first `=`) is a plain word, with `[…]` parts at most, and not `reserved`.
+ * @param {string} value @param {string} reserved
+ */
+function plainName(value, reserved) {
+  const [, first] = /^(\w+)(?:\[[\w-]*\])*$/.exec(value.split('=', 1)[0] ?? '') ?? [];
+  return first !== undefined && first.toLowerCase() !== reserved;
+}
+
+// One issue or pull request, before the query; the last segment is any text, as GitHub reads `1720abc` as 1720.
+const ONE_ISSUE = /^(?:repos\/[^/]+\/[^/]+|repositories\/[^/]+)\/(?:issues|pulls)\/[^/]+$/;
+const ONE_LABEL_REDEN =
+  'gh api: a write to one issue or pull request with a labels field, --input, a query or a field name that is not a plain word can set labels, and only the owner does that (R-ROLE-08); give each field with -f or -F';
+
+/** A writing call on one issue or pull request that can set labels (AC-19, AC-20). @param {ApiCall} api */
+function apiLabelsOne(api) {
+  const [pad = ''] = api.endpoint.split(/[?#]/, 1);
+  if (!ONE_ISSUE.test(pad) || !apiWrites(api)) return false;
+  return /^[^#]*\?/.test(api.endpoint) ||
+    api.options.some(({ name, value }) => name === 'input' || (NAMED_FIELDS.has(name) && !plainName(value, 'labels')));
 }
 
 // One review comment (`pulls/comments/<id>`); the reply route `pulls/<nr>/comments/<id>/replies` falls outside it (ADR 0098).
@@ -3035,14 +3091,15 @@ const UNREADABLE_QUERY = /[`\\]|\$[({]/;
  * @returns {string[]}
  */
 function apiUnreadable(api, expanded) {
-  const { endpoint, options, unreadable } = api;
-  // The field `query`, or a field whose name itself is not literal (`-f "$K=…"`).
-  const query = options.filter(({ name, value }) => FIELDS.has(name) && !/^(?!query=)[\w[\]]+=/.test(value));
-  const hidden = (/** @type {ApiOption} */ { value, word }) =>
-    expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value);
+  const { endpoint, options, unreadable, branch } = api;
+  // The field `query`, or a field whose name is not a plain other one (`[query]`, `Query`, `-f "$K=…"`).
+  const query = options.filter(({ name, value }) => FIELDS.has(name) && !plainName(value, 'query'));
+  const hidden = (/** @type {ApiOption} */ { name, value, word }) =>
+    expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value) || /^-[a-zA-Z]+=@/.test(word) ||
+    (name === 'field' && FILLED_BRANCH.test(value));
   if (isGraphql(endpoint) && (options.some(({ name }) => name === 'input') || query.some(hidden)))
     return ['gh api graphql with a non-literal query ($(…), shell variable, \\, @file or --input) is forbidden, for every role'];
-  if (unreadable && apiMutates(api))
+  if ((unreadable && apiMutates(api)) || (branch && apiWrites(api)))
     return ['gh api: a writing call to an unreadable endpoint is forbidden, for every role'];
   return [];
 }
@@ -3064,7 +3121,10 @@ function isGraphql(endpoint) {
   return /^graphql(?:[?#]|$)/i.test(endpoint);
 }
 
-const FIELDS = new Set(['field', 'raw-field', 'input']);
+const NAMED_FIELDS = new Set(['field', 'raw-field']);
+const FIELDS = new Set([...NAMED_FIELDS, 'input']);
+// gh fills in the branch after the check (in the endpoint and in the value of `-F`), so the gate does not know the target.
+const FILLED_BRANCH = /\{branch\}|:branch\b/;
 
 // `…/git/refs/heads/main` or `…/branches/main/rename` at the end of a normalized endpoint (spec cloud-netwerkvorm,
 // Ontwerp punt 5, AC-14).
@@ -3116,9 +3176,18 @@ function apiMutates({ options }) {
 }
 
 /**
+ * A write as `gh` sends it: a given method other than GET, or no method and a field or `--input` (with `-X GET` the
+ * fields go in the query). @param {ApiCall} api
+ */
+function apiWrites({ options }) {
+  const method = options.filter(({ name }) => name === 'method').at(-1)?.value;
+  return method === undefined ? options.some(({ name }) => FIELDS.has(name)) : method.toUpperCase() !== 'GET';
+}
+
+/**
  * @typedef {{ name: string, value: string, word: string }} ApiOption `word`: the argument the value was in.
- * @typedef {{ endpoint: NormalEndpoint, unreadable: boolean, options: ApiOption[], args: readonly string[] }} ApiCall
- * `args`: the arguments, with the endpoint word in its normal form.
+ * @typedef {{ endpoint: NormalEndpoint, unreadable: boolean, branch: boolean, options: ApiOption[], args: readonly string[] }} ApiCall
+ * `args`: the arguments, with the endpoint word in its normal form. `branch`: the typed endpoint holds a branch placeholder.
  */
 
 // Short options of gh api with their long name; the long names in API_VALUES take a value.
@@ -3138,6 +3207,11 @@ function apiCall(args) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
     const next = args[index + 1] ?? '';
+    // Behind `--` nothing is an option any more, whatever it starts with.
+    if (arg === '--') {
+      if (at === -1) at = index + 1;
+      break;
+    }
     const [long = '', ...inline] = arg.slice(2).split('=');
     const taken = arg.startsWith('--')
       ? pushOption(options, { name: long, value: inline.join('='), word: arg }, inline.length === 0 ? next : null)
@@ -3147,7 +3221,8 @@ function apiCall(args) {
   }
   const typed = args[at] ?? '';
   const endpoint = normalEndpoint(typed);
-  return { endpoint, unreadable: unreadableEndpoint(typed), options, args: args.map((arg, index) => (index === at ? endpoint : arg)) };
+  const normalArgs = args.map((arg, index) => (index === at ? endpoint : arg));
+  return { endpoint, unreadable: unreadableEndpoint(typed), branch: FILLED_BRANCH.test(typed), options, args: normalArgs };
 }
 
 /**
@@ -3163,7 +3238,8 @@ function pushOption(options, option, next) {
 }
 
 /**
- * A cluster of short options; an option with a value takes the rest of the cluster or otherwise the next argument.
+ * A cluster of short options; an option with a value takes the rest of the cluster or otherwise the next argument. As
+ * `gh`, it drops one `=` before an attached value (`-X=PATCH`, `-f=title=x`).
  * @param {ApiOption[]} options
  * @param {string} arg
  * @param {string} next
@@ -3173,8 +3249,11 @@ function shortCluster(options, arg, next) {
     const flag = arg[index] ?? '';
     const name = API_SHORT.get(flag) ?? flag;
     const rest = arg.slice(index + 1);
-    if (API_VALUES.has(name)) return pushOption(options, { name, value: rest, word: arg }, rest === '' ? next : null);
+    const value = rest.replace(/^=(?=.)/s, '');
+    if (API_VALUES.has(name)) return pushOption(options, { name, value, word: arg }, rest === '' ? next : null);
     options.push({ name, value: '', word: arg });
+    // `-i=t`: the text behind the `=` belongs to this option, so the word ends here.
+    if (value !== rest) break;
   }
   return false;
 }
