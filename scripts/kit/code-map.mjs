@@ -178,18 +178,26 @@ function strings(ts, list) {
   return array.elements.filter((element) => ts.isStringLiteralLike(element)).map((node) => ({ node, text: node.text }));
 }
 
+/** @param {Ts} ts @param {import('typescript').Expression | undefined} table */
+function keys(ts, table) {
+  if (table === undefined || !ts.isObjectLiteralExpression(table)) return [];
+  return [...properties(ts, table)].map(([text, { name }]) => ({ node: name, text }));
+}
+
+// The permission tables that are a constant of their own (src/core/shared/permissions.ts, src/shared/permissions.ts).
+const PERMISSION_TABLES = new Set(['kitPermissions', 'ownPermissions']);
+
 /** @param {Ts} ts @param {import('typescript').Expression} expression a top-level value */
 function calledNames(ts, expression) {
   const call = bare(ts, expression);
   if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) return [];
   const args = call.arguments.map((argument) => bare(ts, argument));
   const [first] = args;
-  const last = args.at(-1);
   if (call.expression.text === 'defineErrorCodes') return strings(ts, first);
   if (call.expression.text === 'defineContract' && first && ts.isObjectLiteralExpression(first))
     return contractNames(ts, first);
-  if (call.expression.text === 'definePermissions' && last && ts.isObjectLiteralExpression(last))
-    return [...properties(ts, last)].map(([text, { name }]) => ({ node: name, text }));
+  // The second argument, when the table is written inline; the third holds grants, which name no new permission.
+  if (call.expression.text === 'definePermissions') return keys(ts, args[1]);
   return [];
 }
 
@@ -205,8 +213,10 @@ function registered(ts, statement) {
   return statement.declarationList.declarations.flatMap(
     /** @returns {Found[]} */ ({ name, initializer }) => {
       if (initializer === undefined) return [];
-      const codes = ts.isIdentifier(name) && name.text === 'coreErrorCodes';
-      return codes ? strings(ts, initializer) : calledNames(ts, initializer);
+      const constant = ts.isIdentifier(name) ? name.text : '';
+      if (constant === 'coreErrorCodes') return strings(ts, initializer);
+      if (PERMISSION_TABLES.has(constant)) return keys(ts, bare(ts, initializer));
+      return calledNames(ts, initializer);
     },
   );
 }

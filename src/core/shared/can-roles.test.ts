@@ -24,6 +24,8 @@ const OK = { ok: true } as const;
 // Per permission the allowed roles, literally; 'app.use' belongs to every role in the registry (core, ADR 0040).
 const allowed: Record<string, readonly string[]> = {
   'app.use': ['user', 'admin', 'planner', 'eigenaar', 'toezicht'],
+  // The kit part of the table (spec kit-and-app-parts); no grant here, so no own role has it.
+  'design-system:read': ['admin'],
   'me:read': ['planner', 'toezicht'],
   'accounts:read': ['eigenaar'],
   'accounts:manage': ['eigenaar'],

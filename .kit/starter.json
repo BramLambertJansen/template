@@ -15,6 +15,7 @@
     "scripts/db-introspect.mjs",
     "scripts/db-migrate.sh",
     "scripts/db/database-guard.mjs",
+    "scripts/db/kit-ids.json",
     "scripts/db/migrate.mjs",
     "scripts/db/schema-source.mjs",
     "scripts/dev.mjs",
@@ -61,6 +62,7 @@
     "test/rails/new-resource-lijst.test.ts",
     "test/rails/new-resource-lijstvorm.test.ts",
     "test/rails/new-resource-oracle.test.ts",
+    "test/rails/new-resource-parts.test.ts",
     "test/rails/new-resource-security.test.ts",
     "test/rails/new-resource.test.ts",
     "test/scripts/check-image-inputs.test.ts",
@@ -266,6 +268,11 @@
       "file": "test/rails/new-resource.test.ts",
       "import": "test/rails/routes/invoices.ts",
       "reason": "Not an import: an assertion on the text the generator writes into src/api/app.ts."
+    },
+    {
+      "file": "test/rails/new-resource-parts.test.ts",
+      "import": "test/rails/permissions.ts",
+      "reason": "Not an import: the text of the permission test that the fixture repo gets, where ./permissions.ts resolves from src/shared."
     },
     {
       "file": "scripts/kit/templates/contract.ts.tmpl",

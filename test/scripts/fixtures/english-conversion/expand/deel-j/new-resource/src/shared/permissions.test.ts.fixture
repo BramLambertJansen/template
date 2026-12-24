@@ -1,22 +1,23 @@
 import { describe, expect, test } from 'vitest';
 import type { CanActor } from '#core/shared/can.ts';
+import { joinExpected, kitExpected } from '#core/shared/permissions.test-helper.ts';
 import { check, permissions } from './permissions.ts';
 import { roles } from './roles.ts';
 
 // Per permissie de toegestane rollen, letterlijk (spec accountbeheer). Een nieuwe permissie laat de eerste test falen tot
 // hij hier staat; daarmee krijgt elke permissie automatisch een test per verboden rol en voor een admin zonder MFA.
-const expected: Record<string, readonly string[]> = {
-  'app.use': ['user', 'admin'],
+const own: Record<string, readonly string[]> = {
   'me:read': ['user', 'admin'],
   'me:update': ['user', 'admin'],
   'accounts:read': ['admin'],
   'accounts:invite': ['admin'],
   'accounts:manage': ['admin'],
-  'design-system:read': ['admin'],
   // Spec bestandsopslag (deel B): de eigen bestanden; user en admin (de admin met MFA, zoals elke beheerrol).
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],
 };
+const ownRoles: Record<string, readonly string[]> = {};
+const expected = joinExpected(kitExpected, own, ownRoles);
 
 const entries = Object.entries(expected).flatMap(([permission, allowed]) =>
   roles.names.flatMap((role) =>

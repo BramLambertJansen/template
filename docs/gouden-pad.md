@@ -216,12 +216,16 @@ Adding, in one PR:
 1. **Migration**: `select app.register_role('planner', false);` in a new migration (`db/migrations/`), then
    `pnpm db:generate`. The name matches `^[a-z][a-z0-9_]*$` and is at most 32 characters (`ROLE_NAME_MAX_LENGTH`).
 2. **Registry**: `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, with the same flag as the migration.
-3. **Permissions**: the role on every permission it gets in `src/shared/permissions.ts`; every role has `app.use` automatically.
-   Also give `me:read` to a role that signs in through the web app.
-   `definePermissions` rejects a name outside the registry when it loads.
+3. **Permissions**: the role on every own permission it gets in `ownPermissions` (`src/shared/permissions.ts`); a kit permission
+   (`src/core/shared/permissions.ts`) goes through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }`.
+   A kit permission that only `beheer` roles have goes only to an own role with `beheer`. Never switch `beheer` on just for
+   such a permission: that flag opens every admin check in the database.
+   Every role has `app.use` automatically. Also give `me:read` to a role that signs in through the web app.
+   `definePermissions` rejects a name outside the registry and a grant it does not allow when it loads.
 4. **Seed account and name**: a line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`); without
    them it is a type error. The dev role switcher, the role filter and the invite form then show the role automatically.
-5. **Tests**: a test per disallowed role for every permission (`src/shared/permissions.test.ts`); in
+5. **Tests**: a test per disallowed role for every permission (`src/shared/permissions.test.ts`: own rows in `own`, a kit
+   permission the role has, `app.use` included, in `ownRoles`, and a `beheer` role in `mfaRoles`); in
    `test/security/fixtures.ts` the role in `PERMISSIE_ORACLE` at `app.use` and at every permission it gets, and for a role with
    the beheer flag also in `MFA_ROLLEN` (the actor kinds of the security suite come from the registry automatically; `appUseVerschil` and
    `beheerVerschil` in `test/security/routes.int.test.ts` are red with the role name until that matches); and `pnpm test:db`:

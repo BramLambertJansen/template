@@ -1,5 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { renderSchema } from '../../scripts/db/schema-source.mjs';
+import { joinIds, renderSchema } from '../../scripts/db/schema-source.mjs';
 
 // The generator of src/api/db/schema.ts (pnpm db:generate): catalogue → Drizzle schema with branded IDs.
 type Column = Parameters<typeof renderSchema>[0]['columns'][number];
@@ -224,5 +226,44 @@ describe('renderSchema', () => {
       ].join('\n'),
     );
     expect(source).toContain("import { interval, pgSchema, text } from 'drizzle-orm/pg-core';");
+  });
+});
+
+describe('the id columns of the kit and of the app (spec kit-and-app-parts)', () => {
+  test.each([
+    ['both with a brand', 'NoteId', 'NoteId'],
+    ['the kit value null', null, 'NoteId'],
+    ['the app value null', 'NoteId', null],
+    ['both null', null, null],
+  ])('kit-app-parts/AC-18: a column in both files throws with its name: %s', (_case, kit, app) => {
+    expect(() => joinIds({ 'app.notes.id': kit }, { 'app.notes.id': app })).toThrow('app.notes.id');
+  });
+
+  test('kit-app-parts/AC-18: different columns are joined, null included', () => {
+    expect(joinIds({ 'app.notes.id': null }, { 'public.tasks.id': 'TaskId' })).toStrictEqual({
+      'app.notes.id': null,
+      'public.tasks.id': 'TaskId',
+    });
+  });
+
+  test('kit-app-parts/AC-18: the kit file names exactly the six app columns', () => {
+    const file = path.join(import.meta.dirname, '../../scripts/db/kit-ids.json');
+    expect(existsSync(file), 'scripts/db/kit-ids.json exists').toBe(true);
+    const content: unknown = JSON.parse(readFileSync(file, 'utf8'));
+
+    // The same shape as db/ids.json.
+    expect(content).toHaveProperty('brands');
+    expect(content).toStrictEqual(
+      expect.objectContaining({
+        brands: {
+          'app.accounts.id': 'UserId',
+          'app.audit_log.id': null,
+          'app.audit_log.actor_id': 'UserId',
+          'app.audit_log.target_id': null,
+          'app.audit_log.request_id': null,
+          'app.mail_outbox.id': null,
+        },
+      }),
+    );
   });
 });
