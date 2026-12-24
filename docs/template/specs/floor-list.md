@@ -246,8 +246,8 @@ under V5.
 | A title with an escaped quote (`'it\'s'`) | compared on the cooked value (`it's`) | n/a |
 | A row name inside a `test.each` table, not a call title | not a title: list the `test.each` title instead | n/a |
 | An integration file (`*.int.test.ts`) | listed like any other file; the guard checks that it and the title exist, not that it passes (that is `pnpm test:db`) | n/a |
-| A row is removed from a listed `test.each` table (a `rails/fetch` case, a role in the write-rights table) | not caught: the title stays, so it is up to the review. For the layer rules `every rule has at least one fixture that fails` reads the fixture folder, not the table: it only proves that each rule still in the config fires, so a removed row or rule is up to the review too | n/a |
-| A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here | n/a |
+| A row is removed from a listed `test.each` table (a `rails/fetch` case, a role in the write-rights table) | not caught here: the title stays. `guard files touched` in the review package shows the drop in rows (spec `guard-shrink`); the judgement is up to the review. For the layer rules `every rule has at least one fixture that fails` reads the fixture folder, not the table: it only proves that each rule still in the config fires, so a removed row or rule is up to the review too | n/a |
+| A pgTAP file (`db/tests/*.sql`) | only the file is checked (OV-4); a deleted assertion inside it is not caught here; `guard files touched` shows the drop (spec `guard-shrink`) | n/a |
 | `floor-list.test.ts` itself is deleted | not caught by this ticket; `pnpm check:floor` (spec floor-gate) catches it as a drop | n/a |
 | A tagged-template `test.each` (`` test.each`…`('<title>' ``) | not read: the title counts as missing (red, never silently green); list another title | n/a |
 | `test.skipIf(true)('<title>'` with a literal condition | present, like any conditional skip (OV-3) | n/a |

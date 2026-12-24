@@ -56,15 +56,16 @@ Definitions used below.
 
 Existing tests this changes (R-TEST-02): `test/scripts/reviewpakket.test.ts:127`, the heading list of
 agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec adds that heading (AC-1). For AC-14:
-`test/scripts/signals.test.ts`, the list `LABELS` and the exact block of signals/AC-1 gain `test titles lost` after `tests changed`.
+`test/scripts/signals.test.ts`, the list `LABELS` and the exact block of signals/AC-1 gain `test titles lost` after `tests changed`;
+for spec `guard-shrink` they gain `guard files touched` after that.
 
 - **signals/AC-1** — The package has the headings `## Spec`, `## Route` (spec `minimum-route`), `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
   (this changes agents-leveren/AC-15). Under `## Signals` is first the line
-  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.``
-  (changed by signal-answers/AC-1),
-  then an empty line, then exactly these eleven lines in this order, each always present, also with count 0:
+  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
+  (changed by signal-answers/AC-1 and spec `guard-shrink`),
+  then an empty line, then exactly these twelve lines in this order, each always present, also with count 0:
   `- lint suppressions added: <n>`, `- .kit baselines changed: <n>`, `- skip/only/todo added: <n>`,
-  `- expect calls removed: <n>`, `- tests deleted: <n>`, `- tests changed: <n>`, `- test titles lost: <n>` (AC-14), `- config files changed: <n>`,
+  `- expect calls removed: <n>`, `- tests deleted: <n>`, `- tests changed: <n>`, `- test titles lost: <n>` (AC-14), `- guard files touched: <value>` (guard-shrink/AC-1), `- config files changed: <n>`,
   `- refused then retried: <n>`, `- tests after code: <value>`, `- lockfile: <value>`, each followed by its detail.
   On a branch that only changes `src/a.ts` (example) (no test) every count is 0, tests after code is `no test change` and lockfile
   is `not changed`. A branch that changes four existing test files gives
@@ -125,7 +126,7 @@ agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec 
   `snapshots:` section with a `name@1.0.0(peer@2.0.0)` key (both ignored), gives the expected rows; a fixture with 31
   changed names gives 30 rows and `  - … 1 more`. Test:
   `test/scripts/signals.test.ts`
-- **signals/AC-12** — With `--sinds <sha>` every line except AC-9 counts over `<sha>..HEAD`: a skip added before `<sha>`
+- **signals/AC-12** — With `--sinds <sha>` every line except AC-9 and `guard files touched` (guard-shrink/AC-2) counts over `<sha>..HEAD`: a skip added before `<sha>`
   is 0 in the fix package and 1 in the full package. Test: `test/scripts/signals.test.ts`
 - **signals/AC-13** — `docs/operations/agent-doorloop.md`, in the paragraph on the review package, names the `## Signals`
   heading, that its lines are counts and not findings, and that "refused then retried" comes from `frictie.mjs`. Test:
@@ -144,10 +145,10 @@ agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec 
   `lexPostgres` cannot read on one side counts as 1 and gives the row `  - <file>: unreadable`; the other files keep their rows. Every file now in
   `db/tests/` can be read. Test: `test/scripts/signals.test.ts`
 
-Out of scope: a title with `${…}`, a row that goes from a `test.each` table, a second test with the same title in one file, a new test
+Out of scope: a title with `${…}`, a row that goes from a `test.each` table (in a floor file: spec `guard-shrink`), a second test with the same title in one file, a new test
 elsewhere in the PR with the lost title (it reads as a move), and a test that skips itself in its body;
 the reviewer's answer per line and blocking on a real circumvention (ticket 23); removing the manual evasion
-list in `docs/operations/review-checklists.md` (ticket 23); skip and `expect` counts in pgTAP files; `test.fails` and
+list in `docs/operations/review-checklists.md` (ticket 23); skip counts in pgTAP files, and assertion counts in one that is no floor file (spec `guard-shrink`); `test.fails` and
 the options object (`test('x', { skip: true }, fn)`); a `pnpm` script;
 `.gitattributes` for the lockfile.
 
