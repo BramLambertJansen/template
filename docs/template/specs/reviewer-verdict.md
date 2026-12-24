@@ -59,7 +59,9 @@ anchor check of the role gate already covers:
   block, or `null` when git gives no status. It keeps every rule of `verifyWorktree`: `node_modules` left out (also a symlink), the empty
   sandbox placeholders (`SANDBOX_LEEG`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git
   on stderr is no change. `verifyWorktree` calls it and keeps its messages; `pr-verify.mjs` keeps exporting `werkmapNegeer` and
-  `onbekendeWerkmapBestanden`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`.
+  `onbekendeWerkmapBestanden`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`,
+  and also when git cannot give the changed files of the branch (`refs/remotes/origin/main...HEAD`): then nobody knows which runner checks
+  to ask.
 
 **1. The verdict line.** One line of the report, outside a code block, with nothing else on it but spaces around it:
 
@@ -108,7 +110,8 @@ repair those causes. Verbatim:
 | blocked | `<sha> is no commit in this clone` |
 | all | `writing failed (<error code or message>)` |
 
-A block is recorded as easily as possible, an approval only when everything holds:
+A block is recorded as easily as possible, an approval only when everything holds. Every sha and path that the hook takes from git is read
+without the warnings git writes on stderr: glued to the value they would send the record to a file that the landing script never reads.
 
 - `blocked` is recorded under the commit that its sha names (`git rev-parse --verify --quiet --end-of-options <sha>^{commit}`), whatever HEAD is; only
   a sha that names no single commit is not recorded. Without a valid agent id the id is `unknown`. `package` is the hash when that commit is
@@ -217,9 +220,10 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   `recordVerdict` that returns a cause, gives the fourth message with that cause, next to a block reason if there is one.
   Test: `test/hooks/werkstraat-verdict.test.ts`
 - **reviewer-verdict/AC-8** — `writeVerdict(dir, record)` makes the folder and writes the file of point 2: it first deletes the reviewer's
-  own older file, then writes a temporary file in the same folder and renames it; any error throws. A second verdict of the same reviewer
-  on the same head replaces the first, and one of another reviewer or head leaves it alone. When the new file cannot be written after the
-  delete, the older approval is gone. Test: `test/hooks/review-verdict.test.ts`
+  own older file when that holds `approved`, then writes a temporary file in the same folder and renames it; any error throws, and so does
+  a `head` that is not 40 lowercase hex characters, before anything is written. A second verdict of the same reviewer
+  on the same head replaces the first, and one of another reviewer or head leaves it alone. When the write or the rename
+  fails, an older `approved` is gone, and an older `blocked`, reservation or unreadable file still stands. Test: `test/hooks/review-verdict.test.ts`
 - **reviewer-verdict/AC-9** — `readVerdicts(dir, head)` returns the list of `{ verdict, package }` of that head, `[]` when the folder exists
   without one, `null` only when the folder does not exist (ENOENT), and `undefined` when the folder cannot be listed for another reason or
   a file of that head cannot be read, is no JSON, or has another verdict word or a `package` that is neither `null` nor 64 lowercase hex
@@ -228,7 +232,9 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   temporary repository with `refs/remotes/origin/main` set (without it there is no trusted base and no approval) writes the file for a reviewer's approval, and from a linked worktree into the folder of the main checkout. With
   `werkstraat/verdicts` made as a file instead of a folder it exits 0 with the message `writing failed (…)`. From a session whose `cwd` is
   the main checkout, a `blocked` on the head of the linked worktree is recorded under that head and an approval is not. The same payload with
-  `agent_type` `developer`, `general-purpose`, `Reviewer`, `x:reviewer` or absent, or as event `stop`, writes nothing.
+  `agent_type` `developer`, `general-purpose`, `Reviewer`, `x:reviewer` or absent, or as event `stop`, writes nothing. An approval is not
+  recorded, with the cause about uncommitted changes, when a tracked file is changed, without `refs/remotes/origin/main`, and when that ref
+  has no history in common with HEAD. With a git that writes a warning on stderr, a `blocked` and an approval each still land in their own file.
   Test: `test/hooks/werkstraat-verdict-script.test.ts`
 - **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, docs, reviewer and an unknown
   agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNiets`),
@@ -252,7 +258,8 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   notices. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-14** — `recordedVerdicts(root, head)` in `scripts/kit/pr-merge.mjs` gives the result of `readVerdicts` on the
   `werkstraat/verdicts` folder in `git rev-parse --git-common-dir`, `undefined` when git fails. On a temporary repository a verdict
-  written through the main checkout is read from a linked worktree and the other way round. `main()` calls it.
+  written through the main checkout is read from a linked worktree and the other way round. `main()` passes its
+  result on unchanged, so `undefined` stays `undefined`.
   Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-15** — The relief of point 6: with `verdicts` `null` and a docs-only PR whose Signals answer is "not measured",
   `mergeVerdict` gives no reason and two notices, the one of signal-answers/AC-17 and then `NOT PROVEN …`. The fifth reason comes instead
@@ -296,6 +303,7 @@ blocked on Signals, one metrics line) stays true.
 | A reviewer writes `Verdict: blocked` and, after a refused stop, `Verdict: spec only` | the block stays: the safe side; the next commit makes a new head | n/a |
 | The clone is thrown away, or landing happens from another clone | no record there: refused, unless point 6 holds. A `blocked` in another clone is not seen | n/a |
 | A docs-only PR without hooks that is also refused for something else | the fifth reason is printed too and goes away with the other one (AC-15) | n/a |
+| A `blocked` that cannot be written (full disk, no rights) | notice in the hook output; the report itself says `blocked`. An approval by another reviewer on that head, or the docs-only relief, would still land: known limit | n/a |
 | A record without its reviewer, written by an own script | not seen; see "What it does and does not stop" | n/a |
 
 **Transition.** The hook runs from `main`, so it records only after this PR has landed, and only in a session started after that. An open
