@@ -337,6 +337,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // CHANGED (english-conversion-expand/AC-27, english-conversion-strings/AC-31): goldens `specTemplate` (was
     // 9d94b44f…252f) and `specSkeletonTemplate` (was 071b46ad…a21a) follow the English templates of phase 6 part Y (K5,
     // D4 exception). AC text holds: the templates stay byte-equal until phase 6, and part Y is that phase-6 change.
+    // CHANGED (build-skills/AC-11): the golden `specTemplate` (was 21566f95…5b82) follows the new name of the skill
+    // `new-integration`, the only change in that file.
     expect(sha256(specTemplate)).toBe(GOLDEN['specTemplate']);
     expect(sha256(readFileSync(path.join(ROOT, 'scripts/kit/templates/spec.md.tmpl'), 'utf8'))).toBe(
       GOLDEN['specSkeletonTemplate'],
