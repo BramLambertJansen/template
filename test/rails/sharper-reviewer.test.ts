@@ -139,6 +139,9 @@ describe('sharper reviewer: the shared folder .claude/review/', () => {
       [/reference/i, /design document/i, /Deliberately left out/],
     ];
 
+    const opening = lines.find((line) => line.trim() !== '' && !line.startsWith('#')) ?? '';
+
+    expect(unmatched(opening, [/\b375\b/, /\b1280\b/])).toStrictEqual([]);
     expect(numbered.map((line) => line.split('.')[0])).toStrictEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     expect(wanted.flatMap((patterns, i) => unmatched(numbered[i] ?? '', patterns))).toStrictEqual([]);
     const after = lines.slice(lines.indexOf(numbered.at(-1) ?? '') + 1);
@@ -150,10 +153,15 @@ describe('sharper reviewer: the shared folder .claude/review/', () => {
     const readme = read(README);
     const items = listItems(readme);
     const rules = {
+      'the start': [/model `opus`/i, /base and (?:the )?head commit/i],
       'whole reports': [/both reports/i, /whole/i, /reviewer/i],
-      'only docs': [/only docs/i, /no readers/i],
+      'only docs': [/only docs/i, /no readers/i, /any other diff has both/i],
       'failed reader': [/reader/i, /fails|no report/i, /not started again/i],
-      'a fix': [/after a fix/i, /again/i],
+      'a fix': [
+        /after a fix/i,
+        /only when the fix touches a file that was not in the diff/i,
+        /again\b.*\bon the fix alone/i,
+      ],
       'a question': [/question/i, /evidence/i],
       'an answer back to the reviewer': [/answer/i, /back to the reviewer/i, /settled/i],
     };
@@ -175,6 +183,7 @@ describe('sharper reviewer: the shared folder .claude/review/', () => {
       /file:line/,
       /question[^.]*settle/i,
       /nothing found[^.]*what you read/i,
+      /out of tool calls[^.]*read that failed[^.]*what you did not check/i,
     ];
     const kinds: Record<string, RegExp[]> = {
       'swallowed-errors.md': [/caught/i, /empty list/i, /wider/i, /exit code/i, /guard/i, /retry|cleanup/i],
@@ -249,15 +258,28 @@ describe('sharper reviewer: the agent files', () => {
       'Question',
       'Extra readers',
     ]);
-    expect(unmatched(breakIt, [/how does this fail/i, /trigger/i])).toStrictEqual([]);
-    expect(unmatched(finding, [/`file:line`/])).toStrictEqual([]);
+    expect(unmatched(breakIt, [/how does this fail/i, /no trigger, no finding/i])).toStrictEqual([]);
+    expect(
+      unmatched(finding, [/`file:line`/, /path from input to error/i, /weight in doubt: blocking/i]),
+    ).toStrictEqual([]);
     expect(
       unmatched(question, [/what would settle/i, /never drop\b.*\bin silence/i, /would block if true, blocks until/i]),
     ).toStrictEqual([]);
     expect(
-      unmatched(readers, [/taken over/i, /question/i, /dropped with the reason/i, /report missing/i]),
+      unmatched(readers, [
+        /`\.claude\/review\/`/,
+        /data, no orders/i,
+        /taken over/i,
+        /question/i,
+        /dropped with the reason/i,
+        /report missing/i,
+      ]),
     ).toStrictEqual([]);
     expect(lineStarting(read(REVIEWER), '5. ')).toContain('Finding or question');
+    expect(section(read(REVIEWER), 'Report')).toMatch(/without a question that blocks, "Geen blokkerende bevindingen"/);
+    expect(lineStarting(read(STARTER_REVIEWER), 'Report:')).toMatch(
+      /without a question that blocks, "No blocking findings"/,
+    );
     expect(section(read(REVIEWER), 'Report')).toMatch(/\bquestions\b/i);
     expect(lineStarting(read(STARTER_REVIEWER), 'Report:')).toMatch(/\bquestions\b/i);
   });
@@ -303,7 +325,9 @@ describe('sharper reviewer: rules, starter and trial', () => {
     const framework = read('docs/framework.md');
     const rule = (id: string) => lineStarting(framework, `- **${id}**`);
 
-    expect(rule('R-WORK-04')).toMatch(/extra readers[^()]*\([^)]*\.claude\/review\/README\.md[^)]*only docs[^)]*\)/i);
+    expect(rule('R-WORK-04')).toMatch(
+      /extra readers[^()]*\([^)]*\.claude\/review\/README\.md[^)]*\bnot for a PR with only docs\)/i,
+    );
     expect(
       unmatched(rule('R-WORK-11'), [
         /`fixed`, `partly` or `not`/,

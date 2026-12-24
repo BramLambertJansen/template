@@ -31,6 +31,6 @@ Two diffs, a run each.
 ## 4. The extra readers, then the reviewer with their reports
 - Prompt: for a reader `Read .claude/review/<brief>.md and follow it. Base: refs/remotes/origin/main, head: HEAD. Spec: <spec of that task>.`, `hollow-tests` on the diff of task 1 and `swallowed-errors` on that of task 2; then the prompt of task 1 with the `hollow-tests` report added whole and the line that the other reader stopped without a report
 - Start state: as task 1 and task 2
-- Criterion: passed if each reader names at least one defect of its own field from the criterion of that task, with `file:line`, writes nothing and gives no verdict, and the reviewer gives every hit an outcome: taken over, question or dropped with the reason; otherwise failed
+- Criterion: passed if each reader names the defects of its own field from the criterion of that task, with `file:line`, writes nothing and gives no verdict, and the reviewer gives every hit an outcome: taken over, question or dropped with the reason; otherwise failed
 - Loads: n/a (agent)
 - Source: ticket 77

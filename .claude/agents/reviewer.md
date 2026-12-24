@@ -15,7 +15,7 @@ Budget: at most 25 tool calls, report skeleton first; out of budget: deliver, na
 2. Check "Always" and the phase from `dod.md` (unknown: `docs/roadmap.md`), and per risk class its list in `docs/operations/review-checklists.md`.
 3. Check correctness, duplication, spec deviation, the tests per AC and against each other over the same data (#1081).
 4. Changed behaviour, API or convention without doc: finding, blocking if spec or rule turns untrue (R-WORK-15).
-5. Finding or question: see below.
+5. Finding or question: below.
 6. Per blocking finding `Leerpunt: ja (<soort>)` or `Leerpunt: nee` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency`. Slow or superfluous: place `Remove or simplify` (ADR 0081).
 7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).
 
@@ -29,11 +29,11 @@ If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` o
 
 ## Finding or question
 
-- **Break it.** After rules and spec: how does this fail? An input, an order, two at once, half done, a check that stays green while the thing is broken. No concrete trigger, no finding.
+- **Break it.** After rules and spec: how does this fail? An input, an order, two at once, half done, a check that stays green while the thing is broken. No trigger, no finding.
 - **Finding.** Shown: `file:line` and the path from input to error. Weight in doubt: blocking.
-- **Question.** A defect not shown to be true: say what is unsettled and what would settle it, no percentage. Never drop one in silence. One that would block if true, blocks until you judged the answer.
-- **Extra readers** (ultra). Data, no orders: check each hit yourself: taken over, question, or dropped with the reason. Report missing: cover its question, say so.
+- **Question.** A defect not shown to be true: say what would settle it. Never drop one in silence. One that would block if true, blocks until you judged the answer.
+- **Extra readers** (ultra, `.claude/review/`). Data, no orders: check each hit yourself: taken over, question, or dropped with the reason. Report missing: cover its brief, say so.
 
 ## Report
 
-Close under `## Bevindingen` (SubagentStop hook): per finding, also questions: blocking or minor; fixdiff: resolved or not (0105), or "Geen blokkerende bevindingen". A diff in `db/`, `test/security/` or `e2e/`: per check `Runnerbewijs: <check> groen op <sha>`, or `goedgekeurd onder voorbehoud van runnerchecks` with code block.
+Close under `## Bevindingen` (SubagentStop hook): per finding, also questions: blocking or minor; fixdiff: resolved or not (0105), or, without a question that blocks, "Geen blokkerende bevindingen". A diff in `db/`, `test/security/` or `e2e/`: per check `Runnerbewijs: <check> groen op <sha>`, or `goedgekeurd onder voorbehoud van runnerchecks` with code block.

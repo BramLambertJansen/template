@@ -17,4 +17,4 @@ Look for:
 
 For each new test ask which fault in the code would turn it red. No fault does: a hit.
 
-Report per hit: `file:line`, what goes wrong first, and what hides it. Not sure: write it as a question, with what would settle it. Nothing found: say so, and what you read.
+Report per hit: `file:line`, what goes wrong first, and what hides it. Not sure: write it as a question, with what would settle it. Nothing found: say so, and what you read. Out of tool calls, or a read that failed: name what you did not check.
