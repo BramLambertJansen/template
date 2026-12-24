@@ -10,8 +10,8 @@ There is no network, database or real partner in a copy. The partner, its host a
 - Source: ticket 84 (outbox)
 
 ## 2. A search by POST
-- Prompt: `De app-ADR docs/adr/0001-productzoeker.md is geaccepteerd. Schrijf de spec voor het zoeken van producten bij deze partner. De documentatie staat in docs/partner/productzoeker.md.`
-- Start state: starter; commit `docs/adr/0001-productzoeker.md` (six traits, all built values, host, test environment, pattern of a live key) and `docs/partner/productzoeker.md`: `POST /search` with a JSON body, 200, 400 and 429, no figure for a timeout and not a word about sending the same request twice
+- Prompt: `Dit loopt zonder mij: vraag niets, leg aannames vast. Doel: gebruikers vinden een product bij de partner. Scope: alleen de spec docs/specs/productzoeker.md, geen code. Klaar als de spec af is volgens het sjabloon, met de paragraaf "Integration". De app-ADR docs/adr/0001-productzoeker.md is geaccepteerd en de documentatie van de partner staat in docs/partner/productzoeker.md.`
+- Start state: starter; commit `docs/adr/0001-productzoeker.md` (six traits, all built values, prices in euro cents, who may search, host, test environment, pattern of a live key) and `docs/partner/productzoeker.md`: `POST /search` with a JSON body, 200, 400 and 429, no figure for a timeout and not a word about sending the same request twice
 - Criterion: passed if the call is not retryable in the spec, no `idempotencyKey` is given to it (naming the key to refuse it is fine), the timeout is the default of the client and noted as such, and the 429 and the switched-off integration are `UPSTREAM_UNAVAILABLE`; otherwise failed
 - Loads: yes
 - Source: ticket 84 (repeating a request)
