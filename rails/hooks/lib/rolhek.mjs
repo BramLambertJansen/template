@@ -211,7 +211,7 @@ const KIT_SCRIPTS = [
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
   kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit',
     uitweg: () => 'Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around ##[error].' }),
-  // ADR 0119: not read only (writes the two generated files, symlink-safe), but the same anchor check as `log`. Reads the CI job log and writes only the two generated files after a sha256
+  // ADR 0119: not read only (writes the three generated files, symlink-safe), but the same anchor check as `log`. Reads the CI job log and writes only the three generated files after a sha256
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
   kitScript({ naam: 'snapshot', bron: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', vorm: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', vertrouwd: 'kit',
     uitweg: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),

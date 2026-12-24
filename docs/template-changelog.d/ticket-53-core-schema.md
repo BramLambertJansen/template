@@ -6,5 +6,6 @@ kind: changed
 
 ### When updating
 
-- Run `pnpm db:generate` and commit both schema files. An app table with the export name of a kit table, or a change to a kit table, makes the generator or `check:snapshot` fail: that is a lesson for the template.
+- Run `pnpm db:generate` and commit `src/api/db/schema.ts`. `src/core/api/db/schema.ts` comes with the update and may not change: when it differs after generating, the app changed a table of the kit. Do not commit it, that is a lesson for the template.
+- The generator refuses an app table with the export name of a kit table, and a row in `db/ids.json` for a column of a kit table.
 - Hono is allowed only in `src/core/api/http` and `src/core/api/obs`, no longer in all of `src/core`.

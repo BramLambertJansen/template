@@ -499,7 +499,7 @@ the role gate refuses. `pnpm db:generate` then reports this route (`scripts/db-g
    `<<< snapshot-van-ci eind <pad>`, as numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`): the Actions log
    interleaves stdout and stderr per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), and the reader keeps only
    the prefixed lines. The mismatch message follows the blocks on stdout in CI so GitHub cannot
-   interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:48`).
+   interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:52`).
 3. Run `pnpm pr:snapshot <nr>` as a separate command (outside the sandbox; the role gate releases it
    under the anchor check (ADR 0119, as for `pr:log` in ADR 0102); `pnpm db:generate --van-pr <nr>` does the same but asks, because `db:generate` starts docker).
    The script (`scripts/kit/pr-snapshot.mjs`, logic in `scripts/kit/snapshot-van-ci.mjs`) demands that the PR head is your `HEAD` and that `db/migrations` is clean. It reads the job log

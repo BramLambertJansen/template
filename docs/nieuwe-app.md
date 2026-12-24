@@ -1075,7 +1075,8 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
    or demonstrably not applicable.
 6. Install the dependencies, apply the migrations to the local database (not production), regenerate the schema and
    commit it. Expected: `pnpm install` ends without an error, `pnpm db:migrate` applies the new migrations, and after
-   `pnpm db:generate` `git status --short` shows at most `db/schema.snapshot.sql`, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`.
+   `pnpm db:generate` `git status --short` shows at most `db/schema.snapshot.sql` and `src/api/db/schema.ts`.
+   If it also shows `src/core/api/db/schema.ts`, stop and commit nothing: the app changed a table of the kit. That is a lesson for the template.
 
    <!-- terminal: eigenaar -->
 
@@ -1084,7 +1085,7 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
    pnpm install
    pnpm db:migrate
    pnpm db:generate
-   git add db/schema.snapshot.sql src/core/api/db/schema.ts src/api/db/schema.ts
+   git add db/schema.snapshot.sql src/api/db/schema.ts
    git diff --cached --quiet || git commit -m "chore: regenerate schema after template update"
    ```
 

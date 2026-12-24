@@ -132,7 +132,7 @@ overload; `execute` only to `app_authenticated`; class `client`. Order:
 `deactivated`, `active`, `invited` in that order): new last column `invitation` = from the user's newest `core.invitation` row
 (by `created_at`, `id`): `'failed'` if `failed_at`, `'sent'` if `sent_at`, otherwise `'queued'`; null without a row or if
 `status <> 'invited'` (OV-9; so also null for a blocked or deactivated account without a password). The generator adds the column
-to `src/api/db/schema.ts`.
+to `src/core/api/db/schema.ts`.
 
 ### Part B — no migration
 

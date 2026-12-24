@@ -21,7 +21,7 @@
       history of `main` of the starter repository, a release that cannot be fetched, a changed birth hash, a changed kit value in a merged file, a changed tied key of §3 in `package.json`, a changed or missing script that a
       required check runs, a nested `eslint.config.js`. The spec checks which other tool configs can shadow the kit's file in the same way
 - [ ] `src/core/api/db/schema.ts` has the class generated but is the same in every app: `check:kit` compares it as a kit file. Without that an app that changes a kit table regenerates and commits it, and
-      `check:snapshot` is green again
+      `check:snapshot` is green again; its red message also says to commit the result, which is wrong for this file in an app
 - [ ] The release carries the classes of 49 and the code of the check (§13)
 - [ ] Green, each with a test: an app with changed seed files and its own files; an added entry in each merged file; an update to a tag in which the kit
       changed a seed file, where the birth hash stays
