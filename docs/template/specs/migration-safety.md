@@ -245,7 +245,7 @@ The check reads text, not an SQL tree, and does not know how full a table is. Th
 - `.kit/floor.json`: no titles. The floor list proves ten fixed outcomes (floor-list/AC-1), all about security, landing or agent limits; downtime and lost rows are none
   of them, and the migration tests already listed there guard RLS and committed migrations.
 - Checks: `check:migrations`. Unchanged: `check:secdef`, `test:db`, `test/security/resources.ts`, permissions, `scripts/kit/templates/migratie.sql.tmpl`,
-  `scripts/kit/migratie-volgorde.mjs`, `.claude/skills/migratie/SKILL.md` (the message itself says what is allowed).
+  `scripts/kit/migratie-volgorde.mjs`, `.claude/skills/migration/SKILL.md` (the message itself says what is allowed).
 - Living specs: `migratiepoorten` and `template-update` keep their criteria. A safe form in two migrations takes two PRs where a PR holds at most
   one new migration (`docs/operations/agent-doorloop.md`).
 

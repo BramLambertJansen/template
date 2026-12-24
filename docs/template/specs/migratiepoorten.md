@@ -181,7 +181,7 @@ n/a — no external service.
 - `scripts/kit/gates.mjs`: the description of `check:migrations` and `check:secdef` names the new rules (facts `gates`).
 - `docs/framework.md` §6 names the checks in the line "Enforced by"; `.claude/rules/database.md` names them under
   "Built". The text of R-DB-05, R-DB-07, R-DB-08 and R-DB-14 itself does not change (no shrink, the mirror stays literal).
-- `.claude/skills/migratie/SKILL.md` does not name the new messages; the scripts say themselves what is allowed.
+- `.claude/skills/migration/SKILL.md` does not name the new messages; the scripts say themselves what is allowed.
 - Existing tests and fixtures stay unchanged; new cases go into new files. Exception (issue #1304, option 2): the
   fixture `retention-exact-hoofdletters.sql` has comments inside the window, so its expectation in
   `test/rails/check-migrations-vorm.test.ts` becomes a refusal; the literal R-DB-17 message changes in both test copies.

@@ -84,6 +84,26 @@
           ]
         }
       }
+    },
+    {
+      "id": "backend-design",
+      "repository": "https://github.com/sheitabrk/backend-design",
+      "version": "0.2.0",
+      "commit": "17b5e04dd7bd79fa398ced8079346f23537d9a03",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) sheitabrk and contributors"],
+      "skills": {
+        "migration": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects"] },
+        "new-route": {
+          "use": "pattern",
+          "paths": [
+            "skills/error-handling-as-design",
+            "skills/idempotency-and-side-effects",
+            "skills/query-discipline",
+            "skills/security-discipline"
+          ]
+        }
+      }
     }
   ]
 }
