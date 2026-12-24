@@ -50,7 +50,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
-| 37 | Reviewer verdict and text from outsiders | none | 4 | part 1 done (#1720), part 2 built, the owner lands it |
+| 37 | Reviewer verdict and text from outsiders | none | 4 | part 1 done (#1720), part 2 (#1728) and part 3 built, the owner lands them |
 | 38 | No prompt for following a PR | none | 4 | built (#1647, #1655, #1663); 0 prompts in the small lite run, the check-in is still to be seen in an ordinary cloud session |
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
@@ -100,7 +100,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | open |
 | 85 | A check for migrations that hurt a full database | none | 7 (F3) | done (#1695) |
 | 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |
-| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 done (#1713); part 2 built, the owner lands it (#1718) |
+| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 done (#1713); part 2 (#1728) and part 3 built, the owner lands them (#1718) |
 | 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | waits |
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
