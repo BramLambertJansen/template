@@ -91,7 +91,8 @@ export const gates = [
   },
   {
     script: 'check:snapshot',
-    bewaakt: 'db/schema.snapshot.sql and src/api/db/schema.ts equal to what the migrations produce (framework §6)',
+    bewaakt:
+      'db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal to what the migrations produce (framework §6)',
     snel: false,
   },
 ];

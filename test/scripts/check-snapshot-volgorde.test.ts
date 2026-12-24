@@ -32,6 +32,7 @@ const HERNOEMD_VROEG = '20261012000001_vroeg.sql';
 const HERNOEMD_TUSSEN = '20261012000002_tussen.sql';
 const REGELS = [`${VROEG} ${HERNOEMD_VROEG}`, `${TUSSEN} ${HERNOEMD_TUSSEN}`];
 const TS_BESTAND = 'export interface Notes { kleur: string }\n';
+const CORE_BESTAND = 'export interface Accounts { naam: string }\n';
 const BESTAANDE_MELDING = 'generated files differ from the migrations';
 
 const RUNNER = `#!/bin/bash
@@ -46,6 +47,7 @@ fi
 mkdir -p .runner-output/gen
 cp "fixture/$doel/schema.snapshot.sql" .runner-output/gen/schema.snapshot.sql
 cp "fixture/$doel/schema.ts" .runner-output/gen/schema.ts
+cp "fixture/$doel/core-schema.ts" .runner-output/gen/core-schema.ts
 `;
 
 const HULPSCRIPT = `import { existsSync, readFileSync } from 'node:fs';
@@ -88,6 +90,8 @@ interface Opzet {
   gen?: string;
   volgorde?: string;
   hernoemingen?: readonly string[];
+  // The core schema that the runner generates; default equal to the committed one.
+  coreGen?: string;
 }
 
 function write(dir: string, name: string, content: string): void {
@@ -104,7 +108,8 @@ function git(dir: string, ...args: string[]): void {
 }
 
 // A git repo with the real check-snapshot.sh, the fixed dumps per target and the simulated runner and helper script.
-function fixture({ repo = dump(), gen = dump(), volgorde = dump(), hernoemingen = [] }: Opzet = {}): string {
+function fixture(opzet: Opzet = {}): string {
+  const { repo = dump(), gen = dump(), volgorde = dump(), hernoemingen = [], coreGen = CORE_BESTAND } = opzet;
   const dir = mkdtempSync(path.join(tmpdir(), 'check-snapshot-volgorde-'));
   dirs.push(dir);
   write(dir, 'scripts/check-snapshot.sh', script);
@@ -113,6 +118,9 @@ function fixture({ repo = dump(), gen = dump(), volgorde = dump(), hernoemingen 
   write(dir, 'scripts/kit/migratie-volgorde.mjs', HULPSCRIPT);
   write(dir, 'db/schema.snapshot.sql', repo);
   write(dir, 'src/api/db/schema.ts', TS_BESTAND);
+  write(dir, 'src/core/api/db/schema.ts', CORE_BESTAND);
+  write(dir, 'fixture/gen/core-schema.ts', coreGen);
+  write(dir, 'fixture/gen-volgorde/core-schema.ts', coreGen);
   write(dir, 'fixture/gen/schema.snapshot.sql', gen);
   write(dir, 'fixture/gen/schema.ts', TS_BESTAND);
   write(dir, 'fixture/gen-volgorde/schema.snapshot.sql', volgorde);
@@ -258,4 +266,20 @@ test('lesson #810: if the schemas differ, the advice of a new migration stays', 
   expect(result.status).not.toBe(0);
   expect(result.stderr).toMatch(/schema differs/);
   expect(result.stderr).toMatch(/new migration/);
+});
+
+test.each([
+  { geval: 'without an older added migration', hernoemingen: [] },
+  { geval: 'with an older added migration', hernoemingen: REGELS },
+])('account-module/AC-5: if only the core schema differs from the migrations, the check is red $geval', (rij) => {
+  const coreGen = 'export interface Accounts { naam: string; extra: number }\n';
+  const dir = fixture({ hernoemingen: rij.hernoemingen, coreGen });
+
+  const result = run(dir);
+
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('src/core/api/db/schema.ts');
+  expect(result.stdout).toContain('+export interface Accounts { naam: string; extra: number }');
+  expect(result.stderr).toContain(BESTAANDE_MELDING);
+  expect(result.stdout).not.toContain('✓ check:snapshot');
 });

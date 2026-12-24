@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { joinIds, renderSchema } from '../../scripts/db/schema-source.mjs';
+import { KIT_TABLES } from '../../scripts/db/kit-tables.mjs';
+import { joinIds, renderSchema, renderSchemas } from '../../scripts/db/schema-source.mjs';
+import { plan } from '../../scripts/kit/starter-assemble.mjs';
 
 // The generator of src/api/db/schema.ts (pnpm db:generate): catalogue → Drizzle schema with branded IDs.
 type Column = Parameters<typeof renderSchema>[0]['columns'][number];
@@ -266,4 +268,194 @@ describe('the id columns of the kit and of the app (spec kit-and-app-parts)', ()
       }),
     );
   });
+});
+
+// Spec account-module, PR 1: one catalogue, two files. `core` holds the `core` rows of the kit list, `app` re-exports
+// that file and holds every other table.
+type Catalog = Parameters<typeof renderSchema>[0];
+type Schemas = ReturnType<typeof renderSchemas>;
+
+const userId = 'better_auth.user.id';
+const inApp = { schema: 'app' };
+
+// Only the column types the core tables need here, and no defaults: AC-2 adds the other types through app tables.
+const KIT_COLUMNS: Record<string, Column[]> = {
+  'app.accounts': [column('accounts', 'id', 'text', { schema: 'app', isView: true, nullable: true })],
+  'app.audit_log': [
+    column('audit_log', 'id', 'int8', { schema: 'app', identity: 'ALWAYS' }),
+    column('audit_log', 'at', 'timestamptz', inApp),
+    column('audit_log', 'actor_id', 'text', { schema: 'app', nullable: true }),
+    column('audit_log', 'target_id', 'text', { schema: 'app', nullable: true }),
+  ],
+  'app.mail_outbox': [column('mail_outbox', 'user_id', 'text', inApp)],
+  'app.rate_limits': [column('rate_limits', 'key', 'text', inApp), column('rate_limits', 'hits', 'int4', inApp)],
+  'app.retention': [column('retention', 'table_name', 'regclass', inApp)],
+  'app.roles': [column('roles', 'name', 'text', inApp), column('roles', 'beheer', 'bool', inApp)],
+  'public.files': [column('files', 'id', 'uuid'), column('files', 'owner_id', 'text')],
+  'public.user_roles': [column('user_roles', 'user_id', 'text'), column('user_roles', 'role', 'text')],
+};
+
+const KIT_BRANDS: Record<string, string | null> = {
+  'app.accounts.id': 'UserId',
+  'app.audit_log.id': null,
+  'app.audit_log.actor_id': 'UserId',
+  'app.audit_log.target_id': null,
+  'public.files.id': 'FileId',
+};
+
+const KIT_FOREIGN_KEYS = [
+  { from: 'app.mail_outbox.user_id', to: userId },
+  { from: 'public.files.owner_id', to: userId },
+  { from: 'public.user_roles.user_id', to: userId },
+];
+
+/** Every table of the kit list, plus the tables an app has of its own. */
+function catalogOf(extra: Partial<Catalog> = {}): Catalog {
+  const kit = Object.keys(KIT_TABLES).flatMap((key) => {
+    const [schema = '', table = ''] = key.split('.');
+    return KIT_COLUMNS[key] ?? [column(table, 'name', 'text', { schema })];
+  });
+  return {
+    columns: [...(extra.columns ?? []), ...kit],
+    primaryKeys: { 'public.user_roles': ['user_id'], 'app.roles': ['name'], ...extra.primaryKeys },
+    foreignKeys: [...KIT_FOREIGN_KEYS, ...(extra.foreignKeys ?? [])],
+  };
+}
+
+/** A throw of the renderer counts as a failed assertion, not as a broken test. */
+function twoFiles(catalog: Catalog, declared: Record<string, string | null>): Schemas {
+  let files: Schemas = { core: '', app: '' };
+  expect(() => {
+    files = renderSchemas(catalog, declared, KIT_TABLES);
+  }).not.toThrow();
+  return files;
+}
+
+const exportsOf = (source: string): string[] =>
+  [...source.matchAll(/^export const (\w+) = /gm)].map((match) => match[1] ?? '').sort();
+const importsOf = (source: string): string[] =>
+  [...source.matchAll(/^(?:import|export \*)[^;]*? from '([^']+)';$/gm)].map((match) => match[1] ?? '').sort();
+
+const CORE_EXPORTS = [
+  'appAccounts',
+  'appAuditLog',
+  'appIntegrationSwitches',
+  'appMailOutbox',
+  'appOneTimeUse',
+  'appRateLimits',
+  'appRetention',
+  'appRoles',
+  'userRoles',
+];
+const REEXPORT = "export * from '#core/api/db/schema.ts';";
+
+test('account-module/AC-1: the core file holds exactly the core rows, the app file the re-export and every other table', () => {
+  const catalog = catalogOf({
+    columns: [
+      column('aaa_tags', 'name', 'text', { schema: 'app' }),
+      column('notes', 'id', 'uuid'),
+      column('notes', 'owner_id', 'text'),
+    ],
+    primaryKeys: { 'public.notes': ['id'] },
+    foreignKeys: [{ from: 'public.notes.owner_id', to: 'public.user_roles.user_id' }],
+  });
+  const seeds = Object.entries(KIT_TABLES).flatMap(([key, mark]) => (mark === 'seed' ? [key] : []));
+  expect(seeds).toStrictEqual(['app.file_deletions', 'public.files']);
+
+  const { core, app } = twoFiles(catalog, { ...KIT_BRANDS, 'public.notes.id': 'NoteId' });
+
+  expect(exportsOf(core)).toStrictEqual(CORE_EXPORTS);
+  expect(exportsOf(app)).toStrictEqual(['appAaaTags', 'appFileDeletions', 'files', 'notes']);
+  expect(app.split('\n')).toContain(REEXPORT);
+  expect(importsOf(core)).toStrictEqual(['#core/shared/ids.ts', 'drizzle-orm/pg-core']);
+  // Brands are resolved over the whole catalogue: an app column that references a core table keeps the brand.
+  expect(app).toContain("ownerId: text('owner_id').$type<UserId>().notNull(),");
+  // Each file declares the schema object its own tables use.
+  expect(core).toContain("const appSchema = pgSchema('app');");
+  expect(app).toContain("const appSchema = pgSchema('app');");
+});
+
+test('account-module/AC-2: extra tables of an app leave the core file byte-identical', () => {
+  const extra = (name: string, udt: string, more: Partial<Column> = {}): Column => column('aaa', name, udt, more);
+  const extended = catalogOf({
+    columns: [
+      extra('id', 'uuid', { schema: 'app', defaultExpr: 'gen_random_uuid()' }),
+      extra('role', 'varchar', { schema: 'app', length: 20 }),
+      extra('price', 'numeric', { schema: 'app', precision: 10, scale: 2 }),
+      extra('day', 'date', { schema: 'app' }),
+      extra('ratio', 'float8', { schema: 'app' }),
+      extra('rank', 'int2', { schema: 'app' }),
+      extra('data', 'jsonb', { schema: 'app' }),
+      extra('ttl', 'interval', { schema: 'app' }),
+      extra('tags', 'text', { schema: 'app', isArray: true }),
+      column('notes', 'id', 'uuid'),
+      column('notes', 'kind', 'text'),
+      column('switch_notes', 'name', 'text'),
+      column('zz_view', 'name', 'text', { isView: true }),
+    ],
+    primaryKeys: { 'app.aaa': ['id', 'role'], 'public.notes': ['id'] },
+    foreignKeys: [
+      // To a kit table.
+      { from: 'app.aaa.role', to: 'app.roles.name' },
+      // From a kit table: one column with a declared brand value (null), one without a brand on either side.
+      { from: 'app.audit_log.target_id', to: 'public.notes.id' },
+      { from: 'app.integration_switches.name', to: 'public.switch_notes.name' },
+    ],
+  });
+  const before = twoFiles(catalogOf(), KIT_BRANDS);
+
+  const after = twoFiles(extended, { ...KIT_BRANDS, 'app.aaa.id': 'AaaId', 'public.notes.id': 'NoteId' });
+
+  expect(exportsOf(after.app)).toStrictEqual(['appAaa', 'appFileDeletions', 'files', 'notes', 'switchNotes', 'zzView']);
+  expect(exportsOf(before.core)).toStrictEqual(CORE_EXPORTS);
+  expect(after.core).toBe(before.core);
+});
+
+test.each([
+  {
+    fault: 'a declared app brand on a core column',
+    name: 'app.one_time_use',
+    catalog: catalogOf(),
+    brands: { ...KIT_BRANDS, 'app.one_time_use.name': 'TokenId' },
+  },
+  {
+    fault: 'an app brand that reaches a core column through a foreign key',
+    name: 'app.rate_limits',
+    catalog: catalogOf({
+      columns: [column('notes', 'slug', 'text')],
+      foreignKeys: [{ from: 'app.rate_limits.key', to: 'public.notes.slug' }],
+    }),
+    brands: { ...KIT_BRANDS, 'public.notes.slug': 'NoteSlug' },
+  },
+])('account-module/AC-3: $fault throws with the table name', ({ name, catalog, brands }) => {
+  expect(() => renderSchemas(catalog, brands, KIT_TABLES)).toThrow(name);
+});
+
+test.each(['app.roles', 'public.user_roles', 'public.files'])(
+  'account-module/AC-3: a listed table that is missing from the catalogue throws with its name: %s',
+  (missing) => {
+    const whole = catalogOf();
+    const catalog = {
+      ...whole,
+      columns: whole.columns.filter((c) => `${c.schema}.${c.table}` !== missing),
+      foreignKeys: whole.foreignKeys.filter((key) => !key.from.startsWith(`${missing}.`)),
+    };
+
+    expect(() => renderSchemas(catalog, KIT_BRANDS, KIT_TABLES)).toThrow(missing);
+  },
+);
+
+test('account-module/AC-3: an app table with the export name of a core table throws with that name', () => {
+  // public.app_roles and app.roles both become `appRoles`; `export *` would hide the core one without a word.
+  const catalog = catalogOf({ columns: [column('app_roles', 'name', 'text')] });
+
+  expect(() => renderSchemas(catalog, KIT_BRANDS, KIT_TABLES)).toThrow('appRoles');
+});
+
+test('account-module/AC-4: the completeness test of the kit list does not go to an app', () => {
+  const { copy } = plan(path.join(import.meta.dirname, '../..'));
+
+  // The rest of the folder does go, so the file is left out on purpose.
+  expect(copy).toContain('test/datapad/schema.int.test.ts');
+  expect(copy).not.toContain('test/datapad/kit-tables.int.test.ts');
 });

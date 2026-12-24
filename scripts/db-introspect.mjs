@@ -1,13 +1,18 @@
-// Reads the catalog of the migrated test database and writes the Drizzle schema to the output directory of the runner.
+// Reads the catalog of the migrated test database and writes the Drizzle schema (two files) to the output directory of the
+// runner.
 // Runs only in the runner (scripts/runner.sh gen, via pnpm db:generate); scripts/db-generate.sh then puts it in place.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import prettier from 'prettier';
 import { guardDatabase } from './db/database-guard.mjs';
-import { joinIds, renderSchema } from './db/schema-source.mjs';
+import { KIT_TABLES } from './db/kit-tables.mjs';
+import { joinIds, renderSchemas } from './db/schema-source.mjs';
 
-const TARGET = 'src/api/db/schema.ts';
+const TARGETS = /** @type {const} */ ([
+  { part: 'app', target: 'src/api/db/schema.ts', output: 'schema.ts' },
+  { part: 'core', target: 'src/core/api/db/schema.ts', output: 'core-schema.ts' },
+]);
 const url = process.env['MIGRATOR_DATABASE_URL'];
 const outputDir = process.env['RUNNER_OUTPUT_DIR'];
 if (url === undefined || outputDir === undefined) {
@@ -64,15 +69,19 @@ try {
   const [kitIds, appIds] = await Promise.all(
     ['scripts/db/kit-ids.json', 'db/ids.json'].map(async (file) => JSON.parse(await readFile(file, 'utf8')).brands),
   );
-  const source = renderSchema(
+  const sources = renderSchemas(
     { columns, primaryKeys: Object.fromEntries(keys.map((row) => [row.table, row.columns])), foreignKeys },
     joinIds(kitIds, appIds),
+    KIT_TABLES,
   );
-  const options = await prettier.resolveConfig(TARGET);
-  const formatted = await prettier.format(source, { ...options, filepath: TARGET });
   await mkdir(path.join(outputDir, 'gen'), { recursive: true });
-  await writeFile(path.join(outputDir, 'gen', 'schema.ts'), formatted);
-  console.log(`✓ ${TARGET}: ${String(new Set(columns.map((c) => `${c.schema}.${c.table}`)).size)} table(s)`);
+  for (const { part, target, output } of TARGETS) {
+    const options = await prettier.resolveConfig(target);
+    const formatted = await prettier.format(sources[part], { ...options, filepath: target });
+    await writeFile(path.join(outputDir, 'gen', output), formatted);
+  }
+  const count = new Set(columns.map((c) => `${c.schema}.${c.table}`)).size;
+  console.log(`✓ ${TARGETS.map(({ target }) => target).join(' and ')}: ${String(count)} table(s)`);
 } finally {
   await client.end();
 }

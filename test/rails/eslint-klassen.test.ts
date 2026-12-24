@@ -34,6 +34,18 @@ describe('rails/klassen', () => {
     ]);
   });
 
+  // Spec account-module: the screens of the account module in core follow the rule of features/.
+  test.each(['text-sm', 'bg-primary', 'text-red-500'])(
+    'account-module/AC-7: a colour class in src/core/web/account is refused as in features/: %s',
+    async (cls) => {
+      const code = `export const x = <div className="${cls}" />;`;
+      const inFeatures = await klassenMeldingen('src/web/features/x.tsx', code);
+
+      expect(inFeatures).toHaveLength(1);
+      expect(await klassenMeldingen('src/core/web/account/accounts/x.tsx', code)).toStrictEqual(inFeatures);
+    },
+  );
+
   // klassenrail/AC-9: the rail is in the config and the current code gets no suppression for rails/klassen.
   test('klassenrail/AC-9: no suppression for rails/klassen in eslint-suppressions.json', () => {
     let suppressions = '{}';

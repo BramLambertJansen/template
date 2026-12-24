@@ -35,7 +35,7 @@ writing; if a target already exists, nothing is written.
    `db/tests/functies.sql`. `db/tests/schrijfbaarheid.sql` guards mandatory insert fields and read visibility for deletes
    by `app_definer`: a trigger as an insert source or a newly detected delete table needs an executed probe there. A new
    table also registers in `app.retention`.
-3. **Generate the schema**: `pnpm db:generate` (snapshot and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
+3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
    Without a local database: stop after the migration and say so; never write the two files by hand.
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/<name>.ts`, included in `src/shared/contracts/index.ts`. GET and

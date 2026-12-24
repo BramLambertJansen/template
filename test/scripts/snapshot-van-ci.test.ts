@@ -39,6 +39,7 @@ const SNAPSHOT = [
   '',
 ].join('\n');
 const SCHEMA_TS = "export const notes = pgTable('notes', {\n  id: uuid('id').primaryKey(),\n});\n";
+const CORE_TS = "export const roles = pgTable('roles', {\n  name: text('name').primaryKey(),\n});\n";
 
 const BOM = String.fromCharCode(0xfeff);
 const sha256 = (tekst: string): string => createHash('sha256').update(tekst).digest('hex');
@@ -55,7 +56,11 @@ function blok(pad: string, inhoud: string, hash = sha256(inhoud)): string[] {
 
 /** A GitHub job log: BOM, a timestamp before every line (empty ones too), noise, both blocks and an `##[error]`. */
 function joblog(
-  blokken: readonly string[][] = [blok(GEGENEREERD[0], SNAPSHOT), blok(GEGENEREERD[1], SCHEMA_TS)],
+  blokken: readonly string[][] = [
+    blok(GEGENEREERD[0], SNAPSHOT),
+    blok(GEGENEREERD[1], SCHEMA_TS),
+    blok(GEGENEREERD[2], CORE_TS),
+  ],
 ): string {
   const regels = [
     '##[group]Run pnpm check:snapshot',
@@ -140,7 +145,11 @@ describe('lesson #1079/#1047: argumenten', () => {
 
 describe('lesson #1079/#1047: snapshotBlokken from a job log with timestamps', () => {
   test('returns exactly both files byte-equal, also empty lines and tabs', () => {
-    expect(snapshotBlokken(joblog())).toStrictEqual({ [GEGENEREERD[0]]: SNAPSHOT, [GEGENEREERD[1]]: SCHEMA_TS });
+    expect(snapshotBlokken(joblog())).toStrictEqual({
+      [GEGENEREERD[0]]: SNAPSHOT,
+      [GEGENEREERD[1]]: SCHEMA_TS,
+      [GEGENEREERD[2]]: CORE_TS,
+    });
   });
 
   test('a log without blocks gives an empty result', () => {
@@ -169,6 +178,7 @@ describe('lesson #1079/#1047: haalSnapshot', () => {
     expect(haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toStrictEqual({
       [GEGENEREERD[0]]: SNAPSHOT,
       [GEGENEREERD[1]]: SCHEMA_TS,
+      [GEGENEREERD[2]]: CORE_TS,
     });
     expect(gevraagd.at(-1)).toBe(`repos/${REPO}/actions/jobs/101/logs`);
   });
@@ -203,8 +213,9 @@ describe('lesson #1079/#1047: schrijfSnapshot', () => {
   test('writes exactly the two generated paths', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-van-ci-'));
     dirs.push(dir);
-    schrijfSnapshot(dir, { [GEGENEREERD[0]]: SNAPSHOT, [GEGENEREERD[1]]: SCHEMA_TS });
+    schrijfSnapshot(dir, { [GEGENEREERD[0]]: SNAPSHOT, [GEGENEREERD[1]]: SCHEMA_TS, [GEGENEREERD[2]]: CORE_TS });
     expect(readFileSync(path.join(dir, GEGENEREERD[0]), 'utf8')).toBe(SNAPSHOT);
     expect(readFileSync(path.join(dir, GEGENEREERD[1]), 'utf8')).toBe(SCHEMA_TS);
+    expect(readFileSync(path.join(dir, GEGENEREERD[2]), 'utf8')).toBe(CORE_TS);
   });
 });
