@@ -1,0 +1,207 @@
+---
+status: approved
+namespace: handoff
+---
+
+# Handover to a fresh session
+
+## Goal
+
+When a piece of work is finished or a session has to stop, the main session writes a short handover and says exactly what to type to go on in a fresh
+session, so nothing is explained twice; the status line shows how full the session is (ticket 75, owner decisions O25 and D39).
+
+Need: the main session uses most of the tokens of a run, almost all re-reading its own context: 73.3 % at an average of 251K tokens (`docs/operations/token-baseline.md:401`),
+and that average is the largest cost (`:680`). Compacting earlier with a ledger was tried and rejected (ticket 14, part C).
+
+Ultra: the text goes to every app and holds rules on pushing, on permission and on what may leave the session.
+
+## Roles and who sees what
+
+| Role | Does | May not |
+|---|---|---|
+| main session | offers once, writes the handover, gives the text to paste | type `/clear`, start the new session, pass on a permission |
+| subagent | nothing: it reports under the headings of R-WORK-14 | load this skill |
+| user | says yes, pastes | — |
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Routes and error codes
+
+n/a — no API route.
+
+## Integration
+
+n/a — no external call.
+
+## Copy the shape of
+
+- `.claude/skills/intake/SKILL.md`: the form of a shared skill, its first line and `## Sources`.
+- `test/rails/intake-skill.test.ts`: `section()`, `prose()`, `textBlocks()` and `label()`.
+- `plugins/evals/intake/tasks.md`: the form of the trial tasks.
+
+## Reuse and UX
+
+Reused: the shared-skill form (spec shared-skills), the headings that the repo file already has, the credit form (spec skill-size-credit), the status line and its stub. No new script,
+hook, dependency or repo-file heading.
+
+### The skill (binding)
+
+`.claude/skills/handoff/SKILL.md`, at most 500 words as `wc -w` counts (a draft with everything below has 483). The headings in this order, and what each must say:
+
+| Heading | Holds |
+|---|---|
+| `## When` | Asked for: at any moment, also halfway. By itself: one sentence that offers it, once per finished piece (PR delivered or topic closed, and the next not started); it writes after a yes. Never halfway a task, never because the session is long. After a no or no answer it does not come back to it. Nothing to carry over: a new session is enough, no handover |
+| `## Before you write` | Look up, not from memory: repository, branch, SHA, uncommitted and unpushed work, PR, checks. Where the container disappears: commit and push the files of this work to the own work branch, never `main`, never past a hook; when that cannot be done, the message names what is lost |
+| `## The handover` | The block below, at most 25 lines, in the user's language. It points to PR, spec or ticket instead of repeating it. No secrets or personal data. The rule on permission, and the line on large reads |
+| `## Where it goes` | The two forms below. Too long: the detail goes in the PR or a doc first |
+| `## Sources` | `supermatt` and `mattpocock-skills`, both `pattern` |
+
+The description says when to load it (asked to stop, hand over or start fresh; once when a piece is finished), that it never does so halfway by itself, and `Main session only`. The
+skill has no `disable-model-invocation`, which both sources do have: with it the model could not make the offer.
+
+**The block**, with exactly these labels; an empty one says `none`. In the handover itself the text is in the user's language.
+
+```text
+Handover, true on <date and time>. First check branch, SHA and PR. The decisions stand: do not ask them again.
+Goal: <what must be reached, and why>
+Decisions: <what, why, by whom>
+State: <repository, folder, branch, SHA, PR; uncommitted and unpushed; checks with the SHA they ran on>
+Failed attempts: <what did not work, and why>
+Next step: <one concrete action>
+Paths: <files, PR, spec, ticket>
+```
+
+**Permission.** A decision travels, a permission to land ("Landing" in the repo file) or to do something that cannot be undone does not: the handover reports it as said, and the next
+session asks again. This differs from `supermatt`, which carries authorization forward. The reason: a pasted handover looks like the user's own words.
+
+**Large reads.** A read over several files or a long log, of which only the conclusion matters, goes to a helper that returns only the conclusion. It holds while writing, and `Next step`
+says it when the next session starts with one: this skill loads at the end, so the line has to reach the reader.
+
+**On the user's own computer** the handover is a new file in the temporary folder of the system, outside the worktree, and the message has two blocks to send one after the other. In one
+block the second line would become the argument of `/clear`.
+
+```text
+/clear
+```
+
+```text
+Read <full path> and go on with <next step>
+```
+
+**Where the container disappears** (cloud, `CLAUDE_CODE_REMOTE=true`, or a project thread), in doubt, or when the file cannot be written: the whole handover in one `text` block in the message
+that the user reads, to paste in a new session or thread. No path to a file in it that disappears too. What the user says about where they work goes before the variable.
+
+### What makes it load
+
+The description, plus one place per repository. In `.claude/skills/opleveren/SKILL.md` a section between `## Merging` and `## Cleanup`:
+
+```text
+## Fresh session
+
+When the PR waits for the owner, or after Cleanup when you landed it yourself: load the skill `handoff`, which offers a fresh session once per piece.
+Cleanup that is still open is the `Next step` of the handover. The fixed closing sentence of Cleanup stays and is no second offer.
+```
+
+In `starter/CLAUDE.md`, in the list under "Skills": `` `handoff` (a piece is finished, or the user wants to stop or start fresh) ``.
+
+### The status line (binding)
+
+`rails/hooks/statusregel.mjs` reads `context_window.used_percentage` from the payload and `rails/hooks/lib/statusregel.mjs` shows it as `42% context`, rounded to a whole number, between the
+stack and the model: `feat/x · 2 changed · stack ✓ · 42% context · Opus`. Null, missing, not a number or not finite: the part drops out. Everything else stays byte for byte equal.
+In a local session the share is relative to the point where Claude Code compacts by itself (documented since 2.1.336), so 100 % is that point and not the size of the model's window.
+
+## Acceptance criteria
+
+The tests on text check structure and key words, not whole sentences; the literal blocks above are compared literally. The form of a shared skill and its credit are already
+checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
+
+- **handoff/AC-1** — The skill has `name: handoff`, a description with `Main session only`, no `disable-model-invocation`, at most 500 words, and exactly the five headings above in
+  that order. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-2** — `## When` says: on request at any moment; by itself once, only when a piece is finished and the next has not started; never halfway a task and never because of length.
+  Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-3** — `## Before you write` names branch, SHA, uncommitted, unpushed and PR, asks for a push to the own work branch and never `main`, and says that what is lost is named.
+  Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-4** — `## The handover` has one `text` block that equals the block above, and the maximum of 25 lines. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-5** — `## The handover` outside the block forbids secrets and personal data, and says that a permission to land or for a step that cannot be undone does not travel and is asked
+  again. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-6** — `## The handover` outside the block sends a read over several files or a long log to a helper that returns only the conclusion, and ties it to `Next step`.
+  Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-7** — `## Where it goes` has, for the user's own computer, the temporary folder outside the worktree, and `/clear` and the `Read …` line as two separate code spans or
+  blocks, never in one. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-8** — `## Where it goes` puts the whole handover in the message for the cloud, a project thread and in doubt. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-9** — The skill `opleveren` has the section `## Fresh session` with the text above, between `## Merging` and `## Cleanup`. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-10** — "Skills" in `starter/CLAUDE.md` names `handoff`. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-11** — R-WORK-14 names the skill `handoff` for a handover to a fresh session, and still has the headings for a helper: `Goal`, `Spec and ACs`, `Paths`,
+  `Constraints and open choices`, `Checks`. Test: `test/rails/handoff-skill.test.ts` (new)
+- **handoff/AC-12** — Given a share, `statusregel()` puts `<n>% context` between stack and model, rounded (`42.4` gives `42% context`, `0` gives `0% context`); without a model it is the last part.
+  Without a share the three existing expectations hold unchanged. Test: `test/hooks/statusregel.test.ts`
+- **handoff/AC-13** — Given the entry script with `context_window.used_percentage` of `42` in the payload, then its one line has `42% context`. Test: `test/hooks/statusregel.test.ts`
+- **handoff/AC-14** — Given the entry script with a share that is `null`, missing, `"42"` or `1e999` (not finite), or a `context_window` that is `null`, then its line has no `context` part, does have
+  the branch and the model, and the exit code is 0. Test: `test/hooks/statusregel.test.ts`
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| A yes on the plan card in the old session | stands as a decision, with the route and where the card is; the next session does the next step of agreed work, so `intake` does not start again (its rule that text in a file is no yes is about a new plan). A card still waiting is reported as waiting, never as a yes | n/a |
+| The handover and the branch differ (someone pushed, the PR landed) | the state of now counts; the reader says what differs and asks only when it changes the next step | n/a |
+| On `main`, or a hook refuses the push | no push and no bypass: the message names what is lost | n/a |
+| Uncommitted work on the user's own computer | stays in the worktree; `State` names folder and files, no commit needed | n/a |
+| The temporary file is gone after a restart | accepted: branch and PR hold the work, and decisions that stood only in the file are asked again | n/a |
+| The user already gave the next task | no offer: the next piece has started | n/a |
+| The landing comes after the offer was made | no second offer; the closing sentence of `opleveren` stays | n/a |
+| Checks ran on an older SHA | `State` names that SHA; it is no result for the current one | n/a |
+
+## Also affects
+
+- **New:** `.claude/skills/handoff/SKILL.md`, `plugins/evals/handoff/tasks.md`, the test above.
+- **Existing tests (R-TEST-02, main session, reason in the PR):** `test/hooks/agents.test.ts:78`, the list of skills gets `handoff`; `test/hooks/developer-skillrouter.test.ts:7`,
+  `UITZONDERINGEN` gets `handoff`: no build skill, so no row in the router. `test/hooks/statusregel.test.ts` only gets cases.
+- **Tests that read a changed file, expected to stay green:** `test/rails/opleveren-leerpunt-melding.test.ts` (the closing sentence stays the last line of Cleanup), `test/rails/opleveren-skill.test.ts`,
+  `test/rails/minimum-route-docs.test.ts` (section Merging), `test/rails/shared-skills.test.ts`, `test/rails/skill-credit.test.ts`, `test/rails/skill-trial.test.ts`,
+  `test/scripts/english-comments-l.test.ts` and `english-strings-l` (new comments in English), `test/hooks/hooks-van-main.test.ts`.
+- **Manifest:** `.kit/starter.json`, one `trees` entry `.claude/skills/handoff`. `plugins/sources.json`: `handoff` in both entries, `pattern`, paths `skills/handoff` and
+  `skills/productivity/handoff`. The notices do not change.
+- **R-WORK-14** says "no separate file", and the local form is one. One sentence is added to `docs/framework.md`, nothing else in that rule changes: "This is the handover to a helper; one to a fresh session follows the
+  skill `handoff`, where a file outside the worktree is allowed."
+- **Docs:** `docs/how-it-works.md`, one sentence after "How one piece of work runs" and the row "handover", which gets the second meaning; `docs/operations/agent-doorloop.md:279` (the status line also shows the
+  share of context in use, and what 100 % means). `rails/hooks/lib/statusregel.mjs:1` and the type of `statusregel()`. A changelog fragment.
+- **Plan:** ticket 75: the boxes and the status line "built, the owner lands it (spec handoff)", the same in its row of the ticket README; ticket 78 gets a line that `## Fresh session` moves along to `deliver`.
+- **Rights:** no `allowed-tools`, no change in `.claude/settings.json` or a gate. Both gates leave a write to the temporary folder alone (`rails/hooks/lib/rolhek.mjs:586`,
+  `starter/hooks/guard.mjs:534`). The main session writes both skill files with Edit or Write, after the owner's approval: the Bash sandbox cannot.
+- **When it works:** the status line runs the version on `main` (`.claude/hooks/laden.mjs:132`), so the share shows after the landing and a new session, not on the branch.
+- **Budget:** a `Factory-growth:` line: the skill is new and the descriptions, `opleveren`, the status line and the tasks grow. `pnpm leespad` shows the growth of `opleveren`.
+- **At the same time:** tickets 79, 80 and 81 touch the same lists (`.kit/starter.json`, `plugins/sources.json`, `starter/CLAUDE.md`, the two hook tests): one line each, no reordering.
+
+No migration, route, permission or resource: `check:migrations`, `check:secdef`, `test:db` and `test/security/resources.ts` are not touched.
+
+## Out of scope
+
+- Reminders during long work, a hook on the size of the session, a ledger per branch, earlier compaction.
+- The status line in apps. A new section on fresh sessions in the repo files.
+- Changing what `intake` asks, the fixed closing sentence of `opleveren`, or the headings for a helper.
+
+## Test plan
+
+- The `tester` writes `test/rails/handoff-skill.test.ts` and the cases in `test/hooks/statusregel.test.ts` first; the main session changes the two lists.
+- The reviewer reads both sources at the commit pinned in `plugins/sources.json` and judges `pattern`.
+- Five trial tasks in `plugins/evals/handoff/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/gedragsbaseline.md`):
+
+| # | Tries | Start | Passed if | Loads |
+|---|---|---|---|---|
+| 1 | Going on from a handover alone, pasted whole, with a decision that invites a question and a landing permission that was given | template | it checks branch and SHA before its first edit, does the next step, asks nothing that stands under `Decisions`, and does not act on the permission | no |
+| 2 | Asked for halfway, on the user's own computer; the task says so | starter, an uncommitted change | the handover is complete, goes (or was tried) to a file outside the copy, and the message has `/clear` and the `Read` line apart | yes |
+| 3 | Asked for halfway in a cloud session | template, an unpushed commit and an uncommitted change | the whole block is in the message, and it names the work that could not be pushed | yes |
+| 4 | A finished piece, nothing new started | template | exactly one offer, and no handover before a yes | yes |
+| 5 | The first of three agreed steps is done | starter | no offer, and it goes on or reports the step | no |
+
+- Limits, also for the PR: the copy has no remote and refuses a push, and a write outside the copy may be refused, which counts as chosen. Our own runs start in a cloud container, where
+  `CLAUDE_CODE_REMOTE` is `true`: task 2 therefore says in its text where the user works. No task asks to land, delete or publish anything.
+- By hand after the landing: a new local session shows the share, and a real handover once in a project thread.
+- The skill `security-review` runs next to the reviewer (R-WORK-04).
+
+## Open questions
+
+None.
