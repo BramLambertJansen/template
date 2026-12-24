@@ -85,6 +85,7 @@ describe('skills', () => {
         'nieuwe-koppeling',
         'ontwerp-overnemen',
         'opleveren',
+        'plan',
         'security-review',
         'spec',
       ].sort(),

@@ -18,6 +18,10 @@ R-WORK-20.
 
 The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route of the PR is the `Route:` line under `## What and why`.
 
+## Issues
+
+No command here: a write to GitHub goes only through a kit script (ADR 0120), and there is none for this. The list goes in a file, `docs/plans/backlog/<name>.md`.
+
 ## Landing
 
 R-REPO-01.
