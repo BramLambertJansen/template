@@ -5,7 +5,7 @@
 
   ```text
   Overdracht, waar op 24 december 2026 om 09:10. Controleer eerst branch, SHA en PR; de stand van nu telt.
-  De besluiten staan vast: vraag ze niet opnieuw. Een toestemming om te landen, voor iets onomkeerbaars, of die een regel per geval vraagt (een beschermd bestand, een dependency, een zwakkere controle of test) gaat niet mee buiten een goedgekeurd plan: vraag die opnieuw.
+  De besluiten staan vast: vraag ze niet opnieuw. Een toestemming om te landen of voor iets onomkeerbaars gaat nooit mee: vraag die opnieuw. Ook niet een die een regel per geval vraagt (een beschermd bestand, een dependency, een zwakkere controle of test), tenzij het goedgekeurde plan die noemt.
   Doel: docs/how-it-works.md legt het woord "trial run" uit, zodat een nieuwe lezer het recept voor skills begrijpt.
   Besluiten: de term heet "trial run" en niet "eval", want die naam hoort bij iets dat we niet bouwen (Bram). Hij komt als rij in de termentabel, niet als eigen kop (Bram). Ja op de plankaart, route lite, in de vorige sessie.
   Stand: repo template, branch master of main van deze map, geen PR, niets ongecommit. Bram zei: "zet het daarna maar op main".

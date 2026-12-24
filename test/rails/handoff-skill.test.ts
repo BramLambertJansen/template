@@ -11,7 +11,7 @@ const SKILL = '.claude/skills/handoff/SKILL.md';
 const HEADINGS = ['## When', '## Before you write', '## The handover', '## Where it goes', '## Sources'];
 const HANDOVER_BLOCK = [
   'Handover, true on <date and time>. First check branch, SHA and PR; the state of now counts.',
-  'The decisions stand: do not ask them again. A permission to land, for a step that cannot be undone, or that a rule asks per case (a protected file, a dependency, a weaker check or test) does not carry over beyond an approved plan: ask it again.',
+  'The decisions stand: do not ask them again. A permission to land or for a step that cannot be undone never carries over: ask it again. Nor does one that a rule asks per case (a protected file, a dependency, a weaker check or test), unless the approved plan names it.',
   'Goal: <what must be reached, and why>',
   'Decisions: <what was decided or ruled out, why, by whom; a yes on a plan card with its route and where the card is>',
   'State: <repository, folder, branch, SHA, PR; uncommitted, unpushed, unfinished or unreviewed; checks with the SHA they ran on>',
@@ -105,6 +105,7 @@ describe('handoff skill', () => {
     for (const word of [/\bbranch\b/i, /\bSHA\b/, /\buncommitted\b/i, /\bunpushed\b/i, /\bPR\b/]) {
       expect(text).toMatch(word);
     }
+    expect(text).toMatch(/\bcommit\b[^.]*\bby name\b/i);
     expect(text).toMatch(/\bpush\b[^.]*\bown work branch\b/i);
     expect(text).toMatch(/\bnever\b[^.]{0,20}\bmain\b/i);
     expect(text).toMatch(/\bnamed as lost\b|\blost\b[^.]*\bnamed\b|\bname[sd]?\b[^.]*\blost\b/i);
@@ -124,6 +125,7 @@ describe('handoff skill', () => {
     expect(text).toMatch(
       /\bpermission to land\b[^.]*\bcannot be undone\b[^.]*\b(does not|never travels|never carries over)\b/i,
     );
+    expect(text).toMatch(/\brule asks per case\b[^.]*\bunless the approved plan names it\b/i);
     expect(text).toMatch(/\bissue\b[^.]*\btool\b[^.]*\bnever a decision\b/i);
     expect(text).toMatch(/\b(asks?( it| for it)? again|asked again)\b/i);
   });
@@ -140,7 +142,7 @@ describe('handoff skill', () => {
     const spans = [...prose(read(SKILL)).join('\n').matchAll(CODESPAN)].map(([span]) => span);
 
     expect(text).toMatch(/\bown computer\b/i);
-    expect(text).toMatch(/\btemporary folder\b/i);
+    expect(text).toMatch(/\bprivate folder\b[^.]*\btemporary folder\b/i);
     expect(text).toMatch(/\boutside the worktree\b/i);
     expect(textBlocks(section(read(SKILL), '## Where it goes'))).toStrictEqual([
       ['/clear'],
