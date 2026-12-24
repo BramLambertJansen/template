@@ -15,6 +15,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { unpluginRouterGeneratorFactory } from '@tanstack/router-plugin';
 import * as prettier from 'prettier';
+import ts from 'typescript';
 import { roles } from '../../src/shared/roles.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
@@ -120,6 +121,24 @@ function leesAls(root, pad) {
   return existsSync(path.join(root, pad)) ? lees(root, pad) : null;
 }
 
+const KIT_PERMISSIONS = 'src/core/shared/permissions.ts';
+const KIT_TEXTS = 'src/core/web/copy/design-system.ts';
+
+/**
+ * The names the kit has for this resource: its permissions and its text group. A missing kit file means none.
+ * @param {string} root
+ * @param {Namen} n
+ * @returns {string[]}
+ */
+function kitNamen(root, n) {
+  const sleutel = new RegExp(`^\\s*'(${n.naam}:[^']+)'\\s*:`, 'gm');
+  const permissies = [...(leesAls(root, KIT_PERMISSIONS) ?? '').matchAll(sleutel)].map(
+    (match) => `kit permission ${String(match[1])} (${KIT_PERMISSIONS})`,
+  );
+  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm').test(leesAls(root, KIT_TEXTS) ?? '');
+  return [...permissies, ...(groep ? [`kit text group copy.${n.naamCamel} (${KIT_TEXTS})`] : [])];
+}
+
 /**
  * What already exists and clashes; empty when the name is free.
  * @param {string} root
@@ -136,6 +155,7 @@ export function botsingen(root, n) {
     `src/web/routes/${n.naam}.tsx`,
   ].filter((pad) => existsSync(path.join(root, pad)));
   const permissies = lees(root, 'src/shared/permissions.ts').includes(`'${n.naam}:`) ? [`permissie ${n.naam}:*`] : [];
+  const kit = kitNamen(root, n);
   const tekst = new RegExp(`^  ${n.naamCamel}: `, 'm').test(lees(root, 'src/web/copy/ui.ts'))
     ? [`teksten copy.${n.naamCamel}`]
     : [];
@@ -143,7 +163,7 @@ export function botsingen(root, n) {
   const migraties = readdirSync(path.join(root, 'db/migrations'))
     .filter((bestand) => tabel.test(lees(root, `db/migrations/${bestand}`)))
     .map((bestand) => `tabel ${n.tabel} in db/migrations/${bestand}`);
-  return [...paden, ...permissies, ...tekst, ...migraties];
+  return [...paden, ...kit, ...permissies, ...tekst, ...migraties];
 }
 
 /**
@@ -195,12 +215,50 @@ function voegIn(bestand, plek, invoeging) {
  * @param {string} extra
  */
 function breidLijstUit(bestand, lijst, extra) {
-  const match = lijst.exec(bestand.tekst);
-  if (match?.[1] === undefined)
+  const match = new RegExp(lijst, 'd').exec(bestand.tekst);
+  const plek = match?.indices?.[1];
+  if (match?.[1] === undefined || plek === undefined)
     throw new NewResourceError(`${bestand.pad}: ${String(lijst)} not found; add the resource there yourself`);
   const inhoud = match[1].trim().replace(/,$/, '');
-  const nieuw = match[0].replace(match[1], inhoud === '' ? extra : `${inhoud}, ${extra}`);
-  return bestand.tekst.replace(match[0], () => nieuw);
+  const nieuw = inhoud === '' ? extra : `${inhoud}, ${extra}`;
+  // By position: an empty list has no content to search for.
+  return bestand.tekst.slice(0, plek[0]) + nieuw + bestand.tekst.slice(plek[1]);
+}
+
+/**
+ * The object literal of `const <naam> = { … }`, behind a type annotation, `as const` or `satisfies`.
+ * @param {{ tekst: string, pad: string }} bestand
+ * @param {string} naam
+ */
+function objectVan(bestand, naam) {
+  const bron = ts.createSourceFile(bestand.pad, bestand.tekst, ts.ScriptTarget.Latest, true);
+  const declaratie = bron.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => [...statement.declarationList.declarations])
+    .find(({ name }) => ts.isIdentifier(name) && name.text === naam);
+  let waarde = declaratie?.initializer;
+  while (waarde !== undefined && (ts.isAsExpression(waarde) || ts.isSatisfiesExpression(waarde)))
+    waarde = waarde.expression;
+  if (waarde === undefined || !ts.isObjectLiteralExpression(waarde))
+    throw new NewResourceError(`${bestand.pad}: 'const ${naam} = {' not found; add the resource there yourself`);
+  return waarde;
+}
+
+/**
+ * Add `regels` as the last rows between the braces of the constant `naam`, and nowhere else.
+ * @param {{ tekst: string, pad: string }} bestand
+ * @param {string} naam
+ * @param {string} regels
+ */
+function voegInConstante(bestand, naam, regels) {
+  const object = objectVan(bestand, naam);
+  const laatste = object.properties.at(-1);
+  const komma = laatste !== undefined && !object.properties.hasTrailingComma;
+  const sluit = object.getEnd() - 1;
+  const voor = bestand.tekst.slice(0, sluit).trimEnd();
+  // The comma goes right behind the last row, so never inside a comment that follows it.
+  const rijen = komma ? `${voor.slice(0, laatste.getEnd())},${voor.slice(laatste.getEnd())}` : voor;
+  return `${rijen}${regels}\n${bestand.tekst.slice(sluit)}`;
 }
 
 /** @param {string} tekst @param {string} pad */
@@ -314,11 +372,7 @@ function permissieEnApp(root, n, rollen) {
   const regels = `\n  // ${n.naam} (spec docs/specs/${n.naam}.md, pnpm new:resource).\n  '${n.naam}:read': { roles: [${rollen.map((rol) => `'${rol}'`).join(', ')}] },\n  '${n.naam}:write': { roles: [${rollen.map((rol) => `'${rol}'`).join(', ')}] },`;
   const permissies = 'src/shared/permissions.ts';
   return {
-    [permissies]: voegIn(
-      bestand(lees(root, permissies), permissies),
-      { anker: '\n});', tot: 'export type Permission' },
-      regels,
-    ),
+    [permissies]: voegInConstante(bestand(lees(root, permissies), permissies), 'ownPermissions', regels),
     'src/api/app.ts': app(root, n),
   };
 }
@@ -333,7 +387,7 @@ function gateInhoud(root, n, rollen) {
   const testRegels = `\n  '${n.naam}:read': [${rollen.map((rol) => `'${rol}'`).join(', ')}],\n  '${n.naam}:write': [${rollen.map((rol) => `'${rol}'`).join(', ')}],`;
   const test = 'src/shared/permissions.test.ts';
   return {
-    [test]: voegIn(bestand(lees(root, test), test), { anker: '\n};', tot: 'const entries' }, testRegels),
+    [test]: voegInConstante(bestand(lees(root, test), test), 'own', testRegels),
     ...menuTest(root, n, rollen),
   };
 }

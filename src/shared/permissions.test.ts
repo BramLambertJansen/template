@@ -1,23 +1,27 @@
 import { describe, expect, test } from 'vitest';
 import type { CanActor } from '#core/shared/can.ts';
+import { joinExpected, kitExpected } from '#core/shared/permissions.test-helper.ts';
 import { check, permissions } from './permissions.ts';
 import { roles } from './roles.ts';
 
-// Per permission the allowed roles, literally (spec accountbeheer). A new permission makes the first test fail until
-// it is listed here; that way every permission automatically gets a test per forbidden role and for an admin without
-// MFA.
-const expected: Record<string, readonly string[]> = {
-  'app.use': ['user', 'admin'],
+// The own permissions of the app with their allowed roles, literally (spec accountbeheer). A new permission makes the
+// first test fail until it is listed here; that way every permission automatically gets a test per forbidden role and
+// for an admin role without MFA. The kit part is in the test helper of core.
+const own: Record<string, readonly string[]> = {
   'me:read': ['user', 'admin'],
   'me:update': ['user', 'admin'],
   'accounts:read': ['admin'],
   'accounts:invite': ['admin'],
   'accounts:manage': ['admin'],
-  'design-system:read': ['admin'],
   // Spec bestandsopslag (part B): the own files; user and admin (the admin with MFA, like every admin role).
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],
 };
+// Kit permission → own roles that have it, `app.use` included, for example { 'app.use': ['planner'] }.
+const ownRoles: Record<string, readonly string[]> = {};
+// The roles that need an MFA session, by hand: every role with `beheer`.
+const mfaRoles: readonly string[] = ['admin'];
+const expected = joinExpected(kitExpected, own, ownRoles);
 
 const entries = Object.entries(expected).flatMap(([permission, allowed]) =>
   roles.names.flatMap((role) =>
@@ -30,6 +34,7 @@ const entries = Object.entries(expected).flatMap(([permission, allowed]) =>
   ),
 );
 
+// Spec kit-app-parts/AC-9: the table in force equals the joined hand-written table, for every role and session strength.
 describe('permission table (src/shared/permissions.ts)', () => {
   test('the table holds exactly the expected permissions', () => {
     expect([...permissions.names].sort()).toStrictEqual(Object.keys(expected).sort());
@@ -43,7 +48,7 @@ describe('permission table (src/shared/permissions.ts)', () => {
 
     const expectedDecision = !allowed
       ? { ok: false, code: 'FORBIDDEN' }
-      : role === 'admin' && sessionStrength !== 'mfa'
+      : mfaRoles.includes(role) && sessionStrength !== 'mfa'
         ? { ok: false, code: 'MFA_REQUIRED' }
         : { ok: true };
     expect(check(actor, name)).toStrictEqual(expectedDecision);

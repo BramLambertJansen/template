@@ -38,7 +38,7 @@ export function parseRoute(value) {
 }
 
 /** The lines of a description outside HTML comments and then outside code fences, both also unclosed. @param {string} body */
-function visibleLines(body) {
+export function visibleLines(body) {
   let fence = '';
   return body
     .replace(COMMENT, '')

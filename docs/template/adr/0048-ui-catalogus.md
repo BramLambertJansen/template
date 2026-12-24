@@ -68,7 +68,7 @@ recognize all UI elements, index them for reuse and show them in the catalogue, 
 
 ## Consequences
 
-- `design-system:read` is in `src/shared/permissions.ts`; the table test covers every forbidden role and the admin without MFA.
+- `design-system:read` is in `src/core/shared/permissions.ts` (since ticket 51); the table test covers every forbidden role and the admin without MFA.
 - Every new or changed section of the catalogue goes to production (was 0015).
 - A new component or a new finite variant blocks CI until export and example are complete;
   `feiten.mjs componenten --json` and `/design-system` come from the same source; the page leaves out source path and import name,

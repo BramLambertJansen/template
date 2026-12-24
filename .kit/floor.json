@@ -343,6 +343,17 @@
         ]
       },
       {
+        "file": "test/scripts/pr-merge-own-skills.test.ts",
+        "titles": [
+          "land-own-skills/AC-4: %s gives only its own reason",
+          "land-own-skills/AC-5: $name",
+          "land-own-skills/AC-6: %s",
+          "land-own-skills/AC-8: %s",
+          "land-own-skills/AC-10: %s",
+          "land-own-skills/AC-15: an excused path in the floor list, or a deleted test, is still refused"
+        ]
+      },
+      {
         "file": "test/hooks/rolhek-beslisroute.test.ts",
         "titles": ["%s sets a spec to goedgekeurd itself, without authority: refused"]
       },

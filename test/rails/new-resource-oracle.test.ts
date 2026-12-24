@@ -97,13 +97,14 @@ function oracleVan(tekst: string): Map<string, string[]> {
   return uit;
 }
 
-// permissions.names: 'app.use' from core plus the keys of the table in definePermissions(roles, { … }).
+// permissions.names: 'app.use' from core plus the keys of the own table of the app, `const ownPermissions = { … }`.
 function permissieNamen(tekst: string): string[] {
   const namen = ['app.use'];
   bezoek(bron(PERMISSIES, tekst), (node) => {
-    if (!ts.isCallExpression(node) || node.expression.getText() !== 'definePermissions') return;
-    const tabel = node.arguments[1];
-    if (tabel === undefined || !ts.isObjectLiteralExpression(tabel)) return;
+    if (!ts.isVariableDeclaration(node) || node.name.getText() !== 'ownPermissions') return;
+    if (node.initializer === undefined) return;
+    const tabel = uitgepakt(node.initializer);
+    if (!ts.isObjectLiteralExpression(tabel)) return;
     namen.push(...tabel.properties.map(sleutelVan));
   });
   return namen;

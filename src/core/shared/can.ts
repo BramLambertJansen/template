@@ -1,8 +1,10 @@
-import type { Roles } from './roles.ts';
+import { kitPermissions } from './permissions.ts';
+import type { BaseRole, Roles } from './roles.ts';
 
 // Permissions (framework §6, ADR 0040): one function for API and frontend; the API stays the real check, RLS the second
-// layer. The app supplies the role registry (src/shared/roles.ts) and the table (src/shared/permissions.ts). Core adds
-// 'app.use' (every role in the registry) and derives the MFA requirement from the registry: every permission an admin role
+// layer. The app supplies the role registry (src/shared/roles.ts), its own table and the grants of kit permissions to its
+// own roles (src/shared/permissions.ts). Core adds 'app.use' (every role in the registry) and the kit table
+// (src/core/shared/permissions.ts), and derives the MFA requirement from the registry: every permission an admin role
 // has requires an MFA session for that role. The app cannot turn that off; the RLS helper app.is_mfa_admin() applies the
 // same rule. A role outside the registry (only in the database) is FORBIDDEN on every permission.
 export type SessionStrength = 'password' | 'mfa';
@@ -22,7 +24,7 @@ export type Decision =
   { readonly ok: true } | { readonly ok: false; readonly code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'MFA_REQUIRED' };
 
 const CORE_PERMISSION = 'app.use';
-type CorePermission = typeof CORE_PERMISSION;
+export type KitPermission = typeof CORE_PERMISSION | keyof typeof kitPermissions;
 
 export interface Permissions<Permission extends string> {
   readonly names: readonly Permission[];
@@ -33,20 +35,58 @@ export interface Permissions<Permission extends string> {
 }
 
 type Table = Record<string, PermissionRule>;
+type GrantTable = Readonly<Record<string, readonly string[] | undefined>>;
+type Grants<Name extends string> = Readonly<Partial<Record<Exclude<Name, BaseRole>, readonly KitPermission[]>>>;
 
-function assertTable(roles: Roles, appTable: Table): void {
-  for (const [name, rule] of Object.entries(appTable)) {
-    if (name === CORE_PERMISSION) throw new Error(`Permissie '${name}' bestaat al in core`);
-    const unknown = rule.roles.filter((role) => roles.parse(role) === null);
-    if (unknown.length > 0) {
-      throw new Error(`Permissie '${name}' noemt een rol buiten het register: ${unknown.join(', ')}`);
+const outsideRegistry = (roles: Roles, names: readonly string[]) => names.filter((role) => roles.parse(role) === null);
+
+// A grant adds a kit permission to an own role. A role without `beheer` gets only what a role without `beheer` has in the
+// kit table ('app.use' is there for every role).
+function assertGrants(roles: Roles, kit: Table, grants: GrantTable): void {
+  const entries = Object.entries(grants);
+  const base = entries.find(([role]) => role === 'user' || role === 'admin');
+  if (base !== undefined) throw new Error(`definePermissions: a grant cannot name the base role '${base[0]}'`);
+  for (const [role, permissions] of entries) {
+    const unknown = (permissions ?? []).find((permission) => !Object.hasOwn(kit, permission));
+    if (unknown !== undefined) {
+      throw new Error(`definePermissions: role '${role}' is granted '${unknown}', which is not a kit permission`);
+    }
+  }
+  for (const [role, permissions] of entries) {
+    if (roles.isBeheer(role)) continue;
+    const denied = (permissions ?? []).find((name) => kit[name]?.roles.every((holder) => roles.isBeheer(holder)));
+    if (denied !== undefined) {
+      throw new Error(`definePermissions: '${denied}' is only for roles with beheer, '${role}' has none`);
     }
   }
 }
 
-function build(roles: Roles, appTable: Table): Permissions<string> {
-  assertTable(roles, appTable);
-  const table: Readonly<Record<string, PermissionRule>> = { [CORE_PERMISSION]: { roles: roles.names }, ...appTable };
+function assertTables(roles: Roles, tables: { kit: Table; own: Table }, grants: GrantTable): void {
+  const { kit, own } = tables;
+  const twice = Object.keys(own).find((name) => Object.hasOwn(kit, name));
+  if (twice !== undefined) throw new Error(`Permissie '${twice}' bestaat al in core`);
+  for (const [name, rule] of Object.entries(own)) {
+    const unknown = outsideRegistry(roles, rule.roles);
+    if (unknown.length > 0) {
+      throw new Error(`Permissie '${name}' noemt een rol buiten het register: ${unknown.join(', ')}`);
+    }
+  }
+  const strangers = outsideRegistry(roles, Object.keys(grants));
+  if (strangers.length > 0) {
+    throw new Error(`definePermissions: a grant names a role outside the registry: ${strangers.join(', ')}`);
+  }
+  assertGrants(roles, kit, grants);
+}
+
+function build(roles: Roles, own: Table, grants: GrantTable): Permissions<string> {
+  const kit: Table = { [CORE_PERMISSION]: { roles: roles.names }, ...kitPermissions };
+  assertTables(roles, { kit, own }, grants);
+  const granted = (permission: string) =>
+    Object.keys(grants).filter((role) => grants[role]?.includes(permission) === true);
+  const joined = Object.entries(kit).map(
+    ([name, rule]) => [name, { roles: [...rule.roles, ...granted(name)] }] as const,
+  );
+  const table: Readonly<Record<string, PermissionRule>> = { ...Object.fromEntries(joined), ...own };
   const check = (actor: CanActor | null, permission: string): Decision => {
     if (actor === null) return { ok: false, code: 'UNAUTHENTICATED' };
     const rule = Object.hasOwn(table, permission) ? table[permission] : undefined;
@@ -59,9 +99,10 @@ function build(roles: Roles, appTable: Table): Permissions<string> {
   return { names: Object.keys(table), roles, check, can: (actor, permission) => check(actor, permission).ok };
 }
 
-export function definePermissions<const T extends Table>(
-  roles: Roles,
-  appTable: T,
-): Permissions<CorePermission | (keyof T & string)> {
-  return build(roles, appTable);
+export function definePermissions<Name extends string, const T extends Table>(
+  roles: Roles<Name>,
+  own: T,
+  grants?: Grants<Name>,
+): Permissions<KitPermission | (keyof T & string)> {
+  return build(roles, own, grants ?? {});
 }

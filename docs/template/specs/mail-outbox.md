@@ -53,7 +53,7 @@ No policy for `app_authenticated` (ADR 0050 point 4). `auth_service` writes noth
 
 | Column | Type | Rule |
 |---|---|---|
-| `id` | `bigint generated always as identity primary key` | in `db/ids.json` (brand or `null` with a reason) |
+| `id` | `bigint generated always as identity primary key` | in `scripts/db/kit-ids.json` (brand or `null` with a reason) |
 | `kind` | `text not null` | CHECK `kind ~ '^[a-z]+(\.[a-z_]+)+$'` |
 | `user_id` | `text not null` (OV-4) | `references better_auth."user"(id) on delete cascade` |
 | `recipient` | `text` | only app mails to an address that is not an account; core mails null |

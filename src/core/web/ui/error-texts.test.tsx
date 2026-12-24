@@ -1,6 +1,7 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { coreErrorTexts } from '../copy/errors.ts';
+import { overrideTexts } from '../copy/override.ts';
 import { ErrorTextsProvider, useErrorText } from './error-texts.tsx';
 
 afterEach(cleanup);
@@ -56,4 +57,14 @@ test.each([
 
   expect(texts[code]).toBe(text);
   expect(result.current({ code })).toBe(text);
+});
+
+test('kit-app-parts/AC-14: an overridden NOT_FOUND gives the own text, FORBIDDEN keeps the kit text', () => {
+  const texts = overrideTexts(coreErrorTexts, { NOT_FOUND: 'Hier is niets.' });
+  const { result } = renderHook(useErrorText, {
+    wrapper: ({ children }) => <ErrorTextsProvider texts={texts}>{children}</ErrorTextsProvider>,
+  });
+
+  expect(result.current({ code: 'NOT_FOUND' })).toBe('Hier is niets.');
+  expect(result.current({ code: 'FORBIDDEN' })).toBe('Je hebt geen toegang tot deze pagina.');
 });

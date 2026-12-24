@@ -22,6 +22,7 @@ Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md), in point
 Revised: 2026-12-23: by [0120](0120-one-github-route.md) point 8 (spec [issue-leerpunt](../specs/issue-leerpunt.md)): point 4: the MCP exception for lesson issues and the `gh issue` route lapse; a lesson is written through `pnpm issue:leerpunt`, locally and in the cloud
 
 Revised: 2026-12-23: changed by [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) points 3 to 6, in point 2: one failed run on the old text, and as many passed runs on the new text as it took to see it, instead of three and three
+Revised: 2026-12-24: by [0129](0129-land-own-skills.md), point 2: for the nine skills on `ownSkills` the reviewer, not the owner, checks a `baseline:` line
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (two since the revision of 2026-11-20, three since that of 2026-12-23).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an

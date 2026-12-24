@@ -125,6 +125,20 @@ export interface FileLimits {
 
 const positiveUpTo = (value: number, max: number) => Number.isInteger(value) && value >= 1 && value <= max;
 
+// The names in the limits of an app that are wrong; empty = fine. Wrong is an entry of APP_LIMITS that is no integer from
+// 1 to MAX_PAGE_SIZE or has the name of a kit limit, and an export with the name of a kit limit and another value (a
+// re-export passes). Both arguments are the module (`import * as …`).
+export function invalidAppLimits(
+  kit: Readonly<Record<string, unknown>>,
+  own: Readonly<Record<string, unknown>> & { readonly APP_LIMITS: Readonly<Record<string, number>> },
+): string[] {
+  const entries = Object.entries(own.APP_LIMITS)
+    .filter(([name, value]) => !positiveUpTo(value, MAX_PAGE_SIZE) || Object.hasOwn(kit, name))
+    .map(([name]) => name);
+  const redefined = Object.keys(own).filter((name) => Object.hasOwn(kit, name) && own[name] !== kit[name]);
+  return [...new Set([...entries, ...redefined])];
+}
+
 // The names of the invalid keys (empty = fine): above a hard limit, not a positive integer, pendingTtlSeconds
 // not greater than uploadUrlTtlSeconds, or an empty allowedTypes with a configured adapter.
 export function invalidFileLimits(limits: FileLimits, options: { readonly hasStorage: boolean }): string[] {

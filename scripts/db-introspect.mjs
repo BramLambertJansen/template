@@ -5,7 +5,7 @@ import path from 'node:path';
 import pg from 'pg';
 import prettier from 'prettier';
 import { guardDatabase } from './db/database-guard.mjs';
-import { renderSchema } from './db/schema-source.mjs';
+import { joinIds, renderSchema } from './db/schema-source.mjs';
 
 const TARGET = 'src/api/db/schema.ts';
 const url = process.env['MIGRATOR_DATABASE_URL'];
@@ -61,10 +61,12 @@ try {
     where con.contype = 'f' and fn.nspname in ('public', 'app')
     order by 1, 2`);
 
-  const ids = JSON.parse(await readFile('db/ids.json', 'utf8'));
+  const [kitIds, appIds] = await Promise.all(
+    ['scripts/db/kit-ids.json', 'db/ids.json'].map(async (file) => JSON.parse(await readFile(file, 'utf8')).brands),
+  );
   const source = renderSchema(
     { columns, primaryKeys: Object.fromEntries(keys.map((row) => [row.table, row.columns])), foreignKeys },
-    ids.brands,
+    joinIds(kitIds, appIds),
   );
   const options = await prettier.resolveConfig(TARGET);
   const formatted = await prettier.format(source, { ...options, filepath: TARGET });

@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { invalidRateLimits, MAX_PAGE_SIZE, RATE_LIMIT_MAX } from '#core/shared/limits.ts';
+import * as kitLimits from '#core/shared/limits.ts';
+import { invalidAppLimits, invalidRateLimits, MAX_PAGE_SIZE, RATE_LIMIT_MAX } from '#core/shared/limits.ts';
+import * as appLimits from './limits.ts';
 import { APP_LIMITS, RATE_LIMITS } from './limits.ts';
 
 test('no app limit above the hard limit from core (ADR 0040)', () => {
@@ -14,4 +16,8 @@ test('rate limit: every category of the app lies between 1 and the hard limit fr
 test('rate limit: a limit above the hard limit, 0 or a fraction is caught (control)', () => {
   expect(invalidRateLimits({ ...RATE_LIMITS, duur: RATE_LIMIT_MAX.duur + 1 })).toStrictEqual(['duur']);
   expect(invalidRateLimits({ ...RATE_LIMITS, lezen: 0, schrijven: 1.5 })).toStrictEqual(['lezen', 'schrijven']);
+});
+
+test('kit-app-parts/AC-17: the limits of the app give an empty list', () => {
+  expect(invalidAppLimits(kitLimits, appLimits)).toStrictEqual([]);
 });

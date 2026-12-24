@@ -108,7 +108,7 @@ n/a — no external service.
   to the default. On `/design-system` with `schil=topbalk`, `AppLayout` renders the `TopbarShell` instead of
   `SidebarShell`, only if the actor has `design-system:read`; elsewhere, or without that permission, it ignores the parameter.
   The example navigation is in `src/web/features/layout/schil-voorbeeld.ts` (not in `features/design-system`, so the
-  catalog stays lazy), with texts in `src/web/copy/ui.ts`. Every item points to a section and keeps the choice
+  catalog stays lazy), with texts in `src/core/web/copy/design-system.ts`. Every item points to a section and keeps the choice
   (`/design-system?schil=topbalk&items=9&vak=formulieren`); the section ids are written out literally, and a test compares
   them with `src/web/features/design-system/vakken.ts`, so the layout does not import from the catalog. In `topbarActions`
   is the link "Gewone navigatie" (to `/design-system` without `schil`), not as a navigation item. This is example data
@@ -123,7 +123,7 @@ n/a — no external service.
   but leaves out the navigation.
 - **All visible text verbatim**: in `src/core/web/copy/ui.ts` the menu "Meer" and the accessible name of the
   horizontal navigation "Hoofdnavigatie"; in `src/web/features/design-system/vakken.ts` the section "Schillen"; in
-  `src/web/copy/ui.ts` the choices "Sidebar", "Topbalk", "3 items", "9 items", the link "Gewone navigatie" and the names of
+  `src/core/web/copy/design-system.ts` the choices "Sidebar", "Topbalk", "3 items", "9 items", the link "Gewone navigatie" and the names of
   the example items. The existing texts of skip link and menu button stay.
 - **Contract test** (in part A, because AC-5 and AC-16 use it): core provides `shellContract(Schil, opties)` for Vitest
   (like `fileStorageContract` in the spec bestandsopslag) in `src/core/web/ui/testing.tsx`, following the existing convention

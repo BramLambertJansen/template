@@ -152,13 +152,14 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `payments/x.ts` (example) `merge hoofdsessie`, `src/core/x.ts` (example) and `db/migrations/1_x.sql` (example)
   `merge eigenaar`. The level reads nothing from GitHub; the merge script on `main` stays leading. Test:
   `test/scripts/feiten-pad-merge.test.ts`
-- **agent-samenvoegen/AC-14** — Hard refusals (ticket 09, P11): `hardeRedenen(bestanden, vloer)` in
+- **agent-samenvoegen/AC-14** — Hard refusals (ticket 09, P11): `hardeRedenen(bestanden, vloer)` (an optional third argument leaves the skill
+  texts of spec land-own-skills out of reason (c) only) in
   `scripts/kit/pr-merge.mjs` is pure: `bestanden` is the file list of the PR (`null` when unreadable), `vloer` the parsed
   `.kit/floor.json` of the tip of main (`null` when missing or not JSON). It gives one reason per kind, each with at most
   five paths as in AC-3:
   (a) a path (`filename` or `previous_filename`) that is `.kit/floor.json`, `scripts/kit/floor.mjs`,
   `scripts/kit/floor-tests.mjs`, `scripts/kit/floor-gate.mjs`, the landing script itself (`scripts/kit/pr-merge.mjs`,
-  `scripts/kit/merge-door.mjs`, `scripts/kit/route.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
+  `scripts/kit/merge-door.mjs`, `scripts/kit/route.mjs`, `scripts/kit/own-skills.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
   `test/hooks/rolhek-padcorpus.ts`, `test/security/resources.ts`; no test files, so they cannot stand in the floor list;
   every new route or resource changes the registry, so the owner lands that PR) or a `file` in the floor list on main:
   `touches a floor file (<paden>): the owner lands it`;
@@ -181,7 +182,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs
   (through `landVerdict`, signal-answers/AC-17):
-  the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14 and AC-15, in that order, and the notes of
+  the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14, the `own skills:` reason of spec land-own-skills and those of AC-15, in that order, and the notes of
   `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
   that tip once each; an unreadable tip or a read error gives the unreadable reason of AC-14. `beoordeelMerge` keeps its
   own reads and does not change, so that its tests stay as they are. The reasons of AC-14 and AC-15 are added also when
