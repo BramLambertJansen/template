@@ -35,10 +35,10 @@ describe('defineAccountPaths', () => {
   );
 
   test.each([
-    [{ login: '/admin/accounts' }, /login|accounts/],
-    [{ accounts: '/admin' }, /accounts|adminHome/],
-    [{ login: '/zelfde', home: '/zelfde' }, /login|home/],
-    [{ adminHome: '/' }, /adminHome|home/],
+    [{ login: '/admin/accounts' }, /'(login|accounts)'/],
+    [{ accounts: '/admin' }, /'(accounts|adminHome)'/],
+    [{ login: '/zelfde', home: '/zelfde' }, /'(login|home)'/],
+    [{ home: '/admin' }, /'(home|adminHome)'/],
   ])('account-module/AC-12: a value used twice (%j) throws with a key name', (own, key) => {
     expect(() => defineAccountPaths(own)).toThrow(key);
   });

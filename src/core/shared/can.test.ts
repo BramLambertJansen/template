@@ -139,10 +139,11 @@ describe('account permissions in the kit table (spec account-module)', () => {
     },
   );
 
+  // me:read is for every role, so only the check on the role itself can refuse it.
   test.each(['user', 'admin', 'stranger'])(
-    'account-module/AC-15: a grant of accounts:invite for %s throws with the role name',
+    'account-module/AC-15: a grant of me:read for %s throws with the role name',
     (role) => {
-      expect(() => definePermissions(anyRoles, {}, { [role]: [kitName('accounts:invite')] })).toThrow(role);
+      expect(() => definePermissions(anyRoles, {}, { [role]: [kitName('me:read')] })).toThrow(role);
     },
   );
 

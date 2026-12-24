@@ -492,6 +492,10 @@ const REFUSED: readonly (readonly [string, string])[] = [
 
 test('account-module/AC-11: route-guard accepts the thin route form', async () => {
   expect(await railsIn(THIN_ROUTE, thin(THIN))).toStrictEqual([]);
+  // As in the real file: without any import of guard.
+  const bare = thin(THIN).replace("import { guard } from '#web/lib/session.ts';\n", '');
+  expect(bare).not.toContain('guard }');
+  expect(await railsIn(THIN_ROUTE, bare)).toStrictEqual([]);
 });
 
 test.each(REFUSED)('account-module/AC-11: route-guard refuses %s', async (_, code) => {

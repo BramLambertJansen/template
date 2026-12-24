@@ -66,7 +66,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | open |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
-| 53 | Account list to core | 51, 52 | 7 (F2) | PR 1 built, the owner lands it |
+| 53 | Account list to core | 51, 52 | 7 (F2) | PR 1 on main (#1739), PR 2 built, the owner lands it |
 | 54 | The other account flows to core | 49, 53 | 7 (F2) | waits |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |

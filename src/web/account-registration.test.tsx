@@ -48,15 +48,15 @@ function problems(screens: readonly Screen[], routes: readonly Registered[]): st
 // A new module screen is a compile error here.
 const COMPONENTS: Readonly<Record<AccountScreen, unknown>> = { accounts: AccountsPage };
 
+const NAMES: readonly AccountScreen[] = ['accounts'];
+
 function screens(): Screen[] {
-  return [
-    {
-      name: 'accounts',
-      path: account.paths.accounts,
-      options: account.routes.accounts,
-      component: COMPONENTS.accounts,
-    },
-  ];
+  return NAMES.map((name) => ({
+    name,
+    path: account.paths[name],
+    options: account.routes[name],
+    component: COMPONENTS[name],
+  }));
 }
 
 function appRoutes(): Registered[] {
@@ -71,8 +71,15 @@ function appRoutes(): Registered[] {
 
 describe('registration of the module screens', () => {
   test('account-module/AC-10: every screen of the module has its route, and no other route has one', () => {
-    expect(Object.keys(account.routes)).toStrictEqual(Object.keys(COMPONENTS));
+    expect(Object.keys(account.routes).sort()).toStrictEqual([...NAMES].sort());
     expect(problems(screens(), appRoutes())).toStrictEqual([]);
+  });
+
+  // The module sends the user to login, home and adminHome by href, so the compiler does not see a path without a route.
+  test('account-module/AC-10: every path in force has a route, also of the screens of the app', () => {
+    const registered = new Set(appRoutes().map(({ path }) => (path === '/' ? path : path.replace(/\/$/, ''))));
+
+    expect(Object.entries<string>({ ...account.paths }).filter(([, path]) => !registered.has(path))).toStrictEqual([]);
   });
 
   const OPTIONS = { beforeLoad: () => undefined, validateSearch: () => ({}) };
@@ -88,6 +95,12 @@ describe('registration of the module screens', () => {
     expect(problems([SCREEN], [{ path: '/admin/accounts', options: { component: PAGE } }])).toStrictEqual([
       'accounts: not the beforeLoad of account.routes',
       'accounts: not the validateSearch of account.routes',
+    ]);
+  });
+
+  test('account-module/AC-10: another screen at the path is named with the screen (control)', () => {
+    expect(problems([SCREEN], [{ ...GOOD, options: { ...OPTIONS, component: () => null } }])).toStrictEqual([
+      'accounts: not the screen of core',
     ]);
   });
 

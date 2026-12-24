@@ -32,7 +32,7 @@ test('account-module/AC-32: an own limit above the hard limit or with the name o
   ]);
 });
 
-test('account-module/AC-32: APP_LIMITS starts empty and passes', () => {
-  expect(appLimits.APP_LIMITS).toStrictEqual({});
-  expect(invalidAppLimits(kitLimits, appLimits)).toStrictEqual([]);
+// On a fixture: an app adds its own limits to the real one (`pnpm new:resource` does).
+test('account-module/AC-32: an empty APP_LIMITS passes', () => {
+  expect(invalidAppLimits(kitLimits, { ...appLimits, APP_LIMITS: {} })).toStrictEqual([]);
 });
