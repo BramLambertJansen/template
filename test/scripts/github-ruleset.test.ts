@@ -24,6 +24,8 @@ const NIET_VERPLICHT = [
   'leerpunt-check',
   'dependency-achterstand',
   'toolchain',
+  // CHANGED (spec skill-upstream): upstream runs weekly on main, not on a PR: never mandatory.
+  'upstream',
   'early-tests (${{ matrix.part }})',
   // CHANGED (docs-lane/AC-7): the classifier is not a required check; the summary jobs turn red when it fails.
   'docs-lane',

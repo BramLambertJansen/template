@@ -58,6 +58,8 @@ export function oldNameHits(text: string, { words, asSkill }: OldNames): string[
 
 // The fixed list "History" of spec build-skills; the same list for each of its PRs.
 const HISTORY_FILES = [
+  // The table of old and new names itself.
+  '.kit/rename-map.json',
   'docs/roadmap-archief.md',
   'docs/template-changelog.md',
   'docs/english-conversion.md',
