@@ -42,7 +42,7 @@ function NextPageError<Data>({ query }: { readonly query: AsyncViewProps<Data>['
         {uiTexts.loadMoreFailed} {errorText(query.error)}
       </p>
       <ErrorReference error={query.error} />
-      <Button variant="outline" busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+      <Button variant="outline" busy={query.isFetching} onClick={() => void query.fetchNextPage()}>
         {uiTexts.retry}
       </Button>
     </div>

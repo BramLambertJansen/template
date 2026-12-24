@@ -21,10 +21,15 @@ const ROW_REST = { aangemaakt: '2026-10-21T08:00:00Z', laatstIngelogd: null, uit
 
 async function show(path: string) {
   let switched = false;
+  let held: Promise<void> = Promise.resolve();
+  let refused = 0;
   vi.stubGlobal('fetch', (url: string) => {
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (url.startsWith('/api/health')) return json(200, {});
-    if (switched) return json(403, { code: 'MFA_REQUIRED', requestId: 'r1' });
+    if (switched) {
+      refused += 1;
+      return held.then(() => json(403, { code: 'MFA_REQUIRED', requestId: 'r1' }));
+    }
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (url.startsWith('/api/me')) return json(200, ANNA);
     const item = { ...ROW, ...ROW_REST, gedeactiveerd: false, geblokkeerd: false };
@@ -47,6 +52,15 @@ async function show(path: string) {
     router,
     become: () => {
       switched = true;
+    },
+    // Like become, but every answer waits until release().
+    becomeSlowly: () => {
+      switched = true;
+      let release: () => void = () => undefined;
+      held = new Promise((resolve) => {
+        release = resolve;
+      });
+      return { asked: () => refused, release };
     },
     // Makes /me older than the staleTime, so the next guard asks again. First everything settles: a link that rerenders
     // drops its pending preload.
@@ -105,4 +119,17 @@ test('Pointing at a link after that switch, and clicking it, also shows the sign
   clicked.become();
   fireEvent.click(accountsLink());
   await expectSignIn(clicked);
+  cleanup();
+
+  // The ordinary order with a mouse: the click comes while the preload still waits for /me.
+  const both = await show('/admin');
+  await both.age();
+  const slow = both.becomeSlowly();
+  fireEvent.mouseOver(accountsLink());
+  await waitFor(() => {
+    expect(slow.asked()).toBeGreaterThan(0);
+  });
+  fireEvent.click(accountsLink());
+  slow.release();
+  await expectSignIn(both);
 });

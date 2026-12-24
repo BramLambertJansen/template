@@ -62,6 +62,8 @@ test('A refresh that runs after a next page failed with a 4xx keeps the list and
 
   expect(screen.getByText('Anna')).toBeDefined();
   expect(screen.getByRole('alert').textContent).toContain('Meer laden is niet gelukt.');
+  // Trying again now would cancel the refresh.
+  expect(screen.getByRole('button', { name: 'Opnieuw proberen' }).getAttribute('aria-disabled')).toBe('true');
 });
 
 test('A next page that loads after a failed refresh keeps "Verversen is niet gelukt."', async () => {
