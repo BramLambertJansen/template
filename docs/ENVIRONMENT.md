@@ -162,7 +162,7 @@ message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent i
 installations that can be a different one than the one the session runs. In a cloud session without project hooks the role gate does
 not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ safeguards inactive in this session:`
 (`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or
-`METING_DIR` or `METRICS_DIR`; both set reports that error), or the directory above the repository is writable, so the Bash sandbox does not shield. The message blocks nothing;
+`METING_DIR` or `METRICS_DIR`; both set reports that error; the file of events without a session id does not count), or the directory above the repository is writable, so the Bash sandbox does not shield. The message blocks nothing;
 the session then claims no role gate or sandbox (R-WORK-23), runs destructive or adopted commands only
 in the cage (R-TOOL-03) and names it in the PR text.
 
