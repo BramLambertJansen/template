@@ -69,6 +69,8 @@ No UI. Changes:
      - **Reservation:** the text `goedgekeurd onder voorbehoud van runnerchecks`, and every requested check is literally
        inside a code block (between two lines that start with three backticks) in the report: the terminal block for
        the owner.
+   - A report with a valid line `Verdict: blocked <sha>` or `Verdict: spec only` approves nothing and skips this check
+     (reviewer-verdict/AC-4). Every report that passes here still needs its verdict line (reviewer-verdict/AC-2).
    - Otherwise a block follows with literally this reason, `<checks>` separated by `, `:
      `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: <checks>.`
 2. **`.github/workflows/ci.yml`**, job `secrets`: the branch for every event except `pull_request` gets
@@ -118,7 +120,8 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
 - **ci-bewijs/AC-1** — Given a reviewer report with `## Bevindingen` and `Geen blokkerende bevindingen`, and a
   diff with `db/migrations/x.sql` (example), when `subagentStop` runs, then it blocks with the reason from "Reuse and UX"
   point 1 and `Gevraagd: pnpm test:db`. With `e2e/a.spec.ts` (example) added the reason ends in `Gevraagd: pnpm test:db, pnpm ui:check`.
-  With only `test/security/resources.ts` it is `Gevraagd: pnpm test:db`. Test: `test/hooks/werkstraat-runnerbewijs.test.ts`
+  With only `test/security/resources.ts` it is `Gevraagd: pnpm test:db`. Not with a valid `Verdict: blocked <sha>` or
+  `Verdict: spec only` (reviewer-verdict/AC-4). Test: `test/hooks/werkstraat-runnerbewijs.test.ts`
 - **ci-bewijs/AC-2** — Given the same diff with `db/` and HEAD `abcdef1234…`, when the report contains
   `Runnerbewijs: pnpm test:db groen op abcdef1`, then `{}`. With a different sha, a sha of 6 characters, or a
   failing `git rev-parse`, it blocks. With `db/` and `e2e/` and only an evidence line for `pnpm test:db` it blocks

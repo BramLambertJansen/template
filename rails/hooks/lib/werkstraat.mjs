@@ -7,7 +7,8 @@ import { conceptOf, escape } from './bilingual.mjs';
 import { claudeVersieMelding } from './claude-versie.mjs';
 import { signalsLine } from './meting.mjs';
 import { globMatch } from './padtabel.mjs';
-import { answerCheck } from './signal-answers.mjs';
+import { packageHash, verdictOf } from './review-verdict.mjs';
+import { answerCheck, unfenced } from './signal-answers.mjs';
 
 /**
  * @typedef {{ code: number, output: string }} RunResult
@@ -17,7 +18,11 @@ import { answerCheck } from './signal-answers.mjs';
  *   env?: Readonly<Record<string, string | undefined>>,
  *   netwerkvormen?: { anker: readonly string[], lokaal: readonly string[] | undefined } | undefined,
  *   testpaden?: readonly string[] | undefined, root?: string | undefined,
- *   reviewPackage?: () => { name: string, text: string } | null, record?: (line: Record<string, unknown>) => void }} Deps
+ *   reviewPackage?: () => { name: string, text: string } | null, record?: (line: Record<string, unknown>) => void,
+ *   recordVerdict?: (record: import('./review-verdict.mjs').VerdictRecord) => string | null,
+ *   worktreeChanges?: () => string[] | null }} Deps
+ * `recordVerdict`: records a reviewer verdict, null or the cause (spec reviewer-verdict); without it none is asked or
+ * recorded. `worktreeChanges`: the blocking changes of the worktree, null when unreadable.
  * `reviewPackage`: the review package of the head in `.reviewpakket/` (name and text), `null` without one; without the
  * function the reviewer stop skips the Signals check (spec signal-answers/AC-6). `record`: appends one metrics line (AC-7).
  * `testpaden`: the test paths from the anchor (spec rolhek-weigerroute); `undefined` if the anchor is unreadable: then the
@@ -53,6 +58,20 @@ export function lastLines(text, count = MAX_LINES) {
 }
 
 /**
+ * The value git printed: `run` gives stdout and stderr as one output, so a warning follows on the next lines.
+ * @param {string} output
+ */
+function firstLine(output) {
+  return output.split('\n', 1)[0]?.trim() ?? '';
+}
+
+/** The full sha a git command printed, or null. @param {RunResult} result */
+function shaOf(result) {
+  const sha = firstLine(result.output);
+  return result.code === 0 && /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+}
+
+/**
  * Changed and new files from `git status --porcelain` (not deleted ones).
  * @param {string} porcelain
  */
@@ -78,7 +97,7 @@ export function changedFiles(run, exists) {
   // Full name: a local branch `origin/main` may not shrink the set of checked files (lesson #932).
   const base = run('git', ['merge-base', 'refs/remotes/origin/main', 'HEAD']);
   if (base.code !== 0) return local;
-  const diff = run('git', ['diff', '-z', '--name-only', '--diff-filter=d', `${base.output.trim()}...HEAD`]);
+  const diff = run('git', ['diff', '-z', '--name-only', '--diff-filter=d', `${firstLine(base.output)}...HEAD`]);
   const committed = diff.code === 0 ? diff.output.split('\0').filter((line) => line !== '') : [];
   return [...new Set([...local, ...committed])].filter((file) => exists(file));
 }
@@ -481,21 +500,146 @@ function runnerReason(message, deps) {
   return `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${VOORBEHOUD}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`;
 }
 
+// Spec reviewer-verdict, point 4: the verdict messages, verbatim.
+const NO_VERDICT_LINE =
+  'Reviewer: end with exactly one verdict line, alone on its line and outside a code block: "Verdict: approved <sha>", "Verdict: approved subject to runner checks <sha>" or "Verdict: blocked <sha>", with the sha of the head you reviewed (7 to 40 characters); for a spec or brief review before the build "Verdict: spec only".';
+const BLOCKING_NEXT_TO_APPROVAL =
+  'Reviewer: an approving verdict cannot stand next to a list item that starts with "blocking": start a handled finding with "resolved", or write "Verdict: blocked <sha>".';
+const notRecorded = (/** @type {string} */ verdict, /** @type {string} */ cause) =>
+  `Reviewer: verdict "${verdict}" not recorded: ${cause}. An unrecorded verdict is never an approval.`;
+const LIST_ITEM = /^\s*(?:[-*]|\d+[.)])\s+(.*)$/;
+const BLOCKING_WORD = /^[*_`]*blocking(?![a-z0-9])(.*)$/i;
+const ONLY_NONE = /^[*_`:\s]*none[*_`]*\.?[*_`\s]*$/i;
+const AGENT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** A list item outside a code block that starts with "blocking" and says more than "none" (AC-3). @param {string} message */
+function namesBlocking(message) {
+  return unfenced(message).some((line) => {
+    const rest = BLOCKING_WORD.exec(LIST_ITEM.exec(line)?.[1] ?? '')?.[1];
+    return rest !== undefined && !ONLY_NONE.test(rest);
+  });
+}
+
+/** @param {unknown} payload */
+function agentId(payload) {
+  const id = get(payload, 'agent_id');
+  return typeof id === 'string' && AGENT_ID.test(id) ? id : null;
+}
+
+/** The HEAD of the session's worktree, or null. @param {Deps} deps */
+function headOf(deps) {
+  return shaOf(deps.run('git', ['rev-parse', 'HEAD']));
+}
+
+/**
+ * Records a `blocked` verdict under the commit its sha names, whatever HEAD is (AC-7); returns the notice when it is not
+ * recorded.
+ * @param {unknown} payload @param {string} sha @param {Deps} deps
+ * @returns {string | null}
+ */
+function recordBlock(payload, sha, deps) {
+  if (deps.recordVerdict === undefined) return null;
+  const named = deps.run('git', ['rev-parse', '--verify', '--quiet', '--end-of-options', `${sha}^{commit}`]);
+  const head = shaOf(named);
+  if (head === null) return notRecorded('blocked', `${sha} is no commit in this clone`);
+  const found = headOf(deps) === head ? (deps.reviewPackage?.() ?? null) : null;
+  const hash = found === null ? null : packageHash(found.text);
+  const cause = deps.recordVerdict({ head, agent: agentId(payload) ?? 'unknown', verdict: 'blocked', package: hash });
+  return cause === null ? null : notRecorded('blocked', cause);
+}
+
+/**
+ * Records an approving verdict only when everything holds (AC-5, AC-6), the causes in the order of the spec; returns the
+ * notice when it is not recorded.
+ * @param {unknown} payload
+ * @param {{ verdict: 'approved' | 'approved subject to runner checks', sha: string }} given
+ * @param {Deps} deps
+ * @returns {string | null}
+ */
+function recordApproval(payload, { verdict, sha }, deps) {
+  if (deps.recordVerdict === undefined) return null;
+  const refused = (/** @type {string} */ cause) => notRecorded(verdict, cause);
+  const head = headOf(deps);
+  if (head === null) return refused('HEAD cannot be read');
+  if (!head.startsWith(sha))
+    return refused(
+      `it names ${sha.slice(0, 7)} and HEAD of the session's worktree is ${head.slice(0, 7)}; start the session in the worktree of the branch and have HEAD reviewed`,
+    );
+  const agent = agentId(payload);
+  if (agent === null) return refused('the hook got no agent id');
+  const found = deps.reviewPackage?.() ?? null;
+  if (found === null) return refused('no review package for this head');
+  if (deps.worktreeChanges?.()?.length !== 0)
+    return refused('uncommitted changes in the worktree, or git status or the trusted base cannot be read');
+  const cause = deps.recordVerdict({ head, agent, verdict, package: packageHash(found.text) });
+  return cause === null ? null : refused(cause);
+}
+
+/** "Verdict: approved" needs an evidence line per asked check, a reservation is not enough (AC-4). @param {string} message @param {Deps} deps */
+function evidenceReason(message, deps) {
+  const checks = runnerChecks(deps.changed());
+  const proven = checks.length === 0 ? new Set() : bewezen(message, deps);
+  if (checks.every((check) => proven.has(check))) return null;
+  return `Reviewer: "Verdict: approved" needs runner evidence for every asked check (${checks.join(', ')}); without it write "Verdict: approved subject to runner checks <sha>".`;
+}
+
+/**
+ * The block reason of the verdict line, after the other checks (AC-2 to AC-4); null when it holds.
+ * @param {ReturnType<typeof verdictOf>} given @param {string} message @param {Deps} deps
+ */
+function verdictReason(given, message, deps) {
+  if (deps.recordVerdict === undefined) return null;
+  if (given === null) return NO_VERDICT_LINE;
+  if (given.verdict === 'blocked' || given.verdict === 'spec only') return null;
+  if (namesBlocking(message)) return BLOCKING_NEXT_TO_APPROVAL;
+  return given.verdict === 'approved' ? evidenceReason(message, deps) : null;
+}
+
+/**
+ * The checks of a reviewer report in order: heading, Signals, runner evidence (not for a verdict that approves nothing),
+ * verdict line.
+ * @param {unknown} payload @param {ReturnType<typeof verdictOf>} given @param {Deps} deps
+ * @returns {{ reason: string | null, notice: string | null }}
+ */
+function reportCheck(payload, given, deps) {
+  const message = get(payload, 'last_assistant_message');
+  if (typeof message !== 'string' || !RAPPORT.some((vorm) => message.includes(vorm.kop)))
+    return { reason: `Reviewer: end with the report under the heading "${REVIEW_HEADING}" (per finding file:line and the path from input to fault, or "No blocking findings").`, notice: null };
+  const signals = signalsCheck(payload, message, deps);
+  if (signals.reason !== null) return { reason: signals.reason, notice: null };
+  const approvesNothing = given?.verdict === 'blocked' || given?.verdict === 'spec only';
+  const runner = approvesNothing ? null : runnerReason(message, deps);
+  return { reason: runner ?? verdictReason(given, message, deps), notice: signals.notice };
+}
+
+/**
+ * The verdict when it approves, else null. @param {ReturnType<typeof verdictOf>} given
+ * @returns {{ verdict: 'approved' | 'approved subject to runner checks', sha: string } | null}
+ */
+function approvalOf(given) {
+  if (given === null || given.sha === null) return null;
+  const { verdict, sha } = given;
+  return verdict === 'approved' || verdict === 'approved subject to runner checks' ? { verdict, sha } : null;
+}
+
 /**
  * Reviewer: report with the heading "## Bevindingen"; then the answers to the non-zero lines of the Signals block of the
  * review package (spec signal-answers/AC-5 to AC-7); if the diff touches a runner path, also runner evidence per asked
- * check or the reservation with the checks in a code block (spec ci-bewijs/AC-1 to AC-3).
+ * check or the reservation with the checks in a code block (spec ci-bewijs/AC-1 to AC-3); last the verdict line. A
+ * `blocked` verdict is recorded before every check, an approval only after all of them (spec reviewer-verdict, point 4).
  * @param {unknown} payload
  * @param {Deps} deps
  * @returns {HookResult}
  */
 function reviewerStop(payload, deps) {
   const message = get(payload, 'last_assistant_message');
-  if (typeof message !== 'string' || !RAPPORT.some((vorm) => message.includes(vorm.kop)))
-    return block(`Reviewer: end with the report under the heading "${REVIEW_HEADING}" (per finding file:line and the path from input to fault, or "No blocking findings").`);
-  const signals = signalsCheck(payload, message, deps);
-  if (signals.reason !== null) return antwoord(signals.reason, null);
-  return antwoord(runnerReason(message, deps), signals.notice);
+  const given = typeof message === 'string' ? verdictOf(message) : null;
+  const blocked = given?.verdict === 'blocked' ? recordBlock(payload, given.sha, deps) : null;
+  const { reason, notice } = reportCheck(payload, given, deps);
+  const approving = approvalOf(given);
+  const approval = reason === null && approving !== null ? recordApproval(payload, approving, deps) : null;
+  const notices = [notice, blocked, approval].filter((text) => text !== null);
+  return antwoord(reason, notices.length === 0 ? null : notices.join(' '));
 }
 
 /**

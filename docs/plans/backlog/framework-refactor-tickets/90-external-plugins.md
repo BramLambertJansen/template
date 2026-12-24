@@ -19,4 +19,4 @@
 - [x] No `scripts/kit/plugins-setup.mjs` (owner): the official marketplace refuses a pin to a commit, and local sessions load the plugins of claude.ai too. The list is in `docs/ENVIRONMENT.md`
 - [x] Fixed load before and after in the PR and in `docs/operations/token-baseline.md`
 
-Done after this ticket: the role gate lets three reading options of `git diff` through (`--no-ext-diff`, `-M`, `--relative`; spec `reviewer-opties`, AC-6 to AC-8).
+Done after this ticket: the role gate lets three reading options of `git diff` through (`--no-ext-diff`, `-M`, `--relative`; spec `reviewer-opties`, AC-6 to AC-8), and the file names of a split change (AC-9 to AC-11).

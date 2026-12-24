@@ -282,6 +282,17 @@ const REPLACED_RESOLVE = {
   doelen: ['pr-resolve.mjs', 'pr:resolve', 'scripts/kit/pr-resolve.mjs', './scripts/kit/pr-resolve.mjs'],
 };
 
+// The stop hook of a subagent is started only by Claude Code (spec reviewer-verdict/AC-11): a command that names both the
+// file and the event, unless every part starts nothing.
+const STOP_HOOK_FILE = {
+  script: /werkstraat\.mjs/,
+  bestand: /werkstraat\.mjs/,
+  doelen: ['werkstraat.mjs', 'rails/hooks/werkstraat.mjs', './rails/hooks/werkstraat.mjs', '.claude/hooks/werkstraat.mjs'],
+};
+const STOP_HOOK_EVENT = { script: /subagent/, bestand: /subagent/, doelen: [] };
+const STOP_HOOK_BY_HAND =
+  'The stop hook of a subagent is started only by Claude Code: started by hand it could record a reviewer verdict (spec reviewer-verdict)';
+
 // Only programs that start nothing; `rg --pre`, `less` (LESSOPEN) and a git alias can.
 const PR_MERGE_LEZERS = new Set(['cat', 'head', 'tail', 'grep', 'wc', 'ls', 'diff', 'stat']);
 // `ls-files` and `grep` also only read (spec rolhek-lezen/AC-8: `git ls-files -- 'docs/**'`); `git grep -O` is closed for every role (AC-2).
@@ -391,6 +402,8 @@ function startKitScript(command, script) {
  */
 function decidePrMerge({ command, role }, ctx, decision) {
   if (startKitScript(command, REPLACED_RESOLVE)) refuse(decision, 'kit-script', RESOLVE_REPLACED);
+  if (startKitScript(command, STOP_HOOK_FILE) && startKitScript(command, STOP_HOOK_EVENT))
+    refuse(decision, 'kit-script', STOP_HOOK_BY_HAND);
   for (const script of KIT_SCRIPTS) decideKitScript({ command, role }, { ctx, script }, decision);
 }
 
@@ -1557,12 +1570,12 @@ const GIT_DIFF_FLAGS = ['--stat', '--shortstat', '--numstat', '--name-only', '--
  * Commands of the reviewer with a fixed option list, by pattern of the head (git, pnpm scripts, feiten); same
  * form as REVIEWER_READS. Positional words are refs, paths or facts sections; every unknown option
  * (`--outputFile`, `-u`, `--config`, `--web`, `-R`) is refused.
- * @type {{ pattern: RegExp, read: { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean } }[]}
+ * @type {{ pattern: RegExp, read: { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean, literal?: boolean } }[]}
  */
 const REVIEWER_COMMANDS = [
   { pattern: /^pnpm (?:check:[a-z-]+|test(?::(?:unit|db|e2e))?|gate:(?:fast|slow))$/, read: { flags: [], values: [], positional: ALL, paths: true } },
-  // The last three: the fixed form of the plugin claude-security, bare and only here (spec reviewer-opties/AC-6 to AC-8).
-  { pattern: /^git diff$/, read: { flags: [...GIT_DIFF_FLAGS, '--cached', '--staged', '--merge-base', '--no-ext-diff', '-M', '--relative'], values: [], positional: ALL, paths: true } },
+  // The last three and `literal`: the fixed forms of the plugin claude-security, only here (spec reviewer-opties/AC-6 to AC-11).
+  { pattern: /^git diff$/, read: { flags: [...GIT_DIFF_FLAGS, '--cached', '--staged', '--merge-base', '--no-ext-diff', '-M', '--relative'], values: [], positional: ALL, paths: true, literal: true } },
   { pattern: /^git log$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '-p', '--patch', '--no-merges', '--merges', '--first-parent', '--reverse', '--graph', '--decorate', '--follow'], values: ['-n', '--max-count', '--since', '--until', '--author', '--grep'], positional: ALL, paths: true, count: true } },
   { pattern: /^git show$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '--no-patch', '-s'], values: [], positional: ALL, paths: true } },
   { pattern: /^git status$/, read: { flags: ['--short', '-s', '--porcelain', '-b', '--branch'], values: [], positional: ALL, paths: true } },
@@ -1574,7 +1587,7 @@ const REVIEWER_COMMANDS = [
  * Read commands of the reviewer with a fixed option list (spec rolhek-lezen/AC-1). `values`: options that always take
  * the next word as value (pflag), also when it starts with `-`; `positional`: how many single words; `paths`: paths
  * after `--`. `--search` (AC-16) has a value rule of its own (`zoekwaarde`).
- * @type {Record<string, { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean }>}
+ * @type {Record<string, { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean, literal?: boolean }>}
  */
 const REVIEWER_READS = {
   'gh issue view': { flags: ['--comments'], values: ['--json', '--jq'], positional: 1 },
@@ -1693,10 +1706,20 @@ function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten, template }) {
   if (read === undefined) return generic;
   const args = kern.slice(head.split(' ').length).map((arg) => leesVlag(head, arg));
   if (readArgsAllowed(args, read, parsed.expanded ?? [])) return null;
+  return readListMessage(head, read);
+}
+
+/**
+ * What the reviewer may give to `head`, for the refusal (spec reviewer-opties/AC-5).
+ * @param {string} head
+ * @param {{ flags: string[], values: string[], literal?: boolean }} read
+ */
+function readListMessage(head, read) {
   const opties = [...read.flags, ...read.values.map((value) => `${value} <value>`)];
   const lijst = opties.length > 0 ? opties.join(', ') : 'no options; paths after --';
   const zoek = read.values.includes('--search') ? `; --search ${ZOEKREGEL}` : '';
-  return `reviewer: \`${head}\` only with: ${lijst}; values only [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
+  const literal = read.literal === true ? `; after -- also '${LITERAL}<path>'` : '';
+  return `reviewer: \`${head}\` only with: ${lijst}${literal}; values only [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
 }
 
 /**
@@ -2125,9 +2148,23 @@ function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, 
   if (refusal !== null) refuse(decision, 'reviewer-read-list', refusal);
 }
 
+const LITERAL = ':(literal)';
+
+/**
+ * A word after `--`: a path inside the repo. With `literal` it may start with exactly `:(literal)`, which makes git read
+ * the rest as a plain path; the rest then has no `:` at the front, so no second magic (spec reviewer-opties/AC-9, AC-10).
+ * @param {string} word
+ * @param {boolean} literal
+ */
+function pathAfterDashes(word, literal) {
+  const prefixed = literal && word.startsWith(LITERAL);
+  const path = prefixed ? word.slice(LITERAL.length) : word;
+  return insideRepo(path) && !path.startsWith('-') && !(prefixed && path.startsWith(':'));
+}
+
 /**
  * @param {readonly string[]} args
- * @param {{ flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean }} read
+ * @param {{ flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean, literal?: boolean }} read
  * @param {readonly string[]} expanded `Command.expanded`, for the value of `--search` (AC-16)
  */
 function readArgsAllowed(args, read, expanded) {
@@ -2135,7 +2172,7 @@ function readArgsAllowed(args, read, expanded) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
     // After `--` only paths: pnpm passes a word with `-` at the front to the script, and that can read it as an option.
-    if (arg === '--' && read.paths === true) return args.slice(index + 1).every((path) => insideRepo(path) && !path.startsWith('-'));
+    if (arg === '--' && read.paths === true) return args.slice(index + 1).every((path) => pathAfterDashes(path, read.literal === true));
     if (read.values.includes(arg)) {
       index += 1;
       if (!waardeToegestaan(arg, args[index], expanded)) return false;

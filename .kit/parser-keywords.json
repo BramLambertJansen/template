@@ -1823,7 +1823,17 @@
     },
     {
       "literal": "werkmapNegeer",
-      "file": "scripts/kit/pr-verify.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmapNegeer",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmapNegeer",
+      "file": "rails/hooks/lib/worktree-changes.mjs",
       "class": "config"
     },
     {
@@ -2692,11 +2702,6 @@
       "class": "document"
     },
     {
-      "literal": "werkmapNegeer",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "zelfladend",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -2813,11 +2818,6 @@
     },
     {
       "literal": "testpaden",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "werkmapNegeer",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
     },
@@ -3749,6 +3749,36 @@
     {
       "literal": "VLOER_EIGEN",
       "file": "scripts/kit/guard-shrink.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat",
+      "file": "rails/hooks/lib/review-verdict.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./rails/hooks/werkstraat.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".claude/hooks/werkstraat.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rails/hooks/werkstraat.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat\\.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     }
   ]

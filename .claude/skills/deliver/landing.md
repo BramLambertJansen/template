@@ -10,7 +10,7 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
    checks all three), and its route is not ultra and not full with added or changed behavior. The script does not see the
    second. It refuses ultra, an ultra minimum in the review package (also when the way down was used), a description without exactly one
    `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
-2. A fresh reviewer approved exactly the head, again after every push (agreement; the script does not check this), also after
+2. A fresh reviewer approved exactly the head, again after every push (the script reads the verdict that the reviewer's stop hook recorded, spec reviewer-verdict; it stops mistakes, not a forged record), also after
    bringing in `main` or a roadmap tick (step 9 of `pull-request.md`). If the reviewer approved "onder voorbehoud van runnerchecks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
 3. Every bot thread is answered or outdated; an external review is no condition. Answer a processed bot finding in its thread,

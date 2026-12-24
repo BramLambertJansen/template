@@ -64,7 +64,7 @@ export function isNonZero(value) {
 }
 
 /** The lines of a text outside fenced code blocks (the fence lines themselves are not answers). @param {string} text */
-function unfenced(text) {
+export function unfenced(text) {
   let open = false;
   return text.split('\n').filter((line) => {
     if (line.startsWith(FENCE)) {
