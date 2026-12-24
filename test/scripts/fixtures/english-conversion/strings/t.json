@@ -2647,13 +2647,13 @@
     },
     {
       "file": "test/docs/rulebook-english.test.ts",
-      "text": "english-conversion-rulebook/AC-17: a Dutch nieuw-route paragraph is red against an empty verbatim list",
+      "text": "english-conversion-rulebook/AC-17: a Dutch new-route paragraph is red against an empty verbatim list",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/docs/rulebook-english.test.ts",
-      "text": ".claude/skills/nieuw-route/SKILL.md",
+      "text": ".claude/skills/new-route/SKILL.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2671,7 +2671,7 @@
     },
     {
       "file": "test/docs/rulebook-english.test.ts",
-      "text": "english-conversion-rulebook/AC-17: the Dutch base of nieuw-route fails the heading assertions",
+      "text": "english-conversion-rulebook/AC-17: the Dutch base of new-route fails the heading assertions",
       "class": "other-track",
       "owner": "phase-8"
     },

@@ -80,30 +80,33 @@ Golden paths:
 `new-route`, PR 1. The first stands before the contract, the others with the handler:
 
 ```text
-**Errors first.** Write down every way this can go wrong before you write the contract: what the user did or what is down, the code, and what is then in the database. Each one is a test.
-A code of its own only when the user can do something about it. The rest stays `INTERNAL_ERROR`: catch nothing, and never answer a fault with an empty list or `null`.
+**Errors first.** Write down every way this can go wrong before you write the contract: what the user did or what is down, the code, and what is then in the database. Each one is a
+test. A code of its own only when the user can do something about it. The rest stays `INTERNAL_ERROR`: catch nothing, and never answer a fault with an empty list or `null`.
 
-**Sent twice.** Say for every route that writes what a second, equal request does, also at the same moment. The database decides, not a `select` before the write: a unique constraint
-(`ALREADY_EXISTS`), or an update that only fits the old state, as `completeFileRoute` in `src/api/routes/files.ts`. The test sends two at once. Neither fits, and a second one costs money,
-stock or a message: stop and ask the owner. The kit has no key that recognizes a repeated request.
+**Sent twice.** Say for every route that writes what a second, equal request does, also at the same moment. The database decides, not a `select` before the write: a unique
+constraint (`ALREADY_EXISTS`; on a table with an owner per row `owner_id` is in it, otherwise it gives away what others have), or an update that only fits the old state, as
+`completeFileRoute` in `src/api/routes/files.ts`. The test sends two requests at once, as `test/api/files.int.test.ts` does, not in `beginTestDb`: that is one transaction. Neither
+fits, and a second one costs money, stock or a message: stop and ask the owner. The kit has no key that recognizes a repeated request.
 
-**One query, with an end.** The number of queries never grows with the number of rows: no `await tx` in a loop or a `.map`, but a join or one `where … in`. Every query that can return
-many rows has a `.limit()` with a number from `src/shared/limits.ts`, also for a list inside a detail answer. A page: `filesListRoute` in `src/api/routes/files.ts`.
+**One query, with an end.** The number of queries never grows with the number of rows: no `await tx` in a loop or a `.map`, but a join or one `where … in`. Every query that can
+return many rows has a `.limit()` with a number from `src/shared/limits.ts`, also for a list inside a detail answer. A page: `filesListRoute` in `src/api/routes/files.ts`.
 
-**Someone else's row.** The suite in `test/security/` tries the id in the path: 0 rows under RLS is `NOT_FOUND`. It does not try an id in the body that points to
-another row. Select that row with `tx` first, because a foreign key also accepts a row of someone else.
+**Someone else's row.** The suite in `test/security/` tries the id in the path: 0 rows under RLS is `NOT_FOUND`. It does not try an id in the body that points to another row.
+Select that row with `tx` first, and compare the owner when a policy shows more than the user's own rows: a foreign key also accepts a row of someone else.
 
-**Work outside the database.** Work that must not get lost, such as removing a file, is a row in a queue table in the same transaction, and a job that does it and may do it twice. Shape:
-`app.file_deletions` with `src/api/jobs/files.ts`; the table: skill `migration`. `app.mail_outbox` holds only the account mails of the kit. A mail of the app itself, or writing to
-a partner, does not exist yet: stop and ask the owner.
+**Work outside the database.** Work that must not get lost, such as removing a file, is a row in a queue table in the same transaction, and a job that does it and may do it twice.
+Shape: `app.file_deletions` with `src/api/jobs/files.ts`; the table: skill `migration`. `app.mail_outbox` holds only the account mails of the kit. A mail of the app itself, or
+writing to a partner, does not exist yet: stop and ask the owner.
 ```
 
 `migration`, PR 1, a step after the tables:
 
 ```text
-**A queue table** (skill `new-route` says when). Copy `db/migrations/20261127120000_files.sql`: `app.file_deletions`, filled by a trigger, with a key that names the work and `on conflict do
-nothing`. And `db/migrations/20261202120000_file_deletion_jobs.sql`: claim with `for update skip locked` and an end time, remove the row after success. No grant to `app_authenticated`; the claim and
-the finish function have class `job`, the trigger function gets a line of its own.
+**A queue table** (skill `new-route` says when). Copy `db/migrations/20261127120000_files.sql`: `app.file_deletions`, filled by a trigger with `on conflict do nothing`. The key is
+one the database makes from the row id, as `storage_key` in `public.files`: never from input, and without a column grant. Only for work that happens once per key; otherwise stop
+and ask. And `db/migrations/20261202120000_file_deletion_jobs.sql`: claim with `for update skip locked` and an end time, remove the row after success. No grant to
+`app_authenticated`; the claim and the finish function have class `job` and also stand in the list of job functions in `db/tests/functies.sql`, the trigger function gets a line of
+its own.
 ```
 
 `new-screen`, PR 2, with the queries:
@@ -152,16 +155,16 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | S: ultra when it touches auth, permissions, RLS, money or existing rows; tester first, owner lands | opening; "Routes" and "Landing" |
 | T, S: never change a committed migration | step 1 (also the guard of both) |
 | T, S: file name, timestamp later than all, no roles; T: renew your own when `main` got a later one | step 1 |
-| T: one new migration per PR, with exactly one owner table; fields and grants in the generated one until it is committed | step 1 |
+| T: one new migration per PR, with exactly one owner table; fields and grants in the generated one until it is committed | step 1, as "at most one new owner table": an index, a column or a queue table has none |
 | T, S: RLS on and forced, grants in the same migration, `(select app.current_user_id())`; S: no `auth.uid()` | step 2 |
 | T, S: a line with a class in `db/tests/functies.sql`; `security definer` form, `pnpm check:secdef` | step 3 |
 | T, S: pgTAP per policy, the description starts with the policy name | step 4 |
 | T: the shape of a pgTAP file (R-TEST-05) | step 4: start as `db/tests/files.sql` |
 | T, S: row in `app.retention`, `no force` only for that row; foreign key to `better_auth."user"` | step 5 |
-| T: a view follows R-DB-10 | step 5, written out: `security_invoker = true`; otherwise `security_barrier`, an `app.` function as actor filter, owner `app_definer` |
-| T, S: `pnpm db:generate`, never by hand, `db/ids.json` | step 6 |
+| T: a view follows R-DB-10 | step 5, written out: names with schema, no materialized view, `security_invoker = true`; otherwise `security_barrier`, an `app.` function as actor filter, owner `app_definer` |
+| T, S: `pnpm db:generate`, never by hand, `db/ids.json` | step 7 |
 | T: without docker the two files come from the CI log | GP step 3 |
-| T, S: the four checks; T: "or `pnpm gate:slow`" | step 7; `gate:slow` dropped, it is those checks |
+| T, S: the four checks; T: "or `pnpm gate:slow`" | step 8; `gate:slow` dropped, it is those checks |
 
 **`new-route`** (PR 1)
 

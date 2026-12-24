@@ -1,6 +1,6 @@
 // The checks that the build-skill test files share (spec build-skills: AC-1, AC-2 and AC-6, repeated by AC-7, AC-11 and
-// AC-13), with the skill names as parameters. This folder ships with the starter, so nothing here imports factory code:
-// the test passes in what it reads from the manifest.
+// AC-13), with the skill names as parameters. This file stays in the template (`.kit/starter.json` leaves
+// it out of the starter); the test passes in what it reads from the manifest.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
