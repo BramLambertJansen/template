@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { readVerdicts } from '../../rails/hooks/lib/review-verdict.mjs';
 
 // Spec reviewer-verdict AC-10: the real hook `node rails/hooks/werkstraat.mjs subagent-stop` on a temporary repository.
 const root = process.cwd();
@@ -45,9 +46,9 @@ function linked(main: string) {
   return { dir, head: git(dir, 'rev-parse', 'HEAD') };
 }
 
-type Stop = { cwd: string; line: string; agent?: string | undefined; event?: string };
+type Stop = { cwd: string; line: string; agent?: string | undefined; event?: string; env?: Record<string, string> };
 
-function stop({ cwd, line, agent = 'reviewer', event = 'subagent-stop' }: Stop) {
+function stop({ cwd, line, agent = 'reviewer', event = 'subagent-stop', env = {} }: Stop) {
   const payload = {
     ...(agent === '' ? {} : { agent_type: agent }),
     agent_id: 'a1',
@@ -59,7 +60,12 @@ function stop({ cwd, line, agent = 'reviewer', event = 'subagent-stop' }: Stop) 
     cwd: root,
     input: JSON.stringify(payload),
     encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: cwd, METING_DIR: mkdtempSync(path.join(tmpdir(), 'verdict-meting-')) },
+    env: {
+      ...process.env,
+      CLAUDE_PROJECT_DIR: cwd,
+      METING_DIR: mkdtempSync(path.join(tmpdir(), 'verdict-meting-')),
+      ...env,
+    },
   });
   return { status: result.status, stdout: result.stdout };
 }
@@ -137,5 +143,102 @@ describe('reviewer-verdict/AC-10: the real subagent-stop hook', () => {
     expect(records(dir)).toStrictEqual([]);
     stop({ cwd: dir, line });
     expect(records(dir)).toStrictEqual([`${head}-a1.json`]);
+  });
+
+  test.each([
+    { verdict: 'approved', hash: HASH },
+    { verdict: 'blocked', hash: HASH },
+  ])(
+    'reviewer-verdict/AC-10: with a git that warns on stderr a "$verdict" lands in its own file',
+    ({ verdict, hash }) => {
+      const { dir, head } = repository();
+      const env = { GIT_TRACE: '1' };
+      const probe = spawnSync('git', ['rev-parse', 'HEAD'], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: { ...process.env, ...env },
+      });
+      expect({ status: probe.status, stdout: probe.stdout, warned: probe.stderr !== '' }).toStrictEqual({
+        status: 0,
+        stdout: `${head}\n`,
+        warned: true,
+      });
+
+      stop({ cwd: dir, line: `Verdict: ${verdict} ${head}`, env });
+
+      expect(records(dir)).toStrictEqual([`${head}-a1.json`]);
+      expect(readVerdicts(verdicts(dir), head)).toStrictEqual([{ verdict, package: hash }]);
+    },
+  );
+
+  const DIRTY =
+    'Reviewer: verdict "approved" not recorded: uncommitted changes in the worktree, or git status or the trusted base cannot be read. An unrecorded verdict is never an approval.';
+  const refusedAsDirty = (result: { status: number | null; stdout: string }) => {
+    expect(result.status).toBe(0);
+    const output: unknown = result.stdout === '' ? {} : JSON.parse(result.stdout);
+    expect(output).toStrictEqual({ systemMessage: DIRTY });
+  };
+
+  test.each([
+    {
+      name: 'a changed tracked file',
+      breakIt: (dir: string) => {
+        writeFileSync(path.join(dir, 'package.json'), '{}');
+      },
+    },
+    {
+      name: 'no refs/remotes/origin/main',
+      breakIt: (dir: string) => {
+        git(dir, 'update-ref', '-d', 'refs/remotes/origin/main');
+      },
+    },
+  ])('reviewer-verdict/AC-10: with $name an approval is not recorded', ({ breakIt }) => {
+    const { dir, head } = repository();
+    const line = `Verdict: approved ${head}`;
+    const control = repository();
+    stop({ cwd: control.dir, line: `Verdict: approved ${control.head}` });
+    expect(records(control.dir)).toStrictEqual([`${control.head}-a1.json`]);
+    breakIt(dir);
+
+    refusedAsDirty(stop({ cwd: dir, line }));
+    expect(records(dir)).toStrictEqual([]);
+  });
+
+  test.each([
+    { history: 'in common with HEAD', related: true },
+    { history: 'not in common with HEAD', related: false },
+  ])('reviewer-verdict/AC-10: origin/main with history $history, a committed file under db/', ({ related }) => {
+    const { dir } = repository();
+    if (!related) {
+      git(dir, 'update-ref', 'refs/remotes/origin/main', git(dir, 'commit-tree', 'HEAD^{tree}', '-m', 'unrelated'));
+    }
+    mkdirSync(path.join(dir, 'db'));
+    writeFileSync(path.join(dir, 'db', 'x.sql'), 'select 1;\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-m', 'db');
+    addPackage(dir, 'feat-x');
+    const head = git(dir, 'rev-parse', 'HEAD');
+    // Probe: the worktree is clean and the base commit resolves; only the changed files of the branch differ.
+    expect(git(dir, 'status', '--porcelain')).toBe('');
+    expect(git(dir, 'rev-parse', '--verify', 'refs/remotes/origin/main^{commit}')).toHaveLength(40);
+    const diff = spawnSync('git', ['diff', '--name-only', 'refs/remotes/origin/main...HEAD'], {
+      cwd: dir,
+      encoding: 'utf8',
+    });
+    expect({ ok: diff.status === 0, files: diff.stdout }).toStrictEqual(
+      related ? { ok: true, files: 'db/x.sql\n' } : { ok: false, files: '' },
+    );
+
+    const result = stop({
+      cwd: dir,
+      line: `Runner evidence: pnpm test:db green on ${head}\nVerdict: approved ${head}`,
+    });
+
+    if (related) {
+      expect(records(dir)).toStrictEqual([`${head}-a1.json`]);
+    } else {
+      refusedAsDirty(result);
+      expect(records(dir)).toStrictEqual([]);
+    }
   });
 });

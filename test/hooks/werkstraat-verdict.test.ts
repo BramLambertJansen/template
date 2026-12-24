@@ -43,23 +43,24 @@ type Options = {
   write?: string | null;
   record?: boolean;
   agent?: string | undefined;
+  warning?: string;
 };
 
 /** One reviewer stop on fake deps; returns the parsed hook output and the recorded verdicts. */
 function stop(report: string, options: Options = {}) {
   const { head = HEAD, commits = [HEAD, OTHER], pkg = PACKAGE, changed = [], dirty = [] } = options;
-  const { write = null, record = true } = options;
+  const { write = null, record = true, warning = '' } = options;
   const agent = 'agent' in options ? options.agent : 'a1';
   const recorded: unknown[] = [];
   const deps = {
     run: (command: string, args: readonly string[]) => {
       const line = [command, ...args].join(' ');
       if (line === 'git rev-parse HEAD')
-        return head === null ? { code: 1, output: 'fatal' } : { code: 0, output: `${head}\n` };
+        return head === null ? { code: 1, output: 'fatal' } : { code: 0, output: `${head}\n${warning}` };
       const named = /^git rev-parse --verify --quiet --end-of-options (\S+)\^\{commit\}$/.exec(line)?.[1];
       if (named === undefined) return { code: 0, output: '' };
       const found = commits.filter((commit) => commit.startsWith(named));
-      return found.length === 1 ? { code: 0, output: `${String(found[0])}\n` } : { code: 1, output: '' };
+      return found.length === 1 ? { code: 0, output: `${String(found[0])}\n${warning}` } : { code: 1, output: '' };
     },
     changed: () => [...changed],
     read: () => null,
@@ -143,6 +144,8 @@ describe('reviewer-verdict/AC-3: a list item that starts with "blocking"', () =>
     '- minor: x',
     'No blocking findings',
     '- nonblocking: x',
+    'Blocking findings: none left open',
+    '- blockings x',
   ];
 
   test.each(WORDS.flatMap((word) => BLOCKS.map((item) => [word, item] as const)))(
@@ -191,6 +194,23 @@ describe('reviewer-verdict/AC-4: runner evidence', () => {
     expect(result.output).toStrictEqual(block(needsEvidence(row.checks)));
     expect(result.recorded).toStrictEqual([]);
   });
+
+  test.each(['pnpm test:db', 'pnpm ui:check'])(
+    'reviewer-verdict/AC-4: evidence for only %s of two asked checks blocks "approved", also with a reservation',
+    (check) => {
+      const options = { changed: ['db/x.sql', 'e2e/a.spec.ts'] };
+      const code = [FENCE, 'pnpm test:db', 'pnpm ui:check', FENCE];
+      const evidence = (name: string) => `Runner evidence: ${name} green on abcdef1`;
+      const reserved = 'Else: approved subject to runner checks.';
+
+      const result = stop(report(reserved, ...code, evidence(check), APPROVED), options);
+      const both = report(reserved, ...code, evidence('pnpm test:db'), evidence('pnpm ui:check'), APPROVED);
+
+      expect(result.output).toStrictEqual(block(needsEvidence('pnpm test:db, pnpm ui:check')));
+      expect(result.recorded).toStrictEqual([]);
+      expect(stop(both, options).recorded).toStrictEqual([entry('approved')]);
+    },
+  );
 
   test('reviewer-verdict/AC-4: the reservation as verdict line passes and is recorded', () => {
     const result = stop(report(...BLOCK, 'Verdict: approved subject to runner checks abcdef1'), DB);
@@ -278,6 +298,24 @@ describe('reviewer-verdict/AC-6: an approval that is not recorded', () => {
       expect(result.recorded).toStrictEqual([entry(word)]);
     },
   );
+});
+
+describe('reviewer-verdict/AC-6 and AC-7: a warning of git behind the sha', () => {
+  const warning = 'warning: unable to access something\n';
+
+  test.each(WORDS)('reviewer-verdict/AC-6: "%s" is recorded under the bare sha', (word) => {
+    const result = stop(report(`Verdict: ${word} abcdef1`), { warning });
+
+    expect(result.recorded).toStrictEqual([entry(word)]);
+    expect(result.output).toStrictEqual({});
+  });
+
+  test('reviewer-verdict/AC-7: a block is recorded under the bare sha', () => {
+    const result = stop(report('Verdict: blocked abcdef1'), { warning });
+
+    expect(result.recorded).toStrictEqual([entry('blocked')]);
+    expect(result.output).toStrictEqual({});
+  });
 });
 
 describe('reviewer-verdict/AC-7: a blocked verdict is recorded', () => {

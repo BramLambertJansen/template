@@ -1,11 +1,11 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { readVerdicts, verdictOf, writeVerdict } from '../../rails/hooks/lib/review-verdict.mjs';
 
 // Spec reviewer-verdict AC-1 (the verdict line), AC-8 (writing the record) and AC-9 (reading the records).
-const fault = vi.hoisted(() => ({ rename: false }));
+const fault = vi.hoisted(() => ({ write: false, rename: false }));
 
 vi.mock('node:fs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs')>();
@@ -13,7 +13,11 @@ vi.mock('node:fs', async (importOriginal) => {
     if (fault.rename) throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
     actual.renameSync(from, to);
   };
-  return { ...actual, renameSync, default: { ...actual, renameSync } };
+  const writeFileSync: typeof actual.writeFileSync = (file, data, options) => {
+    if (fault.write) throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
+    actual.writeFileSync(file, data, options);
+  };
+  return { ...actual, renameSync, writeFileSync, default: { ...actual, renameSync, writeFileSync } };
 });
 
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
@@ -111,20 +115,57 @@ describe('reviewer-verdict/AC-8: writeVerdict', () => {
     expect(read(dir, `${OTHER_HEAD}-a1.json`)).toStrictEqual({ verdict: 'approved', package: HASH });
   });
 
-  test('reviewer-verdict/AC-8: when the new file cannot be written, the older approval is gone and it throws', () => {
-    const dir = folder();
-    writeFileSync(path.join(dir, `${HEAD}-a1.json`), JSON.stringify({ verdict: 'approved', package: HASH }));
+  const older = [
+    { name: 'approved', content: JSON.stringify({ verdict: 'approved', package: HASH }), stands: false },
+    { name: 'blocked', content: JSON.stringify({ verdict: 'blocked', package: null }), stands: true },
+    {
+      name: 'a reservation',
+      content: JSON.stringify({ verdict: 'approved subject to runner checks', package: HASH }),
+      stands: true,
+    },
+    { name: 'unreadable', content: '{', stands: true },
+  ];
+  const failures = (['write', 'rename'] as const).flatMap((step) => older.map((row) => ({ step, ...row })));
 
-    fault.rename = true;
-    try {
-      expect(() => {
-        writeVerdict(dir, { ...record(), verdict: 'blocked' });
-      }).toThrow(/ENOSPC/);
-    } finally {
-      fault.rename = false;
-    }
+  test.each(failures)(
+    'reviewer-verdict/AC-8: a failed $step over an older file that is $name: it throws, stands: $stands',
+    ({ step, content, stands }) => {
+      const dir = folder();
+      const file = path.join(dir, `${HEAD}-a1.json`);
+      writeFileSync(file, content);
 
-    expect(names(dir)).not.toContain(`${HEAD}-a1.json`);
+      fault[step] = true;
+      try {
+        expect(() => {
+          writeVerdict(dir, { ...record(), verdict: 'blocked' });
+        }).toThrow(/ENOSPC/);
+      } finally {
+        fault[step] = false;
+      }
+
+      expect(names(dir).includes(`${HEAD}-a1.json`) ? readFileSync(file, 'utf8') : null).toBe(stands ? content : null);
+    },
+  );
+
+  test.each([
+    ['7 characters', 'abcdef1'],
+    ['39 characters', HEAD.slice(0, 39)],
+    ['41 characters', `${HEAD}a`],
+    ['capitals', HEAD.toUpperCase()],
+    ['a warning behind it', `${HEAD}\nwarning: x`],
+    ['a path', '../x'],
+  ])('reviewer-verdict/AC-8: a head with %s throws and writes nothing', (_name, head) => {
+    const dir = path.join(folder(), 'verdicts');
+
+    expect(() => {
+      writeVerdict(dir, record({ head }));
+    }).toThrow();
+    expect(existsSync(dir) ? names(dir) : []).toStrictEqual([]);
+
+    must(() => {
+      writeVerdict(dir, record());
+    });
+    expect(names(dir)).toStrictEqual([`${HEAD}-a1.json`]);
   });
 
   test('reviewer-verdict/AC-8: a folder that cannot be made throws', () => {

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -242,6 +242,40 @@ describe('reviewer-verdict/AC-14: recordedVerdicts', () => {
 
   test('reviewer-verdict/AC-14: main() calls it', () => {
     expect(calledBy('main')).toContain('recordedVerdicts');
+  });
+});
+
+/** A repository that `main()` accepts, and a `gh` on PATH that always fails, so nothing is read from or sent to GitHub. */
+function mergeRun(prepare: (verdictsPath: string) => void) {
+  const dir = temp('pr-merge-main-');
+  git(dir, 'init', '-b', 'feat/x');
+  git(dir, 'commit', '--allow-empty', '-m', 'init');
+  git(dir, 'remote', 'add', 'origin', `https://github.com/${REPO}.git`);
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  mkdirSync(path.join(dir, '.git', 'werkstraat'));
+  prepare(path.join(dir, '.git', 'werkstraat', 'verdicts'));
+  const bin = temp('fake-gh-');
+  writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}` };
+  const result = spawnSync('node', [MODULE, '7'], { cwd: dir, encoding: 'utf8', env });
+  const reasons = result.stderr.split('\n').filter((text) => /reviewer (verdict|blocked|approved)/.test(text));
+  return { status: result.status, reasons, head: git(dir, 'rev-parse', 'HEAD').slice(0, 7) };
+}
+
+describe('reviewer-verdict/AC-14: main() passes the recorded verdicts on unchanged', () => {
+  test('reviewer-verdict/AC-14: an unreadable verdicts folder reaches the reasons as unreadable', () => {
+    const broken = mergeRun((folder) => {
+      writeFileSync(folder, '');
+    });
+    const empty = mergeRun((folder) => {
+      mkdirSync(folder);
+    });
+
+    expect(broken.status).toBe(1);
+    expect(broken.reasons).toStrictEqual([
+      `- the reviewer verdicts of the head ${broken.head} cannot be read: the owner lands it`,
+    ]);
+    expect(empty.reasons).toStrictEqual([`- ${NONE.replace('abcdef1', empty.head)}`]);
   });
 });
 
