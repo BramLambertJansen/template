@@ -20,8 +20,8 @@ Load the skill before the step. Without the Skill tool you read .claude/skills/<
 | Step | Skill |
 |---|---|
 | a test, or code that changes behaviour | `tdd` |
-| migration, policy or grants | `migratie` |
-| API route, contract, permission or error code | `nieuw-route` |
+| migration, policy or grants | `migration` |
+| API route, contract, permission or error code | `new-route` |
 | new page or route in the frontend | `nieuw-scherm` |
 | new component or variant | `nieuw-component` |
 | integration with an external service | `nieuwe-koppeling` |

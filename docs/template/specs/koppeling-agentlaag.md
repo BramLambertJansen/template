@@ -68,7 +68,7 @@ Empty registry: `(none)` under `geregistreerd:`; nothing missing: `ontbreekt: (n
 
 ### Skill `.claude/skills/nieuwe-koppeling/SKILL.md`
 
-Shape of `nieuw-route`, ≤ 120 lines, front matter `name`, `description`, `allowed-tools: Bash(node scripts/kit/feiten.mjs *)`.
+Numbered steps as in `new-route`, ≤ 120 lines, front matter `name`, `description`, `allowed-tools: Bash(node scripts/kit/feiten.mjs *)`.
 Every path between backticks exists (check-docs); the app's env file and the lint rules are therefore in prose. Steps:
 
 1. **Preconditions**: an app ADR (in `docs/adr/`) that names the partner and a spec `goedgekeurd`; the template names no existing service
@@ -130,7 +130,7 @@ n/a — this spec builds the agent layer itself, not an integration.
 
 ## Copy the shape of
 
-- `.claude/skills/nieuw-route/SKILL.md` — front matter, `!` injection, numbered steps.
+- `.claude/skills/new-route/SKILL.md` — front matter, numbered steps.
 - `scripts/kit/feiten-secties.mjs` — section in `codeSecties` with a lazy import from `src/` and its own `kop`.
 - `test/scripts/feiten-lazy.test.ts` — import trial with `registerHooks` in a child process.
 - `test/rails/security-review-skill.test.ts` — text checks on a skill.
