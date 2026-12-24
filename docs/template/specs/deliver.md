@@ -283,11 +283,12 @@ The tests on text check structure and key words; the literal blocks are compared
   | `test/rails/guard-shrink-docs.test.ts`, `test/scripts/retro.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | path `pull-request.md` |
   | `test/rails/minimum-route-docs.test.ts` | paths `landing.md`, `cleanup.md` and `pull-request.md` |
   | `test/rails/handoff-skill.test.ts` | handoff/AC-9: the core, the new text, before `## Sources` |
+  | `test/rails/merge-conflicts-skill.test.ts` | path of the core, and the name in its title |
   | `test/docs/rulebook-english.test.ts` | the headings per file and the renamed verbatim files |
   | `test/docs/github-route-docs.test.ts`, `test/docs/github-route-reply-docs.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | their file lists read `.claude/skills/*/*.md`, so the detail files stay checked; only wider |
   | `test/hooks/agents.test.ts`, `test/hooks/developer-skillrouter.test.ts` | the name in the list |
   | `test/rails/shared-skills.test.ts` | the made-up example of a one-sided skill |
-  | `test/docs/geen-externe-review-docs.test.ts`, `test/rails/review-checklists.test.ts`, `test/rails/merge-conflicts-skill.test.ts` (also its title), `test/scripts/bijhalen.test.ts`, `test/scripts/gate-push.test.ts` | path only; they stay green without it, but would check a file that is gone |
+  | `test/docs/geen-externe-review-docs.test.ts`, `test/rails/review-checklists.test.ts`, `test/scripts/bijhalen.test.ts`, `test/scripts/gate-push.test.ts` | path only; they stay green without it, but would check a file that is gone |
   | `test/scripts/ratchet-modules-los.test.ts` | the second export of `old-rids` |
   | `test/scripts/leerpunt-hint.test.ts`, `test/rails/ontwerp-overnemen-skill.test.ts` | nothing: a made-up text and a comment |
 
