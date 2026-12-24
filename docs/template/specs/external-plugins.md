@@ -46,7 +46,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 | Plugin | Status | Why (content; the wording is free) |
 |---|---|---|
 | `claude-security` | stays | Scans changes for security faults; proprietary, never forked |
-| `context7` | stays | Current library docs; own computer only, the cloud network blocks it; the role gate asks permission per call |
+| `context7` | stays | Current library docs; own computer only, the cloud network blocks it; questions go to Upstash; the role gate asks the main session permission per call and refuses a subagent |
 | `adhd-ste100-eli5` | stays | An output style the owner picks; no hooks, no skills, 0 tokens, so nothing to win by turning it off |
 | `superpowers`, `product-management`, `data`, `explanatory-output-style` (a row each) | off | Conflict with the template's own skills |
 | `supermatt`, `mattpocock-skills`, `backend-design`, `pr-review-toolkit`, `code-simplifier`, `reverse-engineering`, `frontend-design`, `prompt-design`, `claude-code-setup` (a row each) | off | Fixed load of every session |
@@ -70,7 +70,16 @@ n/a — the app calls no external service; the plugins are tools of the session.
     `rails/hooks/lib/rolhek.mjs:1555`); its agents then read the files. Only this reason is known and accepted.
   - The admission check of version 0.13.1 (24 December 2026): publisher Anthropic; a Bash guard that exits at once for calls that are not its own
     agents; a tip after a push (off, see below); usage counts through Claude Code's telemetry (off with `DISABLE_TELEMETRY`); no text at session start.
-- **Rule on MCP** (OV-1). R-SEC-09 in `docs/framework.md` and the MCP line of `AGENTS.md` get one clause: `context7`, which cannot be pinned, is the exception.
+- **Rule on MCP** (OV-1). Only the pin lapses; read-only stays. Verbatim, in brackets behind "version pinned" in R-SEC-09, behind "only from `mcpLezen`" in R-ROLE-12
+  (`docs/framework.md`) and behind "version pinned" in `AGENTS.md`:
+
+  ```text
+  R-SEC-09: (not `context7`: that server cannot be pinned; it stays read-only, and the role gate asks per call)
+  R-ROLE-12: (`context7` is not on it: the role gate asks the main session per call and refuses a subagent)
+  AGENTS.md: (not `context7`)
+  ```
+
+  ADR 0120 gets a dated `Revised:` line for point 9 with the owner decision.
 - **Settings.** `.claude/settings.json`: `agentic-council@synced`, `skill-creator@synced` and `typescript-lsp@synced` on `false` in `enabledPlugins`,
   and `"env": { "CLAUDE_SECURITY_SCAN_TIP": "off" }`. A plugin that stays gets no key.
 - **Deliver page.** In line 3 of `.claude/skills/deliver/pull-request.md`, "on ultra the skill `security-review` ran too." becomes, verbatim:
@@ -87,9 +96,9 @@ n/a — the app calls no external service; the plugins are tools of the session.
   the three statuses and a reason, and no name occurs twice. A made-up table with an unknown status, an empty reason or a double name fails.
   Test: `test/docs/external-plugins.test.ts` (new)
 - **external-plugins/AC-2** — Given that table and `enabledPlugins` in `.claude/settings.json`, when they are compared, then the names with status `off`,
-  each with `@synced`, are exactly the keys with value `false`. A made-up `off` row without a key, a `false` key without a row, and a `false` key for a row
-  that `stays` are each reported by name. Test: `test/docs/external-plugins.test.ts` (new)
-- **external-plugins/AC-3** — Given `.claude/settings.json`, when a session starts, then `env.CLAUDE_SECURITY_SCAN_TIP` is `off`.
+  each with `@synced`, are exactly the keys with value `false`, and no other key exists. A made-up `off` row without a key, a `false` key without a row, and a key,
+  `true` or `false`, for a row that `stays` are each reported by name. Test: `test/docs/external-plugins.test.ts` (new)
+- **external-plugins/AC-3** — Given `.claude/settings.json`, when the file is read, then `env.CLAUDE_SECURITY_SCAN_TIP` is `off`.
   Test: `test/docs/external-plugins.test.ts` (new)
 - **external-plugins/AC-4** — Given `.claude/skills/deliver/pull-request.md`, when its links are resolved from its own folder, then one leads to
   `docs/ENVIRONMENT.md` with the anchor of an existing heading `## Plugins from others`. Test: `test/docs/external-plugins.test.ts` (new)
@@ -112,7 +121,8 @@ n/a — the app calls no external service; the plugins are tools of the session.
   `agentic-council` and `skill-creator` off; `typescript-lsp` adds 0.
 - Starter: nothing. `test/docs/` and `docs/ENVIRONMENT.md` are not in `.kit/starter.json`, so the test needs no class; the app has its own
   settings and its own `pull-request.md` in `starter/`.
-- No ADR: no threshold of R-WORK-06 applies (no package, no wider right, no weaker check).
+- ADR 0120 point 9 fixes the wording of R-SEC-09 (threshold A4): a `Revised:` line, no new ADR, because the role gate does not change.
+- `docs/roadmap.md` (the item "Context7 MCP"), `skills-plugin.md` §3 ("Still to decide") and plan §10 (the open list, and which plugins the owner has on at claude.ai): brought in line.
 - Checks: `pnpm ratchet` (with `check-docs`), `pnpm check:budget`, and the tests that read the changed files by path, among them `test/rails/deliver-moved-rules.test.ts`.
 
 ## Out of scope
@@ -123,6 +133,8 @@ n/a — the app calls no external service; the plugins are tools of the session.
 ## Test plan
 
 - The tester writes `test/docs/external-plugins.test.ts` first; all four criteria are red on the real files before the build.
+- PR step: a session with the three plugins off builds a small fix the normal way (24 December 2026, on a copy with one planted fault: skill `intake`, lite card,
+  failing test, fix; $0.50).
 - PR step: the fixed load before and after, as a number and not as a target.
 - PR step: the trial scan of 24 December 2026, on a copy with the role gate active and one planted fault (a policy that let every signed-in user read
   every ready file): found, in 161 seconds, for $3.19, stamped `unverified` for the known reason.
