@@ -56,14 +56,14 @@ n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen
 - **reviewer-opties/AC-6** — Given the reviewer or an unknown subagent, when it runs `git diff --no-ext-diff --no-color -M --relative '<sha>..<sha>'` with two full SHAs, then the role gate allows it, without a question: as it stands, with `--stat` added, with `-- db src docs` at the end, and with both; also `git diff --no-ext-diff --no-color -M --name-only --relative '<sha>..<sha>'`, which the plugin sends without a file list. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
 - **reviewer-opties/AC-7** — Given the form of AC-6, when one of `-M50%`, `-Mx`, `--relative=src`, `--ext-diff`, `--textconv`, `--no-index`, `-C`, `--output=x` or `--output x` is added before the range, then the role gate refuses it. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
 - **reviewer-opties/AC-8** — Given `git log HEAD` and `git show HEAD`, which are allowed, when one of `--no-ext-diff`, `-M` or `--relative` is added, then the role gate refuses each of the six commands. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-9** — Given the reviewer or an unknown subagent, when it runs the form of AC-6 with two full SHAs and at the end `-- ':(literal)src/x.ts'`, or `--` with 25 different paths in that form, or `--` with one such path and the plain path `src/y.ts`, in either order, or the first of these with `-C '<root>'` directly after `git`, then the role gate allows it, without a question. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-9** — Given the reviewer or an unknown subagent, when it runs the form of AC-6 with two full SHAs and at the end `-- ':(literal)src/x.ts'`, or `--` with 25 different paths in that form, or `--` with one such path and the plain path `src/y.ts` (example), in either order, or the first of these with `-C '<root>'` directly after `git`, then the role gate allows it, without a question. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
 - **reviewer-opties/AC-10** — Given the form of AC-6 with `-- ':(literal)src/x.ts'` at the end, which is allowed (AC-9), when one of these words comes after `--`, alone or as the last word after that path, then the role gate refuses it, and the message names the prefix `:(literal)`:
   - nothing or no path inside the repository after the prefix: `':(literal)'`, `':(literal)/etc/passwd'`, `':(literal)../x'`, `':(literal)src/../../x'`, `':(literal)~/x'`;
   - an option, a `:` or a wildcard after the prefix: `':(literal)-x'`, `':(literal):/src'`, `':(literal)src/*.ts'`;
   - the prefix twice, or another long pathspec magic: `':(literal):(literal)src'`, `':(literal,icase)src'`, `':(exclude)src'`, `':(glob)src'`, `':(top)src'`;
   - the prefix not at the start: `'src/:(literal)x.ts'`;
   - the short exclusion `':!src'`. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-11** — Given the word `':(literal)src/x.ts'`, when it stands before `--` or without `--` (`git diff ':(literal)src/x.ts'`, `git diff ':(literal)src/x.ts' -- src`), or after `--` with `git log`, `git show`, `git status`, `git ls-files`, `git grep -n -F -e x` or `pnpm test:unit`, then the role gate refuses it; each of these commands with the plain path `src/x.ts` in its place is allowed. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-11** — Given the word `':(literal)src/x.ts'`, when it stands before `--` or without `--` (`git diff ':(literal)src/x.ts'`, `git diff ':(literal)src/x.ts' -- src`), or after `--` with `git log`, `git show`, `git status`, `git ls-files`, `git grep -n -F -e x` or `pnpm test:unit`, then the role gate refuses it; each of these commands with the plain path `src/x.ts` (example) in its place is allowed. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
 
 ## Edge cases
 
@@ -86,7 +86,7 @@ n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen
 
 For AC-6 to AC-8: `docs/ENVIRONMENT.md` (`## Plugins from others`), [external-plugins](external-plugins.md), a fragment in `docs/template-changelog.d/`, and the line "Left:" in ticket 90 (`docs/plans/backlog/framework-refactor-tickets/90-external-plugins.md`). R-ROLE-04 refers to this spec and names no option, R-ROLE-10 excepts read forms (ADR 0099), and R-ROLE-11 lists no false positive on `git diff`: the framework does not change.
 
-For AC-9 to AC-11: `docs/ENVIRONMENT.md` (the bullet "Was the whole change read?", which also names a file name with an unusual character as a cause), [external-plugins](external-plugins.md) (the `Revised:` line and the rule on `unverified`), a fragment in `docs/template-changelog.d/` (the one of AC-6 to AC-8 says "up to about 25 files"), and the last line of ticket 90. In `test/hooks/rolhek-reviewer-opties.test.ts` the row `:(literal)src/x.ts` under "AC-7 edge case refused" goes, because AC-9 now allows it (R-TEST-02); no other existing case changes. The framework does not change: this is a read form (R-ROLE-10, ADR 0099), and R-ROLE-11 lists no false positive on it.
+For AC-9 to AC-11: `docs/ENVIRONMENT.md` (the bullet "Was the whole change read?", which also names a file name with an unusual character as a cause), [external-plugins](external-plugins.md) (the `Revised:` line and the rule on `unverified`), a new fragment in `docs/template-changelog.d/` (the one of AC-6 to AC-8 is on main and stays), and the last line of ticket 90. In `test/hooks/rolhek-reviewer-opties.test.ts` the row `:(literal)src/x.ts` under "AC-7 edge case refused" goes, because AC-9 now allows it (R-TEST-02); no other existing case changes. The framework does not change: this is a read form (R-ROLE-10, ADR 0099), and R-ROLE-11 lists no false positive on it.
 
 Why the three flags are safe: `--no-ext-diff` stops git from starting a diff program from its configuration, so it takes a right away; `-M` only shows a move as a rename; `--relative` only leaves out changes outside the current folder and shortens the paths to it. None takes the next word as its value, writes a file or reads outside the repository.
 
@@ -109,7 +109,7 @@ AC-6 to AC-8 (24 December 2026), as new cases; the existing cases stay unchanged
 
 AC-9 to AC-11 (24 December 2026), as new cases:
 
-- AC-9 fails on the current code. AC-10 and AC-11 already pass there, except the allowed base of AC-10. Show once per guard that they can fail, by breaking the built code:
+- AC-9 fails on the current code. AC-10 also, on its allowed base and on the prefix in the message; its words are already refused there. AC-11 already passes. Show once per guard that they can fail, by breaking the built code:
 
   | Broken guard | Turns red |
   |---|---|
