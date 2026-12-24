@@ -65,7 +65,7 @@ Lands: <the owner or the main session>
 
 ## Unattended run
 
-When `intake` counts the assignment as the yes, file the list without asking, and go on with the first piece that no open decision blocks. Pieces that wait for a decision stay unbuilt; the closing report opens with those decisions.
+When `intake` counts the assignment as the yes, file the list without asking (a file: open its PR and do not wait for it), and go on with the first piece that no open decision blocks. Pieces that wait for a decision stay unbuilt; the closing report opens with those decisions.
 
 ## Sources
 
