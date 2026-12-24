@@ -4601,7 +4601,7 @@
     },
     {
       "file": "test/scripts/expand-kit.test.ts",
-      "text": ".claude/skills/nieuw-scherm/SKILL.md",
+      "text": ".claude/skills/new-screen/SKILL.md",
       "class": "other-track",
       "owner": "phase-8"
     },

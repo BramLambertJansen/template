@@ -220,7 +220,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   owner decisions 2026-11-15). Built: app-thema parts A–C and schillen parts A–B (evidence: AC coverage of both specs,
   `pnpm check:schillen`). **Open:** stijlladder (rungs, register and `check:stijl`).
   Protected paths with owner approval in all three: app-thema B (lint rule in `eslint.config.js`, `.claude/rules/web.md`, skill
-  `ontwerp-overnemen`), schillen B (new check in `scripts/kit/gates.mjs`, skill `nieuw-scherm`) and stijlladder
+  `ontwerp-overnemen`), schillen B (new check in `scripts/kit/gates.mjs`, skill `new-screen`) and stijlladder
   (agent instructions, skill, gate). Parts with a rail or check are risk work with a separate tester, not R-WORK-18.
   Touches the parked ST-07 only in the title and focus behavior of `AppShell`, which will apply to `ShellFrame`.
   **Dependencies:** app-thema A before schillen A; stijlladder after both.
@@ -439,7 +439,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   trigger: owner decision 2026-12-18 (automation recommendations)
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`) and a stable dependency update process with Renovate exists
 - [ ] **Playwright MCP (agent drives a browser while building a screen).** Lets the agent open the dev stack, click and read the page or
-  take a screenshot during the `nieuw-scherm` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
+  take a screenshot during the `new-screen` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
   R-RUNNER-03 and the sandbox allow it; then register it in `.mcp.json`, version pinned (R-SEC-09), with owner approval for the
   dependency (R-SEC-06). **Done when:** an agent session checks a built screen in the browser through the MCP, within the sandbox rules.
   trigger: owner decision 2026-12-18 (automation recommendations)

@@ -58,6 +58,7 @@ goes here once, in the file of the starter, not in every skill. What only a buil
 | Heading | Template | Starter |
 |---|---|---|
 | `## Facts` | Run `node scripts/kit/feiten.mjs specs`: the open specs; the same command with other words prints what exists | Look in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code; the files that hold what exists |
+| `## Core` (skill `new-component`) | `src/core` is open: what every app needs goes there and the owner lands it (R-REPO-03); a change to CSRF gets the tests of R-TEST-05 | `src/core` is closed: register, never edit; something missing or wrong there: stop and tell the owner |
 | `## Routes` | Framework §8. Minimum: `node scripts/kit/feiten.mjs route <file>…` plus the risk list of R-WORK-04. Way down: R-WORK-03 | "Routes" in `AGENTS.md`. Minimum: what that list asks, in doubt the higher. Way down: the exception under "Ultra" there |
 | `## Stop rules` | R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
 | `## Tests` | framework §8, R-TEST-01 and R-TEST-02, the commands per kind of test, how code and text are read | "Tests" and "Routes" in `AGENTS.md`, the commands per kind of test |

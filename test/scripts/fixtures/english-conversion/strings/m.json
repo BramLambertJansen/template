@@ -651,7 +651,7 @@
     },
     {
       "file": "test/hooks/agents.test.ts",
-      "text": "nieuw-component",
+      "text": "new-component",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -663,7 +663,7 @@
     },
     {
       "file": "test/hooks/agents.test.ts",
-      "text": "nieuw-scherm",
+      "text": "new-screen",
       "class": "other-track",
       "owner": "phase-8"
     },

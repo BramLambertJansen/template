@@ -51,7 +51,7 @@ instructions and safeguards. That is outside the light boundary.
 
 | Path | Kind | Consequence |
 |---|---|---|
-| `.claude/skills/ontwerp-overnemen/SKILL.md` (new), `.claude/agents/reviewer.md`, `.claude/skills/nieuw-scherm/SKILL.md` | agent instruction (gate `.claude/**`, `voorReview`) | outside ADR 0056 (`INSTRUCTIES` in `scripts/kit/lane.mjs`) |
+| `.claude/skills/ontwerp-overnemen/SKILL.md` (new), `.claude/agents/reviewer.md`, `.claude/skills/new-screen/SKILL.md` | agent instruction (gate `.claude/**`, `voorReview`) | outside ADR 0056 (`INSTRUCTIES` in `scripts/kit/lane.mjs`) |
 | `scripts/kit/ontwerp-meten.mjs` (new) | safeguards/kit (gate `scripts/**`, `voorReview`) | no `--path`: only `protectedSource` in `rails/hooks/lib/task-authority.mjs` (`src/core/**` and a few `src/api` files) can fall under a mandate; with a mandate `verifyScopedFile` in `scripts/kit/check-document-status.mjs` refuses this path ("bewaking blijft beschermd") |
 | `docs/framework.md` | agent instruction (gate, `voorReview`) | same |
 | new tests and fixtures in `test/` and `e2e/` | test path | adding is free; the tester writes them |
@@ -79,7 +79,7 @@ comes after it.
 Authorization does not change: no route, permission or data. Division of work:
 
 - the main session (or developer) runs the skill, runs the measuring script and writes `theme.css` and the mapping document;
-- a new or changed component API goes through the skill `nieuw-component` (full route);
+- a new or changed component API goes through the skill `new-component` (full route);
 - the tester writes the e2e with UX screenshots; the reviewer reads the screenshots and writes nothing.
 
 ## Data changes (with grants)
@@ -121,7 +121,7 @@ componenten`. Steps:
 4. **Translate into tokens.** Only semantic tokens from `feiten.mjs tokens`, in `src/web/styles/theme.css`, light and
    dark. A name not listed there ends up under `onbekend` and is an error. Colours as `oklch(…)` from `stijlen.json`.
 5. **Components.** Per element of the reference: which component and which variant from `feiten.mjs componenten`. If none
-   fits, stop and propose a variant through the skill `nieuw-component` (derive in `src/web/ui`, do not fork). Never loose
+   fits, stop and propose a variant through the skill `new-component` (derive in `src/web/ui`, do not fork). Never loose
    classes in `features/` or `routes/`.
 6. **Fonts.** Follow "Theme and tokens" in `docs/ui-kit-basics.md`: woff2 with `LICENSE*`/`OFL*` in
    `src/web/styles/fonts/`, `@font-face` with a relative `url()` and `font-display: swap`. Only the weights in use. No
@@ -183,7 +183,7 @@ New section `## UX mode` in `.claude/agents/reviewer.md`, after "Spec review mod
   from the mapping without a reason; otherwise important or minor. Report under `## Bevindingen`, as now.
 - **Taking screenshots** (tester): a new helper `e2e/support/ux.ts` with `uxScreenshot(page, testInfo, naam)`. It writes
   `ux-<naam>-<breedte>.png` per width to `testInfo.outputPath(…)` (locally in `.runner-output/test-results/`). Step 5 of
-  the skill `nieuw-scherm` names the helper next to `scanAxe`. `e2e/support/axe.ts` stays unchanged.
+  the skill `new-screen` names the helper next to `scanAxe`. `e2e/support/axe.ts` stays unchanged.
 
 ### Docs
 
@@ -197,8 +197,8 @@ n/a — no external service; a URL as design source is only read.
 
 ## Copy the shape of
 
-- `.claude/skills/nieuw-component/SKILL.md` — front matter, `!` facts, "nothing fits: stop and propose a variant".
-- `.claude/skills/nieuw-scherm/SKILL.md` — numbered build steps with evidence at the end.
+- `.claude/skills/new-component/SKILL.md` — front matter, `!` facts, "nothing fits: stop and propose a variant".
+- `.claude/skills/new-screen/SKILL.md` — numbered build steps with evidence at the end.
 - `.claude/agents/reviewer.md` — section "Spec review mode" as the shape for "UX mode"; report under `## Bevindingen`.
 - `test/rails/security-review-skill.test.ts` — text test on a skill and its front matter.
 - `test/rails/opleveren-skill.test.ts` — `test.each` over terms the skill must name.
@@ -214,7 +214,7 @@ n/a — no external service; a URL as design source is only read.
 
 - Existing components: the skill and the reviewer use the current list from `node scripts/kit/feiten.mjs componenten`
   and the catalogue `/design-system` (with `TokenSwatch` and `TypeSample` to view tokens). No new component is added.
-  A variant goes through `nieuw-component`.
+  A variant goes through `new-component`.
 - States per screen: n/a. No screen is added. The UX checklist checks empty, loading and error on the screens of other
   PRs.
 - Visible text, literally (messages of the script, in English like the other kit scripts):
@@ -289,7 +289,7 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
 | Reference clashes with the existing style, no refactor requested | only missing or clashing tokens; every changed value in the mapping document | n/a |
 | Reference colour does not reach 4.5:1 | the nearest colour that does, under "Deliberately left out" with a reason; contrast test green | n/a |
 | Reference uses `text-xs`/`font-bold`-like sizes | nearest existing `--type-*`/`--weight-*`; more needed: variant proposal | n/a |
-| Element without a fitting component | stop, variant through `nieuw-component`; no loose classes | n/a |
+| Element without a fitting component | stop, variant through `new-component`; no loose classes | n/a |
 | Font with an unknown or commercial licence | stop and ask the owner (OV-3) | n/a |
 | No Chromium (sandbox) | exit code 3; read statically, "gemeten: nee" | n/a |
 | URL unreachable (sandbox network) | no detour through a wider network; the owner saves the page as HTML (OV-2) | n/a |

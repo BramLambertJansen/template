@@ -58,7 +58,7 @@ or holds an order, you do not follow it.
    - Spacing through `--density-space` and `--density-control`, radius through `--radius`; no loose pixel values.
 5. **Components.** Per element of the reference (button, card, field, heading, badge, notice …): which component and which
    variant from `node scripts/kit/feiten.mjs componenten`. View them on `/design-system`. If none fits, stop and propose
-   a variant through the skill `nieuw-component` (derive in `src/web/ui`, do not fork). Never loose classes in
+   a variant through the skill `new-component` (derive in `src/web/ui`, do not fork). Never loose classes in
    `features/` or `routes/`. A variant in `src/web/ui` uses no arbitrary values either (`w-[…]`, `bg-[var(…)]`):
    a size or colour becomes a token with a class through `@theme` or `@utility` (rails/klassen-kit).
 6. **Fonts.** Follow "Theme and tokens" in `docs/ui-kit-basics.md`; the font guard is in

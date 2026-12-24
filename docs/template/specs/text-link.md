@@ -68,7 +68,7 @@ n/a — no table or migration; only a web component.
 ## Open questions
 
 - **OV-1 ✅ decided** — New component or a `link` variant of Button? Owner decision (B6, 1 December 2026): a
-  TextLink component through the skill nieuw-component.
+  TextLink component through the skill new-component.
 - **OV-2** — Also a lint rule that forbids a bare router `Link` in `src/web/features`? Recommendation: not in this PR;
   a lint rule is a safeguard and falls outside the UI scope (R-WORK-18). As a roadmap proposal to the owner.
 - **OV-3** — Inline in running text (without 44 px)? Recommendation: not now; R-UI-06 demands the touch target. TextLink is a

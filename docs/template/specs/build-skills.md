@@ -332,13 +332,13 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 **PR 2**
 
-- **build-skills/AC-7** — AC-1, AC-2 and AC-6 hold for `nieuw-scherm`, `nieuw-component`, `new-screen` and `new-component`. Test: `test/rails/build-screen-skills.test.ts` (new)
+- **build-skills/AC-7** — AC-1, AC-2 and AC-6 hold for `nieuw-scherm`, `nieuw-component`, `new-screen` and `new-component`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-8** — `new-screen` holds the bold titles "One request per list." and "Sent twice." in the step with the queries, and `useUploadFile` is an export of
-  `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts` (new)
+  `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-9** — `new-component` sends the reader to `"Core" in the repo file` in the step that names `src/core/web/ui/`. "Core" says "closed" in the starter and not in the template.
-  Test: `test/rails/build-screen-skills.test.ts` (new)
+  Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/gouden-pad.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:schillen`, line 169.
-  Test: `test/rails/build-screen-skills.test.ts` (new)
+  Test: `test/rails/build-screen-skills.test.ts`
 
 **PR 3**
 
@@ -374,7 +374,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - shared-skills (PR 1): in "The repo file" and AC-5 `1536` becomes `2048`; row "Facts" gets the new sentences; the first binding line gets "What only a build step needs goes in the golden path of each repository
   (spec build-skills)". AC-6: "are exactly `spec`: it stays two files". Out of scope loses "and the build skills (ticket 84)". PR 2: a row "Core".
 - english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/gouden-pad.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
-- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` (new) and `new-screen`.
+- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.

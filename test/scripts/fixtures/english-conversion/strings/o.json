@@ -7789,7 +7789,7 @@
     },
     {
       "file": "test/rails/check-schillen.test.ts",
-      "text": ".claude/skills/nieuw-scherm/SKILL.md",
+      "text": ".claude/skills/new-screen/SKILL.md",
       "class": "other-track",
       "owner": "phase-7"
     },

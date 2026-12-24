@@ -160,7 +160,7 @@ n/a — no external service.
 ## Reuse and UX
 
 - Existing components: `ConfirmDialog` (role `alertdialog`), `Button` (variant `destructive` and `outline`), `Notice`, `Card`,
-  `DropdownMenu` in the row actions. One new kit component: `DownloadJsonButton` in `src/core/web/ui/` (skill `nieuw-component`),
+  `DropdownMenu` in the row actions. One new kit component: `DownloadJsonButton` in `src/core/web/ui/` (skill `new-component`),
   with the download helper from `export-csv-button.tsx` moved to `src/core/web/ui/download.ts` (new) so both share it (OV-3).
 - **Own account (`/account`)**, new card at the bottom:
   - title: `Mijn gegevens`
