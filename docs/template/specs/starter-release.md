@@ -48,7 +48,7 @@ n/a as app integration (kit tooling, no `koppelingen` entry). REST through `call
 | Method | Path template | Timeout | Retryable | Schema | Error |
 |---|---|---|---|---|---|
 | GET | `repos/{repo}/git/ref/heads/{branch}` | 30 s | no | `{sha}` | 404: the branch is not there; other: exit 2 |
-| GET | `repos/{repo}/pulls` (`head`, `state=open`) | 30 s | no | `[number, html_url]` | exit 2 |
+| GET | `repos/{repo}/pulls` (`head`, `base=main`, `state=open`) | 30 s | no | `[number, html_url]` | exit 2 |
 | POST | `repos/{repo}/pulls` | 30 s | no | `{number, html_url}` | exit 2 |
 
 Git over the network, 120 s each: fetch `refs/heads/main` and the tag or commit from the kit; fetch `refs/heads/main` and `refs/tags/<tag>` from the starter;
@@ -213,10 +213,10 @@ Every script test runs offline: local bare repositories under the names of the k
 - **starter-release/AC-19** — Given every outcome of the command, then it writes one line of at most 512 bytes without a response body, a token, a URL with credentials or a stack trace, also when `git` or `gh` prints one.
   Test: `test/scripts/starter-release.test.ts`
 - **starter-release/AC-20** — Given a changelog with an Unreleased part and releases `0.6.0`, `0.5.0` and `0.4.0`, then the assembly holds `.kit/release-notes.md`, class `kit`, with the sections `0.6.0` and `0.5.0` verbatim and in that order and nothing of the
-  other two; without a changelog it has no such file. Test: `test/scripts/starter-release-notes.test.ts`
+  other two; without a changelog it has no such file, and a changelog that is a link, also a dangling one, stops the assembly. Test: `test/scripts/starter-release-notes.test.ts`
 - **starter-release/AC-21** (risk) — Given the main session under the anchor check of github-route/AC-2, then the role gate allows exactly the two forms; one named test per case for the rest: another form (extra word, other tag form, short SHA, pipe, `node scripts/kit/starter-release.mjs`)
   gets the form message, every subagent the subagent message, an `origin` that is not the anchor's repository the existing `EIGEN_REPO` refusal, and a branch that changes a checked file the branch fallback, whose `git worktree add` form the role gate does not refuse to the main session. Test: `test/hooks/rolhek-starter-release.test.ts`
-- **starter-release/AC-22** (risk) — Given a checkout whose `origin` is the starter while the anchor names the kit, then `pr:create`, `pr:reply` and `pr:merge` make no write; and no file under `scripts/` or `rails/` except
+- **starter-release/AC-22** (risk) — Given a checkout whose `origin` is the starter while the anchor names the kit, then `pr:create`, `pr:reply` and `pr:merge` make no write and refuse with `<script>: origin is not the repository that .claude/gates.json on main names`; and no file under `scripts/` or `rails/` except
   `scripts/kit/starter-release.mjs` names `BramLambertJansen/app-starter`. Test: `test/scripts/starter-release-boundary.test.ts`
 - **starter-release/AC-23** (risk) — Given `.claude/settings.json`, then `excludedCommands` holds `pnpm starter:release *` and neither `allow` nor `ask` names it; the assembly holds no `starter-release` file and
   its `package.json` and settings do not name the command. Test: `test/rails/starter-release-settings.test.ts`
@@ -224,7 +224,7 @@ Every script test runs offline: local bare repositories under the names of the k
 - **starter-release/AC-25** — Given a `.claude/gates.json` without its own repository (an app), then every test that assembles the real repository is skipped, and given the kit, then it runs. Test: `test/scripts/starter-tests-in-app.test.ts`
 - **starter-release/AC-26** — Given the eleven test files under "Tests in an app", a list measured by running them, then the scan of AC-25 for a call of `plan`, `assemble` or `manifestFiles` on the real root finds each of them, and each uses the shared condition. A file
   outside the list needs no entry: AC-25 holds it as soon as the scan finds it. Only `test/scripts/starter-manifest.test.ts` keeps passing without the condition. Test: `test/scripts/starter-tests-in-app.test.ts`
-- **starter-release/AC-27** — Given the docs, then `docs/operations/kit-release.md` holds the steps of a release with the two owner tags, the check after each, the git fallback and the set-up of a worktree for the fallback (`node scripts/kit/worktree-install.mjs`, and the owner's trust of `mise.toml`); the card `docs/operations/recepten.md` has a row per form; and
+- **starter-release/AC-27** — Given the docs, then `docs/operations/kit-release.md` holds the steps of a release with the two owner tags by a filled-in GitHub link, reading `release.diff` before the first, the check after each, the git fallback and the set-up of a worktree for the fallback (`node scripts/kit/worktree-install.mjs`, and the owner's trust of `mise.toml`); the card `docs/operations/recepten.md` has a row per form; and
   `docs/how-it-works.md` and `docs/nieuwe-app.md` name the command and link to that page. Test: `test/docs/starter-release-docs.test.ts`
 - **starter-release/AC-28** (risk) — Given the tag in the starter on a commit of `main` with another tree than the assembly, then it writes nothing, the Edge-case line, exit 1. Test: `test/scripts/starter-release-landed.test.ts`
 - **starter-release/AC-29** (risk) — Given the tag in the starter on the commit of the release branch, whose tree equals the assembly, while `main` got the same tree by squash, then it writes nothing, the Edge-case line that the commit is not on `main`, exit 1. Test: `test/scripts/starter-release-landed.test.ts`
@@ -235,7 +235,7 @@ Every script test runs offline: local bare repositories under the names of the k
 - **starter-release/AC-34** — Given a starter that refuses the push, then no PR is opened, `the push of release/<tag> failed`, exit 1. Test: `test/scripts/starter-release-refusals.test.ts`
 - **starter-release/AC-35** (risk) — Given `origin` in each form of the table under Integration, with and without `.git`, then the starter's URL is the one in that table; and a release with the form `git@github.com:<owner>/<repo>.git` pushes to the starter. Test: `test/scripts/starter-release-url.test.ts`
 - **starter-release/AC-36** (risk) — Given a PR in the starter that meets every condition of `starter/scripts/kit/pr-merge.mjs` and touches no owner path, with head branch `release/template-v0.5.0`, then that script gives the reason under "Roles and who sees what" and does not land it; the same PR
-  from `feat/release-notes` has no reason. Test: `test/starter/landing-release.test.ts`
+  from `feat/release-notes` has no reason, and one without a readable head branch gives `the head branch of the PR cannot be read`. Test: `test/starter/landing-release.test.ts`
 
 ### Tests in an app
 
@@ -264,11 +264,12 @@ Every line starts with `starter:release: ` and goes to stderr.
 | Assembler differs, commit in the history of `main` (a tag, or a trial) | `<file> differs from <tag or SHA>; run it in a worktree there: git fetch origin main, then git worktree add --detach <dir> <sha>` | exit 1 |
 | Assembler differs, trial of a commit outside `main` | `<file> differs from <sha>, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> in a checkout of it` | exit 1 |
 | The assembly refuses | `the assembly refuses: <message of AssembleError>` | exit 1 |
-| Tag there, another tree | `<tag> in the starter holds another tree than the assembly; a release tag never moves: make a new release` | exit 1 |
+| Tag there, another tree or on no commit | `<tag> in the starter holds another tree than the assembly; a release tag never moves: make a new release` | exit 1 |
 | Tag there, equal tree, commit not on `main` | `<tag> in the starter is on <sha>, which is not in the history of its main; a release tag never moves: make a new release` | exit 1 |
 | Same version on `main`, another tree | `main of the starter has <version> with another tree than the assembly (<n> files); do not tag it: make a new release` | exit 1 |
 | Higher or unreadable version on `main` | `main of the starter has version <version or unreadable>; an older release does not go over it` | exit 1 |
 | Branch with another commit | `release/<tag> in the starter is another commit; the owner closes its PR and deletes the branch, then run this again` | exit 1 |
+| Branch cannot be read back after the push | `release/<tag> is pushed but cannot be read back yet; run this again` | exit 1 |
 | Push refused | `the push of release/<tag> failed` | exit 1 |
 | `main` of the starter moves while the PR is open | the squash can hold another tree; the run after landing refuses the tag step | exit 1 |
 | Someone edited the starter by hand | the next release puts the assembly back; the PR shows it as a change | — |
