@@ -40,7 +40,8 @@ const files = execFileSync(
     'AGENTS.md',
     'CLAUDE.md',
     ':(glob).claude/agents/*.md',
-    ':(glob).claude/skills/*/SKILL.md',
+    // CHANGED (deliver/AC-9, R-TEST-02): the detail files of a skill too.
+    ':(glob).claude/skills/*/*.md',
     '.claude/repo.md',
     ':(glob).claude/rules/*.md',
     'docs/ENVIRONMENT.md',
@@ -88,7 +89,7 @@ describe('github-route/AC-20 replaced forms in agent texts and scripts', () => {
     ).toStrictEqual([]);
   });
 
-  test('github-route/AC-20: the cloud start line and the skill opleveren name the route', () => {
+  test('github-route/AC-20: the cloud start line and the skill deliver name the route', () => {
     const start = sessionStart({
       run: () => ({ code: 1, output: '' }),
       changed: () => [],
@@ -97,7 +98,7 @@ describe('github-route/AC-20 replaced forms in agent texts and scripts', () => {
     });
     const line = (start.stdout ?? '').split('\n').find((one) => one.startsWith('Cloud:'));
     expect(line).toContain('pnpm pr:create');
-    expect(read('.claude/skills/opleveren/SKILL.md')).toContain(
+    expect(read('.claude/skills/deliver/pull-request.md')).toContain(
       'When `pr:create` is refused because the branch changes `scripts/`, `rails/` or a host file',
     );
   });
@@ -161,8 +162,8 @@ describe('github-route/AC-21 the card replaces every form marked b', () => {
   });
 
   // CHANGED (spec retro, ticket 69, R-TEST-02): a missing recipe is a signal line, no lesson (ADR 0127). Title kept.
-  test('github-route/AC-21: skill opleveren adds a needed form to the card or files a lesson', () => {
-    const skill = read('.claude/skills/opleveren/SKILL.md').replaceAll(/\s+/g, ' ');
+  test('github-route/AC-21: skill deliver adds a needed form to the card or files a lesson', () => {
+    const skill = read('.claude/skills/deliver/pull-request.md').replaceAll(/\s+/g, ' ');
     expect(skill).toContain('add it as a row in this PR when it fits the topic, otherwise write a signal line `missing recipe`');
     expect(skill).toContain('docs/operations/recepten.md');
   });

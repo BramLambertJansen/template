@@ -133,7 +133,7 @@ Only a working demo, setup or mock test is not enough. If a prerequisite is miss
 lower no gate and claim no green for checks that did not run.
 
 Template findings go to the template repo only as an issue with label `leerpunt` ([ADR 0059](../template/adr/0059-leerlus-van-app-naar-template.md),
-skill `opleveren`, Cleanup step 8); no second register in the app. The final report counts with
+skill `deliver`, lesson step); no second register in the app. The final report counts with
 the command from "Baseline count of lessons" on the template repo, with all its pages: a single page proves no complete
 total.
 Also keep the end reference moment and the output. Select issues with a number greater than N, created after the start reference moment

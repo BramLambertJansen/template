@@ -7,16 +7,17 @@ import { describe, expect, test } from 'vitest';
 // CHANGED (leerlus-herzien/AC-6): the place is English in skill and PR template (spec english-conversion-strings, part Z);
 // was 'Schrappen of vereenvoudigen'.
 const PLEK = 'Remove or simplify';
-const skill = readFileSync('.claude/skills/opleveren/SKILL.md', 'utf8');
+const skill = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
 const prSjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
 // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): step 8 holds no CLI block any more; the rationale parts and the
 // order of the headings are read from the issue form, which step 8 names.
 const formulier = readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8');
 
-/** Step 8 of `opleveren` up to the next numbered step or heading. */
+/** The lesson step of `deliver` up to the next numbered step or heading. */
+// CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
 function stap8(tekst: string): string {
   // CHANGED (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
-  const start = tekst.search(/^8\. Lesson/m);
+  const start = tekst.search(/^Lesson \(ADR 0059\)/m);
   if (start === -1) return '';
   const rest = tekst.slice(start);
   const einde = rest.slice(1).search(/^(\d+\.|#+) /m);

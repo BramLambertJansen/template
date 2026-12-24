@@ -97,7 +97,8 @@ const agentFiles = execFileSync(
     'AGENTS.md',
     'CLAUDE.md',
     ':(glob).claude/agents/*.md',
-    ':(glob).claude/skills/*/SKILL.md',
+    // CHANGED (deliver/AC-9, R-TEST-02): the detail files of a skill too.
+    ':(glob).claude/skills/*/*.md',
     ':(glob).claude/rules/*.md',
     'docs/ENVIRONMENT.md',
     ':(glob)docs/operations/*.md',
@@ -116,7 +117,7 @@ const lessonHits = (file: string, text: string): string[] =>
 
 describe('lesson forms in agent texts and scripts', () => {
   test('issue-leerpunt/AC-8: no line names a gh issue form or an MCP tool outside the fallback', () => {
-    expect(agentFiles).toContain('.claude/skills/opleveren/SKILL.md');
+    expect(agentFiles).toContain('.claude/skills/deliver/pull-request.md');
     const forms = ['gh issue view 1', 'mcp__github__issue_write', "gh(['issue', 'list'])"];
     expect(forms.flatMap((form) => lessonHits('x', form))).toHaveLength(forms.length);
     const found = agentFiles.flatMap((file) => lessonHits(file, readFileSync(file, 'utf8')));

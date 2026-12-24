@@ -14,6 +14,7 @@
       ],
       "skills": {
         "dependency-vetting": { "use": "pattern", "paths": ["skills/dependency-vetting"] },
+        "deliver": { "use": "pattern", "paths": ["skills/ship-pr", "skills/pr"] },
         "handoff": { "use": "pattern", "paths": ["skills/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
         "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] },
@@ -44,7 +45,10 @@
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "licence": "MIT",
       "copyright": ["Copyright (c) 2025 Jesse Vincent"],
-      "skills": { "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] } }
+      "skills": {
+        "deliver": { "use": "pattern", "paths": ["skills/finishing-a-development-branch"] },
+        "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] }
+      }
     },
     {
       "id": "claude-council",

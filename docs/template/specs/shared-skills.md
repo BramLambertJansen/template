@@ -36,6 +36,7 @@ n/a — no external call.
 Reused: the manifest, `plan()` and `manifestFiles()` of the assembly, class `kit` for `.claude/**`. No new script, dependency or screen.
 
 **Shared skill**: a folder `.claude/skills/<name>/` that is a `trees` entry of the manifest. It has no copy under `starter/`.
+Changed by deliver/AC-12: a detail file that differs per repository is in `exclude` of that entry and has its own under `starter/`; the `SKILL.md` never.
 **Repo file**: `.claude/repo.md`. The template has its own; that of the app is `starter/.claude/repo.md`, which lands at the same path.
 
 ### The form of a shared skill (binding)
@@ -61,7 +62,7 @@ goes here once, in the file of the starter, not in every skill.
 | `## Routes` | Framework §8. Minimum: `node scripts/kit/feiten.mjs route <file>…` plus the risk list of R-WORK-04. Way down: R-WORK-03 | "Routes" in `AGENTS.md`. Minimum: what that list asks, in doubt the higher. Way down: the exception under "Ultra" there |
 | `## Stop rules` | R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
 | `## Tests` | framework §8, R-TEST-01 and R-TEST-02, the commands per kind of test, how code and text are read | "Tests" and "Routes" in `AGENTS.md`, the commands per kind of test |
-| `## Pull request` | The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route followed is the `Route:` line under `## What and why` | No PR template: the plan card is a section of its own in the PR body file, and the PR states the route |
+| `## Pull request` | The body file of the skill `deliver`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route followed is the `Route:` line under `## What and why` | No PR template: the plan card is a section of its own in the PR body file, and the PR states the route |
 | `## Issues` | No command: a write to GitHub goes only through a kit script (ADR 0120); the list of the skill `plan` goes in a file | The `gh api` command that files one issue, title and body from files, without a label, and the read-only search for an open one |
 | `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.md` |
 | `## Red CI` (skill `debug`) | `pnpm pr:log <nr>`; refused or not complete: the rows for red jobs on `docs/operations/recepten.md` | No script: the check runs of the commit, then the log of the red job through `gh api` in a file, read around `##[error]` |
@@ -78,7 +79,7 @@ goes here once, in the file of the starter, not in every skill.
 | a stop rule applies (R-WORK-20) | a stop rule applies | `("Stop rules" in the repo file)` | Stop rules |
 | never the right to land (R-REPO-01) | never the right to land | `("Landing" in the repo file)` | Landing |
 | unattended, a route below the minimum and no way down: take the minimum | lower than "Routes" allows: take the right one | the template's text | — |
-| card in the PR body file of `opleveren`, under `### Plan card` at the end of `## In plain words`, in a `text` block, with the reason | in the PR body file, under `### Plan card`, in a `text` block | in the PR body file, in English, under `### Plan card`, in a `text` block; `"Pull request" in the repo file` says where | Pull request |
+| card in the PR body file of `deliver`, under `### Plan card` at the end of `## In plain words`, in a `text` block, with the reason | in the PR body file, under `### Plan card`, in a `text` block | in the PR body file, in English, under `### Plan card`, in a `text` block; `"Pull request" in the repo file` says where | Pull request |
 | raise the `Route:` line under `## What and why` | raise the route in the PR | raise the route in the PR | Pull request |
 
 ## Acceptance criteria

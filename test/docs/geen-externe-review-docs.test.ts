@@ -44,7 +44,12 @@ const GEEN_UITZONDERING = [
   'scripts/kit/meting.mjs',
   'scripts/kit/check-docs.mjs',
   'test/rails/leesbudget.test.ts',
-  '.claude/skills/opleveren/SKILL.md',
+  // CHANGED (deliver/AC-9, R-TEST-02): the skill is `deliver`; every file of it.
+  '.claude/skills/deliver/SKILL.md',
+  '.claude/skills/deliver/pull-request.md',
+  '.claude/skills/deliver/landing.md',
+  '.claude/skills/deliver/cleanup.md',
+  '.claude/skills/deliver/lessons.md',
   'docs/operations/agent-doorloop.md',
 ];
 type Treffer = { bestand: string; regel: number; tekst: string };

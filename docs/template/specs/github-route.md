@@ -293,7 +293,7 @@ Build PR b:
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
   `gh pr (create|ready|view|diff|checks|list|status)`, `gh run (view|list|watch)`, `gh repo view`, `api graphql` or a `gh`
   argument list starting with `'pr'` or `'run'`, except the test's allowlist of lines that name a form as refused or not a
-  route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33`, `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
+  route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33` (withdrawn), `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
   `:652`, `rails/hooks/lib/rolhek-lezers.mjs:13`, `scripts/kit/meting-trend.mjs:89`); the cloud start line names
   `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-replaced-docs.test.ts`
 - **github-route/AC-21** — Given `docs/operations/recepten.md` parsed as a table, then every replaced-forms row marked b

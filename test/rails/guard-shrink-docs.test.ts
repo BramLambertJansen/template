@@ -59,14 +59,18 @@ describe('guard-shrink: the texts', () => {
     );
   });
 
-  test('guard-shrink/AC-18: the opleveren skill has the texts', () => {
-    const skill = read('.claude/skills/opleveren/SKILL.md');
+  test('guard-shrink/AC-18: the deliver skill has the texts', () => {
+    const skill = read('.claude/skills/deliver/pull-request.md');
 
-    expect(skill).toContain(
-      'When `guard files touched` in the review package is not `0`, the PR description opens with the lines `Protection:`, `Proof:` and `Undo:` of the PR template, before `## In plain words`; only attribution lines may stand above them. Write them in the body file before the review. Copy that signal line with all its rows under `## Signals`, and again from the new package after a later commit that touches a floor file. A row or test that a feature needs in a floor file goes along with that feature; a drop or a changed guard gets its own PR. Guideline: at most three such PRs a week (agreements, no check).',
-    );
-    expect(skill).toContain('Next, or first when those lines are not there, comes');
-    expect(skill).toContain(', and the three opening lines when the PR has them');
+    // CHANGED (deliver/AC-9, R-TEST-02): the same rules in the shorter words of pull-request.md.
+    for (const rule of [
+      'When `guard files touched` in the review package is not `0`, it opens with the lines `Protection:`, `Proof:` and `Undo:` of the PR template; only attribution lines may stand above them. Write them before the review.',
+      'Copy that signal line with all its rows under `## Signals`, and again after a later commit that touches a floor file.',
+      'A row or test that a feature needs in a floor file goes along with that feature; a drop or a changed guard gets its own PR. Guideline: at most three such PRs a week.',
+      'Then `## In plain words`',
+    ])
+      expect(skill).toContain(rule);
+    expect(skill).toContain('and the three opening lines when the PR has them');
   });
 
   test('guard-shrink/AC-18: the walkthrough has the sentences on guard files touched', () => {

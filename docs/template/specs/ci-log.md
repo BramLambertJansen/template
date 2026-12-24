@@ -266,7 +266,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 - `test/rails/claude-sandbox-werkstraat.test.ts` and its fixture, `test/hooks/rolhek-aanvalscorpus.ts` and
   `test/hooks/rolhek-pr-merge.test.ts`: one more kit script (R-TEST-02, reason: ADR 0102).
 - Protected paths: `.claude/settings.json`, `.claude/gates.json`, `.github/CODEOWNERS`, `rails/**`, `scripts/**`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, ADRs 0061, 0069 and 0102. Critical work (R-WORK-05) and risk work
+  `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, ADRs 0061, 0069 and 0102. Critical work (R-WORK-05) and risk work
   (R-WORK-04): tester before the build, spec, ADR, code and tests in one PR; the owner approves and merges.
 
 ## Out of scope

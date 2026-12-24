@@ -84,8 +84,8 @@ describe('merge-conflicts skill', () => {
     expect(section(SKILL, '5. Look where git saw nothing')).toMatch(/renamed, removed, numbered or made stricter/);
   });
 
-  test('opleveren sends a conflict to merge-conflicts', () => {
-    expect(read('.claude/skills/opleveren/SKILL.md')).toContain('skill `merge-conflicts`');
+  test('deliver sends a conflict to merge-conflicts', () => {
+    expect(read('.claude/skills/deliver/SKILL.md')).toContain('skill `merge-conflicts`');
   });
 
   test('taking whole files is only for a branch with Invariance trailers', () => {

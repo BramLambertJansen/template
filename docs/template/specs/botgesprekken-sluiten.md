@@ -277,7 +277,7 @@ On stdout, after the checks:
   main session). R-ROLE-10 does not change: it already names interpreters and own scripts for every role (`docs/roadmap.md`, "Known
   gaps in the role gate") and wrappers for the main session ("Wrappers with options and xargs option values in the role gate"). R-REPO-01,
   R-ROLE-12 and R-REPO-02 do not change.
-- `.claude/skills/opleveren/SKILL.md`, section Merging, step 3 (main session with Edit, approval of the owner); `docs/template-changelog.md`.
+- `.claude/skills/opleveren/SKILL.md` (withdrawn), section Merging, step 3 (main session with Edit, approval of the owner); `docs/template-changelog.md`.
 - Lesson (R-DOC-09, new role gate exception; approval of the owner): before the PR the main session opens an issue with
   label `leerpunt` about #803, and the PR closes it with a section `## Leerpunt`.
 - For the main session: the role gate refuses shell text with the name of the new script outside the exact call; stage per

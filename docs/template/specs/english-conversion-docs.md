@@ -486,7 +486,7 @@ Deel O to W — the other docs
   - deel O: `test/rails/review-checklists.test.ts` (:37-46, :66-75), `test/rails/check-docs-recept-rolhek.test.ts`
     (:48-59), `test/docs/cloud-pr-route.test.ts` (:58-64). Must hold: `test/hooks/rolhek-lezen.test.ts:1444-1454`,
     `test/hooks/werkstraat-migratie-cloudroute.test.ts:36`, `test/docs/typecheck-recovery.test.ts`. Reference fixes:
-    `CLAUDE.md`, `.claude/skills/opleveren/SKILL.md` and their verbatim files (main-session Edit for the skill).
+    `CLAUDE.md`, `.claude/skills/opleveren/SKILL.md` (withdrawn) and their verbatim files (main-session Edit for the skill).
   - deel P: `test/docs/mail-outbox-runbook.test.ts` (:50-114), `test/rails/leerpunt-sjabloon.test.ts` (:282-291,
     :297-298), `test/rails/opleveren-skill.test.ts` (:171-191). Must hold: `test/docs/rollen-runbook.test.ts`,
     `test/rails/gedragsbaseline.test.ts:77-86`, `test/rails/privacyregister.test.ts`,

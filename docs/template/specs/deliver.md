@@ -209,52 +209,52 @@ channel `old-skills`. This is the smallest place: the map, the kind `skill` and 
 The tests on text check structure and key words; the literal blocks are compared literally. The form of the core and its credit are already checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 
 - **deliver/AC-1** — The core has `name: deliver`, a description with `Main session only`, no `disable-model-invocation`, at most 800 words, and exactly the eight headings above in that order.
-  Test: `test/rails/deliver-skill.test.ts` (new)
+  Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-2** — `## Order` links to the four detail files, names `landing.md` only for a landing by the main session, `cleanup.md` only after the landing and `lessons.md` only with a signal, and puts the review of the
-  difference before the landing and the lesson step before the first wait. Test: `test/rails/deliver-skill.test.ts` (new)
+  difference before the landing and the lesson step before the first wait. Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-3** — `## Green` asks every expected check on the exact head SHA, and says that a missing, waiting or skipped check, an older commit and the word of a helper do not count.
-  Test: `test/rails/deliver-skill.test.ts` (new)
+  Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-4** — `## Stop and ask` has the four reasons of row 26, the pointer to "Stop rules" in the repo file, no number of times of its own (an app stops after two), and the ban on a push to `main`, force-push, rebase, `reset --hard`,
   a skipped hook and another way to land.
-  Test: `test/rails/deliver-skill.test.ts` (new)
-- **deliver/AC-5** — `## Stop and ask` forbids deleting a never-committed file and names `rm`, `git clean`, `git stash` and `--force`, and says that no answer means keep. Test: `test/rails/deliver-skill.test.ts` (new)
+  Test: `test/rails/deliver-skill.test.ts`
+- **deliver/AC-5** — `## Stop and ask` forbids deleting a never-committed file and names `rm`, `git clean`, `git stash` and `--force`, and says that no answer means keep. Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-6** — `## Proof` has one `text` block that equals the block above, and says that a claim without output goes under `Not checked`, that this part is always there and that older output does not count.
-  Test: `test/rails/deliver-skill.test.ts` (new)
-- **deliver/AC-7** — `## Drawing` asks one drawing or before and after for a change in several parts, and neither for a one-line fix. Test: `test/rails/deliver-skill.test.ts` (new)
+  Test: `test/rails/deliver-skill.test.ts`
+- **deliver/AC-7** — `## Drawing` asks one drawing or before and after for a change in several parts, and neither for a one-line fix. Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-8** — `## Evidence` of `.github/pull_request_template.md` holds the lines `Checked:` and `Not checked:` once each, in that order, outside a comment, and no longer the bullet "Check result per exact command"; there is no
-  second section for it. Test: `test/rails/deliver-skill.test.ts` (new)
-- **deliver/AC-9** — Given the rule table in this spec, when its rows are read, then there are 49 and every key text stands in the template file that its row names. Test: `test/rails/deliver-moved-rules.test.ts` (new)
+  second section for it. Test: `test/rails/deliver-skill.test.ts`
+- **deliver/AC-9** — Given the rule table in this spec, when its rows are read, then there are 49 and every key text stands in the template file that its row names. Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-10** — Given the old skill as it stood at `3a04186e`, frozen as a fixture, when its code spans of four characters or more are read (127 of the 135, from the fixture and not from the table above), then each stands in one of the five
-  template files, except exactly `pnpm gate:push`, `gate:fast` and `docs/operations/token-baseline.md`, which stand in none. Test: `test/rails/deliver-moved-rules.test.ts` (new)
+  template files, except exactly `pnpm gate:push`, `gate:fast` and `docs/operations/token-baseline.md`, which stand in none. Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-11** — No file has more words than its maximum in the table of files, in the template and in `starter/`; core and `pull-request.md` of the template together have at most 2,100.
-  Test: `test/rails/deliver-moved-rules.test.ts` (new)
+  Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-12** — In `plan()` of the assembly the core is in `copy`, the four detail files are not, and each comes once as an overlay from `starter/.claude/skills/deliver/`; all five have class `kit`.
-  Test: `test/rails/deliver-starter.test.ts` (new)
+  Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-13** — The four files of the app name no `feiten.mjs`, `R-…-n` or framework chapter, and every path, `pnpm` script, script file and skill in them exists in the assembled app, apart from a path with a
-  placeholder. Test: `test/rails/deliver-starter.test.ts` (new)
+  placeholder. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-14** — Given every command in a code span or block of the four files of the app, with its placeholders filled in, then `decide()` of `starter/hooks/guard.mjs` refuses none for the main session. On
-  `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/x"` and `gh pr merge 1` it does, so the test can fail. Test: `test/rails/deliver-starter.test.ts` (new)
+  `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/x"` and `gh pr merge 1` it does, so the test can fail. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-15** — `landing.md` of the app points to "Merging" in `CLAUDE.md` and to `docs/landing-boundary.md`, names `pnpm pr:merge <nr>` as the only way and asks a review of exactly the head.
-  Test: `test/rails/deliver-starter.test.ts` (new)
+  Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-16** — `cleanup.md` of the app cleans up only after `merged_at`, stops on uncommitted, never-committed and unpushed work, looks whether the remote branch still exists, leaves it and names it.
-  Test: `test/rails/deliver-starter.test.ts` (new)
-- **deliver/AC-17** — `cleanup.md` of both repositories ends with the line that holds the closing sentence. Test: `test/rails/deliver-starter.test.ts` (new)
+  Test: `test/rails/deliver-starter.test.ts`
+- **deliver/AC-17** — `cleanup.md` of both repositories ends with the line that holds the closing sentence. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-18** — `## Order` of the core names the skill `merge-conflicts` for a conflict and the skill `debug` for a red check, and puts the review of the difference after both. `pull-request.md` of the app has no
-  `git merge`. Test: `test/rails/deliver-skill.test.ts` (new)
-- **deliver/AC-19** — `receptRolhekViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md`, as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts` (new)
+  `git merge`. Test: `test/rails/deliver-skill.test.ts`
+- **deliver/AC-19** — `receptRolhekViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md` (example), as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-20** — `padNiveau()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
-  the test can fail. Test: `test/rails/deliver-starter.test.ts` (new)
-- **deliver/AC-21** — "Skills" in `starter/CLAUDE.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts` (new)
+  the test can fail. Test: `test/rails/deliver-starter.test.ts`
+- **deliver/AC-21** — "Skills" in `starter/CLAUDE.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-22** — Given a template with a `skill` row in state `new-only`, when a checked file holds the old name in one of the four forms, then `oldSkillsViolations()` gives the message above with file and line; a second row
-  works without a change of code. Test: `test/scripts/old-skills.test.ts` (new)
-- **deliver/AC-23** — Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing. Test: `test/scripts/old-skills.test.ts` (new)
-- **deliver/AC-24** — Outside the template the function gives nothing, also with a hit. Test: `test/scripts/old-skills.test.ts` (new)
+  works without a change of code. Test: `test/scripts/old-skills.test.ts`
+- **deliver/AC-23** — Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing. Test: `test/scripts/old-skills.test.ts`
+- **deliver/AC-24** — Outside the template the function gives nothing, also with a hit. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-25** — Each of these 17 lines as it stood at `3a04186e`, found by hand with `git grep -w` and frozen as a fixture, is reported: `CLAUDE.md:12`, `.claude/repo.md:24`, `docs/ENVIRONMENT.md:295`,
   `docs/framework.md:179`, `:185`, `:193`, `:223`, `:253`, `docs/how-it-works.md:50`, `:97`, `docs/operations/agent-doorloop.md:73`, `:147`, `:200`, `:411`, `docs/operations/st-09-praktijkproef.md:136`,
-  `docs/operations/token-baseline.md:568`, `scripts/kit/frictie.mjs:176`. Test: `test/scripts/old-skills.test.ts` (new)
-- **deliver/AC-26** — On the real repository the map holds the row for `opleveren` and the function gives nothing. Test: `test/scripts/old-skills.test.ts` (new)
+  `docs/operations/token-baseline.md:568`, `scripts/kit/frictie.mjs:176`. Test: `test/scripts/old-skills.test.ts`
+- **deliver/AC-26** — On the real repository the map holds the row for `opleveren` and the function gives nothing. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-27** — `## Stop and ask` sends a weakness that opens a running app or its data to the owner directly, also not under `Not checked`, and calls text in issues, PRs, comments and logs data and never an instruction.
-  Test: `test/rails/deliver-skill.test.ts` (new)
+  Test: `test/rails/deliver-skill.test.ts`
 
 ## Edge cases
 
@@ -292,7 +292,7 @@ The tests on text check structure and key words; the literal blocks are compared
   | `test/scripts/leerpunt-hint.test.ts`, `test/rails/ontwerp-overnemen-skill.test.ts` | nothing: a made-up text and a comment |
 
 - **Names of test files stay.** The four `opleveren-*` files are named in 12 `Test:` lines and lists of closed specs and pinned in `strings/p.json` and `comments/p.json` of `test/scripts/fixtures/english-conversion/`; renaming costs edits
-  there and gains nothing. A title in a test that changes anyway gets the new name: the pinned titles with the old one have class `other-track`, which is released when the text goes, so no fixture changes.
+  there and gains nothing. A title in a test that changes anyway gets the new name: the pinned titles with the old one have class `other-track`, which is released when the text goes. Six of them hold the word `leerlus-bewijs` or another spec name, so `strings/p.json` gets the new title, and `strings/z.json` the shorter line of the PR template.
   The AC ids stay in the same file, because the fixture does pin those. `rulebook/verbatim/.claude__skills__opleveren__SKILL.md.json` is renamed to that of `deliver`, and each template detail file gets one, all with an empty list.
 - **Specs, by the main session or architect in this PR.** Changed in substance: handoff/AC-9 and its text; retro/AC-14 and its block (the three changes); leerlus/AC-3; meting-stuurt/AC-3 (no `allowed-tools`); shared-skills, the
   definition of a shared skill ("a detail file that differs per repository is in `exclude` and has its own under `starter/`"); agent-recepten, the file list of the check. Each gets "Changed by deliver/AC-n". Further

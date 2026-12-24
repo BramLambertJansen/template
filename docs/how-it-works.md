@@ -47,7 +47,7 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 5. **Build.** The developer builds until the tests pass; on lite the consultant does.
 6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`, which puts the minimum of the real diff
    next to the chosen route, and hands the result to a fresh reviewer.
-7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
+7. **Ship.** The consultant follows the skill `deliver`: push, PR, `pnpm pr:verify <nr> --watch` until green.
 8. **Merge.** A PR with an owner path, one that changes the status line of a spec, one on ultra, or one on full with new or changed behavior goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
 9. **Learn.** The PR ends with a short retro. A generic problem that came back, or is serious, becomes a lesson issue.
@@ -94,7 +94,7 @@ and the work goes on along the heavier route.
 | Term | Meaning |
 |---|---|
 | **Lesson** | A GitHub issue with label `leerpunt`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it |
-| **Retro** | The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; step 8 of `opleveren` decides what becomes a lesson |
+| **Retro** | The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; the lesson step of `deliver` decides what becomes a lesson |
 | **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session. The starting runs stay as a benchmark; there are no measurement rounds any more (`docs/operations/token-baseline.md`, plan D52) |
 | **Canary** | One trial build in a freshly assembled starter before the first real app: a feature from request to green PR, to see what does not work there; no numbers to pass. Not run yet (plan D52, ticket 42) |

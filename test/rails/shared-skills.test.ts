@@ -241,11 +241,11 @@ describe('shared skills', () => {
     const made: Repos = {
       scripts: { template: ['both', 'mine'], starter: ['both'] },
       hasFile: (file) => file === 'scripts/both.mjs',
-      oneSided: ['opleveren'],
+      oneSided: ['nieuw-route'],
     };
-    const bad = 'Skill `opleveren`, `pnpm mine`.\n```bash\nnode scripts/mine.mjs\n```';
+    const bad = 'Skill `nieuw-route`, `pnpm mine`.\n```bash\nnode scripts/mine.mjs\n```';
     const good = 'Skill `spec`, `pnpm both`, pnpm in prose.\n```bash\nnode scripts/both.mjs\n```';
-    expect(oneRepoOnly(bad, made)).toStrictEqual(['pnpm mine', 'scripts/mine.mjs', 'opleveren']);
+    expect(oneRepoOnly(bad, made)).toStrictEqual(['pnpm mine', 'scripts/mine.mjs', 'nieuw-route']);
     expect(oneRepoOnly(good, made)).toStrictEqual([]);
 
     const files = sharedSkillFiles();

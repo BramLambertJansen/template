@@ -21,7 +21,7 @@ Who writes them: framework §8. Where they stand: R-TEST-01. An existing one: R-
 
 ## Pull request
 
-The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route of the PR is the `Route:` line under `## What and why`.
+The body file of the skill `deliver`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route of the PR is the `Route:` line under `## What and why`.
 
 ## Issues
 

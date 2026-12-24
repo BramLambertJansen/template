@@ -117,7 +117,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 ## Also affects
 
-- Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/leerpunt.mjs`, `.claude/skills/opleveren/SKILL.md`,
+- Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/leerpunt.mjs`, `.claude/skills/opleveren/SKILL.md` (withdrawn),
   `.claude/agents/reviewer.md`, `.github/pull_request_template.md`, `docs/operations/leerpunten-voorsorteren.md`.
 - `scripts/kit/leerpunt-bewijs.mjs` (withdrawn) (the preparation fetches the issue body, AC-3).
 - Existing tests that read fields, ladder or line shape verbatim change: `VELDEN`, `LADDER` and the tests on "seven

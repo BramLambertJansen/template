@@ -20,9 +20,9 @@ const HANDOVER_BLOCK = [
   'Paths: <files, PR, spec, ticket>',
 ];
 const FRESH_SESSION = [
-  'When the PR waits for the owner, or agreed work remains after Cleanup: load the skill `handoff`, which offers a fresh session once per piece.',
-  'Step 8 of Cleanup is done first. A handover before the landing names the rest of Cleanup as open, with any `## Lesson (to file)` in the PR.',
-  'Otherwise the closing sentence of Cleanup is the offer.',
+  'When the PR waits for the owner, or agreed work remains after the cleanup: load the skill `handoff`, which offers a fresh session once per piece.',
+  'The lesson step is done first. A handover before the landing names the cleanup as open, with any lesson in the PR that still has to be filed.',
+  'Otherwise the closing sentence of the cleanup is the offer.',
 ].join('\n');
 const HELPER_HEADINGS = ['Goal', 'Spec and ACs', 'Paths', 'Constraints and open choices', 'Checks'];
 
@@ -167,12 +167,13 @@ describe('handoff skill', () => {
 });
 
 describe('handoff: what makes it load', () => {
-  test('handoff/AC-9: "opleveren" has "Fresh session" with the text of the spec between Merging and Cleanup', () => {
-    const text = read('.claude/skills/opleveren/SKILL.md');
+  test('handoff/AC-9: "deliver" has "Fresh session" with the text of the spec, directly before Sources', () => {
+    const text = read('.claude/skills/deliver/SKILL.md');
     const headings = prose(text).filter((line) => line.startsWith('## '));
-    const from = headings.indexOf('## Merging');
+    // CHANGED (handoff/AC-9 as changed by deliver/AC-9, R-TEST-02): was between Merging and Cleanup of `opleveren`.
+    const from = headings.indexOf('## Fresh session');
 
-    expect(headings.slice(from, from + 3)).toStrictEqual(['## Merging', '## Fresh session', '## Cleanup']);
+    expect(headings.slice(from)).toStrictEqual(['## Fresh session', '## Sources']);
     expect(section(text, '## Fresh session').trim()).toBe(FRESH_SESSION);
   });
 
