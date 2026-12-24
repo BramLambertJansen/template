@@ -121,7 +121,7 @@ For each skill you follow, also read `docs/app-skills/<skill>.md`: what this app
 
 It stands above the first `## ` heading, so both repo files keep the same headings (shared-skills/AC-5).
 
-**`spec` and the five agents**: a line of its own, with the name filled in; in `spec` directly under the title, in an agent directly after its first paragraph:
+**`spec` and the four agents**: a line of its own, with the name filled in; in `spec` directly under the title, in an agent directly after its first paragraph:
 
 ```text
 Also read `docs/app-skills/<name>.md` with your first reads: what this app adds to this text. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
@@ -306,7 +306,7 @@ Unchanged and green: `test/scripts/starter-assemble.test.ts:59` (a made-up repos
 
 **Files.** `scripts/kit/starter-assemble.mjs` (the call in `plan()` and its header), `.kit/starter.json` (`files` and four patterns), `starter/.claude/repo.md` (the line; `CLAUDE.kit.md` under "Stop rules" and "Landing"),
 `starter/.claude/skills/spec/SKILL.md`, the five files in `starter/.claude/agents/`, `starter/.claude/skills/deliver/landing.md:3` (`CLAUDE.kit.md`), `starter/github/CODEOWNERS` (three lines, `/**/.claude/`, and the floor in its header),
-`FLOOR` and `patternRegex()` in `starter/scripts/kit/pr-merge.mjs`, `starter/docs/landing-boundary.md:5` and `:84`. `starter/.claude/agents/docs.md:14` becomes "propose removing it from `CLAUDE.app.md`; in a kit file, tell the owner": it
+`FLOOR` and `patternRegex()` in `starter/scripts/kit/pr-merge.mjs`, `starter/docs/landing-boundary.md:5` and `:84`. `starter/.claude/agents/docs.md:14` (withdrawn, spec shared-agents) becomes "propose removing it from `CLAUDE.app.md`; in a kit file, tell the owner": it
 now tells an agent to change files that an update replaces.
 
 **Specs: the changed text** (main session, in this PR)

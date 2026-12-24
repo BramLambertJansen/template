@@ -12,7 +12,7 @@ const LIMITS = 'Not there: go on without a word. Limits: "App rules" in `CLAUDE.
 const SHARED_LINE = `For each skill you follow, also read \`docs/app-skills/<skill>.md\`: what this app adds. ${LIMITS}`;
 
 /** The line that a skill or agent without the repo file holds. @param {string} name */
-const ownLine = (name) =>
+export const ownLine = (name) =>
   `Also read \`docs/app-skills/${name}.md\` with your first reads: what this app adds to this text. ${LIMITS}`;
 
 /**

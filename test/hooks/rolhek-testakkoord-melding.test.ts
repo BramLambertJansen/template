@@ -106,9 +106,10 @@ describe('rolhek-herstel/AC-3: test approval notice in existingTest', () => {
 
 describe('rolhek-herstel/AC-3: .claude/agents/tester.md', () => {
   // CHANGED (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
-  test('rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: point 5 names the route via the main session and the merged spec', () => {
+  test('rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: the line on existing tests names the route via the main session and the merged spec', () => {
+    // CHANGED (shared-agents, R-TEST-02): the same rule, now in the section of this repository.
     const regels = readFileSync('.claude/agents/tester.md', 'utf8').split('\n');
-    const punt = regels.find((regel) => regel.startsWith('5. ')) ?? '';
+    const punt = regels.find((regel) => regel.startsWith('- Existing tests:')) ?? '';
     expect(punt).toContain('You do not change or delete existing tests without');
     expect(punt).toContain("owner's approval");
     expect(punt).toContain('main session');
