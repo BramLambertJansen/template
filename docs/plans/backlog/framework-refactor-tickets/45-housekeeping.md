@@ -6,7 +6,7 @@
 
 **Lands:** the owner (owner paths and GitHub settings)
 
-**Status:** ready-for-agent; what follows "owner:" is a click
+**Status:** first PR in progress (`LICENSE`, `SECURITY.md`, the line in `START-NIEUWE-APP.md`, `dbmate`); the rest ready-for-agent; what follows "owner:" is a click
 
 **Source:** review of 22 December 2026; D41; dashboard #710
 
