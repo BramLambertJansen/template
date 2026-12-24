@@ -122,18 +122,25 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
     expect(reden).toEqual([testReden('src/web/x.test.ts')]);
   });
 
-  // Spec kit-app-parts: pg_prove runs only `.sql`, so a rename out of `.sql` switches the test off.
+  // Spec kit-app-parts: pg_prove runs only `.sql`, so a rename out of `.sql`, or of any test to `.psql`, switches the test off.
   test.each([
     ['db/tests/schrijfbaarheid.sql', 'db/tests/schrijfbaarheid.psql'],
     ['db/tests/app/own.sql', 'db/tests/app/own.psql'],
     ['db/tests/policy_x.sql', 'db/other/policy_x.sql'],
     ['db/tests/policy_x.sql', 'src/web/x.test.ts'],
+    ['src/web/x.test.ts', 'db/tests/x.psql'],
+    ['e2e/x.spec.ts', 'db/tests/app/x.psql'],
   ])('kit-app-parts/AC-58: %s renamed to %s is a deleted test', (vorige, naam) => {
     expect(hard([{ filename: naam, previous_filename: vorige, status: 'renamed' }])).toEqual([testReden(vorige)]);
   });
 
   test('kit-app-parts/AC-58: a rename to another .sql name under db/tests is not a deleted test', () => {
     const naar = { filename: 'db/tests/app/policy_y.sql', previous_filename: 'db/tests/policy_x.sql' };
+    expect(hard([{ ...naar, status: 'renamed' }])).toEqual([]);
+  });
+
+  test('kit-app-parts/AC-58: a row file renamed to another .psql name under db/tests is not a deleted test', () => {
+    const naar = { filename: 'db/tests/app/b.psql', previous_filename: 'db/tests/app/a.psql' };
     expect(hard([{ ...naar, status: 'renamed' }])).toEqual([]);
   });
 

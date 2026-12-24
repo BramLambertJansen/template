@@ -158,7 +158,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 
 - **Own temp tables.** The kit file creates the `app_` tables before the `\ir` line, checks the rows and only then adds them to its own list. A row is therefore always known as an app row.
 - **Not null.** Every column of an `app_` table is `not null`, except `reden` in `app_catalogus`. A `null` in a list that is read with `not in` would switch the check off for kit tables too.
-- **Refused rows.** A row for a kit table or kit function is a failing assert with that name and is not added. In `writability.psql` and `purge.psql` that also holds for a table name that differs from `format('%I.%I', schema, name)` of an existing table in `public` or `app`.
+- **Refused rows.** A row for a kit table or kit function is a failing assert with that name and is not added. In `writability.psql` and `purge.psql` that also holds for a table name that differs from `format('%I.%I', schema, name)` of an existing table in `public` or `app`. A row in `app_d_probe_rij` for an own table without a row in `app_d_probe` is a failing assert too, because nothing would use it.
 - **Dynamic SQL** uses the `regclass` of a checked row, never its text; `snap_alle()` puts the text in the statement today.
 
 | Kit file | App rows | Exact comparison today | Becomes |
@@ -182,7 +182,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 **Order in `schrijfbaarheid.sql`**
 
 1. After section 0: make the `app_` tables and read `writability.psql`.
-2. After the helpers, before section 3: make the account `sbf-files` (it moves up from section 9), check the app rows, add them to the kit lists and run `i_voer_uit()` for the registrations. The first insert gate demands zero violations, so later is too late.
+2. After the helpers, before section 3: make the account `sbf-files` (it moves up from section 9), check the app rows, add them to the kit lists and run `i_voer_uit()` for the registrations. The first insert gate demands zero violations, so later is too late. Then `set constraints all immediate`, because `alter table` in step 3 refuses pending trigger events, and `set constraints all deferred`, so sample rows that refer to each other can still be inserted.
 3. In section 9, before the sample rows of the kit: record every table of `public` and `app` with FORCE that is not a kit table, turn FORCE off for those, read `writability-rows.psql`, run `set constraints all immediate`, and turn FORCE on for exactly the recorded tables. So a
    parent table without a probe of its own can get its row too. A row with an `owner_id` uses `sbf-files`.
 4. In both snapshots: FORCE off for the tables in `app_d_probe`; the rollback to the savepoint restores it.
@@ -289,7 +289,7 @@ Criteria:
 - **kit-app-parts/AC-54** — Without `db/tests/kit/tables.psql`, or when no table name can be read from it, a repo with `writability.psql` or `writability-rows.psql` gets a violation that names the kit file. Test: `test/rails/check-policies-app.test.ts`
 - **kit-app-parts/AC-56** — `pgtap-rows` is a strict check of `pnpm ratchet` and gives the violations of `pgTapRowFileViolations`. Test: `test/rails/check-policies-app.test.ts`
 - **kit-app-parts/AC-57** — In the repo itself, so also in an app, the checks on form, plan and row files give an empty list, and they read `db/tests/app/`; the test is in the assembled starter with class kit. A guard once the row files exist. Test: `test/rails/pgtap-repo.test.ts`
-- **kit-app-parts/AC-58** — A PR that renames a `.sql` file under `db/tests/` to a name that does not end in `.sql`, such as `.psql`, is refused as a deleted test, because `pg_prove` no longer runs it; a rename to another `.sql` name under `db/tests/` is not. Test: `test/scripts/pr-merge-vloer.test.ts`
+- **kit-app-parts/AC-58** — A PR that renames a `.sql` file under `db/tests/` to a name that does not end in `.sql`, such as `.psql`, is refused as a deleted test, because `pg_prove` no longer runs it, and so is one that renames any other test, such as `x.test.ts`, to a `.psql` name there; a rename to another `.sql` name under `db/tests/`, or from one `.psql` name there to another, is not. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **kit-app-parts/AC-59** — A PR that changes `db/tests/kit/tables.psql` is refused as a floor file. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **kit-app-parts/AC-60** — A `.psql` file in `db/tests/kit/` with anything but a plain `create temp table` and inserts of literal values, such as a function, a `select`, a second insert that is no plain insert or a backslash command, is a violation with its path. Test: `test/rails/check-policies-app.test.ts`
 - **kit-app-parts/AC-61** — An app row with an empty or blank reason for a client function that does not check the actor makes `functies.sql` fail with the function name. Test: `test/datapad/app-lists.int.test.ts`
@@ -357,7 +357,7 @@ PR 4:
 | `src/web/features/design-system/toolbox.test.tsx` | 1 | reads the page title in force instead of a literal |
 | `test/rails/new-resource-security.test.ts` | 3 | the printed changes name the files of the app part |
 | `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the path in the two messages that say where to add a role |
-| `db/tests/functies.sql`, `security.sql`, `schrijfbaarheid.sql`, `purge_expired.sql` | 2 | exact lists become the kit rows plus the registered app rows; new asserts on kit names and table names; the plan number |
+| `db/tests/functies.sql`, `security.sql`, `schrijfbaarheid.sql`, `purge_expired.sql` | 2 | exact lists become the kit rows plus the registered app rows; new asserts on kit names and table names; the plan number; in `functies.sql` a blank reason no longer counts as a reason, also in a kit row |
 | `test/scripts/pr-merge-vloer.test.ts`, `test/scripts/floor-files.test.ts` | 2, 3 | extra rows for the new floor files and the rename out of `.sql`; the second compares `VLOER_EIGEN` exactly |
 | `test/scripts/starter-classes.test.ts` | 2 | rows for the new classes |
 | `test/scripts/fixtures/english-conversion/strings/h.json` | 2 | one entry for the column name `tabel` that `check-policies.mjs` reads |
@@ -396,7 +396,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
   |---|---|---|
   | 1 | all: function, purge, delete probe with a deleted and a protected row, insert registration | green |
   | 2 | none | red in `schrijfbaarheid.sql` (insert and delete gate) and `purge_expired.sql`, with the table names, and in `functies.sql`, with the trigger function |
-  | 3 | as 1, plus `public.user_roles` in `app_i_registratie`, `app_d_probe` and `app_d_probe_rij`; the migration now also gives it a definer delete policy and grant | red in `schrijfbaarheid.sql`, on the assert that names `public.user_roles` once per list |
+  | 3 | as 1, plus `public.user_roles` in `app_i_registratie`, `app_d_probe` and `app_d_probe_rij`, and a row in `app_d_probe_rij` for an own table without a probe; the migration now also gives it a definer delete policy and grant | red in `schrijfbaarheid.sql`, on the assert that names `public.user_roles` once per list and the table without a probe |
 - **End proof, a step in PR 4** with the output in the PR. Assemble the starter, commit it, and add the way the golden path says: a resource with the generator, a job function, a table with a purge period, a role with
   `beheer` and a grant for `design-system:read`, an own title for `/design-system`, an own error text and an own component with its example. Then `pnpm test:unit`, `test:db`, `ui:check` and `check:catalogus` are green, and a hash of every file of class
   kit equals the one from the assembly.
