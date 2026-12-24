@@ -66,7 +66,9 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
   fetch pull push`, `merge-base`, `tag`); another subcommand asks. `git bisect run`, `submodule foreach`,
   `filter-branch`, `difftool -x`, `grep -O`, `--upload-pack`, `--receive-pack`, `--exec`, `clone -u`, `--output`,
   `--ext-diff`, `--textconv` and `rg --pre`/`-z` are refused in every role. `git` and `gh` are refused under `xargs`,
-  `parallel` and as a `find -exec` body.
+  `parallel` and as a `find -exec` body. Work that was never committed asks before git throws it away (#32): `clean`
+  outside a dry run, `reset --hard`/`--merge`, `stash` with `-u`/`-a`, `stash drop`/`clear`, `checkout` and `switch`
+  with force, `rm -f` (spec `docs/template/specs/starter-guard-gaps.md`).
 - Launchers that run their arguments (`pnpm exec`, `npx`, `mise exec`, `env`, `nice`, `timeout`, `xargs`, `sudo`) are
   unwrapped with an exact option table and the inner command is checked as if typed alone; an option the table does
   not know refuses (wrappers) or asks (`pnpm`, `npx`, `mise`). A `pnpm` script by name with extra arguments asks. Dev
@@ -100,6 +102,9 @@ Known gaps, accepted (nothing here is a completeness claim):
   read, `awk`, `perl`, `ruby` and `dd` only by their `-i`/`of=` forms, `tsc` and `vite build` write what their config
   says). Options are matched by spelling; a program started through a git alias or config key the guard did not see
   set is not seen.
+- Work that was never committed (#32), because the guard does not know what is committed: `rm` and `rm -r`,
+  `git checkout` and `git restore` on files or directories without protected files, `git mv -f`,
+  `git rebase --abort` and `--skip`.
 - KIT row #26: `git diff --output` is refused in the spelled forms (also abbreviated); a file written through any other
   git mechanism is not seen.
 - Recursive reads that reach `.env` (`grep -r x .`, `rg x`, `find . -exec cat {} +`) are not caught by name.
@@ -168,8 +173,10 @@ whose cases the starter test copies.
 | 29 | Lesson-issue route | `ghIssue` `:2645` | KIT (S3) | `rolhek-leerpunt` |
 | 30 | Network-form drift, sandbox placeholders | `decideNetwerkvorm` `:3082`, `sandbox-plaatshouders.mjs` | KIT (cloud tooling) | `rolhek-netwerkvorm-context`, `sandbox-plaatshouders` |
 | 31 | Hooks loaded from `main`, werkstraat, SubagentStop feedback | `zelfladend.mjs`, `werkstraat.mjs` | KIT (decision 1: copy in app) | `rolhek-zelfladend`, `werkstraat` |
+| 32 | Throwing away work that was never committed (`clean`, `reset --hard`, forced `checkout`, `stash drop` and the like) | spec `starter-guard-gaps` | KEEP (ask) | `test/starter/guard.test.ts` |
 
 Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
+#32 was added later (the owner said yes on 24 December 2026): 32 categories, 21 KEEP, 11 KIT.
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
 only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300
