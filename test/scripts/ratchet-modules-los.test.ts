@@ -63,7 +63,8 @@ describe('importing by the ratchet', () => {
     // CHANGED (english-conversion-expand/AC-2): new strict channel bilingual-table
     ['bilingual-table', ['bilingualTableViolations']],
     // CHANGED (english-conversion-expand/AC-29): new strict channel old-rids.
-    ['old-rids', ['oldRidsViolations']],
+    // CHANGED (deliver/AC-22): the second export, channel old-skills.
+    ['old-rids', ['oldRidsViolations', 'oldSkillsViolations']],
     // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs.
     ['doc-refs', ['docRefsViolations', 'headingAnchors']],
     // CHANGED (spec schaduwmodus-weg): the 'schaduw' row went with scripts/kit/schaduw.mjs.

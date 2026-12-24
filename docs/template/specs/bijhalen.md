@@ -18,7 +18,7 @@ state.
   `.claude/settings.json`. Git reports `unable to unlink old '…': Read-only file system`. Afterwards the worktree is half on
   the new version, HEAD on the old one, and untracked files are left behind. That happened three times (#772, #771 and
   #742; #930; #952), each time with questions to the owner or a manual workaround.
-- **Current convention.** `.claude/skills/opleveren/SKILL.md` step 1 now says: do not merge, but tell the owner. The PR
+- **Current convention.** `.claude/skills/opleveren/SKILL.md` (withdrawn) step 1 now says: do not merge, but tell the owner. The PR
   then falls behind; at #952 that was 12 to 23 commits.
 - **Measured on 24 November 2026 in a cloud session:**
   1. `git commit-tree -S` fails in the sandbox, because the signing service is unreachable.
@@ -239,7 +239,7 @@ refused by the script up front; that is rare and stays manual work.
 
 ## Also affects
 
-- `.claude/skills/opleveren/SKILL.md` step 1. If the diff shows something under the protected paths, the agent uses
+- `.claude/skills/opleveren/SKILL.md` (withdrawn) step 1. If the diff shows something under the protected paths, the agent uses
   `bijhalen.mjs main`, updates the protected paths with Edit and completes with `git commit -F`, instead of telling the
   owner. No `-a`/`-u`/`-A`/`.` until `git diff --quiet -- <paden>` succeeds and no deleted protected path
   exists any more. This is a protected path: Edit in the

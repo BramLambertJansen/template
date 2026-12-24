@@ -6,11 +6,12 @@ import { expectAbsent } from '../support/absence';
 // new skill directory without a row turns this test red, so it does not silently fall outside the router.
 const UITZONDERINGEN = [
   'council',
+  // CHANGED (deliver/AC-1, R-TEST-02): was `opleveren`.
+  'deliver',
   'dependency-vetting',
   'handoff',
   'intake',
   'merge-conflicts',
-  'opleveren',
   'plan',
   'security-review',
   'skill-sharpen',

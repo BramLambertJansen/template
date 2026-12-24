@@ -55,7 +55,7 @@ n/a — no external service.
 
 n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shapes:
 
-- `.claude/skills/opleveren/SKILL.md` — the fixed closing line after the cleanup; the lesson step comes directly after it, in the same skill
+- `.claude/skills/opleveren/SKILL.md` (withdrawn) — the fixed closing line after the cleanup; the lesson step comes directly after it, in the same skill
 - `.github/pull_request_template.md` — headings as a fixed structure that an agent fills in
 - `rails/hooks/lib/rolhek.mjs` — `ghForbidden` and the subagent rule for `gh pr create` in `forbidden`; extend, no second gate
 - `test/hooks/rolhek.test.ts` — table test with real stdin payloads per role
@@ -95,11 +95,11 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   type for attachments or logs, and the description and the explanations of `bron` and `reproductie` explicitly exclude app code,
   app data or secrets. An extra field (for example `appnaam` or `logs`) makes the test fail.
   Test: `test/rails/leerpunt-sjabloon.test.ts`
-- **leerlus/AC-3** — Changed by retro/AC-14 (ADR 0127): the skill no longer holds the headings; `issue:leerpunt` checks them against the template (issue-leerpunt/AC-11), and
-  a one-off stays in its PR. What stays: the skill `opleveren` keeps the existing closing line and has the lesson step of spec `retro` directly after it, with
+- **leerlus/AC-3** — Changed by deliver/AC-9 (names and places) and by retro/AC-14 (ADR 0127): the skill no longer holds the headings; `issue:leerpunt` checks them against the template (issue-leerpunt/AC-11), and
+  a one-off stays in its PR. What stays: the skill `deliver` keeps the existing closing question (`cleanup.md`) and has the lesson step of spec `retro` (`lessons.md`), with
   `pnpm issue:leerpunt create`, `template.repository` and the exception for an app-specific lesson
-  (path rule, spec or ADR in `docs/specs/` or `docs/adr/`, no issue). Stop reason (b) also refers to this step.
-  The closing step reports a filed lesson only by its issue number, not by its text, and `opleveren` ends with the fixed
+  (path rule, spec or ADR in `docs/specs/` or `docs/adr/`, no issue). The stop reason on repeated errors also refers to this step.
+  The closing step reports a filed lesson only by its issue number, not by its text, and `cleanup.md` ends with the fixed
   session line from "Reuse and UX" (owner decision 26-11-2026, lesson #560); a closing step that shows the text of the lesson
   or a missing session line makes the test fail.
   Test: `test/rails/opleveren-skill.test.ts`, `test/rails/opleveren-leerpunt-melding.test.ts`
@@ -128,7 +128,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   framework §8 (role gate table) names the new `gh issue` rules. The protocol explicitly says at ST09-09 that the evidence is the
   chain lesson issue → roadmap item with that issue as trigger → template PR with merge commit. If one of the
   mentions or that chain is missing, the test fails. Test: `test/rails/opleveren-skill.test.ts`
-- **leerlus/AC-11** — The closing step of `opleveren` names all five signal moments (closing question, third CI round,
+- **leerlus/AC-11** — Changed by deliver/AC-9: the lesson step of `deliver` names all five signal moments (closing question, third CI round,
   owner correction, blocking review finding, second failed correction attempt) with their source from the table under "Roles and
   who sees what" (`pnpm meting` for CI rounds and corrections, `Leerpunt: ja` from the reviewer report). If a moment or
   its source is missing, the test fails. Test: `test/rails/opleveren-skill.test.ts`
@@ -156,7 +156,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 ## Also affects
 
 - New: `.github/ISSUE_TEMPLATE/leerpunt.yml` (protected path `.github/`, owner approval).
-- `.claude/skills/opleveren/SKILL.md`, `.claude/agents/reviewer.md`, `.claude/settings.json` (`altijdVragen`),
+- `.claude/skills/opleveren/SKILL.md` (withdrawn), `.claude/agents/reviewer.md`, `.claude/settings.json` (`altijdVragen`),
   `rails/hooks/lib/rolhek.mjs`: protected paths, diff guard with label `gate-wijziging` and owner review. A role gate change
   only works after the merge (anchor on main).
 - `docs/framework.md` §8 and §10, `docs/operations/st-09-praktijkproef.md`; `check:docs-drift` (no `src/`).

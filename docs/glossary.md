@@ -45,7 +45,7 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | schaduw, schaduwmodus | shadow, shadow mode |
 | onderhoudsmodus | maintenance mode |
 | moet / mag / nooit / alleen | must / may / never / only (never "should" for "moet") |
-| skill `opleveren` | `/ship` |
+| skill `opleveren` | `/deliver` |
 | skills `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuw-component`, `nieuwe-koppeling`, `ontwerp-overnemen` | `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design` |
 | label `leerpunt` | label `lesson` |
 | R-id prefixes WERK, PRINC, LAAG, ROL, UIT, OPSL, FASE | WORK, PRIN, LAYER, ROLE, EXC, STOR, PHASE (numbers stay) |

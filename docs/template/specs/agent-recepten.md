@@ -120,7 +120,7 @@ the result of a facts section. The section `recepten` is in the section list of 
 New file `scripts/kit/recept-rolhek.mjs` with one export `receptRolhekViolations(files, read)`, called from
 `docsViolations` in `scripts/kit/check-docs.mjs`.
 
-1. **Files:** tracked `docs/operations/recepten.md` (the card), `.claude/skills/**/SKILL.md`, `.claude/agents/*.md`,
+1. **Files:** tracked `docs/operations/recepten.md` (the card), `.claude/skills/**/*.md` (until deliver/AC-19 only `SKILL.md`), `.claude/agents/*.md`,
    `.claude/rules/*.md`, `.claude/repo.md`, `AGENTS.md` and `CLAUDE.md` (the agent instructions).
 2. **Candidates:** every code span (whitespace, also a line break, becomes one space, as in CommonMark) and every line in a
    fenced code block, trimmed, with `\|` replaced by `|`, that starts
@@ -203,7 +203,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   `receptRijen` runs, then the code span stays one cell with a literal `|` and `cloud` equals `lokaal`; `receptenSectie` with `cloud: true`
   gives per row `{ taak, commando }` with the cell Cloud, with `cloud: false` the cell Lokaal, with `alle: true` `{ taak, lokaal, cloud }`;
   without a table the single line from "Reuse and UX". Test: `test/scripts/feiten-recepten.test.ts`
-- **agent-recepten/AC-8** — The skill `opleveren` names `actions/jobs/<job-id>/logs` in the CI loop until green,
+- **agent-recepten/AC-8** — Changed by deliver/AC-9: the skill `deliver` names `actions/jobs/<job-id>/logs` in the CI loop until green,
   `issues/<nr>/events` in Cleanup, `template.repository` and no longer `onderhoud.repository` in the final step, and every `gh api` endpoint with
   `{owner}` is in quotes. Test: `test/rails/opleveren-skill.test.ts`
 - **agent-recepten/AC-9** — Given `permissions.deny` from `.claude/settings.json`, when each command below is checked against the
@@ -242,7 +242,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   leerlus-bewijs/AC-8) therefore changes too (R-TEST-02).
 - `docs/template/specs/leerlus.md`: also the sentences that name `onderhoud.repository` as the lesson target of the skill, insofar as
   they are not about the allow rule (AC-8).
-- Protected paths: `.claude/skills/opleveren/SKILL.md`, `AGENTS.md`, `scripts/**` (voorReview), `scripts/kit/gates.mjs`
+- Protected paths: `.claude/skills/opleveren/SKILL.md` (withdrawn), `AGENTS.md`, `scripts/**` (voorReview), `scripts/kit/gates.mjs`
   (decision PR), `docs/operations/recepten.md` and `docs/framework.md` (the line "Afgedwongen door" at R-TOOL). The work is
   critical (R-WORK-05): in the template: spec, code and tests in one PR; the owner approves and merges.
 - AC-9: `.claude/settings.json` (`permissions.deny`, only with Edit in the main session, owner path); existing tests that

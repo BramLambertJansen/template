@@ -118,7 +118,7 @@ string `"false"`, which a session with the old schema probably sends for another
    `mcp__github__create_pull_request` does not fall under this rule (ADR 0078 point 4); `decideMcp` keeps applying to that tool.
 4. **Push with upstream.** `git push -u origin HEAD` does not go into `excludedCommands` (OV-1). Point 2 refuses that form with
    `git push origin HEAD` in the reason.
-5. **Cleaning up the remote branch.** Step 6 of the skill opleveren (`.claude/skills/opleveren/SKILL.md`) becomes
+5. **Cleaning up the remote branch.** Step 6 of the skill opleveren (`.claude/skills/opleveren/SKILL.md` (withdrawn)) becomes
    `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, instead of `git push origin --delete` (OV-7).
    `gh api *` is already in `excludedCommands`. `excludedCommands`, `boundaries.json`, R-TOOL-02 and ADR 0061 stay the same.
    The main session changes the skill with Edit, with approval from the owner. The deny rules for `git push` to `main` in
@@ -345,7 +345,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **Critical work:** `rails/hooks/**` is on `besluit-pr` (`.claude/gates.json`). Therefore a separate tester writes the
   AC tests, the developer builds, a separate review follows, and the owner approves and merges the PR (R-WORK-05, R-WORK-07).
 - `test/hooks/rolhek-aanvalscorpus.ts`: new member in `REGELS`.
-- `.claude/skills/opleveren/SKILL.md` step 6 (around l.72): `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`
+- `.claude/skills/opleveren/SKILL.md` (withdrawn) step 6 (around l.72): `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`
   (OV-7), skipped in the cloud with a check via `git ls-remote` (OV-13). The main session changes this with Edit, with
   approval from the owner; the Bash sandbox cannot write `.claude/skills/`.
 - Not affected: `.claude/settings.json`, `boundaries.json`, R-TOOL-02 (`docs/framework.md`) and ADR 0061. The list of

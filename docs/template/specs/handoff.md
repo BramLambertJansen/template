@@ -99,14 +99,14 @@ that the user reads, to paste in a new session or thread. No path to a file in i
 
 ### What makes it load
 
-The description, plus one place per repository. In `.claude/skills/opleveren/SKILL.md` a section between `## Merging` and `## Cleanup`:
+The description, plus one place per repository. In `.claude/skills/deliver/SKILL.md` a section directly before `## Sources` (changed by deliver/AC-9; until then in `opleveren`):
 
 ```text
 ## Fresh session
 
-When the PR waits for the owner, or agreed work remains after Cleanup: load the skill `handoff`, which offers a fresh session once per piece.
-Step 8 of Cleanup is done first. A handover before the landing names the rest of Cleanup as open, with any `## Lesson (to file)` in the PR.
-Otherwise the closing sentence of Cleanup is the offer.
+When the PR waits for the owner, or agreed work remains after the cleanup: load the skill `handoff`, which offers a fresh session once per piece.
+The lesson step is done first. A handover before the landing names the cleanup as open, with any lesson in the PR that still has to be filed.
+Otherwise the closing sentence of the cleanup is the offer.
 ```
 
 In `starter/CLAUDE.md`, in the list under "Skills": `` `handoff` (a piece is finished, or the user wants to stop or start fresh) ``.
@@ -137,7 +137,7 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 - **handoff/AC-7** — `## Where it goes` has, for the user's own computer, a new private folder in the temporary folder outside the worktree, and `/clear` and the `Read …` line in two separate
   `text` blocks, and `/clear` in no code span in the prose (shared-skills/AC-3 reads that as a path). Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-8** — `## Where it goes` puts the whole handover in the message for the cloud, a project thread and in doubt. Test: `test/rails/handoff-skill.test.ts`
-- **handoff/AC-9** — The skill `opleveren` has the section `## Fresh session` with the text above, between `## Merging` and `## Cleanup`. Test: `test/rails/handoff-skill.test.ts`
+- **handoff/AC-9** — Changed by deliver/AC-9: the skill `deliver` has the section `## Fresh session` with the text above, directly before `## Sources`. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-10** — "Skills" in `starter/CLAUDE.md` names `handoff`. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-11** — R-WORK-14 names the skill `handoff` for a handover to a fresh session, and still has the headings for a helper: `Goal`, `Spec and ACs`, `Paths`,
   `Constraints and open choices`, `Checks`. Test: `test/rails/handoff-skill.test.ts`

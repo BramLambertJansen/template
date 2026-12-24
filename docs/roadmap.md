@@ -563,7 +563,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
     back when: someone collaborates or agents run without permission prompts
   trigger: `docs/framework.md` §12 (R-PHASE-01; one place per norm, R-DOC-06)
 - [ ] **ADR 0030 PR 2: general agent merge**. For non-critical work superseded by ADR 0069
-  (`docs/template/specs/agent-samenvoegen.md`); this item now only covers agent merge of critical work. See `.claude/skills/opleveren/SKILL.md`
+  (`docs/template/specs/agent-samenvoegen.md`); this item now only covers agent merge of critical work. See `.claude/skills/deliver/landing.md`
   and `docs/operations/agent-doorloop.md`.
   back when: there are ≥ 10 feature PRs without a follow-up error, the AC→test check and the risk overview are active and ST-01 is decided
 - [ ] **ST-09 (P1) — trial app with template update** (phase 1, part 6). Goal: prove that the template works as a base for an app, before further extension.
