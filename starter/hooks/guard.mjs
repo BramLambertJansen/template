@@ -1257,7 +1257,11 @@ function ghPrRules({ group, action, a }, out) {
   if (group === 'pr' && action === 'merge')
     out.deny.push('merging with gh is refused: the merge goes through the merge script (#8)');
   if (group === 'pr' && action === 'review') out.deny.push('the agent does not approve or review (#9)');
-  if ((group === 'pr' || group === 'issue') && ['edit', 'create'].includes(action) && a.some((x) => LABEL_FLAG.test(x)))
+  if (
+    (group === 'pr' || group === 'issue') &&
+    ['edit', 'create', 'new'].includes(action) &&
+    a.some((x) => LABEL_FLAG.test(x))
+  )
     out.deny.push('labels are not set by the agent (#10)');
 }
 
@@ -1863,14 +1867,15 @@ function sentFiles(words) {
   );
   const fields = group === 'api' || group === 'workflow';
   const named = a.map((x, i) => [optionFile(x, a[i + 1] ?? '', fields)]);
-  const assets = group === 'release' && ['upload', 'create'].includes(action) ? releaseFiles(a) : [];
+  const assets = group === 'release' && ['upload', 'create', 'new'].includes(action) ? releaseFiles(a) : [];
   return [...named, ...assets].filter(([file]) => file !== '' && file !== '-');
 }
 
 /** A file from outside the worktree that `gh` sends asks (#33); `/tmp` counts as a temp directory here only. @param {Word[]} words @param {Env} env @param {Out} out */
 function sentRule(words, env, out) {
   for (const texts of sentFiles(words)) {
-    const away = texts.some((t) => outside(t, env) && outside(t, { ...env, tmp: '/tmp' }));
+    const paths = texts.map((t) => expandTmp(t, env));
+    const away = paths.some((t) => outside(t, env) && outside(t, { ...env, tmp: '/tmp' }));
     const why = `gh sends ${texts[0]} from outside the worktree and the temp directory: confirm (#33)`;
     // A launcher and the command it runs are both checked: name a file once.
     if (away && !out.ask.includes(why)) out.ask.push(why);

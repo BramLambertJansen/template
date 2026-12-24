@@ -54,7 +54,7 @@ too (#1); Edit, Write, MultiEdit and NotebookEdit outside the worktree are refus
 a whole; `gh` groups outside `pr issue run repo release search workflow api auth browse status` are refused (#11). A
 file that `gh` sends from outside the worktree and the temp directory (also `/tmp`) asks (#33, spec
 `docs/template/specs/guard-gaps-followup.md`): `--body-file`, `--notes-file`, `--input`, `-F`, a `=@` field and the
-assets of `gh release upload` and `create`.
+assets of `gh release upload` and `create` (also as `new`).
 
 What the hook is, honestly (decision 11). It is a best-effort first line, not a complete filter: bash can express the
 same action in more ways than any parser here reads, and three review rounds each found new ones. So the hook is an
