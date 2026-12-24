@@ -34,7 +34,7 @@ describe('skill tdd', () => {
 
   test('the test rules that moved stand in the skill tdd and no longer in those four agent files', () => {
     const skill = read(SKILL);
-    for (const term of ['absence', 'import', 'trivial']) expect(skill).toContain(term);
+    for (const term of ['absence assertion', 'failed setup', 'trivial assertion']) expect(skill).toContain(term);
     for (const file of AGENTS) {
       const text = read(file);
       expectAbsent(text, /absence assertion/i, { recognizes: ['lay every absence assertion beside'] });
