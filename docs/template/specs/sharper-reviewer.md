@@ -92,7 +92,7 @@ The rule for doubt gets no lighter: a question that would block if true still bl
 | 1 Hierarchy | `ux.md` 1, literally |
 | 2 Rhythm, with `docs/ui-kit-basics.md` | `ux.md` 2 without the path; the path stays in `reviewer.md` (the starter has no such file) |
 | 3 Consistency, 4 States, 5 Touch targets, 6 Focus, 7 Text | `ux.md` 3 to 7, literally |
-| 8 Reference, with `docs/ontwerp/<bron>.md` | `ux.md` 8 with "the design document"; the path stays in `reviewer.md` (the starter has no such folder) |
+| 8 Reference, with `docs/ontwerp/<bron>.md` | `ux.md` 8 with "the design document"; the path stays in `reviewer.md` (the starter had no such folder before ticket 84) |
 | what blocks, else minor | `ux.md`, last line, literally |
 | Report: "per finding blocking or minor" | `per finding, also questions: blocking or minor`, and "no blocking findings" only without a question that blocks; the starter's `Report:` line gets it too |
 
