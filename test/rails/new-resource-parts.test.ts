@@ -45,7 +45,7 @@ function permissionsFile({ ownPermissions, kitGrants }: Constants): string {
 import { roles } from '#shared/roles.ts';
 
 const ownPermissions = ${ownPermissions} as const;
-// Kit permissions for own roles, for example { planner: ['me:read'] }.
+// Kit permissions for own roles, for example { auditor: ['design-system:read'] }.
 const kitGrants = ${kitGrants} as const;
 export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 
@@ -164,6 +164,32 @@ const LAYOUTS = [
     },
     kitGrants: { auditor: ['design-system:read'] },
     ownRoles: { 'design-system:read': ['auditor'] },
+    permissions: ME,
+    own: { 'me:read': ['user', 'admin'] },
+  },
+  {
+    layout: 'ownPermissions and own filled on one line, without a trailing comma',
+    constants: {
+      ownPermissions: "{ 'me:read': { roles: ['user', 'admin'] } }",
+      kitGrants: '{}',
+      own: "{ 'me:read': ['user', 'admin'] }",
+      ownRoles: '{}',
+    },
+    kitGrants: {},
+    ownRoles: {},
+    permissions: ME,
+    own: { 'me:read': ['user', 'admin'] },
+  },
+  {
+    layout: 'a comment behind a last row without a comma',
+    constants: {
+      ownPermissions: "{\n  'me:read': { roles: ['user', 'admin'] } // the own account\n}",
+      kitGrants: '{}',
+      own: "{\n  'me:read': ['user', 'admin'] // the own account\n}",
+      ownRoles: '{}',
+    },
+    kitGrants: {},
+    ownRoles: {},
     permissions: ME,
     own: { 'me:read': ['user', 'admin'] },
   },

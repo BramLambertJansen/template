@@ -85,7 +85,8 @@ describe('kit permissions and grants (spec kit-and-app-parts)', () => {
   });
 
   test.each(['user', 'admin', 'stranger'])('kit-app-parts/AC-4: a grant for %s throws with the role name', (role) => {
-    expect(() => definePermissions(anyRoles, own, { [role]: ['design-system:read'] })).toThrow(role);
+    // 'app.use' is fine for every role, so only the rule on the role name can refuse it.
+    expect(() => definePermissions(anyRoles, own, { [role]: ['app.use'] })).toThrow(role);
   });
 
   test.each(['billing:export', 'notes:read'])(

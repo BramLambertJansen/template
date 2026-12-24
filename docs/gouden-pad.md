@@ -217,7 +217,9 @@ Adding, in one PR:
    `pnpm db:generate`. The name matches `^[a-z][a-z0-9_]*$` and is at most 32 characters (`ROLE_NAME_MAX_LENGTH`).
 2. **Registry**: `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, with the same flag as the migration.
 3. **Permissions**: the role on every own permission it gets in `ownPermissions` (`src/shared/permissions.ts`); a kit permission
-   (`src/core/shared/permissions.ts`) goes through `kitGrants` in the same file, for example `{ planner: ['design-system:read'] }`.
+   (`src/core/shared/permissions.ts`) goes through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }`.
+   A kit permission that only `beheer` roles have goes only to an own role with `beheer`. Never switch `beheer` on just for
+   such a permission: that flag opens every admin check in the database.
    Every role has `app.use` automatically. Also give `me:read` to a role that signs in through the web app.
    `definePermissions` rejects a name outside the registry and a grant it does not allow when it loads.
 4. **Seed account and name**: a line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`); without

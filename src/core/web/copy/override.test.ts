@@ -44,6 +44,8 @@ describe('overrideTexts', () => {
     ['a text where the kit has a function', 'greet', { greet: 'x' }],
     ['a text where the kit has a group', 'designSystem.nested', { designSystem: { nested: 'x' } }],
     ['a function where the kit has a text', 'designSystem.title', { designSystem: { title: () => 'x' } }],
+    ['a function where the kit has a group', 'designSystem.nested', { designSystem: { nested: () => 'x' } }],
+    ['a group where the kit has a function', 'greet', { greet: { a: 'x' } }],
     ['a group where the kit has a text', 'designSystem.title', { designSystem: { title: { a: 'x' } } }],
   ])('kit-app-parts/AC-12: %s throws with the path %s', (_case, path, own) => {
     expect(() => overrideTexts(fixture(), wrong(own))).toThrow(path);

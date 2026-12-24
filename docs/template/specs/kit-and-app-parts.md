@@ -117,7 +117,7 @@ const ownPermissions = {
   'me:read': { roles: ['user', 'admin'] },
   // …
 } as const;
-// Kit permissions for own roles, for example { planner: ['me:read'] }.
+// Kit permissions for own roles, for example { auditor: ['design-system:read'] } for a role with `beheer`.
 const kitGrants = {} as const;
 export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 ```
