@@ -3842,6 +3842,12 @@
     },
     {
       "file": "test/rails/leerlus-herzien.test.ts",
+      "text": ".github/ISSUE_TEMPLATE/leerpunt.yml",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerlus-herzien.test.ts",
       "text": "leerlus-herzien\u002fAC-6 signal and form",
       "class": "other-track",
       "owner": "phase-8"
@@ -3861,6 +3867,24 @@
     {
       "file": "test/rails/leerlus-herzien.test.ts",
       "text": "leerlus-herzien\u002fAC-6: the line form evidence metrics: is in step 8 and in the PR template",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "the label `leerpunt` is set",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "only through `pnpm issue:leerpunt`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "posts `duplicaat van #<nr>`",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4398,6 +4422,12 @@
     {
       "file": "test/rails/leerpunt-settings.test.ts",
       "text": "leerlus\u002fAC-8 and issue-leerpunt\u002fAC-1: no allow rule names gh issue",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-sjabloon.test.ts",
+      "text": "`.github/ISSUE_TEMPLATE/leerpunt.yml`",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7178,6 +7208,12 @@
     {
       "file": "test/rails/opleveren-leerpunt-melding.test.ts",
       "text": "opleveren leerpunt melding test",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": "only through `pnpm issue:leerpunt`; no `gh` porcelain",
       "class": "other-track",
       "owner": "phase-8"
     },

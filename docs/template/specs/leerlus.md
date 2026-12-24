@@ -79,7 +79,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   - `eerder` (line, optional), label `Earlier`, explanation: `For a recurring error: earlier: #nnn. Otherwise empty.`
 - Via the CLI the agent uses the same layout in which GitHub renders a filled-in form: per field `### <label>` with the
   value below it, in the order above. Title: `Lesson: <kind>: <one sentence>`.
-- Closing step in `opleveren` (after the existing closing line), verbatim: `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
+- Closing step in `opleveren` (after the existing closing line), the original text, replaced by step 8 of spec `retro` (AC-14): `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
 - Last line of `opleveren` (end of step 8), verbatim: `Workflow clean; start a new session for new work.` (owner decision 26-11-2026, lesson #560).
 - Reviewer, per blocking finding the line: `Leerpunt: ja (<soort>)` or `Leerpunt: nee`.
 - Focus order and keyboard: n/a — no own UI.
@@ -95,10 +95,10 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   type for attachments or logs, and the description and the explanations of `bron` and `reproductie` explicitly exclude app code,
   app data or secrets. An extra field (for example `appnaam` or `logs`) makes the test fail.
   Test: `test/rails/leerpunt-sjabloon.test.ts`
-- **leerlus/AC-3** — The skill `opleveren` keeps the existing closing line and has the closing step from "Reuse and
-  UX" directly after it, with `gh issue create`, `--label leerpunt`, `template.repository` (since spec `agent-recepten`, like the role gate) and the exception for an app-specific lesson
-  (path rule, spec or ADR in `docs/specs/` or `docs/adr/`, no issue). The headings for the CLI text in the skill equal the labels of the
-  template, in the same order; the test compares both files. Stop reason (b) also refers to this step.
+- **leerlus/AC-3** — Changed by retro/AC-14 (ADR 0127): the skill no longer holds the headings; `issue:leerpunt` checks them against the template (issue-leerpunt/AC-11), and
+  a one-off stays in its PR. What stays: the skill `opleveren` keeps the existing closing line and has the lesson step of spec `retro` directly after it, with
+  `pnpm issue:leerpunt create`, `template.repository` and the exception for an app-specific lesson
+  (path rule, spec or ADR in `docs/specs/` or `docs/adr/`, no issue). Stop reason (b) also refers to this step.
   The closing step reports a filed lesson only by its issue number, not by its text, and `opleveren` ends with the fixed
   session line from "Reuse and UX" (owner decision 26-11-2026, lesson #560); a closing step that shows the text of the lesson
   or a missing session line makes the test fail.

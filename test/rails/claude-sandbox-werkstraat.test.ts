@@ -79,11 +79,35 @@ const RUNNER = [
   'pnpm check:snapshot *',
 ];
 // CHANGED (lesson #899, owner decision, R-TEST-02): `pnpm meting *` is added, so the trend reaches `gh`.
-const CLOUDROUTE = ['git commit *', 'git push origin HEAD', 'gh api *', 'pnpm pr:verify *', 'pnpm meting *'];
+// CHANGED (spec retro, AC-13 and OV-4, R-TEST-02): the signal search and the retro are added.
+const CLOUDROUTE = [
+  'git commit *',
+  'git push origin HEAD',
+  'gh api *',
+  'pnpm pr:verify *',
+  'pnpm meting *',
+  'node scripts/kit/signal-search.mjs *',
+  'node scripts/kit/retro.mjs *',
+];
 
 test('runner exceptions and the cloud route, equal to the recorded boundary', () => {
   expect(sandbox['excludedCommands']).toEqual(boundaries['excludedCommands']);
   expect(boundaries['excludedCommands']).toEqual([...RUNNER, ...CLOUDROUTE]);
+});
+
+// retro/AC-13 (OV-4): the signal search and the retro run outside the sandbox, and nothing broader of `node` does.
+const RETRO_ROUTE = ['node scripts/kit/signal-search.mjs *', 'node scripts/kit/retro.mjs *'];
+
+test('retro/AC-13: excludedCommands ends with exactly the signal search and the retro', () => {
+  expect(strings(sandbox['excludedCommands']).slice(-2)).toStrictEqual(RETRO_ROUTE);
+});
+
+test('retro/AC-13: they are the only node patterns, and neither is in allow', () => {
+  const nodePatterns = strings(sandbox['excludedCommands']).filter((rule) => /^node\b/.test(rule));
+  expect(nodePatterns).toStrictEqual(RETRO_ROUTE);
+  expect(
+    allow.filter((rule) => /signal-search|retro\.mjs|^Bash\(node \*|^Bash\(node scripts\/(?:kit\/)?\*/.test(rule)),
+  ).toStrictEqual([]);
 });
 
 // cloud-pr-route/AC-2: regression guard, no generic pnpm, Git or gh exclusion.

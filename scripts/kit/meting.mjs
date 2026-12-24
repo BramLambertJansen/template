@@ -31,7 +31,7 @@ import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
 /** @typedef {number | 'onbekend'} Ci */
 /** @typedef {{ van: number, tot: number } | null} Venster */
 /** @typedef {(branch: string, venster: Venster) => Ci} CiVoor */
-/** @typedef {{ t: number | undefined, sha: string | undefined }} CiRun */
+/** @typedef {{ t: number | undefined, sha: string | undefined, conclusie?: unknown, runAttempt?: unknown }} CiRun */
 
 const UUR = 60 * 60 * 1000;
 /** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Regel} r */
@@ -290,11 +290,11 @@ function runPaginas({ gh, timeout }, branch) {
 }
 
 /**
- * The CI runs of a branch via `<gh> api` REST (without a shell, with a timeout per call) as `{ t, conclusie, sha }`; null
- * on an error.
+ * The CI runs of a branch via `<gh> api` REST (without a shell, with a timeout per call) as `{ t, conclusie, sha,
+ * runAttempt }`; null on an error.
  * @param {{ gh: string, timeout: number }} opties
  * @param {string} branch
- * @returns {{ t: number | undefined, conclusie: unknown, sha: string | undefined }[] | null}
+ * @returns {CiRun[] | null}
  */
 function runs(opties, branch) {
   if (branch === 'onbekend' || branch === 'detached' || branch.startsWith('-')) return null;
@@ -308,6 +308,7 @@ function runs(opties, branch) {
         t: tijd(velden.get('createdAt')),
         conclusie: velden.get('conclusion'),
         sha: typeof sha === 'string' && sha !== '' ? sha : undefined,
+        runAttempt: velden.get('runAttempt'),
       };
     });
   } catch {

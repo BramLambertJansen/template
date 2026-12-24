@@ -116,12 +116,22 @@ github-route).
   `opleveren` names, in its cleanup step, filing each `## Lesson (to file)` section of a landed PR with
   `pnpm issue:leerpunt create <title-file> <body-file>`. Test: `test/hooks/rolhek-github-route-leerpunt.test.ts`,
   `test/docs/issue-leerpunt-opleveren-docs.test.ts`
+- **issue-leerpunt/AC-11** (risk) — Given `create` or `update` with a title or body that does not follow the lesson form, then no GitHub call happens and one line
+  names everything that is wrong, exit 1 (Edge cases). The body is read by `leesSjabloon` and `toetsBody` of `scripts/kit/leerpunt.mjs`, as the workflow `leerpunt` does on
+  `opened` and `edited`, against `.github/ISSUE_TEMPLATE/leerpunt.yml` of the trusted base; Dutch headings and values count as their English form, and the optional `Rationale` and `Earlier`
+  may be left out. `create` refuses on every problem of `toetsBody` (a required heading missing or empty, an unknown kind or place, a wrong order, a missing rationale part with `Remove or simplify`): exactly what
+  that workflow would label `leerpunt-onvolledig`. `update` refuses only on a missing required heading. The title is `Lesson: ` with text after it; `update` also accepts `Leerpunt: `.
+  Cases: a full English body; a full Dutch body on `update`; a body shortened under its headings on `update`; `Check: <explanation>` as place, refused on `create` and accepted on
+  `update`; per required heading one body without it; title and body both wrong (one line names both); all six required headings missing with a wrong title, and a place with a long explanation: the whole line fits in 512 bytes and ends uncut; a changed `leerpunt.yml` in the worktree changes nothing; `comment` and the closings are not checked.
+  Test: `test/scripts/issue-leerpunt.test.ts`
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A file breaks a file rule | `issue:leerpunt: <file> is not allowed (<rule>)` | exit 1 |
+| Title or body does not follow the form (AC-11) | `issue:leerpunt: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `toetsBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `twice: Kind`, `rationale missing: Metrics` | exit 1 |
+| No `leerpunt.yml` on the trusted base | `issue:leerpunt: .github/ISSUE_TEMPLATE/leerpunt.yml is not on main` | exit 1 |
 | Issue 404, moved to another repository, a PR, no label or closed | `issue:leerpunt: #<n> is not an open lesson` | exit 1 |
 | Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
@@ -144,6 +154,9 @@ the lesson before retrying a closing.
 - Specs with their tests: `leerlus` AC-7, `leerlus-bewijs` AC-11 to AC-15 (`test/rails/leerpunt-settings.test.ts`,
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts`); `Revised:` lines on ADR 0078, 0101, 0109.
 
+Ticket 69 (AC-11): `scripts/kit/issue-leerpunt.mjs`; the title and body in the fixture of `test/scripts/issue-leerpunt.test.ts`; the rows create and update of the card. The skill `opleveren` no longer holds the list of
+headings (retro/AC-14).
+
 ## Out of scope
 
 - The CI job `leerpunt-check`, which uses GraphQL with the workflow token; setting other labels.
@@ -160,3 +173,5 @@ the lesson before retrying a closing.
 - **OV-1 ✅ decided** — Own spec for build PR c (owner, 2026-12-18); no label setting besides `leerpunt` at creation.
 - **OV-2 ✅ decided** — In the no-root state the lesson goes into the PR body and is filed after landing; no MCP, no owner
   step (owner, 2026-12-18).
+- **OV-3 ✅ decided** — How strict AC-11 is (main session, 24 December 2026; the owner accepts by landing). Measured on 24 December 2026 on the 33 open lessons (21 with a Dutch title): none lacks a required heading, all titles fit, 8 have an explanation behind the place (`Check: …`)
+  and 1 an empty template SHA. `create` gives the full verdict of the workflow check, because step 8 no longer lists the kinds and places; `update` looks only at missing headings, so those 9 can still be updated.

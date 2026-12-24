@@ -105,7 +105,7 @@ The description, plus one place per repository. In `.claude/skills/opleveren/SKI
 ## Fresh session
 
 When the PR waits for the owner, or agreed work remains after Cleanup: load the skill `handoff`, which offers a fresh session once per piece.
-A handover before Cleanup names Cleanup as open, with what it needs from this session: the signal moments and lessons of step 8.
+Step 8 of Cleanup is done first. A handover before the landing names the rest of Cleanup as open, with any `## Lesson (to file)` in the PR.
 Otherwise the closing sentence of Cleanup is the offer.
 ```
 
