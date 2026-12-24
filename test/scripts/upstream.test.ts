@@ -21,7 +21,7 @@ import {
   type Setup,
   type Source,
   type Tree,
-} from '../support/upstream-fixture.ts';
+} from './upstream-fixture.ts';
 
 // Spec skill-upstream: real git on local repositories (protocol file), a fake `fetch` that records, no network.
 

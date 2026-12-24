@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { run } from '../../scripts/kit/upstream.mjs';
-import { gitFixtureEnv } from './git-env.ts';
+import { gitFixtureEnv } from '../support/git-env.ts';
 
 export type Context = Parameters<typeof run>[0];
 export type Spawn = NonNullable<Context['spawn']>;
