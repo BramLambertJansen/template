@@ -30,11 +30,29 @@ export interface SwitchReading {
   readonly readAt: number;
 }
 
+// Only a literal or a union of literals: never for a member with an open part (string, `/items/${string}`), because
+// a record with such a key has an index signature and so no required property.
+type LiteralPath<P extends string> = P extends unknown
+  ? Partial<Record<P, unknown>> extends Record<P, unknown>
+    ? never
+    : P
+  : never;
+
+// The request of one call (spec koppelingsregister, Path and Direction). The way out for a built path is unsafeCast.
+export type IntegrationRequest<S extends z.ZodType, E extends number, P extends string> = Omit<
+  OutboundRequest<S, E>,
+  'path'
+> & {
+  readonly path: P & LiteralPath<P>;
+  // A POST that only reads (a search); allows it for an integration without direction write.
+  readonly onlyReads?: true;
+};
+
 export interface IntegrationClient {
   readonly name: string;
-  readonly call: <S extends z.ZodType, const E extends number = never>(
+  readonly call: <S extends z.ZodType, const E extends number = never, const P extends string = string>(
     reading: SwitchReading,
-    request: OutboundRequest<S, E>,
+    request: IntegrationRequest<S, E, P>,
   ) => Promise<OutboundResult<S, E>>;
 }
 
@@ -53,7 +71,8 @@ export interface Integrations {
   // The registered integrations in registry order, deeply frozen copies (for the facts section integrations).
   readonly defs: readonly IntegrationDef[];
   readonly has: (name: string) => boolean;
-  // Throws IntegrationConfigError for an unknown name, OutboundConfigError for a configuration that is not right.
+  // Throws IntegrationConfigError for an unknown name or an appEnv that does not fit APP_ENV of the process (spec
+  // koppelingsregister, Environment), OutboundConfigError for a configuration that is not right.
   readonly client: (name: string, config: IntegrationClientConfig) => IntegrationClient;
 }
 
