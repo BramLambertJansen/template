@@ -44,7 +44,7 @@ describe('debug skill', () => {
   });
 
   test('debug says no fix before the cause is proven', () => {
-    expect(SKILL).toContain('No fix before the cause is proven.');
+    expect(SKILL).toContain('No fix before the cause is proven:');
   });
 
   test('debug asks for a test that fails on the old code before the fix', () => {

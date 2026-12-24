@@ -7,7 +7,7 @@ description: Find and prove the cause of a fault before fixing it. Use for a red
 
 Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with your other first reads: it says what holds in this repository.
 
-No fix before the cause is proven. The user sees that: the block of step 3 stands in a message no later than the first edit of code or test (a trial file may come earlier). Every changed line follows from it.
+No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.
 
 ## 1. Reproduce
 
@@ -26,7 +26,7 @@ Find one command that shows this fault, not one that looks like it, and run it b
 
 ## 3. Name the cause
 
-Send this block as a message, filled in, in the same response as the first edit at the latest. A summary afterwards does not count: it can no longer stop a wrong fix.
+Fill this in before you edit. The closing report opens with it, and it goes in the PR:
 
 ```text
 Fault: <what goes wrong, and the command that shows it>
