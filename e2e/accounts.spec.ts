@@ -147,6 +147,40 @@ test('AC-4: een admin zonder TOTP moet eerst instellen; tot dan MFA_REQUIRED', a
   expect(csp).toStrictEqual([]);
 });
 
+// Two tabs share the session cookie (#1657). The faults one level lower are in src/web/session-user-switch.test.tsx;
+// this shows that the real API answers in the way that test assumes.
+test('een beheerder zonder tweede stap in een tweede tab: de eerste tab toont niets meer van de vorige gebruiker', async ({
+  context,
+  page: first,
+}) => {
+  const user = await createAccount('user');
+  const admin = await createAccount('admin');
+  await first.goto('/login');
+  await signIn(first, user);
+  await expect(heading(first)).toHaveText('Home');
+  await first.getByRole('button', { name: 'Profielmenu' }).click();
+  await first.getByRole('menuitem', { name: 'Mijn account' }).click();
+  await first.getByRole('textbox', { name: 'Naam', exact: true }).fill('Half getypt');
+
+  const second = await context.newPage();
+  await second.goto('/');
+  await second.getByRole('button', { name: 'Profielmenu' }).click();
+  await second.getByRole('menuitem', { name: 'Uitloggen' }).click();
+  await expect(heading(second)).toHaveText('Inloggen');
+  await signIn(second, admin);
+  await expect(heading(second)).toHaveText('Tweestapsverificatie instellen');
+
+  // Until here the first tab knows nothing; a headless tab never becomes hidden, so the return to it is an event.
+  await expect(first.getByRole('textbox', { name: 'Naam', exact: true })).toHaveValue('Half getypt');
+  await first.evaluate("window.dispatchEvent(new Event('visibilitychange'))");
+
+  await expect(heading(first)).toHaveText('Inloggen');
+  await expect(first).toHaveURL(/\/login\?/);
+  await expect(first.getByText('Je sessie is verlopen. Log opnieuw in.')).toBeVisible();
+  await expect(first.getByRole('textbox', { name: 'Naam', exact: true })).toHaveCount(0);
+  await expect(first.getByRole('button', { name: 'Profielmenu' })).toHaveCount(0);
+});
+
 test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele seconden, wachtwoord instellen, inloggen; status wordt Actief', async ({
   browser,
   page,
