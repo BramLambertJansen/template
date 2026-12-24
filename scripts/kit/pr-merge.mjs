@@ -581,6 +581,28 @@ function routeReasons(api, doel) {
   return [...redenen, ...reviewedReasons(doel.packageText, route)];
 }
 
+/** @typedef {ReturnType<typeof import('../../rails/hooks/lib/review-verdict.mjs').readVerdicts>} Verdicts */
+
+/**
+ * At most one reason from the recorded verdicts of a head (spec reviewer-verdict/AC-12); pure.
+ * @param {Verdicts} verdicts @param {{ head: string, packageText: string | null | undefined }} doel
+ * @returns {string[]}
+ */
+export function verdictReasons(verdicts, { head, packageText }) {
+  void [verdicts, head, packageText];
+  throw new Error('not implemented');
+}
+
+/**
+ * The recorded verdicts of a head in the git common directory (spec reviewer-verdict/AC-14); `undefined` when git fails.
+ * @param {string} root @param {string} head
+ * @returns {Verdicts}
+ */
+export function recordedVerdicts(root, head) {
+  void [root, head];
+  throw new Error('not implemented');
+}
+
 /**
  * What `main()` decides on: `landVerdict`, the route reason, then `threadReasons` as the last read before the merge call.
  * With a reason there are no notices.
