@@ -100,7 +100,7 @@ The criteria:
   `HEAD` or `the base and HEAD`, and the counts over the files that are known. A list that was already broken and a branch without a known
   floor file give exactly `floor list unreadable at the base and HEAD, 0, 0 with a drop`. Unreadable is: `.kit/floor.json` is no JSON or
   lacks the form under "Floor files", and at the base also: `scripts/kit/floor.mjs` exists without an array `VLOER_EIGEN` (`Object.freeze(…)` is looked through), or that
-  array has an element that is no string literal. Test: `test/scripts/guard-shrink.test.ts` (new)
+  array has an element that is no string literal. The other entries of a damaged list still count as known. Test: `test/scripts/guard-shrink.test.ts` (new)
 - **guard-shrink/AC-6** — `countsOf` counts assertions in a script by the definition: a fixture with each counted form, and with
   `expect.arrayContaining(…)`, `expect.not.objectContaining(…)`, `expect.any(…)`, `expect.assertions(1)`, `expect.hasAssertions()`,
   `expect.extend(…)`, `expect.fail()`, `assert.fail()`, `expected(…)` and `expect(` in a comment, a string and a template, gives the hand-counted number
@@ -114,7 +114,7 @@ The criteria:
   when `<b>` is lower than `<a>` or `<d>` lower than `<c>`, also when the other number rises. A file missing at the base counts 0 there. Test: `test/scripts/guard-shrink.test.ts` (new)
 - **guard-shrink/AC-10** — A floor file that is gone at the head ends in `, DROP (file gone)`, also when all its numbers were 0. A
   rename gives that row for the old path; the new path has its own row only when it is a floor file. Test: `test/scripts/guard-shrink.test.ts` (new)
-- **guard-shrink/AC-11** — A `.sql` file that `lexPostgres` cannot read gives `  - <path>: unreadable at <side>, DROP`, with
+- **guard-shrink/AC-11** — A `.sql` file that `lexPostgres` cannot read, or a `.json` file that is no JSON, gives `  - <path>: unreadable at <side>, DROP`, with
   `<side>` as in AC-5. One that is unreadable at the base and gone at the head gives `  - <path>: unreadable at the base, DROP (file gone)`. Test: `test/scripts/guard-shrink.test.ts` (new)
 - **guard-shrink/AC-12** — On the real repo: every `.ts`, `.tsx` and `.sql` file named in `.kit/floor.json` has at least 1
   assertion; every file in `db/tests/` has as many as its own `select plan(<n>)`; `test/hooks/rolhek-padcorpus.ts` has at least `PADCORPUS.length`

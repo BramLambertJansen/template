@@ -119,6 +119,7 @@ const LABELS = [
   'tests deleted',
   'tests changed',
   'test titles lost',
+  'guard files touched',
   'config files changed',
   'refused then retried',
   'tests after code',
@@ -141,8 +142,8 @@ function suppressions(counts: Counts): string {
   return JSON.stringify(Object.fromEntries(files));
 }
 
-describe('signals/AC-1 the block and its eleven lines', () => {
-  test('signals/AC-1: the headings, the intro line and eleven zero lines on a branch that only changes src/a.ts', () => {
+describe('signals/AC-1 the block and its twelve lines', () => {
+  test('signals/AC-1: the headings, the intro line and twelve zero lines on a branch that only changes src/a.ts', () => {
     const { repo, base } = makeRepo();
     const head = commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
     const text = packageText(repo);
@@ -151,7 +152,7 @@ describe('signals/AC-1 the block and its eleven lines', () => {
     expect(headings).toStrictEqual(['## Spec', '## Route', '## Signals', '## Log', '## Stat', '## Diff']);
     // CHANGED (signal-answers/AC-1): the intro line names the two answers instead of "judges".
     expect(signalLines(repo)).toStrictEqual([
-      `Counts over ${short(base)}..${short(head)}, not findings; the reviewer answers each non-zero line with \`Omzeiling: geen\` or \`signal file:line\`. "refused then retried" covers the whole branch.`,
+      `Counts over ${short(base)}..${short(head)}, not findings; the reviewer answers each non-zero line with \`Omzeiling: geen\` or \`signal file:line\`. "guard files touched" and "refused then retried" cover the whole branch.`,
       '',
       '- lint suppressions added: 0',
       '- .kit baselines changed: 0',
@@ -160,6 +161,7 @@ describe('signals/AC-1 the block and its eleven lines', () => {
       '- tests deleted: 0',
       '- tests changed: 0',
       '- test titles lost: 0',
+      '- guard files touched: 0',
       '- config files changed: 0',
       '- refused then retried: 0',
       '- tests after code: no test change',

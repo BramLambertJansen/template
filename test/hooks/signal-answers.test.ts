@@ -33,7 +33,7 @@ async function call(name: string, ...args: unknown[]): Promise<unknown> {
 
 const FENCE = '```';
 const INTRO =
-  'Counts over aaaaaaa..bbbbbbb, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.';
+  'Counts over aaaaaaa..bbbbbbb, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.';
 
 // Ten lines of the block, four non-zero (one `unknown (detached HEAD)`), indented lockfile rows below the last line,
 // and a `## Log` section whose list lines are no signal lines.
