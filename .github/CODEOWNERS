@@ -69,6 +69,8 @@
 /src/shared/permissions.ts       @bramlambertjansen
 /src/shared/limits.ts            @bramlambertjansen
 /src/shared/contracts/           @bramlambertjansen
+/src/shared/account.ts           @bramlambertjansen
+/src/web/lib/account.ts          @bramlambertjansen
 /docs/operations/                @bramlambertjansen
 /docs/gouden-pad.md              @bramlambertjansen
 /docs/ontwerp/                   @bramlambertjansen
