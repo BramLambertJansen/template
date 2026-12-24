@@ -191,7 +191,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
   active. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
-  description), and `mergeVerdict` after those the route reason of minimum-route/AC-2 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
+  description), and `mergeVerdict` after those the route reason of minimum-route/AC-2, the verdict reason of reviewer-verdict/AC-13 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
   says before the PR exists what the owner must land. It reads the committed changes of the branch against
   `refs/remotes/origin/main` (three dots, so from the merge base; `-M`, `-z`, `--no-ext-diff`); uncommitted and
@@ -249,7 +249,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | A test file renamed to another test file | not a deleted test (AC-14 b); the path check decides | n/a |
 | A test deleted while the temporary exception is active | refused all the same (AC-16) | n/a |
 | A commit pushed after the review package | the package names an older head: refused until a fixdiff package of the new head exists (AC-15) | n/a |
-| A review package made but no review run | not caught: the package proves the head was packaged, not reviewed; the reviewer's SubagentStop gate and the owner's sample remain (owner decision 2026-12-19) | n/a |
+| A review package made but no review run | refused: no recorded reviewer verdict (reviewer-verdict/AC-12), except the docs-only relief of reviewer-verdict/AC-15; the package itself proves only that the head was packaged | n/a |
 | Two heads with the same first seven characters | counted as the same head; the merge itself passes the full SHA (`sha=`), so GitHub still refuses another head | n/a |
 | A test case removed or skipped inside a test file that stays | not caught by AC-14 (b); the role gate (R-ROLE-03) and the review remain | n/a |
 | A floor test file deleted | two reasons: a floor file (a) and a deleted test (b) | n/a |

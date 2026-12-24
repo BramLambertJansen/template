@@ -3,7 +3,8 @@
 // line and exit 1 without a write. Only when everything holds: squash merge with the head SHA as condition. The conditions: the
 // mode `merge` from `.claude/gates.json` on main, the PR itself, the path check, the required checks on the head, a green main,
 // the `Route:` line of the description (spec minimum-route/AC-2: ultra, or no single valid line, is the owner's) against
-// `## Route` of the review package of the head (AC-13: no lower line, no ultra minimum)
+// `## Route` of the review package of the head (AC-13: no lower line, no ultra minimum),
+// the verdict on the head that the reviewer's stop hook recorded (spec reviewer-verdict; it stops mistakes, not a forged record)
 // and, read last, the review threads (spec github-route, ADR 0120 point 3: each opened by a bot and answered or outdated).
 // Path check (spec agent-samenvoegen): the files of the PR against the path table on the tip of main, combined with
 // `.claude/gates.app.json` when it exists; when one touches a protected path, or the list or the path table cannot be read, the
@@ -20,6 +21,7 @@ import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
+import { packageHash, readVerdicts, verdictsDir } from '../../rails/hooks/lib/review-verdict.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import {
   answerCheck,
@@ -373,6 +375,8 @@ function signalInputs(api, { repo, nummer }) {
   return { approver, body, reviews };
 }
 
+const NOT_MEASURED = 'NOT MEASURED (ADR 0123)';
+
 /**
  * The Signals outcome of a PR (spec signal-answers/AC-10 and AC-17): the reads of `signalInputs`; the files only when
  * `reliefAllowed` is `true` and a label is "not measured". Any read problem gives only the unreadable reason; never
@@ -390,7 +394,7 @@ export function signalOutcomeFrom(api, { repo, nummer, head, packageText, relief
     const unmeasured = packageText === null ? [] : notMeasuredLabels(packageText, signalsSection(body ?? '') ?? '');
     const docsOnly = reliefAllowed === true && unmeasured.length > 0 && changesOnlyDocuments(api, { repo, nummer });
     const redenen = signalReasons(packageText, body, { reviews, head, approver, docsOnly });
-    const notice = `NOT MEASURED (ADR 0123): ${unmeasured.join(', ')}; accepted because the PR changes only documents`;
+    const notice = `${NOT_MEASURED}: ${unmeasured.join(', ')}; accepted because the PR changes only documents`;
     return { redenen, notities: docsOnly && redenen.length === 0 ? [notice] : [] };
   } catch {
     return unreadable;
@@ -581,16 +585,70 @@ function routeReasons(api, doel) {
   return [...redenen, ...reviewedReasons(doel.packageText, route)];
 }
 
+/** @typedef {ReturnType<typeof import('../../rails/hooks/lib/review-verdict.mjs').readVerdicts>} Verdicts */
+
 /**
- * What `main()` decides on: `landVerdict`, the route reason, then `threadReasons` as the last read before the merge call.
- * With a reason there are no notices.
- * @param {Api} api @param {Parameters<typeof landVerdict>[1]} doel
+ * At most one reason from the recorded verdicts of a head (spec reviewer-verdict/AC-12); pure.
+ * @param {Verdicts} verdicts @param {{ head: string, packageText: string | null | undefined }} doel
+ * @returns {string[]}
+ */
+export function verdictReasons(verdicts, { head, packageText }) {
+  const kort = head.slice(0, 7);
+  if (verdicts === undefined) return [`the reviewer verdicts of the head ${kort} cannot be read: the owner lands it`];
+  const records = verdicts ?? [];
+  if (records.some((record) => record.verdict === 'blocked'))
+    return [
+      `a reviewer blocked the head ${kort}: fix it and have the new head reviewed, or send your answer to that same reviewer`,
+    ];
+  if (records.some((record) => record.verdict !== 'approved'))
+    return [`the reviewer approved the head ${kort} subject to runner checks: the owner lands it`];
+  if (records.length === 0)
+    return [
+      `no reviewer verdict recorded for the head ${kort}: have the agent reviewer review this head in a session with the project hooks, or the owner lands it`,
+    ];
+  // Without a package text the head check or the Signals reason refuses.
+  if (typeof packageText !== 'string') return [];
+  const hash = packageHash(packageText);
+  if (records.some((record) => record.package === hash)) return [];
+  return [`the review package of the head ${kort} changed after the approval: have the agent reviewer review it again`];
+}
+
+/**
+ * The recorded verdicts of a head in the git common directory (spec reviewer-verdict/AC-14); `undefined` when git fails.
+ * @param {string} root @param {string} head
+ * @returns {Verdicts}
+ */
+export function recordedVerdicts(root, head) {
+  const common = gitText(root, ['rev-parse', '--git-common-dir']);
+  return common === null ? undefined : readVerdicts(verdictsDir(path.resolve(root, common.trim())), head);
+}
+
+/**
+ * The verdict part of `mergeVerdict`. Without a verdict folder, a docs-only PR that `landVerdict` passed with the "not
+ * measured" notice (no hooks ran there) lands with a printed notice (spec reviewer-verdict/AC-15).
+ * @param {{ redenen: string[], notities: string[] }} land @param {Parameters<typeof mergeVerdict>[1]} doel
+ * @returns {{ redenen: string[], notities: string[] }}
+ */
+function verdictOutcome(land, { verdicts, head, packageText }) {
+  const relief =
+    verdicts === null && land.redenen.length === 0 && land.notities.some((regel) => regel.startsWith(NOT_MEASURED));
+  if (!relief) return { redenen: verdictReasons(verdicts, { head, packageText }), notities: [] };
+  const notice = `NOT PROVEN (spec reviewer-verdict): no reviewer verdict for the head ${head.slice(0, 7)}, this clone has no verdict folder and the review package has no measurement data; accepted because the PR changes only documents`;
+  return { redenen: [], notities: [notice] };
+}
+
+/**
+ * What `main()` decides on: `landVerdict`, the route reason, the reviewer verdict, then `threadReasons` as the last read
+ * before the merge call. With a reason there are no notices.
+ * @param {Api} api @param {Parameters<typeof landVerdict>[1] & { verdicts?: Verdicts }} doel
  * @returns {{ redenen: string[], notities: string[] }}
  */
 export function mergeVerdict(api, doel) {
   const land = landVerdict(api, doel);
-  const redenen = [...land.redenen, ...routeReasons(api, doel), ...threadReasons(api, doel)];
-  return { redenen, notities: redenen.length > 0 ? [] : land.notities };
+  const route = routeReasons(api, doel);
+  const verdict = verdictOutcome(land, doel);
+  const redenen = [...land.redenen, ...route, ...verdict.redenen, ...threadReasons(api, doel)];
+  return { redenen, notities: redenen.length > 0 ? [] : [...land.notities, ...verdict.notities] };
 }
 
 /**
@@ -690,7 +748,7 @@ function main() {
   const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
   const packageText = found === undefined ? undefined : (found?.text ?? null);
   const doel = { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root), packageText };
-  const { redenen, notities } = mergeVerdict(gh, doel);
+  const { redenen, notities } = mergeVerdict(gh, { ...doel, verdicts: recordedVerdicts(root, head) });
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   for (const regel of notities) console.log(regel);
   execFileSync(
