@@ -201,9 +201,4 @@ The role gate reads these values right (`clusterFlags`).
 
 1. The tester writes AC-1 to AC-10 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts`, `git commit -Fmsg.txt src/x.ts` and the forms with a separate `-S` or `-u`) and the fixture comparison. AC-3, AC-6, AC-7, AC-9 and AC-10 are green before and after and catch a rule that is too wide.
 2. The main session adds the rows to `.claude/settings.json` (owner's yes). The developer builds parts C and D and updates the docs above, until `pnpm exec vitest run test/rails/guard-gaps-settings.test.ts test/rails/claude-sandbox-werkstraat.test.ts test/rails/gh-api-deny.test.ts test/rails/check-docs-recept-rolhek.test.ts test/hooks/dropped-rows.test.ts test/starter` and `pnpm ratchet` are green.
-3. The tests match with `dekt`, not with Claude Code itself. Before the merge the owner starts a new local session in the worktree of the PR, lets it run `git clean -n` (expects a question) and `gh api --input .env.example --help` (expects a refusal by a permission rule; one by the role gate proves nothing about the row); the result goes in the PR.
-4. The `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
-
-## Open questions
-
-None.
+3. The tests match with `dekt`, not with Claude Code itself. Before the merge a session of Claude Code with these rows, and with `git *` and `gh *` allowed, runs commands from the tables in a scratch repo; it asks for the forms of part B and refuses those of part A, while a plain command runs. The result goes in the PR.
