@@ -14,6 +14,11 @@ Framework §8. The minimum: `node scripts/kit/feiten.mjs route <file>…`, plus 
 
 R-WORK-20.
 
+## Tests
+
+Who writes them: framework §8. Where they stand: R-TEST-01. An existing one: R-TEST-02. Run one unit test with `pnpm exec vitest run <file>`, integration and pgTAP with
+`pnpm test:db`, a browser test with `pnpm ui:check`. Code is read through its syntax tree as in `test/rails/kooi-voorwaarde.test.ts`; an absence in a text through `expectAbsent`.
+
 ## Pull request
 
 The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route of the PR is the `Route:` line under `## What and why`.

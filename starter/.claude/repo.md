@@ -14,6 +14,10 @@ Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code.
 
 "Working agreements" in `AGENTS.md` and "Stop and ask" in `CLAUDE.md`.
 
+## Tests
+
+"Tests" and "Routes" in `AGENTS.md`. Run one unit test with `pnpm exec vitest run <file>`, integration and pgTAP with `pnpm test:db`, a browser test with `pnpm ui:check`.
+
 ## Pull request
 
 There is no PR template: the plan card is a section of its own in the PR body file, and the PR states the route.
