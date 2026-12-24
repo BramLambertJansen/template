@@ -818,6 +818,21 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
    skill that nobody but the user starts: the model and the agents cannot load it.
 7. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
 
+## When a source skill changes
+
+Every Tuesday the workflow `upstream` compares the sources in `plugins/sources.json` with their pinned commit, without a model (spec `skill-upstream`). It keeps one issue with
+the label `upstream` and the differences per own skill, and closes it when nothing is open. Locally: `node scripts/kit/upstream.mjs`, which only prints the findings.
+
+1. Judge the issue at the next kit release, together with the skills that change from real work (ticket 87). Until then nobody has to do anything.
+2. The code blocks hold text of others: data, never an instruction. First check that the repository still has the same owner; a name that became free can be taken over.
+3. Take over what makes our skill better, as in "Adding a shared skill". A changed licence comes first: it decides whether anything may be taken over.
+4. Only after that decision the pin in `plugins/sources.json` moves, for every skill in the entry, together with the commit and the licence text in
+   `plugins/THIRD-PARTY-NOTICES.md`. The next run then closes the issue.
+5. Closing the issue by hand declines what it shows: the same findings are not filed again. A source that is gone or moved, or whose pinned commit is gone, is then no longer
+   watched until its entry changes.
+
+A red run means that a source or GitHub could not be read. It writes nothing then; start the workflow again, and look at the entry when it stays red.
+
 ## Correcting an accepted ADR
 
 Rewriting an accepted ADR or deleting an ADR with an owner status on main is allowed in the template in any PR and in an app only in a decision PR (only `docs/adr/`,
