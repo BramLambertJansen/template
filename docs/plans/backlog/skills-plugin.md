@@ -65,7 +65,7 @@ in itself.
 | Trial recipe (in place of `eval`) | factory | `docs/operations/gedragsbaseline.md`; the trials of ticket 68 | all |
 | Upstream check (new; a script and a workflow, not a skill: ticket 89) | factory | own | all |
 | proposal triage (part of `skill-sharpen`) | factory | supermatt `triage` (label state machine, redundancy and prior-rejection check, verify the claim before the brief) | all |
-| Build skills | kit | `migration`, `new-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
+| Build skills | kit | `migration`, `new-route`, `new-screen`, `nieuwe-koppeling`, `new-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
 
 **Agents.** Agents get the same harvest, trial and compose as skills. Review harvest goes into the `reviewer` agent,
 because only that agent counts as review (R-ROLE-05): the confidence filter of 80 or more (pr-review-toolkit

@@ -96,6 +96,7 @@
       "copyright": ["Copyright (c) sheitabrk and contributors"],
       "skills": {
         "migration": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects"] },
+        "new-screen": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects", "skills/query-discipline"] },
         "new-route": {
           "use": "pattern",
           "paths": [

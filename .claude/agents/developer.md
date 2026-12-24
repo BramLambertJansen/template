@@ -22,8 +22,8 @@ Load the skill before the step. Without the Skill tool you read .claude/skills/<
 | a test, or code that changes behaviour | `tdd` |
 | migration, policy or grants | `migration` |
 | API route, contract, permission or error code | `new-route` |
-| new page or route in the frontend | `nieuw-scherm` |
-| new component or variant | `nieuw-component` |
+| new page or route in the frontend | `new-screen` |
+| new component or variant | `new-component` |
 | integration with an external service | `nieuwe-koppeling` |
 | adopting a design, house style or theme | `ontwerp-overnemen` |
 | Fault, red or wavering test you did not expect | `debug` |

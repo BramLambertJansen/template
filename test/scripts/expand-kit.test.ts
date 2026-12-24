@@ -757,7 +757,7 @@ function shellRoot({ heading, weg, extra }: { heading: string; weg?: string; ext
   const lines = [...SHELL.required.filter((ref) => ref !== weg).map((ref) => `- \`${ref}\``), SHELL.route];
   if (extra !== undefined) lines.push(`- ${extra}`);
   put('docs/gouden-pad.md', fill(SHELL.goldenPath, { heading, lines: lines.join('\n') }));
-  put('.claude/skills/nieuw-scherm/SKILL.md', SHELL.skill);
+  put('.claude/skills/new-screen/SKILL.md', SHELL.skill);
   return root;
 }
 const shellErrors = (options: Parameters<typeof shellRoot>[0]): string[] => receptFouten(shellRoot(options));
@@ -1007,7 +1007,7 @@ describe('app-init: the README headings in English', () => {
 const FIXTURES_L = path.resolve(import.meta.dirname, 'fixtures/english-conversion/expand/deel-l');
 const jsonL = (name: string): unknown => JSON.parse(readFileSync(path.join(FIXTURES_L, name), 'utf8'));
 
-// --- AC-43: the pointer of the nieuw-scherm skill (shellHeading) -------------------------------------------------------------
+// --- AC-43: the pointer of the new-screen skill (shellHeading) -------------------------------------------------------------
 
 interface PointerFixture {
   skills: { dutch: string; english: string; both: string };
@@ -1024,7 +1024,7 @@ const POINTER = unsafeCast<PointerFixture>(
 /** The recipe errors for a root whose gouden-pad heading is `heading` and whose skill reads `skill`. */
 function pointerErrors(heading: string, skill: string): string[] {
   const root = shellRoot({ heading });
-  writeFileSync(path.join(root, '.claude/skills/nieuw-scherm/SKILL.md'), skill);
+  writeFileSync(path.join(root, '.claude/skills/new-screen/SKILL.md'), skill);
   return receptFouten(root);
 }
 

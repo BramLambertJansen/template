@@ -219,7 +219,7 @@ describe('schillen/AC-14: ShellFrame outside the shell directories', () => {
 
 // --- Fixtures for receptFouten ---------------------------------------------------------------------------------------
 const GOUDEN_PAD = 'docs/gouden-pad.md';
-const SKILL = '.claude/skills/nieuw-scherm/SKILL.md';
+const SKILL = '.claude/skills/new-screen/SKILL.md';
 const VEREIST = [
   'ShellFrame',
   'shellContract',

@@ -46,7 +46,7 @@
     },
     {
       "file": "docs/ontwerp/_template.md",
-      "text": "Elements without a fitting component or variant, with the proposal through the skill `nieuw-component`. None: \"None\".",
+      "text": "Elements without a fitting component or variant, with the proposal through the skill `new-component`. None: \"None\".",
       "class": "other-track",
       "owner": "phase-8"
     },

@@ -179,7 +179,7 @@ agents, with a pinned commit and the notice.
 - **Starter:** `starter/AGENTS.md`, "Ultra": "two extra readers before the reviewer (`.claude/review/README.md`)"; `starter/CLAUDE.md`, "Agents" (AC-13). `.kit/starter.json`: the entry.
 - **Docs:** `docs/how-it-works.md`, row "Review", ultra, and the term "extra reader"; `docs/operations/agent-doorloop.md`, before the paragraph on the review package: the readers go first; `docs/ui-kit-basics.md:212`: the checklist is
   `.claude/review/ux.md`. A changelog fragment.
-- **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `ontwerp-overnemen` and `nieuw-scherm` and `e2e/support/ux.ts` name the UX mode or the reviewer file, and both stay.
+- **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `ontwerp-overnemen` and `new-screen` and `e2e/support/ux.ts` name the UX mode or the reviewer file, and both stay.
 - **Shipping:** `.claude/skills/deliver/pull-request.md`, "Review again": the readers, the questions and the line per finding, so the box of ticket 78 is done here.
 - **Plan:** ticket 77: tick the boxes; ticket 86: one reviewer source for both trees starts from the part that is already equal.
   Ticket 84 gives the app the skill that adopts a design: then the starter's UX paragraph names the design document too (a line there). The README of the tickets gets OV-1 under "Planned, no ticket yet".

@@ -6,6 +6,10 @@ What holds in this repository for the skills that template and starter share. A 
 
 Run `node scripts/kit/feiten.mjs specs`: the open specs. The same command with `migraties`, `routes`, `permissies`, `foutcodes`, `componenten`, `tokens` or `koppelingen` prints what exists.
 
+## Core
+
+Open here: what every app needs goes in `src/core`, and the owner lands it (R-REPO-03). A change to CSRF gets the tests of R-TEST-05.
+
 ## Routes
 
 Framework §8. The minimum: `node scripts/kit/feiten.mjs route <file>…`, plus the risk list of R-WORK-04. The way down: R-WORK-03.
