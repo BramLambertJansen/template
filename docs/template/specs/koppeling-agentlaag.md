@@ -71,7 +71,7 @@ Empty registry: `(none)` under `geregistreerd:`; nothing missing: `ontbreekt: (n
 Shape of `nieuw-route`, ≤ 120 lines, front matter `name`, `description`, `allowed-tools: Bash(node scripts/kit/feiten.mjs *)`.
 Every path between backticks exists (check-docs); the app's env file and the lint rules are therefore in prose. Steps:
 
-1. **Preconditions**: an app ADR (in `docs/adr/`) that names the partner and a spec `goedgekeurd`; the template names no existing service
+1. **Preconditions**: an app ADR (in `docs/adr/`) that names the partner and a spec `approved`; the template names no existing service
    (ADR 0077 point 8); examples only with `<naam>`, `<host>`, `<partner>`.
 2. **Facts now**: ``!`node scripts/kit/feiten.mjs koppelingen foutcodes` ``.
 3. **Classify**: a table with the six traits (Dutch name and code key) and per built value the consequence: `none` no

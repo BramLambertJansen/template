@@ -22,8 +22,8 @@ For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, Engli
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
 1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `voorstel`) with the derived routes,
-   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `goedgekeurd` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
-2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
+   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
+2. **Spec `approved`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
    - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
      the security review in ADR 0047; a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
@@ -268,7 +268,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 
 ## Steps
 
-1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
+1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
 2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
    pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
    `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by
