@@ -123,6 +123,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/merge-conflicts",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/plan",
       "exclude": []
     },

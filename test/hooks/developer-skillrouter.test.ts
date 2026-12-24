@@ -9,6 +9,7 @@ const UITZONDERINGEN = [
   'dependency-vetting',
   'handoff',
   'intake',
+  'merge-conflicts',
   'opleveren',
   'plan',
   'security-review',

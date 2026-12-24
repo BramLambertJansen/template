@@ -17,6 +17,7 @@
         "handoff": { "use": "pattern", "paths": ["skills/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
         "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] },
+        "merge-conflicts": { "use": "pattern", "paths": ["skills/resolving-merge-conflicts"] },
         "council": { "use": "text", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
@@ -32,7 +33,8 @@
       "skills": {
         "handoff": { "use": "pattern", "paths": ["skills/productivity/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] },
-        "debug": { "use": "pattern", "paths": ["skills/engineering/diagnosing-bugs"] }
+        "debug": { "use": "pattern", "paths": ["skills/engineering/diagnosing-bugs"] },
+        "merge-conflicts": { "use": "pattern", "paths": ["skills/engineering/resolving-merge-conflicts"] }
       }
     },
     {

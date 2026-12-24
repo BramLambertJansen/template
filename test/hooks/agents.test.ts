@@ -81,6 +81,7 @@ describe('skills', () => {
         'dependency-vetting',
         'handoff',
         'intake',
+        'merge-conflicts',
         'migratie',
         'nieuw-component',
         'nieuw-route',

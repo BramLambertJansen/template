@@ -92,7 +92,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | built, the owner lands it |
 | 77 | A sharper reviewer | 29 (its review lines) and 74 | 7 (F3) | waits |
 | 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | waits |
-| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | open |
+| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | built, the owner lands it |
 | 80 | Skill `tdd` | 74 | 7 (F3) | done |
 | 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | done (#1703) |
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | built, the owner lands it |

@@ -65,6 +65,7 @@ goes here once, in the file of the starter, not in every skill.
 | `## Issues` | No command: a write to GitHub goes only through a kit script (ADR 0120); the list of the skill `plan` goes in a file | The `gh api` command that files one issue, title and body from files, without a label, and the read-only search for an open one |
 | `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.md` |
 | `## Red CI` (skill `debug`) | `pnpm pr:log <nr>`; refused or not complete: the rows for red jobs on `docs/operations/recepten.md` | No script: the check runs of the commit, then the log of the red job through `gh api` in a file, read around `##[error]` |
+| `## Conflicts` (skill `merge-conflicts`) | "Conflicts with `main`" on `docs/operations/recepten.md`: the forms, a path the sandbox cannot write, the lockfile and the schema files | "Merge conflicts" in `docs/gouden-pad.md`: the same forms, and where the guard asks or refuses |
 
 ### Where the text of `intake` goes (binding; what is not here is equal today and stays)
 

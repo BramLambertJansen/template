@@ -154,6 +154,18 @@ The diff covers committed, staged and unstaged changes, the status also untracke
 A refused write comes back with the path and the reason. First decide who may write it, then hand it on. A write that
 went through another tool after a refusal is reported to the reviewer as "refused then retried".
 
+## Conflicts with `main`
+
+For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then
+`git commit -F <file>`, each alone.
+
+- Before the merge: does `main` change a path the sandbox cannot write (`.claude/`, last point of the next section) and is there
+  a conflict too, then do not start and report it to the owner.
+- A branch whose commits carry an `Invariance:` trailer takes whole files: the point on the same lines in the next section.
+- Lockfile: `pnpm install`. `src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` checks the types first and stops on the markers).
+- Schema files: `pnpm db:generate`. No database here and one of them is in conflict: stop and report it to the owner. None in
+  conflict: after the push `pnpm pr:snapshot <nr>`.
+
 ## Why these forms
 
 - The pre-push stops a push when the branch, HEAD or an outgoing ref moved while the gates ran, or when the pushed branch
@@ -183,11 +195,12 @@ went through another tool after a refusal is reported to the reviewer as "refuse
 - For one ordinary commit on a clean tree use `git cherry-pick --no-commit <sha>` or `git revert --no-commit <sha>`.
   Stop on conflicts. After signing failure check `git status` and staged changes (#1104) before committing, never
   replay them. Run `git commit -F <bestand>` alone. Change directory separately instead of signing with `git -C`.
-- If both branches changed the same lines, fetch once with `git fetch origin main`. Take the conflicting files with
+- If both branches changed the same lines, use the skill `merge-conflicts` and solve them by hand. Only on a branch whose commits
+  carry an `Invariance:` trailer (English conversion), fetch once with `git fetch origin main`. Take the conflicting files with
   `git checkout origin/main -- <paden>` and `git commit -F <bestand>` (trailer `Invariance: none`). Without fetching
   again, run `git merge --no-commit origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`.
   Restore your edits with Edit and `git commit -F <bestand>` (again `Invariance: none`).
-  Both merge routes require a clean merge. The tree must match `git merge-tree --write-tree` for the parents.
+  On such a branch both merge routes require a clean merge. The tree must match `git merge-tree --write-tree` for the parents.
   Manual resolution, even taking one side, triggers `merge commit changes files beyond its parents`
   (english-conversion-tools AC-31, english-conversion-strings rule 5, `scripts/kit/invariance.mjs`).
   After restoring the lines, run `pnpm check:invariance origin/main..HEAD`. For files taken whole in the commit

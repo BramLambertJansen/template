@@ -272,7 +272,7 @@ from HEAD. Name an existing branch explicitly with `git worktree add <pad> <bran
 
 Pre-push warns (does not block) when the branch lags behind `origin/main` (`scripts/kit/main-achterstand.mjs`). The lag alone
 is no reason to bring main in: CI tests the merge with `main`, and each merge costs a review and a CI round. Bring it in for a
-conflict, a red check or a refusal that names `main`, or a migration on `main` before `pr:snapshot`, with `git merge origin/main`; in an agent worktree that merge fails, see above. In the cloud
+conflict, a red check or a refusal that names `main`, or a migration on `main` before `pr:snapshot`, with `git merge origin/main`; in an agent worktree that merge fails, see above. It stops on a conflict: skill `merge-conflicts`. In the cloud
 with `--no-commit` and then `git commit -F <bestand>`, see the [recipe card](recepten.md). A commit subject follows conventional commits
 (`fix(hooks): …`); the commit-msg hook refuses any other form (`scripts/kit/commit-msg.mjs`). At the start of a session on a
 feature branch the open PR with checks and review status is in the context, so that a resumed session sees red checks and

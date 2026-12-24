@@ -34,3 +34,7 @@ R-REPO-01.
 ## Red CI
 
 `pnpm pr:log <nr>` prints the cause per red job (main session only). Refused or not complete: the rows "Red jobs of a run" and "Log of a job" on `docs/operations/recepten.md`.
+
+## Conflicts
+
+"Conflicts with `main`" on `docs/operations/recepten.md`.
