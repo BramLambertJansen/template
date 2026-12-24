@@ -113,7 +113,7 @@ A changed or second file in the fragment folder with a fragment name gives reaso
 
 - R-WORK-04, at the end: `Exception (0129), template only: a text change of a skill on ownSkills in .claude/gates.json that changes no rule about roles, review or rights and weakens no safety rule is full; the main session writes and lands it (R-REPO-01), with trial runs instead of failing tests and spec land-own-skills under ## Spec instead of a brief.`
 - R-REPO-01, after the sentence about the recorded approval: `exception (0129), template only: the files on ownSkills, when the PR changes only their text and adds one changelog fragment, also when that changes behavior (spec land-own-skills);`
-- `AGENTS.md`, line R-REPO-01: after `not ultra or full with changed behavior` comes ``, or only `ownSkills` (ADR 0129)``, and `framework R-REPO-01` in that line becomes `R-REPO-01` (the file has 28 bytes left).
+- `AGENTS.md`, line R-REPO-01: after `not ultra or full with changed behavior` comes ``, or full, only `ownSkills` (ADR 0129)``, and `framework R-REPO-01` in that line becomes `R-REPO-01` (the file has 28 bytes left).
 - `docs/dod.md`, "Always": ``- [ ] A PR that changes a skill on `ownSkills` (ADR 0129): every item of its `Trials:` line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in `docs/operations/gedragsbaseline.md`) gets weaker or goes. Otherwise blocking.``
 - `docs/operations/gedragsbaseline.md`: `the owner merges` in the opening becomes `the owner merges, except under "Landing a skill yourself"`, and a new section:
 

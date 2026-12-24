@@ -59,7 +59,7 @@ describe('land-own-skills/AC-17: the texts of point 7', () => {
   test('land-own-skills/AC-17: the R-REPO-01 line of AGENTS.md names ownSkills', () => {
     const rule = plain(line('AGENTS.md', '- Spec status:'));
 
-    expect(rule).toContain('not ultra or full with changed behavior, or only ownSkills (ADR 0129)');
+    expect(rule).toContain('not ultra or full with changed behavior, or full, only ownSkills (ADR 0129)');
     expect(rule.includes('framework R-REPO-01')).toBe(false);
     expect(rule).toContain('(temporary exception: R-REPO-01)');
   });
