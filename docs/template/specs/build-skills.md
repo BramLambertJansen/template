@@ -123,12 +123,10 @@ because the first try may have worked: `onSettled`, as `useUploadFile` in `src/w
 
 ```text
 **Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header;
-otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. `GET` and `HEAD` are
-always repeated: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
-
-Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`;
-a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
+otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. The client repeats a failed `GET` or `HEAD` without asking: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
 ```
+
+Also new, in the words of the skill. Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`; a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
 
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
 that trusts an owner or id from a queue row.`

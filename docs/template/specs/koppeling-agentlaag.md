@@ -89,7 +89,7 @@ where every rule stands: spec `build-skills`. What only the template has (the fa
    `pnpm integration:switch --name <naam> --on|--off`; without a row an integration is off.
 5. **App ADR**: partner, six traits, hosts, minimal scopes, region, processor and retention period (R-PRIV-03), outage,
    costs, test environment, pattern of a live key.
-6. **Spec**: paragraph "Koppeling" from the template; a code for switched off and for a 429. "Error order" in spec partnerstap: the template's golden path.
+6. **Spec**: paragraph "Koppeling" from the template; switched off and a 429 are both `UPSTREAM_UNAVAILABLE`. "Error order" in spec partnerstap: the template's golden path.
 7. **Build**: registration in `src/api/integrations/index.ts` (koppelingsregister); the key with `secret()` in the
    app's env file (new, gate path, owner approval; see spec geheimen-in-env); `integrations.client` in the
    composition root (uitgaande-client); the five parts of R-CODE-13 with `describeContract` (koppelingsvorm);

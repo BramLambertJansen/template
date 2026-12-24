@@ -50,7 +50,7 @@ Partner, the six traits, hosts, minimal scopes, region, processor and retention 
 
 Section "Integration" of `docs/specs/_template.md`: per call the method, path template (the path after the base URL of the app ADR), timeout (without a figure from the partner the client's default, and note that), retryable, schema and error code. A switched-off integration and a 429 from the partner are both `UPSTREAM_UNAVAILABLE`; give them no code of their own.
 
-**Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header; otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. `GET` and `HEAD` are always repeated: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
+**Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header; otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. The client repeats a failed `GET` or `HEAD` without asking: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
 
 ## 6. Build
 
@@ -58,7 +58,7 @@ Section "Integration" of `docs/specs/_template.md`: per call the method, path te
 - **Key** with `secret(ctx, { livePattern })` (the pattern from the app ADR), in one schema function per partner in the env file of the app; the manual run uses the same function. The owner approves the env file.
 - **Client** with `integrations.client` in the composition root, passed to `create<Name>Adapter`. The route gets the port through `ctx.services` and calls it in `call` with `{ reading, requestId }`.
 - **Five parts** in `src/api/integrations/<name>/`, with the name from the registry: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` (with `describeContract`) and `fixtures`. Only `adapter.ts` calls the client, and it catches no `UPSTREAM_*`. In `fixtures` every secret, personal detail and account id of a recorded answer is replaced by a made-up one.
-- **Route** with `definePartnerRoute` and `rateLimit: 'duur'`. An id in the input: `load` checks before the call that the row exists and belongs to the user; the partner knows no RLS. The number of calls per request is fixed, or has a maximum in `src/shared/limits.ts`.
+- **Route** with `definePartnerRoute` and `rateLimit: 'duur'`. The id of a row of the app in the input: `load` checks before the call that the row exists and that this user may use it (the owner, or what the spec says); the partner knows no RLS. The number of calls per request is fixed, or has a maximum in `src/shared/limits.ts`.
 
 If the lint rule for network or for secrets fails: stop, do not work around it.
 
