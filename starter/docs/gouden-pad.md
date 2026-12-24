@@ -54,12 +54,13 @@ writing; if a target already exists, nothing is written.
    with search and sorting in the search params uses `defineListSearch`, `useListSearch`, `uniqueById` and `ListToolbar`;
    a list with "Meer laden" is `DataTable` with `loadMore` inside `AsyncView` with `refresh` (shape:
    `src/web/features/files/files-page.tsx`). A plain `Table` only for a fixed table without pagination.
+   No component fits: skill `new-component`. A design to adopt: skill `adopt-design`.
 10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
 11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/accounts.spec.ts`).
 
 Evidence per PR: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:db` and `pnpm ui:check`, or the CI result on
-the right SHA.
+the right SHA. On ultra also the outcome of the skill `security-review`.
 
 ## Path parameters and error order
 
@@ -167,8 +168,7 @@ A part of the app with its own layout gets its own layout route and shell. Choos
 (`shellContract(MyShell, { props })` from `#core/web/ui/testing.tsx`). The layout route is `src/web/routes/_<name>.tsx`
 with `beforeLoad: guard(…)` and the layout component (shape: `src/web/routes/_app.tsx`); screens are child routes in
 `src/web/routes/_<name>/`. Give the shell its own navigation list in `src/web/lib/nav.ts`, filtered with `visibleNavItems`,
-and an e2e spec with `scanAxe` at 375 and 1280 px (shape: `e2e/shell.spec.ts`). `pnpm check:schillen` guards the shell
-rules.
+and an e2e spec with `scanAxe` at 375 and 1280 px (shape: `e2e/shell.spec.ts`).
 
 ## Merge conflicts
 

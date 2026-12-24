@@ -1122,7 +1122,7 @@
       "class": "document"
     },
     {
-      "literal": ".claude/skills/nieuw-scherm/SKILL.md",
+      "literal": ".claude/skills/new-screen/SKILL.md",
       "file": "scripts/kit/check-schillen.mjs",
       "class": "document"
     },
@@ -3563,6 +3563,16 @@
     },
     {
       "literal": "'ac-sjabloon',",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/ontwerp-meten.mjs",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (docs/template/specs/ontwerp-overnemen.md): screenshots",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
     },

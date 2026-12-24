@@ -1,12 +1,16 @@
 # Repo file
 
-What holds in this repository for the skills that come from the kit. A skill points here by heading.
+What holds here for the skills of the kit. A skill points here by heading.
 
 For each skill you follow, also read `docs/app-skills/<skill>.md`: what this app adds. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
 
 ## Facts
 
-Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.
+Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (the routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.
+
+## Core
+
+`src/core` is closed: an app registers and never edits it. Something missing or wrong there: stop and tell the owner; it changes in the kit.
 
 ## Routes
 

@@ -81,7 +81,7 @@ Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follo
 - `.claude/agents/architect.md:3` and `.claude/agents/docs.md:3`: the same `description`, in double quotes.
 - `.claude/agents/tester.md` point 4: what the SubagentStop hook does run (typecheck, lint, Vitest on changed
   `*.test.ts(x)`) and does not (integration, pgTAP, e2e).
-- `.claude/agents/architect.md` point 6 refers to step 6 of the skill `spec`, with `nieuwe-koppeling` and
+- `.claude/agents/architect.md` point 6 refers to step 6 of the skill `spec`, with `new-integration` and
   `feiten.mjs koppelingen`.
 - `.claude/agents/docs.md` refers to `schrijfrecht.docs` in `.claude/gates.json` instead of the path list.
 
@@ -300,7 +300,7 @@ decision PR of its own outside this spec.
   `test/security/resources.ts`.
 - `pnpm leespad`: `.claude/agents/architect.md` is in the scenario for full work, `.claude/agents/developer.md` in
   `lichte-fix` (`scripts/kit/leespad.mjs`). PR-3 and PR-4 report the change in bytes in the PR (PR-2: #850).
-- `koppeling-agentlaag/AC-13` (`test/rails/koppeling-agentlaag.test.ts`) pins `nieuwe-koppeling` and
+- `koppeling-agentlaag/AC-13` (`test/rails/koppeling-agentlaag.test.ts`) pins `new-integration` and
   `feiten.mjs koppelingen` in `architect.md`. The new point 6 line keeps those words (AC-8).
 - `test/hooks/agents.test.ts`: #850 added the describe block with `yamlFouten()` (AC-5, AC-6). PR-3 and PR-4 leave the
   file unchanged: `disallowedTools` keeps `mcp__*`.

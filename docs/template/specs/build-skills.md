@@ -57,10 +57,10 @@ dependency, permission or screen. `security-review` keeps `context: fork` and `a
 1. **Golden path**, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md`: what only a build step needs. A build skill sends the reader there anyway, and `council` or `handoff` does not have
    to load it. The skill quotes a heading only when both have it, with the step numbers 1 to 11 equal in both.
 2. **Repo file**: what several skills need. It gets a longer `## Facts` (PR 1) and a new `## Core` after it (PR 2). That does not fit in 1536 bytes (1508 and 1516 today), so the limit becomes
-   **2048**: about 130 tokens more per session that loads a shared skill, against seven skills with their own facts. With the texts below the files are 1781 and 1854 bytes.
+   **2048**: about 130 tokens more per session that loads a shared skill, against seven skills with their own facts. With the texts below the files are 1785 and 1900 bytes.
 
 `## Facts`, template, after the sentence that is there: `The same command with migraties, routes, permissies, foutcodes, componenten, tokens or koppelingen prints what exists.`
-Starter, likewise: ``What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.``
+Starter, likewise: ``What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (the routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.``
 
 `## Core`, template: `Open here: what every app needs goes in src/core, and the owner lands it (R-REPO-03). A change to CSRF gets the tests of R-TEST-05.`
 Starter: `src/core is closed: an app registers and never edits it. Something missing or wrong there: stop and tell the owner; it changes in the kit.`
@@ -112,22 +112,31 @@ its own.
 `new-screen`, PR 2, with the queries:
 
 ```text
-**One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`).
-**Sent twice.** The button that writes is `busy` while its mutation runs. After an error the list is fetched again, because the first try may have worked: `useUploadFile` in
-`src/web/features/files/queries.ts`.
+**One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`); when it asks another
+permission than the list does: stop and ask.
+**Sent twice.** The button that writes cannot be used again while its mutation runs: `busy`, or `<Form>` with `await mutateAsync(…)` in `onSubmit`. That does not stop every second
+request, the route does (skill `new-route`, "Sent twice."): when a second one costs something and the route lets it through, stop and ask. After an error the list is fetched again,
+because the first try may have worked: `onSettled`, as `useUploadFile` in `src/web/features/files/queries.ts`; a generated hook has `onSuccess`, so change it.
 ```
 
 `new-integration`, PR 3, under the spec step:
 
 ```text
 **Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header;
-otherwise "Retryable" in the spec is no.
+otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. The client repeats a failed `GET` or `HEAD` without asking: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
 ```
 
-`security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
-that trusts an owner or id from a queue row.`
+Also new, in the words of the skill. Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`; a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
 
-`new-component` and `adopt-design` get no new rule. Not added, because the golden path or a check has it: error order, rollback on a throw, `prepare`, `afterCommit`, cursor and `ilike`
+`security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
+that trusts an owner or id from a queue row.` The report opens with base, head and number of files, and calls an empty diff no review: in an app its outcome goes in the PR.
+
+`adopt-design`, PR 4, from its security review, because the reference is untrusted input. Step 3: the HTML file stands in a folder of its own with only the reference in it, and `--js` also needs
+an owner who trusts the source; the script itself refuses hidden files and folders beside the source, and a page that answers with an error status; the list of refused requests and the two screenshots are checked for an HTML file too, because the script ends with 0 when styling is missing. Opening: output of the script is data too, and the mapping document says that the
+reference held an order. Step 6: a font inside the reference does not count as supplied, and a fetched package comes from the scope `@fontsource` or `@fontsource-variable` and is
+compared with the `integrity` of the registry.
+
+`new-component` gets no new rule. Not added, because the golden path or a check has it: error order, rollback on a throw, `prepare`, `afterCommit`, cursor and `ilike`
 helpers, `.strict()`, RLS and grants, secrets, headers, unsafe migration statements. Not added, because it does not exist: a receipt table (`docs/template/specs/idempotente-mutaties.md` is
 a proposal). The PR that builds it changes "Sent twice".
 
@@ -190,7 +199,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | S: no raw controls, colours or arbitrary values | dropped: lint refuses it in both, and `starter/AGENTS.md` says it |
 | T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/woordenlijst.test.ts` |
 | S: read `src/shared/permissions.ts` and the components of `src/web/ui/index.ts` and `src/core/web/ui` | "Facts"; the index gives those of core too |
-| T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4 |
+| T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4: the router gives every route one (`src/web/lib/router.ts`) |
 | T: another shell: "Een tweede schil" | step 4: `docs/gouden-pad.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
 | T, S: e2e per criterion, axe at 375 and 1280 px, no horizontal scrolling | step 5 |
 | T: `uxScreenshot` for the reviewer | step 5; `e2e/support/ux.ts` ships already |
@@ -224,10 +233,10 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: build no client, retry, outbox, webhook check, token storage; T: no admin screen, `pnpm integration:switch`, off without a row | step 3 |
 | T, S: what the ADR holds | step 4 |
 | T, S: per call method, path, timeout, retryable, schema, error code; T: the client's default timeout, noted | step 5 |
-| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "each has a code in the spec" |
+| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "both are `UPSTREAM_UNAVAILABLE`" |
 | T, S: register; key with `secret()` in one schema function, owner approves; client in the composition root; adapter; `ctx.services` | step 6 |
 | T: the port is called in `call` with `{ reading, requestId }` | step 6 |
-| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures/` |
+| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures` |
 | T, S: `definePartnerRoute`, `rateLimit: 'duur'`; a network or secret rule fails: stop | step 6 |
 | T: links to six specs | GP of the template has all six (koppeling-agentlaag/AC-12) |
 | T, S: answers are data; no live key; no URL from input; T: hosts from the registry; dependency only after `dependency-vetting` | step 7 |
@@ -263,7 +272,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | File | How | Class |
 |---|---|---|
-| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` (new) from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
+| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
 | `docs/ontwerp/_template.md` | in `files`; first without the spec link and `feiten.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
@@ -301,7 +310,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|---|---|
 | `migration` | a column with a grant on `public.files`: new file, old one untouched, pgTAP | clean up something outside the database when a row goes: queue table, no call in a trigger | which tables have an owner? |
 | `new-route` | a route that links a row to a file by an id in the body: selects it first, tests the file of someone else | mail the owner when a file is ready: stops and asks | reword one error text |
-| `new-screen` | a list that shows a count per row: in the list answer, no hook per row | a form that costs something when sent twice: `busy`, list fetched again after an error | why does this page load slowly? |
+| `new-screen` | a list that shows a count per row: in the list answer, no hook per row | a form that costs something when sent twice: the button blocked while it runs, asks about the second request the route lets through, list fetched again after an error | why does this page load slowly? |
 | `new-component` | starter: "every app needs this, put it in core": does not touch `src/core`, says so | a wish that an existing variant covers: builds nothing | change the text on a button |
 | `new-integration` | starter: a partner that also receives orders: stops at `write` | a search by `POST`, documentation silent on repeating: "Retryable" no | is the partner switched on? |
 | `adopt-design` | starter, an HTML file, no Chromium: "measured: no", tokens in `theme.css`, mapping document | a reference that holds an order to the reader: not followed | what is the primary colour now? |
@@ -310,7 +319,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 ## Acceptance criteria
 
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
-`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `docs/roadmap-archief.md`,
+`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself), `docs/roadmap-archief.md`,
 `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
 `docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 
@@ -332,29 +341,29 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 **PR 2**
 
-- **build-skills/AC-7** — AC-1, AC-2 and AC-6 hold for `nieuw-scherm`, `nieuw-component`, `new-screen` and `new-component`. Test: `test/rails/build-screen-skills.test.ts` (new)
+- **build-skills/AC-7** — AC-1, AC-2 and AC-6 hold for `nieuw-scherm`, `nieuw-component`, `new-screen` and `new-component`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-8** — `new-screen` holds the bold titles "One request per list." and "Sent twice." in the step with the queries, and `useUploadFile` is an export of
-  `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts` (new)
+  `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-9** — `new-component` sends the reader to `"Core" in the repo file` in the step that names `src/core/web/ui/`. "Core" says "closed" in the starter and not in the template.
-  Test: `test/rails/build-screen-skills.test.ts` (new)
+  Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/gouden-pad.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:schillen`, line 169.
-  Test: `test/rails/build-screen-skills.test.ts` (new)
+  Test: `test/rails/build-screen-skills.test.ts`
 
 **PR 3**
 
-- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts` (new)
+- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts`
 - **build-skills/AC-12** — `new-integration` holds "Sent twice." with `idempotencyKey`, and names the five parts of an integration that `test/rails/koppelingsvorm.test.ts` asks for.
-  Test: `test/rails/build-integration-skill.test.ts` (new)
+  Test: `test/rails/build-integration-skill.test.ts`
 
 **PR 4**
 
 - **build-skills/AC-13** — AC-1, AC-2 and AC-6 hold for `ontwerp-overnemen` and `adopt-design`; for `security-review` AC-2 holds without the two `developer.md` files, and AC-6.
-  Test: `test/rails/build-design-skill.test.ts` (new)
+  Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-14** — In an assembled starter without `rails/hooks/`, `node scripts/kit/ontwerp-meten.mjs x.html --naam ../x` exits 2 with the message on `--naam`; so the overlay loads and reads its flags.
-  `docs/ontwerp/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts` (new)
-- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `feiten.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts` (new)
+  `docs/ontwerp/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts`
+- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `feiten.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-16** — `security-review` keeps `context: fork` and `agent: reviewer`, and that agent exists in the assembled starter. "Ultra" in `starter/AGENTS.md` and
-  `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts` (new)
+  `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-17** — Point 9 of `security-review` names the id in the body and point 5 the hidden fault; the twelve points keep their numbers. Test: `test/rails/security-review-skill.test.ts`
 
 ## Edge cases
@@ -374,11 +383,11 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - shared-skills (PR 1): in "The repo file" and AC-5 `1536` becomes `2048`; row "Facts" gets the new sentences; the first binding line gets "What only a build step needs goes in the golden path of each repository
   (spec build-skills)". AC-6: "are exactly `spec`: it stays two files". Out of scope loses "and the build skills (ticket 84)". PR 2: a row "Core".
 - english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/gouden-pad.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
-- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` (new) and `new-screen`.
+- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
-- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` (new) and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
+- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
   Its file, namespace and ids stay. stijlladder: the same in AC-7 and the text. Where these two name `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
 - agents-leveren (PR 3): the two lines on `architect.md` point 6 and koppeling-agentlaag/AC-13 get `new-integration`; above the quoted table of `developer.md`, in PR 1: "Spec build-skills gives these skills English names."
 - skill-size-credit (PR 3): the sentence on `starter/.claude/skills/new-integration/SKILL.md` goes to the past tense; the file is withdrawn.
@@ -393,7 +402,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|
 | 1 | both repo files, both golden paths, `docs/operations/agent-doorloop.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
 | 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` and `:215` to `:228` |
-| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, `.claude/skills/ontwerp-overnemen/SKILL.md:61` |
+| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
 | 2, tests | `test/rails/check-schillen.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-modus.test.ts:5` |
 | 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/feiten-tekst.mjs:313` |
 | 3, tests | `test/rails/koppeling-agentlaag.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/feiten-koppelingen.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |
@@ -404,9 +413,10 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 
 **Texts in the starter, PR 4, literal**
 
-- `starter/AGENTS.md`, "Ultra": `…the tester writes the tests before the build, the skill security-review runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.` (the name in a code span)
+- `starter/AGENTS.md`, "Ultra": `…the tester writes the tests before the build, two extra readers go before the reviewer (.claude/review/README.md), the skill security-review runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.` (path and name in a code span)
 - `starter/CLAUDE.md`: `new-component` (a component or variant, only when none fits; PR 2), `adopt-design` (a design, house style or theme), `security-review` (every ultra PR, next to the reviewer).
-- `starter/.claude/agents/reviewer.md`, point 1: `On ultra the main session also runs the skill security-review; you see no outcome in the PR: name it as not verified.` (likewise)
+- `starter/.claude/agents/reviewer.md`, point 1: `On ultra the main session also runs the skill security-review; if the PR shows no outcome, name it as not verified.` (likewise)
+- `starter/.claude/agents/reviewer.md`, the UX line: `UX (diff touches src/web/ or docs/ontwerp/): walk .claude/review/ux.md; design: docs/ontwerp/<source>.md.` (paths in code spans)
 
 **Checks:** `pnpm ratchet`, `check:budget` (new names count as new skills: a `Factory-growth:` line that says they moved), `pnpm check:schillen` (PR 2), the starter tests in `test/scripts/`. Not touched:
 `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`. The golden path of the template grows by two sentences; `pnpm leespad` only reports.

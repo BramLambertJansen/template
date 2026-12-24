@@ -1,13 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
 import { integrationTraitCatalog } from '../../src/core/api/integrations/index.ts';
 
-// Spec koppeling-agentlaag, AC-7 to AC-13: text checks on the skill `nieuwe-koppeling`, the section "Koppeling" in the
+// Spec koppeling-agentlaag, AC-7 to AC-13: text checks on the skill `new-integration`, the section "Koppeling" in the
 // spec template, the chapter in the golden path and the closing checks of architect and reviewer. AC-8 reads the
 // catalogue from core, so a build PR that builds a value also removes the stop rule (and the other way round).
 
-const SKILL = '.claude/skills/nieuwe-koppeling/SKILL.md';
+// CHANGED (build-skills, "Also affects"): the skill has its English name and is shared with the starter.
+const SKILL = '.claude/skills/new-integration/SKILL.md';
 const lees = (pad: string): string => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
 const skill = lees(SKILL);
 const sjabloon = lees('docs/specs/_template.md');
@@ -56,21 +58,24 @@ const catalogus = integrationTraitCatalog();
 const waarden = (built: boolean): string[] =>
   catalogus.flatMap((info) => info.values.filter((item) => item.built === built).map(({ value }) => value));
 
-describe('koppeling-agentlaag/AC-7: frontmatter and facts injection of the skill', () => {
-  test('koppeling-agentlaag/AC-7: the skill exists with name, description and allowed-tools Bash(node scripts/kit/feiten.mjs *)', () => {
+// CHANGED (build-skills, "Also affects"): AC-7 is now a shared skill (spec shared-skills) that points to "Facts" in the
+// repo file; it has no allowed-tools and no facts line, and that heading of the template names `koppelingen`.
+describe('koppeling-agentlaag/AC-7: a shared skill that points to the facts of the repo file', () => {
+  test('koppeling-agentlaag/AC-7: the skill exists with name and description and is a shared skill', () => {
     const meta = frontmatter(skill);
+    const trees = manifestRules(JSON.parse(lees('.kit/starter.json'))).trees.map((tree) => String(tree.dir));
 
-    expect(meta['name']).toBe('nieuwe-koppeling');
+    expect(meta['name']).toBe('new-integration');
     expect(meta['description']).toMatch(/\S/);
-    expect(meta['allowed-tools']).toBe('Bash(node scripts/kit/feiten.mjs *)');
+    expect(trees).toContain('.claude/skills/new-integration');
+    expect(existsSync('starter/.claude/skills/new-integration')).toBe(false);
+    expect(meta['allowed-tools']).toBeUndefined();
+    expect(skill).not.toContain('!`');
   });
 
-  test('koppeling-agentlaag/AC-7: a !-injection of feiten.mjs with the section koppelingen', () => {
-    const injecties = [...skill.matchAll(/!`node scripts\/kit\/feiten\.mjs ([^`]*)`/g)].map((match) =>
-      (match[1] ?? '').split(/\s+/),
-    );
-
-    expect(injecties.some((args) => args.includes('koppelingen'))).toBe(true);
+  test('koppeling-agentlaag/AC-7: the skill points to "Facts" in the repo file, which names koppelingen', () => {
+    expect(skill.replace(/\s+/g, ' ')).toContain('"Facts" in the repo file');
+    expect(sectie(lees('.claude/repo.md'), 'Facts')).toContain('`koppelingen`');
   });
 
   test('koppeling-agentlaag/AC-7: the skill is at most 120 lines', () => {
@@ -94,15 +99,26 @@ describe('koppeling-agentlaag/AC-8: stop lines follow the catalog', () => {
   });
 });
 
-describe('koppeling-agentlaag/AC-9: links to the six specs and the switch script', () => {
-  test.each(SPECS)(
-    'koppeling-agentlaag/AC-9: the skill links to docs/template/specs/%s.md, and the target exists',
-    (spec) => {
-      const links = [...skill.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1] ?? '');
-      const naarSpec = links.filter((link) => link.endsWith(`docs/template/specs/${spec}.md`));
+// CHANGED (build-skills, "Also affects"): the six links moved from the skill to the chapter of the golden path (AC-12);
+// the skill sends the reader there.
+describe('koppeling-agentlaag/AC-9: the way to the six specs and the switch script', () => {
+  test('koppeling-agentlaag/AC-9: the skill sends to the chapter in docs/gouden-pad.md and names the switch script', () => {
+    const tekst = skill.replace(/\s+/g, ' ');
 
+    expect(tekst).toContain(`"${HOOFDSTUK}"`);
+    expect(tekst).toContain('docs/gouden-pad.md');
+    expect(tekst).toContain('pnpm integration:switch');
+  });
+
+  test.each(SPECS)(
+    'koppeling-agentlaag/AC-9: the chapter links to docs/template/specs/%s.md, and the target exists',
+    (spec) => {
+      const links = [...sectie(goudenPad, HOOFDSTUK).matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1] ?? '');
+      const naarSpec = links.filter((link) => link.endsWith(`template/specs/${spec}.md`));
+
+      expect(skill).toContain(HOOFDSTUK);
       expect(naarSpec).not.toHaveLength(0);
-      for (const link of naarSpec) expect(existsSync(path.join(path.dirname(SKILL), link))).toBe(true);
+      for (const link of naarSpec) expect(existsSync(path.join('docs', link))).toBe(true);
     },
   );
 });
@@ -180,7 +196,7 @@ describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
   test('koppeling-agentlaag/AC-12: ## Integration with an external service exists and names the skill', () => {
     expect(koppen(goudenPad)).toContain(HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
     expect(koppen(goudenPad)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22)
-    expect(hoofdstuk).toContain('nieuwe-koppeling');
+    expect(hoofdstuk).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
   });
 
   test.each(SPECS)('koppeling-agentlaag/AC-12: the chapter links to the spec %s', (spec) => {
@@ -190,11 +206,11 @@ describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
 
 describe('koppeling-agentlaag/AC-13: closing checks of architect and reviewer', () => {
   test.each(['.claude/agents/architect.md', '.claude/agents/reviewer.md'])(
-    'koppeling-agentlaag/AC-13: %s names nieuwe-koppeling and feiten.mjs koppelingen',
+    'koppeling-agentlaag/AC-13: %s names new-integration and feiten.mjs koppelingen',
     (pad) => {
       const tekst = lees(pad);
 
-      expect(tekst).toContain('nieuwe-koppeling');
+      expect(tekst).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
       expect(tekst).toContain('feiten.mjs koppelingen');
     },
   );

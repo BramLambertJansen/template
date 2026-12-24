@@ -3566,7 +3566,7 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": ".claude/skills/nieuwe-koppeling/SKILL.md",
+      "text": ".claude/skills/new-integration/SKILL.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3596,7 +3596,7 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "nieuwe-koppeling",
+      "text": "new-integration",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3733,13 +3733,55 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag\u002fAC-13: %s names nieuwe-koppeling and feiten.mjs koppelingen",
+      "text": "koppeling-agentlaag\u002fAC-13: %s names new-integration and feiten.mjs koppelingen",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
       "text": "feiten.mjs koppelingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "koppeling-agentlaag\u002fAC-7: a shared skill that points to the facts of the repo file",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "koppeling-agentlaag\u002fAC-7: the skill exists with name and description and is a shared skill",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "koppeling-agentlaag\u002fAC-7: the skill points to \"Facts\" in the repo file, which names koppelingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "`koppelingen`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "koppeling-agentlaag\u002fAC-9: the way to the six specs and the switch script",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "koppeling-agentlaag\u002fAC-9: the skill sends to the chapter in docs\u002fgouden-pad.md and names the switch script",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppeling-agentlaag.test.ts",
+      "text": "koppeling-agentlaag\u002fAC-9: the chapter links to docs\u002ftemplate\u002fspecs\u002f%s.md, and the target exists",
       "class": "other-track",
       "owner": "phase-8"
     },

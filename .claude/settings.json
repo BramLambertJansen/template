@@ -215,7 +215,11 @@
     "Notification": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs\"", "timeout": 10 }] }]
   },
   "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs\"" },
+  "env": { "CLAUDE_SECURITY_SCAN_TIP": "off" },
   "enabledPlugins": {
+    "agentic-council@synced": false,
+    "skill-creator@synced": false,
+    "typescript-lsp@synced": false,
     "superpowers@synced": false,
     "product-management@synced": false,
     "data@synced": false,

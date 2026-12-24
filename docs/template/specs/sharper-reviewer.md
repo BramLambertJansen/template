@@ -92,7 +92,7 @@ The rule for doubt gets no lighter: a question that would block if true still bl
 | 1 Hierarchy | `ux.md` 1, literally |
 | 2 Rhythm, with `docs/ui-kit-basics.md` | `ux.md` 2 without the path; the path stays in `reviewer.md` (the starter has no such file) |
 | 3 Consistency, 4 States, 5 Touch targets, 6 Focus, 7 Text | `ux.md` 3 to 7, literally |
-| 8 Reference, with `docs/ontwerp/<bron>.md` | `ux.md` 8 with "the design document"; the path stays in `reviewer.md` (the starter has no such folder) |
+| 8 Reference, with `docs/ontwerp/<bron>.md` | `ux.md` 8 with "the design document"; the path stays in `reviewer.md` (the starter had no such folder before ticket 84) |
 | what blocks, else minor | `ux.md`, last line, literally |
 | Report: "per finding blocking or minor" | `per finding, also questions: blocking or minor`, and "no blocking findings" only without a question that blocks; the starter's `Report:` line gets it too |
 
@@ -102,7 +102,7 @@ The rule for doubt gets no lighter: a question that would block if true still bl
 If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` or `docs/ontwerp/`: walk `.claude/review/ux.md`. Spacings: `docs/ui-kit-basics.md`; design: `docs/ontwerp/<bron>.md`.
 ```
 
-The starter's UX paragraph becomes ``UX (diff touches `src/web/`): walk `.claude/review/ux.md`.``; `ux.md` holds all it asked. With these texts `reviewer.md` stays under 3,900 bytes.
+The starter's UX paragraph becomes ``UX (diff touches `src/web/`): walk `.claude/review/ux.md`.``; `ux.md` holds all it asked. Since ticket 84 (spec build-skills) it also names `docs/ontwerp/`, because an app has `adopt-design`. With these texts `reviewer.md` stays under 3,900 bytes.
 
 ### Handling a finding (binding, word for word in both developer files)
 
@@ -173,13 +173,13 @@ agents, with a pinned commit and the notice.
   sentence and at least four comments stay, because `test/scripts/fixtures/english-conversion/strings/p.json` and `comments/p.json` list them. For the same reason the sentence stays Dutch, also in the app, until phase 8.
 - **Every other test that reads `reviewer.md` stays unchanged and green:** among others five roles (the briefs are no agents), 3,900 and 4,600 bytes, steps 1 to 7. Its verbatim file stays empty: the language
   detector finds no Dutch unit in the new texts. The `Revised:` line needs no fixture: `deel-e/fixture.json` holds the lines from before the translation, and ADR 0107 got later ones without an entry.
-- **Specs:** `ontwerp-overnemen`, "UX mode of the reviewer (5b)" and AC-11: the list and the sentence stand in `.claude/review/ux.md`, the heading and `docs/ontwerp/` in `reviewer.md`.
+- **Specs:** spec `ontwerp-overnemen`, "UX mode of the reviewer (5b)" and AC-11: the list and the sentence stand in `.claude/review/ux.md`, the heading and `docs/ontwerp/` in `reviewer.md`.
 - **Agent files:** `reviewer.md` and `developer.md` in both trees; the main session edits `.claude/` with the owner's approval.
 - **Settings:** `.claude/settings.json` refuses reading `*secret*` per folder under `.claude/`, so the new folder gets its line there, with the owner's yes, and in `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`. The starter refuses it for the whole repo.
 - **Starter:** `starter/AGENTS.md`, "Ultra": "two extra readers before the reviewer (`.claude/review/README.md`)"; `starter/CLAUDE.md`, "Agents" (AC-13). `.kit/starter.json`: the entry.
 - **Docs:** `docs/how-it-works.md`, row "Review", ultra, and the term "extra reader"; `docs/operations/agent-doorloop.md`, before the paragraph on the review package: the readers go first; `docs/ui-kit-basics.md:212`: the checklist is
   `.claude/review/ux.md`. A changelog fragment.
-- **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `ontwerp-overnemen` and `nieuw-scherm` and `e2e/support/ux.ts` name the UX mode or the reviewer file, and both stay.
+- **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `adopt-design` and `new-screen` and `e2e/support/ux.ts` name the UX mode or the reviewer file, and both stay.
 - **Shipping:** `.claude/skills/deliver/pull-request.md`, "Review again": the readers, the questions and the line per finding, so the box of ticket 78 is done here.
 - **Plan:** ticket 77: tick the boxes; ticket 86: one reviewer source for both trees starts from the part that is already equal.
   Ticket 84 gives the app the skill that adopts a design: then the starter's UX paragraph names the design document too (a line there). The README of the tickets gets OV-1 under "Planned, no ticket yet".

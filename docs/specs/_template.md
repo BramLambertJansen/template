@@ -32,7 +32,7 @@ A new error code goes in a table `| Code | Place | HTTP |`; an app code always g
 
 ## Integration
 
-Without an external service: "n/a — reason". Otherwise following the skill `nieuwe-koppeling` and the app ADR that names
+Without an external service: "n/a — reason". Otherwise following the skill `new-integration` and the app ADR that names
 the partner. Classification: authorization, direction, cadence, sensitivity, cost and quotas, source of truth; every
 value built according to `node scripts/kit/feiten.mjs koppelingen`. Per call:
 

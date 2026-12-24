@@ -3,10 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { looksLikePath, pathExists } from '../../scripts/kit/check-docs.mjs';
 
-// Spec ontwerp-overnemen, deel 5a: text checks on the skill `ontwerp-overnemen` and the mapping template (AC-1 and
+// Spec ontwerp-overnemen, deel 5a: text checks on the skill `adopt-design` and the mapping template (AC-1 and
 // AC-5).
 // Shape of security-review-skill.test.ts (frontmatter) and opleveren-skill.test.ts (`test.each` over terms).
-const SKILL = '.claude/skills/ontwerp-overnemen/SKILL.md';
+// CHANGED (spec build-skills, PR 4): the skill has its English name, `adopt-design`; the spec and its ids keep theirs.
+const SKILL = '.claude/skills/adopt-design/SKILL.md';
 const SJABLOON = 'docs/ontwerp/_template.md';
 const lees = (pad: string) => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
 const skill = lees(SKILL);
@@ -35,7 +36,7 @@ function skillMeldingen(text: string): string[] {
   const meta = frontmatter(text);
   const description = meta['description'] ?? '';
   const meldingen: string[] = [];
-  if (meta['name'] !== 'ontwerp-overnemen') meldingen.push('name is not ontwerp-overnemen');
+  if (meta['name'] !== 'adopt-design') meldingen.push('name is not adopt-design');
   if (description.length < 40) meldingen.push('description shorter than 40 characters');
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English, so the term is "image".
   for (const term of ['HTML', 'URL', 'image'])
@@ -46,7 +47,7 @@ function skillMeldingen(text: string): string[] {
 
 const GELDIGE_FIXTURE = [
   '---',
-  'name: ontwerp-overnemen',
+  'name: adopt-design',
   // GEWIJZIGD (english-conversion-rulebook/AC-16): English fixture description.
   'description: Translate a design reference (HTML, URL, image or nothing) into theme tokens and a mapping.',
   '---',
@@ -66,8 +67,8 @@ describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
   });
 
   test('ontwerp-overnemen/AC-1: a fixture without a name fails', () => {
-    const zonderName = GELDIGE_FIXTURE.replace('name: ontwerp-overnemen\n', '');
-    expect(skillMeldingen(zonderName)).toContain('name is not ontwerp-overnemen');
+    const zonderName = GELDIGE_FIXTURE.replace('name: adopt-design\n', '');
+    expect(skillMeldingen(zonderName)).toContain('name is not adopt-design');
   });
 
   test('ontwerp-overnemen/AC-1: a fixture with 201 lines fails, with 200 it does not', () => {

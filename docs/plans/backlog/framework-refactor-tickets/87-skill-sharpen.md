@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`)
 
-**Status:** part 1, the skill, built, the owner lands it; part 2 (the retro names the skills used) follows
+**Status:** part 1, the skill, done (#1713); part 2 (the retro names the skills used) follows
 
 **Source:** P7, D34, D50, D53; `../skills-plugin.md` §5 loop 2; superpowers `writing-skills`, `diagnosing-superpowers`; supermatt `retro`, `writing-for-agents`, `triage`; `prompt-design`
 

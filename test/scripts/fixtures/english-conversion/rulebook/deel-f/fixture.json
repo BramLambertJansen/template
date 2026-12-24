@@ -1,11 +1,11 @@
 {
   "skills": [
     "migration",
-    "nieuw-component",
+    "new-component",
     "new-route",
-    "nieuw-scherm",
-    "nieuwe-koppeling",
-    "ontwerp-overnemen",
+    "new-screen",
+    "new-integration",
+    "adopt-design",
     "security-review",
     "spec"
   ],

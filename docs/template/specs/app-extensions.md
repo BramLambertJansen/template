@@ -223,17 +223,17 @@ A piece touches at most one of the modules booking and invoicing.
 
 ### The fixed load of an app (binding)
 
-| Bytes | Now (measured) | After ticket 84 (expected) | After this PR (expected) |
-|---|---|---|---|
-| `CLAUDE.md` | 2,986 | 3,156 | 54 |
-| `CLAUDE.kit.md` | — | — | 3,754 |
-| `CLAUDE.app.md` | — | — | 320 |
-| `AGENTS.md` | 5,656 | 5,711 | 5,711 |
-| `docs/app.md` | 542 | 542 | 556 |
-| **Together** | **9,184** | **9,409** | **10,395** |
+| Bytes, measured | Before this PR, with ticket 84 | After this PR |
+|---|---|---|
+| `CLAUDE.md` | 3,156 | 54 |
+| `CLAUDE.kit.md` | — | 3,754 |
+| `CLAUDE.app.md` | — | 320 |
+| `AGENTS.md` | 5,712 | 5,712 |
+| `docs/app.md` | 542 | 556 |
+| **Together** | **9,410** | **10,396** |
 
-The growth of 986 bytes is "App rules", the outline, two import lines and the names in "Merging" and `docs/app.md`. The builder measures again before and after, and puts both in the PR. `starter/.claude/repo.md` goes from 1,703 now and 1,854 after
-ticket 84 to 2,023 of its 2,048 bytes. That leaves 25: the next text for all skills needs another place or a shorter one.
+The growth of 986 bytes is "App rules", the outline, two import lines and the names in "Merging" and `docs/app.md`. `starter/.claude/repo.md`, which a session reads only with a shared skill, goes from 1,900 to 2,043 of its 2,048 bytes, with a
+shorter introduction to make room. The next text for all skills needs another place or a shorter one.
 
 ## Acceptance criteria
 
@@ -259,7 +259,7 @@ ticket 84 to 2,023 of its 2,048 bytes. That leaves 25: the next text for all ski
 - **app-extensions/AC-10** — No Markdown file in the app points to a heading as `"<Heading>" in` followed by `CLAUDE.md`; every such pointer to `CLAUDE.kit.md` names a heading that exists there. Hits today:
   `starter/.claude/repo.md:15` and `:31`, `starter/.claude/skills/deliver/landing.md:3`. Allowed: `CLAUDE.md` without a heading. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-11** — In every reader each `## ` and `### ` heading and each pair of heading and step number occurs once, so every place can be named. A made-up text with a double heading and one with a double step under one heading are
-  found. On 24 December 2026 all present readers, and the four skills that ticket 84 still adds, passed this. Test: `test/rails/app-extensions.test.ts`
+  found. On 24 December 2026 all readers, also those of ticket 84, passed this. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-12** — `docs/app-skills/_template.md` is the literal text; both headings in its examples have one of the two forms, and each place matches exactly one place in the skill that the example extends.
   Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-13** — `.kit/adopted-extensions.json` holds `$comment` and `adopted`; each entry has exactly `name` and `sha256` (64 characters `0-9a-f`), and no pair occurs twice. A made-up entry with another key, a short hash or a double pair is found.

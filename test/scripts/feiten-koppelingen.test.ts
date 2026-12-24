@@ -19,7 +19,7 @@ import {
 
 const REPO = path.join(import.meta.dirname, '../..');
 const KOP =
-  '## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill nieuwe-koppeling)';
+  '## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill new-integration)';
 const KENMERKEN = ['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source'];
 
 function feiten(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hook?: string } = {}) {

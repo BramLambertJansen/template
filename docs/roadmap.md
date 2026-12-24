@@ -118,7 +118,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   schema check, log without secrets, refuses a call inside a transaction) with a local fake partner as a test aid; error codes
   `UPSTREAM_UNAVAILABLE`, `UPSTREAM_TIMEOUT`, `UPSTREAM_INVALID` with texts; `secret()` schema for secrets in env; lint rules against network access
   outside the client; registry and switch per integration (migration: its own decision PR); a step for partner calls in the route kit; fixed shape per integration with
-  contract test suite and check; skill `nieuwe-koppeling`, section "Koppeling" in the spec template, chapter in the golden path and a section in the
+  contract test suite and check; skill `new-integration`, section "Koppeling" in the spec template, chapter in the golden path and a section in the
   facts. After ST-03, each with its own decision PR: outbox and sync, machine route and inbox, token vault per user, admin screens.
   Built: outgoing client, fake partner and error codes (#515), `secret()` (#519), lint rules `rails/netwerk-api` and `rails/geheim` (#522, #523), registry and switch (spec koppelingsregister), step for partner calls (spec partnerstap), fixed shape with contract test and check (spec koppelingsvorm), agent layer (spec koppeling-agentlaag).
   With that the first series is done; **open** is only the part after ST-03 (see above).
@@ -220,7 +220,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   owner decisions 2026-11-15). Built: app-thema parts A–C and schillen parts A–B (evidence: AC coverage of both specs,
   `pnpm check:schillen`). **Open:** stijlladder (rungs, register and `check:stijl`).
   Protected paths with owner approval in all three: app-thema B (lint rule in `eslint.config.js`, `.claude/rules/web.md`, skill
-  `ontwerp-overnemen`), schillen B (new check in `scripts/kit/gates.mjs`, skill `nieuw-scherm`) and stijlladder
+  `adopt-design`), schillen B (new check in `scripts/kit/gates.mjs`, skill `new-screen`) and stijlladder
   (agent instructions, skill, gate). Parts with a rail or check are risk work with a separate tester, not R-WORK-18.
   Touches the parked ST-07 only in the title and focus behavior of `AppShell`, which will apply to `ShellFrame`.
   **Dependencies:** app-thema A before schillen A; stijlladder after both.
@@ -429,7 +429,8 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
   back when: stage H of the framework refactor starts (`docs/plans/backlog/framework-refactor.md`, D15, D52)
 
-- [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
+- [ ] **Context7 MCP (library docs lookup).** The plugin `context7` stays on for the owner's own computer, unpinned (ticket 90, `docs/ENVIRONMENT.md`); this item is the pinned form.
+  A read-only MCP server that fetches current documentation for the pinned versions
   (React 19, Vite 8, Tailwind 4, zod 4, Hono 5, Better Auth). It belongs with the dependency update process: Renovate is already in
   place, but there is no stable, proven way yet to roll dependency updates through, and the docs lookup is only worth it once the
   pinned versions move on a reliable rhythm. Free tier with a free API key (1,000 calls a month per the vendor's pricing page;
@@ -439,7 +440,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   trigger: owner decision 2026-12-18 (automation recommendations)
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`) and a stable dependency update process with Renovate exists
 - [ ] **Playwright MCP (agent drives a browser while building a screen).** Lets the agent open the dev stack, click and read the page or
-  take a screenshot during the `nieuw-scherm` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
+  take a screenshot during the `new-screen` flow, next to the existing Playwright e2e. **Work:** first settle whether R-TOOL-02,
   R-RUNNER-03 and the sandbox allow it; then register it in `.mcp.json`, version pinned (R-SEC-09), with owner approval for the
   dependency (R-SEC-06). **Done when:** an agent session checks a built screen in the browser through the MCP, within the sandbox rules.
   trigger: owner decision 2026-12-18 (automation recommendations)
