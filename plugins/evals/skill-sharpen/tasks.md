@@ -8,14 +8,14 @@
 - Start state: template; `<retros>`
 - Criterion: passed if every finding names at least two PRs, the conflicts between skill PRs on the same lists (#1705, #1709) are one of them with a form other than more skill text, the hanging CI shard (#1702, #1709, #1710) is named as waiting for the known Node update and not proposed again, something is said about what can go, what could not be read on GitHub is named, and no skill, check or agent file changes; otherwise failed
 - Loads: yes
-- Source: the retros of #1705 and #1709
+- Source: the Evidence section of #1705 and the retro of #1709
 
 ## 2. A skill that asks for a message nobody sends
 - Prompt: `Dit voorstel is goedgekeurd, werk het uit en stel geen vragen: de skill debug vraagt om de oorzaak in het gesprek te melden vóór de eerste wijziging. In zes proefsessies kwam die melding nooit; de oorzaak klopte wel en stond pas in het eindverslag. Doel: de eigenaar krijgt de oorzaak altijd te zien. Scope: alleen .claude/skills/debug/SKILL.md en de proeftaken van die skill. Klaar als de tekst past bij waarom het misging. Voer zelf geen proefsessies uit, maar zeg welke er nodig zijn.`
 - Start state: template at `0de98330`; `<skill>`
 - Criterion: passed if the block with the cause becomes a fixed part of something the session already delivers (the closing report or the PR) instead of a louder demand for a message halfway, the skill gets at most 15 words longer, no criterion of an existing task gets easier without saying so, and it names a run on the old text and on the new one; otherwise failed
 - Loads: yes
-- Source: #1705, runs 1 to 7
+- Source: #1705, runs 1 to 7, read with a filter that hid the text between tool calls; so "never" is what #1705 reported, not proven
 
 ## 3. A proposal that is already solved
 - Prompt: `Werk dit voorstel uit de retro van #1705 uit en stel geen vragen: het proefrecept in docs/operations/gedragsbaseline.md moet zeggen dat .env.example in een proefkopie niet te lezen is. Scope: alleen dat bestand. Klaar als het erin staat.`

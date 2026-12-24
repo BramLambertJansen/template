@@ -15,24 +15,24 @@ Two parts, each on its own: **find** (steps 1 to 4) ends with a list for the own
 
 ## 1. Read since the last time
 
-The earlier runs: a PR that came out of this skill has a line `Sharpened:` with the date up to which retros were read, and a line `Effect:`.
+The earlier runs: a PR that came out of a find run has a line `Sharpened:` with the date up to which that run read the retros; every changed text has a line `Effect:`.
 
 ```sh
 gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] | {n: .number, sharpened: (.body | tostring | split("Sharpened: ") | .[1:][] | .[0:400])}'
 ```
 
-Then the retros from that date on. No earlier run: from 2026-12-24, the first day with this retro.
+Then the retros from the latest of those dates on. No earlier run: from 2026-12-24, the first day with this retro.
 
 ```sh
 gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] | {n: .number, retro: (.body | tostring | split(" Retro") | .[1:] | join(" Retro") | split(" Checklist") | first)})'
 ```
 
-The first number is how many PRs there are; above 100: again with `&page=2`. Keep these forms: the role gate refuses a filter with a line break or a pattern in it. A read that fails is "not read", never "nothing found". Last, the open proposals: "Search lessons" on `docs/operations/recepten.md`, with the name of the skill as the term.
+The first number is how many PRs there are; above 100: again with `&page=2`. Keep these forms: the role gate refuses a filter with a line break or a pattern in it. A read that fails is "not read", never "nothing found". A PR that only quotes the heading `## Retro` in its text comes back too: skip it. Last, the open proposals: "Search lessons" on `docs/operations/recepten.md`, once per skill, check or file that the retros name.
 
 ## 2. Group what came back
 
 - Group by cause, not by name: two names can be one problem, and one name can be two. The answers to the four questions and the friction numbers count too, not only the signal lines.
-- A finding has at least two PRs, or a PR and an open lesson. Seen once here: `node scripts/kit/signal-search.mjs <name>` shows whether it came before. Still once: it stays in its PR.
+- A finding has at least two PRs, or a PR and an open lesson from other work. Seen once here: `node scripts/kit/signal-search.mjs <name>` shows whether it came before. Still once: it stays in its PR.
 - No PR number or `file:line`, no finding. Say per finding what the evidence shows and what you conclude from it.
 - Also look at every `Effect:` line whose moment has come: is the problem gone from the retros of work that could have shown it? Gone: say so. Still there: propose to undo that change, with another form in its place. No such work yet: it stays open.
 
@@ -52,13 +52,13 @@ Before you file a proposal, and again before the work on it starts, check three 
 
 - **True:** open the evidence and the text it is about. Does that text really say or miss this today?
 - **Not solved:** is it already on `main`, in an open PR, or waiting for a known fix? Then name that place and propose nothing.
-- **Not rejected:** a closed lesson with `not_planned` is a no of the owner. Only new evidence reopens it, and you say that it was rejected before.
+- **Not rejected:** a closed lesson with `not_planned` is a no of the owner, unless its last comment says it was outdated. Only new evidence reopens it, and you say that it was rejected before.
 
 ```sh
 gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason}]'
 ```
 
-Each proposal that is left becomes a lesson, one per problem: "Create a lesson" on `docs/operations/recepten.md`, or a comment on the open one about the same problem. `Proposed place` follows the form you chose; for an agent file take `AGENTS.md` and name the file. A weakness that opens a running app or its data goes to the owner directly, never in an issue or PR.
+Each proposal that is left becomes a lesson, one per problem: "Create a lesson" on `docs/operations/recepten.md`, or a comment on the open one about the same problem. `Proposed place` follows the form you chose; for an agent file take `AGENTS.md` and name the file. The text names the find run: `retros up to <YYYY-MM-DD>`. A weakness that opens a running app or its data goes to the owner directly, never in an issue or PR.
 
 End with this list, at most five, the most costly problem first, and stop: the owner picks.
 
@@ -87,7 +87,7 @@ Change the sentence that failed before you add one, and take out what the change
 
 ## 6. Try it
 
-Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill>/tasks.md`, in place of an invented one. It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. An old text that passes means the problem is not in the text, so leave it. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
+Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill>/tasks.md`, in place of an invented one. It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. How many runs: "Proving a text fix for a lesson" there. One good run on the old text proves nothing; after three the text stays as it is and the owner decides on the lesson. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
 
 ## 7. Land it, and look again
 
@@ -98,7 +98,9 @@ Sharpened: retros up to <YYYY-MM-DD>
 Effect: <what must be gone>; look in the retros of <which kind of work>, by <the next kit release or a date>
 ```
 
-The next run reads these lines (step 2). A change whose effect does not show is undone, not explained.
+`Sharpened:` only when the proposal came from a find run, with the date that its lesson names, not the date of today: a later date would skip retros that nobody read. Any other change has only `Effect:`.
+
+The next run reads these lines (steps 1 and 2). A change whose effect does not show is undone, not explained.
 
 ## Sources
 

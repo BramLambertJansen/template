@@ -43,8 +43,8 @@ If you are in doubt about a bin, choose "Decision needed" and say why.
 
 ## Learning loop
 
-The skill `skill-sharpen` (`.claude/skills/skill-sharpen/SKILL.md`) does this, in the main session: at each kit release, or earlier when the same
-problem came back. It groups the `## Retro` blocks of the PRs merged since the last time.
+The skill `skill-sharpen` (`.claude/skills/skill-sharpen/SKILL.md`) does this, in the main session: at each kit release, once during F3, and
+earlier when the same problem came back. It groups the `## Retro` blocks of the PRs merged since the last time.
 What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.
 The owner lands every such change, and its PR names the retros that must show the effect; a change that does not help is undone.
 This is not part of the weekly routine above.

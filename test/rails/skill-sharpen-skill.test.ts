@@ -43,13 +43,20 @@ describe('skill-sharpen skill', () => {
     expect(filled[1]).toContain('closed:>=2026-12-24');
     for (const command of filled) {
       const verdict = decide({ tool_name: 'Bash', tool_input: { command } }, ctx);
-      expect([command, verdict.deny]).toStrictEqual([command, []]);
+      expect([command, verdict.deny, verdict.ask]).toStrictEqual([command, [], []]);
     }
     expect(section('1. ')).toContain('A read that fails is "not read", never "nothing found"');
+    // A change without a find run read no retros: its date would make the next run skip them.
+    expect(section('1. ')).toContain('from the latest of those dates on');
+    expect(section('4. ')).toContain('The text names the find run: `retros up to <YYYY-MM-DD>`');
+    expect(section('7. ')).toContain('`Sharpened:` only when the proposal came from a find run');
   });
 
   test('skill-sharpen runs at a kit release or when a problem came back, and also reads the open proposals', () => {
     expect(/^description: (.*)$/m.exec(SKILL)?.[1]).toMatch(/at a kit release, when a problem came back/);
+    expect(/^description: (.*)$/m.exec(SKILL)?.[1]).toMatch(
+      /a proposal that came from a retro or its lesson.*also a small one/,
+    );
     expect(section('1. ')).toContain('the open proposals: "Search lessons"');
   });
 
@@ -105,6 +112,7 @@ describe('skill-sharpen skill', () => {
   test('skill-sharpen tries the failure itself on the old and the new text, and the tasks the change touches', () => {
     expect(section('6. ')).toMatch(/fails on the old text and passes on the new one/);
     expect(section('6. ')).toContain('run the other tasks that the change touches');
+    expect(section('6. ')).toMatch(/after three the text stays as it is and the owner decides on the lesson/);
   });
 
   test('skill-sharpen names the retro that must show the effect, and undoes a change that does not show it', () => {
