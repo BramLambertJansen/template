@@ -171,7 +171,7 @@ plain spelling is refused; escapes and segments go into the fixed words.
 
 ## Test plan
 
-- Black box through `decide` with the stub context of `rolhek-verdict-hook.test.ts`, and `expectNegativeTable`. Red before the build: AC-1 to AC-4, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
+- Black box through `decide` with the stub context of `rolhek-verdict-hook.test.ts`, and `expectNegativeTable`. Red before the build: AC-1 to AC-5, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
 - Step in the PR: pass `args[0]` to `isGraphql` for a moment and show that `pnpm typecheck` fails.
 
 ## Open questions
