@@ -6,7 +6,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 
 # New route
 
-First: on ultra (also: a new or widened permission) a spec with `status: goedgekeurd` in `docs/specs/` (template: `docs/template/specs/`), on
+First: on ultra (also: a new or widened permission) a spec with `status: approved` in `docs/specs/` (template: `docs/template/specs/`), on
 full a brief, reviewed without open blocking findings (R-WORK-07). Without that you build nothing (AGENTS.md).
 
 Facts now:

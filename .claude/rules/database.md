@@ -56,10 +56,10 @@ FK to `better_auth."user"` with `on delete cascade` or `set null`, unique policy
 It also refuses an added migration that locks or loses data in a filled database, unless a reason stands directly above the
 statement; the message gives the safe form (`scripts/kit/migration-safety.mjs`, spec migration-safety).
 `pnpm check:snapshot` (snapshot comparison, in `gate:slow`) and `check-policies` (every policy a pgTAP assert by name, in `pnpm test:db`).
-ST-05 deel C: `app.delete_account` (class `client`, `db/migrations/20261201130000_delete_account.sql`, second admin check
+Account deletion: `app.delete_account` (class `client`, `db/migrations/20261201130000_delete_account.sql`, second admin check
 after the lock in `20261209120000_delete_account_recheck.sql`; R-PRIV-02, R-DB-14). `app.set_account_blocked`,
 `app.set_account_deactivated` and `app.assign_role` (on an account with a role) repeat their check after that lock, and
-`app.is_mfa_admin()` is false for a blocked or deactivated actor (`20261223120000_admin_recheck.sql`). ST-03: role `app_jobs`
+`app.is_mfa_admin()` is false for a blocked or deactivated actor (`20261223120000_admin_recheck.sql`). Background jobs: role `app_jobs`
 (runbook `docs/operations/rollen.md`), `withJob()` and `checkJobsDatabase()`, `app.retention_targets()` and `app.purge_expired`
 (class `job`), and the mail outbox `app.mail_outbox` with `app.enqueue_mail` (class `client`) and `app.claim_mail`,
 `app.mark_mail_sent`, `app.mark_mail_failed` (class `job`; R-JOB-05, runbook `docs/operations/mail-outbox.md`).
