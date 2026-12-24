@@ -2964,6 +2964,7 @@ export function ghForbidden(rawArgs, expanded = []) {
   if (api !== null) found.push(...apiUnreadable(api, expanded));
   if (api !== null && apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
   if (api !== null && apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
+  if (api !== null && apiLabelsOne(api)) found.push(ONE_LABEL_REDEN);
   if (api !== null && apiResolvesThread(api)) found.push(RESOLVE_REPLACED);
   if (api !== null && apiWritesReviewComment(api))
     found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
@@ -3010,8 +3011,36 @@ function apiResolvesThread({ endpoint, args }) {
 function apiWritesSelfReview(api) {
   // `minimizeComment` (and with it `unminimizeComment`): a bot finding does not disappear from view unseen (ADR 0098).
   if (isGraphql(api.endpoint))
-    return api.args.some((arg) => /mutation[\s\S]*(?:Review|Label|Status|CheckRun|minimizeComment)/i.test(arg));
+    return api.args.some((arg) => /mutation[\s\S]*(?:Review|Label|Status|CheckRun|minimizeComment)/i.test(arg)) || labelsByVariable(api);
   return apiMutates(api) && SELF_REVIEW_API.test(api.endpoint);
+}
+
+/** A mutation with a field whose name holds `label` (AC-27): the names inside a GraphQL input are fixed. @param {ApiCall} api */
+function labelsByVariable({ args, options }) {
+  return args.some((arg) => /\bmutation\b/i.test(arg)) &&
+    options.some(({ name, value }) => NAMED_FIELDS.has(name) && /label/i.test(value.split('=', 1)[0] ?? ''));
+}
+
+/**
+ * Whether the name of a field (up to the first `=`) is a plain word, with `[…]` parts at most, and not `reserved`.
+ * @param {string} value @param {string} reserved
+ */
+function plainName(value, reserved) {
+  const [, first] = /^(\w+)(?:\[[\w-]*\])*$/.exec(value.split('=', 1)[0] ?? '') ?? [];
+  return first !== undefined && first.toLowerCase() !== reserved;
+}
+
+// One issue or pull request, before the query; the last segment is any text, as GitHub reads `1720abc` as 1720.
+const ONE_ISSUE = /^(?:repos\/[^/]+\/[^/]+|repositories\/[^/]+)\/(?:issues|pulls)\/[^/]+$/;
+const ONE_LABEL_REDEN =
+  'gh api: a write to one issue or pull request with a labels field, --input, a query or a field name that is not a plain word can set labels, and only the owner does that (R-ROLE-08); give each field with -f or -F';
+
+/** A writing call on one issue or pull request that can set labels (AC-19, AC-20). @param {ApiCall} api */
+function apiLabelsOne(api) {
+  const [pad = ''] = api.endpoint.split(/[?#]/, 1);
+  if (!ONE_ISSUE.test(pad) || !apiWrites(api)) return false;
+  return /^[^#]*\?/.test(api.endpoint) ||
+    api.options.some(({ name, value }) => name === 'input' || (NAMED_FIELDS.has(name) && !plainName(value, 'labels')));
 }
 
 // One review comment (`pulls/comments/<id>`); the reply route `pulls/<nr>/comments/<id>/replies` falls outside it (ADR 0098).
@@ -3035,14 +3064,15 @@ const UNREADABLE_QUERY = /[`\\]|\$[({]/;
  * @returns {string[]}
  */
 function apiUnreadable(api, expanded) {
-  const { endpoint, options, unreadable } = api;
-  // The field `query`, or a field whose name itself is not literal (`-f "$K=…"`).
-  const query = options.filter(({ name, value }) => FIELDS.has(name) && !/^(?!query=)[\w[\]]+=/.test(value));
-  const hidden = (/** @type {ApiOption} */ { value, word }) =>
-    expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value);
+  const { endpoint, options, unreadable, branch } = api;
+  // The field `query`, or a field whose name is not a plain other one (`[query]`, `Query`, `-f "$K=…"`).
+  const query = options.filter(({ name, value }) => FIELDS.has(name) && !plainName(value, 'query'));
+  const hidden = (/** @type {ApiOption} */ { name, value, word }) =>
+    expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value) || /^-[a-zA-Z]+=@/.test(word) ||
+    (name === 'field' && FILLED_BRANCH.test(value));
   if (isGraphql(endpoint) && (options.some(({ name }) => name === 'input') || query.some(hidden)))
     return ['gh api graphql with a non-literal query ($(…), shell variable, \\, @file or --input) is forbidden, for every role'];
-  if (unreadable && apiMutates(api))
+  if ((unreadable && apiMutates(api)) || (branch && apiWrites(api)))
     return ['gh api: a writing call to an unreadable endpoint is forbidden, for every role'];
   return [];
 }
@@ -3064,7 +3094,10 @@ function isGraphql(endpoint) {
   return /^graphql(?:[?#]|$)/i.test(endpoint);
 }
 
-const FIELDS = new Set(['field', 'raw-field', 'input']);
+const NAMED_FIELDS = new Set(['field', 'raw-field']);
+const FIELDS = new Set([...NAMED_FIELDS, 'input']);
+// gh fills in the branch after the check (in the endpoint and in the value of `-F`), so the gate does not know the target.
+const FILLED_BRANCH = /\{branch\}|:branch\b/;
 
 // `…/git/refs/heads/main` or `…/branches/main/rename` at the end of a normalized endpoint (spec cloud-netwerkvorm,
 // Ontwerp punt 5, AC-14).
@@ -3116,9 +3149,18 @@ function apiMutates({ options }) {
 }
 
 /**
+ * A write as `gh` sends it: a given method other than GET, or no method and a field or `--input` (with `-X GET` the
+ * fields go in the query). @param {ApiCall} api
+ */
+function apiWrites({ options }) {
+  const method = options.filter(({ name }) => name === 'method').at(-1)?.value;
+  return method === undefined ? options.some(({ name }) => FIELDS.has(name)) : method.toUpperCase() !== 'GET';
+}
+
+/**
  * @typedef {{ name: string, value: string, word: string }} ApiOption `word`: the argument the value was in.
- * @typedef {{ endpoint: NormalEndpoint, unreadable: boolean, options: ApiOption[], args: readonly string[] }} ApiCall
- * `args`: the arguments, with the endpoint word in its normal form.
+ * @typedef {{ endpoint: NormalEndpoint, unreadable: boolean, branch: boolean, options: ApiOption[], args: readonly string[] }} ApiCall
+ * `args`: the arguments, with the endpoint word in its normal form. `branch`: the typed endpoint holds a branch placeholder.
  */
 
 // Short options of gh api with their long name; the long names in API_VALUES take a value.
@@ -3147,7 +3189,8 @@ function apiCall(args) {
   }
   const typed = args[at] ?? '';
   const endpoint = normalEndpoint(typed);
-  return { endpoint, unreadable: unreadableEndpoint(typed), options, args: args.map((arg, index) => (index === at ? endpoint : arg)) };
+  const normalArgs = args.map((arg, index) => (index === at ? endpoint : arg));
+  return { endpoint, unreadable: unreadableEndpoint(typed), branch: FILLED_BRANCH.test(typed), options, args: normalArgs };
 }
 
 /**
@@ -3163,7 +3206,8 @@ function pushOption(options, option, next) {
 }
 
 /**
- * A cluster of short options; an option with a value takes the rest of the cluster or otherwise the next argument.
+ * A cluster of short options; an option with a value takes the rest of the cluster or otherwise the next argument. As
+ * `gh`, it drops one `=` before an attached value (`-X=PATCH`, `-f=title=x`).
  * @param {ApiOption[]} options
  * @param {string} arg
  * @param {string} next
@@ -3173,7 +3217,8 @@ function shortCluster(options, arg, next) {
     const flag = arg[index] ?? '';
     const name = API_SHORT.get(flag) ?? flag;
     const rest = arg.slice(index + 1);
-    if (API_VALUES.has(name)) return pushOption(options, { name, value: rest, word: arg }, rest === '' ? next : null);
+    const value = rest.replace(/^=(?=.)/s, '');
+    if (API_VALUES.has(name)) return pushOption(options, { name, value, word: arg }, rest === '' ? next : null);
     options.push({ name, value: '', word: arg });
   }
   return false;

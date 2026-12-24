@@ -161,8 +161,9 @@ can become the name of a mutation, so there it counts as a non-literal query, wi
 - the rule for one issue or PR gets the conditions above; its reason stays;
 - `ghGraphql` refuses `{branch}` or `:branch` in a `query` field through `-F`, with `gh api graphql with a branch name in the query is refused (#8)`.
 
-It still refuses more than the role gate: every GraphQL mutation, a GraphQL field from a file, and writes to refs, branches and contents. Three harmless calls that it refuses today pass: a read with `-X=GET`, a
-read with `-X PATCH -X GET`, where `gh` sends the last method, and a fixed word behind a `#`, which `gh` does not send.
+It still refuses more than the role gate: every GraphQL mutation, a GraphQL field from a file, and writes to refs, branches and contents. Four kinds of harmless call that it refuses today pass: a read
+with `-X=GET`; a read with `-X PATCH -X GET`, where `gh` sends the last method; a fixed word behind a `#`, which `gh` does not send; and a read where the value of another option
+looked like a method or a field (`-t -f`, `-q -XPOST`).
 
 No ADR and no change to R-ROLE-08: the rule already covers labelling through `gh api`. R-ROLE-10: no rule per program.
 
@@ -208,23 +209,23 @@ plain spelling is refused; escapes and segments go into the fixed words.
 developer and the reviewer, by that exact reason; passes are "no refusal for the main session" (a subagent's writes stay refused by their own rule).
 
 - **gh-endpoint-form/AC-19** — A writing call on one issue or PR gets the label reason with a field `labels`, `labels[]`, `labels[][name]`, `Labels[]`, `[labels][]`, `"a[$K]"` or `"$K"`, and `labels[]` without `=`, through
-  `-f`, `-F`, `--field`, `--raw-field`, attached, attached with `=` (`-f=…`, `-F=…`) or not, with `-X PATCH`, `-X=PATCH` and without a method; and with `--input <file>`, `--input=-`, `?labels[]=x` or `?%6Cabels=x`. Test: `test/hooks/gh-write-target.test.ts` (new)
+  `-f`, `-F`, `--field`, `--raw-field`, attached, attached with `=` (`-f=…`, `-F=…`) or not, with `-X PATCH`, `-X=PATCH` and without a method; and with `--input <file>`, `--input=-`, `?labels[]=x` or `?%6Cabels=x`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-20** — With `-f 'labels[]=x'` the label reason also comes for `issues/1%20`, `issues/1abc`, `issues/1.json`, `issues/01`, `issues/%201`, `issues/1/`, `issues/%31`, `issues/1#a/b`, `issues/1?x=a/b`, a full URL,
-  `repos/{owner}/{repo}/issues/1` and `repositories/9/issues/1`. Test: `test/hooks/gh-write-target.test.ts` (new)
+  `repos/{owner}/{repo}/issues/1` and `repositories/9/issues/1`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-21** — These pass as today: on one issue or PR `-F body=@b.md`, `-f title='labels[]=x'`, `-f=title=x`, `-f state=closed`, `-f 'assignees[]=x'`, `-f 'assignees[]'`, and `-X GET` with `-f 'labels[]=x'`; `POST …/issues` with
-  `labels[]` or `--input` (ADR 0059); `--input` on `POST …/pulls`, `…/issues/1/comments` and `…/contents/issues/a.md`; DELETE on `…/heads/issues/5`. Test: `test/hooks/gh-write-target.test.ts` (new)
+  `labels[]` or `--input` (ADR 0059); `--input` on `POST …/pulls`, `…/issues/1/comments` and `…/contents/issues/a.md`; DELETE on `…/heads/issues/5`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-22** — Accepted false positives (R-ROLE-11): on one issue or PR `--input` with a file that sets no label, and a label on an issue that is no PR, get the label
   reason. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **gh-endpoint-form/AC-23** — A writing call whose typed endpoint holds `{branch}` or `:branch` is refused as unreadable: DELETE and PATCH on `…/git/refs/heads/{branch}`, DELETE on `…/heads/:branch`,
-  `…/branches/{branch}/rename` with a field and no method, and `:branch` in the query. Test: `test/hooks/gh-write-target.test.ts` (new)
+  `…/branches/{branch}/rename` with a field and no method, and `:branch` in the query. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-24** — Unchanged: a read of `commits/{branch}` passes for the main session and the developer, also for the main session as `-X GET` with `-f per_page=5`; for the reviewer it stays
-  refused. A write with `{owner}/{repo}` or `:owner/:repo`, on a branch named `branch` or `a:branches`, or with `-F 'head={branch}'` as a body field passes. Test: `test/hooks/gh-write-target.test.ts` (new)
+  refused. A write with `{owner}/{repo}` or `:owner/:repo`, on a branch named `branch` or `a:branches`, or with `-F 'head={branch}'` as a body field passes. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-25** — A GraphQL call whose `query` field through `-F` or `--field` holds `{branch}` or `:branch` gets the existing reason for a non-literal query. The same text through `-f`, and
-  `-F b='{branch}'` beside a literal query, pass. Test: `test/hooks/gh-write-target.test.ts` (new)
+  `-F b='{branch}'` beside a literal query, pass. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-26** — A GraphQL call that reads `[query]`, `[][query]`, `query[]` or `Query` from `@file`, or `query` through `-F=query=@file`, or has a field `"i[$K][]=x"`, gets the existing reason for a non-literal query. `-F body=@b.md` and
-  `-F 'i[body]=@b.md'` beside a literal query pass. Test: `test/hooks/gh-write-target.test.ts` (new)
+  `-F 'i[body]=@b.md'` beside a literal query pass. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-27** — A GraphQL call with a literal mutation and a field `i[labelIds][]`, `i[labelIds]`, `[i][labelIds][]` or `i[LabelIds][]`, or `i[labelIds][]` without `=`, through `-f`, `-F`, `-f=`, `-F=` or `--raw-field=`, before or after
-  the query, gets the existing reason for labels. These pass: the same mutation with `i[state]=CLOSED` or `i[title]=label`, and a query without a mutation with `labels[]=bug`. Test: `test/hooks/gh-write-target.test.ts` (new)
+  the query, gets the existing reason for labels. These pass: the same mutation with `i[state]=CLOSED` or `i[title]=label`, and a query without a mutation with `labels[]=bug`. Test: `test/hooks/gh-write-target.test.ts`
 
 AC-28 to AC-30 are about the starter guard, for its main session. "Refused" is there: `deny` holds the reason of the rule itself, also where another net refuses the call too.
 For a `..` segment, a closing `.`, the endpoints of AC-16 and those of AC-23 that is the reason for a non-literal endpoint; for `$'…'` the existing one for an unparsable command, because the
