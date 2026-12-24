@@ -36,7 +36,8 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 ## How one piece of work runs
 
 1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself. It ends with a **plan card**:
-   a few plain lines on what is built, why it matters and which route it takes (skill `intake`). Work of more than one PR first becomes a list of pieces, each useful on
+   a few plain lines on what is built, why it matters and which route it takes (skill `intake`). For a large or unclear idea the consultant first offers a
+   **council**, with its price; its questions join those of the intake (skill `council`). Work of more than one PR first becomes a list of pieces, each useful on
    its own; after a yes each piece is filed (in an app as an issue, here in a file) and starts here again (skill `plan`).
 2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
    route and says why, never below that minimum except a small text change (the way down).
@@ -50,6 +51,8 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 8. **Merge.** A PR with an owner path, one that changes the status line of a spec, one on ultra, or one on full with new or changed behavior goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
 9. **Learn.** The PR ends with a short retro. A generic problem that came back, or is serious, becomes a lesson issue.
+
+When a piece is finished, the consultant offers once to go on in a fresh session, with a short handover (skill `handoff`).
 
 ## Routes
 
@@ -106,12 +109,13 @@ and the work goes on along the heavier route.
 | **consultant** | Our name for the main session (D18) | "orchestrator" (not used), a subagent |
 | **main session** | The Claude Code term for the consultant; used in code, the role gate and the rulebook | — |
 | **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer, docs | an ad-hoc research agent, which only reads and never counts as review |
-| **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14) | "context packet", "werkpakket" (not used) |
+| **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14). Also what a fresh session gets to go on from: goal, decisions, state, next step (skill `handoff`) | "context packet", "werkpakket" (not used) |
 | **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
 | **brief** | At most 20 lines that full work starts from: goal, done criteria each with its test, what may break, choices. In the handover and the PR, not a file (ADR 0128) | a spec, a baseline brief |
 | **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
 | **plan card** | The end of the intake: at most five short lines and the route, in the user's language. A yes is about the plan, never the right to land | a plan, a brief |
+| **council** | Several readers that look at one idea apart from each other, before anything is written, and one note from the consultant with tensions, blind spots and questions (skill `council`). Only when the owner wants it. All the same model, so agreement proves nothing | a review |
 | **piece** | One PR out of a larger piece of work, useful on its own (skill `plan`). The list of pieces holds the order, the open decisions and what is not known yet | a plan card, a brief; a ticket (the word of the framework refactor) |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |
 | **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |

@@ -67,11 +67,13 @@ async function main() {
   const stack = poorten(leesEnvLocal(root));
   const open = await Promise.all(stack.map(({ poort }) => luistert(poort)));
   const model = veld(veld(payload, 'model'), 'display_name');
+  const context = veld(veld(payload, 'context_window'), 'used_percentage');
   const regel = statusregel({
     branch: git(root, ['rev-parse', '--abbrev-ref', 'HEAD']) ?? '?',
     achter: Number.isFinite(achter) ? achter : null,
     gewijzigd: status === '' ? 0 : status.split('\n').length,
     uit: stack.filter((_, index) => open[index] !== true).map(({ naam }) => naam),
+    ...(typeof context === 'number' ? { context } : {}),
     ...(typeof model === 'string' && model !== '' ? { model } : {}),
   });
   process.stdout.write(`${regel}\n`);

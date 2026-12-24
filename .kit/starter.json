@@ -103,7 +103,19 @@
   ],
   "trees": [
     {
+      "path": ".claude/skills/council",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/debug",
+      "exclude": []
+    },
+    {
+      "path": ".claude/skills/dependency-vetting",
+      "exclude": []
+    },
+    {
+      "path": ".claude/skills/handoff",
       "exclude": []
     },
     {
@@ -116,6 +128,10 @@
     },
     {
       "path": ".claude/skills/plan",
+      "exclude": []
+    },
+    {
+      "path": ".claude/skills/tdd",
       "exclude": []
     },
     {

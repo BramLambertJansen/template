@@ -374,7 +374,7 @@ Deel E — agents
   `Start with the facts`, `reviewer.md` keeps `## Bevindingen` in its code span and holds the headings
   `## Spec review mode` and `## UX mode`, `developer.md` holds `## Which skill you load`, the reviewer's
   `## Rapport` heading is found as `## Report`, and reviewer point `1. ` names `reviewpakket`. Every
-  sentence or phrase assertion (budget paragraph, skill router point 5, tester approval point, AC-together points, UX
+  sentence or phrase assertion (budget paragraph, skill router point 5, tester approval point, AC-together points (the tester's stands in the skill `tdd`), UX
   terms, `n/a — reason`) becomes a structure assertion: numbered point plus English key words, code spans, numbers
   (`25`, `15`) and paths (D14). Each absence assertion on these files gets an English equivalent with English
   `recognizes` and `allows` samples. Deel E splits the shared loop of `test/rails/spec-koppen.test.ts:452` into one

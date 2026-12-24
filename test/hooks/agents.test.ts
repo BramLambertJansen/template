@@ -76,7 +76,10 @@ describe('skills', () => {
   test('the skills from the roadmap (without release: phase 3)', () => {
     expect(skills.sort()).toStrictEqual(
       [
+        'council',
         'debug',
+        'dependency-vetting',
+        'handoff',
         'intake',
         'merge-conflicts',
         'migratie',
@@ -89,6 +92,7 @@ describe('skills', () => {
         'plan',
         'security-review',
         'spec',
+        'tdd',
       ].sort(),
     );
   });
