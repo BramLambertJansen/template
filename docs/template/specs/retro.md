@@ -74,7 +74,7 @@ Criteria.
   or null on a gh error, timeout or invalid output; `ghCi` uses it too). `collect(dir, sessions)` in `scripts/kit/meting-tokens.mjs` takes an
   optional set of session ids and then counts only the transcripts in `dir` whose name is such an id plus `.jsonl` (a
   filter over the existing file list) and their `subagents/`; without the set it counts every transcript as today.
-  `retro({ metingDir, transcriptDir, branch, runs })` in `scripts/kit/retro.mjs` returns the branch sessions, the
+  `retro({ metingDir, transcriptDir, branch, runs, skills })` (`skills`: AC-9, default none) in `scripts/kit/retro.mjs` returns the branch sessions, the
   report of `collect` over them, the friction record of `frictie(metingDir, branch)` and the CI rounds. Given one metrics
   file with, in this line order, session `s1` only on the branch, `S9` on the branch and on another branch, `s3` only on
   another branch, `s4` on the branch without a transcript and `s5` with only a `Refusal` line on the branch, and
@@ -142,7 +142,7 @@ Criteria.
   another project directory and then adds no tokens; that the refusals are role-gate refusals and candidates only
   candidates; that the block goes under `## Retro` in the PR description; and that every `[fill in]` is replaced by hand. An unknown option, or `--branch` or
   `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METING_DIR`,
-  `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` finds no
+  `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` and `retro-skills.mjs` finds no
   import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`. Test:
   `test/scripts/retro.test.ts`
 - **retro/AC-5** — `scripts/kit/meting.mjs` runs its command only as the entry point (`import.meta.main`; both the
@@ -170,12 +170,18 @@ Criteria.
 
 The form, the signals and the lesson step (ticket 69). **risk**: the tester writes the test before the build.
 
-- **retro/AC-9** — `retroTekst` ends with the form "Form" of Reuse and UX, verbatim, after the numbers. The one value the script knows is
-  filled in: `Green on the first CI run of the branch` is `yes` when, of the runs in the session windows, all runs of the head SHA with the earliest
+- **retro/AC-9** — `retroTekst` ends with the form "Form" of Reuse and UX, verbatim, after the numbers. The two values the script knows are
+  filled in. `Green on the first CI run of the branch` is `yes` when, of the runs in the session windows, all runs of the head SHA with the earliest
   `createdAt` have conclusion `success`, `skipped` or `neutral` and `run_attempt` 1; `no` when one of them has `failure`, `timed_out` or `startup_failure` and all have
   `run_attempt` 1; in every other case `[fill in]`: null runs, no session, no SHA, a run still going or cancelled, a `run_attempt` that is above 1 or missing (a
   rerun overwrites the first conclusion), and when the earliest of all runs read lies outside every session window (another container or an earlier PR on this branch). `runsArgs` of `scripts/kit/ci-runs.mjs` reads `runAttempt: .run_attempt` too (the REST answer has it, checked 24 December 2026). A table test covers each case; the block
-  of AC-3 with the form is compared as a whole. No placeholder line can match AC-11 (`[` is not allowed in a name). Test: `test/scripts/retro.test.ts`
+  of AC-3 with the form is compared as a whole. No placeholder line can match AC-11 (`[` is not allowed in a name).
+  `Skills loaded` (ticket 87, `scripts/kit/retro-skills.mjs`) names, once each and sorted, the skills of this repository (a folder with a `SKILL.md` in `.claude/skills/`)
+  that the branch sessions and their subagents loaded: a `Skill` call whose result is no error, or a skill typed as a command. Then, each only when it applies: `read as a file: <names>`
+  for a `SKILL.md` that was read and not loaded; `<n> other(s)`, never named, for `Skill` calls of any other skill, such as one of a plugin or a user's own folder (PR texts are public);
+  `<n> of <m> sessions not read` for sessions without a transcript. The parts are joined with `; `. `none` when every session was read and nothing applies; `[fill in]`
+  without a session or a transcript, which a person replaces by `<names>; not measured` or `not measured`. The line covers only the sessions in the local metrics, and also names
+  a skill folder that is not committed; the help says both. Test: `test/scripts/retro.test.ts`, `test/scripts/retro-skills.test.ts`
 - **retro/AC-10** — What was not measured says so. Without a branch session, one line `Not measured: tokens, cost and CI rounds (no session
   of this branch in the local metrics).` replaces everything from `Tokens per role and model:` to the `CI rounds:` line. With sessions but
   0 tokens, `Not measured: tokens and cost (no transcript of these sessions here).` replaces everything from `Tokens per role and model:`
@@ -226,7 +232,7 @@ Edge cases (covered by the ACs above):
 |---|---|
 | No metrics directory, or no line on the branch | `0 sessions`, the `Not measured:` lines of AC-10, the form, exit 0 |
 | A session with only `Refusal` lines on the branch | no branch session (as in `pnpm meting`); its refusals still count in the friction part |
-| A branch session without a transcript file | counted in the sessions, adds no tokens; when none has one: AC-10, "no transcript" |
+| A branch session without a transcript file | counted in the sessions, adds no tokens, and `Skills loaded` says how many were not read; when none has one: AC-10, "no transcript" |
 | No transcript directory | as a directory without transcripts: AC-10, exit 0 |
 | `gh` missing, failing or slow | `CI rounds: unknown`, as in `pnpm meting`; `Green on the first CI run of the branch: [fill in]` |
 | The search runs inside the Bash sandbox (cloud: no token there) | AC-12 (c), exit 2: "not searched", never "no hits". Happens until the settings of AC-13 are on `main` and in the directory the session started in |
@@ -262,6 +268,7 @@ What to do better, one line each. No evidence, no finding: write "nothing".
 What the numbers miss; "not measured" when nobody counted it:
 
 - Green on the first CI run of the branch: <yes, no or [fill in]>
+- Skills loaded: <the parts of AC-9, none or [fill in]>
 - Blocking review findings: [fill in]
 - Questions to the owner after the yes: [fill in]
 

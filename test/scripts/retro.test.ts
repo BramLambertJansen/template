@@ -175,7 +175,11 @@ describe('retro/AC-2 CI rounds', () => {
 // CHANGED (owner decision 23 December 2026): the cost table and the cost in the total line.
 // CHANGED (signal-answers/AC-8): both blocks gain the Signals line after the CI rounds line.
 // CHANGED (retro/AC-9, ticket 69): the form follows the numbers.
-const form = (green: string): string => `Need, with evidence (a number, \`file:line\` or a PR), or "nothing":
+// CHANGED (ticket 87, retro/AC-9): the form gains the `Skills loaded:` line, a second value the script knows.
+const form = (
+  green: string,
+  skills = '[fill in]',
+): string => `Need, with evidence (a number, \`file:line\` or a PR), or "nothing":
 
 - Was this ticket needed: [fill in]
 - Read but not used: [fill in]
@@ -190,6 +194,7 @@ What to do better, one line each. No evidence, no finding: write "nothing".
 What the numbers miss; "not measured" when nobody counted it:
 
 - Green on the first CI run of the branch: ${green}
+- Skills loaded: ${skills}
 - Blocking review findings: [fill in]
 - Questions to the owner after the yes: [fill in]
 
@@ -231,7 +236,7 @@ Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 rev
 ${friction}
 \`\`\`
 
-${form('[fill in]')}`;
+${/* CHANGED (ticket 87, retro/AC-9): s4 has no transcript, so one of the three sessions was not read. */ ''}${form('[fill in]', '1 of 3 sessions not read')}`;
 
 describe('retro/AC-7 events without a session id', () => {
   const noSession: Record<string, unknown>[] = [
@@ -491,6 +496,8 @@ describe('retro/AC-4 the command', () => {
       expect(forbiddenUses(forbidden), forbidden).not.toEqual([]);
     expect(forbiddenUses("// 'node:http' and fetch(url) in a comment\nconst x = 'nethttp';")).toEqual([]);
     expect(forbiddenUses(readFileSync(script, 'utf8'))).toEqual([]);
+    // CHANGED (ticket 87, retro/AC-9): the skills line has its own file, under the same ban.
+    expect(forbiddenUses(readFileSync(path.join(root, 'scripts/kit/retro-skills.mjs'), 'utf8'))).toEqual([]);
   });
 });
 
