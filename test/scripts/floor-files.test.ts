@@ -16,6 +16,7 @@ const OWN = [
   'scripts/kit/pr-merge.mjs',
   'scripts/kit/merge-door.mjs',
   'scripts/kit/route.mjs',
+  'scripts/kit/own-skills.mjs',
   'test/hooks/rolhek-aanvalscorpus.ts',
   'test/hooks/rolhek-padcorpus.ts',
   'test/security/resources.ts',

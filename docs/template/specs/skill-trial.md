@@ -16,7 +16,7 @@ One recipe, `docs/operations/gedragsbaseline.md`, says how a new or changed skil
 |---|---|---|
 | main session | writes the tasks before the first run, starts the runs, puts results and price in the PR | put results or transcripts in the repo |
 | run | does the task in a fresh session on a copy | push, or work in the real worktree |
-| reviewer | reads tasks, results and evidence line; no check does that | — |
+| reviewer | reads tasks, results and evidence line; no check does that; for a skill on `ownSkills` it also judges the raw output of each run (spec land-own-skills) | — |
 | owner | lands every PR that touches the recipe or the tasks | — |
 
 ## Data changes (with grants)

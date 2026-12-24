@@ -97,7 +97,8 @@ export function floorShape(value, outcomes = FLOOR_OUTCOMES) {
 
 /**
  * Next to the files the list names: the floor files themselves (spec floor-list), the landing script, the route script that
- * decides who lands (spec minimum-route/AC-4), and the attack corpora and security registry, which are no test files and
+ * decides who lands (spec minimum-route/AC-4), the module that lets the main session land a skill (spec
+ * land-own-skills/AC-16), and the attack corpora and security registry, which are no test files and
  * so cannot stand in the list (agent-samenvoegen/AC-14).
  */
 export const VLOER_EIGEN = Object.freeze([
@@ -108,6 +109,7 @@ export const VLOER_EIGEN = Object.freeze([
   'scripts/kit/pr-merge.mjs',
   'scripts/kit/merge-door.mjs',
   'scripts/kit/route.mjs',
+  'scripts/kit/own-skills.mjs',
   'test/hooks/rolhek-aanvalscorpus.ts',
   'test/hooks/rolhek-padcorpus.ts',
   'test/security/resources.ts',

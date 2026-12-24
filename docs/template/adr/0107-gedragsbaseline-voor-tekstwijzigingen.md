@@ -5,6 +5,7 @@ Status: accepted
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in the context, point 7 and the consequences: the job `leerpunt-bewijs` is removed, the form of the baseline is a convention
 Revised: 2026-12-23: points 3 to 8, an alternative and the consequences: one failed run on the old text, and as many passed runs on the new text as it took to see it, instead of three and three; a headless session is a second way to run (owner, plan D53 and ticket 74; spec [skill-trial](../specs/skill-trial.md))
+Revised: 2026-12-24: by [0129](0129-land-own-skills.md), point 7: for the nine skills on `ownSkills` the reviewer checks the runs from their raw output
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) point 4 and [0078](0078-leerlus-met-bewijs.md) point 2. Threshold: A4
 (changes two accepted ADRs). Trigger: takeover plan §6, row 4d.

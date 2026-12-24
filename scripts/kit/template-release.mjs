@@ -47,7 +47,7 @@ function beideSleutels(tekst) {
 }
 const GATES = '.claude/gates.json';
 const LEESMIJ = 'README.md';
-const FRAGMENT_NAAM = /^[a-z0-9][a-z0-9-]*\.md$/;
+export const FRAGMENT_NAAM = /^[a-z0-9][a-z0-9-]*\.md$/;
 const RELEASEKOP = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const VERSIE_REGEL = /(export const TEMPLATE_VERSION = ')([^']*)(')/;
