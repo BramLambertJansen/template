@@ -123,15 +123,15 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
   file. Test: `test/rails/outside-text.test.ts` (new)
 - **outside-text/AC-4** — In every tracked `.md` file under `.claude/`, `starter/` and `docs/operations/`, each `gh api` command on
   `search/issues`, `…/issues/<n>`, `…/issues?…` or `…/comments` whose filter (`--jq` or `-q`) names `title` or `body` also holds
-  `user: .user.login`. Reads on `pulls` fall outside it: the row "Open PRs" is the one exception, see "Left alone". A command continued with `\` at the line end counts as one, and `\|` as `|`. The scan finds each of the 11
+  `user: .user.login`. Other reads on `pulls` fall outside it: the row "Open PRs" is the one exception, see "Left alone". A command continued with `\` at the line end counts as one, and `\|` as `|`. The scan finds each of the 11
   commands of AC-3 at its place, and reports each of the ten old forms (R1 to R3 and R5 to R11 without the `user` field), kept as a fixed
   list in the test. Test: `test/rails/outside-text.test.ts` (new)
 - **outside-text/AC-5** — The refusal of `gh issue list` holds R2 and that of `gh issue view 5` holds R3, literally as the card has them
   after `\|` becomes `|`. Test: `test/hooks/outside-text-gate.test.ts` (new)
 - **outside-text/AC-6** — With the placeholders filled in, the role gate gives R1 to R6 and R11 no refusal and no question, for the main session, reviewer,
   an unknown subagent, developer, tester, architect and docs; R7 to R9 get neither for the main session, the only role that loads that
-  skill. The guard of the starter (`starter/hooks/guard.mjs`) gives R11 no refusal, for its main session and its reviewer. R10 is a
-  one-off count that the owner runs, so it is not tested here. Test: `test/hooks/outside-text-gate.test.ts` (new)
+  skill. The guard of the starter (`starter/hooks/guard.mjs`) gives R11 no refusal for its main session; its reviewer has
+  no `gh`, and that stays. R10 is an endpoint and a filter on two lines of a document, for one trial by hand, so AC-3 and AC-4 cover it. Test: `test/hooks/outside-text-gate.test.ts` (new)
 - **outside-text/AC-7** — `toetsBody` gives exactly `unknown value for Soort` for a wrong kind and
   `unknown value for Voorstel voor de plek` for a wrong place, also when the value has several lines or starts with an allowed option, and the comment is
   the text of Reuse and UX with one hint per wrong field. Test: `test/scripts/outside-text-bot.test.ts` (new)
