@@ -90,8 +90,8 @@ stock or a message: stop and ask the owner. The kit has no key that recognizes a
 **One query, with an end.** The number of queries never grows with the number of rows: no `await tx` in a loop or a `.map`, but a join or one `where … in`. Every query that can return
 many rows has a `.limit()` with a number from `src/shared/limits.ts`, also for a list inside a detail answer. A page: `filesListRoute` in `src/api/routes/files.ts`.
 
-**Someone else's row.** The suite in `test/security/` tries the id in the path: 0 rows under RLS is `NOT_FOUND`. It does not try an id in the body. Select that row with `tx` first, because a
-foreign key also accepts a row of someone else. The owner is `ctx.actor`, never a field of the input.
+**Someone else's row.** The suite in `test/security/` tries the id in the path: 0 rows under RLS is `NOT_FOUND`. It does not try an id in the body that points to
+another row. Select that row with `tx` first, because a foreign key also accepts a row of someone else.
 
 **Work outside the database.** Work that must not get lost, such as removing a file, is a row in a queue table in the same transaction, and a job that does it and may do it twice. Shape:
 `app.file_deletions` with `src/api/jobs/files.ts`; the table: skill `migration`. `app.mail_outbox` holds only the account mails of the kit. A mail of the app itself, or writing to
@@ -102,7 +102,8 @@ a partner, does not exist yet: stop and ask the owner.
 
 ```text
 **A queue table** (skill `new-route` says when). Copy `db/migrations/20261127120000_files.sql`: `app.file_deletions`, filled by a trigger, with a key that names the work and `on conflict do
-nothing`. And `db/migrations/20261202120000_file_deletion_jobs.sql`: claim with `for update skip locked` and an end time, remove the row after success. No grant to `app_authenticated`; both functions have class `job`.
+nothing`. And `db/migrations/20261202120000_file_deletion_jobs.sql`: claim with `for update skip locked` and an end time, remove the row after success. No grant to `app_authenticated`; the claim and
+the finish function have class `job`, the trigger function gets a line of its own.
 ```
 
 `new-screen`, PR 2, with the queries:
@@ -151,7 +152,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | S: ultra when it touches auth, permissions, RLS, money or existing rows; tester first, owner lands | opening; "Routes" and "Landing" |
 | T, S: never change a committed migration | step 1 (also the guard of both) |
 | T, S: file name, timestamp later than all, no roles; T: renew your own when `main` got a later one | step 1 |
-| T: one new migration per PR; fields and grants in the generated one until it is committed | step 1 |
+| T: one new migration per PR, with exactly one owner table; fields and grants in the generated one until it is committed | step 1 |
 | T, S: RLS on and forced, grants in the same migration, `(select app.current_user_id())`; S: no `auth.uid()` | step 2 |
 | T, S: a line with a class in `db/tests/functies.sql`; `security definer` form, `pnpm check:secdef` | step 3 |
 | T, S: pgTAP per policy, the description starts with the policy name | step 4 |
@@ -169,7 +170,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | S: read permissions, errors and contracts for existing names | "Facts"; step 3 names the contracts |
 | T, S: GP steps 4 to 7 in this order | opening |
 | T, S: permission with a test per forbidden role; error code with its text | step 2 |
-| T: who merges `src/shared/permissions.ts`; S: the owner reviews it | "Landing" |
+| T: who merges `src/shared/permissions.ts`, and the reviewer checks a new permission; S: the owner reviews it | "Landing"; the reviewer's own checklist has the check |
 | T, S: contract with zod and `.strict()`, in the index | step 3 |
 | T, S: integration tests first: `FORBIDDEN`, `MFA_REQUIRED`, `VALIDATION`, every criterion; on ultra the tester | step 4 |
 | T, S: handler with `defineRoute`, shape `src/api/routes/accounts.ts`, in `src/api/app.ts`, `ctx.actor`, `tx`, catch no Postgres error; S: do not look up the user, only `{ code, requestId }` | step 5 |
@@ -185,6 +186,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: kit components, only layout classes, `<AsyncView>`, `<Form>` | step 2 |
 | S: no raw controls, colours or arbitrary values | dropped: lint refuses it in both, and `starter/AGENTS.md` says it |
 | T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/woordenlijst.test.ts` |
+| S: read `src/shared/permissions.ts` and the components of `src/web/ui/index.ts` and `src/core/web/ui` | "Facts"; the index gives those of core too |
 | T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4 |
 | T: another shell: "Een tweede schil" | step 4: `docs/gouden-pad.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
 | T, S: e2e per criterion, axe at 375 and 1280 px, no horizontal scrolling | step 5 |
@@ -249,7 +251,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | Old rule | New place |
 |---|---|
-| a separate reviewer; the builder does not judge itself; `Bash(git diff *)` | opening; the right is dropped, `git diff` only reads |
+| a separate reviewer; the builder does not judge itself; `Bash(git diff *)` | opening; the right is dropped, `git diff` only reads: a trial of PR 4 shows in both repositories that the fork runs it without a prompt |
 | points 1 to 5 and 7 to 12 | the same numbers, without ADR numbers |
 | point 6: CSRF with the matrix from ADR 0041 | point 6: unchanged, or as "Core" says |
 | the report | the same |
@@ -258,7 +260,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | File | How | Class |
 |---|---|---|
-| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` (new) from `scripts/kit/starter-overlays.mjs`: without the import of `rails/hooks/lib/bilingual.mjs` and without the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
+| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` (new) from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
 | `docs/ontwerp/_template.md` | in `files`; first without the spec link and `feiten.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
@@ -307,18 +309,18 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
 `skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `docs/roadmap-archief.md`,
 `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
-`docs/template/specs/agents-leveren.md` (quotes), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
+`docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 
 **PR 1**
 
-- **build-skills/AC-1** — No tracked file outside history holds the old name `migratie` or `nieuw-route`; hits today: `.claude/agents/developer.md:23` and `:24`. A made-up line per form is
+- **build-skills/AC-1** — No tracked file outside history holds the old name `migratie` or `nieuw-route`; hits today, among others: `.claude/agents/developer.md:23` and `:24`. A made-up line per form is
   found, and `scripts/kit/migratie-volgorde.mjs` is not. Test: `test/rails/build-skills.test.ts` (new)
 - **build-skills/AC-2** — `migration` and `new-route` are `trees` entries, have no folder under `starter/.claude/skills/`, and stand in the "Skills" part of `starter/CLAUDE.md` and in the skill
   list of both `developer.md` files. Test: `test/rails/build-skills.test.ts` (new)
 - **build-skills/AC-3** — `new-route` holds the five bold titles of "New text"; "Errors first." stands before the step with the contract, the other four in or after the step with the handler. Each
   exists once. Test: `test/rails/build-skills.test.ts` (new)
 - **build-skills/AC-4** — What the new text of `new-route` and `migration` names exists: `completeFileRoute` and `filesListRoute` are exports of `src/api/routes/files.ts`, `app.file_deletions`,
-  `app.mail_outbox`, `app.claim_file_deletions` and `app.finish_file_deletion` stand in `db/schema.snapshot.sql`, and the two codes in the error codes of core. Neither skill names `Idempotency-Key` or
+  `app.mail_outbox`, `app.claim_file_deletions` and `app.finish_file_deletion` stand in `db/schema.snapshot.sql`, and `INTERNAL_ERROR`, `ALREADY_EXISTS` and `NOT_FOUND` in the error codes of core. Neither skill names `Idempotency-Key` or
   `request_receipts`. Test: `test/rails/build-skills.test.ts` (new)
 - **build-skills/AC-5** — Step 3 of both golden paths says what to do without a database: the template links to the cloud part of `docs/operations/agent-doorloop.md`, the starter says stop and names no
   `pr:snapshot`. Test: `test/rails/build-skills.test.ts` (new)
@@ -375,6 +377,8 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
 - ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
   Its file, namespace and ids stay. stijlladder: the same in AC-7 and the text. Where these two name `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
+- agents-leveren (PR 3): the two lines on `architect.md` point 6 and koppeling-agentlaag/AC-13 get `new-integration`; above the quoted table of `developer.md`, in PR 1: "Spec build-skills gives these skills English names."
+- skill-size-credit (PR 3): the sentence on `starter/.claude/skills/new-integration/SKILL.md` goes to the past tense; the file is withdrawn.
 - Only the name: `migratiepoorten`, `migration-safety`, `template-update` (PR 1); `privacy`, `text-link` (PR 2); `geheimen-in-env`, `koppelingsvorm` (PR 3); `app-thema` (PR 4).
 - ADR 0126 (PR 4): the consequence on the starter becomes "The starter has the skill `security-review` too (ticket 84)", with a `Revised:` line. No other ADR changes.
 
@@ -385,7 +389,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 | PR | Further files |
 |---|---|
 | 1 | both repo files, both golden paths, `docs/operations/agent-doorloop.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
-| 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:216` to `:228` |
+| 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` and `:215` to `:228` |
 | 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, `.claude/skills/ontwerp-overnemen/SKILL.md:61` |
 | 2, tests | `test/rails/check-schillen.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-modus.test.ts:5` |
 | 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/feiten-tekst.mjs:313` |
@@ -404,7 +408,7 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 **Checks:** `pnpm ratchet`, `check:budget` (new names count as new skills: a `Factory-growth:` line that says they moved), `pnpm check:schillen` (PR 2), the starter tests in `test/scripts/`. Not touched:
 `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`. The golden path of the template grows by two sentences; `pnpm leespad` only reports.
 
-**Rights:** six skills lose `allowed-tools` for `feiten.mjs`; `.claude/settings.json:133` and `:134` allow it already. No skill gets a new right.
+**Rights:** all seven skills lose `allowed-tools` for `feiten.mjs`; `.claude/settings.json:133` and `:134` allow it already. No skill gets a new right.
 
 ## Out of scope
 
