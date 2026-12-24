@@ -356,7 +356,7 @@ The `## Signals` heading after `## Spec` has fixed lines that are counts, not fi
 skip/only/todo and removed `expect` calls, deleted and changed tests, lost test titles, changed config files, tests after code and a
 readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers
 every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
-`frictie.mjs` and covers the whole branch, also in a fix package. The SubagentStop gate checks the answers: a report
+`frictie.mjs` and covers the whole branch, also in a fix package. "guard files touched" (`scripts/kit/guard-shrink.mjs`, spec `guard-shrink`) also covers the whole branch, from the merge-base with `origin/main`: per touched floor file the assertions and table rows before and after, with DROP at a drop. A drop does not block. Equal numbers prove nothing: the reviewer still judges whether an assertion got weaker. The SubagentStop gate checks the answers: a report
 that leaves a non-zero line of the package of the head unanswered is blocked, and each reviewer stop is recorded as
 counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without a package of the head it only gives a
 notice.

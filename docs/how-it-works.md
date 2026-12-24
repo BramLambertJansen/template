@@ -82,7 +82,7 @@ and the work goes on along the heavier route.
 | **Git hooks** | Format, lint and secret scan on commit; conventional commit message; `pnpm gate:push` on push | `lefthook.yml` |
 | **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/rolhek.mjs` (loaded by `.claude/hooks/rolhek.mjs`) |
 | **Guard** | The starter's in-session safety net, smaller than the role gate | `starter/hooks/guard.mjs` |
-| **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone, and `pnpm check:floor` refuses a PR that drops an entry or title unless the PR body names it | `.kit/floor.json`, specs `floor-list`, `floor-gate` |
+| **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone, and `pnpm check:floor` refuses a PR that drops an entry or title unless the PR body names it. The review package shows per touched floor file the assertions and table rows before and after, and marks a drop (`scripts/kit/guard-shrink.mjs:1`) | `.kit/floor.json`, specs `floor-list`, `floor-gate`, `guard-shrink` |
 | **Brief gate** | On full, each line under "Done when" of the brief in the PR has a live test with that title; `pnpm check:brief` refuses the PR otherwise, and a full PR without a brief or spec | `scripts/kit/brief-gate.mjs`, spec `brief-gate` |
 
 ## Learning and measuring

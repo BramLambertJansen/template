@@ -165,7 +165,7 @@ describe('signal-answers/AC-9: signalReasons, (a) unanswered lines', () => {
 
   test('signal-answers/AC-9: the intro line pasted under ## Signals answers no label', async () => {
     const body = section(
-      'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.',
+      'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.',
     );
 
     expect(await reasons(PACKAGE, body, [])).toEqual([UNANSWERED('tests changed, refused then retried')]);

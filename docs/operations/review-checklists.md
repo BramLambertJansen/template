@@ -1,13 +1,14 @@
 # Review checklists per risk class
 
-The reviewer walks only the lists of the classes in the diff. Each line slipped through before; numbers are lessons.
+The reviewer walks only the lists of the classes in the diff. Numbers are lessons.
 
 ## Way of working
 
 - Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
 - If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), a full review of that part again, also when the previous sha is no ancestor of HEAD (rebase, amend). Read the callers of a changed export.
 - Answer every non-zero line of `## Signals` (spec `signals`; `unreadable` and `unknown (…)` count) with `Omzeiling: geen` or `signal file:line`. A real circumvention is blocking until the owner's approving review on the head, then `pnpm pr:merge`. `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123). `test titles lost`: `geen` only for a same-meaning rename, a change by spec or an approved removal. They do not replace the review (R-ROLE-05).
-- Blocking: no `--route`, a route too low for the work, or below the minimum unless you accept the way down, in doubt not; up, never down (R-WORK-02); on lite a changed test or spec without its reason.
+- `guard files touched`: equal numbers prove nothing, judge if an assertion got weaker. Check the PR's three opening lines.
+- Blocking: no `--route`, a route too low for the work, or below the minimum unless you accept the way down, in doubt not; up, never down (R-WORK-02).
 - A path of R-WORK-05 in an app: spec first in a decision PR; a status transition next to it is a finding (ADR 0089 point 8).
 
 ## Role gate and hooks
@@ -16,7 +17,6 @@ The reviewer walks only the lists of the classes in the diff. Each line slipped 
 - Options per program: abbreviations, `--optie=waarde` and write options such as `git diff --output`, `sort -o`, `find -delete` (#395, #409).
 - Every write form of every admitted program counts as a write target; the attack tests stay green unchanged.
 - A refusal must stop a real attack and have a false-positive test.
-- Workings, gaps: `feiten.mjs hoofdstuk 13`.
 
 ## Tests
 
