@@ -108,17 +108,26 @@ function baseType(column) {
 }
 
 /**
- * The `brands` of the kit (scripts/db/kit-ids.json) and of the app (db/ids.json) as one map. A column is in one of the two.
+ * The `brands` of the kit (scripts/db/kit-ids.json) and of the app (db/ids.json) as one map. A column is in one of the two,
+ * and a column of a `core` table never in that of the app: it would change a file that is the same in every app.
  * @param {Record<string, string | null>} kit
  * @param {Record<string, string | null>} app
+ * @param {Readonly<Record<string, 'core' | 'seed'>>} [kitTables]  `schema.table` → mark (scripts/db/kit-tables.mjs)
  * @returns {Record<string, string | null>}
  */
-export function joinIds(kit, app) {
+export function joinIds(kit, app, kitTables = {}) {
   const twice = Object.keys(app).filter((column) => Object.hasOwn(kit, column));
   if (twice.length > 0) {
     throw new Error(
       `Columns in both scripts/db/kit-ids.json and db/ids.json: ${twice.join(', ')}.\n` +
         '  → remove them from db/ids.json: the kit declares them.',
+    );
+  }
+  const core = Object.keys(app).filter((column) => kitTables[column.split('.').slice(0, 2).join('.')] === 'core');
+  if (core.length > 0) {
+    throw new Error(
+      `Columns of a kit table in db/ids.json: ${core.join(', ')}.\n` +
+        '  → remove them: the kit decides their ids. If one is wrong, that is a lesson for the kit.',
     );
   }
   return { ...kit, ...app };
@@ -256,7 +265,7 @@ function renderFile(tables, { brands, primaryKeys, reexport }) {
 
   const used = new Set(
     [...brands.values()].flatMap((brand) =>
-      brand !== null && blocks.some((b) => b.includes(`<${brand}`)) ? [brand] : [],
+      brand !== null && blocks.some((b) => b.includes(`<${brand}>`) || b.includes(`<${brand}[]>`)) ? [brand] : [],
     ),
   );
   const core = [...used].filter((brand) => CORE_BRANDS.has(brand)).sort();

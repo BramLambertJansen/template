@@ -354,10 +354,10 @@ test('account-module/AC-1: the core file holds exactly the core rows, the app fi
     columns: [
       column('aaa_tags', 'name', 'text', { schema: 'app' }),
       column('notes', 'id', 'uuid'),
-      column('notes', 'owner_id', 'text'),
+      column('notes', 'author_id', 'text'),
     ],
     primaryKeys: { 'public.notes': ['id'] },
-    foreignKeys: [{ from: 'public.notes.owner_id', to: 'public.user_roles.user_id' }],
+    foreignKeys: [{ from: 'public.notes.author_id', to: 'public.user_roles.user_id' }],
   });
   const seeds = Object.entries(KIT_TABLES).flatMap(([key, mark]) => (mark === 'seed' ? [key] : []));
   expect(seeds).toStrictEqual(['app.file_deletions', 'public.files']);
@@ -369,7 +369,7 @@ test('account-module/AC-1: the core file holds exactly the core rows, the app fi
   expect(app.split('\n')).toContain(REEXPORT);
   expect(importsOf(core)).toStrictEqual(['#core/shared/ids.ts', 'drizzle-orm/pg-core']);
   // Brands are resolved over the whole catalogue: an app column that references a core table keeps the brand.
-  expect(app).toContain("ownerId: text('owner_id').$type<UserId>().notNull(),");
+  expect(app).toContain("authorId: text('author_id').$type<UserId>().notNull(),");
   // Each file declares the schema object its own tables use.
   expect(core).toContain("const appSchema = pgSchema('app');");
   expect(app).toContain("const appSchema = pgSchema('app');");
@@ -410,6 +410,30 @@ test('account-module/AC-2: extra tables of an app leave the core file byte-ident
   expect(exportsOf(before.core)).toStrictEqual(CORE_EXPORTS);
   expect(after.core).toBe(before.core);
 });
+
+test('account-module/AC-2: an app brand that is the start of a core brand adds no import to the core file', () => {
+  const extended = catalogOf({
+    columns: [column('people', 'id', 'uuid'), column('people', 'friend_ids', 'uuid', { isArray: true })],
+  });
+
+  const { core, app } = twoFiles(extended, {
+    ...KIT_BRANDS,
+    'public.people.id': 'User',
+    'public.people.friend_ids': 'FriendId',
+  });
+
+  expect(core).toBe(twoFiles(catalogOf(), KIT_BRANDS).core);
+  // Beside it: the app file does import both, also a brand used only in an array.
+  expect(app).toContain("import type { FileId, FriendId, User } from '#shared/ids.ts';");
+});
+
+test.each([null, 'UserId'])(
+  'account-module/AC-3: a row of db/ids.json for a column of a core table throws with its name: %s',
+  (brand) => {
+    expect(() => joinIds({}, { 'app.mail_outbox.user_id': brand }, KIT_TABLES)).toThrow('app.mail_outbox.user_id');
+    expect(joinIds({}, { 'public.files.id': 'FileId' }, KIT_TABLES)).toStrictEqual({ 'public.files.id': 'FileId' });
+  },
+);
 
 test.each([
   {

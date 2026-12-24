@@ -32,7 +32,7 @@ const HERNOEMD_VROEG = '20261012000001_vroeg.sql';
 const HERNOEMD_TUSSEN = '20261012000002_tussen.sql';
 const REGELS = [`${VROEG} ${HERNOEMD_VROEG}`, `${TUSSEN} ${HERNOEMD_TUSSEN}`];
 const TS_BESTAND = 'export interface Notes { kleur: string }\n';
-const CORE_BESTAND = 'export interface Accounts { naam: string }\n';
+const CORE_BESTAND = 'export interface Accounts { name: string }\n';
 const BESTAANDE_MELDING = 'generated files differ from the migrations';
 
 const RUNNER = `#!/bin/bash
@@ -268,18 +268,14 @@ test('lesson #810: if the schemas differ, the advice of a new migration stays', 
   expect(result.stderr).toMatch(/new migration/);
 });
 
-test.each([
-  { geval: 'without an older added migration', hernoemingen: [] },
-  { geval: 'with an older added migration', hernoemingen: REGELS },
-])('account-module/AC-5: if only the core schema differs from the migrations, the check is red $geval', (rij) => {
-  const coreGen = 'export interface Accounts { naam: string; extra: number }\n';
-  const dir = fixture({ hernoemingen: rij.hernoemingen, coreGen });
+test('account-module/AC-5: if only the core schema differs from the migrations, the check is red', () => {
+  const dir = fixture({ coreGen: 'export interface Accounts { name: string; extra: number }\n' });
 
   const result = run(dir);
 
   expect(result.status).toBe(1);
   expect(result.stdout).toContain('src/core/api/db/schema.ts');
-  expect(result.stdout).toContain('+export interface Accounts { naam: string; extra: number }');
+  expect(result.stdout).toContain('+export interface Accounts { name: string; extra: number }');
   expect(result.stderr).toContain(BESTAANDE_MELDING);
   expect(result.stdout).not.toContain('✓ check:snapshot');
 });

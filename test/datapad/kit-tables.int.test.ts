@@ -11,12 +11,14 @@ test('account-module/AC-4: every table and view of the migrated database is on t
   expect(url, 'MIGRATOR_DATABASE_URL: run via pnpm test:db').toBeDefined();
   const pool = createPool(url ?? '');
   try {
-    // The tables the generator reads (scripts/db-introspect.mjs); dbmate's own bookkeeping is not one of them.
+    // From pg_class, not from information_schema as the generator does: that view leaves out materialized views and what
+    // this role has no right on. dbmate's own bookkeeping is not a table of the kit.
     const { rows } = await pool.query<{ name: string }>(`
-      select table_schema || '.' || table_name as name
-      from information_schema.tables
-      where table_schema in ('public', 'app') and table_type in ('BASE TABLE', 'VIEW')
-        and not (table_schema = 'public' and table_name = 'schema_migrations')`);
+      select n.nspname || '.' || c.relname as name
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      where n.nspname in ('public', 'app') and c.relkind in ('r', 'p', 'v', 'm', 'f')
+        and not (n.nspname = 'public' and c.relname = 'schema_migrations')`);
     const inDatabase = rows.map((row) => row.name);
     const listed = Object.keys(KIT_TABLES);
 

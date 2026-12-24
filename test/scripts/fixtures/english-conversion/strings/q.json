@@ -2509,7 +2509,7 @@
     },
     {
       "file": "test/scripts/check-snapshot-volgorde.test.ts",
-      "text": "#!/bin/bash\nset -euo pipefail\ndoel=\"$1\"\nmkdir -p logs\necho \"$doel\" >> logs/runner-aanroepen\nif [[ \"\\${STUB_FAALT:-}\" == \"$doel\" ]]; then\n  echo \"runner: $doel fails (simulated)\" >&2\n  exit 1\nfi\nmkdir -p .runner-output/gen\ncp \"fixture/$doel/schema.snapshot.sql\" .runner-output/gen/schema.snapshot.sql\ncp \"fixture/$doel/schema.ts\" .runner-output/gen/schema.ts\n",
+      "text": "#!/bin/bash\nset -euo pipefail\ndoel=\"$1\"\nmkdir -p logs\necho \"$doel\" >> logs/runner-aanroepen\nif [[ \"\\${STUB_FAALT:-}\" == \"$doel\" ]]; then\n  echo \"runner: $doel fails (simulated)\" >&2\n  exit 1\nfi\nmkdir -p .runner-output/gen\ncp \"fixture/$doel/schema.snapshot.sql\" .runner-output/gen/schema.snapshot.sql\ncp \"fixture/$doel/schema.ts\" .runner-output/gen/schema.ts\ncp \"fixture/$doel/core-schema.ts\" .runner-output/gen/core-schema.ts\n",
       "class": "other-track",
       "owner": "phase-8"
     },

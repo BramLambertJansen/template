@@ -268,7 +268,7 @@ PR 1:
 
 - **account-module/AC-1** — Given a catalogue, when the schema is rendered, then the core file holds exactly the `core` rows of the list, and the app file holds the re-export and every other table. Test: `test/scripts/schema-source.test.ts`
 - **account-module/AC-2** — Given the same catalogue with extra tables of an app, then the core file is byte-identical. Test: `test/scripts/schema-source.test.ts`
-- **account-module/AC-3** — A `core` row with an id brand outside core, and a listed table that is missing from the catalogue, make the renderer throw with the table name. Test: `test/scripts/schema-source.test.ts`
+- **account-module/AC-3** — A `core` row with an id brand outside core, and a listed table that is missing from the catalogue, make the renderer throw with the table name; so does a row of `db/ids.json` for a column of a `core` table. Test: `test/scripts/schema-source.test.ts`
 - **account-module/AC-4** — In the template every table and view of the migrated database is on the list; the test file does not go to an app. Test: `test/datapad/kit-tables.int.test.ts`
 - **account-module/AC-5** — `check:snapshot` is red when only the core schema differs from the migrations. Test: `test/scripts/check-snapshot-volgorde.test.ts`
 - **account-module/AC-6** — `pnpm db:generate --van-pr` writes both schema files from the CI log. Test: `test/scripts/snapshot-cloudroute.test.ts`
@@ -361,6 +361,7 @@ PR 3 to PR 7:
 | Test | PR | What changes and why |
 |---|---|---|
 | `snapshot-cloudroute`, `snapshot-cloudroute-interleave`, `snapshot-van-ci`, `snapshot-symlink` and `check-snapshot-volgorde` in `test/scripts/` | 1 | the generator gives a third file: the fixtures get it, and an assertion that lists every file written or printed names it |
+| `test/scripts/starter-classes.test.ts` | 1 | its exact list of generated files gets the core schema |
 | `src/core/shared/can-roles.test.ts` | 2 | its own table uses `me:read` and `accounts:*`, now refused as kit names: other names, and the exact list of `names` gets the kit permissions added |
 | `src/web/lib/session-roles.test.ts`, `test/auth/roles-routes.int.test.ts` | 2 | same collision: the own rows become grants for `planner`, `eigenaar` and `toezicht`; every outcome stays |
 | `src/web/lib/session-redirect.test.ts` | 2 | moves to `src/core/web/account/session-redirect.test.ts` (new) and takes `safeRedirect` from `createAccountWeb` with the default paths; assertions stay |

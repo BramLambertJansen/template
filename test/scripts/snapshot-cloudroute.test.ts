@@ -234,7 +234,7 @@ function fetchInto(dir: string, log: string): void {
   schrijfSnapshot(dir, haalSnapshot(apiWith(log), { repository: 'owner/template', nummer: 42, head: HEAD }));
 }
 
-test('account-module/AC-6: the log of a red check:snapshot gives --van-pr both schema files', () => {
+test('account-module/AC-6: the log of a red check:snapshot gives the cloud route both schema files', () => {
   const snapshot = dump('blue');
   const ci = run(fixture({ snapshot, ts: TS_GEN, core: CORE_GEN }), ['scripts/check-snapshot.sh'], true);
   const target = oldTree();
@@ -244,7 +244,7 @@ test('account-module/AC-6: the log of a red check:snapshot gives --van-pr both s
   expect(written(target)).toStrictEqual([ZONDER_RESTRICT(snapshot), TS_GEN, CORE_GEN]);
 });
 
-test('account-module/AC-6: an older CI log without the core block is refused with "misses", nothing written', () => {
+test('account-module/AC-6: an older CI log without the core block is refused with "misses"', () => {
   const block = (file: string, text: string): string =>
     `>>> snapshot-van-ci begin ${file} sha256=${sha256(text)}\n${text}<<< snapshot-van-ci eind ${file}\n`;
   const log = block('db/schema.snapshot.sql', 'select 1;\n') + block('src/api/db/schema.ts', TS_GEN);

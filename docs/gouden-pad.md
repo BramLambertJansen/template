@@ -282,7 +282,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    in that file; a registration or an existing policy alone proves no successful operation. For protected
    domain policy, record both a deletable and a protected row; the delete filter must select both.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
-   Without a database here: [the two files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
+   Without a database here: [the three files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, included in `src/shared/contracts/index.ts`.
    GET and DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`

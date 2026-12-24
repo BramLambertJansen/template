@@ -71,7 +71,7 @@ try {
   );
   const sources = renderSchemas(
     { columns, primaryKeys: Object.fromEntries(keys.map((row) => [row.table, row.columns])), foreignKeys },
-    joinIds(kitIds, appIds),
+    joinIds(kitIds, appIds, KIT_TABLES),
     KIT_TABLES,
   );
   await mkdir(path.join(outputDir, 'gen'), { recursive: true });
