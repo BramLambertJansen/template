@@ -277,7 +277,9 @@ with `--no-commit` and then `git commit -F <bestand>`, see the [recipe card](rec
 (`fix(hooks): …`); the commit-msg hook refuses any other form (`scripts/kit/commit-msg.mjs`). At the start of a session on a
 feature branch the open PR with checks and review status is in the context, so that a resumed session sees red checks and
 review comments right away. Locally Claude Code gives a notification when it waits for the owner (WSL2: Windows notification;
-off with `KIT_MELDING=uit`) and the status line shows branch, lag, changed files and the stack.
+off with `KIT_MELDING=uit`) and the status line shows branch, lag, changed files, the stack and the share of the
+context in use (`42% context`). In a local session 100 % is the point where Claude Code compacts by itself, not the size of the model's window
+([docs](https://code.claude.com/docs/en/statusline), read on 24 December 2026).
 
 ## Preparing the decision and task scope
 

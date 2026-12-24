@@ -8,6 +8,7 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
+        "handoff": { "use": "pattern", "paths": ["skills/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
@@ -20,7 +21,10 @@
       "commit": "6acc160e4e0cd062dbbbd7a1b26ae92855edf07e",
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
-      "skills": { "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] } }
+      "skills": {
+        "handoff": { "use": "pattern", "paths": ["skills/productivity/handoff"] },
+        "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] }
+      }
     },
     {
       "id": "superpowers",

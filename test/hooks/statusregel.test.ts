@@ -139,3 +139,52 @@ describe('entry rails/hooks/statusregel.mjs', () => {
     expect(entry(input, repo, bin).status).toBe(0);
   });
 });
+
+describe('statusregel: share of context in use', () => {
+  const facts = { branch: 'feat/x', achter: 0, gewijzigd: 2, uit: [] };
+
+  test.each([
+    [42.4, '42% context'],
+    [42.6, '43% context'],
+    [0, '0% context'],
+  ])('handoff/AC-12: a share of %s shows as "%s" between stack and model, or last', (context, part) => {
+    const withModel = { ...facts, context, model: 'Opus' };
+    const withoutModel = { ...facts, context };
+
+    expect(statusregel(withModel)).toBe(`feat/x · 2 changed · stack ✓ · ${part} · Opus`);
+    expect(statusregel(withoutModel)).toBe(`feat/x · 2 changed · stack ✓ · ${part}`);
+  });
+});
+
+function payload(cwd: string, contextWindow: string) {
+  return `{"cwd":${JSON.stringify(cwd)},"model":{"display_name":"Opus"},"context_window":${contextWindow}}`;
+}
+
+describe('entry rails/hooks/statusregel.mjs: share of context in use', () => {
+  test('handoff/AC-13: a used_percentage of 42 in the payload is on the line', () => {
+    const { repo, bin } = fixture();
+
+    const result = entry(payload(repo, '{"used_percentage":42}'), repo, bin);
+
+    expect(result.status).toBe(0);
+    expect(result.stdout.trimEnd()).toMatch(/ · stack (✓|✗ \(.+\)) · 42% context · Opus$/);
+  });
+
+  test.each([
+    ['a null share', '{"used_percentage":null}'],
+    ['a missing share', '{}'],
+    ['a share as a string', '{"used_percentage":"42"}'],
+    ['a share that is not finite', '{"used_percentage":1e999}'],
+    ['a null context_window', 'null'],
+  ])('handoff/AC-14: %s gives a line without a context part', (_name, contextWindow) => {
+    const { repo, bin } = fixture();
+
+    const result = entry(payload(repo, contextWindow), repo, bin);
+    const parts = result.stdout.trimEnd().split(' · ');
+
+    expect(result.status).toBe(0);
+    expect(parts[0]).toBe('feat/statusregel');
+    expect(parts.at(-1)).toBe('Opus');
+    expect(parts.filter((part) => part.includes('context'))).toStrictEqual([]);
+  });
+});
