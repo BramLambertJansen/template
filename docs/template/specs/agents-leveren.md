@@ -81,8 +81,8 @@ Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follo
 - `.claude/agents/architect.md:3` and `.claude/agents/docs.md:3` (withdrawn): the same `description`, in double quotes.
 - `.claude/agents/tester.md`, the line `- Hook:` (was point 4, spec shared-agents): what the SubagentStop hook does run (typecheck, lint, Vitest on changed
   `*.test.ts(x)`) and does not (integration, pgTAP, e2e).
-- `.claude/agents/architect.md` point 6 refers to step 6 of the skill `spec`, with `new-integration` and
-  `feiten.mjs koppelingen`.
+- `.claude/agents/architect.md` point 6 refers to step 6 of the skill `spec`; since spec shared-agents `new-integration` stands in step 2 and
+  `feiten.mjs koppelingen` in the line `- Integration:`.
 - `.claude/agents/docs.md` (withdrawn) refers to `schrijfrecht.docs` in `.claude/gates.json` instead of the path list.
 
 **Point 1b**

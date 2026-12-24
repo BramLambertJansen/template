@@ -15,4 +15,4 @@
 - [x] What a skill now says (`tdd`, `debug`, build skills) goes out of the agent text
 - [x] Rights, model and effort stay as they are. Folding a role or a smaller model is another question (ticket 28)
 - [x] `docs`: is it used at all? Count over the last 100 PRs; not used: propose to the owner to drop it
-- [ ] Tried as in ticket 74, two tasks per agent that changed; the pay-off of the harvest is judged in the retros
+- [x] Tried as in ticket 74, two tasks per agent that changed: six passed (eight runs, two repeated because the copy held the text of its own task; results in the PR); the pay-off of the harvest is judged in the retros
