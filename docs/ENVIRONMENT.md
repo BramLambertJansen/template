@@ -174,7 +174,9 @@ The [agent workflow](operations/agent-doorloop.md#development-and-runner-checks)
 PR write rights; main push, force, skipping hooks, PR merge and self-review stay refused. The existing local
 merge of main and safe task branch cleanup stay available. No Git allowWrite or writable global
 pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git push origin HEAD`, `gh api *`,
-`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
+`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, as do
+`node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` (only these two `node` commands, spec `retro`
+OV-4; both start `gh` and only read, and run worktree code there, accepted residual risk), and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
 [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
 boundary (accepted residual risk). That also applies to `pnpm meting`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which
@@ -264,7 +266,9 @@ Measured on 20 November 2026 (spec `cloud-pr-route`): inside the Bash sandbox a 
 signing service of the platform. `gh` then gives 401 on every call and signing a commit fails. That is why
 four commands run outside the sandbox (`sandbox.excludedCommands` in `.claude/settings.json`), plus `pnpm meting *`: the
 trend of `pnpm meting --trend` fetches PRs and CI runs with `gh` and was always "onbekend" in the sandbox (lesson #899). The
-network form also applies to `pnpm meting`: only as a standalone command, not in a pipe or chain. The route:
+network form also applies to `pnpm meting`: only as a standalone command, not in a pipe or chain. The same holds for
+`node scripts/kit/signal-search.mjs <name>` and `node scripts/kit/retro.mjs --branch <branch>`, which also run outside the
+sandbox for their `gh` reads: standalone only, and a variable before them is refused too (spec `retro`, AC-13). The route:
 
 | Step | Command | Note |
 |---|---|---|

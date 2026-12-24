@@ -210,17 +210,27 @@ describe('leerlus: framework and ST-09 protocol', () => {
 describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the kit script is the write route, locally and in the cloud; was the MCP
   // issue tool in the cloud. Updating and closing (leerlus-bewijs/AC-14) use the same script.
+  // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the shorter step 8 leaves "same in the cloud" to the card rows,
+  // the refusal of `gh issue` to R-SEC-09 and the two evidence lines to the PR template.
   test('leerlus-bewijs/AC-8: the final step names the write route and the section ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const stap = flat(stap8(skill));
-    expect(stap).toContain('with issue:leerpunt, the same locally and in the cloud');
-    expect(stap).toContain('the role gate refuses gh issue and the MCP issue tools');
+    expect(stap).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
+    expect(stap).toContain('## Lesson');
+    const card = readFileSync('docs/operations/recepten.md', 'utf8').split('\n');
+    const rows = card.filter((line) =>
+      /^\| (Create|Comment on|Update the title and body of|Close) a lesson/.test(line),
+    );
+    expect(rows).toHaveLength(4 + 1);
+    expect(rows.filter((line) => !line.endsWith('| same |'))).toStrictEqual([]);
+    const rule = framework.split('\n').find((line) => line.startsWith('- **R-SEC-09**')) ?? '';
+    expect(rule).toContain('only through `pnpm issue:leerpunt`; no `gh` porcelain');
     // CHANGED (leerlus-bewijs/AC-8): the section and line forms are English (spec english-conversion-strings, part Z); was '## Leerpunt',
     // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>' and 'bewijs geen test: <reden>'.
-    expect(stap).toContain('## Lesson');
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): the line with a test path names only the steps with a test.
-    expect(stap).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
-    expect(stap).toContain('evidence no test: <reason>');
+    const template = readFileSync('.github/pull_request_template.md', 'utf8');
+    expect(template).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
+    expect(template).toContain('evidence no test: <reason>');
   });
 
   test('leerlus-bewijs/AC-8: the PR template has the section ## Lesson with the line form', () => {

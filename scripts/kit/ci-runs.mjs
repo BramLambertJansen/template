@@ -2,7 +2,7 @@
 // also works in cloud sessions, the GraphQL reads of gh do not.
 
 /**
- * The `gh` arguments for one page of 100 runs; each run as `{ createdAt, headSha, conclusion }`.
+ * The `gh` arguments for one page of 100 runs; each run as `{ createdAt, headSha, conclusion, runAttempt }`.
  * @param {string} branch @param {number} page
  */
 export function runsArgs(branch, page) {
@@ -10,6 +10,6 @@ export function runsArgs(branch, page) {
     'api',
     `repos/{owner}/{repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=100&page=${String(page)}`,
     '--jq',
-    '[.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion}]',
+    '[.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion, runAttempt: .run_attempt}]',
   ];
 }

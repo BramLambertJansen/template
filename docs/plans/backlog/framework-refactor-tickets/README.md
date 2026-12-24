@@ -30,7 +30,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B done (smaller model lapsed, D52); C rejected (#1656) |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
-| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | built, the owner lands it |
+| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | done (#1694) |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |
@@ -82,7 +82,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 66 | The minimum route from a script | 65 | 7 (F1) | done: the landing script (#1677) and the route script (#1680) |
 | 67 | A brief for full, a spec only for ultra | 65 | 7 (F1) | done (#1676, #1681, #1687) |
 | 68 | Intake with the plan card | 64, 66, 67 | 7 (F1) | done (#1686) |
-| 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | waits |
+| 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | built, the owner lands it |
 | 70 | The three briefs on the new routes | n/a | n/a | lapsed (D52) |
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
 | 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |

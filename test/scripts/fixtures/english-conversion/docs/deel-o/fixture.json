@@ -209,7 +209,9 @@
           "pnpm issue:leerpunt create <title-file> <body-file>",
           "lesson #<n> <url>",
           ".pr-text/",
-          "leerpunt"
+          "leerpunt",
+          "Lesson: <kind>: <one sentence>",
+          ".github/ISSUE_TEMPLATE/leerpunt.yml"
         ],
         "cloud": []
       },
@@ -262,6 +264,13 @@
         "task": "Issue bekijken (doelcheck vóór een leerpuntactie; alleen in de template, zie \"Leerpunten zoeken\"; in een app-cloudsessie geen cloudvorm: geen schrijfactie zonder doelcheck)",
         "local": [
           "gh api \"repos/<template.repository>/issues/<n>\" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "No base row: Search a signal name in merged PRs and open lessons",
+        "local": [
+          "node scripts/kit/signal-search.mjs <name>"
         ],
         "cloud": []
       },

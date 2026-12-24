@@ -79,7 +79,16 @@ const RUNNER = [
   'pnpm check:snapshot *',
 ];
 // CHANGED (lesson #899, owner decision, R-TEST-02): `pnpm meting *` is added, so the trend reaches `gh`.
-const CLOUDROUTE = ['git commit *', 'git push origin HEAD', 'gh api *', 'pnpm pr:verify *', 'pnpm meting *'];
+// CHANGED (spec retro, AC-13 and OV-4, R-TEST-02): the signal search and the retro are added.
+const CLOUDROUTE = [
+  'git commit *',
+  'git push origin HEAD',
+  'gh api *',
+  'pnpm pr:verify *',
+  'pnpm meting *',
+  'node scripts/kit/signal-search.mjs *',
+  'node scripts/kit/retro.mjs *',
+];
 
 test('runner exceptions and the cloud route, equal to the recorded boundary', () => {
   expect(sandbox['excludedCommands']).toEqual(boundaries['excludedCommands']);

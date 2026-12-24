@@ -133,3 +133,21 @@ describe('retro/AC-14 lesson step: every place that names the moment agrees', ()
     expect(seventh).toMatch(/so that the next feature does not pay for this again\?" ?$/);
   });
 });
+
+describe('retro/AC-15 the PR template', () => {
+  const template = readFileSync('.github/pull_request_template.md', 'utf8');
+  const COMMENT =
+    '<!-- Every PR. Paste the output of node scripts/kit/retro.mjs --branch <branch> and replace every [fill in]. A weakness that opens a running app goes to the owner directly, never in this text. -->';
+
+  test('retro/AC-15: ## Retro stands once, between ## Lesson and ## Checklist, with only the comment of the spec', () => {
+    const headings = [...template.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+    expect(headings.filter((heading) => heading === 'Retro')).toHaveLength(1);
+    expect(headings.slice(headings.indexOf('Lesson'), headings.indexOf('Checklist') + 1)).toStrictEqual([
+      'Lesson',
+      'Retro',
+      'Checklist',
+    ]);
+    const retro = template.slice(template.indexOf('\n## Retro\n') + 10, template.indexOf('\n## Checklist'));
+    expect(flat(retro).trim()).toBe(flat(COMMENT));
+  });
+});

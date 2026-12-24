@@ -141,15 +141,30 @@ describe('signal-answers/AC-8: retro() and the block', () => {
   });
 
   test('signal-answers/AC-8: retroTekst prints the Signals line between the CI rounds line and the friction block', () => {
-    const lines = afterRounds(retroTekst(run(fixtureDir()), B));
+    // CHANGED (retro/AC-10, ticket 69): the CI rounds line needs a branch session, so the block is a measured one.
+    const dir = fixtureDir();
+    write(dir, 's3.jsonl', [{ e: 'UserPromptSubmit', s: 's3', b: B, t: '2026-12-20T10:00:00.000Z' }]);
+    const lines = afterRounds(retroTekst(run(dir), B));
 
     expect(lines[0]).toMatch(/^CI rounds: /);
     expect(lines.slice(1, 5)).toEqual(['', SIGNALS([7, 11, 2, 3, 2]), '', '```text']);
   });
 
+  // CHANGED (retro/AC-10, ticket 69): without any measurement one line says so; in a measured block the zero line keeps
+  // its place. Title kept.
   test('signal-answers/AC-8: with no data the line is the zero line', () => {
-    const lines = afterRounds(retroTekst(run(null), B));
+    const dir = tmp();
+    write(dir, 's1.jsonl', [{ e: 'UserPromptSubmit', s: 's1', b: B, t: '2026-12-20T10:00:00.000Z' }]);
+    const lines = afterRounds(retroTekst(run(dir), B));
 
     expect(lines.slice(1, 5)).toEqual(['', SIGNALS([0, 0, 0, 0, 0]), '', '```text']);
+  });
+
+  test('retro/AC-10: without a session, refusals and signals both lines say not measured', () => {
+    const text = retroTekst(run(null), B);
+
+    expect(text).toContain('\n\nNot measured: reviewer answers and role-gate refusals.\n\n');
+    expect(text).not.toContain('Signals: 0 of 0');
+    expect(text).not.toContain('```text\nfrictie');
   });
 });

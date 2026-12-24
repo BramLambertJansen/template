@@ -120,7 +120,8 @@ const rWork13 = (): string =>
 describe('leerpunt-bewijs-weg/AC-5: the docs no longer name the job', () => {
   test.each([
     ['R-WORK-13', rWork13, ['## Leerpunt', 'baseline:', '0078', '0107']],
-    ['step 8 of opleveren', stap8, ['## Lesson', 'evidence <test path>']],
+    // CHANGED (spec retro, AC-14, R-TEST-02): `evidence <test path>` left step 8; the PR template keeps it (below).
+    ['step 8 of opleveren', stap8, ['## Lesson']],
     ['gedragsbaseline.md', () => lees('docs/operations/gedragsbaseline.md'), ['## Lesson']],
   ] as const)('leerpunt-bewijs-weg/AC-5 %s does not name leerpunt-bewijs', (_naam, tekst, blijft) => {
     const sjabloon = lees('.github/pull_request_template.md');

@@ -174,6 +174,31 @@ describe('retro/AC-2 CI rounds', () => {
 
 // CHANGED (owner decision 23 December 2026): the cost table and the cost in the total line.
 // CHANGED (signal-answers/AC-8): both blocks gain the Signals line after the CI rounds line.
+// CHANGED (retro/AC-9, ticket 69): the form follows the numbers.
+const form = (green: string): string => `Need, with evidence (a number, \`file:line\` or a PR), or "nothing":
+
+- Was this ticket needed: [fill in]
+- Read but not used: [fill in]
+
+What to do better, one line each. No evidence, no finding: write "nothing".
+
+- Agents: [fill in]
+- Way of working: [fill in]
+- Use of subagents: [fill in]
+- Interaction with the owner: [fill in]
+
+What the numbers miss; "not measured" when nobody counted it:
+
+- Green on the first CI run: ${green}
+- Blocking review findings: [fill in]
+- Questions to the owner after the yes: [fill in]
+
+Signals, one line each, or "nothing". The name is a rule id, a check name, a command prefix, or a path with two or three words.
+Write \`+\` for \`:\`; of a pnpm or gh command only the part after it, joined with \`+\` (\`pr+merge\`).
+
+- signal: [name]; [place]; [evidence]
+`;
+
 const fixtureBlock = (friction: string): string => `## Retro
 
 From \`node scripts/kit/retro.mjs --branch ${B}\`: local measurement data, 3 sessions on the branch (whole sessions with their subagents).
@@ -204,7 +229,8 @@ Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 rev
 \`\`\`text
 ${friction}
 \`\`\`
-`;
+
+${form('[fill in]')}`;
 
 describe('retro/AC-7 events without a session id', () => {
   const noSession: Record<string, unknown>[] = [
@@ -252,6 +278,7 @@ describe('retro/AC-3 the block', () => {
     expect(text).toContain('\nTotal tokens 7.10M; cost $12.00 at list price\n');
   });
 
+  // CHANGED (retro/AC-10, ticket 69): what was not measured says so instead of empty tables and `$0.00`. Title kept.
   test('retro/AC-3 without a branch session: 0 sessions, only the table header, unknown CI rounds', () => {
     const result = retro({
       metingDir: metricsDir([event('s3', 'other', at(10, 0))]),
@@ -263,26 +290,98 @@ describe('retro/AC-3 the block', () => {
 
 From \`node scripts/kit/retro.mjs --branch ${B}\`: local measurement data, 0 sessions on the branch (whole sessions with their subagents).
 
-Tokens per role and model:
+${NO_SESSION}
 
-| Role | Model | Calls | Input+create | Cache read | Output |
-|---|---|---|---|---|---|
+${NO_ANSWERS}
 
-Cost per model in dollars, at list price of ${PRICES_DATE} (${PRICES_SOURCE}):
+${form('[fill in]')}`);
+  });
+});
 
-| Role | Model | Input | Cache write | Cache read | Output | Total |
-|---|---|---|---|---|---|---|
+const NO_SESSION = 'Not measured: tokens, cost and CI rounds (no session of this branch in the local metrics).';
+const NO_TRANSCRIPT = 'Not measured: tokens and cost (no transcript of these sessions here).';
+const NO_ANSWERS = 'Not measured: reviewer answers and role-gate refusals.';
 
-Total tokens 0.00M; cost $0.00 at list price
+describe('retro/AC-9 green on the first CI run', () => {
+  const lines = [event('s1', B, at(10, 0))];
+  const run = (sha: string | undefined, conclusie: unknown, extra: Partial<CiRun> = {}): CiRun => ({
+    t: ms(10, 5),
+    sha,
+    conclusie,
+    runAttempt: 1,
+    ...extra,
+  });
+  const green = (runs: CiRun[] | null, metrics: Record<string, unknown>[] = lines): string | undefined => {
+    const input = { metingDir: metricsDir(metrics), transcriptDir: tmp(), branch: B, runs: () => runs };
+    return /^- Green on the first CI run: (.*)$/m.exec(retroTekst(retro(input), B))?.[1];
+  };
 
-CI rounds: unknown (gh runs of the branch in the session windows, one round per head SHA)
+  test.each<[string, CiRun[], string]>([
+    ['success, skipped and neutral', [run('a', 'success'), run('a', 'skipped'), run('a', 'neutral')], 'yes'],
+    ['a later head that fails', [run('a', 'success'), run('b', 'failure', { t: ms(10, 20) })], 'yes'],
+    ['the earliest head, listed last', [run('b', 'success', { t: ms(10, 20) }), run('a', 'failure')], 'no'],
+    ['a failure', [run('a', 'success'), run('a', 'failure')], 'no'],
+    ['a timeout', [run('a', 'timed_out')], 'no'],
+    ['a startup failure', [run('a', 'startup_failure')], 'no'],
+    ['a run still going', [run('a', 'success'), run('a', null)], '[fill in]'],
+    ['a cancelled run', [run('a', 'cancelled')], '[fill in]'],
+    ['a rerun after a success', [run('a', 'success', { runAttempt: 2 })], '[fill in]'],
+    ['a failure next to a rerun', [run('a', 'failure'), run('a', 'success', { runAttempt: 2 })], '[fill in]'],
+    ['a missing run_attempt', [{ t: ms(10, 5), sha: 'a', conclusie: 'success' }], '[fill in]'],
+    ['no head SHA', [run(undefined, 'success')], '[fill in]'],
+    ['no run in a window', [run('a', 'success', { t: ms(8, 0) })], '[fill in]'],
+  ])('retro/AC-9 %s', (_case, runs, expected) => {
+    expect(green(runs)).toBe(expected);
+  });
 
-Signals: 0 of 0 non-zero lines answered, 0 as a circumvention, summed over 0 reviewer stops; 0 stops without a package
+  test('retro/AC-9 null runs and no branch session give [fill in]', () => {
+    expect(green(null)).toBe('[fill in]');
+    expect(green([run('a', 'success')], [event('s1', 'other', at(10, 0))])).toBe('[fill in]');
+  });
 
-\`\`\`text
-frictie ${B}: 0 gate refusals (one per reason), 0 candidates, 0 stop rows
-\`\`\`
-`);
+  test('retro/AC-9 reads conclusion and runAttempt from the gh runs', () => {
+    const file = path.join(tmp(), 'gh');
+    const out = JSON.stringify([{ createdAt: at(10, 5), headSha: 'a', conclusion: 'success', runAttempt: 1 }]);
+    writeFileSync(file, `#!/usr/bin/env node\nprocess.stdout.write(${JSON.stringify(out)});\n`);
+    chmodSync(file, 0o755);
+    const runs = ghRuns({ METING_GH: file })(B);
+    expect(runs).toEqual([{ t: ms(10, 5), conclusie: 'success', sha: 'a', runAttempt: 1 }]);
+  });
+});
+
+describe('retro/AC-10 what was not measured says so', () => {
+  const text = (metrics: Record<string, unknown>[], transcriptDir = tmp()): string =>
+    retroTekst(
+      retro({ metingDir: metricsDir(metrics), transcriptDir, branch: B, runs: () => [ciRun(ms(10, 15), 'a')] }),
+      B,
+    );
+  const refusal = { e: 'Refusal', s: 's5', b: B, a: 'main', k: 'git push', r: 'r-x', t: at(10, 10) };
+  const signals = { e: 'Signals', s: 's5', b: B, a: 'reviewer', n: 0, ans: 0, o: 0, p: 0, t: at(10, 11) };
+
+  test('retro/AC-10 sessions without tokens keep the CI rounds, the signals and the friction', () => {
+    const out = text([event('s1', B, at(10, 0))]);
+    expect(out).toContain(`\n\n${NO_TRANSCRIPT}\n\nCI rounds: 1 `);
+    expect(out).toContain('\nSignals: 0 of 0 non-zero lines answered');
+    expect(out).toContain('\n```text\n');
+    for (const absent of ['Tokens per role', 'Total tokens', '$0.00', '0.00M', NO_SESSION, NO_ANSWERS])
+      expect(out).not.toContain(absent);
+  });
+
+  test.each([
+    ['a refusal', refusal],
+    ['a stop without a package', signals],
+  ])('retro/AC-10 without a branch session, %s prints the Signals line and the friction block', (_case, line) => {
+    const out = text([line]);
+    expect(out).toContain(`\n\n${NO_SESSION}\n\nSignals: `);
+    expect(out).toContain('\n```text\n');
+    expect(out).not.toContain(NO_ANSWERS);
+  });
+
+  test('retro/AC-10 the form follows and the command exits 0', () => {
+    const result = run(['--branch', B, '--transcripts', tmp()], { METING_DIR: tmp() });
+    expect(result.status).toBe(0);
+    expect(result.stdout.endsWith(form('[fill in]'))).toBe(true);
+    for (const absent of ['$0.00', '0.00M']) expect(result.stdout).not.toContain(absent);
   });
 });
 
@@ -327,6 +426,9 @@ describe('retro/AC-4 the command', () => {
     const result = run(['--branch', B, '--transcripts', tmp()], {}, tmp());
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('0 sessions on the branch');
+    // CHANGED (retro/AC-10, ticket 69): no measurement at all says so.
+    expect(result.stdout).toContain(NO_SESSION);
+    expect(result.stdout).toContain(NO_ANSWERS);
   });
 
   test.each([

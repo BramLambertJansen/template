@@ -43,3 +43,6 @@ The main session picks the route and states it in the PR; in doubt the higher on
 - One topic per PR, conventional commits, English in code, commits and PRs. Never push to `main` or skip hooks.
 - A destructive command you did not write yourself runs only in the cage: `node scripts/kit/kooi.mjs`.
 - GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control. CI checks the code; hooks only stop mistakes early.
+- Every PR ends with `## Retro`: was it needed, what was read but not used; then one line each, with evidence (a number, `file:line` or a
+  PR) or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. Say what was not measured.
+  A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue.

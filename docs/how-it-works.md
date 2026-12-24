@@ -89,9 +89,9 @@ and the work goes on along the heavier route.
 
 | Term | Meaning |
 |---|---|
-| **Lesson** | A GitHub issue with label `leerpunt`: what went wrong, a generic reproduction, the proposed place to fix it |
-| **Retro** | The end of every run: what cost the most, what was missing at the start, what would have prevented it. Step 8 of `opleveren` is the lesson step; the numbers in the `## Retro` heading of the PR come from `scripts/kit/retro.mjs`. The four questions of the retro form follow in stage F (plan P7) |
-| **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted |
+| **Lesson** | A GitHub issue with label `leerpunt`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it |
+| **Retro** | The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; step 8 of `opleveren` decides what becomes a lesson |
+| **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session. The starting runs stay as a benchmark; there are no measurement rounds any more (`docs/operations/token-baseline.md`, plan D52) |
 | **Canary** | One trial build in a freshly assembled starter before the first real app: a feature from request to green PR, to see what does not work there; no numbers to pass. Not run yet (plan D52, ticket 42) |
 | **Fixed load** | The tokens in the context before any work: system prompt, tools, skill and MCP listings, always-loaded files |

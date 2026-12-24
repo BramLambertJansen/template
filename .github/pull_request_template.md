@@ -62,6 +62,11 @@ Remove or simplify (ADR 0081; the issue has that place):
 - #<nr>: step Remove or simplify; evidence metrics: <before> → <after> (<source>)
 Before and after are numbers; the existing tests stay green; the owner merges. -->
 
+## Retro
+
+<!-- Every PR. Paste the output of `node scripts/kit/retro.mjs --branch <branch>` and replace every [fill in]. A weakness that opens a running app
+goes to the owner directly, never in this text. -->
+
 ## Checklist
 
 - [ ] Went through `docs/dod.md`
