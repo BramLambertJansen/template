@@ -267,7 +267,7 @@ only what an app gets, so a mistake that takes a factory file along is visible t
   history of the kit's `main`. A trial run without a tag and without a PR shows beforehand whether the assembly is right. There is no token or machine account (R-REPO-01), so
   no workflow does this by itself.
 - **It carries all that an update needs**, because an app does not fetch from the kit: under `.kit/` the class of every path with the lists an app may add to, the release notes
-  of all releases with the steps for a changed `db/init`, the adopted extensions and the replaced migrations; and the code of the check and the update.
+  of all releases that have a starter (above `0.4.0`) with the steps for a changed `db/init`, the adopted extensions and the replaced migrations; and the code of the check and the update.
 - **Nobody edits it by hand.** In the starter repository `check:kit` does not look at a release there, but assembles the kit tag and wants an equal tree. A replaced
   migration (section 9) passes there too. A repair
   goes into the kit and comes along with the next release.

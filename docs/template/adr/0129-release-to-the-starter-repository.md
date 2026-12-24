@@ -3,8 +3,8 @@
 Status: accepted
 
 Threshold: A3 (the agent writes to a second repository) and A4 (an exception to [0120](0120-one-github-route.md) point 5; changes
-[0094](0094-templaterelease-als-eenheid-van-een-update.md) points 1 and 4). Decision of the owner, 24 December 2026, on ticket 63 of the plan
-`framework-refactor` (D46). Worked out in spec [starter-release](../specs/starter-release.md). Supplements R-SEC-09, R-ROLE-10 and R-TOOL-02.
+[0094](0094-templaterelease-als-eenheid-van-een-update.md) points 1 and 4). Points 1 to 5: decision of the owner, 24 December 2026, on ticket 63 of the
+plan `framework-refactor` (D46). Point 6: choice of the main session that day, which the owner accepts by landing. Worked out in spec [starter-release](../specs/starter-release.md). Supplements R-SEC-09, R-ROLE-10 and R-TOOL-02.
 
 ## Context
 
@@ -17,9 +17,11 @@ point 5 takes it from the anchor, and point 10 lets a later script in with only 
 1. **One command, one extra repository.** `pnpm starter:release <tag>` may push one new branch `release/<tag>` to `BramLambertJansen/app-starter` and open one PR
    there. The name of the repository is a constant in the script; there is no argument for it. Everything else of 0120 applies: main session only, exact form, anchor check, one line.
 2. **Nothing more there.** The agent does not land, tag, delete, force or push `main` in the starter. `pr:create`, `pr:reply` and `pr:merge` stay bound to `origin`.
+   The starter's own landing script refuses a PR from a branch `release/template-v…`, so an agent in a checkout of the starter does not land it either. That stops a mistake; it is no hard boundary.
 3. **Only a release.** The tag is read from GitHub, not locally, is a release under 0094 and lies in the history of the kit's `main`. A trial on an untagged commit writes nothing on GitHub.
 4. **The content is data.** The code that runs is under the anchor check and executes nothing of the tag. The branch holds exactly the assembly.
-5. **The owner makes it real.** The owner lands the PR and puts the same tag there. The command gives the tag step only when the landed tree equals the assembly.
+5. **The owner makes it real.** The owner lands the PR and puts the same tag there. The command gives the tag step only when the landed tree equals the assembly, and afterwards
+   checks that the tag stands on a commit of `main` there with that tree.
 6. **A release tag may be lightweight.** The owner tags with a filled-in link of GitHub, in the kit and in the starter; that makes a lightweight tag. A ruleset in the starter
    refuses moving or deleting it.
 
