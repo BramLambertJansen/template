@@ -397,6 +397,9 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
   | 1 | all: function, purge, delete probe with a deleted and a protected row, insert registration | green |
   | 2 | none | red in `schrijfbaarheid.sql` (insert and delete gate) and `purge_expired.sql`, with the table names, and in `functies.sql`, with the trigger function |
   | 3 | as 1, plus `public.user_roles` in `app_i_registratie`, `app_d_probe` and `app_d_probe_rij`, and a row in `app_d_probe_rij` for an own table without a probe; the migration now also gives `public.user_roles` a definer delete policy and grant | red in `schrijfbaarheid.sql`, on the assert that names `public.user_roles` once per list and the table without a probe |
+
+  Run 3 is done with `psql` on a local Postgres: the text check of AC-46 refuses such a row in `pnpm test:unit` and `pnpm ratchet`, so it cannot be pushed. The second table references an account without being an owner table, so in run 1 it also has a row in `security.psql`; every temporary table follows
+  the table pattern and has a row in `app.retention`, otherwise `invarianten.sql` is red for another reason.
 - **End proof, a step in PR 4** with the output in the PR. Assemble the starter, commit it, and add the way the golden path says: a resource with the generator, a job function, a table with a purge period, a role with
   `beheer` and a grant for `design-system:read`, an own title for `/design-system`, an own error text and an own component with its example. Then `pnpm test:unit`, `test:db`, `ui:check` and `check:catalogus` are green, and a hash of every file of class
   kit equals the one from the assembly.
