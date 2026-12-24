@@ -71,7 +71,8 @@ export interface Integrations {
   // The registered integrations in registry order, deeply frozen copies (for the facts section integrations).
   readonly defs: readonly IntegrationDef[];
   readonly has: (name: string) => boolean;
-  // Throws IntegrationConfigError for an unknown name, OutboundConfigError for a configuration that is not right.
+  // Throws IntegrationConfigError for an unknown name or an appEnv that does not fit APP_ENV of the process (spec
+  // koppelingsregister, Environment), OutboundConfigError for a configuration that is not right.
   readonly client: (name: string, config: IntegrationClientConfig) => IntegrationClient;
 }
 
