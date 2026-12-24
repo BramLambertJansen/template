@@ -6,7 +6,7 @@
 
 **Lands:** the owner (floor skill)
 
-**Status:** built, the owner lands it
+**Status:** done (#1708), except the trial with a real package
 
 **Source:** `../skills-plugin.md` §3; supermatt `dependency-vetting`; R-SEC-06; plan §10 (admission check)
 

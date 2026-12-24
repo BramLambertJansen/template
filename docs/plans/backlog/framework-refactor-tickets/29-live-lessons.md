@@ -7,7 +7,7 @@ recipe or skill line), per P7.
 
 **Lands:** per lesson
 
-**Status:** built; the owner lands the PR
+**Status:** done (#1690)
 
 **Source:** lessons #1102, #1103, #1145, #1208 and #1536. #1101 and #1181 are closed. Pattern: Pocock `triage` (sorting and briefs only). #1252 waits
 for stage G (cleanup candidate 8).
@@ -25,4 +25,4 @@ for stage G (cleanup candidate 8).
   | #1536 | no text, no lint rule: many tests read text files for a good reason | baseline without 3/3: the developer already reads the syntax tree |
 
 - [x] #1208 and #1536 closed as outdated (owner, 23 December 2026)
-- [ ] #1145 closed by the landing PR with its evidence per the lesson rules (ADR 0078)
+- [x] #1145 closed by the landing PR with its evidence per the lesson rules (ADR 0078)

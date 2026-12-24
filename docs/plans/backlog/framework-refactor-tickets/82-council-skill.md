@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1707)
 
 **Source:** D39; the parked draft of 18 December 2026 (pattern of hex/claude-council; in git until this ticket); supermatt `jury`; agentic-council Skeptic lenses
 

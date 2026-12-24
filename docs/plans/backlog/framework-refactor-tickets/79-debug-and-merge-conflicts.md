@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1705, #1709)
 
 **Source:** `../skills-plugin.md` §3; superpowers `systematic-debugging`; supermatt `diagnosing-bugs`, `resolving-merge-conflicts`; backend-design `debugging-discipline`
 

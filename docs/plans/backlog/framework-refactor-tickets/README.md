@@ -10,7 +10,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
 need the owner: 51, 57 and 63, then the rest of F2. Alongside: 29, 31, 37, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
-stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 and 80 are done; 75, 79, 81, 83 and 84 can start.
+stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 83, 85 and 89 are done; 84, 87 (part 2) and 90 are in progress.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Efficiency from real work | 69, and stages F and G | 8 (H), near the end | waits |
-| 29 | Live lessons outside the plan | none | alongside | built, the owner lands it |
+| 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | open |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
@@ -61,7 +61,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 45 | Housekeeping | none | alongside | open |
 | 46 | Fewer calls on lite | none | 4 | done (#1646) |
 | 47 | Design of F2, the starter part | none | 7 (F2), app track | done |
-| 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | built, the owner lands it |
+| 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | open |
@@ -82,27 +82,27 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 66 | The minimum route from a script | 65 | 7 (F1) | done: the landing script (#1677) and the route script (#1680) |
 | 67 | A brief for full, a spec only for ultra | 65 | 7 (F1) | done (#1676, #1681, #1687) |
 | 68 | Intake with the plan card | 64, 66, 67 | 7 (F1) | done (#1686) |
-| 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | built, the owner lands it |
+| 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | done (#1702) |
 | 70 | The three briefs on the new routes | n/a | n/a | lapsed (D52) |
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
 | 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
 | 74 | How we make and try a skill | none | 7 (F3) | done |
-| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | built, the owner lands it |
-| 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | built, the owner lands it |
-| 77 | A sharper reviewer | 29 and 74 | 7 (F3) | built, the owner lands it |
-| 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | built, the owner lands it |
-| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | built, the owner lands it |
+| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | done (#1706); one check by hand left |
+| 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | done (#1696) |
+| 77 | A sharper reviewer | 29 and 74 | 7 (F3) | done (#1714) |
+| 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | done (#1712) |
+| 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | done (#1705, #1709) |
 | 80 | Skill `tdd` | 74 | 7 (F3) | done |
 | 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | done (#1703) |
-| 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | built, the owner lands it |
-| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | built, the owner lands it |
+| 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | done (#1707) |
+| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | done (#1708); trial with a real package left |
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | open |
-| 85 | A check for migrations that hurt a full database | none | 7 (F3) | built, the owner lands it |
+| 85 | A check for migrations that hurt a full database | none | 7 (F3) | done (#1695) |
 | 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |
-| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 built, the owner lands it |
+| 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 done (#1713); part 2 open |
 | 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | waits |
-| 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | built, the owner lands it |
+| 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | waits |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits |
 
