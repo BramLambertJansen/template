@@ -3567,6 +3567,16 @@
       "class": "document"
     },
     {
+      "literal": "scripts/kit/ontwerp-meten.mjs",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (docs/template/specs/ontwerp-overnemen.md): screenshots",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
       "literal": "// END KIT-ONLY (ac-sjabloon)",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"

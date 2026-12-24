@@ -87,6 +87,7 @@
     { "kind": "skill", "old": "nieuw-route", "new": "new-route", "state": "new-only" },
     { "kind": "skill", "old": "nieuw-scherm", "new": "new-screen", "state": "new-only" },
     { "kind": "skill", "old": "nieuw-component", "new": "new-component", "state": "new-only" },
-    { "kind": "skill", "old": "nieuwe-koppeling", "new": "new-integration", "state": "new-only" }
+    { "kind": "skill", "old": "nieuwe-koppeling", "new": "new-integration", "state": "new-only" },
+    { "kind": "skill", "old": "ontwerp-overnemen", "new": "adopt-design", "state": "new-only" }
   ]
 }

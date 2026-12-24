@@ -435,8 +435,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 ### Phase 8 — names
 
-- [ ] File names, skills (`/deliver`, done in ticket 78; `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`,
-      `/adopt-design`), hooks, scripts, jobs (C2, C3).
+- [x] The build skills: `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`
+      (ticket 84, spec build-skills).
+- [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
 - [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
       goes (moved here from phase 2: nothing is renamed before phase 8).
 - [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code

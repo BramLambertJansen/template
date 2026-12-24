@@ -14,7 +14,7 @@ const DEVELOPERS = ['.claude/agents/developer.md', 'starter/.claude/agents/devel
 export const flat = (text: string) => text.replace(/\s+/g, ' ');
 
 /** The text of a file, or '' when it is missing or a folder, so that a test fails on its assertion and not on reading. */
-function readOrEmpty(full: string): string {
+export function readOrEmpty(full: string): string {
   try {
     return readFileSync(full, 'utf8');
   } catch (error) {

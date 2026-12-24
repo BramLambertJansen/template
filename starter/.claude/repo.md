@@ -4,7 +4,7 @@ What holds in this repository for the skills that come from the kit. A skill poi
 
 ## Facts
 
-Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.
+Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (the routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.
 
 ## Core
 

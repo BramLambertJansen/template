@@ -29,8 +29,9 @@ const MODULE = ['../../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 const GEBRUIK = 'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
 const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
 const ALLEEN_HTML = 'Only a local .html file or an https URL.';
+// CHANGED (spec build-skills, PR 4): the message names the skill by its new name.
 const GEEN_CHROMIUM =
-  'No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.';
+  'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
 const nietGenegeerd = (map: string) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
 
@@ -393,6 +394,26 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
     expect(await roep('verzoekToegestaan', bron, url(path.join(map, 'inside.css')))).toBe(false);
   });
 
+  test('ontwerp-overnemen/AC-10: a hidden file or a file in a hidden folder beside the source is refused', async () => {
+    mkdirSync(path.join(map, '.hidden'), { recursive: true });
+    for (const file of ['.settings', path.join('.hidden', 'real.css')]) {
+      writeFileSync(path.join(map, file), 'x');
+
+      expect(await roep('verzoekToegestaan', bron, url(path.join(map, file))), file).toBe(false);
+    }
+  });
+
+  test('ontwerp-overnemen/AC-10: a source in a hidden folder may load the files beside it', async () => {
+    const hidden = path.join(map, '.own');
+    mkdirSync(hidden, { recursive: true });
+    writeFileSync(path.join(hidden, 'index.html'), '<!doctype html>');
+    writeFileSync(path.join(hidden, 'real.css'), 'x');
+
+    expect(await roep('verzoekToegestaan', path.join(hidden, 'index.html'), url(path.join(hidden, 'real.css')))).toBe(
+      true,
+    );
+  });
+
   test('ontwerp-overnemen/AC-10: a source via a symlinked directory may load its own files', async () => {
     const via = path.join(basis, 'via');
 
@@ -550,6 +571,17 @@ describe('ontwerp-overnemen/AC-10: final URL of a redirect chain', () => {
     expect(fout instanceof Error ? fout.message : '').toMatch(/^Source points outside the origin:/);
     expect(fout instanceof Error ? fout.message.endsWith(volgende) : false).toBe(true);
     expect(lus.gehaald.length).toBeLessThanOrEqual(20);
+  });
+
+  test('ontwerp-overnemen/AC-10: startUrl refuses a source that answers with an error status, also after a redirect', async () => {
+    const mis = keten({
+      'https://a.test/a': { status: 302, headers: { location: '/b' } },
+      'https://a.test/b': { status: 404, headers: {} },
+    });
+
+    await expect(roep('startUrl', 'https://a.test/a', mis.haal)).rejects.toThrow(
+      /^Source answers with status 404: https:\/\/a\.test\/b$/,
+    );
   });
 
   test('ontwerp-overnemen/AC-10: chromiumArgs disables WebRTC UDP outside the proxy, locally and for https', async () => {

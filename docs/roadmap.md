@@ -220,7 +220,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   owner decisions 2026-11-15). Built: app-thema parts A–C and schillen parts A–B (evidence: AC coverage of both specs,
   `pnpm check:schillen`). **Open:** stijlladder (rungs, register and `check:stijl`).
   Protected paths with owner approval in all three: app-thema B (lint rule in `eslint.config.js`, `.claude/rules/web.md`, skill
-  `ontwerp-overnemen`), schillen B (new check in `scripts/kit/gates.mjs`, skill `new-screen`) and stijlladder
+  `adopt-design`), schillen B (new check in `scripts/kit/gates.mjs`, skill `new-screen`) and stijlladder
   (agent instructions, skill, gate). Parts with a rail or check are risk work with a separate tester, not R-WORK-18.
   Touches the parked ST-07 only in the title and focus behavior of `AppShell`, which will apply to `ShellFrame`.
   **Dependencies:** app-thema A before schillen A; stijlladder after both.

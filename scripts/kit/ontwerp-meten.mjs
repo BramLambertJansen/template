@@ -1,4 +1,4 @@
-// Measuring script for the skill ontwerp-overnemen (docs/template/specs/ontwerp-overnemen.md): screenshots at 375 and 1280 px and a
+// Measuring script for the skill adopt-design (docs/template/specs/ontwerp-overnemen.md): screenshots at 375 and 1280 px and a
 // summary of the computed styles of a design reference, as a basis for theme tokens.
 // Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]
 // Output in --uit (default .runner-output/ontwerp/<naam>/, ignored by git): 375.png, 1280.png and stijlen.json.
@@ -19,7 +19,7 @@ export const GEBRUIK =
 export const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
 export const ALLEEN_HTML = 'Only a local .html file or an https URL.';
 export const GEEN_CHROMIUM =
-  'No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.';
+  'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
 /** @param {string} map */
 export const nietGenegeerd = (map) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
@@ -263,7 +263,8 @@ function lokaalPad(url) {
 }
 
 /**
- * Whether this request may pass. For a file only file: inside the file's directory, for a URL only the same origin.
+ * Whether this request may pass. For a file only file: inside the file's directory, but no hidden file or folder there
+ * (settings, git), for a URL only the same origin.
  * @param {string} bron absolute path to an .html file or an https URL
  * @param {string} url
  */
@@ -276,7 +277,7 @@ export function verzoekToegestaan(bron, url) {
   if (doel === null) return false;
   const map = path.dirname(bron);
   const relatief = path.relative(echtPad(map) ?? path.resolve(map), doel);
-  return !relatief.startsWith('..') && !path.isAbsolute(relatief);
+  return !path.isAbsolute(relatief) && !relatief.split(path.sep).some((deel) => deel.startsWith('.'));
 }
 
 /** @param {string} pad @returns {string | null} */
@@ -316,12 +317,15 @@ export async function volgRedirects(bron, url, haal) {
 /**
  * The URL where the page really is: the redirect chain from the source, under its own control. `laadBron` navigates
  * there directly, so that relative URLs resolve against the right directory. A 3xx to the browser cannot work: a followed
- * redirect does not pass the route. When the chain leaves the origin or hits the limit, an error (exit code 1).
+ * redirect does not pass the route. When the chain leaves the origin or hits the limit, or the page answers with an error
+ * status, an error (exit code 1): otherwise the error page would be measured as the design.
  * @param {string} bron
  * @param {(url: string) => Promise<Stap>} haal
  */
 export async function startUrl(bron, haal) {
   const uitkomst = await volgRedirects(bron, bron, haal);
+  const status = uitkomst.antwoord?.status ?? 0;
+  if (status >= 400) throw new Error(`Source answers with status ${String(status)}: ${uitkomst.url ?? bron}`);
   if (uitkomst.toegestaan && uitkomst.url !== undefined) return uitkomst.url;
   throw new Error(`Source points outside the origin: ${uitkomst.geblokkeerd.join(', ')}`);
 }

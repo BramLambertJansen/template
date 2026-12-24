@@ -25,7 +25,7 @@ layouts and an exception is a deliberate choice.
 | Who | Does |
 |---|---|
 | owner | says what he likes or supplies a design; approves rungs 5 and 6; decides nothing on a difference between design and accessibility, because accessibility wins |
-| agent that works out the style (the role that runs the skill `ontwerp-overnemen`, OV-1) | invites, chooses the rung, decides itself on rungs 1 to 4, proposes rungs 5 and 6 with a reason |
+| agent that works out the style (the role that runs the skill `adopt-design`, OV-1) | invites, chooses the rung, decides itself on rungs 1 to 4, proposes rungs 5 and 6 with a reason |
 | developer | builds on the chosen rung; may not take a higher rung than the register allows |
 | reviewer | checks whether a lower rung would have sufficed and whether the register matches the diff |
 
@@ -97,7 +97,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   | First screen of a new kind | "Dit is het eerste scherm van de soort '{soort}'. Heb je een voorbeeld van hoe zo'n scherm eruit moet zien, of zal ik de stijl van de rest van de app volgen?" |
   | Proposal for rung 5 or 6 | "Voor '{onderdeel}' volstaat geen bestaand component. Voorstel: {voorstel}. Lagere treden die ik heb geprobeerd: {treden en waarom niet}. Akkoord?" |
 
-- **Existing parts**: the skill `ontwerp-overnemen`, `docs/ontwerp/_template.md`, `scripts/kit/ontwerp-meten.mjs`,
+- **Existing parts**: the skill `adopt-design`, `docs/ontwerp/_template.md`, `scripts/kit/ontwerp-meten.mjs`,
   `scripts/kit/leerpunt.mjs`, `node scripts/kit/feiten.mjs tokens componenten`. New: the register, `stijl.md` and the check.
 - **States, focus and keyboard**: no screen; this spec supplies a way of working, documents and a check.
 
@@ -123,7 +123,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 - **stijlladder/AC-5** — Given the template itself, then `pnpm check:stijl` passes: every component in `src/web/ui/` has a row. Test: `test/rails/check-stijl.test.ts` (new)
 - **stijlladder/AC-6** — Given `docs/ontwerp/_template.md`, then it has the sections "Ladder" and "Afwijkingen van het
   ontwerp" with their column headers, and `docs/ontwerp/stijl.md` the sections "Stijl-PR", "Referenties" and "Schermsoorten". Test: `test/docs/ontwerp-sjablonen.test.ts` (new)
-- **stijlladder/AC-7** — Given the skill `ontwerp-overnemen`, then it names the six rungs in order, who decides per rung,
+- **stijlladder/AC-7** — Given the skill `adopt-design`, then it names the six rungs in order, who decides per rung,
   the two invitation moments, `docs/ontwerp/stijl.md`, the register and the rule that accessibility wins (structure test:
   headings, paths and rung numbers, no whole sentences, R-TEST-02). Test: `test/docs/ontwerp-skill.test.ts` (new)
 - **stijlladder/AC-8** — Given a mapping document of a supplied design with a row in "Afwijkingen van het ontwerp",
@@ -144,7 +144,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 
 ## Also affects
 
-- `.claude/skills/ontwerp-overnemen/SKILL.md`, `.claude/skills/new-component/SKILL.md`, `.claude/skills/new-screen/SKILL.md`,
+- `.claude/skills/adopt-design/SKILL.md`, `.claude/skills/new-component/SKILL.md`, `.claude/skills/new-screen/SKILL.md`,
   `.claude/agents/architect.md` (the offer at the first feature spec), `.claude/agents/reviewer.md` and
   `docs/operations/review-checklists.md` ("had een lagere trede volstaan?"): protected paths.
 - `scripts/kit/gates.mjs` (new check in `gate:fast`) and `.kit/baseline.json` (count of rung 6): gate paths.
@@ -174,7 +174,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may stay. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital, also without a bullet).
 
 - **OV-1** — A separate agent role for UI next to architect, developer, reviewer, tester and docs. Recommendation: no; strengthen the skill
-  `ontwerp-overnemen` and let the architect make the offer. A sixth role costs handover and reading load, and the
+  `adopt-design` and let the architect make the offer. A sixth role costs handover and reading load, and the
   ladder works without it too.
 - **OV-2 ✅ decided** — The agent decides on the lower rungs; only own components and layouts ask the owner (2026-11-15).
 - **OV-3 ✅ decided** — Accessibility wins over a supplied design: approach it and report the difference (2026-11-15).

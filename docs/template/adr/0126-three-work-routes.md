@@ -7,6 +7,8 @@ adds or changes behavior; point 5, `pnpm pr:merge` reads the route from the PR (
 
 Revised: 2026-12-23: point 6 added, the intake with the plan card (D42, D43, ticket 68, spec intake)
 
+Revised: 2026-12-24: the starter has the skill `security-review` too (ticket 84, spec build-skills)
+
 Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
 [0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
 `framework-refactor`, 18 and 23 December 2026; ticket 65. Point 4 is a proposal in that ticket: the owner decides on it by landing.
@@ -50,7 +52,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 
 ## Consequences
 
-- The starter has no skill `security-review`: there ultra means tester, reviewer and owner, until the skill ships.
+- The starter has the skill `security-review` too (ticket 84).
 - Accepted risk: on lite one session writes the test and the code, and may change an existing test. The review is the only
   independent check there.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.

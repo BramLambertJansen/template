@@ -15,7 +15,7 @@ Read the spec (full: the brief, lite: the task or PR) and the diff (`git diff or
 
 Code review:
 
-1. Route: is the stated route (lite, full, ultra) followed? A route too low for the work is blocking. Brief present for full, spec for ultra; on ultra the tester's tests come first. Otherwise check that tests exist and cover the behaviour, not their order.
+1. Route: is the stated route (lite, full, ultra) followed? A route too low for the work is blocking. Brief present for full, spec for ultra; on ultra the tester's tests come first. On ultra the main session also runs the skill `security-review`; if the PR shows no outcome, name it as not verified. Otherwise check that tests exist and cover the behaviour, not their order.
 2. Correctness, duplication, deviation from the brief or spec, one test per criterion (two code paths: two tests; a testable edge case has one too), and the tests agreeing with each other over the same data.
 3. Layers (`src/core` untouched, `src/web` only through `src/web/lib/api.ts`), `defineRoute` with a `.strict()` contract, `ctx.actor`, no caught Postgres errors.
 4. Database: RLS enabled and forced, explicit grants, policies with `(select app.current_user_id())`, a pgTAP test per policy by name, `security definer` rules, committed migrations untouched.
@@ -27,7 +27,7 @@ Brief review (full), before building, at most 10 tool calls: check the rules und
 
 Spec review: Does the spec cover the task without clashing with other specs or ADRs? Run the closing check of `.claude/skills/spec/SKILL.md` against the repo. Ultra work marked `full` is blocking. Per finding: blocking or minor, plus owner decisions (question, options, recommendation).
 
-UX (diff touches `src/web/`): walk `.claude/review/ux.md`.
+UX (diff touches `src/web/` or `docs/ontwerp/`): walk `.claude/review/ux.md`; design: `docs/ontwerp/<source>.md`.
 
 Report: Close with `## Findings`: blocking or minor per item, also questions, or, without a question that blocks, "No blocking findings". Name checks you could not run (`test:db`, e2e) as not verified.
 

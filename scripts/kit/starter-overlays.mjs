@@ -5,6 +5,7 @@
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
+//   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
 // Regenerate: node scripts/kit/starter-overlays.mjs --write
@@ -21,6 +22,7 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: 'scripts/kit/templates/spec.md.tmpl', overlay: 'starter/scripts/kit/templates/spec.md.tmpl' },
   { source: 'scripts/db-generate.sh', overlay: 'starter/scripts/db-generate.sh' },
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
+  { source: 'scripts/kit/ontwerp-meten.mjs', overlay: 'starter/scripts/kit/ontwerp-meten.mjs' },
   { source: '.dependency-cruiser.mjs', overlay: 'starter/.dependency-cruiser.mjs' },
 ]);
 
@@ -30,6 +32,9 @@ const ESLINT_HEADER =
 const KOOI_HEADER =
   '// Starter overlay of scripts/kit/kooi.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of\n' +
   '// rails/hooks/lib/bilingual.mjs (Dutch flag names). Derived by scripts/kit/starter-overlays.mjs.\n';
+const MEASURE_HEADER =
+  '// Starter overlay of scripts/kit/ontwerp-meten.mjs (scripts/kit/starter-assemble.mjs): the template file without the Dutch\n' +
+  '// flag names. Derived by scripts/kit/starter-overlays.mjs.\n';
 
 /** @param {string} text @param {string} part @returns {number} */
 function occurrences(text, part) {
@@ -248,6 +253,42 @@ export function deriveCheckSnapshotOverlay(source) {
   return shellHeader(cut, 'check-snapshot.sh');
 }
 
+/** @param {string} source the template scripts/kit/ontwerp-meten.mjs @returns {string} */
+export function deriveMeasureOverlay(source) {
+  const text = applyCuts(
+    source,
+    [
+      [' (docs/template/specs/ontwerp-overnemen.md): screenshots', ': screenshots'],
+      ["import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';\n", ''],
+      [
+        '/**\n' +
+          ' * `--name` and `--out` read as `--naam` and `--uit`, also in the `=` form (spec english-conversion-expand, AC-19); both\n' +
+          ' * names of one flag is a usage error with the notice of the table (AC-35).\n' +
+          ' * @param {string[]} argv @returns {{ args: string[] } | Weigering}\n' +
+          ' */\n' +
+          'function nederlandseVlaggen(argv) {\n' +
+          '  try {\n' +
+          "    return { args: dutchFlags('ontwerp-meten.mjs', argv, ['designMeasureFlags']) };\n" +
+          '  } catch (fout) {\n' +
+          '    return weiger(fout instanceof Error ? fout.message : String(fout));\n' +
+          '  }\n' +
+          '}\n' +
+          '\n',
+        '',
+      ],
+      [
+        '  const vertaald = nederlandseVlaggen(argv);\n' +
+          "  if (!('args' in vertaald)) return vertaald;\n" +
+          '  const gelezen = leesArgv(vertaald.args);\n',
+        '  const gelezen = leesArgv(argv);\n',
+      ],
+      [' do not belong in the repo (OV-1).', ' do not belong in the repo.'],
+    ],
+    'scripts/kit/ontwerp-meten.mjs',
+  );
+  return MEASURE_HEADER + text;
+}
+
 /** All rules stay (their `from` is app code and the guarded modules ship in the starter); only spec, ADR and R-id wording is cut. @param {string} source the template .dependency-cruiser.mjs @returns {string} */
 export function deriveDependencyCruiserOverlay(source) {
   const file = '.dependency-cruiser.mjs';
@@ -300,6 +341,7 @@ const DERIVE = {
   'scripts/kit/templates/spec.md.tmpl': deriveSpecSkeletonOverlay,
   'scripts/db-generate.sh': deriveDbGenerateOverlay,
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,
+  'scripts/kit/ontwerp-meten.mjs': deriveMeasureOverlay,
   '.dependency-cruiser.mjs': deriveDependencyCruiserOverlay,
 };
 
