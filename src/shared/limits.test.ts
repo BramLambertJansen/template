@@ -21,3 +21,22 @@ test('rate limit: a limit above the hard limit, 0 or a fraction is caught (contr
 test('kit-app-parts/AC-17: the limits of the app give an empty list', () => {
   expect(invalidAppLimits(kitLimits, appLimits)).toStrictEqual([]);
 });
+
+// Spec account-module: ACCOUNTS_PAGE_SIZE and MAX_NAME_LENGTH are kit limits; the app starts without own limits.
+test('account-module/AC-32: an own limit above the hard limit or with the name of a kit limit is reported by name', () => {
+  const own = {
+    ...appLimits,
+    APP_LIMITS: { NOTES_PAGE_SIZE: MAX_PAGE_SIZE + 1, ACCOUNTS_PAGE_SIZE: 10, MAX_NAME_LENGTH: 10, FINE: 10 },
+  };
+
+  expect(invalidAppLimits(kitLimits, own).sort()).toStrictEqual([
+    'ACCOUNTS_PAGE_SIZE',
+    'MAX_NAME_LENGTH',
+    'NOTES_PAGE_SIZE',
+  ]);
+});
+
+test('account-module/AC-32: APP_LIMITS starts empty and passes', () => {
+  expect(appLimits.APP_LIMITS).toStrictEqual({});
+  expect(invalidAppLimits(kitLimits, appLimits)).toStrictEqual([]);
+});

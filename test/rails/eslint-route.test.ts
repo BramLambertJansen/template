@@ -440,3 +440,60 @@ test('proza-checks/AC-13 every route under src/web/routes complies with the thre
 
   expect(meldingenPerBestand.filter(({ regels }) => regels.length > 0)).toStrictEqual([]);
 });
+
+// Spec account-module: the thin route file of a module screen. Its guard is in accountRoutes, so the file holds exactly
+// one spread of its own options and then the component of that screen.
+const PAGE_IMPORT = "import { AccountsPage } from '#core/web/account/accounts/accounts-page.tsx';";
+const ROUTES_IMPORT = "import { accountRoutes } from '#web/lib/account.ts';";
+const THIN = '{ ...accountRoutes.accounts, component: AccountsPage }';
+
+function thin(options: string, imports: readonly string[] = [PAGE_IMPORT, ROUTES_IMPORT]): string {
+  return [
+    "import { createFileRoute } from '@tanstack/react-router';",
+    "import { guard } from '#web/lib/session.ts';",
+    ...imports,
+    `export const Route = createFileRoute('/_app/admin/accounts')(${options});`,
+    '',
+  ].join('\n');
+}
+
+const THIN_ROUTE = 'src/web/routes/_app/admin/accounts.tsx';
+const REFUSED: readonly (readonly [string, string])[] = [
+  ['accountRoutes from another file', thin(THIN, [PAGE_IMPORT, "import { accountRoutes } from '#web/lib/other.ts';"])],
+  [
+    'accountRoutes from a relative path',
+    thin(THIN, [PAGE_IMPORT, "import { accountRoutes } from '../../../lib/account.ts';"]),
+  ],
+  ['an own accountRoutes', thin(THIN, [PAGE_IMPORT, 'const accountRoutes = { accounts: {} };'])],
+  [
+    'another export as accountRoutes',
+    thin(THIN, [PAGE_IMPORT, "import { other as accountRoutes } from '#web/lib/account.ts';"]),
+  ],
+  ['a second spread', thin('{ ...accountRoutes.accounts, ...base, component: AccountsPage }')],
+  ['a computed key', thin("{ ...accountRoutes.accounts, ['beforeLoad']: undefined, component: AccountsPage }")],
+  ['an own beforeLoad', thin("{ ...accountRoutes.accounts, beforeLoad: guard('a'), component: AccountsPage }")],
+  ['an own validateSearch', thin('{ ...accountRoutes.accounts, validateSearch: (s) => s, component: AccountsPage }')],
+  ['the component before the spread', thin('{ component: AccountsPage, ...accountRoutes.accounts }')],
+  ['no component', thin('{ ...accountRoutes.accounts }')],
+  [
+    'a component from the app',
+    thin(THIN, ["import { AccountsPage } from '#web/features/accounts/accounts-page.tsx';", ROUTES_IMPORT]),
+  ],
+  ['an own component', thin(THIN, ['function AccountsPage() {\n  return null;\n}', ROUTES_IMPORT])],
+  [
+    'another component of the module',
+    thin(THIN, [
+      "import { InviteDialog as AccountsPage } from '#core/web/account/accounts/invite-dialog.tsx';",
+      ROUTES_IMPORT,
+    ]),
+  ],
+  ['the options of another screen', thin('{ ...accountRoutes.other, component: AccountsPage }')],
+];
+
+test('account-module/AC-11: route-guard accepts the thin route form', async () => {
+  expect(await railsIn(THIN_ROUTE, thin(THIN))).toStrictEqual([]);
+});
+
+test.each(REFUSED)('account-module/AC-11: route-guard refuses %s', async (_, code) => {
+  expect(await railsIn(THIN_ROUTE, code)).toStrictEqual(['rails/route-guard']);
+});
