@@ -97,6 +97,9 @@ work in the real worktree. It stops at $2. Runs of one skill can go at the same 
 env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" --append-system-prompt-file <extra> < <task> > <out>.jsonl
 ```
 
+A task that has to run tests needs them allowed, otherwise every run is refused: `pnpm install --frozen-lockfile --offline` in the copy first, and `--allowedTools "Bash(pnpm exec vitest *)" "Bash(git log *)"`
+behind the line above. Allow only what the task needs, and name it in the PR.
+
 **Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded), what was refused, the price and the final message:
 
 ```sh

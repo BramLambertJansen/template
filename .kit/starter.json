@@ -103,6 +103,10 @@
   ],
   "trees": [
     {
+      "path": ".claude/skills/debug",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/intake",
       "exclude": []
     },
