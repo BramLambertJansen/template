@@ -11,16 +11,16 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` reads are replaced forms. The cases are about the reviewer's
 // option lists, so they judge the other rules of the gate; a case does not pass on the replacement alone.
-function run(command: string) {
+function run(command: string, agent = 'reviewer') {
   const decision = decide(
-    { tool_name: 'Bash', tool_input: { command }, agent_type: 'reviewer' },
+    { tool_name: 'Bash', tool_input: { command }, agent_type: agent },
     { root: ROOT, cwd: ROOT, config, read: () => null, committed: () => false, isDir: () => false, branch: 'feat/x' },
   );
   return { ...decision, deny: withoutReplacedIssue(decision.deny) };
 }
 
-function verdict(command: string): 'allow' | 'ask' | 'deny' {
-  const decision = run(command);
+function verdict(command: string, agent = 'reviewer'): 'allow' | 'ask' | 'deny' {
+  const decision = run(command, agent);
   if (decision.deny.length > 0) return 'deny';
   return decision.ask.length > 0 ? 'ask' : 'allow';
 }
@@ -99,5 +99,78 @@ describe('reviewer-opties/AC-5: the refusal names the allowed options', () => {
   ])('$command', ({ command, opties }) => {
     const melding = run(command).deny.join('\n');
     for (const optie of opties) expect(melding).toContain(optie);
+  });
+});
+
+const RANGE = "'1111111111111111111111111111111111111111..2222222222222222222222222222222222222222'";
+const DIFF = 'git diff --no-ext-diff --no-color -M --relative';
+const DIFF_BASE = `${DIFF} ${RANGE}`;
+const OPTION_LIST_REFUSAL = [expect.stringContaining('only with:')];
+
+describe.each(['reviewer', 'claude-security:scan-researcher'])(
+  'reviewer-opties/AC-6: the fixed git diff form of %s',
+  (agent) => {
+    test.each([
+      DIFF_BASE,
+      `${DIFF} --stat ${RANGE}`,
+      `${DIFF_BASE} -- db src docs`,
+      `${DIFF} --stat ${RANGE} -- db src docs`,
+      `git diff --no-ext-diff --no-color -M --name-only --relative ${RANGE}`,
+    ])('reviewer-opties/AC-6 allowed: %s', (command) => {
+      expect({ verdict: verdict(command, agent), deny: run(command, agent).deny }).toEqual({
+        verdict: 'allow',
+        deny: [],
+      });
+    });
+  },
+);
+
+describe('reviewer-opties/AC-7: what stays refused next to the fixed git diff form', () => {
+  test('reviewer-opties/AC-7 base: the form without an added option is allowed', () => {
+    expect(verdict(DIFF_BASE)).toBe('allow');
+  });
+
+  test.each([
+    '-M50%',
+    '-Mx',
+    '--relative=src',
+    '--ext-diff',
+    '--textconv',
+    '--no-index',
+    '-C',
+    '--output=x',
+    '--output x',
+  ])('reviewer-opties/AC-7 refused: %s before the range', (option) => {
+    // `--output` is also refused for every role; leave that reason out, so the option list has to refuse it itself.
+    const deny = run(`${DIFF} ${option} ${RANGE}`).deny.filter(
+      (reason) => !reason.startsWith('git diff --output writes a file'),
+    );
+    expect(deny).toEqual(OPTION_LIST_REFUSAL);
+  });
+
+  // The edge cases of the spec table: forms the plugin can send that stay refused.
+  test.each([
+    `${DIFF_BASE} -- ':(literal)src/x.ts'`,
+    `git -C '${ROOT}' diff --no-textconv --submodule=short --no-ext-diff --no-color -M --relative ${RANGE}`,
+    'git show --first-parent --no-ext-diff HEAD',
+  ])('reviewer-opties/AC-7 edge case refused: %s', (command) => {
+    expect(run(command).deny).toEqual(OPTION_LIST_REFUSAL);
+  });
+});
+
+describe('reviewer-opties/AC-8: the three bare flags are for git diff alone', () => {
+  test.each(['git log HEAD', 'git show HEAD'])('reviewer-opties/AC-8 base allowed: %s', (command) => {
+    expect(verdict(command)).toBe('allow');
+  });
+
+  test.each([
+    'git log --no-ext-diff HEAD',
+    'git log -M HEAD',
+    'git log --relative HEAD',
+    'git show --no-ext-diff HEAD',
+    'git show -M HEAD',
+    'git show --relative HEAD',
+  ])('reviewer-opties/AC-8 refused: %s', (command) => {
+    expect(run(command).deny).toEqual(OPTION_LIST_REFUSAL);
   });
 });

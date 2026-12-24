@@ -1561,7 +1561,8 @@ const GIT_DIFF_FLAGS = ['--stat', '--shortstat', '--numstat', '--name-only', '--
  */
 const REVIEWER_COMMANDS = [
   { pattern: /^pnpm (?:check:[a-z-]+|test(?::(?:unit|db|e2e))?|gate:(?:fast|slow))$/, read: { flags: [], values: [], positional: ALL, paths: true } },
-  { pattern: /^git diff$/, read: { flags: [...GIT_DIFF_FLAGS, '--cached', '--staged', '--merge-base'], values: [], positional: ALL, paths: true } },
+  // The last three: the fixed form of the plugin claude-security, bare and only here (spec reviewer-opties/AC-6 to AC-8).
+  { pattern: /^git diff$/, read: { flags: [...GIT_DIFF_FLAGS, '--cached', '--staged', '--merge-base', '--no-ext-diff', '-M', '--relative'], values: [], positional: ALL, paths: true } },
   { pattern: /^git log$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '-p', '--patch', '--no-merges', '--merges', '--first-parent', '--reverse', '--graph', '--decorate', '--follow'], values: ['-n', '--max-count', '--since', '--until', '--author', '--grep'], positional: ALL, paths: true, count: true } },
   { pattern: /^git show$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '--no-patch', '-s'], values: [], positional: ALL, paths: true } },
   { pattern: /^git status$/, read: { flags: ['--short', '-s', '--porcelain', '-b', '--branch'], values: [], positional: ALL, paths: true } },

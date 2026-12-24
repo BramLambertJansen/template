@@ -75,9 +75,10 @@ session from the cache contains the `node_modules` of the repo, and whether one 
   project cannot stop that, and the owner accepts it for the ones that stay.
 - **When `claude-security` scans:** next to the skill `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an integration. Other
   work only on request. Ask for a scan of the changes of this branch against `main`. A scan is never the review. Not available in a session: say so in the PR and go on.
-- **Its report says `unverified`** when the role gate refuses `--no-ext-diff`, `-M` or `--relative` on `git diff` (`GIT_DIFF_FLAGS`, `rails/hooks/lib/rolhek.mjs:1555`); its agents
-  then read the files instead. The report only says that the change "counts as not examined", also for an empty range or a failing git command. So accept it only when the session shows that
-  refusal and the report names the commits and files you expected; name any other cause in the PR. Read its section on coverage too, also when it says verified.
+- **Its report says `unverified`:** never accept that as known; find the cause and name it in the PR. It is a git command that the role gate refuses, an empty range or a failing git
+  command. The report itself only says that the change "counts as not examined". The role gate allows the `git diff` form that the plugin uses from the root of the worktree (spec
+  `reviewer-opties`, AC-6), so start the scan there: in a subfolder its agents do not see changes outside that folder, and nothing says so. Check that the report names the commits and
+  files you expected, and read its section on coverage too, also when it says verified.
 - **Admission check** of version 0.13.1 (24 December 2026); repeat it when `claude plugin details claude-security@synced` shows another version. Made by Anthropic; a guard on Bash that
   stops at once for calls that are not of its own agents, and lets those through unchecked without Python (the role gate still applies); a hook that cancels its own start question after 60
   seconds; a live view of a scan inside Claude Code; a tip after a push, off
