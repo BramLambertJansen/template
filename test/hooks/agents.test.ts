@@ -86,6 +86,7 @@ describe('skills', () => {
         'opleveren',
         'security-review',
         'spec',
+        'tdd',
       ].sort(),
     );
   });

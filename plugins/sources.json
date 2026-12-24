@@ -7,7 +7,10 @@
       "commit": "6e83db0481765b6afbe7e855fd4d9e2281c8fd9e",
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
-      "skills": { "intake": { "use": "pattern", "paths": ["skills/grilling"] } }
+      "skills": {
+        "intake": { "use": "pattern", "paths": ["skills/grilling"] },
+        "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
+      }
     },
     {
       "id": "mattpocock-skills",
@@ -17,6 +20,15 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
       "skills": { "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] } }
+    },
+    {
+      "id": "superpowers",
+      "repository": "https://github.com/obra/superpowers",
+      "version": "7.1.0",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2025 Jesse Vincent"],
+      "skills": { "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] } }
     }
   ]
 }
