@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** `../skills-plugin.md` §3; superpowers and supermatt `tdd`; supermatt `improve-tests`; lessons #1536, #1145 and #1208
 

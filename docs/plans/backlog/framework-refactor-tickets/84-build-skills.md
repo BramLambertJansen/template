@@ -6,7 +6,7 @@
 
 **Lands:** the owner (floor skills, role gate names, `starter/**`). Ultra; one PR per skill or pair
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** D16, P13; `../skills-plugin.md` §3 (Build skills); cleanup candidate 15; backend-design
 

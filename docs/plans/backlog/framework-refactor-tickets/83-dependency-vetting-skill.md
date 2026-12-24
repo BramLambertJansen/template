@@ -6,7 +6,7 @@
 
 **Lands:** the owner (floor skill)
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** `../skills-plugin.md` §3; supermatt `dependency-vetting`; R-SEC-06; plan §10 (admission check)
 

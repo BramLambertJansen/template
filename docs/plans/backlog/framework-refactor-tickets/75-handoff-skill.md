@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** D39, O25; `../skills-plugin.md` §3; supermatt `handoff`; ticket 14
 

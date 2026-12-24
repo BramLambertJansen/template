@@ -94,4 +94,4 @@ An assignment that says it runs without the owner, or to ask nothing, and holds 
 
 ## Sources
 
-Patterns only, no text: supermatt `grilling` (MIT, © 2026 Matt Pocock, © 2026 Leonid Svyatov) and Pocock `grilling` (MIT, © 2026 Matt Pocock).
+`supermatt`, `mattpocock-skills`. Licences: `plugins/THIRD-PARTY-NOTICES.md`.

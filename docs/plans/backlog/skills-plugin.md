@@ -110,8 +110,8 @@ attack surface, supermatt `improve-architecture`, `improve-tests`, `improve-file
 Every loop ends in a GitHub issue with a label, so approval, rejection and dedupe follow the issue state (REST only;
 GraphQL is refused in the cloud).
 
-1. **Upstream** (label `upstream`). `plugins/sources.json` records per forked skill: source repo, path, pinned commit,
-   licence. A weekly GitHub Actions cron diffs each source against its pin, with no model: no diff costs nothing; a diff
+1. **Upstream** (label `upstream`). `plugins/sources.json` records per source: repo, pinned commit, licence, and per skill the
+   paths. A weekly GitHub Actions cron diffs each source against its pin, with no model: no diff costs nothing; a diff
    opens an issue. Judging and adopting are batched once per kit release, together with loop 2; the
    pin moves only after the decision.
 2. **Improve** (label `skill-voorstel`). The retro (P7) and the friction record (D28) give repeats; the agent proposes a

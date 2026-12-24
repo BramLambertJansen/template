@@ -1,0 +1,22 @@
+{
+  "sources": [
+    {
+      "id": "supermatt",
+      "repository": "https://github.com/svyatov/supermatt",
+      "version": "0.22.0",
+      "commit": "6e83db0481765b6afbe7e855fd4d9e2281c8fd9e",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
+      "skills": { "intake": { "use": "pattern", "paths": ["skills/grilling"] } }
+    },
+    {
+      "id": "mattpocock-skills",
+      "repository": "https://github.com/mattpocock/skills",
+      "version": "1.2.3",
+      "commit": "6acc160e4e0cd062dbbbd7a1b26ae92855edf07e",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2026 Matt Pocock"],
+      "skills": { "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] } }
+    }
+  ]
+}

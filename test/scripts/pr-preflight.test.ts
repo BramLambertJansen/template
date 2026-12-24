@@ -511,3 +511,41 @@ describe('budget-per-pr/AC-7: preflight prints the growth of the committed head'
     expect(result.stderr).toMatch(/gates\.json/);
   });
 });
+
+// Two skills that the manifest lists: `a` grows from the base, `b` shrinks; the factory does not grow.
+const skillMd = (body: number) => `---\nname: x\ndescription: one\n---\n${'w '.repeat(body)}\n`;
+const SKILL_A = '.claude/skills/a/SKILL.md';
+const SKILL_B = '.claude/skills/b/SKILL.md';
+const SKILL_MANIFEST = {
+  '.kit/starter.json': JSON.stringify({ files: [SKILL_A, SKILL_B], rootFiles: [], trees: [] }),
+};
+
+/** The `check:budget:` lines of preflight on a commit that grows `a` and shrinks `b`. */
+function skillLines(): string[] {
+  const dir = repo({ ...SKILL_MANIFEST, [SKILL_A]: skillMd(10), [SKILL_B]: skillMd(10) });
+  wijzig(dir, { [SKILL_A]: skillMd(30), [SKILL_B]: skillMd(5) });
+  const result = explicit(dir);
+  expect(result.status, result.stderr).toBe(0);
+  return result.stdout.split('\n').filter((line) => line.startsWith('check:budget: '));
+}
+
+// Six words of frontmatter around the body: ---, name:, x, description:, one, ---.
+const GROWING = 'check:budget: notice: skill a: 16 -> 36 words';
+
+describe('skill-size-credit/AC-9: preflight and the skill rows', () => {
+  test('skill-size-credit/AC-9: the growing row of the committed head is printed, the shrinking one is not', () => {
+    const lines = skillLines();
+
+    expect(lines).toContain(GROWING);
+    expect(lines.filter((line) => line.includes('skill b:'))).toStrictEqual([]);
+  });
+});
+
+describe('budget-per-pr/AC-7: preflight prints a growing skill', () => {
+  test('budget-per-pr/AC-7: the growing skill line follows the landing lines and declares nothing itself', () => {
+    const lines = skillLines();
+
+    expect(lines).toContain(GROWING);
+    expect(declaresGrowth(lines.join('\n'))).toBe(false);
+  });
+});

@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** `../skills-plugin.md` §3; superpowers `writing-plans`; supermatt `to-spec`, `to-tickets`, `wayfinder`; the form of this folder
 

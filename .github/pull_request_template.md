@@ -17,7 +17,7 @@ A run without the owner adds its plan card here under `### Plan card`, in a `tex
 ## What and why
 
 <!-- One topic per PR. Link to the spec in docs/specs/ if there is one.
-When `pnpm check:budget` says the factory grows or an agent is raised: add a line here, outside a comment, that starts
+When `pnpm check:budget` says the factory or a skill grows or an agent is raised: add a line here, outside a comment, that starts
 with Factory-growth: and gives the reason.
 Fill in the Route line below: the route that was followed (framework §8). `pnpm pr:merge` refuses ultra and a missing line. -->
 

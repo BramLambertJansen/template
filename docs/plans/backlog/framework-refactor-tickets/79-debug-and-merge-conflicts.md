@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** waits
+**Status:** ready-for-agent
 
 **Source:** `../skills-plugin.md` §3; superpowers `systematic-debugging`; supermatt `diagnosing-bugs`, `resolving-merge-conflicts`; backend-design `debugging-discipline`
 

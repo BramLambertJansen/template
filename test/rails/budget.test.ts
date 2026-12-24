@@ -286,6 +286,7 @@ const side = (sizes: Record<string, number>, files: string[] = [], floor: string
   manifest: { files, rootFiles: [], trees: [] },
   floor: JSON.parse(floorList(floor)),
   agents: {},
+  ...{ skills: {} },
 });
 const compared = (base: Side, head: Side) => value(() => growthOf(base, head));
 
@@ -827,4 +828,198 @@ test('budget-per-pr/AC-7: preflight prints an unknown model or effort, since CI 
   });
   expect(r.status, r.stderr).toBe(0);
   expect(r.stdout).toContain('check:budget: quartz: unknown model');
+});
+
+// skill-size-credit: the words of a skill (docs/template/specs/skill-size-credit.md), through the command.
+const skillPath = (name: string) => `.claude/skills/${name}/SKILL.md`;
+const words = (content: string) => content.split(/\s+/).filter(Boolean).length;
+
+/** A SKILL.md of exactly `total` words, the frontmatter included. */
+function skill(name: string, total: number, description = 'one two'): string {
+  const head = `---\nname: ${name}\ndescription: ${description}\n---\n`;
+  const content = `${head}${'w '.repeat(total - words(head)).trimEnd()}\n`;
+  expect(words(content)).toBe(total);
+  return content;
+}
+
+type Skills = Record<string, string | null>;
+const skillFiles = (skills: Skills): Files =>
+  Object.fromEntries(Object.entries(skills).map(([name, content]) => [skillPath(name), content]));
+
+type Step = [base: Skills, head: Skills];
+
+/** A PR from the skills of `base` to those of `head`; the manifest lists every skill, so the factory does not grow. */
+function skillPr([base, head]: Step, change: Files = {}, onBase: Files = {}): string {
+  const listed = Object.keys({ ...base, ...head }).map(skillPath);
+  return pr(
+    { ...skillFiles(head), ...change },
+    { '.kit/starter.json': manifest([PRODUCT, ...listed]), ...skillFiles(base), ...onBase },
+  );
+}
+
+const ASK_FOR = 'name it in the PR body on a line that starts with Factory-growth: and gives the reason';
+const row = (name: string, from: number | '-', to: number | '-') =>
+  `check:budget: skill ${name}: ${String(from)} -> ${String(to)} words`;
+const totals = (from: number, to: number) =>
+  `check:budget: skill descriptions: ${String(from)} -> ${String(to)} words in total`;
+const linesOf = (result: ReturnType<typeof run>) => result.stdout.trimEnd().split('\n');
+const SKILL_ROW = /^check:budget: (notice: )?skill /m;
+const noSkillRow = (out: string) => {
+  expectAbsent(out, SKILL_ROW, {
+    recognizes: ['check:budget: skill a: 1 -> 2 words', 'check:budget: notice: skill descriptions: 1 -> 2 words'],
+  });
+};
+
+/** Red on the pull request with these rows, green with the same rows once the body declares the growth. */
+function expectAsked(root: string, rows: string[]): void {
+  const asked = onPr(root);
+  const declared = onPr(root, DECLARED);
+  for (const line of rows) {
+    expect(linesOf(asked), asked.out).toContain(line);
+    expect(linesOf(declared), declared.out).toContain(line);
+  }
+  expect(asked.status, asked.out).toBe(1);
+  expect(declared.status, declared.out).toBe(0);
+}
+
+const two = { a: skill('a', 100), b: skill('b', 100) };
+
+type GrowRow = [name: string, step: Step, rows: string[]];
+
+describe('skill-size-credit/AC-1: a skill that grows asks the line', () => {
+  test.each<GrowRow>([
+    ['more words, in the manifest and without factory growth', [two, { a: skill('a', 120) }], [row('a', 100, 120)]],
+    [
+      'growth is per skill: another one shrinks more',
+      [two, { a: skill('a', 110), b: skill('b', 60) }],
+      [row('a', 100, 110), row('b', 100, 60)],
+    ],
+    ['a new skill', [{ a: two.a }, { b: two.b }], [row('b', '-', 100), totals(2, 4)]],
+    ['longer descriptions, the same words', [two, { a: skill('a', 100, 'one two three four five') }], [totals(4, 7)]],
+    [
+      'a description over two lines counts whole',
+      [{ a: skill('a', 100, 'one two') }, { a: skill('a', 100, 'one two\n  three four') }],
+      [totals(2, 4)],
+    ],
+    ...['>', '|', '>-', '|-'].map(
+      (mark) =>
+        [
+          `the mark ${mark} is no word`,
+          [{ a: skill('a', 100, `${mark}\n  one two`) }, { a: skill('a', 100, `${mark}\n  one two\n  three`) }],
+          [totals(2, 3)],
+        ] satisfies GrowRow,
+    ),
+  ])('skill-size-credit/AC-1: %s', (_name, step, rows) => {
+    expectAsked(skillPr(step), rows);
+  });
+});
+
+describe('skill-size-credit/AC-2: what asks no line and what has no row', () => {
+  test.each([
+    ['a skill with fewer words', { a: skill('a', 80) }, [row('a', 100, 80)]],
+    ['a skill that is gone', { a: null }, [row('a', 100, '-'), totals(4, 2)]],
+  ])('skill-size-credit/AC-2: %s has its row and asks nothing', (_name, head, rows) => {
+    const result = onPr(skillPr([two, head]));
+
+    for (const line of rows) expect(linesOf(result), result.out).toContain(line);
+    expect(result.out).not.toContain(ASK_FOR);
+    expect(result.status, result.out).toBe(0);
+  });
+
+  const STARTER_SKILL = 'starter/.claude/skills/s/SKILL.md';
+
+  test.each([
+    ['no skill changed', { 'docs/new.md': 'a\n' }],
+    ['only a skill under starter/ grew', { [STARTER_SKILL]: skill('s', 130, 'one two three') }],
+  ])('skill-size-credit/AC-2: %s: no skill row', (_name, change) => {
+    const result = onPr(skillPr([two, {}], change, { [STARTER_SKILL]: skill('s', 100) }));
+
+    expect(result.status, result.out).toBe(0);
+    noSkillRow(result.out);
+  });
+
+  test('skill-size-credit/AC-2: a renamed skill is one row gone and one row new, and the new one asks', () => {
+    const root = skillPr([{ old: skill('old', 100) }, { old: null, new: skill('new', 100) }]);
+
+    expectAsked(root, [row('old', 100, '-'), row('new', '-', 100)]);
+    const result = onPr(root);
+    expect(linesOf(result)).toContain(`check:budget: a skill grows; ${ASK_FOR}`);
+    expectAbsent(result.out, /skill descriptions:/, { recognizes: [totals(2, 4)] });
+  });
+});
+
+describe('skill-size-credit/AC-2: a symlinked SKILL.md', () => {
+  test('skill-size-credit/AC-2: an unchanged link is read the same on both sides, so it has no row', () => {
+    const root = fresh({ 'docs/skill.md': skill('s', 100) });
+    mkdirSync(path.join(root, '.claude/skills/s'), { recursive: true });
+    symlinkSync('../../../docs/skill.md', path.join(root, skillPath('s')));
+    commitAll(root, 'link on the base');
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    // Without a commit of its own the base would be the parent of main.
+    schrijf(root, 'docs/new.md', 'a\n');
+    commitAll(root, 'work');
+
+    const result = run(root);
+
+    noSkillRow(result.out);
+    expect(result.status, result.out).toBe(0);
+  });
+});
+
+describe('skill-size-credit/AC-3: outside a pull request and in an app', () => {
+  const change = { a: skill('a', 120), b: skill('b', 90) };
+  const APP = { '.claude/gates.json': '{}' };
+
+  test.each<[string, Record<string, string>, Files]>([
+    ['without an event', {}, {}],
+    ['on a push', { GITHUB_EVENT_NAME: 'push' }, {}],
+    ['in an app on a pull request', PR, APP],
+  ])('skill-size-credit/AC-3: %s the growing row is a notice, the shrinking one not', (_name, env, onBase) => {
+    const result = run(skillPr([two, change], {}, onBase), env);
+
+    expect(linesOf(result), result.out).toContain('check:budget: notice: skill a: 100 -> 120 words');
+    expect(linesOf(result), result.out).toContain(row('b', 100, 90));
+    expect(result.status, result.out).toBe(0);
+  });
+});
+
+describe('skill-size-credit/AC-10: the line that asks', () => {
+  const grown = { a: skill('a', 120) };
+  const asking = (result: ReturnType<typeof run>) => linesOf(result).filter((line) => line.includes(ASK_FOR));
+
+  test.each<[string, Files, string]>([
+    ['a skill', {}, `check:budget: a skill grows; ${ASK_FOR}`],
+    [
+      'a skill and an agent',
+      { [AGENT]: agent('opus', 'medium') },
+      `check:budget: an agent is raised and a skill grows; ${ASK_FOR}`,
+    ],
+  ])('skill-size-credit/AC-10: without factory growth one line asks for %s', (_name, change, line) => {
+    const result = onPr(skillPr([two, grown], change));
+
+    expect(asking(result), result.out).toStrictEqual([line]);
+    expectAbsent(result.out, /^check:budget: no growth: /m, {
+      recognizes: ['check:budget: no growth: the factory differs by 0 bytes, 0 files'],
+    });
+  });
+
+  test('skill-size-credit/AC-10: when the factory grows too, only the factory line asks', () => {
+    const root = skillPr([two, grown], { 'scripts/new.mjs': text(10), [AGENT]: agent('opus', 'medium') });
+    const result = onPr(root);
+    const bytes = 10 + agent('opus', 'medium').length - agent('sonnet', 'medium').length;
+
+    expect(linesOf(result), result.out).toContain(row('a', 100, 120));
+    expect(asking(result), result.out).toStrictEqual([growthLine(bytes, 1)]);
+  });
+});
+
+describe('budget-per-pr/AC-3: a skill that grows', () => {
+  test('budget-per-pr/AC-3: it is an error on a pull request, a notice elsewhere, and can be declared', () => {
+    const root = skillPr([two, { a: skill('a', 120) }]);
+
+    expectAsked(root, [row('a', 100, 120)]);
+    const elsewhere = run(root);
+    expect(linesOf(elsewhere), elsewhere.out).toContain('check:budget: notice: skill a: 100 -> 120 words');
+    expect(elsewhere.status, elsewhere.out).toBe(0);
+  });
 });
