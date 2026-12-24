@@ -1,3 +1,9 @@
+Protection: <which protection changes, in plain words; name every drop>
+Proof: <the test that proves it: file and title>
+Undo: <how to undo it>
+
+<!-- Only when this PR touches a floor file (`guard files touched` in the review package is not 0): these three lines come first. Otherwise delete them. -->
+
 ## In plain words
 
 <!-- Three to six sentences for someone without technical knowledge, without jargon, R-ids or file names: what did we do,
@@ -36,7 +42,8 @@ Route: <lite|full|ultra>: <reason>
 
 ## Signals
 
-<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>` (the Dutch form is read too). A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both. -->
+<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>` (the Dutch form is read too). A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both.
+Copy `guard files touched` with all its rows from the last review package. -->
 
 ## Major checklist
 
@@ -55,9 +62,9 @@ Route: <lite|full|ultra>: <reason>
 The test path is a `*.test.ts(x)` (for Type a `*.test-d.ts`) that this PR adds or changes; it fails on the base on an
 assertion and passes on the head. For an integration or e2e test (name it in the reason): `evidence no test: <reason>`; then
 the owner merges. For a text step (ADR 0107; recipe: docs/operations/gedragsbaseline.md):
-- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)
 - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
-With a baseline a block `### Scenario #<nr>` with Prompt:, Start state:, Criterion: and six run lines; the owner merges.
+With a baseline a block `### Scenario #<nr>` with Prompt:, Start state:, Criterion: and one line per run; the owner merges.
 Remove or simplify (ADR 0081; the issue has that place):
 - #<nr>: step Remove or simplify; evidence metrics: <before> → <after> (<source>)
 Before and after are numbers; the existing tests stay green; the owner merges. -->

@@ -1,5 +1,6 @@
 // Signals block of the review package (spec signals): fixed lines of counts of possible circumvention and of the
 // mechanical review checks (suppressions, baselines, skips, removed `expect`, deleted and changed tests, lost test titles,
+// guard files with their assertions and table rows,
 // config edits, a refused command followed by a similar one, tests after code, a readable lockfile diff). Counts, not findings: the
 // reviewer answers each non-zero line (`Omzeiling: geen` / `Circumvention: none` or `signal <file>:<line>`), which the
 // reviewer's SubagentStop gate and `pnpm pr:merge` check (spec signal-answers). `signals` returns data, `signalsText` the
@@ -12,13 +13,14 @@ import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
 import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
 import { frictie } from './frictie.mjs';
+import { guardFilesLine } from './guard-shrink.mjs';
 import { lostTitlesLine } from './lost-titles.mjs';
 import { isMeasured } from './metrics-files.mjs';
 import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
 
 /** @typedef {{ label: string, value: string, items: string[], rows: string[] }} SignalLine */
 /** @typedef {{ from: string, head: string, lines: SignalLine[] }} SignalsResult */
-/** @typedef {{ from: string, head: string, branch: string }} SignalsRange */
+/** @typedef {{ from: string, head: string, branch: string, base?: string | null }} SignalsRange */
 /** @typedef {{ status: string, score: number, path: string, old: string | null }} Change */
 /** @typedef {{ root: string, range: SignalsRange, env: Record<string, string | undefined>, raw: string, changes: Change[], texts: Texts[] }} Ctx */
 /** @typedef {{ root: string, links: string[] }} Chain links: a property name, or '()' for a call in the callee */
@@ -275,6 +277,19 @@ function changedLine(ctx) {
   return counted('tests changed', paths.length, paths);
 }
 
+/** Every changed floor file of the whole branch, whatever the range (spec guard-shrink). @param {Ctx} ctx @returns {SignalLine} */
+function guardLine(ctx) {
+  const { from, head, base = from } = ctx.range;
+  if (base === null) return plain('guard files touched', 'unknown (no merge-base with origin/main)');
+  const changed = git(ctx.root, ['diff', '--name-only', '--no-renames', '-z', `${base}..${head}`]);
+  return guardFilesLine(changed.split('\0').filter(Boolean), (side, file) => {
+    const rev = side === 'base' ? base : head;
+    // Ask first: a failing `git show` must stop the script and never read as a missing file.
+    const listed = git(ctx.root, ['--literal-pathspecs', 'ls-tree', '-z', '--name-only', rev, '--', file]);
+    return listed === '' ? null : git(ctx.root, ['show', `${rev}:${file}`]);
+  });
+}
+
 /** @param {string} file */
 const isConfig = (file) =>
   file.startsWith('.github/workflows/') ||
@@ -386,9 +401,10 @@ function lockfileLine(ctx) {
 }
 
 /**
- * The signals of a range as data: eleven lines in a fixed order (spec signals, AC-1).
+ * The signals of a range as data: twelve lines in a fixed order (spec signals, AC-1).
  * @param {string} root
- * @param {SignalsRange} range `from` and `head` are commits; `branch` is the branch of the package (`detached` when none)
+ * @param {SignalsRange} range `from` and `head` are commits; `branch` is the branch of the package (`detached` when none);
+ *   `base` is the merge base with origin/main for "guard files touched" (default `from`, null when git gives none)
  * @param {Record<string, string | undefined>} env
  * @returns {SignalsResult}
  */
@@ -405,6 +421,7 @@ export function signals(root, range, env) {
     deletedLine(ctx),
     changedLine(ctx),
     lostTitlesLine(ctx.changes, (side, file) => show(root, range[side], file) ?? ''),
+    guardLine(ctx),
     configLine(ctx),
     retriedLine(ctx),
     afterCodeLine(ctx),
@@ -422,7 +439,7 @@ function detail(items) {
 
 /** The lines of the block under `## Signals`. @param {SignalsResult} result @returns {string[]} */
 export function signalsText(result) {
-  const intro = `Counts over ${result.from.slice(0, 7)}..${result.head.slice(0, 7)}, not findings; the reviewer answers each non-zero line with \`${ANSWER_NONE}\` or \`signal file:line\`. "refused then retried" covers the whole branch.`;
+  const intro = `Counts over ${result.from.slice(0, 7)}..${result.head.slice(0, 7)}, not findings; the reviewer answers each non-zero line with \`${ANSWER_NONE}\` or \`signal file:line\`. "guard files touched" and "refused then retried" cover the whole branch.`;
   return [
     intro,
     '',

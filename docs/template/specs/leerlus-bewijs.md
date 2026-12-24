@@ -66,7 +66,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 
   - #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>
   - #<nr>: step <Type|Check|Golden path or generator>; evidence no test: <reason with an integration or e2e test>
-  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)
   - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
   ```
 

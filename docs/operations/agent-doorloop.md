@@ -334,7 +334,9 @@ The build mode follows the project references and so also checks `rails/`. On a 
 and a non-zero exit code. Restore pnpm for the pre-push check.
 
 Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #1087): the fast gates scoped to the
-branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). CI runs the whole `gate:fast`, and
+branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
+often turned CI red: a new file without a class in `.kit/starter.json`, a text that an English-conversion fixture keeps, and a kit
+component without an example (`scripts/kit/push-by-path.mjs`); when a fixture of those tests is unreadable, the whole `gate:fast`. CI runs the whole `gate:fast`, and
 only CI is evidence. It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
 the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ skipped: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; before that change the hook refused every push of an agent there, lesson #607).
@@ -355,7 +357,7 @@ The `## Signals` heading after `## Spec` has fixed lines that are counts, not fi
 skip/only/todo and removed `expect` calls, deleted and changed tests, lost test titles, changed config files, tests after code and a
 readable lockfile diff, over the same range as Log (`scripts/kit/signals.mjs`, spec `signals`). The reviewer answers
 every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "refused then retried" comes from
-`frictie.mjs` and covers the whole branch, also in a fix package. The SubagentStop gate checks the answers: a report
+`frictie.mjs` and covers the whole branch, also in a fix package. "guard files touched" (`scripts/kit/guard-shrink.mjs`, spec `guard-shrink`) also covers the whole branch, from the merge-base with `origin/main`: per touched floor file the assertions and table rows before and after, with DROP at a drop. A drop does not block. Equal numbers prove nothing: the reviewer still judges whether an assertion got weaker. The SubagentStop gate checks the answers: a report
 that leaves a non-zero line of the package of the head unanswered is blocked, and each reviewer stop is recorded as
 counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without a package of the head it only gives a
 notice.
@@ -808,6 +810,7 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
    that only one of the two repositories has.
 4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
    points to it as `"<Heading>" in the repo file`. First use a heading that is already there.
+5. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
 
 ## Correcting an accepted ADR
 

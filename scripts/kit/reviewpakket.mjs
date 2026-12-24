@@ -3,7 +3,8 @@
 // `## Spec`, `## Route` (spec minimum-route/AC-11: the chosen route and the minimum of the whole branch; a later package
 // of the branch never goes down), `## Signals`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
 // the only line on stdout. The base is `git merge-base <--basis|origin/main> HEAD`; with `--sinds`, Log, Stat and Diff run
-// from that commit (re-review); `## Signals` (scripts/kit/signals.mjs) holds counts of possible circumvention over the same range.
+// from that commit (re-review); `## Signals` (scripts/kit/signals.mjs) holds counts of possible circumvention over the same range;
+// its `guard files touched` line always runs from the merge base with origin/main (spec guard-shrink/AC-13).
 // Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
 // Refs are validated before use (no leading `-`, no shell characters, `git rev-parse --verify`); git always runs via
 // execFileSync without a shell. Tested in test/scripts/reviewpakket.test.ts.
@@ -102,6 +103,21 @@ function bereik(root, opties) {
     throw new Stop(`${sindsRef} is no ancestor of HEAD; give the last reviewed commit`);
   }
   return { head, basis, van: sinds, sinds };
+}
+
+/** The merge base with origin/main, whatever `--basis` says; null when git gives none. @param {string} root @param {string} head */
+function mainBasis(root, head) {
+  try {
+    return git(root, ['merge-base', 'refs/remotes/origin/main', head]).trim();
+  } catch {
+    return null;
+  }
+}
+
+/** The lines under `## Signals`. @param {string} root @param {{ head: string, van: string }} b */
+function signalRegels(root, b) {
+  const range = { from: b.van, head: b.head, branch: branchVan(root), base: mainBasis(root, b.head) };
+  return signalsText(signals(root, range, process.env));
 }
 
 /** Longest run of backticks in the text plus one, at least three. @param {string} tekst */
@@ -240,7 +256,7 @@ function pakket(root, b, opties) {
     '',
     '## Signals',
     '',
-    ...signalsText(signals(root, { from: b.van, head: b.head, branch: branchVan(root) }, process.env)),
+    ...signalRegels(root, b),
     '',
     '## Log',
     '',

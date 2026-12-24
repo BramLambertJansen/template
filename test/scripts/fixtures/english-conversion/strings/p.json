@@ -3343,6 +3343,11 @@
     },
     {
       "file": "test/rails/gedragsbaseline.test.ts",
+      "text": "bewijs baseline: zonder <a>/3, met 3/3 (<model>)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/rails/gedragsbaseline.test.ts",
       "text": "Skill, Padregel of AGENTS.md: `bewijs baseline: zonder 1/3, met 3/3 (opus)`; integratie: `bewijs geen test: x`",
       "class": "dutch-on-purpose"
     },

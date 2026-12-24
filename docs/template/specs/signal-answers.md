@@ -116,7 +116,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 `scripts/kit/retro.mjs` (it lists the block lines).
 
 - **signal-answers/AC-1** — The intro line under `## Signals` is
-  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "refused then retried" covers the whole branch.``
+  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
   `scripts/kit/signals.mjs` builds the Dutch answer word from the `reviewReport` concept, not as a literal. The intro
   shows the Dutch form because `reviewer.md` does until its English phase; messages to agents (AC-5) and the PR template
   (AC-11) name the English form, as the existing reviewer messages do; both forms are answers. Test:

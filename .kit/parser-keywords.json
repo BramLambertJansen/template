@@ -3687,6 +3687,11 @@
       "class": "document"
     },
     {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/push-by-path.mjs",
+      "class": "document"
+    },
+    {
       "literal": "\\`pnpm issue:leerpunt comment <nr> <body-file>\\`",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "report"
@@ -3730,6 +3735,11 @@
       "literal": "issue:leerpunt",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "report"
+    },
+    {
+      "literal": "VLOER_EIGEN",
+      "file": "scripts/kit/guard-shrink.mjs",
+      "class": "document"
     }
   ]
 }
