@@ -189,7 +189,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 
 **Limits and unchanged checks**
 
-- **Insert registrations** exist only for `app_definer`, or for `app_authenticated` on a table without an actor rule (policy or default with `app.current_user_id()`): the probe sets no actor. Any other registration stays red as an invalid one. The probe runs before the sample rows, so the only parent row
+- **Insert registrations** exist only for `app_definer`, or for `app_authenticated` on a table without an actor rule (policy or default with `app.current_user_id()`): the probe sets no actor. Every role with an insert privilege on the table needs its own registration. Any other registration stays red as an invalid one. The probe runs before the sample rows, so the only parent row
   it can name is `sbf-files`. An own table outside these limits needs a default or a column grant instead of a trigger.
 - **Mistakes, not intent.** A trigger on an own table still runs in the kit's transaction, so the owner's review of the row files stays the real boundary.
 - **Grants on kit functions** stay exact: a kit function that is no job function in the kit rows and that `app_jobs` may run is an error, with or without an app row.
@@ -285,7 +285,7 @@ Criteria:
 - **kit-app-parts/AC-53** — A `.psql` file in `db/tests/app/` or below it that is not one of the five is a violation with its path. Test: `test/rails/check-policies-app.test.ts` (new)
 - **kit-app-parts/AC-30** — In `writability-rows.psql` a sample row for a kit table is a violation, also written as `PUBLIC.Files`, and so is one for `pg_temp.d_probe_rij`, for a table in `better_auth` and for a table without a schema or in quotes; one for `public.<own table>` passes. Test: `test/rails/check-policies-app.test.ts` (new)
 - **kit-app-parts/AC-46** — A kit table in each of the three app lists of `writability.psql` (insert registration, delete probe, probe row) is a violation with the table name, also with the columns in another order or the name in capitals; a table name with a cast is one too; an own table passes. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-54** — Without `db/tests/kit/tables.psql`, or when no table name can be read from it, a repo with `writability.psql` gets a violation that names the kit file. Test: `test/rails/check-policies-app.test.ts` (new)
+- **kit-app-parts/AC-54** — Without `db/tests/kit/tables.psql`, or when no table name can be read from it, a repo with `writability.psql` or `writability-rows.psql` gets a violation that names the kit file. Test: `test/rails/check-policies-app.test.ts` (new)
 - **kit-app-parts/AC-56** — `pgtap-rows` is a strict check of `pnpm ratchet` and gives the violations of `pgTapRowFileViolations`. Test: `test/rails/check-policies-app.test.ts` (new)
 - **kit-app-parts/AC-49** — A kit file with `\ir` lines to `.psql` files, a wrong plan and otherwise only statements that can be counted is a violation, not a notice. Test: `test/rails/check-policies-app.test.ts` (new)
 
@@ -381,13 +381,13 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 - PR 1: AC-19 is a guard that is green from the start; the tester reports it as such. `check:snapshot` proves that the generated schema did not change; `APP_FILES_THE_KIT_IMPORTS` stays exactly as it is.
 - PR 2: the CI job of `test:db` shows the `\ir` lines working through `pg_prove`. `schrijfbaarheid.sql` uses psql variables (`\gset`, `:'…'`), so the integration test cannot run it. A step in the PR proves it with a temporary commit, reverted afterwards;
   the output goes in the PR. Green and red are judged on the service `test-pgtap`, because the integration suite also wants a resource row for the new table.
-  The temporary migration makes an own table with owner policies, a purge period, a definer delete policy and a required foreign key to an own parent table with FORCE, and an own table with a column that a trigger fills, for an insert registration of `app_definer` that names `sbf-files` as owner.
+  The temporary migration makes an own table with owner policies, a purge period, a definer delete policy and a required foreign key to an own parent table with FORCE, and an own table with a column that a trigger fills, for an insert registration of `app_definer` that names `sbf-files` as owner. That second table gives only `app_definer` an insert privilege.
 
   | Run | App rows | Outcome |
   |---|---|---|
   | 1 | all: function, purge, delete probe with a deleted and a protected row, insert registration | green |
-  | 2 | none | red in `schrijfbaarheid.sql` (insert and delete gate) and `purge_expired.sql`, with the table names |
-  | 3 | as 1, plus `public.user_roles` in `app_d_probe`, which the migration now also gives a definer delete policy and grant | red on the assert that names `public.user_roles` |
+  | 2 | none | red in `schrijfbaarheid.sql` (insert and delete gate) and `purge_expired.sql`, with the table names, and in `functies.sql`, with the trigger function |
+  | 3 | as 1, plus `public.user_roles` in `app_d_probe`, which the migration now also gives a definer delete policy and grant | red in `schrijfbaarheid.sql`, on the assert that names `public.user_roles` |
 - **End proof, a step in PR 4** with the output in the PR. Assemble the starter, commit it, and add the way the golden path says: a resource with the generator, a job function, a table with a purge period, a role with
   `beheer` and a grant for `design-system:read`, an own title for `/design-system`, an own error text and an own component with its example. Then `pnpm test:unit`, `test:db`, `ui:check` and `check:catalogus` are green, and a hash of every file of class
   kit equals the one from the assembly.
