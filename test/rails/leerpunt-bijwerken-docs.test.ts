@@ -3,17 +3,19 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec leerlus-bewijs AC-14 and AC-15, ADR 0101: text checks on the skill `opleveren` (step 8), docs/framework.md,
+// Spec leerlus-bewijs AC-14 and AC-15, ADR 0101: text checks on the skill `deliver` (the lesson step), docs/framework.md,
 // AGENTS.md and docs/nieuwe-app.md. Only fragments that carry meaning, no whole sentences.
-const SKILL = readFileSync('.claude/skills/opleveren/SKILL.md', 'utf8');
+const SKILL = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
+const PULL_REQUEST = readFileSync('.claude/skills/deliver/pull-request.md', 'utf8');
 const framework = readFileSync('docs/framework.md', 'utf8');
 const agents = readFileSync('AGENTS.md', 'utf8');
 const nieuweApp = readFileSync('docs/nieuwe-app.md', 'utf8');
 
-/** Step 8 (Lesson) of "Cleanup": from the line `8. Lesson` up to the next heading or the end. */
+/** The lesson step of `deliver`, up to the next heading or the end. */
+// CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
 function stap8(): string {
   // CHANGED (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
-  const start = SKILL.search(/^8\. Lesson/m);
+  const start = SKILL.search(/^Lesson \(ADR 0059\)/m);
   if (start < 0) return '';
   const rest = SKILL.slice(start);
   const volgende = rest.slice(1).search(/^## /m);
@@ -32,7 +34,7 @@ const rWork13 = (): string => framework.split('\n').find((regel) => regel.starts
 /** The line of framework.md or AGENTS.md that contains a rule id or phrase. */
 const regelMet = (tekst: string, zin: string): string => tekst.split('\n').find((regel) => regel.includes(zin)) ?? '';
 
-describe('leerlus-bewijs/AC-14 opleveren step 8: align, update and close', () => {
+describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', () => {
   test('leerlus-bewijs/AC-14: the lesson step can be found', () => {
     expect(stap.length).toBeGreaterThan(200);
   });
@@ -64,14 +66,15 @@ describe('leerlus-bewijs/AC-14 opleveren step 8: align, update and close', () =>
   );
 
   // Step 8 runs after the merge; a fixed lesson must therefore already be in the PR (ADR 0101 point 6, Revised).
-  test('leerlus-bewijs/AC-14: CI loop step 1 names the search before opening the PR with Closes and ## Lesson', () => {
+  test('leerlus-bewijs/AC-14: the CI loop names the search before opening the PR with Closes and ## Lesson', () => {
     // CHANGED (english-conversion-rulebook/AC-18): the heading, step 2 and the key words are English; was /^## CI-lus tot groen/m, /^2\. Wacht met/m and
     // /vóór het openen van de PR/i.
-    const start = SKILL.search(/^## CI loop until green/m);
-    const eind = SKILL.search(/^2\. Wait with/m);
+    // CHANGED (deliver/AC-9, R-TEST-02): step 2 of the CI loop in pull-request.md; was step 1 of the one file.
+    const start = PULL_REQUEST.search(/^2\. \*\*Lessons/m);
+    const eind = PULL_REQUEST.search(/^3\. /m);
     expect(start).toBeGreaterThanOrEqual(0);
     expect(eind).toBeGreaterThan(start);
-    const stap1 = SKILL.slice(start, eind);
+    const stap1 = PULL_REQUEST.slice(start, eind);
     expect(stap1).toMatch(/before opening the PR/i);
     expect(stap1).toContain('Closes #<nr>');
     // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (part Z); was '## Leerpunt'.
@@ -171,7 +174,7 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 
 // Spec leerlus-bewijs AC-17 (skill text), AC-18 and AC-21, ADR 0109.
 // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the MCP route is gone. state_reason and the permission prompt were about that
 // route; the close reasons are now proven by test/scripts/issue-leerpunt.test.ts, the owner actions stay below (AC-18).
-describe('leerlus-bewijs/AC-17 opleveren step 8: closing in the cloud', () => {
+describe('leerlus-bewijs/AC-17 deliver lesson step: closing in the cloud', () => {
   // CHANGED (retro/AC-14): what closing does is on the card; step 8 keeps what is for the owner.
   test('leerlus-bewijs/AC-17: close-resolved closes as completed, and never as not planned by the agent', () => {
     expect(rij('Close a lesson as resolved')).toContain('closed as completed');
@@ -179,7 +182,7 @@ describe('leerlus-bewijs/AC-17 opleveren step 8: closing in the cloud', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-18 opleveren step 8: resolved on main, with a reference', () => {
+describe('leerlus-bewijs/AC-18 deliver lesson step: resolved on main, with a reference', () => {
   // CHANGED (retro/AC-14): the ADR number stands in R-WORK-13.
   test('leerlus-bewijs/AC-18: names the outcome "opgelost op main" and ADR 0109', () => {
     expect(stap).toContain('opgelost op main');

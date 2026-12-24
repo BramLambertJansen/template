@@ -56,15 +56,15 @@ describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
     expect(ci).toMatch(/^permissions: read-all$/m);
   });
 
-  test('meting-stuurt/AC-3 opleveren puts the "let op" lines of pnpm leespad in the PR description', () => {
-    const skill = lees('.claude/skills/opleveren/SKILL.md');
-    const tools = /^allowed-tools: (.+)$/m.exec(skill)?.[1] ?? '';
-    expect(tools.split(', ')).toEqual(expect.arrayContaining(['Bash(pnpm leespad)', 'Bash(pnpm leespad *)']));
+  test('meting-stuurt/AC-3 deliver puts the "let op" lines of pnpm leespad in the PR description', () => {
+    const skill = lees('.claude/skills/deliver/pull-request.md');
     // GEWIJZIGD (english-conversion-rulebook/AC-18): the skill headings and step 8 are English; was '## CI-lus tot groen',
     // '## Mergen', /`pnpm meting --trend` en `pnpm leespad`/ and /"let op"-regel[^]*PR-beschrijving/.
-    const lus = skill.slice(skill.indexOf('## CI loop until green'), skill.indexOf('## Merging'));
-    expect(lus).toMatch(/`pnpm meting --trend` and `pnpm leespad`/);
-    expect(lus).toMatch(/"let op" line[^]*PR description/);
+    // CHANGED (meting-stuurt/AC-3 as changed by deliver/AC-9, R-TEST-02): the step "The description" of pull-request.md; the skill
+    // has no `allowed-tools`, so that assertion is gone. The commands run in "Together in one response".
+    const lus = skill.slice(skill.indexOf('4. **The description.**'), skill.indexOf('5. **Open it.**'));
+    expect(skill.slice(0, skill.indexOf('## CI loop until green'))).toMatch(/`pnpm meting --trend` and `pnpm leespad`/);
+    expect(lus).toMatch(/^ {3}- Every "let op" line of `pnpm meting --trend` and `pnpm leespad`/m);
   });
 
   const ctx = {

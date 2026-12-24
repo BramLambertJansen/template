@@ -7,10 +7,11 @@ Claude Code additions to `AGENTS.md`. Neutral rules live there; only runtime spe
 
 - `architect`: specs (ultra) and ADRs. `developer`: builds, tests first. `reviewer`: read-only, reviews briefs, specs and code and checks the route. `tester`: ultra only, writes tests in test paths. `docs`: optional cleanup.
 - Only the `reviewer` counts as review; an ad-hoc subagent is research and reads only. No self-review, no PR labels or check statuses set by an agent.
+- A fixer of a review finding, also the main session, follows point 8 of `.claude/agents/developer.md`; answering a question of the reviewer: `.claude/review/README.md`.
 
 ## Skills (`.claude/skills/`)
 
-Load the skill before the step: `intake` (every request to build or change something), `council` (several views on a large idea, only when the user wants it), `plan` (work of more than one PR, called by `intake`), `tdd` (every test, and code that changes behaviour), `debug` (a fault, a red or wavering test), `merge-conflicts` (a merge that stops on a conflict), `dependency-vetting` (a new package, tool, plugin, outside skill or MCP server), `spec`, `migration`, `new-route`, `new-screen`, `new-component` (a component or variant, only when none fits), `new-integration`, `adopt-design` (a design, house style or theme), `security-review` (every ultra PR, next to the reviewer), `handoff` (a piece is finished, or the user wants to stop or start fresh). Golden path: `docs/gouden-pad.md`. A skill that points to "the repo file" means `.claude/repo.md`.
+Load the skill before the step: `intake` (every request to build or change something), `council` (several views on a large idea, only when the user wants it), `plan` (work of more than one PR, called by `intake`), `tdd` (every test, and code that changes behaviour), `debug` (a fault, a red or wavering test), `merge-conflicts` (a merge that stops on a conflict), `dependency-vetting` (a new package, tool, plugin, outside skill or MCP server), `spec`, `migration`, `new-route`, `new-screen`, `new-component` (a component or variant, only when none fits), `new-integration`, `adopt-design` (a design, house style or theme), `security-review` (every ultra PR, next to the reviewer), `deliver` (reviewed work: push, PR, checks, landing, cleanup), `handoff` (a piece is finished, or the user wants to stop or start fresh). Golden path: `docs/gouden-pad.md`. A skill that points to "the repo file" means `.claude/repo.md`.
 
 ## Hooks and sandbox
 

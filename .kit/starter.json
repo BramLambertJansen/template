@@ -112,12 +112,25 @@
       "exclude": []
     },
     {
+      "path": ".claude/review",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/council",
       "exclude": []
     },
     {
       "path": ".claude/skills/debug",
       "exclude": []
+    },
+    {
+      "path": ".claude/skills/deliver",
+      "exclude": [
+        ".claude/skills/deliver/pull-request.md",
+        ".claude/skills/deliver/landing.md",
+        ".claude/skills/deliver/cleanup.md",
+        ".claude/skills/deliver/lessons.md"
+      ]
     },
     {
       "path": ".claude/skills/dependency-vetting",

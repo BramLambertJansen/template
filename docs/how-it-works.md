@@ -47,7 +47,7 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 5. **Build.** The developer builds until the tests pass; on lite the consultant does.
 6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`, which puts the minimum of the real diff
    next to the chosen route, and hands the result to a fresh reviewer.
-7. **Ship.** The consultant follows the skill `opleveren`: push, PR, `pnpm pr:verify <nr> --watch` until green.
+7. **Ship.** The consultant follows the skill `deliver`: push, PR, `pnpm pr:verify <nr> --watch` until green.
 8. **Merge.** A PR with an owner path, one that changes the status line of a spec, one on ultra, or one on full with new or changed behavior goes to the owner. Any other PR
    the consultant merges with `pnpm pr:merge <nr>`.
 9. **Learn.** The PR ends with a short retro. A generic problem that came back, or is serious, becomes a lesson issue.
@@ -66,7 +66,7 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
 | Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
 | Build | The consultant | The developer | The developer, at medium effort |
-| Review | One fresh reviewer | A fresh reviewer | A fresh reviewer on the strongest model, and the skill `security-review` |
+| Review | One fresh reviewer | A fresh reviewer | Two extra readers (swallowed errors, tests that prove nothing), then a fresh reviewer on the strongest model, and the skill `security-review` |
 | Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (also after a yes on the card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
@@ -94,8 +94,8 @@ and the work goes on along the heavier route.
 | Term | Meaning |
 |---|---|
 | **Lesson** | A GitHub issue with label `leerpunt`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it |
-| **Retro** | The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; step 8 of `opleveren` decides what becomes a lesson |
-| **Learning loop** | Retro → group repeats → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
+| **Retro** | The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; the lesson step of `deliver` decides what becomes a lesson |
+| **Learning loop** | Retro → group repeats (skill `skill-sharpen`) → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session. The starting runs stay as a benchmark; there are no measurement rounds any more (`docs/operations/token-baseline.md`, plan D52) |
 | **Canary** | One trial build in a freshly assembled starter before the first real app: a feature from request to green PR, to see what does not work there; no numbers to pass. Not run yet (plan D52, ticket 42) |
 | **Fixed load** | The tokens in the context before any work: system prompt, tools, skill and MCP listings, always-loaded files |
@@ -115,6 +115,7 @@ and the work goes on along the heavier route.
 | **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
 | **plan card** | The end of the intake: at most five short lines and the route, in the user's language. A yes is about the plan, never the right to land | a plan, a brief |
+| **extra reader** | On ultra: a read-only helper with one question about the diff, before the reviewer, who checks every hit (`.claude/review/README.md`) | a review |
 | **council** | Several readers that look at one idea apart from each other, before anything is written, and one note from the consultant with tensions, blind spots and questions (skill `council`). Only when the owner wants it. All the same model, so agreement proves nothing | a review |
 | **piece** | One PR out of a larger piece of work, useful on its own (skill `plan`). The list of pieces holds the order, the open decisions and what is not known yet | a plan card, a brief; a ticket (the word of the framework refactor) |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |

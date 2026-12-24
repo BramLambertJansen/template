@@ -5,6 +5,9 @@ import { describe, expect, test } from 'vitest';
 // elsewhere in the file does not count. The tests on wording in the skill `new-screen` and framework §8 are gone
 // (refactor plan step 3b, R-TEST-02).
 const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
+// CHANGED (sharper-reviewer/AC-3): the checklist, the widths and the sentence on screenshots moved with every check kept from the
+// UX mode to a file that the reviewer reads only for a screen, so these tests read them there. The mode itself must name it.
+const uxChecklist = readFileSync('.claude/review/ux.md', 'utf8');
 
 // From the heading `## <titel>` (at the start of a line) to the next level-2 heading, or the end.
 function section(text: string, heading: string): string {
@@ -35,16 +38,19 @@ describe('reviewer: section UX mode', () => {
   test.each(['hierarchy', 'rhythm', 'consistency', 'empty', 'loading', 'error', '44 px', 'focus', 'text', 'reference'])(
     'ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: UX mode names checklist term "%s"',
     (term) => {
-      expect(modusUx.toLowerCase()).toContain(term);
+      expect(uxChecklist.toLowerCase()).toContain(term);
     },
   );
 
-  test.each(['docs/ontwerp/', '375', '1280', 'UX zonder screenshots: alleen op code getoetst'])(
-    'ontwerp-overnemen/AC-11: UX mode names "%s"',
-    (term) => {
-      expect(modusUx).toContain(term);
-    },
-  );
+  test.each([
+    ['docs/ontwerp/', modusUx],
+    ['.claude/review/ux.md', modusUx],
+    ['375', uxChecklist],
+    ['1280', uxChecklist],
+    ['UX zonder screenshots: alleen op code getoetst', uxChecklist],
+  ])('ontwerp-overnemen/AC-11: UX mode names "%s"', (term, text) => {
+    expect(text).toContain(term);
+  });
 
   test('ontwerp-overnemen/AC-12: tools stay Read, Grep, Glob, Bash and the report is under "## Bevindingen"', () => {
     expect(frontmatter).toMatch(/^tools: Read, Grep, Glob, Bash$/m);

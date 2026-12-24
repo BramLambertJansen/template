@@ -1,0 +1,36 @@
+# Sources of our skills (spec skill-upstream): weekly, one issue when a source in plugins/sources.json differs from its
+# pinned commit. Writes only that one issue; no PR check (R-CI-01). Template only: it does not ship to apps.
+name: upstream
+
+on:
+  schedule:
+    - cron: "11 7 * * 2"
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: upstream
+  cancel-in-progress: false
+
+jobs:
+  upstream:
+    name: upstream
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    # A job block replaces that of the workflow: only read and write the one issue.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          version: 2026.12.9
+          install_args: node
+      - name: upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/kit/upstream.mjs --issue

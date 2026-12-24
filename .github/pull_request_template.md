@@ -35,10 +35,20 @@ Route: <lite|full|ultra>: <reason>
 
 - Phase(s) from `docs/roadmap.md` and why:
 - Acceptance criteria this PR covers (e.g. `notes/AC-1`) and the tests that prove them:
-- Check result per exact command (`gate:fast`, `gate:slow`, osv-scanner, CodeQL; what does not exist yet: "not available"):
 - For screen work: `ui:check` done for:
 - Changed existing tests, with the reason:
 - R-ids that were withdrawn or whose text changed (`docs/normen-vervallen.md`), or "none":
+
+<!-- One line per claim, form and rules in "Proof" of the skill `deliver`. "Not checked" always stays, with "- none" when nothing is left. The checks: `gate:fast`,
+`gate:slow`, osv-scanner, CodeQL. -->
+
+Checked:
+
+- <what holds>: `<command, or where it was read>` -> <the line of its output that shows it> (<sha7>)
+
+Not checked:
+
+- <what>: <why, and who or what can still check it>
 
 ## Signals
 

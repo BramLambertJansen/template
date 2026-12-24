@@ -45,7 +45,7 @@ describe('minimum-route/AC-5: the texts say that pr:merge refuses ultra and a mi
     ['R-REPO-01', 'docs/framework.md', /^- \*\*R-REPO-01\*\*/, /^- \*\*R-REPO-02\*\*/],
     ['ADR 0126 point 5', 'docs/template/adr/0126-three-work-routes.md', /^5\. \*\*Ultra/, /^## /],
     ['the paragraph on who merges', 'docs/operations/agent-doorloop.md', /^reviewer; no check tests them/, /^$/],
-    ['the skill opleveren', '.claude/skills/opleveren/SKILL.md', /^## Merging$/, /^## /],
+    ['the skill deliver', '.claude/skills/deliver/landing.md', /^## Merging$/, /^## /],
   ] as const)('minimum-route/AC-5: %s', (...[, file, start, end]) => {
     const text = part(file, start, end).replace(/\s+/g, ' ');
     const sentences = text.split(/(?<=[.;]) /).filter((sentence) => /refus/i.test(sentence));
@@ -59,7 +59,8 @@ describe('minimum-route/AC-5: the texts say that pr:merge refuses ultra and a mi
 });
 
 const flat = (text: string) => text.replace(/\s+/g, ' ');
-const SKILL = '.claude/skills/opleveren/SKILL.md';
+// CHANGED (deliver/AC-9, R-TEST-02): the skill is `deliver`, with a file per part.
+const SKILL = '.claude/skills/deliver/';
 const rule = (id: string) => flat(part('docs/framework.md', new RegExp(`^- \\*\\*${id}\\*\\*`), /^(- \*\*R-|## )/));
 
 describe('minimum-route/AC-12: the texts on the chosen route and the minimum', () => {
@@ -80,14 +81,14 @@ describe('minimum-route/AC-12: the texts on the chosen route and the minimum', (
   });
 
   test.each([
-    ['the skill opleveren', () => read(SKILL)],
+    ['the skill deliver', () => read(`${SKILL}pull-request.md`)],
     ['R-WORK-11', () => rule('R-WORK-11')],
   ])('minimum-route/AC-12: %s names --route', (_name, source) => {
     expect(source()).toContain('--route');
   });
 
   test.each([
-    ['the "Merging" part of the skill', () => flat(part(SKILL, /^## Merging$/, /^## /))],
+    ['the "Merging" part of the skill', () => flat(part(`${SKILL}landing.md`, /^## Merging$/, /^## /))],
     ['R-REPO-01', () => rule('R-REPO-01')],
   ])('minimum-route/AC-12: %s says that pr:merge refuses an ultra minimum', (_name, source) => {
     const sentences = source()
@@ -101,7 +102,7 @@ describe('minimum-route/AC-12: the texts on the chosen route and the minimum', (
   });
 
   test('minimum-route/AC-12: "Cleanup" of the skill removes the packages of the branch', () => {
-    const cleanup = flat(part(SKILL, /^## Cleanup$/, /^## /));
+    const cleanup = flat(part(`${SKILL}cleanup.md`, /^## Cleanup$/, /^## /));
 
     expect(cleanup).toMatch(/\.reviewpakket|review packages?/i);
     expect(cleanup).toMatch(

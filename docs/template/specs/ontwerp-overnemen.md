@@ -160,7 +160,8 @@ value light/dark, contrast), "Components" (table: element, component, variant), 
 
 ### UX mode of the reviewer (5b)
 
-New section `## UX mode` in `.claude/agents/reviewer.md`, after "Spec review mode". The front matter stays the same
+New section `## UX mode` in `.claude/agents/reviewer.md`, after "Spec review mode"; since ticket 77 it holds only when it applies and where the
+design stands, and the checklist, the sentence on screenshots and the severity stand in `.claude/review/ux.md` (spec sharper-reviewer). The front matter stays the same
 (`tools: Read, Grep, Glob, Bash`).
 
 - **When**: the diff touches `src/web/features/`, `src/web/routes/`, `src/web/ui/`, `src/web/styles/`, `src/core/web/ui/`
@@ -270,8 +271,8 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
 **5b — UX mode**
 
 - **ontwerp-overnemen/AC-11** — Text test: `.claude/agents/reviewer.md` has the heading `## UX mode` after
-  `## Spec review mode`. That section names the terms of the eight checklist points (hierarchy, rhythm, consistency,
-  empty, loading, error, 44 px, focus, text, reference), `docs/ontwerp/`, `375`, `1280` and the literal sentence
+  `## Spec review mode`. That section names `.claude/review/ux.md` and `docs/ontwerp/`; that file names the terms of the eight
+  checklist points (hierarchy, rhythm, consistency, empty, loading, error, 44 px, focus, text, reference), `375`, `1280` and the literal sentence
   "UX zonder screenshots: alleen op code getoetst". Test: `test/rails/reviewer-ux-modus.test.ts`
 - **ontwerp-overnemen/AC-12** — `test/hooks/agents.test.ts` stays green unchanged: `tools` is still
   `Read, Grep, Glob, Bash` and `## Bevindingen` is in it. That the reviewer in UX mode writes nothing and runs no script

@@ -81,6 +81,13 @@
     { "kind": "subcommand", "old": "volg", "new": "follow", "state": "both" },
     { "kind": "subcommand", "old": "terug", "new": "back", "state": "both" },
     { "kind": "cli-value", "old": "werkmap", "new": "worktree", "state": "both" },
-    { "kind": "cli-value", "old": "gen-volgorde", "new": "gen-order", "state": "both" }
+    { "kind": "cli-value", "old": "gen-volgorde", "new": "gen-order", "state": "both" },
+    { "kind": "skill", "old": "opleveren", "new": "deliver", "state": "new-only" },
+    { "kind": "skill", "old": "migratie", "new": "migration", "state": "new-only" },
+    { "kind": "skill", "old": "nieuw-route", "new": "new-route", "state": "new-only" },
+    { "kind": "skill", "old": "nieuw-scherm", "new": "new-screen", "state": "new-only" },
+    { "kind": "skill", "old": "nieuw-component", "new": "new-component", "state": "new-only" },
+    { "kind": "skill", "old": "nieuwe-koppeling", "new": "new-integration", "state": "new-only" },
+    { "kind": "skill", "old": "ontwerp-overnemen", "new": "adopt-design", "state": "new-only" }
   ]
 }

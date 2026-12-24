@@ -30,8 +30,10 @@ const OLD_NAMES = { words: [], asSkill: ['ontwerp-overnemen'] };
 
 /** "Texts in the starter, PR 4, literal"; line breaks are free. */
 const IN_ULTRA =
-  'the tester writes the tests before the build, the skill `security-review` runs next to the reviewer, and the owner ' +
-  'reviews and lands the PR in the GitHub UI, always.';
+  'the tester writes the tests before the build, two extra readers go before the reviewer (`.claude/review/README.md`), ' +
+  'the skill `security-review` runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.';
+const IN_UX =
+  'UX (diff touches `src/web/` or `docs/ontwerp/`): walk `.claude/review/ux.md`; design: `docs/ontwerp/<source>.md`.';
 const IN_REVIEWER =
   'On ultra the main session also runs the skill `security-review`; if the PR shows no outcome, name it as not ' +
   'verified.';
@@ -227,5 +229,6 @@ describe('build-skills', () => {
     const reviewer = readIn(starter, '.claude/agents/reviewer.md');
 
     expect(namingProblems(agents, reviewer)).toStrictEqual([]);
+    expect(flat(reviewer)).toContain(IN_UX);
   });
 });

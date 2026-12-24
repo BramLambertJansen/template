@@ -211,7 +211,7 @@ styles (`oklch`, `rem`) into `.runner-output/ontwerp/<naam>/` (ignored by git; e
 The translation into tokens and components is in `docs/ontwerp/<bron>.md`, following
 [the template](ontwerp/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
 from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px, in the output folder of the test)
-against a UX checklist and against that mapping document.
+against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
 
 Evidence: `test/ui/semantische-tokens.test.ts`, `test/ui/semantische-tokens-3b.test.ts`,
 `test/ui/contrast-status.test.ts`, `e2e/semantische-tokens.spec.ts` and `e2e/semantische-tokens-beweging.spec.ts`

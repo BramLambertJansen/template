@@ -78,6 +78,8 @@ describe('skills', () => {
       [
         'council',
         'debug',
+        // CHANGED (deliver/AC-1, R-TEST-02): `deliver` in place of `opleveren`.
+        'deliver',
         'dependency-vetting',
         'handoff',
         'intake',
@@ -88,9 +90,9 @@ describe('skills', () => {
         'new-screen',
         'new-integration',
         'adopt-design',
-        'opleveren',
         'plan',
         'security-review',
+        'skill-sharpen',
         'spec',
         'tdd',
       ].sort(),

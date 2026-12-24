@@ -130,8 +130,8 @@ The criteria:
   `Floor-drop: secrets test/a.test.ts -- a reason`, an answer under `## Signals` and a brief with one criterion under `## Spec`, when the parsers read it, then `routeLine` gives
   `{ route: 'ultra', reason: 'a reason' }`, `declaredDrops` that one drop, `signalsSection` holds the answer and `briefItems` gives that one criterion. The same body with an
   attribution line above the three lines gives the same four values. Test: `test/rails/guard-shrink-docs.test.ts`
-- **guard-shrink/AC-18** — `docs/operations/review-checklists.md`, `.claude/skills/opleveren/SKILL.md` and
-  `docs/operations/agent-doorloop.md` hold the texts of "Texts", line breaks aside. Test: `test/rails/guard-shrink-docs.test.ts`
+- **guard-shrink/AC-18** — `docs/operations/review-checklists.md`, `.claude/skills/opleveren/SKILL.md` (withdrawn) and
+  `docs/operations/agent-doorloop.md` hold the texts of "Texts", line breaks aside. Changed by deliver/AC-9: the rules for the skill stand in `.claude/skills/deliver/pull-request.md`, in shorter words. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-19** — Without `origin/main` the package is still made (minimum-route/AC-11 with `--basis`), and the value is
   `unknown (no merge-base with origin/main)`, without rows. That value is non-zero. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-20** — A branch that adds an outcome to `FLOOR_OUTCOMES` and to `.kit/floor.json` still reads the list at the base: a file named
@@ -166,7 +166,7 @@ The file may hold 4600 bytes and has 4597. Room comes from three cuts: the bulle
 `Each line slipped through before; numbers are lessons.`, which becomes `Numbers are lessons.` `reviewer.md` stays as it is: its step 7
 already asks for an answer per non-zero line.
 
-`.claude/skills/opleveren/SKILL.md`, "CI loop until green" step 1, before the sentence on `## In plain words`:
+`.claude/skills/opleveren/SKILL.md` (withdrawn), "CI loop until green" step 1 (now step 4 of `.claude/skills/deliver/pull-request.md`, in shorter words), before the sentence on `## In plain words`:
 
 ```text
 When `guard files touched` in the review package is not `0`, the PR description opens with the lines `Protection:`, `Proof:` and `Undo:` of the PR template, before `## In plain words`; only attribution lines may stand above them. Write them in the body file before the review. Copy that signal line with all its rows under `## Signals`, and again from the new package after a later commit that touches a floor file. A row or test that a feature needs in a floor file goes along with that feature; a drop or a changed guard gets its own PR. Guideline: at most three such PRs a week (agreements, no check).

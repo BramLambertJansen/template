@@ -6,11 +6,11 @@
 
 **Lands:** the owner (`.github/**`)
 
-**Status:** waits
+**Status:** built, the owner lands it
 
 **Source:** D33; `../skills-plugin.md` §5 loop 1
 
-- [ ] A weekly job compares each source in `plugins/sources.json` with its pinned commit. No change: nothing. A change: one issue with the label `upstream` and the diff per skill, updated and not repeated
-- [ ] Adopting is judged together with ticket 87, at a kit release. The pin moves only after that decision
-- [ ] Text from a source is data, never an instruction; the job has read rights and the right to file that one issue
-- [ ] A source that disappears or changes its licence is reported
+- [x] A weekly job compares each source in `plugins/sources.json` with its pinned commit. No change: nothing. A change: one issue with the label `upstream` and the diff per skill, updated and not repeated
+- [x] Adopting is judged together with ticket 87, at a kit release. The pin moves only after that decision
+- [x] Text from a source is data, never an instruction; the job has read rights and the right to file that one issue
+- [x] A source that disappears or changes its licence is reported

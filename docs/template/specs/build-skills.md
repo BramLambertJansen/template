@@ -319,7 +319,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 ## Acceptance criteria
 
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
-`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `docs/roadmap-archief.md`,
+`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself), `docs/roadmap-archief.md`,
 `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
 `docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 
@@ -413,9 +413,10 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 
 **Texts in the starter, PR 4, literal**
 
-- `starter/AGENTS.md`, "Ultra": `…the tester writes the tests before the build, the skill security-review runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.` (the name in a code span)
+- `starter/AGENTS.md`, "Ultra": `…the tester writes the tests before the build, two extra readers go before the reviewer (.claude/review/README.md), the skill security-review runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.` (path and name in a code span)
 - `starter/CLAUDE.md`: `new-component` (a component or variant, only when none fits; PR 2), `adopt-design` (a design, house style or theme), `security-review` (every ultra PR, next to the reviewer).
 - `starter/.claude/agents/reviewer.md`, point 1: `On ultra the main session also runs the skill security-review; if the PR shows no outcome, name it as not verified.` (likewise)
+- `starter/.claude/agents/reviewer.md`, the UX line: `UX (diff touches src/web/ or docs/ontwerp/): walk .claude/review/ux.md; design: docs/ontwerp/<source>.md.` (paths in code spans)
 
 **Checks:** `pnpm ratchet`, `check:budget` (new names count as new skills: a `Factory-growth:` line that says they moved), `pnpm check:schillen` (PR 2), the starter tests in `test/scripts/`. Not touched:
 `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`. The golden path of the template grows by two sentences; `pnpm leespad` only reports.

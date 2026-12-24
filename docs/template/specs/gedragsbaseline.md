@@ -133,7 +133,7 @@ n/a — no external service.
 - Protected (`feiten.mjs pad`):
   - `scripts/kit/leerpunt.mjs` (voorReview);
   - `.github/pull_request_template.md` (altijdVragen; decision besluit-pr);
-  - `.claude/skills/opleveren/SKILL.md` (voorReview; written only with Edit by the main session with the owner's approval,
+  - `.claude/skills/opleveren/SKILL.md` (withdrawn) (voorReview; written only with Edit by the main session with the owner's approval,
     because the sandbox cannot);
   - `docs/framework.md` R-WORK-13 (voorReview).
 - Free: `docs/operations/gedragsbaseline.md` (new; owner decision) and a fragment in `docs/template-changelog.d/`.
