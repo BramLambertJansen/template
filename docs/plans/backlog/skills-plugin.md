@@ -108,8 +108,8 @@ GraphQL is refused in the cloud).
    pin moves only after the decision.
 2. **Improve** (skill `skill-sharpen`; a proposal is a lesson issue with the label `leerpunt`, the only label a kit script may set, R-WORK-13). The retro (P7) and the friction record (D28) give repeats; the agent proposes a
    change in the lowest form that holds; the changed skill runs the trial tasks it touches and the failure that caused the change; built-in
-   `fewer-permission-prompts` feeds goal 5. No floor skill and the trials pass: the agent merges after a `reviewer` pass, once ticket 88 has built
-   the safe form; until then the owner lands it. A floor skill always goes to the owner. The PR names the retro in which the effect should show; when it does not, the change is undone.
+   `fewer-permission-prompts` feeds goal 5. The text of a skill on `ownSkills` and the trials pass: the main session lands it after a `reviewer` pass
+   (ADR 0129); every other change the owner lands. A floor skill always goes to the owner. The PR names the retro in which the effect should show; when it does not, the change is undone.
 3. **App extensions** (label `leerpunt`, route of D30). An app writes the improvement as an extension in
    `docs/app-skills/<skill>.md`; the compose script makes one skill of it at once. The app files a proposal with
    what it changed in practice. Accepted: it goes into core and `kit:update` removes the extension. Rejected: the extension stays in that app,
@@ -138,8 +138,8 @@ taken 18 to 30 sessions per skill, about $14 to $23.
 
 Owner paths: `security-review`, `review` in the `reviewer` agent, `deliver`, `migration`, `new-route`,
 `new-integration`, `spec`, `dependency-vetting`, the agents `reviewer` and `tester`, the compose script and its linter,
-all trial tasks and the trial recipe. Without the last two an agent could lower the bar and then merge. Every other
-skill and agent may be merged by the agent (D34); `.claude/gates.json` changes in an owner PR.
+all trial tasks and the trial recipe. Without the last two an agent could lower the bar and then merge. Of the rest the main session lands
+the text of nine skills: `ownSkills` in `.claude/gates.json`, ADR 0129 (ticket 88). `intake`, `skill-sharpen` and the other agents stay with the owner; `.claude/gates.json` changes in an owner PR.
 
 ## 8. Order (stage F3)
 

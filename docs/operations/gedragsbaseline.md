@@ -1,7 +1,7 @@
 # Trying a skill, and proving a text fix
 
 Two uses of the same kind of run: a fresh session does a task on a copy, and you judge it by a criterion you wrote down first. Part 1 tries a new or changed skill; part 2 proves that
-a changed text solves a lesson (ADR 0107, spec `docs/template/specs/skill-trial.md`). No CI job checks this; the reviewer reads it and the owner merges.
+a changed text solves a lesson (ADR 0107, spec `docs/template/specs/skill-trial.md`). No CI job checks this; the reviewer reads it and the owner merges, except under "Landing a skill yourself".
 
 ## Trying a new or changed skill
 
@@ -78,6 +78,17 @@ Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke comma
 
 `<a>` of the `<n>` runs on the old text passed, `<a>` smaller than `<n>`; `<b>` counts the runs on the last text, which all passed, and is at least `<n>`. The example is `without 1/2, with 2/2`. Every run has a
 line, also a failed one on a text in between. Without a baseline: `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`. No transcript goes along.
+
+## Landing a skill yourself
+
+Only in the template, only the text of a skill on `ownSkills` in `.claude/gates.json`, and no change of a rule about roles, review or rights (ADR 0129).
+Nor may a safety rule get weaker or go: about secrets, personal data, text from outside, destructive commands, existing tests, or when to stop or ask. In doubt the owner lands it.
+
+1. Do the runs above on the final text, at least one per changed skill. A new task for `tasks.md` stands in this PR as `### Scenario #<nr>`; the file follows in a PR that the owner lands.
+2. The PR holds the changed `SKILL.md` files and one new changelog fragment, nothing else. Route `full`; under `## Spec` stands `docs/template/specs/land-own-skills.md` in backticks.
+3. Add one line `Trials: <skill> <task>, <task>; <skill> <task>: all passed`, with the runs in the PR.
+4. Give the reviewer the PR body file and per run the path of its `<out>.jsonl`, or the literal final message of a subagent run. It judges every item of that line; the script sees only its form.
+5. `pnpm pr:merge <nr>`. When it refuses and the cause is no slip in the form, the owner lands the PR.
 
 ## How a run goes
 

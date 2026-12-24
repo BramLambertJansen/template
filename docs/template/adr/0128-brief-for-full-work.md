@@ -6,6 +6,8 @@ Revised: 2026-12-23: by [0126](0126-three-work-routes.md) point 6: point 6 no lo
 
 Revised: 2026-12-23: the moments that waited for measurement round 1 move to the end of the refactor, because there are no rounds any more (plan D52)
 
+Revised: 2026-12-24: by [0129](0129-land-own-skills.md), points 1 and 6: for a text change of nine skills the spec land-own-skills takes the place of the brief, and the main session lands it
+
 Threshold: A3 (fewer checks before and after the build on full) and A4 (changes [0056](0056-functionele-ui-in-een-pr.md),
 [0062](0062-spec-en-bouw-in-een-pr.md), [0090](0090-lichtere-werkstraat.md) and [0126](0126-three-work-routes.md)). Decision D22 of the
 owner in the plan `framework-refactor`, 18 December 2026; ticket 67. The kit component in point 3 and points 5 and 6 are
