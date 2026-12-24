@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 // Spec ontwerp-overnemen (5b): the UX mode of the reviewer. Each test looks only in its own section, so that a term
-// elsewhere in the file does not count. The tests on wording in the skill `nieuw-scherm` and framework §8 are gone
+// elsewhere in the file does not count. The tests on wording in the skill `new-screen` and framework §8 are gone
 // (refactor plan step 3b, R-TEST-02).
 const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
 // CHANGED (sharper-reviewer/AC-3): the checklist, the widths and the sentence on screenshots moved with every check kept from the

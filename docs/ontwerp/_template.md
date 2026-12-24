@@ -30,7 +30,7 @@ value.
 
 ## Proposed variants
 
-Elements without a fitting component or variant, with the proposal through the skill `nieuw-component`. None: "None".
+Elements without a fitting component or variant, with the proposal through the skill `new-component`. None: "None".
 
 ## Fonts
 

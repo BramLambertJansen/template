@@ -155,8 +155,8 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
   The path in it holds in both repositories (shared-skills/AC-3) because the notices keep their path.
 - **Manifest:** `.kit/starter.json`, one line in `files` and one in `classes.kit`.
 - **`disable-model-invocation`:** only for a skill that nobody but the user starts. The model cannot load it, and an agent cannot get it preloaded. One sentence in "Adding a shared skill", no
-  check. `starter/.claude/skills/new-integration/SKILL.md:4` has it today, while `starter/.claude/agents/architect.md:16` and `starter/.claude/agents/developer.md:15` tell those agents to load
-  that skill: the line goes in this PR, and the PR text says so. `docs/plans/backlog/starter-design.md:202` and `:203` chose it because the skill is rarely used; that sentence goes too.
+  check. `starter/.claude/skills/new-integration/SKILL.md:4` had it (that file is withdrawn, spec build-skills), while `starter/.claude/agents/architect.md:16` and `starter/.claude/agents/developer.md:15` told those agents to load
+  that skill: the line went in that PR. `docs/plans/backlog/starter-design.md:202` and `:203` chose it because the skill is rarely used; that sentence goes too.
 - **Texts about the check:** header, `HELP` and types in `scripts/kit/budget.mjs`, the description at `scripts/kit/gates.mjs:71`, `docs/operations/agent-doorloop.md:114`, the hint at
   `.github/pull_request_template.md:14`, and a rule 25 in the header of `scripts/kit/check-docs.mjs`.
 - **Docs:** `docs/operations/agent-doorloop.md`, "Adding a shared skill": the growth line, the three places of a credit and the sentence above. A changelog fragment.

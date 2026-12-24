@@ -65,7 +65,7 @@ in itself.
 | Trial recipe (in place of `eval`) | factory | `docs/operations/gedragsbaseline.md`; the trials of ticket 68 | all |
 | Upstream check (new; a script and a workflow, not a skill: ticket 89) | factory | own | all |
 | proposal triage (part of `skill-sharpen`) | factory | supermatt `triage` (label state machine, redundancy and prior-rejection check, verify the claim before the brief) | all |
-| Build skills | kit | `migration`, `new-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
+| Build skills | kit | `migration`, `new-route`, `new-screen`, `new-integration`, `new-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
 
 **Agents.** Agents get the same harvest, trial and compose as skills. Review harvest goes into the `reviewer` agent,
 because only that agent counts as review (R-ROLE-05): the confidence filter of 80 or more (pr-review-toolkit
@@ -81,24 +81,16 @@ outside the migration) become a check in `scripts/kit/`, not a hook (P15).
 `writing-*`, `teach`, `ideate`, `scaffold-exercises`, `migrate-to-shoehorn`, `git-guardrails` (the role gate covers
 it), `setup-pre-commit` (lefthook covers it); supermatt `refactor` (built-in `/simplify` covers it), `commit`,
 `orchestrate`, `implement-spec`; backend-design's Python hooks. Pocock and supermatt: only supermatt is tracked
-upstream, since it covers every Pocock engineering skill. Still to decide from the 16 December sweep: hookify, Trail of
-Bits (CC-BY-SA carries over to derived skills), the Supabase RLS skill, claude-md-management. Mutation testing: not now;
+upstream, since it covers every Pocock engineering skill. The rest of the 16 December sweep was decided in ticket 90
+(`docs/ENVIRONMENT.md`, "Plugins from others"). Mutation testing: not now;
 reconsider when three retros name a review finding about weak tests, first as a one-off
 run under D20.
 
 ## 4. Dependencies and setup
 
-| Plugin | Status | Note |
-|---|---|---|
-| `typescript-lsp` | dependency | needs a `typescript-language-server` binary that is not installed: a new dependency (R-SEC-06) |
-| `context7` | dependency, local only | blocked by the cloud network policy |
-| `claude-security` | dependency | proprietary: never forked. It has always-on hooks (a Bash guard, a scan suggestion after every push): put it through the admission check |
-| `skill-creator` | dependency, factory only | stays only when ticket 87 uses it; the eval harness it was meant for is not built (D53) |
-| superpowers, mattpocock-skills, supermatt, agentic-council, pr-review-toolkit, backend-design | source, then off | `agentic-council` off once its skills are replaced; the others are off (all but `superpowers` since 22 December 2026, owner, ticket 11) |
-| code-simplifier, product-management, data, reverse-engineering, adhd-ste100-eli5, frontend-design, explanatory-output-style | off for this project | no role in the work; per session on demand |
+The list with a status and a reason per plugin is in `docs/ENVIRONMENT.md`, "Plugins from others" (ticket 90, spec `external-plugins`). It replaces the table that stood here.
 
-`scripts/kit/plugins-setup.mjs` reads a pinned list, installs locally and prints what the owner enables at
-claude.ai/customize/plugins. Pin with `#ref` or a full `sha`; auto-update off per marketplace (`autoUpdate`). The gain
+There is no `plugins-setup.mjs`: the official marketplace refuses a pin to a commit, and a local terminal session loads the plugins of claude.ai too. The gain
 in fixed load is measured before and after with `claude plugin details` and `Min ctx` of `pnpm meting:tokens`.
 
 **One-off audits after stage G** (under D20, session-only, a report as the only output): claude-security scan and
@@ -145,7 +137,7 @@ taken 18 to 30 sessions per skill, about $14 to $23.
 ## 7. Floor and owner paths
 
 Owner paths: `security-review`, `review` in the `reviewer` agent, `deliver`, `migration`, `new-route`,
-`nieuwe-koppeling`, `spec`, `dependency-vetting`, the agents `reviewer` and `tester`, the compose script and its linter,
+`new-integration`, `spec`, `dependency-vetting`, the agents `reviewer` and `tester`, the compose script and its linter,
 all trial tasks and the trial recipe. Without the last two an agent could lower the bar and then merge. Every other
 skill and agent may be merged by the agent (D34); `.claude/gates.json` changes in an owner PR.
 

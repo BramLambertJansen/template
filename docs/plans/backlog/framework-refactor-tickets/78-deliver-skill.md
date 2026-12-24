@@ -6,7 +6,7 @@
 
 **Lands:** the owner (floor skill, role gate names, `starter/**`)
 
-**Status:** built, the owner lands it (spec `deliver`)
+**Status:** done (#1712; spec `deliver`)
 
 **Source:** D39 (proof block); `../skills-plugin.md` §3; superpowers `finishing-a-development-branch`; supermatt `ship-pr`, `pr`; cleanup candidate 15
 

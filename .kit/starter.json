@@ -148,6 +148,18 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/new-screen",
+      "exclude": []
+    },
+    {
+      "path": ".claude/skills/new-integration",
+      "exclude": []
+    },
+    {
+      "path": ".claude/skills/new-component",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/plan",
       "exclude": []
     },

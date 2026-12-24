@@ -118,9 +118,11 @@ a call inside the `withUser` of a route or through `guardWithUser`, and in `afte
 
 ## Integration with an external service
 
-An integration follows the skill `nieuwe-koppeling`: first classify it on six properties and check them against
+An integration follows the skill `new-integration`: first classify it on six properties and check them against
 `node scripts/kit/feiten.mjs koppelingen` (a value without a building block: stop and report), then an app ADR that names the
-partner and a spec with the section "Integration". The building blocks:
+partner and a spec with the section "Integration". The template itself names no existing service (ADR 0077 point 8): examples only with
+`<naam>`, `<host>` and `<partner>`. The route follows "Error order" in partnerstap; a switched-off integration and a 429 count as in
+uitgaande-client. The building blocks:
 
 - Registry and switch: [koppelingsregister](template/specs/koppelingsregister.md); on and off with `pnpm integration:switch`.
 - Outbound client with timeout, retries and schema check: [uitgaande-client](template/specs/uitgaande-client.md).

@@ -6,6 +6,10 @@ What holds in this repository for the skills that come from the kit. A skill poi
 
 Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.
 
+## Core
+
+`src/core` is closed: an app registers and never edits it. Something missing or wrong there: stop and tell the owner; it changes in the kit.
+
 ## Routes
 
 "Routes" in `AGENTS.md`. The minimum is what that list asks for, in doubt the higher. The way down: the exception for a small text change under "Ultra" there.

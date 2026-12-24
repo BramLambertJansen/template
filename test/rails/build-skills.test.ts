@@ -1,42 +1,29 @@
-import { existsSync } from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { coreErrorCodes } from '../../src/core/shared/errors.ts';
-import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
 import { expectAbsent } from '../support/absence';
 import {
+  exportsOf,
+  flat,
   isHistory,
   oldNameHits,
   read,
   scanInput,
   scanOldNames,
   section,
+  sharedFacts,
   sharedSkillProblems,
+  stepStart,
   taskFileProblems,
   type SharedFacts,
 } from '../support/build-skill-checks';
 
 // Spec build-skills, PR 1: `migration` and `new-route` are one shared skill each, under their English names.
-const ROOT = path.join(import.meta.dirname, '../..');
 const SELF = 'test/rails/build-skills.test.ts';
 const NEW_ROUTE = '.claude/skills/new-route/SKILL.md';
 const MIGRATION = '.claude/skills/migration/SKILL.md';
-const DEVELOPERS = ['.claude/agents/developer.md', 'starter/.claude/agents/developer.md'];
 const SKILLS = ['migration', 'new-route'];
 const OLD_NAMES = { words: ['nieuw-route'], asSkill: ['migratie'] };
-
-const flat = (text: string) => text.replace(/\s+/g, ' ');
-
-function sharedFacts(): SharedFacts {
-  const manifest: unknown = JSON.parse(read('.kit/starter.json'));
-  return {
-    trees: manifestRules(manifest).trees.map((tree) => String(tree.dir)),
-    starterFolder: (name) => existsSync(path.join(ROOT, 'starter/.claude/skills', name)),
-    starterClaude: read('starter/CLAUDE.md'),
-    developers: Object.fromEntries(DEVELOPERS.map((file) => [file, read(file)])),
-  };
-}
 
 const TITLES = [
   'Errors first.',
@@ -45,12 +32,6 @@ const TITLES = [
   "Someone else's row.",
   'Work outside the database.',
 ];
-
-/** Where the first numbered step that holds `mark` starts; -1 when there is none. */
-function stepStart(text: string, mark: string): number {
-  const starts = [...text.matchAll(/^(?:#{2,3} )?\d+\. /gm)].map(({ index }) => index);
-  return starts.find((start, i) => text.slice(start, starts[i + 1]).includes(mark)) ?? -1;
-}
 
 /** AC-3: the bold titles that are missing, doubled or on the wrong side of their step. */
 function titleProblems(text: string): string[] {
@@ -69,23 +50,6 @@ function titleProblems(text: string): string[] {
     return handler !== -1 && at >= handler ? [] : [`"${title}" not in or after the step with the handler`];
   });
   return [...steps, ...titles];
-}
-
-/** The names that `source` exports. */
-function exportsOf(source: string): string[] {
-  const file = ts.createSourceFile('x.ts', source, ts.ScriptTarget.Latest, true);
-  return file.statements.flatMap((statement) => {
-    if (ts.isExportDeclaration(statement)) {
-      const clause = statement.exportClause;
-      return clause && ts.isNamedExports(clause) ? clause.elements.map((element) => element.name.text) : [];
-    }
-    const modifiers = ts.canHaveModifiers(statement) ? (ts.getModifiers(statement) ?? []) : [];
-    if (!modifiers.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)) return [];
-    if (ts.isVariableStatement(statement)) {
-      return statement.declarationList.declarations.map((declaration) => declaration.name.getText(file));
-    }
-    return ts.isFunctionDeclaration(statement) && statement.name ? [statement.name.text] : [];
-  });
 }
 
 /** The objects of `names` that the schema snapshot does not create. */

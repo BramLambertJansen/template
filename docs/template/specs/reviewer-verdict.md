@@ -156,7 +156,7 @@ with a payload of its own passes for the main session and the developer (measure
 relief of point 6 keeps what already lands today, so no check gets weaker (A3). No accepted ADR changes (A4): 0069 and 0093 got earlier
 conditions through a spec too.
 
-**9. Texts.** `.claude/agents/reviewer.md` (3,894 of 3,900 bytes; with the texts below 3,897). In "Report", the part from ``or `goedgekeurd`` to the end becomes:
+**9. Texts.** `.claude/agents/reviewer.md` (3,894 of 3,900 bytes; with the texts below 3,896). In "Report", the part from ``or `goedgekeurd`` to the end becomes:
 ``or the checks in a code block. Last line: `Verdict: <v> <sha>`, `<v>` is `approved`, `approved subject to runner checks` or `blocked`; spec or brief: `Verdict: spec only`.``
 Cuts that pay for it, without losing a rule (`Start with the facts` stays: `agents.test.ts` and `leespad-feiten.mjs` read it):
 

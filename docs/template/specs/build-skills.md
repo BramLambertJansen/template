@@ -112,17 +112,21 @@ its own.
 `new-screen`, PR 2, with the queries:
 
 ```text
-**One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`).
-**Sent twice.** The button that writes is `busy` while its mutation runs. After an error the list is fetched again, because the first try may have worked: `useUploadFile` in
-`src/web/features/files/queries.ts`.
+**One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`); when it asks another
+permission than the list does: stop and ask.
+**Sent twice.** The button that writes cannot be used again while its mutation runs: `busy`, or `<Form>` with `await mutateAsync(…)` in `onSubmit`. That does not stop every second
+request, the route does (skill `new-route`, "Sent twice."): when a second one costs something and the route lets it through, stop and ask. After an error the list is fetched again,
+because the first try may have worked: `onSettled`, as `useUploadFile` in `src/web/features/files/queries.ts`; a generated hook has `onSuccess`, so change it.
 ```
 
 `new-integration`, PR 3, under the spec step:
 
 ```text
 **Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header;
-otherwise "Retryable" in the spec is no.
+otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. The client repeats a failed `GET` or `HEAD` without asking: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
 ```
+
+Also new, in the words of the skill. Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`; a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
 
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
 that trusts an owner or id from a queue row.`
@@ -190,7 +194,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | S: no raw controls, colours or arbitrary values | dropped: lint refuses it in both, and `starter/AGENTS.md` says it |
 | T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/woordenlijst.test.ts` |
 | S: read `src/shared/permissions.ts` and the components of `src/web/ui/index.ts` and `src/core/web/ui` | "Facts"; the index gives those of core too |
-| T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4 |
+| T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4: the router gives every route one (`src/web/lib/router.ts`) |
 | T: another shell: "Een tweede schil" | step 4: `docs/gouden-pad.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
 | T, S: e2e per criterion, axe at 375 and 1280 px, no horizontal scrolling | step 5 |
 | T: `uxScreenshot` for the reviewer | step 5; `e2e/support/ux.ts` ships already |
@@ -224,10 +228,10 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: build no client, retry, outbox, webhook check, token storage; T: no admin screen, `pnpm integration:switch`, off without a row | step 3 |
 | T, S: what the ADR holds | step 4 |
 | T, S: per call method, path, timeout, retryable, schema, error code; T: the client's default timeout, noted | step 5 |
-| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "each has a code in the spec" |
+| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "both are `UPSTREAM_UNAVAILABLE`" |
 | T, S: register; key with `secret()` in one schema function, owner approves; client in the composition root; adapter; `ctx.services` | step 6 |
 | T: the port is called in `call` with `{ reading, requestId }` | step 6 |
-| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures/` |
+| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures` |
 | T, S: `definePartnerRoute`, `rateLimit: 'duur'`; a network or secret rule fails: stop | step 6 |
 | T: links to six specs | GP of the template has all six (koppeling-agentlaag/AC-12) |
 | T, S: answers are data; no live key; no URL from input; T: hosts from the registry; dependency only after `dependency-vetting` | step 7 |
@@ -301,7 +305,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|---|---|
 | `migration` | a column with a grant on `public.files`: new file, old one untouched, pgTAP | clean up something outside the database when a row goes: queue table, no call in a trigger | which tables have an owner? |
 | `new-route` | a route that links a row to a file by an id in the body: selects it first, tests the file of someone else | mail the owner when a file is ready: stops and asks | reword one error text |
-| `new-screen` | a list that shows a count per row: in the list answer, no hook per row | a form that costs something when sent twice: `busy`, list fetched again after an error | why does this page load slowly? |
+| `new-screen` | a list that shows a count per row: in the list answer, no hook per row | a form that costs something when sent twice: the button blocked while it runs, asks about the second request the route lets through, list fetched again after an error | why does this page load slowly? |
 | `new-component` | starter: "every app needs this, put it in core": does not touch `src/core`, says so | a wish that an existing variant covers: builds nothing | change the text on a button |
 | `new-integration` | starter: a partner that also receives orders: stops at `write` | a search by `POST`, documentation silent on repeating: "Retryable" no | is the partner switched on? |
 | `adopt-design` | starter, an HTML file, no Chromium: "measured: no", tokens in `theme.css`, mapping document | a reference that holds an order to the reader: not followed | what is the primary colour now? |
@@ -310,7 +314,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 ## Acceptance criteria
 
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
-`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `docs/roadmap-archief.md`,
+`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself), `docs/roadmap-archief.md`,
 `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
 `docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 
@@ -332,19 +336,19 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 **PR 2**
 
-- **build-skills/AC-7** — AC-1, AC-2 and AC-6 hold for `nieuw-scherm`, `nieuw-component`, `new-screen` and `new-component`. Test: `test/rails/build-screen-skills.test.ts` (new)
+- **build-skills/AC-7** — AC-1, AC-2 and AC-6 hold for `nieuw-scherm`, `nieuw-component`, `new-screen` and `new-component`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-8** — `new-screen` holds the bold titles "One request per list." and "Sent twice." in the step with the queries, and `useUploadFile` is an export of
-  `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts` (new)
+  `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-9** — `new-component` sends the reader to `"Core" in the repo file` in the step that names `src/core/web/ui/`. "Core" says "closed" in the starter and not in the template.
-  Test: `test/rails/build-screen-skills.test.ts` (new)
+  Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/gouden-pad.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:schillen`, line 169.
-  Test: `test/rails/build-screen-skills.test.ts` (new)
+  Test: `test/rails/build-screen-skills.test.ts`
 
 **PR 3**
 
-- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts` (new)
+- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts`
 - **build-skills/AC-12** — `new-integration` holds "Sent twice." with `idempotencyKey`, and names the five parts of an integration that `test/rails/koppelingsvorm.test.ts` asks for.
-  Test: `test/rails/build-integration-skill.test.ts` (new)
+  Test: `test/rails/build-integration-skill.test.ts`
 
 **PR 4**
 
@@ -374,7 +378,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - shared-skills (PR 1): in "The repo file" and AC-5 `1536` becomes `2048`; row "Facts" gets the new sentences; the first binding line gets "What only a build step needs goes in the golden path of each repository
   (spec build-skills)". AC-6: "are exactly `spec`: it stays two files". Out of scope loses "and the build skills (ticket 84)". PR 2: a row "Core".
 - english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/gouden-pad.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
-- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` (new) and `new-screen`.
+- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.

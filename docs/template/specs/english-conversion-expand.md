@@ -133,7 +133,7 @@ and most future-proof for the framework and the template; the merge of this corr
   reads one hand-list word in two places reads it bilingually in both; a reader of a line that phase 3 translates reads
   that line bilingually before the translation (P1); and every environment name documented under `docs/` as a setting
   for a person is a `config-key` pair like `KIT_MELDING`/`KIT_NOTIFY` (D25). `check-schillen` reads the pointer of
-  `.claude/skills/nieuw-scherm/SKILL.md` to the second-shell section through `shellHeading`, as it reads the heading
+  `.claude/skills/new-screen/SKILL.md` to the second-shell section through `shellHeading`, as it reads the heading
   itself (AC-43). `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH` and `METING_GH_TIMEOUT_MS` get English names
   (AC-44); as for `KIT_MELDING`, an empty value counts as unset. `leespad-feiten` reads the facts line of the agent
   files and `AGENTS.md` through a new concept `factsStart` (AC-45). The `NIEUWE_APP_*` variables of
@@ -732,7 +732,7 @@ Deel K — R-ids
 
 Deel L — gaps of the phase 2 audit
 
-- **english-conversion-expand/AC-43** — Given `.claude/skills/nieuw-scherm/SKILL.md` that points to
+- **english-conversion-expand/AC-43** — Given `.claude/skills/new-screen/SKILL.md` that points to
   `docs/gouden-pad.md` and names the section `Een tweede schil` or `A second shell`, when `receptFouten` in
   `scripts/kit/check-schillen.mjs` checks the recipe, then both forms pass, with the gouden-pad heading in either
   language; a skill that names both forms passes too (it is a pointer, not a heading, so D23 does not apply), and a

@@ -98,7 +98,7 @@ Steps:
    - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, a permission test per forbidden role;
    - after spec review, the developer stubs new modules with final signatures before tests so assertions can fail (`.claude/agents/tester.md` point 4, lesson #677);
    - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
-   - for an integration (skill `nieuwe-koppeling`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Integration", only the app ADR names the partner;
+   - for an integration (skill `new-integration`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Integration", only the app ADR names the partner;
    - no `⚠ open` with `approved`: resolve the question with the owner first, or give it a `Recommendation:`.
 7. Have the reviewer check every spec in spec review mode (`.claude/agents/reviewer.md`), before building; the reviewer also checks whether the work is ultra or on a path of R-WORK-05.
 8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). A path of R-WORK-05 in an app: its own decision PR with only the spec, building in a following PR (R-WORK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.

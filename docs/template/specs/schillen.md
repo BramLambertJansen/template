@@ -15,7 +15,7 @@ R-ARCH-07) or skip the shell and thereby rebuild skip link, focus after navigati
 
 Part A is functional UI in core (R-WORK-18): spec, code, tests and user docs in one PR. Part A also touches two
 gate paths for the contract test (`.dependency-cruiser.mjs`, `eslint.config.js`); the owner gives that approval with this spec.
-Part B adds a check to `gate:fast` and touches the skill `nieuw-scherm`: protected paths, risk work with a separate
+Part B adds a check to `gate:fast` and touches the skill `new-screen`: protected paths, risk work with a separate
 tester (R-WORK-04).
 
 | Part | Content | ACs |
@@ -193,7 +193,7 @@ n/a — no external service.
   recipe stays correct because the test of AC-13 checks every path in the section against the repo, and `check:schillen` and
   `shellContract` enforce the same requirements the recipe names.
 - **Findable at the moment it is needed**: the error message of `check:schillen` points to the section in the golden path,
-  and the skill `nieuw-scherm` asks, for a new screen, which layout route it belongs in and points to the same section for a
+  and the skill `new-screen` asks, for a new screen, which layout route it belongs in and points to the same section for a
   new layout route.
 
 ## Copy the shape of
@@ -263,7 +263,7 @@ n/a — no external service.
 - **schillen/AC-13** — Given the section "Een tweede schil" in `docs/gouden-pad.md`, then it names `ShellFrame`,
   `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` and the
   fixture from AC-12, every path in backticks in that section exists (text that starts with `src/`, `e2e/`, `test/`, `docs/` or
-  `.claude/` and contains no `<`), and the skill `nieuw-scherm` points to it; if a
+  `.claude/` and contains no `<`), and the skill `new-screen` points to it; if a
   reference or path is missing, the test fails. Test: `test/rails/check-schillen.test.ts`
 - **schillen/AC-14** — Given a file outside `src/core/web/ui/`, `src/web/ui/` and test files that renders `ShellFrame`,
   then `pnpm check:schillen` fails. Test: `test/rails/check-schillen.test.ts`
@@ -306,7 +306,7 @@ n/a — no external service.
   `ShellSessionProvider`), `src/core/web/ui/centered-card.tsx` (`useMarkScreenShown`),
   `src/web/features/design-system/example-targets.ts` (section layout names `ShellSessionProvider`),
   `src/core/web/copy/ui.ts` (texts "Meer", "Hoofdnavigatie"), `src/web/copy/ui.ts` (choices and example items).
-- The skill `nieuw-scherm` names the choice of the layout route and points to the recipe (protected path; `.claude/skills/` is
+- The skill `new-screen` names the choice of the layout route and points to the recipe (protected path; `.claude/skills/` is
   not writable from the Bash sandbox: Edit in the main session with the owner's approval).
 - Order: part A after app-thema part A (the mechanism for component tokens); part B after app-thema part C, because AC-12
   uses `ThemeScope`.

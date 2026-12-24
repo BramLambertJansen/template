@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`scripts/**`, `lefthook.yml` if the pre-push changes)
 
-**Status:** built, the owner lands it (spec push-gate-by-path)
+**Status:** done (#1696; spec push-gate-by-path)
 
 **Source:** D39 (`preflight`); superpowers `verification-before-completion`; lessons #1659 and #1577; ticket 12; ADR 0118
 

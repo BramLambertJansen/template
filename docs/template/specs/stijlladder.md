@@ -144,7 +144,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 
 ## Also affects
 
-- `.claude/skills/ontwerp-overnemen/SKILL.md`, `.claude/skills/nieuw-component/SKILL.md`, `.claude/skills/nieuw-scherm/SKILL.md`,
+- `.claude/skills/ontwerp-overnemen/SKILL.md`, `.claude/skills/new-component/SKILL.md`, `.claude/skills/new-screen/SKILL.md`,
   `.claude/agents/architect.md` (the offer at the first feature spec), `.claude/agents/reviewer.md` and
   `docs/operations/review-checklists.md` ("had een lagere trede volstaan?"): protected paths.
 - `scripts/kit/gates.mjs` (new check in `gate:fast`) and `.kit/baseline.json` (count of rung 6): gate paths.

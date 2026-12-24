@@ -327,7 +327,7 @@ const VERWIJZINGEN = [
   'src/web/features/layout/twee-schillen.test.tsx',
 ];
 const PAD = /^(src|e2e|test|docs|\.claude)\//;
-const SKILL = '.claude/skills/nieuw-scherm/SKILL.md';
+const SKILL = '.claude/skills/new-screen/SKILL.md';
 
 /** A path without a line suffix (`pad:12` or `pad:12-20`); without a regex with backtracking. */
 function zonderRegel(/** @type {string} */ tekst) {
