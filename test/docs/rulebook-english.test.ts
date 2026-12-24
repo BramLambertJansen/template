@@ -150,13 +150,13 @@ describe('english-conversion-rulebook/AC-20: the verbatim name maps to its sourc
   });
 });
 
-// Deel E (AC-15): the five agent files. Their verbatim files list no Dutch unit: the quoted Dutch section names sit in
+// Deel E (AC-15): the four agent files (CHANGED, shared-agents: `docs` is gone). Their verbatim files list no Dutch unit: the quoted Dutch section names sit in
 // code spans or quotes the detector does not class as Dutch, so the generic test above holds each agent to an empty
 // list; the test below names that list per agent so a drift is visible.
-const DEEL_E_AGENTS = ['architect', 'developer', 'docs', 'reviewer', 'tester'];
+const DEEL_E_AGENTS = ['architect', 'developer', 'reviewer', 'tester'];
 const DEEL_E_EXPECTED: readonly string[] = [];
 
-describe('english-conversion-rulebook/AC-15: the five agent files', () => {
+describe('english-conversion-rulebook/AC-15: the four agent files', () => {
   test.each(DEEL_E_AGENTS)('english-conversion-rulebook/AC-15: %s holds only the Dutch units of its verbatim file', (agent) => {
     const source = `.claude/agents/${agent}.md`;
     const allowed = listed(read(path.join(VERBATIM, `.claude__agents__${agent}.md.json`)));

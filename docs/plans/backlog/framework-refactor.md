@@ -465,9 +465,9 @@ and decided by the owner.
 
 **Routes** (decided in D16): lite, full and ultra. Open: the skill route per step and route below.
 
-**Roles** (TBD). Today: consultant (main session, D18), `architect`, `developer`, `tester`, `reviewer`, `docs`.
+**Roles** (TBD). Today: consultant (main session, D18), `architect`, `developer`, `tester`, `reviewer`.
 
-- **Kept as they are (D52):** `developer`, `architect` and `docs`. Folding one into the consultant only when the retros give a reason, decided by the owner.
+- **Kept as they are (D52):** `developer` and `architect`. `docs` was dropped by the owner on 24 December 2026 (ticket 86): it was not used. Folding one into the consultant only when the retros give a reason, decided by the owner.
 - **Kept:** `reviewer` and `tester` stay separate (R-ROLE-05).
 - **Missing role:** a read-only explorer; today the built-in Explore agent covers it (§7).
 

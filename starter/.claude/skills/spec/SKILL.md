@@ -53,6 +53,8 @@ The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed
    - paths in "Copy the shape of" exist;
    - route, permission, table and error code names match across the spec;
    - every AC can fail and names its test; two code paths are two ACs, and a testable edge case is an AC; an AC with a prohibition about the same output as another AC names the exception by AC id;
+   - every key and id says where its value comes from; one that a user can send is checked before it is used;
+   - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it;
    - claims about existing behaviour name `file:line` and were read against the code;
    - "Also affects" names the checks touched (`check:migrations`, `check:secdef`, `test:db`, a permission test per forbidden role);
    - a new module has a stub with final signatures so tests fail on an assertion, not an import;

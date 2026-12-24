@@ -11,7 +11,7 @@ function punt(tekst: string, n: number): string {
   return tekst.split('\n').find((regel) => regel.startsWith(`${String(n)}. `)) ?? '';
 }
 
-describe('agents-leveren/AC-7 tester point 4 says what the SubagentStop hook runs', () => {
+describe('agents-leveren/AC-7 the tester says what the SubagentStop hook runs', () => {
   test('agents-leveren/AC-7 the hook runs Vitest only on changed unit tests, not on *.int.test.ts or e2e', () => {
     const calls: string[] = [];
     const deps = {
@@ -32,10 +32,14 @@ describe('agents-leveren/AC-7 tester point 4 says what the SubagentStop hook run
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
-  test('agents-leveren/AC-7 english-conversion-rulebook/AC-14 point 4 of tester.md names *.int.test.ts and e2e as not run', () => {
-    const vier = punt(lees('tester'), 4);
-    expect(vier).toContain('`*.int.test.ts`');
-    expect(heeftRegel(vier, ['runs no integration', 'pgTAP', 'e2e'])).toBe(true);
+  test('agents-leveren/AC-7 english-conversion-rulebook/AC-14 the hook line of tester.md names *.int.test.ts and e2e as not run', () => {
+    // CHANGED (shared-agents, R-TEST-02): the hook exists only in the template, so it stands in its section.
+    const hook =
+      lees('tester')
+        .split('\n')
+        .find((regel) => regel.startsWith('- Hook:')) ?? '';
+    expect(hook).toContain('`*.int.test.ts`');
+    expect(heeftRegel(hook, ['runs no integration', 'pgTAP', 'e2e'])).toBe(true);
   });
 });
 
@@ -57,16 +61,10 @@ describe('rolhek-leerpunten/AC-12 developer.md and tester.md: a corpus row runs 
   });
 });
 
-describe('agents-leveren/AC-8 architect and docs refer to one source', () => {
+describe('agents-leveren/AC-8 the architect refers to one source', () => {
   test('agents-leveren/AC-8 point 6 of the architect refers to the closing check of the skill spec, without its own list', () => {
     const architect = lees('architect');
     expect(punt(architect, 6)).toContain('.claude/skills/spec/SKILL.md');
     expect(architect).not.toContain('check:migrations');
-  });
-
-  test('agents-leveren/AC-8 the docs agent names schrijfrecht.docs and no path list', () => {
-    const docs = lees('docs');
-    expect(docs).toContain('schrijfrecht.docs');
-    for (const pad of ['docs/reviews/', 'docs/operations/', 'CHANGELOG.md']) expect(docs).not.toContain(pad);
   });
 });
