@@ -23,7 +23,7 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
+import { gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { packageHash, readVerdicts, verdictsDir } from '../../rails/hooks/lib/review-verdict.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import {
@@ -42,6 +42,7 @@ import { alle, bestandOp, ownSkillsOutcome } from './own-skills.mjs';
 import { branchVan, pakketNamen } from './reviewpakket.mjs';
 import { isLower, packagedRoute, routeLine } from './route.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
+import { repository } from './github-rest.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
 
@@ -731,11 +732,9 @@ export function nummerUit(args, script = 'pr:merge') {
 function main() {
   const root = process.cwd();
   const nummer = nummerUit(process.argv.slice(2));
-  const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
-  const authority = base === undefined ? null : readAuthority({ root, base });
+  // Refuses an origin that is not the repository the anchor names, before anything is read or written.
+  const repo = repository(root, 'pr:merge');
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
-  if (authority === null) throw new Error('No readable trusted base');
-  const repo = authority.repository;
   const branch = branchVan(root);
   const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
   const packageText = found === undefined ? undefined : (found?.text ?? null);

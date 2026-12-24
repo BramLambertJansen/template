@@ -6,6 +6,7 @@ import { afterAll, assert, describe, expect, test } from 'vitest';
 import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 import * as checkDocs from '../../scripts/kit/check-docs.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 import { expectNegativeTable } from '../support/negative-table';
 
@@ -281,6 +282,8 @@ describe('skill-size-credit/AC-12: check:docs', () => {
 
 describe('skill-size-credit/AC-7: the starter', () => {
   test('skill-size-credit/AC-7: the notices ship as kit and sources.json does not ship', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, overlay, classes } = plan(ROOT);
     const shipped = [...copy, ...overlay.flatMap(({ from, to }) => [from, to])];
 

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { assemble } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Ticket 50 (#1609): the workflows of the starter get their action pins and the mise version from the template's own
 // workflows at assembly, so only .github/workflows is kept up to date.
@@ -145,6 +146,8 @@ function versionsIn(folder: string): Set<string> {
 
 describe('the real starter', () => {
   test('its workflows run on exactly the versions of the template', () => {
+    if (!inTemplate(REPO)) return;
+
     const target = path.join(tmp(), 'out');
     assemble(target, { repo: REPO });
 

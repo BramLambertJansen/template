@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { manifestFiles, manifestRules, plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec shared-skills/AC-1 to AC-8: a skill that template and starter share is one file, with one repo file per repository.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -134,6 +135,8 @@ function oneSidedSkills(paths: string[]): string[] {
 
 describe('shared skills', () => {
   test('shared-skills/AC-1: the starter gets each shared skill unchanged and its own repo file', () => {
+    if (!inTemplate(ROOT)) return;
+
     const files = sharedSkillFiles();
     const { copy, overlay, classes } = plan(ROOT);
     const changed = files.filter(
@@ -160,7 +163,12 @@ describe('shared skills', () => {
   });
 
   test('shared-skills/AC-3: every path in a shared skill exists in the template and in the starter', () => {
-    const has = { template: (p: string) => p !== 'only/starter.md', starter: (p: string) => p !== 'only/template.md' };
+    if (!inTemplate(ROOT)) return;
+
+    const has = {
+      template: (p: string) => p !== 'only/starter.md',
+      starter: (p: string) => p !== 'only/template.md',
+    };
     const bad = 'See `only/starter.md` and `only/template.md`.';
     const good = 'See `both/a.md`, `node only/template.md`, `docs/<name>.md`.\n```text\n`only/template.md`\n```';
     expect(missingPaths(bad, has)).toStrictEqual(['only/starter.md', 'only/template.md']);
@@ -239,6 +247,8 @@ describe('shared skills', () => {
   });
 
   test('shared-skills/AC-8: scripts and skill names in a shared skill hold in both repositories', () => {
+    if (!inTemplate(ROOT)) return;
+
     const made: Repos = {
       scripts: { template: ['both', 'mine'], starter: ['both'] },
       hasFile: (file) => file === 'scripts/both.mjs',

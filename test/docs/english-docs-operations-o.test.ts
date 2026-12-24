@@ -179,6 +179,11 @@ const TASKS: readonly Expected[] = [
   ['prefix', '`pr:reply` or `pr:merge` is refused'],
   ['prefix', '`pr:snapshot` is refused'],
   ['prefix', '`pr:log` is refused'],
+  // CHANGED (starter-release/AC-27, R-TEST-02): the card gains a row per form of `pnpm starter:release` and one for its
+  // refusal; the fixture rows follow.
+  ['prefix', 'Release a tagged kit version'],
+  ['prefix', 'Compare a kit commit with the starter'],
+  ['prefix', '`starter:release` is refused'],
   ['prefix', 'Open PRs'],
   ['exact', 'Search issues'],
   // CHANGED (issue-leerpunt/AC-9, R-TEST-02): the lesson forms run through `pnpm issue:leerpunt` and two `gh api` reads;

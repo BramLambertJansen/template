@@ -3,6 +3,8 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-24 (ticket 63, [0130](0130-release-to-the-starter-repository.md)): points 1 and 4, the tag may be annotated or lightweight; the owner
+sets it with a filled-in link of GitHub, which makes a lightweight one
 
 Changes [0040](0040-template-app-en-grens-core-app.md) point 1 (after the link an app merges a release tag, not
 `template/main`) and [0059](0059-leerlus-van-app-naar-template.md) point 5 (spreading via the next release). Threshold: A1
@@ -19,14 +21,14 @@ template PR adds a line at the top of the same sections of the changelog, so ope
 ## Decision
 
 1. **A release is the unit of an update.** A release is a commit on `main` of the template with a release heading in the
-   changelog, `TEMPLATE_VERSION` equal to that version and an annotated tag `template-vx.y.z`. After the link an app
+   changelog, `TEMPLATE_VERSION` equal to that version and a tag `template-vx.y.z`. After the link an app
    merges a release tag instead of `template/main`; an app that skips releases merges the newest tag and carries out the
    notes of every release in between, in ascending version order.
 2. **Tag form `template-v`.** The prefix prevents a clash with an app's own `v*` tags. An app fetches the template with
    `--no-tags` and only the `template-v*` tags. `template-v0.1.0` goes on the commit of `v0.1.0`, which stays.
 3. **Version scheme semver in the `0.x` series.** Minor for a release with at least one "Bij een update" note, otherwise
    patch. `1.0.0` only by a decision of its own.
-4. **The owner tags by hand**, after the merge of the release PR, on the squash commit on `main`. The agent does not tag
+4. **The owner tags**, on GitHub or by hand, after the merge of the release PR, on the squash commit on `main`. The agent does not tag
    and CI gets no write access to tags. The main session makes the release PR at the request of the owner.
 5. **A release tag is immutable.** Moving or setting it again is not allowed; you repair a mistake with a new release.
 6. **Changes wait as a fragment until the release.** A template PR that an app or user notices adds a fragment instead of

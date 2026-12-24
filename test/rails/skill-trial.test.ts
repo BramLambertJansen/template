@@ -6,6 +6,7 @@ import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence';
 
 // Spec skill-trial/AC-1 to AC-3 (ADR 0107): the trial tasks of a skill stay out of the starter and with the owner,
@@ -104,6 +105,8 @@ const refusals = (command: string) => decide({ tool_name: 'Bash', tool_input: { 
 
 describe('skill-trial', () => {
   test('skill-trial/AC-1: the trial tasks exist and never ship with the starter', () => {
+    if (!inTemplate(ROOT)) return;
+
     const bad = [{ from: `${EVALS}/x/tasks.md`, to: 'docs/x.md' }];
     const target = [{ from: 'starter/x.md', to: `${EVALS}/x/tasks.md` }];
     expect(shippedEvals([`${EVALS}/x/tasks.md`], [])).toStrictEqual([`${EVALS}/x/tasks.md`]);

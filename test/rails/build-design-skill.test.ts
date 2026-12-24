@@ -2,8 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import { assemble, plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import {
   flat,
   oldNameHits,
@@ -110,12 +111,16 @@ function namingProblems(agents: string, reviewer: string): string[] {
   ];
 }
 
-describe('build-skills', () => {
-  beforeAll(() => {
+/** The assembled starter, made by the first test that asks for it. */
+function assembledStarter(): string {
+  if (starter === '') {
     starter = path.join(tmp(), 'app');
     assemble(starter, { repo: ROOT });
-  });
+  }
+  return starter;
+}
 
+describe('build-skills', () => {
   afterAll(() => {
     for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
@@ -172,6 +177,8 @@ describe('build-skills', () => {
   });
 
   test('build-skills/AC-14: the measuring script of an assembled starter loads and reads its flags', () => {
+    if (!inTemplate(ROOT)) return;
+
     const refuses = `console.error(${JSON.stringify(INVALID_NAME)});\nprocess.exit(2);\n`;
     const needsRails = `import '../../rails/hooks/lib/bilingual.mjs';\n${refuses}`;
     expect(refusalProblems(sample({ [MEASURE]: refuses }))).toStrictEqual([]);
@@ -180,10 +187,12 @@ describe('build-skills', () => {
       'rails/hooks/ is there',
     ]);
 
-    expect(refusalProblems(starter)).toStrictEqual([]);
+    expect(refusalProblems(assembledStarter())).toStrictEqual([]);
   });
 
   test('build-skills/AC-14: the mapping template is copied to the app with class kit', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, classes } = plan(ROOT);
 
     expect(copy).toContain('.claude/skills/intake/SKILL.md');
@@ -210,14 +219,18 @@ describe('build-skills', () => {
   });
 
   test('build-skills/AC-16: security-review forks to a reviewer that an assembled starter has', () => {
+    if (!inTemplate(ROOT)) return;
+
     const skill = '---\nname: s\ncontext: fork\nagent: reviewer\n---\n';
     expect(forkProblems(sample({ [REVIEW_SKILL]: skill, '.claude/agents/reviewer.md': 'r' }))).toStrictEqual([]);
     expect(forkProblems(sample({ [REVIEW_SKILL]: skill }))).toStrictEqual(['no file of the agent reviewer']);
 
-    expect(forkProblems(starter)).toStrictEqual([]);
+    expect(forkProblems(assembledStarter())).toStrictEqual([]);
   });
 
   test('build-skills/AC-16: "Ultra" and the reviewer of an assembled starter name security-review', () => {
+    if (!inTemplate(ROOT)) return;
+
     const ultra = `- **Ultra** (auth): as full, but ${IN_ULTRA}`;
     expect(namingProblems(ultra, `1. Route. ${IN_REVIEWER}`)).toStrictEqual([]);
     expect(namingProblems(`- **Lite**: ${IN_ULTRA}`, `1. Route.\n2. ${IN_REVIEWER}`)).toStrictEqual([
@@ -225,8 +238,9 @@ describe('build-skills', () => {
       'point 1 of the reviewer does not name security-review',
     ]);
 
-    const agents = readIn(starter, 'AGENTS.md');
-    const reviewer = readIn(starter, '.claude/agents/reviewer.md');
+    const app = assembledStarter();
+    const agents = readIn(app, 'AGENTS.md');
+    const reviewer = readIn(app, '.claude/agents/reviewer.md');
 
     expect(namingProblems(agents, reviewer)).toStrictEqual([]);
     expect(flat(reviewer)).toContain(IN_UX);

@@ -214,13 +214,15 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
   });
 });
 
+// CHANGED (koppeling-agentlaag/AC-5, koppelingsregister/AC-11): src/core/api/env.ts may load, the registry reads
+// APP_ENV through it; loading it reads no variable. src/api/env.ts stays refused.
 describe('koppeling-agentlaag/AC-5: without env, database, TypeScript compiler or catalog', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'feiten-koppelingen-'));
   const hook = path.join(dir, 'block-imports.mjs');
   writeFileSync(
     hook,
     `import { registerHooks } from 'node:module';
-const BLOCKED = ['/src/core/api/env.ts', '/src/api/env.ts', '/src/core/api/db/index.ts', '/catalogus.mjs'];
+const BLOCKED = ['/src/api/env.ts', '/src/core/api/db/index.ts', '/catalogus.mjs'];
 registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier === 'pg' || specifier.startsWith('pg/')) throw new Error('BLOCKED_IMPORT pg');
   if (specifier === 'typescript' || specifier.startsWith('typescript/')) throw new Error('BLOCKED_IMPORT typescript');
@@ -247,7 +249,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   });
 
   test.each([
-    ['src/core/api/env.ts', "import('./src/core/api/env.ts')"],
+    ['src/api/env.ts', "import('./src/api/env.ts')"],
     ['src/core/api/db/index.ts', "import('./src/core/api/db/index.ts')"],
     ['pg', "import('pg')"],
   ])('koppeling-agentlaag/AC-5: the import probe does refuse %s', (_label, code) => {
