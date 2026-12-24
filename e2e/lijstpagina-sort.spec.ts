@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // List page on /admin/accounts against the real stack (spec lijstpagina): AC-3, the UI flow. The API side is in
 // test/api/accounts-sort.int.test.ts.
@@ -33,7 +34,7 @@ test('AC-3: Naam A–Z en "Meer laden" vullen de lijst aan, in volgorde en zonde
   const expected = Array.from({ length: 30 }, (_, i) => `${prefix} ${String((i * 7) % 30).padStart(2, '0')}`);
   for (const name of expected) await createAccount('user', { name });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
 
   await page.getByLabel('Sorteren').selectOption('name-asc');
   await expect(page).toHaveURL(/sort=name-asc/);

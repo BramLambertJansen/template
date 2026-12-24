@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 async function attemptLogin(page: Page, account: TestAccount): Promise<void> {
   await page.goto('/login');
@@ -47,7 +48,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await expect(userPage.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
   const oldCookies = await userContext.cookies();
   await adminLogin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await expect(page.getByRole('columnheader', { name: 'Laatst ingelogd' })).toBeVisible();
 
   const invitedEmail = user.email.replace('user-', 'lifecycle-invited-');
@@ -58,13 +59,13 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await invitation.getByLabel('Rol').selectOption({ label: 'Gebruiker' });
   await invitation.getByRole('button', { name: 'Uitnodiging versturen' }).click();
   await expect(invitation).toBeHidden();
-  await page.goto(`/admin/accounts?q=${encodeURIComponent(invitedEmail)}`);
+  await page.goto(`${accountPaths.accounts}?q=${encodeURIComponent(invitedEmail)}`);
   const invitedRow = page.getByRole('row').filter({ hasText: invitedEmail });
   await expect(invitedRow).toContainText('Uitgenodigd');
   await expect(invitedRow.getByRole('cell', { name: 'Onbekend', exact: true })).toBeVisible();
   await axeAtBothWidths(page);
 
-  const accountPath = `/admin/accounts?q=${encodeURIComponent(user.email)}`;
+  const accountPath = `${accountPaths.accounts}?q=${encodeURIComponent(user.email)}`;
   await page.goto(accountPath);
   const row = page.getByRole('row').filter({ hasText: user.email });
   await expect(row).toContainText('Actief');

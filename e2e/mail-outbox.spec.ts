@@ -8,6 +8,7 @@ import {
   type TestAccount,
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Status of the invitation in the account list (spec mail-outbox, part C: outbox/AC-30, AC-31 and AC-33) on the real
 // stack: CSP on, axe at 375 and 1280 px. The worker runs every 5 s; so we fix the state of an invitation in the outbox
@@ -59,7 +60,7 @@ test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de
   } as const;
   await signInAsAdmin(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
 
   // AC-31 (inviting): the message is the new text; the old one appears nowhere.
   for (const { naam, email } of Object.values(people)) await inviteViaUi(page, naam, email);

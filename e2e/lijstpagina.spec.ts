@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // List page on /admin/accounts against the real stack (spec lijstpagina): AC-1, AC-2, AC-4, AC-5 and AC-6.
 
@@ -24,7 +25,7 @@ test('lijstpagina/AC-1 en lijstpagina/AC-2: zoeken en filteren staan in de URL e
   const gezocht = await createAccount('user', { name: 'Zoekbaar Lijstje' });
   await createAccount('user', { name: 'Andere Persoon' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
 
   await page.getByLabel('Zoeken').fill('Zoekbaar');
   await expect(page).toHaveURL(/[?&]q=Zoekbaar/);
@@ -44,7 +45,7 @@ test('lijstpagina/AC-4 en lijstpagina/AC-5: Terug herstelt het filter; zonder tr
 }) => {
   const admin = await createAccount('admin', { totp: true });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
 
   await page.getByLabel('Sorteren').selectOption('name-asc');
   await page.getByLabel('Rol', { exact: true }).selectOption('admin');
@@ -64,7 +65,7 @@ test('lijstpagina/AC-6: een ongeldige URL toont de lijst met standaardwaarden, z
 }) => {
   const admin = await createAccount('admin', { totp: true });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts?sort=onzin&rol=koning');
+  await page.goto(`${accountPaths.accounts}?sort=onzin&rol=koning`);
 
   await expect(page.getByRole('heading', { level: 1, name: 'Accounts' })).toBeVisible();
   await expect(page.getByLabel('Sorteren')).toHaveValue('newest');

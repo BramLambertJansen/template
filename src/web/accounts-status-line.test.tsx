@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // typografie-en-layout/AC-9: the status line of the account list via Text; the API is mocked as in routes.test.tsx.
 // The source requirement (no more text-sm/text-muted-foreground in accounts-page.tsx) is in
@@ -40,7 +41,7 @@ function show(nextCursor: string | null) {
     return Promise.resolve(new Response(JSON.stringify({ items, nextCursor })));
   });
   const queryClient = createQueryClient();
-  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: ['/admin/accounts'] }));
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [accountPaths.accounts] }));
   render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={queryClient}>
