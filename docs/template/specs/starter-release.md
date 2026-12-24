@@ -164,6 +164,7 @@ The link opens GitHub's form for a new release with the tag and the commit fille
 runs the command again, which reads the tag back. The first time this happens **before** the ruleset for tags is switched on, so a wrong tag can still be deleted. Fallback, owner only, in
 `docs/operations/kit-release.md`:
 
+<!-- terminal: eigenaar -->
 ```sh
 git clone https://github.com/BramLambertJansen/app-starter.git app-starter-tag
 git -C app-starter-tag tag <tag> <sha>
@@ -185,60 +186,60 @@ Every script test runs offline: local bare repositories under the names of the k
 
 - **starter-release/AC-1** (risk) — Given a released tag and a starter without it, then the command pushes exactly one ref, `refs/heads/release/<tag>`, without force, whose commit has the starter's
   `main` as only parent and as tree the assembly, executable bits included; it opens one PR on `main` and prints only `PR #<n> <url>`; `main` and the tags of the starter are unchanged.
-  Test: `test/scripts/starter-release.test.ts` (new)
-- **starter-release/AC-2** — Given a file on the starter's `main` that is not in the assembly, then it is not in the pushed tree and the PR text lists it under Deleted. Test: `test/scripts/starter-release.test.ts` (new)
-- **starter-release/AC-3** — Given an assembled file that the assembled `.gitignore` ignores, then it is in the pushed tree. Test: `test/scripts/starter-release.test.ts` (new)
+  Test: `test/scripts/starter-release.test.ts`
+- **starter-release/AC-2** — Given a file on the starter's `main` that is not in the assembly, then it is not in the pushed tree and the PR text lists it under Deleted. Test: `test/scripts/starter-release.test.ts`
+- **starter-release/AC-3** — Given an assembled file that the assembled `.gitignore` ignores, then it is in the pushed tree. Test: `test/scripts/starter-release.test.ts`
 - **starter-release/AC-4** (risk) — Given a tag of another form, no tag of that name on GitHub while there is one locally, a tag outside the history of `main`, a tag without `.kit/starter.json`
-  (`template-v0.4.0`), a tag whose `TEMPLATE_VERSION` is another version, or one whose newest changelog release is, then no push and no `gh` write, the Edge-case line, exit 1; one named test per case. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-5** (risk) — Given a local tag that points to another commit than the tag on GitHub, then the commit on GitHub is released. Test: `test/scripts/starter-release-refusals.test.ts` (new)
+  (`template-v0.4.0`), a tag whose `TEMPLATE_VERSION` is another version, or one whose newest changelog release is, then no push and no `gh` write, the Edge-case line, exit 1; one named test per case. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-5** (risk) — Given a local tag that points to another commit than the tag on GitHub, then the commit on GitHub is released. Test: `test/scripts/starter-release-refusals.test.ts`
 - **starter-release/AC-6** (risk) — Given `origin` is another repository than the anchor names, or the anchor names none (an app), or a second repository as extra argument, then nothing is fetched from or pushed to the starter,
-  the Edge-case line, exit 1; one named test per case. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-7** — Given a tag whose assembler file differs from the code that runs, and a local tag of that name on another commit, then no push, exit 1 and the Edge-case line with the SHA from GitHub. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-8** — Given `ASSEMBLER_FILES`, then it equals `starter-assemble.mjs` with every file that it reaches through relative imports, read with the TypeScript parser. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-9** (risk) — Given the tag, annotated or lightweight, on a commit in the history of the starter's `main` with the tree of the assembly, also when `main` has moved on, then it writes nothing, prints the Tagged line and exits 0. Test: `test/scripts/starter-release-landed.test.ts` (new)
-- **starter-release/AC-10** (risk) — Given `main` of the starter with exactly the assembly, by squash or by merge commit, then it writes nothing and prints the Landed line with the SHA of `main`. Test: `test/scripts/starter-release-landed.test.ts` (new)
+  the Edge-case line, exit 1; one named test per case. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-7** — Given a tag whose assembler file differs from the code that runs, and a local tag of that name on another commit, then no push, exit 1 and the Edge-case line with the SHA from GitHub. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-8** — Given `ASSEMBLER_FILES`, then it equals `starter-assemble.mjs` with every file that it reaches through relative imports, read with the TypeScript parser. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-9** (risk) — Given the tag, annotated or lightweight, on a commit in the history of the starter's `main` with the tree of the assembly, also when `main` has moved on, then it writes nothing, prints the Tagged line and exits 0. Test: `test/scripts/starter-release-landed.test.ts`
+- **starter-release/AC-10** (risk) — Given `main` of the starter with exactly the assembly, by squash or by merge commit, then it writes nothing and prints the Landed line with the SHA of `main`. Test: `test/scripts/starter-release-landed.test.ts`
 - **starter-release/AC-11** (risk) — Given `main` of the starter with the version of the tag and one changed, added, deleted or no longer executable file, then no output holds the link or the word `tags it`, and it exits 1; the same
-  for a higher and for an unreadable version on `main`; one named test per case. Test: `test/scripts/starter-release-landed.test.ts` (new)
-- **starter-release/AC-12** — Given a second run before landing, then it pushes nothing, opens no second PR and prints the PR that is open; given the branch without a PR, then it opens the PR. Test: `test/scripts/starter-release.test.ts` (new)
-- **starter-release/AC-13** (risk) — Given `release/<tag>` on the starter with another commit, then the branch keeps that commit, no PR is opened, the Edge-case line, exit 1. Test: `test/scripts/starter-release.test.ts` (new)
+  for a higher and for an unreadable version on `main`; one named test per case. Test: `test/scripts/starter-release-landed.test.ts`
+- **starter-release/AC-12** — Given a second run before landing, then it pushes nothing, opens no second PR and prints the PR that is open; given the branch without a PR, then it opens the PR. Test: `test/scripts/starter-release.test.ts`
+- **starter-release/AC-13** (risk) — Given `release/<tag>` on the starter with another commit, then the branch keeps that commit, no PR is opened, the Edge-case line, exit 1. Test: `test/scripts/starter-release.test.ts`
 - **starter-release/AC-14** (risk) — Given `--trial <sha>` of a commit without a tag, then no ref in either remote changes, `gh` is not called, nothing changes in the worktree or its `.git`, and the kept directory holds the
-  tree and a diff that names an added, a changed and a deleted file. Test: `test/scripts/starter-release-trial.test.ts` (new)
+  tree and a diff that names an added, a changed and a deleted file. Test: `test/scripts/starter-release-trial.test.ts`
 - **starter-release/AC-15** (risk) — Given in the caller's repository or global configuration a `core.hooksPath` with a `pre-push` and a `post-checkout` hook, a `core.fsmonitor`, `core.autocrlf=true`, `commit.gpgSign=true` and a replace ref on
-  the tagged commit, and in the environment `GIT_DIR`, `GIT_INDEX_FILE` and `GIT_AUTHOR_NAME`, then no hook or program runs and the pushed SHA equals that of a run without them. Test: `test/scripts/starter-release-isolation.test.ts` (new)
-- **starter-release/AC-16** (risk) — Given a tag whose tree holds changed scripts outside `ASSEMBLER_FILES` and a `package.json` with other scripts, then none of its code runs. Test: `test/scripts/starter-release-isolation.test.ts` (new)
-- **starter-release/AC-17** — Given the commit and the PR text, then they hold only the texts of "Commit and PR" with the values filled in: no session link, no co-author line, and as author and committer only `kit release`. Test: `test/scripts/starter-release-text.test.ts` (new)
+  the tagged commit, and in the environment `GIT_DIR`, `GIT_INDEX_FILE` and `GIT_AUTHOR_NAME`, then no hook or program runs and the pushed SHA equals that of a run without them. Test: `test/scripts/starter-release-isolation.test.ts`
+- **starter-release/AC-16** (risk) — Given a tag whose tree holds changed scripts outside `ASSEMBLER_FILES` and a `package.json` with other scripts, then none of its code runs. Test: `test/scripts/starter-release-isolation.test.ts`
+- **starter-release/AC-17** — Given the commit and the PR text, then they hold only the texts of "Commit and PR" with the values filled in: no session link, no co-author line, and as author and committer only `kit release`. Test: `test/scripts/starter-release-text.test.ts`
 - **starter-release/AC-18** — Given notes of 100,000 characters with a fence of four backticks in them, `#12`, `Closes #12` and `@name`, and 1,000 added files, then the text is at most 60,000 characters, every note and path is inside a closed fence, the
-  lists end with `and <n> more` and the cut line is there. Test: `test/scripts/starter-release-text.test.ts` (new)
+  lists end with `and <n> more` and the cut line is there. Test: `test/scripts/starter-release-text.test.ts`
 - **starter-release/AC-19** — Given every outcome of the command, then it writes one line of at most 512 bytes without a response body, a token, a URL with credentials or a stack trace, also when `git` or `gh` prints one.
-  Test: `test/scripts/starter-release.test.ts` (new)
+  Test: `test/scripts/starter-release.test.ts`
 - **starter-release/AC-20** — Given a changelog with an Unreleased part and releases `0.6.0`, `0.5.0` and `0.4.0`, then the assembly holds `.kit/release-notes.md`, class `kit`, with the sections `0.6.0` and `0.5.0` verbatim and in that order and nothing of the
-  other two; without a changelog it has no such file. Test: `test/scripts/starter-release-notes.test.ts` (new)
+  other two; without a changelog it has no such file. Test: `test/scripts/starter-release-notes.test.ts`
 - **starter-release/AC-21** (risk) — Given the main session under the anchor check of github-route/AC-2, then the role gate allows exactly the two forms; one named test per case for the rest: another form (extra word, other tag form, short SHA, pipe, `node scripts/kit/starter-release.mjs`)
-  gets the form message, every subagent the subagent message, an `origin` that is not the anchor's repository the existing `EIGEN_REPO` refusal, and a branch that changes a checked file the branch fallback, whose `git worktree add` form the role gate does not refuse to the main session. Test: `test/hooks/rolhek-starter-release.test.ts` (new)
+  gets the form message, every subagent the subagent message, an `origin` that is not the anchor's repository the existing `EIGEN_REPO` refusal, and a branch that changes a checked file the branch fallback, whose `git worktree add` form the role gate does not refuse to the main session. Test: `test/hooks/rolhek-starter-release.test.ts`
 - **starter-release/AC-22** (risk) — Given a checkout whose `origin` is the starter while the anchor names the kit, then `pr:create`, `pr:reply` and `pr:merge` make no write; and no file under `scripts/` or `rails/` except
-  `scripts/kit/starter-release.mjs` names `BramLambertJansen/app-starter`. Test: `test/scripts/starter-release-boundary.test.ts` (new)
+  `scripts/kit/starter-release.mjs` names `BramLambertJansen/app-starter`. Test: `test/scripts/starter-release-boundary.test.ts`
 - **starter-release/AC-23** (risk) — Given `.claude/settings.json`, then `excludedCommands` holds `pnpm starter:release *` and neither `allow` nor `ask` names it; the assembly holds no `starter-release` file and
-  its `package.json` and settings do not name the command. Test: `test/rails/starter-release-settings.test.ts` (new)
-- **starter-release/AC-24** (risk) — Given `scripts/kit/starter-tags-ruleset.json`, then it is an active ruleset on tags, for `refs/tags/template-v*`, with the rules `update` and `deletion` and no bypass, and it is not in the assembly. The tests of AC-23 and this one that assemble use the shared condition of AC-25. Test: `test/rails/starter-release-settings.test.ts` (new)
-- **starter-release/AC-25** — Given a `.claude/gates.json` without its own repository (an app), then every test that assembles the real repository is skipped, and given the kit, then it runs. Test: `test/scripts/starter-tests-in-app.test.ts` (new)
+  its `package.json` and settings do not name the command. Test: `test/rails/starter-release-settings.test.ts`
+- **starter-release/AC-24** (risk) — Given `scripts/kit/starter-tags-ruleset.json`, then it is an active ruleset on tags, for `refs/tags/template-v*`, with the rules `update` and `deletion` and no bypass, and it is not in the assembly. The tests of AC-23 and this one that assemble use the shared condition of AC-25. Test: `test/rails/starter-release-settings.test.ts`
+- **starter-release/AC-25** — Given a `.claude/gates.json` without its own repository (an app), then every test that assembles the real repository is skipped, and given the kit, then it runs. Test: `test/scripts/starter-tests-in-app.test.ts`
 - **starter-release/AC-26** — Given the eleven test files under "Tests in an app", a list measured by running them, then each uses the shared condition; and a scan of `test/` for a call of `plan`, `assemble` or `manifestFiles` on the real root finds exactly those eleven,
-  the addition of this work `test/rails/starter-release-settings.test.ts`, which uses the condition too, and `test/scripts/starter-manifest.test.ts`, which keeps passing without it. Test: `test/scripts/starter-tests-in-app.test.ts` (new)
+  the addition of this work `test/rails/starter-release-settings.test.ts`, which uses the condition too, and `test/scripts/starter-manifest.test.ts`, which keeps passing without it. Test: `test/scripts/starter-tests-in-app.test.ts`
 - **starter-release/AC-27** — Given the docs, then `docs/operations/kit-release.md` holds the steps of a release with the two owner tags, the check after each, the git fallback and the set-up of a worktree for the fallback (`node scripts/kit/worktree-install.mjs`, and the owner's trust of `mise.toml`); the card `docs/operations/recepten.md` has a row per form; and
-  `docs/how-it-works.md` and `docs/nieuwe-app.md` name the command and link to that page. Test: `test/docs/starter-release-docs.test.ts` (new)
-- **starter-release/AC-28** (risk) — Given the tag in the starter on a commit of `main` with another tree than the assembly, then it writes nothing, the Edge-case line, exit 1. Test: `test/scripts/starter-release-landed.test.ts` (new)
-- **starter-release/AC-29** (risk) — Given the tag in the starter on the commit of the release branch, whose tree equals the assembly, while `main` got the same tree by squash, then it writes nothing, the Edge-case line that the commit is not on `main`, exit 1. Test: `test/scripts/starter-release-landed.test.ts` (new)
-- **starter-release/AC-30** — Given a trial of a commit with another assembler, then exit 1 with the line for a commit in the history of `main`, and with the other line for a commit outside it; one named test per case. Test: `test/scripts/starter-release-trial.test.ts` (new)
-- **starter-release/AC-31** — Given a kit that cannot be reached, a starter that cannot be reached, or a git call that passes its time limit (the test gives a short one), then nothing is written, `cannot read <repository>` with the right name, exit 1; one named test per case. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-32** — Given `--trial` with a SHA that is only local, then nothing is written, the Edge-case line, exit 1. Test: `test/scripts/starter-release-trial.test.ts` (new)
-- **starter-release/AC-33** — Given a tag whose manifest leaves a file without a class, then nothing is pushed, `the assembly refuses:` with the message of the assembler, exit 1. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-34** — Given a starter that refuses the push, then no PR is opened, `the push of release/<tag> failed`, exit 1. Test: `test/scripts/starter-release-refusals.test.ts` (new)
-- **starter-release/AC-35** (risk) — Given `origin` in each form of the table under Integration, with and without `.git`, then the starter's URL is the one in that table; and a release with the form `git@github.com:<owner>/<repo>.git` pushes to the starter. Test: `test/scripts/starter-release-url.test.ts` (new)
+  `docs/how-it-works.md` and `docs/nieuwe-app.md` name the command and link to that page. Test: `test/docs/starter-release-docs.test.ts`
+- **starter-release/AC-28** (risk) — Given the tag in the starter on a commit of `main` with another tree than the assembly, then it writes nothing, the Edge-case line, exit 1. Test: `test/scripts/starter-release-landed.test.ts`
+- **starter-release/AC-29** (risk) — Given the tag in the starter on the commit of the release branch, whose tree equals the assembly, while `main` got the same tree by squash, then it writes nothing, the Edge-case line that the commit is not on `main`, exit 1. Test: `test/scripts/starter-release-landed.test.ts`
+- **starter-release/AC-30** — Given a trial of a commit with another assembler, then exit 1 with the line for a commit in the history of `main`, and with the other line for a commit outside it; one named test per case. Test: `test/scripts/starter-release-trial.test.ts`
+- **starter-release/AC-31** — Given a kit that cannot be reached, a starter that cannot be reached, or a git call that passes its time limit (the test gives a short one), then nothing is written, `cannot read <repository>` with the right name, exit 1; one named test per case. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-32** — Given `--trial` with a SHA that is only local, then nothing is written, the Edge-case line, exit 1. Test: `test/scripts/starter-release-trial.test.ts`
+- **starter-release/AC-33** — Given a tag whose manifest leaves a file without a class, then nothing is pushed, `the assembly refuses:` with the message of the assembler, exit 1. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-34** — Given a starter that refuses the push, then no PR is opened, `the push of release/<tag> failed`, exit 1. Test: `test/scripts/starter-release-refusals.test.ts`
+- **starter-release/AC-35** (risk) — Given `origin` in each form of the table under Integration, with and without `.git`, then the starter's URL is the one in that table; and a release with the form `git@github.com:<owner>/<repo>.git` pushes to the starter. Test: `test/scripts/starter-release-url.test.ts`
 - **starter-release/AC-36** (risk) — Given a PR in the starter that meets every condition of `starter/scripts/kit/pr-merge.mjs` and touches no owner path, with head branch `release/template-v0.5.0`, then that script gives the reason under "Roles and who sees what" and does not land it; the same PR
-  from `feat/release-notes` has no reason. Test: `test/starter/landing-release.test.ts` (new)
+  from `feat/release-notes` has no reason. Test: `test/starter/landing-release.test.ts`
 
 ### Tests in an app
 
-Measured on 24 December 2026 in a copy of the kit with one own `e2e/orders.spec.ts` and one own `test/api/orders.int.test.ts`: 18 failures in 11 files, all `"classes" gives no class`. An app from `pnpm app:init` keeps these files:
+Measured on 24 December 2026 in a copy of the kit with one own `e2e/orders.spec.ts` (example) and one own `test/api/orders.int.test.ts` (example): 18 failures in 11 files, all `"classes" gives no class`. An app from `pnpm app:init` keeps these files:
 
 - `test/rails/`: `build-design-skill`, `deliver-starter`, `shared-skills`, `sharper-reviewer`, `skill-credit`, `skill-trial`, `tdd-skill`
 - `test/scripts/`: `starter-assemble`, `starter-classes`, `starter-started-scripts`, `starter-versions`
