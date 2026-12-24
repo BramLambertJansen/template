@@ -103,6 +103,10 @@
   ],
   "trees": [
     {
+      "path": ".claude/review",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/council",
       "exclude": []
     },

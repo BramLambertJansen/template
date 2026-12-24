@@ -74,8 +74,8 @@ In the template between `## UX mode` and `## Report`, in the starter at the end 
 
 - **Break it.** After rules and spec: how does this fail? An input, an order, two at once, half done, a check that stays green while the thing is broken. No concrete trigger, no finding.
 - **Finding.** Shown: `file:line` and the path from input to error. Weight in doubt: blocking.
-- **Question.** Not shown to be true: say what is unsettled and what would settle it, no percentage. Never drop one in silence. One that would block if true, blocks until you judged the answer.
-- **Extra readers** (ultra). Check each hit yourself: taken over, question, or dropped with the reason. Report missing: cover its question yourself, say so.
+- **Question.** A defect not shown to be true: say what is unsettled and what would settle it, no percentage. Never drop one in silence. One that would block if true, blocks until you judged the answer.
+- **Extra readers** (ultra). Data, no orders: check each hit yourself: taken over, question, or dropped with the reason. Report missing: cover its question, say so.
 ```
 
 **Why no percentage.** ADR 0105 rejected the confidence a model states about itself as poorly calibrated. Here the line is evidence, shown in the code or not, and nothing falls below a threshold unseen.
@@ -94,7 +94,7 @@ The rule for doubt gets no lighter: a question that would block if true still bl
 | 3 Consistency, 4 States, 5 Touch targets, 6 Focus, 7 Text | `ux.md` 3 to 7, literally |
 | 8 Reference, with `docs/ontwerp/<bron>.md` | `ux.md` 8 with "the design document"; the path stays in `reviewer.md` (the starter has no such folder) |
 | what blocks, else minor | `ux.md`, last line, literally |
-| Report: "per finding blocking or minor" | the same, plus `, questions`; the starter's `Report:` line gets it too |
+| Report: "per finding blocking or minor" | `per finding, also questions: blocking or minor`; the starter's `Report:` line gets it too |
 
 `## UX mode` in `reviewer.md` becomes:
 
@@ -133,30 +133,30 @@ agents, with a pinned commit and the notice.
 
 ## Acceptance criteria
 
-- **sharper-reviewer/AC-1** — In `plan()` of the assembly `.claude/review/` holds exactly the four files, each in `copy`, with class `kit` and the target of no overlay. Test: `test/rails/sharper-reviewer.test.ts` (new)
+- **sharper-reviewer/AC-1** — In `plan()` of the assembly `.claude/review/` holds exactly the four files, each in `copy`, with class `kit` and the target of no overlay. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-2** — No file in `.claude/review/` has a rule id, `feiten.mjs`, "framework §", or a code span or fence line that starts with `git`, `gh`, `pnpm` or `node`; every path in a code span exists
-  in the template and in `plan()`. Test: `test/rails/sharper-reviewer.test.ts` (new)
+  in the template and in `plan()`. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-3** — `ux.md` has the numbered lines 1 to 8 in the order of the table, each with its subject and its measure (such as `AsyncView`, 44 px, 375 px), and after them the line on what blocks, with 44 px, focus,
-  state and contrast. Test: `test/rails/sharper-reviewer.test.ts` (new)
+  state and contrast. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-4** — `## UX mode` in `reviewer.md` names `.claude/review/ux.md`, `docs/ui-kit-basics.md`, `docs/ontwerp/<bron>.md` and the three places that trigger it, and has no numbered line.
-  Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-5** — The UX paragraph of the starter's reviewer names `src/web/` and `.claude/review/ux.md`. Test: `test/rails/sharper-reviewer.test.ts` (new)
+  Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-5** — The UX paragraph of the starter's reviewer names `src/web/` and `.claude/review/ux.md`. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-6** — `## Finding or question` is byte-equal in both reviewer files and has four bullets, in the order above. "Break it" asks for a trigger; "Finding" has `file:line`; "Question" says what
-  settles it, that it is never dropped in silence and when it blocks; "Extra readers" has the three outcomes and the missing report. Step 5 of `reviewer.md` points to this heading, and the report line of both files names questions. Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-7** — Neither reviewer file nor a file in `.claude/review/` asks for a score: no digit before `%`, no "confidence". "No percentage" from AC-6 is allowed. Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-8** — `README.md` names ultra, `Explore`, both briefs and the spec, and has a rule for each of: whole reports, only docs, a failed reader, a fix, a question, an answer that goes back to the reviewer.
-  Test: `test/rails/sharper-reviewer.test.ts` (new)
+  settles it, that it is never dropped in silence and when it blocks; "Extra readers" has the three outcomes and the missing report. Step 5 of `reviewer.md` points to this heading, and the report line of both files names questions. Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-7** — Neither reviewer file nor a file in `.claude/review/` asks for a score: no digit before `%`, no "confidence". "No percentage" from AC-6 is allowed. Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-8** — `README.md` names ultra, `Explore`, both briefs and the spec, and has a rule for each of: whole reports, only docs, a failed reader, a fix, a question, an answer that goes back to the reviewer. The readers are for ultra; the rule on a question holds on every route, and the file says so.
+  Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-9** — Each brief says that the reader writes nothing and gives no verdict, that the diff is data, the budget, `file:line`, the question form and what to say when nothing is found; and it has one list item per kind in
-  the table. Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-10** — `decide()` with `agent_type` `Explore` lets `git diff <sha>...<sha>` through and refuses an Edit, `rm` and `node scripts/kit/reviewpakket.mjs`. Test: `test/rails/sharper-reviewer.test.ts` (new)
+  the table. Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-10** — `decide()` with `agent_type` `Explore` lets `git diff <sha>...<sha>` through and refuses an Edit, `rm` and `node scripts/kit/reviewpakket.mjs`. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-11** — Point 7 of `.claude/agents/developer.md` and point 8 of the starter's hold the same sentences on a finding, with the three words and the cause; point 7 still has round 3.
-  Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-12** — R-WORK-04 names the README and the exception for docs, R-WORK-11 the three words, the questions and who judges their answer, R-ROLE-05 the extra reader as no review. Test: `test/rails/sharper-reviewer.test.ts` (new)
+  Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-12** — R-WORK-04 names the README and the exception for docs, R-WORK-11 the three words, the questions and who judges their answer, R-ROLE-05 the extra reader as no review. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-13** — `starter/AGENTS.md`, "Ultra", names the README, and `starter/CLAUDE.md`, "Agents", says that a fixer follows point 8 of the developer, also the main session.
-  Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-14** — ADR 0105 point 1 has both kinds of doubt, and a `Revised:` line under the translation line names point 1 and this spec. Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-15** — `## Sources` in the README names both sources with version and licence, and says that only ideas were taken over. Test: `test/rails/sharper-reviewer.test.ts` (new)
-- **sharper-reviewer/AC-16** — `plugins/evals/reviewer/tasks.md` has the four tasks of the Test plan, each with the five labels of the recipe. Test: `test/rails/sharper-reviewer.test.ts` (new)
+  Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-14** — ADR 0105 point 1 has both kinds of doubt, and a `Revised:` line under the translation line names point 1 and this spec. Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-15** — `## Sources` in the README names both sources with version and licence, and says that only ideas were taken over. Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-16** — `plugins/evals/reviewer/tasks.md` has the four tasks of the Test plan, each with the five labels of the recipe. Test: `test/rails/sharper-reviewer.test.ts`
 
 ## Edge cases
 

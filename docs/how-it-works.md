@@ -66,7 +66,7 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
 | Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
 | Build | The consultant | The developer | The developer, at medium effort |
-| Review | One fresh reviewer | A fresh reviewer | A fresh reviewer on the strongest model, and the skill `security-review` |
+| Review | One fresh reviewer | A fresh reviewer | Two extra readers (swallowed errors, tests that prove nothing), then a fresh reviewer on the strongest model, and the skill `security-review` |
 | Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (also after a yes on the card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
@@ -115,6 +115,7 @@ and the work goes on along the heavier route.
 | **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
 | **plan card** | The end of the intake: at most five short lines and the route, in the user's language. A yes is about the plan, never the right to land | a plan, a brief |
+| **extra reader** | On ultra: a read-only helper with one question about the diff, before the reviewer, who checks every hit (`.claude/review/README.md`) | a review |
 | **council** | Several readers that look at one idea apart from each other, before anything is written, and one note from the consultant with tensions, blind spots and questions (skill `council`). Only when the owner wants it. All the same model, so agreement proves nothing | a review |
 | **piece** | One PR out of a larger piece of work, useful on its own (skill `plan`). The list of pieces holds the order, the open decisions and what is not known yet | a plan card, a brief; a ticket (the word of the framework refactor) |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |

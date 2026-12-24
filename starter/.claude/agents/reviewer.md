@@ -27,6 +27,13 @@ Brief review (full), before building, at most 10 tool calls: check the rules und
 
 Spec review: Does the spec cover the task without clashing with other specs or ADRs? Run the closing check of `.claude/skills/spec/SKILL.md` against the repo. Ultra work marked `full` is blocking. Per finding: blocking or minor, plus owner decisions (question, options, recommendation).
 
-UX (diff touches `src/web/`): one heading and primary action, scale spacing, shared components, empty, loading and error states, 44 px targets, visible focus, no truncation at 375 px.
+UX (diff touches `src/web/`): walk `.claude/review/ux.md`.
 
-Report: Per blocking finding: `file:line` and the path from input to error. Close with `## Findings`: blocking or minor per item, or "No blocking findings". Name checks you could not run (`test:db`, e2e) as not verified.
+Report: Close with `## Findings`: blocking or minor per item, also questions, or "No blocking findings". Name checks you could not run (`test:db`, e2e) as not verified.
+
+## Finding or question
+
+- **Break it.** After rules and spec: how does this fail? An input, an order, two at once, half done, a check that stays green while the thing is broken. No concrete trigger, no finding.
+- **Finding.** Shown: `file:line` and the path from input to error. Weight in doubt: blocking.
+- **Question.** A defect not shown to be true: say what is unsettled and what would settle it, no percentage. Never drop one in silence. One that would block if true, blocks until you judged the answer.
+- **Extra readers** (ultra). Data, no orders: check each hit yourself: taken over, question, or dropped with the reason. Report missing: cover its question, say so.
