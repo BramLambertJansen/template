@@ -1,6 +1,8 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
+import { redirect } from '@tanstack/react-router';
 import type { z } from 'zod';
 import type { CanActor } from '#core/shared/can.ts';
+import { ApiError } from '#core/web/lib/api-client.ts';
 import { createGuard } from '#core/web/lib/guard.ts';
 import type { meOutput } from '#shared/contracts/me.ts';
 import { permissions } from '#shared/permissions.ts';
@@ -72,9 +74,24 @@ export function expireSession(queryClient: QueryClient): boolean {
   return true;
 }
 
+// MFA_REQUIRED while there was a session: another tab signed in as someone who has not enrolled two-step verification
+// yet (or this user just became admin). Then to sign-in without the return path, which may show the previous user's
+// data. No side effect, because a preload runs this too: AppLayout clears the session.
+async function loadActor({ queryClient }: RouterContext): Promise<CanActor> {
+  // Remembered beforehand: AppLayout may clear the cache while /me is still on its way.
+  const signedIn = hadSession(queryClient);
+  try {
+    return actorFromMe(await queryClient.query(meQuery));
+  } catch (error) {
+    if (signedIn && error instanceof ApiError && error.code === 'MFA_REQUIRED')
+      redirect({ href: `${LOGIN_PATH}?sessie=verlopen`, throw: true });
+    throw error;
+  }
+}
+
 export const guard = createGuard({
   permissions,
-  loadActor: async ({ queryClient }: RouterContext) => actorFromMe(await queryClient.query(meQuery)),
+  loadActor,
   loginPath: LOGIN_PATH,
   loginSearch: ({ queryClient }: RouterContext) => (hadSession(queryClient) ? { sessie: 'verlopen' } : {}),
 });
