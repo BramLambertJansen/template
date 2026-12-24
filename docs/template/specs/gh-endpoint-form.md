@@ -44,6 +44,7 @@ repository, through the GitHub proxy of a cloud session:
 | `%XX` of a letter, `%2F`, `%2e`, `.`, `//`, a closing `/.`, `#x`, full URL, `//` after the host, other case in owner/repo | 200, the same object |
 | `..`, a double escape, a closing `/`, `%3F` | the proxy refuses (403 or 400); GitHub itself not measured |
 | an escaped space at the end (`merge%20`, `main%20`) | 404: another name, so the checks need not drop it |
+| an escaped line break at the end (`%0A`), `graphql%20` | the proxy refuses (403); GitHub itself not measured |
 | Other case in a fixed word (`ISSUES`, `Branches`) or a branch name | 404 from GitHub: another address |
 | `%` without two hex digits | `gh` stops, nothing is sent |
 
@@ -172,7 +173,7 @@ plain spelling is refused; escapes and segments go into the fixed words.
 
 ## Test plan
 
-- Black box through `decide` with the stub context of `rolhek-verdict-hook.test.ts`, and `expectNegativeTable`. Red before the build: AC-1 to AC-5, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
+- Black box through `decide` with the stub context of `rolhek-verdict-hook.test.ts`. Every row checks the plain spelling beside it, or names the exact reason. Red before the build: AC-1 to AC-5, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
 - Step in the PR: pass `args[0]` to `isGraphql` for a moment and show that `pnpm typecheck` fails.
 
 ## Open questions

@@ -133,16 +133,16 @@ function refusedLikePlain(item: Target, command: string, reason = item.reason) {
 }
 
 describe.each([
-  ['AC-1: a letter as percent escape', letterEscape],
-  ['AC-2: a letter escaped twice or three times', repeatedEscape],
-  ['AC-3: a slash as percent escape', slashEscape],
-  ['AC-4: a dot segment', dotSegments],
-  ['AC-5: a leading, doubled or closing slash', slashes],
-  ['AC-6: a full URL', fullUrl],
-  ['AC-7: a query or fragment', suffixes],
-  ['AC-8: another owner and repo spelling', otherOwners],
-] as const)('gh-endpoint-form/%s', (title, spell) => {
-  test.each(rows(spell))(`gh-endpoint-form/${title.slice(0, 4)}: $name: $endpoint`, ({ item, endpoint }) => {
+  ['gh-endpoint-form/AC-1: a letter as percent escape', letterEscape],
+  ['gh-endpoint-form/AC-2: a letter escaped twice or three times', repeatedEscape],
+  ['gh-endpoint-form/AC-3: a slash as percent escape', slashEscape],
+  ['gh-endpoint-form/AC-4: a dot segment', dotSegments],
+  ['gh-endpoint-form/AC-5: a leading, doubled or closing slash', slashes],
+  ['gh-endpoint-form/AC-6: a full URL', fullUrl],
+  ['gh-endpoint-form/AC-7: a query or fragment', suffixes],
+  ['gh-endpoint-form/AC-8: another owner and repo spelling', otherOwners],
+] as const)('%s', (title, spell) => {
+  test.each(rows(spell))(`${title}: $name: $endpoint`, ({ item, endpoint }) => {
     refusedLikePlain(item, write(item, endpoint));
   });
 });
@@ -462,6 +462,14 @@ describe('gh-endpoint-form/AC-17: a write with .. or a closing . is unreadable',
 });
 
 describe('gh-endpoint-form/AC-18: reads and harmless forms', () => {
+  test.each(['gh api', 'gh api https://api.github.com', "gh api '/'"])(
+    'gh-endpoint-form/AC-18: without an endpoint "%s" is refused for a subagent only',
+    (command) => {
+      expect(deny(command, 'developer').join('\n')).toContain(READS_ONLY);
+      expect(deny(command)).toStrictEqual([]);
+    },
+  );
+
   test('gh-endpoint-form/AC-18: a read with .. is refused for a subagent, not for the main session', () => {
     const command = "gh api 'repos/o/r/pulls/x/../1'";
 

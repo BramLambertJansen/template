@@ -123,9 +123,10 @@ string `"false"`, which a session with the old schema probably sends for another
    `gh api *` is already in `excludedCommands`. `excludedCommands`, `boundaries.json`, R-TOOL-02 and ADR 0061 stay the same.
    The main session changes the skill with Edit, with approval from the owner. The deny rules for `git push` to `main` in
    `.claude/settings.json` do not cover this route. Therefore the role gate refuses, for every role, a `gh api` with a
-   method other than GET or with fields on the endpoint `…/git/refs/heads/main`. Before that check the role gate normalises the endpoint (since spec gh-endpoint-form in one form for every check):
-   `%2F`/`%2f` becomes `/`, multiple `/` become one, and a query (`?…`), a fragment (`#…`) and a trailing `/` are
-   dropped. Since AC-14 the role gate decodes every percent escape (not only `%2F`), repeated until nothing changes any more, and
+   method other than GET or with fields on the endpoint `…/git/refs/heads/main`.
+   Before that check the role gate normalises the endpoint, since spec gh-endpoint-form in one form for every check:
+   `%2F`/`%2f` becomes `/`, multiple `/` become one and a trailing `/` is dropped; this check looks only at the
+   part before a query (`?…`) or fragment (`#…`). Since AC-14 the role gate decodes every percent escape (not only `%2F`) except `%3F` and `%23`, repeated until nothing changes any more, and
    also counts `…/branches/main/rename`. The check is case-insensitive (`refs/heads/MAIN` counts too). The reason is
    `gh api: deleting or moving main is forbidden, for every role`. Other branches stay under the existing gh rules.
    A subagent does not write via `gh api` anyway. The real boundary for `main` stays the ruleset on GitHub; this rule
@@ -144,7 +145,7 @@ string `"false"`, which a session with the old schema probably sends for another
 
 8. **Follow-up to the review of #890** (roadmap item "Cloud network shape: follow-up to the review of the build"; decisions OV-9 to
    OV-12):
-   - **N-1** (AC-14): the main rule decodes every percent escape and also refuses `…/branches/main/rename`. GraphQL
+   - **N-1** (AC-14): the main rule decodes every percent escape except `%3F` and `%23` and also refuses `…/branches/main/rename`. GraphQL
      `deleteRef`/`updateRef` is **accepted**: those mutations take a ref ID, not a name, so the role gate does not see which ref
      it is; the ruleset on GitHub stays the boundary (OV-9). Also accepted (review): the gh placeholder `{branch}`. Dot segments
      (`heads/x/../main`) are read since spec gh-endpoint-form. Query and fragment are dropped before decoding, because a
