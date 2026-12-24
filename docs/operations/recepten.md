@@ -163,8 +163,8 @@ For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit
   a conflict too, then do not start and report it to the owner.
 - A branch whose commits carry an `Invariance:` trailer takes whole files: the point on the same lines in the next section.
 - Lockfile: `pnpm install`. `src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` checks the types first and stops on the markers).
-- Schema files: `pnpm db:generate`. No database here: commit the version of `main` for now
-  (`git checkout origin/main -- db/schema.snapshot.sql src/api/db/schema.ts`), and after the push `pnpm pr:snapshot <nr>` writes the right one.
+- Schema files: `pnpm db:generate`. No database here and one of them is in conflict: stop and report it to the owner. None in
+  conflict: after the push `pnpm pr:snapshot <nr>`.
 
 ## Why these forms
 
