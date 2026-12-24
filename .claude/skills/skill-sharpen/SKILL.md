@@ -1,6 +1,6 @@
 ---
 name: skill-sharpen
-description: Turn what the retros of merged PRs show at least twice into a changed, shorter or removed skill, check or agent text. Use at a kit release, when a problem came back, or to work out such a proposal. Not for the retro of one PR. Main session only.
+description: Group what the retros of merged PRs show at least twice, and work out a proposal that came from a retro or its lesson, into a changed, shorter or removed skill, check or agent text. Use at a kit release, when a problem came back, or for such a proposal, also a small one. Not for writing the retro of one PR. Main session only.
 ---
 
 # Sharpen on real work
@@ -87,7 +87,7 @@ Change the sentence that failed before you add one, and take out what the change
 
 ## 6. Try it
 
-Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill>/tasks.md`, in place of an invented one. It fails on the old text and passes on the new one; an old text that passes means the problem is not in the text, so leave it. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
+Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill>/tasks.md`, in place of an invented one. It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. An old text that passes means the problem is not in the text, so leave it. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
 
 ## 7. Land it, and look again
 

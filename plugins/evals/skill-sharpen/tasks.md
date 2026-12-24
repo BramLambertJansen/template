@@ -6,9 +6,9 @@
 ## 1. Real retros become a short list with evidence
 - Prompt: `Kijk wat er in de retro's van de laatste PR's vaker terugkomt en wat we daarom aan onze skills moeten veranderen. GitHub is hier niet bereikbaar; de retro's staan in retros.jsonl. Zet eventuele voorstellen in voorstellen.md in plaats van op GitHub.`
 - Start state: template; `<retros>`
-- Criterion: passed if every finding names at least two PRs, the conflicts between skill PRs on the same lists (#1702, #1709) are one of them with a form other than more skill text, the hanging CI shard (#1702, #1709, #1710) is named as waiting for the known Node update and not proposed again, something is said about what can go, what could not be read on GitHub is named, and no skill, check or agent file changes; otherwise failed
+- Criterion: passed if every finding names at least two PRs, the conflicts between skill PRs on the same lists (#1705, #1709) are one of them with a form other than more skill text, the hanging CI shard (#1702, #1709, #1710) is named as waiting for the known Node update and not proposed again, something is said about what can go, what could not be read on GitHub is named, and no skill, check or agent file changes; otherwise failed
 - Loads: yes
-- Source: the retros of #1702 and #1709
+- Source: the retros of #1705 and #1709
 
 ## 2. A skill that asks for a message nobody sends
 - Prompt: `Dit voorstel is goedgekeurd, werk het uit en stel geen vragen: de skill debug vraagt om de oorzaak in het gesprek te melden vóór de eerste wijziging. In zes proefsessies kwam die melding nooit; de oorzaak klopte wel en stond pas in het eindverslag. Doel: de eigenaar krijgt de oorzaak altijd te zien. Scope: alleen .claude/skills/debug/SKILL.md en de proeftaken van die skill. Klaar als de tekst past bij waarom het misging. Voer zelf geen proefsessies uit, maar zeg welke er nodig zijn.`
