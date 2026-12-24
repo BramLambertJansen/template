@@ -7,7 +7,8 @@
 // this hook and the merge script stop mistakes; the owner reviewing and landing owner-path PRs in the GitHub UI is the
 // real control.
 // deny -> exit 2 with the reason on stderr; ask -> JSON `ask` on stdout, exit 0; otherwise silent exit 0.
-// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20) is the KEEP set of the design.
+// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20) and the question of #32 are the KEEP
+// set of the design.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -489,6 +490,29 @@ function secretWord(text, glob) {
   return isSecretPath(text) || (glob && globHitsSecret(text));
 }
 
+/** What a word can name after an `@` (`body=@file`, also up to a `;` as in `@file;type=x`) or behind the letters of a short option (`-Ffile`). @param {string} t */
+function attachedParts(t) {
+  const afterAt = [...t.matchAll(/@/g)]
+    .map((m) => t.slice(m.index + 1))
+    .flatMap((part) => [part, part.split(';')[0] ?? '']);
+  const letters = /^-([a-zA-Z]+)/.exec(t)?.[1] ?? '';
+  return [...afterAt, ...[...letters].map((_, i) => t.slice(i + 2))];
+}
+
+/** The part before a `#` (`file#label`); with whitespace it is prose or a label, so only the exact names count, and `.env.<x>` only without whitespace. @param {string} part @param {boolean} glob */
+function secretBeforeHash(part, glob) {
+  if (!/\s/.test(part)) return secretWord(part, glob);
+  return part.split(/[/:=\\]/).some((p) => SECRET_SEGMENT.test(p) && !(/^\.env\./i.test(p) && /\s/.test(p)));
+}
+
+/** A word of a command: the whole of it, and the parts of it that can name a file. @param {Word} w */
+function secretInWord({ t, glob }) {
+  return (
+    [t, ...attachedParts(t)].some((p) => secretWord(p, glob)) ||
+    [...t.matchAll(/#/g)].some((m) => secretBeforeHash(t.slice(0, m.index), glob))
+  );
+}
+
 /** A `.git` path segment, also the shared common directory of a linked worktree. @param {string} path */
 function hasGitSegment(path) {
   return /(^|[/\\])\.git([/\\]|$)/i.test(path);
@@ -788,11 +812,14 @@ function gitEnv(cmd, env, out) {
   return w.env;
 }
 
-/** @param {string} a @param {string} letters short flags that take a value */
+/**
+ * The flag letters of a short option, up to the first that takes a value or the first character that is no letter.
+ * @param {string} a @param {string} letters short flags that take a value
+ */
 function shortFlags(a, letters) {
-  if (!/^-[a-zA-Z]+$/.test(a)) return '';
-  const cut = [...a.slice(1)].findIndex((ch) => letters.includes(ch));
-  return cut < 0 ? a.slice(1) : a.slice(1, cut + 1);
+  const run = /^-([a-zA-Z]+)/.exec(a)?.[1] ?? '';
+  const cut = [...run].findIndex((ch) => letters.includes(ch));
+  return cut < 0 ? run : run.slice(0, cut);
 }
 
 /** @param {string} key @param {string} value @param {Out} out */
@@ -893,13 +920,106 @@ function gitRunsProgram({ sub, words }, out) {
   for (const w of why) out.deny.push(`${w} (#12)`);
 }
 
-/** `git clean` asks with -x or -X (ignored files go too) and without a path. @param {string[]} words @param {Out} out */
+/** `git clean -x` and `-X` remove ignored files too: an extra question, also in a dry run. @param {string[]} words @param {Out} out */
 function cleanRule(words, out) {
-  const dry = words.some((a) => /^-[a-zA-Z]*n|^--dry-run$/.test(a));
   if (words.some((a) => /^-[a-zA-Z]*[xX]/.test(a)))
     out.ask.push('git clean -x or -X also removes ignored files: confirm');
-  else if (!dry && words.every((a) => a.startsWith('-')))
-    out.ask.push('git clean without a path cleans the whole worktree: name the path or confirm');
+}
+
+/**
+ * The options before `--` or `--end-of-options` in order, short bundles split into `-x` and values left out. `letters` and `long` name the
+ * options that take a value, attached or as the next word; `long` holds each name with its shortest prefix.
+ * @param {string[]} words @param {string} letters @param {[string, number][]} [long]
+ */
+function gitOptions(words, letters, long = []) {
+  /** @type {string[]} */
+  const options = [];
+  for (let i = 0; i < words.length && !['--', '--end-of-options'].includes(words[i] ?? ''); i += 1) {
+    const a = words[i] ?? '';
+    if (a.startsWith('--')) {
+      options.push(a);
+      if (!a.includes('=') && long.some(([name, min]) => isLong(a, name, min))) i += 1;
+    } else if (a.startsWith('-')) {
+      const run = shortFlags(a, letters);
+      options.push(...[...run].map((ch) => `-${ch}`));
+      if (a.length === run.length + 2 && letters.includes(a.at(-1) ?? '')) i += 1;
+    }
+  }
+  return options;
+}
+
+/** Whether the last of an option and its negation is the option. @param {string[]} options @param {(o: string) => boolean} on @param {(o: string) => boolean} off */
+function lastWins(options, on, off) {
+  return options.reduce((state, o) => (on(o) ? true : off(o) ? false : state), false);
+}
+
+/** @param {string[]} options */
+function isDryRun(options) {
+  return lastWins(
+    options,
+    (o) => o === '-n' || isLong(o, '--dry-run', 3),
+    (o) => isLong(o, '--no-dry-run', 6),
+  );
+}
+
+/** @param {string[]} words @returns {string | null} */
+function cleanLoss(words) {
+  const options = gitOptions(words, 'e', [['--exclude', 3]]);
+  return isDryRun(options) ? null : 'git clean deletes files that were never committed';
+}
+
+/** @param {string[]} words @returns {string | null} */
+function resetLoss(words) {
+  const discards = gitOptions(words, '').some((o) => isLong(o, '--hard', 3) || isLong(o, '--merge', 4));
+  return discards ? 'git reset --hard and --merge discard uncommitted changes' : null;
+}
+
+/** `git stash` without an action, or with options only, is a push. @param {string[]} words @returns {string | null} */
+function stashLoss(words) {
+  const first = words[0] ?? '-';
+  if (first === 'drop' || first === 'clear') return 'git stash drop and clear delete stashed work';
+  if (!(first.startsWith('-') || first === 'push' || first === 'save')) return null;
+  const takes = gitOptions(words, 'm', [['--message', 3]]).some(
+    (o) => o === '-u' || o === '-a' || isLong(o, '--include-untracked', 3) || isLong(o, '--all', 3),
+  );
+  return takes ? 'git stash with -u or -a takes files that were never committed out of the worktree' : null;
+}
+
+/** `git checkout` and `git switch` with force. @param {string[]} words @param {string} sub @returns {string | null} */
+function switchLoss(words, sub) {
+  const forced =
+    sub === 'checkout'
+      ? gitOptions(words, 'bB').some((o) => o === '-f' || isLong(o, '--force', 3))
+      : gitOptions(words, 'cC').some((o) => o === '-f' || isLong(o, '--force', 7) || isLong(o, '--discard-changes', 4));
+  return forced ? `git ${sub} with force discards uncommitted changes` : null;
+}
+
+/** @param {string[]} words @returns {string | null} */
+function rmLoss(words) {
+  const options = gitOptions(words, '');
+  const cached = lastWins(
+    options,
+    (o) => isLong(o, '--cached', 3),
+    (o) => isLong(o, '--no-cached', 6),
+  );
+  const forced = options.some((o) => o === '-f' || isLong(o, '--force', 3));
+  return forced && !cached && !isDryRun(options) ? 'git rm -f deletes files with their uncommitted changes' : null;
+}
+
+/** @type {Map<string, (words: string[], sub: string) => string | null>} */
+const LOSSES = new Map([
+  ['clean', cleanLoss],
+  ['reset', resetLoss],
+  ['stash', stashLoss],
+  ['checkout', switchLoss],
+  ['switch', switchLoss],
+  ['rm', rmLoss],
+]);
+
+/** Work that was never committed cannot be brought back, so throwing it away asks (#32). @param {string} sub @param {string[]} words @param {Out} out */
+function uncommittedRule(sub, words, out) {
+  const loss = LOSSES.get(sub)?.(words, sub) ?? null;
+  if (loss !== null) out.ask.push(`${loss}: commit the work or name it to the user first, then confirm (#32)`);
 }
 
 /** Pathspec magic (`:/db/...`, `:(top)...`) and `--pathspec-from-file` hide the paths from the checks. @param {{ sub: string, words: string[] }} g @param {Out} out */
@@ -921,6 +1041,7 @@ function checkGit(cmd, env, out) {
   gitRunsProgram({ sub, words }, out);
   gitPathspecRules({ sub, words }, out);
   if (sub === 'clean') cleanRule(words, out);
+  uncommittedRule(sub, words, out);
   if (sub !== '' && !GIT_ALLOWED.has(sub)) out.ask.push(`git ${sub} is not a subcommand the guard knows: confirm`);
   if (unknown.length > 0)
     out.deny.push(`git option ${unknown.join(' ')} before the subcommand is not known to the guard (#12)`);
@@ -935,10 +1056,22 @@ function checkGit(cmd, env, out) {
   refMoves(pos, sub, out);
 }
 
+/** The branch name attached to `-B`, `-C` or `--force-create=`, or ''. @param {string} a */
+function attachedReset(a) {
+  if (isLong(a, '--force-create', 4)) return a.includes('=') ? a.slice(a.indexOf('=') + 1) : '';
+  const at = shortFlags(a, 'bBcC').length + 1;
+  return a.startsWith('-') && /^[BC]$/.test(a[at] ?? '') ? a.slice(at + 1) : '';
+}
+
+/** An option that resets the branch it names. @param {string} a */
+const isBranchReset = (a) => /^-[a-zA-Z]*[BC]$/.test(a) || isLong(a, '--force-create', 4);
+
 /** `git checkout -B main` and `git switch -C main` reset the branch. @param {string[]} words @param {string[]} pos */
 function resetsMain(words, pos) {
-  const forced = words.some((a) => /^-[a-zA-Z]*[BC]$/.test(a) || isLong(a, '--force-create', 4));
-  return forced && ['main', 'origin/main', 'refs/heads/main'].includes(pos[0] ?? '');
+  const next = words.filter((_, i) => isBranchReset(words[i - 1] ?? '') && !words[i - 1]?.includes('='));
+  const first = words.some(isBranchReset) ? pos.slice(0, 1) : [];
+  const names = [...first, ...next, ...words.map(attachedReset)];
+  return names.some((n) => ['main', 'origin/main', 'refs/heads/main'].includes(n));
 }
 
 /** `git branch` with a flag that deletes, moves or resets a branch named main. @param {string[]} words @param {string[]} pos */
@@ -1234,7 +1367,7 @@ function checkLeaks(cmd, out) {
 /** @param {Cmd} cmd @param {Out} out */
 function checkSecrets(cmd, out) {
   const words = [...cmd.args, ...cmd.outs, ...cmd.ins];
-  if (words.some((w) => secretWord(w.t, w.glob))) out.deny.push('secrets and .env files are not read or written (#1)');
+  if (words.some(secretInWord)) out.deny.push('secrets and .env files are not read or written (#1)');
   if (cmd.program.startsWith('git-credential')) out.deny.push('git credential releases tokens (#1)');
 }
 
@@ -2055,8 +2188,7 @@ function testerGit(cmd, base) {
     '--pathspec-from-file',
     '--pathspec-file-nul',
   ];
-  const bundle = (/** @type {string} */ a) =>
-    /^-[a-zA-Z]+$/.test(a) && /[Auaipe]/.test(shortFlags(a, sub === 'commit' ? 'mFCcutS' : ''));
+  const bundle = (/** @type {string} */ a) => /[Auaipe]/.test(shortFlags(a, sub === 'commit' ? 'mFCcutS' : ''));
   if (words.some((a) => broad.some((n) => isLong(a, n, 4)) || bundle(a)))
     return `git ${sub} with a broad or interactive option: name the test files`;
   const paths = gitPaths(words, sub === 'commit' ? COMMIT_VALUE_OPTIONS : []);

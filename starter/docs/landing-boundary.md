@@ -53,7 +53,8 @@ Remaining risk, stated plainly:
 
 Every new clone first runs `scripts/bootstrap.sh`: toolchain, packages and the git hooks of `lefthook.yml`.
 
-1. Fill `@OWNER` and the money paths in `.github/CODEOWNERS`; merge that through the first PR.
+1. Fill `@OWNER` and the money paths in `.github/CODEOWNERS`; merge that through the first PR. The accounts named there are also the only ones that can ask an
+   agent for something in an issue, PR or comment.
 2. Make the job names in `.github/workflows/` equal to the `context` names in `.github/ruleset.json`.
 3. Run `node scripts/github-ruleset.mjs <owner>/<repo>` with your own `gh` login. It refuses a ruleset with a bypass
    actor or with a check that is not from GitHub Actions; running again updates it.

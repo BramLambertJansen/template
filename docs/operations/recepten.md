@@ -39,14 +39,14 @@ applies to agent commands or skills.
 | `pr:snapshot` is refused for that reason (main session) | Put the schema change in a PR of its own, without this change | same |
 | `pr:log` is refused for that reason (main session) | Read the failed job: job ids from check-runs or the rows "Runs of a commit" and "Red jobs of a run", then the row "Log of a job" | same |
 | Open PRs (every role); prints one object per PR | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
-| Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | same |
+| Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state, user: .user.login}'` | same |
 | Create a lesson (main session only); the lesson rows below are the same from a worktree and in an app, where they reach `template.repository` | `pnpm issue:leerpunt create <title-file> <body-file>`; prints `lesson #<n> <url>`. Write the files in `.pr-text/` in the worktree root; the label `leerpunt` is set. Title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/leerpunt.yml`; refuses a title or body that does not follow the lesson form and names what is missing | same |
 | Comment on a lesson (main session only) | `pnpm issue:leerpunt comment <nr> <body-file>`; prints `comment on #<n> <url>` | same |
 | Update the title and body of a lesson (main session only) | `pnpm issue:leerpunt update <nr> <title-file> <body-file>`; prints `lesson #<n> updated`; refuses a title or body that does not follow the lesson form and names what is missing | same |
 | Close a lesson as a duplicate (main session only) | `pnpm issue:leerpunt close-duplicate <nr> <nr>` (the second number is the lesson that stays); posts `duplicaat van #<nr>`; prints `lesson #<n> closed as duplicate of #<m>` | same |
 | Close a lesson as resolved (main session only) | `pnpm issue:leerpunt close-resolved <nr> '#<nr>'`, the second argument a merged PR (in quotes: a bare `#` starts a shell comment); instead also a 40-character SHA on `main` or `docs/template/adr/<NNNN>-<slug>.md` of an accepted ADR; posts `opgelost: <reference>` (an ADR path as ADR and its number); prints `lesson #<n> closed as completed: <reference>` | same |
-| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] \| {number, title}]'`; prints one array of `{number, title}` | same |
-| View a lesson (every role) | `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`; prints one object | same |
+| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] \| {number, title, user: .user.login}]'`; prints one array of `{number, title, user}` | same |
+| View a lesson (every role) | `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`; prints one object; its text: `gh api "repos/<template.repository>/issues/<n>" --jq '{user: .user.login, title, body}'` | same |
 | Search a signal name in merged PRs and open lessons (main session, developer) | `node scripts/kit/signal-search.mjs <name>`; prints a line per hit, then the count line; exit 1 or 2: not a full search | same |
 | File a lesson when `issue:leerpunt` is refused (the branch changes `scripts/`, `rails/` or a host file; main session only) | Put the text in the PR body under `## Lesson (to file)`; once the PR has landed, `pnpm issue:leerpunt create <title-file> <body-file>`; prints `lesson #<n> <url>` | same |
 | Does the remote branch still exist | `git ls-remote --heads origin <branch>` | same |
@@ -124,11 +124,11 @@ The role gate reads `merge` at the end of a `gh` command as merging, and a scrip
 search rows of the card for such a word, locally and in the cloud:
 
 ```sh
-gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[] | {number, title, state}'
+gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[] | {number, title, state, user: .user.login}'
 ```
 
 ```sh
-gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:leerpunt" --jq '[.items[] | {number, title}]'
+gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'
 ```
 
 Always quote a URL with `&`. The merge state of a PR is readable with `--jq .mergeable_state` on "State and head of a PR".

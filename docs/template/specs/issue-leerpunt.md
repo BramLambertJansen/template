@@ -61,8 +61,9 @@ github-route).
   before a closing: `GET user` id in `leerpunt.accounts`. Label setting: only `leerpunt` at creation.
 - Lesson reads, on `template.repository` also in an app (where `{owner}/{repo}` is the app); the reviewer's read list
   (rolhek-lezen/AC-21) takes these two endpoints with that literal name, and no other path of it:
-  - search: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] | {number, title}]'`
-  - view: `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`
+  - search: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`
+  - view: `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`
+  - both show the author since spec [outside-text](outside-text.md)
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
   `gh issue list`, `ls` or `--search` → the search read; `gh issue view`, `status` → the view read; `gh issue create`,
   `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:leerpunt` form.

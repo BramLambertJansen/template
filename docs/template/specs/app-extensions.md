@@ -223,17 +223,17 @@ A piece touches at most one of the modules booking and invoicing.
 
 ### The fixed load of an app (binding)
 
-| Bytes, measured | Before this PR, with ticket 84 | After this PR |
+| Bytes, measured | Before this PR, with tickets 37 and 84 | After this PR |
 |---|---|---|
 | `CLAUDE.md` | 3,156 | 54 |
 | `CLAUDE.kit.md` | — | 3,754 |
 | `CLAUDE.app.md` | — | 320 |
-| `AGENTS.md` | 5,712 | 5,712 |
+| `AGENTS.md` | 6,107 | 6,107 |
 | `docs/app.md` | 542 | 556 |
-| **Together** | **9,410** | **10,396** |
+| **Together** | **9,805** | **10,791** |
 
-The growth of 986 bytes is "App rules", the outline, two import lines and the names in "Merging" and `docs/app.md`. `starter/.claude/repo.md`, which a session reads only with a shared skill, goes from 1,900 to 2,043 of its 2,048 bytes, with a
-shorter introduction to make room. The next text for all skills needs another place or a shorter one.
+The growth of 986 bytes is "App rules", the outline, two import lines and the names in "Merging" and `docs/app.md`. `starter/.claude/repo.md`, which a session reads only with a shared skill, goes from 1,919 to 2,041 of its 2,048 bytes, with a
+shorter introduction and two shorter sentences to make room. The next text for all skills needs another place or a shorter one.
 
 ## Acceptance criteria
 
@@ -244,7 +244,7 @@ shorter introduction to make room. The next text for all skills needs another pl
 - **app-extensions/AC-2** — `CLAUDE.kit.md` has the literal "App rules" before `## Agents`, and after it the headings "Agents", "Skills", "Hooks and sandbox", "Merging" and "Stop and ask" that `starter/CLAUDE.md` has today.
   Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-3** — `CLAUDE.app.md` in the app is the literal outline. Test: `test/rails/app-extensions.test.ts`
-- **app-extensions/AC-4** — The five files that an app loads are together at most 10,500 bytes, and none of the four imported files imports another (an `@` with a path, outside code). A made-up file with `@docs/more.md` is found.
+- **app-extensions/AC-4** — The five files that an app loads are together at most 10,900 bytes, and none of the four imported files imports another (an `@` with a path, outside code). A made-up file with `@docs/more.md` is found.
   A later PR that needs more raises the number with its reason. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-5** — A made-up repository with a skill that has neither the own line nor the link to the repo file, and one with an agent without the line, each stop the assembly with that file in the message and nothing
   written; the line with the name of another skill, the line outside the opening or in a comment, and a first line that links elsewhere or stands in a comment, count as missing. With the line both pass. Test: `test/scripts/starter-extensions.test.ts`

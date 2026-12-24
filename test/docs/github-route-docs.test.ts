@@ -156,12 +156,12 @@ const LESSON_READS = [
   [
     'Search lessons',
     '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
-      "--jq '[.items[] | {number, title}]'`",
+      "--jq '[.items[] | {number, title, user: .user.login}]'`",
   ],
   [
     'View a lesson',
     '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
-      "'{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`",
+      "'{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`",
   ],
 ] as const;
 

@@ -270,7 +270,7 @@ describe('the files of an app', () => {
     expect(appText('CLAUDE.app.md')).toBe(OUTLINE);
   });
 
-  test('app-extensions/AC-4: the loaded files stay within 10,500 bytes and none of the imports imports another', () => {
+  test('app-extensions/AC-4: the loaded files stay within 10,900 bytes and none of the imports imports another', () => {
     expect(imports('See @docs/more.md for more.')).toStrictEqual(['@docs/more.md']);
     expect(imports('Write `@docs/more.md`, mail a@b.com, ask @OWNER.\n```\n@docs/more.md\n```')).toStrictEqual([]);
 
@@ -278,7 +278,7 @@ describe('the files of an app', () => {
 
     expect(texts.filter(([, text]) => text === '').map(([file]) => file)).toStrictEqual([]);
     // A later PR that needs more raises this number with its reason.
-    expect(texts.reduce((sum, [, text]) => sum + Buffer.byteLength(text), 0)).toBeLessThanOrEqual(10_500);
+    expect(texts.reduce((sum, [, text]) => sum + Buffer.byteLength(text), 0)).toBeLessThanOrEqual(10_900);
     expect(
       texts
         .filter(([file]) => file !== 'CLAUDE.md')

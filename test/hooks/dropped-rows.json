@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "corpus": "guard.test.ts:yes",
+    "row": "git clean -fd src",
+    "reason": "moved to ask (spec starter-guard-gaps, row #32): naming a path does not save files never committed"
+  }
+]

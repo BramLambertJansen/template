@@ -26,11 +26,11 @@ Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. W
 
 ## Pull request
 
-There is no PR template: the plan card is a section of its own in the PR body file, and the PR states the route.
+No PR template: the plan card is a section of its own in the PR body file, and the PR states the route.
 
 ## Issues
 
-`gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title and body in temporary files, the title on one line. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title}'`.
+`gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title (one line) and body in temporary files. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`.
 
 ## Landing
 
