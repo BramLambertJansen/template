@@ -99,6 +99,23 @@ grant execute on function app.al_job() to app_jobs;`;
     },
   );
 
+  // The function does not look at the actor, so only a filled reason lets it pass as a client function.
+  const OWN_CLIENT = `create function app.al_open() returns integer language sql return 1;
+revoke all on function app.al_open() from public;
+grant execute on function app.al_open() to app_authenticated;`;
+
+  test.each(['', '   '])('kit-app-parts/AC-61: the blank reason "%s" is no reason', async (reden) => {
+    const rows = `insert into app_catalogus values ('app.al_open()', 'client', '${reden}');`;
+
+    expectFailingAssert(await run('functies', { setup: OWN_CLIENT, rows }), 'app.al_open()');
+  });
+
+  test('kit-app-parts/AC-61: a filled reason lets the client function pass', async () => {
+    const rows = "insert into app_catalogus values ('app.al_open()', 'client', 'probe');";
+
+    expect(await run('functies', { setup: OWN_CLIENT, rows })).toStrictEqual(GREEN);
+  });
+
   const KIT_GRANT = 'grant execute on function app.audit(text, text, text, jsonb) to app_jobs;';
 
   test.each([
@@ -140,6 +157,18 @@ alter table app.retention force row level security;`;
 
     expectFailingAssert(await run('purge_expired', { setup, rows: purgeRow('public.al_plain') }), 'public.al_plain');
   });
+
+  // An own table with a period, written in another form than format('%I.%I') gives: the refusal names that text.
+  test.each(['PUBLIC.al_notes', 'public."al_notes"', ' public.al_notes'])(
+    'kit-app-parts/AC-55: a purge row written as %s for an own table is refused',
+    async (table) => {
+      const outcome = await run('purge_expired', { setup: OWN_PERIOD, rows: purgeRow(table) });
+
+      expect(outcome.error).toBeUndefined();
+      expect(outcome.notOk.join('\n')).toContain('db/tests/app/purge.psql names only own tables');
+      expect(outcome.notOk.join('\n')).toContain(table.trim().replaceAll('"', ''));
+    },
+  );
 
   // The exact comparisons of the file name every kit table; the refusal names only the refused one. So the assert that is
   // looked for names the table and not app.audit_log.

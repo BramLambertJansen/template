@@ -191,7 +191,7 @@ select is(
 select is(
   array(
     select f.functie from functies f join catalogus c using (functie)
-    where c.klasse = 'client' and c.reden is null
+    where c.klasse = 'client' and nullif(btrim(c.reden), '') is null
       and f.prosrc !~ 'app\.(current_user_id|is_mfa_admin)\(' order by 1
   ),
   '{}'::text[],

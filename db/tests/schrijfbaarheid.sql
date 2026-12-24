@@ -551,10 +551,12 @@ select is(
       select format('app_i_registratie: %s', tabel) from app_i_registratie where not pg_temp.own_table(tabel)
       union select format('app_d_probe: %s', tabel) from app_d_probe where not pg_temp.own_table(tabel)
       union select format('app_d_probe_rij: %s', tabel) from app_d_probe_rij where not pg_temp.own_table(tabel)
+      union select format('app_d_probe_rij without a row in app_d_probe: %s', tabel) from app_d_probe_rij
+        where pg_temp.own_table(tabel) and tabel not in (select tabel from app_d_probe)
     ) v (regel) order by 1
   ),
   '{}'::text[],
-  'db/tests/app/writability.psql names only own tables, written as format(''%I.%I'') gives them'
+  'db/tests/app/writability.psql names only own tables, written as format(''%I.%I'') gives them, each sample row with a probe'
 );
 delete from app_i_registratie where not pg_temp.own_table(tabel);
 delete from app_d_probe where not pg_temp.own_table(tabel);
@@ -563,6 +565,10 @@ insert into pg_temp.i_registratie select * from app_i_registratie;
 insert into pg_temp.d_probe select * from app_d_probe;
 insert into pg_temp.d_probe_rij select * from app_d_probe_rij;
 do $$ begin perform pg_temp.i_voer_uit(); end $$;
+-- Deferred constraints of own tables are checked now, because ALTER TABLE in section 9 refuses pending trigger events.
+-- Then deferred again, so sample rows that refer to each other can still be inserted there.
+set constraints all immediate;
+set constraints all deferred;
 
 -- =====================================================================================================================
 -- 3. The real gate before the fixtures (AC-8: real gate, before and after cleanup)

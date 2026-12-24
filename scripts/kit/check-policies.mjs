@@ -637,6 +637,74 @@ function rowFileReasons(name, text, kit) {
   return reasons.filter((reason) => reason !== null);
 }
 
+const KIT_FILE_MESSAGE =
+  'a .psql file in db/tests/kit holds only `create temp table name (columns)` and inserts of literal values into a table it creates (spec kit-and-app-parts).';
+
+/** A column `name type`, optionally `primary key` or `not null`. @param {Token[]} rest */
+function readColumn(rest) {
+  const name = rest.shift();
+  if (name?.kind !== 'word' || !readType(rest)) return false;
+  if (eat(rest, 'primary')) return eat(rest, 'key');
+  return !eat(rest, 'not') || eat(rest, 'null');
+}
+
+/** The table of a plain `create temp table name (columns)` in lower case, or null. @param {Token[]} tokens */
+function readCreateTemp(tokens) {
+  const rest = [...tokens];
+  if (!['create', 'temp', 'table'].every((word) => eat(rest, word))) return null;
+  const name = rest.shift();
+  if (name?.kind !== 'word' || !eat(rest, '(')) return null;
+  do if (!readColumn(rest)) return null;
+  while (eat(rest, ','));
+  return eat(rest, ')') && rest.length === 0 ? name.text.toLowerCase() : null;
+}
+
+/** Whether a row is one plain '…', the form of a kit table name. @param {Token[][]} row */
+const isName = (row) => row.length === 1 && row[0]?.length === 1 && row[0][0]?.kind === 'string';
+
+/**
+ * The reason why an insert does not belong in a kit file, or null.
+ * @param {Insert | null} insert
+ * @param {ReadonlySet<string>} created
+ */
+function kitInsertReason(insert, created) {
+  if (insert === null) return 'a statement that is no create temp table and no plain insert';
+  const target = insert.target.toLowerCase();
+  if (!created.has(target)) return `insert into ${insert.target}, which this file does not create first`;
+  return target === 'kit_tables' && !insert.rows.every(isName) ? "a kit table that is no plain '…'" : null;
+}
+
+/** The reasons why a kit file is refused. @param {string} text */
+function kitFileReasons(text) {
+  const { statements, rest } = sqlStatements(text);
+  /** @type {Set<string>} */
+  const created = new Set();
+  const reasons = statements.map((tokens) => {
+    const table = readCreateTemp(tokens);
+    if (table === null) return kitInsertReason(readInsert(tokens), created);
+    created.add(table);
+    return null;
+  });
+  if (rest.length > 0) reasons.push('something after the last `;`');
+  return reasons.filter((reason) => reason !== null);
+}
+
+/**
+ * The violations of the `.psql` files below `<root>/<below>`.
+ * @param {string} root
+ * @param {string} below
+ * @param {{ reasons: (name: string, text: string) => string[], message: string }} check
+ */
+function psqlViolations(root, below, { reasons, message }) {
+  const dir = path.join(root, below);
+  return filesBelow(dir, '.psql').flatMap((name) =>
+    reasons(name, readFileSync(path.join(dir, name), 'utf8')).map((reason) => ({
+      key: `${below}/${name}: ${reason}`,
+      message,
+    })),
+  );
+}
+
 /** The kit table names from the `insert into kit_tables … values` of the kit file, in lower case. @param {string} root */
 function kitTableNames(root) {
   const file = path.join(root, KIT_TABLES);
@@ -650,22 +718,22 @@ function kitTableNames(root) {
 }
 
 /**
- * Violations in the `.psql` files of db/tests/app: a file that is none of the row files, or a row file with anything but
- * rows for its own lists or tables.
+ * Violations in the `.psql` files that a kit file reads with `\ir`. db/tests/app: a file that is none of the row files, or
+ * a row file with anything but rows for its own lists or tables. db/tests/kit: anything but temp tables and their rows.
  * @param {string} root
  * @returns {{ key: string, message: string }[]}
  */
 export function pgTapRowFileViolations(root) {
-  const dir = path.join(root, 'db/tests/app');
-  const files = filesBelow(dir, '.psql');
   const kit = kitTableNames(root);
-  const violations = files.flatMap((name) =>
-    rowFileReasons(name, readFileSync(path.join(dir, name), 'utf8'), kit).map((reason) => ({
-      key: `db/tests/app/${name}: ${reason}`,
-      message: ROW_MESSAGE,
-    })),
-  );
-  if (kit.size === 0 && files.some((name) => name.startsWith('writability')))
+  const app = 'db/tests/app';
+  const violations = [
+    ...psqlViolations(root, app, { reasons: (name, text) => rowFileReasons(name, text, kit), message: ROW_MESSAGE }),
+    ...psqlViolations(root, 'db/tests/kit', {
+      reasons: (_name, text) => kitFileReasons(text),
+      message: KIT_FILE_MESSAGE,
+    }),
+  ];
+  if (kit.size === 0 && filesBelow(path.join(root, app), '.psql').some((name) => name.startsWith('writability')))
     violations.unshift({
       key: `${KIT_TABLES}: no kit table name can be read`,
       message: 'the kit table list is needed to check the writability row files (spec kit-and-app-parts).',

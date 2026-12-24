@@ -22,7 +22,7 @@ Cut approved by the owner on 24 December 2026. Each PR is ultra, starts from the
 | PR | Content | ACs |
 |---|---|---|
 | **1 — registers** | permissions, roles, error codes, limits, ids, audit, contracts, the route, job and service lists, menu, texts; this spec. Frees ticket 53 | AC-1 to AC-21, AC-45 |
-| **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47, AC-49 to AC-57 |
+| **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47, AC-49 to AC-62 |
 | **3 — security suite** | oracle, MFA roles, routes and resources in two parts. After PR 1 | AC-31 to AC-35, AC-48 |
 | **4 — web and end proof** | `/design-system`, `src/web/ui/index.ts`, `check:catalogus`, kit tests that lean on home page or theme, `eslint-suppressions.json` in the starter, the proof in an assembled app. After PR 1 to 3 | AC-36 to AC-44 |
 
@@ -142,7 +142,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 - **First step:** show through `pg_prove`, in the CI job of `test:db`, that `\ir app/functions.psql` from `db/tests/functies.sql` reads the file. If not: stop and report.
 - **Extension.** Included rows are `.psql` files, which `pg_prove --ext .sql` (`compose.yaml`) does not run. A `.sql` file in `db/tests/app/` is a real test of the app: `pg_prove` runs it already
   through `--recurse`, and `check-policies.mjs` now reads it too, also in subdirectories, for policy names, form and plan.
-- **Kit tables** are in `db/tests/kit/tables.psql` (new) (kit): it makes the temp table `kit_tables (table_name text primary key)` and fills it with one `insert … values`. The kit files that need it include it; `check-policies.mjs` reads the names from the text.
+- **Kit tables** are in `db/tests/kit/tables.psql` (new) (kit): it makes the temp table `kit_tables (table_name text primary key)` and fills it with one `insert … values`. The kit files that need it include it; `check-policies.mjs` reads the names from the text. Because `security.sql` runs this file, a `.psql` file in `db/tests/kit/` holds only `create temp table` statements with plain columns and inserts of literal values, and the file is on the floor.
   Kit functions are the kit rows of `functies.sql`. The files feature counts: its tables and functions are kit.
 - **Row files**, seed, in `db/tests/app/` (new), empty except for a comment. Each accepts only its own lists, with the columns of the kit list:
 
@@ -289,6 +289,11 @@ Criteria:
 - **kit-app-parts/AC-54** — Without `db/tests/kit/tables.psql`, or when no table name can be read from it, a repo with `writability.psql` or `writability-rows.psql` gets a violation that names the kit file. Test: `test/rails/check-policies-app.test.ts`
 - **kit-app-parts/AC-56** — `pgtap-rows` is a strict check of `pnpm ratchet` and gives the violations of `pgTapRowFileViolations`. Test: `test/rails/check-policies-app.test.ts`
 - **kit-app-parts/AC-57** — In the repo itself, so also in an app, the checks on form, plan and row files give an empty list, and they read `db/tests/app/`; the test is in the assembled starter with class kit. A guard once the row files exist. Test: `test/rails/pgtap-repo.test.ts`
+- **kit-app-parts/AC-58** — A PR that renames a `.sql` file under `db/tests/` to a name that does not end in `.sql`, such as `.psql`, is refused as a deleted test, because `pg_prove` no longer runs it; a rename to another `.sql` name under `db/tests/` is not. Test: `test/scripts/pr-merge-vloer.test.ts`
+- **kit-app-parts/AC-59** — A PR that changes `db/tests/kit/tables.psql` is refused as a floor file. Test: `test/scripts/pr-merge-vloer.test.ts`
+- **kit-app-parts/AC-60** — A `.psql` file in `db/tests/kit/` with anything but a plain `create temp table` and inserts of literal values, such as a function, a `select`, a second insert that is no plain insert or a backslash command, is a violation with its path. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-61** — An app row with an empty or blank reason for a client function that does not check the actor makes `functies.sql` fail with the function name. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-62** — The file `db/tests/app/security.psql` has class seed, `db/tests/kit/tables.psql` and `test/rails/pgtap-repo.test.ts` have class kit. Test: `test/scripts/starter-classes.test.ts`
 - **kit-app-parts/AC-49** — A kit file with `\ir` lines to `.psql` files, a wrong plan and otherwise only statements that can be counted is a violation, not a notice. Test: `test/rails/check-policies-app.test.ts`
 
 PR 3:
@@ -326,7 +331,7 @@ PR 4:
 ## Also affects
 
 - **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/` that ships, file by file; `check-policies-app.test.ts` stays in the template, because AC-56 reads the ratchet. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern; `src/web/ui/kit.ts` (new) becomes kit (PR 4). Everything else falls under an existing pattern.
-- **Floor:** `.kit/floor.json` names `src/core/shared/can.test.ts`, `src/shared/permissions.test.ts`, `db/tests/security.sql`, `db/tests/invarianten.sql` and two files in `test/security/`: file and titles stay. PR 2 adds `db/tests/app/security.psql` (new) and PR 3 the two files of
+- **Floor:** `.kit/floor.json` names `src/core/shared/can.test.ts`, `src/shared/permissions.test.ts`, `db/tests/security.sql`, `db/tests/invarianten.sql` and two files in `test/security/`: file and titles stay. PR 2 adds `db/tests/app/security.psql` and `db/tests/kit/tables.psql`, which `security.sql` runs, and PR 3 the two files of
   `test/security/app/` to `VLOER_EIGEN` in `scripts/kit/floor.mjs`, next to `test/security/resources.ts`. `scripts/kit/pr-merge.mjs` sees only `.sql` under `db/tests/` as a test file: add `.psql` (PR 2).
 - **English conversion:** the part lists under `test/scripts/fixtures/english-conversion/` name most of these files (`comments/b`, `d`, `s`, `u`; `strings/d`, `p`, `q`, `s`, `w`). No listed file moves, so no `removed` row; run their part tests in every PR. The frozen generator
   input in `expand/deel-j/new-resource/` gets the new form of `permissions.ts` and its test (PR 1).
@@ -353,7 +358,8 @@ PR 4:
 | `test/rails/new-resource-security.test.ts` | 3 | the printed changes name the files of the app part |
 | `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the path in the two messages that say where to add a role |
 | `db/tests/functies.sql`, `security.sql`, `schrijfbaarheid.sql`, `purge_expired.sql` | 2 | exact lists become the kit rows plus the registered app rows; new asserts on kit names and table names; the plan number |
-| `test/scripts/pr-merge-vloer.test.ts`, `test/scripts/floor-files.test.ts` | 2, 3 | extra rows for the new floor files; the second compares `VLOER_EIGEN` exactly |
+| `test/scripts/pr-merge-vloer.test.ts`, `test/scripts/floor-files.test.ts` | 2, 3 | extra rows for the new floor files and the rename out of `.sql`; the second compares `VLOER_EIGEN` exactly |
+| `test/scripts/starter-classes.test.ts` | 2 | rows for the new classes |
 | `test/scripts/fixtures/english-conversion/strings/h.json` | 2 | one entry for the column name `tabel` that `check-policies.mjs` reads |
 | `test/scripts/starter-classes.test.ts` | 3, 4 | the second list (PR 3), one more entry there and the first list shrinks (PR 4) |
 | `test/ui/barrel.test.ts` | 4 | reads the names from `src/web/ui/kit.ts` (new) too, because the app barrel passes them on with `export *` |
@@ -390,7 +396,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
   |---|---|---|
   | 1 | all: function, purge, delete probe with a deleted and a protected row, insert registration | green |
   | 2 | none | red in `schrijfbaarheid.sql` (insert and delete gate) and `purge_expired.sql`, with the table names, and in `functies.sql`, with the trigger function |
-  | 3 | as 1, plus `public.user_roles` in `app_d_probe`, which the migration now also gives a definer delete policy and grant | red in `schrijfbaarheid.sql`, on the assert that names `public.user_roles` |
+  | 3 | as 1, plus `public.user_roles` in `app_i_registratie`, `app_d_probe` and `app_d_probe_rij`; the migration now also gives it a definer delete policy and grant | red in `schrijfbaarheid.sql`, on the assert that names `public.user_roles` once per list |
 - **End proof, a step in PR 4** with the output in the PR. Assemble the starter, commit it, and add the way the golden path says: a resource with the generator, a job function, a table with a purge period, a role with
   `beheer` and a grant for `design-system:read`, an own title for `/design-system`, an own error text and an own component with its example. Then `pnpm test:unit`, `test:db`, `ui:check` and `check:catalogus` are green, and a hash of every file of class
   kit equals the one from the assembly.

@@ -93,6 +93,10 @@ test.each([
   ['a backslash command at the start of a line', `\\set x 1\n${INSERT};`],
   ['\\gexec in the middle of a line', `${INSERT} \\gexec`],
   ['a backslash command after a statement', `${INSERT}; \\echo x`],
+  ['\\gexec before a new line and a normal insert', `${INSERT} \\gexec\n${INSERT};`],
+  // psql ends a `--` comment at a carriage return too.
+  ['a delete behind a comment that ends at a carriage return', '-- only rows\rdelete from app_catalogus;'],
+  ['a non-breaking space as separator', `insert\u00a0into app_catalogus values ${ROW};`],
 ])('kit-app-parts/AC-29: a row file with %s is a violation with its path', (_label, text) => {
   expectViolationIn(inRowFile('functions', text), app('functions'));
 });
@@ -321,3 +325,39 @@ test.each(['\\ir helpers/asserts.psql', '\\ir app/asserts.sql', '\\i app/functio
     expect(policies.pgTapPlanMeldingen(root)).toStrictEqual([expect.stringContaining('db/tests/functies.sql')]);
   },
 );
+
+const KIT_PROBE = 'db/tests/kit/probe.psql';
+const inKitFile = (file: string, text: string) => rowViolations(repo({ [KIT_FILE]: KIT_TABLES, [file]: text }));
+const OWN_LIST = 'create temp table own_list (name text primary key, note text not null);';
+
+test.each([
+  ['a function', 'create function pg_temp.f() returns integer language sql return 1;'],
+  ['a select', 'select 1;'],
+  ['a create table that is not temp', 'create table public.t (id integer);'],
+  ['a create temp table from a query', 'create temp table t as select 1;'],
+  ['a column default', 'create temp table t (id integer default nextval(1));'],
+  ['a column check', 'create temp table t (id integer check (f()));'],
+  ['a second insert that is no plain insert', `${OWN_LIST}\ninsert into own_list select 'a', 'b';`],
+  ['an insert into a table the file does not create', "insert into kit_tables values ('public.files');"],
+  ['an insert before its create', `insert into own_list values ('a', 'b');\n${OWN_LIST}`],
+  ['a call as value', `${OWN_LIST}\ninsert into own_list values (lower('A'), 'b');`],
+  ['a backslash command', '\\ir other.psql'],
+  ['a statement without a semicolon', 'select 1'],
+])('kit-app-parts/AC-60: a kit .psql file with %s is a violation with its path', (_label, text) => {
+  expectViolationIn(inKitFile(KIT_PROBE, `${text}\n`), KIT_PROBE);
+  expectViolationIn(inKitFile('db/tests/kit/deep/probe.psql', `${text}\n`), 'db/tests/kit/deep/probe.psql');
+});
+
+test('kit-app-parts/AC-60: a temp table with plain columns and inserts of literals pass', () => {
+  const text = `-- comment\n${OWN_LIST}\ninsert into own_list values ('a', 'b'), ('c', 'd');\n`;
+
+  expect(inKitFile(KIT_PROBE, text)).toStrictEqual([]);
+});
+
+test.each([
+  ['a second insert the check cannot read', "insert into kit_tables select 'public.invoices';"],
+  ['a row with a cast', "insert into kit_tables values ('public.invoices'::text);"],
+  ['a row that is no text', 'insert into kit_tables values (null);'],
+])('kit-app-parts/AC-60: a kit table list with %s is a violation that names the kit file', (_label, extra) => {
+  expectViolationIn(rowViolations(repo({ [KIT_FILE]: `${KIT_TABLES}${extra}\n` })), KIT_FILE);
+});

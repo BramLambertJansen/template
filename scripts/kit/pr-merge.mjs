@@ -223,6 +223,9 @@ function isTestbestand(bestand) {
   return /\.(test|spec)\./.test(laatste) || (bestand.startsWith('db/tests/') && /\.p?sql$/.test(laatste));
 }
 
+/** pg_prove runs only the `.sql` files below db/tests (spec kit-and-app-parts AC-58). @param {string} bestand */
+const runsInPgProve = (bestand) => bestand.startsWith('db/tests/') && bestand.endsWith('.sql');
+
 /** Settings, hooks or workflows (AC-14 c). @param {string} bestand */
 const kernPad = (bestand) => KERN_BESTANDEN.has(bestand) || KERN_MAPPEN.some((map) => bestand.startsWith(map));
 
@@ -231,8 +234,9 @@ function verwijderdeTest(item) {
   const [naam = '', vorige = ''] = padenVanBestand(item);
   const status = veld(item, 'status');
   if (status === 'removed') return isTestbestand(naam) ? naam : null;
-  if (status === 'renamed' && isTestbestand(vorige) && !isTestbestand(naam)) return vorige;
-  return null;
+  if (status !== 'renamed' || !isTestbestand(vorige)) return null;
+  const switchedOff = !isTestbestand(naam) || (runsInPgProve(vorige) && !runsInPgProve(naam));
+  return switchedOff ? vorige : null;
 }
 
 /**
