@@ -1,4 +1,4 @@
-// `pnpm starter:release <tag>` and `pnpm starter:release --trial <sha>` (spec starter-release, ADR 0129): puts a kit release as one
+// `pnpm starter:release <tag>` and `pnpm starter:release --trial <sha>` (spec starter-release, ADR 0130): puts a kit release as one
 // branch and one PR in the starter repository. The owner lands and tags. Nothing of the released commit is executed.
 import { execFileSync } from 'node:child_process';
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

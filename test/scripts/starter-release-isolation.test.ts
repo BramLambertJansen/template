@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129, "Isolation"): the configuration and the environment of the caller change nothing and run
+// Spec starter-release (ADR 0130, "Isolation"): the configuration and the environment of the caller change nothing and run
 // nothing, and nothing of the tag is executed.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

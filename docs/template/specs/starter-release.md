@@ -5,7 +5,7 @@ namespace: starter-release
 
 # Release to the starter repository
 
-Decision: [ADR 0129](../adr/0129-release-to-the-starter-repository.md). Ticket 63 of the plan `framework-refactor` (D46, `app-updates.md` §13). Ultra: the agent
+Decision: [ADR 0130](../adr/0130-release-to-the-starter-repository.md). Ticket 63 of the plan `framework-refactor` (D46, `app-updates.md` §13). Ultra: the agent
 may write to a second repository. The tester writes the tests of the ACs marked **risk** first; the owner lands the PR.
 
 ## Goal
@@ -176,8 +176,8 @@ git -C app-starter-tag push origin refs/tags/<tag>
 A row in `KIT_SCRIPTS` with `naam` `starter`, `woord` `starter:release`, `basisnaam` `starter-release`, `document: true` (this spec has that name) and `vertrouwd: 'kit'`; `starter` also joins `EIGEN_REPO`,
 so the role gate refuses it when `origin` is not the repository that the anchor names. Messages, verbatim:
 
-- subagent: `Only the main session releases to the starter via pnpm starter:release (ADR 0129)`
-- form: ``The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or `pnpm starter:release --trial <40-character SHA>` (ADR 0129)``
+- subagent: `Only the main session releases to the starter via pnpm starter:release (ADR 0130)`
+- form: ``The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or `pnpm starter:release --trial <40-character SHA>` (ADR 0130)``
 - branch fallback, for both forms: `Run it in a worktree on main: git fetch origin main, then git worktree add --detach <dir> origin/main; set it up as in docs/operations/kit-release.md.`
 
 ## Acceptance criteria
@@ -280,7 +280,7 @@ Every line starts with `starter:release: ` and goes to stderr.
 
 ## Also affects
 
-- Rules: `docs/framework.md` R-SEC-09, R-ROLE-10 and R-TOOL-02 name `pnpm starter:release` and ADR 0129. No rule changes about landing or tagging (R-REPO-01).
+- Rules: `docs/framework.md` R-SEC-09, R-ROLE-10 and R-TOOL-02 name `pnpm starter:release` and ADR 0130. No rule changes about landing or tagging (R-REPO-01).
 - ADR 0120 (`Revised:`, point 5) and ADR 0094 (`Revised:`, points 1 and 4); [template-release](template-release.md), "Release", no longer says annotated.
 - Code: `scripts/kit/starter-assemble.mjs` (one line in `plan()`), `.kit/starter.json` (one class entry; PR #1729 and ticket 51 change it too), `rails/hooks/lib/rolhek.mjs`, `package.json`, `.claude/settings.json` (Edit by the main session with the owner's
   approval), `.claude/gates.json` with `.github/CODEOWNERS` (the two new scripts and the ruleset file as owner paths, like `pr-create.mjs`).

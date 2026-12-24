@@ -1,6 +1,6 @@
 # Kit release to the starter repository
 
-Every release of the kit stands in `BramLambertJansen/app-starter` as its production version ([ADR 0129](../template/adr/0129-release-to-the-starter-repository.md), spec
+Every release of the kit stands in `BramLambertJansen/app-starter` as its production version ([ADR 0130](../template/adr/0130-release-to-the-starter-repository.md), spec
 [starter-release](../template/specs/starter-release.md)). The main session makes one branch and one PR there. The owner tags, lands and tags again; the agent does none of the three.
 Nobody edits the starter by hand: a repair goes into the kit and comes with the next release.
 
@@ -28,7 +28,7 @@ The trial tree is not trusted code: read it, run nothing from it.
 ## Tagging the kit
 
 The owner opens a filled-in link of GitHub, checks Target and publishes the release
-(`https://github.com/BramLambertJansen/template/releases/new?tag=<tag>&target=<sha>&title=<tag>`, [ADR 0129](../template/adr/0129-release-to-the-starter-repository.md) point 6).
+(`https://github.com/BramLambertJansen/template/releases/new?tag=<tag>&target=<sha>&title=<tag>`, [ADR 0130](../template/adr/0130-release-to-the-starter-repository.md) point 6).
 If the link does not put the tag on the SHA: in a checkout of the kit on that commit, `git tag template-v<x.y.z>`, then `git push origin template-v<x.y.z>`.
 
 ## A starter tag without the link

@@ -3,7 +3,7 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
-Revised: 2026-12-24 (ticket 63, [0129](0129-release-to-the-starter-repository.md)): points 1 and 4, the tag may be annotated or lightweight; the owner
+Revised: 2026-12-24 (ticket 63, [0130](0130-release-to-the-starter-repository.md)): points 1 and 4, the tag may be annotated or lightweight; the owner
 sets it with a filled-in link of GitHub, which makes a lightweight one
 
 Changes [0040](0040-template-app-en-grens-core-app.md) point 1 (after the link an app merges a release tag, not

@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129): `pnpm starter:release <tag>` pushes one release branch to the starter and opens one PR.
+// Spec starter-release (ADR 0130): `pnpm starter:release <tag>` pushes one release branch to the starter and opens one PR.
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import path from 'node:path';

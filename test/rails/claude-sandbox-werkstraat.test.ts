@@ -65,7 +65,7 @@ test('deny and ask stay unchanged next to the targeted new allows', () => {
 // CHANGED (owner decision, 2026-12-22, spec github-route/AC-14, R-TEST-02; AC-tekst klopt): `pnpm pr:reply *`
 // replaces the close script.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `pnpm issue:leerpunt *` is added, under the anchor check.
-// CHANGED (owner decision, spec starter-release, ADR 0129, R-TEST-02): `pnpm starter:release *` is added, under the anchor check.
+// CHANGED (owner decision, spec starter-release, ADR 0130, R-TEST-02): `pnpm starter:release *` is added, under the anchor check.
 const RUNNER = [
   'pnpm pr:merge *',
   'pnpm pr:log *',

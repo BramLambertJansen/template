@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129): `pnpm starter:release --trial <sha>` compares a commit with the starter and writes
+// Spec starter-release (ADR 0130): `pnpm starter:release --trial <sha>` compares a commit with the starter and writes
 // nothing on GitHub or in the worktree.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

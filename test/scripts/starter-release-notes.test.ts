@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129), "`.kit/` in the release": the assembly holds the release notes above 0.4.0.
+// Spec starter-release (ADR 0130), "`.kit/` in the release": the assembly holds the release notes above 0.4.0.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

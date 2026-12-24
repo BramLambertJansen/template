@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129): after the owner landed, the command gives the tag step only for exactly the assembly,
+// Spec starter-release (ADR 0130): after the owner landed, the command gives the tag step only for exactly the assembly,
 // and reads the tag in the starter back. None of these runs writes.
 import { chmodSync, rmSync } from 'node:fs';
 import path from 'node:path';

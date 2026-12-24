@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129), "Role gate": black box, `decide` with the real `rolhekContext` on real git
+// Spec starter-release (ADR 0130), "Role gate": black box, `decide` with the real `rolhekContext` on real git
 // repositories.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -13,9 +13,9 @@ afterEach(() => {
   removeFixtures();
 });
 
-const SUBAGENT = 'Only the main session releases to the starter via pnpm starter:release (ADR 0129)';
+const SUBAGENT = 'Only the main session releases to the starter via pnpm starter:release (ADR 0130)';
 const FORM =
-  'The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or `pnpm starter:release --trial <40-character SHA>` (ADR 0129)';
+  'The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or `pnpm starter:release --trial <40-character SHA>` (ADR 0130)';
 const FALLBACK =
   'Run it in a worktree on main: git fetch origin main, then git worktree add --detach <dir> origin/main; set it up as in docs/operations/kit-release.md.';
 const ORIGIN = 'starter:release: origin is not the repository that .claude/gates.json on main names';

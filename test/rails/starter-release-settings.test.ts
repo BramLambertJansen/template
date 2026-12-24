@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129): the settings for the command, the ruleset for the tags of the starter, and that neither
+// Spec starter-release (ADR 0130): the settings for the command, the ruleset for the tags of the starter, and that neither
 // ships to an app.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

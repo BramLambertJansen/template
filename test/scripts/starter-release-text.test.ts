@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129), "Commit and PR": the commit and the PR text hold only the texts of the spec.
+// Spec starter-release (ADR 0130), "Commit and PR": the commit and the PR text hold only the texts of the spec.
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { prText } from '../../scripts/kit/starter-release.mjs';

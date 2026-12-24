@@ -1,4 +1,4 @@
-# 0129 — The agent may put a release in the starter repository, as a branch and a PR
+# 0130 — The agent may put a release in the starter repository, as a branch and a PR
 
 Status: accepted
 

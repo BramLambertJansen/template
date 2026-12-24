@@ -229,11 +229,11 @@ const KIT_SCRIPTS = [
     args: LESSON_ARGS, kaart: `. ${KAART}`, uitweg: () => LESSON_FALLBACK }),
   kitScript({ naam: 'create', bron: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', vorm: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', vertrouwd: 'kit',
     args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, kaart: `. ${KAART}`, uitweg: createUitweg }),
-  // ADR 0129: the one writer in the starter repository.
-  kitScript({ naam: 'starter', woord: 'starter:release', basisnaam: 'starter-release', document: true, bron: 'ADR 0129', vertrouwd: 'kit',
-    subagent: 'Only the main session releases to the starter via pnpm starter:release (ADR 0129)',
+  // ADR 0130: the one writer in the starter repository.
+  kitScript({ naam: 'starter', woord: 'starter:release', basisnaam: 'starter-release', document: true, bron: 'ADR 0130', vertrouwd: 'kit',
+    subagent: 'Only the main session releases to the starter via pnpm starter:release (ADR 0130)',
     vorm: 'The starter release runs only as exactly `pnpm starter:release template-v<x.y.z>` or ' +
-      '`pnpm starter:release --trial <40-character SHA>` (ADR 0129)',
+      '`pnpm starter:release --trial <40-character SHA>` (ADR 0130)',
     args: STARTER_ARGS, kaart: `. ${KAART}`, uitweg: () => STARTER_FALLBACK }),
 ];
 

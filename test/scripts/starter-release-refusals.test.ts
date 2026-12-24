@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0129): what `pnpm starter:release` refuses, and that only the tag on GitHub counts.
+// Spec starter-release (ADR 0130): what `pnpm starter:release` refuses, and that only the tag on GitHub counts.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
