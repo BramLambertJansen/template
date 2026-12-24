@@ -106,7 +106,7 @@ export function signalCounts(metingDir, branch) {
  * The data of the retro block of one branch. `skills` are the skills of this repository, the only ones named.
  * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runs: Runs, skills?: readonly string[] }} input
  */
-export function retro({ metingDir, transcriptDir, branch, runs, skills = knownSkills(repoRoot(process.cwd())) }) {
+export function retro({ metingDir, transcriptDir, branch, runs, skills = [] }) {
   const sessions = sessieVensters(metingDir, branch);
   const tally = skillTally(skills);
   const tokens = report(collect(transcriptDir, new Set(sessions.keys()), tally.add));
@@ -235,9 +235,11 @@ Events without a session id (tests, calls by hand) count nowhere.
 - green on the first CI run: from the runs of the first head; it leaves \`[fill in]\` after a rerun, a cancelled or a
   running run, and when the earliest run of the branch lies outside every session window.
 - skills loaded: the skills of this repository (.claude/skills/) that the branch sessions and their subagents loaded, by
-  the Skill tool or as a typed command; \`read as a file\` when only its SKILL.md was read; other skills are only counted;
-  sessions without a transcript are counted as not read. Without a session or a transcript \`Skills loaded: [fill in]\`
-  stays; then write the names you know of skills of this repository, or \`not measured\`.
+  the Skill tool or as a typed command; \`read as a file\` when only its SKILL.md was read; a \`Skill\` call of any other
+  skill is only counted; sessions without a transcript are counted as not read. A session in another container, or one
+  without hooks, is not in the local metrics and so not in the line. A skill folder you did not commit is named too: check
+  the line. Without a session or a transcript \`Skills loaded: [fill in]\` stays; then write the names you know of skills of
+  this repository, always followed by \`; not measured\`, or only \`not measured\`.
 Put the output under \`## Retro\` in the PR description.
 `;
 

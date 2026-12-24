@@ -40,7 +40,7 @@ The first number is how many PRs there are; above 100: again with `&page=2`. Kee
 
 Ask this as seriously as what must be added; a run that only adds is not finished.
 
-- A skill that no retro names behind `Skills loaded:`. Was there work it was meant for? Then its description fails; otherwise propose to remove it, or say why it waits for rare work. Count a skill as unused only from retros that read every session; a skill behind `read as a file:` is perhaps used. No line, `not measured` or `[fill in]` says nothing about it.
+- A skill that no retro names behind `Skills loaded:`. Was there work it was meant for? Then its description fails; otherwise propose to remove it, or say why it waits for rare work. Count a skill as unused only from retros that read every session; a skill behind `read as a file:` is perhaps used. No line, `[fill in]`, or `not measured` in it, also behind names, says nothing about what is missing; nor does the line cover a session in another container.
 - A rule, check or step that cost something and caught nothing, or that something else covers by now. What guards the work itself (tests, the reviewer, rights, landing) goes only by a decision of the owner: name what takes over the risk.
 - Prompts for permission that keep coming back: run the built-in skill `fewer-permission-prompts` for its list only and write nothing to the settings. Its list is a proposal for a PR of its own, which the owner lands.
 

@@ -74,7 +74,7 @@ Criteria.
   or null on a gh error, timeout or invalid output; `ghCi` uses it too). `collect(dir, sessions)` in `scripts/kit/meting-tokens.mjs` takes an
   optional set of session ids and then counts only the transcripts in `dir` whose name is such an id plus `.jsonl` (a
   filter over the existing file list) and their `subagents/`; without the set it counts every transcript as today.
-  `retro({ metingDir, transcriptDir, branch, runs })` in `scripts/kit/retro.mjs` returns the branch sessions, the
+  `retro({ metingDir, transcriptDir, branch, runs, skills })` (`skills`: AC-9, default none) in `scripts/kit/retro.mjs` returns the branch sessions, the
   report of `collect` over them, the friction record of `frictie(metingDir, branch)` and the CI rounds. Given one metrics
   file with, in this line order, session `s1` only on the branch, `S9` on the branch and on another branch, `s3` only on
   another branch, `s4` on the branch without a transcript and `s5` with only a `Refusal` line on the branch, and
@@ -142,7 +142,7 @@ Criteria.
   another project directory and then adds no tokens; that the refusals are role-gate refusals and candidates only
   candidates; that the block goes under `## Retro` in the PR description; and that every `[fill in]` is replaced by hand. An unknown option, or `--branch` or
   `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METING_DIR`,
-  `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` finds no
+  `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` and `retro-skills.mjs` finds no
   import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`. Test:
   `test/scripts/retro.test.ts`
 - **retro/AC-5** — `scripts/kit/meting.mjs` runs its command only as the entry point (`import.meta.main`; both the
@@ -178,9 +178,10 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   of AC-3 with the form is compared as a whole. No placeholder line can match AC-11 (`[` is not allowed in a name).
   `Skills loaded` (ticket 87, `scripts/kit/retro-skills.mjs`) names, once each and sorted, the skills of this repository (a folder with a `SKILL.md` in `.claude/skills/`)
   that the branch sessions and their subagents loaded: a `Skill` call whose result is no error, or a skill typed as a command. Then, each only when it applies: `read as a file: <names>`
-  for a `SKILL.md` that was read and not loaded; `<n> other(s)`, never named, for `Skill` calls of a plugin or a user's own folder (PR texts are public);
+  for a `SKILL.md` that was read and not loaded; `<n> other(s)`, never named, for `Skill` calls of any other skill, such as one of a plugin or a user's own folder (PR texts are public);
   `<n> of <m> sessions not read` for sessions without a transcript. The parts are joined with `; `. `none` when every session was read and nothing applies; `[fill in]`
-  without a session or a transcript. Test: `test/scripts/retro.test.ts`, `test/scripts/retro-skills.test.ts`
+  without a session or a transcript, which a person replaces by `<names>; not measured` or `not measured`. The line covers only the sessions in the local metrics, and also names
+  a skill folder that is not committed; the help says both. Test: `test/scripts/retro.test.ts`, `test/scripts/retro-skills.test.ts`
 - **retro/AC-10** — What was not measured says so. Without a branch session, one line `Not measured: tokens, cost and CI rounds (no session
   of this branch in the local metrics).` replaces everything from `Tokens per role and model:` to the `CI rounds:` line. With sessions but
   0 tokens, `Not measured: tokens and cost (no transcript of these sessions here).` replaces everything from `Tokens per role and model:`

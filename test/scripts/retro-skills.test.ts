@@ -166,7 +166,7 @@ describe('retro/AC-9 skills loaded', () => {
     const { status, stdout } = command(['--help'], {}, process.cwd());
     expect(status).toBe(0);
     expect(stdout.replace(/\s+/g, ' ')).toContain(
-      'Skills loaded: [fill in]` stays; then write the names you know of skills of this repository, or `not measured`',
+      'Skills loaded: [fill in]` stays; then write the names you know of skills of this repository, always followed by `; not measured`, or only `not measured`',
     );
   });
 });
