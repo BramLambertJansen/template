@@ -125,7 +125,7 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
   `search/issues`, `…/issues/<n>`, `…/issues?…` or `…/comments` whose filter (`--jq` or `-q`) names `title` or `body` also holds
   `user: .user.login`. Other reads on `pulls` fall outside it: the row "Open PRs" is the one exception, see "Left alone". A command continued with `\` at the line end counts as one, and `\|` as `|`. The scan finds each of the 11
   commands of AC-3 at its place, and reports each of the ten old forms (R1 to R3 and R5 to R11 without the `user` field), kept as a fixed
-  list in the test. Test: `test/rails/outside-text.test.ts`
+  list in the test, plus a sample of a comments read, of `-q` and of a filter without single quotes. Test: `test/rails/outside-text.test.ts`
 - **outside-text/AC-5** — The refusal of `gh issue list` holds R2 and that of `gh issue view 5` holds R3, literally as the card has them
   after `\|` becomes `|`. Test: `test/hooks/outside-text-gate.test.ts`
 - **outside-text/AC-6** — With the placeholders filled in, the role gate gives R1 to R6 and R11 no refusal and no question, for the main session, reviewer,
@@ -137,8 +137,8 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
   the text of Reuse and UX with one hint per wrong field. Test: `test/scripts/outside-text-bot.test.ts`
 - **outside-text/AC-8** — No submitted text reaches the comment. Given a body with a marker word in every field value, in an unknown
   heading, before the first heading and in a rationale part, then the comment that `stappen` gives does not hold the marker. Cases: Dutch headings; English
-  headings; a heading in both languages; place `Remove or simplify` without rationale parts (that field then holds only this value, without the marker); a marker with `@name`, a link and a line break.
-  Each case first shows that there is a comment. Test: `test/scripts/outside-text-bot.test.ts`
+  headings; a heading in both languages; place `Remove or simplify` without rationale parts (that field then holds only this value, without the marker); the same place with one rationale part; a marker with `@name`, a link and a line break.
+  Each case first shows that the comment holds the line of its own branch. Test: `test/scripts/outside-text-bot.test.ts`
 
 ## Edge cases
 

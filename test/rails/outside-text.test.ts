@@ -139,7 +139,7 @@ const commandsOf = (text: string): string[] =>
   [...unpipe(joined(text)).matchAll(/gh api (?:(?!gh api )[^`\n])*/g)].map((match) => match[0].trim());
 
 // `/comments` covers `pulls/<nr>/comments` too; other reads on `pulls` do not match.
-const ON_TEXT = /search\/issues|\/issues\/(?:<[^>]+>|\d+)(?=["'\s]|$)|\/issues\?|\/comments(?=[?"'\s]|$)/;
+const ON_TEXT = /search\/issues|\/issues\/[^/?"'\s]+(?=["'\s]|$)|\/issues\?|\/comments(?=[?"'\s]|$)/;
 const FILTER = /\s(?:--jq|-q)(?:\s+|=)('[^']*'|"[^"]*"|\S+)/;
 
 /** A read of issue or comment text whose filter names the title or body, without the author. */
@@ -162,14 +162,23 @@ const OLD_FORMS = [
   R.R11.replace(', user: .user.login', ''),
 ];
 
+/** Forms that no recipe has today: a comments read, `-q`, and a filter in double or without quotes. */
+const OTHER_FORMS = [
+  `gh api --paginate "repos/{owner}/{repo}/issues/5/comments" --jq '.[] | {id, body}'`,
+  `gh api "repos/{owner}/{repo}/pulls/5/comments" -q '.[] | {id, body}'`,
+  'gh api "repos/{owner}/{repo}/issues/$n" --jq "{title}"',
+  'gh api "repos/{owner}/{repo}/issues/{n}" --jq .body',
+];
+
 const tracked = execFileSync('git', ['ls-files', '--', '.claude', 'starter', 'docs/operations'], { encoding: 'utf8' })
   .split('\n')
   .filter((file) => file.endsWith('.md'));
 
 describe('the scan', () => {
   test('outside-text/AC-4: no tracked recipe prints a title or body without the author', () => {
-    // The scan reports every old form, so an empty result below says something.
-    expect(OLD_FORMS.filter((form) => commandsOf(`\`${form}\``).some(hidesAuthor))).toStrictEqual(OLD_FORMS);
+    // The scan reports every one of these, so an empty result below says something.
+    const samples = [...OLD_FORMS, ...OTHER_FORMS];
+    expect(samples.filter((form) => commandsOf(`\`${form}\``).some(hidesAuthor))).toStrictEqual(samples);
     const found = tracked.flatMap((file) => commandsOf(read(file)).map((command) => ({ file, command })));
     const missing = PLACES.filter(
       ({ id, file }) => !found.some((hit) => hit.file === file && hit.command === R[id]),

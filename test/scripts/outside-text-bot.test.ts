@@ -68,21 +68,34 @@ function marked(labels: readonly string[], value: string, fixed: Record<string, 
 }
 
 const CASES = [
-  { name: 'Dutch headings', text: marked(DUTCH, MARK) },
-  { name: 'English headings', text: marked(ENGLISH, MARK) },
-  { name: 'a heading in both languages', text: `${marked(DUTCH, MARK)}\n\n### Kind\n\n${MARK}` },
+  { name: 'Dutch headings', says: 'unknown value for Soort', text: marked(DUTCH, MARK) },
+  { name: 'English headings', says: 'unknown value for Soort', text: marked(ENGLISH, MARK) },
+  { name: 'a heading in both languages', says: 'both present', text: `${marked(DUTCH, MARK)}\n\n### Kind\n\n${MARK}` },
   {
     name: 'place Remove or simplify without rationale parts',
+    says: 'rationale missing: Meting',
     text: marked(ENGLISH, MARK, { 'Proposed place': 'Remove or simplify', Rationale: MARK }),
   },
-  { name: 'a marker with a mention, a link and a line break', text: marked(DUTCH, RICH) },
+  {
+    name: 'place Remove or simplify with one rationale part',
+    says: 'rationale missing: Overname',
+    text: marked(ENGLISH, MARK, { 'Proposed place': 'Remove or simplify' }),
+  },
+  {
+    name: 'a marker with a mention, a link and a line break',
+    says: 'unknown value for Soort',
+    text: marked(DUTCH, RICH),
+  },
 ];
 
 describe('submitted text and the comment', () => {
-  test.each(CASES)('outside-text/AC-8: no submitted text reaches the comment ($name)', ({ text }) => {
+  test.each(CASES)('outside-text/AC-8: no submitted text reaches the comment ($name)', ({ says, text }) => {
+    expect(ENGLISH).toHaveLength(DUTCH.length);
     const fouten = toetsBody(text, velden, 7);
     const comment = stappen({ fouten, oordeel: null, heropend: false, velden })[0]?.comment ?? '';
     expect(comment).toContain(COMMENT_ONVOLLEDIG);
+    // The case reached its own branch, not only the wrong kind.
+    expect(comment).toContain(says);
     expectAbsent(comment, /zzmarker/i, { recognizes: [MARK, RICH] });
   });
 });

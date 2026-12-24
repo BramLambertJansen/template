@@ -7,6 +7,7 @@ import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
 
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const TEMPLATE = config.template?.repository ?? '';
+if (TEMPLATE === '') throw new Error('gates.json names no template repository');
 
 function gate(command: string, { agent = '', cloud = false } = {}) {
   const decision = decide(
