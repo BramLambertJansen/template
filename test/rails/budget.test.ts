@@ -959,7 +959,10 @@ describe('skill-size-credit/AC-2: a symlinked SKILL.md', () => {
     schrijf(root, 'docs/new.md', 'a\n');
     commitAll(root, 'work');
 
-    noSkillRow(run(root).out);
+    const result = run(root);
+
+    noSkillRow(result.out);
+    expect(result.status, result.out).toBe(0);
   });
 });
 
