@@ -144,6 +144,6 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 - **OV-1** — R-SEC-09 asks for MCP "read-only, version pinned"; `context7` is a remote server that nobody can pin. Recommendation: `context7`
   stays and only the pin lapses, with the three clauses under "Rule on MCP": it only reads, the role gate asks per call, and the plan card of 24 December 2026 named
-  the self-updating. Put to the owner the same day; on a no, `context7` becomes `off`, and the three clauses and the `Revised:` line on ADR 0120 go.
+  the self-updating. The owner said yes to this exception the same day.
 - **OV-2** — `adhd-ste100-eli5` was not on the plan card, and `skills-plugin.md` §4 says "off for this project". Recommendation: `stays`, as today. It is only an output
   style that the owner picks for their own sessions: no hooks, no skills, 0 tokens (`claude plugin details`).
