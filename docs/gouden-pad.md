@@ -21,7 +21,7 @@ then from database to screen. Each step points to the file that demonstrates it.
 For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, English (`invoices`). Only the main session
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
-1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `voorstel`) with the derived routes,
+1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `proposed`) with the derived routes,
    permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
 2. **Spec `approved`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
