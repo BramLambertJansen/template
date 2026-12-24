@@ -840,6 +840,15 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
    skill that nobody but the user starts: the model and the agents cannot load it.
 7. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
 
+## Changing a shared agent
+
+`architect`, `developer` and `tester` have one text for template and starter (spec `shared-agents`, `test/rails/shared-agents.test.ts`):
+
+- The text above `## In this repository`: only in `.claude/agents/<name>.md`, without a rule id or a path that only one repository has. Then run
+  `node scripts/kit/starter-overlays.mjs --write`, which puts it in `starter/.claude/agents/<name>.md`.
+- The frontmatter and the section `## In this repository`: in the file of the repository it holds for.
+- Try it as a skill, with the tasks in `plugins/evals/<name>/tasks.md`. The reviewer stays two files.
+
 ## When a source skill changes
 
 Every Tuesday the workflow `upstream` compares the sources in `plugins/sources.json` with their pinned commit, without a model (spec `skill-upstream`). It keeps one issue with

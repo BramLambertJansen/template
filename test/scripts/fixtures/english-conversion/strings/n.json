@@ -2125,7 +2125,7 @@
     },
     {
       "file": "test/hooks/rolhek-testakkoord-melding.test.ts",
-      "text": "rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: point 5 names the route via the main session and the merged spec",
+      "text": "rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: the line on existing tests names the route via the main session and the merged spec",
       "class": "other-track",
       "owner": "phase-8"
     },

@@ -99,7 +99,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 83 | Skill `dependency-vetting` | 74 | 7 (F3) | done (#1708); trial with a real package left |
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | built, the owner lands it |
 | 85 | A check for migrations that hurt a full database | none | 7 (F3) | done (#1695) |
-| 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |
+| 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | built, the owner lands it |
 | 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 done (#1713); part 2 built, the owner lands it (#1718) |
 | 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | waits |
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
@@ -119,6 +119,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The open lesson on the coverage of acceptance criteria (#1128) | §4 stage F | after F1 |
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
+| The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |
 | One guard with a kit and an app profile | P9, D23, §9 candidate 13 | start of G, after 40, 43 and 48 |
 | Cleanup: built specs, the R-id ledger, duplicate rules, tests that pin wording, unused skills, duplicate workflow blocks, `.gitkeep` files | §9 candidates 7 to 10, 18, 19 | start of G |
 | The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |

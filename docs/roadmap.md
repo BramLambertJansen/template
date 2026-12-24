@@ -318,7 +318,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   (< 120k tokens per review) is measurable.
   trigger: `docs/template/specs/agents-leveren.md` (OV-2, owner decision 2026-11-19: split)
 - [ ] **Takeover plan wave 2: fixed shape for hand-off and review.** Takeover plan §4:
-  a status contract for all five agents, enforced by the SubagentStop hook (also for architect and docs), the review report as a schema
+  a status contract for all four agents, enforced by the SubagentStop hook (also for the architect), the review report as a schema
   with AC table, `Niet getoetst:` and noise filter, and the security review in the same shape. **Done when:** the hook refuses a final message without
   status, and reviewerStop requires the AC table.
   trigger: the removed review `2026-11-18-overnameplan-agentic` (git history) (§4; lessons #683, #688; PR #596)

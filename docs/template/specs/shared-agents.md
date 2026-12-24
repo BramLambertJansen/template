@@ -369,16 +369,16 @@ One text means that a rule of one side now also holds on the other. No right get
 
 "Shared agent" is a row of `OVERLAYS` with a source under `.claude/agents/`.
 
-- **shared-agents/AC-1** — The shared agents are exactly `architect`, `developer` and `tester`, and each committed starter file equals the derivation. Test: `test/rails/shared-agents.test.ts` (new)
+- **shared-agents/AC-1** — The shared agents are exactly `architect`, `developer` and `tester`, and each committed starter file equals the derivation. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-2** — On a made-up pair `deriveAgentOverlay()` keeps the frontmatter and the section of the overlay, takes the shared part of the source and puts the reading line of that name as second paragraph.
-  Deriving again from the result gives the same text. A changed word in the shared part of the overlay is gone afterwards; one in its section stays. Test: `test/rails/shared-agents.test.ts` (new)
+  Deriving again from the result gives the same text. A changed word in the shared part of the overlay is gone afterwards; one in its section stays. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-3** — It throws with the file in the message for each of these, in the source and in the overlay: no frontmatter, no heading, the heading twice, nothing under it; and for a source whose shared part has a
-  reading line. The heading inside a fence does not count. Test: `test/rails/shared-agents.test.ts` (new)
+  reading line. The heading inside a fence does not count. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-4** — No shared part and no starter file of a shared agent matches `/feiten\.mjs/`, `/\bR-[A-Z]+-\d+/`, `/\bframework §/i` or `/\bADR \d+/`. A made-up line with each is found. The first three patterns are each found somewhere in the T-sections together, and so is the last.
-  Test: `test/rails/shared-agents.test.ts` (new)
+  Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-5** — In a shared part every path in a code span (with a `/`, without a space or a `<placeholder>`; a folder counts), every `pnpm <script>` (not `pnpm exec`) and every skill in the table exists in the template and in
-  `plan()`. `beginTestDb`/`asUser` are two spans and no path. Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-6** — Each safety line below stands in the shared part, and its turned-around form does not match the pattern the test uses. Test: `test/rails/shared-agents.test.ts` (new)
+  `plan()`. `beginTestDb`/`asUser` are two spans and no path. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-6** — Each safety line below stands in the shared part, and its turned-around form does not match the pattern the test uses. Test: `test/rails/shared-agents.test.ts`
 
   | Agent | Line | Turned around |
   |---|---|---|
@@ -393,7 +393,7 @@ One text means that a rule of one side now also holds on the other. No right get
   | tester | no skeleton: hand it back, do not create it | no skeleton: create it |
   | tester | green at once: say that, never call it red | green at once: call it red |
 
-- **shared-agents/AC-7** — `name`, `tools`, `disallowedTools`, `model`, `effort` and `maxTurns` of the six files are as in this table; an empty cell means that the key is absent. Test: `test/rails/shared-agents.test.ts` (new)
+- **shared-agents/AC-7** — `name`, `tools`, `disallowedTools`, `model`, `effort` and `maxTurns` of the six files are as in this table; an empty cell means that the key is absent. Test: `test/rails/shared-agents.test.ts`
 
   | File | tools | disallowedTools | model | effort | maxTurns |
   |---|---|---|---|---|---|
@@ -404,11 +404,11 @@ One text means that a rule of one side now also holds on the other. No right get
   | starter `developer` | | Agent, mcp__* | sonnet | medium | 150 |
   | starter `tester` | | Agent, mcp__* | sonnet | medium | 60 |
 
-- **shared-agents/AC-8** — The agents of the template and of `plan()` are exactly `architect`, `developer`, `reviewer` and `tester`; R-WORK-17 names those four and not `docs` as a role. Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts` (new)
+- **shared-agents/AC-8** — The agents of the template and of `plan()` are exactly `architect`, `developer`, `reviewer` and `tester`; R-WORK-17 names those four and not `docs` as a role. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3100, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
-  number with its reason. Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts` (new)
+  number with its reason. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
 
 ## Edge cases
 

@@ -114,7 +114,7 @@ are numbers of files. The limits per group and file apply unless `--all`; the by
 **In `feiten.mjs`:** `where` is an English-only first word, without a pair in `rails/hooks/lib/bilingual.mjs`. It comes after the
 toolchain check, refuses an unknown option like the standalone script (usage line, exit 2), is not in `VOLGORDE` and is no section, so the output without a section stays as it is.
 
-**Instructions, verbatim.** Each is one clause; the edits stay this small because PR #1669 changes the same files.
+**Instructions, verbatim.** (Of the two starter agents the pointer now stands in their section `## In this repository`, in other words: spec shared-agents.) Each is one clause; the edits stay this small because PR #1669 changes the same files.
 
 - `AGENTS.md`, bullet "Start with task-relevant facts", after "for git, gh and CI": `` ; `where <word>` for where something is in the code `` (inside the parentheses)
 - `starter/AGENTS.md`, first paragraph, after "build order `docs/gouden-pad.md`": `` ; find code with `node scripts/kit/code-map.mjs <word>` (reviewer: Grep) ``
