@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: gh-endpoint-form
 ---
 
@@ -96,8 +96,9 @@ It keeps letter case and placeholders.
 A writing call to it is refused for every role with the existing reason, next to that of the target's own check; a subagent's read too. A read by the
 main session passes as today.
 
-**What is refused today stays refused**, with one exception: an escape refused today while the plain form of the address passes gets
-the plain form's answer (`pulls/comments/1%2Freactions`). 120,000 generated calls, old code against prototype, gave no other loss.
+**What is refused today stays refused**, with two harmless exceptions. A fixed word as the very first segment after a `.` (`./labels`, no
+`repos/…`) gets the answer of its plain form; it is no address to write to. And an escape refused today while the plain form of the address passes gets
+the plain form's answer (`pulls/comments/1%2Freactions`). 120,000 generated calls, old code against prototype, gave the second only, 200,000 of the reviewer both.
 
 **Decided** in the spec review; the owner's merge confirms it.
 
@@ -144,7 +145,8 @@ plain spelling is refused; escapes and segments go into the fixed words.
 - **gh-endpoint-form/AC-17** — A writing call with a `..` segment or a closing `.`, plain or escaped, is refused as unreadable for every role, also when the
   address is no target: `pulls/comments/..`, `pulls/comments/.`, `issues/1/labels/..`, `…/heads/{branch}/../../main`. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
 - **gh-endpoint-form/AC-18** — A read of `pulls/x/../1` is refused for a subagent, not for the main session. A `.` in the middle (read of `pulls/./1`, main
-  session's reply on `pulls/7/./comments/1/replies`) and `..` in a query make nothing unreadable. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  session's reply on `pulls/7/./comments/1/replies`) and `..` in a query make nothing unreadable. A write
+  on `pulls/comments/1%2Freactions` gets the same answer as on `pulls/comments/1/reactions`: no refusal for the main session. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
 
 ## Edge cases
 
