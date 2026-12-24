@@ -6,11 +6,17 @@
       "version": "0.22.0",
       "commit": "6e83db0481765b6afbe7e855fd4d9e2281c8fd9e",
       "licence": "MIT",
-      "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
+      "copyright": [
+        "Copyright (c) 2026 Matt Pocock",
+        "Copyright (c) 2026 Leonid Svyatov",
+        "Copyright (c) 2025 Every",
+        "Copyright (c) 2025 Jesse Vincent"
+      ],
       "skills": {
         "dependency-vetting": { "use": "pattern", "paths": ["skills/dependency-vetting"] },
         "handoff": { "use": "pattern", "paths": ["skills/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
+        "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] },
         "council": { "use": "text", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
@@ -25,7 +31,8 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
       "skills": {
         "handoff": { "use": "pattern", "paths": ["skills/productivity/handoff"] },
-        "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] }
+        "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] },
+        "debug": { "use": "pattern", "paths": ["skills/engineering/diagnosing-bugs"] }
       }
     },
     {

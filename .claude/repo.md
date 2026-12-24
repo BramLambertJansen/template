@@ -12,7 +12,7 @@ Framework §8. The minimum: `node scripts/kit/feiten.mjs route <file>…`, plus 
 
 ## Stop rules
 
-R-WORK-20.
+R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop.
 
 ## Tests
 
@@ -30,3 +30,7 @@ No command here: a write to GitHub goes only through a kit script (ADR 0120), an
 ## Landing
 
 R-REPO-01.
+
+## Red CI
+
+`pnpm pr:log <nr>` prints the cause per red job (main session only). Refused or not complete: the rows "Red jobs of a run" and "Log of a job" on `docs/operations/recepten.md`.
