@@ -29,8 +29,8 @@ A test earns its place when a real fault turns it red. "Tests" in the repo file 
 ## See it fail
 
 1. Building it yourself: one test, its code, then the next. Writing tests for someone else's build: all of them first. Run only the tests that belong to the change.
-2. Red counts when the assertion on the named break fails. An import, a type, a typo or a failed setup is not red: repair the test and run again. Missing code first gets an empty form with the right names and types; may you write only tests, ask for that form.
-3. Green at once: the behavior exists already, or the test sees nothing. Break the code on purpose, see red, put it back; may you write only tests, leave the code alone and report that it was green at once.
+2. Red counts when the assertion on the named break fails. An import, a type, a typo or a failed setup is not red: repair the test and run again. Missing code first gets an empty form with the right names and types; if you may write only tests, ask for that form.
+3. Green at once: the behavior exists already, or the test sees nothing. Break the code on purpose, see red, put it back; if you may write only tests, leave the code alone and report that it was green at once.
 4. Then write just enough code to make it green. Never bend the test to the code.
 
 A test you cannot run here: say so, and name the line that will fail and why. Never report it as seen red.
