@@ -13,6 +13,7 @@ const UITZONDERINGEN = [
   'opleveren',
   'plan',
   'security-review',
+  'skill-sharpen',
   'spec',
 ];
 // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English, so is the router heading.

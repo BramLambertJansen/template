@@ -238,7 +238,7 @@ Out of scope: a `pnpm` script (that would change
 per model over all roles (spec `tokens-per-model` OV-2); filtering transcript lines by `gitBranch` (owner decision
 19 December 2026: whole sessions); the Dutch word `frictie` in the existing friction header; changing the ticket file; a check on
 unreplaced `[fill in]` or on public text about a weakness (an instruction, no check); the lesson route from an app and the search in the
-starter (ticket 61); `skill-sharpen` (ticket 87); counting blocking findings or owner questions by script.
+starter (ticket 61); the grouping of retros (skill `skill-sharpen`, ticket 87); counting blocking findings or owner questions by script.
 
 ## Reuse and UX
 
@@ -326,10 +326,8 @@ came back counts as a trigger (R-PRIN-08), a one-off stays in the PR; in an app 
 - `docs/how-it-works.md`, row Retro: `The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or
   "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. scripts/kit/retro.mjs prints the numbers and the form; step 8 of opleveren decides what becomes a
   lesson`. Row Lesson: `what went wrong` becomes `what went wrong twice, or once when it is serious (ADR 0127)`. Row Learning loop: a link to the section below.
-- `docs/operations/leerpunten-voorsorteren.md`, new last section `## Learning loop`: `At each kit release, and once during F3, the main session (consultant) groups the ## Retro blocks of the real PRs merged since
-  the last time, by signal name and by question. What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.
-  The PR of that change names the problem it solves; the owner lands every skill or agent change. The retros of the next real PRs are the test: what does not help is reverted.
-  This is not part of the weekly routine above.`
+- `docs/operations/leerpunten-voorsorteren.md`, last section `## Learning loop`: it points to the skill `skill-sharpen`, which does the grouping since ticket 87, and keeps the
+  rule: `What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.` and `This is not part of the weekly routine above.`
 - `docs/operations/recepten.md`, new row after "View a lesson": `Search a signal name in merged PRs and open lessons (main session, developer)`, the command, what it prints, `exit 1 or 2: not a full search`; the row create names the form (title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/leerpunt.yml`); the rows create and update add
   `refuses a title or body that does not follow the lesson form and names what is missing`.
 - `docs/operations/agent-doorloop.md`, "Metingen lezen", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.

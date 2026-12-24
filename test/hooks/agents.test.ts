@@ -91,6 +91,7 @@ describe('skills', () => {
         'opleveren',
         'plan',
         'security-review',
+        'skill-sharpen',
         'spec',
         'tdd',
       ].sort(),

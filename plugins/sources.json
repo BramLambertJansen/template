@@ -20,6 +20,10 @@
         "merge-conflicts": { "use": "pattern", "paths": ["skills/resolving-merge-conflicts"] },
         "council": { "use": "text", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
+        "skill-sharpen": {
+          "use": "pattern",
+          "paths": ["skills/retro", "skills/triage", "skills/writing-for-agents"]
+        },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
       }
     },
@@ -44,7 +48,10 @@
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "licence": "MIT",
       "copyright": ["Copyright (c) 2025 Jesse Vincent"],
-      "skills": { "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] } }
+      "skills": {
+        "skill-sharpen": { "use": "pattern", "paths": ["skills/writing-skills", "skills/diagnosing-superpowers"] },
+        "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] }
+      }
     },
     {
       "id": "claude-council",
