@@ -96,7 +96,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 80 | Skill `tdd` | 74 | 7 (F3) | open |
 | 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | built, the owner lands it |
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | waits |
-| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | open |
+| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | built, the owner lands it |
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | open |
 | 85 | A check for migrations that hurt a full database | none | 7 (F3) | built, the owner lands it |
 | 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |

@@ -103,6 +103,10 @@
   ],
   "trees": [
     {
+      "path": ".claude/skills/dependency-vetting",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/intake",
       "exclude": []
     },
