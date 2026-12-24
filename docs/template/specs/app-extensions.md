@@ -141,10 +141,10 @@ Also read `docs/app-skills/<name>.md` with your first reads: what this app adds 
 
 | Function | Does |
 |---|---|
-| `extensionReaders(paths)` | from the paths of the app: `{ name, file }` of every `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md`. Throws `AssembleError` on a name that a skill and an agent share, on a skill that starts with `app-`, and on a name with anything but `a-z`, `0-9` and `-` |
+| `extensionReaders(paths)` | from the paths of the app: `{ name, file }` of every `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md`. Throws `AssembleError` on a name that a skill and an agent share, on a skill that starts with `app-`, on a name with anything but `a-z`, `0-9` and `-`, and on a skill or agent in a deeper folder |
 | `checkReadingLines(files)` | gets a map of path in the app to text and throws one `AssembleError` that names every file at fault |
 
-A reader is right when its text has the own line with its own name, or when the first non-empty line under its title links to `.claude/repo.md` and that file has the line for shared skills. When only the repo file lacks its line, the
+A line counts only in the opening of a file: among the first three lines with text after the frontmatter, not below a heading, and not in a code fence or a comment. A reader is right when its text has the own line with its own name, or when the first non-empty line under its title links to `.claude/repo.md` and that file has the line for shared skills. When only the repo file lacks its line, the
 message names `.claude/repo.md`. `plan()` in `scripts/kit/starter-assemble.mjs` calls both after the classes, with the text that lands in the app (an overlay wins), so every user of `plan()` fails and nothing is written. The
 set of skills and agents comes from the paths, so a new one is checked by itself.
 
@@ -247,10 +247,10 @@ ticket 84 to 2,023 of its 2,048 bytes. That leaves 25: the next text for all ski
 - **app-extensions/AC-4** — The five files that an app loads are together at most 10,500 bytes, and none of the four imported files imports another (an `@` with a path, outside code). A made-up file with `@docs/more.md` is found.
   A later PR that needs more raises the number with its reason. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-5** — A made-up repository with a skill that has neither the own line nor the link to the repo file, and one with an agent without the line, each stop the assembly with that file in the message and nothing
-  written; the line with the name of another skill counts as missing. With the line both pass. Test: `test/scripts/starter-extensions.test.ts`
+  written; the line with the name of another skill, the line outside the opening and a first line that links elsewhere count as missing. With the line both pass. Test: `test/scripts/starter-extensions.test.ts`
 - **app-extensions/AC-6** — A made-up repository with a shared skill that links to the repo file stops the assembly when the repo file lacks its line, with `.claude/repo.md` in the message, and passes when it has it.
   Test: `test/scripts/starter-extensions.test.ts`
-- **app-extensions/AC-7** — `extensionReaders()` refuses a skill and an agent with one name, a skill `app-x` and a skill `_x`, each with the file in the message. Test: `test/scripts/starter-extensions.test.ts`
+- **app-extensions/AC-7** — `extensionReaders()` refuses a skill and an agent with one name, a skill `app-x`, a skill `_x`, and a skill or agent in a deeper folder, each with the file in the message. Test: `test/scripts/starter-extensions.test.ts`
 - **app-extensions/AC-8** — The names of the readers are exactly the names in `CLAUDE.kit.md`: for skills the code spans that match `[a-z0-9-]+` in the first paragraph of "Skills", each counted once, for agents those in the first item of "Agents". This list is
   written apart from the scan, so a reader that the scan misses is red. Test: `test/scripts/starter-extensions.test.ts`
 - **app-extensions/AC-9** — `reviewer.md` in the app has the sentence on an extension that the PR changes, directly below its own line. Test: `test/rails/app-extensions.test.ts`
@@ -277,6 +277,7 @@ ticket 84 to 2,023 of its 2,048 bytes. That leaves 25: the next text for all ski
 | Situation | Behaviour | Error code |
 |---|---|---|
 | No extension | the agent goes on and says nothing | n/a |
+| An extension that exists but cannot be read (refused) | not "not there": the agent says so, as for any refused read; not tried | n/a |
 | An addition or app rule lifts or loosens a kit rule | the kit rule holds; the agent tells the owner | n/a |
 | `becomes stricter` on a floor step | followed when it is really stricter; the owner refuses the form when landing, later the linter (ticket 91) | n/a |
 | The place is gone after a kit update, or matches twice | the addition still holds: the agent applies it where it fits and names it | n/a |

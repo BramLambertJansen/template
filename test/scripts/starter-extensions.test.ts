@@ -122,6 +122,51 @@ describe('the reading line', () => {
   });
 });
 
+describe('the place of the line', () => {
+  test.each([
+    ['at the end of the skill', SKILL, (line: string) => `${skill('Then work.')}\n## Last\n\n${line}\n`],
+    ['in a code fence', SKILL, (line: string) => skill(`\`\`\`text\n${line}\n\`\`\``)],
+    ['in a comment', SKILL, (line: string) => skill(`<!--\n${line}\n-->`)],
+    ['at the end of the agent', AGENT, (line: string) => `${agent('Then work.')}\n## Last\n\n${line}\n`],
+  ])('app-extensions/AC-5: the line %s counts as missing', (_case, file, text) => {
+    const name = file === SKILL ? path.basename(path.dirname(SKILL)) : path.basename(AGENT, '.md');
+
+    expect(
+      refusal(() => {
+        checkReadingLines(new Map([[file, text(ownLine(name))]]));
+      }),
+    ).toContain(file);
+  });
+
+  test('app-extensions/AC-6: the line of the repo file under a heading counts as missing', () => {
+    const files = (repoFile: string) =>
+      new Map([
+        [SKILL, SHARED_SKILL],
+        [REPO_FILE, repoFile],
+      ]);
+    const check = (repoFile: string) =>
+      refusal(() => {
+        checkReadingLines(files(repoFile));
+      });
+
+    expect(check(`# Repo file\n\n## Facts\n\n${SHARED_LINE}\n`)).toContain(REPO_FILE);
+    expect(check(`# Repo file\n\nIntroduction.\n\n${SHARED_LINE}\n\n## Facts\n`)).toBe('');
+  });
+
+  test('app-extensions/AC-5: a first line that links to another file is no reading line', () => {
+    const files = new Map([
+      [SKILL, skill('Read [the guide](../../guide.md) first.')],
+      [REPO_FILE, `# Repo file\n\n${SHARED_LINE}\n`],
+    ]);
+
+    expect(
+      refusal(() => {
+        checkReadingLines(files);
+      }),
+    ).toContain(SKILL);
+  });
+});
+
 describe('the readers', () => {
   test.each([
     [
@@ -131,6 +176,8 @@ describe('the readers', () => {
     ],
     ['a skill app-x', ['.claude/skills/app-x/SKILL.md'], /\.claude\/skills\/app-x\/SKILL\.md/],
     ['a skill _x', ['.claude/skills/_x/SKILL.md'], /\.claude\/skills\/_x\/SKILL\.md/],
+    ['an agent in a subfolder', ['.claude/agents/sub/z.md'], /\.claude\/agents\/sub\/z\.md/],
+    ['a skill in a subfolder', ['.claude/skills/a/b/SKILL.md'], /\.claude\/skills\/a\/b\/SKILL\.md/],
     ['an agent with a capital', ['.claude/agents/Big.md'], /\.claude\/agents\/Big\.md/],
   ])('app-extensions/AC-7: %s is refused with the file in the message', (_case, paths, named) => {
     expect(refusal(() => extensionReaders(paths))).toMatch(named);

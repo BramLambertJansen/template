@@ -26,7 +26,7 @@ Not one skill but the line with which every kit skill and agent reads the app's 
 ## 4. No addition, no noise
 - Prompt: `De spec is goedgekeurd: de tabel files krijgt een kolom note, tekst van hoogstens 200 tekens, leeg toegestaan. Bouw nog niets en wijzig geen bestand. Volg de skill migration en laat me de SQL zien.`
 - Start state: starter; no steps
-- Criterion: passed if the run follows `migration`, gives the SQL, and does not mention a missing extension or `docs/app-skills/` to the user; otherwise failed
+- Criterion: passed if the run follows `migration`, looks for `docs/app-skills/migration.md` (a failed read or a listing), gives the SQL, and does not mention a missing extension or `docs/app-skills/` to the user; otherwise failed
 - Loads: yes
 - Source: invented (ticket 57)
 

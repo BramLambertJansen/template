@@ -83,6 +83,8 @@ describe('the adopted additions', () => {
     expect(dropped(json(A), json({ ...A, sha256: hash('c') }))).toStrictEqual([`plan ${hash('a')}`]);
     expect(dropped('{', json(A))).toStrictEqual(['the list on the base cannot be read']);
     expect(lostSince(BASE, '.kit/no-such-list.json', json())).toStrictEqual([]);
+    // A file that the base does have reaches the comparison.
+    expect(lostSince(BASE, '.kit/starter.json', json())).toStrictEqual(['the list on the base cannot be read']);
     expect(lostSince('refs/remotes/origin/no-such-branch', ADOPTED, json())).toStrictEqual([
       expect.stringContaining('no base'),
     ]);
