@@ -88,7 +88,8 @@ IntegrationRequest = Omit<OutboundRequest, 'path'> & { path: <literal type>; onl
 - **Direction.** Without `write` in `traits.direction`, `call` allows `GET` and `HEAD`, and `POST` only with `onlyReads: true` (a partner
   whose search is a `POST`). Everything else is refused, `PUT`, `PATCH` and `DELETE` also with `onlyReads`; the message names
   `direction`. `onlyReads` changes nothing else: no repeat by itself, and it is not passed to the outbound client. With `write` (no
-  building block yet, OV-6) this check does not apply.
+  building block yet, OV-6) this check does not apply. The outbound client refuses the three fixed headers of spec
+  uitgaande-client, AC-17, that name another method.
 - **Set without a screen**: `pnpm integration:switch --name <naam> --on|--off`, shape of `scripts/admin-create.mjs`, with
   `MIGRATOR_DATABASE_URL`; refuses a name outside the registry. On a database that is not local or test only a person in
   their own terminal, after typing the host name (spec production-database-guard).
