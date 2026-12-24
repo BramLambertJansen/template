@@ -43,11 +43,13 @@ const TEKSTEN: [string, string][] = [
 const TEKSTEN_EN_RECEPT: [string, string][] = [...TEKSTEN, ['the recipe', recept]];
 
 describe('gedragsbaseline/AC-7 line forms and scenario block in template and skill', () => {
-  test.each(TEKSTEN)('gedragsbaseline/AC-7: %s names both line forms and the scenario heading', (...[, tekst]) => {
-    expect(tekst).not.toBe('');
-    expect(tekst).toContain(REGEL_BASELINE);
-    expect(tekst).toContain(REGEL_GEEN);
-    expect(tekst).toContain(KOP_SCENARIO);
+  // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the line forms, the scenario heading and the recipe path are only
+  // in the PR template; step 8 points there. The absence check below still reads both texts.
+  test('gedragsbaseline/AC-7: the PR template names both line forms and the scenario heading', () => {
+    expect(stap.replace(/\s+/g, ' ')).toContain('and `## Lesson` as in the PR template');
+    expect(prSjabloon).toContain(REGEL_BASELINE);
+    expect(prSjabloon).toContain(REGEL_GEEN);
+    expect(prSjabloon).toContain(KOP_SCENARIO);
   });
 
   // CHANGED (ADR 0107, revision 2026-12-23): the recipe holds both line forms too.
@@ -69,8 +71,8 @@ describe('gedragsbaseline/AC-7 line forms and scenario block in template and ski
     });
   });
 
-  test('gedragsbaseline/AC-7: step 8 refers to the recipe', () => {
-    expect(stap).toContain('docs/operations/gedragsbaseline.md');
+  test('gedragsbaseline/AC-7: the PR template refers to the recipe', () => {
+    expect(prSjabloon).toContain('docs/operations/gedragsbaseline.md');
   });
 
   test.each(TEKSTEN)(

@@ -6,9 +6,10 @@ import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { removeFixtures, write } from '../support/github-route-fixture.ts';
+import { commit, git, removeFixtures, write } from '../support/github-route-fixture.ts';
 import { ghCalls, scriptEnv, scriptFixture, type Route, type ScriptFixture } from '../support/github-route-stub.ts';
 import { expectAbsent } from '../support/absence.ts';
+import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { leesOpgelost } from '../../scripts/kit/leerpunt-check.mjs';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -40,8 +41,27 @@ const adrFile = (text: string): Route => ({
   body: { type: 'file', content: `${Buffer.from(text).toString('base64')}\n` },
 });
 const ACCEPTED = adrFile('# 0120 — One route\n\nStatus: accepted\n\n## Context\n');
+// Changed by issue-leerpunt/AC-11 (spec retro, ticket 69): title and body follow the lesson form, and the trusted base
+// holds the issue form (R-TEST-02).
+const FORM = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+const FORM_TEXT = readFileSync(FORM, 'utf8');
+const TITLE = 'Lesson: Missed error: one sentence';
+const SECTIONS: readonly (readonly [heading: string, value: string])[] = [
+  ['Kind', 'Missed error'],
+  ['Source', 'PR #12, third CI round'],
+  ['Cost', 'unknown'],
+  ['Generic reproduction', '1. Copy the template.'],
+  ['Proposed place', 'Check'],
+  ['Rationale', '_No response_'],
+  ['Template SHA of the app', 'HEAD'],
+  ['Earlier', '_No response_'],
+];
+const bodyOf = (sections: typeof SECTIONS) =>
+  sections.map(([heading, value]) => `### ${heading}\n\n${value}\n`).join('\n');
+const BODY = bodyOf(SECTIONS);
+
 const patched = (state_reason: string): Route => ({
-  body: { title: 'feat: the title', state: 'closed', state_reason, body: 'SECRET-BODY' },
+  body: { title: TITLE, state: 'closed', state_reason, body: 'SECRET-BODY' },
 });
 
 function issue(extra: Record<string, unknown> = {}): Route {
@@ -52,8 +72,14 @@ const pull = (merged: string | null = '2026-12-01T00:00:00Z', ref = 'main'): Rou
   body: { merged_at: merged, base: { ref }, body: 'SECRET-BODY' },
 });
 
-function lessonFixture(): ScriptFixture {
+function lessonFixture({ form = true } = {}): ScriptFixture {
   const fixture = scriptFixture();
+  write(fixture.root, 'title.txt', `${TITLE}\n`);
+  write(fixture.root, 'body.txt', BODY);
+  if (form) {
+    write(fixture.root, FORM, FORM_TEXT);
+    git(fixture.root, ['update-ref', 'refs/remotes/origin/main', commit(fixture.root, [FORM])]);
+  }
   Object.assign(fixture.routes, {
     [ISSUE]: issue(),
     [OTHER]: issue(),
@@ -86,7 +112,6 @@ const writes = (fixture: ScriptFixture) =>
     .filter((call) => call.method !== 'GET')
     .map((call): [string, unknown] => [`${call.method} ${call.endpoint}`, JSON.parse(call.input ?? 'null')]);
 
-const BODY = 'The body.\n\nSecond paragraph.\n';
 const CREATE_ARGS = ['create', 'title.txt', 'body.txt'];
 
 describe('issue:leerpunt create, comment and update', () => {
@@ -94,7 +119,7 @@ describe('issue:leerpunt create, comment and update', () => {
     const fixture = lessonFixture();
     expect(runLesson(fixture, CREATE_ARGS)).toStrictEqual(printed(`lesson #7 ${NEW_URL}`));
     expect(calls(fixture)).toStrictEqual([CREATE]);
-    expect(writes(fixture)).toStrictEqual([[CREATE, { title: 'feat: the title', body: BODY, labels: ['leerpunt'] }]]);
+    expect(writes(fixture)).toStrictEqual([[CREATE, { title: TITLE, body: BODY, labels: ['leerpunt'] }]]);
   });
 
   test('issue-leerpunt/AC-7: comment posts the body and prints the comment line', () => {
@@ -108,7 +133,7 @@ describe('issue:leerpunt create, comment and update', () => {
     const fixture = lessonFixture();
     const result = runLesson(fixture, ['update', '5', 'title.txt', 'body.txt']);
     expect(result).toStrictEqual(printed('lesson #5 updated'));
-    expect(writes(fixture)).toStrictEqual([[PATCH, { title: 'feat: the title', body: BODY }]]);
+    expect(writes(fixture)).toStrictEqual([[PATCH, { title: TITLE, body: BODY }]]);
   });
 });
 
@@ -390,5 +415,164 @@ describe('issue:leerpunt imports and script line', () => {
       .object({ scripts: z.record(z.string(), z.string()) })
       .parse(JSON.parse(readFileSync('package.json', 'utf8')));
     expect(scripts['issue:leerpunt']).toBe('node scripts/kit/issue-leerpunt.mjs');
+  });
+});
+
+const NOT_THE_FORM = 'issue:leerpunt: not the lesson form: ';
+const BAD_TITLE = 'title must start with "Lesson: "';
+const REQUIRED = ['Kind', 'Source', 'Cost', 'Generic reproduction', 'Proposed place', 'Template SHA of the app'];
+const UPDATE_ARGS = ['update', '5', 'title.txt', 'body.txt'];
+
+const without = (...headings: string[]) => bodyOf(SECTIONS.filter(([heading]) => !headings.includes(heading)));
+const withValue = (values: Readonly<Record<string, string>>) =>
+  bodyOf(SECTIONS.map(([heading, value]) => [heading, values[heading] ?? value] as const));
+
+/** The full body with the Dutch headings and values of the shared word table (the form before the conversion). */
+function dutchBody(): string {
+  const toDutch = (concept: string, word: string) =>
+    conceptOf(concept).pairs.find(([, english]) => english === word)?.[0] ?? word;
+  return bodyOf(
+    SECTIONS.map(([heading, value]) => {
+      const concept = heading === 'Kind' ? 'lessonKind' : 'lessonPlace';
+      const translated = heading === 'Kind' || heading === 'Proposed place' ? toDutch(concept, value) : value;
+      return [toDutch('issueFormHeading', heading), translated] as const;
+    }),
+  );
+}
+
+function runForm(args: readonly string[], input: { title?: string; body?: string; form?: boolean }) {
+  const fixture = lessonFixture({ form: input.form ?? true });
+  if (input.title !== undefined) write(fixture.root, 'title.txt', `${input.title}\n`);
+  if (input.body !== undefined) write(fixture.root, 'body.txt', input.body);
+  fixture.routes[PATCH] = { body: { title: input.title ?? TITLE, state: 'open', state_reason: null } };
+  return { fixture, result: runLesson(fixture, args) };
+}
+
+/** Refused with exactly this list of problems, in one line of at most 512 bytes, before any GitHub call. */
+function expectRefused(args: readonly string[], input: Parameters<typeof runForm>[1], problems: readonly string[]) {
+  const { fixture, result } = runForm(args, input);
+  expect(result).toStrictEqual(refused(`${NOT_THE_FORM}${problems.join('; ')}`));
+  expect(Buffer.byteLength(result.stderr)).toBeLessThanOrEqual(512);
+  expect(ghCalls(fixture)).toStrictEqual([]);
+}
+
+describe('issue:leerpunt lesson form: accepted', () => {
+  test.each([
+    { case: 'a full English body', args: CREATE_ARGS, input: {} },
+    {
+      case: 'a body without Rationale and Earlier',
+      args: CREATE_ARGS,
+      input: { body: without('Rationale', 'Earlier') },
+    },
+    { case: 'a full Dutch body', args: CREATE_ARGS, input: { body: dutchBody() } },
+    { case: 'a full Dutch body', args: UPDATE_ARGS, input: { body: dutchBody(), title: 'Leerpunt: one sentence' } },
+    {
+      case: 'a body shortened under its headings',
+      args: UPDATE_ARGS,
+      input: { body: withValue({ Source: 'open: x', Cost: '-', 'Generic reproduction': 'see above' }) },
+    },
+    {
+      case: 'an explanation behind the place',
+      args: UPDATE_ARGS,
+      input: { body: withValue({ 'Proposed place': 'Check: in the lint step' }) },
+    },
+    { case: 'an empty value', args: UPDATE_ARGS, input: { body: withValue({ Cost: '' }) } },
+  ])('issue-leerpunt/AC-11: $args.0 accepts $case', ({ args, input }) => {
+    const { fixture, result } = runForm(args, input);
+    expect({ status: result.status, stderr: result.stderr }).toStrictEqual({ status: 0, stderr: '' });
+    expect(writes(fixture)).toHaveLength(1);
+  });
+});
+
+describe('issue:leerpunt lesson form: refused before any GitHub call', () => {
+  test.each(REQUIRED.flatMap((heading) => [CREATE_ARGS, UPDATE_ARGS].map((args) => ({ heading, args }))))(
+    'issue-leerpunt/AC-11: $args.0 without the heading $heading',
+    ({ heading, args }) => {
+      expectRefused(args, { body: without(heading) }, [`missing: ${heading}`]);
+    },
+  );
+
+  const remove = { 'Proposed place': 'Remove or simplify' };
+  test.each([
+    {
+      case: 'an explanation behind the place',
+      body: withValue({ 'Proposed place': 'Check: in the lint step' }),
+      problems: ['unknown value: Proposed place'],
+    },
+    {
+      case: 'a very long explanation behind the place',
+      body: withValue({ 'Proposed place': `Check: ${'long explanation '.repeat(100)}` }),
+      problems: ['unknown value: Proposed place'],
+    },
+    { case: 'an unknown kind', body: withValue({ Kind: 'Something else' }), problems: ['unknown value: Kind'] },
+    {
+      case: 'a place of more than one line',
+      body: withValue({ 'Proposed place': 'Check\n\nin the lint step' }),
+      problems: ['unknown value: Proposed place'],
+    },
+    {
+      case: 'a value that looks like the double-heading message',
+      body: withValue({ Kind: 'PLANTED "### x" both present' }),
+      problems: ['unknown value: Kind'],
+    },
+    { case: 'an empty value', body: withValue({ Cost: '' }), problems: ['empty: Cost'] },
+    {
+      case: 'headings in the wrong order',
+      body: bodyOf([...SECTIONS.slice(0, 1), ...SECTIONS.slice(1, 3).reverse(), ...SECTIONS.slice(3)]),
+      problems: ['order: Cost'],
+    },
+    {
+      case: 'a heading in both languages',
+      body: `${BODY}\n### ${conceptOf('issueFormHeading').pairs[0]?.[0] ?? ''}\n\nMissed error\n`,
+      problems: ['twice: Kind'],
+    },
+    {
+      case: 'Remove or simplify without a rationale',
+      body: withValue(remove),
+      problems: ['rationale missing: Metrics', 'rationale missing: Takeover', 'rationale missing: Fallback'],
+    },
+  ])('issue-leerpunt/AC-11: create refuses $case, naming the heading and never the value', ({ body, problems }) => {
+    expectRefused(CREATE_ARGS, { body }, problems);
+  });
+
+  test.each([
+    { args: CREATE_ARGS, title: 'feat: the title' },
+    { args: CREATE_ARGS, title: 'Lesson:' },
+    { args: CREATE_ARGS, title: 'Leerpunt: one sentence' },
+    { args: UPDATE_ARGS, title: 'feat: the title' },
+  ])('issue-leerpunt/AC-11: $args.0 refuses the title $title', ({ args, title }) => {
+    expectRefused(args, { title }, [BAD_TITLE]);
+  });
+
+  test('issue-leerpunt/AC-11: a wrong title and body are named together in one line', () => {
+    expectRefused(CREATE_ARGS, { title: 'x', body: without('Cost') }, [BAD_TITLE, 'missing: Cost']);
+  });
+
+  test('issue-leerpunt/AC-11: a wrong title and all six headings missing fit in one uncut line', () => {
+    const problems = [BAD_TITLE, ...REQUIRED.map((heading) => `missing: ${heading}`)];
+    expectRefused(CREATE_ARGS, { title: 'x', body: 'no headings\n' }, problems);
+  });
+
+  test('issue-leerpunt/AC-11: a changed leerpunt.yml in the worktree changes nothing', () => {
+    const fixture = lessonFixture();
+    const optionalCost = FORM_TEXT.replace(/(label: Cost[\s\S]*?required: )true/, '$1false');
+    expect(optionalCost).not.toBe(FORM_TEXT);
+    write(fixture.root, FORM, optionalCost);
+    write(fixture.root, 'body.txt', without('Cost'));
+    expect(runLesson(fixture, CREATE_ARGS)).toStrictEqual(refused(`${NOT_THE_FORM}missing: Cost`));
+    expect(ghCalls(fixture)).toStrictEqual([]);
+  });
+
+  test('issue-leerpunt/AC-11: without leerpunt.yml on the trusted base create is refused', () => {
+    const { fixture, result } = runForm(CREATE_ARGS, { form: false });
+    expect(result).toStrictEqual(refused(`issue:leerpunt: ${FORM} is not on main`));
+    expect(ghCalls(fixture)).toStrictEqual([]);
+  });
+
+  test('issue-leerpunt/AC-11: comment and the closings are not checked against the form', () => {
+    const fixture = lessonFixture({ form: false });
+    write(fixture.root, 'body.txt', 'free text\n');
+    expect(runLesson(fixture, ['comment', '5', 'body.txt']).status).toBe(0);
+    expect(runLesson(fixture, ['close-resolved', '5', '#12']).status).toBe(0);
   });
 });

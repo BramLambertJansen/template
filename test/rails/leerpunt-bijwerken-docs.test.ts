@@ -22,6 +22,13 @@ function stap8(): string {
 const stap = stap8();
 const eerste = (tekst: string): number => stap.indexOf(tekst);
 
+// CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the forms, what they post and the label rule left step 8 for the
+// recipe card and R-WORK-13; those assertions read them there.
+const kaart = readFileSync('docs/operations/recepten.md', 'utf8');
+/** The row of the recipe card whose task starts with `taak`. */
+const rij = (taak: string): string => kaart.split('\n').find((regel) => regel.startsWith(`| ${taak}`)) ?? '';
+const rWork13 = (): string => framework.split('\n').find((regel) => regel.startsWith('- **R-WORK-13**')) ?? '';
+
 /** The line of framework.md or AGENTS.md that contains a rule id or phrase. */
 const regelMet = (tekst: string, zin: string): string => tekst.split('\n').find((regel) => regel.includes(zin)) ?? '';
 
@@ -78,33 +85,44 @@ describe('leerlus-bewijs/AC-14 opleveren step 8: align, update and close', () =>
 
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the script does the target check and the forms are its subcommands; were the
   // `gh issue view|comment|edit|close` forms and, in the cloud, the MCP issue tool.
+  // CHANGED (retro/AC-14): read from the full rule R-ROLE-07 instead of step 8.
   test('leerlus-bewijs/AC-14: the target check comes before every write action', () => {
-    expect(stap).toMatch(/Before every write the script does the target check[\s\S]{0,100}label `leerpunt`/);
+    expect(regelMet(framework, '**R-ROLE-07**')).toContain(
+      'checks before every write that the number is an open lesson and before a closing that the account counts',
+    );
   });
 
+  // CHANGED (retro/AC-14): the forms are rows of the recipe card.
   test.each([
-    'pnpm issue:leerpunt comment <nr> <body-file>',
-    'pnpm issue:leerpunt update <nr> <title-file> <body-file>',
-    'pnpm issue:leerpunt close-duplicate <nr> <nr>',
-  ])('leerlus-bewijs/AC-14: the form for updating or closing (%s)', (vorm) => {
-    expect(stap).toContain(vorm);
+    ['Comment on a lesson', 'pnpm issue:leerpunt comment <nr> <body-file>'],
+    ['Update the title and body of a lesson', 'pnpm issue:leerpunt update <nr> <title-file> <body-file>'],
+    ['Close a lesson as a duplicate', 'pnpm issue:leerpunt close-duplicate <nr> <nr>'],
+  ])('leerlus-bewijs/AC-14: the form for updating or closing (%s)', (taak, vorm) => {
+    expect(rij(taak)).toContain(vorm);
   });
 
+  // CHANGED (retro/AC-14): read from the card row.
   test('leerlus-bewijs/AC-14: for a duplicate the script posts "duplicaat van #" before closing', () => {
-    expect(stap).toMatch(/close-duplicate <nr> <nr>` \(it posts `duplicaat van #<nr>` first\)/);
+    expect(rij('Close a lesson as a duplicate')).toContain('posts `duplicaat van #<nr>`');
   });
 
+  // CHANGED (retro/AC-14): "the same in the cloud" is the Cloud column of the card, the refusal is R-SEC-09 and R-ROLE-12.
   test('leerlus-bewijs/AC-14: the cloud uses the same forms, no MCP issue tool', () => {
-    expect(stap).toContain('the same locally and in the cloud');
-    expect(stap).toMatch(/refuses `gh issue` and the MCP issue tools/);
-    expectAbsent(stap, /gh issue (create|comment|edit|close|view|list)|mcp__github__/, {
-      recognizes: ['gh issue comment -R o/r 5', 'mcp__github__issue_write'],
-      allows: ['pnpm issue:leerpunt comment 5 body.txt'],
-    });
+    for (const taak of ['Create a lesson', 'Comment on a lesson', 'Update the title', 'Close a lesson as a duplicate'])
+      expect(rij(taak).endsWith('| same |'), taak).toBe(true);
+    expect(regelMet(framework, '**R-ROLE-12**')).toContain('no issue tool');
+    expect(regelMet(framework, '**R-SEC-09**')).toContain('only through `pnpm issue:leerpunt`');
+    for (const tekst of [stap, rij('Comment on a lesson')])
+      expectAbsent(tekst, /gh issue (create|comment|edit|close|view|list)|mcp__github__/, {
+        recognizes: ['gh issue comment -R o/r 5', 'mcp__github__issue_write'],
+        allows: ['pnpm issue:leerpunt comment 5 body.txt'],
+      });
   });
 
+  // CHANGED (retro/AC-14): the label rule reads R-WORK-13 and the card row.
   test('leerlus-bewijs/AC-14: no other label than leerpunt is set, only at creation', () => {
-    expect(stap).toMatch(/No other labels \(R-ROLE-08\): the script sets `leerpunt` at creation only/);
+    expect(rWork13()).toContain('no other label');
+    expect(rij('Create a lesson')).toContain('the label `leerpunt` is set');
   });
 });
 
@@ -154,46 +172,48 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 
 // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the MCP route is gone. state_reason and the permission prompt were about that
 // route; the close reasons are now proven by test/scripts/issue-leerpunt.test.ts, the owner actions stay below (AC-18).
 describe('leerlus-bewijs/AC-17 opleveren step 8: closing in the cloud', () => {
+  // CHANGED (retro/AC-14): what closing does is on the card; step 8 keeps what is for the owner.
   test('leerlus-bewijs/AC-17: close-resolved closes as completed, and never as not planned by the agent', () => {
-    expect(stap).toContain('closes as completed');
-    expect(stap).toMatch(/Closing as not planned[^.]*reopening are done by the owner|not planned[\s\S]{0,80}owner/);
+    expect(rij('Close a lesson as resolved')).toContain('closed as completed');
+    expect(stap).toMatch(/Not planned[\s\S]{0,80}owner/);
   });
 });
 
 describe('leerlus-bewijs/AC-18 opleveren step 8: resolved on main, with a reference', () => {
+  // CHANGED (retro/AC-14): the ADR number stands in R-WORK-13.
   test('leerlus-bewijs/AC-18: names the outcome "opgelost op main" and ADR 0109', () => {
     expect(stap).toContain('opgelost op main');
-    expect(stap).toContain('0109');
+    expect(rWork13()).toContain('0109');
   });
 
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02): one script form posts the comment and closes; was three `gh issue` commands.
+  // CHANGED (retro/AC-14): read from the card row.
   test('leerlus-bewijs/AC-18: names close-resolved, which posts `opgelost: ` and closes as completed', () => {
-    const vorm = eerste("pnpm issue:leerpunt close-resolved <nr> '#<nr>'");
-    expect(vorm, 'close-resolved missing in step 8').toBeGreaterThanOrEqual(0);
-    expect(stap.slice(vorm, vorm + 200)).toContain('`opgelost: <reference>`');
+    const vorm = rij('Close a lesson as resolved');
+    expect(vorm).toContain("pnpm issue:leerpunt close-resolved <nr> '#<nr>'");
+    expect(vorm).toContain('`opgelost: <reference>`');
   });
 
   // CHANGED (english-conversion-rulebook/AC-18): English fragments; was 'commit-SHA' and 'komma'.
   // CHANGED (issue-leerpunt): one reference per call, an ADR by its path; was a comma-separated list with `ADR <nnnn>`.
-  test.each(["'#<nr>'", 'docs/template/adr/<NNNN>-<slug>.md', 'commit SHA'])(
-    'leerlus-bewijs/AC-18: names the reference forms (%s)',
-    (fragment) => {
-      expect(stap).toContain(fragment);
-    },
-  );
+  // CHANGED (retro/AC-14): the reference forms are on the card row.
+  test.each([
+    ["'#<nr>'", "'#<nr>'"],
+    ['docs/template/adr/<NNNN>-<slug>.md', 'docs/template/adr/<NNNN>-<slug>.md'],
+    ['commit SHA', '40-character SHA'],
+  ])('leerlus-bewijs/AC-18: names the reference forms (%s)', (...[, fragment]) => {
+    expect(rij('Close a lesson as resolved')).toContain(fragment);
+  });
 
   test('leerlus-bewijs/AC-18: every reference must be valid; otherwise no closing but deels', () => {
     // CHANGED (english-conversion-rulebook/AC-18): English key words; was elke verwijzing … geldig and ongeldig … deels.
-    expect(stap).toMatch(/reference must be valid/i);
-    expect(stap).toMatch(/invalid[\s\S]{0,200}deels|deels[\s\S]{0,200}invalid/i);
+    // CHANGED (retro/AC-14): the wording of the shorter step.
+    expect(stap).toMatch(/without a valid\s+reference `deels`/);
   });
 
   test('leerlus-bewijs/AC-18: not planned, outdated and reopening stay with the owner', () => {
-    expect(stap).toMatch(/not\s+planned/);
     // CHANGED (english-conversion-rulebook/AC-18): English key words; was /achterhaald/, /heropen/ and /eigenaar/.
-    expect(stap).toMatch(/outdated/);
-    expect(stap).toMatch(/reopen/);
-    expect(stap).toMatch(/owner/);
+    expect(stap).toMatch(/Not planned, outdated, reopening and other labels are for the owner/);
   });
 
   test.each(['R-ROL-12', 'R-SEC-09', 'R-WERK-13'])(

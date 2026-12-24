@@ -82,7 +82,8 @@ the work it did before the branch existed (a cloud session explores on `detached
 A session started in another checkout has its transcripts under another project directory and adds no tokens. CI rounds
 are the gh runs of the branch in the session windows (first event to last event + 60 minutes), one round per head SHA as in
 `pnpm meting --branch`, also when windows overlap; `unknown` when gh fails or there is no branch session. `node scripts/kit/retro.mjs --help` explains the
-numbers (spec `retro`).
+numbers (spec `retro`). Under the numbers it prints the form of the short retro (only the first CI run is filled in), and a
+`Not measured:` line replaces tokens, cost, CI rounds or the reviewer answers when the local metrics do not hold them.
 
 `prompts` counts received `PermissionRequest` events (permission requests; that is what the text output calls them), not tasks or
 messages from the owner.

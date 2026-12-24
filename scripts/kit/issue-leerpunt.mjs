@@ -3,12 +3,18 @@
 // before it, every closing also the account check. Runs outside the sandbox under the anchor check of the role gate.
 import { Buffer } from 'node:buffer';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
+import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { call, git, GitHubError, readInput, Refusal, run } from './github-rest.mjs';
+import { leesSjabloon, toetsBody } from './leerpunt.mjs';
 import { veld } from './veld.mjs';
 
 const SCRIPT = 'issue:leerpunt';
 const LABEL = 'leerpunt';
+const FORM = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+const TITLE = /^Lesson: .*\S/;
+/** `update` also accepts the Dutch title of an older lesson. */
+const UPDATE_TITLE = /^(?:Lesson|Leerpunt): .*\S/;
 const NUMBER = /^[1-9]\d{0,19}$/;
 const PULL_REFERENCE = /^#([1-9]\d{0,19})$/;
 const COMMIT_REFERENCE = /^[0-9a-f]{40}$/;
@@ -17,17 +23,60 @@ const USAGE =
   `${SCRIPT}: usage: pnpm ${SCRIPT} create <title-file> <body-file> | comment <nr> <body-file> | ` +
   'update <nr> <title-file> <body-file> | close-duplicate <nr> <nr> | close-resolved <nr> <reference>';
 
-/** @typedef {{ root: string, repo: string, accounts: unknown[] }} Lessons the target and the closing accounts, from the anchor */
+/**
+ * The target, the closing accounts and the issue form, from the anchor.
+ * @typedef {{ root: string, repo: string, accounts: unknown[], form: string | null }} Lessons
+ */
 
-/** `template.repository` and `leerpunt.accounts` of the anchor. @param {string} root @returns {Lessons} */
-function lessons(root) {
+/**
+ * `template.repository`, `leerpunt.accounts` and the lesson form of the anchor; signal-search.mjs reads them here too.
+ * @param {string} root @param {string} [script] the name in a refusal @returns {Lessons}
+ */
+export function lessons(root, script = SCRIPT) {
   const authority = readAuthority({ root, base: 'refs/remotes/origin/main' });
   const text = authority?.trusted('.claude/gates.json') ?? null;
   if (text === null) throw new Error('no readable trusted base');
   const repo = templateUitGates(text)?.repository;
-  if (repo === undefined) throw new Refusal(`${SCRIPT}: .claude/gates.json on main names no template.repository`);
+  if (repo === undefined) throw new Refusal(`${script}: .claude/gates.json on main names no template.repository`);
   const accounts = veld(veld(nederlandseGates(JSON.parse(text)), 'leerpunt'), 'accounts');
-  return { root, repo, accounts: Array.isArray(accounts) ? accounts.map((account) => veld(account, 'id')) : [] };
+  const ids = Array.isArray(accounts) ? accounts.map((account) => veld(account, 'id')) : [];
+  return { root, repo, accounts: ids, form: authority?.trusted(FORM) ?? null };
+}
+
+/** The English heading of a form label (`toetsBody` answers in Dutch). @param {string} label */
+function englishHeading(label) {
+  return conceptOf('issueFormHeading').pairs.find(([dutch]) => dutch === label)?.[1] ?? label;
+}
+
+/** A rationale part in English; the word table holds the parts with their colon. @param {string} part */
+const englishPart = (part) =>
+  conceptOf('rationalePart')
+    .pairs.find(([dutch]) => dutch === `${part}:`)?.[1]
+    .slice(0, -1) ?? part;
+
+/** One problem of `toetsBody` as a word and the English heading, never the value (which may be any text). @param {string} problem */
+function named(problem) {
+  // First: everything after the colon of an unknown value is that value, over as many lines as it has.
+  const unknown = /^unknown value for ([^:]+): /s.exec(problem)?.[1];
+  if (unknown !== undefined) return `unknown value: ${englishHeading(unknown)}`;
+  const twice = /^issue(?: #\d+)?: heading "### ([^"]+)" and "### [^"]+" both present$/.exec(problem)?.[1];
+  if (twice !== undefined) return `twice: ${englishHeading(twice)}`;
+  const [, word = '', label = ''] = /^(missing|empty|order|rationale missing): (.*)$/.exec(problem) ?? [];
+  return `${word}: ${word === 'rationale missing' ? englishPart(label) : englishHeading(label)}`;
+}
+
+/**
+ * The lesson form (issue-leerpunt/AC-11), before any GitHub call. `create` gives the whole verdict of the workflow
+ * `leerpunt`; `update` looks only at the title and missing required headings, so an older lesson can still be updated.
+ * @param {Lessons} to @param {{ title: string, body: string }} text @param {'create' | 'update'} action
+ */
+function checkForm({ form }, { title, body }, action) {
+  if (form === null) throw new Refusal(`${SCRIPT}: ${FORM} is not on main`);
+  const found = toetsBody(body, leesSjabloon(form));
+  const problems = action === 'create' ? found : found.filter((problem) => problem.startsWith('missing: '));
+  const titled = (action === 'create' ? TITLE : UPDATE_TITLE).test(title);
+  const all = [...(titled ? [] : ['title must start with "Lesson: "']), ...problems.map(named)];
+  if (all.length > 0) throw new Refusal(`${SCRIPT}: not the lesson form: ${all.join('; ')}`);
 }
 
 /**
@@ -126,6 +175,7 @@ function patchIssue({ repo }, n, body) {
 /** @param {Lessons} to @param {string[]} args */
 function create(to, [titleFile = '', bodyFile = '']) {
   const body = { title: input(to, titleFile, 'title'), body: input(to, bodyFile, 'body'), labels: [LABEL] };
+  checkForm(to, body, 'create');
   const jq = '{number, html_url}';
   const created = call({ method: 'POST', template: 'repos/{repo}/issues', params: { repo: to.repo }, body, jq });
   const number = veld(created, 'number');
@@ -143,6 +193,7 @@ function comment(to, [n = '', bodyFile = '']) {
 /** @param {Lessons} to @param {string[]} args */
 function update(to, [n = '', titleFile = '', bodyFile = '']) {
   const body = { title: input(to, titleFile, 'title'), body: input(to, bodyFile, 'body') };
+  checkForm(to, body, 'update');
   checkLesson(to, n);
   patchIssue(to, n, body);
   return `lesson #${n} updated`;

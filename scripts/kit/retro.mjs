@@ -1,6 +1,6 @@
 // `node scripts/kit/retro.mjs [--branch <name>] [--transcripts <dir>] [--help]` (spec retro): the `## Retro` block of a PR
 // from script output: tokens per role and model of the whole branch sessions, CI rounds, the Signals answers of the
-// reviewer stops (spec signal-answers/AC-8) and the friction of the branch.
+// reviewer stops (spec signal-answers/AC-8) and the friction of the branch, then the form of the short retro.
 // Reads the metrics files (rails/hooks/lib/meting.mjs `opslagmap`) and the Claude Code transcripts; writes nothing. The one
 // external call is the `gh api` read of the CI runs in scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
 import { readFileSync } from 'node:fs';
@@ -26,6 +26,30 @@ function ciRounds(sessions, runs) {
   if (runs === null || windows.length === 0) return null;
   const known = windows.flatMap((w) => (w === null ? [] : [w]));
   return known.length < windows.length ? null : ciRondes(runs, known);
+}
+
+const PASSED = new Set(['success', 'skipped', 'neutral']);
+const FAILED = new Set(['failure', 'timed_out', 'startup_failure']);
+const FILL_IN = '[fill in]';
+
+/**
+ * Whether the first CI run of the branch was green (retro/AC-9): all runs in the session windows of the head SHA of the
+ * earliest run read. `[fill in]` when the runs cannot say: unknown, that run outside every window, no SHA, still going,
+ * cancelled, or a rerun.
+ * @param {Map<string, Venster>} sessions @param {readonly CiRun[] | null} runs @returns {'yes' | 'no' | '[fill in]'}
+ */
+function firstRunGreen(sessions, runs) {
+  if (runs === null || ciRounds(sessions, runs) === null) return FILL_IN;
+  const windows = [...sessions.values()];
+  const isInside = (/** @type {number} */ t) => windows.some((w) => w !== null && t >= w.van && t <= w.tot);
+  const timed = runs.flatMap((run) => (run.t === undefined ? [] : [{ ...run, t: run.t }]));
+  const first = timed.toSorted((a, b) => a.t - b.t)[0];
+  // An earlier run outside the windows (another container, an earlier PR) is the first run, and it was not measured here.
+  const sha = first !== undefined && isInside(first.t) ? first.sha : undefined;
+  const head = timed.filter((run) => sha !== undefined && run.sha === sha && isInside(run.t));
+  if (head.length === 0 || head.some((run) => run.runAttempt !== 1)) return FILL_IN;
+  if (head.some((run) => FAILED.has(String(run.conclusie)))) return 'no';
+  return head.every((run) => PASSED.has(String(run.conclusie))) ? 'yes' : FILL_IN;
 }
 
 /** @typedef {{ stops: number, n: number, a: number, o: number, withoutPackage: number }} SignalCounts */
@@ -84,41 +108,101 @@ export function signalCounts(metingDir, branch) {
 export function retro({ metingDir, transcriptDir, branch, runs }) {
   const sessions = sessieVensters(metingDir, branch);
   const tokens = report(collect(transcriptDir, new Set(sessions.keys())));
+  const ciRuns = sessions.size === 0 ? null : runs(branch);
   return {
     sessions,
     report: tokens,
     friction: frictie(metingDir, branch),
-    ciRounds: ciRounds(sessions, sessions.size === 0 ? null : runs(branch)),
+    ciRounds: ciRounds(sessions, ciRuns),
+    firstRunGreen: firstRunGreen(sessions, ciRuns),
     signals: signalCounts(metingDir, branch),
   };
 }
 
-/** The block for the PR description. @param {ReturnType<typeof retro>} result @param {string} branch */
-export function retroTekst(result, branch) {
+/** @typedef {ReturnType<typeof retro>} Result */
+
+/** @param {Result} result */
+function tokenLines({ report: data }) {
+  return [
+    'Tokens per role and model:',
+    '',
+    ...modelTable(data),
+    '',
+    costHeading(),
+    '',
+    ...costTable(data),
+    '',
+    `Total tokens ${mega(data.total.tokens)}; cost ${costText(data)}`,
+  ];
+}
+
+/** Tokens, cost and CI rounds, or the line that says they were not measured (retro/AC-10). @param {Result} result */
+function numberLines(result) {
+  if (result.sessions.size === 0)
+    return ['Not measured: tokens, cost and CI rounds (no session of this branch in the local metrics).'];
   const rounds = result.ciRounds === null ? 'unknown' : String(result.ciRounds);
-  const { signals } = result;
+  const tokens =
+    result.report.total.tokens === 0
+      ? ['Not measured: tokens and cost (no transcript of these sessions here).']
+      : tokenLines(result);
+  return [...tokens, '', `CI rounds: ${rounds} (gh runs of the branch in the session windows, one round per head SHA)`];
+}
+
+/** The Signals line and the friction block, or the line that says neither was measured. @param {Result} result @param {string} branch */
+function answerLines(result, branch) {
+  const { signals, friction, sessions } = result;
+  if (sessions.size === 0 && friction.refusals === 0 && Object.values(signals).every((count) => count === 0))
+    return ['Not measured: reviewer answers and role-gate refusals.'];
+  return [
+    `Signals: ${String(signals.a)} of ${String(signals.n)} non-zero lines answered, ${String(signals.o)} as a circumvention, summed over ${String(signals.stops)} reviewer stops; ${String(signals.withoutPackage)} stops without a package`,
+    '',
+    '```text',
+    frictieTekst(friction, branch).replace(/\n$/, ''),
+    '```',
+  ];
+}
+
+/** The short retro under the numbers (retro/AC-9). @param {string} green */
+function formLines(green) {
+  return [
+    'Need, with evidence (a number, `file:line` or a PR), or "nothing":',
+    '',
+    '- Was this ticket needed: [fill in]',
+    '- Read but not used: [fill in]',
+    '',
+    'What to do better, one line each. No evidence, no finding: write "nothing".',
+    '',
+    '- Agents: [fill in]',
+    '- Way of working: [fill in]',
+    '- Use of subagents: [fill in]',
+    '- Interaction with the owner: [fill in]',
+    '',
+    'What the numbers miss; "not measured" when nobody counted it:',
+    '',
+    `- Green on the first CI run of the branch: ${green}`,
+    '- Blocking review findings: [fill in]',
+    '- Questions to the owner after the yes: [fill in]',
+    '',
+    'Signals, one line each, or "nothing". The name is a rule id, a check name, a command prefix, or a path with two or three words.',
+    'Write `+` for `:`; of a pnpm or gh command only the part after it, joined with `+` (`pr+merge`); no backticks around the name.',
+    'A weakness that opens a running app, also in template code that apps run, goes to the owner directly, not in this text.',
+    '',
+    '- signal: [name]; [place]; [evidence]',
+  ];
+}
+
+/** The block for the PR description. @param {Result} result @param {string} branch */
+export function retroTekst(result, branch) {
   const lines = [
     '## Retro',
     '',
     `From \`node scripts/kit/retro.mjs --branch ${branch}\`: local measurement data, ${String(result.sessions.size)} sessions on the branch (whole sessions with their subagents).`,
     '',
-    'Tokens per role and model:',
+    ...numberLines(result),
     '',
-    ...modelTable(result.report),
+    ...answerLines(result, branch),
     '',
-    costHeading(),
-    '',
-    ...costTable(result.report),
-    '',
-    `Total tokens ${mega(result.report.total.tokens)}; cost ${costText(result.report)}`,
-    '',
-    `CI rounds: ${rounds} (gh runs of the branch in the session windows, one round per head SHA)`,
-    '',
-    `Signals: ${String(signals.a)} of ${String(signals.n)} non-zero lines answered, ${String(signals.o)} as a circumvention, summed over ${String(signals.stops)} reviewer stops; ${String(signals.withoutPackage)} stops without a package`,
-    '',
-    '```text',
-    frictieTekst(result.friction, branch).replace(/\n$/, ''),
-    '```',
+    ...formLines(result.firstRunGreen),
   ];
   return `${lines.join('\n')}\n`;
 }
@@ -140,6 +224,11 @@ The block for the \`## Retro\` heading of a PR description, from local measureme
   \`Signals\` metrics lines of the branch (a blocked stop and its retry both count); stops without a package are counted apart.
 - friction: the role-gate refusals of the branch (see \`node scripts/kit/frictie.mjs --help\`); candidates are only candidates.
 Events without a session id (tests, calls by hand) count nowhere.
+- not measured: without a branch session, or without a transcript of those sessions, a \`Not measured:\` line says so
+  instead of zeros.
+- form: under the numbers a short retro. The script fills in only \`Green on the first CI run of the branch\`, from the
+  runs of the first head; it leaves \`[fill in]\` after a rerun, a cancelled or a running run, and when the earliest run
+  of the branch lies outside every session window. Replace every other \`[fill in]\` by hand.
 Put the output under \`## Retro\` in the PR description.
 `;
 

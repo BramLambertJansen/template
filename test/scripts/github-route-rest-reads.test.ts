@@ -44,12 +44,13 @@ describe('github-route/AC-20 CI runs', () => {
     const runs = ghRuns({ METING_GH: fake.gh })('feat/a&b');
 
     expect(runs).toEqual([{ t: Date.parse('2026-12-20T10:00:00Z'), conclusie: 'failure', sha: 's1' }]);
+    // CHANGED (spec retro, AC-9, R-TEST-02): the runs read also takes `run_attempt`.
     expect(fake.calls()).toEqual([
       [
         'api',
         'repos/{owner}/{repo}/actions/runs?branch=feat%2Fa%26b&per_page=100&page=1',
         '--jq',
-        '[.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion}]',
+        '[.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion, runAttempt: .run_attempt}]',
       ],
     ]);
   });

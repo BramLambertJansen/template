@@ -18,11 +18,14 @@ const option = (...names) => {
 const input = option('--input') === '-' ? fs.readFileSync(0, 'utf8') : null;
 const fields = argv.some((word) => ['-f', '-F', '--field', '--raw-field'].includes(word));
 const method = option('-X', '--method') ?? (input !== null || fields ? 'POST' : 'GET');
-const word = argv.find((entry) => /^\\/?(repos\\/|user$)/.test(entry)) ?? '';
+const word = argv.find((entry) => /^\\/?(repos\\/|user$|search\\/issues$)/.test(entry)) ?? '';
 const endpoint = decodeURIComponent(word.replace(/^\\//, '').split('?')[0]);
+// The search has one path for every query, so its fixtures are keyed on the q field too.
+const q = argv.find((entry, at) => argv[at - 1] === '-f' && entry.startsWith('q=')) ?? 'q=';
+const key = method + ' ' + endpoint + (endpoint === 'search/issues' ? '?' + q : '');
 fs.appendFileSync(dir + '/log.jsonl', JSON.stringify({ argv, input, method, endpoint }) + '\\n');
 const routes = JSON.parse(fs.readFileSync(dir + '/routes.json', 'utf8'));
-const route = argv[0] === 'api' ? routes[method + ' ' + endpoint] : undefined;
+const route = argv[0] === 'api' ? routes[key] : undefined;
 const { status = 200, body = { message: 'Not Found' }, raw, sleepMs } = route ?? { status: 404 };
 if (sleepMs !== undefined) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, sleepMs);
 if (raw !== undefined) process.stdout.write(raw);
@@ -50,6 +53,11 @@ const logged = z.object({
   method: z.string(),
   endpoint: z.string(),
 });
+
+/** The route key of one search: `search/issues` with exactly this query. */
+export function searchRoute(q: string): string {
+  return `GET search/issues?q=${q}`;
+}
 
 export const PR_URL = `https://github.com/${REPOSITORY}/pull/12`;
 export const REF = `GET repos/${REPOSITORY}/git/ref/heads/`;

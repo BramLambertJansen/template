@@ -72,7 +72,14 @@ function dockerScripts(scripts: Record<string, string>, shellDir: string): strin
 
 // The cloud route (spec cloud-pr-route, ADR 0061 point 5): three exceptions that are not a pnpm script. Exactly these
 // three; every other pattern without a pnpm script stays a finding. Changed by that spec (R-TEST-02).
-const GEEN_SCRIPT = new Set(['git commit *', 'git push origin HEAD', 'gh api *']);
+// CHANGED (spec retro, AC-13 and OV-4, R-TEST-02): exactly the two read-only `node` commands of the retro are added.
+const GEEN_SCRIPT = new Set([
+  'git commit *',
+  'git push origin HEAD',
+  'gh api *',
+  'node scripts/kit/signal-search.mjs *',
+  'node scripts/kit/retro.mjs *',
+]);
 
 function problems(config: Config, shellDir: string): string[] {
   const missing = config.excluded.flatMap((pattern) => {
@@ -111,13 +118,15 @@ describe('excludedCommands: the checker itself (fixture)', () => {
 describe('excludedCommands: the cloud route (spec cloud-pr-route)', () => {
   test('only the three named patterns without a pnpm script; a broader pattern stays a finding', () => {
     const config: Config = {
-      excluded: ['git commit *', 'git push origin HEAD', 'gh api *', 'git push *', 'gh *'],
+      // retro/AC-13: a broader `node` pattern stays a finding.
+      excluded: ['git commit *', 'git push origin HEAD', 'gh api *', 'git push *', 'gh *', 'node scripts/kit/*'],
       ask: [],
       scripts: {},
     };
     expect(problems(config, 'scripts')).toStrictEqual([
       'excludedCommands "git push *": script does not exist in package.json',
       'excludedCommands "gh *": script does not exist in package.json',
+      'excludedCommands "node scripts/kit/*": script does not exist in package.json',
     ]);
   });
 });

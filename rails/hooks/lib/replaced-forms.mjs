@@ -79,8 +79,8 @@ export const RESOLVE_REPLACED =
 // The unknown-task row of the card, verbatim.
 const UNKNOWN_TASK = 'Task not on this card: find the REST endpoint and read with gh api "<endpoint>" --jq <fields>. A ' +
   'write that is not on this card: stop and report; never improvise a write. A form you needed that worked: add it as a ' +
-  'row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson (kind ' +
-  'Friction in the workflow, "missing recipe" in the title).';
+  'row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise write a signal line ' +
+  '(name: missing recipe) under ## Retro.';
 
 /**
  * The tool name of a tool of a GitHub MCP server, else null. The server is everything between `mcp__` and the last `__`

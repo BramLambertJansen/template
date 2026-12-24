@@ -160,10 +160,19 @@ describe('github-route/AC-21 the card replaces every form marked b', () => {
     expect(spec).toContain(`Unknown-task row on the card, verbatim: \`${row ?? ''}\``);
   });
 
+  // CHANGED (spec retro, ticket 69, R-TEST-02): a missing recipe is a signal line, no lesson (ADR 0127). Title kept.
   test('github-route/AC-21: skill opleveren adds a needed form to the card or files a lesson', () => {
     const skill = read('.claude/skills/opleveren/SKILL.md').replaceAll(/\s+/g, ' ');
-    expect(skill).toContain('add it as a row in this PR when it fits the topic, otherwise file a lesson');
+    expect(skill).toContain('add it as a row in this PR when it fits the topic, otherwise write a signal line `missing recipe`');
     expect(skill).toContain('docs/operations/recepten.md');
+  });
+
+  // The role gate quotes the unknown-task sentence of the card (spec github-route).
+  test('github-route/AC-21: the refusal of an unknown gh task ends with the sentence of the card', () => {
+    const row = lines.find((line) => line.startsWith('Task not on this card:')) ?? '';
+    const source = read('rails/hooks/lib/replaced-forms.mjs').replaceAll(/'\s*\+\s*'/g, '');
+    expect(row).toContain('(name: missing recipe)');
+    expect(source).toContain(row.replaceAll('`', ''));
   });
 
   test('github-route/AC-21: agents and skills repeat no REST read of the card', () => {
