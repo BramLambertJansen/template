@@ -98,11 +98,13 @@ test('de uitnodigdialoog is tijdens het versturen niet te sluiten; na een fout w
 test('"Meer laden" is tijdens het laden busy en niet disabled, en een klik laadt niets extra', async () => {
   const api = show();
   const more = await screen.findByRole('button', { name: 'Meer laden' });
+  more.focus();
   fireEvent.click(more);
   await waitFor(() => {
     expect(more.getAttribute('aria-disabled')).toBe('true');
   });
   expect(more.hasAttribute('disabled')).toBe(false);
+  expect(document.activeElement).toBe(more);
   fireEvent.click(more);
   expect(api.calls.filter((call) => call.includes('cursor='))).toHaveLength(1);
 });

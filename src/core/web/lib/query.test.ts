@@ -22,6 +22,17 @@ describe('createQueryClient', () => {
     expect(onUnauthenticated).toHaveBeenCalledTimes(2);
   });
 
+  test('MFA_REQUIRED uit een query roept onUnauthenticated aan; uit een mutatie niet', async () => {
+    const onUnauthenticated = vi.fn();
+    const client = createQueryClient({ onUnauthenticated });
+    const fail = () => Promise.reject(new ApiError('MFA_REQUIRED', 403));
+
+    await expect(client.getMutationCache().build(client, { mutationFn: fail }).execute(undefined)).rejects.toThrow();
+    expect(onUnauthenticated).not.toHaveBeenCalled();
+    await expect(client.query({ queryKey: ['a'], queryFn: fail })).rejects.toThrow();
+    expect(onUnauthenticated).toHaveBeenCalledTimes(1);
+  });
+
   test('4xx wordt niet herhaald, een netwerk- of serverfout hooguit twee keer', () => {
     expect(shouldRetry(0, new ApiError('VALIDATION', 400))).toBe(false);
     expect(shouldRetry(0, new ApiError('INTERNAL_ERROR', 500))).toBe(true);

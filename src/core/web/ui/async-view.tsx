@@ -1,5 +1,5 @@
 import type { UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { uiTexts } from '../copy/ui.ts';
 import { ApiError } from '../lib/api-client.ts';
 import { Button } from './button.tsx';
@@ -21,6 +21,16 @@ interface AsyncViewProps<Data> {
 // notice shows the error (resource-generator/AC-6); its "Opnieuw proberen" then also fetches only that page.
 function nextPageFailed<Data>(query: AsyncViewProps<Data>['query']): query is UseInfiniteQueryResult<Data> {
   return 'isFetchNextPageError' in query && query.isFetchNextPageError && query.data !== undefined;
+}
+
+// While a new fetch runs, TanStack keeps the old error but already gives the direction of the new fetch. The notice must
+// name the action that failed, so the answer of the last settled state holds until the fetch settles.
+function useFailedNextPage<Data>(query: AsyncViewProps<Data>['query']): UseInfiniteQueryResult<Data> | null {
+  const current = nextPageFailed(query);
+  const [settled, setSettled] = useState(current);
+  if (!query.isFetching && settled !== current) setSettled(current);
+  const failed = query.isFetching ? settled && query.isError && query.data !== undefined : current;
+  return failed && 'fetchNextPage' in query ? query : null;
 }
 
 function NextPageError<Data>({ query }: { readonly query: UseInfiniteQueryResult<Data> }) {
@@ -108,6 +118,8 @@ export function AsyncView<Data>({
   children,
 }: AsyncViewProps<Data>) {
   const errorText = useErrorText();
+  const failedPage = useFailedNextPage(query);
+  const nextPage = failedPage !== null;
   if (query.isPending) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
@@ -115,7 +127,6 @@ export function AsyncView<Data>({
       </p>
     );
   }
-  const nextPage = nextPageFailed(query);
   if (query.isError && !retainsData(query) && !nextPage) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3">
@@ -139,7 +150,7 @@ export function AsyncView<Data>({
       {isEmpty?.(query.data) === true
         ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText}</p>)
         : children(query.data)}
-      {nextPage && refresh === undefined ? <NextPageError query={query} /> : null}
+      {failedPage !== null && refresh === undefined ? <NextPageError query={failedPage} /> : null}
     </>
   );
 }

@@ -139,6 +139,17 @@ test('deblokkeren dat de rij laat verdwijnen zet de focus op de region "Accounts
   await focused('region', 'Accounts');
 });
 
+test('deblokkeren laat de focus staan als de gebruiker die intussen zelf verplaatste', async () => {
+  await show([account('a-1', 'Anna', true), BERT], [BERT]);
+  await choose('Deblokkeren');
+  const search = screen.getByRole('searchbox');
+  search.focus();
+  await rowGone();
+  // The focus would move in the next frame.
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 20)));
+  expect(document.activeElement).toBe(search);
+});
+
 test('activeren dat de laatste rij laat verdwijnen zet de focus op "Account uitnodigen"', async () => {
   await show([{ ...ANNA, gedeactiveerd: true }], []);
   await choose('Activeren');

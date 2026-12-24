@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { expireSession } from '#web/lib/session.ts';
 
 // Another tab signs in as someone else (shared cookie): nothing of the previous user may stay in this tab.
 afterEach(() => {
@@ -18,20 +19,26 @@ afterEach(() => {
 const ANNA = { id: 'u1', name: 'Anna', email: 'anna@x.test', role: 'user', twoFactor: false };
 
 async function show(path: string, first: typeof ANNA) {
-  let me = first;
+  let me: typeof ANNA | null = first;
   let meCalls = 0;
   vi.stubGlobal('fetch', (url: string) => {
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (url.startsWith('/api/health')) return json(200, {});
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (url.startsWith('/api/accounts')) {
-      if (me.role !== 'admin') return json(403, { code: 'FORBIDDEN' });
+      if (me?.role !== 'admin') return json(403, { code: 'FORBIDDEN' });
       return json(200, { items: [], nextCursor: null });
     }
     meCalls += 1;
-    return json(200, me);
+    return me === null ? json(403, { code: 'MFA_REQUIRED' }) : json(200, me);
   });
-  const queryClient = createQueryClient();
+  // Wired as in main.tsx.
+  const queryClient = createQueryClient({
+    onUnauthenticated: () => {
+      if (!expireSession(queryClient)) return;
+      void router.navigate({ to: '/login', search: { redirect: router.state.location.href, sessie: 'verlopen' } });
+    },
+  });
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   render(
     <ErrorTextsProvider texts={errorTexts}>
@@ -45,8 +52,9 @@ async function show(path: string, first: typeof ANNA) {
   await screen.findByRole('heading', { level: 1 });
   return {
     queryClient,
+    router,
     meCalls: () => meCalls,
-    become: async (next: typeof ANNA) => {
+    become: async (next: typeof ANNA | null) => {
       me = next;
       await act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
     },
@@ -90,6 +98,23 @@ test('hetzelfde id (naam gewijzigd) wist niets', async () => {
   expect(screen.getByRole('textbox', { name: 'Naam' })).toBe(naam);
   expect(naam.value).toBe('Half getypt');
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toStrictEqual({ private: 'Anna' });
+});
+
+test('een beheerder zonder tweede stap (MFA_REQUIRED) wist de gegevens van de vorige gebruiker en gaat naar inloggen', async () => {
+  const tab = await show('/account', ANNA);
+  await typeName();
+  tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
+
+  await tab.become(null);
+
+  await waitFor(() => {
+    expect(tab.router.state.location.pathname).toBe('/login');
+  });
+  expect(await screen.findByLabelText('E-mailadres')).toBeDefined();
+  expect(screen.queryByDisplayValue('Half getypt')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Profielmenu/ })).toBeNull();
+  expect(tab.queryClient.getQueryData(['me'])).toBeUndefined();
+  expect(tab.queryClient.getQueryData(['accounts', 'list'])).toBeUndefined();
 });
 
 test('een beheerder die door een gewone gebruiker wordt vervangen, krijgt op /admin/accounts geen toegang', async () => {
