@@ -1400,8 +1400,8 @@ export function ghRules(words, out) {
     out.deny.push('gh auth releases or changes tokens (#1)');
   if (group !== 'api' && ghCommandWords(a)[0] !== 'api') return;
   // gh passes an option in front of `api` on to it, so the reader below would miss a method given there.
-  if (a[0] === 'api') ghApi(words, out);
-  else out.deny.push('gh api: an option in front of api is refused, write it behind api (#8)');
+  if (a[0] !== 'api') out.deny.push('gh api: an option in front of api is refused, write it behind api (#8)');
+  ghApi(words.slice(a.indexOf('api')), out);
 }
 
 /** The word `gh` next to `merge` anywhere in the text, whatever the quoting (#8). @param {string} command @param {Out} out */
