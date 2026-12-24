@@ -189,7 +189,7 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   final `\r` dropped) that is exactly `- signal: <name>; <place>; <evidence>`: the name up to the first `; ` equal in every character
   and in case, place and evidence not empty. An item counts once, also with two such lines; a null body is no hit. Stdout: per hit `PR #<n>
   https://github.com/<repo>/pull/<n>` or `lesson #<n> https://github.com/<repo>/issues/<n>`, built from the repository and the number, then
-  `<k> hits for <name>: <p> merged PRs in <current>, <l> open lessons in <template.repository>`; exit 0, also for 0 hits. Cases: none; one
+  `<k> hits for <name>: <p> merged PRs in <current>, <l> open lessons in <template.repository>`; exit 0, also for 0 hits. The PRs come first, then the lessons, each as GitHub ordered them. Cases: none; one
   PR; one PR and one lesson; `git push` against a body with only `git push origin` (0 hits), and the reverse; other case; an indented or
   quoted line; a line without evidence; CRLF. In every case the planted title and body text appear nowhere in stdout or stderr. Test:
   `test/scripts/signal-search.test.ts`
@@ -199,7 +199,7 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   returned: the found hits on stdout, then on stderr `signal-search: at least <k> hits for <name>; GitHub returned <r> of <t> results, so
   this is not a full count`, exit 1; there is no second page (one hit already decides, and otherwise the name is too general). (c) A
   GitHub error or timeout on either read, also when the first read had hits: nothing on stdout, the line `signal-search: GitHub <status> on GET
-  search/issues`, exit 2; any other error `signal-search: failed (<error name>)`, exit 2. (d) An origin that is not the pinned repository, or no `template.repository`: exit 1, as `pr:create` and `issue:leerpunt`. No outcome other than a full count of 0 prints `0 hits`. Test: `test/scripts/signal-search.test.ts`
+  search/issues`, exit 2; any other error `signal-search: failed (<error name>)`, exit 2. (d) An origin that is not the pinned repository, or no `template.repository`: exit 1, as `pr:create` and `issue:leerpunt`. Only a full count of 0 prints `0 hits` on stdout; in (b) `<k>` may be 0, `<r>` and `<t>` are summed over both answers. Test: `test/scripts/signal-search.test.ts`
 - **retro/AC-13** (risk) — Outside the sandbox, without a role-gate change (OV-4). `sandbox.excludedCommands` in `.claude/settings.json` ends with exactly `node
   scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *`; neither is in `allow`, and no broader `node` pattern exists. `decide` with those patterns and the gates of
   the repository: (a) the main session gets no refusal and no question for the search with `R-SEC-09`, `kit-script`, `"git push origin"`, `pr+merge`, `pr+review`, `issue+leerpunt` and

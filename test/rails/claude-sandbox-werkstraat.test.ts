@@ -86,6 +86,21 @@ test('runner exceptions and the cloud route, equal to the recorded boundary', ()
   expect(boundaries['excludedCommands']).toEqual([...RUNNER, ...CLOUDROUTE]);
 });
 
+// retro/AC-13 (OV-4): the signal search and the retro run outside the sandbox, and nothing broader of `node` does.
+const RETRO_ROUTE = ['node scripts/kit/signal-search.mjs *', 'node scripts/kit/retro.mjs *'];
+
+test('retro/AC-13: excludedCommands ends with exactly the signal search and the retro', () => {
+  expect(strings(sandbox['excludedCommands']).slice(-2)).toStrictEqual(RETRO_ROUTE);
+});
+
+test('retro/AC-13: they are the only node patterns, and neither is in allow', () => {
+  const nodePatterns = strings(sandbox['excludedCommands']).filter((rule) => /^node\b/.test(rule));
+  expect(nodePatterns).toStrictEqual(RETRO_ROUTE);
+  expect(
+    allow.filter((rule) => /signal-search|retro\.mjs|^Bash\(node \*|^Bash\(node scripts\/(?:kit\/)?\*/.test(rule)),
+  ).toStrictEqual([]);
+});
+
 // cloud-pr-route/AC-2: regression guard, no generic pnpm, Git or gh exclusion.
 test('no generic pnpm, Git or gh exclusion', () => {
   const generiek = ['git *', 'git push *', 'gh *', 'pnpm *', 'pnpm run *'];
