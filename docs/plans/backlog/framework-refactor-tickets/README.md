@@ -94,7 +94,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | waits |
 | 79 | Skills `debug` and `merge-conflicts` | 74 | 7 (F3) | open |
 | 80 | Skill `tdd` | 74 | 7 (F3) | open |
-| 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | open |
+| 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | built, the owner lands it |
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | waits |
 | 83 | Skill `dependency-vetting` | 74 | 7 (F3) | open |
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | open |
@@ -126,6 +126,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | Property-based tests for permissions and data isolation | #1653 | after G |
 | What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H |
 | Update channel, roadmap and plan to issues, labels, conversion documents | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
+| A kit script that files the pieces of a plan as issues from the template; until then the skill `plan` writes a file here | ticket 81, D37, ADR 0120 | start of H |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Mutation testing | D39 | three retros name weak tests |
 | Design track; ready-made modules for apps | D14, O6 | the owner starts it |

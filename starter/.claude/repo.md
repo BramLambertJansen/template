@@ -18,6 +18,10 @@ Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code.
 
 There is no PR template: the plan card is a section of its own in the PR body file, and the PR states the route.
 
+## Issues
+
+`gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title and body in temporary files, the title on one line. No label.
+
 ## Landing
 
 "Merging" in `CLAUDE.md`.
