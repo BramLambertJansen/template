@@ -386,7 +386,7 @@ PR 3 to PR 7:
 | `src/web/copy/eigen-account.test.ts` | 5 | the assertions on `copy.account` move to the kit texts; those on the menu and the error text stay |
 
 Only an import path changes in the tests of the contracts and schemas, in `test/rails/web-role-guide.test.ts` and in the integration tests that import `src/shared/contracts/`, `src/shared/limits.ts`, the invitation mail or the login policy.
-The other own permission tables use no kit name. No own error code collides, and no assertion in `e2e/` changes: its files only take the path from `accountPaths` ("Test plan").
+The other own permission tables use no kit name. No own error code collides, and no assertion in `e2e/` changes: its files only take the path from `accountPaths` ("Test plan"), except `prod-spa.smoke.spec.ts`, which runs without `src/` (`scripts/check-image.sh`).
 
 **ST-22.** An overview built after PR 2 goes straight into the folders of the module; the location lines in `beheeroverzichten` then follow ADR 0124 and change in
 that PR. Its screens add a key to `AccountPaths`.
@@ -406,7 +406,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 - **PR 2 to PR 6, R-ARCH-10:** PR 2 adds `account` to `src/core/api/`, `src/core/web/`, `src/core/shared/` and `src/shared/`, and `permissions` to `src/core/shared/` if ticket 51 did not; PR 4 drops `mail` from `src/api/`; PR 6 drops `login-policy` from `src/api/` and `schemas` from `src/shared/`, once empty
 - **PR 2, R-WEB-01:** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`, its own or, for a screen of the account module, through the spread of `accountRoutes`; the rest stays (fw, 0124)
 - **PR 2, R-WEB-02:** "only in `features/<resource>/queries.ts`" becomes "only in `queries.ts` of a feature or of a flow in `src/core/web/account`" (rules)
-- **PR 2, R-WEB-05:** All visible text in `src/web/copy`, and for kit screens in `src/core/web/copy`, which an app overrides in `src/web/copy/ui.ts`; Dutch according to the word list, also zod messages; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (base texts from `src/core/web/copy`, app codes added); a per-format difference through one shared hook (fw, 0124)
+- **PR 2, R-WEB-05:** ticket 51 already gave the rule this content; only the source becomes (fw, 0124)
 - **PR 2, R-UI-02 and R-UI-04:** R-UI-02 adds "the account module imports the base kit directly"; in R-UI-04 "In `features/` and `routes/`" becomes "In `features/`, `routes/` and `src/core/web/account`"
 - **PR 2, R-WORK-09:** after `src/shared/contracts/<resource>.ts` add "(account module: `src/core/shared/account/`)"
 - **PR 6, R-EXC-03:** A screen route has a `can()` guard; exception: the login and the invitation screen of the account module, wherever the app puts them; spec before route: exception `GET /api/health`, `GET /api/ready` (0049, 0124)

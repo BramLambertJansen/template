@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 
 // semantische-tokens/AC-22 (3c), source test: TokenSwatch and TypeSample are only for the catalogue. Features, routes
-// and the account module outside src/web/features/design-system do not use them; the catalogue does (otherwise the ban proves nothing,
-// and the test fails on an assertion before the build).
+// and the account module outside src/web/features/design-system do not use them; the catalogue does (otherwise the ban
+// proves nothing, and the test fails on an assertion before the build).
 // Sources as text via import.meta.glob (?raw), so the test needs no node:fs in the web zone.
 const sources = import.meta.glob<string>(
   ['/src/web/features/**/*.{ts,tsx}', '/src/web/routes/**/*.{ts,tsx}', '/src/core/web/account/**/*.{ts,tsx}'],

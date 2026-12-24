@@ -1,5 +1,4 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
-import { accountPaths } from '../src/shared/account.ts';
 
 // Prod SPA smoke (ADR 0049) without a database: proves that the production bundle loads from the image and that the
 // router and the error screen of the app (RouteError, src/core/web/ui/route-error.tsx) render, without a CSP violation,
@@ -72,7 +71,7 @@ function collectProblems(page: Page): Problems {
   return problems;
 }
 
-for (const path of ['/', accountPaths.accounts]) {
+for (const path of ['/', '/admin/accounts']) {
   test(`productie-SPA toont op ${path} het foutscherm zonder console-fout of CSP-schending`, async ({ page }) => {
     const problems = collectProblems(page);
     await page.addInitScript(CSP_LUISTERAAR);

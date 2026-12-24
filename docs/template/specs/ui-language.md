@@ -78,7 +78,7 @@ No new component and no visual change. Design of the sets:
      `src/core/api/mail/texts.{en,nl}.ts` (password reset, the four e-mail change mails, the layout line);
    - app: `src/web/copy/ui.{en,nl}.ts` (`copy`, `roleLabels`, `fileTypeLabels`, theme labels, dev role switcher),
      `src/web/copy/errors.{en,nl}.ts`, `src/shared/copy/validation.{en,nl}.ts` (nieuw; the zod messages of
-     `src/shared/schemas/auth.ts`, `src/shared/contracts/accounts.ts:56-58`, `src/shared/contracts/me.ts:27-28`),
+     `src/shared/schemas/auth.ts`, `src/core/shared/account/contracts.ts`, `src/shared/contracts/me.ts:27-28`),
      `src/api/mail/texts.{en,nl}.ts` (invitation).
 3. **Equal keys by type.** The English file is the source: `export const en = { … } as const`. A shared helper type
    `Texts<T>` (`src/core/shared/language.ts`) widens every string literal to `string`, keeps nested objects and keeps
@@ -107,7 +107,7 @@ No new component and no visual change. Design of the sets:
    writes `<html lang>` from it (`src/core/api/mail/layout.ts:96`).
 7. **Validation messages** are shared by API and web; the API never sends them out (it answers `VALIDATION`), so both
    reading the same app constant is safe. A check without its own message (for example `.max(MAX_EMAIL_LENGTH)` at
-   `src/shared/contracts/accounts.ts:58`) gets an explicit message from the validation set, so a Dutch app never shows
+   `src/core/shared/account/contracts.ts`) gets an explicit message from the validation set, so a Dutch app never shows
    zod's English default.
 8. **Tests do not pin a language.** A test of the template that checks visible text takes it from the set of
    `APP_LANGUAGE` (or selects by role or structure); no literal UI text in either language, in e2e and in unit tests of

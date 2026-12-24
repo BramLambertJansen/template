@@ -59,14 +59,21 @@ function screens(): Screen[] {
   }));
 }
 
+const appRouter = () => createAppRouter(createQueryClient(), createMemoryHistory({ initialEntries: ['/'] }));
+
 function appRoutes(): Registered[] {
-  const router = createAppRouter(createQueryClient(), createMemoryHistory({ initialEntries: ['/'] }));
-  return Object.values(router.routesById).map(
+  return Object.values(appRouter().routesById).map(
     (route: { readonly fullPath: string; readonly options: RouteOptions }) => ({
       path: route.fullPath,
       options: route.options,
     }),
   );
+}
+
+// The names of the paths without a page. `pages`: the keys of routesByPath, without the root and the pathless layouts,
+// because those have the path '/' too.
+function withoutPage(paths: Readonly<Record<string, string>>, pages: readonly string[]): string[] {
+  return Object.keys(paths).filter((name) => !pages.includes(paths[name] ?? ''));
 }
 
 describe('registration of the module screens', () => {
@@ -77,9 +84,15 @@ describe('registration of the module screens', () => {
 
   // The module sends the user to login, home and adminHome by href, so the compiler does not see a path without a route.
   test('account-module/AC-10: every path in force has a route, also of the screens of the app', () => {
-    const registered = new Set(appRoutes().map(({ path }) => (path === '/' ? path : path.replace(/\/$/, ''))));
+    const pages = Object.keys(appRouter().routesByPath);
 
-    expect(Object.entries<string>({ ...account.paths }).filter(([, path]) => !registered.has(path))).toStrictEqual([]);
+    expect(withoutPage({ ...account.paths }, pages)).toStrictEqual([]);
+    expect(
+      withoutPage(
+        { ...account.paths },
+        pages.filter((page) => page !== '/'),
+      ),
+    ).toStrictEqual(['home']);
   });
 
   const OPTIONS = { beforeLoad: () => undefined, validateSearch: () => ({}) };
