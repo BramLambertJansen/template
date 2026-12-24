@@ -7,7 +7,7 @@ description: Find and prove the cause of a fault before fixing it. Use for a red
 
 Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with your other first reads: it says what holds in this repository.
 
-No fix before the cause is proven. Every changed line follows from the cause you wrote down in step 3.
+No fix before the cause is proven. The user sees that: the block of step 3 stands in a message no later than the first edit of code or test (a trial file may come earlier). Every changed line follows from it.
 
 ## 1. Reproduce
 
@@ -26,7 +26,7 @@ Find one command that shows this fault, not one that looks like it, and run it b
 
 ## 3. Name the cause
 
-Write this in the conversation, before the first edit of the fix:
+Send this block as a message, filled in, in the same response as the first edit at the latest. A summary afterwards does not count: it can no longer stop a wrong fix.
 
 ```text
 Fault: <what goes wrong, and the command that shows it>
@@ -40,7 +40,7 @@ A step that is only "somehow" or "probably" is a gap: back to step 2.
 
 - First a test that fails on the old code because of this cause; run it and see it fail. A test that is already red for this cause counts. No place for one: say why.
 - A red test does not say which side is wrong. The spec, or the commit that changed the behaviour, does.
-- Fix it where the value first goes wrong, not where it shows, and change nothing else. Look for the same mistake in other places and name them.
+- Fix it where the value first goes wrong, not where it shows: a fault in something shared is fixed there, so every user of it is helped. Change nothing else, and name other places with the same mistake.
 - Then run the command of step 1, the new test and the tests of the files you changed. For a wavering test: at least three times as many runs as it took to fail.
 - Remove your own prints and trial files. The commit message names the cause.
 
