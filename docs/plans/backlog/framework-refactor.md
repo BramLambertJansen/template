@@ -390,7 +390,7 @@ Input for ticket 28, next to the retros.
 | Evals and trigger tuning | A few trial tasks per skill (D53, ticket 74); skill size and description length as counts in `check:budget` |
 | Separate brief format | A short plain-language part plus the spec draft; the spec's open questions are the readiness check |
 | `owned.json` and `kit:update` | `starter-assemble` `plan()` as the owned-file list, plus a diff against the app's `template-v*` tag |
-| Intake council | Pattern of `github.com/hex/claude-council` (MIT) as a read-only skill with intake roles, not the plugin: `docs/plans/backlog/counsil/` |
+| Intake council | Pattern of `github.com/hex/claude-council` (MIT) as a read-only skill with intake roles, not the plugin: skill `council` (ticket 82) |
 | Consultant tone (V14) | A Claude Code output style |
 | Context share in the status line (O25) | A few lines in `rails/hooks/lib/statusregel.mjs` |
 

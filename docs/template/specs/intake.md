@@ -50,7 +50,7 @@ the repo file, of which the template and the starter each have their own. The id
 |---|---|
 | `## When` | A request to build or change something, or to sharpen a request. Not: a question, research, a review, a handover to a subagent, the next step of agreed work (a finding, red CI). A new wish during the work is a new request |
 | `## Route first` | A provisional route sets the number of questions. lite: none, unless something that matters is missing |
-| `## Facts and questions` | Look up what repo, ticket or docs can answer. Ask only decisions that change what is built, each with a recommendation and the smallest option among the choices, independent ones in one round; a second round only when an answer opens a new decision. Unknown why it matters: ask, never invent |
+| `## Facts and questions` | Look up what repo, ticket or docs can answer. More than one PR, or a goal that stays unclear: first the offer of the skill `council` in one line with its price, and wait; its questions join the one round (ticket 82); never on an unattended run. Ask only decisions that change what is built, each with a recommendation and the smallest option among the choices, independent ones in one round; a second round only when an answer opens a new decision. Unknown why it matters: ask, never invent |
 | `### Challenge questions` | Only ultra: what can go wrong, who could abuse it, how do we undo it, is there a smaller way. The agent answers from the facts and asks the user only what is a decision |
 | `## Clear instruction` | The instruction block; it feeds the brief or spec. lite writes no block, only the card. An assumption the user could disagree with is a question first; when it may not be asked it goes in `Watch` (lite: in `What`). Asked for only the instruction: return the block and stop, no card |
 | `## Plan card` | More than one PR: the skill `plan`, whose list takes the place of the card. Otherwise the final route, then the card. How the minimum is found is under `## Routes` of the repo file: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04 in the template, "Routes" of `AGENTS.md` in the starter. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it. Say so in the `Route` line; in doubt the minimum |
@@ -137,7 +137,7 @@ What a model does here is judged in the trial runs, not by a test.
 
 ## Out of scope
 
-- The council, the eval against the original skills and the move to the `core` plugin (F3); the scenarios of `pnpm leespad`.
+- How the council works (skill `council`), the eval against the original skills and the move to the `core` plugin (F3); the scenarios of `pnpm leespad`.
 - A check that a card was shown or got a yes: no script sees the conversation. `pnpm pr:merge` does not change.
 
 ## Test plan
