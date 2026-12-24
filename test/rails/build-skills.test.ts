@@ -72,7 +72,7 @@ function templateStepProblems(step: string): string[] {
 }
 
 const STARTER_STOP =
-  'Without a local database: stop after the migration and say so; never write the two files by hand.';
+  'Without a local database: stop after the migration and say so; never write the three files by hand.';
 
 /** AC-5: what is wrong with step 3 of the starter. */
 function starterStepProblems(step: string): string[] {

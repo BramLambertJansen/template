@@ -362,6 +362,8 @@ PR 3 to PR 7:
 |---|---|---|
 | `snapshot-cloudroute`, `snapshot-cloudroute-interleave`, `snapshot-van-ci`, `snapshot-symlink` and `check-snapshot-volgorde` in `test/scripts/` | 1 | the generator gives a third file: the fixtures get it, and an assertion that lists every file written or printed names it |
 | `test/scripts/starter-classes.test.ts` | 1 | its exact list of generated files gets the core schema |
+| `test/rails/build-skills.test.ts` | 1 | pins the sentence of the starter golden path, which now says three files |
+| `test/rails/eslint-netwerk.test.ts` | 1 | the `hono/client` fixture in core moves to `src/core/api/http`, where Hono is still allowed, so it tests only `netwerk-api` |
 | `src/core/shared/can-roles.test.ts` | 2 | its own table uses `me:read` and `accounts:*`, now refused as kit names: other names, and the exact list of `names` gets the kit permissions added |
 | `src/web/lib/session-roles.test.ts`, `test/auth/roles-routes.int.test.ts` | 2 | same collision: the own rows become grants for `planner`, `eigenaar` and `toezicht`; every outcome stays |
 | `src/web/lib/session-redirect.test.ts` | 2 | moves to `src/core/web/account/session-redirect.test.ts` (new) and takes `safeRedirect` from `createAccountWeb` with the default paths; assertions stay |
