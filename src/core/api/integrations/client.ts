@@ -43,7 +43,7 @@ export function createIntegrationClient(def: IntegrationDef, config: Integration
       const { onlyReads, ...sent } = request;
       if (!writes && !onlyReading(sent.method, onlyReads)) {
         throw new OutboundUsageError(
-          `client.call: the direction of integration '${def.name}' has no write: only GET, HEAD or a POST with onlyReads true`,
+          `client.call: the direction of integration '${def.name}' has no write: only GET, HEAD, or with onlyReads a POST that changes nothing there`,
         );
       }
       if (!reading.enabled) {
