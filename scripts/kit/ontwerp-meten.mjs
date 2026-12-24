@@ -317,12 +317,15 @@ export async function volgRedirects(bron, url, haal) {
 /**
  * The URL where the page really is: the redirect chain from the source, under its own control. `laadBron` navigates
  * there directly, so that relative URLs resolve against the right directory. A 3xx to the browser cannot work: a followed
- * redirect does not pass the route. When the chain leaves the origin or hits the limit, an error (exit code 1).
+ * redirect does not pass the route. When the chain leaves the origin or hits the limit, or the page answers with an error
+ * status, an error (exit code 1): otherwise the error page would be measured as the design.
  * @param {string} bron
  * @param {(url: string) => Promise<Stap>} haal
  */
 export async function startUrl(bron, haal) {
   const uitkomst = await volgRedirects(bron, bron, haal);
+  const status = uitkomst.antwoord?.status ?? 0;
+  if (status >= 400) throw new Error(`Source answers with status ${String(status)}: ${uitkomst.url ?? bron}`);
   if (uitkomst.toegestaan && uitkomst.url !== undefined) return uitkomst.url;
   throw new Error(`Source points outside the origin: ${uitkomst.geblokkeerd.join(', ')}`);
 }

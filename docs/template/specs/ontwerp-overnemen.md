@@ -150,7 +150,8 @@ in `scripts/kit/feiten.mjs`).
   count. Sizes are in `rem` (16 px base) and families without quotes.
 - Exports for tests: `parseArgs(argv)`, `naarOklch(css)`, `vatStijlenSamen(elementen)`, `uitvoerToegestaan(pad,
   isGenegeerd)`, `laadBron(page, bron, opties)` and `meetPagina(page)`. The CLI is a thin layer over them.
-- Exit codes: 0 done, 2 invalid input, 3 no Chromium.
+- Exit codes: 0 done (also when requests were refused: see `geblokkeerd`), 1 the source points outside its origin or
+  answers with an error status, 2 invalid input, 3 no Chromium.
 
 ### Mapping template `docs/ontwerp/_template.md` (5a)
 

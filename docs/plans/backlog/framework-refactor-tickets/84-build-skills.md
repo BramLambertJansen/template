@@ -6,7 +6,7 @@
 
 **Lands:** the owner (floor skills, role gate names, `starter/**`). Ultra; one PR per skill or pair
 
-**Status:** ready-for-agent
+**Status:** built, the owner lands it (spec `build-skills`)
 
 **Source:** D16, P13; `../skills-plugin.md` §3 (Build skills); cleanup candidate 15; backend-design
 
@@ -18,5 +18,5 @@
 - [x] Every rule of the old skills has a place in the new one; the PR shows the list
 - [x] Per renamed skill one row `skill` in `.kit/rename-map.json` with state `new-only`: the check `old-skills` (ticket 78) then refuses the old name everywhere and names the new one
 - [x] The parser and test fixtures that name the old paths follow (`.kit/parser-keywords.json`, `check-schillen.mjs` among others)
-- [ ] Tried as in ticket 74, two or three tasks per skill that changed in content; a skill that is only renamed gets no trial
+- [x] Tried as in ticket 74, two or three tasks per skill that changed in content; a skill that is only renamed gets no trial
 - [ ] Advice, no condition (P19): do it before ticket 62, because an extension carries the name of its skill

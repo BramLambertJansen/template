@@ -573,6 +573,17 @@ describe('ontwerp-overnemen/AC-10: final URL of a redirect chain', () => {
     expect(lus.gehaald.length).toBeLessThanOrEqual(20);
   });
 
+  test('ontwerp-overnemen/AC-10: startUrl refuses a source that answers with an error status, also after a redirect', async () => {
+    const mis = keten({
+      'https://a.test/a': { status: 302, headers: { location: '/b' } },
+      'https://a.test/b': { status: 404, headers: {} },
+    });
+
+    await expect(roep('startUrl', 'https://a.test/a', mis.haal)).rejects.toThrow(
+      /^Source answers with status 404: https:\/\/a\.test\/b$/,
+    );
+  });
+
   test('ontwerp-overnemen/AC-10: chromiumArgs disables WebRTC UDP outside the proxy, locally and for https', async () => {
     const lokaal = await roep('chromiumArgs', path.join(tijdelijk, 'example.html'));
     const extern = await roep('chromiumArgs', 'https://a.test/docs/');

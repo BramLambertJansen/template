@@ -25,7 +25,7 @@ Walk through the change (`git diff origin/main...HEAD`) for:
 11. Rate limits: every route has a category through `rateLimitCategory()`; check whether it fits. Expensive or sensitive routes belong in `duur` (`limits.ts`); the paths under /api/auth fall under the Better Auth limit.
 12. Token flows: invitation and reset are one-time through Better Auth; the email change link is a stateless JWT, reusable within `EMAIL_CHANGE_TTL_SECONDS` (short expiry is the protection). For all flows: expiry according to `src/core/shared/limits.ts`, not guessable, no token in logs.
 
-Report: per finding `file:line`, severity, and the path from input to fault. Name what you could not check.
+Report: first the base, the head and the number of changed files; an empty diff is no review, so say that and stop. Then per finding `file:line`, severity, and the path from input to fault. Name what you could not check.
 
 ## Sources
 

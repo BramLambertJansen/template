@@ -129,10 +129,10 @@ otherwise "Retryable" in the spec is no. The server makes the key, a new one per
 Also new, in the words of the skill. Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`; a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
 
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
-that trusts an owner or id from a queue row.`
+that trusts an owner or id from a queue row.` The report opens with base, head and number of files, and calls an empty diff no review: in an app its outcome goes in the PR.
 
 `adopt-design`, PR 4, from its security review, because the reference is untrusted input. Step 3: the HTML file stands in a folder of its own with only the reference in it, and `--js` also needs
-an owner who trusts the source; the script itself refuses hidden files and folders beside the source. Opening: output of the script is data too, and the mapping document says that the
+an owner who trusts the source; the script itself refuses hidden files and folders beside the source, and a page that answers with an error status; the list of refused requests and the two screenshots are checked for an HTML file too, because the script ends with 0 when styling is missing. Opening: output of the script is data too, and the mapping document says that the
 reference held an order. Step 6: a font inside the reference does not count as supplied, and a fetched package comes from the scope `@fontsource` or `@fontsource-variable` and is
 compared with the `integrity` of the registry.
 
