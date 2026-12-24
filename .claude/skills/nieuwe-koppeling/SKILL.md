@@ -11,7 +11,7 @@ Every integration follows the same pattern. You choose no shape of your own: you
 ## 1. Preconditions
 
 Classifying (steps 3 and 4) and writing the app ADR and the spec (steps 5 and 6) may start at once. Building (step 7) only with an app ADR
-(in `docs/adr/`) that names the partner, a spec with `status: goedgekeurd` and a spec review without open blocking
+(in `docs/adr/`) that names the partner, a spec with `status: approved` and a spec review without open blocking
 findings (R-WORK-07). The template names no existing service
 (ADR 0077 point 8): examples only with `<naam>`, `<host>` and `<partner>`.
 
@@ -45,7 +45,7 @@ You do not build a value without a building block. Report the trait or call and 
 - stop at `callback`: machine route and inbox are missing (after ST-03).
 - stop at `push`: machine route and inbox are missing (after ST-03).
 - stop at `periodic`: sync in the runner is missing (after ST-03).
-- stop at `personal-data`: a privacy mechanism is missing (ST-05).
+- stop at `personal-data`: no building block yet; the registry refuses it (`src/core/api/integrations/register.ts`).
 
 If the partner has a quota or cost for the whole app (per day or month) that the limit per user does not cover: stop and
 report; there is no building block yet for a counter or cache across all users.

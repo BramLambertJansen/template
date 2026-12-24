@@ -71,7 +71,7 @@ Empty registry: `(none)` under `geregistreerd:`; nothing missing: `ontbreekt: (n
 Numbered steps as in `new-route`, ≤ 120 lines, front matter `name`, `description`, `allowed-tools: Bash(node scripts/kit/feiten.mjs *)`.
 Every path between backticks exists (check-docs); the app's env file and the lint rules are therefore in prose. Steps:
 
-1. **Preconditions**: an app ADR (in `docs/adr/`) that names the partner and a spec `goedgekeurd`; the template names no existing service
+1. **Preconditions**: an app ADR (in `docs/adr/`) that names the partner and a spec `approved`; the template names no existing service
    (ADR 0077 point 8); examples only with `<naam>`, `<host>`, `<partner>`.
 2. **Facts now**: ``!`node scripts/kit/feiten.mjs koppelingen foutcodes` ``.
 3. **Classify**: a table with the six traits (Dutch name and code key) and per built value the consequence: `none` no
@@ -80,7 +80,7 @@ Every path between backticks exists (check-docs); the app's env file and the lin
    partner's documentation, otherwise `⚠ open` in the spec.
 4. **Stop** — per value with `built: false` one line with "stop", the value between backticks and the missing building block:
    `app-oauth2` no building block planned (OV-1); `on-behalf-of-user` token vault; `write` outbox; `callback` and `push`
-   machine route and inbox; `periodic` sync in the runner (all four after ST-03); `personal-data` privacy mechanism (ST-05). No
+   machine route and inbox; `periodic` sync in the runner (all four after ST-03); `personal-data` no building block yet, the registry refuses it. No
    stop line for a built value. General stop rule: if a call does not fit in the outbound client (only JSON in and
    out, limits from `src/shared/limits.ts`; so no multipart or upload, streaming, non-JSON or a larger response), then
    stop. On every stop: report the trait or call and the missing building block to the owner; never build a client,
