@@ -4,7 +4,7 @@ Check first that the route and its roles match framework §8; on ultra the skill
 
 ## Together in one response
 
-No step, check or stop below goes, and all final checks stay.
+None of the steps, checks and stops below is dropped, and all final checks stay.
 
 - After the reviewed commit: the push and `git fetch origin main`.
 - After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
@@ -41,7 +41,7 @@ No step, check or stop below goes, and all final checks stay.
    otherwise write a signal line `missing recipe`.
 6. **Lesson step, before the first wait.** Read `lessons.md` when one of these occurred: a third CI round, an owner correction, a blocking review finding with
    `Leerpunt: ja`, a second failed attempt, a missing recipe, a step that cost much and caught nothing, code that could be much shorter or faster, a gap in a protection,
-   a risk of data loss, an app that needs a workaround or an extension point, `--take-kit`, a skill proposal, or an answer other than "nothing" to the closing question of `cleanup.md`. Keep each as a `- signal:` line in the body file, not yet in the
+   a risk of data loss, an app that needs a workaround or an extension point, `--take-kit`, a skill proposal, or an answer other than "nothing" to the closing question of `cleanup.md`. Keep each that may be public as a `- signal:` line in the body file, not yet in the
    PR; a signal from a later round joins it.
 7. **Wait** with one `pnpm pr:verify <nr> --watch` in the foreground, with the longest time limit the tool allows; if that runs out, run it again. Its green
    result is the evidence for that head SHA. Verify again only after a new commit or a rerun job. If the platform wakes the session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at each wake.

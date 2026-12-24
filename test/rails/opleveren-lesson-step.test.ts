@@ -100,7 +100,7 @@ describe('retro/AC-14 lesson step: every place that names the moment agrees', ()
   test('retro/AC-14: the lesson step stands before the wait, and its lines go into the body file, not yet into the PR', () => {
     expect(flat(step(loop, 6))).toContain('Lesson step, before the first wait.');
     expect(flat(step(loop, 6))).toContain(
-      'Keep each as a - signal: line in the body file, not yet in the PR; a signal from a later round joins it.',
+      'Keep each that may be public as a - signal: line in the body file, not yet in the PR; a signal from a later round joins it.',
     );
     // Every moment and every case "at once" of the step is a reason to read lessons.md.
     for (const reason of [

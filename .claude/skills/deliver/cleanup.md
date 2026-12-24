@@ -26,8 +26,8 @@ temporary). Steps 1, 2, 6 and 7 do apply, and the removal of the review packages
    The worktree you run in yourself is cleaned up by the runtime or the owner; after step 3 there, step 5 works.
 5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
    `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.
-6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (a line: yes).
-   Locally: `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
+6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (one line: it still exists).
+   Locally: then `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
    (the role gate refuses `git push origin --delete`). Never `main`.
    It can raise a question for the owner. In the cloud no DELETE: the GitHub proxy refuses it. There
    the repo setting `delete_branch_on_merge` cleans up the branch at the merge; if it still exists, the final report says so and the

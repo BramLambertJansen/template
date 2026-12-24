@@ -112,7 +112,7 @@ describe('deliver: the rules of the old skill', () => {
       [`${DIR}/SKILL.md`, 800],
       [`${DIR}/pull-request.md`, 1350],
       [`${DIR}/landing.md`, 480],
-      [`${DIR}/cleanup.md`, 630],
+      [`${DIR}/cleanup.md`, 640],
       [`${DIR}/lessons.md`, 600],
       [`starter/${DIR}/pull-request.md`, 500],
       [`starter/${DIR}/landing.md`, 250],
