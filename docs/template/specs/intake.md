@@ -9,6 +9,7 @@ namespace: intake
 
 The skill `intake` turns a request into a clear instruction, asks every missing decision up front and ends with a plan card the owner
 understands; then the work runs without questions ([ADR 0126](../adr/0126-three-work-routes.md) point 6, ticket 68, D16, D42, D43, D48).
+For work of more than one PR the list of the skill `plan` takes the place of the card; each piece then starts here and gets its own card (ticket 81).
 One PR on ultra: it changes rules about rights and a skill.
 
 ## Roles and who sees what
@@ -52,7 +53,7 @@ the repo file, of which the template and the starter each have their own. The id
 | `## Facts and questions` | Look up what repo, ticket or docs can answer. Ask only decisions that change what is built, each with a recommendation and the smallest option among the choices, independent ones in one round; a second round only when an answer opens a new decision. Unknown why it matters: ask, never invent |
 | `### Challenge questions` | Only ultra: what can go wrong, who could abuse it, how do we undo it, is there a smaller way. The agent answers from the facts and asks the user only what is a decision |
 | `## Clear instruction` | The instruction block; it feeds the brief or spec. lite writes no block, only the card. An assumption the user could disagree with is a question first; when it may not be asked it goes in `Watch` (lite: in `What`). Asked for only the instruction: return the block and stop, no card |
-| `## Plan card` | The final route, then the card. How the minimum is found is under `## Routes` of the repo file: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04 in the template, "Routes" of `AGENTS.md` in the starter. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it. Say so in the `Route` line; in doubt the minimum |
+| `## Plan card` | More than one PR: the skill `plan`, whose list takes the place of the card. Otherwise the final route, then the card. How the minimum is found is under `## Routes` of the repo file: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04 in the template, "Routes" of `AGENTS.md` in the starter. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it. Say so in the `Route` line; in doubt the minimum |
 | `## After the yes` | Only then the brief or spec, and the build. Return only when the plan changes or a stop rule applies (R-WORK-20). The route goes up to full or ultra: new card, new yes. A yes never gives the right to land (R-REPO-01) |
 | `## Unattended run` | The rules below |
 | `## Sources` | `supermatt` and `mattpocock-skills` (their `grilling`), only as a pattern: rounds of independent questions, a recommendation per question, facts are the agent's job. No text copied. Form, version, commit, licence and holders: [skill-size-credit](skill-size-credit.md) |

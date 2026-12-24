@@ -14,7 +14,8 @@
       ],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
-        "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] }
+        "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] },
+        "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] }
       }
     },
     {
