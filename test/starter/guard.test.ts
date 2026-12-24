@@ -1877,6 +1877,7 @@ const FOLLOW_COMMIT = {
     'git commit -m test test/a.test.ts',
     'git commit -qm "src/x.ts" test/a.test.ts',
     'git commit -F msg.txt test/a.test.ts',
+    'git commit -t tpl.txt test/a.test.ts',
   ],
 };
 

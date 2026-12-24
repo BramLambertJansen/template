@@ -7,8 +7,8 @@
 // this hook and the merge script stop mistakes; the owner reviewing and landing owner-path PRs in the GitHub UI is the
 // real control.
 // deny -> exit 2 with the reason on stderr; ask -> JSON `ask` on stdout, exit 0; otherwise silent exit 0.
-// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20) and the question of #32 are the KEEP
-// set of the design.
+// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20) and the questions of #32 and #33 are the
+// KEEP set of the design.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1829,11 +1829,63 @@ function checkWrites(cmd, env, out) {
 
 const LAUNCHERS = new Set(['pnpm', 'npx', 'npm', 'yarn', 'bunx', 'pnpx', 'mise']);
 
-/** gh as the program, as an argument of a launcher, or hidden behind a glob or a variable (#11). @param {Cmd} cmd @param {Out} out */
-function checkGhUse(cmd, out) {
-  const at = cmd.args.findIndex((w) => /^gh(\.exe)?$/.test(basename(w.t).toLowerCase()));
-  if (/^gh(\.exe)?$/.test(cmd.program)) ghRules(cmd.args, out);
-  else if (at >= 0 && !READERS.has(cmd.program)) ghRules(cmd.args.slice(at + 1), out);
+/** The file in a `name=@file` field, or ''. @param {string} value */
+const fieldFile = (value) => /^[^=]*=@(.*)$/s.exec(value)?.[1] ?? '';
+
+/** The file that one option of `gh` sends, or ''. `fields`: `-F` is a field there (`api`, `workflow`). @param {string} a @param {string} next @param {boolean} fields */
+function optionFile(a, next, fields) {
+  const long = /^(--body-file|--notes-file|--input|--field)(?:=(.*))?$/s.exec(a);
+  if (long !== null) return long[1] === '--field' ? fieldFile(long[2] ?? next) : (long[2] ?? next);
+  const at = shortFlags(a, 'FRbtn').length + 1;
+  if (!a.startsWith('-') || a[at] !== 'F') return '';
+  const value = a.slice(at + 1).replace(/^=/, '') || next;
+  return fields ? fieldFile(value) : value;
+}
+
+/** Whether the next word is the value of a text option of `gh release`. @param {string} a */
+function takesReleaseText(a) {
+  if (/^--(repo|notes|title|target|notes-start-tag|discussion-category)$/.test(a)) return true;
+  const at = shortFlags(a, 'FRnt').length + 1;
+  return a.startsWith('-') && at === a.length - 1 && /[Rnt]/.test(a[at] ?? '');
+}
+
+/** The assets of `gh release upload` and `create`: each word as typed, and up to every `#` (`file#label`). @param {string[]} a */
+function releaseFiles(a) {
+  const plain = a.filter((x, i) => !x.startsWith('-') && !takesReleaseText(a[i - 1] ?? ''));
+  return plain.slice(2).map((f) => [f, ...[...f.matchAll(/#/g)].map((m) => f.slice(0, m.index))]);
+}
+
+/** The files that `gh` sends: per file the text as typed, then other texts that name it. @param {Word[]} words the words after `gh` */
+function sentFiles(words) {
+  const a = words.map((w) => w.t);
+  const [group = '', action = ''] = a.filter(
+    (x, i) => !x.startsWith('-') && !['-R', '--repo'].includes(a[i - 1] ?? ''),
+  );
+  const fields = group === 'api' || group === 'workflow';
+  const named = a.map((x, i) => [optionFile(x, a[i + 1] ?? '', fields)]);
+  const assets = group === 'release' && ['upload', 'create'].includes(action) ? releaseFiles(a) : [];
+  return [...named, ...assets].filter(([file]) => file !== '' && file !== '-');
+}
+
+/** A file from outside the worktree that `gh` sends asks (#33); `/tmp` counts as a temp directory here only. @param {Word[]} words @param {Env} env @param {Out} out */
+function sentRule(words, env, out) {
+  for (const texts of sentFiles(words)) {
+    const away = texts.some((t) => outside(t, env) && outside(t, { ...env, tmp: '/tmp' }));
+    const why = `gh sends ${texts[0]} from outside the worktree and the temp directory: confirm (#33)`;
+    // A launcher and the command it runs are both checked: name a file once.
+    if (away && !out.ask.includes(why)) out.ask.push(why);
+  }
+}
+
+/** gh as the program, as an argument of a launcher, or hidden behind a glob or a variable (#11). @param {Cmd} cmd @param {Env} env @param {Out} out */
+function checkGhUse(cmd, env, out) {
+  const at = cmd.args.findIndex((w) => isGh(basename(w.t).toLowerCase()));
+  const behind = at >= 0 && !READERS.has(cmd.program) ? cmd.args.slice(at + 1) : null;
+  const words = isGh(cmd.program) ? cmd.args : behind;
+  if (words !== null) {
+    ghRules(words, out);
+    sentRule(words, env, out);
+  }
   if (cmd.program === 'alias' && cmd.args.some((w) => /\bgh\b/.test(w.t)))
     out.deny.push('an alias for gh hides it (#11)');
   const launcher = LAUNCHERS.has(cmd.program);
@@ -2050,7 +2102,7 @@ function checkCommand(cmd, env, out) {
   checkStrict(cmd, out);
   checkSecrets(cmd, out);
   checkLeaks(cmd, out);
-  checkGhUse(cmd, out);
+  checkGhUse(cmd, env, out);
   checkIndirect(cmd, env, out);
   checkRunsProgram(cmd, out);
   checkAllowed(cmd, env, out);
@@ -2165,7 +2217,11 @@ function gitPaths(words, valueOptions) {
     if (dashes || !a.startsWith('-')) paths.push(a);
     else if (a === '--') dashes = true;
     else if (a.startsWith('--')) i += !a.includes('=') && valueOptions.some((o) => isLong(a, o)) ? 1 : 0;
-    else i += /^-[a-zA-Z]*[mFCct]$/.test(a) ? 1 : 0;
+    else {
+      // Only a value letter at the end takes the next word; `-S` and `-u` take an attached value only.
+      const at = shortFlags(a, 'mFCcutS').length + 1;
+      i += at === a.length - 1 && /[mFCct]/.test(a[at] ?? '') ? 1 : 0;
+    }
   }
   return paths;
 }

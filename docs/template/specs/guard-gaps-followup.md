@@ -143,7 +143,7 @@ For a sent file the function `outside` decides, with the directory after a `cd`.
 | Verdict as `tester` | Commands |
 |---|---|
 | Deny | `git commit -mtest src/x.ts`, `git commit -Fmsg.txt src/x.ts`, `git commit -Sc src/x.ts`, `git commit -mt src/x.ts test/a.test.ts`, `git commit -m x src/x.ts` (as today) |
-| Stays allowed | `git commit -mtest test/a.test.ts`, `git commit -mtest`, `git commit -m test test/a.test.ts`, `git commit -qm "src/x.ts" test/a.test.ts`, `git commit -F msg.txt test/a.test.ts` |
+| Stays allowed | `git commit -mtest test/a.test.ts`, `git commit -mtest`, `git commit -m test test/a.test.ts`, `git commit -qm "src/x.ts" test/a.test.ts`, `git commit -F msg.txt test/a.test.ts`, `git commit -t tpl.txt test/a.test.ts` |
 
 The role gate reads these values right (`clusterFlags`).
 
@@ -157,10 +157,10 @@ The role gate reads these values right (`clusterFlags`).
 
 ## Acceptance criteria
 
-- **guard-gaps-followup/AC-1** — Every command under "Deny" in part A is covered by a `Bash(…)` row of `permissions.deny` in `.claude/settings.json`. Test: `test/rails/guard-gaps-settings.test.ts` (new)
-- **guard-gaps-followup/AC-2** — Every command under "Ask" in part B is covered by a row of `permissions.ask` and by no row of `permissions.deny`. Test: `test/rails/guard-gaps-settings.test.ts` (new)
-- **guard-gaps-followup/AC-3** — No command in the table "Not covered" is covered by a row of `permissions.deny` or `permissions.ask`. Test: `test/rails/guard-gaps-settings.test.ts` (new)
-- **guard-gaps-followup/AC-4** — Every row of parts A and B stands literally in its list, and covers at least one command of its table; the rows stand in the test as a literal list. Test: `test/rails/guard-gaps-settings.test.ts` (new)
+- **guard-gaps-followup/AC-1** — Every command under "Deny" in part A is covered by a `Bash(…)` row of `permissions.deny` in `.claude/settings.json`. Test: `test/rails/guard-gaps-settings.test.ts`
+- **guard-gaps-followup/AC-2** — Every command under "Ask" in part B is covered by a row of `permissions.ask` and by no row of `permissions.deny`. Test: `test/rails/guard-gaps-settings.test.ts`
+- **guard-gaps-followup/AC-3** — No command in the table "Not covered" is covered by a row of `permissions.deny` or `permissions.ask`. Test: `test/rails/guard-gaps-settings.test.ts`
+- **guard-gaps-followup/AC-4** — Every row of parts A and B stands literally in its list, and covers at least one command of its table; the rows stand in the test as a literal list. Test: `test/rails/guard-gaps-settings.test.ts`
 - **guard-gaps-followup/AC-5** — In the app every command under "Ask" in part C is an ask without a deny, with the message of #33. Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-6** — In the app every command under "Stays allowed" in part C passes without a question. Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-7** — In the app a refusal wins over the question of #33: `gh pr create --title x --body-file ../.env`, `gh gist create ../x.txt`, and `gh pr edit 5 --body-file ../x.md` as `tester` and as `reviewer` are a deny. Test: `test/starter/guard.test.ts`
