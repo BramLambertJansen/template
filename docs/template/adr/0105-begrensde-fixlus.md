@@ -4,6 +4,7 @@ Status: accepted
 
 Revised: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-24: point 1: the doubt that blocks is about weight; what is not shown to be true is a question, which blocks until the reviewer has judged the answer when it would block if true (ticket 77, spec [sharper-reviewer](../specs/sharper-reviewer.md))
 
 An ADR because it makes a check lighter (A3): a small review finding no longer has to be resolved before delivery
 (R-WORK-11). It makes the stop rule concrete for review findings (R-WORK-20, CLAUDE.md "Stop and ask") and changes the
@@ -25,7 +26,8 @@ already counts the rounds.
 1. **Blocking or small.** Blocking is a finding that breaks an AC, the spec, an R-rule or `docs/dod.md`, a missing or
    sham test per AC, a doc that the diff makes untrue (R-WORK-15), and every finding in the class security, auth,
    authorisation, RLS or data isolation, role gate or hooks. That last class is never small. Everything else is small,
-   including "important". When in doubt a finding is blocking.
+   including "important". When in doubt about its weight a finding is blocking; what is not shown to be true is a
+   question, and one that would block if true blocks until the reviewer has judged the answer.
 2. **Small findings never go into the loop.** They start no fix and no round. The main session puts them as one list under
    `## Kleine bevindingen` in the PR description, with `bestand:regel`. A generic lesson goes via the learning loop (ADR 0059).
 3. **Round 1** is one full review of the diff (as now).
@@ -65,6 +67,6 @@ already counts the rounds.
   finding `blokkerend` or `klein`, and in the fix-diff mode per finding `opgelost` or `niet opgelost`. (b) `pnpm meting` says
   "let op" above three review rounds per branch. A hard stop at round 4 cannot be enforced, because the round count is local.
 - Accepted risk: a small finding stays open until the owner picks it up. Against that, security is never small and when
-  in doubt blocking applies.
+  in doubt about its weight a finding blocks.
 - Done when: the build PR changes the named texts and the two roadmap items exist; measure according to plan §8 over the
   next ten PRs.
