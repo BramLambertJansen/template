@@ -157,7 +157,7 @@ can become the name of a mutation, so there it counts as a non-literal query, wi
   endpoint. The last method counts, as in `gh`. `apiMethod`, `apiFieldNames`, `BODY_FLAG` and `API_VALUE_FLAGS` go or merge into it;
 - `apiEndpoint` takes the four steps of `normalEndpoint`, in lower case as now;
 - a write to a non-literal endpoint also means `\`, a backtick, `{branch}`, `:branch`, a `..` segment or a closing `.`; its reason stays;
-- `API_WRITES` gains requested reviewers and one review comment, and reads any text as the number of a PR;
+- `API_WRITES` gains requested reviewers and one review comment, with the existing reason for reviews, and reads any text as the number of a PR;
 - the rule for one issue or PR gets the conditions above; its reason stays;
 - `ghGraphql` refuses `{branch}` or `:branch` in a `query` field through `-F`, with `gh api graphql with a branch name in the query is refused (#8)`.
 
@@ -227,7 +227,8 @@ developer and the reviewer, by that exact reason; passes are "no refusal for the
   the query, gets the existing reason for labels. These pass: the same mutation with `i[state]=CLOSED` or `i[title]=label`, and a query without a mutation with `labels[]=bug`. Test: `test/hooks/gh-write-target.test.ts` (new)
 
 AC-28 to AC-30 are about the starter guard, for its main session. "Refused" is there: `deny` holds the reason of the rule itself, also where another net refuses the call too.
-For a `..` segment, a closing `.`, `$'…'`, the endpoints of AC-16 and those of AC-23 that is the reason for a non-literal endpoint; for AC-27 the one for mutations.
+For a `..` segment, a closing `.`, the endpoints of AC-16 and those of AC-23 that is the reason for a non-literal endpoint; for `$'…'` the existing one for an unparsable command, because the
+shell reader of the starter stops there; for AC-27 the one for mutations.
 
 - **gh-endpoint-form/AC-28** — Every target in every spelling of AC-1 to AC-9 and AC-17, and the endpoints of AC-16, are refused. A write on `pulls/comments/1/reactions` passes. Test: `test/starter/guard.test.ts`
 - **gh-endpoint-form/AC-29** — One issue or PR is refused in every form of AC-19 and AC-20, also with `-iX PATCH`, `-iiX PATCH`, `-if`, `-X GET -X PATCH`, `-t -XGET` before and after `-X PATCH`, `-p -XGET`
@@ -269,7 +270,7 @@ For a `..` segment, a closing `.`, `$'…'`, the endpoints of AC-16 and those of
 - Black box through `decide` with the stub context of `rolhek-verdict-hook.test.ts`. Every row checks the plain spelling beside it, or names the exact reason. Red before the build: AC-1 to AC-5, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
 - Extension: red before the build are AC-19, AC-20, AC-22, AC-23 and AC-25 to AC-30; AC-21 and AC-24 guard what passes today, and so do the passing rows of AC-25 to AC-30, except the reads with `-X=GET` and
   `-X PATCH -X GET` in AC-29, which are red.
-  `"$K"`, `"a[$K]"` and `"i[$K][]"` are refused today for another reason as well, so those rows compare the exact reason. In AC-28 to AC-30 the rows that the starter refuses today, such as
+  `"$K"` and `"a[$K]"` are refused today for another reason as well, so those rows compare the exact reason; `"i[$K][]"` has its reason today already and guards it. In AC-28 to AC-30 the rows that the starter refuses today, such as
   `-t -XGET` behind the method, guard that.
 - AC-28 to AC-30 run `decide` of the guard with the fake environment of its test file and compare the reasons in `deny`: `verdict()` there returns only "deny", and the nets on the word
   `merge` and on `$` would hide a missing rule.

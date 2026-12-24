@@ -1419,3 +1419,17 @@ describe('gh-endpoint-form/AC-15: a fixed word in a branch name, written with %2
     }
   });
 });
+
+// gh-endpoint-form/AC-22: accepted false positives (R-ROLE-11). The gate does not read the file of `--input`, and it
+// cannot tell an issue from a pull request by its number.
+describe('gh-endpoint-form/AC-22: the label rule on one issue or pull request refuses more than labels', () => {
+  const LABEL =
+    'gh api: a write to one issue or pull request with a labels field, --input, a query or a field name that is not a plain word can set labels, and only the owner does that (R-ROLE-08); give each field with -f or -F';
+  test.each([
+    'gh api -X PATCH repos/o/r/issues/7 --input state-only.json',
+    "gh api -X PATCH repos/o/r/issues/7 -f 'labels[]=bug'",
+  ])('gh-endpoint-form/AC-22: accepted false positive: %s gets the label reason', (command) => {
+    expect(run('gh api -X PATCH repos/o/r/issues/7 -f state=closed').deny).toStrictEqual([]);
+    for (const role of [undefined, 'developer', 'reviewer']) expect(run(command, role).deny).toContain(LABEL);
+  });
+});
