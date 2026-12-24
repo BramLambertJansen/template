@@ -8,9 +8,10 @@ These may add to the kit or make it stricter, on a floor step (stop, ask, test, 
 
 ## Agents (`.claude/agents/`)
 
-- `architect`: specs (ultra) and ADRs. `developer`: builds, tests first. `reviewer`: read-only, reviews briefs, specs and code and checks the route. `tester`: ultra only, writes tests in test paths. `docs`: optional cleanup.
+- `architect`: specs (ultra) and ADRs. `developer`: builds, tests first. `reviewer`: read-only, reviews briefs, specs and code and checks the route. `tester`: ultra only, writes tests in test paths.
 - Only the `reviewer` counts as review; an ad-hoc subagent is research and reads only. No self-review, no PR labels or check statuses set by an agent.
 - A fixer of a review finding, also the main session, follows point 8 of `.claude/agents/developer.md`; answering a question of the reviewer: `.claude/review/README.md`.
+- The main session cleans up `docs/`. A rule that CI now enforces, or a status that needs a decision: propose it to the owner.
 
 ## Skills (`.claude/skills/`)
 
@@ -24,7 +25,7 @@ Load the skill before the step: `intake` (every request to build or change somet
 
 ## Merging
 
-The main session lands a PR with `scripts/kit/pr-merge.mjs` only if it is not ultra, is not full with new or changed behaviour, and touches none of the owner paths: migrations, permissions, auth, integrations, `partner-route.ts`, money paths, the merge script, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, `.claude/**` and `.github/**`, and is no kit release (`release/template-v*`). Every other PR goes to the owner; `.github/CODEOWNERS` marks those paths. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
+The main session lands a PR with `scripts/kit/pr-merge.mjs` only if it is not ultra, not full with new or changed behaviour, and touches no owner path: migrations, permissions, auth, integrations, `partner-route.ts`, money paths, the merge script, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, `.claude/**` and `.github/**`. Every other PR and `release/template-v*` goes to the owner; `.github/CODEOWNERS` marks them. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
 
 ## Stop and ask
 

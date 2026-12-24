@@ -29,9 +29,8 @@ from the history are translated in `docs/glossary.md`.
 | **Developer** | Builds full work against the brief, ultra work against the spec and the tests | Sonnet, low (higher on ultra or hard work) |
 | **Tester** | Writes failing tests before the build, only in test paths, only on ultra | Sonnet, medium |
 | **Reviewer** | Reviews brief, spec or diff with a clean context; reads only | Opus, high |
-| **Docs** | Larger docs restructuring, on request | Sonnet, low |
 
-The agent files are in `.claude/agents/`. No agent reviews its own work.
+The agent files are in `.claude/agents/`. No agent reviews its own work. A larger cleanup of the docs is work of the consultant.
 
 ## How one piece of work runs
 
@@ -108,7 +107,7 @@ and the work goes on along the heavier route.
 | **owner** | The person who decides what is built and lands owner paths | "PO", "user" (`user` is an app role) |
 | **consultant** | Our name for the main session (D18) | "orchestrator" (not used), a subagent |
 | **main session** | The Claude Code term for the consultant; used in code, the role gate and the rulebook | — |
-| **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer, docs | an ad-hoc research agent, which only reads and never counts as review |
+| **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer | an ad-hoc research agent, which only reads and never counts as review |
 | **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14). Also what a fresh session gets to go on from: goal, decisions, state, next step (skill `handoff`) | "context packet", "werkpakket" (not used) |
 | **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
 | **brief** | At most 20 lines that full work starts from: goal, done criteria each with its test, what may break, choices. In the handover and the PR, not a file (ADR 0128) | a spec, a baseline brief |
@@ -128,6 +127,7 @@ and the work goes on along the heavier route.
 | **floor** | The safety outcomes that never weaken | a single check or mechanism |
 | **skill** | A loadable instruction for one kind of task (`.claude/skills/`) | an agent |
 | **shared skill** | A skill that template and starter both use: one file, sent along with the starter (`trees` in `.kit/starter.json`) | a copy under `starter/` |
+| **shared agent** | `architect`, `developer` or `tester`: one text for template and starter, with an own last section `## In this repository` in each | the reviewer, which has two files |
 | **repo file** | `.claude/repo.md`: what differs per repository for the shared skills, such as commands, routes and who lands; the template and the starter each have their own | `AGENTS.md` |
 | **app rules** | The rules an app adds for itself (`CLAUDE.app.md` in the app); they add to the kit or make it stricter, and the owner lands them | `docs/app.md`, which holds facts |
 | **extension** | What an app adds to one kit skill or agent, in `docs/app-skills/<name>.md` of the app (form: `starter/docs/app-skills/_template.md`) | an own skill of the app (`app-<name>`) |

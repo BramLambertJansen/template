@@ -23,6 +23,7 @@ A test earns its place when a real fault turns it red. "Tests" in the repo file 
 - **Nothing there** (zero rows, gone, no message): the same observer, with the same rights, saw it before. Someone who may see nothing always counts zero. Limit it to the object of that criterion, and lay every absence assertion beside the other tests over the same data; report a contradiction in the spec, do not choose.
 - **The setup** shows that it worked, and takes the shortest way: build a value with its own helper, not through a route with rules of its own.
 - **No reading of source text to prove behavior**: run it and look at the effect. Only a claim about the code itself ("imports no network module") reads code: through the syntax tree, with a sample of each form it must catch.
+- **A safety rule in a text for agents** (what they may not do, when they stop): test what it says, not one word of it. Turn it around ("never" becomes "always") and see the test go red.
 - **"Every X"**: count X a second time in another way, by hand or with another reader, and freeze that list. Each item is found by itself, not as part of another.
 - **Two lists compared**: one case each for something added, something removed and a changed order.
 
