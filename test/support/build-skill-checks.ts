@@ -1,11 +1,17 @@
 // The checks that the build-skill test files share (spec build-skills: AC-1, AC-2 and AC-6, repeated by AC-7, AC-11 and
 // AC-13), with the skill names as parameters. This file stays in the template (`.kit/starter.json` leaves
-// it out of the starter); the test passes in what it reads from the manifest.
+// it out of the starter).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
+import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
 
 const ROOT = path.join(import.meta.dirname, '../..');
+
+const DEVELOPERS = ['.claude/agents/developer.md', 'starter/.claude/agents/developer.md'];
+
+export const flat = (text: string) => text.replace(/\s+/g, ' ');
 
 /** '' for a missing file, so that a test fails on its assertion and not on reading. */
 export function read(file: string): string {
@@ -104,6 +110,40 @@ export interface SharedFacts {
   starterClaude: string;
   /** The developer files whose skill list must name the skills, by path. */
   developers: Readonly<Record<string, string>>;
+}
+
+/** Those facts of the real repository. */
+export function sharedFacts(): SharedFacts {
+  const manifest: unknown = JSON.parse(read('.kit/starter.json'));
+  return {
+    trees: manifestRules(manifest).trees.map((tree) => String(tree.dir)),
+    starterFolder: (name) => existsSync(path.join(ROOT, 'starter/.claude/skills', name)),
+    starterClaude: read('starter/CLAUDE.md'),
+    developers: Object.fromEntries(DEVELOPERS.map((file) => [file, read(file)])),
+  };
+}
+
+/** Where the first numbered step that holds `mark` starts; -1 when there is none. */
+export function stepStart(text: string, mark: string): number {
+  const starts = [...text.matchAll(/^(?:#{2,3} )?\d+\. /gm)].map(({ index }) => index);
+  return starts.find((start, i) => text.slice(start, starts[i + 1]).includes(mark)) ?? -1;
+}
+
+/** The names that `source` exports. */
+export function exportsOf(source: string): string[] {
+  const file = ts.createSourceFile('x.ts', source, ts.ScriptTarget.Latest, true);
+  return file.statements.flatMap((statement) => {
+    if (ts.isExportDeclaration(statement)) {
+      const clause = statement.exportClause;
+      return clause && ts.isNamedExports(clause) ? clause.elements.map((element) => element.name.text) : [];
+    }
+    const modifiers = ts.canHaveModifiers(statement) ? (ts.getModifiers(statement) ?? []) : [];
+    if (!modifiers.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)) return [];
+    if (ts.isVariableStatement(statement)) {
+      return statement.declarationList.declarations.map((declaration) => declaration.name.getText(file));
+    }
+    return ts.isFunctionDeclaration(statement) && statement.name ? [statement.name.text] : [];
+  });
 }
 
 /** What keeps each of `names` from being one shared skill that template and starter list. */
