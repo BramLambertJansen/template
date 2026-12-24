@@ -9,7 +9,9 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
         "dependency-vetting": { "use": "pattern", "paths": ["skills/dependency-vetting"] },
+        "handoff": { "use": "pattern", "paths": ["skills/handoff"] },
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
+        "council": { "use": "text", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
       }
@@ -21,7 +23,10 @@
       "commit": "6acc160e4e0cd062dbbbd7a1b26ae92855edf07e",
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
-      "skills": { "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] } }
+      "skills": {
+        "handoff": { "use": "pattern", "paths": ["skills/productivity/handoff"] },
+        "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] }
+      }
     },
     {
       "id": "superpowers",
@@ -31,6 +36,38 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) 2025 Jesse Vincent"],
       "skills": { "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] } }
+    },
+    {
+      "id": "claude-council",
+      "repository": "https://github.com/hex/claude-council",
+      "version": "2026.12.3",
+      "commit": "76d4aab304cfdd5839c1b7e5597bf094bc91da1d",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2025-2026 hex"],
+      "skills": {
+        "council": {
+          "use": "text",
+          "paths": ["skills/local-council-execution", "commands/ask.md", "docs/USAGE.md", "prompts/synthesis.md"]
+        }
+      }
+    },
+    {
+      "id": "agentic-council",
+      "repository": "https://github.com/dtsong/agentic-council",
+      "version": "1.4.0",
+      "commit": "36cf1d3338993408d5de9b86dcbd61432ca23db8",
+      "licence": "Apache-2.0",
+      "copyright": [],
+      "skills": {
+        "council": {
+          "use": "pattern",
+          "paths": [
+            "skills/skeptic-edge-case-enumeration",
+            "skills/skeptic-failure-mode-analysis",
+            "skills/skeptic-threat-model"
+          ]
+        }
+      }
     }
   ]
 }
