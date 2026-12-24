@@ -161,7 +161,7 @@ The role gate reads these values right (`clusterFlags`).
 - **guard-gaps-followup/AC-2** — Every command under "Ask" in part B is covered by a row of `permissions.ask` and by no row of `permissions.deny`. Test: `test/rails/guard-gaps-settings.test.ts`
 - **guard-gaps-followup/AC-3** — No command in the table "Not covered" is covered by a row of `permissions.deny` or `permissions.ask`. Test: `test/rails/guard-gaps-settings.test.ts`
 - **guard-gaps-followup/AC-4** — Every row of parts A and B stands literally in its list, and covers at least one command of its table; the rows stand in the test as a literal list. Test: `test/rails/guard-gaps-settings.test.ts`
-- **guard-gaps-followup/AC-5** — In the app every command under "Ask" in part C is an ask without a deny, with the message of #33. Test: `test/starter/guard.test.ts`
+- **guard-gaps-followup/AC-5** — In the app every command under "Ask" in part C is an ask without a deny, with the message of #33; so is `gh pr edit 5 --body-file "$TMPDIR/../tmp/x.md"` when the temp directory of the hook is `/var/folders/a/T`. Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-6** — In the app every command under "Stays allowed" in part C passes without a question; so does a file in the temp directory of the hook when that lies outside `/tmp` (`/var/folders/a/T/x.md`). Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-7** — In the app a refusal wins over the question of #33: `gh pr create --title x --body-file ../.env`, `gh gist create ../x.txt`, and `gh pr edit 5 --body-file ../x.md` as `tester` and as `reviewer` are a deny; so are the two label commands of part C, with `(#10)`. Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-8** — In the app every command under "Deny" in part D is a deny with `(#17)` for the role `tester`. Test: `test/starter/guard.test.ts`
@@ -199,6 +199,11 @@ The role gate reads these values right (`clusterFlags`).
 
 ## Test plan
 
-1. The tester writes AC-1 to AC-10 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts`, `git commit -Fmsg.txt src/x.ts` and the forms with a separate `-S` or `-u`) and the fixture comparison. AC-3, AC-6, AC-7, AC-9 and AC-10 are green before and after and catch a rule that is too wide.
+1. The tester writes AC-1 to AC-10 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts`, `git commit -Fmsg.txt src/x.ts` and the forms with a separate `-S` or `-u`) and the fixture comparison. AC-3, AC-6, AC-7 (except the two label commands), AC-9 and AC-10 are green before and after and catch a rule that is too wide.
 2. The main session adds the rows to `.claude/settings.json` (owner's yes). The developer builds parts C and D and updates the docs above, until `pnpm exec vitest run test/rails/guard-gaps-settings.test.ts test/rails/claude-sandbox-werkstraat.test.ts test/rails/gh-api-deny.test.ts test/rails/check-docs-recept-rolhek.test.ts test/hooks/dropped-rows.test.ts test/starter` and `pnpm ratchet` are green.
 3. The tests match with `dekt`, not with Claude Code itself. Before the merge a session of Claude Code with these rows, and with `git *` and `gh *` allowed, runs commands from the tables in a scratch repo; it asks for the forms of part B and refuses those of part A, while a plain command runs. The result goes in the PR.
+4. The `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
+
+## Open questions
+
+None.

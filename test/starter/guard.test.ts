@@ -1902,6 +1902,12 @@ describe('guard-gaps-followup: files that gh sends from outside the worktree', (
   test.each(FOLLOW_SENT.yes)('guard-gaps-followup/AC-6: stays allowed: %s', (c) => {
     expect(bash(c)).toBe('allow');
   });
+  test('guard-gaps-followup/AC-5: $TMPDIR is the temp directory of the hook in both checks', () => {
+    const mac = { ...env, tmp: '/var/folders/a/T' };
+    const command = 'gh pr edit 5 --body-file "$TMPDIR/../tmp/x.md"';
+    const out = decide({ tool_name: 'Bash', tool_input: { command } }, mac);
+    expect(out).toMatchObject({ deny: [], ask: [sentMessage('$TMPDIR/../tmp/x.md')] });
+  });
   test('guard-gaps-followup/AC-6: a temp directory of the hook outside /tmp counts too', () => {
     const mac = { ...env, tmp: '/var/folders/a/T' };
     const command = 'gh pr edit 5 --body-file /var/folders/a/T/x.md';
