@@ -114,7 +114,7 @@ GraphQL is refused in the cloud).
    paths. A weekly GitHub Actions cron diffs each source against its pin, with no model: no diff costs nothing; a diff
    opens an issue. Judging and adopting are batched once per kit release, together with loop 2; the
    pin moves only after the decision.
-2. **Improve** (label `skill-voorstel`). The retro (P7) and the friction record (D28) give repeats; the agent proposes a
+2. **Improve** (skill `skill-sharpen`; a proposal is a lesson issue with the label `leerpunt`, the only label a kit script may set, R-WORK-13). The retro (P7) and the friction record (D28) give repeats; the agent proposes a
    change in the lowest form that holds; the changed skill runs the trial tasks it touches and the failure that caused the change; built-in
    `fewer-permission-prompts` feeds goal 5. No floor skill and the trials pass: the agent merges after a `reviewer` pass, once ticket 88 has built
    the safe form; until then the owner lands it. A floor skill always goes to the owner. The PR names the retro in which the effect should show; when it does not, the change is undone.

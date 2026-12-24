@@ -100,10 +100,10 @@ env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2
 A task that has to run tests needs them allowed, otherwise every run is refused: `pnpm install --frozen-lockfile --offline` in the copy first, and `--allowedTools "Bash(pnpm exec vitest *)" "Bash(git log *)"`
 behind the line above. Allow only what the task needs, and name it in the PR. `.env.example` cannot be read in a copy, so a test that needs it is red there for that reason alone (seen 24 December 2026).
 
-**Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded), what was refused, the price and the final message:
+**Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded) and what the run said in between, what was refused, the price and the final message:
 
 ```sh
-jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | select(.type == "tool_use") | "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
+jq -r 'if .subtype == "init" then "folder: " + .cwd + ", model: " + .model elif .type == "assistant" and .parent_tool_use_id == null then .message.content[] | if .type == "tool_use" then "> " + .name + " " + (.input | tostring | .[0:300]) elif .type == "text" then "says: " + .text[0:300] else empty end elif .type == "result" then "refused: " + ([.permission_denials[]?.tool_input | tostring | .[0:200]] | join(" ; ")), .subtype + " $" + (.total_cost_usd | tostring), .result else empty end' <out>.jsonl
 ```
 
 **What the copy cannot do.** It has no remote, the command denies `git push`, `gh` and `curl`, and anything else that needs approval is refused because nobody is there to give it (tried with Claude

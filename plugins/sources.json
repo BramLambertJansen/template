@@ -21,6 +21,10 @@
         "merge-conflicts": { "use": "pattern", "paths": ["skills/resolving-merge-conflicts"] },
         "council": { "use": "text", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
+        "skill-sharpen": {
+          "use": "pattern",
+          "paths": ["skills/retro", "skills/triage", "skills/writing-for-agents"]
+        },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
       }
     },
@@ -47,6 +51,7 @@
       "copyright": ["Copyright (c) 2025 Jesse Vincent"],
       "skills": {
         "deliver": { "use": "pattern", "paths": ["skills/finishing-a-development-branch"] },
+        "skill-sharpen": { "use": "pattern", "paths": ["skills/writing-skills", "skills/diagnosing-superpowers"] },
         "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] }
       }
     },
