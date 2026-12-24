@@ -1,6 +1,6 @@
 // The files under `.kit/` that the assembly derives for a release (spec starter-release): now the release notes. `plan()` of
 // starter-assemble.mjs adds them. It imports no other parser, so the list of assembler files stays short.
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { closeSync, constants, openSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { AssembleError } from './starter-error.mjs';
 
@@ -17,14 +17,32 @@ function sections(/** @type {string} */ changelog) {
   });
 }
 
+/** The changelog of the repository, undefined when there is none. @param {string} repo */
+function changelog(repo) {
+  const file = path.join(repo, CHANGELOG);
+  let fd;
+  try {
+    // A link would put a file from outside the repository into the release; a dangling one is refused too.
+    fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch (error) {
+    const code = error instanceof Error && 'code' in error ? error.code : undefined;
+    if (code === 'ENOENT') return undefined;
+    if (code === 'ELOOP') throw new AssembleError(`${CHANGELOG} is a symlink`);
+    throw error;
+  }
+  try {
+    if (realpathSync(file) !== path.join(realpathSync(repo), CHANGELOG))
+      throw new AssembleError(`${CHANGELOG} is a symlink`);
+    return readFileSync(fd, 'utf8');
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** @param {string} repo @returns {{ from: string, to: string, text: string }[]} */
 export function releaseFiles(repo) {
-  const file = path.join(repo, CHANGELOG);
-  const found = lstatSync(file, { throwIfNoEntry: false });
+  const found = changelog(repo);
   if (found === undefined) return [];
-  // A link would put a file from outside the repository into the release; a dangling one is refused too.
-  if (found.isSymbolicLink() || realpathSync(file) !== path.join(realpathSync(repo), CHANGELOG))
-    throw new AssembleError(`${CHANGELOG} is a symlink`);
-  const text = `${['# Release notes of the kit', ...sections(readFileSync(file, 'utf8'))].join('\n\n')}\n`;
+  const text = `${['# Release notes of the kit', ...sections(found)].join('\n\n')}\n`;
   return [{ from: CHANGELOG, to: '.kit/release-notes.md', text }];
 }

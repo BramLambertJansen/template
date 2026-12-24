@@ -1,7 +1,7 @@
 // `pnpm starter:release <tag>` and `pnpm starter:release --trial <sha>` (spec starter-release, ADR 0130): puts a kit release as one
 // branch and one PR in the starter repository. The owner lands and tags. Nothing of the released commit is executed.
 import { execFileSync } from 'node:child_process';
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
@@ -174,9 +174,9 @@ function git(dir, args, env = {}) {
 }
 
 /**
- * One network call of git. Its output is dropped, it can hold a URL with credentials; `stderr` is a file for a caller
- * that reads it and never prints it.
- * @param {Box} box @param {readonly string[]} args @param {number | 'ignore'} stderr
+ * One network call of git. Its output is dropped, it can hold a URL with credentials; `stderr` is `pipe` for a
+ * caller that reads it from the error and never prints it.
+ * @param {Box} box @param {readonly string[]} args @param {'pipe' | 'ignore'} stderr
  */
 function network(box, args, stderr = 'ignore') {
   const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !REPOSITORY_VARIABLES.has(name));
@@ -277,17 +277,11 @@ const NOT_THERE = /not our ref|unadvertised object|no matching remote head/;
 
 /** Fetches one commit of the kit; a SHA that GitHub does not have is left for the caller. @param {Box} box @param {string} sha */
 function fetchCommit(box, sha) {
-  const log = path.join(box.dir, 'fetch.log');
-  const out = openSync(log, 'w');
   try {
-    network(box, ['fetch', '-q', '--no-tags', '--no-recurse-submodules', box.origin, sha], out);
-  } catch {
-    // git gives one exit code for both, so its text tells them apart. It is never printed.
-    if (!NOT_THERE.test(readFileSync(log, 'utf8'))) throw refusal(`cannot read ${KIT}`);
-  } finally {
-    closeSync(out);
-    // A trial keeps its directory, and this text can hold a URL with credentials.
-    drop(log);
+    network(box, ['fetch', '-q', '--no-tags', '--no-recurse-submodules', box.origin, sha], 'pipe');
+  } catch (error) {
+    // git gives one exit code for both, so its text tells them apart. It can hold credentials: never printed or kept.
+    if (!NOT_THERE.test(String(veld(error, 'stderr')))) throw refusal(`cannot read ${KIT}`);
   }
 }
 

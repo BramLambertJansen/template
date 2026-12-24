@@ -58,3 +58,12 @@ test('starter-release/AC-20: a changelog that is a dangling link refuses the ass
   symlinkSync('nowhere.md', path.join(repo, 'docs/template-changelog.md'));
   expect(() => assemble(out, { repo })).toThrow('docs/template-changelog.md is a symlink');
 });
+
+test('starter-release/AC-20: a changelog behind a link to another directory refuses the assembly', () => {
+  const { repo, out } = repository();
+  const outside = path.join(repo, '../outside');
+  mkdirSync(outside);
+  writeFileSync(path.join(outside, 'template-changelog.md'), section('0.6.0'));
+  symlinkSync(outside, path.join(repo, 'docs'));
+  expect(() => assemble(out, { repo })).toThrow('docs/template-changelog.md is a symlink');
+});
