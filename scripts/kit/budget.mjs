@@ -240,7 +240,13 @@ function diskSize(file) {
 
 /** The text in the working tree; of a symlink its target, as its blob in a commit holds. @param {string} file */
 function diskText(file) {
-  return lstatSync(file).isSymbolicLink() ? readlinkSync(file) : readFileSync(file, 'utf8');
+  try {
+    return readlinkSync(file);
+  } catch (error) {
+    // EINVAL: the file is no symlink.
+    if (error instanceof Error && 'code' in error && error.code === 'EINVAL') return readFileSync(file, 'utf8');
+    throw error;
+  }
 }
 
 /** The paths of the index with their size in the working tree. @param {string} root */
