@@ -69,7 +69,7 @@ Golden paths:
 
 | Where | Template | Starter |
 |---|---|---|
-| step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-doorloop.md` (PR 1) | `Without a local database: stop after the migration and say so; never write the two files by hand.` (PR 1) |
+| step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-doorloop.md` (PR 1) | `Without a local database: stop after the migration and say so; never write the three files by hand.` (PR 1) |
 | second shell | unchanged | the sentence on `pnpm check:schillen` goes: an app has no such script (PR 2) |
 | step 9 | — | no component fits: skill `new-component` (PR 2); a design to adopt: skill `adopt-design` (PR 4) |
 | "Integration with an external service" | names `new-integration`; adds that the template names no existing service (ADR 0077 point 8) (PR 3) | unchanged |

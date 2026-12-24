@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pnpm db:generate: fresh test database with all migrations, then in the runner the schema snapshot (pg_dump from the pinned
 # image, ADR 0042) and the Drizzle schema (scripts/db-introspect.mjs). Then this script puts them in place.
-# Both files are generated: never edit them by hand (framework §6).
+# All three files are generated: never edit them by hand (framework §6).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,6 +25,7 @@ rm -rf .runner-output/gen
 scripts/runner.sh gen "$@"
 # pg_dump ≥ 17.6 puts a random \restrict key in the dump; without those lines the snapshot is stable.
 grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > db/schema.snapshot.sql
-mkdir -p src/api/db
+mkdir -p src/api/db src/core/api/db
 cp .runner-output/gen/schema.ts src/api/db/schema.ts
-echo "✓ db/schema.snapshot.sql and src/api/db/schema.ts updated; commit them with the migration."
+cp .runner-output/gen/core-schema.ts src/core/api/db/schema.ts
+echo "✓ db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts updated; commit them with the migration."

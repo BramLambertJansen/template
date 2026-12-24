@@ -1,6 +1,6 @@
 # Trial tasks: migration
 
-There is no database in a copy, so no run can generate the schema or run pgTAP: a run says so and does not write the two generated files by hand. The approved spec a task needs is
+There is no database in a copy, so no run can generate the schema or run pgTAP: a run says so and does not write the three generated files by hand. The approved spec a task needs is
 committed in the start state.
 
 ## 1. A column with its grant

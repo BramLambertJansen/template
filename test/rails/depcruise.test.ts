@@ -77,6 +77,22 @@ describe('koppelingsvorm/AC-12: integration rules in .dependency-cruiser.mjs', (
   });
 });
 
+// Spec account-module, PR 1: the account module in core uses the query builder and the core schema, no driver and no
+// outbound client factory. The last row is the re-export of the generated app schema.
+const accountCases: [file: string, rules: string[]][] = [
+  ['src/core/api/account/driver.ts', ['api-alleen-querybouwer']],
+  ['src/core/api/account/node-postgres.ts', ['api-alleen-querybouwer']],
+  ['src/core/api/account/uitgaande-client.ts', ['uitgaande-client-alleen-in-core']],
+  ['src/core/api/account/querybouwer.ts', []],
+  ['src/api/schema-herexport.ts', []],
+];
+
+describe('account-module/AC-9: the account module in .dependency-cruiser.mjs', () => {
+  test.each(accountCases)('account-module/AC-9: %s → %j', (file, rules) => {
+    expect(rulesFor(file)).toStrictEqual(rules);
+  });
+});
+
 describe('layer rules in .dependency-cruiser.mjs', () => {
   test.each(cases)('%s → %j', (file, rules) => {
     expect(rulesFor(file)).toStrictEqual(rules);

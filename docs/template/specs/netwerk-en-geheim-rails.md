@@ -51,6 +51,7 @@ Fixtures in `test/rails/eslint-netwerk.test.ts`; per fixture the set of rail mes
 - **netwerk-en-geheim-rails/AC-1** — Given a network module, then `rails/netwerk-api` reports: `import http from
 'node:http'`, `import { request } from 'https'`, `'node:http2'`, `'net'`, `'node:tls'`, `'dgram'`, `'undici'`,
   `'undici/agent'` and `import nodemailer from 'nodemailer'`; `import { hc } from 'hono/client'` in `src/core/api/x.ts`.
+  Since account-module/AC-8 `rails/hono` reports there too, so the fixture of this one stands in `src/core/api/http/`.
   Test: `test/rails/eslint-netwerk.test.ts`
 - **netwerk-en-geheim-rails/AC-2** — Given a bypass through another import form or loading path, then the rail reports:
   `await import('node:https')`, `export * from 'node:net'`, `export { connect } from 'tls'`, `require('node:http')` (with

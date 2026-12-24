@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { FRAGMENT_MAP, isTemplate } from './template-release.mjs';
 
 const BASE = 'refs/remotes/origin/main';
-const GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts']);
+const GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts', 'src/core/api/db/schema.ts']);
 const TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
 
 /**

@@ -162,6 +162,48 @@ describe('check:layers on a small app', () => {
     expect(run(test_).status).toBe(0);
   });
 
+  // The stubs resolve the packages, so that only a layer rule can refuse.
+  const DRIZZLE = {
+    'node_modules/drizzle-orm/package.json':
+      '{"name":"drizzle-orm","type":"module","exports":{".":"./index.js","./pg-core":"./pg-core.js"}}',
+    'node_modules/drizzle-orm/index.js': 'export const sql = 1;\n',
+    'node_modules/drizzle-orm/pg-core.js': 'export const pgTable = 1;\n',
+    'node_modules/pg/package.json': '{"name":"pg","main":"index.js"}',
+    'node_modules/pg/index.js': 'export default 1;\n',
+  };
+
+  test.each([
+    ['a database driver', "import pg from 'pg';\nexport const y = pg;\n", 'api-alleen-querybouwer'],
+    [
+      'the outbound client factory',
+      "import { make } from '../outbound/create.ts';\nexport const y = make;\n",
+      'uitgaande-client-alleen-in-core',
+    ],
+  ])('account-module/AC-9: refuses %s in src/core/api/account', (_what, code, rule) => {
+    const root = fixture({
+      ...DRIZZLE,
+      'src/core/api/outbound/create.ts': 'export const make = 1;\n',
+      'src/core/api/account/bad.ts': code,
+    });
+    const refused = run(root);
+
+    expect(refused.status).not.toBe(0);
+    expect(refused.out).toContain(rule);
+  });
+
+  test('account-module/AC-9: accepts the query builder and the core schema in src/core/api/account', () => {
+    const root = fixture({
+      ...DRIZZLE,
+      'src/core/api/db/schema.ts': "import { pgTable } from 'drizzle-orm/pg-core';\nexport const roles = pgTable;\n",
+      'src/core/api/account/ok.ts':
+        "import { sql } from 'drizzle-orm';\nimport { roles } from '../db/schema.ts';\nexport const ok = [sql, roles];\n",
+    });
+    const result = run(root);
+
+    expect(result.out).toContain('no dependency violations found');
+    expect(result.status).toBe(0);
+  });
+
   test('exits non-zero in a root without src', () => {
     const root = fixture({});
 

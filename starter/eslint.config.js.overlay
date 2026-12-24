@@ -421,8 +421,8 @@ const railConfigs = [
   restrict(
     'hono',
     SRC,
-    ['src/core/**'],
-    'Hono only in src/core: a route comes from defineRoute(), the app from createApp() (ADR 0040).',
+    ['src/core/api/http/**', 'src/core/api/obs/**'],
+    'Hono only in src/core/api/http and src/core/api/obs: a route comes from defineRoute(), the app from createApp() (ADR 0040).',
     [fromModule('/^(hono|@hono\\/[^/]+)(\\/|$)/')],
   ),
   restrict(
@@ -437,7 +437,7 @@ const railConfigs = [
   // function under another name; there the review stays the boundary.
   restrict(
     'lijstquery',
-    ['src/api/**/*.ts'],
+    ['src/api/**/*.ts', 'src/core/api/account/**/*.ts'],
     TESTS,
     'List query: decode the cursor with decodeListCursor and escape the search term with containsPattern from ' +
       '#core/api/route/list-query.ts; make the cursor with search.encodeCursor. No own copy (spec lijstpagina, lesson #662).',
@@ -446,7 +446,8 @@ const railConfigs = [
   // Style in screens only via the kit (framework §7, spec klassenrail): className as a plain string with layout tokens.
   restrict(
     'klassen',
-    ['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}'],
+    // The screens of the account module in core follow the same rule.
+    ['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}', 'src/core/web/account/**/*.{ts,tsx}'],
     ['**/*.test.{ts,tsx}'],
     'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
       'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +

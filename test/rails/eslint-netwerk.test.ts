@@ -72,7 +72,7 @@ const AC1: Fixture[] = [
   fixture(
     "AC-1: import { hc } from 'hono/client' in core-api",
     "import { hc } from 'hono/client';\nexport const c = hc;\n",
-    [NETWERK, 'src/core/api/x.ts'],
+    [NETWERK, 'src/core/api/http/x.ts'],
   ),
 ];
 
