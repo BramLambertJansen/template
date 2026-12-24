@@ -6,7 +6,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 
 # Migration
 
-First: on ultra a spec with `status: goedgekeurd`, on full a brief, reviewed without open blocking findings (R-WORK-07). A new or changed table, column, policy, grant, view or
+First: on ultra a spec with `status: approved`, on full a brief, reviewed without open blocking findings (R-WORK-07). A new or changed table, column, policy, grant, view or
 function and a migration on existing rows are ultra, so they always have a spec; full is only what leaves all of these alone, such as an index. You never change a committed
 migration; make a new one (the role gate refuses it too).
 
