@@ -5,7 +5,7 @@ import { copy } from '#web/copy/ui.ts';
 import { navItems } from '#web/lib/nav.ts';
 import { actorFromMe } from '#web/lib/session.ts';
 import { Button, SidebarShell, ThemeToggle, TopbarShell, visibleNavItems, type MenuItem } from '#web/ui/index.ts';
-import { useLogout, useMe } from '../session/queries.ts';
+import { useLeaveOnMissingSecondStep, useLogout, useMe } from '../session/queries.ts';
 import { useBuildInfo } from './queries.ts';
 import { schilKeuze, toontBuildInfo, voorbeeldNav } from './schil-voorbeeld.ts';
 
@@ -62,6 +62,7 @@ export function AppLayout() {
   const me = useMe();
   const menuItems = useMenuItems();
   useRecheckGuards(me.data?.id);
+  useLeaveOnMissingSecondStep(me.error);
   // resolvedLocation: only when the new screen has rendered (also after a lazy route or loader), not at the start of
   // loading.
   const location = useRouterState({ select: (state) => state.resolvedLocation ?? state.location });

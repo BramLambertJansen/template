@@ -19,6 +19,7 @@ const ANNA = { id: 'u1', name: 'Anna', email: 'anna@x.test', role: 'user', twoFa
 
 async function show(path: string, first: typeof ANNA) {
   let me = first;
+  let secondStepMissing = false;
   let meCalls = 0;
   vi.stubGlobal('fetch', (url: string) => {
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
@@ -29,6 +30,7 @@ async function show(path: string, first: typeof ANNA) {
       return json(200, { items: [], nextCursor: null });
     }
     meCalls += 1;
+    if (secondStepMissing) return json(403, { code: 'MFA_REQUIRED' });
     return json(200, me);
   });
   const queryClient = createQueryClient();
@@ -43,12 +45,18 @@ async function show(path: string, first: typeof ANNA) {
     </ErrorTextsProvider>,
   );
   await screen.findByRole('heading', { level: 1 });
+  const refetchMe = () => act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
   return {
     queryClient,
+    router,
     meCalls: () => meCalls,
     become: async (next: typeof ANNA) => {
       me = next;
-      await act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
+      await refetchMe();
+    },
+    becomeAdminWithoutSecondStep: async () => {
+      secondStepMissing = true;
+      await refetchMe();
     },
   };
 }
@@ -77,6 +85,25 @@ test('een ander id wist de gecachete gegevens en het getypte formulier', async (
   });
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toBeUndefined();
   expect(tab.queryClient.getMutationCache().getAll()).toHaveLength(0);
+});
+
+// /me then answers MFA_REQUIRED instead of another id, so there is no id to compare (#1657).
+test('een beheerder zonder tweede stap: de gegevens van de vorige gebruiker zijn weg en de tab gaat naar inloggen', async () => {
+  const tab = await show('/account', ANNA);
+  await typeName();
+  await screen.findByRole('button', { name: 'Profielmenu A' });
+  tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
+
+  await tab.becomeAdminWithoutSecondStep();
+
+  await waitFor(() => {
+    expect(tab.router.state.location.pathname).toBe('/login');
+  });
+  expect(await screen.findByLabelText('Wachtwoord')).toBeDefined();
+  expect(screen.queryByRole('textbox', { name: 'Naam' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Profielmenu A' })).toBeNull();
+  expect(tab.queryClient.getQueryData(['accounts', 'list'])).toBeUndefined();
+  expect(tab.queryClient.getQueryData(['me'])).toBeUndefined();
 });
 
 test('hetzelfde id (naam gewijzigd) wist niets', async () => {
