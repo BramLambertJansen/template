@@ -105,7 +105,7 @@ from better_auth."twoFactor";
    - **TOTP secrets, recovery codes and password hashes.** For every administrator, both flags:
      `pnpm admin:create --email <address> --reset-mfa --reset-password` ([administrator runbook](eerste-admin.md)). With only
      `--reset-mfa`, someone who cracks the password can set up their own authenticator.
-   - **Passwords of ordinary users.** Send each a reset link ("Link sturen"); the old password works until they use it.
+   - **Passwords of ordinary users.** Send each a reset link ("Resetlink sturen"); the old password works until they use it.
 3. Go through [incidents](incidents.md), also for the question whether personal data leaked.
 
 Do **not** run `admin:create` for an ordinary user: it gives the account the role admin. See "Not there yet".
