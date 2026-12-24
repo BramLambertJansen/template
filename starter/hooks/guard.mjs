@@ -1207,7 +1207,7 @@ const API_WRITES = [
     'repository settings through the API',
   ],
   [
-    /^\/?repos\/[^/]+\/[^/]+\/?$|\/(topics|pages|autolinks|transfer)\b|\/actions\/(permissions|workflows\/[^/]+\/(enable|disable))/,
+    /^\/?(?:repos\/[^/]+\/[^/]+|repositories\/[^/]+)\/?$|\/(topics|pages|autolinks|transfer)\b|\/actions\/(permissions|workflows\/[^/]+\/(enable|disable))/,
     'repository settings through the API',
   ],
 ];
@@ -1337,6 +1337,29 @@ function ghApi(words, out) {
 const GH_ADMIN =
   /^(repo:(edit|delete|rename|archive|unarchive|deploy-key)|workflow:(disable|enable)|release:(delete|delete-asset))$/;
 
+// gh flags without a value; with every other flag without `=` cobra takes the next word as its value.
+const GH_BOOL_FLAGS = new Set(['--help', '-h', '--version']);
+
+/** The command words as cobra finds them; a small copy of `ghCommandWords` in the role gate. @param {string[]} args */
+function ghCommandWords(args) {
+  /** @type {string[]} */
+  const words = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i] ?? '';
+    if (arg === '--') break;
+    if (arg === '' || arg === '-') continue;
+    if (!arg.startsWith('-')) words.push(arg);
+    else if (!arg.includes('=') && !GH_BOOL_FLAGS.has(arg) && !/^-[^-]./.test(arg)) i += 1;
+  }
+  return words;
+}
+
+/** Both readings of group and action count: the plain words and those cobra finds. @param {string[]} a @param {string} typed @param {Out} out */
+function ghAdminRule(a, typed, out) {
+  const found = [typed, ghCommandWords(a).slice(0, 2).join(':')].find((x) => GH_ADMIN.test(x));
+  if (found !== undefined) out.deny.push(`gh ${found.replace(':', ' ')} changes the repository itself`);
+}
+
 /** Merge, review and label rules of the pr and issue groups (#8, #9, #10). @param {{ group: string, action: string, a: string[] }} g @param {Out} out */
 function ghPrRules({ group, action, a }, out) {
   if (group === 'pr' && action === 'merge')
@@ -1369,7 +1392,7 @@ export function ghRules(words, out) {
   if (!GH_GROUPS.has(group))
     return void out.deny.push(`gh ${group}: only the groups ${[...GH_GROUPS].join(', ')} are allowed (#11)`);
   if (plainWords.slice(0, 2).some((w) => w.dollar || w.glob)) out.deny.push('gh group or action is not literal (#11)');
-  if (GH_ADMIN.test(`${group}:${action}`)) out.deny.push(`gh ${group} ${action} changes the repository itself`);
+  ghAdminRule(a, `${group}:${action}`, out);
   if (a.some((x) => x === '--auto' || x === '--admin')) out.deny.push('auto-merge is refused (#8)');
   ghPrRules({ group, action, a }, out);
   ghRepoRules({ group, action, a, plain }, out);
