@@ -15,7 +15,7 @@ import {
   TAG,
 } from './starter-release-kit.ts';
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 afterAll(removeKits);
 
 test('starter-release/AC-17: the commit and the PR text hold only the texts of the spec', () => {

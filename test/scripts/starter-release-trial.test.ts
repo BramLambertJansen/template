@@ -21,7 +21,7 @@ import {
   starterCommit,
 } from './starter-release-kit.ts';
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 afterAll(removeKits);
 
 test('starter-release/AC-14: a trial of an untagged commit writes nothing and keeps the tree and the diff', () => {

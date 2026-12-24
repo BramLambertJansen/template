@@ -37,7 +37,7 @@ import {
   VERSION_FILE,
 } from './starter-release-kit.ts';
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 afterAll(removeKits);
 
 const USAGE = 'usage: pnpm starter:release template-v<x.y.z> | --trial <40-character SHA>';

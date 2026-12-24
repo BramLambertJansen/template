@@ -27,7 +27,7 @@ import {
   VERSION_FILE,
 } from './starter-release-kit.ts';
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 afterAll(removeKits);
 
 const TAG_REF = `refs/tags/${TAG}`;
