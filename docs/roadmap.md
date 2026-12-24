@@ -429,7 +429,8 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
   back when: stage H of the framework refactor starts (`docs/plans/backlog/framework-refactor.md`, D15, D52)
 
-- [ ] **Context7 MCP (library docs lookup).** A read-only MCP server that fetches current documentation for the pinned versions
+- [ ] **Context7 MCP (library docs lookup).** The plugin `context7` stays on for the owner's own computer, unpinned (ticket 90, `docs/ENVIRONMENT.md`); this item is the pinned form.
+  A read-only MCP server that fetches current documentation for the pinned versions
   (React 19, Vite 8, Tailwind 4, zod 4, Hono 5, Better Auth). It belongs with the dependency update process: Renovate is already in
   place, but there is no stable, proven way yet to roll dependency updates through, and the docs lookup is only worth it once the
   pinned versions move on a reliable rhythm. Free tier with a free API key (1,000 calls a month per the vendor's pricing page;

@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** built, the owner lands it (spec handoff)
+**Status:** done (#1706; spec handoff), except one check by hand
 
 **Source:** D39, O25; `../skills-plugin.md` §3; supermatt `handoff`; ticket 14
 

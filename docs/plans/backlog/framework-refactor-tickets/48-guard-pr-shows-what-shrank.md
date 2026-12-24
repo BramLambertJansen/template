@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`scripts/**`, the PR template)
 
-**Status:** built, the owner lands it
+**Status:** done (#1700)
 
 **Source:** council of 22 December 2026; spec `floor-list` (known limits: the list sees titles, not removed rows or assertions)
 
