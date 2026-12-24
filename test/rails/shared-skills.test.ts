@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { manifestFiles, manifestRules, plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec shared-skills/AC-1 to AC-8: a skill that template and starter share is one file, with one repo file per repository.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -133,19 +134,22 @@ function oneSidedSkills(paths: string[]): string[] {
 }
 
 describe('shared skills', () => {
-  test('shared-skills/AC-1: the starter gets each shared skill unchanged and its own repo file', () => {
-    const files = sharedSkillFiles();
-    const { copy, overlay, classes } = plan(ROOT);
-    const changed = files.filter(
-      (file) => !copy.includes(file) || classes.get(file) !== 'kit' || overlay.some(({ to }) => to === file),
-    );
-    const repoFile = overlay.filter(({ to }) => to === REPO_FILE).map(({ from }) => from);
+  test.skipIf(!inTemplate(ROOT))(
+    'shared-skills/AC-1: the starter gets each shared skill unchanged and its own repo file',
+    () => {
+      const files = sharedSkillFiles();
+      const { copy, overlay, classes } = plan(ROOT);
+      const changed = files.filter(
+        (file) => !copy.includes(file) || classes.get(file) !== 'kit' || overlay.some(({ to }) => to === file),
+      );
+      const repoFile = overlay.filter(({ to }) => to === REPO_FILE).map(({ from }) => from);
 
-    expect(files).toContain(INTAKE);
-    expect(changed).toStrictEqual([]);
-    expect(repoFile).toStrictEqual([STARTER_REPO_FILE]);
-    expect(classes.get(REPO_FILE)).toBe('kit');
-  });
+      expect(files).toContain(INTAKE);
+      expect(changed).toStrictEqual([]);
+      expect(repoFile).toStrictEqual([STARTER_REPO_FILE]);
+      expect(classes.get(REPO_FILE)).toBe('kit');
+    },
+  );
 
   test('shared-skills/AC-2: no shared skill or starter repo file names the rulebook of the template', () => {
     const bad = 'Run `node scripts/kit/feiten.mjs specs` (R-WORK-20, Framework §8).';
@@ -159,23 +163,29 @@ describe('shared skills', () => {
     expect(findings(scanned, '', (_file, text) => templateRefs(text))).toStrictEqual([]);
   });
 
-  test('shared-skills/AC-3: every path in a shared skill exists in the template and in the starter', () => {
-    const has = { template: (p: string) => p !== 'only/starter.md', starter: (p: string) => p !== 'only/template.md' };
-    const bad = 'See `only/starter.md` and `only/template.md`.';
-    const good = 'See `both/a.md`, `node only/template.md`, `docs/<name>.md`.\n```text\n`only/template.md`\n```';
-    expect(missingPaths(bad, has)).toStrictEqual(['only/starter.md', 'only/template.md']);
-    expect(missingPaths(good, has)).toStrictEqual([]);
+  test.skipIf(!inTemplate(ROOT))(
+    'shared-skills/AC-3: every path in a shared skill exists in the template and in the starter',
+    () => {
+      const has = {
+        template: (p: string) => p !== 'only/starter.md',
+        starter: (p: string) => p !== 'only/template.md',
+      };
+      const bad = 'See `only/starter.md` and `only/template.md`.';
+      const good = 'See `both/a.md`, `node only/template.md`, `docs/<name>.md`.\n```text\n`only/template.md`\n```';
+      expect(missingPaths(bad, has)).toStrictEqual(['only/starter.md', 'only/template.md']);
+      expect(missingPaths(good, has)).toStrictEqual([]);
 
-    const files = sharedSkillFiles();
-    const paths = starterPaths();
-    const real = {
-      template: (p: string) => existsSync(path.join(ROOT, p)),
-      starter: (p: string) => inStarter(paths, p),
-    };
+      const files = sharedSkillFiles();
+      const paths = starterPaths();
+      const real = {
+        template: (p: string) => existsSync(path.join(ROOT, p)),
+        starter: (p: string) => inStarter(paths, p),
+      };
 
-    expect(files).toContain(INTAKE);
-    expect(findings(files, '.md', (_file, text) => missingPaths(text, real))).toStrictEqual([]);
-  });
+      expect(files).toContain(INTAKE);
+      expect(findings(files, '.md', (_file, text) => missingPaths(text, real))).toStrictEqual([]);
+    },
+  );
 
   test('shared-skills/AC-4: every shared skill reads the repo file first and runs nothing inline', () => {
     const file = '.claude/skills/x/SKILL.md';
@@ -238,26 +248,29 @@ describe('shared skills', () => {
     expect(report(REPO_FILE)).toStrictEqual([`docs:recept-rolhek:${REPO_FILE}:${command}`]);
   });
 
-  test('shared-skills/AC-8: scripts and skill names in a shared skill hold in both repositories', () => {
-    const made: Repos = {
-      scripts: { template: ['both', 'mine'], starter: ['both'] },
-      hasFile: (file) => file === 'scripts/both.mjs',
-      oneSided: ['only-here'],
-    };
-    const bad = 'Skill `only-here`, `pnpm mine`.\n```bash\nnode scripts/mine.mjs\n```';
-    const good = 'Skill `spec`, `pnpm both`, pnpm in prose.\n```bash\nnode scripts/both.mjs\n```';
-    expect(oneRepoOnly(bad, made)).toStrictEqual(['pnpm mine', 'scripts/mine.mjs', 'only-here']);
-    expect(oneRepoOnly(good, made)).toStrictEqual([]);
+  test.skipIf(!inTemplate(ROOT))(
+    'shared-skills/AC-8: scripts and skill names in a shared skill hold in both repositories',
+    () => {
+      const made: Repos = {
+        scripts: { template: ['both', 'mine'], starter: ['both'] },
+        hasFile: (file) => file === 'scripts/both.mjs',
+        oneSided: ['only-here'],
+      };
+      const bad = 'Skill `only-here`, `pnpm mine`.\n```bash\nnode scripts/mine.mjs\n```';
+      const good = 'Skill `spec`, `pnpm both`, pnpm in prose.\n```bash\nnode scripts/both.mjs\n```';
+      expect(oneRepoOnly(bad, made)).toStrictEqual(['pnpm mine', 'scripts/mine.mjs', 'only-here']);
+      expect(oneRepoOnly(good, made)).toStrictEqual([]);
 
-    const files = sharedSkillFiles();
-    const paths = starterPaths();
-    const real: Repos = {
-      scripts: { template: packageScripts('package.json'), starter: packageScripts('starter/package.json') },
-      hasFile: (file) => existsSync(path.join(ROOT, file)) && paths.includes(file),
-      oneSided: oneSidedSkills(paths),
-    };
+      const files = sharedSkillFiles();
+      const paths = starterPaths();
+      const real: Repos = {
+        scripts: { template: packageScripts('package.json'), starter: packageScripts('starter/package.json') },
+        hasFile: (file) => existsSync(path.join(ROOT, file)) && paths.includes(file),
+        oneSided: oneSidedSkills(paths),
+      };
 
-    expect(files).toContain(INTAKE);
-    expect(findings(files, '.md', (_file, text) => oneRepoOnly(text, real))).toStrictEqual([]);
-  });
+      expect(files).toContain(INTAKE);
+      expect(findings(files, '.md', (_file, text) => oneRepoOnly(text, real))).toStrictEqual([]);
+    },
+  );
 });

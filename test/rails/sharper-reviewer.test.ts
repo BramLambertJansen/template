@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence';
 
 // Spec sharper-reviewer (ticket 77): the extra readers, finding or question, and one line per finding.
@@ -100,16 +101,19 @@ function verdict(tool: string, input: Record<string, string>, agent: string) {
 }
 
 describe('sharper reviewer: the shared folder .claude/review/', () => {
-  test('sharper-reviewer/AC-1: the starter gets exactly the four review files, unchanged and as kit', () => {
-    const { copy, overlay, classes } = plan(ROOT);
-    const inFolder = [...classes.keys()].filter((file) => file.startsWith(FOLDER)).sort();
+  test.skipIf(!inTemplate(ROOT))(
+    'sharper-reviewer/AC-1: the starter gets exactly the four review files, unchanged and as kit',
+    () => {
+      const { copy, overlay, classes } = plan(ROOT);
+      const inFolder = [...classes.keys()].filter((file) => file.startsWith(FOLDER)).sort();
 
-    expect(inFolder).toStrictEqual(REVIEW_FILES);
-    expect(REVIEW_FILES.filter((file) => !copy.includes(file) || classes.get(file) !== 'kit')).toStrictEqual([]);
-    expect(overlay.filter(({ to }) => to.startsWith(FOLDER))).toStrictEqual([]);
-  });
+      expect(inFolder).toStrictEqual(REVIEW_FILES);
+      expect(REVIEW_FILES.filter((file) => !copy.includes(file) || classes.get(file) !== 'kit')).toStrictEqual([]);
+      expect(overlay.filter(({ to }) => to.startsWith(FOLDER))).toStrictEqual([]);
+    },
+  );
 
-  test('sharper-reviewer/AC-2: no review file leans on one repository', () => {
+  test.skipIf(!inTemplate(ROOT))('sharper-reviewer/AC-2: no review file leans on one repository', () => {
     const bad = 'R-WORK-11, framework §8, `feiten.mjs`, `git diff`, `gh pr view`.\n```sh\npnpm lint\nnode x.mjs\n```';
     expect(ownRepoRefs(bad)).toHaveLength(7);
     expect(ownRepoRefs('See `file:line` and `.claude/review/ux.md`; a node in a tree.')).toStrictEqual([]);

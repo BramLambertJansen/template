@@ -4,6 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, describe, expect, test } from 'vitest';
 import { assemble, classRules, globToRegExp, plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Ticket 49 (docs/plans/backlog/app-updates.md §3): every file of the assembled starter has exactly one class, kit, seed,
 // merged or generated, by its place in the app.
@@ -97,8 +98,8 @@ function realRules(): ReturnType<typeof classRules> {
   return classRules(JSON.parse(readFileSync(path.join(REPO, '.kit/starter.json'), 'utf8')));
 }
 
-describe('the classes of the real starter', () => {
-  const { classes } = plan(REPO);
+describe.skipIf(!inTemplate(REPO))('the classes of the real starter', () => {
+  const classes = inTemplate(REPO) ? plan(REPO).classes : new Map<string, string>();
   const of = (name: string): string[] => [...classes].flatMap(([rel, cls]) => (cls === name ? [rel] : [])).sort();
 
   test('merged and generated are the fixed files of the design', () => {
@@ -136,6 +137,7 @@ describe('the classes of the real starter', () => {
     ['e2e/shell.spec.ts', 'seed'],
     ['e2e/rate-limit.spec.ts', 'seed'],
     ['.github/CODEOWNERS', 'seed'],
+    ['.kit/release-notes.md', 'kit'],
   ])('%s is %s', (rel, cls) => {
     expect(classes.get(rel)).toBe(cls);
   });
@@ -233,7 +235,7 @@ describe('kit files import app files only from a fixed list', () => {
     expect(manifest).toHaveProperty('imports', imports);
   });
 
-  test('the list is exactly what the kit files of the starter import', () => {
+  test.skipIf(!inTemplate(REPO))('the list is exactly what the kit files of the starter import', () => {
     const { copy, overlay, classes } = plan(REPO);
     // An overlay replaces the manifest file at the same place.
     const sources = new Map([

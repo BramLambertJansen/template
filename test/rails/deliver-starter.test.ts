@@ -5,6 +5,7 @@ import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 import { CODESPAN, HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { decide } from '../../starter/hooks/guard.mjs';
 
 // Spec deliver/AC-12 to AC-17 and AC-19 to AC-21: the app gets the shared core and its own four detail files, and what
@@ -110,43 +111,50 @@ function unknownInApp(text: string, { paths, scripts, templateSkills }: Assemble
 }
 
 describe('deliver: the assembly of the app', () => {
-  test('deliver/AC-12: the app gets the core unchanged and its own four detail files, all of class kit', () => {
-    const { copy, overlay, classes } = plan(ROOT);
-    const overlaysTo = (to: string) => overlay.filter((file) => file.to === to).map(({ from }) => from);
+  test.skipIf(!inTemplate(ROOT))(
+    'deliver/AC-12: the app gets the core unchanged and its own four detail files, all of class kit',
+    () => {
+      const { copy, overlay, classes } = plan(ROOT);
+      const overlaysTo = (to: string) => overlay.filter((file) => file.to === to).map(({ from }) => from);
 
-    expect(copy).toContain(CORE);
-    expect(overlaysTo(CORE)).toStrictEqual([]);
-    for (const name of DETAILS) {
-      expect(copy).not.toContain(`${DIR}/${name}`);
-      expect(overlaysTo(`${DIR}/${name}`)).toStrictEqual([`starter/${DIR}/${name}`]);
-    }
-    expect(TEMPLATE_FILES.filter((file) => classes.get(file) !== 'kit')).toStrictEqual([]);
-  });
+      expect(copy).toContain(CORE);
+      expect(overlaysTo(CORE)).toStrictEqual([]);
+      for (const name of DETAILS) {
+        expect(copy).not.toContain(`${DIR}/${name}`);
+        expect(overlaysTo(`${DIR}/${name}`)).toStrictEqual([`starter/${DIR}/${name}`]);
+      }
+      expect(TEMPLATE_FILES.filter((file) => classes.get(file) !== 'kit')).toStrictEqual([]);
+    },
+  );
 });
 
 describe('deliver: the files of the app', () => {
-  test('deliver/AC-13: everything the four files of the app name exists in the assembled app', () => {
-    const made: Assembled = { paths: ['docs/a.md'], scripts: ['pr:merge'], templateSkills: ['intake'] };
-    const bad = 'See `docs/b.md`, skill `nope`, `intake`, `pnpm meting`, `node scripts/x.mjs` (R-WORK-1, feiten.mjs).';
-    const good = 'See `docs/a.md`, `origin/main`, `docs/<name>.md`, `pnpm pr:merge <nr>`.';
-    expect(unknownInApp(bad, made)).toStrictEqual([
-      'R-WORK-1',
-      'feiten.mjs',
-      'docs/b.md',
-      'scripts/x.mjs',
-      'pnpm meting',
-      'skill nope',
-      'skill intake',
-    ]);
-    expect(unknownInApp(good, made)).toStrictEqual([]);
+  test.skipIf(!inTemplate(ROOT))(
+    'deliver/AC-13: everything the four files of the app name exists in the assembled app',
+    () => {
+      const made: Assembled = { paths: ['docs/a.md'], scripts: ['pr:merge'], templateSkills: ['intake'] };
+      const bad =
+        'See `docs/b.md`, skill `nope`, `intake`, `pnpm meting`, `node scripts/x.mjs` (R-WORK-1, feiten.mjs).';
+      const good = 'See `docs/a.md`, `origin/main`, `docs/<name>.md`, `pnpm pr:merge <nr>`.';
+      expect(unknownInApp(bad, made)).toStrictEqual([
+        'R-WORK-1',
+        'feiten.mjs',
+        'docs/b.md',
+        'scripts/x.mjs',
+        'pnpm meting',
+        'skill nope',
+        'skill intake',
+      ]);
+      expect(unknownInApp(good, made)).toStrictEqual([]);
 
-    const real = assembled();
+      const real = assembled();
 
-    expect(APP_FILES.filter((file) => read(file) === '')).toStrictEqual([]);
-    expect(
-      APP_FILES.flatMap((file) => unknownInApp(read(file), real).map((found) => `${file}: ${found}`)),
-    ).toStrictEqual([]);
-  });
+      expect(APP_FILES.filter((file) => read(file) === '')).toStrictEqual([]);
+      expect(
+        APP_FILES.flatMap((file) => unknownInApp(read(file), real).map((found) => `${file}: ${found}`)),
+      ).toStrictEqual([]);
+    },
+  );
 
   test('deliver/AC-14: the guard of the app refuses no command of the four files', () => {
     expect(refused('gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/x"')).toBe(true);

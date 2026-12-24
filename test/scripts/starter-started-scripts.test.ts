@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Ticket 41 (docs/plans/backlog/framework-refactor-tickets/41-starter-proof.md): `pnpm dev` in an assembled app started
 // scripts/db-migrate.sh, which did not ship. Every script path that a shipped script, workflow, git hook, compose service
@@ -31,8 +32,9 @@ const EXCEPTIONS = new Map([
   ['compose.yaml: scripts/kit/early-tests.mjs', 'the service early-runner starts only from the kit CI job early-tests'],
 ]);
 
-describe('the scripts that the starter starts', () => {
-  const files = listFiles();
+describe.skipIf(!inTemplate(REPO))('the scripts that the starter starts', () => {
+  // Vitest also runs the body of a skipped describe.
+  const files = inTemplate(REPO) ? listFiles() : new Map<string, string>();
   const missing = [...files].flatMap(([rel, source]) =>
     startedScripts(rel, readFileSync(source, 'utf8'))
       .filter((script) => !files.has(script))
