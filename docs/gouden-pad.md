@@ -125,6 +125,7 @@ partner and a spec with the section "Integration". The template itself names no 
 uitgaande-client. The building blocks:
 
 - Registry and switch: [koppelingsregister](template/specs/koppelingsregister.md); on and off with `pnpm integration:switch`.
+  Without `write` its client only reads (a `POST` with `onlyReads: true`); `path` is a literal type, `appEnv` that of the process.
 - Outbound client with timeout, retries and schema check: [uitgaande-client](template/specs/uitgaande-client.md).
 - Secrets in env with `secret()`: [geheimen-in-env](template/specs/geheimen-in-env.md).
 - Lint rules against network access and secrets outside the client: [netwerk-en-geheim-rails](template/specs/netwerk-en-geheim-rails.md).

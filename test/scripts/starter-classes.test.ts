@@ -4,6 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, describe, expect, test } from 'vitest';
 import { assemble, classRules, globToRegExp, plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Ticket 49 (docs/plans/backlog/app-updates.md §3): every file of the assembled starter has exactly one class, kit, seed,
 // merged or generated, by its place in the app.
@@ -98,10 +99,12 @@ function realRules(): ReturnType<typeof classRules> {
 }
 
 describe('the classes of the real starter', () => {
-  const { classes } = plan(REPO);
+  const classes = inTemplate(REPO) ? plan(REPO).classes : new Map<string, string>();
   const of = (name: string): string[] => [...classes].flatMap(([rel, cls]) => (cls === name ? [rel] : [])).sort();
 
   test('merged and generated are the fixed files of the design', () => {
+    if (!inTemplate(REPO)) return;
+
     expect(of('merged')).toEqual(['.github/ruleset.json', 'osv-scanner.toml', 'package.json', 'pnpm-workspace.yaml']);
     expect(of('generated')).toEqual([
       'db/schema.snapshot.sql',
@@ -113,6 +116,8 @@ describe('the classes of the real starter', () => {
   });
 
   test('every merged file names the lists an app may add to', () => {
+    if (!inTemplate(REPO)) return;
+
     expect(Object.fromEntries(realRules().appMayAdd)).toEqual({
       '.github/ruleset.json': ['required_status_checks'],
       'osv-scanner.toml': ['IgnoredVulns'],
@@ -137,13 +142,18 @@ describe('the classes of the real starter', () => {
     ['e2e/shell.spec.ts', 'seed'],
     ['e2e/rate-limit.spec.ts', 'seed'],
     ['.github/CODEOWNERS', 'seed'],
+    ['.kit/release-notes.md', 'kit'],
   ])('%s is %s', (rel, cls) => {
+    if (!inTemplate(REPO)) return;
+
     expect(classes.get(rel)).toBe(cls);
   });
 
   test.each(['src/web/features/invoices/queries.ts', 'src/web/routes/_app/invoices.tsx'])(
     'a new screen from pnpm new:resource is seed without a new pattern: %s',
     (rel) => {
+      if (!inTemplate(REPO)) return;
+
       const matches = (glob: string): boolean => globToRegExp(glob).test(rel);
       const found = realRules().patterns.filter(({ glob, except }) => matches(glob) && !except.some(matches));
 
@@ -152,6 +162,8 @@ describe('the classes of the real starter', () => {
   );
 
   test('every pattern matches at least one file, so a dead pattern does not stay behind', () => {
+    if (!inTemplate(REPO)) return;
+
     const paths = [...classes.keys()];
     const dead = realRules().patterns.filter(({ glob }) => !paths.some((rel) => globToRegExp(glob).test(rel)));
 
@@ -237,6 +249,8 @@ describe('kit files import app files only from a fixed list', () => {
   });
 
   test('the list is exactly what the kit files of the starter import', () => {
+    if (!inTemplate(REPO)) return;
+
     const { copy, overlay, classes } = plan(REPO);
     // An overlay replaces the manifest file at the same place.
     const sources = new Map([

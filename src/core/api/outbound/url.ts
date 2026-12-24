@@ -18,7 +18,7 @@ const fail = (message: string): never => {
 };
 
 // Also used by the integration client when the state is off, before the log line
-// (spec koppelingsregister, Order step 3).
+// (spec koppelingsregister, Order step 4).
 export function checkTemplate(path: string): readonly string[] {
   if (!TEMPLATE.test(path))
     fail('the template does not start with / or contains a character outside [A-Za-z0-9-._~/:]');

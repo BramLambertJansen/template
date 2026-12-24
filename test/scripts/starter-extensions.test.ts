@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { assemble, AssembleError, plan } from '../../scripts/kit/starter-assemble.mjs';
 import { checkReadingLines, extensionReaders } from '../../scripts/kit/starter-extensions.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec app-extensions: the assembly stops when a kit skill or agent does not read the extension of the app.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -216,6 +217,8 @@ describe('the readers', () => {
   });
 
   test('app-extensions/AC-8: the names of the readers are exactly the names in CLAUDE.kit.md', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, overlay, classes } = plan(ROOT);
     const over = overlay.find(({ to }) => to === 'CLAUDE.kit.md');
     const from = over?.from ?? (copy.includes('CLAUDE.kit.md') ? 'CLAUDE.kit.md' : undefined);
