@@ -109,9 +109,11 @@ describe('landing mutations in a curl body', () => {
   // When this turns red because the gap is closed, move these forms to PLAIN_FORMS and take the JSON escape out of the
   // roadmap item "Known gaps in the role gate".
   test('known gap: a landing mutation behind a JSON escape still passes with curl for the main session, a subagent is refused', () => {
-    for (const escape of ESCAPES) {
-      for (const name of MUTATIONS) {
-        const command = inBody(`${escape}W${CALL}`, name);
+    for (const name of MUTATIONS) {
+      // Behind an escape, and with the first letter of the word itself as an escape.
+      const inside = String.raw`\u00` + name.charCodeAt(0).toString(16) + name.slice(1);
+      for (const written of [...ESCAPES.map((escape) => escape + name), inside]) {
+        const command = inBody(`W${CALL}`, written);
         expect(beslis(command), command).toMatchObject(PASSES);
         expect(beslis(command, 'developer').deny, command).not.toStrictEqual([]);
       }

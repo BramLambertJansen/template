@@ -13,7 +13,8 @@ const under = (servers: readonly string[], tools: readonly string[]) =>
   servers.flatMap((server) => tools.map((tool) => `mcp__${server}__${tool}`));
 
 const READING = ['get_me', 'get_file_contents'];
-const WRITING = ['push_files', 'create_or_update_file', 'delete_file', 'merge_pull_request', 'enable_pr_auto_merge'];
+const LANDING = ['merge_pull_request', 'enable_pr_auto_merge'];
+const WRITING = ['push_files', 'create_or_update_file', 'delete_file', ...LANDING];
 const OTHER_SERVER = 'mcp__docs__search_github';
 
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
@@ -72,8 +73,11 @@ describe('GitHub MCP tools under every server name', () => {
   test('a tool that writes files or lands under every server name is never released by the role gate and is refused by the starter guard, and a reading tool passes the starter guard', () => {
     for (const tool of under(ANY_SERVER, WRITING)) {
       for (const agent of ROLES) expect(gate(tool, agent).allow, tool).toBe(false);
+      for (const agent of ['developer', 'reviewer']) expect(gate(tool, agent).deny, tool).not.toStrictEqual([]);
       expect(guard(tool).deny, tool).not.toStrictEqual([]);
     }
+    // The main session gets a question for a file-writing tool, but never one for landing on GitHub.
+    for (const tool of under(SERVERS, LANDING)) expect(gate(tool, '').deny, tool).not.toStrictEqual([]);
     for (const tool of under(ANY_SERVER, READING)) expect(guard(tool), tool).toStrictEqual({ deny: [], ask: [] });
   });
 });
