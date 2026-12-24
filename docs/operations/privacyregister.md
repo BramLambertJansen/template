@@ -35,11 +35,6 @@ An app table gets a row through the generator (`pnpm new:resource`) and a line h
 | `public.user_roles` | — | with the account | app | goes with the account |
 | `app.audit_log` | `at` | 1 year | app | audit log, at least a year |
 | `app.rate_limits` | `window_start` | 60 seconds | app | rate-limit window |
-| `public.al_notes` | `created_at` | 1 hour | app | temporary proof |
-| `public.al_projects` | — | — | app | temporary proof |
-| `public.al_events` | — | — | app | temporary proof |
-| `public.al_b` | — | — | app | temporary proof |
-| `public.al_a` | — | — | app | temporary proof |
 | `better_auth.session` | `createdAt` | 7 days | auth | absolute session duration |
 | `better_auth.verification` | `expiresAt` | until it expires | auth | links and codes |
 | `better_auth."rateLimit"` | `lastRequest` | 60 seconds | auth | rate-limit window of Better Auth |

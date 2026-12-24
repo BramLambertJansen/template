@@ -4,4 +4,3 @@
 --   insert into app_d_probe_rij (tabel, rij, waarden, verwacht, reden) values (...);
 -- tabel is a plain '...' as format('%I.%I') gives it; a row for a kit table is refused. The deletes run in the order of
 -- the rows in app_d_probe. The sample rows themselves go in writability-rows.psql.
-insert into app_d_probe_rij values ('public.al_projects', 'x', '{"id": "00000000-0000-0000-0000-00000000000a"}', 'deleted', 'no probe');
