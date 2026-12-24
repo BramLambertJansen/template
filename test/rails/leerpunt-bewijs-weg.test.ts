@@ -103,11 +103,12 @@ describe('leerpunt-bewijs-weg/AC-3: scripts/kit/leerpunt.mjs', () => {
   });
 });
 
-/** Step 8 of the Cleanup list in the skill `opleveren`, up to the next heading. */
+/** The lesson step of the skill `deliver`, up to the next heading. */
+// CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
 function stap8(): string {
   return (
-    lees('.claude/skills/opleveren/SKILL.md')
-      .split(/^(?=8\. Lesson)/m)[1]
+    lees('.claude/skills/deliver/lessons.md')
+      .split(/^(?=Lesson \(ADR 0059\))/m)[1]
       ?.split(/^## /m)[0] ?? ''
   );
 }
@@ -121,7 +122,7 @@ describe('leerpunt-bewijs-weg/AC-5: the docs no longer name the job', () => {
   test.each([
     ['R-WORK-13', rWork13, ['## Leerpunt', 'baseline:', '0078', '0107']],
     // CHANGED (spec retro, AC-14, R-TEST-02): `evidence <test path>` left step 8; the PR template keeps it (below).
-    ['step 8 of opleveren', stap8, ['## Lesson']],
+    ['the lesson step of deliver', stap8, ['## Lesson']],
     ['gedragsbaseline.md', () => lees('docs/operations/gedragsbaseline.md'), ['## Lesson']],
   ] as const)('leerpunt-bewijs-weg/AC-5 %s does not name leerpunt-bewijs', (_naam, tekst, blijft) => {
     const sjabloon = lees('.github/pull_request_template.md');

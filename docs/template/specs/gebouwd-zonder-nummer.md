@@ -459,7 +459,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `main`; an existing `status: gebouwd` counts as `goedgekeurd`); R-WORK-07 (a new AC in a built spec gets no
   marker); R-DOC-10 (`(nog niet gebouwd)` only after a target path). The build writes the rule text (R-DOC-10).
 - `AGENTS.md` (the rule about status and `gebouwd`), `docs/dod.md`, `docs/operations/agent-doorloop.md` (among others "Bouw-PR vergat
-  de status" is removed), `.claude/agents/architect.md`, `.claude/agents/docs.md`, `.claude/skills/opleveren/SKILL.md` step 7,
+  de status" is removed), `.claude/agents/architect.md`, `.claude/agents/docs.md`, `.claude/skills/opleveren/SKILL.md` (withdrawn) step 7,
   `docs/specs/_template.md`, `docs/specs/_mini.md` (AC-28).
 - `docs/template/specs/specarchief-en-bouwvorm.md`: the Werking text about the marker for a new AC (line 70) follows
   ADR 0104; the build checks the other specs that name the marker as history.

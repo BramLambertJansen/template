@@ -8,6 +8,7 @@
     "Read(./.claude/*secret*)",
     "Read(./.claude/agents/**/*secret*)",
     "Read(./.claude/hooks/**/*secret*)",
+    "Read(./.claude/review/**/*secret*)",
     "Read(./.claude/rules/**/*secret*)",
     "Read(./.claude/skills/**/*secret*)",
     "Read(./.github/**/*secret*)",

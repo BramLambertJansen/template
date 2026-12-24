@@ -411,7 +411,7 @@ Deel F — skills except `opleveren`
 
 Deel G — skill `opleveren`
 
-- **english-conversion-rulebook/AC-18** — Given `.claude/skills/opleveren/SKILL.md` at the head, when its tests run,
+- **english-conversion-rulebook/AC-18** — Changed by deliver/AC-9: the rules stand in the five files of `.claude/skills/deliver/`, and the tests read each there. Given `.claude/skills/opleveren/SKILL.md` (withdrawn) at the head, when its tests run,
   then the heading and structure assertions keep their matcher on the English headings `## CI loop until green`,
   `## Merging`, `## Cleanup`, the step `7. Final report` and the step `8. Lesson`; the PR-body forms `## Leerpunt`, `trede`
   and `bewijs` stay Dutch while their glossary row is proposed; the full-sentence constants (`SLOTREGEL`, `SLOTSTAP`)

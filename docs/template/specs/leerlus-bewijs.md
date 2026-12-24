@@ -292,20 +292,20 @@ of AC-12 are gone.
   a row in which a COLLABORATOR counted flips or gets an id from the list.
 - New: `scripts/kit/leerpunt-bewijs.mjs` (withdrawn), `scripts/kit/leerpunt-check.mjs` (shared template reader), job in
   own workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
-- Changed: `.claude/skills/opleveren/SKILL.md`, `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
+- Changed: `.claude/skills/opleveren/SKILL.md` (withdrawn), `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
   R-WORK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` and
   `scripts/kit/pr-merge.mjs` (AC-4), `docs/template/specs/leerlus.md`, `docs/nieuwe-app.md` (ruleset list) and
   `test/scripts/github-ruleset.test.ts`: `leerpunt-bewijs` added, and the job of `leerpunt.yml` (on `issues`, not a PR check) as
   an exception to "every workflow job is in requiredChecks"; that changes an existing test, with the reason in the build PR.
 - AC-11 to AC-15 (ADR 0101): `rails/hooks/lib/rolhek.mjs`, `.claude/settings.json`, `scripts/kit/leerpunt-check.mjs`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, `AGENTS.md`, `docs/nieuwe-app.md`. AC-11 changes the behaviour
+  `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, `AGENTS.md`, `docs/nieuwe-app.md`. AC-11 changes the behaviour
   that `docs/template/specs/leerlus.md` AC-7 and `test/hooks/rolhek-leerpunt.test.ts` (the row "voor de hoofdsessie verandert
   niets" for comment, edit, close and the other write actions) record: that existing test changes along, with the reason in the PR
   (R-TEST-02), and leerlus/AC-7 refers to AC-11. For the same reason `test/hooks/rolhek-label.test.ts` (an edit
   without a label now tests with `--repo`) and `test/rails/opleveren-skill.test.ts` change (leerlus-bewijs/AC-8: the MCP tool does more than
   creating only).
 - AC-16 to AC-21 (ADR 0109): `rails/hooks/lib/rolhek.mjs`, `scripts/kit/leerpunt-check.mjs`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, `AGENTS.md`; not `.claude/settings.json` (AC-19). AC-21
+  `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, `AGENTS.md`; not `.claude/settings.json` (AC-19). AC-21
   changes the AGENTS.md check of AC-15 in `test/rails/leerpunt-bijwerken-docs.test.ts` (the expectation `/duplicaat/i` on the
   AGENTS line): it changes along, with the reason in the PR (R-TEST-02). AC-16 changes the row `close: -r` (`-r completed`) in
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts` from ask to valid, with the reason in the PR (R-TEST-02). AC-6 and AC-13 stay
