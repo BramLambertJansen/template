@@ -14,4 +14,4 @@
 - [x] It covers a red CI job, a wavering test and a wrong result, and points to `pnpm pr:log` instead of reading whole logs
 - [x] After two failed fixes it stops, as the stop rule in `CLAUDE.md` says, with its exception for the CI loop
 - [ ] `merge-conflicts`: per conflict why each side changed, both kept where possible, then the checks. It keeps the forms the role gate asks and the rules for migrations and protected files
-- [ ] Tried as in ticket 74: for `debug` three faults that really happened (tried, `plugins/evals/debug/tasks.md`; only the wavering test ran on the last text, results in the PR); for `merge-conflicts` one plain conflict, and one where taking either side is wrong
+- [ ] Tried as in ticket 74: for `debug` three faults that really happened (tried, `plugins/evals/debug/tasks.md`; the wavering test passed on 545ca45f, two passages were reworded after it; results in the PR); for `merge-conflicts` one plain conflict, and one where taking either side is wrong
