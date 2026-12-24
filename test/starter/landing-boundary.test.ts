@@ -169,6 +169,19 @@ describe('owner paths for agent instructions', () => {
     expect(ownerFiles(files, { codeowners: '# none\n' })).toEqual(files);
   });
 
+  test.each(['docs/App-Skills/reviewer.md', 'src/api/claude.md', 'agents.md', '.Claude/skills/spec/SKILL.md'])(
+    'app-extensions/AC-15: %s is an owner path in another spelling too, because some disks read it as the same file',
+    (file) => {
+      expect(ownerFiles([file], { codeowners: '# none\n' })).toEqual([file]);
+    },
+  );
+
+  test('app-extensions/AC-15: a nested .claude/ is an owner path, by the floor and by CODEOWNERS', () => {
+    const file = 'src/web/.claude/skills/app-x/SKILL.md';
+    expect(ownerFiles([file], { codeowners: '# none\n' })).toEqual([file]);
+    expect(ownedPatterns(CODEOWNERS).some((pattern) => pattern.test(file))).toBe(true);
+  });
+
   test('app-extensions/AC-16: the shipped CODEOWNERS matches the agent instructions without the floor', () => {
     const owned = ownedPatterns(CODEOWNERS);
     expect(AGENT_TEXT.filter((file) => !owned.some((pattern) => pattern.test(file)))).toEqual([]);

@@ -28,7 +28,7 @@ test('dependency-vetting: the starter gets the skill dependency-vetting unchange
   expect(existsSync(path.join(ROOT, 'starter/.claude/skills/dependency-vetting'))).toBe(false);
 });
 
-test('dependency-vetting: the CLAUDE.md of the starter lists dependency-vetting', () => {
+test('dependency-vetting: the CLAUDE.kit.md of the starter lists dependency-vetting', () => {
   expect(read('starter/CLAUDE.kit.md')).toMatch(/^Load the skill before the step:.*`dependency-vetting`/m);
 });
 

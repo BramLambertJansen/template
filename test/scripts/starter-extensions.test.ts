@@ -120,6 +120,13 @@ describe('the reading line', () => {
     expect(lacking.written).toBe(false);
     expect(present).toStrictEqual(PASSES);
   });
+
+  test('app-extensions/AC-6: a shared skill stops the assembly when the app has no repo file', () => {
+    const { message, written } = assembly(fakeRepo({ [SKILL]: SHARED_SKILL }));
+
+    expect(message).toContain(REPO_FILE);
+    expect(written).toBe(false);
+  });
 });
 
 describe('the place of the line', () => {
@@ -127,6 +134,8 @@ describe('the place of the line', () => {
     ['at the end of the skill', SKILL, (line: string) => `${skill('Then work.')}\n## Last\n\n${line}\n`],
     ['in a code fence', SKILL, (line: string) => skill(`\`\`\`text\n${line}\n\`\`\``)],
     ['in a comment', SKILL, (line: string) => skill(`<!--\n${line}\n-->`)],
+    ['in a comment that opens behind text', SKILL, (line: string) => skill(`Work. <!--\n${line}\n-->`)],
+    ['as the fourth paragraph', SKILL, (line: string) => skill('One.', 'Two.', 'Three.', line)],
     ['at the end of the agent', AGENT, (line: string) => `${agent('Then work.')}\n## Last\n\n${line}\n`],
   ])('app-extensions/AC-5: the line %s counts as missing', (_case, file, text) => {
     const name = file === SKILL ? path.basename(path.dirname(SKILL)) : path.basename(AGENT, '.md');
@@ -153,9 +162,13 @@ describe('the place of the line', () => {
     expect(check(`# Repo file\n\nIntroduction.\n\n${SHARED_LINE}\n\n## Facts\n`)).toBe('');
   });
 
-  test('app-extensions/AC-5: a first line that links to another file is no reading line', () => {
+  test.each([
+    ['that links to another file', skill('Read [the guide](../../guide.md) first.')],
+    ['with the link in a comment', skill('<!-- Read [it](../../repo.md) first. -->', 'Then work.')],
+    ['with the title and the link in a comment', '<!--\n# X\n\nRead [it](../../repo.md) first.\n-->\n\nThen work.\n'],
+  ])('app-extensions/AC-5: a first line %s is no reading line', (_case, text) => {
     const files = new Map([
-      [SKILL, skill('Read [the guide](../../guide.md) first.')],
+      [SKILL, text],
       [REPO_FILE, `# Repo file\n\n${SHARED_LINE}\n`],
     ]);
 

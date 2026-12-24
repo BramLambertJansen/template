@@ -47,16 +47,17 @@ function opensWith(text, line) {
   const first = body(text)
     .filter((l) => l.trim() !== '')
     .slice(0, 3);
-  const end = first.findIndex((l) => /^\s*(?:##|```|~~~|<!--)/.test(l));
+  const end = first.findIndex((l) => /^\s*(?:##|```|~~~)|<!--/.test(l));
   return (end === -1 ? first : first.slice(0, end)).includes(line);
 }
 
-/** Whether the first non-empty line under the title links to the repo file. @param {string} text @param {string} file */
+/** Whether the first non-empty line under the title links to the repo file, outside a comment. @param {string} text @param {string} file */
 function pointsToRepoFile(text, file) {
   const lines = body(text);
   const title = lines.findIndex((line) => line.startsWith('# '));
-  if (title === -1) return false;
-  const first = lines.slice(title + 1).find((line) => line.trim() !== '') ?? '';
+  const at = lines.findIndex((line, i) => i > title && line.trim() !== '');
+  if (title === -1 || at === -1 || lines.slice(0, at + 1).some((line) => line.includes('<!--'))) return false;
+  const first = lines[at] ?? '';
   return [...first.matchAll(/\]\(([^)#\s]+)[^)]*\)/g)].some(
     ([, link = '']) => path.posix.join(path.posix.dirname(file), link) === REPO_FILE,
   );
