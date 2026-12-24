@@ -1,6 +1,6 @@
 # UX checklist
 
-Read UX screenshots (375, 1280 px); without: "UX zonder screenshots: alleen op code getoetst". Per screen:
+The reviewer walks this list for every screen that the diff changes. Read UX screenshots (375, 1280 px); without: "UX zonder screenshots: alleen op code getoetst". Per screen:
 
 1. Hierarchy: one main heading, clear primary action.
 2. Rhythm: only scale spacings, equal for equal relations.
