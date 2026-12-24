@@ -1,6 +1,7 @@
 // The facts calls of a reading path (meting-stuurt/AC-4): derived from the files of the scenario itself, so a new call
 // counts by itself. Counts: every injection !`node scripts/kit/feiten.mjs <secties>` and the first call in backticks in
 // a line that starts with "1. Begin met de feiten" (agent files) or "- Begin met taakrelevante feiten" (AGENTS.md).
+// A shared agent keeps the call in its last section: then the line "- Facts:" counts for the step (shared-agents/AC-12).
 // `hoofdstuk <n>` and a bare call do not count (leespad.mjs counts the rulebook itself). The sections of all calls
 // together count once; one `--alle` applies to the whole. `specs`, `adr` and `fase` come from the reader (worktree or
 // base), the sections from code and the line `volgende` of `adr` always from the worktree, so they drop out of the
@@ -15,6 +16,8 @@ const AANROEP = /`node scripts\/kit\/feiten\.mjs([^`]*)`/;
 const BEGIN = new RegExp(
   `^(?:\\d+\\. ${pairAlternation('factsStart', 'Begin met de feiten')}|- ${pairAlternation('factsStart', 'Begin met taakrelevante feiten')})`,
 );
+/** The line of the last section of a shared agent that holds the call of its facts step. */
+const FACTS_LINE = /^- Facts: /;
 
 /** @typedef {{ secties: string[], alle: boolean }} Aanroep */
 /** @typedef {import('./feiten-secties.mjs').Lezer} Lezer */
@@ -43,9 +46,11 @@ export function feitenAanroepen(tekst) {
   const aanroepen = [];
   /** @type {number[]} */
   const zonder = [];
-  tekst.split('\n').forEach((regel, index) => {
+  const regels = tekst.split('\n');
+  const sectie = regels.find((regel) => FACTS_LINE.test(regel)) ?? '';
+  regels.forEach((regel, index) => {
     const injecties = [...regel.matchAll(INJECTIE)].map(([, args = '']) => aanroep(args));
-    const begin = BEGIN.test(regel) ? AANROEP.exec(regel) : null;
+    const begin = BEGIN.test(regel) ? (AANROEP.exec(regel) ?? AANROEP.exec(sectie)) : null;
     const gevonden = [...injecties, ...(begin === null ? [] : [aanroep(begin[1] ?? '')])];
     const vraagt = BEGIN.test(regel) || regel.includes('!`node scripts/kit/feiten');
     for (const a of gevonden) if (a.secties.length > 0) aanroepen.push(a);

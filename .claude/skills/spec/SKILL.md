@@ -87,6 +87,8 @@ Steps:
 6. Closing check:
    - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
    - define each path parameter's shape and contract schema. Reject invalid input before external calls;
+   - every key and id says where its value comes from; one that a user can send is checked before it is used (PR #1711);
+   - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it (PR #1706);
    - pre-steps preserve role and MFA errors. Test combined errors against the expected code;
    - each AC can fail. Its `Test:` file names its ID (`pnpm ratchet`, ac-toets); an AC over two code paths is two ACs (lesson #1553), and a testable rule under "Edge cases" is an AC too (lesson #1149);
    - an AC that a scan or generated list finds every X gets a second AC with evidence from outside that scan: a list made independently (an audit, another parser), frozen as a fixture, of which the scan finds each item in its own form, not as part of another entry, or a named exception list holds it; a list derived from that fixture gets the same AC (lesson #1145);

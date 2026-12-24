@@ -85,8 +85,8 @@ n/a — no external service.
 - **rolhek-herstel/AC-3** — A subagent that deletes an existing test file (`change.kind` `delete`) or skips a test in it
   or removes cases (`testChangeRisk` `skip` or `removed`) gets a refusal in `existingTest` that ends with
   the test approval text from "Reuse and UX". The main session gets the question for the same change without that addition.
-  A fixture or setup (`LOCKED_HELPERS`) keeps the existing message. Point 5 of `.claude/agents/tester.md` names the same
-  route. Test: `test/hooks/rolhek-testakkoord-melding.test.ts`
+  A fixture or setup (`LOCKED_HELPERS`) keeps the existing message. The line `- Existing tests:` of `.claude/agents/tester.md`
+  names the same route. Test: `test/hooks/rolhek-testakkoord-melding.test.ts`
 - **rolhek-herstel/AC-4** — `tokenize` in `rails/hooks/lib/shell.mjs` starts a comment with `#` at the start of a
   word, also directly after an operator (`;`, `&`, `&&`, `|`, `||`, `|&`, `;;`, `;&`, `;;&`, `(`, `)` and every redirect form). `#`
   inside a word, inside `${…}`, inside backticks, inside `((…))`, `$((…))` and `$[…]` starts no comment; inside
