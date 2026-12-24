@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.github/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1715)
 
 **Source:** D33; `../skills-plugin.md` §5 loop 1
 

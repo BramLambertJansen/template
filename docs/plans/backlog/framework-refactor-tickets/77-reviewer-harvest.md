@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/agents/reviewer.md` is a floor agent, `docs/operations/review-checklists.md`)
 
-**Status:** built, the owner lands it (spec `docs/template/specs/sharper-reviewer.md`)
+**Status:** done (#1714; spec `docs/template/specs/sharper-reviewer.md`)
 
 **Source:** `../skills-plugin.md` §3 (Agents); pr-review-toolkit `code-reviewer`, `silent-failure-hunter`, `pr-test-analyzer`; supermatt `code-review`, `fix-findings`; ticket 19
 

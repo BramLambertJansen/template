@@ -19,6 +19,8 @@ the cloud fallback of point 4 may carry `draft: true`.
 Point 5, a text file directly in the ignored `.pr-text/` is accepted too: a file that `git status` shows made `pr:verify` refuse.
 Revised: 2026-12-23 (build PR b): point 8, the starter's settings keep their `gh pr` and `gh run` allow rules, because the starter has none of
 the replacing scripts and refuses none of these forms; a GitHub MCP tool without a row of its own gets the unknown-task row of the card.
+Revised: 2026-12-24 (ticket 90, spec external-plugins, owner decision): point 9, `context7` need not be version pinned, because its server cannot be;
+it stays read-only and the role gate keeps asking per call.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a

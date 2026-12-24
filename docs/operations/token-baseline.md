@@ -286,6 +286,9 @@ and Claude picks a skill by its description.
 **79.4K tokens** (20 % less than the 99.2K at the start). Only the loaded MCP tools changed: 22.9K, was 32.4K. Deferred: MCP
 tools 2.3K, system tools 17K.
 
+**`agentic-council`, `skill-creator` and `typescript-lsp` off** (ticket 90, 24 December 2026), measured another way: a headless session that only answers "ok", without
+MCP servers, so not comparable with the rows above. 46.8K before, 35.3K after; `typescript-lsp` adds 0. Of the 35.3K, `claude-security` is 2.9K.
+
 **Target (owner, 22 December 2026): at most 80K**, measured with `/context`, without messages; reported, not a pass rule. These rounds measured tokens only; whether the quality of
 the work holds is for measurement round 1 (ticket 28).
 

@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`scripts/**`). Ultra: data loss
 
-**Status:** built, the owner lands it (spec `migration-safety`)
+**Status:** done (#1695; spec `migration-safety`)
 
 **Source:** `../skills-plugin.md` §3 (Checks, not skills); backend-design `migration-safety`; R-DB-07; roadmap (squawk, parked)
 

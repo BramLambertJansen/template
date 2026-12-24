@@ -81,24 +81,16 @@ outside the migration) become a check in `scripts/kit/`, not a hook (P15).
 `writing-*`, `teach`, `ideate`, `scaffold-exercises`, `migrate-to-shoehorn`, `git-guardrails` (the role gate covers
 it), `setup-pre-commit` (lefthook covers it); supermatt `refactor` (built-in `/simplify` covers it), `commit`,
 `orchestrate`, `implement-spec`; backend-design's Python hooks. Pocock and supermatt: only supermatt is tracked
-upstream, since it covers every Pocock engineering skill. Still to decide from the 16 December sweep: hookify, Trail of
-Bits (CC-BY-SA carries over to derived skills), the Supabase RLS skill, claude-md-management. Mutation testing: not now;
+upstream, since it covers every Pocock engineering skill. The rest of the 16 December sweep was decided in ticket 90
+(`docs/ENVIRONMENT.md`, "Plugins from others"). Mutation testing: not now;
 reconsider when three retros name a review finding about weak tests, first as a one-off
 run under D20.
 
 ## 4. Dependencies and setup
 
-| Plugin | Status | Note |
-|---|---|---|
-| `typescript-lsp` | dependency | needs a `typescript-language-server` binary that is not installed: a new dependency (R-SEC-06) |
-| `context7` | dependency, local only | blocked by the cloud network policy |
-| `claude-security` | dependency | proprietary: never forked. It has always-on hooks (a Bash guard, a scan suggestion after every push): put it through the admission check |
-| `skill-creator` | dependency, factory only | stays only when ticket 87 uses it; the eval harness it was meant for is not built (D53) |
-| superpowers, mattpocock-skills, supermatt, agentic-council, pr-review-toolkit, backend-design | source, then off | `agentic-council` off once its skills are replaced; the others are off (all but `superpowers` since 22 December 2026, owner, ticket 11) |
-| code-simplifier, product-management, data, reverse-engineering, adhd-ste100-eli5, frontend-design, explanatory-output-style | off for this project | no role in the work; per session on demand |
+The list with a status and a reason per plugin is in `docs/ENVIRONMENT.md`, "Plugins from others" (ticket 90, spec `external-plugins`). It replaces the table that stood here.
 
-`scripts/kit/plugins-setup.mjs` reads a pinned list, installs locally and prints what the owner enables at
-claude.ai/customize/plugins. Pin with `#ref` or a full `sha`; auto-update off per marketplace (`autoUpdate`). The gain
+There is no `plugins-setup.mjs`: the official marketplace refuses a pin to a commit, and a local terminal session loads the plugins of claude.ai too. The gain
 in fixed load is measured before and after with `claude plugin details` and `Min ctx` of `pnpm meting:tokens`.
 
 **One-off audits after stage G** (under D20, session-only, a report as the only output): claude-security scan and
