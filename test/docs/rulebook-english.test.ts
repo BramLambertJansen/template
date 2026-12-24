@@ -195,9 +195,12 @@ const DEEL_F = unsafeCast<DeelF>(
   'deel-f fixture is a JSON object of this shape',
 );
 // CHANGED (english-conversion-docs/AC-22): deel U translates docs/gouden-pad.md, so `goudenPadHeading` in the fixture is
-// the English heading at line 19 that nieuw-route quotes; the Dutch base paragraph of nieuw-route still lacks it.
+// the English heading at line 19 that new-route quotes; its Dutch base paragraph still lacks it.
+// CHANGED (build-skills/AC-1): the skill is now `new-route` and goes to the starter too, whose heading has `<name>`: it quotes
+// the start of the heading that both have.
 const GOUDEN_PAD_HEADING = DEEL_F.goudenPadHeading;
 const DUTCH_NIEUW_ROUTE = DEEL_F.dutchNieuwRoute;
+const QUOTED_START = 'Start with `pnpm new:resource';
 
 describe('english-conversion-rulebook/AC-17: the eight build skills', () => {
   test('english-conversion-rulebook/AC-17: the fixture names the eight skills of deel F', () => {
@@ -212,20 +215,21 @@ describe('english-conversion-rulebook/AC-17: the eight build skills', () => {
     expect(problems(source, read(path.join(ROOT, source)), allowed)).toEqual([]);
   });
 
-  test('english-conversion-rulebook/AC-17: a Dutch nieuw-route paragraph is red against an empty verbatim list', () => {
-    expect(problems('.claude/skills/nieuw-route/SKILL.md', `${DUTCH_NIEUW_ROUTE}\n`, [])).toHaveLength(1);
+  test('english-conversion-rulebook/AC-17: a Dutch new-route paragraph is red against an empty verbatim list', () => {
+    expect(problems('.claude/skills/new-route/SKILL.md', `${DUTCH_NIEUW_ROUTE}\n`, [])).toHaveLength(1);
   });
 
-  test('english-conversion-rulebook/AC-17: nieuw-route quotes the heading of docs/gouden-pad.md and not "Nieuwe resource"', () => {
-    const route = read(path.join(ROOT, '.claude/skills/nieuw-route/SKILL.md'));
+  test('english-conversion-rulebook/AC-17: new-route quotes the heading of docs/gouden-pad.md and not "Nieuwe resource"', () => {
+    const route = read(path.join(ROOT, '.claude/skills/new-route/SKILL.md'));
     const heading = read(path.join(ROOT, 'docs/gouden-pad.md')).split('\n')[18];
     expect(heading).toBe(`## ${GOUDEN_PAD_HEADING}`);
-    expect(route).toContain(`"${GOUDEN_PAD_HEADING}"`);
+    expect(heading?.startsWith(`## ${QUOTED_START}`)).toBe(true);
+    expect(route).toContain(`"${QUOTED_START}`);
     expect(route).not.toContain(DEEL_F.oldQuote);
   });
 
-  test('english-conversion-rulebook/AC-17: the Dutch base of nieuw-route fails the heading assertions', () => {
-    expect(DUTCH_NIEUW_ROUTE).not.toContain(`"${GOUDEN_PAD_HEADING}"`);
+  test('english-conversion-rulebook/AC-17: the Dutch base of new-route fails the heading assertions', () => {
+    expect(DUTCH_NIEUW_ROUTE).not.toContain(`"${QUOTED_START}`);
     expect(DUTCH_NIEUW_ROUTE).toContain(DEEL_F.oldQuote);
   });
 });

@@ -812,6 +812,7 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
    that only one of the two repositories has.
 4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
    points to it as `"<Heading>" in the repo file`. First use a heading that is already there.
+   What only a build step needs goes in the golden path of each repository instead (spec `build-skills`).
 5. Built on someone else's skill: one line under `## Sources` with the id of each source, an entry in `plugins/sources.json` and the licence text in
    `plugins/THIRD-PARTY-NOTICES.md` (spec `skill-size-credit`). `pnpm ratchet` refuses a skill where one of the three is missing.
 6. `pnpm check:budget` shows the words the skill and all descriptions gained; growth asks for the `Factory-growth:` line. `disable-model-invocation` only for a

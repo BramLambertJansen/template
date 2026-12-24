@@ -213,8 +213,9 @@ describe('shared skills', () => {
     expect(starter).toStrictEqual(template);
     expect([...template].sort()).toStrictEqual([...new Set(pointers)].sort());
     expect(parts.flat().filter(({ body }) => body.trim() === '')).toStrictEqual([]);
-    expect(Buffer.byteLength(read(REPO_FILE))).toBeLessThanOrEqual(1536);
-    expect(Buffer.byteLength(read(STARTER_REPO_FILE))).toBeLessThanOrEqual(1536);
+    // CHANGED (build-skills, "Where a difference goes"): the limit is 2048, was 1536.
+    expect(Buffer.byteLength(read(REPO_FILE))).toBeLessThanOrEqual(2048);
+    expect(Buffer.byteLength(read(STARTER_REPO_FILE))).toBeLessThanOrEqual(2048);
   });
 
   test('shared-skills/AC-6: only spec stands in both skill folders', () => {

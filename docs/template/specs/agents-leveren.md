@@ -87,7 +87,8 @@ Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follo
 
 **Point 1b**
 
-`.claude/agents/developer.md` gets, after point 2, the heading `## Which skill you load` with this introduction and table:
+`.claude/agents/developer.md` gets, after point 2, the heading `## Which skill you load` with this introduction and table. Spec build-skills gives these
+skills English names.
 
 `Laad de skill vóór de stap. Zonder Skill-tool lees je .claude/skills/<naam>/SKILL.md en draai je de feitenregel daarin zelf.`
 
