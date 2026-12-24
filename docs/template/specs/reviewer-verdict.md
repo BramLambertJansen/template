@@ -11,14 +11,15 @@ PR. The owner said yes to the plan on 24 December 2026.
 
 ## Goal
 
-`pnpm pr:merge` lands a PR only when the stop hook of the agent `reviewer` recorded an approval of exactly the head.
+`pnpm pr:merge` lands a PR only when the stop hook of the agent `reviewer` recorded an approval of exactly the head; the one exception is
+the docs-only relief of point 6.
 
 Need: today the script sees only a review package (agent-samenvoegen/AC-15), and the main session makes that file itself. Whether a
 reviewer approved is an agreement. Tickets 09 (landing without a prompt) and 88 build on the proof.
 
 **What it does and does not stop.** It stops mistakes (no review after a push, a report with "blocked" overlooked) and shortcuts through
 the ordinary tools (Edit, Write, a Bash command that writes in `.git` or starts the hook). It does not stop an agent that writes a script
-which forges a record, that edits its local copy of `pr-merge.mjs`, or that tells a reviewer what to conclude. It proves that a reviewer
+which forges a record, that hides the name of the hook in a variable (`F=werkstraat; node rails/hooks/$F.mjs …` passes the gate), that edits its local copy of `pr-merge.mjs`, or that tells a reviewer what to conclude. It proves that a reviewer
 gave the verdict, not that the review was good. No text may call this enforced independence (R-ROLE-05).
 
 ## Roles and who sees what
@@ -93,7 +94,8 @@ its question (R-WORK-11). "The latest of all" is rejected: then asking again unt
 because the report has a mistake in its form. Then the existing checks: heading, Signals, runner evidence. `Verdict: blocked` and
 `Verdict: spec only` skip the runner evidence, because they approve nothing (this changes ci-bewijs/AC-1). Then the first three messages below, in
 this order, each blocks the stop. Last, an approval is recorded. The fourth message is a `systemMessage`, because the reviewer cannot
-repair those causes. Verbatim:
+repair those causes. Measured on 24 December 2026: the person sees that message, the main session does not; it meets the missing record at
+`pnpm pr:merge`, and `agent-doorloop.md` says what to look at then. Verbatim:
 
 - `Reviewer: end with exactly one verdict line, alone on its line and outside a code block: "Verdict: approved <sha>", "Verdict: approved subject to runner checks <sha>" or "Verdict: blocked <sha>", with the sha of the head you reviewed (7 to 40 characters); for a spec or brief review before the build "Verdict: spec only".`
 - `Reviewer: an approving verdict cannot stand next to a list item that starts with "blocking": start a handled finding with "resolved", or write "Verdict: blocked <sha>".`

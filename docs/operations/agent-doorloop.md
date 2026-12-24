@@ -365,6 +365,13 @@ every non-zero line with `Omzeiling: geen` or `signal file:line` (R-WORK-11). "r
 that leaves a non-zero line of the package of the head unanswered is blocked, and each reviewer stop is recorded as
 counts (`Signals` line, shown in `## Retro`, skipped by `pnpm meting`); without a package of the head it only gives a
 notice.
+The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
+line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
+Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123). `Circumvention: none` counts the same there.
+A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a
+fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
+`docs/operations/review-checklists.md`, "Way of working": there a full review of the touched part follows (R-WORK-11).
+
 The report ends with one verdict line, `Verdict: approved <sha>`, `Verdict: approved subject to runner checks <sha>` or
 `Verdict: blocked <sha>` (a spec or brief review before the build: `Verdict: spec only`); an approval cannot stand next to
 a list item that starts with "blocking". The SubagentStop hook records head and verdict in
@@ -377,17 +384,13 @@ review. Where the hooks never run there is no record and a PR with code stays wi
 "refused then retried: not measured" lands, with a printed `NOT PROVEN` notice, in a clone without a verdicts folder. The
 record stops mistakes and shortcuts through the ordinary tools, not a script that forges it, and says nothing about the
 quality of the review or the independence of the reviewer.
-The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
-line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
-Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123). `Circumvention: none` counts the same there.
-A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a
-fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
-`docs/operations/review-checklists.md`, "Way of working": there a full review of the touched part follows (R-WORK-11).
+When the hook could not record a verdict, only the person sees the notice. So on "no reviewer verdict recorded" after an approval,
+check: the session runs in the worktree of the branch, the worktree is clean, the package is of this head, and the named sha is HEAD.
 
 If the diff touches `db/`, `test/security/` or `e2e/`, the main session gives the reviewer the runner output or the CI evidence
 on the head (`pnpm test:db` for `db/` and `test/security/`, `pnpm ui:check` for `e2e/`; CI evidence via `pnpm pr:verify`).
-The reviewer puts per check `Runnerbewijs: <check> groen op <sha van HEAD>` in their report, or otherwise "goedgekeurd onder
-voorbehoud van runnerchecks" with the checks in a code block: the terminal block for the owner. The SubagentStop hook
+The reviewer puts per check `Runnerbewijs: <check> groen op <sha van HEAD>` in their report, or otherwise "approved subject to
+runner checks" with the checks in a code block: the terminal block for the owner. The SubagentStop hook
 (Claude Code only, `rails/hooks/lib/werkstraat.mjs`) checks the form and the sha, not the result (#683, spec ci-bewijs).
 An approval with a reservation is no approval of exactly the head: then the owner merges, after the terminal block,
 never the main session with `pnpm pr:merge` (spec ci-bewijs).
