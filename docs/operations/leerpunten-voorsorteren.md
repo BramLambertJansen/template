@@ -12,8 +12,9 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
 
 1. Read `AGENTS.md`, the part "Now" of `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) and
    [ADR 0081](../template/adr/0081-leerlus-schrappen-en-vereenvoudigen.md).
-2. Fetch all open issues with label `leerpunt` (GitHub MCP, read-only), and the closed issues with label
-   `leerpunt-zonder-bewijs`. Read the text and the comments of each issue.
+2. Fetch all open issues with label `leerpunt`, and the closed issues with label `leerpunt-zonder-bewijs`. Read the text
+   and the comments of each issue. Read GitHub only with `gh api`, in the forms of [the recipes](recepten.md) (rows "Search
+   lessons", "View a lesson" and "PR comments", which works for an issue too); the role gate refuses the GitHub MCP tools.
 3. Check for each open issue whether it is already resolved on main: search for the issue number in `docs/template/specs/`,
    `docs/template/adr/`, `docs/template-changelog.md`, `docs/roadmap.md` and in merged PRs that name the number.
    `docs/specs/` and `docs/adr/` are for an app and in the template hold only templates (R-WORK-06, R-WORK-07).
@@ -32,7 +33,7 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
    at the top each pair of a closed removal lesson and a later lesson with `eerder:` pointing to it. Ask per cluster which
    older rule or check makes the new one redundant. If ten or more removal lessons are closed, name that number and the
    number of returners.
-6. CI duration: fetch the runs of the workflows on `main` of the last seven days and the seven days before (GitHub Actions,
+6. CI duration: fetch the runs of the workflows on `main` of the last seven days and the seven days before (`gh api`,
    read-only). Name the three jobs with the longest median duration, with both medians. If a job grows by more than 20 percent,
    propose a lesson with place "Remove or simplify" in the report; file nothing. No access to the runs:
    say so in one sentence.

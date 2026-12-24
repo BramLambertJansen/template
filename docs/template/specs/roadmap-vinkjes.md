@@ -166,6 +166,7 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 | `roadmap:pad:<regel>:<pad>` | `` docs/roadmap.md:<regel>: checkmark names `<pad>`, which does not exist `` |
 | `spec:bewijs:<bestand>` | `<bestand>: naar gebouwd zonder bewijs; vink het roadmap-item af met bewijs, of zet bewijs achter de status (status: gebouwd # #<PR> of een testpad)` |
 | `spec:roadmap:<bestand>` | `<bestand>: is fully built in this PR and names <verwijzing>, but docs/roadmap.md does not change in this PR` |
+| `roadmap:unreadable-base` | `the base cannot be read; roadmap checkmarks not checked: <git call and error>` |
 | (base unreadable) | `origin/main cannot be read; roadmap checkmarks not checked (git fetch origin main or fetch-depth: 0)` |
 | (nothing to report) | `✓ check:roadmap: every new checkmark and every built spec points to evidence` |
 
@@ -218,6 +219,9 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
   from `scripts/kit/check-roadmap.mjs`, no second regex), when `node scripts/kit/feiten.mjs specs` runs, then the id is after
   that spec and one line `roadmap:` follows saying that `docs/roadmap.md` (protected) must go along in the approval request if the PR fully
   builds the spec; a built spec or a spec without an id gives no id and, without an open id, no line. Test: `test/rails/feiten-specs-roadmap.test.ts`
+- **roadmap/AC-19** (risk, lesson #1171) — Given a fork point whose `docs/roadmap.md` or `docs/roadmap-archief.md` git cannot
+  read, when the check runs, then it reports `roadmap:unreadable-base` with the failed git call and what git said, and
+  nothing else: no comparison was made. A file that is not in the fork point is no failure. Test: `test/rails/check-roadmap-unreadable-base.test.ts`
 
 ## Edge cases
 
@@ -235,6 +239,7 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 | bare file name (`excluded-commands.test.ts`) | `pathExists` as in `check-docs` | n/a |
 | ST item with indented `  **Stand …:**` lines | belongs to the item; only `**` in column 0 closes it | n/a |
 | `docs/roadmap.md` does not exist in the base or head (app without a roadmap) | no roadmap messages; R3 can only pass via the status comment; R4 reports as soon as a spec refers to the roadmap | n/a |
+| `docs/roadmap.md` is in the fork point, but git cannot read it | `roadmap:unreadable-base` (AC-19) | n/a |
 | built spec renamed (`git mv`), status stays `gebouwd` | no message (rename detection, `git diff -M`) | n/a |
 | spec renamed and to `gebouwd` | transition; status in `basis` read at the old path | n/a |
 | spec copied under a new name (no rename) and `gebouwd` | counts as a new spec (AC-13) | n/a |
