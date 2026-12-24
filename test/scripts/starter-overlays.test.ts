@@ -1,7 +1,9 @@
-import { readFileSync, statSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import {
+  OVERLAYS,
   deriveCheckSnapshotOverlay,
   deriveDbGenerateOverlay,
   deriveEslintOverlay,
@@ -143,5 +145,53 @@ describe('starter overlays do not drift from the template', () => {
     test('kooi: an anchor that occurs twice is refused too', () => {
       expect(() => deriveKooiOverlay(`${kooi}\n${kooi}`)).toThrow(/exactly once/);
     });
+  });
+});
+
+// Spec build-skills, "What an app gets for `adopt-design`": the measuring script without the Dutch flag table.
+describe('the overlay of the measuring script', () => {
+  const SOURCE = 'scripts/kit/ontwerp-meten.mjs';
+  const source = readFileSync(path.join(REPO, SOURCE), 'utf8');
+  const temporary: string[] = [];
+
+  afterAll(() => {
+    for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** A repository with only the sources of the overlays, the measuring script as given. */
+  function repoWith(measuring: string): string {
+    const dir = mkdtempSync(path.join(tmpdir(), 'starter-overlays-'));
+    temporary.push(dir);
+    for (const file of [...OVERLAYS.map((entry) => entry.source), SOURCE]) {
+      cpSync(path.join(REPO, file), path.join(dir, file), { recursive: true });
+    }
+    writeFileSync(path.join(dir, SOURCE), measuring);
+    return dir;
+  }
+
+  test('build-skills: the measuring-script overlay has no Dutch flag table and no spec path', () => {
+    // Typed as a string: the overlay names of the script are a closed union that does not hold this one yet.
+    const wanted: string = `starter/${SOURCE}`;
+    const derived = derivedOverlays(REPO).find(({ overlay }) => overlay === wanted);
+
+    expect(derived, `an overlay starter/${SOURCE} is derived`).toBeDefined();
+    const text = derived?.text ?? '';
+    for (const cut of ['nederlandseVlaggen', 'bilingual', 'dutchFlags', 'docs/template/']) {
+      expect(source).toContain(cut);
+      expect(text).not.toContain(cut);
+    }
+    // What stays: the script still reads its own two flags.
+    expect(text).toContain("options: { naam: { type: 'string' }, uit: { type: 'string' }");
+  });
+
+  test.each([
+    ['the import of the flag table', "from '../../rails/hooks/lib/bilingual.mjs';"],
+    ['the function nederlandseVlaggen', 'function nederlandseVlaggen(argv) {'],
+    ['its call in parseArgs', 'const vertaald = nederlandseVlaggen(argv);'],
+    ['the spec path', 'docs/template/specs/ontwerp-overnemen.md'],
+  ])('build-skills: the derivation fails loudly without %s', (_name, anchor) => {
+    expect(source).toContain(anchor);
+    expect(() => derivedOverlays(repoWith(source))).not.toThrow();
+    expect(() => derivedOverlays(repoWith(source.replace(anchor, 'x')))).toThrow(/scripts\/kit\/ontwerp-meten\.mjs/);
   });
 });

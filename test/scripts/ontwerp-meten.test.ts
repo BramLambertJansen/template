@@ -29,8 +29,9 @@ const MODULE = ['../../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 const GEBRUIK = 'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
 const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
 const ALLEEN_HTML = 'Only a local .html file or an https URL.';
+// CHANGED (spec build-skills, PR 4): the message names the skill by its new name.
 const GEEN_CHROMIUM =
-  'No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.';
+  'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
 const nietGenegeerd = (map: string) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
 
