@@ -216,6 +216,8 @@ describe('reviewer-opties/AC-10: what stays refused after -- next to a literal p
     "':(literal)-x'",
     "':(literal):/src'",
     "':(literal)src/*.ts'",
+    // A character that a plain path may not have either.
+    "':(literal)src/a b.ts'",
     // The prefix twice, or another long pathspec magic.
     "':(literal):(literal)src'",
     "':(literal,icase)src'",
@@ -231,6 +233,14 @@ describe('reviewer-opties/AC-10: what stays refused after -- next to a literal p
     { place: 'alone', command: `${DIFF_BASE} -- ${word}`, word },
     { place: 'last', command: `${LITERAL_DIFF} ${word}`, word },
   ]);
+
+  test('reviewer-opties/AC-10 edge case refused: a folder named gh, by the text rule for gh', () => {
+    const plain = `${DIFF_BASE} -- docs/gh/x.md`;
+    expect(run(plain).deny).toEqual([]);
+    expect(run(`${DIFF_BASE} -- ':(literal)docs/gh/x.md'`).deny).toEqual([
+      expect.stringContaining('one direct gh read command'),
+    ]);
+  });
 
   test.each(rows)('reviewer-opties/AC-10 refused: $word $place after --', ({ command }) => {
     const deny = run(command).deny;
