@@ -9,6 +9,7 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
+        "council": { "use": "pattern", "paths": ["skills/jury"] },
         "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] }
       }
     },
@@ -20,6 +21,38 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
       "skills": { "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] } }
+    },
+    {
+      "id": "claude-council",
+      "repository": "https://github.com/hex/claude-council",
+      "version": "2026.12.3",
+      "commit": "76d4aab304cfdd5839c1b7e5597bf094bc91da1d",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2025-2026 hex"],
+      "skills": {
+        "council": {
+          "use": "pattern",
+          "paths": ["skills/local-council-execution", "commands/ask.md", "docs/USAGE.md", "prompts/synthesis.md"]
+        }
+      }
+    },
+    {
+      "id": "agentic-council",
+      "repository": "https://github.com/dtsong/agentic-council",
+      "version": "1.4.0",
+      "commit": "36cf1d3338993408d5de9b86dcbd61432ca23db8",
+      "licence": "Apache-2.0",
+      "copyright": [],
+      "skills": {
+        "council": {
+          "use": "pattern",
+          "paths": [
+            "skills/skeptic-edge-case-enumeration",
+            "skills/skeptic-failure-mode-analysis",
+            "skills/skeptic-threat-model"
+          ]
+        }
+      }
     }
   ]
 }

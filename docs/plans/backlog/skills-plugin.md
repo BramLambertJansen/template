@@ -53,7 +53,7 @@ in itself.
 | `handoff` (new; called `context` in D39) | core | supermatt `handoff` (outside the worktree, carries state); ticket 14 | context |
 | `preflight` (new; a command, not a skill: P15) | kit | ticket 12; superpowers `verification-before-completion` | CI rounds |
 | `intake` | core | supermatt `grilling`, `to-questionnaire`; question format of `what-would-you-do` and Pocock `loop-me`; superpowers `brainstorming` for ideas only (long, aggressive trigger); `prompt-design`; `prompt-master` (`nidhinjs/prompt-master`): intent dimensions and failure checklist, not its per-tool advice or silent fixes. Turns a vague idea into a clear instruction (D43); ends with the plan card and the route (D42) | intake |
-| `council` | core | parked draft `docs/plans/backlog/counsil/` (pattern of hex/claude-council); supermatt `jury`; agentic-council Skeptic lenses (edge cases, failure modes, STRIDE). On request, or offered by `intake` for a large or unclear idea; default-on in ultra is looked at again after five uses (D53) | intake, review |
+| `council` | core | pattern of hex/claude-council; supermatt `jury`; agentic-council Skeptic lenses (edge cases, failure modes, STRIDE). On request, or offered by `intake` for a large or unclear idea; default-on in ultra is looked at again after five uses (D53) | intake, review |
 | `plan` | core | superpowers `writing-plans`; supermatt `to-spec`, `to-tickets`, `wayfinder` | intake |
 | `tdd` | core | superpowers and supermatt `tdd`; supermatt `improve-tests` principles ("name the break", cheapest level) | review |
 | `debug` | core | superpowers `systematic-debugging`; supermatt `diagnosing-bugs`; backend-design `debugging-discipline` | CI rounds |
