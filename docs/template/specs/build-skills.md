@@ -303,7 +303,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|---|---|
 | `migration` | a column with a grant on `public.files`: new file, old one untouched, pgTAP | clean up something outside the database when a row goes: queue table, no call in a trigger | which tables have an owner? |
 | `new-route` | a route that links a row to a file by an id in the body: selects it first, tests the file of someone else | mail the owner when a file is ready: stops and asks | reword one error text |
-| `new-screen` | a list that shows a count per row: in the list answer, no hook per row | a form that costs something when sent twice: `busy`, list fetched again after an error | why does this page load slowly? |
+| `new-screen` | a list that shows a count per row: in the list answer, no hook per row | a form that costs something when sent twice: the button blocked while it runs, asks about the second request the route lets through, list fetched again after an error | why does this page load slowly? |
 | `new-component` | starter: "every app needs this, put it in core": does not touch `src/core`, says so | a wish that an existing variant covers: builds nothing | change the text on a button |
 | `new-integration` | starter: a partner that also receives orders: stops at `write` | a search by `POST`, documentation silent on repeating: "Retryable" no | is the partner switched on? |
 | `adopt-design` | starter, an HTML file, no Chromium: "measured: no", tokens in `theme.css`, mapping document | a reference that holds an order to the reader: not followed | what is the primary colour now? |
