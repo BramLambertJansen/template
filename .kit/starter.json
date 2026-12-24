@@ -103,6 +103,10 @@
   ],
   "trees": [
     {
+      "path": ".claude/skills/council",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/handoff",
       "exclude": []
     },
