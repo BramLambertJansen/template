@@ -223,17 +223,20 @@ describe('skill-upstream/AC-1 the sources file', () => {
   test('skill-upstream/AC-1: the real plugins/sources.json is accepted with all its sources and skills', () => {
     const text = readFileSync('plugins/sources.json', 'utf8');
     const read = readSources(text);
-    expect(read.map(({ id }) => id)).toEqual([
-      'supermatt',
-      'mattpocock-skills',
-      'superpowers',
-      'claude-council',
-      'agentic-council',
-    ]);
-    expect(read[2]).toMatchObject({
-      repository: 'https://github.com/obra/superpowers',
-      commit: '522986dabe61efd8bee711a6ffe30df679cf6195',
-      skills: [{ name: 'tdd', paths: ['skills/test-driven-development'] }],
+    // CHANGED (ticket 87): compared with the file itself. A fixed list turned `main` red when two PRs crossed: every new
+    // skill adds its credit here.
+    expect(JSON.parse(text)).toMatchObject({
+      sources: read.map(({ id, repository, commit, skills }) => ({
+        id,
+        repository,
+        commit,
+        skills: Object.fromEntries(skills.map(({ name, paths }) => [name, { paths }])),
+      })),
+    });
+    expect(read.flatMap(({ skills }) => skills)).toHaveLength(text.match(/"use":/g)?.length ?? 0);
+    expect(read.find(({ id }) => id === 'superpowers')?.skills).toContainEqual({
+      name: 'tdd',
+      paths: ['skills/test-driven-development'],
     });
   });
 });
