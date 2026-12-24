@@ -49,7 +49,7 @@ describe('skill-sharpen skill', () => {
     // A change without a find run read no retros: its date would make the next run skip them.
     expect(section('1. ')).toContain('from the latest of those dates on');
     expect(section('4. ')).toContain('The text names the find run: `retros up to <YYYY-MM-DD>`');
-    expect(section('7. ')).toContain('`Sharpened:` only when the proposal came from a find run');
+    expect(section('7. ')).toMatch(/not the date of today.*No find run behind it: `Sharpened: no retros read`/);
   });
 
   test('skill-sharpen runs at a kit release or when a problem came back, and also reads the open proposals', () => {

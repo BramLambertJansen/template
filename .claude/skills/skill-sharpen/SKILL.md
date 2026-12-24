@@ -15,7 +15,7 @@ Two parts, each on its own: **find** (steps 1 to 4) ends with a list for the own
 
 ## 1. Read since the last time
 
-The earlier runs: a PR that came out of a find run has a line `Sharpened:` with the date up to which that run read the retros; every changed text has a line `Effect:`.
+The earlier runs: every PR of this skill has the lines `Sharpened:` and `Effect:`. After a find run the first one holds the date up to which that run read the retros.
 
 ```sh
 gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] | {n: .number, sharpened: (.body | tostring | split("Sharpened: ") | .[1:][] | .[0:400])}'
@@ -98,7 +98,7 @@ Sharpened: retros up to <YYYY-MM-DD>
 Effect: <what must be gone>; look in the retros of <which kind of work>, by <the next kit release or a date>
 ```
 
-`Sharpened:` only when the proposal came from a find run, with the date that its lesson names, not the date of today: a later date would skip retros that nobody read. Any other change has only `Effect:`.
+The date is the one that the lesson of the proposal names, not the date of today: a later date would skip retros that nobody read. No find run behind it: `Sharpened: no retros read`, so that the next run still finds the `Effect:` line.
 
 The next run reads these lines (steps 1 and 2). A change whose effect does not show is undone, not explained.
 
