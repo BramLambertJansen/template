@@ -12,7 +12,7 @@ Every norm is one rule `R-<domein>-<nr>` with its origin (ADR number or source).
 - **R-PRIN-04** A rail fix starts with a test that fails on the old code; every check has failing fixtures, also for circumventions (0045)
 - **R-PRIN-05** Provider-neutral: no hosting provider or database-as-a-service in the template; only through an adapter (0039)
 - **R-PRIN-06** One round per decision (R-WORK-05, R-WORK-07, R-WORK-08); prompts only for changes that take effect before review (0046, 0062)
-- **R-PRIN-07** Measure before and after every workflow change with `pnpm meting --pr-tabel --branch <naam>` and `pnpm leespad` (zero measurement `--ref <sha>`); a rule stays only if it demonstrably helps (0046, 0064)
+- **R-PRIN-07** Judge a workflow change on real work, without comparison runs before and after it (except the baseline of a lesson, R-WORK-13): every PR ends with the `## Retro` block and the table of `pnpm meting --pr-tabel --branch <naam>`; a problem that comes back there becomes a lesson or a proposal to change or undo it; a rule stays only if it demonstrably helps (0046, 0064)
 - **R-PRIN-08** No roadmap item, rail or ADR without a trigger (app need, missed error, measured friction); otherwise ask the owner (0046)
 - **R-PRIN-09** Never weaken a floor outcome or a test listed in `.kit/floor.json`; above the floor a check, hook, test, RLS rule or type goes only under V5 (the vision page, [docs/vision.md](vision.md)); a fix that would weaken one as a side effect: stop and ask; a stricter check needs no ADR (0046, D1)
 - **R-PRIN-10** Quality before cost, for apps of every size: a saving never makes the result worse and comes with numbers; floor tests, negative security cases and independent review do not decrease (0057, D1)

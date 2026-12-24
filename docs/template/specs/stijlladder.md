@@ -152,7 +152,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   who decides per rung. `docs/gouden-pad.md`, `docs/ui-ux-patterns.md`, `docs/nieuwe-app.md` (the opening assignment names
   the offer of the style PR).
 - The spec ontwerp-overnemen: the mapping document gets two sections via a spec change.
-- Reading load of the agent: measure before and after with `pnpm leespad` (R-PRIN-07).
+- Reading load of the agent: `pnpm leespad` shows the growth in the PR (skill `opleveren`, step 8).
 
 ## Out of scope
 
@@ -165,8 +165,8 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 
 - Table tests for `check:stijl` with failing fixtures per rule (R-PRIN-04), and the template itself as the passing case.
 - Structure tests on the skill and the template files.
-- Metrics before and after (`pnpm meting --pr-tabel --branch <naam>`, `pnpm leespad`); the first app that uses the ladder supplies
-  the practical result as a lesson.
+- The table of `pnpm meting --pr-tabel --branch <naam>` and `pnpm leespad` in the PR; the first app that uses the ladder
+  supplies the practical result as a lesson.
 - `pnpm gate:fast` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
