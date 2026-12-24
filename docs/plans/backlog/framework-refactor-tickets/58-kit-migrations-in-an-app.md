@@ -10,7 +10,8 @@
 
 **Source:** spec `template-update`; `../app-updates.md` §9
 
-- [ ] `check:migrations` lets an older added migration through only when its path and hash are in `.kit/owned.json`; an older one of the app stays refused
+- [ ] `check:migrations` lets an older added migration through only when its path and hash are in `.kit/owned.json`; an older one of the app stays refused.
+      The exemption of spec `migration-safety` (its Known limits) follows the same file, so it also holds in an app made from the starter
 - [ ] Proof with the real build in the runner: a kit migration older than one of the app, with a new core function, gives a green `check:migrations`,
       `check:snapshot` and `test:db`
 - [ ] The kit has reserved names for new objects and a pattern for migration versions, with a fixed list of the names it already has. `check:migrations` refuses an app

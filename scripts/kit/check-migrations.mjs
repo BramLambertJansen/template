@@ -9,12 +9,15 @@
 // content (locally refs/remotes/template/main; when that is missing, the CLI entry fetches the template from
 // `template.repository` in `origin/main:.claude/gates.json`, spec template-repo). When origin/main or a needed template
 // cannot be read, the check fails: unreadable counts as an error.
+// An added migration that locks or loses data in a filled database gives a reason (spec migration-safety,
+// scripts/kit/migration-safety.mjs); the same template exception applies to it.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { downRegel, statements, upDeel } from './check-secdef.mjs';
 import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
+import { migrationSafetyLines } from './migration-safety.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
 export const DIR = 'db/migrations';
@@ -476,6 +479,30 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
 }
 
 /**
+ * The safety rules on the added migrations (spec migration-safety). In an app a migration that is unchanged in the
+ * template is exempt; the template ref is read only when an added migration has an error.
+ * @param {string} root
+ * @param {Pick<Vergelijking, 'bestaand' | 'templateRef'>} vergelijking
+ * @returns {Oordeel}
+ */
+function veiligheid(root, { bestaand, templateRef }) {
+  const rood = ouderToegevoegd(root, bestaand)
+    .toegevoegd.filter((pad) => path.posix.dirname(pad) === DIR && pad.endsWith('.sql'))
+    .toSorted()
+    .map((pad) => {
+      const bestand = { naam: path.posix.basename(pad), sql: readFileSync(path.join(root, pad), 'utf8') };
+      return { pad, fouten: migrationSafetyLines([bestand]) };
+    })
+    .filter(({ fouten }) => fouten.length > 0);
+  const alle = rood.flatMap(({ fouten }) => fouten);
+  if (alle.length === 0 || isTemplate(root)) return { fouten: alle, templateOntbreekt: false };
+  if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined)
+    return { fouten: alle, templateOntbreekt: true };
+  const eigen = rood.filter(({ pad }) => !inTemplate(root, templateRef, pad));
+  return { fouten: eigen.flatMap(({ fouten }) => fouten), templateOntbreekt: false };
+}
+
+/**
  * What the worktree is compared with. Also used by migratie-volgorde.mjs.
  * @param {string} root
  * @param {string} base
@@ -502,7 +529,8 @@ export function baseOnleesbaar(base) {
 /**
  * @param {string} [root]
  * @param {string} [base]
- * @param {string} [templateRef] the ref of the template; only read in an app with an older added migration
+ * @param {string} [templateRef] the ref of the template; only read in an app with an older added migration or one
+ *   with a safety error
  * @returns {Oordeel}
  */
 export function migratieOordeel(root = '.', base = BASE, templateRef = TEMPLATE_REF) {
@@ -511,8 +539,12 @@ export function migratieOordeel(root = '.', base = BASE, templateRef = TEMPLATE_
   const { afsplitsing, bestaand, opMain } = punt;
   const regels = migratieRegels(wijzigingenSinds(root, afsplitsing), readdirSync(path.join(root, DIR)));
   if (bestaand === undefined) return { fouten: regels, templateOntbreekt: false };
-  const { fouten, templateOntbreekt } = volgorde(root, { bestaand, opMain, templateRef });
-  return { fouten: [...regels, ...fouten], templateOntbreekt };
+  const orde = volgorde(root, { bestaand, opMain, templateRef });
+  const veilig = veiligheid(root, { bestaand, templateRef });
+  return {
+    fouten: [...regels, ...orde.fouten, ...veilig.fouten],
+    templateOntbreekt: orde.templateOntbreekt || veilig.templateOntbreekt,
+  };
 }
 
 /**
@@ -561,7 +593,7 @@ function main() {
     process.exit(1);
   }
   console.info(
-    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17`,
+    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17, no added migration that locks or loses data without a reason`,
   );
 }
 

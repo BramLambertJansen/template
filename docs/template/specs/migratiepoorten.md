@@ -192,8 +192,8 @@ The static checks read text, not an SQL tree. They become stricter than on `main
 
 - Rule 5 searches for the forbidden phrases in the statement text including strings (also `execute '…'`, `format(…)` and a nested
   dollar quote) and is therefore fail-closed for text; a phrase assembled from pieces (`'disable row ' || 'level
-  security'`) it does not see. Refusing every `execute` in a `do` block of a migration would close that; that is a decision
-  for the owner and does not belong in this spec. The runtime invariant (RLS on and forced in the end state) keeps applying.
+  security'`) it does not see. Spec migration-safety (rule 8) refuses every `do` and `execute` in an added migration
+  without a written reason. The runtime invariant (RLS on and forced in the end state) keeps applying.
 - The window lexer of rule 5 follows the Postgres lexer only for what can end a token (comments, also ending at `\r`;
   strings, also continued after a newline; quoted names, names, dollar quotes); outside the window it only looks for
   `no force` and `disable row level security`. Such a phrase that the statement scanner does not see (hidden behind an
