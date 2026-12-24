@@ -1,0 +1,79 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+// Ticket 79: the structure of the shared skill `merge-conflicts` and what the repo files say for it. Its form as a shared
+// skill is in shared-skills.test.ts; whether the text works shows in plugins/evals/merge-conflicts/tasks.md.
+const ROOT = path.join(import.meta.dirname, '../..');
+
+/** '' for a missing file, so that the test fails on its assertion and not on reading. */
+function read(file: string): string {
+  const full = path.join(ROOT, file);
+  return existsSync(full) ? readFileSync(full, 'utf8') : '';
+}
+
+const SKILL = read('.claude/skills/merge-conflicts/SKILL.md');
+
+/** The text under each `## ` heading, by heading. */
+function sections(text: string): Map<string, string> {
+  const parts = text.split(/^## /m).slice(1);
+  return new Map(parts.map((part) => [part.split('\n')[0] ?? '', part.split('\n').slice(1).join('\n')]));
+}
+
+const section = (text: string, heading: string) => sections(text).get(heading) ?? '';
+
+/** The line of `heading` that starts with `- **<name>.**`; '' when it is absent. */
+const bullet = (heading: string, name: string) =>
+  section(SKILL, heading)
+    .split('\n')
+    .find((line) => line.startsWith(`- **${name}.**`)) ?? '';
+
+describe('merge-conflicts skill', () => {
+  test('merge-conflicts finds out why before it solves, and checks before it commits', () => {
+    const steps = [...sections(SKILL).keys()].filter((heading) => /^\d\. /.test(heading));
+
+    expect(steps).toStrictEqual([
+      '1. See the whole',
+      '2. Know why, per conflict',
+      '3. Solve',
+      '4. Files with a rule of their own',
+      '5. Look where git saw nothing',
+      '6. Check, then commit',
+    ]);
+  });
+
+  test('merge-conflicts names per conflict why each side changed', () => {
+    const block = /^```text\n([\s\S]*?)^```$/m.exec(section(SKILL, '2. Know why, per conflict'))?.[1] ?? '';
+
+    expect(block).toMatch(/this branch <what and why>; the other side <what and why>; keep </);
+  });
+
+  test('merge-conflicts keeps both sides where it can', () => {
+    expect(section(SKILL, '3. Solve')).toMatch(/^- Keep both where you can\./m);
+  });
+
+  test('merge-conflicts asks when a rule, behaviour, right or test would disappear', () => {
+    expect(section(SKILL, '3. Solve')).toMatch(/a rule, behaviour, right or test would disappear, ask/);
+  });
+
+  test('merge-conflicts makes a generated file again instead of solving it by hand', () => {
+    expect(bullet('4. Files with a rule of their own', 'Generated file or lockfile')).toMatch(/Never by hand/);
+  });
+
+  test('merge-conflicts never changes a migration that is on the main branch', () => {
+    expect(bullet('4. Files with a rule of their own', 'Migration')).toMatch(/on the main branch never changes/);
+  });
+
+  test('merge-conflicts sends a protected file to the repo file', () => {
+    expect(bullet('4. Files with a rule of their own', 'Protected file')).toContain('"Conflicts" in the repo file');
+  });
+
+  test('both repo files give the merge and commit forms that the role gate allows', () => {
+    const forms = ['.claude/repo.md', 'starter/.claude/repo.md'].map((file) => section(read(file), 'Conflicts'));
+
+    for (const text of forms) {
+      expect(text).toContain('`git merge --no-commit origin/main`');
+      expect(text).toContain('`git commit -F <file>`');
+    }
+  });
+});

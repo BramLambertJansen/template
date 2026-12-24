@@ -111,6 +111,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/merge-conflicts",
+      "exclude": []
+    },
+    {
       "path": "src",
       "exclude": []
     },

@@ -25,3 +25,7 @@ There is no PR template: the plan card is a section of its own in the PR body fi
 ## Red CI
 
 There is no script for it. Find the red job with `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"`, save its log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`, and read only the lines around `##[error]`.
+
+## Conflicts
+
+`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Schema files: `pnpm db:generate`. The guard refuses a write to a protected path: the owner solves that file.

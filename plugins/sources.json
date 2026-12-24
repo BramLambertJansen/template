@@ -9,7 +9,8 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
-        "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] }
+        "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] },
+        "merge-conflicts": { "use": "pattern", "paths": ["skills/resolving-merge-conflicts"] }
       }
     },
     {
@@ -21,7 +22,8 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] },
-        "debug": { "use": "pattern", "paths": ["skills/engineering/diagnosing-bugs"] }
+        "debug": { "use": "pattern", "paths": ["skills/engineering/diagnosing-bugs"] },
+        "merge-conflicts": { "use": "pattern", "paths": ["skills/engineering/resolving-merge-conflicts"] }
       }
     }
   ]

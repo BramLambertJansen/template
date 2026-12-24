@@ -25,3 +25,7 @@ R-REPO-01.
 ## Red CI
 
 `pnpm pr:log <nr>` prints the cause per red job (main session only). Refused or not complete: the rows "Red jobs of a run" and "Log of a job" on `docs/operations/recepten.md`.
+
+## Conflicts
+
+`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Before the merge: the rows on `docs/operations/recepten.md` for a path the sandbox cannot write (`.claude/`). Schema files: `pnpm db:generate`, in the cloud `pnpm pr:snapshot <nr>`.

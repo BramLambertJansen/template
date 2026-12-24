@@ -78,6 +78,7 @@ describe('skills', () => {
       [
         'debug',
         'intake',
+        'merge-conflicts',
         'migratie',
         'nieuw-component',
         'nieuw-route',

@@ -29,7 +29,7 @@ Every response re-reads the whole context. These groups go in one response each;
 
 1. Push the feature branch with `git push origin HEAD` (no `-u`: the role gate refuses that form) and open the PR. Being behind
    `main`, also when the pre-push warns about it, is no reason to bring it in. A conflict, a red check or a refusal that names `main`, or a
-   migration on `main` before `pr:snapshot` is. Never to `main`, never force-push; conflicts via `git merge --no-commit origin/main`
+   migration on `main` before `pr:snapshot` is. Never to `main`, never force-push; conflicts with the skill `merge-conflicts`, via `git merge --no-commit origin/main`
    and then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
    `node scripts/kit/bijhalen.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
