@@ -89,6 +89,7 @@ Steps:
    - define each path parameter's shape and contract schema. Reject invalid input before external calls;
    - pre-steps preserve role and MFA errors. Test combined errors against the expected code;
    - each AC can fail. Its `Test:` file names its ID (`pnpm ratchet`, ac-toets); an AC over two code paths is two ACs (lesson #1553), and a testable rule under "Edge cases" is an AC too (lesson #1149);
+   - an AC that a scan or generated list finds every X gets a second AC with evidence from outside that scan: a list made independently (an audit, another parser), frozen as a fixture, of which the scan finds each item in its own form, not as part of another entry, or a named exception list holds it; a list derived from that fixture gets the same AC (lesson #1145);
    - flag any AC that expands a skill's `allowed-tools`. Claude Code auto mode can refuse this even with chat approval.
      Before building, confirm with the owner who can edit the frontmatter (lesson #1537);
    - an AC with a prohibition or absence ("no", "without", "never") about the same output as another AC names the exception with the id of that AC, for example "no row of B, except A's own rows from AC-5" (lesson #1081);

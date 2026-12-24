@@ -90,6 +90,7 @@
     "scripts/kit/pr-log.mjs":                { "besluit": "besluit-pr" },
     "scripts/kit/pr-snapshot.mjs":           { "besluit": "besluit-pr" },
     "scripts/kit/pr-create.mjs":             { "besluit": "besluit-pr" },
+    "scripts/kit/issue-leerpunt.mjs":        { "besluit": "besluit-pr" },
     "scripts/kit/github-rest.mjs":           { "besluit": "besluit-pr" }
   },
   "onderhoud": { "repository": "BramLambertJansen/template" },

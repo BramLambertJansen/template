@@ -156,24 +156,25 @@ describe('what keeps passing', () => {
   );
 });
 
-// `gh issue` belongs to spec issue-leerpunt (PR c): the decision of today, per role.
-describe('gh issue is not part of this PR', () => {
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` was outside this route before PR c; now every read and lesson
+// form is refused for every role. The full matrix of replacing forms is in rolhek-github-route-leerpunt*.test.ts.
+describe('gh issue is replaced too', () => {
   const ISSUE = ['gh issue view 5', 'gh issue view 5 --comments', 'gh issue list', 'gh issue status'];
   test.each(ISSUE.flatMap((command) => ROLES.map((role) => ({ ...role, command }))))(
-    'github-route/AC-16: $role keeps the decision on a gh issue read ($command)',
+    'github-route/AC-16: $role is refused on a gh issue read ($command)',
     ({ command, agent }) => {
       const { allow, deny, ask } = run(command, agent);
-      const expected = agent === 'reviewer' && command === 'gh issue status' ? 1 : 0;
-      expect({ allow: allow === true, deny: deny.length, ask }).toStrictEqual({
-        allow: false,
-        deny: expected,
-        ask: [],
-      });
+      expect({ allow: allow === true, ask }).toStrictEqual({ allow: false, ask: [] });
+      expect(deny.filter((reason) => reason.includes('is replaced (ADR 0120)') && reason.endsWith(CARD))).toHaveLength(
+        1,
+      );
+      // The reviewer also meets its own read list for `status`, which was never on it.
+      expect(deny).toHaveLength(agent === 'reviewer' && command === 'gh issue status' ? 2 : 1);
     },
   );
 
-  test.each(ROLES)('github-route/AC-16: $role gets no route refusal on a gh issue write', ({ agent }) => {
-    expect(routeRefusals('gh issue comment 5 --body text', agent)).toStrictEqual([]);
+  test.each(ROLES)('github-route/AC-16: $role gets one route refusal on a gh issue write', ({ agent }) => {
+    expect(routeRefusals('gh issue comment 5 --body text', agent)).toHaveLength(1);
   });
 });
 

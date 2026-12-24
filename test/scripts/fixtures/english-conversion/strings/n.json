@@ -3395,6 +3395,18 @@
       "owner": "phase-7"
     },
     {
+      "file": "test/hooks/template-repo-rolhek.test.ts",
+      "text": "a label other than leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/template-repo-rolhek.test.ts",
+      "text": "template-repo/AC-3: an app, $naam → refused by the replacement only",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/hooks/testteller.test.ts",
       "text": "../../rails/hooks/lib/rolhek.mjs",
       "class": "other-track",

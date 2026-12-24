@@ -30,7 +30,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 14 | Hand-over with fixed headings and a ledger that survives compaction | 07; part C also 11 | 4 | A done; B done (smaller model lapsed, D52); C rejected (#1656) |
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
-| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | ready |
+| 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | built, the owner lands it |
 | 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |
@@ -42,7 +42,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Efficiency from real work | 69, and stages F and G | 8 (H), near the end | waits |
-| 29 | Live lessons outside the plan | none; two of the five go with 67 | alongside | open |
+| 29 | Live lessons outside the plan | none | alongside | built, the owner lands it |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | open |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
@@ -98,7 +98,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | waits |
 | 83 | Skill `dependency-vetting` | 74 | 7 (F3) | waits |
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | waits |
-| 85 | A check for migrations that hurt a full database | none | 7 (F3) | open |
+| 85 | A check for migrations that hurt a full database | none | 7 (F3) | built, the owner lands it |
 | 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | waits |
 | 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | waits |
 | 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | waits |

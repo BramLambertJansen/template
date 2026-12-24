@@ -503,7 +503,7 @@ without a core change and a newer core that keeps app code stay possible; missin
 a full fetch. This guards core; it does not replace the substantive review of app code.
 
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
-read list (REST GET via `gh api`, `gh issue view/list`) and no GraphQL, not even a read query. For every role the `gh` reads and the PR creation
+read list (REST GET via `gh api`) and no GraphQL, not even a read query. For every role the `gh` reads, the PR creation and `gh issue`
 that the [recipe card](recepten.md) replaces are refused with the row to use instead (ADR 0120 point 8, `rails/hooks/lib/replaced-forms.mjs`)
 (R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/rolhek-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `zekerGelezen` in
@@ -562,7 +562,7 @@ If the role gate blocks because of a malfunction (ADR 0045 point 3), Claude Code
 `.claude/hooks/rolhek.mjs` that stops the call because `onFailure` is set to `"block"`; there is then no
 `rolhek:` reason with it. Reading (Read, Grep, Glob), starting a subagent and asking the owner still work; every Bash command
 (also `git status`), every MCP tool (also from `mcpLezen`) and every write action does not, also in subagents. The session reports the
-error line as a lesson (`gh issue create … --label leerpunt`, as soon as Bash works again; otherwise to the owner), asks the
+error line as a lesson (`pnpm issue:leerpunt create`, as soon as Bash works again; otherwise to the owner), asks the
 owner and never switches the hook off and does not circumvent it (R-PRIN-09). At the third lesson about this the owner decides.
 
 The existing runner starts its own fresh test stack; for this the owner does not need to start a dev stack.
@@ -798,6 +798,17 @@ assignment, `export` or `declare -x`. `scripts/runner.sh` does not compare with 
 The diff guard, the result `overgang` and the job `document-status` no longer exist (ADR 0089 point 5). A PR with an
 owner path the owner merges on GitHub, without approval and without a bypass: the ruleset demands only the required
 checks (R-REPO-02, ADR 0093).
+
+## Adding a shared skill
+
+A skill that template and starter both use is one file (spec `shared-skills`, `test/rails/shared-skills.test.ts`):
+
+1. Put it in `.claude/skills/<name>/SKILL.md` and delete the copy under `starter/.claude/skills/`.
+2. Add `{ "path": ".claude/skills/<name>", "exclude": [] }` to `trees` in `.kit/starter.json`; the assembly sends it along unchanged.
+3. The first line under the title tells the reader to read the repo file, as in `intake`. No facts line, no `allowed-tools`, no rule id and no command, path or skill
+   that only one of the two repositories has.
+4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
+   points to it as `"<Heading>" in the repo file`. First use a heading that is already there.
 
 ## Correcting an accepted ADR
 

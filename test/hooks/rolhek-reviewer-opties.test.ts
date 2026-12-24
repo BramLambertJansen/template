@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { withoutReplacedIssue } from '../support/replaced-issue.ts';
 
 // The reviewer commands (pnpm checks, git diff|log|show|status, gh pr view|diff|checks, facts) had only a
 // fixed head; every option was allowed. So the reviewer could write (`--outputFile`, `-u`) or load another config.
@@ -8,11 +9,14 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` reads are replaced forms. The cases are about the reviewer's
+// option lists, so they judge the other rules of the gate; a case does not pass on the replacement alone.
 function run(command: string) {
-  return decide(
+  const decision = decide(
     { tool_name: 'Bash', tool_input: { command }, agent_type: 'reviewer' },
     { root: ROOT, cwd: ROOT, config, read: () => null, committed: () => false, isDir: () => false, branch: 'feat/x' },
   );
+  return { ...decision, deny: withoutReplacedIssue(decision.deny) };
 }
 
 function verdict(command: string): 'allow' | 'ask' | 'deny' {

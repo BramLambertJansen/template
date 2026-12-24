@@ -10,8 +10,8 @@
 
 **Source:** D31, D32, D53; `../skills-plugin.md` §2 and §6; ADR 0107; `docs/operations/gedragsbaseline.md`
 
-- [ ] **One file for template and starter.** Today `intake` exists twice with small differences, and every next skill would too. The assembly takes a skill from
-      `.claude/skills/<name>/`; what differs per repository (commands, routes, who lands) stands in one adapter file that the skill reads. `intake` is the first one moved
+- [x] **One file for template and starter.** Today `intake` exists twice with small differences, and every next skill would too. The assembly takes a skill from
+      `.claude/skills/<name>/`; what differs per repository (commands, routes, who lands) stands in one repo file (`.claude/repo.md`, spec shared-skills) that the skill reads. `intake` is the first one moved
 - [ ] **Trial.** The recipe says: three to five tasks, written down with their pass criterion before the first run, at least one where the skill must not load, one run each in a
       fresh session on a copy that cannot push. A task that fails runs again after the fix. At most eight runs per skill (exceptions: 77 has one task per known defect, 84 and 86 have two or three per changed text); still failing then: stop and look at the design again
 - [ ] The trial tasks are kept in `plugins/evals/<name>/`, outside what ships; that folder is an owner path for every skill, so a later change of that skill runs the ones it touches. A real failure from a retro replaces an invented task

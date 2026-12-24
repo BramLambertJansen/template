@@ -121,7 +121,7 @@ New file `scripts/kit/recept-rolhek.mjs` with one export `receptRolhekViolations
 `docsViolations` in `scripts/kit/check-docs.mjs`.
 
 1. **Files:** tracked `docs/operations/recepten.md` (the card), `.claude/skills/**/SKILL.md`, `.claude/agents/*.md`,
-   `.claude/rules/*.md`, `AGENTS.md` and `CLAUDE.md` (the agent instructions).
+   `.claude/rules/*.md`, `.claude/repo.md`, `AGENTS.md` and `CLAUDE.md` (the agent instructions).
 2. **Candidates:** every code span (whitespace, also a line break, becomes one space, as in CommonMark) and every line in a
    fenced code block, trimmed, with `\|` replaced by `|`, that starts
    with `git `, `gh `, `pnpm ` or `node `. Not: a candidate with `*`, `…` or `...` (a pattern or abbreviation), and a

@@ -10,7 +10,7 @@ const REPLACED =
 
 /**
  * Lines that may name such a form: they call it refused or not a route, or give the fallback of `pr:create` (the owner's
- * command, the MCP tool in the cloud) or the lesson tool (spec issue-leerpunt replaces that one).
+ * command, the MCP tool in the cloud).
  */
 const ALLOWED: readonly (readonly [file: string, part: string])[] = [
   ['docs/ENVIRONMENT.md', 'only in that case (the role gate refuses it otherwise)'],
@@ -21,8 +21,7 @@ const ALLOWED: readonly (readonly [file: string, part: string])[] = [
   ['docs/operations/agent-doorloop.md', 'give an ask or deny (substitution and heredoc)'],
   ['docs/operations/agent-doorloop.md', '`gh pr checks --watch` does not replace that evidence'],
   [CARD, 'Open a PR when the branch changes `scripts/`'],
-  [CARD, '| File a lesson |'],
-  [CARD, 'reads, opening a PR) and names the row to use instead'],
+  [CARD, 'the GitHub MCP issue tools) and names the row to'],
   [CARD, 'gh pr create --repo <owner>/<repo> --head <branch> --base main'],
   ['rails/hooks/lib/rolhek-lezers.mjs', '(`gh pr view <url>` reads another repo)'],
   // A pattern table for issue references, not a `gh` argument list.
@@ -42,6 +41,7 @@ const files = execFileSync(
     'CLAUDE.md',
     ':(glob).claude/agents/*.md',
     ':(glob).claude/skills/*/SKILL.md',
+    '.claude/repo.md',
     ':(glob).claude/rules/*.md',
     'docs/ENVIRONMENT.md',
     ':(glob)docs/operations/*.md',
@@ -54,7 +54,7 @@ const files = execFileSync(
   .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
 
 const read = (file: string): string => readFileSync(file, 'utf8');
-const agentTexts = files.filter((file) => /^\.claude\/(?:agents|skills)\//.test(file));
+const agentTexts = files.filter((file) => /^\.claude\/(?:agents\/|skills\/|repo\.md$)/.test(file));
 
 function hits(file: string, text: string): string[] {
   return text

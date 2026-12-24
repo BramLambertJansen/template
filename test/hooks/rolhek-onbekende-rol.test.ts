@@ -71,9 +71,10 @@ describe('rolhek-lezen/AC-20: an unknown subagent gets the wider read list, writ
       'git ls-tree -r --name-only origin/main -- docs',
       'git cat-file -p HEAD:docs/x.md',
       'git rev-parse HEAD',
-      // github-route/AC-16 (R-TEST-02): `gh pr list` is refused for every role; `gh issue list` carries the case.
-      'gh issue list --state open --json number,title',
-      'gh issue list --search ratchet --state open',
+      // github-route/AC-16 (R-TEST-02): `gh pr list` is refused for every role.
+      // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue list` is replaced too; `gh api` reads carry the case.
+      "gh api 'repos/{owner}/{repo}/pulls?state=open' --jq '.[].number'",
+      "gh api 'search/issues?q=repo:{owner}/{repo}+ratchet+is:open'",
     ];
     expect(toegestaan.map((command) => verdict(bash(command, agent)))).toStrictEqual(toegestaan.map(() => 'allow'));
   });
@@ -84,7 +85,7 @@ describe('rolhek-lezen/AC-20: an unknown subagent gets the wider read list, writ
     { command: 'git worktree add ../x', basis: 'git worktree list' },
     { command: 'git log | head -n 5 | sh', basis: 'git log | head -n 5' },
     { command: 'git log > x', basis: 'git log' },
-    { command: 'gh issue list --state open --web', basis: 'gh issue list --state open' },
+    { command: "gh api 'repos/{owner}/{repo}/pulls' --verbose", basis: "gh api 'repos/{owner}/{repo}/pulls'" },
   ])('rolhek-lezen/AC-20: $command → deny for every unknown subagent', ({ command, basis }) => {
     expect(ONBEKEND.map((agent) => verdict(bash(basis, agent)))).toStrictEqual(ONBEKEND.map(() => 'allow'));
     expect(ONBEKEND.map((agent) => verdict(bash(command, agent)))).toStrictEqual(ONBEKEND.map(() => 'deny'));

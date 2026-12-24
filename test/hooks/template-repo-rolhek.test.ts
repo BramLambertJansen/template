@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { appGates, gatesMet } from '../rails/template-repo-kit';
+import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec template-repo (docs/template/specs/template-repo.md) AC-3 to AC-5: the role gate and `approvedBefore` read the
 // template's repo from `template.repository` in the config, no longer from a constant. Shape as test/hooks/rolhek-leerpunt.test.ts
@@ -32,49 +33,42 @@ const bash = (command: string, agent?: string) => ({
 
 const BODY = '--title "Lesson: Repeated manual work: x" --body "### Kind"';
 const leerpunt = (repo: string, label = 'leerpunt') => `gh issue create --repo ${repo} --label ${label} ${BODY}`;
+const read = (repo: string) => `gh api "repos/${repo}/issues/7"`;
 
 // AC-3 ---------------------------------------------------------------------------------------------------------------
 
-const GEEN_TEMPLATE =
-  'gh issue create outside the lesson form: template.repository is missing from .claude/gates.json (ADR 0059)';
-
+// CHANGED (issue-leerpunt/AC-1 and AC-2, R-TEST-02): the role gate no longer releases `gh issue create` to a target; the
+// script `issue:leerpunt` reads `template.repository`. In the gate the key now sets the repo of the reviewer's lesson
+// read, so the cases about the target move to that read, and the `gh issue create` cases turn into the refusal.
 describe('template-repo/AC-3: the lesson target is template.repository', () => {
   const app = loadConfig(appGates(TEMPLATE));
-
-  test('template-repo/AC-3: an app (template.repository = x, without maintenance) → a lesson for x is no ask and no deny', () => {
-    expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(app))).toMatchObject({ deny: [], ask: [] });
-  });
+  const reads = (config: Config, repo: string) =>
+    decide(bash(read(repo), 'reviewer'), ctxMet(config)).deny.length === 0;
 
   test.each([
+    { naam: 'the template repo', command: leerpunt(TEMPLATE) },
     { naam: '-R instead of --repo', command: `gh issue create -R ${TEMPLATE} --label leerpunt ${BODY}` },
-    { naam: 'repo in upper case (case-insensitive)', command: leerpunt(TEMPLATE.toUpperCase()) },
+    { naam: 'repo in upper case', command: leerpunt(TEMPLATE.toUpperCase()) },
     { naam: 'label before repo', command: `gh issue create --label leerpunt --repo ${TEMPLATE} ${BODY}` },
-  ])('template-repo/AC-3: an app, $naam → no ask and no deny', ({ command }) => {
-    expect(decide(bash(command), ctxMet(app))).toMatchObject({ deny: [], ask: [] });
+    { naam: 'another repo', command: leerpunt(ANDER) },
+    { naam: 'a label other than leerpunt', command: leerpunt(TEMPLATE, 'bug') },
+  ])('template-repo/AC-3: an app, $naam → refused by the replacement only', ({ command }) => {
+    const decision = decide(bash(command), ctxMet(app));
+
+    expect(onlyReplacedIssue(decision.deny)).toBe(true);
+    expect(decision.ask).toStrictEqual([]);
   });
 
-  test('template-repo/AC-3: an app, another repo → ask with the repo in the reason', () => {
-    const decision = decide(bash(leerpunt(ANDER)), ctxMet(app));
-
-    expect(decision.deny).toStrictEqual([]);
-    expect(decision.ask.join('\n')).toContain(`--repo must be ${TEMPLATE} exactly once`);
-  });
-
-  test('template-repo/AC-3: an app, a label other than leerpunt → ask', () => {
-    expect(decide(bash(leerpunt(TEMPLATE, 'bug')), ctxMet(app)).ask.length).toBeGreaterThan(0);
+  test('template-repo/AC-3: an app (template.repository = x, without maintenance) → the lesson read of x, not another repo', () => {
+    expect(reads(app, TEMPLATE)).toBe(true);
+    expect(reads(app, ANDER)).toBe(false);
   });
 
   test('template-repo/AC-3: a fork: the target follows template.repository of the fork', () => {
     const fork = loadConfig(appGates('acme/fork'));
 
-    expect(decide(bash(leerpunt('acme/fork')), ctxMet(fork))).toMatchObject({ deny: [], ask: [] });
-    expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(fork)).ask.length).toBeGreaterThan(0);
-  });
-
-  test('template-repo/AC-3: the template itself (maintenance and template equal) → a lesson for x is no ask', () => {
-    const template = loadConfig(gatesMet({ template: { repository: TEMPLATE }, onderhoud: { repository: TEMPLATE } }));
-
-    expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(template))).toMatchObject({ deny: [], ask: [] });
+    expect(reads(fork, 'acme/fork')).toBe(true);
+    expect(reads(fork, TEMPLATE)).toBe(false);
   });
 
   test('template-repo/AC-3: template.repository leads, also when maintenance has another value', () => {
@@ -82,23 +76,14 @@ describe('template-repo/AC-3: the lesson target is template.repository', () => {
       gatesMet({ template: { repository: TEMPLATE }, onderhoud: { repository: 'acme/maintenance' } }),
     );
 
-    expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(config))).toMatchObject({ deny: [], ask: [] });
-    expect(decide(bash(leerpunt('acme/maintenance')), ctxMet(config)).ask.length).toBeGreaterThan(0);
-  });
-
-  test('template-repo/AC-3: without a template every gh issue create of the main session is ask, with the reason from the spec', () => {
-    const zonder = loadConfig(appGates(undefined));
-
-    expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(zonder)).ask).toStrictEqual([GEEN_TEMPLATE]);
-    expect(decide(bash(leerpunt(ANDER)), ctxMet(zonder)).ask).toStrictEqual([GEEN_TEMPLATE]);
+    expect(reads(config, TEMPLATE)).toBe(true);
+    expect(reads(config, 'acme/maintenance')).toBe(false);
   });
 
   test('template-repo/AC-3: without a template the role gate does not fall back on onderhoud.repository', () => {
     const zonder = loadConfig(gatesMet({ template: undefined, onderhoud: { repository: TEMPLATE } }));
-    const decision = decide(bash(leerpunt(TEMPLATE)), ctxMet(zonder));
 
-    expect(decision.deny).toStrictEqual([]);
-    expect(decision.ask).toStrictEqual([GEEN_TEMPLATE]);
+    expect(reads(zonder, TEMPLATE)).toBe(false);
   });
 
   test('template-repo/AC-3: without a template a subagent stays deny on gh issue create', () => {

@@ -120,6 +120,8 @@ and the work goes on along the heavier route.
 | **guard** | The starter's in-session hook | role gate |
 | **floor** | The safety outcomes that never weaken | a single check or mechanism |
 | **skill** | A loadable instruction for one kind of task (`.claude/skills/`) | an agent |
+| **shared skill** | A skill that template and starter both use: one file, sent along with the starter (`trees` in `.kit/starter.json`) | a copy under `starter/` |
+| **repo file** | `.claude/repo.md`: what differs per repository for the shared skills, such as commands, routes and who lands; the template and the starter each have their own | `AGENTS.md` |
 | **build skill** | A skill that builds one kind of thing: `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`. Proposed name (plan P13) | recipes |
 | **recipes** | The command card for git, `gh` and CI (`docs/operations/recepten.md`) | build skills |
 | **golden path** | The standard way to build a feature in this stack (`docs/gouden-pad.md`) | — |

@@ -9,6 +9,14 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const KAART = readFileSync('docs/operations/recepten.md', 'utf8');
 const ZOEK = KAART.split('\n').filter((regel) => regel.startsWith('gh api "search/issues'));
 
+// CHANGED (issue-leerpunt/AC-9, R-TEST-02): the lesson search of the card is a `gh api` recipe with its own
+// placeholders.
+const filled = (recept: string, woord: string): string =>
+  recept
+    .replace('<zoekwoord>', woord)
+    .replace('<term>', woord)
+    .replace('<template.repository>', 'BramLambertJansen/template');
+
 function geweigerd(command: string, rol: string | null): string[] {
   const invoer = { tool_name: 'Bash', tool_input: { command }, ...(rol === null ? {} : { agent_type: rol }) };
   return decide(invoer, {
@@ -30,14 +38,14 @@ describe('search recipes (lesson #1118)', () => {
   test.each([null, 'reviewer'])('every search recipe passes for a reserved word, role %s', (rol) => {
     for (const recept of ZOEK)
       for (const woord of ['merge', 'pr+merge', 'pr+log', 'ratchet']) {
-        const command = recept.replace('<zoekwoord>', woord);
+        const command = filled(recept, woord);
         expect({ command, deny: geweigerd(command, rol) }).toEqual({ command, deny: [] });
       }
   });
 
   test('the main session may add a page size in a quoted URL', () => {
     for (const recept of ZOEK) {
-      const command = recept.replace('<zoekwoord>', 'merge').replace(/" --jq/, '&per_page=50" --jq');
+      const command = filled(recept, 'merge').replace(/" --jq/, '&per_page=50" --jq');
       expect({ command, deny: geweigerd(command, null) }).toEqual({ command, deny: [] });
     }
   });

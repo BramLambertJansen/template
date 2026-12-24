@@ -181,6 +181,12 @@
       "owner": "phase-8"
     },
     {
+      "file": ".claude/gates.json",
+      "text": "scripts/kit/issue-leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": ".dependency-cruiser.mjs",
       "text": "geen-cycles",
       "class": "other-track",
@@ -573,6 +579,18 @@
     {
       "file": "package.json",
       "text": "node scripts/kit/check-schillen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "issue:leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "node scripts/kit/issue-leerpunt.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },

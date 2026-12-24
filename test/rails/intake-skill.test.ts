@@ -4,11 +4,13 @@ import { describe, expect, test } from 'vitest';
 import { routeLine } from '../../scripts/kit/route.mjs';
 import { expectAbsent } from '../support/absence';
 
-// Spec intake/AC-1 to AC-8: the structure of the skill `intake`, in the template and in the starter.
+// Spec intake/AC-1 to AC-8: the structure of the skill `intake`, one file for template and starter, and what the repo
+// file of each says for it. CHANGED (spec shared-skills): the starter copy is gone, so the cases per file became one; what
+// differed per file is checked in the repo files.
 const ROOT = path.join(import.meta.dirname, '../..');
-const TEMPLATE = '.claude/skills/intake/SKILL.md';
-const STARTER = 'starter/.claude/skills/intake/SKILL.md';
-const BOTH = [TEMPLATE, STARTER] as const;
+const SKILL = '.claude/skills/intake/SKILL.md';
+const TEMPLATE_REPO_FILE = '.claude/repo.md';
+const STARTER_REPO_FILE = 'starter/.claude/repo.md';
 
 /** '' for a missing file, so that the test fails on its assertion and not on reading. */
 function read(file: string): string {
@@ -69,9 +71,9 @@ const HEADINGS = [
   '## Sources',
 ];
 
-describe('intake/AC-1: the skill files', () => {
-  test.each(BOTH)('intake/AC-1: %s has name, description, size and the headings in order', (file) => {
-    const text = read(file);
+describe('intake/AC-1: the skill file', () => {
+  test('intake/AC-1: the skill has name, description, size and the headings in order', () => {
+    const text = read(SKILL);
     const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
     const description = /^description: *(.*)$/m.exec(frontmatter)?.[1] ?? '';
     const headings = prose(text)
@@ -87,15 +89,8 @@ describe('intake/AC-1: the skill files', () => {
 });
 
 describe('intake/AC-2: the blocks and the plan card', () => {
-  test('intake/AC-2: both files have the same three text blocks', () => {
-    const template = textBlocks(read(TEMPLATE));
-
-    expect(template).toHaveLength(3);
-    expect(textBlocks(read(STARTER))).toStrictEqual(template);
-  });
-
-  test.each(BOTH)('intake/AC-2: %s has the three blocks in order, under their headings', (file) => {
-    const text = read(file);
+  test('intake/AC-2: the skill has the three blocks in order, under their headings', () => {
+    const text = read(SKILL);
     const labels = (part: string) => textBlocks(part).map((block) => block.map(label));
 
     expect(labels(text)).toStrictEqual([INSTRUCTION, LITE_CARD, FULL_CARD]);
@@ -103,8 +98,8 @@ describe('intake/AC-2: the blocks and the plan card', () => {
     expect(labels(section(text, '## Plan card'))).toStrictEqual([LITE_CARD, FULL_CARD]);
   });
 
-  test.each(BOTH)('intake/AC-2: %s names the word limit, who goes on and who waits for a yes', (file) => {
-    const text = read(file);
+  test('intake/AC-2: the skill names the word limit, who goes on and who waits for a yes', () => {
+    const text = read(SKILL);
     const card = prose(section(text, '## Plan card'));
     const goesOn = card.filter((line) =>
       [/\blite\b/, /\bgo(es)? on\b/i, /closing report/i].every((word) => word.test(line)),
@@ -122,8 +117,8 @@ describe('intake/AC-2: the blocks and the plan card', () => {
 });
 
 describe('intake/AC-3: the challenge questions', () => {
-  test.each(BOTH)('intake/AC-3: %s asks four questions, on ultra', (file) => {
-    const text = section(read(file), '### Challenge questions');
+  test('intake/AC-3: the skill asks four questions, on ultra', () => {
+    const text = section(read(SKILL), '### Challenge questions');
     // A list item with its indented continuation lines.
     const items = [...text.matchAll(/^(?:[-*]|\d+\.) .*(?:\n[ \t]+\S.*)*/gm)].map((match) => match[0]);
 
@@ -133,54 +128,60 @@ describe('intake/AC-3: the challenge questions', () => {
   });
 });
 
-describe('intake/AC-4: the template points to the script and the rules', () => {
+describe('intake/AC-4: the repo file of the template points to the script and the rules', () => {
   test.each([
-    ['## Plan card', ['feiten.mjs route', 'R-WORK-03', 'R-WORK-04', 'the owner still lands it']],
-    ['## After the yes', ['R-WORK-20', 'R-REPO-01']],
-  ])('intake/AC-4: "%s" of the template names its references', (heading, names) => {
-    const text = section(read(TEMPLATE), heading);
+    ['## Routes', ['feiten.mjs route', 'R-WORK-03', 'R-WORK-04']],
+    ['## Stop rules', ['R-WORK-20']],
+    ['## Landing', ['R-REPO-01']],
+  ])('intake/AC-4: "%s" of the repo file of the template names its references', (heading, names) => {
+    const text = section(read(TEMPLATE_REPO_FILE), heading);
 
     for (const name of names) expect(text).toContain(name);
   });
 });
 
-describe('intake/AC-5: the starter file stands without the script and the rulebook', () => {
-  test('intake/AC-5: the starter card names AGENTS.md and lets a small text change be lite', () => {
-    const card = section(read(STARTER), '## Plan card');
-    const small = prose(card).filter((line) => /small text change/i.test(line) && /\blite\b/.test(line));
+describe('intake/AC-5: the way down, and what the repo file of the starter points to', () => {
+  test('intake/AC-5: the card lets a small text change be lite, and the owner still lands it', () => {
+    const small = prose(section(read(SKILL), '## Plan card')).filter((line) =>
+      [/small text change/i, /\blite\b/, /the owner still lands it/].every((words) => words.test(line)),
+    );
 
-    expect(card).toContain('AGENTS.md');
-    expect(card).toContain('the owner still lands it');
     expect(small).not.toHaveLength(0);
   });
 
-  test('intake/AC-5: the starter file names no feiten.mjs and no R-id', () => {
-    const text = read(STARTER);
-
-    // Without the file the absence would pass for the wrong reason.
-    expect(text).toContain('## Plan card');
-    expectAbsent(text, /feiten\.mjs/, { recognizes: ['node scripts/kit/feiten.mjs route', 'feiten.mjs specs'] });
-    expectAbsent(text, /\bR-[A-Z]+-\d+/, {
-      recognizes: ['(R-WORK-03)', 'R-REPO-01', 'R-PRIN-05'],
-      allows: ['(D48)', 'ADR 0126'],
-    });
+  test.each([
+    ['## Routes', 'AGENTS.md'],
+    ['## Stop rules', 'AGENTS.md'],
+    ['## Landing', 'CLAUDE.md'],
+  ])('intake/AC-5: "%s" of the repo file of the starter names %s', (heading, file) => {
+    expect(section(read(STARTER_REPO_FILE), heading)).toContain(file);
   });
 });
 
 describe('intake/AC-6: the unattended run', () => {
-  test.each(BOTH)('intake/AC-6: %s says when a run is unattended and where its card goes', (file) => {
-    const text = section(read(file), '## Unattended run');
+  test('intake/AC-6: the skill says when a run is unattended and the form of its card', () => {
+    const text = section(read(SKILL), '## Unattended run');
     const lines = text.split('\n');
 
-    for (const name of [/\bgoal\b/i, /\bscope\b/i, /\bdone criteria\b/i, /`### Plan card`/, /\btester\b/]) {
+    for (const name of [
+      /\bgoal\b/i,
+      /\bscope\b/i,
+      /\bdone criteria\b/i,
+      /`### Plan card`/,
+      /`text` block/,
+      /\btester\b/,
+    ]) {
       expect(text).toMatch(name);
     }
     expect(lines.filter((line) => /\bheadings\b/i.test(line))).not.toHaveLength(0);
     expect(lines.filter((line) => /\blead session\b/i.test(line))).not.toHaveLength(0);
   });
 
-  test('intake/AC-6: the template puts the card under "In plain words"', () => {
-    expect(section(read(TEMPLATE), '## Unattended run')).toContain('## In plain words');
+  test('intake/AC-6: the repo file of the template puts the card under "In plain words" and says why in a block', () => {
+    const text = section(read(TEMPLATE_REPO_FILE), '## Pull request');
+
+    expect(text).toContain('## In plain words');
+    expect(text).toContain('pr:merge');
   });
 
   test('intake/AC-6: "In plain words" of the PR template names the card heading, only in its comment', () => {
@@ -196,9 +197,9 @@ describe('intake/AC-6: the unattended run', () => {
 });
 
 describe('intake/AC-7: the route line of a PR body with the card in it', () => {
-  test.each(BOTH)('intake/AC-7: the full card of %s counts as a route line only outside a block', (file) => {
+  test('intake/AC-7: the full card of the skill counts as a route line only outside a block', () => {
     // The full card is the block with the label `Watch`.
-    const card = textBlocks(read(file)).find((block) => block.some((line) => label(line) === 'Watch')) ?? [];
+    const card = textBlocks(read(SKILL)).find((block) => block.some((line) => label(line) === 'Watch')) ?? [];
     const filled = card.map((line) => (label(line) === 'Route' ? 'Route: ultra: x' : `${label(line)}: filled`));
     const body = (open: string, close: string) =>
       [
@@ -217,8 +218,8 @@ describe('intake/AC-7: the route line of a PR body with the card in it', () => {
 });
 
 describe('intake/AC-8: the sources', () => {
-  test.each(BOTH)('intake/AC-8: %s names both sources, the licence and both holders', (file) => {
-    const text = section(read(file), '## Sources');
+  test('intake/AC-8: the skill names both sources, the licence and both holders', () => {
+    const text = section(read(SKILL), '## Sources');
 
     for (const name of [/supermatt/i, /mattpocock|Pocock\W+grilling/i, /\bMIT\b/, /Matt Pocock/, /Leonid Svyatov/]) {
       expect(text).toMatch(name);

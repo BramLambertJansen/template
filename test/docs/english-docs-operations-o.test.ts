@@ -181,9 +181,16 @@ const TASKS: readonly Expected[] = [
   ['prefix', '`pr:log` is refused'],
   ['prefix', 'Open PRs'],
   ['exact', 'Search issues'],
+  // CHANGED (issue-leerpunt/AC-9, R-TEST-02): the lesson forms run through `pnpm issue:leerpunt` and two `gh api` reads;
+  // eight rows replace the three `gh issue` rows. The fixture rows follow.
+  ['prefix', 'Create a lesson'],
+  ['prefix', 'Comment on a lesson'],
+  ['prefix', 'Update the title and body of a lesson'],
+  ['prefix', 'Close a lesson as a duplicate'],
+  ['prefix', 'Close a lesson as resolved'],
   ['prefix', 'Search lessons'],
-  ['prefix', 'View an issue'],
-  ['exact', 'File a lesson'],
+  ['prefix', 'View a lesson'],
+  ['prefix', 'File a lesson when `issue:leerpunt` is refused'],
   ['exact', 'Does the remote branch still exist'],
   ['exact', 'Delete the remote branch'],
   ['exact', 'Bring `main` into the PR branch'],

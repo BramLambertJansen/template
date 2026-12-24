@@ -30,17 +30,18 @@ describe('leerlus-bewijs/AC-14 opleveren step 8: align, update and close', () =>
     expect(stap.length).toBeGreaterThan(200);
   });
 
-  test.each(['gh issue list', '--label leerpunt', '--state open', '--search'])(
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the search is the card row; was `gh issue list … --search`.
+  test.each(['"Search lessons"', 'docs/operations/recepten.md', 'template.repository', 'open lessons'])(
     'leerlus-bewijs/AC-14: names the search for touched open lessons (%s)',
     (fragment) => {
       expect(stap).toContain(fragment);
     },
   );
 
-  // The closing step must literally be right after the closing line (leerlus/AC-3), so `gh issue create` comes first in
+  // The closing step must literally be right after the closing line (leerlus/AC-3), so the create form comes first in
   // the text; the order in time is stated in words: the search happens before filing.
   test('leerlus-bewijs/AC-14: the search comes before filing a new lesson', () => {
-    const zoek = eerste('gh issue list');
+    const zoek = eerste('"Search lessons"');
     expect(zoek).toBeGreaterThanOrEqual(0);
     // CHANGED (english-conversion-rulebook/AC-18): English key words; was /vóór het indienen/i.
     expect(stap.slice(Math.max(0, zoek - 300), zoek)).toMatch(/before filing/i);
@@ -75,54 +76,36 @@ describe('leerlus-bewijs/AC-14 opleveren step 8: align, update and close', () =>
     expect(stap).toContain('no open lesson touched');
   });
 
-  test('leerlus-bewijs/AC-14: the target check (gh issue view … --json labels) comes before every write action', () => {
-    expect(stap).toMatch(/gh issue view[^\n]*--json[^\n]*labels/);
-    const view = eerste('gh issue view');
-    for (const schrijf of ['gh issue comment', 'gh issue edit', 'gh issue close']) {
-      expect(eerste(schrijf), `${schrijf} missing in step 8`).toBeGreaterThanOrEqual(0);
-      expect(view, `gh issue view is not before ${schrijf}`).toBeGreaterThanOrEqual(0);
-      expect(view).toBeLessThan(eerste(schrijf));
-    }
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the script does the target check and the forms are its subcommands; were the
+  // `gh issue view|comment|edit|close` forms and, in the cloud, the MCP issue tool.
+  test('leerlus-bewijs/AC-14: the target check comes before every write action', () => {
+    expect(stap).toMatch(/Before every write the script does the target check[\s\S]{0,100}label `leerpunt`/);
   });
 
-  test.each(['gh issue comment --repo', 'gh issue edit --repo', 'gh issue close --repo'])(
-    'leerlus-bewijs/AC-14: the gh form from AC-12 (%s)',
-    (vorm) => {
-      expect(stap).toContain(vorm);
-    },
-  );
+  test.each([
+    'pnpm issue:leerpunt comment <nr> <body-file>',
+    'pnpm issue:leerpunt update <nr> <title-file> <body-file>',
+    'pnpm issue:leerpunt close-duplicate <nr> <nr>',
+  ])('leerlus-bewijs/AC-14: the form for updating or closing (%s)', (vorm) => {
+    expect(stap).toContain(vorm);
+  });
 
-  test('leerlus-bewijs/AC-14: the gh forms use --body-file, --title and --duplicate-of, not -R', () => {
-    expect(stap).toContain('--body-file');
-    expect(stap).toContain('--title');
-    expect(stap).toContain('--duplicate-of');
-    expectAbsent(stap, /gh issue (comment|edit|close) -R/, {
-      recognizes: ['gh issue comment -R o/r 5', 'gh issue edit -R o/r 5', 'gh issue close -R o/r 5'],
-      allows: ['gh issue comment --repo o/r 5'],
+  test('leerlus-bewijs/AC-14: for a duplicate the script posts "duplicaat van #" before closing', () => {
+    expect(stap).toMatch(/close-duplicate <nr> <nr>` \(it posts `duplicaat van #<nr>` first\)/);
+  });
+
+  test('leerlus-bewijs/AC-14: the cloud uses the same forms, no MCP issue tool', () => {
+    expect(stap).toContain('the same locally and in the cloud');
+    expect(stap).toMatch(/refuses `gh issue` and the MCP issue tools/);
+    expectAbsent(stap, /gh issue (create|comment|edit|close|view|list)|mcp__github__/, {
+      recognizes: ['gh issue comment -R o/r 5', 'mcp__github__issue_write'],
+      allows: ['pnpm issue:leerpunt comment 5 body.txt'],
     });
   });
 
-  test('leerlus-bewijs/AC-14: for a duplicate first gh issue comment with "duplicaat van #", then gh issue close --duplicate-of', () => {
-    const comment = eerste('duplicaat van #');
-    expect(comment).toBeGreaterThanOrEqual(0);
-    const sluit = stap.search(/gh issue close[^\n]*--duplicate-of|--duplicate-of[^\n]*gh issue close/);
-    expect(sluit).toBeGreaterThanOrEqual(0);
-    expect(comment).toBeLessThan(stap.indexOf('--duplicate-of'));
+  test('leerlus-bewijs/AC-14: no other label than leerpunt is set, only at creation', () => {
+    expect(stap).toMatch(/No other labels \(R-ROLE-08\): the script sets `leerpunt` at creation only/);
   });
-
-  test('leerlus-bewijs/AC-14: in the cloud the MCP issue tool for the same actions plus labels', () => {
-    expect(stap).toMatch(/MCP[^\n]*(comment|bijwerk)/i);
-    expect(stap).toMatch(/MCP[\s\S]{0,400}label/i);
-  });
-
-  test.each(['`leerpunt`', '`leerpunt-onvolledig`', '`leerpunt-zonder-bewijs`'])(
-    'leerlus-bewijs/AC-14: the MCP main session never sets the label %s',
-    (label) => {
-      // CHANGED (english-conversion-rulebook/AC-18): English key word; was /nooit/i.
-      const na = stap.split(/never/i).slice(1);
-      expect(na.some((deel) => deel.slice(0, 250).includes(label))).toBe(true);
-    },
-  );
 });
 
 describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 0101', () => {
@@ -156,37 +139,24 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 
     expect(nieuweApp).toContain('0101');
   });
 
-  test.each(['comment', 'edit', 'close'])(
-    'leerlus-bewijs/AC-15: nieuwe-app.md names the allow rule for gh issue %s at the fork',
-    (actie) => {
-      expect(nieuweApp).toContain(`Bash(gh issue ${actie} --repo <repo> *)`);
-    },
-  );
-
-  test('leerlus-bewijs/AC-15: the three allow rules are on the same line as the existing one for gh issue create', () => {
-    const regel = regelMet(nieuweApp, 'Bash(gh issue create --repo <repo> --label leerpunt *)');
-    expect(regel).toContain('Bash(gh issue comment --repo <repo> *)');
-    expect(regel).toContain('Bash(gh issue edit --repo <repo> *)');
-    expect(regel).toContain('Bash(gh issue close --repo <repo> *)');
+  // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the four allow rules are gone; was that nieuwe-app.md names them at the fork.
+  test('leerlus-bewijs/AC-15: nieuwe-app.md says a fork changes template.repository and names no gh issue rule', () => {
+    const regel = regelMet(nieuweApp, 'A fork of the template changes `template.repository`');
+    expect(regel).toContain('pnpm issue:leerpunt');
+    expectAbsent(nieuweApp, /Bash\(gh issue/, {
+      recognizes: ['Bash(gh issue create --repo <repo> *)'],
+      allows: ['pnpm issue:leerpunt'],
+    });
   });
 });
 
 // Spec leerlus-bewijs AC-17 (skill text), AC-18 and AC-21, ADR 0109.
-describe('leerlus-bewijs/AC-17 opleveren step 8: the MCP route in the cloud', () => {
-  test('leerlus-bewijs/AC-17: names state_reason completed (after the comment) or duplicate, and never not_planned or reopening', () => {
-    expect(stap).toContain('state_reason');
-    expect(stap).toMatch(/state_reason[^\n]*`completed`|`completed`[^\n]*state_reason/);
-    expect(stap).toMatch(/state_reason[^\n]*`duplicate`|`duplicate`[^\n]*state_reason/);
-    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /nooit/i and /heropen|`open`/i.
-    const na = stap.split(/never/i).slice(1);
-    expect(na.some((deel) => deel.slice(0, 200).includes('not_planned'))).toBe(true);
-    expect(na.some((deel) => /reopen|`open`/i.test(deel.slice(0, 250)))).toBe(true);
-  });
-
-  test('leerlus-bewijs/AC-17: every MCP write action is a permission prompt; without an onlooker the route stands still', () => {
-    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /toestemmingsprompt/i and /stil/i.
-    expect(stap).toMatch(/permission prompt/i);
-    expect(stap).toMatch(/stands still/i);
+// CHANGED (issue-leerpunt/AC-8, R-TEST-02): the MCP route is gone. state_reason and the permission prompt were about that
+// route; the close reasons are now proven by test/scripts/issue-leerpunt.test.ts, the owner actions stay below (AC-18).
+describe('leerlus-bewijs/AC-17 opleveren step 8: closing in the cloud', () => {
+  test('leerlus-bewijs/AC-17: close-resolved closes as completed, and never as not planned by the agent', () => {
+    expect(stap).toContain('closes as completed');
+    expect(stap).toMatch(/Closing as not planned[^.]*reopening are done by the owner|not planned[\s\S]{0,80}owner/);
   });
 });
 
@@ -196,25 +166,16 @@ describe('leerlus-bewijs/AC-18 opleveren step 8: resolved on main, with a refere
     expect(stap).toContain('0109');
   });
 
-  test('leerlus-bewijs/AC-18: the three commands are in order: gh issue view, gh issue comment with `opgelost: `, gh issue close --reason completed', () => {
-    const tekst = eerste('opgelost: ');
-    expect(tekst, 'the comment `opgelost: ` missing in step 8').toBeGreaterThanOrEqual(0);
-    const sluit = stap.search(/gh issue close --repo <repo> <nr> --reason completed/);
-    expect(sluit, 'gh issue close --repo <repo> <nr> --reason completed missing').toBeGreaterThanOrEqual(0);
-    const view = stap.search(/gh issue view <nr> --repo <repo> --json labels,state,url/);
-    expect(view).toBeGreaterThanOrEqual(0);
-    const comment = stap.slice(0, tekst).lastIndexOf('gh issue comment --repo <repo> <nr> --body-file');
-    expect(
-      comment,
-      'gh issue comment --repo <repo> <nr> --body-file is not before `opgelost: `',
-    ).toBeGreaterThanOrEqual(0);
-    expect(view).toBeLessThan(comment);
-    expect(comment).toBeLessThan(sluit);
-    expect(tekst).toBeLessThan(sluit);
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02): one script form posts the comment and closes; was three `gh issue` commands.
+  test('leerlus-bewijs/AC-18: names close-resolved, which posts `opgelost: ` and closes as completed', () => {
+    const vorm = eerste("pnpm issue:leerpunt close-resolved <nr> '#<nr>'");
+    expect(vorm, 'close-resolved missing in step 8').toBeGreaterThanOrEqual(0);
+    expect(stap.slice(vorm, vorm + 200)).toContain('`opgelost: <reference>`');
   });
 
   // CHANGED (english-conversion-rulebook/AC-18): English fragments; was 'commit-SHA' and 'komma'.
-  test.each(['#<nr>', 'ADR <nnnn>', 'commit SHA', 'comma'])(
+  // CHANGED (issue-leerpunt): one reference per call, an ADR by its path; was a comma-separated list with `ADR <nnnn>`.
+  test.each(["'#<nr>'", 'docs/template/adr/<NNNN>-<slug>.md', 'commit SHA'])(
     'leerlus-bewijs/AC-18: names the reference forms (%s)',
     (fragment) => {
       expect(stap).toContain(fragment);
@@ -223,7 +184,7 @@ describe('leerlus-bewijs/AC-18 opleveren step 8: resolved on main, with a refere
 
   test('leerlus-bewijs/AC-18: every reference must be valid; otherwise no closing but deels', () => {
     // CHANGED (english-conversion-rulebook/AC-18): English key words; was elke verwijzing … geldig and ongeldig … deels.
-    expect(stap).toMatch(/every reference[^\n]*valid|valid[^\n]*every reference/i);
+    expect(stap).toMatch(/reference must be valid/i);
     expect(stap).toMatch(/invalid[\s\S]{0,200}deels|deels[\s\S]{0,200}invalid/i);
   });
 

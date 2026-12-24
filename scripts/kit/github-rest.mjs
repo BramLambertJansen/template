@@ -72,7 +72,7 @@ function failedStatus(error) {
 /**
  * One `gh api` call without retry. `template` is the path with `{name}` parts, filled percent-encoded from `params`
  * (`repo` as it is); `query` goes as `-X GET -f key=value`, `body` as JSON on `--input -`. Returns the parsed JSON.
- * @param {{ method: 'GET' | 'POST', template: string, params: Record<string, string>, jq: string,
+ * @param {{ method: 'GET' | 'POST' | 'PATCH', template: string, params: Record<string, string>, jq: string,
  *   query?: Record<string, string>, body?: Record<string, unknown>, timeoutMs?: number }} call
  * @returns {unknown}
  */

@@ -40,9 +40,14 @@ applies to agent commands or skills.
 | `pr:log` is refused for that reason (main session) | Read the failed job: job ids from check-runs or the rows "Runs of a commit" and "Red jobs of a run", then the row "Log of a job" | same |
 | Open PRs (every role); prints one object per PR | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
 | Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | same |
-| Search lessons (a word such as `merge` or a script name: see "Search for a reserved word" in `docs/operations/recepten.md`; only in the template, where `{owner}/{repo}` equals `template.repository`; in an app cloud session `{owner}/{repo}` points to the app: no cloud form, report that the reconciliation was not possible and leave it to the owner) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
-| View an issue (target check before a lesson action; only in the template, see "Search lessons"; in an app cloud session no cloud form: no write action without a target check) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/{owner}/{repo}/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
-| File a lesson | `gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>` | MCP `mcp__github__issue_write` (create, label `leerpunt`, to `template.repository`) |
+| Create a lesson (main session only); the lesson rows below are the same from a worktree and in an app, where they reach `template.repository` | `pnpm issue:leerpunt create <title-file> <body-file>`; prints `lesson #<n> <url>`. Write the files in `.pr-text/` in the worktree root; the label `leerpunt` is set | same |
+| Comment on a lesson (main session only) | `pnpm issue:leerpunt comment <nr> <body-file>`; prints `comment on #<n> <url>` | same |
+| Update the title and body of a lesson (main session only) | `pnpm issue:leerpunt update <nr> <title-file> <body-file>`; prints `lesson #<n> updated` | same |
+| Close a lesson as a duplicate (main session only) | `pnpm issue:leerpunt close-duplicate <nr> <nr>` (the second number is the lesson that stays); posts `duplicaat van #<nr>`; prints `lesson #<n> closed as duplicate of #<m>` | same |
+| Close a lesson as resolved (main session only) | `pnpm issue:leerpunt close-resolved <nr> '#<nr>'`, the second argument a merged PR (in quotes: a bare `#` starts a shell comment); instead also a 40-character SHA on `main` or `docs/template/adr/<NNNN>-<slug>.md` of an accepted ADR; posts `opgelost: <reference>` (an ADR path as ADR and its number); prints `lesson #<n> closed as completed: <reference>` | same |
+| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] \| {number, title}]'`; prints one array of `{number, title}` | same |
+| View a lesson (every role) | `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`; prints one object | same |
+| File a lesson when `issue:leerpunt` is refused (the branch changes `scripts/`, `rails/` or a host file; main session only) | Put the text in the PR body under `## Lesson (to file)`; once the PR has landed, `pnpm issue:leerpunt create <title-file> <body-file>`; prints `lesson #<n> <url>` | same |
 | Does the remote branch still exist | `git ls-remote --heads origin <branch>` | same |
 | Delete the remote branch | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n/a (the GitHub proxy refuses the DELETE with 403; `delete_branch_on_merge` cleans it up at the merge, report a branch left behind to the owner) |
 | Bring `main` into the PR branch | `git fetch origin main`, then `git merge --no-commit origin/main` and then `git commit -F <bestand>` | same |
@@ -56,7 +61,8 @@ Task not on this card: find the REST endpoint and read with gh api "<endpoint>" 
 
 The role gate lets the main session read without a prompt: `gh api` on this repository or the template, GET only, with at most
 `--paginate`, `--jq` and `--allow-escape-sequences`, except `secret-scanning`. For every role it refuses the `gh` commands this card replaces
-(`gh pr`, `gh run` and `gh repo view` reads, opening a PR) and names the row to use instead (ADR 0120 point 8).
+(`gh pr`, `gh run` and `gh repo view` reads, opening a PR, `gh issue` and the GitHub MCP issue tools) and names the row to
+use instead (ADR 0120 point 8).
 
 ## Open a PR when pr:create is refused
 
@@ -112,16 +118,16 @@ gh api --paginate "repos/{owner}/{repo}/check-runs/<check-id>/annotations" --jq 
 
 ## Search for a reserved word
 
-The role gate reads `merge` at the end of a `gh` command as merging, also in `gh issue list --search`, and a script name
-with a colon as running that script (#1118). Put the word before the qualifiers and write a script name as separate words
-(`pr+log`). These two replace the search rows of the card for such a word, locally and in the cloud:
+The role gate reads `merge` at the end of a `gh` command as merging, and a script name with a colon as running that script
+(#1118). Put the word before the qualifiers and write a script name as separate words (`pr+log`). These two replace the
+search rows of the card for such a word, locally and in the cloud:
 
 ```sh
 gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[] | {number, title, state}'
 ```
 
 ```sh
-gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue+is:open+label:leerpunt" --jq '.items[] | {number, title}'
+gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:leerpunt" --jq '[.items[] | {number, title}]'
 ```
 
 Always quote a URL with `&`. The merge state of a PR is readable with `--jq .mergeable_state` on "State and head of a PR".
@@ -165,7 +171,7 @@ went through another tool after a refusal is reported to the reviewer as "refuse
 - For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
   `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
   and opens the trace with `pnpm exec playwright show-trace <pad>/trace.zip`.
-- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Cloud GraphQL blocks `gh issue …`.
+- Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Lessons run through REST too: Cloud GraphQL blocks `gh issue …`.
 - Subagents only read GitHub, via GET. Reviewers follow `rails/hooks/lib/rolhek.mjs`: in the cloud
   quote endpoints and use only `--paginate` and `--jq <filter>` (rolhek-lezen/AC-21). They read `check-runs` of a commit,
   not `pulls/<nr>/reviews`.

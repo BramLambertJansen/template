@@ -401,7 +401,8 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   Review comment writes with dot segments are refused (#822, `rails/hooks/lib/rolhek.mjs:2905`, `test/hooks/rolhek-review-comment-path.test.ts`).
   Git fixture identity and config paths now come from `test/support/git-env.ts:2` (#785, covered by `test/support/git-env.test.ts`).
   trigger: #822, #825, #862, #785 and #742 (review comments "later" or "niet in deze PR")
-- [ ] **Migrations without dynamic SQL in a `do` block.** `check:migrations` also catches disabling RLS in `execute '…'` and
+- [x] **Migrations without dynamic SQL in a `do` block.** Built as rule 8 of spec `migration-safety` (AC-14, `test/rails/migration-safety.test.ts`):
+  every `do`, `prepare` and `execute` in an added migration is red, and a written reason lifts it. `check:migrations` also catches disabling RLS in `execute '…'` and
   `format(…)`, but not a sentence assembled from pieces (`'disable row ' || 'level security'`, `chr()`, escapes).
   Close it fail-closed: refuse every `execute` in a `do` block of a migration, with its own spec (extension of spec
   `migratiepoorten`, "Bekende grenzen"). Until then the runtime invariant guards the end state (RLS on and forced).
@@ -570,7 +571,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   **Work:** choose with the owner one small real app with an owner-scoped resource and an admin action. Start via `docs/nieuwe-app.md`, build a
   complete vertical flow and record every manual step, unclear instruction, missing component and core change; keep the
   app domain out of this template. Then take over one real template update (the merge of a `template-v<x.y.z>` tag) via a PR (ADR 0040, ADR 0094).
-  What comes back becomes a rule or script in the template; every lesson goes to the template as a `leerpunt` issue ([leerlus](template/specs/leerlus.md), ADR 0059).
+  What comes back becomes a rule or script in the template; every lesson goes to the template as a `leerpunt` issue through `pnpm issue:leerpunt` ([leerlus](template/specs/leerlus.md), ADR 0059, 0120).
   **Done:** the release is the unit of an update (tag `template-v<x.y.z>`, version scheme semver `0.x` decided), with the advisory
   `pnpm template:status` and changelog fragments (spec `template-release`, ADR 0094; first release `0.2.0`).
   **Dependencies:** existing runtime, auth and generator; the owner provides the local stack and the app choice.

@@ -62,7 +62,8 @@ describe('agent-recepten: the template itself', () => {
     // of a PR" now tells whether the PR landed, and the paginated events read is a row of its own.
     const heeft = (taak: string) => (cel: string) => cel === taak || cel.startsWith(`${taak} (`);
     expect(taken.some((cel) => cel.startsWith('State and head of a PR, also whether it landed'))).toBe(true);
-    for (const taak of ['Commit', 'Push', 'Open a PR', 'Log of a job', 'Events of a PR', 'File a lesson'])
+    // CHANGED (issue-leerpunt/AC-9, R-TEST-02): filing a lesson is the row "Create a lesson".
+    for (const taak of ['Commit', 'Push', 'Open a PR', 'Log of a job', 'Events of a PR', 'Create a lesson'])
       expect(taken.filter(heeft(taak)), taak).toHaveLength(1);
     const rijen = receptRijen(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8'));
     // CHANGED (english-conversion-docs/AC-16): the same three rows under their English task cells.

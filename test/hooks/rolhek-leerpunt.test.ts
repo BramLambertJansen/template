@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { planAppInit } from '../../scripts/kit/app-init.mjs';
 import { echteGates, object, prop, templateRepositoryVan } from '../rails/template-repo-kit';
+import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec leerlus (docs/specs/leerlus.md) AC-5 to AC-7, ADR 0059 point 3: only the main session files a lesson, with
 // `gh issue create --repo <template.repository> --label leerpunt …`; every other form is ask (with a reason), every
@@ -10,6 +11,8 @@ import { echteGates, object, prop, templateRepositoryVan } from '../rails/templa
 // CHANGED (template-repo, R-TEST-02: the spec names this file): the target is `template.repository` in gates.json, in
 // the template and in an app; formerly `onderhoud.repository`, in an app the constant TEMPLATE_REPOSITORY, which is
 // withdrawn.
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): a lesson is filed with `pnpm issue:leerpunt`; every `gh issue` read and lesson
+// form is refused for every role. The cases about flags, wrappers and aliases stay as proof that none of them gets through.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 // A missing key gives "undefined" here: the first test below then fails on an assertion (no crash on load).
@@ -48,6 +51,13 @@ const leerpunt = (repoFlag = `--repo ${REPO}`, labels = '--label leerpunt') =>
 
 const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
 
+/** Refused by the replacement and by no other rule, without a question. */
+function expectOnlyReplaced(command: string, agent?: string, context = ctx()) {
+  const decision = decide(bash(command, agent), context);
+  expect(onlyReplacedIssue(decision.deny), decision.deny.join('\n')).toBe(true);
+  expect(decision.ask).toStrictEqual([]);
+}
+
 test('gates.json: template.repository is an <owner>/<repo>', () => {
   expect(REPO).toMatch(/^[\w.-]+\/[\w.-]+$/);
 });
@@ -58,8 +68,8 @@ describe('main session: gh issue create', () => {
     { name: '-R instead of --repo', command: leerpunt(`-R ${REPO}`) },
     { name: 'repo in capitals', command: leerpunt(`--repo ${REPO.toUpperCase()}`) },
     { name: 'label before repo', command: `gh issue create --label leerpunt --repo ${REPO} ${BODY}` },
-  ])('leerlus/AC-5: $name → no deny and no ask', ({ command }) => {
-    expect(decide(bash(command), ctx())).toMatchObject({ deny: [], ask: [] });
+  ])('leerlus/AC-5: $name → refused', ({ command }) => {
+    expectOnlyReplaced(command);
   });
 
   test.each([
@@ -75,10 +85,10 @@ describe('main session: gh issue create', () => {
     { name: 'GH_HOST=', command: `GH_HOST=example.com ${leerpunt()}` },
     { name: 'export GH_REPO', command: `export GH_REPO=someone/else && ${leerpunt()}` },
     { name: 'bash -c', command: `bash -c '${leerpunt()}'` },
-  ])('leerlus/AC-5: $name → ask with a reason', ({ command }) => {
+  ])('leerlus/AC-5: $name → refused, or ask when the form is hidden', ({ command }) => {
     const decision = decide(bash(command), ctx());
-    expect(verdict(bash(command))).toBe('ask');
-    expect(decision.ask.join(' ').trim().length).toBeGreaterThan(10);
+    expect(verdict(bash(command))).toBe(command.startsWith('bash -c') ? 'ask' : 'deny');
+    expect([...decision.deny, ...decision.ask].join(' ').trim().length).toBeGreaterThan(10);
   });
 });
 
@@ -126,41 +136,42 @@ describe('subagent: writing gh issue and gh api commands', () => {
     );
   });
 
-  test('leerlus/AC-7: Explore (unknown role, so reviewer) → gh issue view|list may, gh issue status not', () => {
-    expect(
-      ['gh issue view 1', 'gh issue list --label leerpunt --state all', 'gh issue status'].map((command) =>
-        verdict(bash(command, 'Explore')),
-      ),
-    ).toStrictEqual(['allow', 'allow', 'deny']);
+  test('leerlus/AC-7: Explore (unknown role, so reviewer) → view|list meet the replacement only, status also the read list', () => {
+    expectOnlyReplaced('gh issue view 1', 'Explore');
+    expectOnlyReplaced('gh issue list --label leerpunt --state all', 'Explore');
+    expect(decide(bash('gh issue status', 'Explore'), ctx()).deny).toHaveLength(2);
   });
 
   // The reviewer is left out: its Bash allowlist does not change and does not know gh issue status. An unknown subagent
   // (Explore) counts strictly as reviewer since R-ROLE-02 and so is left out too.
   test.each(SUBAGENTS.filter((agent) => agent !== 'reviewer' && agent !== 'Explore'))(
-    'leerlus/AC-7: %s → gh issue view|list|status stay allowed',
+    'leerlus/AC-7: %s → gh issue view|list|status meet the replacement only',
     (agent) => {
-      expect(
-        ['gh issue view 1', 'gh issue list --label leerpunt --state all', 'gh issue status'].map((command) =>
-          verdict(bash(command, agent)),
-        ),
-      ).toStrictEqual(['allow', 'allow', 'allow']);
+      for (const command of ['gh issue view 1', 'gh issue list --label leerpunt --state all', 'gh issue status'])
+        expectOnlyReplaced(command, agent);
     },
   );
 });
 
 describe('main session: other gh issue commands', () => {
   // Changed by ADR 0101 (leerlus-bewijs/AC-11): a writing gh issue outside the lesson forms, here without --repo, is
-  // ask for the main session; before ADR 0101 that was allow. gh api and reading do not change.
-  test.each(SCHRIJVENDE_COMMANDOS)('leerlus/AC-7: main session %s → ask (ADR 0101)', (command) => {
-    expect(verdict(bash(command))).toBe('ask');
-  });
-
-  test.each(['gh api -X POST repos/o/r/issues/1/comments -f body=x', 'gh issue view 1'])(
-    'leerlus/AC-7: main session %s → no new deny or ask',
+  // ask for the main session. CHANGED (issue-leerpunt/AC-1): comment, edit and close are replaced forms now.
+  const REPLACED_WRITES = ['edit', 'close', 'comment'];
+  test.each(SCHRIJVENDE_COMMANDOS)(
+    'leerlus/AC-7: main session %s → refused when replaced, else ask (ADR 0101)',
     (command) => {
-      expect(verdict(bash(command))).toBe('allow');
+      const replaced = REPLACED_WRITES.some((action) => command === `gh issue ${action} 1`);
+      expect(verdict(bash(command))).toBe(replaced ? 'deny' : 'ask');
     },
   );
+
+  test('leerlus/AC-7: main session gh api write → no new deny or ask', () => {
+    expect(verdict(bash('gh api -X POST repos/o/r/issues/1/comments -f body=x'))).toBe('allow');
+  });
+
+  test('leerlus/AC-7: main session gh issue view 1 → refused', () => {
+    expectOnlyReplaced('gh issue view 1');
+  });
 });
 
 // Review of the build PR: gh also finds the subcommand after flags (`gh -R x issue create`), and command substitution
@@ -180,8 +191,8 @@ describe('lesson form: flags before the subcommand and substitution', () => {
 
   test.each([
     { name: 'gh -R other repo issue create', command: `gh -R someone/else issue create --label leerpunt ${BODY}` },
-  ])('leerlus/AC-5: $name → ask with a reason', ({ command }) => {
-    expect(verdict(bash(command))).toBe('ask');
+  ])('leerlus/AC-5: $name → refused', ({ command }) => {
+    expectOnlyReplaced(command);
   });
 
   // Stricter than ask (owner choice 2026-10-27): the role gate refuses a variable word next to a gh subcommand for
@@ -201,12 +212,12 @@ describe('lesson form: flags before the subcommand and substitution', () => {
       name: '--body-file',
       command: `gh issue create --repo ${REPO} --label leerpunt --title x --body-file /tmp/leerpunt.md`,
     },
-  ])('leerlus/AC-5: $name → no deny and no ask', ({ command }) => {
-    expect(decide(bash(command), ctx())).toMatchObject({ deny: [], ask: [] });
+  ])('leerlus/AC-5: $name → refused', ({ command }) => {
+    expectOnlyReplaced(command);
   });
 
-  test('leerlus/AC-5: GH_REPO= in a grep pattern does not make a valid lesson ask', () => {
-    expect(decide(bash(`grep -n 'GH_REPO=' docs/x.md && ${leerpunt()}`), ctx())).toMatchObject({ deny: [], ask: [] });
+  test('leerlus/AC-5: GH_REPO= in a grep pattern adds no question to the refusal', () => {
+    expectOnlyReplaced(`grep -n 'GH_REPO=' docs/x.md && ${leerpunt()}`);
   });
 });
 
@@ -245,10 +256,14 @@ describe('lesson form: aliases and bare backticks', () => {
   });
 
   // github-route/AC-16 (R-TEST-02): `gh pr view` and `gh run` reads are refused, so `gh issue` carries these forms.
-  test.each(['gh issue view 12', 'gh alias list', 'gh -R o/x issue view 5', 'gh --repo o/x issue list', 'gh version'])(
-    'leerlus/AC-7: developer → no deny on %s',
+  test.each(['gh alias list', 'gh version'])('leerlus/AC-7: developer → no deny on %s', (command) => {
+    expect(decide(bash(command, 'developer'), ctx()).deny).toStrictEqual([]);
+  });
+
+  test.each(['gh issue view 12', 'gh -R o/x issue view 5', 'gh --repo o/x issue list'])(
+    'leerlus/AC-7: developer → only the replacement refuses %s',
     (command) => {
-      expect(decide(bash(command, 'developer'), ctx()).deny).toStrictEqual([]);
+      expectOnlyReplaced(command, 'developer');
     },
   );
 });
@@ -275,23 +290,17 @@ describe('lesson form: gh issue new and write words as option value', () => {
     'gh issue list --label issue --search create',
     'gh issue view 5 --comments',
     'gh issue status',
-  ])('leerlus/AC-7: developer → no deny and no ask on %s', (command) => {
-    expect(decide(bash(command, 'developer'), ctx())).toMatchObject({ deny: [], ask: [] });
+  ])('leerlus/AC-7: developer → only the replacement, no write rule, on %s', (command) => {
+    expectOnlyReplaced(command, 'developer');
   });
 
-  test('leerlus/AC-5: main session, gh issue new in the lesson form → no deny and no ask', () => {
-    expect(decide(bash(`gh issue new --repo ${REPO} --label leerpunt ${BODY}`), ctx())).toMatchObject({
-      deny: [],
-      ask: [],
-    });
+  test('leerlus/AC-5: main session, gh issue new in the lesson form and with another repo → refused', () => {
+    expectOnlyReplaced(`gh issue new --repo ${REPO} --label leerpunt ${BODY}`);
+    expectOnlyReplaced(`gh issue new -R someone/else --label leerpunt ${BODY}`);
   });
 
-  test('leerlus/AC-5: main session, gh issue new with another repo → ask', () => {
-    expect(verdict(bash(`gh issue new -R someone/else --label leerpunt ${BODY}`))).toBe('ask');
-  });
-
-  test('leerlus/AC-7: main session, gh issue list --search create → no deny and no ask', () => {
-    expect(decide(bash('gh issue list --search create'), ctx())).toMatchObject({ deny: [], ask: [] });
+  test('leerlus/AC-7: main session, gh issue list --search create → only the replacement', () => {
+    expectOnlyReplaced('gh issue list --search create');
   });
 });
 
@@ -333,12 +342,9 @@ describe('after pnpm app:init: gates.json without onderhoud', () => {
     expect(prop(appConfig, 'template')).toStrictEqual({ repository: REPO });
   });
 
-  test('leerlus/AC-5: main session, template repo with leerpunt label → no deny and no ask', () => {
-    expect(decide(bash(FORM), appCtx())).toMatchObject({ deny: [], ask: [] });
-  });
-
-  test('leerlus/AC-5: main session, other repo → ask', () => {
-    expect(appVerdict(bash(leerpunt('--repo someone/else')))).toBe('ask');
+  test('leerlus/AC-5: main session, template repo and another repo → refused', () => {
+    expectOnlyReplaced(FORM, undefined, appCtx());
+    expectOnlyReplaced(leerpunt('--repo someone/else'), undefined, appCtx());
   });
 
   test.each(SUBAGENTS)('leerlus/AC-6: %s → deny, also without onderhoud in gates.json', (agent) => {
@@ -346,10 +352,10 @@ describe('after pnpm app:init: gates.json without onderhoud', () => {
   });
 });
 
-// CHANGED (template-repo AC-3): no longer `onderhoud.repository` but `template.repository` sets the target; another
-// value in `onderhoud` does not change the target (check-docs requires the two to be equal, the role gate reads only
-// `template`).
-describe('template.repository leads for the lesson target', () => {
+// CHANGED (template-repo AC-3): no longer `onderhoud.repository` but `template.repository` sets the target.
+// CHANGED (issue-leerpunt/AC-1): the gate releases no target any more; the script reads `template.repository`
+// (test/scripts/issue-leerpunt.test.ts) and the reviewer's lesson read follows it (template-repo-rolhek.test.ts).
+describe('template.repository opens no gh issue form', () => {
   const forkConfig = loadConfig(
     JSON.stringify({
       ...object(JSON.parse(readFileSync('.claude/gates.json', 'utf8'))),
@@ -357,17 +363,62 @@ describe('template.repository leads for the lesson target', () => {
       template: { repository: 'someone/fork' },
     }),
   );
-  const forkDecide = (command: string) => decide(bash(command), { ...ctx(), config: forkConfig });
 
-  test('leerlus/AC-5: template.repository = someone/fork → the real template repo is ask', () => {
-    expect(forkDecide(leerpunt(`--repo ${REPO}`)).ask.length).toBeGreaterThan(0);
+  test.each([REPO, 'someone/fork', 'someone/maintenance'])('leerlus/AC-5: --repo %s → refused', (repo) => {
+    expectOnlyReplaced(leerpunt(`--repo ${repo}`), undefined, { ...ctx(), config: forkConfig });
+  });
+});
+
+// Spec issue-leerpunt: the file name of the script also ends the spec and the changelog fragment; only `<name>.md` is a
+// document, every name that could run the script stays refused.
+describe('the script name in a document name', () => {
+  test.each([
+    'git add docs/template/specs/issue-leerpunt.md',
+    'git add docs/template-changelog.d/claude-issue-leerpunt.md docs/x.md',
+    'git log --oneline -- docs/template/specs/issue-leerpunt.md',
+    'git add docs/template/specs/issue-leerpunt.md && git status',
+    'git commit -F .pr-text/m.txt "docs/template/specs/issue-leerpunt.md"',
+    'git -C /repo add docs/template/specs/issue-leerpunt.md',
+    'pnpm exec prettier --check docs/template/specs/issue-leerpunt.md',
+    'git mv docs/template/specs/issue-leerpunt.md docs/template/specs/archive/issue-leerpunt.md',
+  ])('issue-leerpunt/AC-1: %s names a document → not refused', (command) => {
+    expect(decide(bash(command), ctx()).deny).toStrictEqual([]);
   });
 
-  test('leerlus/AC-5: template.repository = someone/fork → that fork is no deny and no ask', () => {
-    expect(forkDecide(leerpunt('--repo someone/fork'))).toMatchObject({ deny: [], ask: [] });
+  test.each([
+    'node scripts/kit/issue-leerpunt',
+    'node scripts/kit/issue-leerpunt.mjs comment 5 b.txt',
+    'node scripts/kit/issue-leerpunt.js',
+    'node scripts/kit/issue-leerpunt.ts',
+    'node x/issue-leerpunt.md.mjs',
+    'node x/issue-leerpunt.mdx',
+    'node x/issue-leerpunt.md-run',
+    'node x/issue-leerpunt.md/run.mjs',
+    'node x/issue-leerpunt.md*',
+    'node x/issue-leerpunt.md{,.mjs}',
+    'node x/issue-leerpunt.md$EXT',
+    'git add docs/issue-leerpunt.md; node scripts/kit/issue-leerpunt.mjs',
+  ])('issue-leerpunt/AC-1: %s could run the script → refused', (command) => {
+    expect(decide(bash(command), ctx()).deny).not.toStrictEqual([]);
+  });
+});
+
+// Review of the build: the wrappers of the role gate run another command too, like the command runners.
+describe('gh issue behind a command wrapper', () => {
+  test.each([
+    'setsid gh issue comment 5 --body x',
+    'stdbuf -o0 gh issue create -t a -b b',
+    'flock /tmp/l gh issue edit 5 --title t',
+    'doas gh issue reopen 5',
+    'unbuffer gh issue delete 5',
+    'chroot / gh issue lock 5',
+  ])('leerlus/AC-6: %s → ask for the main session, deny for a subagent', (command) => {
+    expect(decide(bash(command), ctx()).ask.join('\n')).toContain('gh issue inside');
+    expect(verdict(bash(command))).not.toBe('allow');
+    for (const agent of SUBAGENTS) expect(verdict(bash(command, agent)), agent).toBe('deny');
   });
 
-  test('leerlus/AC-5: another onderhoud.repository is not the target', () => {
-    expect(forkDecide(leerpunt('--repo someone/maintenance')).ask.length).toBeGreaterThan(0);
+  test('leerlus/AC-6: sudo is peeled off, so the replacement refuses the command itself', () => {
+    expect(decide(bash('sudo gh issue close 5'), ctx()).deny.join('\n')).toContain('`gh issue close` is replaced');
   });
 });

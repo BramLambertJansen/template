@@ -1676,6 +1676,12 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/docs/english-docs-operations-o.test.ts",
+      "text": "File a lesson when `issue:leerpunt` is refused",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/docs/english-docs-operations-p.test.ts",
       "text": "<!-- terminal: eigenaar -->",
       "class": "parsed-dutch"
