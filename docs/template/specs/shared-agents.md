@@ -410,7 +410,7 @@ One text means that a rule of one side now also holds on the other. No right get
 - **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-12** — `pnpm leespad` still counts the facts call of every shared agent: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/meting-stuurt-leespad.test.ts`
+- **shared-agents/AC-12** — `pnpm leespad` still counts the facts call of every shared agent in a scenario: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/meting-stuurt-leespad.test.ts`
 
 ## Edge cases
 
