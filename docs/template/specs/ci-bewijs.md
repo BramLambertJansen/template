@@ -69,6 +69,7 @@ No UI. Changes:
      - **Reservation:** the text `goedgekeurd onder voorbehoud van runnerchecks`, and every requested check is literally
        inside a code block (between two lines that start with three backticks) in the report: the terminal block for
        the owner.
+   - A report that passes here still needs its verdict line (spec reviewer-verdict, AC-2 to AC-4).
    - Otherwise a block follows with literally this reason, `<checks>` separated by `, `:
      `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: <checks>.`
 2. **`.github/workflows/ci.yml`**, job `secrets`: the branch for every event except `pull_request` gets
