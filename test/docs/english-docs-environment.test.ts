@@ -29,6 +29,8 @@ const DUTCH_H2 = [SETUP, FALLBACK, SANDBOX_BOUNDARY, CLOUD_ROUTE, PROBLEMS];
 const EXPECTED_HEADINGS = [
   '# Setting up the environment (cloud sessions)',
   SETUP,
+  // CHANGED (external-plugins, docs/template/specs/external-plugins.md, R-TEST-02): the page lists the plugins from others.
+  '## Plugins from others',
   '## What the script does',
   FALLBACK,
   '## What else the environment needs',

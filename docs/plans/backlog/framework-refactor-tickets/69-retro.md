@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `scripts/**`, the PR template)
 
-**Status:** built, the owner lands it (specs `retro` and `issue-leerpunt`)
+**Status:** done (#1702; specs `retro` and `issue-leerpunt`)
 
 **Source:** P7, O10, D9, D28, D50, P23; plan §4 stage F and §7
 

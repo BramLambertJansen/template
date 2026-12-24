@@ -1,6 +1,6 @@
 # Push, PR and CI in the template
 
-Check first that the route and its roles match framework §8; on ultra the skill `security-review` ran too. The gates now: `node scripts/kit/feiten.mjs gates`.
+Check first that the route and its roles match framework §8; on ultra the skill `security-review` ran too, for login, permissions, RLS, money or an integration also [`claude-security`](../../../docs/ENVIRONMENT.md#plugins-from-others). The gates now: `node scripts/kit/feiten.mjs gates`.
 
 ## Together in one response
 
