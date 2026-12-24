@@ -94,14 +94,14 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 - **external-plugins/AC-1** — Given `docs/ENVIRONMENT.md`, when the test reads the table under `## Plugins from others`, then every row has a name, one of
   the three statuses and a reason, and no name occurs twice. A made-up table with an unknown status, an empty reason or a double name fails.
-  Test: `test/docs/external-plugins.test.ts` (new)
+  Test: `test/docs/external-plugins.test.ts`
 - **external-plugins/AC-2** — Given that table and `enabledPlugins` in `.claude/settings.json`, when they are compared, then the names with status `off`,
   each with `@synced`, are exactly the keys with value `false`, and no other key exists. A made-up `off` row without a key, a `false` key without a row, and a key,
-  `true` or `false`, for a row that `stays` are each reported by name. Test: `test/docs/external-plugins.test.ts` (new)
+  `true` or `false`, for a row that `stays` are each reported by name. Test: `test/docs/external-plugins.test.ts`
 - **external-plugins/AC-3** — Given `.claude/settings.json`, when the file is read, then `env.CLAUDE_SECURITY_SCAN_TIP` is `off`.
-  Test: `test/docs/external-plugins.test.ts` (new)
+  Test: `test/docs/external-plugins.test.ts`
 - **external-plugins/AC-4** — Given `.claude/skills/deliver/pull-request.md`, when its links are resolved from its own folder, then one leads to
-  `docs/ENVIRONMENT.md` with the anchor of an existing heading `## Plugins from others`. Test: `test/docs/external-plugins.test.ts` (new)
+  `docs/ENVIRONMENT.md` with the anchor of an existing heading `## Plugins from others`. Test: `test/docs/external-plugins.test.ts`
 
 ## Edge cases
 
@@ -141,8 +141,8 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 ## Open questions
 
-- **OV-1** — R-SEC-09 asks for MCP "read-only, version pinned"; `context7` is a remote server that nobody can pin. Recommendation: one clause in
-  R-SEC-09 and in the MCP line of `AGENTS.md` that exempts `context7` by name, because the owner accepted the self-updating on 24 December 2026, it only reads and
-  the role gate asks per call. Put to the owner the same day; on a no, `context7` becomes `off` and the clause goes.
+- **OV-1** — R-SEC-09 asks for MCP "read-only, version pinned"; `context7` is a remote server that nobody can pin. Recommendation: `context7`
+  stays and only the pin lapses, with the three clauses under "Rule on MCP": it only reads, the role gate asks per call, and the plan card of 24 December 2026 named
+  the self-updating. Put to the owner the same day; on a no, `context7` becomes `off`, and the three clauses and the `Revised:` line on ADR 0120 go.
 - **OV-2** — `adhd-ste100-eli5` was not on the plan card, and `skills-plugin.md` §4 says "off for this project". Recommendation: `stays`, as today. It is only an output
   style that the owner picks for their own sessions: no hooks, no skills, 0 tokens (`claude plugin details`).

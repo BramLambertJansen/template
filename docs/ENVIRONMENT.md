@@ -18,13 +18,7 @@ One environment for all repos from the template, once per account:
 3. From now on, choose that environment for every session, for this repo and for every app from the template.
 4. Start every session with one repo, so that the hooks and permission rules from `.claude/settings.json` apply.
 
-The project turns off thirteen synced plugins (`enabledPlugins` in `.claude/settings.json`). `superpowers`, `product-management`, `data` and
-`explanatory-output-style` conflict with the template, which has its own skills for these four. `supermatt`, `mattpocock-skills`,
-`backend-design`, `pr-review-toolkit`, `code-simplifier`, `reverse-engineering`, `frontend-design`, `prompt-design` and `claude-code-setup` are off
-to shrink the fixed load of every session ([measurement](operations/token-baseline.md)). The plugins stay available in
-your own account; all other plugins stay as they are.
-
-For the same reason:
+To shrink the fixed load of every session ([measurement](operations/token-baseline.md)):
 
 - `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or Claude Docs in this project.
 - `permissions.deny` refuses seven tools of `claude-code-remote`. In this project you create, change or switch an environment, save a
@@ -43,6 +37,48 @@ Lasting repair: change the field (see Problemen). In the first session after the
 toolchain and `node_modules` are present (measured on 19 November 2026). Not measured: whether a
 session from the cache contains the `node_modules` of the repo, and whether one environment shares its cache across several repos (spec
 `cloud-zelfinstallatie`, M6). If it does share it, it becomes one environment per repo with the same file.
+
+## Plugins from others
+
+`off` is a key on `false` in `enabledPlugins` of `.claude/settings.json`; a test keeps the two equal (spec `external-plugins`).
+
+| Plugin | Status | Why |
+|---|---|---|
+| `claude-security` | stays | Scans changes for security faults. Proprietary: never forked |
+| `context7` | stays | Current library docs, on your own computer only: the cloud network blocks it. Questions go to Upstash; the role gate asks the main session permission per call and refuses a subagent |
+| `adhd-ste100-eli5` | stays | An output style you pick yourself: no hooks, no skills, 0 tokens |
+| `superpowers` | off | Conflicts with the template, which has its own skills |
+| `product-management` | off | Conflicts with the template, which has its own skills |
+| `data` | off | Conflicts with the template, which has its own skills |
+| `explanatory-output-style` | off | Conflicts with the template, which has its own skills |
+| `supermatt` | off | Fixed load of every session |
+| `mattpocock-skills` | off | Fixed load of every session |
+| `backend-design` | off | Fixed load of every session |
+| `pr-review-toolkit` | off | Fixed load of every session |
+| `code-simplifier` | off | Fixed load of every session |
+| `reverse-engineering` | off | Fixed load of every session |
+| `frontend-design` | off | Fixed load of every session |
+| `prompt-design` | off | Fixed load of every session |
+| `claude-code-setup` | off | Fixed load of every session |
+| `agentic-council` | off | Replaced by our skill `council` |
+| `skill-creator` | off | Not used: we try a skill as in `docs/operations/gedragsbaseline.md` |
+| `typescript-lsp` | off | Needs the package `typescript-language-server`, which we do not add; `node scripts/kit/feiten.mjs where <word>` helps with finding. Look again at the move to TypeScript 7 |
+| `hookify` | not taken | Runs on every tool call, prompt and stop; we record mistakes through lessons and checks |
+| `security-guidance` | not taken | An extra model review after every turn and commit, and it installs a large Python package |
+| Trail of Bits | not taken | Its licence (CC-BY-SA) carries over to skills derived from it; a candidate for the one-off audits after the refactor |
+| Supabase RLS skill | not taken | Aimed at one provider (R-PROV-02) |
+| `claude-md-management` | not taken | `check:budget`, `check-docs` and the skill `skill-sharpen` do this |
+| `plugin-dev` | not taken | `claude plugin validate` is built in |
+
+- **On at claude.ai/customize/plugins:** the ones that stay. What is `off` here may stay on there for your other projects.
+- **No setup script.** The official marketplace refuses a pin to a commit, and a local terminal session loads the plugins of claude.ai too. Those update themselves; the
+  project cannot stop that, and the owner accepts it for the ones that stay.
+- **When `claude-security` scans:** next to the skill `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an integration. Other
+  work only on request. Ask for a scan of the changes of this branch against `main`. A scan is never the review. Not available in a session: say so in the PR and go on.
+- **Its report says `unverified`** when the role gate refuses `--no-ext-diff`, `-M` or `--relative` on `git diff` (`GIT_DIFF_FLAGS`, `rails/hooks/lib/rolhek.mjs:1555`); its agents
+  then read the files instead. Only this reason is known and accepted; name any other in the PR.
+- **Admission check** of version 0.13.1 (24 December 2026): made by Anthropic; a guard on Bash that stops at once for calls that are not of its own agents; a tip after a push, off
+  through `CLAUDE_SECURITY_SCAN_TIP`; usage counts through the telemetry of Claude Code (off with `DISABLE_TELEMETRY`); no text at the start of a session.
 
 ## What the script does
 

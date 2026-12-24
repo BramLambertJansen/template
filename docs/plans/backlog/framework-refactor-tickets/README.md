@@ -103,7 +103,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | part 1 done (#1713); part 2 open |
 | 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | waits |
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
-| 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | waits |
+| 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | built, the owner lands it |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits |
 
 ## Planned, no ticket yet
