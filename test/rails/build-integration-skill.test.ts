@@ -51,13 +51,19 @@ function partsOf(source: string): string[] {
 }
 
 /**
- * AC-12: the parts that no code span of the building step (step 6) names. A span may carry a path before the part, and
- * a folder may end in `/`.
+ * AC-12: the parts missing from the list in the building step (step 6): the sentence that names the most of them, so a
+ * part that only comes back in a later sentence counts as missing. A span may carry a path before the part, and a folder
+ * may end in `/`.
  */
 function unnamedParts(text: string, parts: readonly string[]): string[] {
-  const spans = [...numberedStep(text, 6).matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? '');
-  const names = spans.map((span) => span.replace(/\/$/, '').split('/').at(-1) ?? '');
-  return parts.filter((part) => !names.includes(part));
+  const missing = numberedStep(text, 6)
+    .split(/\.\s/)
+    .map((sentence) => {
+      const spans = [...sentence.matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? '');
+      const names = spans.map((span) => span.replace(/\/$/, '').split('/').at(-1) ?? '');
+      return parts.filter((part) => !names.includes(part));
+    });
+  return missing.reduce((best, next) => (next.length < best.length ? next : best), [...parts]);
 }
 
 describe('build-skills', () => {
@@ -121,6 +127,8 @@ describe('build-skills', () => {
     expect(partsOf(made)).toStrictEqual(['a.ts', 'dir']);
     expect(unnamedParts('6. Write `a.ts` and `x/<name>/dir/`.', partsOf(made))).toStrictEqual([]);
     expect(unnamedParts('5. `a.ts` `dir`\n\n6. A dir with `b-a.ts`.', partsOf(made))).toStrictEqual(['a.ts', 'dir']);
+
+    expect(unnamedParts('6. Write `a.ts`. Only `dir` holds samples.', partsOf(made))).toStrictEqual(['dir']);
 
     const parts = partsOf(read(SHAPE_TEST));
 
