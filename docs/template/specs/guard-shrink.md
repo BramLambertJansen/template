@@ -70,7 +70,7 @@ Definitions:
 - **Base** is the merge-base of HEAD with `origin/main`, whatever `--basis` or `--sinds` says; **head** is HEAD.
 - **Floor files**: the files named in `.kit/floor.json` at the base and at the head, the entries of `VLOER_EIGEN` at the base, and
   the `VLOER_EIGEN` of the running script. From the list every string `file` in the arrays under `outcomes` counts, whatever the
-  names of the outcomes: `vloerBestanden` refuses a list whose outcomes differ from the running script. A missing list or `floor.mjs` adds nothing.
+  names of the outcomes; an entry without one makes the list unreadable (AC-5): `vloerBestanden` refuses a list whose outcomes differ from the running script. A missing list or `floor.mjs` adds nothing.
 - **Assertion**, in a `.ts` or `.tsx` file: a call of one of these forms, and no other: `expect(…)`, `expect.soft(…)`, `expect.poll(…)`,
   `expect<Name>(…)` and `assert<Name>(…)` with a capital after the prefix (`expectAbsent`, `expectNegativeTable`), `assert(…)`, and
   `assert.<name>(…)` except `assert.fail(…)`. The matcher call on the result does not count again. A matcher helper such as
@@ -95,11 +95,11 @@ The criteria:
   row of that file with `DROP`. Test: `test/scripts/guard-shrink.test.ts` (new)
 - **guard-shrink/AC-4** — A branch that takes `test/security/resources.ts` out of `VLOER_EIGEN` in `scripts/kit/floor.mjs` and removes an
   entry from it still gives its row with `DROP`: the entries at the base are the string literals in the array of that
-  declaration in the base text. Test: `test/scripts/guard-shrink.test.ts` (new)
+  declaration in the base text, looking through `Object.freeze(…)`, the real form that the fixture copies (`scripts/kit/floor.mjs:103`). Test: `test/scripts/guard-shrink.test.ts` (new)
 - **guard-shrink/AC-5** — When a list cannot be read at a side, the value is `floor list unreadable at <side>, <n>, <d> with a drop`, with `<side>` `the base`,
   `HEAD` or `the base and HEAD`, and the counts over the files that are known. A list that was already broken and a branch without a known
   floor file give exactly `floor list unreadable at the base and HEAD, 0, 0 with a drop`. Unreadable is: `.kit/floor.json` is no JSON or
-  lacks the form under "Floor files", and at the base also: `scripts/kit/floor.mjs` exists without an array `VLOER_EIGEN`, or that
+  lacks the form under "Floor files", and at the base also: `scripts/kit/floor.mjs` exists without an array `VLOER_EIGEN` (`Object.freeze(…)` is looked through), or that
   array has an element that is no string literal. Test: `test/scripts/guard-shrink.test.ts` (new)
 - **guard-shrink/AC-6** — `countsOf` counts assertions in a script by the definition: a fixture with each counted form, and with
   `expect.arrayContaining(…)`, `expect.not.objectContaining(…)`, `expect.any(…)`, `expect.assertions(1)`, `expect.hasAssertions()`,
