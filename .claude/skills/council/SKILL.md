@@ -1,6 +1,6 @@
 ---
 name: council
-description: Several independent readers look at one large or unclear idea before anything is written; about $3 per run. Only when the user asks for it or says yes to the offer of `intake`. Research, never a review. Main session only.
+description: Several independent readers look at one large or unclear idea before anything is written; about $2 per run, more in a large app. Only when the user asks for it or says yes to the offer of `intake`. Research, never a review. Main session only.
 ---
 
 # Council: several views on a large idea
@@ -43,7 +43,7 @@ By default five: `product`, `fit`, `risk`, `scope` and `devil`. Add `ux` when pe
 
 ## Ask them
 
-Start all members in one message, each a fresh subagent of type `Plan`, which has no tools to edit files. Not a fork: that has read this conversation. Each gets only this text, filled in:
+Start all members in one message, in the foreground, so that you go on only when all have answered. Each is a fresh subagent of type `Plan`, which has no tools to edit files. Not a fork: that has read this conversation. Each gets only this text, filled in:
 
 ```text
 You are one member of a council on a new idea, before anything is written. Your role is <role>: <what it looks at>

@@ -18,7 +18,7 @@ Pick a provisional route ("Routes" in the repo file); it only sets how much you 
 ## Facts and questions
 
 - Look up what repo, ticket or docs can answer ("Facts" in the repo file); never ask it.
-- More than one PR, or the goal stays unclear: first offer the skill `council` in one line, with the price in its description, and wait; its questions join this round. Never unattended.
+- More than one PR, or the goal stays unclear: first offer only the skill `council` in one line, with the price in its description, and wait; its questions join this round. Never unattended.
 - Ask only decisions that change what is built, in everyday words, each with your recommendation and the smallest option (nothing, reuse, later).
 - Independent questions in one round, through the question prompt. A second round only when an answer opens a new decision.
 - Unknown why it matters: ask, never invent a reason.

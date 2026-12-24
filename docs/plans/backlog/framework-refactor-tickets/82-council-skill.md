@@ -15,5 +15,5 @@
 - [x] By default on ultra: not now. Look again (row in the README) after five uses in real work, on what it found that the intake had missed (D39 asked for a measurement; D53 replaces it)
 - [x] The note says that all members are the same model, so agreement proves nothing. It is research, never a review
 - [x] The questions go into the one round of `intake`, not in a second round after it
-- [ ] Tried as in ticket 74, at most three runs: every run is several sessions
+- [x] Tried as in ticket 74, at most three runs: every run is several sessions
 - [ ] The plugin `agentic-council` goes off after this one (ticket 90), and the folder `../counsil/` goes. The folder is gone; the plugin waits for ticket 90
