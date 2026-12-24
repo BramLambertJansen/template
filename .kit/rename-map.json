@@ -81,6 +81,7 @@
     { "kind": "subcommand", "old": "volg", "new": "follow", "state": "both" },
     { "kind": "subcommand", "old": "terug", "new": "back", "state": "both" },
     { "kind": "cli-value", "old": "werkmap", "new": "worktree", "state": "both" },
-    { "kind": "cli-value", "old": "gen-volgorde", "new": "gen-order", "state": "both" }
+    { "kind": "cli-value", "old": "gen-volgorde", "new": "gen-order", "state": "both" },
+    { "kind": "skill", "old": "opleveren", "new": "deliver", "state": "new-only" }
   ]
 }

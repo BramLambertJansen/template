@@ -79,8 +79,12 @@ describe('review-checklists', () => {
     expect(werkwijze).toMatch(/a full review\b.*\bagain\b|\bagain\b.*\ba full review/i);
   });
 
-  test('review-checklists AC-5: the doc is reachable from the walkthrough, the framework or the opleveren skill', () => {
-    const bronnen = ['docs/operations/agent-doorloop.md', 'docs/framework.md', '.claude/skills/opleveren/SKILL.md'];
+  test('review-checklists AC-5: the doc is reachable from the walkthrough, the framework or the deliver skill', () => {
+    const bronnen = [
+      'docs/operations/agent-doorloop.md',
+      'docs/framework.md',
+      '.claude/skills/deliver/pull-request.md',
+    ];
     const noemt = bronnen.filter((p) => existsSync(p) && readFileSync(p, 'utf8').includes('review-checklists.md'));
     expect(noemt, 'none of the three names review-checklists.md').not.toHaveLength(0);
   });

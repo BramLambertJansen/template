@@ -136,7 +136,7 @@ Texts verbatim:
   `test/scripts/toolchain.test.ts` requires that the repair message in the main checkout does not name the worktree script.
 - `docs/operations/agent-doorloop.md`: starting new work on the fixed cloud branch, and "When pr:verify does not start or the
   worktree refuses": when `--zonder-werkmap` counts as delivery evidence.
-- `.claude/skills/opleveren/SKILL.md` step 2, the same rule as evidence. Protected path: Edit in the main session with the
+- `.claude/skills/opleveren/SKILL.md` (withdrawn) step 2, the same rule as evidence. Protected path: Edit in the main session with the
   owner's approval.
 - `docs/operations/recepten.md`, two rows:
   - the fixed cloud branch after a merge: first `git merge --ff-only origin/main`; if that does not work (squash merge), then the row

@@ -107,7 +107,7 @@ the repo file, of which the template and the starter each have their own. The id
   The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.md` lists it. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
   names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts`
-- **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86`,
+- **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86` (withdrawn),
   `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-doorloop.md:419`. `## Routes` of `docs/how-it-works.md` has no
   `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts`
 

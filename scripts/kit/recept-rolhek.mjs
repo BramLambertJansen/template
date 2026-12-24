@@ -19,7 +19,7 @@ const GATES = '.claude/gates.json';
 const APP = '.claude/gates.app.json';
 const SETTINGS = '.claude/settings.json';
 const INSTRUCTIES = [
-  /^\.claude\/skills\/.+\/SKILL\.md$/,
+  /^\.claude\/skills\/.+\.md$/,
   /^\.claude\/(?:agents|rules)\/[^/]+\.md$/,
   /^\.claude\/repo\.md$/,
   /^AGENTS\.md$/,

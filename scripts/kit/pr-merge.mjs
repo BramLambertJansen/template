@@ -133,7 +133,7 @@ export function mainRedenen(ruw, vereist) {
   const fout = laatste.filter((check) => check.status !== 'completed' || check.conclusion !== 'success');
   if (fout.length === 0) return [];
   const lijst = fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ');
-  // Only running checks, and no required check ever ended red on this SHA: no red main (opleveren, ADR 0069
+  // Only running checks, and no required check ever ended red on this SHA: no red main (skill deliver, ADR 0069
   // point 5), but wait and try again. A restart after red stays red, also when the restarted check is already green and
   // another is still running: main was already red. `checks` is already limited to the required names on this SHA.
   const eerderRood = checks.some((check) => check.status === 'completed' && check.conclusion !== 'success');

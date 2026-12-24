@@ -173,7 +173,7 @@ Role-gate refusals of one branch (default: the current branch), read from the lo
 - candidates: a retry that went through right after a refusal (same role and key). Only a candidate: a Bash key is a
   prefix such as \`git push\`, so a nearby passed call can match.
 - stop rows: the same rule, role and key refused 3 times or more on the branch. A signal for the stop rule of
-  \`opleveren\`, not proof of three in a row.
+  \`deliver\`, not proof of three in a row.
 These are role-gate refusals, not the upper bound that \`pnpm meting --pr-tabel\` shows.
 `;
 

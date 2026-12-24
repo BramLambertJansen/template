@@ -292,7 +292,7 @@ between quotes, see the recipe card). Not in the cloud: the GitHub proxy answers
 path is not permitted through this proxy. (HTTP 403)` and in auto mode Claude Code already refuses the command earlier (measured on
 26 November 2026, spec `cloud-netwerkvorm` F13, F14 and OV-13). There the repo setting `delete_branch_on_merge` cleans up the branch
 at the merge (on in the template); `git ls-remote --heads origin <branch>` shows whether it is still there, and a leftover
-branch you report to the owner (`.claude/skills/opleveren/SKILL.md:103`). Deleting
+branch you report to the owner (`.claude/skills/deliver/cleanup.md`, step 6). Deleting
 or moving `main` via `gh api` is forbidden for every role, also with percent escapes or via `…/branches/main/rename` (`rails/hooks/lib/rolhek.mjs:2823`).
 `push_files`, `create_or_update_file` and `delete_file`, under any MCP server name (`mcp__github__push_files`), skip lefthook: the main session gets a question, a subagent a refusal
 (`rails/hooks/lib/rolhek.mjs:124`). A cloud session (`CLAUDE_CODE_REMOTE=true`) shows the route at the start in one line

@@ -46,7 +46,7 @@ describe('gate:push plan', () => {
     'scripts/kit/gates.mjs',
     'lefthook.yml',
     '.claude/settings.json',
-    '.claude/skills/opleveren/SKILL.md',
+    '.claude/skills/deliver/SKILL.md',
     '.github/workflows/ci.yml',
     'scripts/kit/format-check.mjs',
     'scripts/kit/basis.mjs',

@@ -144,7 +144,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 - `docs/operations/gedragsbaseline.md`: rewritten in the two parts above; the task text between `<<<` and `>>>` stays as it is.
 - `.github/pull_request_template.md:58` and `:60`: the new line form, and "one line per run" instead of "six run lines".
-- `.claude/skills/opleveren/SKILL.md:208`: the new line form. The main session edits it, with the owner's approval.
+- `.claude/skills/opleveren/SKILL.md:208` (withdrawn): the new line form. The main session edits it, with the owner's approval.
 - `docs/template/specs/gedragsbaseline.md`: changed with this spec. `docs/template/specs/leerlus-bewijs.md:69`: the new line form (main session or architect).
 - ADR 0059 and 0078 get a line, because 0107 changes them (R-CI-05); this is the one for 0059, in 0078 it says "in point 2". With "0107" as a link, as in their other lines. The older lines are
   history and stay:  `test/docs/english-docs-adr-c.test.ts` compares those of 0059 literally.

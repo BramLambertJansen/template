@@ -1,25 +1,21 @@
-// Spec retro (docs/template/specs/retro.md) AC-14: the lesson step of `opleveren` (step 8 of Cleanup). The verbatim text
+// Spec retro (docs/template/specs/retro.md) AC-14: the lesson step of `deliver` (lessons.md).
+// CHANGED (deliver/AC-9, R-TEST-02): was step 8 of Cleanup in `opleveren`; the step has no number any more. The verbatim text
 // is read from the spec; every decision and safeguard has its own assertion on the step in the skill.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-const skill = readFileSync('.claude/skills/opleveren/SKILL.md', 'utf8');
+const read = (name: string): string => readFileSync(`.claude/skills/deliver/${name}.md`, 'utf8');
+const core = read('SKILL');
+const pullRequest = read('pull-request');
+const cleanup = read('cleanup');
+const lessons = read('lessons');
 const spec = readFileSync('docs/template/specs/retro.md', 'utf8');
 
 /** Backticks removed and whitespace collapsed (line breaks in markdown). */
 const flat = (text: string): string => text.replace(/`/g, '').replace(/\s+/g, ' ');
 
-/** The text of a level-2 section, up to the next level-2 heading. */
-function section(heading: string): string {
-  const from = skill.indexOf(`\n## ${heading}\n`);
-  if (from === -1) return '';
-  const rest = skill.slice(from + 1);
-  const next = rest.indexOf('\n## ');
-  return next === -1 ? rest : rest.slice(0, next);
-}
-
-/** The step that starts with `<n>. ` in a section, up to the next step of that list. */
+/** The step that starts with `<n>. ` in a text, up to the next step of that list. */
 function step(text: string, n: number): string {
   const from = text.search(new RegExp(`^${String(n)}\\. `, 'm'));
   if (from === -1) return '';
@@ -28,22 +24,26 @@ function step(text: string, n: number): string {
   return (next === -1 ? rest : rest.slice(0, next)).trimEnd();
 }
 
-const lessonStep = step(section('Cleanup'), 8);
-const specStep = /\*\*Step 8\*\* \(AC-14\), the whole step:\n\n```markdown\n([\s\S]*?)\n```\n/.exec(spec)?.[1] ?? '';
+const lessonStep = lessons.slice(Math.max(0, lessons.search(/^Lesson /m))).trimEnd();
+const specStep =
+  /\*\*The lesson step\*\* \(AC-14[^\n]*\), the whole step:\n\n```markdown\n([\s\S]*?)\n```\n/.exec(spec)?.[1] ?? '';
 
 describe('retro/AC-14 lesson step: the text', () => {
-  test('retro/AC-14: step 8 of Cleanup is the text of the spec, verbatim', () => {
-    expect(specStep).toMatch(/^8\. Lesson/);
+  test('retro/AC-14: lessons.md is the text of the spec, verbatim', () => {
+    expect(specStep).toMatch(/^Lesson /);
     expect(lessonStep).toBe(specStep);
   });
 
   test('retro/AC-14: the step is at most 24 lines', () => {
-    expect(lessonStep).toMatch(/^8\. Lesson/);
+    expect(lessonStep).toMatch(/^Lesson /);
     expect(lessonStep.split('\n').length).toBeLessThanOrEqual(24);
   });
 
   test('retro/AC-14: the skill holds no Kind block of the lesson form', () => {
-    expectAbsent(skill, /^\s*### Kind/m, { recognizes: ['   ### Kind'], allows: ['under `### Source`'] });
+    expectAbsent([core, pullRequest, read('landing'), cleanup, lessons].join('\n'), /^\s*### Kind/m, {
+      recognizes: ['   ### Kind'],
+      allows: ['under `### Source`'],
+    });
   });
 });
 
@@ -87,51 +87,74 @@ describe('retro/AC-14 lesson step: every decision and safeguard stays', () => {
     },
     { what: 'the time: while CI runs, before landing', text: 'while CI runs, before landing' },
     { what: 'also for a PR that never lands', text: 'also for a PR that never lands' },
-  ])('retro/AC-14: step 8 keeps $what', ({ text }) => {
+  ])('retro/AC-14: the lesson step keeps $what', ({ text }) => {
     expect(flat(lessonStep)).toContain(text);
   });
 });
 
 describe('retro/AC-14 lesson step: every place that names the moment agrees', () => {
-  test('retro/AC-14: together in one response, a group while CI runs comes before the group after green', () => {
-    const together = flat(section('Together in one response'));
-    const line =
-      '- While CI runs: Cleanup step 8 (lesson). Its signal lines and any ## Lesson (to file) go into the body file, not yet into the PR.';
-    expect(together).toContain(line);
-    expect(together.indexOf('- After green')).toBeGreaterThan(together.indexOf(line));
-    expect(together).toContain('Then update the description once.');
+  // CHANGED (retro/AC-14 as changed by deliver/AC-9, R-TEST-02): the places are in pull-request.md, the core and cleanup.md now, in
+  // their own words; the order (lesson step before the first wait, one update after green) is the same.
+  const loop = pullRequest.slice(pullRequest.indexOf('## CI loop until green'));
+
+  test('retro/AC-14: the lesson step stands before the wait, and its lines go into the body file, not yet into the PR', () => {
+    expect(flat(step(loop, 6))).toContain('Lesson step, before the first wait.');
+    expect(flat(step(loop, 6))).toContain(
+      'Keep each that may be public as a - signal: line in the body file, not yet in the PR; a signal from a later round joins it.',
+    );
+    // Every moment and every case "at once" of the step is a reason to read lessons.md.
+    for (const reason of [
+      'a third CI round',
+      'an owner correction',
+      'Leerpunt: ja',
+      'a second failed attempt',
+      'cost much and caught nothing',
+      'much shorter or faster',
+      'a gap in a protection',
+      'a risk of data loss',
+      'a workaround or an extension point',
+      '--take-kit',
+      'a skill proposal',
+      'an answer other than "nothing" to the closing question',
+    ])
+      expect(flat(step(loop, 6))).toContain(reason);
+    expect(flat(step(loop, 7))).toMatch(/^7\. \*\*Wait\*\*/);
+    expect(flat(step(core, 2))).toContain('The lesson step, before the first wait.');
+    expect(flat(step(core, 3))).toContain('Wait for the checks.');
   });
 
-  test('retro/AC-14: CI loop step 1 ends with the lesson step before the first wait', () => {
-    expect(flat(step(section('CI loop until green'), 1))).toMatch(
-      /With the PR open, do Cleanup step 8 before the first wait; a signal from a later round joins the body file\. ?$/,
+  test('retro/AC-14: after green the description is updated once', () => {
+    const together = pullRequest.slice(0, pullRequest.indexOf('## CI loop until green'));
+    expect(flat(together)).toMatch(/- After green, .*Then update the description once\./);
+  });
+
+  test('retro/AC-14: the step after green puts the signal lines of the body file under ## Retro', () => {
+    const after = flat(step(loop, 11));
+    expect(after).toContain(
+      'Fill ## Retro with the output of node scripts/kit/retro.mjs --branch <branch>, not from memory',
+    );
+    expect(after).toContain(
+      'Replace its signal placeholder by the - signal: lines from the body file and every other [fill in] by an answer ("nothing" is a good answer)',
     );
   });
 
-  test('retro/AC-14: CI loop step 8 puts the signal lines of the body file under ## Retro', () => {
-    expect(flat(step(section('CI loop until green'), 8))).toContain(
-      'not from memory; replace its signal placeholder by the - signal: lines from the body file and every other [fill in] by an answer ("nothing" is a good answer)',
-    );
+  test('retro/AC-14: a PR that never lands does its lesson step and its retro', () => {
+    expect(flat(loop)).toMatch(/A PR that never lands .* no landing or cleanup, but do the lesson step and the retro/);
   });
 
-  test('retro/AC-14: a PR that never lands did its lesson step while CI ran', () => {
-    expect(flat(section('Merging'))).toContain(
-      'skip this section and "Cleanup" except its step 8 (lesson), which you did while CI ran; fill ## Retro after green as always',
+  test('retro/AC-14: after landing only the filing of "## Lesson (to file)" and the closing sentence remain', () => {
+    expect(flat(cleanup)).toContain(
+      'also when the owner merged it themselves. The lesson step ran while CI ran; now only file each ## Lesson (to file) that the PR still carries',
     );
+    expect(cleanup.trimEnd().split('\n').at(-1)).toContain('Workflow clean; start a new session for new work.');
   });
 
-  test('retro/AC-14: Cleanup names step 8 as the exception to "after the merge"', () => {
-    expect(flat(section('Cleanup'))).toContain(
-      'also when the owner merged it themselves. Step 8 is the exception: it runs while CI runs; after landing only its ## Lesson (to file) and its closing sentence remain.',
+  test('retro/AC-14: the final report repeats the answer of the lesson step to the closing question', () => {
+    const seventh = flat(step(cleanup, 7));
+    expect(seventh).toMatch(
+      /Repeat the answer of the lesson step, .*also when it is "nothing", to the fixed closing line: "What must change/,
     );
-  });
-
-  test('retro/AC-14: Cleanup step 7 repeats the answer of step 8 and ends with the closing question', () => {
-    const seventh = flat(step(section('Cleanup'), 7));
-    expect(seventh).toContain(
-      'Repeat the answer that step 8 gave, also when it is "nothing", to the fixed closing line: "What must change',
-    );
-    expect(seventh).toMatch(/so that the next feature does not pay for this again\?" ?$/);
+    expect(seventh).toContain('so that the next feature does not pay for this again?"');
   });
 });
 

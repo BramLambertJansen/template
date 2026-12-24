@@ -89,7 +89,7 @@ describe('bijhalen: isSandboxBeschermd and verdeelPaden', () => {
 
   test('bijhalen/AC-1: the three prefixes and the two exact names are protected, the rest is not', () => {
     const ja = [
-      '.claude/skills/opleveren/SKILL.md',
+      '.claude/skills/deliver/SKILL.md',
       '.claude/skills/s/SKILL.md',
       '.claude/agents/tester.md',
       '.claude/hooks/pre.sh',

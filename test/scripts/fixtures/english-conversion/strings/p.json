@@ -3896,7 +3896,7 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs\u002fAC-14 opleveren step 8: align, update and close",
+      "text": "leerlus-bewijs\u002fAC-14 deliver lesson step: align, update and close",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3950,7 +3950,7 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs\u002fAC-14: CI loop step 1 names the search before opening the PR with Closes and ## Lesson",
+      "text": "leerlus-bewijs\u002fAC-14: the CI loop names the search before opening the PR with Closes and ## Lesson",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4097,7 +4097,7 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs\u002fAC-18 opleveren step 8: resolved on main, with a reference",
+      "text": "leerlus-bewijs\u002fAC-18 deliver lesson step: resolved on main, with a reference",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4273,7 +4273,7 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs\u002fAC-17 opleveren step 8: closing in the cloud",
+      "text": "leerlus-bewijs\u002fAC-17 deliver lesson step: closing in the cloud",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6043,7 +6043,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt\u002fAC-3 opleveren puts the \"let op\" lines of pnpm leespad in the PR description",
+      "text": "meting-stuurt\u002fAC-3 deliver puts the \"let op\" lines of pnpm leespad in the PR description",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7354,7 +7354,7 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten\u002fAC-8: opleveren in the cloud",
+      "text": "agent-recepten\u002fAC-8: deliver in the cloud",
       "class": "other-track",
       "owner": "phase-8"
     },

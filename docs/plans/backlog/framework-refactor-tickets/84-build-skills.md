@@ -16,6 +16,7 @@
 - [ ] Added where the golden path does not say it yet: errors designed before the happy path, repeating a request safely, the outbox, N+1 and unbounded lists, access to someone else's row.
       What a check already enforces gets no text
 - [ ] Every rule of the old skills has a place in the new one; the PR shows the list
+- [ ] Per renamed skill one row `skill` in `.kit/rename-map.json` with state `new-only`: the check `old-skills` (ticket 78) then refuses the old name everywhere and names the new one
 - [ ] The parser and test fixtures that name the old paths follow (`.kit/parser-keywords.json`, `check-schillen.mjs` among others)
 - [ ] Tried as in ticket 74, two or three tasks per skill that changed in content; a skill that is only renamed gets no trial
 - [ ] Advice, no condition (P19): do it before ticket 62, because an extension carries the name of its skill

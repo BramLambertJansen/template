@@ -101,46 +101,39 @@ describe('english-conversion-rulebook/AC-20: the fixture of deel-a/', () => {
   });
 });
 
-// Deel G (AC-19): the skill opleveren. The quoted section names, PR-body forms and code spans are not units the detector
-// classes as Dutch, so its verbatim file lists no unit; the generic AC-20 test holds the skill to that empty list.
-const OPLEVEREN = '.claude/skills/opleveren/SKILL.md';
-const OPLEVEREN_VERBATIM = path.join(VERBATIM, '.claude__skills__opleveren__SKILL.md.json');
-const OPLEVEREN_HEADINGS = ['## CI loop until green', '## Merging', '## Cleanup'];
+// Deel G (AC-19): the skill deliver. The quoted section names, PR-body forms and code spans are not units the detector
+// classes as Dutch, so its verbatim files list no unit; the generic AC-20 test holds each file to that empty list.
+// CHANGED (deliver/AC-9, R-TEST-02): `deliver` in place of `opleveren`, one verbatim file per file of the skill and each
+// heading in the file that holds it; the lesson step has no number any more.
+const DELIVER: [name: string, line: string][] = [
+  ['SKILL', '## Order'],
+  ['pull-request', '## CI loop until green'],
+  ['landing', '## Merging'],
+  ['cleanup', '## Cleanup'],
+  ['lessons', 'Lesson (ADR 0059): '],
+];
+const deliverSource = (name: string): string => `.claude/skills/deliver/${name}.md`;
+const deliverVerbatim = (name: string): string => path.join(VERBATIM, `.claude__skills__deliver__${name}.md.json`);
+const linesWith = (text: string, start: string): string[] => text.split('\n').filter((line) => line.startsWith(start));
 
-describe('english-conversion-rulebook/AC-19: the skill opleveren', () => {
-  test('english-conversion-rulebook/AC-19: its verbatim file exists and lists exactly the Dutch units the detector finds', () => {
-    expect(existsSync(OPLEVEREN_VERBATIM)).toBe(true);
-    const text = read(path.join(ROOT, OPLEVEREN));
-    const found = units(OPLEVEREN, text)
+describe('english-conversion-rulebook/AC-19: the skill deliver', () => {
+  test.each(DELIVER)('english-conversion-rulebook/AC-19: the verbatim file of %s lists exactly the Dutch units the detector finds', (name) => {
+    expect(existsSync(deliverVerbatim(name))).toBe(true);
+    const found = units(deliverSource(name), read(path.join(ROOT, deliverSource(name))))
       .filter((unit) => dutch(unit.text, keywordsOf(ROOT)))
       .map((unit) => unit.text);
-    expect(listed(read(OPLEVEREN_VERBATIM))).toEqual(found);
+    expect(listed(read(deliverVerbatim(name)))).toEqual(found);
   });
 
-  test('english-conversion-rulebook/AC-19: the skill holds the English headings and the step 8. Lesson', () => {
-    const skill = read(path.join(ROOT, OPLEVEREN));
-    for (const heading of OPLEVEREN_HEADINGS) {
-      expect(skill.split('\n').includes(heading), heading).toBe(true);
-    }
-    expect(skill.split('\n').some((line) => line.startsWith('8. Lesson'))).toBe(true);
+  test.each(DELIVER)('english-conversion-rulebook/AC-19: %s holds its English line "%s"', (name, line) => {
+    const text = read(path.join(ROOT, deliverSource(name)));
+    expect(linesWith(text, line)).toHaveLength(1);
+    expect(linesWith(text.replace(line, 'Renamed'), line)).toHaveLength(0);
   });
 
-  // The Dutch base itself is not quoted here (it would add Dutch units to test/docs, D10): the skill with its English
-  // headings and step 8 renamed stands in for it; the PR records the run against the real base.
-  test('english-conversion-rulebook/AC-19: the skill without its English headings and step fails the assertions', () => {
-    const renamed = read(path.join(ROOT, OPLEVEREN))
-      .replace(/^## (?:CI loop until green|Merging|Cleanup)$/gm, '## Renamed')
-      .replace(/^8\. Lesson/m, '8. Renamed');
-    const lines = renamed.split('\n');
-    for (const heading of OPLEVEREN_HEADINGS) {
-      expect(lines.includes(heading), heading).toBe(false);
-    }
-    expect(lines.some((line) => line.startsWith('8. Lesson'))).toBe(false);
-  });
-
-  test('english-conversion-rulebook/AC-19: a Dutch sentence appended to the skill is red', () => {
-    const skill = read(path.join(ROOT, OPLEVEREN));
-    const found = problems(OPLEVEREN, `${skill}\n${SENTENCE}\n`, listed(read(OPLEVEREN_VERBATIM)));
+  test.each(DELIVER)('english-conversion-rulebook/AC-19: a Dutch sentence appended to %s is red', (name) => {
+    const text = read(path.join(ROOT, deliverSource(name)));
+    const found = problems(deliverSource(name), `${text}\n${SENTENCE}\n`, listed(read(deliverVerbatim(name))));
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('Dutch unit not listed');
   });
@@ -151,7 +144,7 @@ describe('english-conversion-rulebook/AC-20: the verbatim name maps to its sourc
     ['.claude__agents__reviewer.md.json', '.claude/agents/reviewer.md'],
     ['AGENTS.md.json', 'AGENTS.md'],
     ['docs__framework.md.json', 'docs/framework.md'],
-    ['.claude__skills__opleveren__SKILL.md.json', '.claude/skills/opleveren/SKILL.md'],
+    ['.claude__skills__deliver__SKILL.md.json', '.claude/skills/deliver/SKILL.md'],
   ])('english-conversion-rulebook/AC-20: %s names %s', (name, source) => {
     expect(sourceOf(name)).toBe(source);
   });

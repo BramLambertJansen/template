@@ -549,8 +549,8 @@ describe('retro/AC-6 the documentation', () => {
     expect(paragraph).toContain('transcripts');
   });
 
-  test('retro/AC-6 opleveren step 8 names the command and `## Retro`', () => {
-    const skill = readFileSync(path.join(root, '.claude/skills/opleveren/SKILL.md'), 'utf8');
+  test('retro/AC-6 the skill deliver names the command and `## Retro`', () => {
+    const skill = readFileSync(path.join(root, '.claude/skills/deliver/pull-request.md'), 'utf8');
     expect(skill).toContain('node scripts/kit/retro.mjs --branch <branch>');
     expect(skill).toContain('## Retro');
   });
