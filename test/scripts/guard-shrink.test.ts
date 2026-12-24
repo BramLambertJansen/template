@@ -59,10 +59,14 @@ function makeRepo(files: Record<string, string>): string {
   return repo;
 }
 
+function runPackage(repo: string, args: string[]) {
+  const env = envWith({ ...process.env, ...GIT_ENV }, { METING_DIR: tmp('guard-shrink-metrics-') });
+  return spawnSync(process.execPath, [SCRIPT, ...args], { cwd: repo, encoding: 'utf8', env });
+}
+
 /** The package of the current HEAD as text. */
 function packageText(repo: string, args: string[] = []): string {
-  const env = envWith({ ...process.env, ...GIT_ENV }, { METING_DIR: tmp('guard-shrink-metrics-') });
-  const result = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: repo, encoding: 'utf8', env });
+  const result = runPackage(repo, args);
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
   return readFileSync(path.join(repo, result.stdout.trim()), 'utf8');
@@ -180,10 +184,12 @@ describe('guard-shrink: unreadable floor lists', () => {
   test('guard-shrink/AC-5: a list that is no JSON at HEAD says so and still counts the files known at the base', () => {
     const repo = makeRepo({ '.kit/floor.json': listOf('test/a.test.ts'), 'test/a.test.ts': checks(2) });
     commit(repo, { '.kit/floor.json': 'not json\n', 'test/a.test.ts': checks(1) });
-    const lines = block(repo);
 
-    expect(lines[0]).toBe(head('floor list unreadable at HEAD, 2, 2 with a drop'));
-    expect(lines).toContain(row('test/a.test.ts', [2, 1, 0, 0], ', DROP'));
+    expect(block(repo)).toStrictEqual([
+      head('floor list unreadable at HEAD, 2, 2 with a drop'),
+      '  - .kit/floor.json: unreadable at HEAD, DROP',
+      row('test/a.test.ts', [2, 1, 0, 0], ', DROP'),
+    ]);
   });
 
   test('guard-shrink/AC-5: an entry without a file makes the list at the base unreadable', () => {
@@ -251,6 +257,47 @@ describe('guard-shrink: countsOf', () => {
     expect(countsOf(fixture, 'test/x.test.ts')?.assertions).toBe(9);
   });
 
+  test.each([
+    ['expect(…)', 'expect(a).toBe(1);', 1],
+    ['expect.soft(…)', 'expect.soft(a).toBe(1);', 1],
+    ['expect.poll(…)', 'await expect.poll(() => a).toBe(1);', 1],
+    ['expectAbsent(…)', "expectAbsent(a, 'x');", 1],
+    ['expectNegativeTable(…)', 'expectNegativeTable(a);', 1],
+    ['assertShape(…)', 'assertShape(a);', 1],
+    ['assert(…)', 'assert(a);', 1],
+    ['assert.equal(…)', 'assert.equal(a, 1);', 1],
+    ['assert.deepStrictEqual(…)', 'assert.deepStrictEqual(a, b);', 1],
+    ['expect.arrayContaining(…)', 'const m = expect.arrayContaining([1]);', 0],
+    ['expect.not.objectContaining(…)', 'const m = expect.not.objectContaining({});', 0],
+    ['expect.any(…)', 'const m = expect.any(Number);', 0],
+    ['expect.assertions(1)', 'expect.assertions(1);', 0],
+    ['expect.hasAssertions()', 'expect.hasAssertions();', 0],
+    ['expect.extend(…)', 'expect.extend({});', 0],
+    ['expect.fail()', 'expect.fail();', 0],
+    ['assert.fail()', 'assert.fail();', 0],
+    ['expected(…)', 'expected(a);', 0],
+    ['a line comment', '// expect(a).toBe(1);', 0],
+    ['a block comment', '/* assert(a); */', 0],
+    ['a string', "const s = 'expect(a).toBe(1)';", 0],
+    ['a template', 'const t = `expect(a).toBe(1) ${a}`;', 0],
+  ])('guard-shrink/AC-6: %s', (_form, code, assertions) => {
+    expect(countsOf(code, 'test/x.test.ts')?.assertions).toBe(assertions);
+  });
+
+  test.each([
+    ['a flat list', "const flat = ['a', 'b', 'c'];", 3],
+    ['a list of cell lists', "const cells = [['a', 1], ['b', 2]];", 2],
+    ['a list inside an object in a list', "const nested = [{ name: 'x', list: ['p', 'q'] }];", 3],
+    ['a spread', "const spread = [...flat, 'd'];", 2],
+    ['a list as const', "const fixed = ['e', 'f'] as const;", 2],
+    ['a module-level object', 'const table = { one: 1, two: 2 };', 2],
+    ['an object behind satisfies', 'const wrapped = ({ three: 3 } satisfies Record<string, number>);', 1],
+    ['an object as const', 'const frozen = { four: 4 } as const;', 1],
+    ['an object inside a function', 'function f() { const inner = { a: 1, b: 2 }; return inner; }', 0],
+  ])('guard-shrink/AC-7: %s', (_form, code, rows) => {
+    expect(countsOf(code, 'test/x.ts')?.rows).toBe(rows);
+  });
+
   test('guard-shrink/AC-7: counts table rows of a script and of a .json file', () => {
     const fixture = [
       "const flat = ['a', 'b', 'c'];", // 3
@@ -281,6 +328,15 @@ describe('guard-shrink: countsOf', () => {
 
     expect(countsOf(fixture, 'db/tests/x.sql')).toStrictEqual({ assertions: 1, rows: 2 });
   });
+
+  test.each(['plan', 'no_plan', 'finish', 'skip', 'todo', 'todo_start', 'todo_end', 'diag'])(
+    'guard-shrink/AC-8: select %s(…) is no assertion',
+    (name) => {
+      const fixture = `select ${name}('x');\nselect ok(true);\n`;
+
+      expect(countsOf(fixture, 'db/tests/x.sql')?.assertions).toBe(1);
+    },
+  );
 });
 
 describe('guard-shrink: the rows', () => {
@@ -338,6 +394,17 @@ describe('guard-shrink: the rows', () => {
       row('test/a.test.ts', [1, 0, 0, 0], ', DROP (file gone)'),
       row('test/b.test.ts', [1, 0, 0, 0], ', DROP (file gone)'),
       row('test/b2.test.ts', [0, 1, 0, 0]),
+    ]);
+  });
+
+  test('guard-shrink/AC-11: a .json file with only a stray comma is unreadable, although its rows are equal', () => {
+    const list = listOf('test/a.test.ts');
+    const repo = makeRepo({ '.kit/floor.json': list, 'test/a.test.ts': checks(1) });
+    commit(repo, { '.kit/floor.json': list.replace('"t"\n', '"t",\n') });
+
+    expect(block(repo)).toStrictEqual([
+      head('floor list unreadable at HEAD, 1, 1 with a drop'),
+      '  - .kit/floor.json: unreadable at HEAD, DROP',
     ]);
   });
 
@@ -402,6 +469,21 @@ describe('guard-shrink: base, order, answers', () => {
 
     expect(block(repo)).toStrictEqual(DROPPED);
     expect(block(repo, ['--basis', later])).toStrictEqual(DROPPED);
+  });
+
+  test('guard-shrink/AC-13: a failing git show stops the script and never reads as a missing file', () => {
+    const repo = droppedRepo();
+    const reviewed = git(repo, 'rev-parse', 'HEAD');
+    commit(repo, { 'src/a.ts': 'export const a = 2;\n' });
+    expect(block(repo, ['--sinds', reviewed])).toStrictEqual(DROPPED);
+
+    const blob = git(repo, 'rev-parse', 'origin/main:test/a.test.ts');
+    rmSync(path.join(repo, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+    const result = runPackage(repo, ['--sinds', reviewed]);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('test/a.test.ts');
+    expect(result.stdout).toBe('');
   });
 
   test('guard-shrink/AC-14: every row without a cap, DROP rows first, both groups in byte order', () => {
