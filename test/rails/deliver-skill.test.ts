@@ -219,7 +219,9 @@ describe('deliver: the core', () => {
 
 describe('deliver: the PR template', () => {
   test('deliver/AC-8: "Evidence" holds the two lines of the proof block once, in order, and no old bullet', () => {
-    const template = read('.github/pull_request_template.md').replace(/<!--[\s\S]*?-->/g, '');
+    // Everything outside the comments; a comment that never closes hides the rest, as on GitHub.
+    const [start = '', ...afterOpen] = read('.github/pull_request_template.md').split('<!--');
+    const template = [start, ...afterOpen.map((part) => part.split('-->').slice(1).join('-->'))].join('');
     const lines = (text: string) => text.split('\n').map((line) => line.trim());
     const labels = (text: string) => lines(text).filter((line) => line === 'Checked:' || line === 'Not checked:');
 
