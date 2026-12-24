@@ -58,6 +58,20 @@ export function lastLines(text, count = MAX_LINES) {
 }
 
 /**
+ * The value git printed: `run` gives stdout and stderr as one output, so a warning follows on the next lines.
+ * @param {string} output
+ */
+function firstLine(output) {
+  return output.split('\n', 1)[0]?.trim() ?? '';
+}
+
+/** The full sha a git command printed, or null. @param {RunResult} result */
+function shaOf(result) {
+  const sha = firstLine(result.output);
+  return result.code === 0 && /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+}
+
+/**
  * Changed and new files from `git status --porcelain` (not deleted ones).
  * @param {string} porcelain
  */
@@ -83,7 +97,7 @@ export function changedFiles(run, exists) {
   // Full name: a local branch `origin/main` may not shrink the set of checked files (lesson #932).
   const base = run('git', ['merge-base', 'refs/remotes/origin/main', 'HEAD']);
   if (base.code !== 0) return local;
-  const diff = run('git', ['diff', '-z', '--name-only', '--diff-filter=d', `${base.output.trim()}...HEAD`]);
+  const diff = run('git', ['diff', '-z', '--name-only', '--diff-filter=d', `${firstLine(base.output)}...HEAD`]);
   const committed = diff.code === 0 ? diff.output.split('\0').filter((line) => line !== '') : [];
   return [...new Set([...local, ...committed])].filter((file) => exists(file));
 }
@@ -514,8 +528,7 @@ function agentId(payload) {
 
 /** The HEAD of the session's worktree, or null. @param {Deps} deps */
 function headOf(deps) {
-  const head = deps.run('git', ['rev-parse', 'HEAD']);
-  return head.code === 0 ? head.output.trim() : null;
+  return shaOf(deps.run('git', ['rev-parse', 'HEAD']));
 }
 
 /**
@@ -527,8 +540,8 @@ function headOf(deps) {
 function recordBlock(payload, sha, deps) {
   if (deps.recordVerdict === undefined) return null;
   const named = deps.run('git', ['rev-parse', '--verify', '--quiet', '--end-of-options', `${sha}^{commit}`]);
-  if (named.code !== 0) return notRecorded('blocked', `${sha} is no commit in this clone`);
-  const head = named.output.trim();
+  const head = shaOf(named);
+  if (head === null) return notRecorded('blocked', `${sha} is no commit in this clone`);
   const found = headOf(deps) === head ? (deps.reviewPackage?.() ?? null) : null;
   const hash = found === null ? null : packageHash(found.text);
   const cause = deps.recordVerdict({ head, agent: agentId(payload) ?? 'unknown', verdict: 'blocked', package: hash });
