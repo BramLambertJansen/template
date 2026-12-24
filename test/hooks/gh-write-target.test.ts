@@ -471,6 +471,7 @@ describe('gh-endpoint-form/AC-32: gh repo delete', () => {
     'gh -R o/r repo delete',
     'gh repo --yes=true delete o/r',
     'gh repo --yes o/r delete',
+    'gh repo -d -R delete o/r',
   ])('gh-endpoint-form/AC-32: %s is refused', (command) => {
     refused(command, REPO_DELETE, 'gh repo clone o/r delete');
   });

@@ -2504,6 +2504,11 @@ describe('gh-endpoint-form/AC-34: the starter guard on gh repo delete', () => {
     'gh -R o/r repo delete',
     'gh repo --yes=true delete o/r',
     'gh repo --yes o/r delete',
+    'gh repo -d -R delete o/r',
+    // Only today's plain reading finds this one, and only gh's reading the two below.
+    'gh repo --yes delete o/r',
+    'gh repo --a=b --yes o/r delete',
+    'gh repo --yes o/r "" delete',
   ])('gh-endpoint-form/AC-34: %s is refused', (command) => {
     refusedBeside(command, 'gh repo delete changes the repository itself', 'gh repo clone o/r delete');
   });
