@@ -73,7 +73,7 @@ The change of `shortFlags` also holds for `git commit`, and `resetsMain` also re
 
 | Refused | Stays allowed |
 |---|---|
-| `git commit -nm"fix: x"` (#2); `git checkout -Bmain origin/x`, `git switch -Cmain origin/x`, `git switch --force-create=main origin/x`, `git checkout -fBmain origin/x`, `git checkout origin/x -B main`, `git switch origin/x -C main`, `git checkout --conflict merge -B main origin/x` (#6); as `tester`: `git commit -am"test: x"` | `git commit -am"fix: n"`, `git commit -m "- add new thing"`, `git checkout -Bmain-fix origin/x`, `git checkout -bBmain`, `git checkout -B feat/y origin/main`; as `tester`: `git commit -m"test: a" test/a.test.ts` |
+| `git commit -nm"fix: x"` (#2); `git checkout -Bmain origin/x`, `git switch -Cmain origin/x`, `git switch --force-create=main origin/x`, `git checkout -fBmain origin/x`, `git checkout origin/x -B main`, `git switch origin/x -C main`, `git checkout --conflict merge -B main origin/x` (#6); as `tester`: `git commit -am"test: x"` | `git commit -am"fix: n"`, `git commit -m "- add new thing"`, `git checkout -Bmain-fix origin/x`, `git checkout -bBmain`, `git checkout -B feat/y origin/main`; as `tester`: `git commit -m"test: a" test/a.test.ts`, `git commit -F test/msg.txt` |
 
 ### Messages (verbatim)
 

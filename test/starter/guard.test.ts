@@ -1770,7 +1770,7 @@ const GAPS_ATTACHED = {
     'git checkout -B feat/y origin/main',
   ],
   testerNo: ['git commit -am"test: x"'],
-  testerYes: ['git commit -m"test: a" test/a.test.ts'],
+  testerYes: ['git commit -m"test: a" test/a.test.ts', 'git commit -F test/msg.txt'],
 };
 
 const decideBash = (command: string) => decide({ tool_name: 'Bash', tool_input: { command } }, env);
