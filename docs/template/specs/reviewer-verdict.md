@@ -87,7 +87,7 @@ new, so there is no older Dutch form to keep reading (R-CODE-10). `approved subj
 never lifts the block of the first. Two ways lift it: a new commit (a new head), or the same reviewer after it judged the answer to
 its question (R-WORK-11). "The latest of all" is rejected: then asking again until someone approves works.
 
-**4. Order and messages of the hook.** First, before any other check, a valid `Verdict: blocked <sha>` is recorded: a block may not get lost
+**4. Order and messages of the hook.** First, before any other check, a `Verdict: blocked <sha>` that `verdictOf` returns is recorded: a block may not get lost
 because the report has a mistake in its form. Then the existing checks: heading, Signals, runner evidence. `Verdict: blocked` and
 `Verdict: spec only` skip the runner evidence, because they approve nothing (this changes ci-bewijs/AC-1). Then the first three messages below, in
 this order, each blocks the stop. Last, an approval is recorded. The fourth message is a `systemMessage`, because the reviewer cannot
@@ -212,7 +212,8 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   both texts are in one `systemMessage`, that notice first, with a space between. Test: `test/hooks/werkstraat-verdict.test.ts` (new)
 - **reviewer-verdict/AC-7** — `Verdict: blocked` is recorded once per stop, under the full commit its sha names: with HEAD at that commit, with
   HEAD at another commit (`package` `null`), without a package, with uncommitted changes, without a valid agent id (`agent` `unknown`),
-  and in a report that then blocks on the heading, on Signals or on a second check. A sha that git does not resolve to one commit, or a
+  and in a report that then blocks on the heading or on Signals. A report for which `verdictOf` gives `null` holds no valid block:
+  nothing is recorded and AC-2 answers. A sha that git does not resolve to one commit, or a
   `recordVerdict` that returns a cause, gives the fourth message with that cause, next to a block reason if there is one.
   Test: `test/hooks/werkstraat-verdict.test.ts` (new)
 - **reviewer-verdict/AC-8** — `writeVerdict(dir, record)` makes the folder and writes the file of point 2: it first deletes the reviewer's

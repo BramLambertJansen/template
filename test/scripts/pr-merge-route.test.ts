@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -99,7 +100,10 @@ type Verdict = { redenen: string[]; notities: string[] };
 function verdict(w: World, calls: string[] = [], doel: Record<string, unknown> = DOEL): Verdict {
   const fn = loaded['mergeVerdict'];
   if (typeof fn !== 'function') throw new Error('pr-merge.mjs exports mergeVerdict');
-  const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), doel]);
+  // reviewer-verdict/AC-13: a reviewer approved this head with the package that the case gives.
+  const reviewed = createHash('sha256').update(String(doel['packageText'])).digest('hex');
+  const verdicts = [{ verdict: 'approved', package: reviewed }];
+  const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), { verdicts, ...doel }]);
   if (!isRecord(result) || !Array.isArray(result['redenen']) || !Array.isArray(result['notities']))
     throw new Error('mergeVerdict gave no verdict');
   return { redenen: result['redenen'].map(String), notities: result['notities'].map(String) };
