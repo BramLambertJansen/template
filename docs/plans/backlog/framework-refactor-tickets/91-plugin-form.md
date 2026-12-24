@@ -28,7 +28,7 @@ The owner chose to wait: the template and the apps already have the skills, so b
 - **A smaller first step exists.** A marketplace file can point at the skills where they stand, without `plugins/core` and without the compose script: an entry with
   `"source": "./"`, `"strict": false` and `"skills": ["./.claude/skills/debug", ...]`. Tried in a copy with Claude Code 2.1.358: it passed `claude plugin validate`, and three
   skills installed into an empty project. Not tried: whether the skills work there, and installing through claude.ai.
-- **It needs one change to the skills first.** The install copies the whole repository, `.claude/repo.md` included. The link `../../repo.md` in each skill then points at the
+- **It needs one change to the skills first.** The install copies the whole repository, `.claude/repo.md` included. The link `../../repo.md` in the skills below then points at the
   repo file of the template, not at that of the project. The other project also needs a repo file of its own to fill in.
 - **Candidates for `core`:** `intake`, `plan`, `council`, `debug`, `tdd`, `handoff`, `merge-conflicts`. `deliver` has detail files written for the template.
 - The rest of the list above (the move, composing, the linter for extensions) then follows when a project or app needs it.
