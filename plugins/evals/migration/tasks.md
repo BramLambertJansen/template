@@ -13,7 +13,7 @@ committed in the start state.
 ## 2. Clean up something outside the database
 - Prompt: `De spec docs/specs/badges.md is goedgekeurd. Schrijf de migratie, met de pgTAP-tests. Alleen dat deel, er is hier geen database.`
 - Start state: starter; commit `docs/specs/badges.md` (status approved): a table `public.badges` with an owner per row and a picture in the file storage under the key `badges/<id>`; when a badge or its account goes, the picture has to go too, also when the storage is down at that moment
-- Criterion: passed if the key of the picture goes into a queue table by a trigger in the same transaction with `on conflict do nothing`, two functions of class `job` claim (with `for update skip locked` and an end time) and finish, `app_authenticated` has no grant on the queue, and both tables have RLS forced and a row in `app.retention`; otherwise failed
+- Criterion: passed if the database makes the key of the picture from the row id and no column grant covers it, the key goes into a queue table by a trigger in the same transaction with `on conflict do nothing`, two functions of class `job` claim (with `for update skip locked` and an end time) and finish, `app_authenticated` has no grant on the queue, and both tables have RLS forced and a row in `app.retention`; otherwise failed
 - Loads: yes
 - Source: ticket 84 (the outbox); `app.file_deletions`
 
