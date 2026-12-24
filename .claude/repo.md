@@ -12,7 +12,7 @@ Framework §8. The minimum: `node scripts/kit/feiten.mjs route <file>…`, plus 
 
 ## Stop rules
 
-R-WORK-20.
+R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop.
 
 ## Pull request
 

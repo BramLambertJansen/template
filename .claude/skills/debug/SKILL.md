@@ -46,7 +46,7 @@ A step that is only "somehow" or "probably" is a gap: back to step 2.
 
 ## When a fix fails
 
-Undo it, say which evidence proves the cause wrong, and go back to step 2. After two failed fixes stop ("Stop rules" in the repo file): what you tried, what each attempt showed, and the one decision you need.
+Undo it, say which evidence proves the cause wrong, and go back to step 2. After two failed fixes stop, as "Stop rules" in the repo file says, with the exceptions there. Report what you tried, what each attempt showed, and the one decision you need.
 
 ## Sources
 

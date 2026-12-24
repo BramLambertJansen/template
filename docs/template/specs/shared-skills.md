@@ -59,7 +59,7 @@ goes here once, in the file of the starter, not in every skill.
 |---|---|---|
 | `## Facts` | Run `node scripts/kit/feiten.mjs specs`: the open specs | Look in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code |
 | `## Routes` | Framework §8. Minimum: `node scripts/kit/feiten.mjs route <file>…` plus the risk list of R-WORK-04. Way down: R-WORK-03 | "Routes" in `AGENTS.md`. Minimum: what that list asks, in doubt the higher. Way down: the exception under "Ultra" there |
-| `## Stop rules` | R-WORK-20 | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
+| `## Stop rules` | R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
 | `## Pull request` | The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route followed is the `Route:` line under `## What and why` | No PR template: the plan card is a section of its own in the PR body file, and the PR states the route |
 | `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.md` |
 | `## Red CI` (skill `debug`) | `pnpm pr:log <nr>`; refused or not complete: the rows for red jobs on `docs/operations/recepten.md` | No script: the check runs of the commit, then the log of the red job through `gh api` in a file, read around `##[error]` |
