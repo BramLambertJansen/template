@@ -334,6 +334,15 @@ export function deriveDependencyCruiserOverlay(source) {
   return text;
 }
 
+/**
+ * The starter file of an agent: its own frontmatter and section, with the shared part of the template between them.
+ * @param {string} source the template agent file @param {string} overlay the committed starter file @param {string} name the role
+ * @returns {string}
+ */
+export function deriveAgentOverlay(source, overlay, name) {
+  throw new Error(`not implemented: ${name} (${String(source.length + overlay.length)} characters)`);
+}
+
 const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
   'scripts/kit/kooi.mjs': deriveKooiOverlay,
