@@ -270,8 +270,9 @@ test('gh gets one api read of the runs of the branch, encoded, 100 per page', ()
 
   ciUit({ METING_GH: file }, dir);
 
+  // CHANGED (spec retro, AC-9, R-TEST-02): the runs read also takes `run_attempt`.
   expect(readFileSync(log, 'utf8')).toBe(
-    'api repos/{owner}/{repo}/actions/runs?branch=feat%2Fz&per_page=100&page=1 --jq [.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion}]',
+    'api repos/{owner}/{repo}/actions/runs?branch=feat%2Fz&per_page=100&page=1 --jq [.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion, runAttempt: .run_attempt}]',
   );
 });
 

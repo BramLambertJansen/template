@@ -571,7 +571,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   **Work:** choose with the owner one small real app with an owner-scoped resource and an admin action. Start via `docs/nieuwe-app.md`, build a
   complete vertical flow and record every manual step, unclear instruction, missing component and core change; keep the
   app domain out of this template. Then take over one real template update (the merge of a `template-v<x.y.z>` tag) via a PR (ADR 0040, ADR 0094).
-  What comes back becomes a rule or script in the template; every lesson goes to the template as a `leerpunt` issue through `pnpm issue:leerpunt` ([leerlus](template/specs/leerlus.md), ADR 0059, 0120).
+  What comes back becomes a rule or script in the template; a lesson (ADR 0127: it came back or is serious) goes to the template as a `leerpunt` issue through `pnpm issue:leerpunt` ([leerlus](template/specs/leerlus.md), ADR 0059, 0120).
   **Done:** the release is the unit of an update (tag `template-v<x.y.z>`, version scheme semver `0.x` decided), with the advisory
   `pnpm template:status` and changelog fragments (spec `template-release`, ADR 0094; first release `0.2.0`).
   **Dependencies:** existing runtime, auth and generator; the owner provides the local stack and the app choice.

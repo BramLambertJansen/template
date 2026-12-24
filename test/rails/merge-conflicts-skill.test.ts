@@ -13,6 +13,8 @@ function read(file: string): string {
 }
 
 const SKILL = read('.claude/skills/merge-conflicts/SKILL.md');
+const RECIPES = read('docs/operations/recepten.md');
+const GOLDEN_PATH = read('starter/docs/gouden-pad.md');
 
 /** The text under each `## ` heading, by heading. */
 function sections(text: string): Map<string, string> {
@@ -88,16 +90,15 @@ describe('merge-conflicts skill', () => {
     expect(section(SKILL, '3. Solve')).toMatch(
       /Never take a whole file from one side to be done.*Only a branch for which "Conflicts"/,
     );
-    expect(section(read('.claude/repo.md'), 'Conflicts')).toContain('`Invariance:` trailers');
-    expect(read('docs/operations/recepten.md')).toMatch(
-      /Only on a branch whose commits\s+carry an `Invariance:` trailer/,
-    );
+    expect(section(RECIPES, 'Conflicts with `main`')).toContain('`Invariance:` trailer');
+    expect(RECIPES).toMatch(/Only on a branch whose commits\s+carry an `Invariance:` trailer/);
   });
 
-  test('both repo files give the merge and commit forms', () => {
-    const forms = ['.claude/repo.md', 'starter/.claude/repo.md'].map((file) => section(read(file), 'Conflicts'));
+  test('both repositories give the merge and commit forms, and their repo file points there', () => {
+    expect(section(read('.claude/repo.md'), 'Conflicts')).toContain('"Conflicts with `main`" on');
+    expect(section(read('starter/.claude/repo.md'), 'Conflicts')).toContain('"Merge conflicts" in');
 
-    for (const text of forms) {
+    for (const text of [section(RECIPES, 'Conflicts with `main`'), section(GOLDEN_PATH, 'Merge conflicts')]) {
       expect(text).toContain('`git merge --no-commit origin/main`');
       expect(text).toContain('`git commit -F <file>`');
     }

@@ -18,14 +18,18 @@ Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code.
 
 There is no PR template: the plan card is a section of its own in the PR body file, and the PR states the route.
 
+## Issues
+
+`gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title and body in temporary files, the title on one line. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title}'`.
+
 ## Landing
 
 "Merging" in `CLAUDE.md`.
 
 ## Red CI
 
-There is no script for it. Find the red job with `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"`, save its log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`, and read only the lines around `##[error]`.
+Find the red job with `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, save its log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`, and read only the lines around `##[error]`.
 
 ## Conflicts
 
-`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`. The guard asks a yes for the merge, `pnpm install` and `pnpm db:generate`: in an unattended run, stop and report it. It refuses a write to a protected path: the owner solves that file.
+"Merge conflicts" in `docs/gouden-pad.md`.

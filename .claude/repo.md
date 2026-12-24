@@ -18,6 +18,10 @@ R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI lo
 
 The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route of the PR is the `Route:` line under `## What and why`.
 
+## Issues
+
+No command here: a write to GitHub goes only through a kit script (ADR 0120), and there is none for this. The list goes in a file, `docs/plans/backlog/<name>.md`.
+
 ## Landing
 
 R-REPO-01.
@@ -28,4 +32,4 @@ R-REPO-01.
 
 ## Conflicts
 
-`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Before the merge: the row on `docs/operations/recepten.md` for a path the sandbox cannot write (`.claude/`); does `main` change one and is there a conflict too, then stop and report it. A branch with `Invariance:` trailers: the row on the same lines there. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`; no database here: after the push `pnpm pr:snapshot <nr>`.
+"Conflicts with `main`" on `docs/operations/recepten.md`.

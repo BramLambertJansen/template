@@ -115,6 +115,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/plan",
+      "exclude": []
+    },
+    {
       "path": "src",
       "exclude": []
     },

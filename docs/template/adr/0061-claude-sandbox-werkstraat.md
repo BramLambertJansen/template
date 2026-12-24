@@ -27,6 +27,9 @@ script of 0098, which leaves the list and `ask`; the role gate releases only its
 Revised: 2026-12-23: changed by [0120](0120-one-github-route.md) points 2 and 8, point 5: the allow rules for `gh pr` and `gh run` go; the role gate
 refuses those forms and releases the main session's own `gh api` reads
 
+Revised: 2026-12-24: point 5, `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` also run outside the sandbox, so that their `gh` reads
+work in the cloud; not in `allow` (owner; spec [retro](../specs/retro.md) AC-13)
+
 Threshold: A3, making agent permissions explicit and widening them in a targeted way. Elaboration: [spec](../specs/claude-sandbox-werkstraat.md).
 
 ## Context

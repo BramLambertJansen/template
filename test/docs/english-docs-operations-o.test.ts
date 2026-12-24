@@ -190,6 +190,9 @@ const TASKS: readonly Expected[] = [
   ['prefix', 'Close a lesson as resolved'],
   ['prefix', 'Search lessons'],
   ['prefix', 'View a lesson'],
+  // CHANGED (spec retro, AC-16, R-TEST-02): the card gains the row for the signal search; the fixture row follows it, and
+  // the row that creates a lesson names the form.
+  ['prefix', 'Search a signal name'],
   ['prefix', 'File a lesson when `issue:leerpunt` is refused'],
   ['exact', 'Does the remote branch still exist'],
   ['exact', 'Delete the remote branch'],

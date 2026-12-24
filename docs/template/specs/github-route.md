@@ -133,8 +133,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   `##[error]` (as `docs/operations/recepten.md` advises today).
 - Unknown-task row on the card, verbatim: `Task not on this card: find the REST endpoint and read with gh api "<endpoint>"
   --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked:
-  add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise file a lesson
-  (kind Friction in the workflow, "missing recipe" in the title).` (2026-12-23: the lesson form has no kind of that name.) The card grows from use; `docs:recept-rolhek` checks every card form against the role gate, so a
+  add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise write a signal
+  line (name: missing recipe) under ## Retro.` (Until ticket 69: file a lesson; a one-off stays in its PR now, ADR 0127.) The card grows from use; `docs:recept-rolhek` checks every card form against the role gate, so a
   wrong row fails.
 - Free reads (main session, ADR 0120 point 2): the role gate allows, without a prompt, a `gh api` call that the existing
   parser judges a read (`apiMutates` false, `rolhek.mjs:2979`: method GET, no `-f`, `-F`, `--field`, `--raw-field`,

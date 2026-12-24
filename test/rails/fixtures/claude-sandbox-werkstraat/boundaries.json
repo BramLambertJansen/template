@@ -138,7 +138,9 @@
     "git push origin HEAD",
     "gh api *",
     "pnpm pr:verify *",
-    "pnpm meting *"
+    "pnpm meting *",
+    "node scripts/kit/signal-search.mjs *",
+    "node scripts/kit/retro.mjs *"
   ],
   "network": {
     "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com"]

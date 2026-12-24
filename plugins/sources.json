@@ -6,11 +6,17 @@
       "version": "0.22.0",
       "commit": "6e83db0481765b6afbe7e855fd4d9e2281c8fd9e",
       "licence": "MIT",
-      "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
+      "copyright": [
+        "Copyright (c) 2026 Matt Pocock",
+        "Copyright (c) 2026 Leonid Svyatov",
+        "Copyright (c) 2025 Every",
+        "Copyright (c) 2025 Jesse Vincent"
+      ],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
         "debug": { "use": "pattern", "paths": ["skills/diagnosing-bugs"] },
-        "merge-conflicts": { "use": "pattern", "paths": ["skills/resolving-merge-conflicts"] }
+        "merge-conflicts": { "use": "pattern", "paths": ["skills/resolving-merge-conflicts"] },
+        "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] }
       }
     },
     {
