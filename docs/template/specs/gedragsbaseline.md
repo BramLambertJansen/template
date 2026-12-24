@@ -7,8 +7,9 @@ namespace: gedragsbaseline
 
 ## Goal
 
-A PR that closes a lesson with step Skill, Padregel or `AGENTS.md` proves the text fix with a behaviour baseline (three
-runs without, three with), or with `geen baseline: <reden>`. Since spec [leerpunt-bewijs-weg](leerpunt-bewijs-weg.md)
+A PR that closes a lesson with step Skill, Padregel or `AGENTS.md` proves the text fix with a behaviour baseline, or
+with `geen baseline: <reden>`. How many runs, and how a run goes: spec [skill-trial](skill-trial.md), part 2 (since 2026-12-23; before that three runs without
+and three with). This spec keeps the line forms. Since spec [leerpunt-bewijs-weg](leerpunt-bewijs-weg.md)
 (2026-12-22) no job tests its shape: the shape, messages and test order below are the convention and history. Decision:
 [ADR 0107](../adr/0107-gedragsbaseline-voor-tekstwijzigingen.md); builds on [leerlus-bewijs](leerlus-bewijs.md) and
 [leerlus-herzien](leerlus-herzien.md) (`meting:`).
@@ -19,7 +20,7 @@ Critical work (`.github/`, skill, rulebook; R-WORK-05): in the template one PR, 
 
 | Role | Does | May not |
 |---|---|---|
-| main session | records the scenario before the first run, runs the six runs as an ad-hoc subagent (read only, R-ROLE-02), writes the line and the block in `## Leerpunt` | merge the PR itself; put transcripts in the repo or in metrics storage |
+| main session | records the scenario before the first run, does the runs (skill-trial, part 2), writes the line and the block in `## Leerpunt` | merge the PR itself; put transcripts in the repo or in metrics storage |
 | run (subagent) | carries out the task from the recipe on the text it is given | write, commit, push |
 | owner | checks whether the runs really ran and merges, as with `geen test:` and `meting:` | — |
 
@@ -47,11 +48,12 @@ n/a — no external service.
   No new workflow, new secret, new dependency or API key (ADR 0107 point 6).
 - `ZONDER_TEST` becomes `TEKSTTREDEN` (`['Skill', 'Padregel', 'AGENTS.md']`). `TEKSTPADEN` is `['.claude/agents/',
   '.claude/skills/', '.claude/rules/']` plus the exact paths `AGENTS.md` and `CLAUDE.md`.
-- Line shape in `## Lesson`, verbatim (`<a>` is the number of yes results without the change, 0–2):
+- Line shape in `## Lesson`, verbatim (`<a>` of the `<n>` runs without the change gave yes, `<a>` smaller than `<n>`; `<b>` runs with the last text, all yes):
   ```text
-  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)
   - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
   ```
+  From here to the order of the test: the form that the removed job read, with fixed counts of three; history.
   After `REGEL` and removing backticks: `^baseline:\s*(.*)$` → `baseline`, `^geen baseline:\s*(.*)$` → `geenBaseline`
   (both `string | null` in `Regel`; `pad` is then null). Shape of `baseline`:
   `BASELINE = /^zonder\s+([0-3])\/3,\s*met\s+([0-3])\/3\s*\(\s*(\S[^()]*?)\s*\)$/`.
@@ -103,10 +105,7 @@ n/a — no external service.
   Opdracht: <Prompt uit het scenario>
   Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke commando's je draait of zou draaien.
   ```
-  The recipe also names the steps: record the scenario before the first run; three runs on the old text; then change the
-  text; then three runs on the new text. All six runs with the same model. Only behaviour that is visible in the final
-  message or in the commands counts; behaviour that requires writing gets `geen baseline: <reden>`. If the line says
-  `zonder 3/3`, the PR does not change the text. No transcript goes along.
+  The steps, the number of runs and which behaviour fits a subagent: skill-trial, part 2. No transcript goes along.
 - Focus order and keyboard: n/a — no UI of its own.
 
 ## Acceptance criteria
@@ -117,7 +116,7 @@ n/a — no external service.
 - **gedragsbaseline/AC-4** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Given otherwise the case of AC-2, when the block `### Scenario #<nr>` is missing or has a different number, a label is missing or empty, a run line is missing or appears twice, or the yes results do not match the evidence line, then `fouten` contains the matching message; a `###` block inside the section does not end the lines of `## Leerpunt` (that part already holds on the base: regression). Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
 - **gedragsbaseline/AC-5** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Given `bewijs geen baseline: <reden>`, when the step is Skill, Padregel or AGENTS.md and the reason is not empty, then the line is correct without a requirement on the diff or the scenario, and nothing runs; with step Type, Check, Gouden pad of generator or Schrappen of vereenvoudigen, or with an empty reason, the line is wrong. For a text step `geen test: <reden>` and a test path are always wrong, with the message from "Reuse and UX" (OV-1). Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
 - **gedragsbaseline/AC-6** — Given a merged PR with for number n a line `bewijs baseline: …` or `bewijs geen baseline: …`, when `sluitOordeel(n, …)` runs, then the outcome is `bewijs` (regression test). Test: `test/scripts/leerpunt-check.test.ts`
-- **gedragsbaseline/AC-7** — Given the built text, when the structure is read, then both line shapes from "Reuse and UX" and the heading `### Scenario #<nr>` are in `.github/pull_request_template.md` and in step 8 of `opleveren`, step 8 refers to `docs/operations/gedragsbaseline.md`, that recipe contains the task text with `<<<` and `>>>`, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `no test` no longer appears with Skill, Path rule or AGENTS.md, and the line with `evidence <test path>` names only Type, Check and Golden path or generator. Test: `test/rails/gedragsbaseline.test.ts`
+- **gedragsbaseline/AC-7** — Changed by ADR 0107 (revision of 2026-12-23: free counts). Given the built text, when the structure is read, then both line shapes from "Reuse and UX" and the heading `### Scenario #<nr>` are in `.github/pull_request_template.md` and in step 8 of `opleveren`, step 8 refers to `docs/operations/gedragsbaseline.md`, that recipe contains both line shapes and the task text with `<<<` and `>>>`, the old counts `<a>/3, with 3/3` are in none of the three, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `no test` no longer appears with Skill, Path rule or AGENTS.md, and the line with `evidence <test path>` names only Type, Check and Golden path or generator. Test: `test/rails/gedragsbaseline.test.ts`
 
 ## Edge cases
 
@@ -127,7 +126,7 @@ n/a — no external service.
 | One PR closes two text-step lessons | Each its own line and its own block `### Scenario #<nr>` | n/a |
 | Old merged PR with `geen test:` at step Skill | `sluitOordeel` stays `bewijs`: it only looks at the number | n/a |
 | Text change under `.claude/` without a lesson | Nothing: the job only tests closed lessons | n/a |
-| All runs without give yes | `zonder 3/3` is refused; the PR does not change the text and the owner decides on the lesson | n/a |
+| Three runs without give yes | The PR does not change the text and the owner decides on the lesson | n/a |
 
 ## Also affects
 
@@ -156,7 +155,7 @@ n/a — no external service.
 
 ## Out of scope
 
-An eval harness with paid runs or headless runs in CI (ADR 0107 point 8, after ST-09). Testing whether runs really ran (the
+An eval harness with paid runs or headless runs in CI (ADR 0107 points 6 and 8). Testing whether runs really ran (the
 owner does that). Storing transcripts. A text change without a lesson.
 
 ## Test plan

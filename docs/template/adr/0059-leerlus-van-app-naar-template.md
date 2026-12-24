@@ -14,6 +14,8 @@ Revised: 2026-11-22: gewijzigd door [0105](0105-begrensde-fixlus.md) punt 6, in 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md): a lesson becomes an issue at the second occurrence or when it is serious (points 1 to 3), an app sorts first and sends the template problems itself (points 2 and 3), the lesson step runs before the merge (point 1), a solved lesson that returns takes another form (point 5); in force once tickets 61 and 69 are built
 
+Revised: 2026-12-23: changed by [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) points 3 to 6, in point 4: one failed run on the old text, and as many passed runs on the new text as it took to see it, instead of three and three
+
 Threshold: A3 (the agent gets a new write permission outside its own repo: creating an issue in the template repo).
 Owner decision 2026-10-27; the merge by the owner makes it binding. Elaboration: [spec leerlus](../specs/leerlus.md).
 

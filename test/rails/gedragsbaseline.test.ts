@@ -24,8 +24,9 @@ function stap8(tekst: string): string {
 const stap = stap8(skill);
 // CHANGED (gedragsbaseline/AC-7): the PR template and step 8 are English (spec english-conversion-strings, part Z); was the
 // same line form with the Dutch words trede, bewijs, zonder, met and Padregel, as at the base eb57d97.
+// CHANGED (ADR 0107, revision 2026-12-23): free counts; was 'without <a>/3, with 3/3'.
 const REGEL_BASELINE =
-  '- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)';
+  '- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)';
 // CHANGED (gedragsbaseline/AC-7): the line form is English (part Z); was the same form with the Dutch words trede, bewijs,
 // geen baseline, reden and Padregel, as at the base eb57d97.
 const REGEL_GEEN = '- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>';
@@ -39,6 +40,7 @@ const TEKSTEN: [string, string][] = [
   ['PR template', prSjabloon],
   ['step 8 of opleveren', stap],
 ];
+const TEKSTEN_EN_RECEPT: [string, string][] = [...TEKSTEN, ['the recipe', recept]];
 
 describe('gedragsbaseline/AC-7 line forms and scenario block in template and skill', () => {
   test.each(TEKSTEN)('gedragsbaseline/AC-7: %s names both line forms and the scenario heading', (...[, tekst]) => {
@@ -46,6 +48,25 @@ describe('gedragsbaseline/AC-7 line forms and scenario block in template and ski
     expect(tekst).toContain(REGEL_BASELINE);
     expect(tekst).toContain(REGEL_GEEN);
     expect(tekst).toContain(KOP_SCENARIO);
+  });
+
+  // CHANGED (ADR 0107, revision 2026-12-23): the recipe holds both line forms too.
+  test('gedragsbaseline/AC-7: the recipe names both line forms', () => {
+    expect(recept).toContain(REGEL_BASELINE);
+    expect(recept).toContain(REGEL_GEEN);
+  });
+
+  // CHANGED (ADR 0107, revision 2026-12-23): the fixed counts of three are gone from all three texts.
+  test.each(TEKSTEN_EN_RECEPT)('gedragsbaseline/AC-7: %s no longer has the counts <a>/3, with 3/3', (...[, tekst]) => {
+    expect(tekst).not.toBe('');
+    expectAbsent(tekst, /<a>\/3,\s*(?:with|met)\s+3\/3/, {
+      recognizes: [
+        'evidence baseline: without <a>/3, with 3/3 (<model>)',
+        'bewijs baseline: zonder <a>/3, met 3/3 (<model>)',
+        'without <a>/3,\nwith 3/3',
+      ],
+      allows: [REGEL_BASELINE, 'evidence baseline: without 1/3, with 3/3 (opus)'],
+    });
   });
 
   test('gedragsbaseline/AC-7: step 8 refers to the recipe', () => {

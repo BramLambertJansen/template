@@ -18,6 +18,7 @@
     "Read(./designs/**/*secret*)",
     "Read(./docs/**/*secret*)",
     "Read(./e2e/**/*secret*)",
+    "Read(./plugins/**/*secret*)",
     "Read(./rails/**/*secret*)",
     "Read(./scripts/**/*secret*)",
     "Read(./src/**/*secret*)",

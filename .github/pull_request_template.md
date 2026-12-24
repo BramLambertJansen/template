@@ -55,9 +55,9 @@ Route: <lite|full|ultra>: <reason>
 The test path is a `*.test.ts(x)` (for Type a `*.test-d.ts`) that this PR adds or changes; it fails on the base on an
 assertion and passes on the head. For an integration or e2e test (name it in the reason): `evidence no test: <reason>`; then
 the owner merges. For a text step (ADR 0107; recipe: docs/operations/gedragsbaseline.md):
-- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/<n>, with <b>/<b> (<model>)
 - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
-With a baseline a block `### Scenario #<nr>` with Prompt:, Start state:, Criterion: and six run lines; the owner merges.
+With a baseline a block `### Scenario #<nr>` with Prompt:, Start state:, Criterion: and one line per run; the owner merges.
 Remove or simplify (ADR 0081; the issue has that place):
 - #<nr>: step Remove or simplify; evidence metrics: <before> → <after> (<source>)
 Before and after are numbers; the existing tests stay green; the owner merges. -->

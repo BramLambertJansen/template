@@ -21,6 +21,8 @@ Revised: 2026-12-23: changed by [0120](0120-one-github-route.md) points 4 and 8,
 Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md), in point 1: a lesson without a test or baseline is reported as "not proven yet"; in point 7: a weakness that opens a running app or its data never goes in public text; in force once tickets 61 and 69 are built
 Revised: 2026-12-23: by [0120](0120-one-github-route.md) point 8 (spec [issue-leerpunt](../specs/issue-leerpunt.md)): point 4: the MCP exception for lesson issues and the `gh issue` route lapse; a lesson is written through `pnpm issue:leerpunt`, locally and in the cloud
 
+Revised: 2026-12-23: changed by [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) points 3 to 6, in point 2: one failed run on the old text, and as many passed runs on the new text as it took to see it, instead of three and three
+
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (two since the revision of 2026-11-20, three since that of 2026-12-23).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an
 accepted ADR changes); the revision of 2026-12-22 also A3 (a check goes). Worked out in: [spec leerlus-bewijs](../specs/leerlus-bewijs.md). Trigger: the reassessment of the

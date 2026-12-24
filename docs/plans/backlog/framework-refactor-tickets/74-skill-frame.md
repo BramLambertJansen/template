@@ -12,13 +12,14 @@
 
 - [x] **One file for template and starter.** Today `intake` exists twice with small differences, and every next skill would too. The assembly takes a skill from
       `.claude/skills/<name>/`; what differs per repository (commands, routes, who lands) stands in one repo file (`.claude/repo.md`, spec shared-skills) that the skill reads. `intake` is the first one moved
-- [ ] **Trial.** The recipe says: three to five tasks, written down with their pass criterion before the first run, at least one where the skill must not load, one run each in a
+- [x] **Trial.** The recipe says: three to five tasks, written down with their pass criterion before the first run, at least one where the skill must not load, one run each in a
       fresh session on a copy that cannot push. A task that fails runs again after the fix. At most eight runs per skill (exceptions: 77 has one task per known defect, 84 and 86 have two or three per changed text); still failing then: stop and look at the design again
-- [ ] The trial tasks are kept in `plugins/evals/<name>/`, outside what ships; that folder is an owner path for every skill, so a later change of that skill runs the ones it touches. A real failure from a retro replaces an invented task
-- [ ] ADR 0107 (three runs without and three with a text fix) gets lighter, but keeps at least one run on the old text that fails: that proves the problem was real.
+- [x] The trial tasks are kept in `plugins/evals/<name>/`, outside what ships; that folder is an owner path for every skill, so a later change of that skill runs the ones it touches. A real failure from a retro replaces an invented task
+- [x] ADR 0107 (three runs without and three with a text fix) gets lighter, but keeps at least one run on the old text that fails: that proves the problem was real.
       The owner accepts this by landing the ADR
-- [ ] One command starts a run and prints the final message, the commands and the price, with a price limit per run. Not built when two skills in a row show that by hand is as easy
-- [ ] **Need first.** A skill PR opens with the evidence that it is needed: a retro, lesson, PR or review finding. Without evidence the owner is asked before it is built (D44)
+- [x] One command starts a run and prints the final message, the commands and the price, with a price limit per run. Not built when two skills in a row show that by hand is as easy.
+      Done as one line and one filter in the recipe, not as a program (`docs/operations/gedragsbaseline.md`); a program comes back when that turns out to be awkward
+- [x] **Need first.** A skill PR opens with the evidence that it is needed: a retro, lesson, PR or review finding. Without evidence the owner is asked before it is built (D44)
 - [ ] **Size.** Words per skill and the total length of the descriptions become rows in `check:budget`, with today's values as the start. Only a skill that
       nobody but the user starts gets `disable-model-invocation`: the model cannot load it at all, so not `plan` or `merge-conflicts`. Check the current docs first
 - [ ] **Credit.** `plugins/sources.json` (source, path, commit, licence; an owner path in
