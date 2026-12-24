@@ -51,6 +51,8 @@ Assumptions: <what you filled in yourself>
 
 ## Plan card
 
+More than one PR: load the skill `plan`; its list takes the place of this card.
+
 First the final route, on the files you expect ("Routes" in the repo file). The user may raise it, never go below the minimum: offer a smaller plan. Only the way down: a small text change that alters no rule, decision, right or instruction may be lite, and the owner still lands it; say so in `Route`, in doubt the minimum.
 
 - lite, also for one word: write this card in a message, in the same response as the first edit, and go on. The closing report opens with it.

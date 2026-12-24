@@ -36,7 +36,8 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
 ## How one piece of work runs
 
 1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself. It ends with a **plan card**:
-   a few plain lines on what is built, why it matters and which route it takes (skill `intake`).
+   a few plain lines on what is built, why it matters and which route it takes (skill `intake`). Work of more than one PR first becomes a list of pieces, each useful on
+   its own; after a yes each piece is filed (in an app as an issue, here in a file) and starts here again (skill `plan`).
 2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
    route and says why, never below that minimum except a small text change (the way down).
 3. **Brief or spec.** Full work gets a brief of at most 20 lines, written by the consultant; ultra work gets a spec (`docs/specs/_template.md`),
@@ -111,6 +112,7 @@ and the work goes on along the heavier route.
 | **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |
 | **plan** | For factory work: goal, what changes, the proof, what is removed | a spec |
 | **plan card** | The end of the intake: at most five short lines and the route, in the user's language. A yes is about the plan, never the right to land | a plan, a brief |
+| **piece** | One PR out of a larger piece of work, useful on its own (skill `plan`). The list of pieces holds the order, the open decisions and what is not known yet | a plan card, a brief; a ticket (the word of the framework refactor) |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |
 | **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |
 | **gate path** | A path the role gate guards per role when writing | owner path, a CI gate |

@@ -62,6 +62,7 @@ goes here once, in the file of the starter, not in every skill.
 | `## Stop rules` | R-WORK-20 | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
 | `## Tests` | framework §8, R-TEST-01 and R-TEST-02, the commands per kind of test, how code and text are read | "Tests" and "Routes" in `AGENTS.md`, the commands per kind of test |
 | `## Pull request` | The body file of the skill `opleveren`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route followed is the `Route:` line under `## What and why` | No PR template: the plan card is a section of its own in the PR body file, and the PR states the route |
+| `## Issues` | No command: a write to GitHub goes only through a kit script (ADR 0120); the list of the skill `plan` goes in a file | The `gh api` command that files one issue, title and body from files, without a label, and the read-only search for an open one |
 | `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.md` |
 
 ### Where the text of `intake` goes (binding; what is not here is equal today and stays)

@@ -107,6 +107,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/plan",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/tdd",
       "exclude": []
     },

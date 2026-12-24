@@ -9,6 +9,7 @@
       "copyright": ["Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Leonid Svyatov"],
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
+        "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
         "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
       }
     },
