@@ -67,7 +67,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
   - When `claude-security` scans: next to `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an
     integration; other work only on request. A scan is never the review.
   - Its report is stamped `unverified` when the role gate refuses `--no-ext-diff`, `-M` or `--relative` on `git diff` (`GIT_DIFF_FLAGS`,
-    `rails/hooks/lib/rolhek.mjs:1555`); its agents then read the files. Only this reason is known and accepted.
+    `rails/hooks/lib/rolhek.mjs:1555`); its agents then read the files. Only this reason is known and accepted; the page says how to tell it from an empty range or a failing command.
   - The admission check of version 0.13.1 (24 December 2026): publisher Anthropic; a Bash guard that exits at once for calls that are not its own
     agents; a tip after a push (off, see below); usage counts through Claude Code's telemetry (off with `DISABLE_TELEMETRY`); no text at session start.
 - **Rule on MCP** (OV-1). Only the pin lapses; read-only stays. Verbatim, in brackets behind "version pinned" in R-SEC-09, behind "only from `mcpLezen`" in R-ROLE-12
@@ -76,7 +76,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
   ```text
   R-SEC-09: (not `context7`: that server cannot be pinned; it stays read-only, and the role gate asks per call)
   R-ROLE-12: (`context7` is not on it: the role gate asks the main session per call and refuses a subagent)
-  AGENTS.md: (not `context7`)
+  AGENTS.md: (`context7`: no pin)
   ```
 
   ADR 0120 gets a dated `Revised:` line for point 9 with the owner decision.
@@ -93,7 +93,8 @@ n/a — the app calls no external service; the plugins are tools of the session.
 ## Acceptance criteria
 
 - **external-plugins/AC-1** — Given `docs/ENVIRONMENT.md`, when the test reads the table under `## Plugins from others`, then every row has a name, one of
-  the three statuses and a reason, and no name occurs twice. A made-up table with an unknown status, an empty reason or a double name fails.
+  the three statuses and a reason, no name occurs twice, and exactly `claude-security`, `context7` and `adhd-ste100-eli5` stay. A made-up table with an unknown status, an empty reason or a double name fails, and so does
+  a missing heading, header or separator line, or a second table.
   Test: `test/docs/external-plugins.test.ts`
 - **external-plugins/AC-2** — Given that table and `enabledPlugins` in `.claude/settings.json`, when they are compared, then the names with status `off`,
   each with `@synced`, are exactly the keys with value `false`, and no other key exists. A made-up `off` row without a key, a `false` key without a row, and a key,

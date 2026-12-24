@@ -32,10 +32,11 @@ function parseList(text: string): { rows: Row[]; problems: string[] } {
   const section = end === -1 ? rest : rest.slice(0, end);
   const starts = section.filter((line, i) => line.startsWith('|') && !section[i - 1]?.startsWith('|'));
   if (starts.length !== 1) return { rows: [], problems: [`expected one table, found ${String(starts.length)}`] };
-  const [header = [], , ...body] = section
+  const [header = [], separator = [], ...body] = section
     .filter((line) => line.startsWith('|'))
     .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
   if (header.join(',') !== 'Plugin,Status,Why') return { rows: [], problems: [`wrong header: ${header.join(',')}`] };
+  if (!separator.every((cell) => /^-+$/.test(cell))) return { rows: [], problems: ['no separator line'] };
   const rows = body.map(([name = '', status = '', why = '']) => ({ name: name.replace(/^`(.*)`$/, '$1'), status, why }));
   const problems = rows.length === 0 ? ['the table has no rows'] : [];
   for (const [index, { name, status, why }] of rows.entries()) {
@@ -66,6 +67,8 @@ function linksToList(page: string, pagePath: string): boolean {
   });
 }
 
+const STAYS = ['adhd-ste100-eli5', 'claude-security', 'context7'];
+
 const table = (...rows: string[]): string =>
   ['# Doc', HEADING, '', '| Plugin | Status | Why |', '|---|---|---|', ...rows, '', '## Next'].join('\n');
 
@@ -81,8 +84,19 @@ describe('plugins from others', () => {
     expect(parseList(table('| `alpha` | off | load |', '| alpha | stays | used |')).problems).toEqual(['alpha: occurs twice']);
   });
 
-  test(`external-plugins/AC-1: every row of the table in ${DOC} has a name, a status and a reason, once`, () => {
-    expect(parseList(read(DOC)).problems).toEqual([]);
+  test('external-plugins/AC-1: a made-up page without the heading, header or separator line, or with two tables, fails', () => {
+    const good = table(...GOOD);
+    expect(parseList(good.replace(HEADING, '## Other')).problems).toEqual([`missing heading: ${HEADING}`]);
+    expect(parseList(good.replace('| Why |', '| Reason |')).problems).toEqual(['wrong header: Plugin,Status,Reason']);
+    expect(parseList(good.replace('|---|---|---|\n', '')).problems).toEqual(['no separator line']);
+    expect(parseList(good.replace('\n## Next', '\n| A |\n')).problems).toEqual(['expected one table, found 2']);
+  });
+
+  test(`external-plugins/AC-1: every row of the table in ${DOC} has a name, a status and a reason, once, and three stay`, () => {
+    const { rows, problems } = parseList(read(DOC));
+    expect(problems).toEqual([]);
+    const stays = rows.filter((row) => row.status === 'stays').map((row) => row.name);
+    expect(stays.toSorted()).toEqual(STAYS);
   });
 
   test('external-plugins/AC-2: a made-up difference between the table and the keys is reported by name', () => {
