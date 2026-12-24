@@ -3,18 +3,19 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec gedragsbaseline AC-7 (ADR 0107): the line forms, the scenario block and the recipe are in the PR template, step
-// 8 of `opleveren`, `docs/operations/gedragsbaseline.md` and R-WORK-13. On structure (R-TEST-02), no whole sentences.
+// Spec gedragsbaseline AC-7 (ADR 0107): the line forms, the scenario block and the recipe are in the PR template, the
+// lesson step of `deliver`, `docs/operations/gedragsbaseline.md` and R-WORK-13. On structure (R-TEST-02), no whole sentences.
 const lees = (pad: string) => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
-const skill = lees('.claude/skills/opleveren/SKILL.md');
+const skill = lees('.claude/skills/deliver/lessons.md');
 const prSjabloon = lees('.github/pull_request_template.md');
 const recept = lees('docs/operations/gedragsbaseline.md');
 const framework = lees('docs/framework.md');
 
-/** Step 8 of `opleveren` up to the next numbered step or heading. */
+/** The lesson step of `deliver` up to the next numbered step or heading. */
+// CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
 function stap8(tekst: string): string {
   // CHANGED (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
-  const start = tekst.search(/^8\. Lesson/m);
+  const start = tekst.search(/^Lesson \(ADR 0059\)/m);
   if (start === -1) return '';
   const rest = tekst.slice(start);
   const einde = rest.slice(1).search(/^(\d+\.|#+) /m);
@@ -38,7 +39,7 @@ const KOP_SCENARIO = '### Scenario #<nr>';
 const GEEN_TEST_BIJ_TEKST = /(?:Skill|Padregel|Path rule|AGENTS\.md)[^`]{0,80}`?(?:bewijs geen test|evidence no test)/;
 const TEKSTEN: [string, string][] = [
   ['PR template', prSjabloon],
-  ['step 8 of opleveren', stap],
+  ['the lesson step of deliver', stap],
 ];
 const TEKSTEN_EN_RECEPT: [string, string][] = [...TEKSTEN, ['the recipe', recept]];
 

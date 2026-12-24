@@ -20,7 +20,7 @@ import { invisibleCharViolations } from './invisible-chars.mjs';
 import { docRefsViolations } from './doc-refs.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
-import { oldRidsViolations } from './old-rids.mjs';
+import { oldRidsViolations, oldSkillsViolations } from './old-rids.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
 import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
@@ -66,6 +66,8 @@ export const strikt = {
   'bilingual-table': () => Promise.resolve(bilingualTableViolations(process.cwd())),
   // No added line cites an old R-id once its prefix is in state both or new-only (spec english-conversion-expand, deel K).
   'old-rids': () => Promise.resolve(oldRidsViolations(process.cwd())),
+  // No tracked file outside the history names a renamed skill by its old name (spec deliver).
+  'old-skills': () => Promise.resolve(oldSkillsViolations(process.cwd())),
   // A link fragment or quoted section name that resolved at the merge-base keeps resolving (spec
   // english-conversion-rulebook, deel A).
   'doc-refs': () => Promise.resolve(docRefsViolations(process.cwd())),

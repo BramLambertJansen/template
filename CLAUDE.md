@@ -9,7 +9,7 @@ What a gate can enforce is not in here. If this file or `AGENTS.md` grows over i
 
 - A decision is missing, the spec contradicts itself, or a rule stands in the way of the task.
 - A check fails and the fix would weaken a rule, check, hook or test.
-- After two failed correction attempts (for review findings a fix counts as an attempt, a review round does not, ADR 0105): stop, summarize what you tried, ask for direction in one bundled decision. Small review findings do not go into the loop. Exception: the CI loop of the skill `opleveren` (R-WORK-12) goes on until green; there only the reasons to stop from that skill apply.
+- After two failed correction attempts (for review findings a fix counts as an attempt, a review round does not, ADR 0105): stop, summarize what you tried, ask for direction in one bundled decision. Small review findings do not go into the loop. Exception: the CI loop of the skill `deliver` (R-WORK-12) goes on until green; there only the reasons to stop from that skill apply.
 
 ## Sandbox and role gate
 

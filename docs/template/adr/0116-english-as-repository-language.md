@@ -8,6 +8,7 @@ Revised: 2026-12-06: criterion A behaviour: the test inventory may grow; `check:
 Revised: 2026-12-06: phases and criterion D: phase 4 also translates every doc no other phase owns, the ADR, design and PR templates move to phase 6, and the rows of `docs/normen-vervallen.md` join the closed list of exceptions (owner, spec `english-conversion-docs`, D2, D3)
 Revised: 2026-12-06: by [0117](0117-english-names-and-messages-in-the-database.md) point 2 and 3: decision 8: the column is renamed in place in the expand migration, the old function name `has_counted_beheer` stays as a wrapper and `p_beheer` is renamed in the contract migration (owner, spec `english-conversion-database`)
 Revised: 2026-12-22: decision 5: the check `leerpunt-bewijs` is not renamed but removed (revision of [0078](0078-leerlus-met-bewijs.md) point 1)
+Revised: 2026-12-24: decision 6: the skill `opleveren` becomes `/deliver` instead of `/ship`, the name of the plan for own skills (D39, ticket 78, spec `deliver`)
 
 Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
@@ -57,7 +58,7 @@ language variant) and #393 (norm words) stay open on their own and shape the che
    `old → new` per renamed id (R-DOC-07); it is the alias table.
 5. **GitHub.** PRs, issues, lessons and review comments are English. The label `leerpunt` is renamed to `lesson` (renamed,
    not recreated), with the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs`. Existing issues and PRs stay as they are.
-6. **What the owner sees and types is English:** skills `/ship` (was `opleveren`), `/migration`, `/new-route`,
+6. **What the owner sees and types is English:** skills `/deliver` (was `opleveren`), `/migration`, `/new-route`,
    `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`; status line, notifications, script output.
 7. **History.** ADRs are translated, each with a revision line (R-CI-05). `docs/reviews/` and `docs/roadmap-archief.md`
    are frozen in Dutch with an English summary at the top (a fixed exception of the language check). Only

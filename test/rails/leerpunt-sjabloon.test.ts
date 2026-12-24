@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
 // Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: the issue form `leerpunt`, the CLI headings in the skill
-// `opleveren` and the reviewer report keep the same fields, labels and kinds.
+// `deliver` and the reviewer report keep the same fields, labels and kinds.
 //
 // Fixed layout of .github/ISSUE_TEMPLATE/leerpunt.yml (no YAML dependency; this test reads line by line and
 // fails on every line that does not fit this form):
@@ -33,7 +33,7 @@ import { expectAbsent } from '../support/absence.ts';
 // in the order of the template.
 
 const TEMPLATE = '.github/ISSUE_TEMPLATE/leerpunt.yml';
-const SKILL = '.claude/skills/opleveren/SKILL.md';
+const SKILL = '.claude/skills/deliver/lessons.md';
 const REVIEWER = '.claude/agents/reviewer.md';
 
 const read = (file: string): string => (existsSync(file) ? readFileSync(file, 'utf8') : '');
@@ -266,7 +266,7 @@ describe('leerpunt-sjabloon: no app data', () => {
 describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
   // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the skill holds no CLI block to compare; the labels still follow
   // the form, and `issue:leerpunt` checks a body against it (issue-leerpunt/AC-11). Title kept.
-  test('leerlus/AC-3: the headings of the CLI text in opleveren are the labels of the template, in order', () => {
+  test('leerlus/AC-3: the headings of the CLI text in deliver are the labels of the template, in order', () => {
     const labels = form.fields.map((field) => field.label);
     expect(labels).toStrictEqual(VELDEN.map((veld) => veld.label));
     expect(read(SKILL)).toContain('`.github/ISSUE_TEMPLATE/leerpunt.yml`');
