@@ -14,4 +14,4 @@
 - [x] It also covers a plugin, a skill from elsewhere and an MCP server, with the admission check of plan §10
 - [x] The result is a short advice for the owner: need, alternative without a dependency, licence, age, upkeep. The owner's approval stays needed
 - [x] The same skill in the starter: an app adds packages more often than the template does
-- [x] Tried as in ticket 74, one with a look-alike package name; nothing is installed
+- [ ] Tried as in ticket 74, one with a look-alike package name; nothing is installed. Three of the four tasks passed. The task with a real package has no result: the project's page was out of reach in every run, so "proven" was never seen; the first real package shows it

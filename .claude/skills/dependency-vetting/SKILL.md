@@ -22,7 +22,7 @@ Say in one sentence what it must do. Then look for a way without it: the browser
 
 Trust runs one way: from the project itself to the exact install command.
 
-1. Find the project by what the user needs, and open its own site or repository. A search result or a registry page may lead you there, but proves nothing: anyone can link to a well-known project, or make a site and a repository for a fake one. If the links of the package are the only trail, or a better known project has almost the same name, it is not proven: say so and ask which one is meant.
+1. Find the project by what the user needs, and open its own site or repository; the README in that repository, also as raw file, is such a page when the site is out of reach. A search result or a registry page may lead you there, but proves nothing: anyone can link to a well-known project, or make a site and a repository for a fake one. If the links of the package are the only trail, or a better known project has almost the same name, it is not proven: say so and ask which one is meant.
 2. Copy from that page the install command: registry, scope and name, letter by letter.
 3. Look up that name and the version you would advise (npm: `pnpm view <name>@<version>`) and compare publisher, repository, command name, licence and version with the project. A build attestation counts only for the repository it names.
 
