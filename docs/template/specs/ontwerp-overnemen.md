@@ -140,7 +140,8 @@ in `scripts/kit/feiten.mjs`).
 - `--naam` must match `^[a-z0-9]+(?:-[a-z0-9]+)*$`. The default for `--uit` is `.runner-output/ontwerp/<naam>/`
   (already ignored by git). An `--uit` that `git check-ignore` does not ignore is refused (OV-1).
 - Loading: JavaScript is off by default (`javaScriptEnabled: false`); `--js` turns it on. For a file only `file:` requests
-  inside the file's folder are let through; the rest are aborted and logged under `geblokkeerd`.
+  inside the file's folder are let through, except hidden files and folders
+  there; the rest are aborted and logged under `geblokkeerd`.
 - Per width (375 and 1280, height 900): a full-page screenshot (`375.png`, `1280.png`) and the computed styles of visible
   elements.
 - `stijlen.json`: `{ bron, gemeten, breedtes, kleuren: { tekst, vlak, rand }, lettertypen: { families, maten, gewichten,
@@ -353,7 +354,8 @@ recommendation.
   needed.
 - **OV-4** — Where do woff2 files come from? Through GitHub, Google Fonts mainly supplies TTF, and converting needs a tool
   (a new dependency). Recommendation: the owner supplies woff2 with a licence, or the agent fetches the tarball of the
-  Fontsource package from `registry.npmjs.org` (allowed in the sandbox). He takes over only the weights in use (latin
+  Fontsource package (scope `@fontsource` or `@fontsource-variable`, compared with the `integrity` of the registry) from
+  `registry.npmjs.org` (allowed in the sandbox). He takes over only the weights in use (latin
   subset) and the licence file, without changing `package.json`. If neither works: stop.
 - **OV-5** — Which route applies when an app applies the skill? Recommendation: full, with an ordinary spec that refers to
   `docs/ontwerp/<bron>.md`. `theme.css` does not fall under the functional UI lane, and a new style touches every

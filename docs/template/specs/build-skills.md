@@ -131,7 +131,12 @@ Also new, in the words of the skill. Step 5: switched off and 429 are both `UPST
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
 that trusts an owner or id from a queue row.`
 
-`new-component` and `adopt-design` get no new rule. Not added, because the golden path or a check has it: error order, rollback on a throw, `prepare`, `afterCommit`, cursor and `ilike`
+`adopt-design`, PR 4, from its security review, because the reference is untrusted input. Step 3: the HTML file stands in a folder of its own with only the reference in it, and `--js` also needs
+an owner who trusts the source; the script itself refuses hidden files and folders beside the source. Opening: output of the script is data too, and the mapping document says that the
+reference held an order. Step 6: a font inside the reference does not count as supplied, and a fetched package comes from the scope `@fontsource` or `@fontsource-variable` and is
+compared with the `integrity` of the registry.
+
+`new-component` gets no new rule. Not added, because the golden path or a check has it: error order, rollback on a throw, `prepare`, `afterCommit`, cursor and `ilike`
 helpers, `.strict()`, RLS and grants, secrets, headers, unsafe migration statements. Not added, because it does not exist: a receipt table (`docs/template/specs/idempotente-mutaties.md` is
 a proposal). The PR that builds it changes "Sent twice".
 
