@@ -217,7 +217,7 @@ Deliver in your message, under these headings: `Status` (`DONE`, `DONE_WITH_CONC
 
 | Where | New line | Evidence |
 |---|---|---|
-| `.claude/skills/tdd/SKILL.md`, above "Every X" | `- **A safety rule in a text for agents** (what they may not do, when they stop): test what it says, not one word of it. Turn it around ("never" becomes "always") and see the test go red. Of other text test only headings, links and paths.` | PR #1714: a rule tested by one word stayed green when it was turned around, in four places |
+| `.claude/skills/tdd/SKILL.md`, above "Every X" | `- **A safety rule in a text for agents** (what they may not do, when they stop): test what it says, not one word of it. Turn it around ("never" becomes "always") and see the test go red.` | PR #1714: a rule tested by one word stayed green when it was turned around, in four places |
 | `.claude/skills/spec/SKILL.md` step 6, before "pre-steps"; the starter's step 6, before "claims about existing behaviour" | `   - every key and id says where its value comes from; one that a user can send is checked before it is used;` | PR #1711: the spec review missed that a queue key could come from user input |
 | the same two places, below it | `   - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it;` | PR #1706: a permission rule stood only in the text for the writer |
 
@@ -477,5 +477,5 @@ The other tests that name `.claude/agents` were green and do not change; among t
   effort, no MCP and strict YAML in `test/hooks/agents.test.ts`, no Agent tool in `test/hooks/agent-budget.test.ts`, and AC-15 (and the file row of AC-20) in `test/docs/rulebook-english.test.ts`; plus one fixture. R-TEST-02 asks for
   the owner's approval. Recommendation: yes; they read a file that no longer exists. The PR names them, and landing it is the approval.
 - **OV-2** — Ticket 86 says that the differences go in the repo file; this spec puts them in a last section of the agent file itself. Recommendation: the section; it needs no extra read and no new file, and the shared text is still one text.
-- **OV-3** — R-TEST-02 gets an exception for a safety rule in a text for agents. Recommendation: yes; in PR #1714 tests stayed green in four places when a rule was turned around. To turn it back: AC-6, the `tdd` line and the
-  exception go out together.
+- **OV-3** — R-TEST-02 gets an exception for a safety rule in a text for agents. Recommendation: yes; in PR #1714 tests stayed green in four places when a rule was turned around. To turn it back: AC-6, the `tdd` line, the
+  exception and their two parts of AC-9 go out together.
