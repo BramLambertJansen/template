@@ -21,6 +21,8 @@ Revised: 2026-12-23 (build PR b): point 8, the starter's settings keep their `gh
 the replacing scripts and refuses none of these forms; a GitHub MCP tool without a row of its own gets the unknown-task row of the card.
 Revised: 2026-12-24 (ticket 90, spec external-plugins, owner decision): point 9, `context7` need not be version pinned, because its server cannot be;
 it stays read-only and the role gate keeps asking per call.
+Revised: 2026-12-24 (ticket 63, owner decision): point 5 has one exception, `pnpm starter:release` with its own fixed second repository
+([0129](0129-release-to-the-starter-repository.md)); point 10 covers only scripts on the repository of the anchor.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a
