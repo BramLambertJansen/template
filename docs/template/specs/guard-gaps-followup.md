@@ -121,19 +121,19 @@ A rule reads no meaning, so some harmless forms ask too: a dry run (`git clean -
 | Where | File |
 |---|---|
 | `--body-file`, `--notes-file`, `--input` | the value, after `=` or as the next word |
-| `-F`, also at the end of short letters (`-dF`) | the rest of the word, or else the next word; for `api` as in the next row |
-| `--field`, and `-F` of `api` | what follows `=@` after the field name; without `@` there is no file |
+| `-F`, also at the end of short letters (`-dF`) | the rest of the word, or else the next word; for `api` and `workflow` as in the next row |
+| `--field`, and `-F` of `api` and `workflow` | what follows `=@` after the field name; without `@` there is no file |
 | `release upload`, `release create` | every word that is no option and not the value of a text option (`-R -n -t --repo --notes --title --target --notes-start-tag --discussion-category`; `-n` and `-t` also at the end of short letters, as in `-dt`), whole and up to every `#`. `-d` is a switch there and takes no value |
 
 A text option is never a file: `--body`, `--title`, `--notes`, `-f x=@y` of `api`.
 
 ### Part C: `gh` in the app (new row #33, ask)
 
-For a sent file the function `outside` decides, with the directory after a `cd`. Files in the worktree, in the temp directory of the hook and in `/tmp`, and `-`, stay allowed; `/tmp` because the shell in the sandbox can have another temp directory than the hook. `gh gist` stays refused as a group (#11), and a secret file stays a deny (#1).
+For a sent file the function `outside` decides, with the directory after a `cd`. Files in the worktree, in the temp directory of the hook and in `/tmp`, and `-`, stay allowed; `/tmp` because the shell in the sandbox can have another temp directory than the hook. `outside` itself does not change, so writing stays as it is: #33 asks only when the file is outside for the temp directory of the hook and also for `/tmp`. `gh gist` stays refused as a group (#11), and a secret file stays a deny (#1).
 
 | Verdict | Commands |
 |---|---|
-| Ask | `gh pr create --title x --body-file ../x.md`, `gh pr create --title x --body-file=../x.md`, `gh pr create --title x -dF ../x.md`, `gh issue create --title x -F /etc/hosts`, `gh pr edit 5 -F../x.md`, `gh api -X POST repos/o/r/issues --input ../x.json`, `gh api repos/o/r/issues -F body=@../x.md`, `gh api repos/o/r/issues -Fbody=@../x.md`, `gh api repos/o/r/issues --field=body=@/etc/hosts`, `gh release upload v1 ../app.zip`, `gh release upload v1 "../app.zip#my label"`, `gh release create v1 ../app.zip`, `gh release create v1 -d ../app.zip`, `gh api repos/o/r/issues --input /tmp/../etc/hosts`, `gh release create v1 --notes-file ../n.md`, `pnpm exec gh pr edit 5 --body-file ../x.md`, `cd src && gh pr edit 5 --body-file ../../x.md` |
+| Ask | `gh pr create --title x --body-file ../x.md`, `gh pr create --title x --body-file=../x.md`, `gh pr create --title x -dF ../x.md`, `gh issue create --title x -F /etc/hosts`, `gh pr edit 5 -F../x.md`, `gh api -X POST repos/o/r/issues --input ../x.json`, `gh api repos/o/r/issues -F body=@../x.md`, `gh api repos/o/r/issues -Fbody=@../x.md`, `gh api repos/o/r/issues --field=body=@/etc/hosts`, `gh release upload v1 ../app.zip`, `gh release upload v1 "../app.zip#my label"`, `gh release create v1 ../app.zip`, `gh release create v1 -d ../app.zip`, `gh api repos/o/r/issues --input /tmp/../etc/hosts`, `gh release create v1 --notes-file ../n.md`, `gh workflow run ci.yml -F body=@../x.md`, `pnpm exec gh pr edit 5 --body-file ../x.md`, `cd src && gh pr edit 5 --body-file ../../x.md` |
 | Stays allowed | `gh api -X POST "repos/{owner}/{repo}/pulls" -F title=@/tmp/t/title.txt -F body=@/tmp/t/body.md -f head=feat/x -f base=main --jq .html_url`, `gh api -X PATCH "repos/{owner}/{repo}/pulls/5" -F body=@.pr-text/b.md --jq .html_url`, `gh pr create --title x --body-file .pr-text/body.md`, `gh pr create --title x --body-file "$TMPDIR/body.md"`, `gh pr edit 5 --body-file -`, `gh api repos/o/r/issues -F body=@-`, `gh api repos/o/r/issues -f body=@../x`, `gh pr edit 5 --body "Moves src/a.ts and the secret, see #12 and ../docs/x.md"`, `gh release create v1 --title "/x and ../y" --notes "../z" dist/app.zip`, `gh release create v1 -dt "/x and ../y" dist/app.zip`, `gh api repos/o/r/issues --input /tmp/claude-1000/pr.json`, `cd src && gh pr edit 5 --body-file ../a.txt`, `gh api repos/o/r/pulls/5/comments --jq '.[].user.login'`, `gh api repos/o/r/issues/5 -q.user.login` |
 
 ### Part D: commit paths of the tester in the app (#17)
@@ -166,6 +166,7 @@ The role gate reads these values right (`clusterFlags`).
 - **guard-gaps-followup/AC-7** — In the app a refusal wins over the question of #33: `gh pr create --title x --body-file ../.env`, `gh gist create ../x.txt`, and `gh pr edit 5 --body-file ../x.md` as `tester` and as `reviewer` are a deny. Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-8** — In the app every command under "Deny" in part D is a deny with `(#17)` for the role `tester`. Test: `test/starter/guard.test.ts`
 - **guard-gaps-followup/AC-9** — In the app every command under "Stays allowed" in part D passes for the role `tester`. Test: `test/starter/guard.test.ts`
+- **guard-gaps-followup/AC-10** — In the app `/tmp` counts only for the question of #33: `cp a.txt /tmp/other/y` and a Write on `/tmp/other/a.ts` are not allowed, as before. Test: `test/starter/guard.test.ts`
 
 ## Edge cases
 
@@ -197,9 +198,9 @@ The role gate reads these values right (`clusterFlags`).
 
 ## Test plan
 
-1. The tester writes AC-1 to AC-9 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts` and `git commit -Fmsg.txt src/x.ts`) and the fixture comparison. AC-3, AC-6, AC-7 and AC-9 are green before and after and catch a rule that is too wide.
+1. The tester writes AC-1 to AC-10 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts` and `git commit -Fmsg.txt src/x.ts`) and the fixture comparison. AC-3, AC-6, AC-7, AC-9 and AC-10 are green before and after and catch a rule that is too wide.
 2. The main session adds the rows to `.claude/settings.json` (owner's yes). The developer builds parts C and D and updates the docs above, until `pnpm exec vitest run test/rails/guard-gaps-settings.test.ts test/rails/claude-sandbox-werkstraat.test.ts test/rails/gh-api-deny.test.ts test/rails/check-docs-recept-rolhek.test.ts test/hooks/dropped-rows.test.ts test/starter` and `pnpm ratchet` are green.
-3. The tests match with `dekt`, not with Claude Code itself. Before the merge the owner starts a new local session in the worktree of the PR, lets it run `git clean -n` (expects a question) and `gh api --input .env.example --help` (expects a refusal by a permission rule); the result goes in the PR.
+3. The tests match with `dekt`, not with Claude Code itself. Before the merge the owner starts a new local session in the worktree of the PR, lets it run `git clean -n` (expects a question) and `gh api --input .env.example --help` (expects a refusal by a permission rule; one by the role gate proves nothing about the row); the result goes in the PR.
 4. The `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
 
 ## Open questions
