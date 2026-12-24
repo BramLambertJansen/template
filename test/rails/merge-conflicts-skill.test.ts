@@ -68,6 +68,29 @@ describe('merge-conflicts skill', () => {
     expect(bullet('4. Files with a rule of their own', 'Protected file')).toContain('"Conflicts" in the repo file');
   });
 
+  test('merge-conflicts never rebases, force-pushes or resets', () => {
+    expect(section(SKILL, '1. See the whole')).toMatch(/Never rebase, force-push or `reset --hard`/);
+  });
+
+  test('merge-conflicts looks for what git did not see before it commits', () => {
+    expect(section(SKILL, '5. Look where git saw nothing')).toMatch(/renamed, removed, numbered or made stricter/);
+  });
+
+  test('merge-conflicts stops when a protected file cannot be written', () => {
+    expect(bullet('4. Files with a rule of their own', 'Protected file')).toMatch(/not possible, then stop/);
+  });
+
+  test('opleveren sends a conflict to merge-conflicts', () => {
+    expect(read('.claude/skills/opleveren/SKILL.md')).toContain('skill `merge-conflicts`');
+  });
+
+  test('taking whole files is only for a branch with Invariance trailers', () => {
+    expect(section(read('.claude/repo.md'), 'Conflicts')).toContain('`Invariance:` trailers');
+    expect(read('docs/operations/recepten.md')).toMatch(
+      /Only on a branch whose commits\s+carry an `Invariance:` trailer/,
+    );
+  });
+
   test('both repo files give the merge and commit forms that the role gate allows', () => {
     const forms = ['.claude/repo.md', 'starter/.claude/repo.md'].map((file) => section(read(file), 'Conflicts'));
 

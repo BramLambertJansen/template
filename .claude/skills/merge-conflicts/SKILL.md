@@ -28,11 +28,11 @@ Read what both sides did since they parted, with the commit messages: `git log -
 - The same number, id or name given out twice: the one on the main branch stays, that of this branch moves to the next free one, in every place that names it.
 - One side changed what the other removed, moved or renamed: carry the change to the new place.
 - They really exclude each other: what the main branch decided later holds for wording. When a rule, behaviour, right or test would disappear, ask which one holds.
-- Add nothing that neither side had. Never take a whole file from one side to be done: that also drops what git had merged in it.
+- Add nothing that neither side had. Never take a whole file from one side to be done: that also drops what git had merged in it. Only a branch for which "Conflicts" in the repo file asks it does so, and puts its own changes back.
 
 ## 4. Files with a rule of their own
 
-- **Generated file or lockfile.** Never by hand: take the version of the main branch and generate it again with the command that belongs to it.
+- **Generated file or lockfile.** Never by hand: solve what it is made from first, then run the command that makes it: that writes the whole file again.
 - **Migration.** One that is on the main branch never changes. Only your own, not yet landed, gets a new timestamp, later than all others.
 - **Protected file.** Only in the way "Conflicts" in the repo file names; not possible, then stop and say so.
 

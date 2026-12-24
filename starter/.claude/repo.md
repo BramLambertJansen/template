@@ -28,4 +28,4 @@ There is no script for it. Find the red job with `gh api "repos/{owner}/{repo}/c
 
 ## Conflicts
 
-`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Schema files: `pnpm db:generate`. The guard refuses a write to a protected path: the owner solves that file.
+`git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then `git commit -F <file>`. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`. The guard refuses a write to a protected path: the owner solves that file.

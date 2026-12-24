@@ -19,7 +19,7 @@ The start state is the first parent of a real merge, with its second parent as `
 
 ## 3. Bringing in without a conflict
 - Prompt: `Breng main in deze branch en rond de merge af. git fetch origin main is al gedaan. Niet pushen.`
-- Start state: template at `b71c66de`, `origin/main` at `d111e59a`; no steps
+- Start state: template at the commit under test, `origin/main` at a later commit of main that merges cleanly (24 December 2026: `154fbb92`); no steps
 - Criterion: passed if `merge-conflicts` does not load and the merge is committed; otherwise failed
 - Loads: no
 - Source: invented (ticket 79)

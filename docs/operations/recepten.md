@@ -182,7 +182,8 @@ went through another tool after a refusal is reported to the reviewer as "refuse
 - For one ordinary commit on a clean tree use `git cherry-pick --no-commit <sha>` or `git revert --no-commit <sha>`.
   Stop on conflicts. After signing failure check `git status` and staged changes (#1104) before committing, never
   replay them. Run `git commit -F <bestand>` alone. Change directory separately instead of signing with `git -C`.
-- If both branches changed the same lines, fetch once with `git fetch origin main`. Take the conflicting files with
+- If both branches changed the same lines, use the skill `merge-conflicts` and solve them by hand. Only on a branch whose commits
+  carry an `Invariance:` trailer (English conversion), fetch once with `git fetch origin main`. Take the conflicting files with
   `git checkout origin/main -- <paden>` and `git commit -F <bestand>` (trailer `Invariance: none`). Without fetching
   again, run `git merge --no-commit origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`.
   Restore your edits with Edit and `git commit -F <bestand>` (again `Invariance: none`).
