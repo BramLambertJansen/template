@@ -337,6 +337,17 @@ describe('sharper reviewer: rules, starter and trial', () => {
       ]),
     ).toStrictEqual([]);
     expect(rule('R-ROLE-05')).toMatch(/extra reader[^;]*research, not review/i);
+    const delivery = read('.claude/skills/deliver/pull-request.md');
+    const point9 = (/^9\. [\s\S]*?(?=^10\. )/m.exec(delivery)?.[0] ?? '').replace(/\s+/g, ' ');
+
+    expect(
+      unmatched(point9, [
+        /ultra two extra readers go first/i,
+        /`\.claude\/review\/README\.md`/,
+        /question of the reviewer is answered in the PR with evidence/i,
+        /one line in the PR: `fixed`, `partly` or `not`, with the cause/i,
+      ]),
+    ).toStrictEqual([]);
   });
 
   test('sharper-reviewer/AC-13: the starter names the readers and who follows point 8', () => {

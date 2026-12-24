@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 // elsewhere in the file does not count. The tests on wording in the skill `nieuw-scherm` and framework §8 are gone
 // (refactor plan step 3b, R-TEST-02).
 const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
-// CHANGED (sharper-reviewer/AC-3): the checklist, the widths and the sentence on screenshots moved word for word from the
+// CHANGED (sharper-reviewer/AC-3): the checklist, the widths and the sentence on screenshots moved with every check kept from the
 // UX mode to a file that the reviewer reads only for a screen, so these tests read them there. The mode itself must name it.
 const uxChecklist = readFileSync('.claude/review/ux.md', 'utf8');
 
