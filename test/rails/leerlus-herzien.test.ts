@@ -9,6 +9,9 @@ import { describe, expect, test } from 'vitest';
 const PLEK = 'Remove or simplify';
 const skill = readFileSync('.claude/skills/opleveren/SKILL.md', 'utf8');
 const prSjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
+// CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): step 8 holds no CLI block any more; the rationale parts and the
+// order of the headings are read from the issue form, which step 8 names.
+const formulier = readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8');
 
 /** Step 8 of `opleveren` up to the next numbered step or heading. */
 function stap8(tekst: string): string {
@@ -27,24 +30,27 @@ describe('leerlus-herzien/AC-6 signal and form', () => {
     expect(stap).not.toBe('');
     expect(stap).toContain('ADR 0081');
     expect(stap).toContain(PLEK);
+    // CHANGED (retro/AC-14): step 8 names both halves of the signal; the three parts stand in the form.
+    expect(stap.replace(/\s+/g, ' ')).toContain('cost much without catching anything');
+    expect(stap.replace(/\s+/g, ' ')).toContain('much shorter or faster with equal behaviour');
     // CHANGED (leerlus-herzien/AC-6): the rationale parts are English (part Z); was ['Meting:', 'Overname:', 'Terugval:'].
-    for (const deel of ['Metrics:', 'Takeover:', 'Fallback:']) expect(stap).toContain(deel);
+    for (const deel of ['Metrics:', 'Takeover:', 'Fallback:']) expect(formulier).toContain(deel);
   });
 
   test('leerlus-herzien/AC-6: in the CLI block ### Rationale directly follows ### Proposed place', () => {
-    const koppen = [...stap.matchAll(/^\s*### (.+?)\s*$/gm)].map((m) => m[1] ?? '');
-    // CHANGED (leerlus-herzien/AC-6): the CLI headings are English (part Z); was 'Voorstel voor de plek' and 'Onderbouwing'.
+    // CHANGED (retro/AC-14): the order of the labels of the form, which the CLI body follows.
+    const koppen = [...formulier.matchAll(/^ {6}label: (.+?)\s*$/gm)].map((m) => m[1] ?? '');
     const plek = koppen.indexOf('Proposed place');
     expect(plek).toBeGreaterThanOrEqual(0);
     expect(koppen[plek + 1]).toBe('Rationale');
-    const regelNaPlek = stap.split('\n')[stap.split('\n').findIndex((r) => r.trim() === '### Proposed place') + 1];
-    expect(regelNaPlek).toContain(PLEK);
+    expect(formulier).toContain(`        - ${PLEK}`);
   });
 
   test('leerlus-herzien/AC-6: the line form evidence metrics: is in step 8 and in the PR template', () => {
     // CHANGED (leerlus-herzien/AC-6): the line form is English (part Z); was `trede ${PLEK}; bewijs meting: <voor> → <na> (<bron>)`.
+    // CHANGED (retro/AC-14): step 8 points to the PR template for `## Lesson`.
     const regelvorm = `step ${PLEK}; evidence metrics: <before> → <after> (<source>)`;
-    expect(stap).toContain(`evidence metrics: <before> → <after> (<source>)`);
+    expect(stap.replace(/\s+/g, ' ')).toContain('and `## Lesson` as in the PR template');
     expect(prSjabloon).toContain(`- #<nr>: ${regelvorm}`);
     // CHANGED (spec gedragsbaseline, ADR 0107): Skill, Padregel and AGENTS.md prove with `baseline:` or
     // `geen baseline:` and no longer with a test path; the step at `bewijs <testpad>` is now
