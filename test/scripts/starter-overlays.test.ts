@@ -158,11 +158,12 @@ describe('the overlay of the measuring script', () => {
     for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
   });
 
-  /** A repository with only the sources of the overlays, the measuring script as given. */
+  // CHANGED (shared-agents, R-TEST-02): an agent is derived from its starter file too, so the overlays go along.
+  /** A repository with only the overlays and their sources, the measuring script as given. */
   function repoWith(measuring: string): string {
     const dir = mkdtempSync(path.join(tmpdir(), 'starter-overlays-'));
     temporary.push(dir);
-    for (const file of [...OVERLAYS.map((entry) => entry.source), SOURCE]) {
+    for (const file of [...OVERLAYS.flatMap((entry) => [entry.source, entry.overlay]), SOURCE]) {
       cpSync(path.join(REPO, file), path.join(dir, file), { recursive: true });
     }
     writeFileSync(path.join(dir, SOURCE), measuring);

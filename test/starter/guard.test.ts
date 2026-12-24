@@ -209,6 +209,7 @@ const BASH_ROWS: Row[] = [
       'cat > db/schema.snapshot.sql <<EOF\nx\nEOF',
       'sed -i s/a/b/ src/api/db/schema.ts',
       'rm src/api/db/schema.ts',
+      'rm src/core/api/db/schema.ts',
       'tee src/web/routeTree.gen.ts',
     ],
     yes: ['cat db/schema.snapshot.sql', 'git add db/schema.snapshot.sql', 'cp db/schema.snapshot.sql /tmp/t/x.sql'],

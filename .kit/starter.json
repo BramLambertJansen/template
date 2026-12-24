@@ -16,6 +16,7 @@
     "scripts/db-migrate.sh",
     "scripts/db/database-guard.mjs",
     "scripts/db/kit-ids.json",
+    "scripts/db/kit-tables.mjs",
     "scripts/db/migrate.mjs",
     "scripts/db/schema-source.mjs",
     "scripts/dev.mjs",
@@ -214,7 +215,7 @@
     },
     {
       "path": "test/datapad",
-      "exclude": []
+      "exclude": ["test/datapad/kit-tables.int.test.ts"]
     },
     {
       "path": "test/integrations",
@@ -345,7 +346,10 @@
       "docs/specs/_*.md",
       "rails/**",
       "scripts/**",
-      "src/core/**",
+      {
+        "path": "src/core/**",
+        "except": ["src/core/api/db/schema.ts"]
+      },
       "src/web/features/design-system/**",
       "src/web/routes/_app/design-system.tsx",
       "src/web/ui/component-metadata.ts",
@@ -488,6 +492,12 @@
         "appMayAdd": ["required_status_checks"]
       }
     ],
-    "generated": ["pnpm-lock.yaml", "db/schema.snapshot.sql", "src/api/db/schema.ts", "src/web/routeTree.gen.ts"]
+    "generated": [
+      "pnpm-lock.yaml",
+      "db/schema.snapshot.sql",
+      "src/api/db/schema.ts",
+      "src/core/api/db/schema.ts",
+      "src/web/routeTree.gen.ts"
+    ]
   }
 }

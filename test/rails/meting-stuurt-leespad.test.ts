@@ -273,6 +273,23 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     expect(uit).toStrictEqual({ aanroepen: [], zonder: [3] });
   });
 
+  test('shared-agents/AC-12: a facts step without a call counts the line "- Facts:" of the last section', () => {
+    const step = '1. Start with the facts for this task: what exists.';
+    const script = 'scripts/kit/feiten.mjs';
+    const call = `node ${script} adr specs`;
+    const facts = `- Facts: \`${call}\`, with \`routes\` for API work.`;
+
+    expect(feitenAanroepen(`${step}\n\n## In this repository\n\n${facts}\n`)).toStrictEqual({
+      aanroepen: [{ secties: ['adr', 'specs'], alle: false }],
+      zonder: [],
+    });
+    expect(feitenAanroepen(`${step}\n\n- Facts: ${call}.\n`)).toStrictEqual({
+      aanroepen: [],
+      zonder: [1],
+    });
+    expect(feitenAanroepen(`${facts}\n`)).toStrictEqual({ aanroepen: [], zonder: [] });
+  });
+
   test('meting-stuurt/AC-4 if feiten fails, that part is "onbekend" with a reason, never 0 bytes', async () => {
     const code = {
       sectie: () => Promise.reject(new Error('routes cannot be loaded')),

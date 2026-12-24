@@ -56,36 +56,40 @@ const config = {
     {
       name: 'database-alleen-in-core-db',
       comment:
-        'Only src/core/api/db (and src/core/api/auth for Better Auth) uses a database driver or SDK; src/api, src/core/api/jobs and src/core/api/privacy only the query builder.',
+        'Only src/core/api/db (and src/core/api/auth for Better Auth) uses a database driver or SDK; src/api and src/core/api/{account,jobs,privacy} only the query builder.',
       severity: 'error',
-      from: { path: '^src/', pathNot: ['^src/core/api/(db|auth)/', '^src/api/', '^src/core/api/(jobs|privacy)/'] },
+      from: {
+        path: '^src/',
+        pathNot: ['^src/core/api/(db|auth)/', '^src/api/', '^src/core/api/(account|jobs|privacy)/'],
+      },
       to: { path: DATABASE },
     },
     {
       name: 'api-alleen-querybouwer',
       comment:
-        "src/api, src/core/api/jobs and src/core/api/privacy use only the query builder of Drizzle ('drizzle-orm', 'drizzle-orm/pg-core') with the tx from withUser or withJob; no driver or connection. A job builds its own queries next to its code, like a route (spec mail-outbox, part B); privacy runs app.delete_account in the tx of the request (spec privacy, part C).",
+        "src/api and src/core/api/{account,jobs,privacy} use only the query builder of Drizzle ('drizzle-orm', 'drizzle-orm/pg-core') with the tx from withUser or withJob; no driver or connection. A job builds its own queries next to its code, like a route (spec mail-outbox, part B); privacy runs app.delete_account in the tx of the request (spec privacy, part C).",
       severity: 'error',
-      from: { path: '^src/(api|core/api/(jobs|privacy))/' },
+      from: { path: '^src/(api|core/api/(account|jobs|privacy))/' },
       to: { path: DATABASE, pathNot: QUERY_BUILDER },
     },
     {
       name: 'db-alleen-via-index',
       comment:
-        'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx; spec koppelingsregister) and testing.ts in tests: no pool or driver.',
+        'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx; spec koppelingsregister) and testing.ts in tests: no pool or driver. Also schema.ts: the generated tables, no connection.',
       severity: 'error',
       from: { pathNot: '^src/core/api/db/' },
       to: {
         path: '^src/core/api/db/',
-        pathNot: '^src/core/api/db/(index|testing|types|audit|integration-switch)\\.ts$',
+        pathNot: '^src/core/api/db/(index|schema|testing|types|audit|integration-switch)\\.ts$',
       },
     },
     {
       name: 'uitgaande-client-alleen-in-core',
       comment:
-        'The building blocks of the outbound client (outbound/create.ts, client.ts, config.ts) and of the registry client (integrations/client.ts, reading.ts) only inside src/core/api: the app makes a client through the registry (integrations.client), so that hosts have one source and the switch always applies (spec koppelingsregister).',
+        'The building blocks of the outbound client (outbound/create.ts, client.ts, config.ts) and of the registry client (integrations/client.ts, reading.ts) only inside src/core/api, not from the account module: the app makes a client through the registry (integrations.client), so that hosts have one source and the switch always applies (spec koppelingsregister).',
       severity: 'error',
-      from: { pathNot: '^src/core/api/' },
+      // The account module is not exempt: like the app it has no own outbound client.
+      from: { pathNot: '^src/core/api/(?!account/)' },
       to: { path: '^src/core/api/(outbound/(create|client|config)|integrations/(client|reading))\\.ts$' },
     },
     {

@@ -445,7 +445,12 @@ export function parseBash(command) {
 // ---------------------------------------------------------------------------------------------------------------
 // 3. Paths: secrets (#1), .git (#5), generated files (#15), committed migrations (#16), outside the worktree (#18).
 
-const GENERATED = ['src/web/routeTree.gen.ts', 'src/api/db/schema.ts', 'db/schema.snapshot.sql'];
+const GENERATED = [
+  'src/web/routeTree.gen.ts',
+  'src/api/db/schema.ts',
+  'src/core/api/db/schema.ts',
+  'db/schema.snapshot.sql',
+];
 const SECRET_SEGMENT =
   /^(\.env(\.(?!example$).*)?|id_(rsa|dsa|ecdsa|ed25519)|.*\.pem|\.ssh|\.aws|\.gnupg|\.netrc|\.git-credentials)$/i;
 const SAFE_TARGETS = new Set(['/dev/null', '/dev/stdout', '/dev/stderr', '/dev/tty']);

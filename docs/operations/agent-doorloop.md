@@ -490,20 +490,20 @@ are in [ENVIRONMENT](../ENVIRONMENT.md#cloud-commit-push-pr-en-bewijs); the comm
 
 ### Migratie in de cloud
 
-Without docker a cloud session cannot generate `db/schema.snapshot.sql` and `src/api/db/schema.ts`, and editing them by hand
+Without docker a cloud session cannot generate `db/schema.snapshot.sql`, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`, and editing them by hand
 the role gate refuses. `pnpm db:generate` then reports this route (`scripts/db-generate.sh:8-18`, lessons #1079 and #1047):
 
 1. Commit the migration (with its pgTAP tests) and push with `git push origin HEAD`.
 2. Wait with `pnpm pr:verify <nr> --watch` until `gate:slow (check:snapshot)` is red. On a difference,
-   `scripts/check-snapshot.sh` in CI prints both files in full between `>>> snapshot-van-ci begin <pad> sha256=…` and
+   `scripts/check-snapshot.sh` in CI prints the three files in full between `>>> snapshot-van-ci begin <pad> sha256=…` and
    `<<< snapshot-van-ci eind <pad>`, as numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`): the Actions log
    interleaves stdout and stderr per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), and the reader keeps only
-   the prefixed lines. The mismatch message follows both blocks on stdout in CI so GitHub cannot
-   interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:48`).
+   the prefixed lines. The mismatch message follows the blocks on stdout in CI so GitHub cannot
+   interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:52`).
 3. Run `pnpm pr:snapshot <nr>` as a separate command (outside the sandbox; the role gate releases it
    under the anchor check (ADR 0119, as for `pr:log` in ADR 0102); `pnpm db:generate --van-pr <nr>` does the same but asks, because `db:generate` starts docker).
    The script (`scripts/kit/pr-snapshot.mjs`, logic in `scripts/kit/snapshot-van-ci.mjs`) demands that the PR head is your `HEAD` and that `db/migrations` is clean. It reads the job log
-   via `gh api`, strips the timestamps, decodes the base64 lines and checks the sha256. Then it writes only those two paths.
+   via `gh api`, strips the timestamps, decodes the base64 lines and checks the sha256. Then it writes only those three paths.
 4. Commit and push them. The green `check:snapshot` in the next round is the evidence.
 
 For a PR, CI builds the merge of your branch with `main`, so the printed files belong to that merge. If `main` has
@@ -839,6 +839,15 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
 6. `pnpm check:budget` shows the words the skill and all descriptions gained; growth asks for the `Factory-growth:` line. `disable-model-invocation` only for a
    skill that nobody but the user starts: the model and the agents cannot load it.
 7. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
+
+## Changing a shared agent
+
+`architect`, `developer` and `tester` have one text for template and starter (spec `shared-agents`, `test/rails/shared-agents.test.ts`):
+
+- The text above `## In this repository`: only in `.claude/agents/<name>.md`, without a rule id or a path that only one repository has. Then run
+  `node scripts/kit/starter-overlays.mjs --write`, which puts it in `starter/.claude/agents/<name>.md`.
+- The frontmatter and the section `## In this repository`: in the file of the repository it holds for.
+- Try it as a skill, with the tasks in `plugins/evals/<name>/tasks.md`. The reviewer stays two files.
 
 ## When a source skill changes
 

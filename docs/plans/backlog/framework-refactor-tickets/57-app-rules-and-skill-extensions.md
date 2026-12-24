@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`starter/**`)
 
-**Status:** built, the owner lands it (spec `app-extensions`)
+**Status:** done (#1729, spec `app-extensions`)
 
 **Source:** D26, D35; `../app-updates.md` §7
 

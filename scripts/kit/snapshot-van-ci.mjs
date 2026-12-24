@@ -1,10 +1,11 @@
 // `pnpm db:generate --van-pr <nr>` (lessons #1079 and #1047): the cloud route for the generated schema files. A
-// cloud session has no docker and so cannot generate db/schema.snapshot.sql and src/api/db/schema.ts itself; the red
+// cloud session has no docker and so cannot generate db/schema.snapshot.sql, src/api/db/schema.ts and
+// src/core/api/db/schema.ts itself; the red
 // `gate:slow (check:snapshot)` of the PR does print them, between markers with sha256 (scripts/check-snapshot.sh). This script reads
-// that job log via `gh api` (REST), cuts out the blocks, checks the sha256 and writes exactly those two files.
+// that job log via `gh api` (REST), cuts out the blocks, checks the sha256 and writes exactly those three files.
 // `pnpm db:generate *` runs outside the sandbox (`sandbox.excludedCommands`), so `gh` reaches the token proxy, as with
 // `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"). The role gate refuses `gh api … > bestand`: that is why
-// this script reads the log itself and writes only the two generated paths.
+// this script reads the log itself and writes only the three generated paths.
 import { execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
@@ -16,7 +17,11 @@ import { maakApi } from './pr-log.mjs';
 import { veld } from './veld.mjs';
 
 /** The only paths this script writes, in the order of check-snapshot.sh. */
-export const GEGENEREERD = /** @type {const} */ (['db/schema.snapshot.sql', 'src/api/db/schema.ts']);
+export const GEGENEREERD = /** @type {const} */ ([
+  'db/schema.snapshot.sql',
+  'src/api/db/schema.ts',
+  'src/core/api/db/schema.ts',
+]);
 /** The name of the job in .github/workflows/ci.yml (matrix part check:snapshot of gate-slow-part). */
 export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
@@ -88,7 +93,7 @@ export function snapshotBlokken(log) {
     if (match === null) continue;
     const [, pad = '', hash = ''] = match;
     if (!GEGENEREERD.some((toegestaan) => toegestaan === pad))
-      throw new Error(`The job log names ${pad}; only ${GEGENEREERD.join(' and ')} are written`);
+      throw new Error(`The job log names ${pad}; only ${GEGENEREERD.join(', ')} are written`);
     const blok = blokVanaf(regels, index, { pad, hash });
     bestanden[pad] = blok.inhoud;
     index = blok.eind;
@@ -125,7 +130,7 @@ function eisRood(job, sha) {
 }
 
 /**
- * Reads PR → runs → the red check:snapshot job → its log, and returns both generated files. The PR head must be the local
+ * Reads PR → runs → the red check:snapshot job → its log, and returns the generated files. The PR head must be the local
  * HEAD: otherwise the files belong to other migrations.
  * @param {Api} api @param {{ repository: string, nummer: number, head: string }} doel @returns {Bestanden}
  */
@@ -171,7 +176,7 @@ function eisGeenSymlink(root, pad) {
   }
 }
 
-/** Writes the generated files, only on the two fixed paths, never through a symlink. @param {string} root @param {Bestanden} bestanden */
+/** Writes the generated files, only on the three fixed paths, never through a symlink. @param {string} root @param {Bestanden} bestanden */
 export function schrijfSnapshot(root, bestanden) {
   for (const pad of GEGENEREERD) eisGeenSymlink(root, pad);
   const echteRoot = realpathSync(root);
@@ -202,7 +207,7 @@ function ghExec(endpoint) {
   });
 }
 
-/** Fetches both files for the PR from CI and writes them in the working directory (shared by db:generate --van-pr and pr:snapshot). @param {number} nummer */
+/** Fetches the generated files for the PR from CI and writes them in the working directory (shared by db:generate --van-pr and pr:snapshot). @param {number} nummer */
 export function haalEnSchrijf(nummer) {
   const root = process.cwd();
   const repository = repositoryName(gitText(root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
@@ -213,7 +218,7 @@ export function haalEnSchrijf(nummer) {
     throw new Error('db/migrations has uncommitted changes: commit and push them first, then wait for CI');
   schrijfSnapshot(root, haalSnapshot(maakApi(ghExec), { repository, nummer, head }));
   console.log(
-    `✓ db/schema.snapshot.sql and src/api/db/schema.ts updated from CI (PR #${String(nummer)}); commit and push them: ` +
+    `✓ ${GEGENEREERD.join(', ')} updated from CI (PR #${String(nummer)}); commit and push them: ` +
       'check:snapshot in the next CI round is the evidence.',
   );
 }

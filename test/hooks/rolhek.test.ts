@@ -86,6 +86,7 @@ describe('files: main session', () => {
     },
     { name: 'writing a spec is free', payload: write('docs/specs/y.md', 'status: voorstel\n'), expected: 'allow' },
     { name: 'generated file', payload: write('src/api/db/schema.ts', 'x'), expected: 'deny' },
+    { name: 'generated file of core', payload: write('src/core/api/db/schema.ts', 'x'), expected: 'deny' },
     { name: 'committed migration', payload: write('db/migrations/20261009000000_baseline.sql', 'x'), expected: 'deny' },
     { name: 'new migration', payload: write('db/migrations/20261011000000_x.sql', 'x'), expected: 'allow' },
     // CHANGED (ADR 0046 point 6): the main session may write an owner status; the owner's merge is the acceptance.

@@ -39,7 +39,7 @@ matches exactly one class. None or two is an error and stops the assembly.
 | **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, the form of an extension (`docs/app-skills/_template.md`), the list of adopted additions (`.kit/adopted-extensions.json`), the release files under `.kit/` (section 13; the assembly itself writes `owned.json`, which has no class), other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
 | **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, the home page, the whole files feature (pages, API routes, job, contracts, limits, own rows) with its tests, `codeql.yml`, `deploy/`, `designs/`, the privacy register, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
 | **merged** | copied | merged per key or per entry | `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json` |
-| **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
+| **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/core/api/db/schema.ts`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
 
 A test has the class of what it tests. The tables and database functions of the files feature stay kit, like every kit migration.
 
@@ -233,7 +233,7 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes na
 
 ## 12. Order
 
-40, 41, 49, 50 and 52 are done, so 51, 57 and 63 can start. No ticket waits for the trial build in the starter
+40, 41, 49, 50, 52 and 57 are done, so 51 and 63 can start. No ticket waits for the trial build in the starter
 (42): it comes when F2 is done (D52).
 
 | # | Ticket | Blocked by |

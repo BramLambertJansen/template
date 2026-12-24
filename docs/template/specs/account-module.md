@@ -74,9 +74,9 @@ tests. `composeServer` is strict: it throws when the app carries no registry or 
 
 No migration, no grant, no policy. Only generated TypeScript changes (PR 1):
 
-- `scripts/db/kit-tables.mjs` (new) holds the fixed list of kit tables and views, each marked `core` or `seed`. `seed` are the two tables of the files feature,
+- `scripts/db/kit-tables.mjs` holds the fixed list of kit tables and views, each marked `core` or `seed`. `seed` are the two tables of the files feature,
   `public.files` and `app.file_deletions`; all others are `core`. Ticket 58 reuses this list for the reserved names.
-- `src/core/api/db/schema.ts` (new) holds exactly the `core` rows. It imports only `drizzle-orm` and `src/core/shared/ids.ts`.
+- `src/core/api/db/schema.ts` holds exactly the `core` rows. It imports only `drizzle-orm` and `src/core/shared/ids.ts`.
 - `src/api/db/schema.ts` gets `export * from '#core/api/db/schema.ts'` and every other table. Existing imports in the app keep working.
 - A `core` row whose id brand is not in core, and a listed table that is missing from the database, make the generator fail. A table that is
   not on the list goes to the app schema, never an error: an app has its own tables. That the list is complete is checked by a test that stays in the template (AC-4).
@@ -235,10 +235,10 @@ after a rename the compiler names every one that is left. Only a value that come
 
 **Wrong path.** `defineAccountPaths` throws unless every value starts with `/`, has segments of `a-z`, `0-9` and `-`, is not `/api` or below `/api/`, has no trailing slash
 (except `home`) and is unique. The API loads it too, so it stops at startup. A path without a route file, or a route file that dropped the options or shows
-another screen, fails `src/web/account-registration.test.tsx` (new, class kit) in `gate:fast`. The lint rule also ties each set of options to its own screen, so the
+another screen, fails `src/web/account-registration.test.tsx` (new) (class kit) in `gate:fast`. The lint rule also ties each set of options to its own screen, so the
 public options of `login` cannot open another screen.
 
-**Kit tests** read paths from `src/shared/account.ts` and texts in force from `src/web/copy/ui.ts`; both go on the fixed list of app files that a kit file may
+**Kit tests** read paths from `src/shared/account.ts` (new) and texts in force from `src/web/copy/ui.ts`; both go on the fixed list of app files that a kit file may
 import. Component tests in core render with the kit texts through a test helper. A test of exact wording checks the kit part only.
 
 ## Integration
@@ -268,8 +268,8 @@ PR 1:
 
 - **account-module/AC-1** — Given a catalogue, when the schema is rendered, then the core file holds exactly the `core` rows of the list, and the app file holds the re-export and every other table. Test: `test/scripts/schema-source.test.ts`
 - **account-module/AC-2** — Given the same catalogue with extra tables of an app, then the core file is byte-identical. Test: `test/scripts/schema-source.test.ts`
-- **account-module/AC-3** — A `core` row with an id brand outside core, and a listed table that is missing from the catalogue, make the renderer throw with the table name. Test: `test/scripts/schema-source.test.ts`
-- **account-module/AC-4** — In the template every table and view of the migrated database is on the list; the test file does not go to an app. Test: `test/datapad/kit-tables.int.test.ts` (new)
+- **account-module/AC-3** — A `core` row with an id brand outside core, and a listed table that is missing from the catalogue, make the renderer throw with the table name; so does a row of `db/ids.json` for a column of a `core` table. Test: `test/scripts/schema-source.test.ts`
+- **account-module/AC-4** — In the template every table and view of the migrated database is on the list; the test file does not go to an app. Test: `test/datapad/kit-tables.int.test.ts`
 - **account-module/AC-5** — `check:snapshot` is red when only the core schema differs from the migrations. Test: `test/scripts/check-snapshot-volgorde.test.ts`
 - **account-module/AC-6** — `pnpm db:generate --van-pr` writes both schema files from the CI log. Test: `test/scripts/snapshot-cloudroute.test.ts`
 - **account-module/AC-7** — A colour class in `src/core/web/account` is refused by `klassen`, as in `features/`. Test: `test/rails/eslint-klassen.test.ts`
@@ -342,13 +342,13 @@ PR 3 to PR 7:
   the new path is not listed. `removed` counts only for a file that had Dutch at the base; another one just leaves the list. Parts B and D of the comments also get the test on `removedProblems` that parts I and L have.
   `strings/v.json`, PR 5: a new `kept` row for the new path of `account-deel2.test.tsx` in `eslint-suppressions.json`.
 - `rails/hooks/lib/functional-ui.mjs`: no change. The module holds login and account screens, and the light route for functional UI excludes auth (R-WORK-18).
-- Ticket 56: the landing floor of an app also names `src/shared/account.ts` and `src/web/lib/account.ts`.
+- Ticket 56: the landing floor of an app also names `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new).
 - Spec `create-server`, PR 4 and PR 6: the text of AC-4 there names `loginRequiresMfa` of the app and follows the new `account` field.
 - Generated schema, PR 1: `scripts/db-introspect.mjs`, `scripts/db-generate.sh`, `scripts/check-snapshot.sh`, `scripts/kit/snapshot-van-ci.mjs`, `scripts/kit/pr-snapshot.mjs`, `scripts/kit/gates.mjs`,
-  `scripts/kit/check-docs-drift.mjs`, `rails/hooks/lib/werkstraat.mjs`, the list `gegenereerd` in `.claude/gates.json`, `.kit/starter.json` (also the exclusion of `test/datapad/kit-tables.int.test.ts` (new)), and the starter twins of the two shell scripts and `starter/hooks/guard.mjs`.
-- `.claude/gates.json`, PR 2: `src/shared/account.ts` and `src/web/lib/account.ts` get `besluit: eigenaar`, with `CODEOWNERS` derived from it; PR 6 drops the row of the login policy. The module itself already falls under `src/core/**`.
+  `scripts/kit/check-docs-drift.mjs`, `rails/hooks/lib/werkstraat.mjs`, the list `gegenereerd` in `.claude/gates.json`, `.kit/starter.json` (also the exclusion of `test/datapad/kit-tables.int.test.ts`), and the starter twins of the two shell scripts and `starter/hooks/guard.mjs`.
+- `.claude/gates.json`, PR 2: `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new) get `besluit: eigenaar`, with `CODEOWNERS` derived from it; PR 6 drops the row of the login policy. The module itself already falls under `src/core/**`.
 - `scripts/kit/feiten-secties.mjs`: the source column of routes and the place of a new error code. `scripts/kit/check-schillen.mjs` looks at layout routes only: no change.
-- `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs`, `scripts/seed.mjs` and `scripts/auth-schema.mjs`, PR 4: invitation mail and paths come from core and `src/shared/account.ts`.
+- `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs`, `scripts/seed.mjs` and `scripts/auth-schema.mjs`, PR 4: invitation mail and paths come from core and `src/shared/account.ts` (new).
 - `scripts/kit/mapindeling.mjs` checks R-ARCH-10, so that rule changes in the PR that adds or empties a folder.
 - `docs/ui-kit-basics.md`, PR 5: the path of `Section`.
 - `eslint-suppressions.json`: the entries for the moved files move along; no new entry.
@@ -360,6 +360,10 @@ PR 3 to PR 7:
 
 | Test | PR | What changes and why |
 |---|---|---|
+| `snapshot-cloudroute`, `snapshot-cloudroute-interleave`, `snapshot-van-ci`, `snapshot-symlink` and `check-snapshot-volgorde` in `test/scripts/` | 1 | the generator gives a third file: the fixtures get it, and an assertion that lists every file written or printed names it |
+| `test/scripts/starter-classes.test.ts` | 1 | its exact list of generated files gets the core schema |
+| `test/rails/build-skills.test.ts` | 1 | pins the sentence of the starter golden path, which now says three files |
+| `test/rails/eslint-netwerk.test.ts` | 1 | the `hono/client` fixture in core moves to `src/core/api/http`, where Hono is still allowed, so it tests only `netwerk-api` |
 | `src/core/shared/can-roles.test.ts` | 2 | its own table uses `me:read` and `accounts:*`, now refused as kit names: other names, and the exact list of `names` gets the kit permissions added |
 | `src/web/lib/session-roles.test.ts`, `test/auth/roles-routes.int.test.ts` | 2 | same collision: the own rows become grants for `planner`, `eigenaar` and `toezicht`; every outcome stays |
 | `src/web/lib/session-redirect.test.ts` | 2 | moves to `src/core/web/account/session-redirect.test.ts` (new) and takes `safeRedirect` from `createAccountWeb` with the default paths; assertions stay |
@@ -386,13 +390,13 @@ that PR. Its screens add a key to `AccountPaths`.
 
 Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with the PR named (R-DOC-10). The marker "(new)" is not part of the text.
 
-- **PR 1, R-DB-12:** `db/schema.snapshot.sql` is the only schema file; `pnpm db:generate` writes it with `src/core/api/db/schema.ts` (kit tables that core uses, from the list in `scripts/db/kit-tables.mjs` (new), the same in every app) and `src/api/db/schema.ts` (re-exports that one and adds the other tables), never by hand; read the snapshot, not all migrations (0042, 0124)
+- **PR 1, R-DB-12:** `db/schema.snapshot.sql` is the only schema file; `pnpm db:generate` writes it with `src/core/api/db/schema.ts` (kit tables that core uses, from the list in `scripts/db/kit-tables.mjs`, the same in every app) and `src/api/db/schema.ts` (re-exports that one and adds the other tables), never by hand; read the snapshot, not all migrations (0042, 0124)
 - **PR 1, R-LAYER-06:** in the present text "(the only files besides index, testing, types; …)" becomes "(the only files besides index, schema (generated tables, no connection), testing, types; …)" and the source becomes (0042, 0124)
 - **PR 1, R-LAYER-05:** Only `src/core/api/db` (driver `pg`, Drizzle) and `src/core/api/auth` (Better Auth as `auth_service`: schema `better_auth`, plus only `execute` on functions of class `auth` in `app`) make database connections; `src/api` and `src/core/api/{account,jobs,privacy}` use only `drizzle-orm[/pg-core]` with the `tx` they get, never a driver (0042, 0043, 0075, 0124)
 - **PR 2, R-LAYER-01:** Zones: `src/core/{api,web,shared}` is template (in an app only through a template merge), including the account module in `account/` of each; app code in `src/{api,web,shared}` (0040, 0124)
-- **PR 2, R-LAYER-02:** the list of composition roots becomes "(`src/api/app.ts`, `src/api/kit.ts`, `src/api/server.ts`, `src/shared/account.ts`, `src/web/lib/api.ts`, `src/web/lib/account.ts`)"; the rest stays (0040, 0124)
+- **PR 2, R-LAYER-02:** the list of composition roots becomes "(`src/api/app.ts`, `src/api/kit.ts`, `src/api/server.ts`, `src/shared/account.ts` (new), `src/web/lib/api.ts`, `src/web/lib/account.ts` (new))"; the rest stays (0040, 0124)
 - **PR 2, R-LAYER-03:** the last part becomes "data only through `src/web/lib/api.ts`; the account module in core makes its own client with the same `createApiClient`" (0040, 0124)
-- **PR 2, R-ARCH-02:** after `src/shared/{permissions,roles,errors,limits,ids,audit}.ts` add "; a duplicate key is an error except for a text; the account module through `src/shared/account.ts` and `src/web/lib/account.ts`" (0040, 0092, 0124)
+- **PR 2, R-ARCH-02:** after `src/shared/{permissions,roles,errors,limits,ids,audit}.ts` add "; a duplicate key is an error except for a text; the account module through `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new)" (0040, 0092, 0124)
 - **PR 2, R-ARCH-03:** add "kit permissions for it through the grants of `definePermissions`, never for `user` or `admin`, and one that only `beheer` roles have only for a role with `beheer`" (0092, 0124)
 - **PR 2 to PR 6, R-ARCH-10:** PR 2 adds `account` to `src/core/api/`, `src/core/web/`, `src/core/shared/` and `src/shared/`, and `permissions` to `src/core/shared/` if ticket 51 did not; PR 4 drops `mail` from `src/api/`; PR 6 drops `login-policy` from `src/api/` and `schemas` from `src/shared/`, once empty
 - **PR 2, R-WEB-01:** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`, its own or, for a screen of the account module, through the spread of `accountRoutes`; the rest stays (fw, 0124)

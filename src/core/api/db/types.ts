@@ -4,8 +4,8 @@ import type { UserId } from '../../shared/ids.ts';
 // Types only (no pool, no connection): route code and createApp type with these without loading index.ts.
 
 // Drizzle over the connection of one transaction (ADR 0042); the handler never sees the pool. Tables and views for
-// queries on `tx`: `src/api/db/schema.ts` in the app (generated with `pnpm db:generate`); core does not import that
-// schema.
+// queries on `tx` (generated with `pnpm db:generate`): those core uses in `./schema.ts`, the others in
+// `src/api/db/schema.ts` in the app, which re-exports the first. Core does not import the app schema.
 export type Tx = NodePgDatabase;
 
 export type SessionStrength = 'password' | 'mfa';

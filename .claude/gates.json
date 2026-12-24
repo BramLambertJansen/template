@@ -116,7 +116,7 @@
     ".claude/skills/tdd/SKILL.md"
   ],
   "zelfladend": [".git/**", ".claude/hooks/**", "!.claude/hooks/.cache/**", ".claude/settings.json", "lefthook.yml", ".pnpmfile.cjs"],
-  "gegenereerd": ["src/web/routeTree.gen.ts", "src/api/db/schema.ts", "db/schema.snapshot.sql"],
+  "gegenereerd": ["src/web/routeTree.gen.ts", "src/core/api/db/schema.ts", "src/api/db/schema.ts", "db/schema.snapshot.sql"],
   "migraties": ["db/migrations/**"],
   "mcpLezen": [],
   "autoRunner": true,

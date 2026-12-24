@@ -9,7 +9,8 @@ import { schrijfSnapshot } from '../../scripts/kit/snapshot-van-ci.mjs';
 const DIRS: string[] = [];
 const SQL = 'db/schema.snapshot.sql';
 const TS = 'src/api/db/schema.ts';
-const INHOUD = { [SQL]: 'select 1;\n', [TS]: 'export {};\n' };
+const CORE = 'src/core/api/db/schema.ts';
+const INHOUD = { [SQL]: 'select 1;\n', [TS]: 'export {};\n', [CORE]: 'export const core = 1;\n' };
 
 afterEach(() => {
   for (const dir of DIRS.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -37,7 +38,7 @@ describe('schrijfSnapshot refuses symlinks', () => {
     expect(readFileSync(path.join(buiten, 'geheim'), 'utf8')).toBe('keep');
   });
 
-  test.each(['db', 'src', 'src/api', 'src/api/db'])(
+  test.each(['db', 'src', 'src/api', 'src/api/db', 'src/core', 'src/core/api', 'src/core/api/db'])(
     'a symlinked directory %s: refused, nothing written outside',
     (map) => {
       const { root, buiten } = werkmap();
@@ -68,5 +69,6 @@ describe('schrijfSnapshot refuses symlinks', () => {
     schrijfSnapshot(root, INHOUD);
     expect(readFileSync(path.join(root, SQL), 'utf8')).toBe(INHOUD[SQL]);
     expect(readFileSync(path.join(root, TS), 'utf8')).toBe(INHOUD[TS]);
+    expect(readFileSync(path.join(root, CORE), 'utf8')).toBe(INHOUD[CORE]);
   });
 });

@@ -3390,6 +3390,12 @@
     },
     {
       "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
       "text": "<<< snapshot-van-ci eind src/api/db/schema.ts",
       "class": "other-track",
       "owner": "phase-8"

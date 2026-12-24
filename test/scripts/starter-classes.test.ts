@@ -107,6 +107,7 @@ describe('the classes of the real starter', () => {
       'db/schema.snapshot.sql',
       'pnpm-lock.yaml',
       'src/api/db/schema.ts',
+      'src/core/api/db/schema.ts',
       'src/web/routeTree.gen.ts',
     ]);
   });
