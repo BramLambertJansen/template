@@ -128,6 +128,7 @@ describe.each(['reviewer', 'claude-security:scan-researcher'])(
 describe('reviewer-opties/AC-7: what stays refused next to the fixed git diff form', () => {
   test('reviewer-opties/AC-7 base: the form without an added option is allowed', () => {
     expect(verdict(DIFF_BASE)).toBe('allow');
+    expect(verdict(DIFF_BASE.replace('git diff', `git -C '${ROOT}' diff`))).toBe('allow');
   });
 
   test.each([
@@ -151,8 +152,10 @@ describe('reviewer-opties/AC-7: what stays refused next to the fixed git diff fo
   // The edge cases of the spec table: forms the plugin can send that stay refused.
   test.each([
     `${DIFF_BASE} -- ':(literal)src/x.ts'`,
-    `git -C '${ROOT}' diff --no-textconv --submodule=short --no-ext-diff --no-color -M --relative ${RANGE}`,
-    'git show --first-parent --no-ext-diff HEAD',
+    // One unlisted option per row, so that a second one does not hide the first.
+    `git -C '${ROOT}' diff --no-textconv --no-ext-diff --no-color -M --relative ${RANGE}`,
+    `git -C '${ROOT}' diff --submodule=short --no-ext-diff --no-color -M --relative ${RANGE}`,
+    'git show --first-parent HEAD',
   ])('reviewer-opties/AC-7 edge case refused: %s', (command) => {
     expect(run(command).deny).toEqual(OPTION_LIST_REFUSAL);
   });

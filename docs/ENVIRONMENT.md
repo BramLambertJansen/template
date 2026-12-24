@@ -75,10 +75,11 @@ session from the cache contains the `node_modules` of the repo, and whether one 
   project cannot stop that, and the owner accepts it for the ones that stay.
 - **When `claude-security` scans:** next to the skill `security-review`, on ultra work that touches login, permissions, data isolation (RLS), money or an integration. Other
   work only on request. Ask for a scan of the changes of this branch against `main`. A scan is never the review. Not available in a session: say so in the PR and go on.
-- **Its report says `unverified`:** never accept that as known; find the cause and name it in the PR. It is a git command that the role gate refuses, an empty range or a failing git
-  command. The report itself only says that the change "counts as not examined". The role gate allows the `git diff` form that the plugin uses from the root of the worktree (spec
-  `reviewer-opties`, AC-6), so start the scan there: in a subfolder its agents do not see changes outside that folder, and nothing says so. Check that the report names the commits and
-  files you expected, and read its section on coverage too, also when it says verified.
+- **Was the whole change read?** A scan of a change passes only when its report names the commits and files you expected and says that every researcher returned. The stamp `unverified`, or
+  `Researchers: x of y` with x below y, also under a report that says verified, means that a part was not read: find the cause and name it in the PR. It is a git command that the role gate
+  refuses, an empty range or a failing git command. The role gate allows the plain `git diff` form of the plugin (spec `reviewer-opties`, AC-6), not the form for a change of more than
+  about 25 files, which the plugin splits, or for the whole history. Start the scan from the root of the worktree: in a subfolder its agents do not see changes outside that folder, and
+  nothing says so.
 - **Admission check** of version 0.13.1 (24 December 2026); repeat it when `claude plugin details claude-security@synced` shows another version. Made by Anthropic; a guard on Bash that
   stops at once for calls that are not of its own agents, and lets those through unchecked without Python (the role gate still applies); a hook that cancels its own start question after 60
   seconds; a live view of a scan inside Claude Code; a tip after a push, off

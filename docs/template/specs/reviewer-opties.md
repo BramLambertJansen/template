@@ -64,7 +64,7 @@ n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen
 | `gh pr view <nr> --web`, `-R <repo>`, `--jq env` | refused | n/a |
 | `pnpm testx` or another unknown script | refused | n/a |
 | `git diff /pad/a /pad/b`, `git diff /dev/null .env`, `git show HEAD:../x` | refused (AC-3: path outside the repository) | n/a |
-| `git diff … -- ':(literal)src/x.ts'` (the plugin splits a large change), `git show --first-parent --no-ext-diff …` (it reads the whole history) | refused, as now (AC-3: `(` is not a valid character; AC-8); not seen in the trial of 24 December 2026; the report can then still say `unverified` | n/a |
+| `git diff … -- ':(literal)src/x.ts'` (the plugin splits a change of more than about 25 files), `git show --first-parent --no-ext-diff …` (it reads the whole history) | refused, as now (AC-3: `(` is not a valid character; AC-8); not seen in the trial of 24 December 2026. The report of a split change then says `Researchers: x of y` with x below y, also when its stamp is verified; `docs/ENVIRONMENT.md` says that this counts as not read | n/a |
 | `git -C '<root>' diff --no-textconv --submodule=short --no-ext-diff …` (the plugin's form when it does not run from the root of the worktree) | refused, as now: `--no-textconv` and `--submodule=short` are not in the list; the report can then still say `unverified` | n/a |
 | `git diff --relative` in a subfolder | allowed; git leaves out changes outside that folder and does not say so. Start a review or scan from the root of the worktree; `docs/ENVIRONMENT.md` says so for the scan | n/a |
 
