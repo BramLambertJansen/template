@@ -10,7 +10,8 @@
       "skills": {
         "intake": { "use": "pattern", "paths": ["skills/grilling"] },
         "council": { "use": "text", "paths": ["skills/jury"] },
-        "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] }
+        "plan": { "use": "pattern", "paths": ["skills/to-tickets", "skills/wayfinder"] },
+        "tdd": { "use": "pattern", "paths": ["skills/tdd", "skills/improve-tests"] }
       }
     },
     {
@@ -21,6 +22,15 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) 2026 Matt Pocock"],
       "skills": { "intake": { "use": "pattern", "paths": ["skills/productivity/grilling"] } }
+    },
+    {
+      "id": "superpowers",
+      "repository": "https://github.com/obra/superpowers",
+      "version": "7.1.0",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2025 Jesse Vincent"],
+      "skills": { "tdd": { "use": "pattern", "paths": ["skills/test-driven-development"] } }
     },
     {
       "id": "claude-council",

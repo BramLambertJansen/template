@@ -88,6 +88,7 @@ describe('skills', () => {
         'plan',
         'security-review',
         'spec',
+        'tdd',
       ].sort(),
     );
   });
