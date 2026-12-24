@@ -94,3 +94,10 @@ test.skipIf(vermogen('kooi').ontbreekt).each([
   const { calls } = runBootstrap(failure);
   expect(calls).toEqual(expected);
 });
+
+test('the start instruction says before its first section that no real app starts yet and that the agent stops', () => {
+  const opening = document.slice(0, document.indexOf('\n## '));
+  expect(opening).toContain('**Do not start a real app yet.**');
+  expect(opening).toMatch(/\bF1\b[\s\S]*\bF2\b/);
+  expect(opening).toContain('Stop and tell the user');
+});

@@ -11,6 +11,7 @@ interface Regel {
   groupName?: unknown;
   matchUpdateTypes?: unknown;
   matchPackageNames?: unknown;
+  matchDepNames?: unknown;
   allowedVersions?: unknown;
   matchManagers?: unknown;
   matchDepTypes?: unknown;
@@ -98,4 +99,36 @@ test('no major of the toolchain is hidden with allowedVersions', () => {
     );
     expect(verbergend, pakket).toStrictEqual([]);
   }
+});
+
+// Migrations run with the dbmate of mise.toml on the machine and with the image in the runner: one version, one PR.
+test('the dbmate image in compose.yaml is pinned by digest and has the version of mise.toml', () => {
+  const root = path.join(import.meta.dirname, '../..');
+  const tool = /^dbmate = "([^"]+)"/m.exec(readFileSync(path.join(root, 'mise.toml'), 'utf8'))?.[1];
+  const compose = readFileSync(path.join(root, 'compose.yaml'), 'utf8');
+  const images = [...compose.matchAll(/image: ghcr\.io\/amacneil\/dbmate:(\S+)/g)].map((m) => m[1]);
+  expect(tool).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(images).toHaveLength(1);
+  expect(images[0]).toMatch(/^[\d.]+@sha256:[0-9a-f]{64}$/);
+  expect(images[0]?.split('@')[0]).toBe(tool);
+});
+
+test('the dbmate from mise.toml and the dbmate image land in the same group', () => {
+  // For each source the last rule with a group that matches a minor wins (later rules override).
+  const group = (name: string, manager: string) =>
+    regels()
+      .filter(
+        (r) =>
+          typeof r.groupName === 'string' &&
+          lijst(r.matchUpdateTypes).includes('minor') &&
+          (r.matchManagers === undefined || lijst(r.matchManagers).includes(manager)) &&
+          (r.matchDepNames === undefined || lijst(r.matchDepNames).includes(name)) &&
+          r.matchPackageNames === undefined &&
+          r.matchDepTypes === undefined,
+      )
+      .at(-1)?.groupName;
+  expect([group('dbmate', 'mise'), group('ghcr.io/amacneil/dbmate', 'docker-compose')]).toStrictEqual([
+    'dbmate',
+    'dbmate',
+  ]);
 });

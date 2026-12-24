@@ -161,7 +161,7 @@ because until a second project uses the skills one source file per skill does th
 
 ## 9. Licences
 
-The template is MIT (D41); the repository is public and has no licence today. `sources.json` records each source's
+The template is MIT (D41); the repository is public and has a `LICENSE` file. `sources.json` records each source's
 licence; `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts (superpowers, mattpocock-skills, supermatt,
 prompt-design, prompt-master, backend-design) and the Apache-2.0 NOTICE and change marks (agentic-council, skill-creator,
 pr-review-toolkit). Transitive sources count too (supermatt `code-review` credits Every). claude-security is proprietary

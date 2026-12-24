@@ -49,7 +49,7 @@
       "groupName": "dev-tools"
     },
     {
-      "description": "Group dev-tools: the tools in mise.toml (Node, dbmate, betterleaks, osv-scanner)",
+      "description": "Group dev-tools: the tools in mise.toml (betterleaks, osv-scanner; Node and dbmate have their own group below)",
       "matchManagers": ["mise"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "dev-tools"
@@ -66,6 +66,13 @@
       "matchManagers": ["github-actions", "dockerfile", "docker-compose"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "ci-images"
+    },
+    {
+      "description": "Group dbmate: the dbmate from mise.toml and the image in compose.yaml together, also a major, because test/scripts/renovate-config.test.ts requires them to be equal. On matchDepNames: the two sources have different names",
+      "matchManagers": ["mise", "docker-compose"],
+      "matchDepNames": ["dbmate", "ghcr.io/amacneil/dbmate"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "digest"],
+      "groupName": "dbmate"
     },
     {
       "description": "Group node: the Node from mise.toml and the Node image in the Dockerfile and compose.yaml together, because test/scripts/dockerfile.test.ts requires them to be equal. If the image is not 7 days old yet, this PR stays red until the image comes along",

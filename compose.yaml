@@ -160,7 +160,7 @@ services:
   test-migrate:
     <<: *hardened
     profiles: [test]
-    image: ghcr.io/amacneil/dbmate:2.36.0@sha256:520c740c6e0ad73fde2cd1ea7e2b779aaf789d22aca8858f87a478e7094535fb
+    image: ghcr.io/amacneil/dbmate:2.39.0@sha256:cf738768465232029c7f74bf0512f8e7d3a50e074ee59dcdc36843b5916b46a4
     environment:
       DATABASE_URL: ${MIGRATOR_DATABASE_URL}
     command: ["--migrations-dir", "/db/migrations", "--no-dump-schema", "--wait", "up"]
