@@ -37,6 +37,7 @@ describe('debug skill', () => {
 
   test('debug asks for fault, cause and evidence in one block before the fix', () => {
     const cause = section(SKILL, '3. Name the cause');
+    expect(cause).toContain('You have all three before you edit');
     const block = /^```text\n([\s\S]*?)^```$/m.exec(cause)?.[1] ?? '';
     const labels = block.split('\n').flatMap((line) => /^(\w+): </.exec(line)?.[1] ?? []);
 

@@ -26,7 +26,7 @@ Find one command that shows this fault, not one that looks like it, and run it b
 
 ## 3. Name the cause
 
-Fill this in before you edit. The closing report opens with it, and it goes in the PR:
+You have all three before you edit; the block itself opens the closing report and goes in the PR:
 
 ```text
 Fault: <what goes wrong, and the command that shows it>
@@ -34,7 +34,7 @@ Cause: <file:line, and step by step why that gives this fault>
 Evidence: <the output that proves it, and what you ruled out>
 ```
 
-A step that is only "somehow" or "probably" is a gap: back to step 2.
+Is one of the steps a guess, then the cause is not proven yet: go on with step 2.
 
 ## 4. Test, then fix
 
@@ -46,7 +46,7 @@ A step that is only "somehow" or "probably" is a gap: back to step 2.
 
 ## When a fix fails
 
-Undo it, say which evidence proves the cause wrong, and go back to step 2. After two failed fixes stop, as "Stop rules" in the repo file says, with the exceptions there. Report what you tried, what each attempt showed, and the one decision you need.
+Take the fix out and look for another cause, not a variant of the same one; name the output that showed you were wrong. After two failed fixes stop, as "Stop rules" in the repo file says, with the exceptions there. Report what you tried, what each attempt showed, and the one decision you need.
 
 ## Sources
 
