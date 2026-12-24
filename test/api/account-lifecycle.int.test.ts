@@ -3,9 +3,11 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
-import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { Browser, uniqueEmail } from '../auth/harness.ts';
 import { createAccountTestApp, json, PASSWORD } from './account-harness.ts';
+
+const { accountsListContract } = accountContracts;
 
 const setup = createAccountTestApp();
 afterAll(async () => {

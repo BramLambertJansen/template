@@ -50,10 +50,17 @@ describe('kit permissions and grants (spec kit-and-app-parts)', () => {
   const mfa = (role: string): CanActor => ({ role, sessionStrength: 'mfa' });
   const forbidden = { ok: false, code: 'FORBIDDEN' };
 
-  test('kit-app-parts/AC-1: with an empty own table the names are app.use and design-system:read, for admin with MFA', () => {
+  test('kit-app-parts/AC-1: with an empty own table the names are app.use and the kit table, design-system:read for admin with MFA', () => {
     const kit = definePermissions(baseRoles, {});
 
-    expect([...kit.names].sort()).toStrictEqual(['app.use', 'design-system:read']);
+    expect([...kit.names].sort()).toStrictEqual([
+      'accounts:invite',
+      'accounts:manage',
+      'accounts:read',
+      'app.use',
+      'design-system:read',
+      'me:read',
+    ]);
     expect(kit.check(password('user'), 'design-system:read')).toStrictEqual(forbidden);
     expect(kit.check(mfa('user'), 'design-system:read')).toStrictEqual(forbidden);
     expect(kit.check(password('admin'), 'design-system:read')).toStrictEqual({ ok: false, code: 'MFA_REQUIRED' });

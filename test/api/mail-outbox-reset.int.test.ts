@@ -6,11 +6,13 @@ import type { JobLog } from '../../src/core/api/jobs/index.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import * as limits from '../../src/core/shared/limits.ts';
 import { MAIL_BACKOFF_SECONDS } from '../../src/core/shared/limits.ts';
-import { inviteContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { APP_ORIGIN, Browser, required, uniqueEmail } from '../auth/harness.ts';
 import { outboxRows, rejection, seedAccount, seedRow, setSendAfter } from '../jobs/mail-harness.ts';
 import { closeMailWorkerHarness, deliverQueued, quiesceOutbox, runMailRound } from '../jobs/mail-worker-harness.ts';
 import { createAccountTestApp, json, mailCountNow, mailsTo, NEW_PASSWORD } from './account-harness.ts';
+
+const { inviteContract } = accountContracts;
 
 // The reset link via the outbox (spec mail-outbox, part D: outbox/AC-39 to AC-43), against the real stack: route,
 // Better Auth, `core.mail` from coreJobs as app_jobs, Mailpit and the database (`pnpm test:db`, R-TEST-01). The route

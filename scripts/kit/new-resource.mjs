@@ -122,10 +122,11 @@ function leesAls(root, pad) {
 }
 
 const KIT_PERMISSIONS = 'src/core/shared/permissions.ts';
-const KIT_TEXTS = 'src/core/web/copy/design-system.ts';
+const KIT_COPY = 'src/core/web/copy';
 
 /**
- * The names the kit has for this resource: its permissions and its text group. A missing kit file means none.
+ * The names the kit has for this resource: its permissions and its text groups, in every file of src/core/web/copy
+ * (tests not counted). A missing kit file or folder means none.
  * @param {string} root
  * @param {Namen} n
  * @returns {string[]}
@@ -135,8 +136,22 @@ function kitNamen(root, n) {
   const permissies = [...(leesAls(root, KIT_PERMISSIONS) ?? '').matchAll(sleutel)].map(
     (match) => `kit permission ${String(match[1])} (${KIT_PERMISSIONS})`,
   );
-  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm').test(leesAls(root, KIT_TEXTS) ?? '');
-  return [...permissies, ...(groep ? [`kit text group copy.${n.naamCamel} (${KIT_TEXTS})`] : [])];
+  return [...permissies, ...kitTeksten(root, n)];
+}
+
+/**
+ * @param {string} root
+ * @param {Namen} n
+ * @returns {string[]}
+ */
+function kitTeksten(root, n) {
+  if (!existsSync(path.join(root, KIT_COPY))) return [];
+  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm');
+  return readdirSync(path.join(root, KIT_COPY))
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .sort()
+    .filter((file) => groep.test(lees(root, `${KIT_COPY}/${file}`)))
+    .map((file) => `kit text group copy.${n.naamCamel} (${KIT_COPY}/${file})`);
 }
 
 /**

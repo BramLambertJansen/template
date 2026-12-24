@@ -1,11 +1,10 @@
-import type { z } from 'zod';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { format } from '#core/web/lib/format.ts';
 import { copy } from '#web/copy/ui.ts';
 import { TableCell, TableRow } from '#web/ui/index.ts';
 import { AccountActions, type AccountMessage } from './row-actions.tsx';
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 
 export function accountStatusText(account: Account): string {
   const labels = [

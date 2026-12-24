@@ -1,12 +1,11 @@
 import { createContext, useContext, useState, type ReactNode, type RefObject } from 'react';
-import type { z } from 'zod';
 import { assert } from '#core/shared/assert.ts';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { copy } from '#web/copy/ui.ts';
 import { ConfirmDialog } from '#web/ui/index.ts';
 import { useBlock, useDeactivate } from './queries.ts';
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 type StatusAction = 'block' | 'deactivate';
 
 function AccountStatusDialog({

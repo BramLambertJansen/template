@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { maxCursorLength } from '#core/shared/cursor.ts';
-import { MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
-import { MAX_NAME_LENGTH } from '../limits.ts';
-import { ACCOUNT_SORTS, accountsSearch } from './accounts.ts';
+import { maxCursorLength } from '../cursor.ts';
+import { MAX_ID_LENGTH, MAX_NAME_LENGTH, MAX_TIMESTAMP_LENGTH } from '../limits.ts';
+import { baseRoles } from '../roles.ts';
+import { ACCOUNT_SORTS, createAccountContracts } from './contracts.ts';
 
 // Spec lijstpagina, cursor budget (lesson #444): accounts declares per sort the maximum length of each key part.
 // With the worst character (U+0001, 6 JSON bytes per unit) at that maximum length the cursor must pass its own input.
+const { accountsSearch } = createAccountContracts(baseRoles);
+
 const DECLARED: Record<(typeof ACCOUNT_SORTS)[number], readonly number[]> = {
   newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
   oldest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],

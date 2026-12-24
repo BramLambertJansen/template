@@ -199,7 +199,7 @@ to `src/core/api/db/schema.ts`.
 
 ### Part C — no migration
 
-- `accountItem` (`src/shared/contracts/accounts.ts:26`) gets `uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable()`
+- `accountItem` (`src/core/shared/account/contracts.ts`) gets `uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable()`
   (OV-9); `accountsListRoute` (`src/api/routes/accounts.ts:64`) reads `invitation` in the select and in `accountRow`.
 - Status column (`accountStatusText`, `src/web/features/accounts/account-row.tsx:10`, shown in `:34`; text `copy.accounts` in
   `src/web/copy/ui.ts:107`) and notice text (`copy.inviteDialog.sent`, `src/web/copy/ui.ts:179`, used after inviting
@@ -480,7 +480,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behavior that no longer exists. The change goes
   into the PR of part D, with the Test paths of accounts/AC-16 unchanged.
 
-Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/shared/contracts/accounts.ts`, `src/web/features/accounts/`
+Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/core/shared/account/contracts.ts`, `src/web/features/accounts/`
 (`account-row.tsx`, `accounts-page.tsx`, `row-actions.tsx`), `src/web/copy/ui.ts`, `db/ids.json`, generated `db/schema.snapshot.sql` and
 `src/api/db/schema.ts`, `docs/operations/mail-outbox.md`, `docs/template/specs/audit-log.md` (edge cases about the mail in the table
 Randgevallen, "mail versturen faalt na `beforeMail`" and "service slaagt, commit faalt", dropped), `CHANGELOG.md`, `docs/roadmap.md` ST-03.

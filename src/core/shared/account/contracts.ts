@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { createContracts, type Contract } from '../contract.ts';
-import type { pageSchema } from '../cursor.ts';
-import { MAX_ID_LENGTH } from '../limits.ts';
-import type { ListSearch } from '../list-search.ts';
+import { pageSchema } from '../cursor.ts';
+import { MAX_EMAIL_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH, MAX_TIMESTAMP_LENGTH } from '../limits.ts';
+import { defineListSearch, type ListSearch } from '../list-search.ts';
 import type { Roles } from '../roles.ts';
 
 // The contracts of the account module (ADR 0124): GET /me and account management (spec accountbeheer). Only GET /me, the
@@ -20,7 +20,7 @@ const accountIdInput = z.object({ id: z.string().min(1).max(MAX_ID_LENGTH) }).st
 export const reinviteContract = defineContract({
   method: 'POST',
   path: '/accounts/:id/reinvite',
-  input: z.object({ id: z.string().min(1).max(MAX_ID_LENGTH) }).strict(),
+  input: accountIdInput,
   output: z.null(),
   permission: 'accounts:invite',
   // Sends mail (spec rate-limit).
@@ -176,6 +176,104 @@ export interface AccountContracts {
   readonly roles: Roles;
 }
 
+// GET /api/me (spec accountbeheer): who am I, with the role from the database (`role`). `twoFactor`: TOTP set up (spec
+// accountbeheer-uitbreiding, AC-27). English field names without an alias for the old ones (spec eigen-account, AC-15).
+function createMe(roles: Roles): Pick<AccountContracts, 'meContract' | 'meOutput'> {
+  const meOutput = z
+    .object({ id: z.string(), name: z.string(), email: z.string(), role: z.enum(roles.names), twoFactor: z.boolean() })
+    .strict();
+  const meContract = defineContract({
+    method: 'GET',
+    path: '/me',
+    input: z.object({}).strict(),
+    output: meOutput,
+    permission: 'me:read',
+  });
+  return { meContract, meOutput };
+}
+
+// Search, filter and sort (spec lijstpagina): one schema for the API (strict) and the web route (validateSearch).
+// cursorKeys: the key after the sort is (aangemaakt, id) or (lower(naam), id); lower() can lengthen a character
+// (İ → i + U+0307).
+function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract' | 'accountItem' | 'accountsSearch'> {
+  const timeKey = [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] as const;
+  const nameKey = [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH] as const;
+  const accountsSearch = defineListSearch({
+    sorts: ACCOUNT_SORTS,
+    filters: { rol: roles.names, status: STATUSSEN },
+    cursorKeys: { newest: timeKey, oldest: timeKey, 'name-asc': nameKey, 'name-desc': nameKey },
+  });
+  const accountItem = z
+    .object({
+      id: z.string(),
+      naam: z.string(),
+      email: z.string(),
+      rol: z.enum(roles.names),
+      status: z.enum(STATUSSEN),
+      // ISO 8601 with time zone; display via format.dateTime.
+      aangemaakt: z.string(),
+      laatstIngelogd: z.iso.datetime({ offset: true }).nullable(),
+      gedeactiveerd: z.boolean(),
+      geblokkeerd: z.boolean(),
+      // Status of the newest invitation mail (spec mail-outbox, part C); null for an account that was not invited.
+      uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable(),
+    })
+    .strict();
+  const accountsListContract = defineContract({
+    method: 'GET',
+    path: '/accounts',
+    input: accountsSearch.api,
+    output: pageSchema(accountItem),
+    permission: 'accounts:read',
+  });
+  return { accountsListContract, accountItem, accountsSearch };
+}
+
+function createInvite(roles: Roles): Pick<AccountContracts, 'inviteContract' | 'inviteInput'> {
+  const inviteInput = z
+    .object({
+      naam: z
+        .string()
+        .trim()
+        .min(1, 'Vul een naam in.')
+        .max(MAX_NAME_LENGTH, `Hooguit ${String(MAX_NAME_LENGTH)} tekens.`),
+      email: z.email('Vul een geldig e-mailadres in.').max(MAX_EMAIL_LENGTH),
+      rol: z.enum(roles.names),
+    })
+    .strict();
+  const inviteContract = defineContract({
+    method: 'POST',
+    path: '/accounts/invite',
+    input: inviteInput,
+    output: z.object({ id: z.string() }).strict(),
+    permission: 'accounts:invite',
+    // Sends mail (spec rate-limit).
+    rateLimit: 'duur',
+  });
+  return { inviteContract, inviteInput };
+}
+
 export function createAccountContracts(roles: Roles): AccountContracts {
-  throw new Error('not implemented', { cause: roles });
+  const me = createMe(roles);
+  const list = createList(roles);
+  const invite = createInvite(roles);
+  return {
+    ...me,
+    ...list,
+    ...invite,
+    roles,
+    all: [
+      me.meContract,
+      list.accountsListContract,
+      invite.inviteContract,
+      reinviteContract,
+      revokeInvitationContract,
+      resetLinkContract,
+      blockContract,
+      unblockContract,
+      deactivateContract,
+      activateContract,
+      deleteAccountContract,
+    ],
+  };
 }

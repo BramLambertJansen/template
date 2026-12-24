@@ -2,11 +2,7 @@ import { expect, test } from 'vitest';
 import * as kitLimits from '#core/shared/limits.ts';
 import { invalidAppLimits, invalidRateLimits, MAX_PAGE_SIZE, RATE_LIMIT_MAX } from '#core/shared/limits.ts';
 import * as appLimits from './limits.ts';
-import { APP_LIMITS, RATE_LIMITS } from './limits.ts';
-
-test('no app limit above the hard limit from core (ADR 0040)', () => {
-  expect(APP_LIMITS.ACCOUNTS_PAGE_SIZE).toBeLessThanOrEqual(MAX_PAGE_SIZE);
-});
+import { RATE_LIMITS } from './limits.ts';
 
 // spec rate-limit/AC-7: an app limit above the hard limit from core makes this test fail (and createApp at startup).
 test('rate limit: every category of the app lies between 1 and the hard limit from core', () => {

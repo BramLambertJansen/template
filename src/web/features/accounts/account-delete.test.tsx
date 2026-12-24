@@ -1,9 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import type { z } from 'zod';
 import { createQueryClient } from '#core/web/lib/query.ts';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { ErrorTextsProvider, Table, TableBody } from '#web/ui/index.ts';
 import { AccountRow } from './account-row.tsx';
@@ -15,7 +14,7 @@ import { itemsFor } from './row-actions.tsx';
 // Deleting an account in the account list (spec privacy, part C, privacy/AC-18; the e2e is in e2e/account-delete.spec.ts):
 // "Verwijderen" as the last item except for the own account, the ConfirmDialog with its own error line, and the host
 // that gives the status line text after a successful deletion. Fetch is mocked.
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 
 const ACTIVE: Account = {
   id: 'actief-1',

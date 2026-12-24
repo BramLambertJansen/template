@@ -1,14 +1,13 @@
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { z } from 'zod';
 import { assert } from '#core/shared/assert.ts';
 import { ApiError } from '#core/web/lib/api-client.ts';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { copy } from '#web/copy/ui.ts';
 import { ConfirmDialog } from '#web/ui/index.ts';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useRevokeInvitation } from './queries.ts';
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 
 // Revoke invitation (spec accountbeheer-uitbreiding, accounts/AC-15): the error stays in the dialog; ALREADY_ACTIVE
 // with its own text (the invitee accepted in the meantime). The list refreshes in onSettled of the mutation.

@@ -2,7 +2,8 @@
 
 The build order for the app. The route (lite, full, ultra) is stated in the PR; this path describes full and ultra work. Order:
 first the intake with the plan card (skill `intake`), then the reviewed brief (full) or the approved spec (ultra), and from there from database to screen. Each step points to the file that demonstrates it; copy from the
-account management feature (`src/api/routes/accounts.ts` and friends).
+account management feature (`src/api/routes/accounts.ts` and friends; its contracts and list route are in core,
+`src/core/shared/account/` and `src/core/api/account/`).
 
 ## Start with `pnpm new:resource <name>`
 
@@ -152,8 +153,8 @@ in code and in the table `app.roles`, and both must match. Adding, in one PR:
 1. Migration: `select app.register_role('planner', false);`, then `pnpm db:generate`. The name matches
    `^[a-z][a-z0-9_]*$`, at most 32 characters.
 2. `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, same flag as the migration.
-3. The role on every own permission it gets in `ownPermissions` (`src/shared/permissions.ts`, also `me:read` for a web
-   role); a kit permission goes through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }`.
+3. The role on every own permission it gets in `ownPermissions` (`src/shared/permissions.ts`); a kit permission goes
+   through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }` (also `me:read` for a web role).
    One that only `beheer` roles have goes only to a role with `beheer`. Never switch `beheer` on just for that: it opens
    every admin check in the database.
 4. A line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`).

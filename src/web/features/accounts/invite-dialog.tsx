@@ -1,8 +1,11 @@
-import { inviteInput, ROLLEN } from '#shared/contracts/accounts.ts';
+import { accountContracts } from '#shared/account.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 import { Button, Dialog, ErrorTextsProvider, Form, FormField, Input, Select, useZodForm } from '#web/ui/index.ts';
 import { useInvite } from './queries.ts';
+
+const { inviteInput } = accountContracts;
+const ROLLEN = accountContracts.roles.names;
 
 const roleOptions = ROLLEN.map((role) => ({ value: role, label: copy.accounts.roleName(role) }));
 

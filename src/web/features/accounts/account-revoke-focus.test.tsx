@@ -1,13 +1,15 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import type { z } from 'zod';
 import { createQueryClient } from '#core/web/lib/query.ts';
-import { accountsSearch, type accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
+import { accountContracts } from '#shared/account.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { ErrorTextsProvider } from '#web/ui/index.ts';
 import { accountKeys } from './queries.ts';
 import { AccountsPage } from './accounts-page.tsx';
+
+const { accountsSearch } = accountContracts;
 
 // Focus after revoking an invitation (spec accountbeheer-uitbreiding, accounts/AC-15, focus order): AccountsPage with
 // the real host, queries and api client; only fetch and the router hooks are mocked.
@@ -21,7 +23,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 // seconds.
 const REFETCH_FAILS = { timeout: 8000 };
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 
 function account(id: string, naam: string, status: Account['status'] = 'uitgenodigd'): Account {
   return {

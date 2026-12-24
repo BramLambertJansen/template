@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { inviteContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { invitationMail } from '../../src/api/mail/invitation.ts';
 import {
   AccountNotFoundError,
@@ -29,6 +29,8 @@ import {
 } from '../jobs/mail-worker-harness.ts';
 import { gate } from '../jobs/harness.ts';
 import { createAccountTestApp, json, mailCountNow, mailsTo, NEW_PASSWORD } from './account-harness.ts';
+
+const { inviteContract } = accountContracts;
 
 // The mail outbox from inviting to sending (spec mail-outbox, part B: outbox/AC-15 to AC-26, AC-34 and AC-38), against
 // the real stack: route, Better Auth, `core.mail` from coreJobs as app_jobs, Mailpit and the database (`pnpm test:db`,

@@ -261,11 +261,23 @@ function migrations() {
 // prose.
 async function routes() {
   const { contracts } = await import('../../src/shared/contracts/index.ts');
+  const { accountContracts } = await import('../../src/shared/account.ts');
   return contracts.map((contract) => ({
     route: `${contract.method} /api${contract.path}`,
     permissie: contract.permission,
-    bron: 'src/shared/contracts/ (handler: src/api/routes/)',
+    bron: bronVan(contract, accountContracts),
   }));
+}
+
+/**
+ * Where the contract and its handler are: the account module of core (ADR 0124) or the app.
+ * @param {object} contract
+ * @param {import('../../src/core/shared/account/contracts.ts').AccountContracts} account
+ */
+function bronVan(contract, account) {
+  if (!account.all.some((moved) => moved === contract)) return 'src/shared/contracts/ (handler: src/api/routes/)';
+  const inCore = contract === account.meContract || contract === account.accountsListContract;
+  return `src/core/shared/account/ (handler: ${inCore ? 'src/core/api/account/' : 'src/api/routes/'})`;
 }
 
 async function permissies() {

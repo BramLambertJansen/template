@@ -220,7 +220,7 @@ Adding, in one PR:
    (`src/core/shared/permissions.ts`) goes through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }`.
    A kit permission that only `beheer` roles have goes only to an own role with `beheer`. Never switch `beheer` on just for
    such a permission: that flag opens every admin check in the database.
-   Every role has `app.use` automatically. Also give `me:read` to a role that signs in through the web app.
+   Every role has `app.use` automatically. Also grant `me:read` (a kit permission) to a role that signs in through the web app.
    `definePermissions` rejects a name outside the registry and a grant it does not allow when it loads.
 4. **Seed account and name**: a line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`); without
    them it is a type error. The dev role switcher, the role filter and the invite form then show the role automatically.
@@ -284,7 +284,9 @@ layout component is invisible to it and it reports that as an error; give the ro
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
    Without a database here: [the three files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
-5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, included in `src/shared/contracts/index.ts`.
+   The permissions of accounts are in the kit table (`src/core/shared/permissions.ts`).
+5. **Contract** (zod, `.strict()`): in the app `src/shared/contracts/files.ts`, included in `src/shared/contracts/index.ts`; the account
+   contracts are in `src/core/shared/account/contracts.ts`, registered by `src/shared/account.ts`.
    GET and DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`
    (also behind optional/default, in a union or as the input of a pipe), and the first path segment is never `health`,
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
@@ -293,7 +295,8 @@ layout component is invisible to it and it reports that as an error; give the ro
    permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
-7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts`, registered in `src/api/app.ts`).
+7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts` for the actions, `src/core/api/account/accounts.ts` for the
+   list; both registered in `src/api/app.ts`).
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/accounts/queries.ts`.
@@ -301,7 +304,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    `invite-dialog.tsx`. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order
    names in `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long, and the route
-   builds the cursor with `search.encodeCursor` (`src/shared/contracts/accounts.ts`).
+   builds the cursor with `search.encodeCursor` (`src/core/api/account/accounts.ts`).
    A list with "Meer laden" is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
    page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain

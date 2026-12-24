@@ -205,7 +205,7 @@ n/a — no external service.
 
 PR 1:
 
-- **kit-app-parts/AC-1** — With an empty own table, `names` is exactly `app.use` and `design-system:read`; the second is `FORBIDDEN` for `user`, `MFA_REQUIRED` for `admin` with a password session and allowed with MFA. Test: `src/core/shared/can.test.ts`
+- **kit-app-parts/AC-1** — With an empty own table, `names` is exactly `app.use` and the kit table (`design-system:read`, and since account-module `me:read` and `accounts:*`); `design-system:read` is `FORBIDDEN` for `user`, `MFA_REQUIRED` for `admin` with a password session and allowed with MFA. Test: `src/core/shared/can.test.ts`
 - **kit-app-parts/AC-2** — An own permission named `design-system:read` throws with that name. Test: `src/core/shared/can.test.ts`
 - **kit-app-parts/AC-3** — A grant gives an own role with `beheer` exactly the named kit permission, with MFA; other own roles stay `FORBIDDEN` and the outcomes for `user` and `admin` do not change. Test: `src/core/shared/can.test.ts`
 - **kit-app-parts/AC-4** — A grant for `user`, one for `admin` and one for a role outside the registry each throw with the role name. Test: `src/core/shared/can.test.ts`

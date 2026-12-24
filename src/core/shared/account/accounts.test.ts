@@ -1,14 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import {
-  accountItem,
-  accountsListContract,
-  accountsSearch,
-  blockContract,
-  STATUSSEN,
-  unblockContract,
-} from './accounts.ts';
+import { baseRoles } from '../roles.ts';
+import { blockContract, createAccountContracts, STATUSSEN, unblockContract } from './contracts.ts';
 
 // Spec lijstpagina: AC-6 (invalid values), AC-7 in part (strict API input), edge cases for q.
+const { accountItem, accountsListContract, accountsSearch } = createAccountContracts(baseRoles);
 const api = accountsListContract.input;
 
 test('AC-6: web falls back to the default on invalid values, the API rejects them', () => {

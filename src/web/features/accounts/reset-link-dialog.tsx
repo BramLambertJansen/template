@@ -1,7 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
-import type { z } from 'zod';
 import { ApiError } from '#core/web/lib/api-client.ts';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { copy } from '#web/copy/ui.ts';
 import { ConfirmDialog } from '#web/ui/index.ts';
 import { focusAfterDialog } from './focus-after-dialog.ts';
@@ -16,7 +15,7 @@ export function ResetLinkDialog({
   onClose,
   onSent,
 }: {
-  account: z.output<typeof accountItem>;
+  account: AccountItem;
   open: boolean;
   onClose: () => void;
   onSent: (text: string) => void;
@@ -55,7 +54,7 @@ export function ResetLinkDialog({
 // sending and after cancelling (button, Esc) the menu button of the row (`trigger`) gets the focus back once the dialog
 // is closed (focusAfterDialog: the native dialog would otherwise put it back on the removed menu item).
 export function useResetLinkDialog(
-  account: z.output<typeof accountItem>,
+  account: AccountItem,
   trigger: RefObject<HTMLElement | null>,
   onSent: (text: string) => void,
 ) {

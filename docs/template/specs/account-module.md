@@ -142,6 +142,7 @@ export function createAccountContracts(roles: Roles): {
   readonly accountsSearch: ListSearch;
   readonly inviteInput: z.ZodObject;
   readonly roles: Roles;
+  // Also by name what the app and the tests need: the three contracts that depend on the roles, `meOutput` and `accountItem`.
 };
 export type AccountContracts = ReturnType<typeof createAccountContracts>;
 
@@ -173,7 +174,8 @@ export function createAccountWeb(config: {
   readonly roleLabels: Readonly<Record<string, string>>;
 }): AccountWeb;
 export interface AccountWeb {
-  readonly routes: { readonly [Screen in AccountScreen]: { readonly beforeLoad?: …; readonly validateSearch?: … } };
+  // One entry per screen, each with its own type, so the router keeps the type of its search. No entry for a missing option.
+  readonly routes: { readonly accounts: { readonly beforeLoad: …; readonly validateSearch: … } /* later screens follow */ };
   // For the app's own guard: createGuard({ permissions, ...account.guardConfig }).
   readonly guardConfig: Omit<GuardConfig<string, AccountRouterContext>, 'permissions'>;
   // What the screens read through useAccount().
@@ -280,17 +282,17 @@ PR 2:
 
 - **account-module/AC-10** — For every screen that the module has, the router of the app has a route at the path in force, with the `beforeLoad` and `validateSearch` of `account.routes` (the object from `createAccountWeb`, not the exported `accountRoutes`) and the screen of core; no other route has a screen of the module. Removing the spread, or naming a path without a route, makes the test fail with the screen name. Test: `src/web/account-registration.test.tsx` (new)
 - **account-module/AC-11** — `route-guard` accepts the thin route form, and refuses it when `accountRoutes` does not come from `#web/lib/account.ts`, when anything else than one spread and then one `component` is in the object (a second spread, a computed key, an own `beforeLoad` or `validateSearch`), when `component` is not imported from `#core/web/account/`, or when it is the screen of other options. Test: `test/rails/eslint-route.test.ts`
-- **account-module/AC-12** — `defineAccountPaths({})` gives today's paths; a value without a leading slash, with a query, hash, parameter, capital or trailing slash, equal to `/api` or below `/api/`, or used twice, throws with the key name; `/api-uitleg` is accepted. Test: `src/core/shared/account/paths.test.ts` (new)
-- **account-module/AC-13** — The moved contracts equal a written-out list of method, path, permission and rate limit category. Test: `src/core/shared/account/contracts.test.ts` (new)
-- **account-module/AC-14** — With an own role `planner` in the registry the role filter and the invitation accept `planner`; without it they refuse `planner`. Test: `src/core/shared/account/contracts.test.ts` (new)
+- **account-module/AC-12** — `defineAccountPaths({})` gives today's paths; a value without a leading slash, with a query, hash, parameter, capital or trailing slash, equal to `/api` or below `/api/`, or used twice, throws with the key name; `/api-uitleg` is accepted. Test: `src/core/shared/account/paths.test.ts`
+- **account-module/AC-13** — The moved contracts equal a written-out list of method, path, permission and rate limit category. Test: `src/core/shared/account/contracts.test.ts`
+- **account-module/AC-14** — With an own role `planner` in the registry the role filter and the invitation accept `planner`; without it they refuse `planner`. Test: `src/core/shared/account/contracts.test.ts`
 - **account-module/AC-15** — An own permission with the name of a kit permission, a grant for `user` or `admin`, a grant for a role outside the registry, a grant of an unknown permission, and a grant of `accounts:invite` to a role without `beheer` each throw; the same grant to a role with `beheer` is accepted. Test: `src/core/shared/can.test.ts`
 - **account-module/AC-16** — A grant gives the own role exactly the named kit permissions; the roles of `user` and `admin` stay the same. Test: `src/core/shared/can.test.ts`
-- **account-module/AC-17** — With an overridden title the account list shows that title and the kit text everywhere else. Test: `src/core/web/account/accounts/accounts-texts.test.tsx` (new)
-- **account-module/AC-18** — A module screen without `AccountProvider` throws an error that names the provider. Test: `src/core/web/account/provider.test.tsx` (new)
-- **account-module/AC-19** — With other values for `login`, `home` and `adminHome`, the guard, logout and `homeFor` use those values, and the return path after login is never the chosen login path. Test: `src/core/web/account/session.test.tsx` (new)
+- **account-module/AC-17** — With an overridden title the account list shows that title and the kit text everywhere else. Test: `src/core/web/account/accounts/accounts-texts.test.tsx`
+- **account-module/AC-18** — A module screen without `AccountProvider` throws an error that names the provider. Test: `src/core/web/account/provider.test.tsx`
+- **account-module/AC-19** — With other values for `login`, `home` and `adminHome`, the guard, logout and `homeFor` use those values, and the return path after login is never the chosen login path. Test: `src/core/web/account/session.test.tsx`
 - **account-module/AC-20** — The browser bundle contains no code from `src/core/api` or `src/api` and no `drizzle-orm`. Test: `test/ui/bundle.test.ts`
-- **account-module/AC-30** — `createAccountApi` throws when `contracts` and `permissions` come from different registries. Test: `src/core/api/account/registry.test.ts` (new)
-- **account-module/AC-34** — `createAccountWeb` throws in the same case. Test: `src/core/web/account/registry.test.tsx` (new)
+- **account-module/AC-30** — `createAccountApi` throws when `contracts` and `permissions` come from different registries. Test: `src/core/api/account/registry.test.ts`
+- **account-module/AC-34** — `createAccountWeb` throws in the same case. Test: `src/core/web/account/registry.test.tsx`
 - **account-module/AC-32** — An own limit above `MAX_PAGE_SIZE`, or with the name of a kit limit, is reported by name; the empty `APP_LIMITS` passes. Test: `src/shared/limits.test.ts`
 
 PR 3 to PR 7:
@@ -366,9 +368,10 @@ PR 3 to PR 7:
 | `test/rails/eslint-netwerk.test.ts` | 1 | the `hono/client` fixture in core moves to `src/core/api/http`, where Hono is still allowed, so it tests only `netwerk-api` |
 | `src/core/shared/can-roles.test.ts` | 2 | its own table uses `me:read` and `accounts:*`, now refused as kit names: other names, and the exact list of `names` gets the kit permissions added |
 | `src/web/lib/session-roles.test.ts`, `test/auth/roles-routes.int.test.ts` | 2 | same collision: the own rows become grants for `planner`, `eigenaar` and `toezicht`; every outcome stays |
+| `src/core/shared/can.test.ts`, `src/core/shared/permissions.test-helper.ts`, `src/shared/permissions.test.ts` | 2 | the four moved permissions go from the hand-written table of the app to that of the kit, and `kit-app-parts/AC-1` names them; every role keeps its test |
 | `src/web/lib/session-redirect.test.ts` | 2 | moves to `src/core/web/account/session-redirect.test.ts` (new) and takes `safeRedirect` from `createAccountWeb` with the default paths; assertions stay |
 | `src/shared/limits.test.ts` | 2 | `APP_LIMITS.ACCOUNTS_PAGE_SIZE` no longer exists; AC-32 replaces the assertion |
-| `src/api/routes/accounts-list-query.test.ts` | 2 | reads the route file next to it and pins its import line: moves along, with the import path of core |
+| `src/api/routes/accounts-list-query.test.ts` (withdrawn) | 2 | reads the route file next to it and pins its import line: moves along, with the import path of core |
 | `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
 | `src/web/copy/woordenlijst.test.ts` | 2 | does not see the kit screen texts: they are added, otherwise the word list loses them |
 | `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |

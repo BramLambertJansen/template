@@ -1,8 +1,7 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
-import type { z } from 'zod';
 import type { CanActor } from '#core/shared/can.ts';
 import { createGuard } from '#core/web/lib/guard.ts';
-import type { meOutput } from '#shared/contracts/me.ts';
+import type { Me } from '#core/shared/account/contracts.ts';
 import { permissions } from '#shared/permissions.ts';
 import { roles } from '#shared/roles.ts';
 import { api } from './api.ts';
@@ -26,7 +25,7 @@ export const meQuery = queryOptions({
   queryKey: ['me'],
   queryFn: async ({ client }) => {
     const me = await api.call('GET /me', {});
-    const previous = client.getQueryData<z.output<typeof meOutput>>(['me']);
+    const previous = client.getQueryData<Me>(['me']);
     if (previous !== undefined && previous.id !== me.id) forgetPreviousUser(client);
     return me;
   },

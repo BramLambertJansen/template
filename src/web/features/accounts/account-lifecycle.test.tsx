@@ -1,12 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import type { z } from 'zod';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { Table, TableBody } from '#web/ui/index.ts';
 import { AccountRow, accountStatusText } from './account-row.tsx';
 import { itemsFor } from './row-actions.tsx';
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 
 const ACTIVE: Account = {
   id: 'account-1',

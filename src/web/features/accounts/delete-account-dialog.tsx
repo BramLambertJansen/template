@@ -1,12 +1,11 @@
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { z } from 'zod';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { copy } from '#web/copy/ui.ts';
 import { ConfirmDialog, Notice, useErrorText } from '#web/ui/index.ts';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useDeleteAccount } from './queries.ts';
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 
 // Delete account (spec privacy, part C, privacy/AC-18): ConfirmDialog (destructive), the error stays in the dialog as a
 // Notice with tone error. The list refreshes in onSettled of the mutation; onDeleted gets the text for the status line.

@@ -1,8 +1,10 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { inviteContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { uniqueEmail, type Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
+
+const { inviteContract } = accountContracts;
 
 // Audit rows of the account routes (spec audit-log, part C, AC-22 to AC-27): invite, reinvite, block and unblock write
 // their row in the transaction of the route, with the request_id of the response; a refused action leaves nothing

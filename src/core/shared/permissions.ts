@@ -5,4 +5,10 @@ import type { BaseRole } from './roles.ts';
 export const kitPermissions = {
   // Spec design-system (OV-1): the catalogue, also in production; the guard hides it, it protects no secret.
   'design-system:read': { roles: ['admin'] },
+  // The account module (ADR 0124): the own user (spec accountbeheer) and account management.
+  'me:read': { roles: ['user', 'admin'] },
+  'accounts:read': { roles: ['admin'] },
+  'accounts:invite': { roles: ['admin'] },
+  // Spec accountbeheer-uitbreiding (OV-2, ADR 0043): block and unblock.
+  'accounts:manage': { roles: ['admin'] },
 } as const satisfies Readonly<Record<string, { readonly roles: readonly BaseRole[] }>>;

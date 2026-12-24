@@ -1,6 +1,5 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import type { z } from 'zod';
-import type { accountItem } from '#shared/contracts/accounts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
 import { copy } from '#web/copy/ui.ts';
 import { Button, DropdownMenu, useErrorText, type MenuItem } from '#web/ui/index.ts';
 import { useActivate, useReinvite, useUnblock } from './queries.ts';
@@ -9,7 +8,7 @@ import { useResetLinkDialog } from './reset-link-dialog.tsx';
 import { useDeleteHost } from './delete-account-dialog.tsx';
 import { useRevokeHost } from './revoke-invitation-dialog.tsx';
 
-type Account = z.output<typeof accountItem>;
+type Account = AccountItem;
 export type AccountMessage = { readonly tone: 'info' | 'error'; readonly text: string } | null;
 
 export interface AccountHandlers {

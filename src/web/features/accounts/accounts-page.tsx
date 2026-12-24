@@ -1,7 +1,8 @@
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { z } from 'zod';
-import { ACCOUNT_SORTS, ROLLEN, accountsSearch, STATUSSEN, type accountItem } from '#shared/contracts/accounts.ts';
+import { ACCOUNT_SORTS, STATUSSEN } from '#core/shared/account/contracts.ts';
+import type { AccountItem } from '#core/shared/account/contracts.ts';
+import { accountContracts } from '#shared/account.ts';
 import { uniqueById, useListSearch } from '#core/web/lib/list-search.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
@@ -28,7 +29,10 @@ import { AccountStatusHost } from './account-status-dialog.tsx';
 import { DeleteAccountHost } from './delete-account-dialog.tsx';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 
-type Account = z.output<typeof accountItem>;
+const { accountsSearch } = accountContracts;
+const ROLLEN = accountContracts.roles.names;
+
+type Account = AccountItem;
 type Message = AccountMessage;
 
 const roleOptions: readonly SelectOption[] = [

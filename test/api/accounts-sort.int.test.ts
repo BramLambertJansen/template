@@ -1,9 +1,11 @@
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
-import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
+
+const { accountsListContract } = accountContracts;
 
 // lijstpagina/AC-3 (spec lijstpagina): sort "Naam A-Z" and more than 25 accounts; "Meer laden" is the next cursor page
 // and the rows follow the sort without duplicate or missing rows. Against the real database, like accounts.int.test.ts.
