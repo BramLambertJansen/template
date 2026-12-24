@@ -160,8 +160,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).`
   next to the outcome of the runner evidence (a runner-evidence block keeps its reason and gets the notice too). `deps`
   without `reviewPackage` (callers from before this spec) skip the signals check without notice and without a metrics
-  line, so their tests and recorded `calls` do not change. The verdict check of reviewer-verdict/AC-2 to AC-7 comes after
-  both; its message goes behind this notice. Test: `test/hooks/werkstraat-signal-answers.test.ts`
+  line, so their tests and recorded `calls` do not change. The verdict check of reviewer-verdict/AC-2 to AC-6 comes after
+  both; its message goes behind this notice. Only a `blocked` verdict is recorded before them (reviewer-verdict/AC-7). Test: `test/hooks/werkstraat-signal-answers.test.ts`
 - **signal-answers/AC-7** — Every reviewer stop that passes the heading check, when `deps.reviewPackage` exists, calls
   the new optional `deps.record(line)` once with `signalsLine(payload, counts, now)` from `rails/hooks/lib/meting.mjs`:
   `{ ...basisVelden, e: 'Signals', n, ans, o, p }` with `n` the non-zero lines, `ans` those answered (not `a`, which is

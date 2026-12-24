@@ -59,7 +59,7 @@ anchor check of the role gate already covers:
   block, or `null` when git gives no status. It keeps every rule of `verifyWorktree`: `node_modules` left out (also a symlink), the empty
   sandbox placeholders (`SANDBOX_LEEG`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git
   on stderr is no change. `verifyWorktree` calls it and keeps its messages; `pr-verify.mjs` keeps exporting `werkmapNegeer` and
-  `onbekendeWerkmapBestanden`. The hook passes the base of `trustedBase(root, undefined)`; without a base the result counts as `null`.
+  `onbekendeWerkmapBestanden`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`.
 
 **1. The verdict line.** One line of the report, outside a code block, with nothing else on it but spaces around it:
 
@@ -104,7 +104,7 @@ repair those causes. Verbatim:
 | approving | `it names <sha7> and HEAD of the session's worktree is <head7>; start the session in the worktree of the branch and have HEAD reviewed` |
 | approving | `the hook got no agent id` |
 | approving | `no review package for this head` |
-| approving | `uncommitted changes in the worktree, or git status failed` |
+| approving | `uncommitted changes in the worktree, or git status or the trusted base cannot be read` |
 | blocked | `<sha> is no commit in this clone` |
 | all | `writing failed (<error code or message>)` |
 
@@ -224,7 +224,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   a file of that head cannot be read, is no JSON, or has another verdict word or a `package` that is neither `null` nor 64 lowercase hex
   characters. A temporary file and a file of another head do not count, also a broken one. Test: `test/hooks/review-verdict.test.ts` (new)
 - **reviewer-verdict/AC-10** — The real hook (`node rails/hooks/werkstraat.mjs subagent-stop`, in the shape of signal-answers/AC-13) on a
-  temporary repository writes the file for a reviewer's approval, and from a linked worktree into the folder of the main checkout. With
+  temporary repository with `refs/remotes/origin/main` set (without it there is no trusted base and no approval) writes the file for a reviewer's approval, and from a linked worktree into the folder of the main checkout. With
   `werkstraat/verdicts` made as a file instead of a folder it exits 0 with the message `writing failed (…)`. From a session whose `cwd` is
   the main checkout, a `blocked` on the head of the linked worktree is recorded under that head and an approval is not. The same payload with
   `agent_type` `developer`, `general-purpose`, `Reviewer`, `x:reviewer` or absent, or as event `stop`, writes nothing.
@@ -292,6 +292,7 @@ blocked on Signals, one metrics line) stays true.
 | The reviewer runs out of turns before a valid report | nothing recorded: refused | n/a |
 | A reviewer that approved gets a follow-up, its stop is refused and it never finishes | its older approval stays, unless that stop named `Verdict: blocked` (recorded first). Known limit: the main session has a refused report in hand | n/a |
 | A finding written in Dutch (`- Blokkerend: …`) next to an approval | not seen (AC-3): only the verdict line counts | n/a |
+| A reviewer writes `Verdict: blocked` and, after a refused stop, `Verdict: spec only` | the block stays: the safe side; the next commit makes a new head | n/a |
 | The clone is thrown away, or landing happens from another clone | no record there: refused, unless point 6 holds. A `blocked` in another clone is not seen | n/a |
 | A docs-only PR without hooks that is also refused for something else | the fifth reason is printed too and goes away with the other one (AC-15) | n/a |
 | A record without its reviewer, written by an own script | not seen; see "What it does and does not stop" | n/a |
@@ -303,7 +304,7 @@ reviewed once more. No grace period: it would be a door that skips the check. Th
 ## Also affects
 
 - Living specs, changed with this one: agent-samenvoegen/AC-16 (what `mergeVerdict` adds), ci-bewijs point 1 and AC-1 (two
-  verdicts skip the evidence) and signal-answers/AC-6 (the verdict check comes after it).
+  verdicts skip the evidence) and signal-answers/AC-6 (the verdict check comes after it, only a `blocked` is recorded before it).
 - Checks: `pnpm ratchet` (ac-toets, spec-koppen, `parser-keywords`: `werkmapNegeer` moves from `pr-verify.mjs` to the new module), `typecheck`, `lint`, the budgets of `reviewer.md`
   and of the skill `deliver`, and the floor list (`scripts/kit/pr-merge.mjs` is a floor file). No `check:migrations`, `check:secdef`,
   policies, `test/security/resources.ts` or permission test: no database and no route.
