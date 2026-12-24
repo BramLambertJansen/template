@@ -10,6 +10,7 @@ import { frictie, frictieTekst } from './frictie.mjs';
 import { ciRondes, ghRuns, omgevingFouten, sessieVensters } from './meting.mjs';
 import { collect, defaultDirectory, mega, modelTable, report } from './meting-tokens.mjs';
 import { sessionFiles } from './metrics-files.mjs';
+import { knownSkills, skillTally } from './retro-skills.mjs';
 import { costHeading, costTable, costText } from './token-cost.mjs';
 
 /** @typedef {import('./meting.mjs').Venster} Venster */
@@ -102,12 +103,13 @@ export function signalCounts(metingDir, branch) {
 }
 
 /**
- * The data of the retro block of one branch.
- * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runs: Runs }} input
+ * The data of the retro block of one branch. `skills` are the skills of this repository, the only ones named.
+ * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runs: Runs, skills?: readonly string[] }} input
  */
-export function retro({ metingDir, transcriptDir, branch, runs }) {
+export function retro({ metingDir, transcriptDir, branch, runs, skills = [] }) {
   const sessions = sessieVensters(metingDir, branch);
-  const tokens = report(collect(transcriptDir, new Set(sessions.keys())));
+  const tally = skillTally(skills);
+  const tokens = report(collect(transcriptDir, new Set(sessions.keys()), tally.add));
   const ciRuns = sessions.size === 0 ? null : runs(branch);
   return {
     sessions,
@@ -116,6 +118,7 @@ export function retro({ metingDir, transcriptDir, branch, runs }) {
     ciRounds: ciRounds(sessions, ciRuns),
     firstRunGreen: firstRunGreen(sessions, ciRuns),
     signals: signalCounts(metingDir, branch),
+    skillsLoaded: tally.line(sessions.size),
   };
 }
 
@@ -162,8 +165,8 @@ function answerLines(result, branch) {
   ];
 }
 
-/** The short retro under the numbers (retro/AC-9). @param {string} green */
-function formLines(green) {
+/** The short retro under the numbers (retro/AC-9). @param {string} green @param {string} skills */
+function formLines(green, skills) {
   return [
     'Need, with evidence (a number, `file:line` or a PR), or "nothing":',
     '',
@@ -180,6 +183,7 @@ function formLines(green) {
     'What the numbers miss; "not measured" when nobody counted it:',
     '',
     `- Green on the first CI run of the branch: ${green}`,
+    `- Skills loaded: ${skills}`,
     '- Blocking review findings: [fill in]',
     '- Questions to the owner after the yes: [fill in]',
     '',
@@ -202,7 +206,7 @@ export function retroTekst(result, branch) {
     '',
     ...answerLines(result, branch),
     '',
-    ...formLines(result.firstRunGreen),
+    ...formLines(result.firstRunGreen, result.skillsLoaded),
   ];
   return `${lines.join('\n')}\n`;
 }
@@ -226,9 +230,16 @@ The block for the \`## Retro\` heading of a PR description, from local measureme
 Events without a session id (tests, calls by hand) count nowhere.
 - not measured: without a branch session, or without a transcript of those sessions, a \`Not measured:\` line says so
   instead of zeros.
-- form: under the numbers a short retro. The script fills in only \`Green on the first CI run of the branch\`, from the
-  runs of the first head; it leaves \`[fill in]\` after a rerun, a cancelled or a running run, and when the earliest run
-  of the branch lies outside every session window. Replace every other \`[fill in]\` by hand.
+- form: under the numbers a short retro. The script fills in only \`Green on the first CI run of the branch\` and
+  \`Skills loaded\`. Replace every other \`[fill in]\` by hand.
+- green on the first CI run: from the runs of the first head; it leaves \`[fill in]\` after a rerun, a cancelled or a
+  running run, and when the earliest run of the branch lies outside every session window.
+- skills loaded: the skills of this repository (.claude/skills/) that the branch sessions and their subagents loaded, by
+  the Skill tool or as a typed command; \`read as a file\` when only its SKILL.md was read; a \`Skill\` call of any other
+  skill is only counted; sessions without a transcript are counted as not read. A session in another container, or one
+  without hooks, is not in the local metrics and so not in the line. A skill folder you did not commit is named too: check
+  the line. Without a session or a transcript \`Skills loaded: [fill in]\` stays; then write the names you know of skills of
+  this repository, always followed by \`; not measured\`, or only \`not measured\`.
 Put the output under \`## Retro\` in the PR description.
 `;
 
@@ -276,6 +287,7 @@ function main(argv) {
     transcriptDir,
     branch: name,
     runs: ghRuns(process.env),
+    skills: knownSkills(root),
   });
   process.stdout.write(retroTekst(result, name));
 }
