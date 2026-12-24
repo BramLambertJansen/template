@@ -1236,7 +1236,9 @@ function apiRead(words) {
   let endpoint;
   for (let i = 0; i < words.length; i += 1) {
     const a = words[i]?.t ?? '';
-    if (!a.startsWith('-') || a.length < 2) {
+    // Behind `--` nothing is an option any more, whatever it starts with.
+    if (a === '--') return { options, endpoint: endpoint ?? words[i + 1] };
+    if (!/^-./s.test(a)) {
       endpoint ??= words[i];
       continue;
     }

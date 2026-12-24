@@ -2255,6 +2255,26 @@ describe('gh-endpoint-form/AC-29: a value on an option that takes none', () => {
   );
 });
 
+// Behind `--` the next word is the endpoint, whatever it starts with; as the value of an option `--` ends nothing.
+describe('gh-endpoint-form/AC-28: the endpoint behind --', () => {
+  const beside = 'gh api -X PATCH -f title=x -- repos/o/r/issues/1';
+  test.each([
+    ["-X DELETE -- '-x/../repos/o/r/git/refs/heads/main'", API.nonLiteral],
+    ["-X DELETE -- '-x/%2e%2e/repos/o/r/git/refs/heads/main'", API.nonLiteral],
+    ["-X PATCH -f 'labels[]=x' -- '-x/../repos/o/r/issues/1'", API.nonLiteral],
+    ["-X PATCH -f 'labels[]=x' -- repos/o/r/issues/1", API.one],
+    ["-f query='mutation { a }' -- graphql", API.mutation],
+    ["-t -- -X PATCH repos/o/r/issues/1 -f 'labels[]=x'", API.one],
+  ])('gh-endpoint-form/AC-28: gh api %s is refused', (args, reason) => {
+    refusedBeside(`gh api ${args}`, reason, beside);
+  });
+
+  test('gh-endpoint-form/AC-28: a read with -- passes, also with -- as the value of an option', () => {
+    expect(denies('gh api -- repos/o/r/pulls/1')).toStrictEqual([]);
+    expect(denies("gh api -t -- -X GET repos/o/r/issues/1 -f 'labels[]=x'")).toStrictEqual([]);
+  });
+});
+
 const apiGraphql = (args: string) => `gh api graphql ${args}`;
 const VIEWER = "-f query='query { viewer { login } }'";
 const BRANCH_QUERIES = [

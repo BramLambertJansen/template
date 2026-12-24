@@ -3196,6 +3196,11 @@ function apiCall(args) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
     const next = args[index + 1] ?? '';
+    // Behind `--` nothing is an option any more, whatever it starts with.
+    if (arg === '--') {
+      if (at === -1) at = index + 1;
+      break;
+    }
     const [long = '', ...inline] = arg.slice(2).split('=');
     const taken = arg.startsWith('--')
       ? pushOption(options, { name: long, value: inline.join('='), word: arg }, inline.length === 0 ? next : null)

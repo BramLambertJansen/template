@@ -324,6 +324,26 @@ describe('gh-endpoint-form/AC-19: a value on an option that takes none', () => {
   );
 });
 
+// Behind `--` the next word is the endpoint, whatever it starts with; as the value of an option `--` ends nothing.
+describe('gh-endpoint-form/AC-17: the endpoint behind --', () => {
+  const beside = 'gh api -X PATCH -f title=x -- repos/o/r/issues/1';
+  test.each([
+    ["-X DELETE -- '-x/../repos/o/r/git/refs/heads/main'", UNREADABLE],
+    ["-X DELETE -- '-x/%2e%2e/repos/o/r/git/refs/heads/main'", UNREADABLE],
+    ["-X PATCH -f 'labels[]=x' -- '-x/../repos/o/r/issues/1'", UNREADABLE],
+    ["-X PATCH -f 'labels[]=x' -- repos/o/r/issues/1", LABEL],
+    ["-f query='mutation{addLabelsToLabelable(input:{})}' -- graphql", SELF],
+    ["-t -- -X PATCH repos/o/r/issues/1 -f 'labels[]=x'", LABEL],
+  ])('gh-endpoint-form/AC-17: gh api %s is refused', (args, reason) => {
+    refused(`gh api ${args}`, reason, beside);
+  });
+
+  test('gh-endpoint-form/AC-17: a read with -- passes, also with -- as the value of an option', () => {
+    passes('gh api -- repos/o/r/pulls/1');
+    passes("gh api -t -- -X GET repos/o/r/issues/1 -f 'labels[]=x'");
+  });
+});
+
 describe('gh-endpoint-form/AC-19: which method counts', () => {
   test('gh-endpoint-form/AC-19: a later -X PATCH wins over -X GET', () => {
     refused(

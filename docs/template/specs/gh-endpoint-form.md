@@ -122,7 +122,7 @@ the plain form's answer (`pulls/comments/1%2Freactions`). 120,000 generated call
 `--input`. With `-X GET`, `gh` puts the fields in the query, so that is a read and keeps today's answer.
 
 *Attached values.* `gh` drops one `=` between a short option and its value (`-f=title=x`, `-X=PATCH`), so `shortCluster` does the same when more text follows it. On a short
-option without a value the text behind `=` is its value too (`-i=t`, measured with `gh`), so the word ends there and takes no word behind it.
+option without a value the text behind `=` is its value too (`-i=t`, measured with `gh`), so the word ends there and takes no word behind it. Behind `--` the next word is the endpoint, also when it starts with `-`; both gates read it so.
 
 *Labels on one issue or PR.* `SELF_REVIEW_API` sees only `/labels` in the path, while a write to the issue or PR itself can set them too (R-ROLE-08; an issue number can
 be a PR). A writing call is refused when its normal form, before the first `?` or `#`, is `repos/<o>/<r>/` or `repositories/<id>/`, then `issues/` or `pulls/` and one last
