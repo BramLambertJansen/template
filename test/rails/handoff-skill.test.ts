@@ -11,9 +11,9 @@ const SKILL = '.claude/skills/handoff/SKILL.md';
 const HEADINGS = ['## When', '## Before you write', '## The handover', '## Where it goes', '## Sources'];
 const HANDOVER_BLOCK = [
   'Handover, true on <date and time>. First check branch, SHA and PR; the state of now counts.',
-  'The decisions stand: do not ask them again. A permission to land or to do something that cannot be undone does not carry over: ask it again.',
+  'The decisions stand: do not ask them again. A permission to land, for a step that cannot be undone, or that a rule asks per case (a protected file, a dependency, a weaker check or test) does not carry over beyond an approved plan: ask it again.',
   'Goal: <what must be reached, and why>',
-  'Decisions: <what, why, by whom; a yes on a plan card with its route and where the card is>',
+  'Decisions: <what was decided or ruled out, why, by whom; a yes on a plan card with its route and where the card is>',
   'State: <repository, folder, branch, SHA, PR; uncommitted, unpushed, unfinished or unreviewed; checks with the SHA they ran on>',
   'Failed attempts: <what did not work, and why>',
   'Next step: <one concrete action>',
@@ -84,7 +84,7 @@ describe('handoff skill', () => {
     expect(/^name: *(.*)$/m.exec(frontmatter)?.[1]).toBe('handoff');
     expect(/^description: *([\s\S]*?)(?=\n\S|$)/m.exec(frontmatter)?.[1] ?? '').toContain('Main session only');
     expect(frontmatter.split('\n').filter((line) => line.startsWith('disable-model-invocation'))).toStrictEqual([]);
-    expect(text.split(/\s+/).filter((word) => word !== '').length).toBeLessThanOrEqual(540);
+    expect(text.split(/\s+/).filter((word) => word !== '').length).toBeLessThanOrEqual(640);
     expect(headings).toStrictEqual(HEADINGS);
   });
 
@@ -108,6 +108,8 @@ describe('handoff skill', () => {
     expect(text).toMatch(/\bpush\b[^.]*\bown work branch\b/i);
     expect(text).toMatch(/\bnever\b[^.]{0,20}\bmain\b/i);
     expect(text).toMatch(/\bnamed as lost\b|\blost\b[^.]*\bnamed\b|\bname[sd]?\b[^.]*\blost\b/i);
+    expect(text).toMatch(/\bunfinished work\b[^.]*\bonly after a yes\b/i);
+    expect(text).toMatch(/\bkeep this session open\b/i);
   });
 
   test('handoff/AC-4: "The handover" has the one block of the spec and the maximum of 25 lines', () => {
@@ -122,6 +124,7 @@ describe('handoff skill', () => {
     expect(text).toMatch(
       /\bpermission to land\b[^.]*\bcannot be undone\b[^.]*\b(does not|never travels|never carries over)\b/i,
     );
+    expect(text).toMatch(/\bissue\b[^.]*\btool\b[^.]*\bnever a decision\b/i);
     expect(text).toMatch(/\b(asks?( it| for it)? again|asked again)\b/i);
   });
 
