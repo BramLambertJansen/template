@@ -282,11 +282,11 @@ Every line starts with `starter:release: ` and goes to stderr.
 
 - Rules: `docs/framework.md` R-SEC-09, R-ROLE-10 and R-TOOL-02 name `pnpm starter:release` and ADR 0130. No rule changes about landing or tagging (R-REPO-01).
 - ADR 0120 (`Revised:`, point 5) and ADR 0094 (`Revised:`, points 1 and 4); [template-release](template-release.md), "Release", no longer says annotated.
-- Code: `scripts/kit/starter-assemble.mjs` (one line in `plan()`), `.kit/starter.json` (one class entry; PR #1729 and ticket 51 change it too), `rails/hooks/lib/rolhek.mjs`, `package.json`, `.claude/settings.json` (Edit by the main session with the owner's
+- Code: `scripts/kit/starter-assemble.mjs` (one line in `plan()`), `.kit/starter.json` (one class entry; PR #1729 and ticket 51 change it too), `rails/hooks/lib/rolhek.mjs`, `scripts/kit/pr-merge.mjs` (reads its repository as `pr:create` does, so it refuses a foreign `origin`), `package.json`, `.claude/settings.json` (Edit by the main session with the owner's
   approval), `.claude/gates.json` with `.github/CODEOWNERS` (the two new scripts and the ruleset file as owner paths, like `pr-create.mjs`).
 - Starter: `starter/scripts/kit/pr-merge.mjs`, one condition in `prReasons`, and one line under "The merge script" in `starter/docs/landing-boundary.md`. PR #1729 changes both files too.
 - Tests that change with the behaviour: `RUNNER` in `test/rails/claude-sandbox-werkstraat.test.ts` gets `pnpm starter:release *` directly after `pnpm issue:leerpunt *`, at the same place in `.claude/settings.json` and in the fixture; `CLOUDROUTE` and
-  `RETRO_ROUTE` stay, because the last two entries of `excludedCommands` must remain the two `node` ones. Also the count of overlaid files and the class list in `starter-assemble` and `starter-classes`, the settings fixture `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`, and the eleven files above.
+  `RETRO_ROUTE` stay, because the last two entries of `excludedCommands` must remain the two `node` ones. Also the count of overlaid files and the class list in `starter-assemble` and `starter-classes`, the settings fixture `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`, and the eleven files above; the fixtures of `pr-merge-verdict` (an anchor with `gates.json`) and `landing-boundary` (a `head.ref`).
 - Docs: `docs/operations/kit-release.md` (new), `docs/plans/backlog/app-updates.md` §13 (OV-1), `docs/operations/recepten.md`, `docs/how-it-works.md`, `docs/nieuwe-app.md`, ticket 63, a changelog fragment.
 - Checks touched: `pnpm ratchet` (`docs:recept-rolhek` for the card, the AC coverage). Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`.
 

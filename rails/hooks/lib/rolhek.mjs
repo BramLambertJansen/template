@@ -417,7 +417,8 @@ function decidePrMerge({ command, role }, ctx, decision) {
   for (const script of KIT_SCRIPTS) decideKitScript({ command, role }, { ctx, script }, decision);
 }
 
-// The scripts that check themselves that `origin` is the repository the anchor names (spec github-route).
+// The scripts that check themselves that `origin` is the repository the anchor names (spec github-route). `pr:merge`
+// does so too, but is decided by its own rule.
 const EIGEN_REPO = new Set(['create', 'reply', 'starter']);
 
 /**

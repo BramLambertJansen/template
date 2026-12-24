@@ -145,6 +145,14 @@ function noisy(kit: Kit, name: 'gh' | 'git', script: { when: string; then: strin
   intercept(kit, name, `case " $* " in\n  *"${script.when}"*)\n${NOISE}${script.then};;\nesac`);
 }
 
+/** Puts the release on `main` of the starter, as the owner does. */
+function land(kit: Kit): string {
+  release(kit, [TAG]);
+  const sha = revision(kit.starter, `refs/heads/${BRANCH}`);
+  setRef(kit.starter, 'refs/heads/main', sha);
+  return sha;
+}
+
 function expectClean(result: ReturnType<typeof release>): void {
   const lines = `${result.stdout}${result.stderr}`;
   expect(lines.endsWith('\n') && lines.indexOf('\n') === lines.length - 1, lines).toBe(true);
@@ -174,6 +182,26 @@ const OUTCOMES: { kind: string; args: string[]; arrange: (kit: Kit) => void; sta
     },
     status: 1,
     line: /the push of release\/template-v0\.5\.0 failed$/m,
+  },
+  {
+    kind: 'a landed release while every git call prints',
+    args: [TAG],
+    arrange: (kit) => {
+      land(kit);
+      noisy(kit, 'git', { when: ' ', then: ':' });
+    },
+    status: 0,
+    line: /landed as [0-9a-f]{40}, equal to the assembly/,
+  },
+  {
+    kind: 'a tagged release while every git call prints',
+    args: [TAG],
+    arrange: (kit) => {
+      setRef(kit.starter, `refs/tags/${TAG}`, land(kit));
+      noisy(kit, 'git', { when: ' ', then: ':' });
+    },
+    status: 0,
+    line: /is released: the tag in the starter is on main/,
   },
   {
     kind: 'an HTTP error of gh',
