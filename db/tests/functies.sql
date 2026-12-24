@@ -2,11 +2,13 @@
 -- (executable for app_authenticated), `intern` (no API role), `auth` (only auth_service, no other API role) or `job`
 -- (only app_jobs, no API role; spec achtergrondtaken jobs/AC-13). A new function without a class fails here. Every
 -- client function checks the actor or has a recorded reason why not. Everything in one transaction that rolls back.
+-- The list below is the kit part; own functions of an app are in db/tests/app/functions.psql (spec kit-and-app-parts).
 begin;
 set search_path = tap, public;
-select plan(15);
+select plan(16);
 
--- New function: add a line here, in the same PR as the migration.
+-- New function of the kit: add a line here, in the same PR as the migration. Own function of an app: a row in
+-- db/tests/app/functions.psql.
 create temp table catalogus (functie text primary key, klasse text not null check (klasse in ('client', 'intern', 'auth', 'job')), reden text);
 insert into catalogus values
   ('app.current_user_id()', 'client', 'is itself the source of the actor: returns only app.user_id'),
@@ -56,6 +58,13 @@ insert into catalogus values
   ('app.finish_file_deletion(text)', 'job', 'only app_jobs: deletes the row after a successful delete of the object'),
   -- Emergency recovery (spec accountbeheer, accounts/AC-37): the audit row of admin:create --reset-mfa.
   ('app.audit_second_factor_reset(text)', 'intern', 'only app_migrator without an actor: scripts/admin-create.mjs');
+
+-- Rows of the app. A row for a kit function is refused; the other rows join the catalogue after the assert on the job
+-- functions of the kit.
+create temp table app_catalogus (
+  functie text primary key, klasse text not null check (klasse in ('client', 'intern', 'auth', 'job')), reden text
+);
+\ir app/functions.psql
 
 -- Functions of extensions do not count (pgTAP is in schema tap).
 create temp view functies as
@@ -126,13 +135,6 @@ create function pg_temp.auth_service_buiten_better_auth() returns setof text lan
   ) v order by 1
 $$;
 
-select is(array(select pg_temp.zonder_klasse()), '{}'::text[], 'every function in public and app is in the catalogue');
-select is(
-  array(select functie from catalogus except select functie from functies order by 1),
-  '{}'::text[],
-  'the catalogue names no functions that do not exist (any more)'
-);
-select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants fit the class (client, intern, auth or job)');
 select is(
   array(select functie from catalogus where klasse = 'job' order by 1),
   array[
@@ -146,6 +148,19 @@ select is(
   ],
   'app.retention_targets(), app.purge_expired(regclass, integer), the mail functions app.claim_mail, app.mark_mail_sent and app.mark_mail_failed and the two functions of files.delete-blobs are in the catalogue as job (jobs/AC-42, outbox/AC-11, files/AC-24)'
 );
+select is(
+  array(select functie from app_catalogus where functie in (select functie from catalogus) order by 1),
+  '{}'::text[],
+  'db/tests/app/functions.psql names no kit function'
+);
+insert into catalogus select * from app_catalogus where functie not in (select functie from catalogus);
+select is(array(select pg_temp.zonder_klasse()), '{}'::text[], 'every function in public and app is in the catalogue');
+select is(
+  array(select functie from catalogus except select functie from functies order by 1),
+  '{}'::text[],
+  'the catalogue names no functions that do not exist (any more)'
+);
+select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants fit the class (client, intern, auth or job)');
 select results_eq(
   $$select f.sig, r.rolname, coalesce(pg_catalog.has_function_privilege(r.rolname, to_regprocedure(f.sig), 'execute'), false)
     from (values ('app.enqueue_mail(text, text)'), ('app.claim_mail(integer, integer, integer)'), ('app.mark_mail_sent(bigint, integer)'),

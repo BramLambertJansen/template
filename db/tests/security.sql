@@ -5,14 +5,22 @@
 -- empty and then proves with deliberate errors that the query catches them and lets the good variant through. The
 -- exception lists live here (test path, gate path): a developer cannot widen them without a code owner's review
 -- (R-REPO-02). An exception without a reason is a violation itself. Everything in one transaction that rolls back.
+-- The lists below are the kit part; exceptions for own tables of an app are in db/tests/app/security.psql (spec
+-- kit-and-app-parts). A row of the app for a kit table is refused and not added.
 begin;
 set search_path = tap, public;
-select plan(15);
+select plan(18);
 
 -- Helper: a list of texts sorted like the invariants (byte order), so the expectation does not depend on the order.
 create function pg_temp.gs(text[]) returns text[] language sql immutable as $$
   select array(select x from unnest($1) x order by x collate "C")
 $$;
+
+\ir kit/tables.psql
+create temp table app_owner_uitzonderingen (tabel text not null, reden text not null);
+create temp table app_predicaat_uitzonderingen (tabel text not null, policy text not null, reden text not null);
+create temp table app_grant_allowlist (tabel text not null, rol text not null, recht text not null, reden text not null);
+\ir app/security.psql
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- C1 owner table, detected more broadly. A table in public or app is a candidate when it has a column that references
@@ -26,6 +34,13 @@ insert into owner_uitzonderingen values
    'links a user to their role (user_id is the primary key), no own data of the user: a user reads only their own role, an admin with MFA all roles, writing only through app.assign_role (security definer); behaviour in db/tests/user_roles.sql'),
   ('app.mail_outbox',
    'queue of the worker; users do not see their rows, only app_definer (ADR 0050 point 4)');
+
+select is(
+  array(select tabel from app_owner_uitzonderingen where tabel in (select table_name from kit_tables) order by 1),
+  '{}'::text[],
+  'db/tests/app/security.psql: app_owner_uitzonderingen names no kit table'
+);
+insert into owner_uitzonderingen select * from app_owner_uitzonderingen where tabel not in (select table_name from kit_tables);
 
 create function pg_temp.c1_eigenaar() returns setof text language sql stable as $$
   with kol as (
@@ -149,6 +164,13 @@ select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: after cleaning
 -- ---------------------------------------------------------------------------------------------------------------------
 create temp table predicaat_uitzonderingen (tabel text, policy text, reden text);
 
+select is(
+  array(select tabel from app_predicaat_uitzonderingen where tabel in (select table_name from kit_tables) order by 1),
+  '{}'::text[],
+  'db/tests/app/security.psql: app_predicaat_uitzonderingen names no kit table'
+);
+insert into predicaat_uitzonderingen select * from app_predicaat_uitzonderingen where tabel not in (select table_name from kit_tables);
+
 create function pg_temp.c2_predicaat() returns setof text language sql stable as $$
   with pol as (
     select format('%I.%I', n.nspname, c.relname) as tabel,
@@ -262,6 +284,13 @@ insert into grant_allowlist values
    'an admin with MFA reads the audit log (policy audit_log_select_admin, ADR 0051); writing only through app.audit (security definer)'),
   ('app.roles', 'app_authenticated', 'SELECT',
    'a signed-in actor reads the role names and the beheer flag (policy roles_select_authenticated, ADR 0092); writing only through app.register_role and app.unregister_role (security definer, only in a migration)');
+
+select is(
+  array(select tabel from app_grant_allowlist where tabel in (select table_name from kit_tables) order by 1),
+  '{}'::text[],
+  'db/tests/app/security.psql: app_grant_allowlist names no kit table'
+);
+insert into grant_allowlist select * from app_grant_allowlist where tabel not in (select table_name from kit_tables);
 
 create function pg_temp.c3_grants() returns setof text language sql stable as $$
   with rel as (

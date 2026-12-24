@@ -22,7 +22,7 @@ Cut approved by the owner on 24 December 2026. Each PR is ultra, starts from the
 | PR | Content | ACs |
 |---|---|---|
 | **1 — registers** | permissions, roles, error codes, limits, ids, audit, contracts, the route, job and service lists, menu, texts; this spec. Frees ticket 53 | AC-1 to AC-21, AC-45 |
-| **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47, AC-49 to AC-56 |
+| **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47, AC-49 to AC-57 |
 | **3 — security suite** | oracle, MFA roles, routes and resources in two parts. After PR 1 | AC-31 to AC-35, AC-48 |
 | **4 — web and end proof** | `/design-system`, `src/web/ui/index.ts`, `check:catalogus`, kit tests that lean on home page or theme, `eslint-suppressions.json` in the starter, the proof in an assembled app. After PR 1 to 3 | AC-36 to AC-44 |
 
@@ -171,6 +171,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 **Checks on the text** (`check-policies.mjs`, earlier and with the path)
 
 - New export `pgTapRowFileViolations(root): { key, message }[]`, strict in `scripts/kit/ratchet.mjs` as `pgtap-rows`. It uses the scanner of that file (`STAPPEN`), not `statements()`.
+- An app has no ratchet, so a kit test that ships, `test/rails/pgtap-repo.test.ts` (new), runs the checks on form, plan and row files on the repo itself, inside `test:unit`.
 - **Row files hold rows only:** one kind of statement, `insert into app_<list> [(columns)] values …;`. Everything else is refused, also a backslash outside a quote or comment in the middle of a line. A call or `\gexec` would run inside the kit's
   transaction and could change the kit's lists, helpers or `search_path`.
 - **Value grammar.** A value is a plain `'…'`, a number with an optional sign, `null`, `true`, `false`, a `::` cast of a literal, or an `array[…]` of these. Cast types: `text`, `integer`, `bigint`, `numeric`, `boolean`, `uuid`, `date`, `timestamptz`, `interval`, `jsonb`
@@ -269,25 +270,26 @@ PR 2. The integration test `app-lists` runs a kit file on the migrated database:
 
 Criteria:
 
-- **kit-app-parts/AC-22** — With an own job function that `app_jobs` may run and its row, `functies.sql` has no failing assert; without the row it fails with the name of the function. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-23** — With an own table with a purge period and its row, `purge_expired.sql` has no failing assert; without the row, or with a row for a table without a period, it fails with the table name. The setup first deletes the expired rows of `app.rate_limits`, `app.audit_log` and `app.mail_outbox` in the same transaction, because other integration tests leave some. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-24** — An app row for a kit function, with the same or another class, makes an assert of `functies.sql` fail with its name, not the file abort on the primary key. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-25** — An app row for a kit table in each of the three lists of `security.sql`, also for `public.files`, which is on none of them today, makes it fail with the table name. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-50** — A row with `null` as table, policy, role or privilege in a list of `security.psql` makes `security.sql` fail, also when nothing else is wrong. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-26** — An app row for an own table in each of those three lists lets exactly that exception through. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-55** — A purge row for a kit table makes `purge_expired.sql` fail with its name, also for `public.user_roles` when an own migration gave it a period. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-47** — An own migration that lets `app_jobs` run the kit function `app.audit(text, text, text, jsonb)` makes `functies.sql` fail with its name, without an app row and with one; the first half is a guard that can be green before the build. Test: `test/datapad/app-lists.int.test.ts` (new)
-- **kit-app-parts/AC-27** — The kit table list equals the tables and views of `public` and `app` in `db/schema.snapshot.sql`, with the unlogged table `app.rate_limits` and `public.schema_migrations`; this test stays in the template. Test: `test/scripts/kit-table-rows.test.ts` (new)
-- **kit-app-parts/AC-28** — A policy that only a `.sql` file in `db/tests/app/` or a directory below it names counts as tested; a `.sql` file there without the pgTAP form or with a wrong plan is a violation with its path. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-29** — A `.psql` row file with a `delete`, `create`, `select`, an insert into a list without the prefix `app_`, `returning`, `on conflict`, `overriding system value`, or a backslash command at the start or in the middle of a line is a violation with its path; a file with only a comment passes, and so does a backslash or `select` inside a quoted text. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-51** — Each value outside the value grammar is a violation with its path: a function call, a subquery, `E'…'`, `U&'…'`, a dollar quote, two adjacent literals, `cast(…)`, `date '…'`, `:x`, and a cast to an own domain or `varchar(12)`; a literal, a signed number, `null`, a boolean, a cast to a type on the list and an array pass. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-52** — An insert into a list of another row file, such as `app_catalogus` in `security.psql`, is a violation with path and list. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-53** — A `.psql` file in `db/tests/app/` or below it that is not one of the five is a violation with its path. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-30** — In `writability-rows.psql` a sample row for a kit table is a violation, also written as `PUBLIC.Files`, and so is one for `pg_temp.d_probe_rij`, for a table in `better_auth` and for a table without a schema or in quotes; one for `public.<own table>` passes. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-46** — A kit table in each of the three app lists of `writability.psql` (insert registration, delete probe, probe row) is a violation with the table name, also with the columns in another order or the name in capitals; a table name with a cast is one too; an own table passes. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-54** — Without `db/tests/kit/tables.psql`, or when no table name can be read from it, a repo with `writability.psql` or `writability-rows.psql` gets a violation that names the kit file. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-56** — `pgtap-rows` is a strict check of `pnpm ratchet` and gives the violations of `pgTapRowFileViolations`. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-49** — A kit file with `\ir` lines to `.psql` files, a wrong plan and otherwise only statements that can be counted is a violation, not a notice. Test: `test/rails/check-policies-app.test.ts` (new)
+- **kit-app-parts/AC-22** — With an own job function that `app_jobs` may run and its row, `functies.sql` has no failing assert; without the row it fails with the name of the function. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-23** — With an own table with a purge period and its row, `purge_expired.sql` has no failing assert; without the row, or with a row for a table without a period, it fails with the table name. The setup first deletes the expired rows of `app.rate_limits`, `app.audit_log` and `app.mail_outbox` in the same transaction, because other integration tests leave some. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-24** — An app row for a kit function, with the same or another class, makes an assert of `functies.sql` fail with its name, not the file abort on the primary key. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-25** — An app row for a kit table in each of the three lists of `security.sql`, also for `public.files`, which is on none of them today, makes it fail with the table name. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-50** — A row with `null` as table, policy, role or privilege in a list of `security.psql` makes `security.sql` fail, also when nothing else is wrong. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-26** — An app row for an own table in each of those three lists lets exactly that exception through. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-55** — A purge row for a kit table makes `purge_expired.sql` fail with its name, also for `public.user_roles` when an own migration gave it a period. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-47** — An own migration that lets `app_jobs` run the kit function `app.audit(text, text, text, jsonb)` makes `functies.sql` fail with its name, without an app row and with one; the first half is a guard that can be green before the build. Test: `test/datapad/app-lists.int.test.ts`
+- **kit-app-parts/AC-27** — The kit table list equals the tables and views of `public` and `app` in `db/schema.snapshot.sql`, with the unlogged table `app.rate_limits` and `public.schema_migrations`; this test stays in the template. Test: `test/scripts/kit-table-rows.test.ts`
+- **kit-app-parts/AC-28** — A policy that only a `.sql` file in `db/tests/app/` or a directory below it names counts as tested; a `.sql` file there without the pgTAP form or with a wrong plan is a violation with its path. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-29** — A `.psql` row file with a `delete`, `create`, `select`, an insert into a list without the prefix `app_`, `returning`, `on conflict`, `overriding system value`, or a backslash command at the start or in the middle of a line is a violation with its path; a file with only a comment passes, and so does a backslash or `select` inside a quoted text. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-51** — Each value outside the value grammar is a violation with its path: a function call, a subquery, `E'…'`, `U&'…'`, a dollar quote, two adjacent literals, `cast(…)`, `date '…'`, `:x`, and a cast to an own domain or `varchar(12)`; a literal, a signed number, `null`, a boolean, a cast to a type on the list and an array pass. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-52** — An insert into a list of another row file, such as `app_catalogus` in `security.psql`, is a violation with path and list. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-53** — A `.psql` file in `db/tests/app/` or below it that is not one of the five is a violation with its path. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-30** — In `writability-rows.psql` a sample row for a kit table is a violation, also written as `PUBLIC.Files`, and so is one for `pg_temp.d_probe_rij`, for a table in `better_auth` and for a table without a schema or in quotes; one for `public.<own table>` passes. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-46** — A kit table in each of the three app lists of `writability.psql` (insert registration, delete probe, probe row) is a violation with the table name, also with the columns in another order or the name in capitals; a table name with a cast is one too; an own table passes. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-54** — Without `db/tests/kit/tables.psql`, or when no table name can be read from it, a repo with `writability.psql` or `writability-rows.psql` gets a violation that names the kit file. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-56** — `pgtap-rows` is a strict check of `pnpm ratchet` and gives the violations of `pgTapRowFileViolations`. Test: `test/rails/check-policies-app.test.ts`
+- **kit-app-parts/AC-57** — In the repo itself, so also in an app, the checks on form, plan and row files give an empty list, and they read `db/tests/app/`; the test is in the assembled starter with class kit. A guard once the row files exist. Test: `test/rails/pgtap-repo.test.ts`
+- **kit-app-parts/AC-49** — A kit file with `\ir` lines to `.psql` files, a wrong plan and otherwise only statements that can be counted is a violation, not a notice. Test: `test/rails/check-policies-app.test.ts`
 
 PR 3:
 
@@ -323,7 +325,7 @@ PR 4:
 
 ## Also affects
 
-- **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/`, which ships file by file. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern; `src/web/ui/kit.ts` (new) becomes kit (PR 4). Everything else falls under an existing pattern.
+- **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/` that ships, file by file; `check-policies-app.test.ts` stays in the template, because AC-56 reads the ratchet. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern; `src/web/ui/kit.ts` (new) becomes kit (PR 4). Everything else falls under an existing pattern.
 - **Floor:** `.kit/floor.json` names `src/core/shared/can.test.ts`, `src/shared/permissions.test.ts`, `db/tests/security.sql`, `db/tests/invarianten.sql` and two files in `test/security/`: file and titles stay. PR 2 adds `db/tests/app/security.psql` (new) and PR 3 the two files of
   `test/security/app/` to `VLOER_EIGEN` in `scripts/kit/floor.mjs`, next to `test/security/resources.ts`. `scripts/kit/pr-merge.mjs` sees only `.sql` under `db/tests/` as a test file: add `.psql` (PR 2).
 - **English conversion:** the part lists under `test/scripts/fixtures/english-conversion/` name most of these files (`comments/b`, `d`, `s`, `u`; `strings/d`, `p`, `q`, `s`, `w`). No listed file moves, so no `removed` row; run their part tests in every PR. The frozen generator
@@ -352,6 +354,7 @@ PR 4:
 | `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the path in the two messages that say where to add a role |
 | `db/tests/functies.sql`, `security.sql`, `schrijfbaarheid.sql`, `purge_expired.sql` | 2 | exact lists become the kit rows plus the registered app rows; new asserts on kit names and table names; the plan number |
 | `test/scripts/pr-merge-vloer.test.ts`, `test/scripts/floor-files.test.ts` | 2, 3 | extra rows for the new floor files; the second compares `VLOER_EIGEN` exactly |
+| `test/scripts/fixtures/english-conversion/strings/h.json` | 2 | one entry for the column name `tabel` that `check-policies.mjs` reads |
 | `test/scripts/starter-classes.test.ts` | 3, 4 | the second list (PR 3), one more entry there and the first list shrinks (PR 4) |
 | `test/ui/barrel.test.ts` | 4 | reads the names from `src/web/ui/kit.ts` (new) too, because the app barrel passes them on with `export *` |
 | `test/ui/` and `e2e/`: the files that ticket 51 names, and each kit file there with the heading `Design system` as a literal | 4 | read core or the values in force; `e2e/shell.spec.ts` and `e2e/offline-en-print.spec.ts` stay as they are, seed |

@@ -21,7 +21,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-DB-09** `security definer` only with `set search_path = ''`, fully qualified names, owner `app_definer`, no overload, never `alter function … security definer`, not in a `do` block or dynamic SQL (fw)
 - **R-DB-10** Views: `security_invoker = true`; otherwise `security_barrier`, names with schema, an `app.` function as actor filter (heuristic: pgTAP and review), owner `app_definer`; no materialized views (fw)
 - **R-DB-08** A data migration over all rows: through a reviewed security definer function, never switch RLS off; the table gets a policy `to app_definer` with only the necessary rights and a pgTAP test (fw)
-- **R-DB-11** Every function in `public` and `app` is in the function catalogue (`db/tests/functies.sql`) as `client`, `intern`, `job` or `auth` (only `auth_service`); a client function checks the actor (0045, 0050, 0075)
+- **R-DB-11** Every function in `public` and `app` is in the function catalogue (`db/tests/functies.sql`, own functions of an app in `db/tests/app/functions.psql`) as `client`, `intern`, `job` or `auth` (only `auth_service`); a client function checks the actor (0045, 0050, 0075)
 - **R-DB-13** `better_auth` tables from `node scripts/auth-schema.mjs` in a migration with `set local search_path = better_auth;` and `reset search_path;`, never `auth migrate`; the rows belong to Better Auth: never directly from `src/core/api/db` or app code, only through an `app_definer` function or view (R-DB-14) or testkit `asUser` (rolling back) (0041, 0043)
 - **R-DB-14** `app_definer` reads from `better_auth` only the column allowlist in `db/tests/invarianten.sql` (extra column: ADR), writes only `blocked_at`, `deactivated_at`, `session_version` and deletes only through `app.delete_account` (delete on `"user"` and `verification`, select `verification."value"`, 0051); FK to `better_auth."user"`: `on delete cascade` or `set null` (0043, 0051, 0052)
 - **R-PROV-02** No provider functions or schemas (`auth.uid()`, Data API, `storage.*`, `realtime.*`); the provider data API for the browser off, a smoke test proves it; for storage only signed URLs from the API, Storage policies, public buckets and listing stay off and the smoke test of the app (app ADR) proves that a browser session without a signed URL reads or writes nothing (0039, 0060)
@@ -45,7 +45,7 @@ How (not a norm):
 
 `withUser()` with Drizzle `tx` and error translation; pgTAP invariants (`db/tests/invarianten.sql`: RLS
 forced, no TRUNCATE/REFERENCES/TRIGGER, `better_auth` closed, nothing for PUBLIC) and the function catalogue
-(`db/tests/functies.sql`: a new function gets a line there, in the same PR as the migration); the testkit in
+(`db/tests/functies.sql`: a new function of the kit gets a line there, an own function of an app a row in `db/tests/app/functions.psql`, in the same PR as the migration); the testkit in
 `testing.ts` (`beginTestDb(pool)`: `asUser(rol)`, `withUser` with a savepoint per call, `rollback()`; the pool connects
 as `app_migrator` and is only created in `test/`).
 `pnpm db:generate` with `db/schema.snapshot.sql` and `src/api/db/schema.ts` (own generator in `scripts/db/`, no drizzle-kit).

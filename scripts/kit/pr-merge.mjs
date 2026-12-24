@@ -36,7 +36,7 @@ import {
 } from '../../rails/hooks/lib/signal-answers.mjs';
 import { eersteGoedkeurder } from './codeowners.mjs';
 import { isDocument } from './docs-lane.mjs';
-import { KERN_BESTANDEN, vloerBestanden } from './floor.mjs';
+import { KERN_BESTANDEN, vloerBestanden, VLOER_EIGEN } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { alle, bestandOp, ownSkillsOutcome } from './own-skills.mjs';
 import { branchVan, pakketNamen } from './reviewpakket.mjs';
@@ -213,10 +213,14 @@ function padOordeel(api, { repo, nummer, mainSha, gates, excused = new Set() }) 
 const ONLEESBAAR_VLOER = 'the files of the PR or the floor list on main cannot be read: the owner lands it';
 const KERN_MAPPEN = ['.claude/', '.github/', 'rails/hooks/'];
 
-/** A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL under db/tests/. @param {string} bestand */
+/**
+ * A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL (`.sql`, `.psql`) under db/tests/. A file of
+ * `VLOER_EIGEN` is no test file: the floor reason names it. @param {string} bestand
+ */
 function isTestbestand(bestand) {
+  if (VLOER_EIGEN.includes(bestand)) return false;
   const laatste = bestand.split('/').at(-1) ?? '';
-  return /\.(test|spec)\./.test(laatste) || (bestand.startsWith('db/tests/') && laatste.endsWith('.sql'));
+  return /\.(test|spec)\./.test(laatste) || (bestand.startsWith('db/tests/') && /\.p?sql$/.test(laatste));
 }
 
 /** Settings, hooks or workflows (AC-14 c). @param {string} bestand */

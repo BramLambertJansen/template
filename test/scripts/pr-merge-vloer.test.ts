@@ -53,6 +53,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, floor files', () => {
     'test/hooks/rolhek-aanvalscorpus.ts',
     'test/hooks/rolhek-padcorpus.ts',
     'test/security/resources.ts',
+    'db/tests/app/security.psql',
   ])('the landing script, the attack corpora and the security registry are floor files: %s', (eigen) => {
     expect(hard([wijzig(eigen)]), 'filename').toEqual([vloerReden(eigen)]);
     const hernoemd = { filename: 'src/web/elsewhere.ts', previous_filename: eigen, status: 'renamed' };
@@ -95,6 +96,8 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
     'e2e/x.spec.ts',
     'test/a/b.int.test.ts',
     'db/tests/policy_x.sql',
+    'db/tests/app/functions.psql',
+    'db/tests/kit/tables.psql',
   ])('removed test file %s', (naam) => {
     expect(hard([{ filename: naam, status: 'removed' }])).toEqual([testReden(naam)]);
   });
@@ -102,6 +105,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
   test('a removed file that is no test gives no reason', () => {
     expect(hard([{ filename: 'src/web/x.ts', status: 'removed' }])).toEqual([]);
     expect(hard([{ filename: 'db/other/x.sql', status: 'removed' }])).toEqual([]);
+    expect(hard([{ filename: 'db/other/x.psql', status: 'removed' }])).toEqual([]);
   });
 
   test('a modified test gives no reason', () => {

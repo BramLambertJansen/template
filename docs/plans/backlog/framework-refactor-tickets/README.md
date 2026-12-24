@@ -64,7 +64,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
-| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | open |
+| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, part 1 of 4 on main (#1733) |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | waits |
 | 54 | The other account flows to core | 49, 53 | 7 (F2) | waits |

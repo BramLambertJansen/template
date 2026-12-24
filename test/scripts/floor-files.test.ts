@@ -20,6 +20,7 @@ const OWN = [
   'test/hooks/rolhek-aanvalscorpus.ts',
   'test/hooks/rolhek-padcorpus.ts',
   'test/security/resources.ts',
+  'db/tests/app/security.psql',
 ];
 
 const parsed = (file: string) =>

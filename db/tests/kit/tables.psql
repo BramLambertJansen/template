@@ -1,0 +1,17 @@
+-- Kit part (spec kit-and-app-parts): every table and view of the kit in the schemas public and app. A row of the app in
+-- db/tests/app/ for one of these tables is refused. test/scripts/kit-table-rows.test.ts compares the list with
+-- db/schema.snapshot.sql, and scripts/kit/check-policies.mjs reads the names from this text.
+create temp table kit_tables (table_name text primary key);
+insert into kit_tables values
+  ('app.accounts'),
+  ('app.audit_log'),
+  ('app.file_deletions'),
+  ('app.integration_switches'),
+  ('app.mail_outbox'),
+  ('app.one_time_use'),
+  ('app.rate_limits'),
+  ('app.retention'),
+  ('app.roles'),
+  ('public.files'),
+  ('public.schema_migrations'),
+  ('public.user_roles');
