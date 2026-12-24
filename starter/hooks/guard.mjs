@@ -490,17 +490,19 @@ function secretWord(text, glob) {
   return isSecretPath(text) || (glob && globHitsSecret(text));
 }
 
-/** What a word can name after an `@` (`body=@file`) or behind the letters of a short option (`-Ffile`). @param {string} t */
+/** What a word can name after an `@` (`body=@file`, also up to a `;` as in `@file;type=x`) or behind the letters of a short option (`-Ffile`). @param {string} t */
 function attachedParts(t) {
-  const afterAt = [...t.matchAll(/@/g)].map((m) => t.slice(m.index + 1));
+  const afterAt = [...t.matchAll(/@/g)]
+    .map((m) => t.slice(m.index + 1))
+    .flatMap((part) => [part, part.split(';')[0] ?? '']);
   const letters = /^-([a-zA-Z]+)/.exec(t)?.[1] ?? '';
   return [...afterAt, ...[...letters].map((_, i) => t.slice(i + 2))];
 }
 
-/** The part before a `#` (`file#label`); with whitespace it is prose or a label, so only the exact names count. @param {string} part @param {boolean} glob */
+/** The part before a `#` (`file#label`); with whitespace it is prose or a label, so only the exact names count, and `.env.<x>` only without whitespace. @param {string} part @param {boolean} glob */
 function secretBeforeHash(part, glob) {
   if (!/\s/.test(part)) return secretWord(part, glob);
-  return part.split(/[/:=\\]/).some((p) => SECRET_SEGMENT.test(p));
+  return part.split(/[/:=\\]/).some((p) => SECRET_SEGMENT.test(p) && !(/^\.env\./i.test(p) && /\s/.test(p)));
 }
 
 /** A word of a command: the whole of it, and the parts of it that can name a file. @param {Word} w */
@@ -925,14 +927,14 @@ function cleanRule(words, out) {
 }
 
 /**
- * The options before `--` in order, short bundles split into `-x` and values left out. `letters` and `long` name the
+ * The options before `--` or `--end-of-options` in order, short bundles split into `-x` and values left out. `letters` and `long` name the
  * options that take a value, attached or as the next word; `long` holds each name with its shortest prefix.
  * @param {string[]} words @param {string} letters @param {[string, number][]} [long]
  */
 function gitOptions(words, letters, long = []) {
   /** @type {string[]} */
   const options = [];
-  for (let i = 0; i < words.length && words[i] !== '--'; i += 1) {
+  for (let i = 0; i < words.length && !['--', '--end-of-options'].includes(words[i] ?? ''); i += 1) {
     const a = words[i] ?? '';
     if (a.startsWith('--')) {
       options.push(a);
@@ -1061,10 +1063,14 @@ function attachedReset(a) {
   return a.startsWith('-') && /^[BC]$/.test(a[at] ?? '') ? a.slice(at + 1) : '';
 }
 
+/** An option that resets the branch it names. @param {string} a */
+const isBranchReset = (a) => /^-[a-zA-Z]*[BC]$/.test(a) || isLong(a, '--force-create', 4);
+
 /** `git checkout -B main` and `git switch -C main` reset the branch. @param {string[]} words @param {string[]} pos */
 function resetsMain(words, pos) {
-  const forced = words.some((a) => /^-[a-zA-Z]*[BC]$/.test(a) || isLong(a, '--force-create', 4));
-  const names = [...(forced ? pos.slice(0, 1) : []), ...words.map(attachedReset)];
+  const next = words.filter((_, i) => isBranchReset(words[i - 1] ?? '') && !words[i - 1]?.includes('='));
+  const first = words.some(isBranchReset) ? pos.slice(0, 1) : [];
+  const names = [...first, ...next, ...words.map(attachedReset)];
   return names.some((n) => ['main', 'origin/main', 'refs/heads/main'].includes(n));
 }
 
@@ -2182,8 +2188,7 @@ function testerGit(cmd, base) {
     '--pathspec-from-file',
     '--pathspec-file-nul',
   ];
-  const bundle = (/** @type {string} */ a) =>
-    /^-[a-zA-Z]+$/.test(a) && /[Auaipe]/.test(shortFlags(a, sub === 'commit' ? 'mFCcutS' : ''));
+  const bundle = (/** @type {string} */ a) => /[Auaipe]/.test(shortFlags(a, sub === 'commit' ? 'mFCcutS' : ''));
   if (words.some((a) => broad.some((n) => isLong(a, n, 4)) || bundle(a)))
     return `git ${sub} with a broad or interactive option: name the test files`;
   const paths = gitPaths(words, sub === 'commit' ? COMMIT_VALUE_OPTIONS : []);
