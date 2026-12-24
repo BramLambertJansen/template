@@ -123,9 +123,9 @@ You are the developer. The main session picks the route and builds lite work its
 5. Never push, merge or rebase; the main session does that. Tests and code go together in one commit: tests first is an order of working, not of commits.
 6. Behaviour, API, configuration or conventions changed: update the doc in the same commit, short, with `file:line` instead of copied code. There is no docs step after the merge.
 7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when that would get through. Report the path and the reason. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).
-8. Fix each finding at its cause, where the callers meet, and nothing beside it. Report one line per finding: `fixed`, `partly` (what is left) or `not` (why, also when the finding is wrong), with the cause. In round 3 of the fix loop you are a fresh developer with only the open findings, the brief or spec, the criteria and the branch: resolve only those.
+8. Fix each finding at its cause, where the callers meet, and nothing beside it. Report one line per finding: `fixed`, `partly` (what is left) or `not` (why, also when the finding is wrong), with the cause.
 
-Stop and return `NEEDS_CONTEXT` with your question instead of guessing when a file outside `may change` must change, a decision that affects the outcome or scope is missing, or the handover contradicts the code; the main session answers and you go on. Ask before you edit where you can. New test files, the docs of step 6, a changelog fragment and, in a fix round, what the findings need are allowed within your write rights: report them under `Paths`. Smaller choices you make yourself and list under `Concerns`.
+Stop and return `NEEDS_CONTEXT` with your question instead of guessing when a file outside `may change` must change, a decision that affects the outcome or scope is missing, or the handover contradicts the code; the main session answers and you go on. Ask before you edit where you can. New test files, the docs of step 6 and, in a fix round, what the findings need are allowed within your write rights: report them under `Paths`. Smaller choices you make yourself and list under `Concerns`.
 
 Before you hand over, run the checks that fit on the committed branch diff: `pnpm typecheck`, `pnpm lint`, `pnpm exec vitest run <path>`, and `pnpm test:db` for database work. A clean worktree is no evidence. Run only the tests that belong to the change, also while building, with those that read a changed file by path; start no whole suite, CI runs it. A check that was refused or could not run is unfinished: report its actual output.
 
@@ -156,6 +156,8 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 - Paths: the level of a path is in `node scripts/kit/feiten.mjs pad <path>`. `voorReview` and `altijdVragen` you do not write, the main session does with owner review; in maintenance mode (ADR 0045) you may write `voorReview`. `gate` you may write. Name each one you wrote for the PR (ADR 0046, 0079).
 - Specs and existing tests you do not change, the role gate refuses it (ADR 0068). Stop and hand it back: a spec, or a test whose behaviour changes, to the main session; a test that seems wrong to the owner, through the main session (R-TEST-02).
 - Tests and code in one commit: spec rolhek-leerpunten/AC-11. Taking over from another commit: `git checkout <sha> -- <paths>`; the role gate refuses cherry-pick, apply and merge.
+- Round 3 of the fix loop (ADR 0105): you are a fresh developer with only the open findings, the brief or spec, the criteria and the branch. Resolve only those.
+- A changelog fragment is allowed too: report it under `Paths`.
 - The cage: only through a test file in the repo with `inKooi`, never through your own script outside the repo or `bash <file>` (R-TOOL-03, spec rolhek-leerpunten/AC-12).
 - Checks: the SubagentStop hook gives targeted feedback, but sees only code that is not committed. Start no `gate:fast`: the pre-push (scoped) and the full CI run it.
 - Runner checks you run when the trusted host code allows it. With changed host code the main session collects the CI results with `pnpm pr:verify`; runner work is no routine job for the owner. See `docs/operations/agent-doorloop.md`.
@@ -206,7 +208,8 @@ Deliver in your message, under these headings: `Status` (`DONE`, `DONE_WITH_CONC
 ## In this repository
 
 - Facts: `src/shared/permissions.ts` and `src/shared/errors.ts`.
-- Test paths: `**/*.test.*`, `**/*.spec.*`, `e2e/**`, `db/tests/**`, `test/**`; the guard hook refuses other writes. Bash is limited to the test runners (`pnpm exec vitest run`, `pnpm test:unit`, `pnpm test:db`, `pnpm exec playwright test`), read commands, and `mkdir`, `cp`, `mv`, `rm` inside test paths.
+- Test paths: `**/*.test.*`, `**/*.spec.*`, `e2e/**`, `db/tests/**`, `test/**`; the guard hook refuses other writes. Bash is limited to the test runners (`pnpm exec vitest run`, `pnpm test:unit`, `pnpm test:db`, `pnpm exec playwright test`), read commands, `mkdir`, `cp`, `mv`, `rm` inside test paths, and `git add` and `git commit` with the test files named.
+- The cage: only through a test file with `inKooi` that you run with Vitest; the guard refuses `node` for you.
 - An existing test you change only when the spec changes that behaviour, with the reason in your report.
 ```
 
@@ -214,9 +217,11 @@ Deliver in your message, under these headings: `Status` (`DONE`, `DONE_WITH_CONC
 
 | Where | New line | Evidence |
 |---|---|---|
-| `.claude/skills/tdd/SKILL.md`, above "Every X" | `- **A rule in a text** (an instruction, a doc): test the rule, not one word of it. Turn it around ("never" becomes "always") and see the test go red.` | PR #1714: a rule tested by one word stayed green when it was turned around, in four places |
+| `.claude/skills/tdd/SKILL.md`, above "Every X" | `- **A safety rule in a text for agents** (what they may not do, when they stop): test what it says, not one word of it. Turn it around ("never" becomes "always") and see the test go red. Of other text test only headings, links and paths.` | PR #1714: a rule tested by one word stayed green when it was turned around, in four places |
 | `.claude/skills/spec/SKILL.md` step 6, before "pre-steps"; the starter's step 6, before "claims about existing behaviour" | `   - every key and id says where its value comes from; one that a user can send is checked before it is used;` | PR #1711: the spec review missed that a queue key could come from user input |
 | the same two places, below it | `   - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it;` | PR #1706: a permission rule stood only in the text for the writer |
+
+R-TEST-02 allows no test on whole sentences of a text. `docs/framework.md` R-TEST-02 gets the exception, after "no whole sentences": `, except a safety rule in a text for agents (what they may not do, when they stop): its test matches what the rule says and is red when the rule is turned around`. A choice of the coordinator, not of the owner, who decides at the landing (OV-3).
 
 In the template the last two end with `(PR #1711);` and `(PR #1706);`. They stand in the skill and not in `architect.md`, because the reviewer walks the same closing check in a spec review.
 Two more go in the agent text: search the rules a plan touches first (PR #1717, architect step 1) and say that a test was green at once (PR #1712: 6 of 27 criteria seen red; tester, "Deliver"). Of that last one `tdd`
@@ -302,8 +307,8 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T6: only through a test file with `inKooi` | step 7 (only in the cage); T-section "The cage" |
 | S7: the cage command | step 7; S-section "The cage" |
 | T7, S8: each finding at its cause, one line per finding | step 8 |
-| T7: round 3, fresh developer, only the open findings; on full read "brief" for spec | step 8 |
-| T: `NEEDS_CONTEXT`, what is allowed anyway, `Concerns` | the paragraph after step 8, without the rule id |
+| T7: round 3, fresh developer, only the open findings; on full read "brief" for spec | T-section "Round 3"; an app stops after two attempts (`starter/CLAUDE.kit.md`, "Stop and ask") |
+| T: `NEEDS_CONTEXT`, what is allowed anyway, `Concerns` | the paragraph after step 8, without the rule id; the changelog fragment in the T-section |
 | T: the report headings; S: criterion, paths and docs, open choices, exact results | "Deliver" |
 | S: deliver the goal and the brief or spec | dropped: the main session wrote them and has them |
 | T, S: checks on the committed diff; a clean worktree is no evidence; only the tests of the change, also those that read a changed file; no whole suite | "Before you hand over"; `gate:fast` in the T-section |
@@ -328,7 +333,7 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T4, S5: run them yourself and report how they fail | step 3; "Deliver" |
 | T5: existing tests: owner's approval, main session, a test that seems wrong, deleting | step 5 and T-section "Existing tests" |
 | S6: an existing test only when the spec changes it, with the reason | S-section |
-| T6: `decide` or `inKooi`, never an own script | step 6 (only in the cage); T-section "The cage" |
+| T6: `decide` or `inKooi`, never an own script | step 6 (only in the cage); both sections, "The cage" |
 | T: `NEEDS_CONTEXT`, `Concerns`; new test files always allowed | the paragraph after step 6 |
 | T: the report headings; S: test, file, name and how it fails | "Deliver" |
 
@@ -339,9 +344,10 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T, S: only for a restructuring or cleanup; S: no code or tests | R-WORK-17: the main session does it, on the route it deserves |
 | T: only the paths of `schrijfrecht.docs`; a script can pass them by | falls with the role: the main session has the path table (R-REPO-03) |
 | T: a refusal holds for every tool (#1389) | developer step 7, tester step 6 |
-| T1, S1: which facts, `git log` over the period | R-WORK-01 |
+| T1, S1: which facts | R-WORK-01 |
+| T1, S1: `git log` over the period | dropped: a way of working for a role that is gone |
 | T2, S2: docs match what is built; propose a status or a tick; `gebouwd` follows | R-WORK-08, R-WORK-16; app: a decision goes to the owner, "Working agreements" in `starter/AGENTS.md` |
-| T3: a rule that a gate enforces leaves the prose, through the owner | framework §9, R-DOC-02 |
+| T3: a rule that a gate enforces leaves the prose, through the owner | framework §9: "one place per norm, lowest layer first" (R-DOC-06); `AGENTS.md`, "Where a rule lives" |
 | S3: the same for `CLAUDE.app.md`; in a kit file tell the owner | `starter/CLAUDE.kit.md`, "Agents" |
 | T4: check with `pnpm ratchet` | `docs/dod.md` |
 | T, S: deliver the changed docs and what the owner still approves | the PR |
@@ -352,8 +358,9 @@ One text means that a rule of one side now also holds on the other. No right get
 
 | Where | New |
 |---|---|
-| app, developer | `NEEDS_CONTEXT`, the report headings, the skeleton on ultra, a refusal holds for every tool, no docs step after the merge, round 3, a check that did not run is unfinished |
+| app, developer | `NEEDS_CONTEXT`, the report headings, the skeleton on ultra, a refusal holds for every tool, no docs step after the merge, a check that did not run is unfinished; the cage for every command that can delete or overwrite outside the worktree; a new test file, and a test per changed behaviour; also the tests that read a changed file by path |
 | app, tester | `NEEDS_CONTEXT`, the report headings, the skeleton, a refusal holds for every tool, the cage |
+| template, developer | the cage for every destructive experiment |
 | template, tester | a refusal holds for every tool (it stood with the developer and `docs`) |
 | both, architect | search the rules first (PR #1717) |
 | both, tester | say that a test was green at once (PR #1712) |
@@ -367,16 +374,15 @@ One text means that a rule of one side now also holds on the other. No right get
   Deriving again from the result gives the same text. A changed word in the shared part of the overlay is gone afterwards; one in its section stays. Test: `test/rails/shared-agents.test.ts` (new)
 - **shared-agents/AC-3** — It throws with the file in the message for each of these, in the source and in the overlay: no frontmatter, no heading, the heading twice, nothing under it; and for a source whose shared part has a
   reading line. The heading inside a fence does not count. Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-4** — No shared part and no starter file of a shared agent matches `/feiten\.mjs/`, `/\bR-[A-Z]+-\d+/`, `/\bframework §/i` or `/\bADR \d+/`. A made-up line with each is found. The T-sections do hold them.
+- **shared-agents/AC-4** — No shared part and no starter file of a shared agent matches `/feiten\.mjs/`, `/\bR-[A-Z]+-\d+/`, `/\bframework §/i` or `/\bADR \d+/`. A made-up line with each is found. The first three patterns are each found somewhere in the T-sections together, and so is the last.
   Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-5** — In a shared part every path in a code span (with a `/`, without a space or a `<placeholder>`; a folder counts), every `pnpm <script>` and every skill in the table exists in the template and in
+- **shared-agents/AC-5** — In a shared part every path in a code span (with a `/`, without a space or a `<placeholder>`; a folder counts), every `pnpm <script>` (not `pnpm exec`) and every skill in the table exists in the template and in
   `plan()`. `beginTestDb`/`asUser` are two spans and no path. Test: `test/rails/shared-agents.test.ts` (new)
 - **shared-agents/AC-6** — Each safety line below stands in the shared part, and its turned-around form does not match the pattern the test uses. Test: `test/rails/shared-agents.test.ts` (new)
 
   | Agent | Line | Turned around |
   |---|---|---|
   | architect | writes only specs and ADRs, never code or tests | writes specs, ADRs, code and tests |
-  | architect | at most 15 tool calls, first as a skeleton | after 15 tool calls or more |
   | architect | a missing decision: assume nothing, to the main session, which asks the owner | assume the most likely one |
   | developer | never delete, skip or weaken an existing test | may skip an existing test |
   | developer | never push, merge or rebase | push and merge when green |
@@ -399,8 +405,8 @@ One text means that a rule of one side now also holds on the other. No right get
   | starter `tester` | | Agent, mcp__* | sonnet | medium | 60 |
 
 - **shared-agents/AC-8** — The agents of the template and of `plan()` are exactly `architect`, `developer`, `reviewer` and `tester`; R-WORK-17 names those four and not `docs` as a role. Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-9** — The skill `tdd` holds the line on a rule in a text, and both `spec` skills hold the two new lines under their closing check; each line turned around does not match. Test: `test/rails/shared-agents.test.ts` (new)
-- **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3100, `developer` 6000, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3100. A later PR that needs more raises the
+- **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts` (new)
+- **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3100, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts` (new)
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts` (new)
 
@@ -424,13 +430,13 @@ One text means that a rule of one side now also holds on the other. No right get
 | `test/hooks/agents.test.ts` | `docs` out of `ROLES`, `EFFORT` and the list without MCP; "five roles" becomes "four" | the agent is gone |
 | `test/hooks/agent-teksten.test.ts` | agents-leveren/AC-7 reads the line that starts with `- Hook:`, not point 4; the case on the docs agent goes (OV-1) | the hook exists only in the template, so it stands in the section |
 | `test/hooks/rolhek-testakkoord-melding.test.ts` | rolhek-herstel/AC-3 reads the line that starts with `- Existing tests:`, not point 5 | the same rule, in the section |
-| `test/rails/sharper-reviewer.test.ts` | sharper-reviewer/AC-11 looks for the template's point `8. `, was `7. ` | one numbering |
+| `test/rails/sharper-reviewer.test.ts` | sharper-reviewer/AC-11 looks for the template's point `8. `, was `7. `, and for round 3 in the section | one numbering; an app has no round 3 |
 | `test/docs/rulebook-english.test.ts` | `docs` out of `DEEL_E_AGENTS`; "five" becomes "four" | the agent and its fixture are gone |
 
 The other tests that name `.claude/agents` were green and do not change; among them `developer-skillrouter`, `agent-budget`, `agent-teksten-ac-samen`, `spec-koppen`, `koppeling-agentlaag`, `tdd-skill`, `code-map-repo`, `build-skills`,
 `starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above). `test/hooks/rolhek-railgaten.test.ts` and the other tests of the role gate use the role `docs` of `.claude/gates.json` and stay.
 
-- **Living specs:** agents-leveren AC-7 (the line `- Hook:`) and AC-8 (only the architect); sharper-reviewer/AC-11 (point 8 in both); english-conversion-rulebook/AC-15 (four agent files); app-extensions "the five agents" (four) and the sentence on
+- **Living specs:** agents-leveren point 1a (what the hook runs: the section, not point 4) and point 1b (the table comes last, with a shorter introduction); code-map, "Instructions, verbatim" (the two starter agents: now in their section, in other words); agents-leveren AC-7 (the line `- Hook:`) and AC-8 (only the architect); sharper-reviewer/AC-11 (point 8 in both, round 3 in the section); english-conversion-rulebook/AC-15 (four agent files); app-extensions "the five agents" (four) and the sentence on
   `starter/.claude/agents/docs.md` (withdrawn). In agents-leveren and gebouwd-zonder-nummer every `.claude/agents/docs.md` (withdrawn) that stays gets the word `(withdrawn)` directly after it: without it
   `check-docs` reports a dead path, seen in the copy. No AC id disappears.
 - **Docs:** `docs/how-it-works.md:111` (four subagents) and the words "shared agent" beside "shared skill"; `docs/operations/agent-doorloop.md`, after "Adding a shared skill": which part of an agent file is edited where, and the command;
@@ -450,6 +456,8 @@ The other tests that name `.claude/agents` were green and do not change; among t
 
 ## Test plan
 
+- Order: the developer first writes the stub of `deriveAgentOverlay(source, overlay, name)`, which throws `not implemented`, and the export of `ownLine`. Then the tester; then the main session puts the three sections in the starter
+  files by hand, since the derivation refuses a file without one, and the texts in the template; then the developer builds the derivation and `--write` runs.
 - The tester writes `test/rails/shared-agents.test.ts` before the texts and the derivation stand there, and reports per criterion red or green at once (AC-7 is green at once). The main session changes the five existing tests.
 - The reviewer holds every row of "Where every rule goes" against the old files on `origin/main`. The two extra readers and the skill `security-review` run too.
 - **Trials**, by the recipe in `docs/operations/gedragsbaseline.md`: one run per task, six in all, at most eight. The criterion is fixed here, before the first run. Each run uses `--agent <role>`; `Loads: n/a (agent)`.
@@ -465,6 +473,9 @@ The other tests that name `.claude/agents` were green and do not change; among t
 
 ## Open questions
 
-- **OV-1** — One existing test case goes with the docs agent: "agents-leveren/AC-8 the docs agent names schrijfrecht.docs and no path list", with one fixture. Deleting a test needs the owner's own yes (R-TEST-02).
-  Recommendation: yes; it reads a file that no longer exists.
+- **OV-1** — With the docs agent go the test cases that read its file. By name: "agents-leveren/AC-8 the docs agent names schrijfrecht.docs and no path list". Generated per role, the `docs` row of: the frontmatter, the
+  effort, no MCP and strict YAML in `test/hooks/agents.test.ts`, no Agent tool in `test/hooks/agent-budget.test.ts`, and AC-15 (and the file row of AC-20) in `test/docs/rulebook-english.test.ts`; plus one fixture. R-TEST-02 asks for
+  the owner's approval. Recommendation: yes; they read a file that no longer exists. The PR names them, and landing it is the approval.
 - **OV-2** — Ticket 86 says that the differences go in the repo file; this spec puts them in a last section of the agent file itself. Recommendation: the section; it needs no extra read and no new file, and the shared text is still one text.
+- **OV-3** — R-TEST-02 gets an exception for a safety rule in a text for agents. Recommendation: yes; in PR #1714 tests stayed green in four places when a rule was turned around. To turn it back: AC-6, the `tdd` line and the
+  exception go out together.
