@@ -73,7 +73,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   The last two forms and the block `### Scenario #<nr>` are in spec [gedragsbaseline](gedragsbaseline.md) (ADR 0107).
 
 - Comment from the workflow with `leerpunt-onvolledig`, verbatim the first line: `Dit leerpunt volgt het sjabloon niet:`,
-  then one line per error (`missing: <kop>`, `empty: <kop>`, `unknown value for <kop>: <waarde>`, `order: <kop>`),
+  then one line per error (`missing: <kop>`, `empty: <kop>`, `unknown value for <kop>`, `order: <kop>`; never the submitted value, spec [outside-text](outside-text.md)),
   and per choice field with an unknown value one line `For <kop> choose exactly one of: <opties>; put an explanation under
   Bron or Onderbouwing, not after the value.` (lesson #759).
 - Comment with `leerpunt-zonder-bewijs`, verbatim: `Closed without closing evidence (ADR 0078): no merged PR with a section Leerpunt for this issue and no comment "achterhaald: <reden>".`

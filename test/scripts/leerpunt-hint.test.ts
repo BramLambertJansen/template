@@ -32,7 +32,7 @@ describe('lesson #759 hint on an unknown choice value', () => {
   test('leerpunt-hint: an explanation after the place value gives a hint with all options of the field', () => {
     const waarde = 'Skill (skill opleveren, CI loop step 3)';
     const fouten = toetsBody(body({ ...WAARDEN, 'Voorstel voor de plek': waarde }), velden);
-    expect(fouten).toEqual([`unknown value for Voorstel voor de plek: ${waarde}`]);
+    expect(fouten).toEqual(['unknown value for Voorstel voor de plek']);
     expect(opties('Voorstel voor de plek').length).toBeGreaterThan(1);
     expect(commentOnvolledig(fouten, velden)).toBe(
       [COMMENT_ONVOLLEDIG, '', `- ${fouten.join('')}`, hint('Voorstel voor de plek')].join('\n'),
@@ -41,7 +41,7 @@ describe('lesson #759 hint on an unknown choice value', () => {
 
   test('leerpunt-hint: a place value as Soort gives the hint with the options of Soort', () => {
     const fouten = toetsBody(body({ ...WAARDEN, Soort: 'Check' }), velden);
-    expect(fouten).toEqual(['unknown value for Soort: Check']);
+    expect(fouten).toEqual(['unknown value for Soort']);
     const comment = commentOnvolledig(fouten, velden);
     expect(comment).toContain(hint('Soort'));
     expect(opties('Soort').length).toBeGreaterThan(1);
@@ -55,7 +55,7 @@ describe('lesson #759 hint on an unknown choice value', () => {
   });
 
   test('leerpunt-hint: two errors in the same label give one hint', () => {
-    const fouten = ['unknown value for Soort: Check', 'unknown value for Soort: Skill'];
+    const fouten = ['unknown value for Soort', 'unknown value for Soort'];
     const comment = commentOnvolledig(fouten, velden);
     expect(comment.split('For Soort choose exactly one of:')).toHaveLength(2);
     expect(comment.match(/^For /gm)).toHaveLength(1);
@@ -67,7 +67,7 @@ describe('lesson #759 hint on an unknown choice value', () => {
   });
 
   test('leerpunt-hint: stappen with fields gives the comment with the hint', () => {
-    const fouten = ['unknown value for Soort: Check'];
+    const fouten = ['unknown value for Soort'];
     const uit = stappen({ fouten, oordeel: null, heropend: false, velden });
     expect(uit.map((s) => s.comment)).toEqual([commentOnvolledig(fouten, velden)]);
     expect(uit[0]?.comment).toContain(hint('Soort'));

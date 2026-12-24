@@ -16,9 +16,9 @@ const REPO = '`gh api "repos/{owner}/{repo}" --jq \'{name, default_branch, priva
 
 // The lesson forms (spec issue-leerpunt, row c): the reads with `template.repository`, the writes through the kit script.
 const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
-  "--jq '[.items[] | {number, title}]'`";
+  "--jq '[.items[] | {number, title, user: .user.login}]'`";
 const LESSON_VIEW = '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
-  "'{state, title, labels: [.labels[].name], pr: (.pull_request != null)}'`";
+  "'{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`";
 const LESSON_MAIN = 'Main session only: ';
 const LESSON_CREATE = `${LESSON_MAIN}\`pnpm issue:leerpunt create <title-file> <body-file>\``;
 const LESSON_COMMENT = `${LESSON_MAIN}\`pnpm issue:leerpunt comment <nr> <body-file>\``;

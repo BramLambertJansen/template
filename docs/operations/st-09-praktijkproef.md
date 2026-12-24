@@ -27,7 +27,7 @@ including closed issues. Replace `<template-repo>` with the repository from the 
 
 ```sh
 gh api --paginate 'repos/<template-repo>/issues?state=all&labels=leerpunt&per_page=100' \
-  --jq '.[] | select(.pull_request == null) | {number, created_at, html_url, body}'
+  --jq '.[] | select(.pull_request == null) | {number, created_at, html_url, user: .user.login, body}'
 ```
 
 Keep the output with the reference moment as measurement evidence with the log. It is a frozen snapshot, not a second

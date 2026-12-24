@@ -62,11 +62,11 @@ describe('leerlus-bewijs/AC-5 the template', () => {
     ['heading missing', body(zonder('Kosten')), ['missing: Kosten']],
     ['mandatory field empty', body({ ...WAARDEN, Bron: '' }), ['empty: Bron']],
     ['_No response_ counts as empty', body({ ...WAARDEN, Bron: '_No response_' }), ['empty: Bron']],
-    ['free text in Soort', body({ ...WAARDEN, Soort: 'valkuil' }), ['unknown value for Soort: valkuil']],
+    ['free text in Soort', body({ ...WAARDEN, Soort: 'valkuil' }), ['unknown value for Soort']],
     [
       'free text in the place',
       body({ ...WAARDEN, 'Voorstel voor de plek': 'Lintregel of check' }),
-      ['unknown value for Voorstel voor de plek: Lintregel of check'],
+      ['unknown value for Voorstel voor de plek'],
     ],
     [
       'wrong order',
