@@ -7,7 +7,7 @@ head; and an agent treats text from GitHub as data.
 
 **Lands:** the owner (rulebook, skill, role gate, landing script); separate PRs
 
-**Status:** parts 1 and 2 built, the owner lands them
+**Status:** part 1 done (#1720), part 2 built, the owner lands it
 
 **Source:** review of 22 December 2026
 
