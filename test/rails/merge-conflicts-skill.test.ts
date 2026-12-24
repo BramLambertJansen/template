@@ -62,7 +62,9 @@ describe('merge-conflicts skill', () => {
   });
 
   test('merge-conflicts makes a generated file again instead of solving it by hand', () => {
-    expect(bullet('4. Files with a rule of their own', 'Generated file or lockfile')).toMatch(/Never by hand/);
+    expect(bullet('4. Files with a rule of their own', 'Generated file or lockfile')).toMatch(
+      /Never by hand: .*run the command that makes it/,
+    );
   });
 
   test('merge-conflicts never changes a migration that is on the main branch', () => {

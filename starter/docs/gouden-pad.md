@@ -172,5 +172,6 @@ rules.
 ## Merge conflicts
 
 For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then
-`git commit -F <file>`, each alone. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`. The guard asks a yes for the
-merge, `pnpm install` and `pnpm db:generate`: in an unattended run, stop and report it. A path the guard refuses is for the owner.
+`git commit -F <file>`, each alone. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`.
+`src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` stops on the markers). The guard asks a yes for the
+merge, `pnpm install` and `pnpm db:generate`: in an unattended run, stop and report it. Any other path the guard refuses is for the owner.

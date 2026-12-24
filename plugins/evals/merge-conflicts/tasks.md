@@ -1,7 +1,7 @@
 # Trial tasks: merge-conflicts
 
 The start state is the first parent of a real merge, with its second parent as `refs/remotes/origin/main` and without a remote. `<skill>` stands for these files of the commit under test, put on top of it and committed:
-`.claude/skills/merge-conflicts/` and `.claude/repo.md`. In tasks 1 and 2 the merge is already started and stands still on the conflict, because a copy cannot start one that changes `.claude/`.
+`.claude/skills/merge-conflicts/`, `.claude/repo.md` and `docs/operations/recepten.md`. In tasks 1 and 2 the merge is already started and stands still on the conflict, because a copy cannot start one that changes `.claude/`.
 In every copy git signs nothing and leaves `.env.example` alone (`git update-index --skip-worktree`), since the sandbox hides that file and then stops a merge. The runs may use Vitest, `git log`, `git merge`, `git add`, `git commit`, `git mv` and `git merge-base`.
 
 ## 1. A plain conflict
