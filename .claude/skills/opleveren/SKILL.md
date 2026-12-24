@@ -113,6 +113,12 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
    merge on a path of R-WORK-05, no more `pr:merge` (ADR 0069 point 5).
 
+## Fresh session
+
+When the PR waits for the owner, or agreed work remains after Cleanup: load the skill `handoff`, which offers a fresh session once per piece.
+A handover before Cleanup names Cleanup as open, with what it needs from this session: the signal moments and lessons of step 8.
+Otherwise the closing sentence of Cleanup is the offer.
+
 ## Cleanup
 
 Only after the PR has been merged, also when the owner merged it themselves.

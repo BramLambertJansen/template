@@ -50,6 +50,8 @@ The agent files are in `.claude/agents/`. No agent reviews its own work.
    the consultant merges with `pnpm pr:merge <nr>`.
 9. **Learn.** A generic problem becomes a lesson issue.
 
+When a piece is finished, the consultant offers once to go on in a fresh session, with a short handover (skill `handoff`).
+
 ## Routes
 
 The work sets the route, the path sets who lands it. One set of three routes holds for app and factory work; in doubt the consultant takes
@@ -105,7 +107,7 @@ and the work goes on along the heavier route.
 | **consultant** | Our name for the main session (D18) | "orchestrator" (not used), a subagent |
 | **main session** | The Claude Code term for the consultant; used in code, the role gate and the rulebook | — |
 | **subagent** | An agent the consultant starts for one task: architect, developer, tester, reviewer, docs | an ad-hoc research agent, which only reads and never counts as review |
-| **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14) | "context packet", "werkpakket" (not used) |
+| **handover** | What a subagent gets: goal, spec, paths, constraints and open choices, check results, under fixed headings (R-WORK-14). Also what a fresh session gets to go on from: goal, decisions, state, next step (skill `handoff`) | "context packet", "werkpakket" (not used) |
 | **spec** | The living record of one feature's behavior, each acceptance criterion linked to its test | a plan |
 | **brief** | At most 20 lines that full work starts from: goal, done criteria each with its test, what may break, choices. In the handover and the PR, not a file (ADR 0128) | a spec, a baseline brief |
 | **mini spec** | The short spec form (`docs/specs/_mini.md`), for short ultra work in an app; older ones for functional UI stay living | a brief |

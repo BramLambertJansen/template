@@ -48,7 +48,7 @@ hook, dependency or repo-file heading.
 
 ### The skill (binding)
 
-`.claude/skills/handoff/SKILL.md`, at most 500 words as `wc -w` counts (a draft with everything below has 483). The headings in this order, and what each must say:
+`.claude/skills/handoff/SKILL.md`, at most 540 words as `wc -w` counts (the spec review added about 50). The headings in this order, and what each must say:
 
 | Heading | Holds |
 |---|---|
@@ -68,7 +68,7 @@ Handover, true on <date and time>. First check branch, SHA and PR; the state of 
 The decisions stand: do not ask them again. A permission to land or to do something that cannot be undone does not carry over: ask it again.
 Goal: <what must be reached, and why>
 Decisions: <what, why, by whom; a yes on a plan card with its route and where the card is>
-State: <repository, folder, branch, SHA, PR; uncommitted and unpushed; checks with the SHA they ran on>
+State: <repository, folder, branch, SHA, PR; uncommitted, unpushed, unfinished or unreviewed; checks with the SHA they ran on>
 Failed attempts: <what did not work, and why>
 Next step: <one concrete action>
 Paths: <files, PR, spec, ticket>
@@ -119,7 +119,7 @@ In a local session the share is relative to the point where Claude Code compacts
 The tests on text check structure and key words, not whole sentences; the literal blocks above are compared literally. The form of a shared skill and its credit are already
 checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 
-- **handoff/AC-1** — The skill has `name: handoff`, a description with `Main session only`, no `disable-model-invocation`, at most 500 words, and exactly the five headings above in
+- **handoff/AC-1** — The skill has `name: handoff`, a description with `Main session only`, no `disable-model-invocation`, at most 540 words, and exactly the five headings above in
   that order. Test: `test/rails/handoff-skill.test.ts` (new)
 - **handoff/AC-2** — `## When` says: on request at any moment; by itself once, only when a piece is finished and the next has not started; never halfway a task and never because of length.
   Test: `test/rails/handoff-skill.test.ts` (new)

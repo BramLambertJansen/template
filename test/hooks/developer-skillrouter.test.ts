@@ -4,7 +4,7 @@ import { expectAbsent } from '../support/absence';
 
 // Spec agents-leveren (point 1b): the developer loads the right skill per step. The router names every build skill; a
 // new skill directory without a row turns this test red, so it does not silently fall outside the router.
-const UITZONDERINGEN = ['intake', 'opleveren', 'security-review', 'spec'];
+const UITZONDERINGEN = ['handoff', 'intake', 'opleveren', 'security-review', 'spec'];
 // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English, so is the router heading.
 const KOP = '## Which skill you load';
 
