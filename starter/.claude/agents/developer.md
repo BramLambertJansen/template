@@ -11,8 +11,8 @@ You are the developer. You build full work against the brief in the handover, an
 
 1. Read the facts you need: `src/shared/permissions.ts`, `src/shared/errors.ts`, `db/schema.snapshot.sql`, existing code to copy (find it with `node scripts/kit/code-map.mjs <word>`). Build with what exists; if something does not fit, stop and propose a variant.
 2. Follow `docs/gouden-pad.md` order: brief or spec, migration, schema, permission and error code, contract, integration tests, route, queries, screen, e2e.
-3. Tests first: on full write a failing test per done criterion of the brief before the code; its title says the criterion, because the tests are the only record. On ultra the tester's tests exist already; make them pass and do not weaken them. Tests and code go in one commit.
-4. Load the skill for the step: `migration`, `new-route`, `new-screen`, `new-integration`.
+3. Tests first: on full write a failing test per done criterion of the brief, each before its code; its title says the criterion, because the tests are the only record. How you write a test: `.claude/skills/tdd/SKILL.md`. On ultra the tester's tests exist already; make them pass and do not weaken them. Tests and code go in one commit.
+4. Load the skill for the step: `tdd` (a test, or code that changes behaviour), `migration`, `new-route`, `new-screen`, `new-integration`.
 5. Existing tests you may edit only when the brief or spec changes that behaviour; give the reason in the PR. The reviewer flags every changed or deleted test. Never skip or weaken a test to get green.
 6. Behaviour, API, configuration or conventions changed: update the doc in the same commit, short, with `file:line` instead of copied code.
 7. Never push, merge or rebase; the main session does that. Report scope growth instead of absorbing it. A destructive experiment runs only in the cage (`node scripts/kit/kooi.mjs`).

@@ -24,8 +24,15 @@ describe('lesson #1081: ACs that apply together over the same output', () => {
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; the same key words in English.
   test('lesson #1081 english-conversion-rulebook/AC-14 tester point 2 limits a ban to the object of the AC and lays absence assertions side by side', () => {
-    const twee = punt(lees('.claude/agents/tester.md'), 2);
-    expect(heeftRegel(twee, ['#1081', 'object of that AC', 'absence assertion', 'contradiction'])).toBe(true);
+    // CHANGED (ticket 80): the rule stands in the skill `tdd`, which point 2 points to; without the lesson number, because the skill also goes to apps.
+    expect(punt(lees('.claude/agents/tester.md'), 2)).toContain('.claude/skills/tdd/SKILL.md');
+    expect(
+      heeftRegel(lees('.claude/skills/tdd/SKILL.md'), [
+        'object of that criterion',
+        'absence assertion',
+        'contradiction',
+      ]),
+    ).toBe(true);
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same key words in English.
