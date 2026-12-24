@@ -116,29 +116,29 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
 
 ## Acceptance criteria
 
-- **outside-text/AC-1** — "Repo and boundaries" of `AGENTS.md` holds the line of Reuse and UX literally, once. Test: `test/rails/outside-text.test.ts` (new)
+- **outside-text/AC-1** — "Repo and boundaries" of `AGENTS.md` holds the line of Reuse and UX literally, once. Test: `test/rails/outside-text.test.ts`
 - **outside-text/AC-2** — "Working agreements" of `starter/AGENTS.md` holds its line of Reuse and UX literally, once, and the file does
-  not name `gates.json`. Test: `test/rails/outside-text.test.ts` (new)
+  not name `gates.json`. Test: `test/rails/outside-text.test.ts`
 - **outside-text/AC-3** — Each of R1 to R11 stands literally at its place (row, section or step), and its old filter is gone from that
-  file. Test: `test/rails/outside-text.test.ts` (new)
+  file. Test: `test/rails/outside-text.test.ts`
 - **outside-text/AC-4** — In every tracked `.md` file under `.claude/`, `starter/` and `docs/operations/`, each `gh api` command on
   `search/issues`, `…/issues/<n>`, `…/issues?…` or `…/comments` whose filter (`--jq` or `-q`) names `title` or `body` also holds
   `user: .user.login`. Other reads on `pulls` fall outside it: the row "Open PRs" is the one exception, see "Left alone". A command continued with `\` at the line end counts as one, and `\|` as `|`. The scan finds each of the 11
   commands of AC-3 at its place, and reports each of the ten old forms (R1 to R3 and R5 to R11 without the `user` field), kept as a fixed
-  list in the test. Test: `test/rails/outside-text.test.ts` (new)
+  list in the test. Test: `test/rails/outside-text.test.ts`
 - **outside-text/AC-5** — The refusal of `gh issue list` holds R2 and that of `gh issue view 5` holds R3, literally as the card has them
-  after `\|` becomes `|`. Test: `test/hooks/outside-text-gate.test.ts` (new)
+  after `\|` becomes `|`. Test: `test/hooks/outside-text-gate.test.ts`
 - **outside-text/AC-6** — With the placeholders filled in, the role gate gives R1 to R6 and R11 no refusal and no question, for the main session, reviewer,
   an unknown subagent, developer, tester, architect and docs; R7 to R9 get neither for the main session, the only role that loads that
   skill. The guard of the starter (`starter/hooks/guard.mjs`) gives R11 no refusal for its main session; its reviewer has
-  no `gh`, and that stays. R10 is an endpoint and a filter on two lines of a document, for one trial by hand, so AC-3 and AC-4 cover it. Test: `test/hooks/outside-text-gate.test.ts` (new)
+  no `gh`, and that stays. R10 is an endpoint and a filter on two lines of a document, for one trial by hand, so AC-3 and AC-4 cover it. Test: `test/hooks/outside-text-gate.test.ts`
 - **outside-text/AC-7** — `toetsBody` gives exactly `unknown value for Soort` for a wrong kind and
   `unknown value for Voorstel voor de plek` for a wrong place, also when the value has several lines or starts with an allowed option, and the comment is
-  the text of Reuse and UX with one hint per wrong field. Test: `test/scripts/outside-text-bot.test.ts` (new)
+  the text of Reuse and UX with one hint per wrong field. Test: `test/scripts/outside-text-bot.test.ts`
 - **outside-text/AC-8** — No submitted text reaches the comment. Given a body with a marker word in every field value, in an unknown
   heading, before the first heading and in a rationale part, then the comment that `stappen` gives does not hold the marker. Cases: Dutch headings; English
   headings; a heading in both languages; place `Remove or simplify` without rationale parts (that field then holds only this value, without the marker); a marker with `@name`, a link and a line break.
-  Each case first shows that there is a comment. Test: `test/scripts/outside-text-bot.test.ts` (new)
+  Each case first shows that there is a comment. Test: `test/scripts/outside-text-bot.test.ts`
 
 ## Edge cases
 
