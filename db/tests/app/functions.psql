@@ -1,3 +1,4 @@
 -- Own functions of the app for db/tests/functies.sql. Only rows, with literal values:
 --   insert into app_catalogus (functie, klasse, reden) values ('app.f(text)', 'client', null);
 -- klasse is client, intern, auth or job. A row for a kit function is refused.
+insert into app_catalogus values ('public.al_events_fill()', 'intern', 'trigger function');
