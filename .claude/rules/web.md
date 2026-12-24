@@ -48,13 +48,13 @@ Button variant = a new row), `scanAxe` in `e2e/support/axe.ts`.
 Built (account management): the auth client `src/core/web/lib/auth.ts` (through `src/web/lib/auth.ts`), screens in
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
 QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.
-Built (stuk 4): `pnpm check:catalogus` discovers UI from both UI folders and demands barrel exports, reachable examples and finite
+`pnpm check:catalogus` discovers UI from both UI folders and demands barrel exports, reachable examples and finite
 string variants; no exceptions. The same source index is in `feiten.mjs componenten` and on `/design-system` (R-UI-07). The word list test
 `src/web/copy/woordenlijst.test.ts`.
 `scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
 Toast use is in `docs/gouden-pad.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
 Lite fixes without a document, other functional UI with a brief; route and roles: framework §8 (R-WORK-03, R-WORK-18).
-Built (#145, #146, #150): Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
+Also in the kit: Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
 related Form fields, Combobox, FormComboboxField, Accordion, List and DescriptionList; findable catalogue examples. The
 current list is in `pnpm check:catalogus` and `node scripts/kit/feiten.mjs componenten`.
 Not yet: screenshot baselines of the catalogue in the Playwright image (roadmap, "Screenshot-baselines van de catalogus").

@@ -25,12 +25,12 @@ How (not a norm):
 
 `src/core/api/{env.ts,db,http,auth,mail}`, and in `src/core/shared`: `errors.ts` (`defineErrorCodes`), `can.ts` (`definePermissions`,
 MFA requirement for every admin role), `limits.ts`, `assert.ts`, `unsafe-cast.ts`, `ids.ts` (`brandedId`), `money.ts` (`Cents`), `cursor.ts`; the API client (with `uploadFile`);
-the dependency-cruiser rule core → app; `check-core`. File storage (spec bestandsopslag, deel A): the port in `src/core/api/storage/`
+the dependency-cruiser rule core → app; `check-core`. File storage (spec bestandsopslag): the port in `src/core/api/storage/`
 (`defineFileStorage`, `createFileService`, the local adapter, `fileStorageContract` in `testing.ts`), limits `FileLimits` in `limits.ts`.
-ST-03: the runner `src/core/api/jobs` and the mail outbox (job `core.mail`, `sendCoreMail`; R-JOB-05). A job
+Background jobs: the runner `src/core/api/jobs` and the mail outbox (job `core.mail`, `sendCoreMail`; R-JOB-05). A job
 uses of Drizzle only the query builder with the tx from `withJob`, like a route with `withUser`.
-ST-05 deel B: the privacy mechanism `src/core/api/privacy` (`defineExporter`, `createApp({ privacy })`,
-`ctx.privacy.exportForActor()`). ST-05 deel C: `ctx.privacy.deleteAccount(id)` and the erasers (`defineEraser`,
+Privacy: the mechanism `src/core/api/privacy` (`defineExporter`, `createApp({ privacy })`,
+`ctx.privacy.exportForActor()`). Deletion: `ctx.privacy.deleteAccount(id)` and the erasers (`defineEraser`,
 `src/core/api/privacy/index.ts`; R-PRIV-02).
 
 ## Decided, not yet built
