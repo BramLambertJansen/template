@@ -1,7 +1,7 @@
 // `pnpm starter:release <tag>` and `pnpm starter:release --trial <sha>` (spec starter-release, ADR 0129): puts a kit release as one
 // branch and one PR in the starter repository. The owner lands and tags. Nothing of the released commit is executed.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
@@ -173,13 +173,17 @@ function git(dir, args, env = {}) {
   });
 }
 
-/** One network call of git. Its output is dropped: it can hold a URL with credentials. @param {Box} box @param {readonly string[]} args */
-function network(box, args) {
+/**
+ * One network call of git. Its output is dropped, it can hold a URL with credentials; `stderr` is a file for a caller
+ * that reads it and never prints it.
+ * @param {Box} box @param {readonly string[]} args @param {number | 'ignore'} stderr
+ */
+function network(box, args, stderr = 'ignore') {
   const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !REPOSITORY_VARIABLES.has(name));
   execFileSync('git', [...NETWORK_CONFIG, ...args], {
     cwd: box.source,
-    env: { ...Object.fromEntries(inherited), GIT_TERMINAL_PROMPT: '0' },
-    stdio: 'ignore',
+    env: { ...Object.fromEntries(inherited), GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
+    stdio: ['ignore', 'ignore', stderr],
     timeout: box.timeoutMs,
     killSignal: 'SIGKILL',
   });
@@ -203,13 +207,25 @@ function commitOf(box, name) {
   }
 }
 
+/** Whether the ref is there, whatever it points at. @param {Box} box @param {string} ref */
+function hasRef(box, ref) {
+  try {
+    git(box.source, ['rev-parse', '--verify', '-q', ref]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** @param {Box} box @param {string} commit @param {string} of */
 function inHistory(box, commit, of) {
   try {
     git(box.source, ['merge-base', '--is-ancestor', commit, of]);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    // Only status 1 means no; anything else could not tell.
+    if (veld(error, 'status') === 1) return false;
+    throw error;
   }
 }
 
@@ -256,14 +272,29 @@ function taggedCommit(box, tag) {
   return commit;
 }
 
+/** What git says for a SHA that the server does not give. */
+const NOT_THERE = /not our ref|unadvertised object|no matching remote head/;
+
+/** Fetches one commit of the kit; a SHA that GitHub does not have is left for the caller. @param {Box} box @param {string} sha */
+function fetchCommit(box, sha) {
+  const log = path.join(box.dir, 'fetch.log');
+  const out = openSync(log, 'w');
+  try {
+    network(box, ['fetch', '-q', '--no-tags', '--no-recurse-submodules', box.origin, sha], out);
+  } catch {
+    // git gives one exit code for both, so its text tells them apart. It is never printed.
+    if (!NOT_THERE.test(readFileSync(log, 'utf8'))) throw refusal(`cannot read ${KIT}`);
+  } finally {
+    closeSync(out);
+    // A trial keeps its directory, and this text can hold a URL with credentials.
+    drop(log);
+  }
+}
+
 /** Any commit of the kit on GitHub. @param {Box} box @param {string} sha */
 function trialCommit(box, sha) {
   fetch(box, kitRemote(box), [MAIN_OF_KIT]);
-  try {
-    network(box, ['fetch', '-q', '--no-tags', '--no-recurse-submodules', box.origin, sha]);
-  } catch (error) {
-    if (veld(error, 'code') === 'ETIMEDOUT') throw refusal(`cannot read ${KIT}`);
-  }
+  fetchCommit(box, sha);
   if (commitOf(box, sha) !== sha) throw refusal(`${sha} is not a commit of ${KIT} on GitHub`);
   return sha;
 }
@@ -350,9 +381,12 @@ function changes(box, from, to) {
   return found;
 }
 
-/** The outcome for a tag that the starter has. @param {Box} box @param {{ tag: string, at: string, release: string }} found */
+/**
+ * The outcome for a tag that the starter has; `at` is undefined when it is on no commit.
+ * @param {Box} box @param {{ tag: string, at: string | undefined, release: string }} found
+ */
 function tagOutcome(box, { tag, at, release }) {
-  if (treeOf(box, at) !== treeOf(box, release))
+  if (at === undefined || treeOf(box, at) !== treeOf(box, release))
     throw refusal(
       `${tag} in the starter holds another tree than the assembly; a release tag never moves: make a new release`,
     );
@@ -368,8 +402,8 @@ function tagOutcome(box, { tag, at, release }) {
  * @param {Box} box @param {string} tag @param {string} release the release commit
  */
 function standing(box, tag, release) {
-  const at = commitOf(box, `refs/starter/tags/${tag}`);
-  if (at !== undefined) return tagOutcome(box, { tag, at, release });
+  const ref = `refs/starter/tags/${tag}`;
+  if (hasRef(box, ref)) return tagOutcome(box, { tag, at: commitOf(box, ref), release });
   const main = commitOf(box, 'refs/starter/main') ?? '';
   if (treeOf(box, main) === treeOf(box, release)) {
     const link = `https://github.com/${STARTER}/releases/new?tag=${tag}&target=${main}&title=${tag}`;
@@ -412,7 +446,9 @@ function pushBranch(box, commit, branch) {
   } catch {
     throw refusal(`the push of ${branch} failed`);
   }
-  if (branchSha(branch) !== commit) throw refusal(another);
+  const pushed = branchSha(branch);
+  if (pushed === undefined) throw refusal(`${branch} is pushed but cannot be read back yet; run this again`);
+  if (pushed !== commit) throw refusal(another);
 }
 
 /** @param {unknown} pull @returns {string} the output line */
@@ -427,7 +463,7 @@ function pullRequest(tag, text) {
   const branch = `release/${tag}`;
   const template = 'repos/{repo}/pulls';
   const params = { repo: STARTER };
-  const query = { head: `${STARTER.split('/')[0] ?? ''}:${branch}`, state: 'open' };
+  const query = { head: `${STARTER.split('/')[0] ?? ''}:${branch}`, base: 'main', state: 'open' };
   const open = call({ method: 'GET', template, params, query, jq: '[.[] | {number, html_url}]' });
   if (!Array.isArray(open)) throw new TypeError('no list of PRs');
   if (open.length > 0) return prLine(open[0]);
@@ -465,6 +501,15 @@ function trial(box, sha) {
   return `trial of ${sha}: ${counts} against the starter; tree ${box.tree}, diff ${diff}`;
 }
 
+/** Removes the temporary directory. A failure here never replaces the result. @param {string} dir */
+function drop(dir) {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  } catch {
+    // It stays in the temporary directory of the system.
+  }
+}
+
 /** @param {readonly string[]} args @param {{ timeoutMs?: number }} [options] per network call @returns {string} the output line */
 export function release(args, { timeoutMs = GIT_TIMEOUT_MS } = {}) {
   const request = parse(args);
@@ -478,7 +523,7 @@ export function release(args, { timeoutMs = GIT_TIMEOUT_MS } = {}) {
     keep = true;
     return line;
   } finally {
-    if (!keep) rmSync(dir, { recursive: true, force: true });
+    if (!keep) drop(dir);
   }
 }
 

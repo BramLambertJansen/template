@@ -25,6 +25,9 @@ const ELEVEN = [
 /** Reads the real manifest and passes in an app as it is. */
 const WITHOUT = 'test/scripts/starter-manifest.test.ts';
 
+// The limit of this scan: it sees a root written as `path.join(import.meta.dirname, '../..')`, a direct import of
+// starter-assemble.mjs and calls by the names `plan`, `assemble` and `manifestFiles`; it does not see a renamed import,
+// another way to the root or the assembler run as a command line.
 /** The names that stand for the root of this repository. */
 function realRoots(source: ts.SourceFile): Set<string> {
   const text = source.getFullText();
@@ -114,7 +117,9 @@ test('starter-release/AC-25: the condition is false in an app and true in the ki
   mkdirSync(path.join(app, '.claude'));
   writeFileSync(path.join(app, '.claude/gates.json'), '{ "paden": {} }\n');
   expect(inTemplate(app)).toBe(false);
-  expect(inTemplate(REPO)).toBe(true);
+  // A copy with the key, not this repository: an app keeps this file too.
+  writeFileSync(path.join(app, '.claude/gates.json'), '{ "paden": {}, "onderhoud": { "repository": "a/b" } }\n');
+  expect(inTemplate(app)).toBe(true);
   rmSync(app, { recursive: true, force: true });
 });
 

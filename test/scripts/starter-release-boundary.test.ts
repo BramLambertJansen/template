@@ -16,6 +16,10 @@ const STARTER = 'BramLambertJansen/app-starter';
 function inStarter(script: string, args: readonly string[]) {
   const fixture = scriptFixture();
   git(fixture.root, ['config', 'remote.origin.url', `https://github.com/${STARTER}.git`]);
+  // A starter PR that can be read: the refusal comes from the origin check, not from a 404.
+  fixture.routes[`GET repos/${STARTER}/pulls/7`] = {
+    body: { number: 7, state: 'open', draft: false, base: { ref: 'main' }, head: { ref: 'x', sha: fixture.head } },
+  };
   const result = spawnSync(process.execPath, [path.resolve('scripts/kit', script), ...args], {
     cwd: fixture.root,
     env: scriptEnv(fixture),
@@ -30,9 +34,10 @@ describe('a checkout of the starter', () => {
     ['pr:create', 'pr-create.mjs', ['title.txt', 'body.txt']],
     ['pr:reply', 'pr-reply.mjs', ['7', '8', 'body.txt']],
     ['pr:merge', 'pr-merge.mjs', ['7']],
-  ])('starter-release/AC-22: %s makes no write', (_name, script, args) => {
+  ])('starter-release/AC-22: %s makes no write', (name, script, args) => {
     const { result, writes } = inStarter(script, args);
     expect(result.status).toBe(1);
+    expect(result.stderr).toBe(`${name}: origin is not the repository that .claude/gates.json on main names\n`);
     expect(writes).toStrictEqual([]);
   });
 });

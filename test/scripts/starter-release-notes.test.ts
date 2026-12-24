@@ -1,5 +1,5 @@
 // Spec starter-release (ADR 0129), "`.kit/` in the release": the assembly holds the release notes above 0.4.0.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
@@ -50,4 +50,11 @@ test('starter-release/AC-20: without a changelog the assembly has no release not
   const { repo, out } = repository();
   assemble(out, { repo });
   expect(existsSync(path.join(out, NOTES))).toBe(false);
+});
+
+test('starter-release/AC-20: a changelog that is a dangling link refuses the assembly', () => {
+  const { repo, out } = repository();
+  mkdirSync(path.join(repo, 'docs'), { recursive: true });
+  symlinkSync('nowhere.md', path.join(repo, 'docs/template-changelog.md'));
+  expect(() => assemble(out, { repo })).toThrow('docs/template-changelog.md is a symlink');
 });

@@ -14,6 +14,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -39,7 +40,7 @@ export const changelog = (...releases: string[]): string =>
 export const VERSION_FILE = 'src/core/shared/template-version.ts';
 export const CHANGELOG_FILE = 'docs/template-changelog.md';
 const MANIFEST = JSON.stringify({
-  files: ['README.md', 'run.sh', 'package.json', VERSION_FILE],
+  files: ['README.md', 'run.sh', 'crlf.txt', 'package.json', VERSION_FILE],
   classes: { kit: ['**'] },
 });
 
@@ -85,7 +86,9 @@ if (method === 'GET' && rest.startsWith('git/ref/heads/')) {
 }
 if (method === 'GET' && rest === 'pulls') {
   const head = argv.find((entry) => entry.startsWith('head='));
-  reply(pulls.filter((pull) => head === undefined || head.endsWith(':' + pull.head.ref)));
+  const onBase = argv.find((entry) => entry.startsWith('base='));
+  const asked = pulls.filter((pull) => onBase === undefined || onBase === 'base=' + pull.base.ref);
+  reply(asked.filter((pull) => head === undefined || head.endsWith(':' + pull.head.ref)));
 }
 if (method === 'POST' && rest === 'pulls') {
   const sent = JSON.parse(input);
@@ -123,6 +126,7 @@ function writeKitSource(source: string): void {
     .replace(/^\{/, `{ "onderhoud": { "repository": "${KIT}" },`);
   write(source, '.claude/gates.json', gates);
   write(source, 'README.md', 'the kit\n');
+  write(source, 'crlf.txt', 'a line that keeps its CR\r\n');
   write(source, 'run.sh', '#!/bin/sh\necho run\n');
   chmodSync(path.join(source, 'run.sh'), 0o755);
   write(source, 'package.json', '{ "name": "kit" }\n');
@@ -207,6 +211,17 @@ export function executable(file: string, text: string): void {
   writeFileSync(file, text);
   chmodSync(file, 0o755);
 }
+
+/** Puts the shell lines of `body` before the `gh` or `git` of the fixture; that one runs when they do not exit. */
+export function intercept(kit: { base: string }, name: 'gh' | 'git', body: string): void {
+  const file = path.join(kit.base, 'bin', name);
+  renameSync(file, `${file}.real`);
+  executable(file, `#!/bin/sh\n${body}\nexec '${file}.real' "$@"\n`);
+}
+
+/** The temporary directories that the command left behind. */
+export const leftBehind = (kit: { base: string }): string[] =>
+  readdirSync(path.join(kit.base, 'tmp')).filter((name) => name.startsWith('starter-release-'));
 
 /** A fresh copy of the fixture: the template is built once per test file. */
 export function newKit() {

@@ -95,6 +95,8 @@ describe('a long release', () => {
     const text = prText({ ...empty, added, deleted: added, notes });
 
     expect(text.length).toBeLessThanOrEqual(60_000);
+    // Only as much is cut as the limit asks.
+    expect(text.length).toBeGreaterThan(59_000);
     const { lines, closed } = outside(text);
     expect(closed).toBe(true);
     expect(lines.filter((line) => /#12|@name|src\/added/.test(line))).toStrictEqual([]);

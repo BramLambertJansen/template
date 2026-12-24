@@ -17,6 +17,7 @@ import {
   ghCalls,
   ghWrites,
   gitCalls,
+  intercept,
   type Kit,
   KIT,
   newKit,
@@ -264,4 +265,11 @@ test('starter-release/AC-34: a starter that refuses the push gives no PR', () =>
   expect(release(kit, [TAG])).toStrictEqual(refused(`the push of ${BRANCH} failed`));
   expect(refs(kit.starter)).toBe(before);
   expect(ghWrites(kit)).toStrictEqual([]);
+});
+
+test('starter-release/AC-4: a git that cannot tell whether the tag is on main is an error, not a no', () => {
+  const kit = newKit();
+  intercept(kit, 'git', 'case " $* " in *" merge-base "*) exit 128;; esac');
+  expect(release(kit, [TAG])).toStrictEqual({ status: 2, stdout: '', stderr: 'starter:release: failed (Error)\n' });
+  expect(pushes(kit)).toStrictEqual([]);
 });

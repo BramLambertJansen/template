@@ -115,6 +115,7 @@ export function prReasons(raw, { repo, head }) {
   if (text(at(raw, 'head', 'repo', 'full_name')) !== repo) reasons.push('the head is not in this repository (fork)');
   const branch = text(at(raw, 'head', 'ref'));
   // Spec starter-release: the whole content changes, also where no owner path is.
+  if (branch === '') reasons.push('the head branch of the PR cannot be read');
   if (branch.startsWith('release/template-v'))
     reasons.push(`a kit release (${branch}): the owner lands it in the GitHub UI`);
   const prHead = text(at(raw, 'head', 'sha'));

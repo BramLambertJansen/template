@@ -15,7 +15,7 @@ const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
 
 /** A PR with this head branch that meets every condition of the script and touches no owner path. */
-function reasons(branch: string): string[] {
+function reasons(branch: string | undefined): string[] {
   const runs = requiredChecks(RULES).map((name, id) => ({
     name,
     id: id + 1,
@@ -49,4 +49,8 @@ test('starter-release/AC-36: a PR from release/template-v0.5.0 is left to the ow
   expect(reasons('release/template-v0.5.0')).toStrictEqual([
     'a kit release (release/template-v0.5.0): the owner lands it in the GitHub UI',
   ]);
+});
+
+test('starter-release/AC-36: a PR without a readable head branch is not landed', () => {
+  expect(reasons(undefined)).toStrictEqual(['the head branch of the PR cannot be read']);
 });

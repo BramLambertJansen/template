@@ -1,6 +1,6 @@
 // Spec starter-release (ADR 0129, "Isolation"): the configuration and the environment of the caller change nothing and run
 // nothing, and nothing of the tag is executed.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -56,6 +56,30 @@ function plainSha(): string {
   return revision(kit.starter, `refs/heads/${BRANCH}`);
 }
 
+/** Every trap leaves its marker under plain git, so an empty marker after the release means something. */
+function proveTraps(kit: Kit, marker: string): void {
+  const plain = (args: string[]) => {
+    spawnSync('git', args, { cwd: kit.work, env: kit.env, stdio: 'ignore' });
+  };
+  git(kit.base, ['init', '-q', '--bare', 'traps/sink.git']);
+  const proofs: [string, string[]][] = [
+    // First: git asks the monitor only while the index does not have its answer yet.
+    ['fsmonitor', ['update-index', '--refresh']],
+    ['post-checkout', ['checkout', '-q', '--detach']],
+    ['pre-push', ['push', '-q', path.join(kit.base, 'traps/sink.git'), 'HEAD:refs/heads/probe']],
+    // `gpg` exits 1, so no commit is made.
+    ['gpg', ['-c', 'user.name=p', '-c', 'user.email=p@example.test', 'commit', '-q', '--allow-empty', '-m', 'probe']],
+  ];
+  for (const [name, args] of proofs) {
+    rmSync(marker, { force: true });
+    plain(args);
+    expect(existsSync(marker) ? readFileSync(marker, 'utf8') : '', `plain git fires ${name}`).toContain(name);
+  }
+  expect(git(kit.work, ['show', '-s', '--format=%s', TAG])).toBe('replaced');
+  plain(['-c', 'core.hooksPath=/dev/null', 'checkout', '-q', 'main']);
+  rmSync(marker, { force: true });
+}
+
 /** A replace ref on the tagged commit, in the repository of the caller. */
 function replaceTagged(kit: Kit): void {
   write(kit.work, 'README.md', 'replaced\n');
@@ -88,14 +112,7 @@ describe('the configuration and environment of the caller', () => {
         GIT_INDEX_FILE: path.join(kit.base, 'traps/index'),
         GIT_AUTHOR_NAME: 'someone else',
       };
-      execFileSync('git', ['checkout', '-q', '--detach'], { cwd: kit.work, env: kit.env, stdio: 'ignore' });
-      expect(readFileSync(marker, 'utf8'), 'the traps work under plain git').toContain('post-checkout');
-      execFileSync('git', ['-c', 'core.hooksPath=/dev/null', 'checkout', '-q', 'main'], {
-        cwd: kit.work,
-        env: kit.env,
-        stdio: 'ignore',
-      });
-      rmSync(marker, { force: true });
+      proveTraps(kit, marker);
 
       expect(release(kit, [TAG], env)).toStrictEqual(printed(PR_LINE));
       expect(existsSync(marker) ? readFileSync(marker, 'utf8') : '').toBe('');

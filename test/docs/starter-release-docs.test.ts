@@ -37,3 +37,12 @@ test.each([
   expect(text).toContain('pnpm starter:release');
   expect(text).toContain(link);
 });
+
+test('starter-release/AC-27: the kit tag by link with git as fallback, and the diff read before it', () => {
+  const page = read(PAGE).replace(/\s+/g, ' ');
+  const link = 'https://github.com/BramLambertJansen/template/releases/new?tag=<tag>&target=<sha>&title=<tag>';
+  for (const text of [link, 'git push origin template-v<x.y.z>', 'public', 'not trusted code'])
+    expect(page, text).toContain(text);
+  expect(page.indexOf('Read `release.diff`')).toBeGreaterThan(-1);
+  expect(page.indexOf('Read `release.diff`')).toBeLessThan(page.indexOf(link));
+});

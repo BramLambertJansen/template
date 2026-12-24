@@ -168,3 +168,13 @@ describe('a tag in the starter that does not stand as released', () => {
     );
   });
 });
+
+test('starter-release/AC-28: a tag on a tree is there, with the assembly on main', () => {
+  const { kit, sha } = landed();
+  setRef(kit.starter, TAG_REF, revision(kit.starter, `${sha}^{tree}`));
+  expect(run(kit)).toStrictEqual(
+    refused(
+      `${TAG} in the starter holds another tree than the assembly; a release tag never moves: make a new release`,
+    ),
+  );
+});

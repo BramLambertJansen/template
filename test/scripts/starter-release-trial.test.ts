@@ -9,6 +9,7 @@ import {
   commitOn,
   ghCalls,
   KIT,
+  intercept,
   newKit,
   refs,
   refused,
@@ -59,7 +60,13 @@ test('starter-release/AC-14: a trial of an untagged commit writes nothing and ke
   expect(readFileSync(path.join(dir, 'tree/README.md'), 'utf8')).toBe('the kit after the release\n');
   expect(existsSync(path.join(dir, 'tree/run.sh'))).toBe(true);
   const diff = readFileSync(path.join(dir, 'release.diff'), 'utf8');
-  for (const file of ['run.sh', 'README.md', 'old-file.txt']) expect(diff).toContain(file);
+  // What git said during the fetch can hold a URL with credentials: it is not kept.
+  expect(existsSync(path.join(dir, 'fetch.log'))).toBe(false);
+  // From the starter to the release: the direction shows in the file headers.
+  const header = (file: string) => diff.split('diff --git ').find((part) => part.startsWith(`a/${file} `)) ?? '';
+  expect(header('run.sh')).toContain('new file mode 100755');
+  expect(header('old-file.txt')).toContain('deleted file mode');
+  expect(header('README.md')).toContain('+the kit after the release');
 });
 
 describe('a trial of a commit with another assembler', () => {
@@ -102,5 +109,13 @@ test('starter-release/AC-32: a trial of a commit that is only local writes nothi
   const before = [refs(kit.kit), refs(kit.starter)];
   expect(release(kit, ['--trial', sha])).toStrictEqual(refused(`${sha} is not a commit of ${KIT} on GitHub`));
   expect([refs(kit.kit), refs(kit.starter)]).toStrictEqual(before);
+  expect(ghCalls(kit)).toStrictEqual([]);
+});
+
+test('starter-release/AC-31: a trial whose fetch of the commit fails for another reason says it cannot read', () => {
+  const kit = newKit();
+  const sha = revision(kit.kit, 'refs/heads/main');
+  intercept(kit, 'git', `case " $* " in *" fetch "*" ${sha} ") echo 'fatal: unable to access' >&2; exit 128;; esac`);
+  expect(release(kit, ['--trial', sha])).toStrictEqual(refused(`cannot read ${KIT}`));
   expect(ghCalls(kit)).toStrictEqual([]);
 });

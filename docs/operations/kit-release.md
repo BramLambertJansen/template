@@ -10,8 +10,8 @@ The main session runs the commands in the kit, on `main` (`scripts/kit/starter-r
 
 | Step | Who and what | Check afterwards |
 |---|---|---|
-| 1. Trial | The release PR of the kit has landed. Main session: `pnpm starter:release --trial <40-character SHA>` of that commit. It writes nothing on GitHub | It prints the counts and two paths; read `release.diff` |
-| 2. Tag the kit | Owner, in a checkout of the kit on that commit: `git tag template-v<x.y.z>`, then `git push origin template-v<x.y.z>` | `gh api repos/BramLambertJansen/template/git/ref/tags/template-v<x.y.z>` names the commit |
+| 1. Trial | The release PR of the kit has landed. Main session: `pnpm starter:release --trial <40-character SHA>` of that commit. It writes nothing on GitHub | It prints the counts and two paths |
+| 2. Tag the kit | Main session and owner: first **Read `release.diff`** (below), always. Then the owner tags the commit ([Tagging the kit](#tagging-the-kit)) | `gh api repos/BramLambertJansen/template/git/ref/tags/template-v<x.y.z>` names the commit |
 | 3. Open the PR | Main session: `pnpm starter:release template-v<x.y.z>` | It prints `PR #<n> <url>`; the checks in the starter turn green |
 | 4. Land | Owner: squash and merge in the GitHub UI | The PR is closed as merged |
 | 5. Get the link | Main session: the same command again | It prints `landed as <sha>, equal to the assembly` with a `releases/new` link. A refusal means: do not tag |
@@ -20,7 +20,18 @@ The main session runs the commands in the kit, on `main` (`scripts/kit/starter-r
 
 A second run before landing changes nothing and prints the open PR. A release branch with another commit: the owner closes its PR and deletes the branch, then run the command again.
 
-## A tag without the link
+## Before the kit tag
+
+Read `release.diff` of the trial, the whole of it. Step 3 pushes this content to the starter, which makes it public.
+The trial tree is not trusted code: read it, run nothing from it.
+
+## Tagging the kit
+
+The owner opens a filled-in link of GitHub, checks Target and publishes the release
+(`https://github.com/BramLambertJansen/template/releases/new?tag=<tag>&target=<sha>&title=<tag>`, [ADR 0129](../template/adr/0129-release-to-the-starter-repository.md) point 6).
+If the link does not put the tag on the SHA: in a checkout of the kit on that commit, `git tag template-v<x.y.z>`, then `git push origin template-v<x.y.z>`.
+
+## A starter tag without the link
 
 If the link does not put the tag on the SHA, the owner tags with git:
 
