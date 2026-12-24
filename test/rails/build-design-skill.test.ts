@@ -150,7 +150,7 @@ describe('build-skills', () => {
     expect(sharedSkillProblems(['security-review'], none)).toStrictEqual([
       'security-review: no trees entry',
       'security-review: a folder under starter/.claude/skills/',
-      'security-review: not under "Skills" in starter/CLAUDE.md',
+      'security-review: not under "Skills" in starter/CLAUDE.kit.md',
     ]);
 
     const facts = sharedFacts();

@@ -129,6 +129,8 @@ and the work goes on along the heavier route.
 | **skill** | A loadable instruction for one kind of task (`.claude/skills/`) | an agent |
 | **shared skill** | A skill that template and starter both use: one file, sent along with the starter (`trees` in `.kit/starter.json`) | a copy under `starter/` |
 | **repo file** | `.claude/repo.md`: what differs per repository for the shared skills, such as commands, routes and who lands; the template and the starter each have their own | `AGENTS.md` |
+| **app rules** | The rules an app adds for itself (`CLAUDE.app.md` in the app); they add to the kit or make it stricter, and the owner lands them | `docs/app.md`, which holds facts |
+| **extension** | What an app adds to one kit skill or agent, in `docs/app-skills/<name>.md` of the app (form: `starter/docs/app-skills/_template.md`) | an own skill of the app (`app-<name>`) |
 | **trial task** | A fixed task with a criterion that a new or changed skill has to pass in a fresh session (`plugins/evals/<name>/tasks.md`) | a test in CI |
 | **build skill** | A skill that builds one kind of thing: `migration`, `new-route`, `new-screen`, `new-integration`, `new-component`. Proposed name (plan P13) | recipes |
 | **recipes** | The command card for git, `gh` and CI (`docs/operations/recepten.md`) | build skills |

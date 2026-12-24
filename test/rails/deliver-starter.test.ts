@@ -170,7 +170,7 @@ describe('deliver: the files of the app', () => {
   test('deliver/AC-15: "landing.md" of the app points to the two places and lands only with the script', () => {
     const text = flat(app('landing.md'));
 
-    expect(text).toMatch(/"Merging"[^.]{0,30}`CLAUDE\.md`|`CLAUDE\.md`[^.]{0,30}"Merging"/);
+    expect(text).toMatch(/"Merging"[^.]{0,30}`CLAUDE\.kit\.md`|`CLAUDE\.kit\.md`[^.]{0,30}"Merging"/);
     expect(text).toContain('`docs/landing-boundary.md`');
     expect(text).toMatch(/\bonly\b[^.]*`pnpm pr:merge <nr>`|`pnpm pr:merge <nr>`[^.]*\bonly\b/i);
     expect(text).toMatch(/\breview\w*\b[^.]*\bexactly the head\b/i);
@@ -225,7 +225,7 @@ describe('deliver: checks and names', () => {
   });
 
   test('deliver/AC-21: the skill list of the starter and the repo file name "deliver"', () => {
-    expect(section(read('starter/CLAUDE.md'), 'Skills (`.claude/skills/`)')).toContain('`deliver`');
+    expect(section(read('starter/CLAUDE.kit.md'), 'Skills (`.claude/skills/`)')).toContain('`deliver`');
     expect(section(read('.claude/repo.md'), 'Pull request')).toContain('`deliver`');
   });
 });

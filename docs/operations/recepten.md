@@ -183,6 +183,8 @@ For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit
   forms (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`). A read filter such as `--jq .merged_at` or
   `select(.event == "merged")`, a read of check runs and a word in a title or body no longer fall under them
   (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
+- `permissions.deny` also refuses `gh` with a secret file, and `permissions.ask` asks before git throws away uncommitted
+  work (spec `guard-gaps-followup`).
 - Search saved job logs for `##[error]` with Read.
 - For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
   `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`

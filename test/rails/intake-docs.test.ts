@@ -48,8 +48,8 @@ describe('intake/AC-9: who loads intake and who skips it', () => {
     },
   );
 
-  test('intake/AC-9: starter/CLAUDE.md lists the skill', () => {
-    expect(section('starter/CLAUDE.md', 'Skills (`.claude/skills/`)')).toMatch(/`intake`/);
+  test('intake/AC-9: starter/CLAUDE.kit.md lists the skill', () => {
+    expect(section('starter/CLAUDE.kit.md', 'Skills (`.claude/skills/`)')).toMatch(/`intake`/);
   });
 });
 

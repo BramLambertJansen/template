@@ -152,7 +152,7 @@ describe('intake/AC-5: the way down, and what the repo file of the starter point
   test.each([
     ['## Routes', 'AGENTS.md'],
     ['## Stop rules', 'AGENTS.md'],
-    ['## Landing', 'CLAUDE.md'],
+    ['## Landing', 'CLAUDE.kit.md'],
   ])('intake/AC-5: "%s" of the repo file of the starter names %s', (heading, file) => {
     expect(section(read(STARTER_REPO_FILE), heading)).toContain(file);
   });

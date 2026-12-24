@@ -31,6 +31,7 @@ const KIT = String(veld(veld(gatesOfTheCode, 'template'), 'repository'));
 export const ASSEMBLER_FILES = [
   'scripts/kit/starter-assemble.mjs',
   'scripts/kit/starter-error.mjs',
+  'scripts/kit/starter-extensions.mjs',
   'scripts/kit/starter-release-notes.mjs',
   'scripts/kit/starter-versions.mjs',
 ];

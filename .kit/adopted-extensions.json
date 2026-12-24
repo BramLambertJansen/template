@@ -1,0 +1,4 @@
+{
+  "$comment": "Additions of apps that the kit took over (spec app-extensions). One entry per addition: `name` is the kit skill or agent, `sha256` the hash of the addition as it stood in the app. An app that has exactly that addition loses it at its next kit update. The list only grows: an app may skip releases.",
+  "adopted": []
+}

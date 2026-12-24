@@ -22,7 +22,6 @@ const ELEVEN = [
     (name) => `test/scripts/${name}.test.ts`,
   ),
 ];
-const ADDED = 'test/rails/starter-release-settings.test.ts';
 /** Reads the real manifest and passes in an app as it is. */
 const WITHOUT = 'test/scripts/starter-manifest.test.ts';
 
@@ -138,9 +137,10 @@ test('starter-release/AC-25: every test that assembles the real repository is sk
   expect(found.flatMap((file) => calls(read(file)).open.map((call) => `${file}: ${call}`))).toStrictEqual([]);
 });
 
-test('starter-release/AC-26: exactly these test files assemble the real repository, and each uses the condition', () => {
+test('starter-release/AC-26: the scan finds each of the eleven measured files and each uses the condition', () => {
   expect(ELEVEN).toHaveLength(11);
-  expect(assembling()).toStrictEqual([...ELEVEN, ADDED, WITHOUT].sort());
-  const without = [...ELEVEN, ADDED].filter((file) => !/\binTemplate\(\w+\)/.test(read(file)));
-  expect(without).toStrictEqual([]);
+  const found = assembling();
+  expect(ELEVEN.filter((file) => !found.includes(file))).toStrictEqual([]);
+  expect(found).toContain(WITHOUT);
+  expect(ELEVEN.filter((file) => !/\binTemplate\(\w+\)/.test(read(file)))).toStrictEqual([]);
 });

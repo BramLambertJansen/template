@@ -356,7 +356,7 @@ describe('sharper reviewer: rules, starter and trial', () => {
 
   test('sharper-reviewer/AC-13: the starter names the readers and who follows point 8', () => {
     const ultra = lineStarting(read('starter/AGENTS.md'), '- **Ultra**');
-    const agents = section(read('starter/CLAUDE.md'), 'Agents (`.claude/agents/`)').split('\n');
+    const agents = section(read('starter/CLAUDE.kit.md'), 'Agents (`.claude/agents/`)').split('\n');
 
     expect(unmatched(ultra, [/extra readers/i, /`\.claude\/review\/README\.md`/])).toStrictEqual([]);
     expect(oneItemHas(agents, [/fixer/i, /point 8/i, /developer/i, /main session/i])).toBe(true);

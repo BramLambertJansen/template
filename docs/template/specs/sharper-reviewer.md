@@ -152,7 +152,7 @@ agents, with a pinned commit and the notice.
 - **sharper-reviewer/AC-11** — Point 7 of `.claude/agents/developer.md` and point 8 of the starter's hold the same sentences on a finding, with the three words and the cause; point 7 still has round 3.
   Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-12** — R-WORK-04 names the README and the exception for docs, R-WORK-11 the three words, the questions and who judges their answer, R-ROLE-05 the extra reader as no review. Test: `test/rails/sharper-reviewer.test.ts`
-- **sharper-reviewer/AC-13** — `starter/AGENTS.md`, "Ultra", names the README, and `starter/CLAUDE.md`, "Agents", says that a fixer follows point 8 of the developer, also the main session.
+- **sharper-reviewer/AC-13** — `starter/AGENTS.md`, "Ultra", names the README, and `starter/CLAUDE.kit.md`, "Agents", says that a fixer follows point 8 of the developer, also the main session.
   Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-14** — ADR 0105 point 1 has both kinds of doubt, and a `Revised:` line under the translation line names point 1 and this spec. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-15** — `## Sources` in the README names both sources with version and licence, and says that only ideas were taken over. Test: `test/rails/sharper-reviewer.test.ts`
