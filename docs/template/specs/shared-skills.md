@@ -52,13 +52,13 @@ Changed by deliver/AC-12: a detail file that differs per repository is in `exclu
 
 ### The repo file (binding)
 
-The same `## ` headings in the same order in both, by topic and never by skill. A heading exists only when a shared skill points to it. At most 1536 bytes
+The same `## ` headings in the same order in both, by topic and never by skill. A heading exists only when a shared skill points to it. At most 2048 bytes
 each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only in that of the template. The line of ticket 57 that reads an app's own addition to a skill
-goes here once, in the file of the starter, not in every skill.
+goes here once, in the file of the starter, not in every skill. What only a build step needs goes in the golden path of each repository (spec build-skills).
 
 | Heading | Template | Starter |
 |---|---|---|
-| `## Facts` | Run `node scripts/kit/feiten.mjs specs`: the open specs | Look in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code |
+| `## Facts` | Run `node scripts/kit/feiten.mjs specs`: the open specs; the same command with other words prints what exists | Look in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code; the files that hold what exists |
 | `## Routes` | Framework §8. Minimum: `node scripts/kit/feiten.mjs route <file>…` plus the risk list of R-WORK-04. Way down: R-WORK-03 | "Routes" in `AGENTS.md`. Minimum: what that list asks, in doubt the higher. Way down: the exception under "Ultra" there |
 | `## Stop rules` | R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI loop | "Working agreements" in `AGENTS.md`, "Stop and ask" in `CLAUDE.md` |
 | `## Tests` | framework §8, R-TEST-01 and R-TEST-02, the commands per kind of test, how code and text are read | "Tests" and "Routes" in `AGENTS.md`, the commands per kind of test |
@@ -98,8 +98,8 @@ goes here once, in the file of the starter, not in every skill.
 - **shared-skills/AC-4** — In every shared skill the first non-empty line under the `# ` title has a link that resolves from the folder of the skill to `.claude/repo.md`, and the word `Read`.
   The skill has no `allowed-tools` and no inline command (`` /!`/ ``, or a line that opens a fence with three backticks and `!`). Hits today: `.claude/skills/intake/SKILL.md:4` and `:13`. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-5** — Both repo files have the same `## ` headings in the same order, those are exactly the headings that the shared skills point to, each has text
-  under it, and each file is at most 1536 bytes. Test: `test/rails/shared-skills.test.ts`
-- **shared-skills/AC-6** — The skill names that stand in both `.claude/skills/` and `starter/.claude/skills/` are exactly `spec` (until ticket 84). Today `intake` and `spec`.
+  under it, and each file is at most 2048 bytes. Test: `test/rails/shared-skills.test.ts`
+- **shared-skills/AC-6** — The skill names that stand in both `.claude/skills/` and `starter/.claude/skills/` are exactly `spec`: it stays two files.
   Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-7** — `receptRolhekViolations()` reports a command in `.claude/repo.md` that the role gate refuses (`git push -u origin HEAD`), as it does in a `SKILL.md`: commands
   that move from a skill to the repo file stay in this check. Test: `test/rails/shared-skills.test.ts`
@@ -133,7 +133,7 @@ goes here once, in the file of the starter, not in every skill.
 
 ## Out of scope
 
-- The trial recipe with ADR 0107, size rows and credit (ticket 74, later PRs); moving `spec` and the build skills (ticket 84).
+- The trial recipe with ADR 0107, size rows and credit (ticket 74, later PRs); moving `spec`.
 - An app's own additions to a skill or to the repo file (ticket 57): both are class `kit`, so an update replaces them.
 - Any change in what `intake` asks, shows or allows, except the facts line, `allowed-tools` (Edge cases, Rights) and the facts pointer that is new for the starter.
 

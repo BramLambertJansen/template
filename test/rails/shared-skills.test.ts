@@ -213,8 +213,9 @@ describe('shared skills', () => {
     expect(starter).toStrictEqual(template);
     expect([...template].sort()).toStrictEqual([...new Set(pointers)].sort());
     expect(parts.flat().filter(({ body }) => body.trim() === '')).toStrictEqual([]);
-    expect(Buffer.byteLength(read(REPO_FILE))).toBeLessThanOrEqual(1536);
-    expect(Buffer.byteLength(read(STARTER_REPO_FILE))).toBeLessThanOrEqual(1536);
+    // CHANGED (build-skills, "Where a difference goes"): the limit is 2048, was 1536.
+    expect(Buffer.byteLength(read(REPO_FILE))).toBeLessThanOrEqual(2048);
+    expect(Buffer.byteLength(read(STARTER_REPO_FILE))).toBeLessThanOrEqual(2048);
   });
 
   test('shared-skills/AC-6: only spec stands in both skill folders', () => {
@@ -241,11 +242,11 @@ describe('shared skills', () => {
     const made: Repos = {
       scripts: { template: ['both', 'mine'], starter: ['both'] },
       hasFile: (file) => file === 'scripts/both.mjs',
-      oneSided: ['nieuw-route'],
+      oneSided: ['only-here'],
     };
-    const bad = 'Skill `nieuw-route`, `pnpm mine`.\n```bash\nnode scripts/mine.mjs\n```';
+    const bad = 'Skill `only-here`, `pnpm mine`.\n```bash\nnode scripts/mine.mjs\n```';
     const good = 'Skill `spec`, `pnpm both`, pnpm in prose.\n```bash\nnode scripts/both.mjs\n```';
-    expect(oneRepoOnly(bad, made)).toStrictEqual(['pnpm mine', 'scripts/mine.mjs', 'nieuw-route']);
+    expect(oneRepoOnly(bad, made)).toStrictEqual(['pnpm mine', 'scripts/mine.mjs', 'only-here']);
     expect(oneRepoOnly(good, made)).toStrictEqual([]);
 
     const files = sharedSkillFiles();

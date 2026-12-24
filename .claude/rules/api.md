@@ -53,8 +53,8 @@ Background jobs (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; an app registe
 `runServer` call, as a list or as a function that gets `{ files }`) and the mail outbox (R-JOB-05): inviting, re-inviting and the reset link of an admin put in the transaction of the route
 only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); the job `core.mail`
 sends with `sendCoreMail` (`src/core/api/auth/core-mail.ts`); the route sends no mail itself (runbook
-`docs/operations/mail-outbox.md`). Privacy (ST-05 deel B, R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) with
-`app.export_me()` and the exporters from `createApp({ privacy })` (template: exporter `bestanden`). Deletion (ST-05 deel C, R-PRIV-02):
+`docs/operations/mail-outbox.md`). Privacy (R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) with
+`app.export_me()` and the exporters from `createApp({ privacy })` (template: exporter `bestanden`). Deletion (R-PRIV-02):
 `DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
 erasers from `createApp({ privacy })`, in the same tx.
 

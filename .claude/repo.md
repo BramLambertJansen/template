@@ -4,7 +4,7 @@ What holds in this repository for the skills that template and starter share. A 
 
 ## Facts
 
-Run `node scripts/kit/feiten.mjs specs`: the open specs.
+Run `node scripts/kit/feiten.mjs specs`: the open specs. The same command with `migraties`, `routes`, `permissies`, `foutcodes`, `componenten`, `tokens` or `koppelingen` prints what exists.
 
 ## Routes
 

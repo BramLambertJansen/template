@@ -741,10 +741,10 @@ a label does not count (R-CI-07).
 
 **`gebouwd` follows from the AC coverage** (ADR 0104). An AC is built when the test file directly after its own
 `Test:` label (one path per label; without such a field any test file) names its full id (`<namespace>/AC-n`) as a
-whole word; a `goedgekeurde` spec is built when every living own AC is, otherwise
+whole word; an `approved` spec is built when every living own AC is, otherwise
 `deels <n>/<m>` (`node scripts/kit/feiten.mjs specs`, `rails/hooks/lib/ac-dekking.mjs`). Nobody writes a status line
 `gebouwd` or the marker `(nog niet gebouwd)` after an AC: the role gate refuses a new built line for every role, and
-`pnpm ratchet` refuses a new built line, a new marker, a spec that the PR builds while it is still `voorstel` (in an app not for `docs/template/specs/`),
+`pnpm ratchet` refuses a new built line, a new marker, a spec that the PR builds while it is still `proposed` (in an app not for `docs/template/specs/`),
 and an AC that was built on the merge base with `origin/main` and no longer is in the worktree: a test that moves takes
 its `Test:` path along (strict channel, never in the baseline). If the spec names a roadmap id (`ST-<n>` or
 "roadmap stuk <n>"), `check:roadmap` demands a change of `docs/roadmap.md` in the PR that builds it fully; the tick
@@ -756,8 +756,8 @@ list item of an AC that no test file names. Without a base (no `origin/main`, no
 `pnpm ratchet` is red locally and in CI with `no base: …`; fetch it with `git fetch origin main` (spec gate-basis). On main
 itself, with a clean worktree, the gates compare the last commit with its first parent (`scripts/kit/basis.mjs`).
 
-**Existing `gebouwd` lines** (also `gebouwd # #<n>`) are read by all checks as `goedgekeurd`; leaving them unchanged is allowed,
-setting them to `goedgekeurd` is allowed (main session or architect). The old form with SHA (`gebouwd # #<n>; gevalideerd: <sha>`) is refused by
+**Existing `gebouwd` lines** (also `gebouwd # #<n>`) are read by all checks as `approved`; leaving them unchanged is allowed,
+setting them to `approved` is allowed (main session or architect). The old form with SHA (`gebouwd # #<n>; gevalideerd: <sha>`) is refused by
 `check-docs`. ADRs have no built status: implementation evidence belongs to their linked spec.
 
 **Living spec** (ADR 0080 points 3 and 4): a change to an existing mechanism updates the spec of that mechanism. A
@@ -813,6 +813,7 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
 4. What differs goes in the repo file of each: `.claude/repo.md` and `starter/.claude/repo.md`, under the same heading, named after the topic and not the skill. The skill
    points to it as `"<Heading>" in the repo file`. First use a heading that is already there. Too much for the repo file, such as the commands of `deliver`: a detail file
    next to the skill, in `exclude` of its `trees` entry, with that of the app under `starter/.claude/skills/<name>/`.
+   What only a build step needs goes in the golden path of each repository instead (spec `build-skills`).
 5. Built on someone else's skill: one line under `## Sources` with the id of each source, an entry in `plugins/sources.json` and the licence text in
    `plugins/THIRD-PARTY-NOTICES.md` (spec `skill-size-credit`). `pnpm ratchet` refuses a skill where one of the three is missing.
 6. `pnpm check:budget` shows the words the skill and all descriptions gained; growth asks for the `Factory-growth:` line. `disable-model-invocation` only for a

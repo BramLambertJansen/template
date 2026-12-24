@@ -406,8 +406,8 @@ Deel F — skills except `opleveren`
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-koppen.test.ts`,
   `test/hooks/agent-teksten-ac-samen.test.ts`
 - **english-conversion-rulebook/AC-17** — Given the eight skills at the head, when the language test runs, then the
-  detector classes as Dutch only their verbatim units, and `nieuw-route` quotes the heading of `docs/gouden-pad.md:19`
-  instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
+  detector classes as Dutch only their verbatim units, and `new-route` points to `docs/gouden-pad.md` with "Start with
+  `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
 
 Deel G — skill `opleveren`
 

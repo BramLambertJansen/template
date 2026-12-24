@@ -62,7 +62,7 @@ The architect writes it (ADR 0128). The main session
 first asks the owner the open decisions and hands the answers over.
 Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests on ultra, otherwise the
 developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
-an app a path of R-WORK-05 is built only once the spec with status `goedgekeurd` is on main (decision PR, R-WORK-05). The route changes
+an app a path of R-WORK-05 is built only once the spec with status `approved` is on main (decision PR, R-WORK-05). The route changes
 nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
 
 Steps:

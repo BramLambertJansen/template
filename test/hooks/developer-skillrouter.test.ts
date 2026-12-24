@@ -66,9 +66,9 @@ describe('agents-leveren/AC-9 the skill router in the developer', () => {
     expect(
       routerFouten(
         developer,
-        skillmappen.filter((skill) => skill !== 'migratie'),
+        skillmappen.filter((skill) => skill !== 'migration'),
       ),
-    ).toStrictEqual(['row without a skill directory: migratie']);
+    ).toStrictEqual(['row without a skill directory: migration']);
   });
 });
 

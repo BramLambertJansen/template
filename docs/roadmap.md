@@ -229,7 +229,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
 - [ ] **ST-22 (P1) — admin overviews: audit log, mail outbox and background jobs** ([ADR 0115](template/adr/0115-beheeroverzichten-in-de-template.md)).
   Three overviews with a grid in the admin area, only for an admin with MFA; the admin can restart a stuck mail or job;
   application logs stay with the host.
-  **Spec:** [beheeroverzichten](template/specs/beheeroverzichten.md) (`goedgekeurd`, parts A–C, namespace `beheer`).
+  **Spec:** [beheeroverzichten](template/specs/beheeroverzichten.md) (`approved`, parts A–C, namespace `beheer`).
   **Work:** one spec with one part per overview: (A) audit log from `app.audit_log`; (B) job rounds: new table, written by
   `app_jobs`, row in the retention list; (C) mail outbox: kind, account, state, attempts, error code, never address, link or token.
   Per part permission, contract, route, view or function with policy `to app_definer`, screen with table and filter bar. In B and C
