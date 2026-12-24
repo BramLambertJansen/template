@@ -5,7 +5,12 @@ import { expectAbsent } from '../support/absence.ts';
 // The two files GitHub shows to a visitor (ticket 45, decision D41).
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 
+// Only the template has `onderhoud` in its gates; an app chooses its own licence.
+const gates: unknown = JSON.parse(read('.claude/gates.json'));
+const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
+
 test('LICENSE is the MIT text with a year and a holder', () => {
+  if (!IS_TEMPLATE) return;
   const [title, , holder, , grant] = read('LICENSE').split('\n');
   expect(title).toBe('MIT License');
   expect(holder).toMatch(/^Copyright \(c\) \d{4} \S/);

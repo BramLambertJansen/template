@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 
 // renovate.json follows the toolchain policy (R-PROV-04, ADR 0111): non-majors in three groups, no major in a shared
-// group (a pnpm major has its own group for its two sources),
+// group (a pnpm or dbmate major has its own group for its two sources),
 // lefthook 2.2.2 skipped (trustPolicy) and no hidden major of the toolchain.
 const raw: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../renovate.json'), 'utf8'));
 
@@ -114,21 +114,22 @@ test('the dbmate image in compose.yaml is pinned by digest and has the version o
 });
 
 test('the dbmate from mise.toml and the dbmate image land in the same group', () => {
-  // For each source the last rule with a group that matches a minor wins (later rules override).
-  const group = (name: string, manager: string) =>
+  // For each source the last rule with a group that matches the update wins (later rules override). A rule without
+  // matchUpdateTypes matches every update.
+  const group = (name: string, manager: string, type: string) =>
     regels()
       .filter(
         (r) =>
           typeof r.groupName === 'string' &&
-          lijst(r.matchUpdateTypes).includes('minor') &&
+          (r.matchUpdateTypes === undefined || lijst(r.matchUpdateTypes).includes(type)) &&
           (r.matchManagers === undefined || lijst(r.matchManagers).includes(manager)) &&
           (r.matchDepNames === undefined || lijst(r.matchDepNames).includes(name)) &&
-          r.matchPackageNames === undefined &&
+          (r.matchPackageNames === undefined || lijst(r.matchPackageNames).some((p) => p.includes('dbmate'))) &&
           r.matchDepTypes === undefined,
       )
       .at(-1)?.groupName;
-  expect([group('dbmate', 'mise'), group('ghcr.io/amacneil/dbmate', 'docker-compose')]).toStrictEqual([
-    'dbmate',
-    'dbmate',
-  ]);
+  for (const type of ['major', 'minor', 'patch', 'digest']) {
+    expect(group('dbmate', 'mise', type), type).toBe('dbmate');
+    expect(group('ghcr.io/amacneil/dbmate', 'docker-compose', type), type).toBe('dbmate');
+  }
 });

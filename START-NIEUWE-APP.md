@@ -1,7 +1,7 @@
 # Start a new app — instructions for the coding agent
 
-**Do not start a real app yet.** Two parts of the [refactor](docs/plans/backlog/framework-refactor.md) come first: the way of working (F1) and
-the updates from the template to an app (F2). Stop and tell the user. Go on only when the user says that this is a trial.
+**Do not start a real app yet.** Three parts of the [refactor](docs/plans/backlog/framework-refactor.md) come first: the way of working (F1),
+the updates from the template to an app (F2) and one trial build (ticket 42). Stop and tell the user. Go on only when the user says that this is a trial.
 
 You start a new application from [BramLambertJansen/template](https://github.com/BramLambertJansen/template).
 Do not work in the template and do not make a fork: create a new GitHub repository from the template, clone it to the
