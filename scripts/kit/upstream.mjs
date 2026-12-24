@@ -38,9 +38,9 @@ function bad(reason) {
   throw new UpstreamError(`${FILE}: ${oneLine(reason)}`);
 }
 
-/** @param {unknown} value @returns {value is string} a relative path without empty, `.` or `..` segments */
+/** @param {unknown} value @returns {value is string} a relative path without control characters or empty, `.` or `..` segments */
 function isPath(value) {
-  if (typeof value !== 'string') return false;
+  if (typeof value !== 'string' || /\p{Cc}/u.test(value)) return false;
   return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
 }
 
@@ -178,7 +178,7 @@ function diffOf(repo, commits, paths) {
 
 /** @param {Source} source @param {Partial<Result>} [over] @returns {Result} */
 function result({ id, repository, commit }, over = {}) {
-  const empty = { head: null, note: null, licence: '', skills: [], lines: [], records: [] };
+  const empty = { head: null, note: null, licence: null, skills: [], lines: [], records: [] };
   return { id, repository, pin: commit, ...empty, ...over };
 }
 

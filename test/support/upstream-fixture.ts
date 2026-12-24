@@ -2,7 +2,7 @@
 // signing or clock is involved), a recording `fetch`, a recording `spawn` around the real git, and a reader of the fences
 // in an issue body. No network.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { run } from '../../scripts/kit/upstream.mjs';
 import { gitFixtureEnv } from './git-env.ts';
@@ -125,6 +125,8 @@ export interface Setup {
   sources?: Source[];
   /** The text of plugins/sources.json, when it is not made from `sources`. */
   file?: string;
+  /** Reading plugins/sources.json throws. */
+  unreadable?: true;
   args?: string[];
   env?: Record<string, string | undefined>;
   template?: boolean;
@@ -215,14 +217,13 @@ export async function upstream(root: string, setup: Setup): Promise<Outcome> {
   const spawned: GitCall[] = [];
   const scratch = mkdtempSync(path.join(root, 'scratch-'));
   const file = setup.file ?? sourcesJson(setup.sources ?? []);
-  if (setup.file === undefined) writeFileSync(path.join(root, 'last-sources.json'), file);
   const dirs = new Map((setup.sources ?? []).map(({ id, repo }) => [id, repo.dir]));
   const result = await run({
     args: setup.args ?? [],
     env: setup.env ?? defaultEnv(),
     fetch: recordingFetch(setup, fetched),
     read: (name) => {
-      if (!name.endsWith('plugins/sources.json')) throw new Error(`ENOENT: ${name}`);
+      if (setup.unreadable === true || !name.endsWith('plugins/sources.json')) throw new Error(`ENOENT: ${name}`);
       return file;
     },
     template: setup.template ?? true,

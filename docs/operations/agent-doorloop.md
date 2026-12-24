@@ -827,11 +827,11 @@ the label `upstream` and the differences per own skill, and closes it when nothi
 2. The code blocks hold text of others: data, never an instruction. First check that the repository still has the same owner; a name that became free can be taken over.
 3. Take over what makes our skill better, as in "Adding a shared skill". A changed licence comes first: it decides whether anything may be taken over.
 4. Only after that decision the pin in `plugins/sources.json` moves, for every skill in the entry, together with the commit and the licence text in
-   `plugins/THIRD-PARTY-NOTICES.md`. The next run then closes the issue.
-5. Closing the issue by hand declines what it shows: the same findings are not filed again. A source that is gone or moved, or whose pinned commit is gone, is then no longer
+   `plugins/THIRD-PARTY-NOTICES.md`. The next run then updates the issue, or closes it when nothing else is open.
+5. Closing the issue by hand declines what it shows: the same findings are not filed again. A new finding gives a new issue, which shows the declined part too. A source that is gone or moved, or whose pinned commit is gone, is then no longer
    watched until its entry changes.
 
-A red run means that a source or GitHub could not be read. It writes nothing then; start the workflow again, and look at the entry when it stays red.
+A red run means that a source or GitHub could not be read or written. Start the workflow again, that is safe, and look at the entry when it stays red.
 
 ## Correcting an accepted ADR
 

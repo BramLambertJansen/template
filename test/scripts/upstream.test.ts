@@ -200,6 +200,9 @@ const BAD_FILES: [string, string][] = [
   ['empty segment', withPaths(['skills//one'])],
   ['. segment', withPaths(['skills/./one'])],
   ['.. segment', withPaths(['skills/../one'])],
+  ['path with a newline', withPaths(['skills/a\n::error::x'])],
+  ['no skills', file({ skills: undefined })],
+  ['skills as a list', file({ skills: [] })],
 ];
 
 describe('skill-upstream/AC-1 the sources file', () => {
@@ -208,6 +211,12 @@ describe('skill-upstream/AC-1 the sources file', () => {
     expect(() => readSources(text)).toThrow();
     const outcome = await go({ file: text, args: ['--issue'] });
     expectError(outcome, /^plugins\/sources\.json: ./);
+    expect({ fetched: outcome.fetched, spawned: outcome.spawned }).toEqual({ fetched: [], spawned: [] });
+  });
+
+  test('skill-upstream/AC-1: a file that cannot be read is an error before any fetch or git call', async () => {
+    const outcome = await go({ unreadable: true, args: ['--issue'] });
+    expectError(outcome, /^plugins\/sources\.json: cannot be read \(ENOENT/);
     expect({ fetched: outcome.fetched, spawned: outcome.spawned }).toEqual({ fetched: [], spawned: [] });
   });
 
@@ -360,7 +369,7 @@ describe('skill-upstream/AC-7 to AC-10 the answer on a source', () => {
     async (status) => {
       const sources = [source(repos.changed), source(repos.changed, { id: 'beta', answer: status })];
       const outcome = await go({ sources, args: ['--issue'] });
-      expectError(outcome, /^(Source: beta: |GitHub-API: )/);
+      expectError(outcome, /^Source: beta: /);
       expect(outcome.text).toContain(String(status));
     },
   );
@@ -369,7 +378,7 @@ describe('skill-upstream/AC-7 to AC-10 the answer on a source', () => {
     const thrown = new Error(`socket hang up \u001b[31m\n::error::x\n${'a'.repeat(900)}`);
     const sources = [source(repos.changed), source(repos.changed, { id: 'beta', answer: thrown })];
     const outcome = await go({ sources, args: ['--issue'] });
-    expectError(outcome, /^(Source: beta: |GitHub-API: ).*socket hang up/);
+    expectError(outcome, /^Source: beta: .*socket hang up/);
     expectAbsent(outcome.text, ESC, { recognizes: ['\u001b[31m'] });
     expect(outcome.text.length).toBeLessThan(400);
   });
@@ -414,6 +423,12 @@ describe('skill-upstream/AC-11 a failing git call', () => {
     const outcome = await go({ sources: [source(repos.changed)], intercept });
     expectError(outcome, /^Source: alpha: .*fatal: first/);
     expectAbsent(outcome.text, ESC, { recognizes: ['\u001b[31m'] });
+  });
+
+  test('skill-upstream/AC-11: the runner command form ##[ is broken up', async () => {
+    const intercept = () => gitFailure('fatal: x ##[error]y\n');
+    const outcome = await go({ sources: [source(repos.changed)], intercept });
+    expectError(outcome, /^Source: alpha: fatal: x # #\[error\]y$/);
   });
 
   test('skill-upstream/AC-11: a longer message is cut at 300 characters', async () => {
@@ -707,6 +722,7 @@ describe('skill-upstream/AC-22 and AC-23 listing the issues', () => {
   const unreadable: [string, Setup['pages']][] = [
     ['not 2xx', [{ status: 502 }]],
     ['a fetch that throws', [new Error('connection reset')]],
+    ['2xx but no list', [{ status: 200, body: { message: 'odd' } }]],
     ['more than 10 pages of 100', Array.from({ length: 11 }, (_, i) => others(1000 + i * 100))],
   ];
   test.each(unreadable)(
@@ -723,6 +739,7 @@ describe('skill-upstream/AC-22 and AC-23 listing the issues', () => {
 
   test.each([
     { method: 'POST', how: 'not 2xx', reply: { status: 422 }, list: [] },
+    { method: 'POST', how: '2xx without a number', reply: { status: 201, body: {} }, list: [] },
     { method: 'POST', how: 'throwing', reply: new Error('reset'), list: [] },
     { method: 'PATCH', how: 'not 2xx', reply: { status: 500 }, list: [issue(4)] },
     { method: 'PATCH', how: 'throwing', reply: new Error('reset'), list: [issue(4)] },
@@ -772,6 +789,27 @@ describe('skill-upstream/AC-24 the body', () => {
       expect(inside).toContain(marker);
     }
     expectAbsent(outside, /zz/i, { recognizes: ['skills/zzgone', 'NOTICE-zzfile'], allows: ['## alpha'] });
+  });
+
+  test.each([
+    { how: 'gone', over: { answer: 404 }, sentence: 'The source is gone (HTTP 404).', head: false },
+    { how: 'moved', over: { answer: 301 }, sentence: 'The source moved (HTTP 301).', head: false },
+    { how: 'without its pin', over: { commit: 'f'.repeat(40) }, sentence: 'The pinned commit is gone.', head: true },
+  ])('skill-upstream/AC-24: a source that is $how says so in its section', async ({ over, sentence, head }) => {
+    const body = await filed({ sources: [source(repos.changed, over)] });
+    const lines = body.slice(body.indexOf('\n## alpha')).split('\n');
+    expect(lines).toContain(sentence);
+    expect(lines.includes(`HEAD when read: ${repos.changed.head}`)).toBe(head);
+    expectAbsent(body, /\/compare\//, { recognizes: ['https://github.com/o/n/compare/a...b'] });
+  });
+
+  test('skill-upstream/AC-24: a changed licence file that git cannot show by name still has its heading', async () => {
+    const odd = makeRepo(path.join(root, 'odd-name'), BASE, { ...BASE, '"LICENSE-\\377"': 'text\n' });
+    const body = await filed({ sources: [source(odd)] });
+    expect(body).toContain(
+      '### Licence changed\n\nGit shows no diff for the changed licence file; see the compare link.',
+    );
+    expect(body).toContain(`/compare/${odd.pin}...${odd.head}`);
   });
 
   test('skill-upstream/AC-24: a gone source has its section with repository and pin, without compare link', async () => {
@@ -901,6 +939,22 @@ describe('skill-upstream/AC-27, AC-31 and AC-32 long diffs', () => {
     // The count is over the escaped text: 15,000 invisible characters are 8 characters each.
     expect(invisible.total).toBeGreaterThan(120_000);
     expectAbsent(invisible.content.replaceAll('\\u{200B}', ''), /\\/, { recognizes: ['\\u{20', '\\'] });
+  });
+
+  // The cut falls on one fixed length, so a prefix that grows by one puts it at every place in an escape and a pair.
+  test('skill-upstream/AC-27: wherever the cut falls, no half escape or surrogate pair is left', async () => {
+    const start: Tree = { 'skills/one/SKILL.md': 'start\n', 'skills/two/SKILL.md': 'start\n' };
+    for (let shift = 0; shift < 8; shift++) {
+      const prefix = 'p'.repeat(shift);
+      const repo = makeRepo(path.join(root, `shift-${String(shift)}`), start, {
+        'skills/one/SKILL.md': `${prefix}${String.fromCodePoint(0x200b).repeat(9000)}\n`,
+        'skills/two/SKILL.md': `${prefix}${EMOJI.repeat(45_000)}\n`,
+      });
+      const body = await filed({ sources: [source(repo, { skills })] });
+      expect(body.isWellFormed()).toBe(true);
+      expect(blockWith(body, EMOJI).content).toMatch(/\u{1F600}$/u);
+      expect(blockWith(body, '\\u{200B}').content.endsWith('\\u{200B}')).toBe(true);
+    }
   });
 
   test('skill-upstream/AC-31: a diff over 1 MiB is shortened with the default spawn, exit code 0', async () => {
