@@ -10,7 +10,7 @@
 
 **Source:** D31; `../skills-plugin.md` §3 (Agents); plan §10 (Roles); ticket 14
 
-- [ ] One source per agent for template and starter; the differences in the adapter file (ticket 74)
+- [ ] One source per agent for template and starter; the differences in the repo file (ticket 74)
 - [ ] Harvest per role: what the source agents and skills say and ours do not, only when a retro or finding shows the need
 - [ ] What a skill now says (`tdd`, `debug`, build skills) goes out of the agent text
 - [ ] Rights, model and effort stay as they are. Folding a role or a smaller model is another question (ticket 28)

@@ -10,7 +10,7 @@ Claude Code additions to `AGENTS.md`. Neutral rules live there; only runtime spe
 
 ## Skills (`.claude/skills/`)
 
-Load the skill before the step: `intake` (every request to build or change something), `spec`, `migration`, `new-route`, `new-screen`, `new-integration`. Golden path: `docs/gouden-pad.md`.
+Load the skill before the step: `intake` (every request to build or change something), `spec`, `migration`, `new-route`, `new-screen`, `new-integration`. Golden path: `docs/gouden-pad.md`. A skill that points to "the repo file" means `.claude/repo.md`.
 
 ## Hooks and sandbox
 

@@ -29,14 +29,14 @@ in itself.
 | `factory` | Trial tasks, `skill-sharpen` with proposal triage, `upstream-sync` | yes | no | partly |
 
 - **First plain files, then the plugin form.** Until ticket 91 a skill is one file under `.claude/skills/<name>/`, also for the starter: the assembly takes it
-  from there, and what differs per repository stands in an adapter file (ticket 74). The packaging below comes last, when the content is finished.
+  from there, and what differs per repository stands in the repo file (`.claude/repo.md`, spec shared-skills, ticket 74). The packaging below comes last, when the content is finished.
 - **Source in plugin form, delivery through the repo.** `plugins/` holds the source with a `marketplace.json`.
   `scripts/kit/skills-compose.mjs` (plain code, no model) writes `.claude/skills/` and `.claude/agents/` from `core` +
   `kit` (+ app extensions); a CI check proves the generated files match the source. Every session, cloud included, then
   runs the skills of its own branch without a toggle on claude.ai. Cloud sessions do not load plugins from a repo
   marketplace (`extraKnownMarketplaces` needs the trust dialog), so the marketplace becomes a delivery route only when
   `core` moves to another repo. `plugin.json` supports `dependencies`, so `kit` and `factory` declare `core`.
-- **Core stays template-agnostic** through per-repo adapter files that skills read (pattern of supermatt
+- **Core stays template-agnostic** through one repo file per repository that skills read (pattern of supermatt
   `setup-supermatt-skills`), and through extensions in `kit`.
 - **Extensions** have a fixed form: "after step N add" and, outside floor steps, "step N becomes stricter". On a floor
   step only additions are allowed: a script cannot judge whether a rewrite is stricter. A linter refuses anything else.

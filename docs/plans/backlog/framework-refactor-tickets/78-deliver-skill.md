@@ -15,5 +15,5 @@
 - [ ] The PR text gets a proof block: what was checked with its output, and what was **not** checked and why. No claim without the output of its check
 - [ ] For a change in several parts: one small diagram or before and after. For a one-line fix: neither
 - [ ] The new name everywhere: role gate, tests, docs. The old name is refused with the new one in the message
-- [ ] The app gets it too, with its own landing rules in the adapter file; until ticket 56 those are the ones of the starter today
+- [ ] The app gets it too, with its own landing rules in the repo file; until ticket 56 those are the ones of the starter today
 - [ ] Tried as in ticket 74, on a copy that cannot push: a green PR, a red check, an owner path, and a conflict

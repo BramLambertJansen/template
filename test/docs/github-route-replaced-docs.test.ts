@@ -41,6 +41,7 @@ const files = execFileSync(
     'CLAUDE.md',
     ':(glob).claude/agents/*.md',
     ':(glob).claude/skills/*/SKILL.md',
+    '.claude/repo.md',
     ':(glob).claude/rules/*.md',
     'docs/ENVIRONMENT.md',
     ':(glob)docs/operations/*.md',
@@ -53,7 +54,7 @@ const files = execFileSync(
   .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
 
 const read = (file: string): string => readFileSync(file, 'utf8');
-const agentTexts = files.filter((file) => /^\.claude\/(?:agents|skills)\//.test(file));
+const agentTexts = files.filter((file) => /^\.claude\/(?:agents\/|skills\/|repo\.md$)/.test(file));
 
 function hits(file: string, text: string): string[] {
   return text

@@ -21,6 +21,7 @@ const SETTINGS = '.claude/settings.json';
 const INSTRUCTIES = [
   /^\.claude\/skills\/.+\/SKILL\.md$/,
   /^\.claude\/(?:agents|rules)\/[^/]+\.md$/,
+  /^\.claude\/repo\.md$/,
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
 ];

@@ -99,6 +99,10 @@
   ],
   "trees": [
     {
+      "path": ".claude/skills/intake",
+      "exclude": []
+    },
+    {
       "path": "src",
       "exclude": []
     },
