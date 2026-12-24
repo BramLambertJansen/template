@@ -15,6 +15,10 @@ import { veld } from './veld.mjs';
 /** @typedef {{ path: string, before: Entry | undefined, after: Entry | undefined }} Changed */
 
 const SHA = /^[0-9a-f]{40}$/;
+// Characters that show nothing and are not all in HIDDEN, like variation selectors and U+3164.
+const IGNORABLE = /\p{Default_Ignorable_Code_Point}/u;
+// What only looks like the `Trials:` line (indented, quoted, bold, a list mark or another case) counts as a second one.
+const LOOKS_LIKE_TRIALS = /^[\s>#*_+\-\d.)]*trials[\s*_]*:/i;
 const SKILL_PATH = /^\.claude\/skills\/([a-z0-9][a-z0-9-]*)\/SKILL\.md$/;
 
 /** @param {unknown} waarde */
@@ -84,7 +88,7 @@ export function ownSkillList(gates, repo) {
  * @returns {string | null}
  */
 export function trialsLine(body, skills) {
-  const [line, ...others] = visibleLines(body ?? '').filter((text) => text.startsWith('Trials:'));
+  const [line, ...others] = visibleLines(body ?? '').filter((text) => LOOKS_LIKE_TRIALS.test(text));
   if (line === undefined || others.length > 0) return null;
   const trimmed = line.trimEnd();
   const groups = /^Trials: (.+): all passed$/.exec(trimmed)?.[1]?.split('; ') ?? [];
@@ -101,15 +105,17 @@ const isDescription = (line) => line.startsWith(DESCRIPTION);
 /** One plain YAML line: no quote, block or flow form, and nothing that ends the frontmatter. @param {string} value */
 const isPlain = (value) => /^[\p{L}\p{N}]/u.test(value) && !/: | #|---|:$/.test(value);
 
-/** The text when it is valid UTF-8 without control or invisible characters but the line break, else null. */
-function visibleText(/** @type {Uint8Array} */ bytes) {
+/** The text when the bytes are valid UTF-8, a byte order mark kept, else null. */
+function decoded(/** @type {Uint8Array} */ bytes) {
   try {
-    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-    return HIDDEN.test(text.replaceAll('\n', '')) ? null : text;
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
     return null;
   }
 }
+
+/** Whether the text holds a control or invisible character other than the line break. @param {string} text */
+const holdsUnseen = (text) => [HIDDEN, IGNORABLE].some((unseen) => unseen.test(text.replaceAll('\n', '')));
 
 /** The lines from the opening `---` up to the closing one, or null. @param {string[]} lines */
 function frontmatterOf(lines) {
@@ -123,11 +129,10 @@ function frontmatterOf(lines) {
  * @returns {SkillFault | null}
  */
 export function skillFault(before, after) {
-  const text = visibleText(after);
-  if (text === null) return 'encoding';
+  const [was, text] = [decoded(before), decoded(after)];
+  if (was === null || text === null || holdsUnseen(text)) return 'encoding';
   const lines = text.split('\n');
-  const old = new TextDecoder('utf-8', { ignoreBOM: true }).decode(before).split('\n');
-  const [front, oldFront] = [frontmatterOf(lines), frontmatterOf(old)];
+  const [front, oldFront] = [frontmatterOf(lines), frontmatterOf(was.split('\n'))];
   if (front === null || oldFront === null || front.length !== oldFront.length) return 'frontmatter';
   const changed = front.flatMap((line, index) => (line === oldFront[index] ? [] : [[oldFront[index] ?? '', line]]));
   const described = front.filter(isDescription).length === 1;

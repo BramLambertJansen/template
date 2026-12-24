@@ -64,6 +64,7 @@ describe('land-own-skills/AC-2: ownSkillList', () => {
 
   test.each<[string, unknown]>([
     ['another repository', gates([DEBUG], 'someone/app')],
+    ['both onderhoud and maintenance', { ...gates([DEBUG]), maintenance: { repository: REPO } }],
     ['no onderhoud', gates([DEBUG], null)],
     ['no key', { onderhoud: { repository: REPO } }],
     ['no list: a string', gates(DEBUG)],

@@ -406,6 +406,15 @@ describe('land-own-skills/AC-6: only the text of a listed file may change', () =
     expect(run({ changes, files })).toStrictEqual(refused(...today(), notPlain(DEBUG)));
   });
 
+  test.each([
+    ['executable', '100755'],
+    ['a symlink', '120000'],
+  ])('land-own-skills/AC-6: %s in the merge base and a plain file now', (_name, mode) => {
+    const base = { [DEBUG]: file(mode === '120000' ? '../tdd/SKILL.md' : debugText(), mode) };
+
+    expect(runOnBase(base, {})).toStrictEqual(refused(...today(), notPlain(DEBUG)));
+  });
+
   test('land-own-skills/AC-6: a listed file that is new', () => {
     const added = '.claude/skills/handoff/SKILL.md';
     const changes = { ...OWN_PR, [added]: file(skill(front('handoff', 'Hand over.'))) };
@@ -444,15 +453,20 @@ describe('land-own-skills/AC-7: exactly one new changelog fragment', () => {
   });
 });
 
+/** `run` with these files in the merge base instead of the usual ones. */
+function runOnBase(base: Files, scenario: Scenario) {
+  const saved = { ...BASE_FILES };
+  Object.assign(BASE_FILES, base);
+  try {
+    return run(scenario);
+  } finally {
+    Object.assign(BASE_FILES, saved);
+  }
+}
+
 /** The reasons of a PR whose listed skill goes from `before` (in the merge base) to `after`. */
 function contentRun(before: string | Buffer, after: string | Buffer) {
-  const saved = BASE_FILES[DEBUG];
-  BASE_FILES[DEBUG] = file(before);
-  try {
-    return run({ changes: { ...OWN_PR, [DEBUG]: file(after) } });
-  } finally {
-    if (saved !== undefined) BASE_FILES[DEBUG] = saved;
-  }
+  return runOnBase({ [DEBUG]: file(before) }, { changes: { ...OWN_PR, [DEBUG]: file(after) } });
 }
 
 const NAME = 'name: debug';
@@ -474,6 +488,49 @@ describe('land-own-skills/AC-8: the frontmatter outside the description', () => 
     ['text before line 1', `Hello\n${WITH_TOOLS}`],
   ])('land-own-skills/AC-8: %s', (_name, after) => {
     expect(contentRun(WITH_TOOLS, after)).toStrictEqual(refused(...today(), frontmatter));
+  });
+
+  test('land-own-skills/AC-8: one of two description lines that the merge base already had', () => {
+    const before = skill([NAME, DESC, 'description: Second.']);
+    const after = skill([NAME, DESC, 'description: Changed.']);
+
+    expect(contentRun(before, after)).toStrictEqual(refused(...today(), frontmatter));
+  });
+});
+
+describe('land-own-skills/AC-8, AC-10 and AC-11: each of two listed skills is judged', () => {
+  const two = { body: prBody(TWO_TRIALS) };
+  const paths = `${DEBUG}, ${TDD}`;
+  const tddCommand = tddText('Test first.', `${BODY}Today is !\`date\` here.\n`);
+
+  test('land-own-skills/AC-10: a command in the second skill only', () => {
+    const changes = { ...BOTH, [TDD]: file(tddCommand) };
+
+    expect(run({ ...two, changes })).toStrictEqual(
+      refused(...today(paths), `own skills: ${TDD} holds a command that runs when the skill loads`),
+    );
+  });
+
+  test('land-own-skills/AC-8: a changed allowed-tools line in the second skill only', () => {
+    const tools = (value: string) => skill([...front('tdd', 'Test first.'), `allowed-tools: ${value}`]);
+    const base = { [TDD]: file(tools('Read')) };
+    const changes = { ...BOTH, [TDD]: file(tools('Read, Bash')) };
+
+    expect(runOnBase(base, { ...two, changes })).toStrictEqual(
+      refused(...today(paths), `own skills: the frontmatter of ${TDD} changes outside its description`),
+    );
+  });
+
+  test('land-own-skills/AC-11: the first reason counts, not the first path', () => {
+    const changes = {
+      ...BOTH,
+      [DEBUG]: file(debugText(undefined, `${BODY}Today is !\`date\` here.\n`)),
+      [TDD]: file(tddText(undefined, `${BODY}a\tb\n`)),
+    };
+
+    expect(run({ ...two, changes })).toStrictEqual(
+      refused(...today(paths), `own skills: ${TDD} is not valid UTF-8 or holds a control or invisible character`),
+    );
   });
 });
 
@@ -516,6 +573,8 @@ describe('land-own-skills/AC-10: nothing runs when the skill loads', () => {
     ['a fence with a space and !', withLine('``` !\ndate\n```')],
     ['a fence with a language and !', withLine('```sh !x\ndate\n```')],
     ['a tilde fence with !', withLine('~~~!\ndate\n~~~')],
+    ['an indented fence with !', withLine('- step\n\n  ```!\n  date\n  ```')],
+    ['a quoted fence with !', withLine('> ```!\n> date\n> ```')],
   ])('land-own-skills/AC-10: %s', (_name, after) => {
     expect(contentRun(debugText(), after)).toStrictEqual(refused(...today(), command));
   });
@@ -542,9 +601,17 @@ describe('land-own-skills/AC-11: only valid, visible UTF-8', () => {
     ['a zero-width space', withText('\u200B')],
     ['a byte order mark', `\uFEFF${debugText(undefined, `${BODY}more\n`)}`],
     ['U+2028', withText('\u2028')],
+    ['a variation selector U+FE0F', withText('\uFE0F')],
+    ['the filler U+3164', withText('\u3164')],
     ['invalid UTF-8', Buffer.concat([Buffer.from(debugText()), Buffer.from([0xff, 0xfe, 0x0a])])],
   ])('land-own-skills/AC-11: %s', (_name, after) => {
     expect(contentRun(debugText(), after)).toStrictEqual(refused(...today(), characters));
+  });
+
+  test('land-own-skills/AC-11: invalid UTF-8 in the merge base', () => {
+    const before = Buffer.concat([Buffer.from(debugText()), Buffer.from([0xff, 0xfe, 0x0a])]);
+
+    expect(contentRun(before, NEW_DEBUG.bytes)).toStrictEqual(refused(...today(), characters));
   });
 });
 
@@ -552,6 +619,10 @@ describe('land-own-skills/AC-12: the Trials: line', () => {
   test.each<[string, Changes, string[]]>([
     ['no line', OWN_PR, []],
     ['two lines', OWN_PR, [TRIALS, TRIALS]],
+    ['a good line and an indented one', OWN_PR, [TRIALS, `  ${TRIALS}`]],
+    ['a good line and one in a list', OWN_PR, [TRIALS, `- ${TRIALS}`]],
+    ['a good line and one in bold', OWN_PR, [TRIALS, '**Trials:** debug 2: all passed']],
+    ['a good line and one in other letter case', OWN_PR, [TRIALS, 'TRIALS: debug 2: all passed']],
     ['only in a comment', OWN_PR, [`<!--\n${TRIALS}\n-->`]],
     ['only in a code fence', OWN_PR, [`\`\`\`text\n${TRIALS}\n\`\`\``]],
     ['a changed skill missing', BOTH, [TRIALS]],
@@ -612,6 +683,33 @@ describe('land-own-skills/AC-13: a change that cannot be read', () => {
     ],
   ])('land-own-skills/AC-13: %s', (_name, edit) => {
     expect(run({ edit })).toStrictEqual(refused(...today(), UNREADABLE));
+  });
+
+  const stripSha = (tree: Record<string, unknown>) => ({
+    ...tree,
+    tree: unsafeCast<TreeEntry[]>(tree['tree'], 'fixture entries').map((entry) =>
+      entry.path === DOCUMENT ? { ...entry, sha: undefined } : entry,
+    ),
+  });
+
+  test('land-own-skills/AC-13: an entry of an unlisted path without sha on the head', () => {
+    expect(run({ edit: editTree('head', stripSha) })).toStrictEqual(refused(...today(), UNREADABLE));
+  });
+
+  test('land-own-skills/AC-13: a changed unlisted path without sha on both sides does not count as unchanged', () => {
+    const changes = { ...OWN_PR, [DOCUMENT]: file('# A plan, changed\n') };
+    const edit = (w: World) => {
+      editTree('base', stripSha)(w);
+      editTree('head', stripSha)(w);
+    };
+    // The file list leaves the document out, so that only the trees can show it.
+    expect(run({ changes, files: fileList(OWN_PR), edit })).toStrictEqual(refused(...today(), UNREADABLE));
+  });
+
+  test('land-own-skills/AC-13: the file list names a listed file that the trees do not change', () => {
+    const changes = { [FRAGMENT]: file('- x\n') };
+
+    expect(run({ changes, files: fileList(OWN_PR) })).toStrictEqual(refused(...today(), UNREADABLE));
   });
 
   test('land-own-skills/AC-13: a PR without a body field', () => {

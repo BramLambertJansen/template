@@ -68,14 +68,14 @@ empty when the key is missing, is no list, or holds one entry that is not of tha
 
 **3. The content** of each listed file, new side against merge base:
 
-- the decoded bytes have the blob sha of the tree, and are valid UTF-8;
+- the decoded bytes have the blob sha of the tree, and are valid UTF-8 on both sides;
 - line 1 is `---` and the next `---` line closes the frontmatter. Its lines are the same in number, order and bytes, except the one line that starts
   with `description: `;
 - a changed description starts with a letter or digit and holds no `: `, ` #` or `---` and no `:` at the end. So no quote, block or
   flow form can swallow a next line, and nothing ends the frontmatter early;
 - nowhere in the new file: `` !` ``, or a line with a fence of three or more backticks or tildes and a `!` anywhere later on that line. Those run when the skill loads. "None" instead of
   "unchanged", because none of the nine has one (checked 24 December 2026);
-- no control or invisible character (`HIDDEN`) other than the line break.
+- no control or invisible character other than the line break: `HIDDEN`, and every `Default_Ignorable_Code_Point` (variation selectors, U+3164).
 
 **4. The trials.** The PR description holds, outside comments and code fences, exactly one line that starts with `Trials:`, in this form:
 
@@ -84,7 +84,7 @@ Trials: <skill> <task>[, <task>]…[; <skill> <task>[, <task>]…]: all passed
 ```
 
 `<task>` is the number of a task in `plugins/evals/<skill>/tasks.md`, or `#<nr>` for the scenario of a lesson that stands in the PR. Every changed
-skill once, no other. A `null` description counts as empty. Example: `Trials: debug 2, #1718; tdd 1: all passed`. The script checks the form only.
+skill once, no other. A second line that looks like one (indented, in a list, in bold, in other letter case) counts as a second line, so it cannot hide. A `null` description counts as empty. Example: `Trials: debug 2, #1718; tdd 1: all passed`. The script checks the form only.
 
 **5. The effect.** When 1 to 4 hold, the changed skill files drop out of exactly two reasons: `touches a protected path (…)` and
 `changes settings, hooks or workflows (…)`. Every other reason stays: mode, checks, head, floor files, route, verdict, Signals, threads. It does not
@@ -154,7 +154,7 @@ that name all protected paths of the PR.
   `.claude/gates.json`, a new file next to the listed `SKILL.md`, a test, an ordinary document. Today's reasons are literally those of the same PR without a list on `main`.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-6** — A listed file that is new, deleted, a symlink (`120000`), executable (`100755`) or a submodule (`160000`) on the new side gives today's reasons and reason 3, also when the
-  file list of GitHub calls it `modified`; renamed to another path it gives reason 2.
+  file list of GitHub calls it `modified`, and one that was no plain file in the merge base; renamed to another path it gives reason 2.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-7** — No fragment, two new ones, a changed existing one, and one that is a symlink each give reason 4; `README.md` of that folder gives reason 2.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
@@ -166,13 +166,14 @@ that name all protected paths of the PR.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-10** — `` !`date` `` in a sentence, in a list and in the description, a fence `` ```! ``, `` ``` ! ``, `` ```sh !x `` and `~~~!` each give reason 8, also when the merge base already had it. A `!` elsewhere does not.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
-- **land-own-skills/AC-11** — A carriage return, tab, zero-width space, byte order mark, U+2028 or invalid UTF-8 in the new file gives reason 5.
+- **land-own-skills/AC-11** — A carriage return, tab, zero-width space, byte order mark, U+2028, variation selector (U+FE0F), U+3164 or invalid UTF-8 in the new file, or invalid UTF-8 in the old one, gives reason 5. With two changed
+  skills the first reason counts, then the first path: a command in `debug` and a tab in `tdd` give reason 5 for `tdd`.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
-- **land-own-skills/AC-12** — Reason 9 for: no `Trials:` line, two, one only in a comment or code fence, a changed skill missing, a skill that did not change, a skill without a task, another ending than `: all passed`,
+- **land-own-skills/AC-12** — Reason 9 for: no `Trials:` line, two, a good one with a second that is indented or in a list, one only in a comment or code fence, a changed skill missing, a skill that did not change, a skill without a task, another ending than `: all passed`,
   text behind it, and a description that is `null`.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-13** — Reason 1, today's reasons and no crash when `compare`, a tree or a blob cannot be read, the PR has no `body` field (next to the reasons that already gives), a tree is `truncated` or lacks that field, an entry lacks mode, type or sha, or
-  the bytes of a blob do not have its sha.
+  the bytes of a blob do not have its sha, or the file list names a listed file while the trees change none.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-14** — No `own skills:` reason, no notice, today's reasons, and no call to `compare`, `git/trees` or `git/blobs` for: a PR without a listed file, a list that is missing or malformed on `main`,
   an app (no `onderhoud`), and a skill that only the PR itself puts on the list.
@@ -206,6 +207,7 @@ that name all protected paths of the PR.
   `.claude/gates.json` (the key, and one sentence in `$comment`). The main session edits `.claude/` with the owner's approval. `rails/hooks/lib/rolhek.mjs` does not change.
 - Living specs: agent-samenvoegen AC-14 (file list, excused paths) and AC-16 (order of reasons). Existing tests that change (R-TEST-02): the own-file lists in `test/scripts/floor-files.test.ts`
   and `test/scripts/pr-merge-vloer.test.ts`.
+- `.kit/floor.json`: the main tests of this exception under `review-of-risk-work`, so weakening them is the owner's.
 - `docs/framework.md`: also step 7 of §8 (`R-WORK-04` holds the exception). `docs/operations/agent-doorloop.md`, "Routes and mini spec": the sentences that the script always refuses `.claude/` (around line 417) and that full with changed behavior is the owner's (around 421 and 430).
   `docs/operations/leerpunten-voorsorteren.md`: "The owner lands every such change".
 - ADRs with a `Revised:` line: 0069 point 1, 0078 (the owner merges on a `baseline:` line, by agreement), 0093 point 4, 0107 point 7 (the owner checks the runs), 0126 point 3 and

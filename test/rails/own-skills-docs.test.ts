@@ -61,6 +61,7 @@ describe('land-own-skills/AC-17: the texts of point 7', () => {
 
     expect(rule).toContain('not ultra or full with changed behavior, or only ownSkills (ADR 0129)');
     expect(rule.includes('framework R-REPO-01')).toBe(false);
+    expect(rule).toContain('(temporary exception: R-REPO-01)');
   });
 
   test('land-own-skills/AC-17: docs/dod.md checks a PR that changes a listed skill', () => {
