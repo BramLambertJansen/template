@@ -2,7 +2,7 @@
 // AC-13), with the skill names as parameters. This file stays in the template (`.kit/starter.json` leaves
 // it out of the starter).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
@@ -13,10 +13,19 @@ const DEVELOPERS = ['.claude/agents/developer.md', 'starter/.claude/agents/devel
 
 export const flat = (text: string) => text.replace(/\s+/g, ' ');
 
-/** '' for a missing file, so that a test fails on its assertion and not on reading. */
+/** The text of a file, or '' when it is missing or a folder, so that a test fails on its assertion and not on reading. */
+function readOrEmpty(full: string): string {
+  try {
+    return readFileSync(full, 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'EISDIR')) return '';
+    throw error;
+  }
+}
+
+/** `readOrEmpty` with a path from the root of the repository. */
 export function read(file: string): string {
-  const full = path.join(ROOT, file);
-  return existsSync(full) && statSync(full).isFile() ? readFileSync(full, 'utf8') : '';
+  return readOrEmpty(path.join(ROOT, file));
 }
 
 /** The names a PR withdraws: `words` are a hit as a whole word, `asSkill` only where they name a skill. */
