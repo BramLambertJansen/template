@@ -159,7 +159,20 @@ export {
 // Package-manager commands of pnpm itself, no scripts from package.json.
 // Binding docs in which only `pnpm <script>` is checked, next to every .md file in docs/operations/ (spec vereiste-checks).
 const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md'];
-const PNPM_COMMANDS = new Set(['add', 'install', 'i', 'update', 'up', 'remove', 'rm', 'exec', 'dlx', 'run', 'why']);
+const PNPM_COMMANDS = new Set([
+  'add',
+  'install',
+  'i',
+  'update',
+  'up',
+  'remove',
+  'rm',
+  'exec',
+  'dlx',
+  'run',
+  'why',
+  'view',
+]);
 
 /** All paths in the index, also non-ASCII (`-z`: no quotePath). @param {string} root */
 function indexPaden(root) {
