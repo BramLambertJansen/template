@@ -51,12 +51,13 @@ function opensWith(text, line) {
   return (end === -1 ? first : first.slice(0, end)).includes(line);
 }
 
-/** Whether the first non-empty line under the title links to the repo file, outside a comment. @param {string} text @param {string} file */
+/** Whether the first non-empty line under the title links to the repo file, outside a comment or fence. @param {string} text @param {string} file */
 function pointsToRepoFile(text, file) {
   const lines = body(text);
   const title = lines.findIndex((line) => line.startsWith('# '));
   const at = lines.findIndex((line, i) => i > title && line.trim() !== '');
-  if (title === -1 || at === -1 || lines.slice(0, at + 1).some((line) => line.includes('<!--'))) return false;
+  if (title === -1 || at === -1 || lines.slice(0, at + 1).some((line) => /^\s*(?:```|~~~)|<!--/.test(line)))
+    return false;
   const first = lines[at] ?? '';
   return [...first.matchAll(/\]\(([^)#\s]+)[^)]*\)/g)].some(
     ([, link = '']) => path.posix.join(path.posix.dirname(file), link) === REPO_FILE,

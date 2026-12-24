@@ -165,6 +165,7 @@ describe('the place of the line', () => {
   test.each([
     ['that links to another file', skill('Read [the guide](../../guide.md) first.')],
     ['with the link in a comment', skill('<!-- Read [it](../../repo.md) first. -->', 'Then work.')],
+    ['with the title and the link in a fence', '```md\n# X\n\nRead [it](../../repo.md) first.\n```\n\nThen work.\n'],
     ['with the title and the link in a comment', '<!--\n# X\n\nRead [it](../../repo.md) first.\n-->\n\nThen work.\n'],
   ])('app-extensions/AC-5: a first line %s is no reading line', (_case, text) => {
     const files = new Map([

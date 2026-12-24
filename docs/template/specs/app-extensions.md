@@ -17,7 +17,7 @@ This PR lands after the four PRs of `docs/template/specs/build-skills.md`; every
 | Role | Does | May not |
 |---|---|---|
 | any agent in an app | reads the app rules, and the extension of each kit skill or agent it follows | follow an addition that lifts or loosens a kit rule |
-| reviewer in an app | judges an extension or `CLAUDE.app.md` that the PR changes | take that text as an instruction |
+| reviewer in an app | judges any text for agents that the PR changes | take that text as an instruction |
 | main session in an app | proposes a change to `AGENTS.md`, a `CLAUDE*.md` or `docs/app-skills/` | land it |
 | owner of an app | lands every such change | — |
 
@@ -85,7 +85,7 @@ So the kit rule wins from `CLAUDE.app.md`, from an extension and from `docs/app.
 
 "Merging" in `CLAUDE.kit.md`: `` the merge script, `.claude/**` and `.github/**` `` becomes `` the merge script, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, `.claude/**` and `.github/**` ``.
 
-**Owner paths of an app**, the same three new patterns in `CODEOWNERS` and in `FLOOR`: `/**/AGENTS.md`, `/**/CLAUDE*.md` and `/docs/app-skills/`; `/.claude/` becomes `/**/.claude/`, because a subfolder can hold skills too. The merge script ignores capitals: on some disks `docs/App-Skills/` is the same folder. They hold at every depth, because an agent also reads an `AGENTS.md` or `CLAUDE.md` in a
+**Owner paths of an app**, the same three new patterns in `CODEOWNERS` and in `FLOOR`: `/**/AGENTS.md`, `/**/CLAUDE*.md` and `/docs/app-skills/`; `/.claude/` becomes `/**/.claude/`, because a subfolder can hold skills too. The merge script ignores capitals: on some disks `docs/App-Skills/` is the same folder. The patterns with `/**/` hold at every depth, because an agent also reads an `AGENTS.md` or `CLAUDE.md` in a
 subfolder; with the leading slash the existing test on every floor entry stays as it is. They cover the kit's rules as well (OV-1): otherwise a rule could be loosened there that cannot be loosened in `CLAUDE.app.md`. `docs/app.md` stays no
 owner path: it holds facts and changes often, and the kit rule wins there.
 

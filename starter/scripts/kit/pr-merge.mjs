@@ -73,7 +73,7 @@ export function patternRegex(pattern) {
   const anchored = pattern.startsWith('/') || pattern.slice(0, -1).includes('/');
   const body = pattern.replace(/^\//, '').replace(/\/$/, '');
   const prefix = anchored ? '^' : '^(?:.*/)?';
-  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'i');
+  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'iu');
 }
 
 /**

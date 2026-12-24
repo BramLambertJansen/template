@@ -169,7 +169,13 @@ describe('owner paths for agent instructions', () => {
     expect(ownerFiles(files, { codeowners: '# none\n' })).toEqual(files);
   });
 
-  test.each(['docs/App-Skills/reviewer.md', 'src/api/claude.md', 'agents.md', '.Claude/skills/spec/SKILL.md'])(
+  test.each([
+    'docs/App-Skills/reviewer.md',
+    'src/api/claude.md',
+    'agents.md',
+    '.Claude/skills/spec/SKILL.md',
+    'docs/app-\u017Fkills/x.md',
+  ])(
     'app-extensions/AC-15: %s is an owner path in another spelling too, because some disks read it as the same file',
     (file) => {
       expect(ownerFiles([file], { codeowners: '# none\n' })).toEqual([file]);
