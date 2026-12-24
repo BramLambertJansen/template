@@ -116,37 +116,37 @@ the plain form's answer (`pulls/comments/1%2Freactions`). 120,000 generated call
 rename of `main`. "Refused": for the main session and the developer, `deny` holds the reason of that target's own check. Each row first shows that the
 plain spelling is refused; escapes and segments go into the fixed words.
 
-- **gh-endpoint-form/AC-1** — Every target with a letter as percent escape, in lower and upper case hex, is refused. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-2** — Every target with a letter escaped twice or three times is refused. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-3** — Every target with a `/` as percent escape is refused. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-4** — Every target with a `.` or `..` segment, plain or escaped, in the middle or at the end (`/.`, `/x/..`), is refused. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-5** — Every target with a leading, doubled or closing `/` is refused. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+- **gh-endpoint-form/AC-1** — Every target with a letter as percent escape, in lower and upper case hex, is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-2** — Every target with a letter escaped twice or three times is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-3** — Every target with a `/` as percent escape is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-4** — Every target with a `.` or `..` segment, plain or escaped, in the middle or at the end (`/.`, `/x/..`), is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-5** — Every target with a leading, doubled or closing `/` is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-6** — Every target as a full URL is refused: `https://api.github.com/`, the same in capitals, with `//` after the host,
-  and `https://<host>/api/v3/`. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-7** — Every target with a query or fragment behind it is refused, and an escape or `..` inside that query changes nothing. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-8** — Every target is refused with owner and repo in another letter case, as `{owner}/{repo}` and as `:owner/:repo`. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  and `https://<host>/api/v3/`. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-7** — Every target with a query or fragment behind it is refused, and an escape or `..` inside that query changes nothing. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-8** — Every target is refused with owner and repo in another letter case, as `{owner}/{repo}` and as `:owner/:repo`. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-9** — Every target is refused with single quotes, double quotes, quotes inside a word and `\` before a letter; with `$'…'`
-  around a word it is refused as an unreadable endpoint. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  around a word it is refused as an unreadable endpoint. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-10** — `graphql` with an escape, a dot segment, a double closing `/` or as full URL counts as GraphQL: a subagent's read is refused, and
-  for every role a mutation that adds a label and a query from `--input` are refused with their existing reasons. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  for every role a mutation that adds a label and a query from `--input` are refused with their existing reasons. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-11** — An escaped `?`, `#`, `$`, `\` or backtick stays part of a name, in upper and lower case hex. For the main session these writes get no
   refusal: DELETE on `…/heads/main%23x`, `main%3Fx` and `main%3fx`; PUT on `contents/a.%24id.tsx`, `contents/a%5Cb`, `contents/a%5cb` and `contents/a%60b`. A read of
-  `contents/a.%24id.tsx` by the developer gets none either. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  `contents/a.%24id.tsx` by the developer gets none either. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-12** — The closed lists do not widen: for `pulls/5` in each spelling of AC-1 to AC-6 the reviewer is refused and the main
-  session gets no `allow`, while the plain spelling passes and gets `allow` (context of `test/hooks/rolhek-github-route-reads.test.ts`). Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  session gets no `allow`, while the plain spelling passes and gets `allow` (context of `test/hooks/rolhek-github-route-reads.test.ts`). Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-13** — No recipe is lost: every `gh api` command in `docs/operations/recepten.md`, placeholders filled in, gets no refusal for the main session. At least 20
   are found, among them: runs, red jobs, job log, PR state, events, checks, comments, both searches, view a lesson, delete the remote branch (`feat/x`,
-  `feat%2Fx`), rerun a job. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
-- **gh-endpoint-form/AC-14** — `rolhek.mjs` holds exactly one cast `/** @type {NormalEndpoint} */`, inside `normalEndpoint`. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  `feat%2Fx`), rerun a job. Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-14** — `rolhek.mjs` holds exactly one cast `/** @type {NormalEndpoint} */`, inside `normalEndpoint`. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-15** — A branch name with a fixed word as its own segment gets the reason of the own check with `%2F` as with `/`
   (`branches/feat%2Fmerge`, `branches/feat/merge`; accepted, OV-1). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **gh-endpoint-form/AC-16** — A writing call is refused as unreadable for every role with a `$`, `\` or backtick in the path, in the query, or in a segment that
-  `..` or `%2e%2e` removes again (`a$b/../issues/1`); a subagent's read of it is refused. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  `..` or `%2e%2e` removes again (`a$b/../issues/1`); a subagent's read of it is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-17** — A writing call with a `..` segment or a closing `.`, plain or escaped, is refused as unreadable for every role, also when the
-  address is no target: `pulls/comments/..`, `pulls/comments/.`, `issues/1/labels/..`, `…/heads/{branch}/../../main`. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  address is no target: `pulls/comments/..`, `pulls/comments/.`, `issues/1/labels/..`, `…/heads/{branch}/../../main`. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-18** — A read of `pulls/x/../1` is refused for a subagent, not for the main session. A `.` in the middle (read of `pulls/./1`, main
   session's reply on `pulls/7/./comments/1/replies`) and `..` in a query make nothing unreadable. A write
-  on `pulls/comments/1%2Freactions` gets the same answer as on `pulls/comments/1/reactions`: no refusal for the main session. Test: `test/hooks/gh-endpoint-form.test.ts` (new)
+  on `pulls/comments/1%2Freactions` gets the same answer as on `pulls/comments/1/reactions`: no refusal for the main session. Test: `test/hooks/gh-endpoint-form.test.ts`
 
 ## Edge cases
 

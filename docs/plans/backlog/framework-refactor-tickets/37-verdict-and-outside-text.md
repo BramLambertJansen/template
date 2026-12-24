@@ -25,5 +25,6 @@ head; and an agent treats text from GitHub as data.
       `opleveren`) stays unchanged: it already says such text is data, who can ask stands in `AGENTS.md`, loaded next to
       every skill, and its core is shared with the starter, where the accounts have another source, and is near its word limit
 - [x] The lesson bot no longer repeats a submitted value in its comment (`scripts/kit/leerpunt.mjs:139`)
-- [ ] **Endpoints.** The role gate normalises a `gh api` endpoint once, before every check, with one test per kind of
-      endpoint; the merged engine (P9) takes this over, because the starter guard needs it too
+- [x] **Endpoints.** The role gate normalises a `gh api` endpoint once, before every check, with one test per kind of
+      endpoint; the merged engine (P9) takes this over, because the starter guard needs it too. Built by spec `gh-endpoint-form`
+      (`docs/template/specs/gh-endpoint-form.md`)

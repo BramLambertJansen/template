@@ -123,7 +123,7 @@ string `"false"`, which a session with the old schema probably sends for another
    `gh api *` is already in `excludedCommands`. `excludedCommands`, `boundaries.json`, R-TOOL-02 and ADR 0061 stay the same.
    The main session changes the skill with Edit, with approval from the owner. The deny rules for `git push` to `main` in
    `.claude/settings.json` do not cover this route. Therefore the role gate refuses, for every role, a `gh api` with a
-   method other than GET or with fields on the endpoint `…/git/refs/heads/main`. Before that check the role gate normalises the endpoint:
+   method other than GET or with fields on the endpoint `…/git/refs/heads/main`. Before that check the role gate normalises the endpoint (since spec gh-endpoint-form in one form for every check):
    `%2F`/`%2f` becomes `/`, multiple `/` become one, and a query (`?…`), a fragment (`#…`) and a trailing `/` are
    dropped. Since AC-14 the role gate decodes every percent escape (not only `%2F`), repeated until nothing changes any more, and
    also counts `…/branches/main/rename`. The check is case-insensitive (`refs/heads/MAIN` counts too). The reason is
@@ -146,8 +146,8 @@ string `"false"`, which a session with the old schema probably sends for another
    OV-12):
    - **N-1** (AC-14): the main rule decodes every percent escape and also refuses `…/branches/main/rename`. GraphQL
      `deleteRef`/`updateRef` is **accepted**: those mutations take a ref ID, not a name, so the role gate does not see which ref
-     it is; the ruleset on GitHub stays the boundary (OV-9). Also accepted (review): the role gate does not normalise dot segments
-     (`heads/x/../main`) or the gh placeholder `{branch}`. Query and fragment are dropped before decoding, because a
+     it is; the ruleset on GitHub stays the boundary (OV-9). Also accepted (review): the gh placeholder `{branch}`. Dot segments
+     (`heads/x/../main`) are read since spec gh-endpoint-form. Query and fragment are dropped before decoding, because a
      `%3F` or `%23` is a character in the path for GitHub.
    - **N-3** (AC-15): point 3 applies under every server name: `mcp__<server>__push_files`, `…__create_or_update_file` and
      `…__delete_file` (OV-10).
