@@ -79,7 +79,7 @@ n/a — the edge cases are per AC in the acceptance criteria (fork point without
 ## Also affects
 
 - Risk work (a gate, the order of migrations on existing rows): separate tester. R-DB-07 changes, so the owner approves.
-- PR 1: `scripts/kit/check-migrations.mjs`, `test/rails/check-migrations.test.ts` follows only if an existing case pins an older added migration as green, `.github/workflows/ci.yml` only if `gate:fast` needs the template URL as an environment variable (protected path: the owner merges the PR, ADR 0093), `docs/nieuwe-app.md`, `docs/template-changelog.md`, `docs/framework.md` R-DB-07 with a mirror in `.claude/rules/database.md`, the skill `migratie`.
+- PR 1: `scripts/kit/check-migrations.mjs`, `test/rails/check-migrations.test.ts` follows only if an existing case pins an older added migration as green, `.github/workflows/ci.yml` only if `gate:fast` needs the template URL as an environment variable (protected path: the owner merges the PR, ADR 0093), `docs/nieuwe-app.md`, `docs/template-changelog.md`, `docs/framework.md` R-DB-07 with a mirror in `.claude/rules/database.md`, the skill `migration`.
 - PR 2: `scripts/check-snapshot.sh` and `scripts/runner.sh` (files the host runs: the runner runs them only after the merge or with `--sta-wijzigingen-toe` by the owner).
 
 ## Out of scope

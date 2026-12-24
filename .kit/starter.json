@@ -127,6 +127,14 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/migration",
+      "exclude": []
+    },
+    {
+      "path": ".claude/skills/new-route",
+      "exclude": []
+    },
+    {
       "path": ".claude/skills/plan",
       "exclude": []
     },
@@ -196,7 +204,7 @@
     },
     {
       "path": "test/support",
-      "exclude": []
+      "exclude": ["test/support/build-skill-checks.ts"]
     },
     {
       "path": "test/ui",

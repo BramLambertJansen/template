@@ -65,7 +65,7 @@ in itself.
 | Trial recipe (in place of `eval`) | factory | `docs/operations/gedragsbaseline.md`; the trials of ticket 68 | all |
 | `upstream-sync` (new) | factory | own | all |
 | proposal triage (part of `skill-sharpen`) | factory | supermatt `triage` (label state machine, redundancy and prior-rejection check, verify the claim before the brief) | all |
-| Build skills | kit | today's `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
+| Build skills | kit | `migration`, `new-route`, `nieuw-scherm`, `nieuwe-koppeling`, `nieuw-component`, `ontwerp-overnemen`, `spec`, `security-review`; enriched with backend-design `error-handling-as-design`, `idempotency-and-side-effects` (outbox), `query-discipline`, `security-discipline` (IDOR/BOLA), `migration-safety` | — |
 
 **Agents.** Agents get the same harvest, trial and compose as skills. Review harvest goes into the `reviewer` agent,
 because only that agent counts as review (R-ROLE-05): the confidence filter of 80 or more (pr-review-toolkit
@@ -144,7 +144,7 @@ taken 18 to 30 sessions per skill, about $14 to $23.
 
 ## 7. Floor and owner paths
 
-Owner paths: `security-review`, `review` in the `reviewer` agent, `deliver`, `migratie`, `nieuw-route`,
+Owner paths: `security-review`, `review` in the `reviewer` agent, `deliver`, `migration`, `new-route`,
 `nieuwe-koppeling`, `spec`, `dependency-vetting`, the agents `reviewer` and `tester`, the compose script and its linter,
 all trial tasks and the trial recipe. Without the last two an agent could lower the bar and then merge. Every other
 skill and agent may be merged by the agent (D34); `.claude/gates.json` changes in an owner PR.
