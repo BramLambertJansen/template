@@ -1,6 +1,7 @@
 // Spec github-route/AC-11 (ADR 0120 point 3): the thread rule of `pnpm pr:merge`, through the pure functions
 // `threadReasons` and `mergeVerdict` on a fake GitHub API per endpoint. No merge call is made here: `main()` merges only
 // when `mergeVerdict` gives no reason, and the last test pins that it asks that function.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -246,6 +247,8 @@ const DOEL = {
   branch: 'feat-x',
   pakketten: ['feat-x-abcdef1.md'],
   packageText: PACKAGE,
+  // reviewer-verdict/AC-13: a reviewer approved this head with this package.
+  verdicts: [{ verdict: 'approved', package: createHash('sha256').update(PACKAGE).digest('hex') }],
 };
 
 const check = (name: string, sha: string) => ({

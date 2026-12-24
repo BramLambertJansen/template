@@ -282,6 +282,17 @@ const REPLACED_RESOLVE = {
   doelen: ['pr-resolve.mjs', 'pr:resolve', 'scripts/kit/pr-resolve.mjs', './scripts/kit/pr-resolve.mjs'],
 };
 
+// The stop hook of a subagent is started only by Claude Code (spec reviewer-verdict/AC-11): a command that names both the
+// file and the event, unless every part starts nothing.
+const STOP_HOOK_FILE = {
+  script: /werkstraat\.mjs/,
+  bestand: /werkstraat\.mjs/,
+  doelen: ['werkstraat.mjs', 'rails/hooks/werkstraat.mjs', './rails/hooks/werkstraat.mjs', '.claude/hooks/werkstraat.mjs'],
+};
+const STOP_HOOK_EVENT = { script: /subagent/, bestand: /subagent/, doelen: [] };
+const STOP_HOOK_BY_HAND =
+  'The stop hook of a subagent is started only by Claude Code: started by hand it could record a reviewer verdict (spec reviewer-verdict)';
+
 // Only programs that start nothing; `rg --pre`, `less` (LESSOPEN) and a git alias can.
 const PR_MERGE_LEZERS = new Set(['cat', 'head', 'tail', 'grep', 'wc', 'ls', 'diff', 'stat']);
 // `ls-files` and `grep` also only read (spec rolhek-lezen/AC-8: `git ls-files -- 'docs/**'`); `git grep -O` is closed for every role (AC-2).
@@ -391,6 +402,8 @@ function startKitScript(command, script) {
  */
 function decidePrMerge({ command, role }, ctx, decision) {
   if (startKitScript(command, REPLACED_RESOLVE)) refuse(decision, 'kit-script', RESOLVE_REPLACED);
+  if (startKitScript(command, STOP_HOOK_FILE) && startKitScript(command, STOP_HOOK_EVENT))
+    refuse(decision, 'kit-script', STOP_HOOK_BY_HAND);
   for (const script of KIT_SCRIPTS) decideKitScript({ command, role }, { ctx, script }, decision);
 }
 
