@@ -77,6 +77,7 @@ describe('skills', () => {
     expect(skills.sort()).toStrictEqual(
       [
         'council',
+        'handoff',
         'intake',
         'migratie',
         'nieuw-component',
