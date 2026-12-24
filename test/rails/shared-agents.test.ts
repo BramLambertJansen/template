@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { deriveAgentOverlay, derivedOverlays, OVERLAYS } from '../../scripts/kit/starter-overlays.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec shared-agents/AC-1 to AC-11: architect, developer and tester have one text for template and starter.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -216,6 +217,8 @@ describe('what holds in both repositories', () => {
   });
 
   test('shared-agents/AC-5: every path, script and skill of a shared part exists in template and starter', () => {
+    if (!inTemplate(ROOT)) return;
+
     const only = (...names: string[]) => ({ template: () => true, starter: (n: string) => !names.includes(n) });
     const made: Has = { path: only('only/here/', 'only/here.mjs'), script: only('mine'), skill: only('lonely') };
     const bad =
@@ -530,6 +533,8 @@ describe('rights, roles, skills, size and trials', () => {
   });
 
   test('shared-agents/AC-8: template and starter have four agents and R-WORK-17 names those four', () => {
+    if (!inTemplate(ROOT)) return;
+
     const four = ['architect', 'developer', 'reviewer', 'tester'];
     const template = readdirSync(path.join(ROOT, '.claude/agents'))
       .filter((file) => file.endsWith('.md'))

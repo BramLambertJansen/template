@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { pasToe, plan as resourcePlan, schrijf } from '../../scripts/kit/new-resource.mjs';
 import { assemble, classRules, globToRegExp } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // kit-app-parts/AC-19: a new resource in an app touches no file that a kit update replaces.
 
@@ -42,6 +43,8 @@ function hashes(root: string): Map<string, string> {
 
 describe('pnpm new:resource in an assembled starter', () => {
   test('kit-app-parts/AC-19: changes no file of class kit or merged, its changes to existing tests included', async () => {
+    if (!inTemplate(REPO)) return;
+
     const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
     dirs.push(root);
     assemble(root);

@@ -249,7 +249,11 @@ describe('reviewer-verdict/AC-14: recordedVerdicts', () => {
 function mergeRun(prepare: (verdictsPath: string) => void) {
   const dir = temp('pr-merge-main-');
   git(dir, 'init', '-b', 'feat/x');
-  git(dir, 'commit', '--allow-empty', '-m', 'init');
+  // The anchor: `main()` refuses a base whose gates file cannot be read.
+  mkdirSync(path.join(dir, '.claude'));
+  writeFileSync(path.join(dir, '.claude/gates.json'), '{ "paden": {} }\n');
+  git(dir, 'add', '.claude');
+  git(dir, 'commit', '-m', 'init');
   git(dir, 'remote', 'add', 'origin', `https://github.com/${REPO}.git`);
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   mkdirSync(path.join(dir, '.git', 'werkstraat'));

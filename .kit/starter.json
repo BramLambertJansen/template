@@ -305,6 +305,7 @@
     "kit": [
       ".claude/**",
       ".kit/adopted-extensions.json",
+      ".kit/release-notes.md",
       ".github/workflows/ci.yml",
       ".github/workflows/osv.yml",
       ".dependency-cruiser.mjs",
