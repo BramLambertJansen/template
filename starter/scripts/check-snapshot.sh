@@ -19,6 +19,7 @@ grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snaps
 fail=0
 diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.snapshot.stabiel.sql || fail=1
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
+diff -u src/core/api/db/schema.ts .runner-output/gen/core-schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
   echo "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result." >&2
   exit 1
@@ -48,7 +49,7 @@ if [[ -n "$hernoemingen" ]]; then
     echo "✗ check:snapshot: in order of arrival (first the existing migrations, then $namen) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; $herstel." >&2
     exit 1
   fi
-  echo "✓ check:snapshot: db/schema.snapshot.sql and src/api/db/schema.ts equal the migrations, also in order of arrival ($namen)"
+  echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations, also in order of arrival ($namen)"
   exit 0
 fi
-echo "✓ check:snapshot: db/schema.snapshot.sql and src/api/db/schema.ts equal the migrations"
+echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations"

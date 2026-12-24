@@ -40,13 +40,16 @@ function printed(): string {
   mkdirSync(path.join(dir, 'fixture'));
   mkdirSync(path.join(dir, 'db'));
   mkdirSync(path.join(dir, 'src/api/db'), { recursive: true });
+  mkdirSync(path.join(dir, 'src/core/api/db'), { recursive: true });
+  writeFileSync(path.join(dir, 'fixture/core-schema.ts'), 'export const b = 1;\n');
+  writeFileSync(path.join(dir, 'src/core/api/db/schema.ts'), 'old\n');
   writeFileSync(
     path.join(dir, 'scripts/check-snapshot.sh'),
     readFileSync(path.join(root, 'scripts/check-snapshot.sh')),
   );
   writeFileSync(
     path.join(dir, 'scripts/runner.sh'),
-    '#!/bin/bash\nmkdir -p .runner-output/gen\ncp fixture/schema.snapshot.sql .runner-output/gen/\ncp fixture/schema.ts .runner-output/gen/\n',
+    '#!/bin/bash\nmkdir -p .runner-output/gen\ncp fixture/schema.snapshot.sql .runner-output/gen/\ncp fixture/schema.ts .runner-output/gen/\ncp fixture/core-schema.ts .runner-output/gen/\n',
   );
   chmodSync(path.join(dir, 'scripts/runner.sh'), 0o755);
   writeFileSync(path.join(dir, 'scripts/kit/migratie-volgorde.mjs'), '');
@@ -73,7 +76,11 @@ test('foreign lines inside the printed blocks and masked tokens do not break the
   lines.splice(begin + 1, 0, 'stderr noise');
   const log = lines.map((line) => `2026-12-18T06:13:05.3222447Z ${line}`).join('\n');
 
-  expect(snapshotBlokken(log)).toStrictEqual({ 'db/schema.snapshot.sql': SNAPSHOT, 'src/api/db/schema.ts': TS });
+  expect(snapshotBlokken(log)).toStrictEqual({
+    'db/schema.snapshot.sql': SNAPSHOT,
+    'src/api/db/schema.ts': TS,
+    'src/core/api/db/schema.ts': 'export const b = 1;\n',
+  });
 });
 
 function b64Log(pad: string, text: string, order: (lines: string[]) => string[]): string {

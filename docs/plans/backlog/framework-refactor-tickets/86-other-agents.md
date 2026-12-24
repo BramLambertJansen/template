@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`tester` is a floor agent; `.claude/**`, `starter/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1734)
 
 **Source:** D31; `../skills-plugin.md` §3 (Agents); plan §10 (Roles); ticket 14
 

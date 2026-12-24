@@ -710,3 +710,56 @@ describe('rails in eslint.config.js', () => {
     expect(rules.toSorted()).toStrictEqual(rule === null ? [] : [rule, ...also].toSorted());
   });
 });
+
+// Spec account-module, PR 1: the rails on the folders of the account module. `elementen` and `query-hooks` cover
+// src/core already; `lijstquery` and `hono` have to reach it.
+const accountFixtures: Fixture[] = [
+  {
+    name: 'account-module/AC-7: elementen refuses a raw button in the account module',
+    file: 'src/core/web/account/accounts/x.tsx',
+    code: 'export const x = <button />;',
+    rule: 'rails/elementen',
+  },
+  {
+    name: 'account-module/AC-7: query-hooks refuses useQuery outside queries.ts in the account module',
+    file: 'src/core/web/account/accounts/x.tsx',
+    code: "import { useQuery } from '@tanstack/react-query'; void useQuery;",
+    rule: 'rails/query-hooks',
+  },
+  {
+    name: 'account-module/AC-8: lijstquery refuses an own cursor decoder in core/api/account',
+    file: 'src/core/api/account/x.ts',
+    code: 'const decodeListCursor = () => null; export const a = decodeListCursor;',
+    rule: 'rails/lijstquery',
+  },
+  {
+    name: 'account-module/AC-8: lijstquery refuses the raw cursor function in core/api/account',
+    file: 'src/core/api/account/x.ts',
+    code: "import { decodeCursor } from '#core/shared/cursor.ts'; export const a = decodeCursor;",
+    rule: 'rails/lijstquery',
+  },
+  {
+    name: 'account-module/AC-8: hono is refused in core/api/account',
+    file: 'src/core/api/account/x.ts',
+    code: "import { Hono } from 'hono'; void Hono;",
+    rule: 'rails/hono',
+  },
+  ...['src/core/api/route/x.ts', 'src/core/api/db/x.ts', 'src/core/web/account/x.ts'].map((file) => ({
+    name: 'account-module/AC-8: hono is refused elsewhere in core',
+    file,
+    code: "import type { Context } from 'hono'; export type C = Context;",
+    rule: 'rails/hono',
+  })),
+  ...['src/core/api/http/x.ts', 'src/core/api/obs/x.ts'].map((file) => ({
+    name: 'account-module/AC-8: hono stays allowed in core/api/http and core/api/obs',
+    file,
+    code: "import { Hono } from 'hono'; void Hono;",
+    rule: null,
+  })),
+];
+
+describe('rails on the account module', () => {
+  test.each(accountFixtures)('$name ($file)', async ({ file, code, rule }) => {
+    expect(await railsIn(file, code)).toStrictEqual(rule === null ? [] : [rule]);
+  });
+});

@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { haalSnapshot, schrijfSnapshot } from '../../scripts/kit/snapshot-van-ci.mjs';
 
 // Lessons #1079 and #1047: the shell side of the cloud route for generated schema files.
 // - scripts/check-snapshot.sh prints in CI (GITHUB_ACTIONS=true), on a difference, every generated file in full between
@@ -24,6 +25,7 @@ mkdir -p .runner-output/gen logs
 echo "$1" >> logs/runner-aanroepen
 cp fixture/schema.snapshot.sql .runner-output/gen/schema.snapshot.sql
 cp fixture/schema.ts .runner-output/gen/schema.ts
+cp fixture/core-schema.ts .runner-output/gen/core-schema.ts
 `;
 const HULPSCRIPT = '';
 const KNIPSCRIPT = `import { writeFileSync } from 'node:fs';
@@ -54,6 +56,8 @@ const ZONDER_RESTRICT = (tekst: string): string =>
     .join('\n');
 const TS_REPO = 'export interface Notes { color: string }\n';
 const TS_GEN = 'export interface Notes { color: string; added: number }\n';
+const CORE_REPO = 'export interface Accounts { name: string }\n';
+const CORE_GEN = 'export interface Accounts { name: string; added: number }\n';
 const BOM = String.fromCharCode(0xfeff);
 const sha256 = (tekst: string): string => createHash('sha256').update(tekst).digest('hex');
 
@@ -68,7 +72,7 @@ function writeExec(dir: string, name: string, content: string): void {
   chmodSync(path.join(dir, name), 0o755);
 }
 
-function fixture(gen: { snapshot: string; ts: string }): string {
+function fixture(gen: { snapshot: string; ts: string; core?: string }): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-cloudroute-'));
   dirs.push(dir);
   for (const naam of ['scripts/check-snapshot.sh', 'scripts/db-generate.sh'])
@@ -81,6 +85,8 @@ function fixture(gen: { snapshot: string; ts: string }): string {
   write(dir, 'src/api/db/schema.ts', TS_REPO);
   write(dir, 'fixture/schema.snapshot.sql', gen.snapshot);
   write(dir, 'fixture/schema.ts', gen.ts);
+  write(dir, 'src/core/api/db/schema.ts', CORE_REPO);
+  write(dir, 'fixture/core-schema.ts', gen.core ?? CORE_REPO);
   mkdirSync(path.join(dir, 'logs'));
   execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir, stdio: 'ignore' });
   return dir;
@@ -143,6 +149,7 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     expect(snapshotBlokken(log)).toStrictEqual({
       'db/schema.snapshot.sql': ZONDER_RESTRICT(snapshot),
       'src/api/db/schema.ts': TS_GEN,
+      'src/core/api/db/schema.ts': CORE_REPO,
     });
   });
 
@@ -187,4 +194,64 @@ describe('lesson #1079/#1047: db-generate.sh', () => {
     expect(result.stderr).toContain('pnpm db:generate --van-pr <nr>');
     expect(() => readFileSync(path.join(dir, 'logs/runner-aanroepen'), 'utf8')).toThrow();
   });
+});
+
+// Spec account-module, PR 1: the cloud route carries three generated files. What `pnpm db:generate --van-pr` does after
+// the argument (haalSnapshot, then schrijfSnapshot), with a fake GitHub Api and a temporary working tree.
+const PATHS = ['db/schema.snapshot.sql', 'src/api/db/schema.ts', 'src/core/api/db/schema.ts'];
+const HEAD = 'a'.repeat(40);
+
+function apiWith(log: string) {
+  const repo = { full_name: 'owner/template' };
+  const pr = {
+    number: 42,
+    merged: false,
+    state: 'open',
+    base: { ref: 'main', repo },
+    head: { ref: 'feat/x', sha: HEAD, repo },
+  };
+  const run = { id: 9, path: '.github/workflows/ci.yml', status: 'completed', conclusion: 'failure' };
+  const job = { id: 101, name: 'gate:slow (check:snapshot)', status: 'completed', conclusion: 'failure' };
+  return {
+    json: (endpoint: string): unknown => {
+      if (endpoint.endsWith('/pulls/42')) return pr;
+      return endpoint.includes('/jobs?') ? { jobs: [job] } : { workflow_runs: [run] };
+    },
+    tekst: (): string => log,
+  };
+}
+
+function oldTree(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-target-'));
+  dirs.push(dir);
+  for (const file of PATHS) write(dir, file, 'old\n');
+  return dir;
+}
+
+const written = (dir: string): string[] => PATHS.map((file) => readFileSync(path.join(dir, file), 'utf8'));
+
+function fetchInto(dir: string, log: string): void {
+  schrijfSnapshot(dir, haalSnapshot(apiWith(log), { repository: 'owner/template', nummer: 42, head: HEAD }));
+}
+
+test('account-module/AC-6: the log of a red check:snapshot gives the cloud route both schema files', () => {
+  const snapshot = dump('blue');
+  const ci = run(fixture({ snapshot, ts: TS_GEN, core: CORE_GEN }), ['scripts/check-snapshot.sh'], true);
+  const target = oldTree();
+
+  fetchInto(target, ci.stdout);
+
+  expect(written(target)).toStrictEqual([ZONDER_RESTRICT(snapshot), TS_GEN, CORE_GEN]);
+});
+
+test('account-module/AC-6: an older CI log without the core block is refused with "misses"', () => {
+  const block = (file: string, text: string): string =>
+    `>>> snapshot-van-ci begin ${file} sha256=${sha256(text)}\n${text}<<< snapshot-van-ci eind ${file}\n`;
+  const log = block('db/schema.snapshot.sql', 'select 1;\n') + block('src/api/db/schema.ts', TS_GEN);
+  const target = oldTree();
+
+  expect(() => {
+    fetchInto(target, log);
+  }).toThrow(/misses[\s\S]*src\/core\/api\/db\/schema\.ts/);
+  expect(written(target)).toStrictEqual(['old\n', 'old\n', 'old\n']);
 });

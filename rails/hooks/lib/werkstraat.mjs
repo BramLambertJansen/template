@@ -41,11 +41,16 @@ const LINTABLE = /\.(?:ts|tsx|mjs|js)$/;
 const FORMATTABLE = /\.(?:ts|tsx|mjs|js|json|md|css|ya?ml)$/;
 const MIGRATIE = /^db\/migrations\/[^/]+\.sql$/;
 const MIGRATIE_HINT =
-  'migration changed: run `pnpm db:generate`, so that db/schema.snapshot.sql and src/api/db/schema.ts follow ' +
+  'migration changed: run `pnpm db:generate`, so that db/schema.snapshot.sql, src/api/db/schema.ts and ' +
+  'src/core/api/db/schema.ts follow ' +
   '(check:snapshot in gate:slow checks that). Without docker (cloud): push, wait for the red check:snapshot and run ' +
   '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --van-pr <nr>`, which asks) (docs/operations/agent-doorloop.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
 // The same line as driftWaarschuwing in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
-const DRIFT_GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts']);
+const DRIFT_GEGENEREERD = new Set([
+  'src/web/routeTree.gen.ts',
+  'src/api/db/schema.ts',
+  'src/core/api/db/schema.ts',
+]);
 const DRIFT_TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
 
 /**

@@ -23,9 +23,12 @@ print_generated() {
   grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.db-generate.sql
   token="snapshot-$(sha256sum < .runner-output/gen/schema.snapshot.db-generate.sql | cut -c1-16)"
   echo "::stop-commands::$token"
-  for pad in db/schema.snapshot.sql src/api/db/schema.ts; do
-    bron=.runner-output/gen/schema.ts
-    [[ "$pad" == db/schema.snapshot.sql ]] && bron=.runner-output/gen/schema.snapshot.db-generate.sql
+  for pad in db/schema.snapshot.sql src/api/db/schema.ts src/core/api/db/schema.ts; do
+    case "$pad" in
+      db/schema.snapshot.sql) bron=.runner-output/gen/schema.snapshot.db-generate.sql ;;
+      src/api/db/schema.ts) bron=.runner-output/gen/schema.ts ;;
+      *) bron=.runner-output/gen/core-schema.ts ;;
+    esac
     echo ">>> snapshot-van-ci begin $pad sha256=$(sha256sum < "$bron" | cut -d' ' -f1)"
     # Every line of the file as numbered base64 with a fixed prefix: the Actions log interleaves stdout and stderr of a step
     # per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), so the reader keeps only prefixed lines. Base64 also
@@ -39,6 +42,7 @@ print_generated() {
 fail=0
 diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.snapshot.stabiel.sql || fail=1
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
+diff -u src/core/api/db/schema.ts .runner-output/gen/core-schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
   if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
     print_generated
@@ -73,7 +77,7 @@ if [[ -n "$hernoemingen" ]]; then
     echo "✗ check:snapshot: in order of arrival (first the existing migrations, then $namen) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; $herstel." >&2
     exit 1
   fi
-  echo "✓ check:snapshot: db/schema.snapshot.sql and src/api/db/schema.ts equal the migrations, also in order of arrival ($namen)"
+  echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations, also in order of arrival ($namen)"
   exit 0
 fi
-echo "✓ check:snapshot: db/schema.snapshot.sql and src/api/db/schema.ts equal the migrations"
+echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations"

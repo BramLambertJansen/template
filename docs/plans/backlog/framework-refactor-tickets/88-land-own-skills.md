@@ -6,7 +6,7 @@
 
 **Lands:** the owner (landing script, path table). Ultra
 
-**Status:** built, the owner lands it (spec [land-own-skills](../../../template/specs/land-own-skills.md), ADR 0129)
+**Status:** done (#1732; spec [land-own-skills](../../../template/specs/land-own-skills.md), ADR 0129); the box on the first real landing is open
 
 **Source:** D34, P23, D53; `../skills-plugin.md` §7
 

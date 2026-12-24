@@ -30,3 +30,7 @@ process.env['GIT_COMMITTER_EMAIL'] ??= 'test@example.test';
 // The summary of the CI job too (meting-stuurt/AC-3): a test that starts `leespad` or `ratchet` would otherwise put the output of
 // its fixture on the PR. A test that checks the summary sets the variable itself.
 Reflect.deleteProperty(process.env, 'GITHUB_STEP_SUMMARY');
+
+// A vitest started without pnpm lacks this setting, which pnpm gives everything it starts. A pnpm command in a fixture then
+// installs first, and with node_modules linked to this checkout that install empties node_modules/.bin here.
+process.env['pnpm_config_verify_deps_before_run'] = 'false';
