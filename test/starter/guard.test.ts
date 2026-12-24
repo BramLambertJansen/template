@@ -1833,6 +1833,9 @@ const FOLLOW_SENT = {
     { c: 'gh release upload v1 "../app.zip#my label"', file: '../app.zip' },
     { c: 'gh release create v1 ../app.zip', file: '../app.zip' },
     { c: 'gh release create v1 -d ../app.zip', file: '../app.zip' },
+    { c: 'gh release new v1 ../app.zip', file: '../app.zip' },
+    { c: 'gh -R o/r release upload v1 ../app.zip', file: '../app.zip' },
+    { c: 'gh api repos/o/r/issues --field body=@../x.md', file: '../x.md' },
     { c: 'gh api repos/o/r/issues --input /tmp/../etc/hosts', file: '/tmp/../etc/hosts' },
     { c: 'gh release create v1 --notes-file ../n.md', file: '../n.md' },
     { c: 'gh workflow run ci.yml -F body=@../x.md', file: '../x.md' },
@@ -1845,6 +1848,8 @@ const FOLLOW_SENT = {
     'gh pr create --title x --body-file .pr-text/body.md',
     'gh pr create --title x --body-file "$TMPDIR/body.md"',
     'gh pr edit 5 --body-file -',
+    'cd .. && gh pr edit 5 --body-file -',
+    'gh pr edit 5 --body "../x"',
     'gh api repos/o/r/issues -F body=@-',
     'gh api repos/o/r/issues -f body=@../x',
     'gh pr edit 5 --body "Moves src/a.ts and the secret, see #12 and ../docs/x.md"',
@@ -1868,6 +1873,8 @@ const FOLLOW_COMMIT = {
     'git commit -mtest src/x.ts',
     'git commit -Fmsg.txt src/x.ts',
     'git commit -Sc src/x.ts',
+    'git commit -S src/x.ts',
+    'git commit -u src/x.ts',
     'git commit -mt src/x.ts test/a.test.ts',
     'git commit -m x src/x.ts',
   ],
@@ -1895,6 +1902,17 @@ describe('guard-gaps-followup: files that gh sends from outside the worktree', (
   test.each(FOLLOW_SENT.yes)('guard-gaps-followup/AC-6: stays allowed: %s', (c) => {
     expect(bash(c)).toBe('allow');
   });
+  test('guard-gaps-followup/AC-6: a temp directory of the hook outside /tmp counts too', () => {
+    const mac = { ...env, tmp: '/var/folders/a/T' };
+    const command = 'gh pr edit 5 --body-file /var/folders/a/T/x.md';
+    expect(decide({ tool_name: 'Bash', tool_input: { command } }, mac)).toMatchObject({ deny: [], ask: [] });
+  });
+  test.each(['gh pr new --label x', 'gh issue new --label x'])(
+    'guard-gaps-followup/AC-7: new counts as create for labels: %s',
+    (c) => {
+      expect(decideBash(c).deny.join('\n')).toContain('(#10)');
+    },
+  );
   test.each(FOLLOW_SENT.refused)('guard-gaps-followup/AC-7: a refusal wins: $c $role', ({ c, role }) => {
     expect(bash(c, role)).toBe('deny');
   });
