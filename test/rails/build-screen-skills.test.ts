@@ -92,7 +92,7 @@ describe('build-skills', () => {
     expect(sharedSkillProblems(SKILLS, half)).toStrictEqual([
       'new-screen: a folder under starter/.claude/skills/',
       'new-component: no trees entry',
-      'new-component: not under "Skills" in starter/CLAUDE.md',
+      'new-component: not under "Skills" in starter/CLAUDE.kit.md',
       'new-component: not in the skill list of a',
     ]);
 

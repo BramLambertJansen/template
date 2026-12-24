@@ -1,6 +1,7 @@
 {
   "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file reaches factory code. Add a file here when a decoupling PR frees it. `trees` are directories copied whole minus their `exclude` globs, `rootFiles` are single files at the root; both are scanned like `files`. `classes` says of every file in the assembled app whose it is (docs/plans/backlog/app-updates.md §3), by its path there: `kit` is replaced by an update and never edited in the app, `seed` is the app's from birth, `merged` is the kit's except for entries the app adds to the lists in `appMayAdd`, `generated` is made again by its own command. A test has the class of what it tests. Account code is `seed` until it moves into src/core (tickets 53 and 54). Every path has exactly one class, otherwise the assembly stops. A pattern with `except` leaves out paths that have another class. A new screen is `seed` by default, so a new screen of the kit needs a `kit` pattern and an `except`.",
   "files": [
+    ".kit/adopted-extensions.json",
     "docs/ontwerp/_template.md",
     "docs/operations/privacyregister.md",
     "eslint.config.js",
@@ -295,6 +296,7 @@
   "classes": {
     "kit": [
       ".claude/**",
+      ".kit/adopted-extensions.json",
       ".github/workflows/ci.yml",
       ".github/workflows/osv.yml",
       ".dependency-cruiser.mjs",
@@ -305,6 +307,7 @@
       ".prettierrc.json",
       "AGENTS.md",
       "CLAUDE.md",
+      "CLAUDE.kit.md",
       "Dockerfile",
       "compose.yaml",
       "eslint-suppressions.json",
@@ -324,6 +327,7 @@
       "db/test.env",
       "db/tests/**",
       "docs/adr/_*.md",
+      "docs/app-skills/_*.md",
       "docs/gouden-pad.md",
       "docs/landing-boundary.md",
       "docs/ontwerp/_*.md",
@@ -396,6 +400,7 @@
       ".github/CODEOWNERS",
       ".github/workflows/codeql.yml",
       "db/ids.json",
+      "CLAUDE.app.md",
       "deploy/**",
       "designs/**",
       "docs/app.md",

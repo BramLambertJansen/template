@@ -178,7 +178,7 @@ describe('handoff: what makes it load', () => {
   });
 
   test('handoff/AC-10: "Skills" of the starter names the skill', () => {
-    expect(section(read('starter/CLAUDE.md'), '## Skills (`.claude/skills/`)')).toContain('`handoff`');
+    expect(section(read('starter/CLAUDE.kit.md'), '## Skills (`.claude/skills/`)')).toContain('`handoff`');
   });
 
   test('handoff/AC-11: R-WORK-14 names the skill for a fresh session and keeps the headings for a helper', () => {

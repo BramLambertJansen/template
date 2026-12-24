@@ -185,7 +185,7 @@ They hold what holds in the starter today, with three additions, all stricter: a
 | File | Holds |
 |---|---|
 | `pull-request.md` | Push `git push origin HEAD`. Open the PR with `gh api -X POST "repos/{owner}/{repo}/pulls"`, title and body from files; update the body with `-X PATCH`. The PR states the route, has `## Evidence` with the proof block and ends with `## Retro` (`AGENTS.md`). The checks: the check runs of the head SHA through `gh api`; the expected ones are the active rules on `main`, `gh api "repos/{owner}/{repo}/rules/branches/main"`, the source `pr:merge` reads too, and each must be there and have succeeded. Waiting: read again at a wake or after a few minutes. Red and a conflict are in the core |
-| `landing.md` | "Merging" in `CLAUDE.md` says who lands and `docs/landing-boundary.md` what the script refuses; it repeats neither list. The main session lands only with `pnpm pr:merge <nr>`, after a reviewer approved exactly the head; otherwise it tells the owner and waits. Then report PR and SHA and follow CI on `main`; red: a revert PR |
+| `landing.md` | "Merging" in `CLAUDE.kit.md` says who lands and `docs/landing-boundary.md` what the script refuses; it repeats neither list. The main session lands only with `pnpm pr:merge <nr>`, after a reviewer approved exactly the head; otherwise it tells the owner and waits. Then report PR and SHA and follow CI on `main`; red: a revert PR |
 | `cleanup.md` | Only when `merged_at` is filled, read from the PR saved in a file: the guard refuses the word next to `gh` in a filter. Stop on uncommitted, never-committed or unpushed work. Detach on `origin/main`, delete only the local branch. The remote branch: `git ls-remote --heads origin <branch>`; when it still exists it stays and is named in the report, because the guard refuses to delete it, and that does not change. In a container that disappears no local cleanup. Last line: the same closing sentence |
 | `lessons.md` | What went wrong is a line in `## Retro`; what the app must remember is a path rule, spec or ADR in the app. An app has no command to file a lesson for the template: tell the owner. A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue |
 
@@ -234,7 +234,7 @@ The tests on text check structure and key words; the literal blocks are compared
   placeholder. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-14** — Given every command in a code span or block of the four files of the app, with its placeholders filled in, then `decide()` of `starter/hooks/guard.mjs` refuses none for the main session. On
   `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/x"` and `gh pr merge 1` it does, so the test can fail. Test: `test/rails/deliver-starter.test.ts`
-- **deliver/AC-15** — `landing.md` of the app points to "Merging" in `CLAUDE.md` and to `docs/landing-boundary.md`, names `pnpm pr:merge <nr>` as the only way and asks a review of exactly the head.
+- **deliver/AC-15** — `landing.md` of the app points to "Merging" in `CLAUDE.kit.md` and to `docs/landing-boundary.md`, names `pnpm pr:merge <nr>` as the only way and asks a review of exactly the head.
   Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-16** — `cleanup.md` of the app cleans up only after `merged_at`, stops on uncommitted, never-committed and unpushed work, looks whether the remote branch still exists, leaves it and names it.
   Test: `test/rails/deliver-starter.test.ts`
@@ -244,7 +244,7 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-19** — `receptRolhekViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md` (example), as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-20** — `padNiveau()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
   the test can fail. Test: `test/rails/deliver-starter.test.ts`
-- **deliver/AC-21** — "Skills" in `starter/CLAUDE.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts`
+- **deliver/AC-21** — "Skills" in `starter/CLAUDE.kit.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-22** — Given a template with a `skill` row in state `new-only`, when a checked file holds the old name in one of the four forms, then `oldSkillsViolations()` gives the message above with file and line; a second row
   works without a change of code. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-23** — Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing. Test: `test/scripts/old-skills.test.ts`

@@ -327,7 +327,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 - **build-skills/AC-1** — No tracked file outside history holds the old name `migratie` or `nieuw-route`; hits today, among others: `.claude/agents/developer.md:23` and `:24`. A made-up line per form is
   found, and `scripts/kit/migratie-volgorde.mjs` is not. Test: `test/rails/build-skills.test.ts`
-- **build-skills/AC-2** — `migration` and `new-route` are `trees` entries, have no folder under `starter/.claude/skills/`, and stand in the "Skills" part of `starter/CLAUDE.md` and in the skill
+- **build-skills/AC-2** — `migration` and `new-route` are `trees` entries, have no folder under `starter/.claude/skills/`, and stand in the "Skills" part of `starter/CLAUDE.kit.md` and in the skill
   list of both `developer.md` files. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-3** — `new-route` holds the five bold titles of "New text"; "Errors first." stands before the step with the contract, the other four in or after the step with the handler. Each
   exists once. Test: `test/rails/build-skills.test.ts`

@@ -36,7 +36,7 @@ matches exactly one class. None or two is an error and stops the assembly.
 
 | Class | At birth | At an update | Holds |
 |---|---|---|---|
-| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, the release files under `.kit/` (section 13; the assembly itself writes `owned.json`, which has no class), other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
+| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, the form of an extension (`docs/app-skills/_template.md`), the list of adopted additions (`.kit/adopted-extensions.json`), the release files under `.kit/` (section 13; the assembly itself writes `owned.json`, which has no class), other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
 | **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, the home page, the whole files feature (pages, API routes, job, contracts, limits, own rows) with its tests, `codeql.yml`, `deploy/`, `designs/`, the privacy register, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
 | **merged** | copied | merged per key or per entry | `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json` |
 | **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
@@ -144,7 +144,7 @@ The owner lands those.
 
 - `CLAUDE.md` imports `AGENTS.md`, `CLAUDE.kit.md`, `CLAUDE.app.md` and `docs/app.md`. The first three are kit-owned, the last two are the app's:
   `CLAUDE.app.md` holds rules, `docs/app.md` describes the app.
-- **Skills before F3.** Each kit skill and agent starts with one line: read `docs/app-skills/<name>.md` when it exists; it may add or
+- **Skills before F3.** Each kit skill and agent reads `docs/app-skills/<name>.md` when it exists, for the shared skills through one line in the repo file (spec app-extensions); it may add or
   narrow a step, on a floor step only add, and never lifts a rule. The assembly fails when a kit skill lacks that line. Own skills are
   `.claude/skills/app-<name>/`. F3 replaces the line with the composed skill (D35); the extension file keeps its place and form.
 - **Proposing an extension to the kit** (D35) goes by the lesson route (section 11). The
@@ -188,8 +188,8 @@ The first five rows are about kit files.
 | kit becomes seed | unchanged | the seed version of the new tag is written once, its hash is the birth hash, and from then on it is the app's |
 | kit becomes seed | edited | **block**, as for any edited kit file |
 
-The updater changes no app file, with one named exception from D35: an extension that the kit has adopted and whose text still
-has the adopted hash is removed, in a commit of its own. A changed extension stays and is named in the PR text. When the app has to adapt, that is a separate commit in the same PR, with the release note as reason.
+The updater changes no app file, with one named exception from D35: an addition in an extension that the kit has adopted and whose text still
+has the adopted hash is removed, in a commit of its own; an extension without additions left goes too. A changed addition stays and is named in the PR text. When the app has to adapt, that is a separate commit in the same PR, with the release note as reason.
 
 ## 9. Kit migrations in an app
 
