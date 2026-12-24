@@ -11,7 +11,7 @@ These may add to the kit or make it stricter, on a floor step (stop, ask, test, 
 - `architect`: specs (ultra) and ADRs. `developer`: builds, tests first. `reviewer`: read-only, reviews briefs, specs and code and checks the route. `tester`: ultra only, writes tests in test paths.
 - Only the `reviewer` counts as review; an ad-hoc subagent is research and reads only. No self-review, no PR labels or check statuses set by an agent.
 - A fixer of a review finding, also the main session, follows point 8 of `.claude/agents/developer.md`; answering a question of the reviewer: `.claude/review/README.md`.
-- The main session cleans up `docs/`. A rule that CI now enforces may leave `CLAUDE.app.md`; in a kit file, tell the owner.
+- The main session cleans up `docs/`. A rule that CI now enforces, or a status that needs a decision: propose it to the owner.
 
 ## Skills (`.claude/skills/`)
 

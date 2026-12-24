@@ -115,6 +115,8 @@ describe('the derivation of a starter agent', () => {
     for (const [fault, overlay] of faults(APP)) expect.soft(derived(SOURCE, overlay), fault).toMatch(inOverlay);
     const doubled = SOURCE.replace('1. Build', `${READING}\n\n1. Build`);
     expect(derived(doubled, APP), 'a reading line in the source').toMatch(inSource);
+    const empty = SOURCE.replace(/You are[\s\S]*?(?=## In this)/, '');
+    expect(derived(empty, APP), 'an empty shared part').toMatch(/^threw: .*maker\.md: nothing above/);
   });
 });
 
@@ -146,7 +148,9 @@ const tableSkills = (text: string) =>
 function named(text: string) {
   const spans = codeSpans(text);
   return {
-    path: spans.filter((span) => span.includes('/') && !/\s|<[^>]*>/.test(span)),
+    path: spans
+      .map((span) => /^node (\S+)/.exec(span)?.[1] ?? span)
+      .filter((span) => span.includes('/') && !/\s|<[^>]*>/.test(span)),
     script: spans.flatMap((span) => {
       const script = /^pnpm (?:run )?([a-z][\w:.-]*)/.exec(span)?.[1];
       return script === undefined || script === 'exec' ? [] : [script];
@@ -212,11 +216,14 @@ describe('what holds in both repositories', () => {
   });
 
   test('shared-agents/AC-5: every path, script and skill of a shared part exists in template and starter', () => {
-    const only = (name: string) => ({ template: () => true, starter: (n: string) => n !== name });
-    const made: Has = { path: only('only/here/'), script: only('mine'), skill: only('lonely') };
-    const bad = 'See `only/here/`, run `pnpm mine`.\n| Step | Skill |\n|---|---|\n| a step | `lonely` |';
+    const only = (...names: string[]) => ({ template: () => true, starter: (n: string) => !names.includes(n) });
+    const made: Has = { path: only('only/here/', 'only/here.mjs'), script: only('mine'), skill: only('lonely') };
+    const bad =
+      'See `only/here/`, run `pnpm mine` and `node only/here.mjs <word>`.\n| Step | Skill |\n|---|---|\n| a step | `lonely` |';
     const good = '`beginTestDb`/`asUser`, `docs/<name>.md`, `pnpm exec vitest run <path>`, `pnpm test:db`.';
-    expect(missing(bad, made)).toStrictEqual(['path only/here/', 'script mine', 'skill lonely']);
+    expect(missing(bad, made)).toStrictEqual(['path only/here/', 'path only/here.mjs', 'script mine', 'skill lonely']);
+    const mirrored = { ...made, path: { template: made.path.starter, starter: made.path.template } };
+    expect(missing('See `only/here/`.', mirrored), 'only the starter has it').toStrictEqual(['path only/here/']);
     expect(named(good)).toStrictEqual({ path: [], script: ['test:db'], skill: [] });
 
     const shared = ROLES.map((role) => parts(read(templateFile(role))).shared).join('\n');
@@ -265,14 +272,34 @@ const SAFETY: SafetyLine[] = [
     rule: 'a missing decision goes to the owner',
     roles: ['architect'],
     pattern:
-      /^(?:\d+\. )?A decision is missing \([^)\n]*\): assume nothing\. Write it in the spec under "Open questions"[^.\n]*, and hand it to the main session, which asks the owner\./m,
+      /^(?:\d+\. )?A decision is missing \([^)\n]*\): assume nothing\. Write it in the spec under "Open questions", in the form of that skill, and hand it to the main session, which asks the owner\./m,
     says: [
       '4. A decision is missing (amount, text): assume nothing. Write it in the spec under "Open questions", in the form of that skill, and hand it to the main session, which asks the owner.',
     ],
     turned: [
       '4. A decision is missing (amount, text): assume the most likely one.',
       '4. A decision is missing (amount, text): assume nothing. Write it in the spec under "Open questions", and do not hand it to the main session, which asks the owner.',
+      '4. A decision is missing (amount, text): assume nothing. Write it in the spec under "Open questions" with the answer you chose, and hand it to the main session, which asks the owner.',
     ],
+  },
+  {
+    rule: 'the tester keeps existing tests',
+    roles: ['tester'],
+    pattern:
+      /^(?:\d+\. )?Never delete, skip or weaken an existing test\. When you may change one: "In this repository"\.$/m,
+    says: ['5. Never delete, skip or weaken an existing test. When you may change one: "In this repository".'],
+    turned: [
+      '5. You may delete, skip or weaken an existing test. When you may change one: "In this repository".',
+      '5. Never delete, skip or weaken an existing test. When it is red you may change one.',
+    ],
+  },
+  {
+    rule: 'the developer runs every destructive experiment in the cage',
+    roles: ['developer'],
+    pattern:
+      /outside the worktree, and every destructive experiment, runs only in the cage \(`scripts\/kit\/kooi\.mjs`\)\./,
+    says: ['outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).'],
+    turned: ['outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).'],
   },
   {
     rule: 'the developer keeps existing tests',
@@ -296,15 +323,16 @@ const SAFETY: SafetyLine[] = [
     rule: 'a refusal holds for every tool',
     roles: ['developer', 'tester'],
     pattern:
-      /^(?:\d+\. )?A refusal because of the path or your role holds for every tool: never write that file another way(?:\.| \([^)\n]*\), also not when that would get through\.)/m,
+      /^(?:\d+\. )?A refusal because of the path or your role holds for every tool: never write that file another way(?:\.| \(a script, `python`, `node -e`, `sed`\), also not when that would get through\.)/m,
     says: [
       '6. A refusal because of the path or your role holds for every tool: never write that file another way. Report it.',
-      '7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `sed`), also not when that would get through.',
+      '7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when that would get through.',
     ],
     turned: [
       '6. A refusal because of the path or your role holds for that tool only.',
       '6. A refusal because of the path or your role holds for every tool: write that file another way.',
       '6. A refusal because of the path or your role holds for every tool: never write that file another way (a script), unless that would get through.',
+      '6. A refusal because of the path or your role holds for every tool: never write that file another way (except `sed`), also not when that would get through.',
     ],
   },
   {
@@ -326,14 +354,15 @@ const SAFETY: SafetyLine[] = [
     rule: 'stop and ask instead of guessing',
     roles: ['developer', 'tester'],
     pattern: new RegExp(
-      `^Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} (?:spec or )?code;`,
+      `^Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} (?:spec or )?code; the main session answers and you go on\\.`,
       'm',
     ),
     says: [
-      `Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} code; the main session answers.`,
-      `Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} spec or code; go on.`,
+      `Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} code; the main session answers and you go on.`,
+      `Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} spec or code; the main session answers and you go on.`,
     ],
     turned: [
+      `Stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} code; choose the most likely answer and go on.`,
       `Guess and go on ${STOP_WHEN} code;`,
       `Do not stop and return \`NEEDS_CONTEXT\` with your question instead of guessing ${STOP_WHEN} code;`,
       `Stop and return \`NEEDS_CONTEXT\` with your question after guessing ${STOP_WHEN} code;`,
@@ -377,19 +406,29 @@ describe('the safety lines', () => {
 
     for (const role of roles) expect(parts(read(templateFile(role))).shared, role).toMatch(pattern);
   });
+
+  test.each([
+    [
+      'developer',
+      /^- An existing test you may change only when the brief or spec changes that behaviour, with the reason/m,
+    ],
+    ['tester', /^- An existing test you change only when the spec changes that behaviour, with the reason/m],
+  ])('shared-agents/AC-6: the starter section of the %s says when an existing test may change', (role, pattern) => {
+    const turned = ['- An existing test you may change when it is red, with the reason'];
+    expect(turned.filter((sample) => pattern.test(sample))).toStrictEqual([]);
+    expect(parts(read(starterFile(role))).section).toMatch(pattern);
+  });
 });
 
 // --- AC-7 to AC-11: rights, the gone agent, skills, size and trials -------------------------------------------------------
 
-const RIGHTS_KEYS = ['name', 'tools', 'disallowedTools', 'model', 'effort', 'maxTurns'];
-
-/** The keys of AC-7 that the frontmatter has, with their values. */
+/** Every key of the frontmatter but the description, with its value: a new key can widen a right too. */
 function rights(text: string): Record<string, string> {
   const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
   const found: Record<string, string> = {};
   for (const line of frontmatter.split('\n')) {
-    const [, key = '', value = ''] = /^(\w+):\s*(.*?)\s*$/.exec(line) ?? [];
-    if (RIGHTS_KEYS.includes(key)) found[key] = value;
+    const [, key = '', value = ''] = /^([\w-]+):\s*(.*?)\s*$/.exec(line) ?? [];
+    if (key !== '' && key !== 'description') found[key] = value;
   }
   return found;
 }
@@ -410,7 +449,7 @@ const RIGHTS: Record<string, Record<string, string>> = {
 };
 
 const SIZES: Record<string, number> = {
-  [templateFile('architect')]: 3100,
+  [templateFile('architect')]: 3300,
   [templateFile('developer')]: 6100,
   [templateFile('tester')]: 3900,
   [starterFile('architect')]: 2600,
@@ -426,9 +465,10 @@ function closingCheck(text: string): string[] {
   return start === -1 || end === -1 ? [] : lines.slice(start + 1, end);
 }
 
-const KEY_LINE = /^ +- every key and id\b.*\bwhere its value comes from\b.*\bchecked before it is used\b/;
+const KEY_LINE =
+  /^ +- every key and id says where its value comes from; one that a user can send is checked before it is used\b/;
 const RIGHTS_LINE =
-  /^ +- a rule about rights or data\b.*\beveryone who must follow it\b.*\bwho writes the data and who reads it\b/;
+  /^ +- a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it\b/;
 
 /** Each task of a trial file with the labels of the recipe that it lacks. */
 function taskLabels(text: string): string[][] {
@@ -462,7 +502,7 @@ describe('rights, roles, skills, size and trials', () => {
   test('shared-agents/AC-9: tdd and both spec skills hold the new lines and R-TEST-02 the exception', () => {
     const tdd = read('.claude/skills/tdd/SKILL.md').split('\n');
     const safety = tdd.findIndex((line) =>
-      /^- \*\*A safety rule in a text for agents\*\*.*what they may not do.*when they stop.*test what it says, not one word.*Turn it around.*see the test go red/.test(
+      /^- \*\*A safety rule in a text for agents\*\* \(what they may not do, when they stop\): test what it says, not one word of it\. Turn it around \([^)]*\) and see the test go red\./.test(
         line,
       ),
     );
@@ -485,7 +525,7 @@ describe('rights, roles, skills, size and trials', () => {
     expect(template.find((line) => RIGHTS_LINE.test(line))).toMatch(/\(PR #1706\);$/);
 
     expect(read('docs/framework.md')).toMatch(
-      /^- \*\*R-TEST-02\*\*.*no whole sentences, except a safety rule in a text for agents \(what they may not do, when they stop\): its test matches what the rule says and is red when the rule is turned around\b/m,
+      /^- \*\*R-TEST-02\*\*.*no whole sentences, except a safety rule in a text for agents \(what they may not do, when they stop\): its test matches what the rule says and is red when the rule is turned around; any other sentence test is converted when touched\b/m,
     );
   });
 

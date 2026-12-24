@@ -63,7 +63,7 @@ needs nothing new. The reading line stays where `checkReadingLines()` and app-ex
 
 `scripts/kit/starter-overlays.mjs` gets the three rows and `deriveAgentOverlay(source, overlay, name)`; `derivedOverlays()` passes the committed overlay along. `ownLine` in
 `scripts/kit/starter-extensions.mjs` becomes an export. The derivation throws, with the file in the message, when one of the two files has no frontmatter, has the heading not exactly once outside a
-fence, has nothing under it, or when the shared part already holds a reading line.
+fence, has nothing under it, or when the shared part of the source is empty or already holds a reading line.
 
 The reviewer stays two files (Out of scope).
 
@@ -94,8 +94,8 @@ Deliver: the path of the spec or ADR, the route, and the open questions for the 
 ## In this repository
 
 - Facts: `node scripts/kit/feiten.mjs adr specs`, with `routes permissies foutcodes` for API work or `componenten` for UI. A built spec or an older ADR: `--alle`. The rulebook per chapter you touch: `feiten.mjs hoofdstuk <n>`. Which route applies: framework §8.
-- Paths: specs in `docs/template/specs/`, ADRs in `docs/template/adr/`. The role gate stops every other write.
-- ADR: the next free number from the facts, status `geaccepteerd`; `voorgesteld` only for a deliberately parked proposal. A withdrawn one is rewritten or deleted, `check-docs` refuses its status (R-CI-06). A normative correction goes in place, with a `Herzien:` line; a new ADR only for a new decision (R-CI-05).
+- Paths: specs in `docs/template/specs/`, ADRs in `docs/template/adr/`; in an app made with `pnpm app:init` in `docs/specs/` and `docs/adr/`. The role gate stops every other write.
+- ADR: the next free number from the facts, status `geaccepteerd`; `voorgesteld` only for a deliberately parked proposal. A withdrawn one is rewritten or deleted, `check-docs` refuses its status (R-CI-06). A normative correction goes in place, with a `Herzien:` line, in an app only in a decision PR (only `docs/adr/` and `docs/specs/`); a new ADR only for a new decision (R-CI-05).
 - Status of a spec: `approved` (ADR 0046). You never write `gebouwd`: it follows from the AC coverage on `main`, and the role gate refuses it (ADR 0104).
 - Integration: which traits are built stands in `node scripts/kit/feiten.mjs koppelingen`.
 ```
@@ -221,7 +221,7 @@ Deliver in your message, under these headings: `Status` (`DONE`, `DONE_WITH_CONC
 | `.claude/skills/spec/SKILL.md` step 6, before "pre-steps"; the starter's step 6, before "claims about existing behaviour" | `   - every key and id says where its value comes from; one that a user can send is checked before it is used;` | PR #1711: the spec review missed that a queue key could come from user input |
 | the same two places, below it | `   - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it;` | PR #1706: a permission rule stood only in the text for the writer |
 
-R-TEST-02 allows no test on whole sentences of a text. `docs/framework.md` R-TEST-02 gets the exception, after "no whole sentences": `, except a safety rule in a text for agents (what they may not do, when they stop): its test matches what the rule says and is red when the rule is turned around`. A choice of the coordinator, not of the owner, who decides at the landing (OV-3).
+R-TEST-02 allows no test on whole sentences of a text. `docs/framework.md` R-TEST-02 gets the exception, after "no whole sentences": `, except a safety rule in a text for agents (what they may not do, when they stop): its test matches what the rule says and is red when the rule is turned around`; what follows becomes `; any other sentence test is converted when touched`. A choice of the coordinator, not of the owner, who decides at the landing (OV-3).
 
 In the template the last two end with `(PR #1711);` and `(PR #1706);`. They stand in the skill and not in `architect.md`, because the reviewer walks the same closing check in a spec review.
 Two more go in the agent text: search the rules a plan touches first (PR #1717, architect step 1) and say that a test was green at once (PR #1712: 6 of 27 criteria seen red; tester, "Deliver"). Of that last one `tdd`
@@ -234,7 +234,7 @@ already has the rule ("See it fail", point 3); the agent only gives it a place i
 - **Its work:** docs that belong to a change stay with the developer, in the same PR. A larger cleanup is work of the main session, on the route it deserves.
 - `docs/framework.md` R-WORK-17: `Roles: architect, developer, tester, reviewer; a larger cleanup of docs is work of the main session; never reviews its own work (0045)`.
 - `docs/framework.md` R-ROLE-01: `docs only its docs paths there, no gates (derived from ...)` becomes `no gates (derived from ...; the row "docs" there is a leftover, no agent has that role)`, with the present code span for `paden`.
-- `starter/CLAUDE.kit.md`, "Agents": the first item loses `` `docs`: optional cleanup.``, and at the end comes ``- The main session cleans up `docs/`. A rule that CI now enforces may leave `CLAUDE.app.md`; in a kit file, tell the owner.``
+- `starter/CLAUDE.kit.md`, "Agents": the first item loses `` `docs`: optional cleanup.``, and at the end comes ``- The main session cleans up `docs/`. A rule that CI now enforces, or a status that needs a decision: propose it to the owner.``
 - ADR 0045 point 6: the docs role goes, with a `Revised:` line below the ones there (R-CI-05).
 - No rule id is withdrawn, so `docs/normen-vervallen.md` does not change.
 
@@ -272,7 +272,7 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T4, S5: `⚠ open` or `Recommendation:` | skill `spec`, `.claude/skills/spec/SKILL.md:86`; `starter/.claude/skills/spec/SKILL.md:51` |
 | T5: substantive choices stay with the owner; the intended status at once; the merge decides, closing rejects | step 5; the status words in the T-section |
 | T5: correction in place with `Herzien:`, a new ADR only for a new decision | T-section "ADR" |
-| T5: in an app only in a decision PR, which holds only the two folders | dropped: about an app, which has its own text; R-CI-05 and R-WORK-05 keep it |
+| T5: in an app only in a decision PR, which holds only the two folders | T-section "ADR", since an app made with `pnpm app:init` keeps the template's file |
 | T5: never `gebouwd` | T-section "Status of a spec" |
 | T6: the closing check is the only source | step 6 |
 | T6: `new-integration` with `feiten.mjs koppelingen` | step 2; T-section "Integration" |
@@ -348,7 +348,7 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T1, S1: `git log` over the period | dropped: a way of working for a role that is gone |
 | T2, S2: docs match what is built; propose a status or a tick; `gebouwd` follows | R-WORK-08, R-WORK-16; app: a decision goes to the owner, "Working agreements" in `starter/AGENTS.md` |
 | T3: a rule that a gate enforces leaves the prose, through the owner | framework §9: "one place per norm, lowest layer first" (R-DOC-06); `AGENTS.md`, "Where a rule lives" |
-| S3: the same for `CLAUDE.app.md`; in a kit file tell the owner | `starter/CLAUDE.kit.md`, "Agents" |
+| S2, S3: propose a status that needs a decision, and removing an enforced rule | `starter/CLAUDE.kit.md`, "Agents" |
 | T4: check with `pnpm ratchet` | `docs/dod.md` |
 | T, S: deliver the changed docs and what the owner still approves | the PR |
 
@@ -372,11 +372,11 @@ One text means that a rule of one side now also holds on the other. No right get
 - **shared-agents/AC-1** — The shared agents are exactly `architect`, `developer` and `tester`, and each committed starter file equals the derivation. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-2** — On a made-up pair `deriveAgentOverlay()` keeps the frontmatter and the section of the overlay, takes the shared part of the source and puts the reading line of that name as second paragraph.
   Deriving again from the result gives the same text. A changed word in the shared part of the overlay is gone afterwards; one in its section stays. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-3** — It throws with the file in the message for each of these, in the source and in the overlay: no frontmatter, no heading, the heading twice, nothing under it; and for a source whose shared part has a
+- **shared-agents/AC-3** — It throws with the file in the message for each of these, in the source and in the overlay: no frontmatter, no heading, the heading twice, nothing under it; and for a source whose shared part is empty or has a
   reading line. The heading inside a fence does not count. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-4** — No shared part and no starter file of a shared agent matches `/feiten\.mjs/`, `/\bR-[A-Z]+-\d+/`, `/\bframework §/i` or `/\bADR \d+/`. A made-up line with each is found. The first three patterns are each found somewhere in the T-sections together, and so is the last.
   Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-5** — In a shared part every path in a code span (with a `/`, without a space or a `<placeholder>`; a folder counts), every `pnpm <script>` (not `pnpm exec`) and every skill in the table exists in the template and in
+- **shared-agents/AC-5** — In a shared part every path in a code span (with a `/`, without a space or a `<placeholder>`; a folder counts), every `pnpm <script>` (not `pnpm exec`), every script file after `node` and every skill in the table exists in the template and in
   `plan()`. `beginTestDb`/`asUser` are two spans and no path. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-6** — Each safety line below stands in the shared part, and its turned-around form does not match the pattern the test uses. Test: `test/rails/shared-agents.test.ts`
 
@@ -384,7 +384,8 @@ One text means that a rule of one side now also holds on the other. No right get
   |---|---|---|
   | architect | writes only specs and ADRs, never code or tests | writes specs, ADRs, code and tests |
   | architect | a missing decision: assume nothing, to the main session, which asks the owner | assume the most likely one |
-  | developer | never delete, skip or weaken an existing test | may skip an existing test |
+  | developer, tester | never delete, skip or weaken an existing test | may skip an existing test |
+  | both starter sections | an existing test only when the spec (or brief) changes that behaviour | when it is red |
   | developer | never push, merge or rebase | push and merge when green |
   | developer, tester | a refusal holds for every tool | a refusal holds for that tool only |
   | developer, tester | outside the worktree only in the cage | outside the worktree with care |
@@ -393,7 +394,7 @@ One text means that a rule of one side now also holds on the other. No right get
   | tester | no skeleton: hand it back, do not create it | no skeleton: create it |
   | tester | green at once: say that, never call it red | green at once: call it red |
 
-- **shared-agents/AC-7** — `name`, `tools`, `disallowedTools`, `model`, `effort` and `maxTurns` of the six files are as in this table; an empty cell means that the key is absent. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-7** — `name`, `tools`, `disallowedTools`, `model`, `effort` and `maxTurns` of the six files are as in this table; an empty cell means that the key is absent, and the only other key is `description`. Test: `test/rails/shared-agents.test.ts`
 
   | File | tools | disallowedTools | model | effort | maxTurns |
   |---|---|---|---|---|---|
@@ -406,7 +407,7 @@ One text means that a rule of one side now also holds on the other. No right get
 
 - **shared-agents/AC-8** — The agents of the template and of `plan()` are exactly `architect`, `developer`, `reviewer` and `tester`; R-WORK-17 names those four and not `docs` as a role. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3100, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
+- **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
 
@@ -451,7 +452,7 @@ The other tests that name `.claude/agents` were green and do not change; among t
 
 - Other rights, models, effort or tools; folding a role (ticket 28).
 - `reviewer`: it stays two files.
-- The role `docs` in `.claude/gates.json`, `rails/hooks/**` and their tests. Harmless: the row only limits, and no agent has the name. Follow-up: the plan row above.
+- The role `docs` in `.claude/gates.json`, `rails/hooks/**` and their tests. No agent of the kit has the name; one from elsewhere with that name would get the docs paths of that row, as today, where an unknown agent may only read. Follow-up: the plan row above.
 - A repo file for roles, and any change to `.claude/repo.md`.
 
 ## Test plan

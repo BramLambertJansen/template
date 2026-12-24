@@ -372,7 +372,8 @@ function agentParts(text, file) {
 export function deriveAgentOverlay(source, overlay, name) {
   const file = `.claude/agents/${name}.md`;
   const { shared } = agentParts(source, file);
-  if (/^Also read `docs\/app-skills\//m.test(shared)) {
+  if (shared === '') throw new Error(`${file}: nothing above "${SECTION}"`);
+  if (shared.includes('`docs/app-skills/')) {
     throw new Error(`${file}: the shared part already holds a reading line`);
   }
   const { frontmatter, section } = agentParts(overlay, `starter/${file}`);
