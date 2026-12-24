@@ -58,10 +58,10 @@ test('plan-skill: plan sends work of one PR back to the plan card of intake', ()
   expect(back).not.toHaveLength(0);
 });
 
-test('plan-skill: the list opens with Goal, Open decisions, Not known yet and Left out, before the pieces', () => {
+test('plan-skill: the list opens with Goal, Open decisions, Not known yet, Left out and Assumptions, before the pieces', () => {
   const [opening = [], pieces = []] = textBlocks(section(SKILL, '## The list'));
 
-  expect(opening.map(label)).toStrictEqual(['Goal', 'Open decisions', 'Not known yet', 'Left out']);
+  expect(opening.map(label)).toStrictEqual(['Goal', 'Open decisions', 'Not known yet', 'Left out', 'Assumptions']);
   expect(pieces[0]).toMatch(/^<number>\. /);
 });
 
@@ -87,7 +87,9 @@ test('plan-skill: nothing is filed before the yes, except on an unattended run, 
 
 test('plan-skill: the filing command of the starter passes its guard, reads title and body from files and sets no label, and the skill keeps secrets and personal data out', () => {
   const command = /`(gh [^`]+)`/.exec(section(STARTER_REPO_FILE, '## Issues'))?.[1] ?? '';
-  const filled = command.replace(/<[^<>]+>/g, 'issue.md');
+  const issues = section(STARTER_REPO_FILE, '## Issues');
+  const [search = ''] = [...issues.matchAll(/`(gh [^`]+)`/g)].slice(1).map((match) => match[1] ?? '');
+  const fill = (text: string) => text.replace(/<[^<>]+>/g, 'issue.md');
   // Unquoted `[]` is a glob to the guard: this shows that the verdict below is not empty for every `gh api` write.
   const madeUp = 'gh api -X POST "repos/{owner}/{repo}/issues" -F title=@issue.md -f labels[]=x';
   // `--input` counts too: the JSON it reads can carry labels, and the guard lets it through on a new issue.
@@ -96,7 +98,9 @@ test('plan-skill: the filing command of the starter passes its guard, reads titl
   // Only `-F` and `--field` read `@<file>`; `-f` would send the text `@…` itself.
   expect(command).toMatch(/ (-F|--field) title=@<[^<>]+>/);
   expect(command).toMatch(/ (-F|--field) body=@<[^<>]+>/);
-  expect(guarded(filled)).toStrictEqual({ deny: [], ask: [] });
+  expect(guarded(fill(command))).toStrictEqual({ deny: [], ask: [] });
+  expect(search).toContain('search/issues');
+  expect(guarded(fill(search))).toStrictEqual({ deny: [], ask: [] });
   expect(guarded(madeUp).deny).not.toHaveLength(0);
   expect(madeUp).toMatch(labelField);
   expectAbsent(command, labelField, {

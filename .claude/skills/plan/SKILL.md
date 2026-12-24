@@ -37,6 +37,7 @@ Goal: <who can do what, and why it matters>
 Open decisions: <none, or per decision a number, the question, your recommendation with its reason, and the pieces that wait for it>
 Not known yet: <none, or what, and what will show it>
 Left out: <what someone could expect and does not get>
+Assumptions: <none, or what you filled in yourself that the user could see differently, and the piece it touches>
 ```
 
 Then per piece, blockers first:
@@ -56,10 +57,10 @@ Lands: <the owner or the main session>
 
 - Issues: one per piece, in English, blockers first. First search the open issues, so a second run files nothing twice. The title is that of the piece; the body holds its lines, `Done when` as `- [ ]` items, and blockers as `#<nr>`. Last comes one issue for the whole: the first block, and the pieces in order as `- [ ] #<nr>`.
 - Title and body go in through files, never on the command line. No secrets, personal data or names of customers: an issue can be public.
-- A file: the same list, in one file.
+- A file: the same list in the same order, in one file, in English as everything in git. It lands first, in a PR of its own: a fresh session has nothing else to build from.
 - A fresh session builds a piece from its issue or its part of the file alone: put in what it needs from this conversation, such as the goal, the answers that touch it, and an open decision in full with its recommendation.
 - Report where each piece is and which one can start.
-- The yes is about the list. Each piece starts with `intake`, in a session of its own when possible, with its own card and its own yes.
+- The yes is about the list. Each piece starts with `intake`, in a session of its own when possible, with its own card and, on full and ultra, its own yes.
 - A piece that landed, or an answered decision, can change what comes after it: look at the rest of the list before the next piece, and ask again when the user gets something else than agreed.
 
 ## Unattended run
