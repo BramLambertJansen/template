@@ -5,6 +5,8 @@ description: Write the brief (full) or the spec (ultra) before building a new fe
 
 # Writing a brief or a spec
 
+Also read `docs/app-skills/spec.md` with your first reads: what this app adds to this text. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
+
 All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec**. A lite fix gets neither. In doubt the higher route. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
 
 Before this comes the skill `intake`: the main session starts there and comes here after the yes on the plan card; a subagent skips it.
@@ -51,6 +53,8 @@ The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed
    - paths in "Copy the shape of" exist;
    - route, permission, table and error code names match across the spec;
    - every AC can fail and names its test; two code paths are two ACs, and a testable edge case is an AC; an AC with a prohibition about the same output as another AC names the exception by AC id;
+   - every key and id says where its value comes from; one that a user can send is checked before it is used;
+   - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it;
    - claims about existing behaviour name `file:line` and were read against the code;
    - "Also affects" names the checks touched (`check:migrations`, `check:secdef`, `test:db`, a permission test per forbidden role);
    - a new module has a stub with final signatures so tests fail on an assertion, not an import;

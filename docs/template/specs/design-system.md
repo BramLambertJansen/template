@@ -53,7 +53,7 @@ n/a — no migration, table, policy or grant; the page shows no data and calls n
 |---|---|---|---|
 | — (screen route, no API) | `/design-system` (child route of `_app`: `src/web/routes/_app/design-system.tsx`) | `design-system:read` | no API route; on `FORBIDDEN` the guard shows "Je hebt geen toegang tot deze pagina." and on `UNAUTHENTICATED`/`MFA_REQUIRED` sends to `/login` |
 
-- No new API route and no new error code. The permission goes into `src/shared/permissions.ts` (protected path) and with it into the
+- No new API route and no new error code. The permission goes into `src/core/shared/permissions.ts` (kit part, spec kit-and-app-parts) and with it into the
   table test per forbidden role (`src/shared/permissions.test.ts`).
 
 ## Integration
@@ -78,7 +78,7 @@ n/a — no new path from `docs/gouden-pad.md`; the existing catalog moves, see C
 
 | Place | Text |
 |---|---|
-| Page | title "Design system" (existing), from `src/web/copy/ui.ts` |
+| Page | title "Design system" (existing), from `src/core/web/copy/design-system.ts` |
 | Dashboard | link "Design system" (existing), from `src/web/copy/ui.ts`; visible to whoever has `design-system:read` instead of "alleen lokaal" |
 | Section titles and examples | unchanged compared to `src/web/dev/design-system-page.tsx`, with the catalog (examples, no app texts); the section "AppShell" is dropped |
 | Section Button | the variant names (`default`, `outline`, …) stay visible as code names (owner decision) |
@@ -94,10 +94,10 @@ Decisions of the owner (2026-10-10, passed on by the coordinator): for every que
 
 | Question | Decision | Rejected |
 |---|---|---|
-| OV-1 Role | New permission `design-system:read`, roles `['admin']`; one line added to the table test `src/shared/permissions.test.ts` | also `user`; existing `accounts:read` or `app.use` |
+| OV-1 Role | New permission `design-system:read`, roles `['admin']`; one line added to the table test `src/shared/permissions.test.ts` (both moved to core by ticket 51) | also `user`; existing `accounts:read` or `app.use` |
 | OV-2 Path | `/design-system`, child route of `_app` | `/admin/design-system` (touches references in `scripts/`, `.claude/`, framework) |
 | OV-3 Menu item | No sidebar item; the existing dashboard link gets the condition `can(actor, 'design-system:read')` instead of `isDev` | sidebar item; no link |
-| OV-4 Texts | Page title and dashboard link in `src/web/copy/ui.ts`; example texts with the catalog; English variant names stay as code names | everything in copy; everything with the catalog |
+| OV-4 Texts | Page title (moved to core by ticket 51) and dashboard link in `src/web/copy/ui.ts`; example texts with the catalog; English variant names stay as code names | everything in copy; everything with the catalog |
 | OV-5 Nested AppShell | The demo AppShell is dropped; `AppShell` gets an exception with a reason in `scripts/kit/catalogus.mjs` ("de catalogus staat zelf in de AppShell") | `preview` variant in core; iframe (CSP `frame-ancestors 'none'`); route outside `_app` |
 | OV-6 Bundle budget | Lazy chunk; budget stays 260 / 115 / 15 kB; new test: the catalog is not in the entry chunk. If the measurement exceeds the budget, the developer stops and asks the owner | raise the budget; lazy chunks outside the total |
 | OV-7 Bundle test | `test/ui/bundle.test.ts`: the assertions on 'Design system' and 'Dialoog openen' removed, test name "bevat de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)" | replace the test entirely |
@@ -109,7 +109,7 @@ Decisions of the owner (2026-10-10, passed on by the coordinator): for every que
 - `e2e/design-system.spec.ts` — signs in as admin with MFA first; the test "profielmenu … toont de initialen AV" changes, because the demo shell with "Anna de Vries" is dropped.
 - `e2e/accounts.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" is dropped in name and behavior.
 - `src/web/dev/design-system-page.test.tsx` — moves to `src/web/features/design-system/`; content the same.
-- `src/shared/permissions.test.ts` — one line `'design-system:read': ['admin']` in `expected`.
+- `src/core/shared/permissions.test-helper.ts` — one line `'design-system:read': ['admin']` in `kitExpected`.
 - `test/rails/catalogus.test.ts` — only if it pins the path of the catalog or the exception list.
 
 ## Acceptance criteria

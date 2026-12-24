@@ -115,9 +115,9 @@ running within its threshold is not restartable (ADR 0115 point 5). An old `fail
 run of the same job succeeded: deliberately, because an extra run of a job is harmless (the job is idempotent per batch, ADR 0050
 point 1), unlike an extra mail.
 
-**Branded IDs** (R-CODE-05, `db/ids.json`): `app.job_runs.id`, `app.job_run_entries.id`, `app.audit_entries.id` and `app.mail_entries.id`
+**Branded IDs** (R-CODE-05, kit columns, so `scripts/db/kit-ids.json`): `app.job_runs.id`, `app.job_run_entries.id`, `app.audit_entries.id` and `app.mail_entries.id`
 get `null` (a `bigint` sequence number, no brand of its own; `bigintId` guards the shape); `app.audit_entries.actor_id` and
-`app.mail_entries.user_id` get `UserId`; `app.audit_entries.target_id` gets `null` (like `app.audit_log.target_id`, `db/ids.json:6`).
+`app.mail_entries.user_id` get `UserId`; `app.audit_entries.target_id` gets `null` (like `app.audit_log.target_id` there).
 
 ### Part B — runner (`src/core/api/jobs`, no migration)
 

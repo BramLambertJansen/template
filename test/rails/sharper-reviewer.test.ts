@@ -310,13 +310,15 @@ describe('sharper reviewer: the agent files', () => {
   });
 
   test('sharper-reviewer/AC-11: both developer files handle a finding with the same sentences', () => {
-    const template = lineStarting(read('.claude/agents/developer.md'), '7. ');
+    // CHANGED (shared-agents, R-TEST-02): one numbering, and round 3 stands in the section, since an app has none.
+    const developer = read('.claude/agents/developer.md');
+    const template = lineStarting(developer, '8. ');
     const starter = lineStarting(read('starter/.claude/agents/developer.md'), '8. ');
     const sentences = (point: string) => /Fix each finding.*?with the cause\./.exec(point)?.[0] ?? '';
 
     expect(unmatched(sentences(template), [/`fixed`/, /`partly`/, /`not`/, /cause/])).toStrictEqual([]);
     expect(sentences(starter)).toBe(sentences(template));
-    expect(template).toMatch(/round 3/i);
+    expect(lineStarting(developer, '- Round 3')).toMatch(/only the open findings/);
   });
 });
 
@@ -352,7 +354,7 @@ describe('sharper reviewer: rules, starter and trial', () => {
 
   test('sharper-reviewer/AC-13: the starter names the readers and who follows point 8', () => {
     const ultra = lineStarting(read('starter/AGENTS.md'), '- **Ultra**');
-    const agents = section(read('starter/CLAUDE.md'), 'Agents (`.claude/agents/`)').split('\n');
+    const agents = section(read('starter/CLAUDE.kit.md'), 'Agents (`.claude/agents/`)').split('\n');
 
     expect(unmatched(ultra, [/extra readers/i, /`\.claude\/review\/README\.md`/])).toStrictEqual([]);
     expect(oneItemHas(agents, [/fixer/i, /point 8/i, /developer/i, /main session/i])).toBe(true);

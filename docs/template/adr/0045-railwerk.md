@@ -16,6 +16,7 @@ Revised: 2026-11-15 (#728): punt 22 verwijst niet meer naar `statusregelOvertred
 Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1, punt 19 vervalt: er is geen GitHub App; de agent werkt onder het account van de eigenaar
 Revised: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-24: point 6, the optional docs role goes (owner decision, ticket 86): no start in 129 pull requests with a count per role
 
 Supersedes 0011, 0017, 0031,
 0032, 0033 and
@@ -61,8 +62,8 @@ comes about (merge is acceptance, threshold, task mandate, CI loop, merge and fo
    clean worktree.
 5. **No self-review** (was 0011 point 4). Blocked locally and without effect in CI: reviews,
    statuses and check runs via `gh`.
-6. **Roles** (was 0011 point 8, changed in #94). Architect (spec and ADR), developer, tester, reviewer and an optional docs role. Docs go
-   along in the PR of the code; a fixed docs step after the merge does not exist.
+6. **Roles** (was 0011 point 8, changed in #94). Architect (spec and ADR), developer, tester and reviewer. Docs go
+   along in the PR of the code; a fixed docs step after the merge does not exist. A larger cleanup is work of the main session.
 7. **Developer follows the main session** (was 0032). On gate paths outside `voorReview` the developer subagent also gets no deny
    and no prompt, but does get the notice that the path needs owner review in the PR. Unchanged: an unknown subagent gets the
    strictest role (deny on every gate path); the write access of the other roles; migrations, generated files and existing

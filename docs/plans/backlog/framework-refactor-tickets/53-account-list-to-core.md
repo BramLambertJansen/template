@@ -18,4 +18,5 @@ folder and all ten contracts move in PR 2; the nine action routes follow in 54
 - [ ] The rules `klassen`, `lijstquery`, `hono` and `api-alleen-querybouwer` apply to the module in core, each with a failing fixture
 - [ ] HTTP path, contract, error codes and texts are unchanged. Existing tests stay green; a test that only moves is named in the PR. An app that
       overrides the texts stays green
+- [ ] `pnpm new:resource` refuses a name that a kit text group has in every file of `src/core/web/copy`; today it reads only `design-system.ts` (`KIT_TEXTS`)
 - [ ] What the shape costs in lines and tokens is recorded. If it does not hold, stop and ask the owner before 54

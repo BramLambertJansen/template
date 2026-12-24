@@ -238,7 +238,7 @@ n/a — no external service.
   `src/web/styles/themes.ts` (new) and `src/web/styles/theme.css` (the two example themes), `scripts/kit/feiten.mjs`
   (tokens section), `eslint.config.js` and `rails/` (new rule; gate paths, owner approval).
 - `docs/framework.md` (protected path): the change to R-UI-01 goes past the owner.
-- `docs/design-system-catalogue.md`, `docs/ui-kit-basics.md` and the skill `ontwerp-overnemen` (the table "Tokens" in
+- `docs/design-system-catalogue.md`, `docs/ui-kit-basics.md` and the skill `adopt-design` (the table "Tokens" in
   `docs/ontwerp/_template.md` gets a column for the layer); `.claude/rules/web.md`. Skill and rules are protected paths.
 - `pnpm check:catalogus`, `pnpm ui:check`, the bundle budget (`src/web/bundle-budget.ts`): `themes.ts` and the two theme blocks
   count toward the startup bundle.

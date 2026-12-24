@@ -28,7 +28,10 @@ export const FLOOR = [
   '/scripts/kit/pr-merge.mjs',
   '/scripts/github-ruleset.mjs',
   '/.github/',
-  '/.claude/',
+  '/**/.claude/',
+  '/**/AGENTS.md',
+  '/**/CLAUDE*.md',
+  '/docs/app-skills/',
 ];
 
 /** @typedef {(endpoint: string) => unknown} Api */
@@ -62,14 +65,15 @@ function globSource(glob) {
 
 /**
  * A CODEOWNERS pattern as a regular expression: a leading slash anchors it, a pattern without a slash matches at
- * any depth, a trailing slash (or a name that is a directory) matches everything below it.
+ * any depth, a trailing slash (or a name that is a directory) matches everything below it. Capitals make no difference
+ * (stricter than GitHub): on some disks `docs/App-Skills/` is the same folder as `docs/app-skills/`.
  * @param {string} pattern @returns {RegExp}
  */
 export function patternRegex(pattern) {
   const anchored = pattern.startsWith('/') || pattern.slice(0, -1).includes('/');
   const body = pattern.replace(/^\//, '').replace(/\/$/, '');
   const prefix = anchored ? '^' : '^(?:.*/)?';
-  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`);
+  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'iu');
 }
 
 /**

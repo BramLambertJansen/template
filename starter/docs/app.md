@@ -1,7 +1,7 @@
 # App
 
-Facts of this app, no rules (those are in `AGENTS.md` and in the ADRs in `docs/adr/`). Every session loads this file: keep it
-short and update it in the PR that changes a fact.
+Facts of this app, no rules (those are in `AGENTS.md`, `CLAUDE.app.md` and the ADRs in `docs/adr/`). Every session loads this file:
+keep it short and update it in the PR that changes a fact.
 
 ## What the app is
 

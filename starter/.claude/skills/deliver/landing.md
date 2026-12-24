@@ -1,6 +1,6 @@
 # Landing in this app
 
-Who lands stands in "Merging" in `CLAUDE.md`; what the script refuses stands in `docs/landing-boundary.md`. In doubt the owner lands.
+Who lands stands in "Merging" in `CLAUDE.kit.md`; what the script refuses stands in `docs/landing-boundary.md`. In doubt the owner lands.
 
 **The owner lands:** give the link, say what waits and why it is theirs, and wait. Land nothing yourself.
 

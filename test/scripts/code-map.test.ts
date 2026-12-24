@@ -1,5 +1,14 @@
 import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -705,5 +714,32 @@ describe('code map: failures', () => {
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(message);
+  });
+});
+
+describe('code map: the permission constants', () => {
+  test('kit-app-parts/AC-21: the keys of kitPermissions, ownPermissions and an inline table, never a grant', () => {
+    const kit = 'src/core/shared/permissions.ts';
+    const app = 'src/shared/permissions.ts';
+    const inline = 'src/shared/inline.ts';
+    const dir = repo({
+      [kit]: readFileSync(path.join(import.meta.dirname, '../..', kit), 'utf8'),
+      [app]: [
+        'const ownPermissions = {',
+        "  'files:read': { roles: ['user', 'admin'] },",
+        '} as const;',
+        "const kitGrants = { planner: ['app.use'] } as const;",
+        'export const permissions = definePermissions(roles, ownPermissions, kitGrants);',
+      ].join('\n'),
+      [inline]: "export const table = definePermissions(roles, { 'cogs:read': {} }, { sweeper: ['app.use'] });\n",
+    });
+    const found = hits(where(dir, 'design', 'files', 'cogs', 'permissions', 'planner', 'sweeper', '--all'));
+    const names = (file: string) => found.find((hit) => hit.path === file)?.names.map((entry) => entry.name) ?? [];
+
+    expect(names(kit)).toContain('design-system:read');
+    expect(names(app)).toContain('files:read');
+    expect(names(inline)).toContain('cogs:read');
+    expect(names(app)).not.toContain('planner');
+    expect(names(inline)).not.toContain('sweeper');
   });
 });

@@ -28,6 +28,7 @@ Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 4, point 
 and also holds from a registered worktree root
 Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) points 1 and 3, points 3 and 4: `pnpm pr:merge` also refuses while a review thread is
 neither answered nor outdated, and `pnpm pr:reply` replaces the close script under the same anchor check
+Revised: 2026-12-24: by [0129](0129-land-own-skills.md), point 1: the main session also lands text changes of nine skills under `.claude/`
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) points 30, 31, 33, 34 and 35, the sentence "automatic agent merges are dropped" from
 [0057](0057-risicogestuurde-werkstraat.md), in [0064](0064-leesbudget-per-laag.md) "as soon as the GitHub App exists" (R-DOC-09) and in

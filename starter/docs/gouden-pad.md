@@ -54,13 +54,13 @@ writing; if a target already exists, nothing is written.
    with search and sorting in the search params uses `defineListSearch`, `useListSearch`, `uniqueById` and `ListToolbar`;
    a list with "Meer laden" is `DataTable` with `loadMore` inside `AsyncView` with `refresh` (shape:
    `src/web/features/files/files-page.tsx`). A plain `Table` only for a fixed table without pagination.
-   No component fits: skill `new-component`.
+   No component fits: skill `new-component`. A design to adopt: skill `adopt-design`.
 10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
 11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/accounts.spec.ts`).
 
 Evidence per PR: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:db` and `pnpm ui:check`, or the CI result on
-the right SHA.
+the right SHA. On ultra also the outcome of the skill `security-review`.
 
 ## Path parameters and error order
 
@@ -152,9 +152,13 @@ in code and in the table `app.roles`, and both must match. Adding, in one PR:
 1. Migration: `select app.register_role('planner', false);`, then `pnpm db:generate`. The name matches
    `^[a-z][a-z0-9_]*$`, at most 32 characters.
 2. `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, same flag as the migration.
-3. The role on every permission it gets in `src/shared/permissions.ts` (also `me:read` for a web role).
+3. The role on every own permission it gets in `ownPermissions` (`src/shared/permissions.ts`, also `me:read` for a web
+   role); a kit permission goes through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }`.
+   One that only `beheer` roles have goes only to a role with `beheer`. Never switch `beheer` on just for that: it opens
+   every admin check in the database.
 4. A line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`).
-5. Tests: a test per disallowed role for every permission (`src/shared/permissions.test.ts`); the role in
+5. Tests: a test per disallowed role for every permission (`src/shared/permissions.test.ts`: own rows in `own`, a kit
+   permission the role has, `app.use` included, in `ownRoles`, and a beheer role in `mfaRoles`); the role in
    `PERMISSIE_ORACLE` (and `MFA_ROLLEN` for a beheer role) in `test/security/fixtures.ts`; `pnpm test:db`.
 
 Removing goes the other way round: first give the holders another role (`app.assign_role`), then remove the role from the

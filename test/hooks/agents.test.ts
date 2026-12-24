@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
 
-// The five roles and the skills (framework §8, ADR 0045): fixed frontmatter, so the workflow does not shift unnoticed.
+// CHANGED (shared-agents/AC-8, R-TEST-02): four roles, the owner dropped `docs` (24 December 2026).
+// The four roles and the skills (framework §8, ADR 0045): fixed frontmatter, so the workflow does not shift unnoticed.
 // The role gate (.claude/gates.json) sets write access per role, not the tools list; only the reviewer is limited here.
 function frontmatter(file: string): Record<string, string> {
   const text = readFileSync(file, 'utf8');
@@ -20,11 +21,11 @@ function frontmatter(file: string): Record<string, string> {
 // every role has a fixed effort, so a spawn costs the same whichever model the main session runs on.
 // CHANGED (framework-refactor ticket 14, owner decision 22 December 2026): the developer runs at low effort by default;
 // ultra work gets medium per call (R-WORK-04).
-const ROLES = { architect: 'opus', developer: 'sonnet', tester: 'sonnet', reviewer: 'opus', docs: 'sonnet' } as const;
-const EFFORT = { architect: 'high', developer: 'low', tester: 'medium', reviewer: 'high', docs: 'low' } as const;
+const ROLES = { architect: 'opus', developer: 'sonnet', tester: 'sonnet', reviewer: 'opus' } as const;
+const EFFORT = { architect: 'high', developer: 'low', tester: 'medium', reviewer: 'high' } as const;
 
 describe('subagents', () => {
-  test('exactly the five roles from framework §8', () => {
+  test('exactly the four roles from framework §8', () => {
     expect(
       readdirSync('.claude/agents')
         .filter((file) => file.endsWith('.md'))
@@ -59,7 +60,7 @@ describe('subagents', () => {
 
 // WS-06: MCP tools are removed from the toolset for these roles (besides the role gate, which refuses subagent MCP).
 describe('subagents: no MCP (WS-06)', () => {
-  test.each(['tester', 'docs', 'architect'])('%s: disallowedTools contains mcp__*', (role) => {
+  test.each(['tester', 'architect'])('%s: disallowedTools contains mcp__*', (role) => {
     const list = (frontmatter(`.claude/agents/${role}.md`)['disallowedTools'] ?? '')
       .split(',')
       .map((tool) => tool.trim());
@@ -89,7 +90,7 @@ describe('skills', () => {
         'new-component',
         'new-screen',
         'new-integration',
-        'ontwerp-overnemen',
+        'adopt-design',
         'plan',
         'security-review',
         'skill-sharpen',

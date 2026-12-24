@@ -99,7 +99,7 @@ Design decisions:
   line keeps its shape (`scripts/kit/mapindeling.mjs:31-49`: a backticked layer, a comma list, `;`, no "and" before the
   last item); skill and agent frontmatter `name:` (renamed in phase 8); quoted names of headings in docs that stay
   Dutch; spec and design template heading names; UI strings; parsed protocol words whose glossary row is not frozen.
-- D14 test changes (R-TEST-02, `docs/framework.md:92`; `.claude/agents/tester.md` point 5), with no exception: this
+- D14 test changes (R-TEST-02, `docs/framework.md:92`; `.claude/agents/tester.md`, line `- Existing tests:`), with no exception: this
   spec changes the behavior the tests pin, so the main session edits the existing tests, names each with its reason in
   the PR, and marks each changed line `GEWIJZIGD (english-conversion-rulebook/AC-n)`. A sentence test on a rulebook
   file that a part touches becomes a structure test: it asserts headings, R-ids, links, paths, code spans, numbered
@@ -131,7 +131,7 @@ Design decisions:
 | deel B | `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts:60-70` requires every `- **R-..**` line of the rules to equal a framework line byte for byte) | B1–B4, G3 | A |
 | deel C | `AGENTS.md` and `CLAUDE.md` | B1–B4, G3, R-DOC-01 | A |
 | deel D | `docs/dod.md` | B1–B4, G3 | A |
-| deel E | `.claude/agents/*.md` (architect, developer, docs, reviewer, tester) | B1–B4, G3 | A |
+| deel E | `.claude/agents/*.md` (architect, developer, reviewer, tester; `docs` until spec shared-agents) | B1–B4, G3 | A |
 | deel F | skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `ontwerp-overnemen`, `security-review`, `spec` | B1–B4, G3 | A |
 | deel G | skill `opleveren` (read by six tests) | B1–B4, G3 | A |
 

@@ -16,7 +16,7 @@ One recipe, `docs/operations/gedragsbaseline.md`, says how a new or changed skil
 |---|---|---|
 | main session | writes the tasks before the first run, starts the runs, puts results and price in the PR | put results or transcripts in the repo |
 | run | does the task in a fresh session on a copy | push, or work in the real worktree |
-| reviewer | reads tasks, results and evidence line; no check does that | — |
+| reviewer | reads tasks, results and evidence line; no check does that; for a skill on `ownSkills` it also judges the raw output of each run (spec land-own-skills) | — |
 | owner | lands every PR that touches the recipe or the tasks | — |
 
 ## Data changes (with grants)
@@ -87,7 +87,7 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
   the role gate refuses to remove it (`git remote remove origin`).
 - App: `node scripts/kit/starter-assemble.mjs <copy>`, for the old text run inside a template copy of that commit, then `git init <copy>` and a first commit.
 - `git -C <copy> remote` prints nothing before the run starts.
-- `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
+- `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, in an app also `CLAUDE.kit.md` and `CLAUDE.app.md`, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
   run does not find them.
 
 **The command**, literally, one line in the recipe. `env -C` ties the folder to it as one simple command: the copy lies outside the worktree, so a `cd` in a call of its own does not

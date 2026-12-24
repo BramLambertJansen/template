@@ -18,7 +18,8 @@
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full
       `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0127 point 5)
 - [ ] `--take-kit <path>` is for the owner only and prepares the lesson that D27 asks for
-- [ ] An adopted extension with the adopted hash is removed in its own commit, also when the kit adopted it in a skipped release; a changed one stays and is named (D35). This is the only exception to
+- [ ] The unit is one addition, not one file (spec app-extensions, `.kit/adopted-extensions.json`); this ticket builds the function that computes its hash, and the PR text names an extension whose skill is gone
+- [ ] An adopted addition with the adopted hash is removed in its own commit, also when the kit adopted it in a skipped release; a changed one stays and is named (D35). This is the only exception to
       zero changed app files
 - [ ] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
 - [ ] The update code comes from the new tag; the app holds only the small starter script

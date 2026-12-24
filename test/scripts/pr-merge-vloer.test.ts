@@ -49,6 +49,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, floor files', () => {
   test.each([
     'scripts/kit/pr-merge.mjs',
     'scripts/kit/merge-door.mjs',
+    'scripts/kit/own-skills.mjs',
     'test/hooks/rolhek-aanvalscorpus.ts',
     'test/hooks/rolhek-padcorpus.ts',
     'test/security/resources.ts',

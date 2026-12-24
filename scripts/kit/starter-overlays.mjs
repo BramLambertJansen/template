@@ -5,12 +5,16 @@
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
+//   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
+//   starter/.claude/agents/{architect,developer,tester}.md <- .claude/agents/ (the shared part, with the frontmatter and the
+//                                        section "In this repository" of the starter file itself; spec shared-agents)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
 // Regenerate: node scripts/kit/starter-overlays.mjs --write
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ownLine } from './starter-extensions.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -21,7 +25,11 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: 'scripts/kit/templates/spec.md.tmpl', overlay: 'starter/scripts/kit/templates/spec.md.tmpl' },
   { source: 'scripts/db-generate.sh', overlay: 'starter/scripts/db-generate.sh' },
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
+  { source: 'scripts/kit/ontwerp-meten.mjs', overlay: 'starter/scripts/kit/ontwerp-meten.mjs' },
   { source: '.dependency-cruiser.mjs', overlay: 'starter/.dependency-cruiser.mjs' },
+  { source: '.claude/agents/architect.md', overlay: 'starter/.claude/agents/architect.md' },
+  { source: '.claude/agents/developer.md', overlay: 'starter/.claude/agents/developer.md' },
+  { source: '.claude/agents/tester.md', overlay: 'starter/.claude/agents/tester.md' },
 ]);
 
 const ESLINT_HEADER =
@@ -30,6 +38,9 @@ const ESLINT_HEADER =
 const KOOI_HEADER =
   '// Starter overlay of scripts/kit/kooi.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of\n' +
   '// rails/hooks/lib/bilingual.mjs (Dutch flag names). Derived by scripts/kit/starter-overlays.mjs.\n';
+const MEASURE_HEADER =
+  '// Starter overlay of scripts/kit/ontwerp-meten.mjs (scripts/kit/starter-assemble.mjs): the template file without the Dutch\n' +
+  '// flag names. Derived by scripts/kit/starter-overlays.mjs.\n';
 
 /** @param {string} text @param {string} part @returns {number} */
 function occurrences(text, part) {
@@ -248,6 +259,42 @@ export function deriveCheckSnapshotOverlay(source) {
   return shellHeader(cut, 'check-snapshot.sh');
 }
 
+/** @param {string} source the template scripts/kit/ontwerp-meten.mjs @returns {string} */
+export function deriveMeasureOverlay(source) {
+  const text = applyCuts(
+    source,
+    [
+      [' (docs/template/specs/ontwerp-overnemen.md): screenshots', ': screenshots'],
+      ["import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';\n", ''],
+      [
+        '/**\n' +
+          ' * `--name` and `--out` read as `--naam` and `--uit`, also in the `=` form (spec english-conversion-expand, AC-19); both\n' +
+          ' * names of one flag is a usage error with the notice of the table (AC-35).\n' +
+          ' * @param {string[]} argv @returns {{ args: string[] } | Weigering}\n' +
+          ' */\n' +
+          'function nederlandseVlaggen(argv) {\n' +
+          '  try {\n' +
+          "    return { args: dutchFlags('ontwerp-meten.mjs', argv, ['designMeasureFlags']) };\n" +
+          '  } catch (fout) {\n' +
+          '    return weiger(fout instanceof Error ? fout.message : String(fout));\n' +
+          '  }\n' +
+          '}\n' +
+          '\n',
+        '',
+      ],
+      [
+        '  const vertaald = nederlandseVlaggen(argv);\n' +
+          "  if (!('args' in vertaald)) return vertaald;\n" +
+          '  const gelezen = leesArgv(vertaald.args);\n',
+        '  const gelezen = leesArgv(argv);\n',
+      ],
+      [' do not belong in the repo (OV-1).', ' do not belong in the repo.'],
+    ],
+    'scripts/kit/ontwerp-meten.mjs',
+  );
+  return MEASURE_HEADER + text;
+}
+
 /** All rules stay (their `from` is app code and the guarded modules ship in the starter); only spec, ADR and R-id wording is cut. @param {string} source the template .dependency-cruiser.mjs @returns {string} */
 export function deriveDependencyCruiserOverlay(source) {
   const file = '.dependency-cruiser.mjs';
@@ -293,6 +340,47 @@ export function deriveDependencyCruiserOverlay(source) {
   return text;
 }
 
+const SECTION = '## In this repository';
+
+/**
+ * The frontmatter, shared part and own section of an agent file; throws with `file` when one of them is not there.
+ * @param {string} text @param {string} file
+ */
+function agentParts(text, file) {
+  const [frontmatter] = /^---\n[\s\S]*?\n---\n/.exec(text) ?? [];
+  if (frontmatter === undefined) throw new Error(`${file}: no frontmatter`);
+  const lines = text.slice(frontmatter.length).split('\n');
+  let fenced = false;
+  const found = lines.flatMap((line, index) => {
+    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
+    return !fenced && line === SECTION ? [index] : [];
+  });
+  const [at] = found;
+  if (at === undefined || found.length !== 1) {
+    throw new Error(`${file}: expected the heading "${SECTION}" exactly once, found ${String(found.length)}`);
+  }
+  const under = lines.slice(at + 1).join('\n');
+  if (under.trim() === '') throw new Error(`${file}: nothing under "${SECTION}"`);
+  return { frontmatter, shared: lines.slice(0, at).join('\n').trim(), section: lines.slice(at).join('\n') };
+}
+
+/**
+ * The starter file of an agent: its own frontmatter and section, with the shared part of the template between them.
+ * @param {string} source the template agent file @param {string} overlay the committed starter file @param {string} name the role
+ * @returns {string}
+ */
+export function deriveAgentOverlay(source, overlay, name) {
+  const file = `.claude/agents/${name}.md`;
+  const { shared } = agentParts(source, file);
+  if (shared === '') throw new Error(`${file}: nothing above "${SECTION}"`);
+  if (shared.includes('`docs/app-skills/')) {
+    throw new Error(`${file}: the shared part already holds a reading line`);
+  }
+  const { frontmatter, section } = agentParts(overlay, `starter/${file}`);
+  const [first = '', ...rest] = shared.split('\n\n');
+  return `${frontmatter}\n${[first, ownLine(name), ...rest].join('\n\n')}\n\n${section}`;
+}
+
 const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
   'scripts/kit/kooi.mjs': deriveKooiOverlay,
@@ -300,15 +388,21 @@ const DERIVE = {
   'scripts/kit/templates/spec.md.tmpl': deriveSpecSkeletonOverlay,
   'scripts/db-generate.sh': deriveDbGenerateOverlay,
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,
+  'scripts/kit/ontwerp-meten.mjs': deriveMeasureOverlay,
   '.dependency-cruiser.mjs': deriveDependencyCruiserOverlay,
+  '.claude/agents/architect.md': deriveAgentOverlay,
+  '.claude/agents/developer.md': deriveAgentOverlay,
+  '.claude/agents/tester.md': deriveAgentOverlay,
 };
 
-/** The derived text for each overlay: `{ overlay, text }`. @param {string} [repo] */
+/** The derived text for each overlay: `{ overlay, text }`; an agent needs its committed starter file too. @param {string} [repo] */
 export function derivedOverlays(repo = REPO) {
-  return OVERLAYS.map(({ source, overlay }) => ({
-    overlay,
-    text: DERIVE[source](readFileSync(path.join(repo, source), 'utf8')),
-  }));
+  /** @param {string} file */
+  const read = (file) => readFileSync(path.join(repo, file), 'utf8');
+  return OVERLAYS.map(({ source, overlay }) => {
+    const own = source.startsWith('.claude/agents/') ? read(overlay) : '';
+    return { overlay, text: DERIVE[source](read(source), own, path.basename(source, '.md')) };
+  });
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

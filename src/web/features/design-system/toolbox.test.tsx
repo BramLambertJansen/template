@@ -4,6 +4,7 @@ import { createRootRoute, createRouter, createMemoryHistory, RouterProvider } fr
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { components } from '#web/ui/component-metadata.ts';
+import { copy } from '#web/copy/ui.ts';
 import { DesignSystemPage } from './design-system-page.tsx';
 import { exampleTarget } from './example-targets.ts';
 
@@ -66,7 +67,7 @@ function listToggle(): HTMLElement {
 describe('designsystem-toolbox/AC-1: opbouw van de pagina', () => {
   test('designsystem-toolbox/AC-1: kop, inleiding, Componentenindex met dichte lijst en de tabbladen in volgorde', async () => {
     setup('/');
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Design system' });
+    const heading = await screen.findByRole('heading', { level: 1, name: copy.designSystem.title });
     const intro = screen.getByText(
       (_, element) => element?.tagName === 'P' && normalized(element.textContent) === INTRO,
     );

@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { decide } from '../../starter/hooks/guard.mjs';
 
 // Starter guard hook (docs/plans/backlog/starter-design.md §1, §1b): one refusal test and one allowed-case test per KEEP
-// row (#1-#20; #32 asks). The hook decides on a payload and an environment; here the environment is fake, so no git repository is
+// row (#1-#20; #32 and #33 ask). The hook decides on a payload and an environment; here the environment is fake, so no git repository is
 // needed (the entry point is covered once at the end).
 const env = {
   root: '/repo',
@@ -1814,5 +1814,131 @@ describe('starter-guard-gaps: values attached to a short git option', () => {
   });
   test.each(GAPS_ATTACHED.testerYes)('starter-guard-gaps/AC-8: stays allowed as tester: %s', (c) => {
     expect(bash(c, 'tester')).toBe('allow');
+  });
+});
+
+// Spec docs/template/specs/guard-gaps-followup.md, parts C and D.
+const FOLLOW_SENT = {
+  ask: [
+    { c: 'gh pr create --title x --body-file ../x.md', file: '../x.md' },
+    { c: 'gh pr create --title x --body-file=../x.md', file: '../x.md' },
+    { c: 'gh pr create --title x -dF ../x.md', file: '../x.md' },
+    { c: 'gh issue create --title x -F /etc/hosts', file: '/etc/hosts' },
+    { c: 'gh pr edit 5 -F../x.md', file: '../x.md' },
+    { c: 'gh api -X POST repos/o/r/issues --input ../x.json', file: '../x.json' },
+    { c: 'gh api repos/o/r/issues -F body=@../x.md', file: '../x.md' },
+    { c: 'gh api repos/o/r/issues -Fbody=@../x.md', file: '../x.md' },
+    { c: 'gh api repos/o/r/issues --field=body=@/etc/hosts', file: '/etc/hosts' },
+    { c: 'gh release upload v1 ../app.zip', file: '../app.zip' },
+    { c: 'gh release upload v1 "../app.zip#my label"', file: '../app.zip' },
+    { c: 'gh release create v1 ../app.zip', file: '../app.zip' },
+    { c: 'gh release create v1 -d ../app.zip', file: '../app.zip' },
+    { c: 'gh release new v1 ../app.zip', file: '../app.zip' },
+    { c: 'gh -R o/r release upload v1 ../app.zip', file: '../app.zip' },
+    { c: 'gh api repos/o/r/issues --field body=@../x.md', file: '../x.md' },
+    { c: 'gh api repos/o/r/issues --input /tmp/../etc/hosts', file: '/tmp/../etc/hosts' },
+    { c: 'gh release create v1 --notes-file ../n.md', file: '../n.md' },
+    { c: 'gh workflow run ci.yml -F body=@../x.md', file: '../x.md' },
+    { c: 'pnpm exec gh pr edit 5 --body-file ../x.md', file: '../x.md' },
+    { c: 'cd src && gh pr edit 5 --body-file ../../x.md', file: '../../x.md' },
+  ],
+  yes: [
+    'gh api -X POST "repos/{owner}/{repo}/pulls" -F title=@/tmp/t/title.txt -F body=@/tmp/t/body.md -f head=feat/x -f base=main --jq .html_url',
+    'gh api -X PATCH "repos/{owner}/{repo}/pulls/5" -F body=@.pr-text/b.md --jq .html_url',
+    'gh pr create --title x --body-file .pr-text/body.md',
+    'gh pr create --title x --body-file "$TMPDIR/body.md"',
+    'gh pr edit 5 --body-file -',
+    'cd .. && gh pr edit 5 --body-file -',
+    'gh pr edit 5 --body "../x"',
+    'gh api repos/o/r/issues -F body=@-',
+    'gh api repos/o/r/issues -f body=@../x',
+    'gh pr edit 5 --body "Moves src/a.ts and the secret, see #12 and ../docs/x.md"',
+    'gh release create v1 --title "/x and ../y" --notes "../z" dist/app.zip',
+    'gh release create v1 -dt "/x and ../y" dist/app.zip',
+    'gh api repos/o/r/issues --input /tmp/claude-1000/pr.json',
+    'cd src && gh pr edit 5 --body-file ../a.txt',
+    "gh api repos/o/r/pulls/5/comments --jq '.[].user.login'",
+    'gh api repos/o/r/issues/5 -q.user.login',
+  ],
+  refused: [
+    { c: 'gh pr create --title x --body-file ../.env' },
+    { c: 'gh gist create ../x.txt' },
+    { c: 'gh pr edit 5 --body-file ../x.md', role: 'tester' },
+    { c: 'gh pr edit 5 --body-file ../x.md', role: 'reviewer' },
+  ],
+};
+
+const FOLLOW_COMMIT = {
+  testerNo: [
+    'git commit -mtest src/x.ts',
+    'git commit -Fmsg.txt src/x.ts',
+    'git commit -Sc src/x.ts',
+    'git commit -S src/x.ts',
+    'git commit -u src/x.ts',
+    'git commit -mt src/x.ts test/a.test.ts',
+    'git commit -m x src/x.ts',
+  ],
+  testerYes: [
+    'git commit -mtest test/a.test.ts',
+    'git commit -mtest',
+    'git commit -m test test/a.test.ts',
+    'git commit -qm "src/x.ts" test/a.test.ts',
+    'git commit -F msg.txt test/a.test.ts',
+    'git commit -t tpl.txt test/a.test.ts',
+  ],
+};
+
+const sentMessage = (file: string) =>
+  `gh sends ${file} from outside the worktree and the temp directory: confirm (#33)`;
+
+describe('guard-gaps-followup: files that gh sends from outside the worktree', () => {
+  test.each(FOLLOW_SENT.ask)('guard-gaps-followup/AC-5: asks with #33: $c', ({ c, file }) => {
+    const out = decideBash(c);
+    expect(out.deny).toEqual([]);
+    // With a label (`file#label`) the hook may name the word or the part before `#`; the spec fixes neither.
+    const label = c.includes('#my label') ? [sentMessage(`${file}#my label`)] : [];
+    expect([sentMessage(file), ...label]).toContain(out.ask.find((line) => line.includes('(#33)')));
+  });
+  test.each(FOLLOW_SENT.yes)('guard-gaps-followup/AC-6: stays allowed: %s', (c) => {
+    expect(bash(c)).toBe('allow');
+  });
+  test('guard-gaps-followup/AC-5: $TMPDIR is the temp directory of the hook in both checks', () => {
+    const mac = { ...env, tmp: '/var/folders/a/T' };
+    const command = 'gh pr edit 5 --body-file "$TMPDIR/../tmp/x.md"';
+    const out = decide({ tool_name: 'Bash', tool_input: { command } }, mac);
+    expect(out).toMatchObject({ deny: [], ask: [sentMessage('$TMPDIR/../tmp/x.md')] });
+  });
+  test('guard-gaps-followup/AC-6: a temp directory of the hook outside /tmp counts too', () => {
+    const mac = { ...env, tmp: '/var/folders/a/T' };
+    const command = 'gh pr edit 5 --body-file /var/folders/a/T/x.md';
+    expect(decide({ tool_name: 'Bash', tool_input: { command } }, mac)).toMatchObject({ deny: [], ask: [] });
+  });
+  test.each(['gh pr new --label x', 'gh issue new --label x'])(
+    'guard-gaps-followup/AC-7: new counts as create for labels: %s',
+    (c) => {
+      expect(decideBash(c).deny.join('\n')).toContain('(#10)');
+    },
+  );
+  test.each(FOLLOW_SENT.refused)('guard-gaps-followup/AC-7: a refusal wins: $c $role', ({ c, role }) => {
+    expect(bash(c, role)).toBe('deny');
+  });
+});
+
+describe('guard-gaps-followup: commit paths of the tester', () => {
+  test.each(FOLLOW_COMMIT.testerNo)('guard-gaps-followup/AC-8: refused as tester: %s', (c) => {
+    const out = decide({ tool_name: 'Bash', tool_input: { command: c }, agent_type: 'tester' }, env);
+    expect(out.deny.join('\n')).toContain('(#17)');
+  });
+  test.each(FOLLOW_COMMIT.testerYes)('guard-gaps-followup/AC-9: stays allowed as tester: %s', (c) => {
+    expect(bash(c, 'tester')).toBe('allow');
+  });
+});
+
+describe('guard-gaps-followup: /tmp counts for #33 only', () => {
+  test('guard-gaps-followup/AC-10: a copy to /tmp outside the temp directory is still refused', () => {
+    expect(bash('cp a.txt /tmp/other/y')).toBe('deny');
+  });
+  test('guard-gaps-followup/AC-10: a Write on /tmp outside the temp directory is still refused', () => {
+    expect(verdict('Write', { file_path: '/tmp/other/a.ts' })).toBe('deny');
   });
 });

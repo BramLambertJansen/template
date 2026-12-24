@@ -1401,3 +1401,21 @@ describe('codeql-bewaking: broad github match in subagentTokens', () => {
     }
   });
 });
+
+// gh-endpoint-form/AC-15 (OV-1): GitHub reads `%2F` as `/`, so a fixed word as its own segment of a branch name is read.
+describe('gh-endpoint-form/AC-15: a fixed word in a branch name, written with %2F', () => {
+  const MERGES = 'only the owner merges (also auto-merge), for every role (WS-04)';
+  const SELF = 'gh api: only the owner sets labels, reviews and statuses';
+  test.each([
+    ['gh api repos/o/r/branches/feat', 'merge', MERGES],
+    ['gh api repos/o/r/contents/x', 'merge', MERGES],
+    ['gh api -X DELETE repos/o/r/git/refs/heads/feat', 'labels', SELF],
+    ['gh api -X DELETE repos/o/r/git/refs/heads/feat', 'reviews', SELF],
+    ['gh api -X DELETE repos/o/r/git/refs/heads/feat', 'statuses', SELF],
+  ])('gh-endpoint-form/AC-15: an escaped slash gets the reason of a plain one (%s, %s)', (start, word, reason) => {
+    for (const role of [undefined, 'developer']) {
+      expect(run(`${start}/${word}`, role).deny).toContain(reason);
+      expect(run(`${start}%2F${word}`, role).deny).toContain(reason);
+    }
+  });
+});

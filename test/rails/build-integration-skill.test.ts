@@ -89,7 +89,7 @@ describe('build-skills', () => {
     expect(sharedSkillProblems(['new-integration'], half)).toStrictEqual([
       'new-integration: no trees entry',
       'new-integration: a folder under starter/.claude/skills/',
-      'new-integration: not under "Skills" in starter/CLAUDE.md',
+      'new-integration: not under "Skills" in starter/CLAUDE.kit.md',
       'new-integration: not in the skill list of a',
     ]);
 
