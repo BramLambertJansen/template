@@ -71,7 +71,8 @@ function withoutBypass(line: string): void {
 }
 
 /** Each `<…>` placeholder filled in; the `<` that reads the task file is followed by a space and stays. */
-const filled = (line: string) => line.replace(/<[^<>\s](?:[^<>]*[^<>\s])?>/g, '1');
+const PLACEHOLDERS = ['copy', 'extra', 'task', 'out'];
+const filled = (line: string) => PLACEHOLDERS.reduce((text, name) => text.replaceAll(`<${name}>`, '1'), line);
 
 function property(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -154,6 +155,7 @@ describe('skill-trial', () => {
     const command = commands.join('\n');
     expect(missingOptions(command)).toStrictEqual([]);
     withoutBypass(command);
+    expectAbsent(filled(command), /<\S/, { recognizes: ['claude -p < <task>'], allows: ['claude -p < 1 > 1.jsonl'] });
     expect(refusals(filled(command))).toStrictEqual([]);
   });
 });
