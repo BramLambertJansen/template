@@ -310,7 +310,7 @@ export function koppelingenOverzicht(defs, catalogus) {
   const waarde = (/** @type {string | readonly string[]} */ v) => (typeof v === 'string' ? v : v.join('|'));
   return {
     json: { register: REGISTER, geregistreerd, kenmerken },
-    kop: `register ${REGISTER}; ontbreekt = no building block: stop, skill nieuwe-koppeling`,
+    kop: `register ${REGISTER}; ontbreekt = no building block: stop, skill new-integration`,
     inhoud: {
       geregistreerd: geregistreerd.map(
         ({ naam, hosts, kenmerken: k }) =>

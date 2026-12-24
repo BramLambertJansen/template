@@ -5230,7 +5230,7 @@
     },
     {
       "file": "test/scripts/feiten-koppelingen.test.ts",
-      "text": "## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill nieuwe-koppeling)",
+      "text": "## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill new-integration)",
       "class": "other-track",
       "owner": "phase-7"
     },

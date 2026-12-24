@@ -37,7 +37,7 @@ function queryStepProblems(text: string): string[] {
     (mark) => !step.includes(mark),
   );
   return [
-    ...(step.includes('queries.ts') ? [] : ['step 1 is not the step with the queries']),
+    ...(step.includes('features/<resource>/queries.ts') ? [] : ['step 1 is not the step with the queries']),
     ...missing.map((mark) => `step 1 lacks ${mark}`),
   ];
 }
@@ -117,8 +117,12 @@ describe('build-skills', () => {
 
   test('build-skills/AC-8: new-screen holds the two bold titles in the step with the queries', () => {
     const titles = '**One request per list.** a\n**Sent twice.** `useUploadFile`';
-    expect(queryStepProblems(`1. In \`queries.ts\`.\n\n${titles}\n\n2. Screen.`)).toStrictEqual([]);
-    expect(queryStepProblems(`1. In \`queries.ts\`.\n\n2. Screen.\n\n${titles}`)).toStrictEqual([
+    expect(
+      queryStepProblems(`1. In \`src/web/features/<resource>/queries.ts\`.\n\n${titles}\n\n2. Screen.`),
+    ).toStrictEqual([]);
+    expect(
+      queryStepProblems(`1. In \`src/web/features/<resource>/queries.ts\`.\n\n2. Screen.\n\n${titles}`),
+    ).toStrictEqual([
       'step 1 lacks **One request per list.**',
       'step 1 lacks **Sent twice.**',
       'step 1 lacks `useUploadFile`',
@@ -126,6 +130,10 @@ describe('build-skills', () => {
     expect(exportsOf('function useUploadFile() {}')).toStrictEqual([]);
 
     expect(exportsOf(read('src/web/features/files/queries.ts'))).toContain('useUploadFile');
+    // The bullet "Sent twice." names a queries file of its own: that does not make its step the one with the queries.
+    expect(queryStepProblems(`1. Screen, as \`src/web/features/files/queries.ts\`.\n\n${titles}`)).toStrictEqual([
+      'step 1 is not the step with the queries',
+    ]);
     expect(queryStepProblems(read(NEW_SCREEN))).toStrictEqual([]);
   });
 

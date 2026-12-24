@@ -669,7 +669,7 @@
     },
     {
       "file": "test/hooks/agents.test.ts",
-      "text": "nieuwe-koppeling",
+      "text": "new-integration",
       "class": "other-track",
       "owner": "phase-8"
     },

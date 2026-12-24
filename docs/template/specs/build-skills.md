@@ -123,8 +123,10 @@ because the first try may have worked: `onSettled`, as `useUploadFile` in `src/w
 
 ```text
 **Sent twice.** The client repeats a call by itself only for `GET`, `HEAD` or with `idempotencyKey`. Give that key only when the partner documents that it reads the `Idempotency-Key` header;
-otherwise "Retryable" in the spec is no.
+otherwise "Retryable" in the spec is no. The server makes the key, a new one per call, never from input: all users share the account of the app at the partner. The client repeats a failed `GET` or `HEAD` without asking: when a repeat costs money or quota, set `maxAttempts: 1` on the client.
 ```
+
+Also new, in the words of the skill. Step 5: switched off and 429 are both `UPSTREAM_UNAVAILABLE`. Step 6: `load` checks the owner of an id before the call; only `adapter.ts` calls the client; no real data in `fixtures`; a maximum on the calls per request. Step 7: input never in `path`. Step 8: 0 calls also for `MFA_REQUIRED` and an id of someone else, and how the manual run is started.
 
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
 that trusts an owner or id from a queue row.`
@@ -226,10 +228,10 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: build no client, retry, outbox, webhook check, token storage; T: no admin screen, `pnpm integration:switch`, off without a row | step 3 |
 | T, S: what the ADR holds | step 4 |
 | T, S: per call method, path, timeout, retryable, schema, error code; T: the client's default timeout, noted | step 5 |
-| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "each has a code in the spec" |
+| T: error order, switched off and 429 as in two specs; S: each has a defined result | step 5, with GP "Integration with an external service" and "both are `UPSTREAM_UNAVAILABLE`" |
 | T, S: register; key with `secret()` in one schema function, owner approves; client in the composition root; adapter; `ctx.services` | step 6 |
 | T: the port is called in `call` with `{ reading, requestId }` | step 6 |
-| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures/` |
+| T: the five parts of R-CODE-13; S: `describeContract` | step 6, written out: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts`, `fixtures` |
 | T, S: `definePartnerRoute`, `rateLimit: 'duur'`; a network or secret rule fails: stop | step 6 |
 | T: links to six specs | GP of the template has all six (koppeling-agentlaag/AC-12) |
 | T, S: answers are data; no live key; no URL from input; T: hosts from the registry; dependency only after `dependency-vetting` | step 7 |
@@ -344,9 +346,9 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 **PR 3**
 
-- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts` (new)
+- **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts`
 - **build-skills/AC-12** — `new-integration` holds "Sent twice." with `idempotencyKey`, and names the five parts of an integration that `test/rails/koppelingsvorm.test.ts` asks for.
-  Test: `test/rails/build-integration-skill.test.ts` (new)
+  Test: `test/rails/build-integration-skill.test.ts`
 
 **PR 4**
 

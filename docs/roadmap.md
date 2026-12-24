@@ -118,7 +118,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   schema check, log without secrets, refuses a call inside a transaction) with a local fake partner as a test aid; error codes
   `UPSTREAM_UNAVAILABLE`, `UPSTREAM_TIMEOUT`, `UPSTREAM_INVALID` with texts; `secret()` schema for secrets in env; lint rules against network access
   outside the client; registry and switch per integration (migration: its own decision PR); a step for partner calls in the route kit; fixed shape per integration with
-  contract test suite and check; skill `nieuwe-koppeling`, section "Koppeling" in the spec template, chapter in the golden path and a section in the
+  contract test suite and check; skill `new-integration`, section "Koppeling" in the spec template, chapter in the golden path and a section in the
   facts. After ST-03, each with its own decision PR: outbox and sync, machine route and inbox, token vault per user, admin screens.
   Built: outgoing client, fake partner and error codes (#515), `secret()` (#519), lint rules `rails/netwerk-api` and `rails/geheim` (#522, #523), registry and switch (spec koppelingsregister), step for partner calls (spec partnerstap), fixed shape with contract test and check (spec koppelingsvorm), agent layer (spec koppeling-agentlaag).
   With that the first series is done; **open** is only the part after ST-03 (see above).

@@ -428,7 +428,7 @@
     },
     {
       "file": "scripts/kit/feiten-tekst.mjs",
-      "text": "; ontbreekt = no building block: stop, skill nieuwe-koppeling",
+      "text": "; ontbreekt = no building block: stop, skill new-integration",
       "class": "other-track",
       "owner": "phase-8"
     },

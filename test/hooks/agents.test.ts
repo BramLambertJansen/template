@@ -88,7 +88,7 @@ describe('skills', () => {
         'new-route',
         'new-component',
         'new-screen',
-        'nieuwe-koppeling',
+        'new-integration',
         'ontwerp-overnemen',
         'plan',
         'security-review',

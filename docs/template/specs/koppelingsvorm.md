@@ -315,7 +315,7 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
 A fake adapter in memory (OV-6); a check that scans fixtures for personal data (OV-9); a rule that only
 `adapter.ts` calls `client.call` (not expressible with depcruise: the types come from the same index; R-CODE-13 and review);
 `deploy/` in the dependency cruise (follow-up); writing, callbacks and tokens per user (ST-03, M4 to M6); skill
-`nieuwe-koppeling`, section "Koppeling" in the spec template and the facts (M8); the security suite for partner routes
+`new-integration`, section "Koppeling" in the spec template and the facts (M8); the security suite for partner routes
 (follow-up task from spec partnerstap).
 
 ## Test plan

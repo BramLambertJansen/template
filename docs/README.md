@@ -15,7 +15,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Try out the template with a real app | [ST-09 field trial](operations/st-09-praktijkproef.md): a generic protocol; the choice of app, the app data and the results stay in the separate app repo |
 | Build a feature | Full: a brief of at most 20 lines, ultra: a spec from the [spec template](specs/_template.md); the skill `spec` holds both. Look for a fitting [app spec](specs/) or [template spec](template/specs/) first. The [workflow](framework.md#8-workflow) gives the order of review, tests and implementation. The golden path gives [example files per layer](gouden-pad.md#steps). |
 | Build a resource with an owner per row | The [resource generator](gouden-pad.md#start-with-pnpm-newresource-naam) creates the skeleton when the spec is missing and the base code when the spec is approved. |
-| Build an integration with an external service | Skill `nieuwe-koppeling`; [Golden path](gouden-pad.md#integration-with-an-external-service) |
+| Build an integration with an external service | Skill `new-integration`; [Golden path](gouden-pad.md#integration-with-an-external-service) |
 | Find and try out UI components | [UI catalog](design-system-catalogue.md) |
 | Adopt a design or house style | Skill `ontwerp-overnemen`; mapping documents in [ontwerp/](ontwerp/_template.md) |
 | Use tables, tabs, galleries and filters | [Data display and navigation](ui-data-display.md) |
