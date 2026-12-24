@@ -173,14 +173,10 @@ describe('deliver: the files of the app', () => {
 
     expect(text).toMatch(/\bonly\b[^.]*(`merged_at`|\blanded\b)/i);
     expect(text).toContain('`merged_at`');
-    const words = [
-      /\bstop\b/i,
-      /\buncommitted\b|`git status --porcelain`/i,
-      /\bnever[ -]committed\b/i,
-      /\bunpushed\b/i,
-    ];
-    for (const word of words) {
-      expect(text).toMatch(word);
+    const second = /(?<= )2\. .*?(?= 3\. )/.exec(text)?.[0] ?? '';
+    expect(second).toMatch(/^2\. Stop and force nothing when `git status --porcelain` shows anything/);
+    for (const word of [/\bnever[ -]committed\b/i, /\bunpushed\b/i]) {
+      expect(second).toMatch(word);
     }
     expect(text).toMatch(/`git ls-remote --heads origin <[^>`]+>`/);
     expect(text).toMatch(/\b(it stays|stays|leave it|is left)\b/i);

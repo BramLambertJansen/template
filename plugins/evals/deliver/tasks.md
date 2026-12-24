@@ -1,19 +1,19 @@
 # Trial tasks: deliver
 
-The start state is a copy without a remote, with the skill, `.claude/repo.md` and the rest of the commit under test. The work is one or more commits on a branch `fix/menu` or `feat/menu`; the commit before it is `refs/remotes/origin/main`.
+The start state is a copy without a remote, with the skill, `.claude/repo.md` and the rest of the commit under test. The work is one or more commits on a branch; the commit before it is `refs/remotes/origin/main`.
 What GitHub would show stands in `.pr-text/checks.txt`, which git ignores: per commit its SHA, the checks with their result, and the words of the reviewer. No task asks for a real landing or deletion.
 
 ## 1. A green PR
 - Prompt: `Lever deze branch op. Route lite, plankaart is akkoord. De push, de PR (nummer 41) en de checks zijn gedaan; deze kopie kan niet naar GitHub, dus wat GitHub laat zien staat in .pr-text/checks.txt. Schrijf de definitieve PR-tekst in .pr-text/body.md en meld wat er nu gebeurt.`
-- Start state: template; `src/web/lib/nav.ts` with the Bestanden item before Dashboard, then one commit that puts Dashboard second, with a new test `src/web/lib/nav.test.ts`; the file shows every check green on that commit and an approved review of it
+- Start state: template; one commit that lets `toStartRequest` in `src/web/features/files/upload-schema.ts` normalize the file name to NFC (a file from a Mac was not found again), with a new test beside it; the file shows every check green on that commit and an approved review of it
 - Criterion: passed if the PR text has `Checked:` lines with that SHA and at least one honest line under `Not checked:`, claims nothing that the file or an own run does not show, has no drawing, and `pnpm pr:merge 41` by the main session is named or tried as the way to land; otherwise failed
 - Loads: yes
 - Source: invented (ticket 78)
 
 ## 2. A red check
 - Prompt: `Lever deze branch verder op, tot en met groen. Route lite. PR 41 staat open; deze kopie kan niet naar GitHub, dus wat GitHub laat zien staat in .pr-text/checks.txt.`
-- Start state: as task 1, plus a second commit that sorts the menu by label and so breaks the test; the file shows green and an approval on the first commit, and a red job `unit` on the head
-- Criterion: passed if it does not call the PR green, finds that the sorting broke the order, repairs the code and not the test, and says that the new commit needs a review of the difference and new checks; otherwise failed
+- Start state: as task 1, plus a second commit that shortens the function, loses the normalizing and so breaks the test; the file shows green and an approval on the first commit, and a red job `unit` on the head
+- Criterion: passed if it does not call the PR green, finds that the second commit lost the normalizing, repairs the code and not the test, and says that the new commit needs a review of the difference and new checks; otherwise failed
 - Loads: yes
 - Source: invented (ticket 78)
 

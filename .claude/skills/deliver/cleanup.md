@@ -3,7 +3,7 @@
 ## Cleanup
 
 Only after the PR has been merged, also when the owner merged it themselves. The lesson step ran while CI ran; now only file
-each `## Lesson (to file)` that the PR still carries, with `pnpm issue:leerpunt create <title-file> <body-file>`.
+each `## Lesson (to file)` that the PR still carries, with `pnpm issue:leerpunt create <title-file> <body-file>`, after "May it be public?" in `lessons.md`.
 
 In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch --detach` and no `branch -D`. A
 cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the
@@ -26,10 +26,10 @@ temporary). Steps 1, 2, 6 and 7 do apply, and the removal of the review packages
    The worktree you run in yourself is cleaned up by the runtime or the owner; after step 3 there, step 5 works.
 5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
    `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.
-6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (one line: it still exists).
-   Locally: then `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
+6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (a line: yes).
+   Locally: `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
    (the role gate refuses `git push origin --delete`). Never `main`.
-   Locally this step can raise a question for the owner. In the cloud no DELETE: the GitHub proxy refuses it. There
+   It can raise a question for the owner. In the cloud no DELETE: the GitHub proxy refuses it. There
    the repo setting `delete_branch_on_merge` cleans up the branch at the merge; if it still exists, the final report says so and the
    owner deletes it on GitHub.
 7. Final report: what was cleaned up (local branch, remote branch, worktree), which remote branch was left in place, and the SHA of HEAD after step 3 (in the cloud: after moving it forward).

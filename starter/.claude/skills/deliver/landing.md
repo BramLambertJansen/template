@@ -12,4 +12,4 @@ Who lands stands in "Merging" in `CLAUDE.md`; what the script refuses stands in 
 
 Then `pnpm pr:merge <nr>`, the only way. It names what is missing: solve that, or leave the PR to the owner; never look for another way.
 
-Report the PR and the SHA it printed, and follow the CI on `main`. Red: tell the owner at once and open a revert PR. Land nothing else until `main` is green.
+Report the PR and the SHA it printed, and follow the CI on `main`. Red: tell the owner at once and open a revert PR, which the owner lands. Land nothing until `main` is green.

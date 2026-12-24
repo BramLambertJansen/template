@@ -25,10 +25,10 @@ There is no PR template and no script for CI: everything goes through `gh api`, 
 5. **Wait.** Read the check runs of the head SHA:
 
    ```text
-   gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | {id, name, status, conclusion}'
+   gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | {id, name, status, conclusion, app: .app.id}'
    ```
 
-   Each expected check must be there, `completed` and `success`; of two runs with one name the highest `id` counts. Still running: end the turn when the
+   Each expected check must be there, from GitHub Actions (`app` 15368), `completed` and `success`; of two runs with one name the highest `id` counts. Still running: end the turn when the
    platform wakes the session on CI events, otherwise read again after a few minutes.
 6. **Red:** after the fix, commit, push, have the difference reviewed and wait again. "Stop rules" say how often.
 7. **After green** update the body once: CI moves to `Checked`, and the retro is filled in.

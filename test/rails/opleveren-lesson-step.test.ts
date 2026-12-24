@@ -102,6 +102,22 @@ describe('retro/AC-14 lesson step: every place that names the moment agrees', ()
     expect(flat(step(loop, 6))).toContain(
       'Keep each as a - signal: line in the body file, not yet in the PR; a signal from a later round joins it.',
     );
+    // Every moment and every case "at once" of the step is a reason to read lessons.md.
+    for (const reason of [
+      'a third CI round',
+      'an owner correction',
+      'Leerpunt: ja',
+      'a second failed attempt',
+      'cost much and caught nothing',
+      'much shorter or faster',
+      'a gap in a protection',
+      'a risk of data loss',
+      'a workaround or an extension point',
+      '--take-kit',
+      'a skill proposal',
+      'an answer other than "nothing" to the closing question',
+    ])
+      expect(flat(step(loop, 6))).toContain(reason);
     expect(flat(step(loop, 7))).toMatch(/^7\. \*\*Wait\*\*/);
     expect(flat(step(core, 2))).toContain('The lesson step, before the first wait.');
     expect(flat(step(core, 3))).toContain('Wait for the checks.');
