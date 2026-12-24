@@ -102,11 +102,9 @@ test('dependency-vetting: the pnpm setting the skill leans on for the age exists
   expect(read('pnpm-workspace.yaml')).toMatch(/^minimumReleaseAge: \d+$/m);
 });
 
-test.each(['.claude/skills/nieuwe-koppeling/SKILL.md', 'starter/.claude/skills/new-integration/SKILL.md'])(
-  'dependency-vetting: the integration skill of template and starter lets a builder stop and report a new dependency, and the main session vets it: %s',
-  (file) => {
-    expect(read(file)).toMatch(
+test('dependency-vetting: the integration skill of template and starter lets a builder stop and report a new dependency, and the main session vets it', () => {
+  for (const file of ['.claude/skills/nieuwe-koppeling/SKILL.md', 'starter/.claude/skills/new-integration/SKILL.md'])
+    expect(read(file), file).toMatch(
       /dependency without approval.*stops and reports it, the main session vets it first \(skill `dependency-vetting`\)/,
     );
-  },
-);
+});
