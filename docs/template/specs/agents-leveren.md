@@ -78,16 +78,16 @@ Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follo
 **Point 1a** (built in #850; the texts there are the source)
 
 - The messages of the front matter test are in `yamlFouten()` in `test/hooks/agents.test.ts`.
-- `.claude/agents/architect.md:3` and `.claude/agents/docs.md:3`: the same `description`, in double quotes.
-- `.claude/agents/tester.md` point 4: what the SubagentStop hook does run (typecheck, lint, Vitest on changed
+- `.claude/agents/architect.md:3` and `.claude/agents/docs.md:3` (withdrawn): the same `description`, in double quotes.
+- `.claude/agents/tester.md`, the line `- Hook:` (was point 4, spec shared-agents): what the SubagentStop hook does run (typecheck, lint, Vitest on changed
   `*.test.ts(x)`) and does not (integration, pgTAP, e2e).
-- `.claude/agents/architect.md` point 6 refers to step 6 of the skill `spec`, with `new-integration` and
-  `feiten.mjs koppelingen`.
-- `.claude/agents/docs.md` refers to `schrijfrecht.docs` in `.claude/gates.json` instead of the path list.
+- `.claude/agents/architect.md` point 6 refers to step 6 of the skill `spec`; since spec shared-agents `new-integration` stands in step 2 and
+  `feiten.mjs koppelingen` in the line `- Integration:`.
+- `.claude/agents/docs.md` (withdrawn) refers to `schrijfrecht.docs` in `.claude/gates.json` instead of the path list.
 
 **Point 1b**
 
-`.claude/agents/developer.md` gets, after point 2, the heading `## Which skill you load` with this introduction and table. Spec build-skills gives these
+`.claude/agents/developer.md` gets the heading `## Which skill you load` with this introduction and table; since spec shared-agents it stands after the steps, with a shorter introduction. Spec build-skills gives these
 skills English names.
 
 `Laad de skill vóór de stap. Zonder Skill-tool lees je .claude/skills/<naam>/SKILL.md en draai je de feitenregel daarin zelf.`
@@ -187,14 +187,14 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   Test: `test/hooks/agents.test.ts`
 - **agents-leveren/AC-6** — Given every `.claude/agents/*.md` and every `.claude/skills/*/SKILL.md`, when `yamlFouten()`
   runs on them, then there is no message. Before #850 the test was red on `.claude/agents/architect.md:3` and
-  `.claude/agents/docs.md:3`. Test: `test/hooks/agents.test.ts`
+  `.claude/agents/docs.md:3` (withdrawn). Test: `test/hooks/agents.test.ts`
 - **agents-leveren/AC-7** — Given `.claude/agents/tester.md`, when `subagentStop` from `rails/hooks/lib/werkstraat.mjs`
   runs with `agent_type` `tester` and a stubbed `deps` whose `changed()` returns `a.test.ts`, `b.test.tsx`, `c.int.test.ts` and
-  `e2e/d.spec.ts` (example), then the vitest call gets only `a.test.ts` and `b.test.tsx`, and point 4 of `tester.md` names
+  `e2e/d.spec.ts` (example), then the vitest call gets only `a.test.ts` and `b.test.tsx`, and the line `- Hook:` of `tester.md` names
   `*.int.test.ts` as not run. Test: `test/hooks/agent-teksten.test.ts`
-- **agents-leveren/AC-8** — Given `.claude/agents/architect.md` and `.claude/agents/docs.md`, when the test reads them, then
-  point 6 of the architect refers to `.claude/skills/spec/SKILL.md`, without the list with `check:migrations`. The
-  docs agent names `schrijfrecht.docs` and none of the paths `docs/reviews/`, `docs/operations/` or `CHANGELOG.md`.
+- **agents-leveren/AC-8** — Given `.claude/agents/architect.md`, when the test reads it, then
+  point 6 of the architect refers to `.claude/skills/spec/SKILL.md`, without the list with `check:migrations`.
+  The part on the docs agent went with that agent (spec shared-agents).
   `koppeling-agentlaag/AC-13` stays green without a change to its test.
   Test: `test/hooks/agent-teksten.test.ts`
 
