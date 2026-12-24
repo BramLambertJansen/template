@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/**`, `starter/**`)
 
-**Status:** built, the owner lands it
+**Status:** done (#1707)
 
 **Source:** D39; the parked draft of 18 December 2026 (pattern of hex/claude-council; in git until this ticket); supermatt `jury`; agentic-council Skeptic lenses
 
@@ -16,4 +16,4 @@
 - [x] The note says that all members are the same model, so agreement proves nothing. It is research, never a review
 - [x] The questions go into the one round of `intake`, not in a second round after it
 - [x] Tried as in ticket 74, at most three runs: every run is several sessions
-- [ ] The plugin `agentic-council` goes off after this one (ticket 90), and the folder `../counsil/` goes. The folder is gone; the plugin waits for ticket 90
+- [x] The plugin `agentic-council` goes off after this one (ticket 90), and the folder `../counsil/` goes. Both done
