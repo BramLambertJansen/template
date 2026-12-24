@@ -158,9 +158,9 @@ n/a — no screen.
 - **koppeling-agentlaag/AC-4** — `integrations.defs` gives name, hosts and traits in registry order; a change after
   registration, via `defs` (also `traits.direction`) or via the input object (also its `traits` and lists), does not change `defs`,
   `names` or the behaviour of `client`. Test: `src/core/api/integrations/register.test.ts`
-- **koppeling-agentlaag/AC-5** — With an import hook that refuses `pg`, `src/core/api/env.ts`, `src/api/env.ts`,
-  `src/core/api/db/index.ts`, `typescript` and `catalogus.mjs`, and without `DATABASE_URL`, `AUTH_SECRET` and `APP_ENV`,
-  `feiten.mjs koppelingen --json` gives exit 0 with the section. Test: `test/scripts/feiten-koppelingen.test.ts`
+- **koppeling-agentlaag/AC-5** — With an import hook that refuses `pg`, `src/api/env.ts`, `src/core/api/db/index.ts`,
+  `typescript` and `catalogus.mjs`, and without `DATABASE_URL`, `AUTH_SECRET` and `APP_ENV`, `feiten.mjs koppelingen --json` gives
+  exit 0 with the section. `src/core/api/env.ts` may load: the registry needs it (koppelingsregister/AC-11), and loading it reads no variable. Test: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-6** — `feiten.mjs` without a section shows `## koppelingen` directly after `## foutcodes`; an unknown
   section names `koppelingen` in the list of choices. Test: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-7** — The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to
