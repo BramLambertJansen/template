@@ -95,7 +95,7 @@ Deliver: the path of the spec or ADR, the route, and the open questions for the 
 
 - Facts: `node scripts/kit/feiten.mjs adr specs`, with `routes permissies foutcodes` for API work or `componenten` for UI. A built spec or an older ADR: `--alle`. The rulebook per chapter you touch: `feiten.mjs hoofdstuk <n>`. Which route applies: framework §8.
 - Paths: specs in `docs/template/specs/`, ADRs in `docs/template/adr/`; in an app made with `pnpm app:init` in `docs/specs/` and `docs/adr/`. The role gate stops every other write.
-- ADR: the next free number from the facts, status `geaccepteerd`; `voorgesteld` only for a deliberately parked proposal. A withdrawn one is rewritten or deleted, `check-docs` refuses its status (R-CI-06). A normative correction goes in place, with a `Herzien:` line, in an app only in a decision PR (only `docs/adr/` and `docs/specs/`); a new ADR only for a new decision (R-CI-05).
+- ADR: the next free number from the facts, status `geaccepteerd`; `voorgesteld` only for a deliberately parked proposal; in an app also `vervallen` or `vervangen door NNNN`. In `docs/template/adr/` `check-docs` refuses those two: there a withdrawn ADR is rewritten or deleted (R-CI-06). A normative correction goes in place, with a `Herzien:` line, in an app only in a decision PR (only `docs/adr/` and `docs/specs/`); a new ADR only for a new decision (R-CI-05).
 - Status of a spec: `approved` (ADR 0046). You never write `gebouwd`: it follows from the AC coverage on `main`, and the role gate refuses it (ADR 0104).
 - Integration: which traits are built stands in `node scripts/kit/feiten.mjs koppelingen`.
 ```
@@ -262,8 +262,8 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T2: texts verbatim, testable criteria | skill `spec`, `.claude/skills/spec/SKILL.md:75`; `starter/.claude/skills/spec/SKILL.md:48` |
 | T2: "Reuse and UX" from the facts, "Copy the shape of" from the golden path | skill `spec`, `.claude/skills/spec/SKILL.md:81` and `:82`; `starter/.claude/skills/spec/SKILL.md:49` |
 | S2: load the skill `spec`, with its closing check; for an integration `new-integration` | steps 2 and 6, by path: the agent has no Skill tool, so "load" could not work |
-| T3: next free number, `geaccepteerd`, `voorgesteld` only when parked, `check-docs` refuses a withdrawn status | T-section "ADR" |
-| T3: the statuses of an app ADR | dropped: the app has its own section; `starter/docs/adr/_template.md` names them |
+| T3: next free number, `geaccepteerd`, `voorgesteld` only when parked, in the template `check-docs` refuses a withdrawn status | T-section "ADR" |
+| T3: the statuses of an app ADR (`vervallen`, `vervangen door NNNN`) | T-section "ADR": an app made with `pnpm app:init` keeps this file |
 | T3, S3: one page; T3: no line numbers | step 3 |
 | S3: the four thresholds, `accepted`, a changed decision gets a new ADR | S-section "ADR thresholds" |
 | S4: mark the route in the spec | S-section "Route" |
@@ -406,7 +406,7 @@ One text means that a rule of one side now also holds on the other. No right get
   | starter `tester` | | Agent, mcp__* | sonnet | medium | 60 |
 
 - **shared-agents/AC-8** — The agents of the template and of `plan()` are exactly `architect`, `developer`, `reviewer` and `tester`; R-WORK-17 names those four and not `docs` as a role. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words in order, and red when the line is turned around; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
@@ -437,9 +437,9 @@ One text means that a rule of one side now also holds on the other. No right get
 The other tests that name `.claude/agents` were green and do not change; among them `developer-skillrouter`, `agent-budget`, `agent-teksten-ac-samen`, `spec-koppen`, `koppeling-agentlaag`, `tdd-skill`, `code-map-repo`, `build-skills`,
 `starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above). `test/hooks/rolhek-railgaten.test.ts` and the other tests of the role gate use the role `docs` of `.claude/gates.json` and stay.
 
-- **Living specs:** agents-leveren point 1a (what the hook runs: the section, not point 4) and point 1b (the table comes last, with a shorter introduction); code-map, "Instructions, verbatim" (the two starter agents: now in their section, in other words); agents-leveren AC-7 (the line `- Hook:`) and AC-8 (only the architect); sharper-reviewer/AC-11 (point 8 in both, round 3 in the section); english-conversion-rulebook/AC-15 (four agent files); app-extensions "the five agents" (four) and the sentence on
+- **Living specs:** agents-leveren point 1a (what the hook runs: the section, not point 4) and point 1b (the table comes last, with a shorter introduction); code-map, "Instructions, verbatim" (the two starter agents: now in their section, in other words); agents-leveren AC-7 (the line `- Hook:`) and AC-8 (only the architect); sharper-reviewer/AC-11 (point 8 in both, round 3 in the section); english-conversion-rulebook (AC-15 and the table of parts: four agent files; D14: the line `- Existing tests:`); rolhek-vangnet-herstel, rolhek-herstel/AC-3 (the same line, not point 5); app-extensions "the five agents" (four) and the sentence on
   `starter/.claude/agents/docs.md` (withdrawn). In agents-leveren and gebouwd-zonder-nummer every `.claude/agents/docs.md` (withdrawn) that stays gets the word `(withdrawn)` directly after it: without it
-  `check-docs` reports a dead path, seen in the copy. No AC id disappears.
+  `check-docs` reports a dead path, seen in the copy. No AC id disappears. Four built specs of the conversion (comments, docs, identifiers, strings) still name point 5 of the tester: it now sends the reader to that line, so they stay; padtabel names a step of the developer in a list of what that PR changed, also history.
 - **Docs:** `docs/how-it-works.md:111` (four subagents) and the words "shared agent" beside "shared skill"; `docs/operations/agent-doorloop.md`, after "Adding a shared skill": which part of an agent file is edited where, and the command;
   `docs/roadmap.md:321` ("all five agents", "architect and docs"); `docs/plans/backlog/framework-refactor.md:468` and `:470` (D52: `docs` dropped by the owner on 24 December 2026). `docs/operations/token-baseline.md`, `docs/roadmap-archief.md` and the changelog are history.
 - **Plan:** ticket 86 and its row in `docs/plans/backlog/framework-refactor-tickets/README.md` get their status; the first box of the ticket says "in a section of the agent file" for "in the repo file". In the table of work without a ticket there:

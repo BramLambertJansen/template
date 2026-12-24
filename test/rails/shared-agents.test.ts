@@ -465,10 +465,55 @@ function closingCheck(text: string): string[] {
   return start === -1 || end === -1 ? [] : lines.slice(start + 1, end);
 }
 
-const KEY_LINE =
-  /^ +- every key and id says where its value comes from; one that a user can send is checked before it is used\b/;
-const RIGHTS_LINE =
-  /^ +- a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it\b/;
+/** The four safety lines, by their key words in order: a turned-around line must not match (R-TEST-02). */
+const KEY_LINE = /^ +- every key and id says where\b.*\buser can send is checked before\b/;
+const RIGHTS_LINE = /^ +- a rule about rights or data stands in\b.*\beveryone who must follow\b.*\bwrites\b.*\breads\b/;
+const TDD_LINE =
+  /^- \*\*A safety rule[^*]*\*\*[^:]*: test what it says\b.*\. Turn it around\b.*\bsee the test go red\b/;
+const EXCEPTION =
+  /^- \*\*R-TEST-02\*\*.*\bno whole sentences, except a safety rule\b[^:]*: its test matches what the rule says\b.*\bis red when\b.*\bturned around\b/m;
+
+/** Per safety line its pattern, its file and replacements that each turn the rule around. */
+const TURNED: [RegExp, string, [string, string][]][] = [
+  [KEY_LINE, '.claude/skills/spec/SKILL.md', keyTurns()],
+  [KEY_LINE, 'starter/.claude/skills/spec/SKILL.md', keyTurns()],
+  [RIGHTS_LINE, '.claude/skills/spec/SKILL.md', rightsTurns()],
+  [RIGHTS_LINE, 'starter/.claude/skills/spec/SKILL.md', rightsTurns()],
+  [
+    TDD_LINE,
+    '.claude/skills/tdd/SKILL.md',
+    [
+      ['test what it says', 'do not test what it says'],
+      ['Turn it around', 'Never turn it around'],
+      ['see the test go red', 'see the test stay green'],
+    ],
+  ],
+  [
+    EXCEPTION,
+    'docs/framework.md',
+    [
+      ['except a safety rule', 'also a safety rule'],
+      ['its test matches what', 'its test need not match what'],
+      ['is red when', 'stays green when'],
+    ],
+  ],
+];
+
+function keyTurns(): [string, string][] {
+  return [
+    ['says where', 'need not say where'],
+    ['is checked before', 'need not be checked before'],
+    ['is checked before', 'is checked after'],
+  ];
+}
+
+function rightsTurns(): [string, string][] {
+  return [
+    ['data stands in', 'data need not stand in'],
+    ['everyone who must follow', 'one of those who must follow'],
+    [' and who reads it', ''],
+  ];
+}
 
 /** Each task of a trial file with the labels of the recipe that it lacks. */
 function taskLabels(text: string): string[][] {
@@ -501,11 +546,7 @@ describe('rights, roles, skills, size and trials', () => {
 
   test('shared-agents/AC-9: tdd and both spec skills hold the new lines and R-TEST-02 the exception', () => {
     const tdd = read('.claude/skills/tdd/SKILL.md').split('\n');
-    const safety = tdd.findIndex((line) =>
-      /^- \*\*A safety rule in a text for agents\*\* \(what they may not do, when they stop\): test what it says, not one word of it\. Turn it around \([^)]*\) and see the test go red\./.test(
-        line,
-      ),
-    );
+    const safety = tdd.findIndex((line) => TDD_LINE.test(line));
     expect(safety, 'the line of tdd').toBeGreaterThan(-1);
     expect(safety).toBeLessThan(tdd.findIndex((line) => line.startsWith('- **"Every X"**')));
 
@@ -524,9 +565,20 @@ describe('rights, roles, skills, size and trials', () => {
     expect(template.find((line) => KEY_LINE.test(line))).toMatch(/\(PR #1711\);$/);
     expect(template.find((line) => RIGHTS_LINE.test(line))).toMatch(/\(PR #1706\);$/);
 
-    expect(read('docs/framework.md')).toMatch(
-      /^- \*\*R-TEST-02\*\*.*no whole sentences, except a safety rule in a text for agents \(what they may not do, when they stop\): its test matches what the rule says and is red when the rule is turned around; any other sentence test is converted when touched\b/m,
+    expect(read('docs/framework.md')).toMatch(EXCEPTION);
+  });
+
+  test('shared-agents/AC-9: a safety line that is turned around no longer matches', () => {
+    const stillMatches = TURNED.flatMap(([pattern, file, turns]) =>
+      turns.flatMap(([from, to]) => {
+        const lines = read(file).split('\n');
+        const line = lines.find((candidate) => pattern.test(candidate)) ?? '';
+        expect(line, `${file}: ${from}`).toContain(from);
+        return pattern.test(line.replace(from, to)) ? [`${file}: ${to}`] : [];
+      }),
     );
+
+    expect(stillMatches).toStrictEqual([]);
   });
 
   test('shared-agents/AC-10: each agent file stays within its size in bytes', () => {
