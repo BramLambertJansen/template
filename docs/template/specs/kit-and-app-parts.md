@@ -22,7 +22,7 @@ Cut approved by the owner on 24 December 2026. Each PR is ultra, starts from the
 | PR | Content | ACs |
 |---|---|---|
 | **1 — registers** | permissions, roles, error codes, limits, ids, audit, contracts, the route, job and service lists, menu, texts; this spec. Frees ticket 53 | AC-1 to AC-21, AC-45 |
-| **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47 |
+| **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47, AC-49 |
 | **3 — security suite** | oracle, MFA roles, routes and resources in two parts. After PR 1 | AC-31 to AC-35, AC-48 |
 | **4 — web and end proof** | `/design-system`, `src/web/ui/index.ts`, `check:catalogus`, kit tests that lean on home page or theme, `eslint-suppressions.json` in the starter, the proof in an assembled app. After PR 1 to 3 | AC-36 to AC-44 |
 
@@ -142,14 +142,18 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 - **First step:** show through `pg_prove`, in the CI job of `test:db`, that `\ir app/functions.psql` from `db/tests/functies.sql` reads the file. If not: stop and report.
 - **Extension.** Included rows are `.psql` files, which `pg_prove --ext .sql` (`compose.yaml`) does not run. A `.sql` file in `db/tests/app/` is a real test of the app: `pg_prove` runs it already
   through `--recurse`, and `check-policies.mjs` now reads it too, for policy names, form and plan.
-- **Files**, seed, empty except for a comment: `functions.psql`, `security.psql`, `writability.psql` and `purge.psql` in `db/tests/app/` (new).
+- **Files**, seed, empty except for a comment: `functions.psql`, `security.psql`, `writability.psql`, `writability-rows.psql` and `purge.psql` in `db/tests/app/` (new).
 - **Own temp tables.** The kit file creates a table `app_<list>` next to its own list, includes the rows, checks them and only then adds them to its list. A row is therefore always known as an app row.
-- **Row files hold rows only.** `check-policies.mjs` accepts one kind of statement: `insert into app_<list> [(columns)] values …;`, where a value is a literal, `null`, `true`, `false`, a cast of a literal or an `array[…]` of literals.
+- **Row files hold rows only.** `check-policies.mjs` accepts one kind of statement: `insert into app_<list> [(columns)] values …;`, where a value is a literal, `null`, `true`, `false`, a cast of a literal to a built-in type or an `array[…]` of literals.
   Everything else is refused: a function call, a subquery, `returning`, `on conflict`, and a backslash outside a quote or comment, also in the middle of a line. A call or `\gexec` would run inside the kit's
   transaction and could change the kit's lists, helpers or `search_path`.
-- **Sample rows.** `writability.psql` may also insert sample rows, in the same form, into a table written as `schema.table` without quotes that is not on the kit list. The three app lists of that file may not name a kit table.
+- **Sample rows** are in a file of their own, `writability-rows.psql`: inserts in the same form into `public.<table>` or `app.<table>`, without quotes and not on the kit list. Any other schema is refused, so also `pg_temp` (the kit's own lists)
+  and `better_auth`. The three app lists in `writability.psql` may not name a kit table.
+- **FORCE.** `schrijfbaarheid.sql` reads `writability.psql` first and turns `force row level security` off and on again for every table in `app_d_probe`, around the sample rows and in both snapshots, as it does for the kit tables now by a fixed list.
+  A row with an `owner_id` uses the account `sbf-files` that the file already makes.
+- **Limit.** This check stops mistakes. A trigger on an own table still runs in the kit's transaction, so the owner's review of the row files stays the real boundary.
 - **Grants on kit functions** stay exact: a kit function that is no job function in the kit rows and that `app_jobs` may run is an error, with or without an app row.
-- **Plan check.** A file with `\ir` counts as uncertain in `check-policies.mjs` today, so a wrong plan becomes a notice. An `\ir` line to a row file no longer has that effect, because such a file holds no assert.
+- **Plan check.** A file with `\ir` counts as uncertain in `check-policies.mjs` today, so a wrong plan becomes a notice. An `\ir` line to a `.psql` file in `db/tests/app/` or `db/tests/kit/` no longer has that effect, because such a file holds no assert.
 - **Kit tables** are in `db/tests/kit/tables.psql` (new, kit), read by the files that need it. Kit functions are the kit rows of `functies.sql`. The files feature counts: its tables and functions are kit.
 
 | Kit file | App rows | Exact comparison today | Becomes |
@@ -233,10 +237,11 @@ PR 2 (the integration test runs the kit file on the migrated database, with the 
 - **kit-app-parts/AC-26** — An app row for an own table in each of those three lists lets exactly that exception through. Test: `test/datapad/app-lists.int.test.ts` (new)
 - **kit-app-parts/AC-27** — The kit table list equals the tables and views of `public` and `app` in `db/schema.snapshot.sql`; this test stays in the template. Test: `test/scripts/kit-table-rows.test.ts` (new)
 - **kit-app-parts/AC-28** — A policy that only a `.sql` file in `db/tests/app/` names counts as tested; a `.sql` file there without the pgTAP form or with a wrong plan is a violation with its path. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-29** — A `.psql` row file with a `delete`, `create`, `select`, an insert into a list without the prefix `app_`, a function call or subquery as value, `returning`, `on conflict`, or a backslash command at the start or in the middle of a line is a violation with its path; literals, casts, arrays and a file with only a comment pass, also with a backslash or `select` inside a quoted text. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-30** — In `writability.psql` a sample row for a kit table is a violation, and so is one for a table without a schema or in quotes; one for `public.<own table>` passes. Test: `test/rails/check-policies-app.test.ts` (new)
+- **kit-app-parts/AC-29** — A `.psql` row file with a `delete`, `create`, `select`, an insert into a list without the prefix `app_`, a function call, a subquery or a cast to an own domain as value, `returning`, `on conflict`, or a backslash command at the start or in the middle of a line is a violation with its path; literals, casts, arrays and a file with only a comment pass, also with a backslash or `select` inside a quoted text. Test: `test/rails/check-policies-app.test.ts` (new)
+- **kit-app-parts/AC-30** — In `writability-rows.psql` a sample row for a kit table is a violation, and so is one for `pg_temp.d_probe_rij`, for a table in `better_auth` and for a table without a schema or in quotes; one for `public.<own table>` passes. Test: `test/rails/check-policies-app.test.ts` (new)
 - **kit-app-parts/AC-46** — A kit table in each of the three app lists of `writability.psql` (insert registration, delete probe, probe row) is a violation with the table name; an own table passes. Test: `test/rails/check-policies-app.test.ts` (new)
-- **kit-app-parts/AC-47** — An own migration that lets `app_jobs` run the kit function `app.audit(text, text, text, jsonb)` makes `functies.sql` fail with its name, without an app row and with one. Test: `test/datapad/app-lists.int.test.ts` (new)
+- **kit-app-parts/AC-47** — An own migration that lets `app_jobs` run the kit function `app.audit(text, text, text, jsonb)` makes `functies.sql` fail with its name, without an app row and with one; the first half is a guard that can be green before the build. Test: `test/datapad/app-lists.int.test.ts` (new)
+- **kit-app-parts/AC-49** — A kit file with `\ir` lines to `.psql` files and a wrong plan is a violation, not a notice. Test: `test/rails/check-policies-app.test.ts` (new)
 
 PR 3:
 
@@ -244,7 +249,7 @@ PR 3:
 - **kit-app-parts/AC-32** — An own permission, route, resource or sample with a kit key, and a base role in `APP_MFA_ROLES`, each throw with the key. Test: `test/security/app-parts.test.ts` (new)
 - **kit-app-parts/AC-33** — With an own role with `beheer` that has `design-system:read` in the app part, the expected outcome is `MFA_REQUIRED` without and allowed with MFA; an own role that is missing there is reported by name. Test: `test/security/app-parts.test.ts` (new)
 - **kit-app-parts/AC-34** — No file in `test/security/app/` imports `permissions.ts` or `can.ts` or calls `check` or `isBeheer`. Test: `test/security/app-parts.test.ts` (new)
-- **kit-app-parts/AC-48** — The kit imports exactly the first list of app files, unchanged, and a second list with the two files of `test/security/app/`. Test: `test/scripts/starter-classes.test.ts`
+- **kit-app-parts/AC-48** — The kit imports exactly the first list of app files, unchanged, and a second list with the two files of `test/security/app/`; AC-44 takes its place in PR 4. Test: `test/scripts/starter-classes.test.ts`
 - **kit-app-parts/AC-35** — The security changes that the generator prints are only in `test/security/app/`, and AC-19 holds without its exception. Test: `test/scripts/starter-generator.test.ts` (new)
 
 PR 4:
@@ -326,7 +331,8 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 
 - Tester first in every PR: stubs with the signatures above, then tests, then the build.
 - PR 1: AC-19 is a guard that is green from the start; the tester reports it as such. `check:snapshot` proves that the generated schema did not change; `APP_FILES_THE_KIT_IMPORTS` stays exactly as it is.
-- PR 2: the CI job of `test:db` shows the four `\ir` lines working through `pg_prove`. `schrijfbaarheid.sql` uses psql variables, so the integration test cannot run it; the end proof covers its app rows.
+- PR 2: the CI job of `test:db` shows the `\ir` lines working through `pg_prove`. `schrijfbaarheid.sql` uses psql variables, so the integration test cannot run it. A step in the PR proves it: the same job once with a temporary migration for an own table with owner policies, a purge period
+  and a delete probe with a deleted and a protected row, green with its app rows and red without them; the output goes in the PR and the temporary commit is reverted.
 - **End proof, a step in PR 4** with the output in the PR. Assemble the starter, commit it, and add the way the golden path says: a resource with the generator, a job function, a table with a purge period, a role with
   `beheer` and a grant for `design-system:read`, an own title for `/design-system`, an own error text and an own component with its example. Then `pnpm test:unit`, `test:db`, `ui:check` and `check:catalogus` are green, and a hash of every file of class
   kit equals the one from the assembly.
