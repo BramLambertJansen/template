@@ -107,8 +107,25 @@ function baseType(column) {
 }
 
 /**
- * Brands per column: from db/ids.json, plus everything that references a branded column via a foreign key. A column `id`
- * or `*_id` without a brand and without an explicit `null` in db/ids.json is an error: a new table forces that choice.
+ * The `brands` of the kit (scripts/db/kit-ids.json) and of the app (db/ids.json) as one map. A column is in one of the two.
+ * @param {Record<string, string | null>} kit
+ * @param {Record<string, string | null>} app
+ * @returns {Record<string, string | null>}
+ */
+export function joinIds(kit, app) {
+  const twice = Object.keys(app).filter((column) => Object.hasOwn(kit, column));
+  if (twice.length > 0) {
+    throw new Error(
+      `Columns in both scripts/db/kit-ids.json and db/ids.json: ${twice.join(', ')}.\n` +
+        '  → remove them from db/ids.json: the kit declares them.',
+    );
+  }
+  return { ...kit, ...app };
+}
+
+/**
+ * Brands per column: the declared ones (joinIds), plus everything that references a branded column via a foreign key. A column `id`
+ * or `*_id` without a brand and without an explicit `null` is an error: a new table forces that choice.
  * @param {Catalog} catalog
  * @param {Record<string, string | null>} declared
  */
@@ -168,7 +185,7 @@ function exportName(schema, table) {
 
 /**
  * @param {Catalog} catalog
- * @param {Record<string, string | null>} declared  content of db/ids.json (`brands`)
+ * @param {Record<string, string | null>} declared  the joined `brands` of both id files
  * @returns {string}
  */
 export function renderSchema(catalog, declared) {

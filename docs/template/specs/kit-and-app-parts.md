@@ -154,7 +154,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 - **Limit.** This check stops mistakes. A trigger on an own table still runs in the kit's transaction, so the owner's review of the row files stays the real boundary.
 - **Grants on kit functions** stay exact: a kit function that is no job function in the kit rows and that `app_jobs` may run is an error, with or without an app row.
 - **Plan check.** A file with `\ir` counts as uncertain in `check-policies.mjs` today, so a wrong plan becomes a notice. An `\ir` line to a `.psql` file in `db/tests/app/` or `db/tests/kit/` no longer has that effect, because such a file holds no assert.
-- **Kit tables** are in `db/tests/kit/tables.psql` (new, kit), read by the files that need it. Kit functions are the kit rows of `functies.sql`. The files feature counts: its tables and functions are kit.
+- **Kit tables** are in `db/tests/kit/tables.psql` (new) (kit), read by the files that need it. Kit functions are the kit rows of `functies.sql`. The files feature counts: its tables and functions are kit.
 
 | Kit file | App rows | Exact comparison today | Becomes |
 |---|---|---|---|
@@ -173,9 +173,9 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 
 ### PR 4: mechanism
 
-- **Barrel.** `src/web/ui/kit.ts` (new, kit) holds every export of today. `src/web/ui/index.ts` becomes `export * from './kit.ts'` plus own components. Kit screens import `kit.ts`, so an own component cannot
+- **Barrel.** `src/web/ui/kit.ts` (new) (kit) holds every export of today. `src/web/ui/index.ts` becomes `export * from './kit.ts'` plus own components. Kit screens import `kit.ts`, so an own component cannot
   change them. `check:catalogus` refuses an own export with the name of a kit export, which `export *` would hide silently.
-- **Examples.** `src/web/features/app-examples/examples.tsx` (new, seed) exports `appExamples`, a list of `{ names, id, text, content }`; it starts empty. `/design-system` shows them in a last tab, only when the list
+- **Examples.** `src/web/features/app-examples/examples.tsx` (new) (seed) exports `appExamples`, a list of `{ names, id, text, content }`; it starts empty. `/design-system` shows them in a last tab, only when the list
   is not empty, and `check:catalogus` counts them as reachable.
 - **Fixed import list.** `APP_FILES_THE_KIT_IMPORTS` in `test/scripts/starter-classes.test.ts` may only shrink, but a kit file has to read an app part. So PR 3 adds a second exact list next to it with its two
   files, and a comment that says why each entry is allowed: a kit file reads it as the app's own part. This PR adds `examples.tsx` there, and the first list loses `src/web/ui/index.ts`.
@@ -211,22 +211,22 @@ PR 1:
 - **kit-app-parts/AC-4** — A grant for `user`, one for `admin` and one for a role outside the registry each throw with the role name. Test: `src/core/shared/can.test.ts`
 - **kit-app-parts/AC-5** — A grant of a permission that the kit does not have, also one from the own table, throws with the permission name. Test: `src/core/shared/can.test.ts`
 - **kit-app-parts/AC-6** — A grant of `design-system:read` to a role without `beheer` throws with role and permission; a grant of `app.use` to that role is accepted and changes no outcome. Test: `src/core/shared/can.test.ts`
-- **kit-app-parts/AC-7** — `kitPermissions` with `app.use` has exactly the keys and roles of `kitExpected`. Test: `src/core/shared/permissions.test.ts` (new)
-- **kit-app-parts/AC-8** — `joinExpected` adds own roles to a kit row, and throws for an own row with the name of a kit permission and for own roles on a permission outside the kit. Test: `src/core/shared/permissions.test.ts` (new)
+- **kit-app-parts/AC-7** — `kitPermissions` with `app.use` has exactly the keys and roles of `kitExpected`. Test: `src/core/shared/permissions.test.ts`
+- **kit-app-parts/AC-8** — `joinExpected` adds own roles to a kit row, and throws for an own row with the name of a kit permission and for own roles on a permission outside the kit. Test: `src/core/shared/permissions.test.ts`
 - **kit-app-parts/AC-9** — The permission table of this repository equals the joined hand-written table, for every role and session strength. Test: `src/shared/permissions.test.ts`
-- **kit-app-parts/AC-10** — `overrideTexts(kit, {})` equals the kit texts; with one nested override only that text differs and the kit object is unchanged. Test: `src/core/web/copy/override.test.ts` (new)
-- **kit-app-parts/AC-11** — An unknown key, at the top or nested, throws with its path. Test: `src/core/web/copy/override.test.ts` (new)
-- **kit-app-parts/AC-12** — A text where the kit has a function or a group, and the reverse, throws with its path. Test: `src/core/web/copy/override.test.ts` (new)
-- **kit-app-parts/AC-13** — With an overridden `designSystem.title` and `schillen.schilLabel` the page `/design-system` shows both, and the kit text for `schillen.itemsLabel`. Test: `src/web/features/design-system/own-texts.test.tsx` (new)
+- **kit-app-parts/AC-10** — `overrideTexts(kit, {})` equals the kit texts; with one nested override only that text differs and the kit object is unchanged. Test: `src/core/web/copy/override.test.ts`
+- **kit-app-parts/AC-11** — An unknown key, at the top or nested, throws with its path. Test: `src/core/web/copy/override.test.ts`
+- **kit-app-parts/AC-12** — A text where the kit has a function or a group, and the reverse, throws with its path. Test: `src/core/web/copy/override.test.ts`
+- **kit-app-parts/AC-13** — With an overridden `designSystem.title` and `schillen.schilLabel` the page `/design-system` shows both, and the kit text for `schillen.itemsLabel`. Test: `src/web/features/design-system/own-texts.test.tsx`
 - **kit-app-parts/AC-14** — With an overridden `NOT_FOUND`, `useErrorText` gives the own text for that code and the kit text for `FORBIDDEN`. Test: `src/core/web/ui/error-texts.test.tsx`
-- **kit-app-parts/AC-15** — The kit texts of `designSystem` and `schillen` equal a written-out list with the texts of today. Test: `src/core/web/copy/design-system.test.ts` (new)
-- **kit-app-parts/AC-16** — `invalidAppLimits` names an entry of 101, 0 or 1.5, an entry `DEFAULT_PAGE_SIZE` and an own export `MAX_PAGE_SIZE` of 500; it passes an empty `APP_LIMITS` and a re-export. Test: `src/core/shared/limits.test.ts` (new)
+- **kit-app-parts/AC-15** — The kit texts of `designSystem` and `schillen` equal a written-out list with the texts of today. Test: `src/core/web/copy/design-system.test.ts`
+- **kit-app-parts/AC-16** — `invalidAppLimits` names an entry of 101, 0 or 1.5, an entry `DEFAULT_PAGE_SIZE` and an own export `MAX_PAGE_SIZE` of 500; it passes an empty `APP_LIMITS` and a re-export. Test: `src/core/shared/limits.test.ts`
 - **kit-app-parts/AC-17** — The limits of the app itself give an empty list. Test: `src/shared/limits.test.ts`
 - **kit-app-parts/AC-18** — A column in both id files makes `joinIds` throw with its name, also when one value is `null`; the kit file names exactly the six `app.*` columns. Test: `test/scripts/schema-source.test.ts`
-- **kit-app-parts/AC-19** — In an assembled starter, `pnpm new:resource` with its printed changes to existing tests applied changes no file of class kit or merged. The two security files it prints for the tester are the only exception, until AC-35. A guard: it can be green before the build. Test: `test/scripts/starter-generator.test.ts` (new)
-- **kit-app-parts/AC-20** — The generator adds its rows to `ownPermissions` and `own` when `kitGrants` and `ownRoles` are filled over several lines, adds to a list that starts with a spread and to an empty `APP_LIMITS`, and does the same with an empty `ownPermissions` and `own` on one line: the rows land in that constant, never in the grants. Test: `test/rails/new-resource-parts.test.ts` (new)
+- **kit-app-parts/AC-19** — In an assembled starter, `pnpm new:resource` with its printed changes to existing tests applied changes no file of class kit or merged. The two security files it prints for the tester are the only exception, until AC-35. A guard: it can be green before the build. Test: `test/scripts/starter-generator.test.ts`
+- **kit-app-parts/AC-20** — The generator adds its rows to `ownPermissions` and `own` when `kitGrants` and `ownRoles` are filled over several lines, adds to a list that starts with a spread and to an empty `APP_LIMITS`, and does the same with an empty `ownPermissions` and `own` on one line: the rows land in that constant, never in the grants. Test: `test/rails/new-resource-parts.test.ts`
 - **kit-app-parts/AC-21** — `code-map` finds `design-system:read` in the kit file and `files:read` in the app file, and still reads the keys of a table written inline in the call. Test: `test/scripts/code-map.test.ts`
-- **kit-app-parts/AC-45** — The generator refuses `schillen` with a message that names the kit text group, and `design-system` with one that names the kit permission; nothing is written. Test: `test/rails/new-resource-parts.test.ts` (new)
+- **kit-app-parts/AC-45** — The generator refuses `schillen` with a message that names the kit text group, and `design-system` with one that names the kit permission; nothing is written. Test: `test/rails/new-resource-parts.test.ts`
 
 PR 2 (the integration test runs the kit file on the migrated database, with the text of a row file in place of the `\ir` line):
 
@@ -277,8 +277,8 @@ PR 4:
 
 ## Also affects
 
-- **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/`, which ships file by file. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern; `src/web/ui/kit.ts` becomes kit (PR 4). Everything else falls under an existing pattern.
-- **Floor:** `.kit/floor.json` names `src/core/shared/can.test.ts`, `src/shared/permissions.test.ts`, `db/tests/security.sql`, `db/tests/invarianten.sql` and two files in `test/security/`: file and titles stay. PR 2 adds `db/tests/app/security.psql` and PR 3 the two files of
+- **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/`, which ships file by file. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern; `src/web/ui/kit.ts` (new) becomes kit (PR 4). Everything else falls under an existing pattern.
+- **Floor:** `.kit/floor.json` names `src/core/shared/can.test.ts`, `src/shared/permissions.test.ts`, `db/tests/security.sql`, `db/tests/invarianten.sql` and two files in `test/security/`: file and titles stay. PR 2 adds `db/tests/app/security.psql` (new) and PR 3 the two files of
   `test/security/app/` to `VLOER_EIGEN` in `scripts/kit/floor.mjs`, next to `test/security/resources.ts`. `scripts/kit/pr-merge.mjs` sees only `.sql` under `db/tests/` as a test file: add `.psql` (PR 2).
 - **English conversion:** the part lists under `test/scripts/fixtures/english-conversion/` name most of these files (`comments/b`, `d`, `s`, `u`; `strings/d`, `p`, `q`, `s`, `w`). No listed file moves, so no `removed` row; run their part tests in every PR. The frozen generator
   input in `expand/deel-j/new-resource/` gets the new form of `permissions.ts` and its test (PR 1).
@@ -288,8 +288,8 @@ PR 4:
 - **Docs and skills:** `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` (role step 3 and 5: grants, `ownRoles`, `mfaRoles` in PR 1, the security part in PR 3; function and probe rows in PR 2; examples in PR 4), the skills `migration` (PR 2), `new-screen` and `new-component` (PR 4),
   `.claude/rules/` where they mirror the rulebook, a changelog fragment per PR.
 - **Spec account-module:** its PR 2 finds the kit table, grants, `overrideTexts` and `invalidAppLimits` in place; account-module/AC-32 then only adds the two account limits. Its services are spread into the app's own, where an own key wins silently: ticket 53 or 54 must add a refusal there.
-  Its PR 1 makes `scripts/db/kit-tables.mjs`; whichever lands second makes AC-27 compare both lists.
-- **Ticket 56:** the landing floor of an app names `src/shared/permissions.ts`, `db/tests/app/security.psql`, `db/tests/app/functions.psql` and `test/security/app/`.
+  Its PR 1 makes `scripts/db/kit-tables.mjs` (new); whichever lands second makes AC-27 compare both lists.
+- **Ticket 56:** the landing floor of an app names `src/shared/permissions.ts`, `db/tests/app/security.psql` (new), `db/tests/app/functions.psql` (new) and `test/security/app/`.
 - **Parallel work, no dependency:** ticket 57 edits rule and skill files in `starter/`, ticket 63 adds a release script next to `scripts/kit/starter-assemble.mjs` (PR 4 edits that file). Whoever lands second resolves it.
 - **Checks touched:** `test:db`, `check:snapshot`, `check:catalogus`, `check:new-resource`, `check:floor`, `pnpm ratchet`, `test/ui/bundle-budget.test.ts`.
 
@@ -305,7 +305,7 @@ PR 4:
 | `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the path in the two messages that say where to add a role |
 | `test/scripts/pr-merge-vloer.test.ts` | 2, 3 | extra rows for the new floor files |
 | `test/scripts/starter-classes.test.ts` | 3, 4 | the second list (PR 3), one more entry there and the first list shrinks (PR 4) |
-| `test/ui/barrel.test.ts` | 4 | reads the names from `src/web/ui/kit.ts` too, because the app barrel passes them on with `export *` |
+| `test/ui/barrel.test.ts` | 4 | reads the names from `src/web/ui/kit.ts` (new) too, because the app barrel passes them on with `export *` |
 | `test/ui/` and `e2e/`: the files that ticket 51 names, and each kit file there with the heading `Design system` as a literal | 4 | read core or the values in force; `e2e/shell.spec.ts` and `e2e/offline-en-print.spec.ts` stay as they are, seed |
 
 ### Text for the rulebook

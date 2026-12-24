@@ -1,3 +1,5 @@
+import { designSystemTexts } from '#core/web/copy/design-system.ts';
+import { overrideTexts } from '#core/web/copy/override.ts';
 import type { FILE_LIMITS } from '#shared/limits.ts';
 import type { Role } from '#shared/roles.ts';
 
@@ -21,6 +23,8 @@ export const fileTypeLabels = { 'application/pdf': 'PDF' } as const satisfies Re
 >;
 
 export const copy = {
+  // The texts of the kit screens (/design-system); put an own text in the second argument.
+  ...overrideTexts(designSystemTexts, {}),
   login: {
     title: 'Inloggen',
     email: 'E-mailadres',
@@ -76,29 +80,6 @@ export const copy = {
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
-  // Spec design-system: the page title; the example texts are with the catalogue.
-  designSystem: { title: 'Design system' },
-  // Spec schillen: the shell switch on /design-system ("Schillen" tab) and the example navigation in the chosen shell.
-  schillen: {
-    schilLabel: 'Schil',
-    sidebar: 'Sidebar',
-    topbalk: 'Topbalk',
-    itemsLabel: 'Aantal navigatie-items',
-    items3: '3 items',
-    items9: '9 items',
-    gewoneNavigatie: 'Gewone navigatie',
-    voorbeeld: {
-      schillen: 'Schillen',
-      basis: 'Basis',
-      acties: 'Acties',
-      formulieren: 'Formulieren',
-      meldingen: 'Meldingen en status',
-      tabellen: 'Tabellen',
-      kaarten: 'Kaarten',
-      layout: 'Navigatie en layout',
-      patronen: 'Patronen',
-    },
-  },
   accounts: {
     title: 'Accounts',
     name: 'Naam',
