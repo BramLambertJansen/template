@@ -33,6 +33,10 @@ test('a pnpm command in a fixture leaves the linked node_modules alone, also whe
   write('tool/tool.js', '#!/usr/bin/env node\n');
   write('checkout/package.json', { name: 'checkout', dependencies: { tool: 'file:../tool' } });
   write('fixture/package.json', { name: 'fixture' });
+  // The user's own store and cache stay out of it: the sandbox cannot write them (ADR 0085).
+  const local = 'storeDir: ../store\ncacheDir: ../cache\nstateDir: ../state\n';
+  write('checkout/pnpm-workspace.yaml', local);
+  write('fixture/pnpm-workspace.yaml', local);
   mkdirSync(path.join(base, 'runtime'), { mode: 0o700 });
   // pnpm gives its own children its settings; without them the environment is that of a vitest started directly. The own
   // runtime directory: test/scripts/dependency-readiness.test.ts.
