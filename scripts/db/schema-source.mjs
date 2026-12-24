@@ -149,8 +149,8 @@ export function resolveBrands(catalog, declared) {
   if (missing.length > 0) {
     throw new Error(
       `Columns without a branded ID: ${missing.join(', ')}.\n` +
-        '  → put them in db/ids.json ("schema.tabel.kolom": "NaamId", or null with a reason in the PR; a kit column: scripts/db/kit-ids.json) and define the ID with\n' +
-        '    brandedId() in src/shared/ids.ts.',
+        '  → put them in db/ids.json ("schema.tabel.kolom": "NaamId", or null with a reason in the PR) and define the ID with\n' +
+        '    brandedId() in src/shared/ids.ts. A kit column goes in scripts/db/kit-ids.json.',
     );
   }
   return brands;

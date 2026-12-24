@@ -94,10 +94,10 @@ Decisions of the owner (2026-10-10, passed on by the coordinator): for every que
 
 | Question | Decision | Rejected |
 |---|---|---|
-| OV-1 Role | New permission `design-system:read`, roles `['admin']`; one line added to the table test `src/shared/permissions.test.ts` | also `user`; existing `accounts:read` or `app.use` |
+| OV-1 Role | New permission `design-system:read`, roles `['admin']`; one line added to the table test `src/shared/permissions.test.ts` (both moved to core by ticket 51) | also `user`; existing `accounts:read` or `app.use` |
 | OV-2 Path | `/design-system`, child route of `_app` | `/admin/design-system` (touches references in `scripts/`, `.claude/`, framework) |
 | OV-3 Menu item | No sidebar item; the existing dashboard link gets the condition `can(actor, 'design-system:read')` instead of `isDev` | sidebar item; no link |
-| OV-4 Texts | Page title in `src/core/web/copy/design-system.ts`, dashboard link in `src/web/copy/ui.ts`; example texts with the catalog; English variant names stay as code names | everything in copy; everything with the catalog |
+| OV-4 Texts | Page title (moved to core by ticket 51) and dashboard link in `src/web/copy/ui.ts`; example texts with the catalog; English variant names stay as code names | everything in copy; everything with the catalog |
 | OV-5 Nested AppShell | The demo AppShell is dropped; `AppShell` gets an exception with a reason in `scripts/kit/catalogus.mjs` ("de catalogus staat zelf in de AppShell") | `preview` variant in core; iframe (CSP `frame-ancestors 'none'`); route outside `_app` |
 | OV-6 Bundle budget | Lazy chunk; budget stays 260 / 115 / 15 kB; new test: the catalog is not in the entry chunk. If the measurement exceeds the budget, the developer stops and asks the owner | raise the budget; lazy chunks outside the total |
 | OV-7 Bundle test | `test/ui/bundle.test.ts`: the assertions on 'Design system' and 'Dialoog openen' removed, test name "bevat de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)" | replace the test entirely |
