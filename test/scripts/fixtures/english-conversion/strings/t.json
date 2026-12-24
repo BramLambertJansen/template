@@ -2659,7 +2659,7 @@
     },
     {
       "file": "test/docs/rulebook-english.test.ts",
-      "text": "english-conversion-rulebook/AC-17: nieuw-route quotes the heading of docs/gouden-pad.md and not \"Nieuwe resource\"",
+      "text": "english-conversion-rulebook/AC-17: new-route quotes the heading of docs/gouden-pad.md and not \"Nieuwe resource\"",
       "class": "other-track",
       "owner": "phase-8"
     },

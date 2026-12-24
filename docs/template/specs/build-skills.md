@@ -314,18 +314,18 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 **PR 1**
 
 - **build-skills/AC-1** — No tracked file outside history holds the old name `migratie` or `nieuw-route`; hits today, among others: `.claude/agents/developer.md:23` and `:24`. A made-up line per form is
-  found, and `scripts/kit/migratie-volgorde.mjs` is not. Test: `test/rails/build-skills.test.ts` (new)
+  found, and `scripts/kit/migratie-volgorde.mjs` is not. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-2** — `migration` and `new-route` are `trees` entries, have no folder under `starter/.claude/skills/`, and stand in the "Skills" part of `starter/CLAUDE.md` and in the skill
-  list of both `developer.md` files. Test: `test/rails/build-skills.test.ts` (new)
+  list of both `developer.md` files. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-3** — `new-route` holds the five bold titles of "New text"; "Errors first." stands before the step with the contract, the other four in or after the step with the handler. Each
-  exists once. Test: `test/rails/build-skills.test.ts` (new)
+  exists once. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-4** — What the new text of `new-route` and `migration` names exists: `completeFileRoute` and `filesListRoute` are exports of `src/api/routes/files.ts`, `app.file_deletions`,
   `app.mail_outbox`, `app.claim_file_deletions` and `app.finish_file_deletion` stand in `db/schema.snapshot.sql`, and `INTERNAL_ERROR`, `ALREADY_EXISTS` and `NOT_FOUND` in the error codes of core. Neither skill names `Idempotency-Key` or
-  `request_receipts`. Test: `test/rails/build-skills.test.ts` (new)
+  `request_receipts`. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-5** — Step 3 of both golden paths says what to do without a database: the template links to the cloud part of `docs/operations/agent-doorloop.md`, the starter says stop and names no
-  `pr:snapshot`. Test: `test/rails/build-skills.test.ts` (new)
+  `pr:snapshot`. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-6** — `plugins/evals/<name>/tasks.md` of `migration` and `new-route` has two or three tasks, each with the five labels of the recipe, and at least one with `Loads: no`.
-  Test: `test/rails/build-skills.test.ts` (new)
+  Test: `test/rails/build-skills.test.ts`
 
 **PR 2**
 
@@ -371,11 +371,11 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - shared-skills (PR 1): in "The repo file" and AC-5 `1536` becomes `2048`; row "Facts" gets the new sentences; the first binding line gets "What only a build step needs goes in the golden path of each repository
   (spec build-skills)". AC-6: "are exactly `spec`: it stays two files". Out of scope loses "and the build skills (ticket 84)". PR 2: a row "Core".
 - english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/gouden-pad.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
-- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
+- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` (new) and `new-screen`.
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
-- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
+- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` (new) and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
   Its file, namespace and ids stay. stijlladder: the same in AC-7 and the text. Where these two name `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
 - agents-leveren (PR 3): the two lines on `architect.md` point 6 and koppeling-agentlaag/AC-13 get `new-integration`; above the quoted table of `developer.md`, in PR 1: "Spec build-skills gives these skills English names."
 - skill-size-credit (PR 3): the sentence on `starter/.claude/skills/new-integration/SKILL.md` goes to the past tense; the file is withdrawn.
