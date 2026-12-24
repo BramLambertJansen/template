@@ -111,6 +111,10 @@
       "exclude": []
     },
     {
+      "path": ".claude/skills/tdd",
+      "exclude": []
+    },
+    {
       "path": "src",
       "exclude": []
     },
