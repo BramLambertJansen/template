@@ -73,7 +73,7 @@ function oneRepoOnly(text: string, { scripts, hasFile, oneSided }: Repos): strin
   const inFences = fenced.flatMap((line) => codeSpans(line));
   const pnpm = [...code.matchAll(/\bpnpm +(?:run +)?([a-z][\w:.-]*\w)/g)]
     .map((match) => match[1] ?? '')
-    .filter((script) => !['exec', 'install', 'add', 'dlx'].includes(script))
+    .filter((script) => !['exec', 'install', 'add', 'dlx', 'view'].includes(script))
     .filter((script) => !scripts.template.includes(script) || !scripts.starter.includes(script));
   const node = [...code.matchAll(/\bnode +(?:-[^\s]+ +)*([\w./-]+\.(?:mjs|cjs|js|ts))\b/g)]
     .map((match) => match[1] ?? '')

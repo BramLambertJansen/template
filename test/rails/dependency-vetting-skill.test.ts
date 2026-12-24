@@ -38,7 +38,8 @@ test('dependency-vetting: trust starts at the page of the project and ends at th
     .filter((line) => /^\d\. /.test(line));
 
   expect(steps).toHaveLength(3);
-  expect(steps[0]).toMatch(/project's own site or repository.*registry page.*proves nothing/);
+  expect(steps[0]).toMatch(/by what the user needs.*own site or repository.*registry page.*proves nothing/);
+  expect(steps[0]).toMatch(/links of the package are the only trail.*not proven/);
   expect(steps[1]).toMatch(/from that page the install command/);
   expect(steps[2]).toMatch(/compare publisher, repository/);
 });
@@ -49,6 +50,7 @@ test('dependency-vetting: a mismatch stops the vetting and the right package is 
     .find((line) => line.startsWith('**Stop on a mismatch:**'));
 
   expect(stop).toMatch(/Never put the right one in its place silently/);
+  expect(section('2. Is it the real one')).toMatch(/^Page or registry out of reach: `Real: not proven`/m);
 });
 
 test('dependency-vetting: the advice has the lines Advice, Need, Without it, Real, Licence, Age, Upkeep, Comes along and Not checked', () => {
@@ -65,6 +67,8 @@ test('dependency-vetting: the advice has the lines Advice, Need, Without it, Rea
 test('dependency-vetting: nothing is installed or run before the yes of the owner', () => {
   expect(opening).toMatch(/Until the owner's yes.*Install, download or run nothing/);
   expect(section('4. Advice')).toMatch(/ask one yes.*and wait/);
+  expect(section('When')).toMatch(/Also for one run/);
+  expect(section('After the yes')).toMatch(/holds for this name and version/);
 });
 
 test('dependency-vetting: a request that names the package is not that yes', () => {
@@ -77,14 +81,15 @@ test('dependency-vetting: what pnpm does not guard gets every check of the admis
 
   expect(fit).toMatch(/^- \*\*Licence:\*\*/m);
   for (const check of [
-    /known publisher/,
+    /a publisher you can name/,
     /pinned/,
     /auto-update off/,
     /adds to every session/,
     /overlaps a skill/,
-    /no hooks/,
+    /no hooks, no text put in at the start of a session/,
     /no telemetry/,
     /MCP server only reads/,
+    /Not pinned.*or an MCP server that can write: advise not to add it/,
   ])
     expect(outside).toMatch(check);
 });
@@ -93,6 +98,7 @@ test('dependency-vetting: the pnpm setting the skill leans on for the age exists
   const setting = /older than `(\w+)` in `pnpm-workspace\.yaml`/.exec(section('3. Is it fit'))?.[1];
 
   expect(setting).toBe('minimumReleaseAge');
+  expect(section('3. Is it fit')).toMatch(/Never propose an exception/);
   expect(read('pnpm-workspace.yaml')).toMatch(/^minimumReleaseAge: \d+$/m);
 });
 
