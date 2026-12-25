@@ -1,5 +1,4 @@
-import type { Pool } from 'pg';
-import { notBuilt } from '../../shared/not-built.ts';
+import type { Pool, PoolClient } from 'pg';
 import {
   AUTH_RATE_LIMIT_KEEP_SECONDS,
   MAX_PURGE_BATCH,
@@ -40,9 +39,22 @@ const EXPIRED = {
 
 type Target = (typeof EXPIRED)[keyof typeof EXPIRED];
 
+// Sessions that end too late (spec idle-sign-out): written under a longer idle time than the app has now, or without
+// rememberMe (a fixed 24 hours in Better Auth). $1 = the idle time, $2 = the idle time plus the margin, $3 = batch size.
+const SHORTEN = `update better_auth.session set "expiresAt" = pg_catalog.now() + pg_catalog.make_interval(secs => $1)
+  where ctid = any (array(select ctid from better_auth.session
+    where "expiresAt" > pg_catalog.now() + pg_catalog.make_interval(secs => $2) limit $3))`;
+// Absorbs a clock difference between the server, which writes expiresAt, and the database.
+const SHORTEN_MARGIN_SECONDS = 60;
+
 // One batch in its own transaction on the pool of Better Auth (auth_service), under the lock of core.purge_auth: held
 // by another instance → null (skip until the next round).
-async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
+// before: runs in the same transaction, after the lock and before the delete.
+async function purgeBatch(
+  pool: Pool,
+  target: Target,
+  before?: (client: PoolClient) => Promise<unknown>,
+): Promise<number | null> {
   const client = await pool.connect();
   let destroy = false;
   try {
@@ -55,6 +67,7 @@ async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
       await client.query('rollback');
       return null;
     }
+    await before?.(client);
     const result = await client.query(
       `delete from ${target.table} where ctid = any (array(select ctid from ${target.table} where ${target.where} limit $2))`,
       [target.seconds, MAX_PURGE_BATCH],
@@ -79,12 +92,12 @@ export function createPurgeExpired(
   pool: Pool,
   idleSeconds: number = SESSION_IDLE_SECONDS,
 ): (signal?: AbortSignal) => Promise<PurgeReport> {
-  // Stub (spec idle-sign-out, test plan): sessions that end too late are not shortened yet.
-  notBuilt(idleSeconds);
-  const purge = async (target: Target, signal: AbortSignal | undefined) =>
-    (await drainBatches(() => purgeBatch(pool, target), signal === undefined ? {} : { signal })).deleted;
+  const shorten = (client: PoolClient) =>
+    client.query(SHORTEN, [idleSeconds, idleSeconds + SHORTEN_MARGIN_SECONDS, MAX_PURGE_BATCH]);
+  const purge = async (target: Target, signal: AbortSignal | undefined, before?: typeof shorten) =>
+    (await drainBatches(() => purgeBatch(pool, target, before), signal === undefined ? {} : { signal })).deleted;
   return async (signal) => ({
-    session: await purge(EXPIRED.session, signal),
+    session: await purge(EXPIRED.session, signal, shorten),
     verification: await purge(EXPIRED.verification, signal),
     rateLimit: await purge(EXPIRED.rateLimit, signal),
   });

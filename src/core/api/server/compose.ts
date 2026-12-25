@@ -31,7 +31,12 @@ import { senderAddress } from '../mail/sender.ts';
 import type { Mail, SendMail, SmtpMailerOptions } from '../mail/smtp.ts';
 import { writeJsonLine, type RequestLog } from '../obs/request-log.ts';
 import { guardWithUser } from '../outbound/index.ts';
-import type { FileLimits } from '../../shared/limits.ts';
+import {
+  isValidSessionIdle,
+  SESSION_IDLE_MIN_SECONDS,
+  SESSION_IDLE_SECONDS,
+  type FileLimits,
+} from '../../shared/limits.ts';
 import { createLocalFileStorage } from '../storage/local.ts';
 import type { FileStorage } from '../storage/port.ts';
 import { createFileService, type FileService } from '../storage/service.ts';
@@ -216,6 +221,11 @@ export function composeServer<Services, Name extends string>(
   env: Env,
   parts: ServerParts,
 ): ComposedServer {
+  // Before anything is created (spec idle-sign-out): a server at another idle time than the app meant does not start.
+  assert(
+    isValidSessionIdle(config.sessionIdleSeconds),
+    `sessionIdleSeconds must be a whole number from ${String(SESSION_IDLE_MIN_SECONDS)} to ${String(SESSION_IDLE_SECONDS)}`,
+  );
   // Also outside a route (the login policy) the outbound client refuses inside withUser (spec uitgaande-client).
   const withUser = guardWithUser(
     unsafeCast<WithUser>(
@@ -239,6 +249,7 @@ export function composeServer<Services, Name extends string>(
     sendMail,
     appName: config.appName,
     loginRequiresMfa: config.loginRequiresMfa(withUser),
+    sessionIdleSeconds: config.sessionIdleSeconds,
   });
 
   // One FileService for createServices (ctx.services.files), buildApp (limits and dev route) and the jobs of the app.
