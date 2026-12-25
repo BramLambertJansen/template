@@ -35,7 +35,7 @@ test('starter-release/AC-20: the assembly holds the sections above 0.4.0, verbat
   const changelog = `${[unreleased, section('0.6.0'), section('0.5.0'), section('0.4.0')].join('\n\n')}\n`;
   const { repo, out } = repository(changelog);
 
-  assemble(out, { repo });
+  assemble(out, { repo, trial: true });
 
   expect(readFileSync(path.join(out, NOTES), 'utf8')).toBe(
     `# Release notes of the kit\n\n${section('0.6.0')}\n\n${section('0.5.0')}\n`,
@@ -48,7 +48,7 @@ test('starter-release/AC-20: the assembly holds the sections above 0.4.0, verbat
 
 test('starter-release/AC-20: without a changelog the assembly has no release notes', () => {
   const { repo, out } = repository();
-  assemble(out, { repo });
+  assemble(out, { repo, trial: true });
   expect(existsSync(path.join(out, NOTES))).toBe(false);
 });
 
@@ -56,7 +56,7 @@ test('starter-release/AC-20: a changelog that is a dangling link refuses the ass
   const { repo, out } = repository();
   mkdirSync(path.join(repo, 'docs'), { recursive: true });
   symlinkSync('nowhere.md', path.join(repo, 'docs/template-changelog.md'));
-  expect(() => assemble(out, { repo })).toThrow('docs/template-changelog.md is a symlink');
+  expect(() => assemble(out, { repo, trial: true })).toThrow('docs/template-changelog.md is a symlink');
 });
 
 test('starter-release/AC-20: a changelog behind a link to another directory refuses the assembly', () => {
@@ -65,5 +65,5 @@ test('starter-release/AC-20: a changelog behind a link to another directory refu
   mkdirSync(outside);
   writeFileSync(path.join(outside, 'template-changelog.md'), section('0.6.0'));
   symlinkSync(outside, path.join(repo, 'docs'));
-  expect(() => assemble(out, { repo })).toThrow('docs/template-changelog.md is a symlink');
+  expect(() => assemble(out, { repo, trial: true })).toThrow('docs/template-changelog.md is a symlink');
 });

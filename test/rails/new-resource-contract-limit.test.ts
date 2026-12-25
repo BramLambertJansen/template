@@ -59,8 +59,8 @@ interface Geladen {
 }
 
 const GEVALLEN = [
-  { naam: 'notes', camel: 'notes', constante: 'NOTES_PAGE_SIZE' },
-  { naam: 'work-items', camel: 'workItems', constante: 'WORK_ITEMS_PAGE_SIZE' },
+  { naam: 'kit-probe-notes', camel: 'kitProbeNotes', constante: 'KIT_PROBE_NOTES_PAGE_SIZE' },
+  { naam: 'kit-probe-work-items', camel: 'kitProbeWorkItems', constante: 'KIT_PROBE_WORK_ITEMS_PAGE_SIZE' },
 ] as const;
 
 const geladen = new Map<string, Geladen>();

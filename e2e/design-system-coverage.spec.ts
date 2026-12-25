@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
+import { errorTexts } from '../src/web/copy/errors.ts';
+import { copy } from '../src/web/copy/ui.ts';
+import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { signIn } from './support/eigen-account.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
@@ -12,18 +15,11 @@ async function openVak(page: Page, label: string): Promise<void> {
 }
 
 async function openCatalogue(page: Page) {
-  const admin = await createAccount('admin', { totp: true });
-  await page.goto('/login');
-  await page.getByLabel('E-mailadres').fill(admin.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(admin.totpSecret ?? ''));
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system');
   // The catalogue loads lazily; the same readiness pattern as the existing UI basics tests.
   await page.getByRole('region', { name: 'Componentenindex' }).waitFor();
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toBeVisible();
 }
 
 for (const width of [375, 1280]) {
@@ -88,7 +84,7 @@ for (const width of [375, 1280]) {
       await form.getByRole('radio', { name: 'Gebruiker' }).check();
       await form.getByLabel('Uitkomst versturen').selectOption('field');
       await form.getByRole('button', { name: 'Voorbeeld versturen' }).click();
-      await expect(form.getByText('Dit bestaat al.')).toBeVisible();
+      await expect(form.getByText(errorTexts.ALREADY_EXISTS)).toBeVisible();
       await form.getByLabel('Uitkomst versturen').selectOption('server');
       await form.getByRole('button', { name: 'Voorbeeld versturen' }).click();
       await expect(form.getByRole('alert')).toBeFocused();

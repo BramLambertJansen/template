@@ -64,11 +64,11 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
-| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 to 3 on main (#1733, #1737, #1766), part 4a (web) built, 4b (kit tests, end proof) left |
+| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 to 4a on main (#1733, #1737, #1766, #1776), the last part 4b (kit tests, end proof) built |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
 | 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 to 3 on main (#1773, #1772, #1779), piece 4 built |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) built, the owner lands it |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | 55 | 7 (F2) | waits |
@@ -120,7 +120,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
 | The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |
-| One guard with a kit and an app profile | P9, D23, §9 candidate 13 | start of G, after 40, 43 and 48 |
+| One guard with a kit and an app profile | P9, D23, §9 candidate 13; the known gaps in the role gate on `docs/roadmap.md` | start of G, after 40, 43 and 48 |
 | Cleanup: built specs, the R-id ledger, duplicate rules, tests that pin wording, unused skills, duplicate workflow blocks, `.gitkeep` files | §9 candidates 7 to 10, 18, 19 | start of G |
 | The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |
 | One-off checks of the whole codebase: security scan, attack surface, architecture, tests, file structure, backend audit, automation advice | D38 | after G |

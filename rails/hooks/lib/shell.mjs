@@ -21,10 +21,30 @@
 /** @typedef {{ kind: 'word' | 'op', value: string, expands?: boolean, pattern?: string, raw?: string }} Token */
 /**
  * A heredoc body: `start` to `end` (the closing line is outside it). `letterlijk`: bash runs nothing in it, because the
- * delimiter is quoted, the body is closed and no `((` or `[[` stands before the operator (ADR 0086).
- * @typedef {{ start: number, end: number, letterlijk: boolean }} HeredocBody
+ * delimiter is quoted, the body is closed and no `((` or `[[` stands before the operator (ADR 0086). `unsure`: why bash
+ * can end the body elsewhere (`hiddenLines`).
+ * @typedef {{ start: number, end: number, letterlijk: boolean, unsure?: string | undefined }} HeredocBody
  */
-/** @typedef {{ delimiter: string, strip: boolean, letterlijk: boolean }} Heredoc */
+/** @typedef {{ delimiter: string, strip: boolean, quoted: boolean, letterlijk: boolean, unsure?: string | undefined }} Heredoc */
+
+// Bash joins the lines before it reads `$(`, an operator or a here-document: a continuation there hides what follows.
+const SPLIT_OPERATOR = /[$<>]\\\n|<<-?[ \t]+\\\n|[&|;()](?:\\\n)+[&|;()<>]/;
+// `EOF`, `\EOF`, `'EOF'`, `"EOF"` or `E"O"F`: with another form bash can end the body at another line than this reader.
+const PLAIN_DELIMITER = /^(?:\\?[\w.-]|'[\w .-]*'|"[\w .-]*")+$/;
+
+/**
+ * Why this reader can end a here-document or an operator elsewhere than bash does, so that a command in it stays out of
+ * view; null when it cannot (spec gate-launchers/AC-28).
+ * @param {string} script
+ * @returns {string | null}
+ */
+export function hiddenLines(script) {
+  if (SPLIT_OPERATOR.test(script)) return 'a line continuation inside an operator';
+  /** @type {HeredocBody[]} */
+  const bodies = [];
+  tokenize(script, bodies);
+  return bodies.find(({ unsure }) => unsure !== undefined)?.unsure ?? null;
+}
 
 // Stands in `Command.patterns` for a quoted glob, brace or tilde character: itself no glob character and no letter of `gh`.
 export const QUOTED = '\u0000';
@@ -528,6 +548,19 @@ const DELIMITER_AANGEHAALD = /^[^$`\n]*['"\\][^$`\n]*$/;
 // Arithmetic brackets and `[[`: a `<<` in them is a shift or a pattern, no heredoc (ADR 0086).
 const REKEN_CONTEXT = /\(\(|\[\[|\$\[/;
 
+// A bracket in quotes is text for bash; counted with and without them, so that a misread quote hides no `((`.
+const QUOTED_TEXT = /\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"/g;
+
+/** Whether a `((` in the text still has both of its brackets open at the end. @param {string} before */
+function insideArithmetic(before) {
+  let open = 0;
+  for (let index = before.length - 1; index >= 0; index -= 1) {
+    open += before[index] === '(' ? 1 : before[index] === ')' ? -1 : 0;
+    if (open >= 2 && before.startsWith('((', index)) return true;
+  }
+  return false;
+}
+
 /**
  * Reads the token at `index`, adds it and returns the position after it. After a line end it skips open heredocs.
  * @param {string} script
@@ -545,7 +578,9 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
       heredocs.push({
         delimiter: word.value,
         strip: previous.value === '<<-',
+        quoted: /['"\\]/.test(raw),
         letterlijk: DELIMITER_AANGEHAALD.test(raw) && !REKEN_CONTEXT.test(script.slice(0, index)),
+        unsure: insideArithmetic(script.slice(0, index)) || insideArithmetic(script.slice(0, index).replace(QUOTED_TEXT, '')) ? '`<<` inside `((`' : PLAIN_DELIMITER.test(raw) ? undefined : 'a here-document delimiter that is no plain name',
       });
     tokens.push({ kind: 'word', value: word.value, expands: word.expands, pattern: word.pattern, raw });
     return word.end;
@@ -564,7 +599,7 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
  */
 function skipHeredocBodies(script, from, { heredocs, bodies }) {
   let index = from;
-  for (const { delimiter, strip, letterlijk } of heredocs) {
+  for (const { delimiter, strip, quoted, letterlijk, unsure } of heredocs) {
     const start = index;
     let bodyEinde = script.length;
     let gesloten = false;
@@ -579,7 +614,14 @@ function skipHeredocBodies(script, from, { heredocs, bodies }) {
         break;
       }
     }
-    bodies.push({ start, end: bodyEinde, letterlijk: letterlijk && gesloten });
+    // Without quotes bash joins the lines first, so a delimiter after a `\` does not end the body.
+    const joined = !quoted && script.slice(start, bodyEinde).includes('\\\n');
+    bodies.push({
+      start,
+      end: bodyEinde,
+      letterlijk: letterlijk && gesloten,
+      unsure: unsure ?? (joined ? 'a line continuation in a here-document without quotes around its delimiter' : undefined),
+    });
   }
   return index;
 }
@@ -811,7 +853,13 @@ function joinDir(base, dir) {
 }
 
 /**
- * The options of the launcher from `start` on: `index` is the word after them, or the unknown option.
+ * After `--` sudo runs a word with `=` as the program; `env` still reads an assignment there. That word, or null.
+ * @param {string} name @param {string} word
+ */
+const programWithEquals = (name, word) => (name === 'sudo' && /^[^/].*=|^=/s.test(word) ? word : null);
+
+/**
+ * The options of the launcher from `start` on: `index` is the word after them, or the unknown one.
  * @param {readonly string[]} words @param {number} start @param {string} name
  * @returns {{ index: number, dir: string | null, unknown: string | null }}
  */
@@ -821,7 +869,7 @@ function readOptions(words, start, name) {
   let dir = null;
   while (index < words.length) {
     const word = words[index] ?? '';
-    if (word === '--') return { index: index + 1, dir, unknown: null };
+    if (word === '--') return { index: index + 1, dir, unknown: programWithEquals(name, words[index + 1] ?? '') };
     if (!word.startsWith('-')) break;
     const option = readOption(name, word, words[index + 1]);
     if (option === null) return { index, dir, unknown: word };
@@ -879,8 +927,8 @@ function namesVariable(launcher, word) {
  * `pathWrappers`: removed launchers with a path (`/usr/bin/env`, `./env`); that can be any program.
  * `closed`: removed launchers behind which nothing is released, in removal order. `chdir`: the directory a launcher
  * starts the command in. `locks`: lock files of `flock`, already joined with the directory where that `flock` stands.
- * `unknown`: the first option outside the launcher table, or a word with `-` where the command is expected after a
- * launcher (spec gate-launchers).
+ * `unknown`: the first option outside the launcher table, a word with `-` where the command is expected after a
+ * launcher, or a word with `=` after `sudo --` (spec gate-launchers).
  * @param {readonly string[]} words
  * @returns {Split}
  */

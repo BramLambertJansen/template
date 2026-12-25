@@ -1,5 +1,5 @@
 {
-  "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file reaches factory code. Add a file here when a decoupling PR frees it. `trees` are directories copied whole minus their `exclude` globs, `rootFiles` are single files at the root; both are scanned like `files`. `classes` says of every file in the assembled app whose it is (docs/plans/backlog/app-updates.md §3), by its path there: `kit` is replaced by an update and never edited in the app, `seed` is the app's from birth, `merged` is the kit's except for entries the app adds to the lists in `appMayAdd`, `generated` is made again by its own command. A test has the class of what it tests. Account code is `seed` until it moves into src/core (tickets 53 and 54). Every path has exactly one class, otherwise the assembly stops. A pattern with `except` leaves out paths that have another class. A new screen is `seed` by default, so a new screen of the kit needs a `kit` pattern and an `except`.",
+  "$comment": "Files that go to the starter while they still live in this repo (repo split, decision S4, docs/plans/backlog/split-inventory.md). test/scripts/starter-manifest.test.ts fails when a listed file reaches factory code. Add a file here when a decoupling PR frees it. `trees` are directories copied whole minus their `exclude` globs, `rootFiles` are single files at the root; both are scanned like `files`. `classes` says of every file in the assembled app whose it is (docs/plans/backlog/app-updates.md §3), by its path there: `kit` is replaced by an update and never edited in the app, `seed` is the app's from birth, `merged` is the kit's except for entries the app adds to the lists in `appMayAdd`, `generated` is made again by its own command. A test has the class of what it tests. Account code is `seed` until it moves into src/core (tickets 53 and 54). Every path has exactly one class, otherwise the assembly stops. A pattern with `except` leaves out paths that have another class. The assembly writes `.kit/classes.json` itself; the birth card `.kit/owned.json` has no class, so no pattern may match it. A new screen is `seed` by default, so a new screen of the kit needs a `kit` pattern and an `except`.",
   "files": [
     ".kit/adopted-extensions.json",
     "docs/ontwerp/_template.md",
@@ -205,7 +205,13 @@
     },
     {
       "path": "e2e",
-      "exclude": ["e2e/ontwerp-meten.spec.ts"]
+      "exclude": [
+        "e2e/ontwerp-meten.spec.ts",
+        "e2e/app-thema-template.spec.ts",
+        "e2e/fixtures/app-thema-baseline.json",
+        "e2e/fixtures/app-thema/semantisch.css",
+        "e2e/fixtures/app-thema/button-radius.css"
+      ]
     },
     {
       "path": "test/api",
@@ -245,7 +251,7 @@
     },
     {
       "path": "test/setup",
-      "exclude": []
+      "exclude": ["test/setup/metrics-watch-template.test.ts"]
     },
     {
       "path": "test/support",
@@ -274,7 +280,7 @@
     },
     {
       "file": "test/rails/new-resource.test.ts",
-      "import": "test/rails/routes/invoices.ts",
+      "import": "test/rails/routes/kit-probe-invoices.ts",
       "reason": "Not an import: an assertion on the text the generator writes into src/api/app.ts."
     },
     {
@@ -312,6 +318,7 @@
     "kit": [
       ".claude/**",
       ".kit/adopted-extensions.json",
+      ".kit/classes.json",
       ".kit/release-notes.md",
       ".github/workflows/ci.yml",
       ".github/workflows/osv.yml",
@@ -377,6 +384,7 @@
       "e2e/fixtures/**",
       "e2e/buiten-de-map.png",
       "e2e/input-utilities.spec.ts",
+      "e2e/kit-shell.spec.ts",
       "e2e/ontwerp-ux.spec.ts",
       "e2e/prod-spa.smoke.spec.ts",
       "e2e/relative-time.spec.ts",
@@ -427,6 +435,7 @@
       "test/ui/zod-csp-bundle.test.ts"
     ],
     "seed": [
+      "README.md",
       ".env.example",
       ".gitignore",
       ".github/CODEOWNERS",

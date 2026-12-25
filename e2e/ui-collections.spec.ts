@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { errorTexts } from '../src/web/copy/errors.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
@@ -94,7 +95,7 @@ for (const width of [375, 1280]) {
       await role.click();
       await section.getByRole('option', { name: 'Gebruiker' }).click();
       await section.getByRole('button', { name: 'Versturen', exact: true }).click();
-      await expect(section.getByText('Dit bestaat al.')).toBeVisible();
+      await expect(section.getByText(errorTexts.ALREADY_EXISTS)).toBeVisible();
       await expect(role).toBeFocused();
       await expect(role).toHaveValue('Gebruiker');
       await section.getByRole('button', { name: 'Velden uitschakelen' }).click();

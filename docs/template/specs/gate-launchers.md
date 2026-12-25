@@ -202,7 +202,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   `tee settings.json`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-21** — Behind `env` and `sudo` every word with `=` before the command is an assignment, whatever its name, and `A+=1`
-  is one everywhere. A word that starts with `/` is a program for `sudo`. The verdict is at least that of the command without it, for every base of AC-1.
+  is one everywhere. For `sudo` a word that starts with `/` is a program, and a word with `=` after `--` is refused. The verdict is at least that of the command without it, for every base of AC-1.
   A rule on the name of a variable (`LEFTHOOK`, `CI`, `GIT_DIR`) also reads `+=`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-22** — After the head of a function (`function f {`) every word up to the command has to be literal, as after `if` or
@@ -211,6 +211,24 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-23** — The formatter rule reads its paths from the directory of the launcher: for a subagent
   `env -C rails prettier --write hooks` gets at least the verdict of `prettier --write rails/hooks`.
   Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-24** — The starter guard reads the assignments of `env` and `sudo` as AC-21 does, for `env` also after `--`, and
+  with a path as the value. The verdict is at least that of the command without them, for every base in the test and every role.
+  `env a.b=1 git status` gets the question of `env A=1 git status`. A word with an unusual name that is not literal (a glob, a brace
+  list, a `$`) is refused, and so is a word with `=` after `sudo --`: there `sudo` runs it as the program.
+  Test: `test/starter/guard-assignments.test.ts`
+- **gate-launchers/AC-25** — The starter guard refuses a word that bash still expands as a launcher, or where one takes an option, its
+  value, a duration or a lock file, as AC-19 does in the role gate. `timeout 5 git status` keeps the verdict of `git status`.
+  Test: `test/starter/guard-assignments.test.ts`
+- **gate-launchers/AC-26** — The starter guard reads a brace list as the words bash makes of it, each still not literal, so every rule sees
+  them. It refuses a letter sequence (`{a..e}`), a list of more than 256 words and one behind a brace without a comma. A word that is not literal is refused as a tool
+  name of `mise exec` and where it can be an option of `find`. A `$` in a word of `find` (except `$TMPDIR/…`) or in a name behind `export`
+  gets the question.
+  Test: `test/starter/guard-assignments.test.ts`
+- **gate-launchers/AC-27** — In the starter guard a variable hides no file and no option, also for a program that only reads. A value that
+  bash computes (`${X:-a}`, `${X/a/b}`, `${!X}`) is refused; `echo`, `printf` and `test` may use one that names no secret file and sets
+  nothing. A variable that the same command sets, and `$_`, get the question. A word with a variable also gets the verdict of the word
+  without it. A plain `$X`, `${X}`, `${A[0]}` or `${A[@]}` keeps its verdict; one that the guard cannot delimit (`$"a"`, an unclosed `${`, `$X{a,b}`) is refused. A here-document with an unquoted delimiter is held to the same rule, and there and inside double quotes a line continuation that can hide a substitution is refused. So are a delimiter that is no plain name, a line continuation inside an operator and `<<` next to `((`.
+  Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
   Test: `test/hooks/rolhek-lost-refusals.test.ts`
@@ -231,6 +249,10 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-19** — Behind every launcher of the table, also `ionice`, each word has to be literal:
   `<launcher> ls *.md` is refused for every role, as `time ls *.md` is now.
   Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-28** — The role gate refuses, for every role and with the id `hidden-command`, a text that bash can end elsewhere than
+  the reader does: a line continuation inside an operator, a here-document delimiter that is no plain name (`EOF`, `\EOF`, `'EOF'`,
+  `"EOF"`, also in parts), a line continuation in a here-document without quotes around its delimiter, and `<<` inside `((`. A here-document with a quoted
+  delimiter and an ordinary command over several lines keep their verdict. Test: `test/hooks/gate-launchers.test.ts`
 
 ## Edge cases
 
@@ -288,7 +310,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   reader than `splitCommand`, with its own false positives; none is trivial.
 - Programs that take a command but are not in the table. They keep the treatment they have now.
 - `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
-- A change in `starter/hooks/guard.mjs`, and one engine for both guards (stage G, D23).
+- Any other change in `starter/hooks/guard.mjs` than AC-24 to AC-27, and one engine for both guards (stage G, D23).
 
 ## Test plan
 
