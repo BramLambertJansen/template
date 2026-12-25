@@ -273,6 +273,8 @@ describe('kit files import app files only from a fixed list', () => {
 const APP_PARTS_THE_KIT_IMPORTS = [
   // The app's own examples: the catalogue shows them in its last tab.
   'src/web/features/app-examples/examples.tsx',
+  // The app's own error texts: the kit specs in e2e/ expect the text in force, not one they write themselves.
+  'src/web/copy/errors.ts',
   // The app's own permissions and MFA roles in the security suite.
   'test/security/app/oracle.ts',
   // The app's own routes, resources and samples in the security suite.
@@ -294,11 +296,10 @@ describe('kit files import the app parts', () => {
         .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
         .filter((target) => classes.get(target) === 'seed'),
     );
-    const isAppPart = (file: string) =>
-      file.startsWith('test/security/app/') || file === 'src/web/features/app-examples/examples.tsx';
+    const isAppPart = (file: string) => APP_PARTS_THE_KIT_IMPORTS.includes(file);
 
     expect([...found].filter((file) => !isAppPart(file)).sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
-    expect([...found].filter(isAppPart).sort()).toEqual(APP_PARTS_THE_KIT_IMPORTS);
+    expect([...found].filter(isAppPart).sort()).toEqual([...APP_PARTS_THE_KIT_IMPORTS].sort());
   });
 });
 
@@ -323,10 +324,12 @@ describe('the classes of the security suite', () => {
 });
 
 describe('the web part (spec kit-and-app-parts, PR 4a)', () => {
-  test('kit-app-parts/AC-44: the kit imports the first list without the app barrel, and the three app parts', () => {
+  // AC-94 adds the error texts of the app to the second list.
+  test('kit-app-parts/AC-44 and kit-app-parts/AC-94: the first list without the app barrel, and the four app parts', () => {
     if (!inTemplate(REPO)) return;
 
     const second = [
+      'src/web/copy/errors.ts',
       'src/web/features/app-examples/examples.tsx',
       'test/security/app/oracle.ts',
       'test/security/app/resources.ts',
@@ -346,7 +349,7 @@ describe('the web part (spec kit-and-app-parts, PR 4a)', () => {
     expect([...found].filter((file) => !second.includes(file)).sort()).toEqual(
       APP_FILES_THE_KIT_IMPORTS.filter((file) => file !== 'src/web/ui/index.ts'),
     );
-    expect([...found].filter((file) => second.includes(file)).sort()).toEqual(second);
+    expect([...found].filter((file) => second.includes(file)).sort()).toEqual([...second].sort());
   });
 
   test.each([
@@ -359,5 +362,29 @@ describe('the web part (spec kit-and-app-parts, PR 4a)', () => {
     if (!inTemplate(REPO)) return;
 
     expect(plan(REPO).classes.get(rel)).toBe(cls);
+  });
+});
+
+describe('the kit tests (spec kit-and-app-parts, PR 4b)', () => {
+  test('kit-app-parts/AC-93: e2e/kit-shell.spec.ts is kit in the assembled starter', () => {
+    if (!inTemplate(REPO)) return;
+
+    expect(plan(REPO).classes.get('e2e/kit-shell.spec.ts')).toBe('kit');
+  });
+
+  test('kit-app-parts/AC-93: the spec of the template theme and its three fixtures are not in it', () => {
+    if (!inTemplate(REPO)) return;
+    const staying = [
+      'e2e/app-thema-template.spec.ts',
+      'e2e/fixtures/app-thema-baseline.json',
+      'e2e/fixtures/app-thema/semantisch.css',
+      'e2e/fixtures/app-thema/button-radius.css',
+    ];
+    // They exist in the template, so their absence from the starter is not a file that is simply missing.
+    expect(staying.filter((rel) => !existsSync(path.join(REPO, rel)))).toEqual([]);
+
+    const { classes } = plan(REPO);
+
+    expect(staying.filter((rel) => classes.has(rel))).toEqual([]);
   });
 });

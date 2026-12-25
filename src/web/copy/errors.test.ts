@@ -27,3 +27,8 @@ test('OWN_ACCOUNT, ACCOUNT_INVITED en ACCOUNT_BLOCKED hebben de teksten uit de s
   );
   expect(errorTexts.ACCOUNT_BLOCKED).toBe('Dit account is geblokkeerd. Deblokkeer het eerst.');
 });
+
+// The kit e2e specs expect the text in force (errorTexts.ALREADY_EXISTS); the literal of this app is pinned here.
+test('ALREADY_EXISTS has the text of this app', () => {
+  expect(errorTexts.ALREADY_EXISTS).toBe('Dit bestaat al.');
+});
