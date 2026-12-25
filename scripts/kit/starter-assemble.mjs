@@ -365,7 +365,7 @@ function copyOne({ repo, target }, { from, to, text }) {
 /**
  * Assembles the starter into `target`.
  * @param {string} target
- * @param {{ force?: boolean, repo?: string }} [options]
+ * @param {{ force?: boolean, repo?: string, tag?: string, commit?: string, trial?: boolean }} [options]
  * @returns {{ copied: number, overridden: string[], overlaid: number, total: number }}
  */
 export function assemble(target, options = {}) {
