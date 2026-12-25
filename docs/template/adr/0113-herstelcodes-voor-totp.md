@@ -3,6 +3,8 @@
 Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-25: names `pnpm account:recover` next to `pnpm admin:create`, for an account that must not become admin (spec
+[accountbeheer](../specs/accountbeheer.md)); no change in decision
 
 Revises [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) point 3 (two of the three backup-code paths open up) and point
 5 (whoever has lost their TOTP first has their recovery codes). Threshold: A2 (auth) and A4 (changes 0043). Trigger:
@@ -33,7 +35,7 @@ anonymous, bypass the own `trustDevice` and session rules and send codes to the 
 5. **Making new codes needs the password and an `mfa` session** (`MFA_REQUIRED`), just like changing password and email
    (0043 point 8); the old codes expire.
 6. Point 5 of 0043 becomes: whoever has lost their TOTP logs in with a recovery code; without codes `pnpm admin:create`
-   remains.
+   remains for an admin, and `pnpm account:recover` for any account.
 
 ## Alternatives
 
