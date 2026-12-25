@@ -102,6 +102,19 @@ test('an expired session seen on returning to the tab leaves a form with unsaved
   await expectSignIn(tab);
 });
 
+test('an expired session also leaves while the warning about unsaved changes is open', async () => {
+  const tab = await showTypedForm();
+  act(() => {
+    void tab.router.navigate({ to: '/' });
+  });
+  await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' });
+
+  tab.expire();
+  await act(() => tab.queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
+
+  await expectSignIn(tab);
+});
+
 test('an expired session seen by an action leaves a form with unsaved changes for the sign-in screen', async () => {
   const tab = await showTypedForm();
 
