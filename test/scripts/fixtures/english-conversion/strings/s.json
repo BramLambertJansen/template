@@ -1491,19 +1491,7 @@
     },
     {
       "file": "test/security/actorsoorten.test.ts",
-      "text": "in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/security/actorsoorten.test.ts",
       "text": "suitecontract/AC-16: adminHeeftPermissie is replaced by beheerrollenMet (AC-1 and AC-7 count with it)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/security/controles.ts",
-      "text": "' is not in routeClassificatie (test/security/resources.ts)",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -1539,7 +1527,7 @@
     },
     {
       "file": "test/security/controles.ts",
-      "text": ": use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/resources.ts)",
+      "text": ": use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/app/resources.ts)",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -1569,12 +1557,6 @@
     },
     {
       "file": "test/security/ownership.int.test.ts",
-      "text": "route 'GET /new/:id' is not in routeClassificatie (test/security/resources.ts)",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/security/ownership.int.test.ts",
       "text": "security/AC-11: an outdated entry in routeClassificatie (route not in the registry) is red",
       "class": "other-track",
       "owner": "phase-7"
@@ -1588,12 +1570,6 @@
     {
       "file": "test/security/routes.int.test.ts",
       "text": "security/AC-4: MFA_ROLLEN names exactly the admin roles of the registry",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/security/routes.int.test.ts",
-      "text": "' in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -1660,12 +1636,6 @@
     {
       "file": "test/security/self.int.test.ts",
       "text": "security/AC-13: a route outside routeClassificatie turns AC-11 red",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/security/self.int.test.ts",
-      "text": "route 'DELETE /new/:id' is not in routeClassificatie (test/security/resources.ts)",
       "class": "other-track",
       "owner": "phase-7"
     },

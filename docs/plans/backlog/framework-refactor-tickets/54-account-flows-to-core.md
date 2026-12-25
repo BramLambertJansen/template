@@ -6,7 +6,7 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** plan agreed (owner, 25 December 2026). Piece 1 built with its PR (the owner lands it). Pieces 2 and 3 can start: PR 3 of ticket 51 is on main
+**Status:** plan agreed (owner, 25 December 2026). Piece 2 is on main (AC-39 and AC-39a, #1772); piece 1 is built (AC-35 to AC-38), the owner lands it. Piece 3 can start: PR 3 of ticket 51 is on main
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 

@@ -33,11 +33,11 @@ const roles = defineRoles({});
 const permissions = definePermissions(roles, {});
 const ME = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'admin', twoFactor: true };
 
-function changed() {
+function changed(login = '/aanmelden') {
   return createAccountWeb({
     permissions,
     contracts: createAccountContracts(roles),
-    paths: defineAccountPaths({ login: '/aanmelden', home: '/start', adminHome: '/beheer' }),
+    paths: defineAccountPaths({ login, home: '/start', adminHome: '/beheer' }),
     texts: accountTexts,
     roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
   });
@@ -109,6 +109,29 @@ describe('paths in force in the session', () => {
 
   test.each(['/login', '/account'])('account-module/AC-19: %s is an ordinary return path then', (target) => {
     expect(changed().safeRedirect(target)).toBe(target);
+  });
+
+  test.each([
+    ['/in', '/instellingen'],
+    ['/login', '/login-hulp'],
+    ['/login', '/login%2Fx'],
+    ['/auth/in', '/auth/instellingen'],
+    ['/auth/in', '/auth'],
+  ])('account-module/AC-39: with login path %s the return path %s is kept unchanged', (login, target) => {
+    expect(changed(login).safeRedirect(target)).toBe(target);
+  });
+
+  test.each([
+    ['/in', '/in'],
+    ['/in', '/in/'],
+    ['/in', '/in/stap'],
+    ['/in', '/in?x=1'],
+    ['/in', '/in#a'],
+    ['/in', '/x/../in'],
+    ['/auth/in', '/auth/in'],
+    ['/auth/in', '/auth/in/stap'],
+  ])('account-module/AC-39a: with login path %s the return path %s is refused', (login, target) => {
+    expect(changed(login).safeRedirect(target)).toBeNull();
   });
 
   test('account-module/AC-19: logging out goes to the chosen login path', async () => {

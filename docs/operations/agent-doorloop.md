@@ -327,6 +327,8 @@ suite or the whole `gate:fast` by hand before the push: the pre-push and CI run 
 Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
+Once, before the commit for review, `node scripts/kit/touched-tests.mjs` runs the unit tests that the change touches, also
+uncommitted, and names what it leaves out (`scripts/kit/touched-tests.mjs:1`).
 
 If only pnpm does not start and the required Node version and project dependencies are demonstrably available, run
 in Bash, from the repository root, the local TypeScript compiler with the same build mode as `typecheck` in `package.json`.
@@ -342,7 +344,8 @@ Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #108
 branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
 often turned CI red: a new file without a class in `.kit/starter.json`, a text that an English-conversion fixture keeps, and a kit
 component without an example (`scripts/kit/push-by-path.mjs`); when a fixture of those tests is unreadable, the whole `gate:fast`. CI runs the whole `gate:fast`, and
-only CI is evidence. It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
+only CI is evidence. Before the gates it refuses skill, agent or hook files that differ from the commit and warns about
+`.claude/settings.json` (`scripts/kit/push-old-files.mjs`). It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
 the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ skipped: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; before that change the hook refused every push of an agent there, lesson #607).
 Locally green with that line is no evidence for the cage and role gate tests; only CI is, where skipping is red
@@ -636,7 +639,8 @@ A clean worktree does not prove that a branch switch can be carried out. The Cla
 `.claude/skills/` ([sandbox boundary](../ENVIRONMENT.md#grens-van-de-sandbox)). A `git switch` or
 fast-forward can break off on that halfway, after other files or the index have already changed (lesson #338). Or
 git reports `unable to unlink old '.claude/agents/…': Read-only file system`, switches anyway and leaves the file at the old
-version; the pre-push gate then turns red on a test of `main` that demands the new text (lesson #895).
+version; the pre-push then refuses the push before the checks and names the file (`scripts/kit/push-old-files.mjs`, lesson #895).
+After that refusal: with owner approval restore or delete each named file (in a sandbox the owner deletes), or commit your own change; without the owner stop and report.
 This also applies when starting a new branch; check the runtime in use and claim no sandbox setting you have not read.
 
 First fetch the intended refs with `git fetch origin`. Before every separate branch switch or fast-forward, record

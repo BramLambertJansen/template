@@ -6,14 +6,14 @@ namespace: account-module
 # Account module in core
 
 Elaboration of [ADR 0124](../adr/0124-account-module-in-core.md) (leading); roadmap ST-17, tickets 51, 53 and 54, design record `docs/plans/backlog/app-updates.md`
-§3 to §5. Risk work (auth, permissions, core): a separate tester. Behaviour stays in the existing specs and is not
+§3 to §5. Risk work (auth, permissions, core): a separate tester. Behaviour stays in the existing specs, except the return path (AC-39, AC-39a), and is not
 repeated here: [accountbeheer](accountbeheer.md), [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md), [eigen-account](eigen-account.md),
 [privacy](privacy.md), [lijstpagina](lijstpagina.md), [rollenregister](rollenregister.md) and [beheeroverzichten](beheeroverzichten.md).
 
 ## Goal
 
 Login, invitation, own account and account management run from `src/core` as one module that the app registers, so a fix reaches every app
-through an update, without a change in behaviour. One exception, in a PR of its own: PR 2b changes when the browser loads the sign-in client.
+through an update. The moves change no behaviour. PR 2b is no move: it changes when the browser loads the sign-in client.
 
 ### Part PRs
 
@@ -48,6 +48,8 @@ Schemas, error codes (each with its text) and shared parts move with the first P
   and the second one takes `safeRedirect` from `account`, because that function needs the login path in force.
 - Ticket 51 comes before PR 2 and builds what it needs from "Kit part of the registers": `overrideTexts`, the kit table inside `definePermissions` with
   the grants for own roles, and the two-part error codes and limits. The account rows arrive in PR 2 to PR 6.
+- **Return path** (ticket 54, piece 2): a PR of its own beside the table, because it changes behaviour and moves nothing. It waits for no other part. `safeRedirect` in
+  `src/core/web/account/session.ts` compares whole path segments with the login path instead of the start of the text: AC-39 and AC-39a.
 - **Ticket 33** ends sessions and open links after a 2FA, password or email change. The move starts from `main` after its first PR. According to the
   session that builds it (not verified in code) it stays inside `src/core/api/auth`, without a new contract, error code, text or
   permission; the only overlap is `options.ts` and the mail links there, which PR 4 and PR 5 touch.
@@ -308,6 +310,11 @@ PR 2b:
 - **account-module/AC-37** — When the client loads and the server refuses the sign-out with a 500, then the text of `INTERNAL_ERROR` shows and not that of AC-36, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx`
 - **account-module/AC-38** — Given a signed-in user who loads `/` afresh while the request for the client is blocked, when he chooses "Uitloggen", then that request was made, the text of AC-36 shows, the address stays and `GET /api/me` gives 200; after a reload without the block "Uitloggen" leads to `/login` and `GET /api/me` gives 401. Test: `e2e/accounts.spec.ts`
 
+Return path (its own PR):
+
+- **account-module/AC-39** — With login path `/in`, `safeRedirect` returns `/instellingen` unchanged, with `/login` `/login-hulp` and `/login%2Fx`, and with `/auth/in` `/auth/instellingen` and `/auth`: such a path is not the login path and does not continue it with a `/`. Test: `src/core/web/account/session.test.tsx`
+- **account-module/AC-39a** — With login path `/in`, `safeRedirect` gives `null` for the login path and everything below it: `/in`, `/in/`, `/in/stap`, `/in?x=1`, `/in#a` and `/x/../in`; with `/auth/in` also for `/auth/in` and `/auth/in/stap`. Test: `src/core/web/account/session.test.tsx`
+
 PR 3 to PR 7:
 
 - **account-module/AC-21** — Every error class of core auth that the services translate gives the same error code as before the move. Test: `src/core/api/account/services.test.ts` (new)
@@ -434,7 +441,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 
 ## Out of scope
 
-- Any change in behaviour, text, contract or database, also when a mistake turns up during the move: separate PR. PR 2b is one.
+- Any other change in behaviour, text, contract or database than PR 2b, AC-39 and AC-39a, also when a mistake turns up during the move: separate PR.
 - A lighter login screen: it needs the client at once, so PR 2b moves that weight from the entry to its own chunk.
 - Other mails of core (password reset, email change): their texts are fixed today and stay fixed.
 - The dashboard on `/admin`, layout, menu and dev role switcher: app code.
@@ -453,8 +460,10 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
   the test loads `/` afresh after signing in and checks that the blocked request was made. That the built app has a separate chunk is proven by AC-35. `src/web/logout-failure.test.tsx` and AC-19
   cover the ordinary sign-out. The tests of AC-19 and AC-37 load the client up front, so its first load does not eat the time of a `waitFor`.
 - Existing evidence that must stay green in every PR: `test:db`, e2e including axe, `test/security/`, `test/rails/`; an assertion changes only where that list says so.
-- Each PR runs the assembled starter once with one overridden text and one changed path, as a step in the PR.
+- Each PR of the table runs the assembled starter once with one overridden text and one changed path, as a step in the PR.
 - Tester first for PR 2 to PR 7: stubs with the signatures above, then tests, then the move.
+- Return path PR: tester first too, without a stub, because `safeRedirect` exists. Only AC-39 fails before the build, except its example `/auth`; AC-39a already holds and guards against a comparison that is too narrow. No existing assertion changes; `session-redirect.test.ts` keeps proving the refusal of another origin. No browser test: with the default paths
+  no route of the app other than the login page starts with `/login`, so `e2e/` cannot show the difference.
 
 ## Open questions
 

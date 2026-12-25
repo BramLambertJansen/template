@@ -64,10 +64,10 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
-| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, part 1 of 4 on main (#1733) |
+| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 and 2 of 4 on main (#1733, #1737), part 3 built |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
-| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 and 2 can start |
+| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 and 2 built, piece 3 can start |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
@@ -131,7 +131,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
-| Mutation testing | D39 | three retros name weak tests: reached on 25 December 2026; the sweep advises a step in `tdd` and no tool, the owner decides |
+| Mutation testing | D39 | decided on 25 December 2026: a step in `tdd`, no tool |
 | Design track; ready-made modules for apps | D14, O6 | the owner starts it |
 
 What lapsed instead of waiting (Ponytail as a working mode, Sonnet as consultant, a smaller helper model, folding a role) stands in D52 and ticket 28.

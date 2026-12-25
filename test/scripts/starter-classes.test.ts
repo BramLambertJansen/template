@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
@@ -266,6 +266,51 @@ describe('kit files import app files only from a fixed list', () => {
       .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
       .filter((target) => classes.get(target) === 'seed');
 
-    expect([...new Set(found)].sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
+    expect([...new Set(found)].sort()).toEqual([...APP_FILES_THE_KIT_IMPORTS, ...APP_PARTS_THE_KIT_IMPORTS].sort());
+  });
+});
+
+// kit-app-parts/AC-48: the second list, the app parts of the security suite that kit files read.
+const APP_PARTS_THE_KIT_IMPORTS = ['test/security/app/oracle.ts', 'test/security/app/resources.ts'];
+
+describe('kit files import the app parts of the security suite', () => {
+  test('kit-app-parts/AC-48: the kit imports exactly the first list, unchanged, and the two app files', () => {
+    if (!inTemplate(REPO)) return;
+
+    const { copy, overlay, classes } = plan(REPO);
+    const sources = new Map([
+      ...copy.map((rel) => [rel, rel] as const),
+      ...overlay.map(({ from, to }) => [to, from] as const),
+    ]);
+    const found = new Set(
+      [...sources]
+        .filter(([rel]) => classes.get(rel) === 'kit' && /\.(ts|tsx|mts|js|mjs|cjs)$/.test(rel))
+        .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
+        .filter((target) => classes.get(target) === 'seed'),
+    );
+    const isAppPart = (file: string) => file.startsWith('test/security/app/');
+
+    expect([...found].filter((file) => !isAppPart(file)).sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
+    expect([...found].filter(isAppPart).sort()).toEqual(APP_PARTS_THE_KIT_IMPORTS);
+  });
+});
+
+describe('the classes of the security suite', () => {
+  test.each([
+    ['test/security/app/oracle.ts', 'seed'],
+    ['test/security/app/resources.ts', 'seed'],
+    ['test/security/join.ts', 'kit'],
+    ['test/security/app-parts.test.ts', 'kit'],
+  ])('kit-app-parts/AC-78: %s is %s in the assembled starter', (rel, cls) => {
+    if (!inTemplate(REPO)) return;
+
+    expect(plan(REPO).classes.get(rel)).toBe(cls);
+  });
+
+  test('kit-app-parts/AC-78: the test of the template rows is not in the assembled starter', () => {
+    if (!inTemplate(REPO)) return;
+
+    expect(existsSync(path.join(REPO, 'test/security/app-parts-template.test.ts'))).toBe(true);
+    expect(plan(REPO).classes.has('test/security/app-parts-template.test.ts')).toBe(false);
   });
 });
