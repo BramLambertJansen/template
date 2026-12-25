@@ -411,6 +411,7 @@ export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefin
 | `e2e/semantische-tokens-beweging.spec.ts` | the link `Home` in the sheet becomes the first link there | `e2e/accounts.spec.ts` |
 | `e2e/schillen.spec.ts` | the texts of `schillen.voorbeeld` come from `copy`; the admin page in another shell is the accounts page (`accountPaths`), and the link `Dashboard` becomes: the menu has links and none of them opens the example (`schil=` in the href), so an example menu that leaks stays red | AC-15, `e2e/shell.spec.ts` |
 | `e2e/ui-collections.spec.ts` | `Dit bestaat al.` becomes `errorTexts.ALREADY_EXISTS` | `src/web/copy/errors.test.ts` (seed), with a new assertion: no test there has the literal today |
+| `e2e/ui-ux-patterns.spec.ts` | `Je sessie is verlopen. Log opnieuw in.` becomes `copy.login.sessionExpired`; the test came with main during the build | `src/web/routes.test.tsx` (seed), with a new assertion: no test there has the literal today |
 | `e2e/support/eigen-account.ts` | `signIn` and `openAccount` read `copy.login`, `copy.totp`, `copy.menu.account` and `copy.account.title` | `e2e/login-*.spec.ts`, `e2e/eigen-account*.spec.ts` (seed) |
 
 - **Login helper.** `signIn` in `e2e/support/eigen-account.ts` exists and waits for the button `Profielmenu`, a fixed core text; most kit specs use it already. New is only `openDesignSystem(page: Page, search?: string): Promise<void>` in `e2e/support/design-system.ts` (new): it opens `/design-system` with that search part and waits for the h1 in force.
@@ -689,6 +690,7 @@ PR 4b, kit tests:
 | `src/web/features/design-system/toolbox.test.tsx` | 4a | AC-1 and AC-2 expect `Eigen onderdelen` as last tab when `appExamples` has entries; in the template the list is empty and the expectation is that of today |
 | `src/web/copy/errors.test.ts`, `test/ui/public.test.ts`, `test/ui/typografie-en-layout.test.ts` | 4a | `expectAbsent` instead of a bare absence check, so the suppression goes (AC-87) |
 | `src/web/copy/errors.test.ts` | 4b | an addition: `errorTexts.ALREADY_EXISTS` is `Dit bestaat al.` and `errorTexts.FORBIDDEN` is `Je hebt geen toegang tot deze pagina.`, because the e2e specs stop writing those texts |
+| `src/web/routes.test.tsx` | 4b | an addition: the sign-in page after an expired session says `Je sessie is verlopen. Log opnieuw in.`, because `e2e/ui-ux-patterns.spec.ts` stops writing that text |
 | `test/rails/new-resource*.test.ts` | 4b | only the resource names (AC-92), in the nine files that ship; in `new-resource-anker.test.ts` the absence of `notities` becomes that of both written forms of the new name |
 | `test/setup/metrics-watch.test.ts` | 4b | found by the end proof: the test on a refusal of the role gate moves unchanged to `test/setup/metrics-watch-template.test.ts`, which does not ship, because an app has no `rails/hooks/` |
 | `src/web/lib/session-roles.test.ts`, `src/web/dev/role-switcher-roles.test.tsx` | 4b | found by the end proof: with a role of its own the app had to change them. They build the test registry themselves, and the second also mocks the permissions; every expectation stays |
