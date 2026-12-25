@@ -3785,6 +3785,16 @@
       "literal": "werkstraat\\.mjs",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
+    },
+    {
+      "literal": "app_catalogus",
+      "file": "scripts/kit/check-policies.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "tabel",
+      "file": "scripts/kit/check-policies.mjs",
+      "class": "document"
     }
   ]
 }

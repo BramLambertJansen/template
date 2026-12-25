@@ -231,15 +231,15 @@ the provider in an app ADR (`docs/operations/opslag-adapter.md`).
 Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the path.
 
 - `src/api/routes/accounts.ts` — `defineRoute`, `tx`, cursor list, `NOT_FOUND` for a row that RLS hides.
-- `src/shared/contracts/accounts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
+- `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
 - `src/api/services.ts` — connect `ctx.services.files`; the error translation already sits in `createFileService`.
 - `db/migrations/20261009194039_user_roles.sql` — RLS enabled and forced, grants and policies in the same migration.
 - `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
 - `db/tests/user_roles.sql` — pgTAP per policy by name; `db/tests/functies.sql` for the new functions.
 - `test/api/accounts.int.test.ts` — integration with `beginTestDb` and `asUser`, per forbidden role and admin without MFA.
-- `src/web/features/accounts/queries.ts` — key factory, mutations that invalidate the list.
-- `src/web/features/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
-- `src/web/features/accounts/invite-dialog.tsx` — form in a `Dialog` through `<Form>` with server errors.
+- `src/core/web/account/accounts/queries.ts` — key factory, mutations that invalidate the list.
+- `src/core/web/account/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
+- `src/core/web/account/accounts/invite-dialog.tsx` — form in a `Dialog` through `<Form>` with server errors.
 - `src/web/routes/_app/admin/accounts.tsx` — screen route with `can()` guard and ErrorBoundary; menu item in `src/web/lib/nav.ts`.
 - `e2e/accounts.spec.ts` — e2e per AC with axe at 375 and 1280 px.
 

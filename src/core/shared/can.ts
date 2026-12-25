@@ -34,6 +34,9 @@ export interface Permissions<Permission extends string> {
   readonly can: (actor: CanActor | null, permission: Permission) => boolean;
 }
 
+// The part of the app's table that core needs. Without `names`, so a wider table fits a narrower one (ADR 0124).
+export type PermissionCheck<Permission extends string> = Omit<Permissions<Permission>, 'names'>;
+
 type Table = Record<string, PermissionRule>;
 type GrantTable = Readonly<Record<string, readonly string[] | undefined>>;
 type Grants<Name extends string> = Readonly<Partial<Record<Exclude<Name, BaseRole>, readonly KitPermission[]>>>;

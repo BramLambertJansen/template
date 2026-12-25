@@ -212,11 +212,34 @@ const GUARD_BEFORE_LOAD =
   "Property[computed=false][key.name='beforeLoad'][value.type='CallExpression'][value.callee.name='guard'][value.arguments.length=1][value.arguments.0.type='Literal'][value.arguments.0.value=/^/]";
 const SESSIE_GUARD =
   "ImportDeclaration[importKind!='type'][source.value='#web/lib/session.ts'] > ImportSpecifier[importKind!='type'][imported.name='guard'][local.name='guard']";
+// The other form, the thin route file of a module screen (spec account-module): the options are one spread of
+// `accountRoutes.<screen>` from '#web/lib/account.ts' and then `component`, the screen of core that belongs to it.
+const ACCOUNT_SCREENS = [
+  { screen: 'accounts', component: 'AccountsPage', source: '#core/web/account/accounts/accounts-page.tsx' },
+];
+const named = (source, name) =>
+  `ImportDeclaration[importKind!='type'][source.value='${source}'] > ImportSpecifier[importKind!='type'][imported.name='${name}'][local.name='${name}']`;
+const thinOptions = ({ screen, component }) =>
+  "ObjectExpression[properties.length=2][properties.0.type='SpreadElement'][properties.0.argument.type='MemberExpression']" +
+  "[properties.0.argument.computed=false][properties.0.argument.object.name='accountRoutes']" +
+  `[properties.0.argument.property.name='${screen}'][properties.1.type='Property'][properties.1.computed=false]` +
+  `[properties.1.key.name='component'][properties.1.value.name='${component}']`;
+const THIN_OPTIONS = `:matches(${ACCOUNT_SCREENS.map(thinOptions).join(', ')})`;
+const GUARDED_ROUTE = `${FILE_ROUTE}:not(:has(> ${THIN_OPTIONS}.arguments))`;
+const THIN_SELECTORS = [
+  `${FILE_ROUTE} > ObjectExpression.arguments:has(> SpreadElement[argument.object.name='accountRoutes']):not(${THIN_OPTIONS})`,
+  ...ACCOUNT_SCREENS.flatMap((entry) =>
+    [named('#web/lib/account.ts', 'accountRoutes'), named(entry.source, entry.component)].map(
+      (required) => `Program:not(:has(${required})) ${FILE_ROUTE} > ${thinOptions(entry)}.arguments`,
+    ),
+  ),
+];
 const ROUTE_GUARD_SELECTORS = [
   `${FILE_ROUTE}:not([arguments.0.type='ObjectExpression'])`,
-  `${FILE_ROUTE} > ObjectExpression.arguments:not(:has(> ${GUARD_BEFORE_LOAD}))`,
-  `Program:not(:has(${SESSIE_GUARD})) ${FILE_ROUTE}`,
+  `${FILE_ROUTE} > ObjectExpression.arguments:not(:has(> ${GUARD_BEFORE_LOAD})):not(${THIN_OPTIONS})`,
+  `Program:not(:has(${SESSIE_GUARD})) ${GUARDED_ROUTE}`,
   `Program:has(:matches(FunctionDeclaration[id.name='guard'], VariableDeclarator[id.name='guard'])) ${FILE_ROUTE}`,
+  ...THIN_SELECTORS,
 ];
 // Only file routes, and the ErrorBoundary of the router stays on.
 const CODE_ROUTE = '/^(createRoute|createLazyRoute|createLazyFileRoute)$/';

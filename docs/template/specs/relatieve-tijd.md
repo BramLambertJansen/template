@@ -37,7 +37,7 @@ n/a — no external service; `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`
 
 - `src/core/web/lib/format.ts` — one formatter per kind of value, shared `LOCALE`, `parse()` that fails hard on an invalid ISO time.
 - `src/core/web/lib/format.test.ts` — compare Dutch output literally; the new test goes into a new file next to it.
-- `src/web/features/accounts/account-row.tsx` — how a screen shows an ISO time from the API via `format`.
+- `src/core/web/account/accounts/account-row.tsx` — how a screen shows an ISO time from the API via `format`.
 - `src/core/web/ui/copy-button.tsx` — shape of a small public kit component with a `readonly` props interface.
 - `src/web/features/design-system/input-utilities-examples.tsx` — catalog section with `Section` (id, title, usage sentence, `framed`).
 - `src/web/features/design-system/example-targets.ts` — location of the example per component and tab.

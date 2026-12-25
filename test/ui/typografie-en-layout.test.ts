@@ -37,7 +37,7 @@ test('typografie-en-layout/AC-8: sessions-section.tsx no longer has a font-*, te
 });
 
 test('typografie-en-layout/AC-9: accounts-page.tsx no longer has text-sm or text-muted-foreground and uses Text', () => {
-  const source = read('src/web/features/accounts/accounts-page.tsx');
+  const source = read('src/core/web/account/accounts/accounts-page.tsx');
   expect(source).not.toMatch(/text-sm|text-muted-foreground/);
   expect(source).toMatch(/<Text size="sm" tone="muted" aria-live="polite">/);
 });

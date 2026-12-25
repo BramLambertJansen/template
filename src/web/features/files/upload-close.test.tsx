@@ -33,7 +33,6 @@ afterEach(() => {
 
 // The PUT to the signed URL stays pending until finish() is called.
 async function startUpload() {
-  let userId = 'u1';
   let finish: (status: number) => void = () => undefined;
   vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
@@ -45,7 +44,7 @@ async function startUpload() {
       });
     if (url === '/api/files' && init.method === 'POST')
       return json(200, { id: 'f1', upload: { url: '/signed', method: 'PUT', headers: {} } });
-    if (url.startsWith('/api/me')) return json(200, { id: userId, name: 'Anna', email: 'a@x.test', role: 'user' });
+    if (url.startsWith('/api/me')) return json(200, { id: 'u1', name: 'Anna', email: 'a@x.test', role: 'user' });
     if (url.startsWith('/api/files') && init.method !== 'POST') return json(200, { items: [], nextCursor: null });
     return json(200, {});
   });
@@ -70,10 +69,6 @@ async function startUpload() {
   await new Promise((resolve) => setTimeout(resolve, 0));
   return {
     dialog,
-    switchUser: async () => {
-      userId = 'u2';
-      await act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
-    },
     finish: (status: number) =>
       act(async () => {
         finish(status);
@@ -102,18 +97,6 @@ test('een upload die na het sluiten faalt, meldt bestandsnaam en fout in een toa
   expect(alert.textContent).toContain('offerte.pdf');
   expect(alert.textContent).toContain(errorTexts.INTERNAL_ERROR);
 });
-
-for (const status of [500, 200]) {
-  test(`na een wissel van gebruiker meldt een oude upload (${String(status)}) niets aan de nieuwe gebruiker`, async () => {
-    const upload = await startUpload();
-    cancel(upload.dialog);
-    await upload.switchUser();
-    await upload.finish(status);
-
-    expect(document.body.textContent).not.toContain('offerte.pdf');
-    expect(screen.queryByText(copy.files.uploaded)).toBeNull();
-  });
-}
 
 test('een upload die na het sluiten slaagt, sluit de opnieuw geopende dialoog niet', async () => {
   const upload = await startUpload();

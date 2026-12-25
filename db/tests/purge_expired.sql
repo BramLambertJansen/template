@@ -8,7 +8,7 @@
 -- has_function_privilege tests the same boundary (execute is missing, so 42501).
 begin;
 set search_path = tap, public;
-select plan(36);
+select plan(37);
 
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
@@ -37,6 +37,30 @@ begin
   return v_result;
 end $$;
 
+-- The tables with a period: the kit list below, plus the own tables of an app in db/tests/app/purge.psql (spec
+-- kit-and-app-parts). A row for a kit table, or for a name that format('%I.%I') gives for no table in public or app, is
+-- refused and not added.
+\ir kit/tables.psql
+create temp table app_purge (tabel text not null);
+\ir app/purge.psql
+create temp view app_purge_refused as
+  select a.tabel from app_purge a
+  where a.tabel in (select table_name from kit_tables)
+     or a.tabel not in (
+       select format('%I.%I', n.nspname, c.relname)
+       from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+       where n.nspname in ('public', 'app') and c.relkind in ('r', 'p')
+     );
+create temp table purge_targets (tabel text);
+insert into purge_targets values
+  ('app.audit_log'), ('app.mail_outbox'), ('app.one_time_use'), ('app.rate_limits'), ('public.files');
+select is(
+  array(select tabel from app_purge_refused order by 1),
+  '{}'::text[],
+  'db/tests/app/purge.psql names only own tables, written as format(''%I.%I'') gives them'
+);
+insert into purge_targets select tabel from app_purge where tabel not in (select tabel from app_purge_refused);
+
 select ok(pg_catalog.pg_has_role('app_migrator', 'app_jobs', 'set'), 'test environment: app_migrator may SET ROLE app_jobs (db/init/02-test-tools.sql)');
 
 -- A table without a row in app.retention, for the refusal.
@@ -45,12 +69,12 @@ create table app.purge_probe (id integer, t timestamptz);
 -- ===== jobs/AC-30: app.retention_targets =====
 select is(
   pg_temp.query_as('app_jobs', $q$select string_agg(t::text, ',') from app.retention_targets() t$q$),
-  'app.audit_log,app.mail_outbox,app.one_time_use,app.rate_limits,public.files',
+  (select string_agg(tabel, ',' order by tabel) from purge_targets),
   'app.retention_targets: as app_jobs exactly the tables with purger app and a period, sorted by name (jobs/AC-30, outbox/AC-14)'
 );
 select is(
   (select count(*)::integer from app.retention r
-   where r.purger = 'app' and r.keep is not null and r.table_name <> all (array['app.audit_log', 'app.mail_outbox', 'app.one_time_use', 'app.rate_limits', 'public.files']::regclass[])),
+   where r.purger = 'app' and r.keep is not null and r.table_name <> all (array(select tabel::regclass from purge_targets))),
   0,
   'app.retention_targets: no other table with purger app and a period in the catalogue (jobs/AC-30)'
 );

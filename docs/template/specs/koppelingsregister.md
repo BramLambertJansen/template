@@ -54,7 +54,8 @@ IntegrationDef = { name; hosts: readonly string[]; traits: { auth: 'none' | 'app
   source: 'partner' | 'app' | 'shared' } };
 integrations.client(name, config: Omit<OutboundConfig, 'name' | 'hosts'>): IntegrationClient;
 readSwitch(tx: Tx, name: string): Promise<SwitchReading>;
-integrationClient.call(reading: SwitchReading, request: OutboundRequest): Promise<OutboundResult>;
+integrationClient.call(reading: SwitchReading, request: IntegrationRequest): Promise<OutboundResult>;
+IntegrationRequest = Omit<OutboundRequest, 'path'> & { path: <literal type>; onlyReads?: true };
 ```
 
 - **One source for hosts.** `name` and `hosts` live only in the registry. `createOutboundClient` moves to
@@ -64,6 +65,14 @@ integrationClient.call(reading: SwitchReading, request: OutboundRequest): Promis
   `INTEGRATION_NAME_MAX_LENGTH` (63, `limits.ts`); hosts according to `OutboundConfig`; missing or unknown trait; a value
   without a building block (OV-6). Allowed now: `auth` `none`, `app-key`; `direction` `read`; `cadence` `on-demand`; `sensitivity`
   `normal`, `money`; `cost` and `source` free. Every later build PR extends the list. Also `client` with an unknown name.
+- **Environment.** After the name and before `OutboundConfig`, `client` refuses `config.appEnv` `local` or `test` with
+  `IntegrationConfigError` when `APP_ENV` of the process is set and is not `local` or `test`; an unknown value also refuses. Unset or
+  empty: no refusal here (unit tests; the server does not start without `APP_ENV`). `client` reads it each time it makes a client, through `readEnv` as an
+  optional string, not as the enum, so that an unknown value gives this error; the message never contains the value.
+  `registerIntegrations` reads no env.
+- **Path.** `path` in `IntegrationRequest` is a literal type or a union of literals. A `string`, a template literal type with an open
+  part, or a union with such a member does not compile; the visible way out is `unsafeCast`. Type only, in
+  `src/core/api/integrations/types.ts`; `OutboundRequest` does not change.
 - **App**: `src/api/integrations/index.ts` exports the registry (template: empty), without a side effect (no env);
   `buildApp` passes it as the option `integrations` to `createApp`, for spec partnerstap (M2) and the admin (M7).
 - **Read** (OV-1). `readIntegrationSwitch(tx, name)` in `src/core/api/db/integration-switch.ts`, passed on via
@@ -74,8 +83,13 @@ integrationClient.call(reading: SwitchReading, request: OutboundRequest): Promis
   can call `readIntegrationSwitch` itself is harmless: `call` demands a `SwitchReading`.
 - **Order in `IntegrationClient.call`**, each time without a call: 1) under the marker `OutboundForbiddenError`; 2) reading
   invalid, of another integration or older than `INTEGRATION_SWITCH_MAX_AGE_MS` (30 000, `limits.ts`) `OutboundUsageError`;
-  3) state off `UPSTREAM_UNAVAILABLE` with one log line `outcome: 'DISABLED'`, `attempt` 0, `status` null; first the client checks the
+  3) direction (below) `OutboundUsageError`, no log line; 4) state off `UPSTREAM_UNAVAILABLE` with one log line `outcome: 'DISABLED'`, `attempt` 0, `status` null; first the client checks the
   path template like the ordinary client (same `OutboundUsageError`, no log line), so that this line never contains a query or secret. Then the ordinary client.
+- **Direction.** Without `write` in `traits.direction`, `call` allows `GET` and `HEAD`, and `POST` only with `onlyReads: true` (a partner
+  whose search is a `POST`). Everything else is refused, `PUT`, `PATCH` and `DELETE` also with `onlyReads`; the message names
+  `direction`. `onlyReads` changes nothing else: no repeat by itself, and it is not passed to the outbound client. With `write` (no
+  building block yet, OV-6) this check does not apply. The outbound client refuses the three fixed headers of spec
+  uitgaande-client, AC-17, that name another method.
 - **Set without a screen**: `pnpm integration:switch --name <naam> --on|--off`, shape of `scripts/admin-create.mjs`, with
   `MIGRATOR_DATABASE_URL`; refuses a name outside the registry. On a database that is not local or test only a person in
   their own terminal, after typing the host name (spec production-database-guard).
@@ -126,6 +140,45 @@ Against the fake partner; "no call" = counter 0.
   Test: `test/integrations/race.int.test.ts`
 - **koppelingsregister/AC-10** — The script with an unknown name stops with a message, without a database change.
   Test: `test/integrations/script.int.test.ts`
+- **koppelingsregister/AC-11** — Given `APP_ENV` `staging` or `production`, `client` with `appEnv` `local` or `test` gives
+  `IntegrationConfigError` that names the integration, also with a `baseUrl` that is not valid.
+  Test: `src/core/api/integrations/register.test.ts`
+- **koppelingsregister/AC-12** — Given an unknown `APP_ENV` (`zz-unknown`, `Test`), `client` with `appEnv` `local` or `test` gives
+  `IntegrationConfigError` without that value in the message. Test: `src/core/api/integrations/register.test.ts`
+- **koppelingsregister/AC-13** — Given `APP_ENV` `local`, `test`, empty or unset, `client` with `appEnv` `local` or `test` gives a client.
+  Test: `src/core/api/integrations/register.test.ts`
+- **koppelingsregister/AC-14** — Given `APP_ENV` `production`, `client` with `appEnv` `production` gives a client.
+  Test: `src/core/api/integrations/register.test.ts`
+- **koppelingsregister/AC-15** — Given an unknown `APP_ENV`, `registerIntegrations` gives a registry; a change of `APP_ENV` after it
+  counts for the next `client`. Test: `src/core/api/integrations/register.test.ts`
+
+AC-16 to AC-24: an integration with `direction: ['read']`; a valid reading that is on, unless stated otherwise.
+
+- **koppelingsregister/AC-16** — `GET` and `HEAD` without `onlyReads` each make one call.
+  Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-17** — `POST` with `onlyReads: true` makes one call with its body; the request that the outbound client gets
+  has no key `onlyReads`. Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-18** — `POST` without `onlyReads`, or with a value other than `true` (`'true'`, `1`, through `unsafeCast`), gives
+  `OutboundUsageError` that names `direction`; no call, no log line.
+  Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-19** — `PUT`, `PATCH` and `DELETE`, each without and with `onlyReads: true`, give the error of AC-18; no call,
+  no log line. Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-20** — `POST` with `onlyReads: true`, no `idempotencyKey` and a partner that answers 503 gives
+  `UPSTREAM_UNAVAILABLE` after exactly one call. Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-21** — Under the marker, `POST` without `onlyReads` gives `OutboundForbiddenError`.
+  Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-22** — With a reading that is not valid, `POST` without `onlyReads` gives the message of the reading check, not
+  that of AC-18. Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-23** — With the state off, `POST` without `onlyReads` gives the error of AC-18 and no line `DISABLED`.
+  Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-24** — With the state off, `POST` with `onlyReads: true` gives `UPSTREAM_UNAVAILABLE`, no call and one line
+  `DISABLED` with `method` `POST`. Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-25** — Given `direction: ['read', 'write']` (through `createIntegrationClient`, because the registry refuses it,
+  AC-1), `POST` and `DELETE` without `onlyReads` each make one call. Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-26** — A `path` of type `string`, a template literal type with an open part, or a union of a literal with such a
+  type does not compile (`@ts-expect-error`, read by `pnpm typecheck`). Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-27** — A literal `path`, a union of literals and an `unsafeCast` to a literal type compile.
+  Test: `src/core/api/integrations/client.test.ts`
 
 ## Edge cases
 
@@ -153,6 +206,10 @@ Against the fake partner; "no call" = counter 0.
   Addition (2026-11-04): the three built specs above cannot go along in the build PR, because `check-document-status`
   allows new content of a built spec only in the feature lane and this build touches critical paths (ADR 0062 point 2).
   They follow once that gap is closed (lesson); until then this spec is the source for registry, switch and message.
+- AC-11 to AC-27: `register.ts`, `client.ts`, `types.ts` and `index.ts` (export `IntegrationRequest`) in `src/core/api/integrations/`;
+  `docs/gouden-pad.md`, `starter/docs/gouden-pad.md`, the skill `new-integration`, the comment in `src/core/api/outbound/url.ts`. One existing test
+  changes: `test/scripts/feiten-koppelingen.test.ts`, because koppeling-agentlaag/AC-5 lets `src/core/api/env.ts` load. The contract test factory
+  (`testing.ts`) does not change: it runs with `APP_ENV` unset, `local` or `test`, and its `direction` is `read`.
 
 ## Out of scope
 
@@ -161,14 +218,16 @@ its own `job` function with a migration.
 
 ## Test plan
 
-- **Unit**: registry (AC-1), reading and order in the client with the fake partner (AC-2, AC-5), limit equal to the CHECK.
+- **Unit**: registry (AC-1), environment (AC-11 to AC-15, `vi.stubEnv`), reading, direction and order in the client with the fake
+  partner (AC-2, AC-5, AC-16 to AC-25), limit equal to the CHECK. **Types**: `pnpm typecheck` (AC-26, AC-27).
 - **Integration** (`*.int.test.ts`): reading in a real `withUser` via `guardWithUser` or `createApp` (under the marker), script (AC-4, AC-10), test route via `createApp` (AC-2), race with
   two connections (AC-9, R-TEST-03).
 - **pgTAP** `db/tests/integration_switches.sql`: AC-3, AC-6 to AC-8; fixture in `test/rails/depcruise.test.ts`.
 
 ## Open questions
 
-Owner decision (merge #530, 2026-11-04): all recommendations below followed.
+Owner decision (merge #530, 2026-11-04): all recommendations below followed. The owner approved closing the gaps in environment,
+direction and path (2026-12-24); the form in AC-11 to AC-27 is decided with the landing of its PR.
 
 - **OV-1** — Where to read? Recommendation: `readIntegrationSwitch` in `src/core/api/db` (critical path, fits in this decision PR);
   elsewhere no SQL is allowed (`database-alleen-in-core-db`). No cache: one index read in a transaction that already exists, equal across processes.

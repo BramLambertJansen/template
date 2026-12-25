@@ -4,7 +4,7 @@ import pg from 'pg';
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
-import { accountsListContract, inviteContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import {
   APP_ORIGIN,
@@ -19,6 +19,8 @@ import {
 } from '../auth/harness.ts';
 import { actorOf } from '../jobs/mail-harness.ts';
 import { createAccountTestApp } from './account-harness.ts';
+
+const { accountsListContract, inviteContract } = accountContracts;
 
 // Account management (spec accountbeheer, AC-5/6/7): list, invite and reinvite against the real database and
 // Better Auth. The admin exists only in the test transaction (test kit), so other tests see no extra admin.

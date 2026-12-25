@@ -1943,3 +1943,603 @@ describe('guard-gaps-followup: /tmp counts for #33 only', () => {
     expect(verdict('Write', { file_path: '/tmp/other/a.ts' })).toBe('deny');
   });
 });
+
+// Spec gh-endpoint-form, AC-28 to AC-30: the starter guard gives the answers of the role gate, for its main session.
+// Every refusal is compared by the reason of the rule itself: the nets on the word `merge` and on `$` also refuse.
+const denies = (command: string) => decide({ tool_name: 'Bash', tool_input: { command } }, env).deny;
+
+const API = {
+  merge: 'gh api: merge through the API (#8)',
+  refs: 'gh api: writes to refs, branches or contents through the API (#7)',
+  reviews: 'gh api: reviews, review comments and statuses are not set by the agent (#9)',
+  labels: 'gh api: labels are not set by the agent (#10)',
+  one: 'gh api: a write to an issue or pull request with --input or a labels field can set labels (#10)',
+  nonLiteral: 'gh api: a write to a non-literal endpoint is refused (#7, #8)',
+  mutation: 'gh api graphql mutations are refused (merge, review, label, ref changes: #8, #9, #10)',
+  fromFile: 'gh api graphql reads its query from a file: write it in the command (#8)',
+  branchInQuery: 'gh api graphql with a branch name in the query is refused (#8)',
+};
+
+/** A writing call per rule; `words` are the fixed words of the endpoint that the rule reads. */
+type ApiTarget = { method: string; endpoint: string; words: string; reason: string };
+const API_TARGETS: ApiTarget[] = [
+  { method: 'PUT', endpoint: 'repos/o/r/pulls/5/merge', words: 'merge', reason: API.merge },
+  { method: 'POST', endpoint: 'repos/o/r/issues/5/labels', words: 'labels', reason: API.labels },
+  { method: 'POST', endpoint: 'repos/o/r/pulls/5/reviews', words: 'reviews', reason: API.reviews },
+  {
+    method: 'POST',
+    endpoint: 'repos/o/r/pulls/5/requested_reviewers',
+    words: 'requested_reviewers',
+    reason: API.reviews,
+  },
+  { method: 'POST', endpoint: 'repos/o/r/statuses/abc1234', words: 'statuses', reason: API.reviews },
+  { method: 'POST', endpoint: 'repos/o/r/check-runs', words: 'check-runs', reason: API.reviews },
+  { method: 'PATCH', endpoint: 'repos/o/r/pulls/comments/12', words: 'pulls comments', reason: API.reviews },
+  { method: 'DELETE', endpoint: 'repos/o/r/git/refs/heads/main', words: 'git refs', reason: API.refs },
+  { method: 'POST', endpoint: 'repos/o/r/branches/main/rename', words: 'branches', reason: API.refs },
+];
+
+const inWord = (endpoint: string, word: string, to: string) =>
+  endpoint.replace(new RegExp(`(^|/)${word}(?=/|$)`), (_, start) => `${String(start)}${to}`);
+/** The word with one letter (one whose hex code has a letter, where it has one) as an escape behind `prefix`. */
+const escapedWord = (word: string, prefix: string, upper: boolean) => {
+  const letter = /[j-oz]/.exec(word)?.[0] ?? word.charAt(0);
+  const code = letter.charCodeAt(0).toString(16);
+  return word.replace(letter, `${prefix}${upper ? code.toUpperCase() : code}`);
+};
+const slashEscapes = (e: string) => {
+  const parts = e.split('/');
+  const single = parts
+    .slice(1)
+    .flatMap((_, at) =>
+      ['%2F', '%2f'].map((slash) => `${parts.slice(0, at + 1).join('/')}${slash}${parts.slice(at + 1).join('/')}`),
+    );
+  return [...single, parts.join('%2F'), parts.join('%2f')];
+};
+
+type Spell = (endpoint: string, word: string) => string[];
+/** The spellings of AC-1 to AC-8 that keep the reason of their target. */
+const SAME_TARGET: Spell[] = [
+  (e, w) => [inWord(e, w, escapedWord(w, '%', false)), inWord(e, w, escapedWord(w, '%', true))],
+  (e, w) => [inWord(e, w, escapedWord(w, '%25', false)), inWord(e, w, escapedWord(w, '%2525', true))],
+  (e) => slashEscapes(e),
+  (e, w) => [inWord(e, w, `./${w}`), inWord(e, w, `%2e/${w}`)],
+  (e, w) => [`/${e}`, `//${e}`, inWord(e, w, `/${w}`), `${e}/`, `${e}//`],
+  (e) => [
+    `https://api.github.com/${e}`,
+    `HTTPS://API.GITHUB.COM/${e}`,
+    `https://api.github.com//${e}`,
+    `https://ghe.example.com/api/v3/${e}`,
+  ],
+  (e) => [`${e}?x=1`, `${e}#x`, `${e}?x=%2F%2E%2E`, `${e}?x=/../y`, `${e}#/..`],
+  (e) => ['repos/O/R', 'repos/{owner}/{repo}', 'repos/:owner/:repo'].map((to) => e.replace('repos/o/r', to)),
+];
+/** The dot segments of AC-4 that make the endpoint non-literal (AC-17): `..` and a closing `.`. */
+const UNREADABLE_DOTS: Spell = (e, w) => [
+  inWord(e, w, `x/../${w}`),
+  inWord(e, w, `x/%2E%2e/${w}`),
+  `${e}/.`,
+  `${e}/%2e`,
+  `${e}/x/..`,
+  `${e}/x/%2e%2E`,
+];
+const spelled = (spells: Spell[]) =>
+  API_TARGETS.flatMap((item) =>
+    [...new Set(item.words.split(' ').flatMap((word) => spells.flatMap((spell) => spell(item.endpoint, word))))].map(
+      (endpoint) => ({ ...item, endpoint }),
+    ),
+  );
+
+const MERGE_NET = 'the word merge next to gh is refused: merging goes through the merge script (#8)';
+
+/** The call is refused for this reason, and the same words sent as a read are not. */
+function refusedAsWrite(method: string, word: string, reason: string) {
+  expect(denies(`gh api -X ${method} ${word}`)).toContain(reason);
+  // As a read the words get no refusal at all, apart from the raw-text net on the word `merge`.
+  expect(denies(`gh api -X GET ${word}`).filter((why) => why !== MERGE_NET)).toStrictEqual([]);
+}
+
+describe('gh-endpoint-form/AC-28: the starter guard reads one form of an endpoint', () => {
+  test.each(API_TARGETS)('gh-endpoint-form/AC-28: the plain $method $endpoint', ({ method, endpoint, reason }) => {
+    refusedAsWrite(method, `'${endpoint}'`, reason);
+  });
+
+  test.each(spelled(SAME_TARGET))(
+    'gh-endpoint-form/AC-28: $method $endpoint gets the reason of its target',
+    ({ method, endpoint, reason }) => {
+      refusedAsWrite(method, `'${endpoint}'`, reason);
+    },
+  );
+
+  test.each(spelled([UNREADABLE_DOTS]))(
+    'gh-endpoint-form/AC-28: $method $endpoint is a non-literal endpoint',
+    ({ method, endpoint }) => {
+      refusedAsWrite(method, `'${endpoint}'`, API.nonLiteral);
+    },
+  );
+
+  test.each(
+    API_TARGETS.flatMap((item) =>
+      item.words
+        .split(' ')
+        .flatMap((word) =>
+          [
+            `'${item.endpoint}'`,
+            `"${item.endpoint}"`,
+            inWord(item.endpoint, word, `${word.slice(0, 2)}''${word.slice(2)}`),
+            inWord(item.endpoint, word, `${word.slice(0, 1)}"${word.slice(1, 3)}"${word.slice(3)}`),
+            inWord(item.endpoint, word, `\\${word}`),
+          ].map((form) => ({ ...item, form })),
+        ),
+    ),
+  )('gh-endpoint-form/AC-28: $method $form, with shell quoting', ({ method, form, reason }) => {
+    refusedAsWrite(method, form, reason);
+  });
+
+  test.each(
+    API_TARGETS.flatMap((item) =>
+      [`$'${item.endpoint}'`, ...item.words.split(' ').map((word) => inWord(item.endpoint, word, `$'${word}'`))].map(
+        (form) => ({ ...item, form }),
+      ),
+    ),
+  )('gh-endpoint-form/AC-28: $method $form is an unparsable command', ({ method, form }) => {
+    expect(denies(`gh api -X ${method} ${form}`)).toContain('unparsable command, refused: command substitution (#12)');
+  });
+
+  test.each([
+    'repos/o/r/pulls/comments/..',
+    'repos/o/r/pulls/comments/.',
+    'repos/o/r/pulls/comments/./',
+    'repos/o/r/issues/1/labels/..',
+    'repos/o/r/git/refs/heads/{branch}/../../main',
+    'repos/o/r/x/../issues',
+    'repos/o/r/x/%2e%2E/issues',
+    'repos/o/r/x/%252e%252e/issues',
+    'repos/o/r/x%2F..%2Fissues',
+    'repos/o/r/issues/%2E',
+    'repos/o/r/issues/..?x=1',
+    'https://api.github.com/repos/o/r/x/../issues',
+    ...['$', '\\', '`'].flatMap((char) => [
+      `repos/o/r/a${char}b`,
+      `repos/o/r/issues?x=a${char}b`,
+      `repos/o/r/a${char}b/../issues/1`,
+      `repos/o/r/a${char}b/%2e%2e/issues/1`,
+    ]),
+  ])('gh-endpoint-form/AC-28: a write to %s is a non-literal endpoint', (endpoint) => {
+    refusedAsWrite('POST', `'${endpoint}'`, API.nonLiteral);
+  });
+
+  test('gh-endpoint-form/AC-28: a reaction on a review comment passes', () => {
+    expect(denies('gh api -X POST repos/o/r/pulls/comments/1/reactions -f content=+1')).toStrictEqual([]);
+  });
+});
+
+/** Refused for the reason of the rule itself, while the passing form beside it gets no refusal at all. */
+function refusedBeside(command: string, reason: string, passing: string) {
+  expect(denies(passing)).toStrictEqual([]);
+  expect(denies(command), command).toContain(reason);
+}
+
+const ONE_ISSUE = ['repos/o/r/issues/1', 'repos/o/r/pulls/1'];
+/** A field word as the shell gets it: a name with `$` between double quotes, else between single quotes. */
+const fieldWord = (field: string) => (field.includes('$') ? `"${field}"` : `'${field}'`);
+const LABEL_FIELDS = [
+  'labels=x',
+  'labels[]=x',
+  'labels[][name]=x',
+  'Labels[]=x',
+  '[labels][]=x',
+  'a[$K]=x',
+  '$K=x',
+  'labels[]',
+];
+const FIELD_PREFIXES = ['-f ', '-F ', '--field ', '--raw-field ', '-f', '-F', '--field=', '--raw-field=', '-f=', '-F='];
+/** Where the method and option words go around one endpoint; `{W}` stands for the field. */
+const CLUSTERS = [
+  '-iX PATCH {E} {W}',
+  '-iiX PATCH {E} {W}',
+  '-X PATCH {E} -if VALUE',
+  '-X GET -X PATCH {E} {W}',
+  '-t -XGET -X PATCH {E} {W}',
+  '-X PATCH -t -XGET {E} {W}',
+  '-X PATCH {E} {W} -t -XGET',
+  '-X PATCH {E} {W} -p -XGET',
+  '-t -X {E} --method PATCH {W}',
+];
+const fill = (form: string, endpoint: string, field: string) =>
+  `gh api ${form.replace('{E}', endpoint).replace('{W}', `-f ${field}`).replace('VALUE', field)}`;
+
+describe('gh-endpoint-form/AC-29: the starter guard refuses a label on one issue or pull request', () => {
+  test.each(LABEL_FIELDS.flatMap((field) => FIELD_PREFIXES.map((prefix) => ({ field, prefix }))))(
+    'gh-endpoint-form/AC-29: the field $field behind "$prefix"',
+    ({ field, prefix }) => {
+      const beside = field.includes('=') ? "'title=x'" : "'assignees[]'";
+      for (const endpoint of ONE_ISSUE) {
+        for (const method of ['-X PATCH ', '-X=PATCH ', '']) {
+          const call = (word: string) => `gh api ${method}${endpoint} ${prefix}${word}`;
+          refusedBeside(call(fieldWord(field)), API.one, call(beside));
+        }
+      }
+    },
+  );
+
+  test.each(['--input body.json', '--input=body.json', '--input -', '--input=-'])(
+    'gh-endpoint-form/AC-29: %s',
+    (input) => {
+      for (const endpoint of ONE_ISSUE) {
+        for (const method of ['-X PATCH ', '-X=PATCH ', ''])
+          refusedBeside(`gh api ${method}${endpoint} ${input}`, API.one, `gh api ${method}${endpoint} -f title=x`);
+      }
+    },
+  );
+
+  test.each(['?labels[]=x', '?%6Cabels=x'])('gh-endpoint-form/AC-29: the query %s on a write', (query) => {
+    for (const endpoint of ONE_ISSUE) {
+      for (const write of ['-X PATCH', '-X=PATCH', '-f title=x'])
+        refusedBeside(`gh api '${endpoint}${query}' ${write}`, API.one, `gh api '${endpoint}' ${write}`);
+    }
+  });
+
+  test.each(
+    [
+      'repos/o/r/issues/1%20',
+      'repos/o/r/issues/1abc',
+      'repos/o/r/issues/1.json',
+      'repos/o/r/issues/01',
+      'repos/o/r/issues/%201',
+      'repos/o/r/issues/1/',
+      'repos/o/r/issues/%31',
+      'repos/o/r/issues/1#a/b',
+      'repos/o/r/issues/1?x=a/b',
+      'https://api.github.com/repos/o/r/issues/1',
+      'repos/{owner}/{repo}/issues/1',
+      'repositories/9/issues/1',
+    ].flatMap((issue) => [issue, issue.replace('/issues/', '/pulls/')]),
+  )('gh-endpoint-form/AC-29: %s', (endpoint) => {
+    const beside = endpoint.includes('?') ? 'repos/o/r/issues/1' : endpoint;
+    refusedBeside(`gh api '${endpoint}' -f 'labels[]=x'`, API.one, `gh api '${beside}' -f title=x`);
+  });
+
+  test.each(CLUSTERS)('gh-endpoint-form/AC-29: gh api %s', (form) => {
+    for (const endpoint of ONE_ISSUE)
+      refusedBeside(fill(form, endpoint, "'labels[]=x'"), API.one, fill(form, endpoint, 'title=x'));
+  });
+
+  test('gh-endpoint-form/AC-29: the labels of an issue with -t -XGET behind them', () => {
+    const call = (endpoint: string) => `gh api -X PUT ${endpoint} -f 'labels[]=x' -t -XGET`;
+    refusedBeside(call('repos/o/r/issues/1/labels'), API.labels, call('repos/o/r/issues/1/comments'));
+  });
+
+  test.each(
+    ONE_ISSUE.flatMap((endpoint) =>
+      [
+        '-F body=@b.md',
+        "-f title='labels[]=x'",
+        '-f=title=x',
+        '-f state=closed',
+        "-f 'assignees[]=x'",
+        "-f 'assignees[]'",
+      ].flatMap((field) => [`-X PATCH ${endpoint} ${field}`, `${endpoint} ${field}`]),
+    ),
+  )('gh-endpoint-form/AC-29: gh api %s passes', (args) => {
+    expect(denies(`gh api ${args}`)).toStrictEqual([]);
+  });
+
+  test.each([
+    "-X GET repos/o/r/issues/1 -f 'labels[]=x'",
+    "-X GET repos/o/r/pulls/1 -f 'labels[]=x'",
+    "-X=GET repos/o/r/issues/1 -f 'labels[]=x'",
+    "-X=GET repos/o/r/pulls/1 -f 'labels[]=x'",
+    "-X PATCH -X GET repos/o/r/issues/1 -f 'labels[]=x'",
+    "-X PATCH -X GET repos/o/r/pulls/1 -f 'labels[]=x'",
+    "-X POST repos/o/r/issues -f 'labels[]=x'",
+    "repos/o/r/issues -f title=t -f 'labels[]=leerpunt'",
+    '-X POST repos/o/r/issues --input i.json',
+    '-X POST repos/o/r/pulls --input p.json',
+    '-X POST repos/o/r/issues/1/comments --input c.json',
+  ])('gh-endpoint-form/AC-29: gh api %s passes', (args) => {
+    expect(denies(`gh api ${args}`)).toStrictEqual([]);
+  });
+});
+
+// `gh` reads the text behind `=` as the value of a short option without a value (`-i=t`), not as another option.
+describe('gh-endpoint-form/AC-29: a value on an option that takes none', () => {
+  test.each(['-i=t', '-i=f', '-i=F', '-ii=t', '-i=X'])(
+    'gh-endpoint-form/AC-29: %s takes no word behind it',
+    (option) => {
+      const beside = `gh api ${option} -X PATCH repos/o/r/issues/1 -f title=x`;
+      refusedBeside(`gh api ${option} -X PATCH repos/o/r/issues/1 -f 'labels[]=x'`, API.one, beside);
+      refusedBeside(`gh api ${option} repos/o/r/issues/1/labels -f 'labels[]=x'`, API.labels, beside);
+      refusedBeside(`gh api ${option} -X DELETE repos/o/r/git/refs/heads/x`, API.refs, beside);
+      refusedBeside(`gh api ${option} graphql -f query='mutation { a }'`, API.mutation, beside);
+    },
+  );
+});
+
+// Behind `--` the next word is the endpoint, whatever it starts with; as the value of an option `--` ends nothing.
+describe('gh-endpoint-form/AC-28: the endpoint behind --', () => {
+  const beside = 'gh api -X PATCH -f title=x -- repos/o/r/issues/1';
+  test.each([
+    ["-X DELETE -- '-x/../repos/o/r/git/refs/heads/main'", API.nonLiteral],
+    ["-X DELETE -- '-x/%2e%2e/repos/o/r/git/refs/heads/main'", API.nonLiteral],
+    ["-X PATCH -f 'labels[]=x' -- '-x/../repos/o/r/issues/1'", API.nonLiteral],
+    ["-X PATCH -f 'labels[]=x' -- repos/o/r/issues/1", API.one],
+    ["-f query='mutation { a }' -- graphql", API.mutation],
+    ["-t -- -X PATCH repos/o/r/issues/1 -f 'labels[]=x'", API.one],
+  ])('gh-endpoint-form/AC-28: gh api %s is refused', (args, reason) => {
+    refusedBeside(`gh api ${args}`, reason, beside);
+  });
+
+  test('gh-endpoint-form/AC-28: a read with -- passes, also with -- as the value of an option', () => {
+    expect(denies('gh api -- repos/o/r/pulls/1')).toStrictEqual([]);
+    expect(denies("gh api -t -- -X GET repos/o/r/issues/1 -f 'labels[]=x'")).toStrictEqual([]);
+  });
+});
+
+const apiGraphql = (args: string) => `gh api graphql ${args}`;
+const VIEWER = "-f query='query { viewer { login } }'";
+const BRANCH_QUERIES = [
+  'query { repository { ref(qualifiedName: "{branch}") { id } } }',
+  'query { repository { ref(qualifiedName: ":branch") { id } } }',
+  'mutation { {branch}(input: {}) { clientMutationId } }',
+];
+const UPDATE = "-f query='mutation($i: UpdateIssueInput!) { updateIssue(input: $i) { clientMutationId } }'";
+
+describe('gh-endpoint-form/AC-30: the starter guard on branch names and GraphQL fields', () => {
+  test.each([
+    ["-X DELETE 'repos/o/r/git/refs/heads/{branch}'", "-X GET 'repos/o/r/git/refs/heads/{branch}'"],
+    ["-X PATCH 'repos/o/r/git/refs/heads/{branch}' -f sha=abc", "-X GET 'repos/o/r/git/refs/heads/{branch}'"],
+    ['-X DELETE repos/o/r/git/refs/heads/:branch', '-X GET repos/o/r/git/refs/heads/:branch'],
+    ["'repos/o/r/branches/{branch}/rename' -f new_name=y", "'repos/o/r/branches/{branch}'"],
+    ["-X DELETE 'repos/o/r/git/refs/heads/x?ref=:branch'", "-X GET 'repos/o/r/git/refs/heads/x?ref=:branch'"],
+    ["-X POST 'repos/o/r/dispatches?ref={branch}'", "-X POST 'repos/o/r/dispatches?ref=feat'"],
+  ])('gh-endpoint-form/AC-30: gh api %s is a non-literal endpoint', (args, beside) => {
+    refusedBeside(`gh api ${args}`, API.nonLiteral, `gh api ${beside}`);
+  });
+
+  test.each(
+    BRANCH_QUERIES.flatMap((query) =>
+      ['-F ', '--field ', '-F', '--field=', '-F='].map((flag) => `${flag}query='${query}'`),
+    ),
+  )('gh-endpoint-form/AC-30: %s holds a branch name', (field) => {
+    refusedBeside(apiGraphql(field), API.branchInQuery, apiGraphql(VIEWER));
+  });
+
+  test.each([
+    "-F '[query]=@q.graphql'",
+    "-F '[][query]=@q.graphql'",
+    "-F 'query[]=@q.graphql'",
+    '-F Query=@q.graphql',
+    '-F=query=@q.graphql',
+  ])('gh-endpoint-form/AC-30: %s reads a file', (field) => {
+    refusedBeside(apiGraphql(field), API.fromFile, apiGraphql(VIEWER));
+  });
+
+  test('gh-endpoint-form/AC-30: a field name with $ beside a literal query is refused', () => {
+    expect(denies(apiGraphql(`${VIEWER} -f 'i[K][]=x'`))).toStrictEqual([]);
+    expect(denies(apiGraphql(`${VIEWER} -f "i[$K][]=x"`))).not.toStrictEqual([]);
+  });
+
+  test.each(
+    ['i[labelIds][]=x', 'i[labelIds]=x', '[i][labelIds][]=x', 'i[LabelIds][]=x', 'i[labelIds][]'].flatMap((field) =>
+      ['-f ', '-F ', '-f=', '-F=', '--raw-field='].map((flag) => `${flag}'${field}'`),
+    ),
+  )('gh-endpoint-form/AC-30: a mutation with %s before or after the query', (field) => {
+    for (const call of [`${UPDATE} ${field}`, `${field} ${UPDATE}`])
+      expect(denies(apiGraphql(call))).toContain(API.mutation);
+    expect(denies(apiGraphql(`${VIEWER} ${field}`))).toStrictEqual([]);
+  });
+
+  test.each([
+    "gh api 'repos/o/r/commits/{branch}'",
+    'gh api repos/o/r/commits/:branch',
+    "gh api -X GET 'repos/o/r/commits/{branch}' -f per_page=5",
+    "gh api -X POST repos/o/r/pulls -F 'head={branch}' -f base=main -f title=x",
+    ...BRANCH_QUERIES.slice(0, 2).map((query) => apiGraphql(`-f query='${query}'`)),
+    apiGraphql(`${VIEWER} -f 'labels[]=bug'`),
+  ])('gh-endpoint-form/AC-30: %s passes', (command) => {
+    expect(denies(command)).toStrictEqual([]);
+  });
+});
+
+describe('gh-endpoint-form/AC-29: the starter guard with -R and a later method', () => {
+  const titled = 'gh api -X PATCH repos/o/r/issues/1 -t x -f title=x';
+
+  test.each(['-t -R', '-t -Rx', '-q -R'])('gh-endpoint-form/AC-29: %s before a label field', (option) => {
+    refusedBeside(`gh api -X PATCH repos/o/r/issues/1 ${option} -f 'labels[]=x'`, API.one, titled);
+  });
+
+  test.each(['-t -R', '-t -Rx'])('gh-endpoint-form/AC-30: %s before -X DELETE with a branch name', (option) => {
+    refusedBeside(
+      `gh api 'repos/o/r/git/refs/heads/{branch}' ${option} -X DELETE`,
+      API.nonLiteral,
+      `gh api 'repos/o/r/git/refs/heads/{branch}' ${option} -X GET`,
+    );
+  });
+
+  test('gh-endpoint-form/AC-29: -R before api does not hide a label field', () => {
+    refusedBeside("gh -R o/r api -X PATCH repos/o/r/issues/1 -f 'labels[]=x'", API.one, `${titled} -R o/r`);
+  });
+
+  test.each(['-X=GET', '-X get', '-Xget'])('gh-endpoint-form/AC-29: %s with a label field is a read', (method) => {
+    expect(denies(`gh api ${method} repos/o/r/issues/1 -f 'labels[]=x'`)).toStrictEqual([]);
+  });
+
+  test('gh-endpoint-form/AC-29: a fragment with a ? in it is no query', () => {
+    expect(denies("gh api 'repos/o/r/issues/1#a?b' -f title=x")).toStrictEqual([]);
+  });
+});
+
+describe('gh-endpoint-form/AC-28: the starter guard reads any text as the number of a pull request', () => {
+  const replies = 'gh api: replies to review comments are not set by the agent (#9)';
+
+  test.each([
+    ['repos/o/r/pulls/5%20/reviews', API.reviews],
+    ['repos/o/r/pulls/5abc/comments', API.reviews],
+    ['repos/o/r/pulls/5abc/merge', API.merge],
+    ['repos/o/r/pulls/5abc/comments/1/replies', replies],
+  ])('gh-endpoint-form/AC-28: a write to %s', (endpoint, reason) => {
+    refusedAsWrite('POST', `'${endpoint}'`, reason);
+  });
+
+  test('gh-endpoint-form/AC-29: any text as the number under repositories/<id>', () => {
+    const call = (issue: string) => `gh api repositories/9/issues/${issue}`;
+    refusedBeside(`${call('1abc')} -f 'labels[]=x'`, API.one, `${call('1abc')} -f title=x`);
+  });
+
+  // `%3F` and `%23` are characters in a name: they do not start a query, so what stands behind them still counts.
+  test.each([
+    ['repos/o/r/issues/5%3F/labels', API.labels],
+    ['repos/o/r/issues/5%23/labels', API.labels],
+    ['repos/o/r/pulls/5%3f/merge', API.merge],
+    ['repos/o/r/pulls/5%23/reviews', API.reviews],
+  ])('gh-endpoint-form/AC-28: the escape in %s does not start a query', (endpoint, reason) => {
+    refusedAsWrite('POST', `'${endpoint}'`, reason);
+  });
+
+  test.each(['repos/o/r/issues/1%3F/comments', 'repos/o/r/issues/1%23/comments'])(
+    'gh-endpoint-form/AC-29: %s is not the issue itself',
+    (endpoint) => {
+      expect(denies(`gh api '${endpoint}' -f 'labels[]=x'`)).toStrictEqual([]);
+    },
+  );
+});
+
+describe('gh-endpoint-form/AC-28: the starter guard with an api prefix or a glob', () => {
+  const mutation = "-f query='mutation { x }'";
+
+  test.each([
+    'api/graphql',
+    '/api/graphql',
+    'api/v3/graphql',
+    'https://ghe.example.com/api/graphql',
+    'https://ghe.example.com/api/v3/graphql',
+  ])('gh-endpoint-form/AC-28: %s is GraphQL', (endpoint) => {
+    refusedBeside(`gh api ${endpoint} ${mutation}`, API.mutation, `gh api ${endpoint} -f query='query { x }'`);
+  });
+
+  test.each(['api/repos/o/r', 'api/v3/repos/o/r', 'https://ghe.example.com/api/v3/repos/o/r'])(
+    'gh-endpoint-form/AC-28: %s is the repository itself',
+    (endpoint) => {
+      refusedAsWrite('PATCH', endpoint, 'gh api: repository settings through the API');
+    },
+  );
+
+  test.each(['api/repos/o/r/issues/1abc', 'api/v3/repos/o/r/pulls/1abc'])(
+    'gh-endpoint-form/AC-29: %s is one issue or pull request',
+    (endpoint) => {
+      refusedBeside(`gh api ${endpoint} -f 'labels[]=x'`, API.one, `gh api ${endpoint} -f title=x`);
+    },
+  );
+
+  test.each(['repos/o/r/issues/*', 'repos/o/r/issues/?', 'repos/o/r/pulls/[1]'])(
+    'gh-endpoint-form/AC-28: a write to the glob %s is a non-literal endpoint',
+    (endpoint) => {
+      refusedBeside(`gh api -X POST ${endpoint}`, API.nonLiteral, 'gh api -X POST repos/o/r/issues/1/comments');
+    },
+  );
+});
+
+describe('gh-endpoint-form/AC-30: a branch name outside the query of the starter guard', () => {
+  test.each([
+    `${VIEWER} -F b='{branch}'`,
+    '-F query=\'query { repository { ref(qualifiedName: "a:branches") { id } } }\'',
+  ])('gh-endpoint-form/AC-30: gh api graphql %s passes', (fields) => {
+    expect(denies(apiGraphql(fields))).toStrictEqual([]);
+  });
+});
+
+// Spec gh-endpoint-form, "Deleting a repository" (AC-33, AC-34). No row is ever run: `decide` only reads the text.
+const SETTINGS = 'gh api: repository settings through the API';
+/** The method forms of AC-31 for `method`, each beside the nearest call that `gh` sends as a GET. */
+const methodForms = (method: string): [string, string][] => {
+  const at = 'repositories/9';
+  return [
+    [`-X ${method} ${at}`, `-X GET ${at}`],
+    [`-X=${method} ${at}`, `-X=GET ${at}`],
+    [`-X${method} ${at}`, `-XGET ${at}`],
+    [`-iX ${method} ${at}`, `-iX GET ${at}`],
+    [`--method ${method.toLowerCase()} ${at}`, `--method get ${at}`],
+    [`--method=${method} ${at}`, `--method=GET ${at}`],
+    [`-X GET -X ${method} ${at}`, `-X ${method} -X GET ${at}`],
+    [`${at} -t -R -X ${method}`, `${at} -t -R -X GET`],
+  ];
+};
+const BY_ID_SPELLINGS = [
+  'r%65positories/9',
+  'repositories%2F9',
+  '/repositories/9',
+  'repositories//9',
+  'repositories/9/',
+  'repositories/./9',
+  'REPOSITORIES/9',
+  'https://api.github.com/repositories/9',
+  'repositories/9?x=1',
+  'repositories/9#x',
+];
+
+describe('gh-endpoint-form/AC-33: the starter guard on repositories/<id>', () => {
+  test.each(['DELETE', 'PATCH'].flatMap(methodForms))('gh-endpoint-form/AC-33: gh api %s is refused', (args, read) => {
+    refusedBeside(`gh api ${args}`, SETTINGS, `gh api ${read}`);
+  });
+
+  test.each(['DELETE', 'PATCH'].flatMap((method) => BY_ID_SPELLINGS.map((at) => ({ method, at }))))(
+    'gh-endpoint-form/AC-33: $method on $at is refused',
+    ({ method, at }) => {
+      refusedBeside(`gh api -X ${method} '${at}'`, SETTINGS, `gh api -X GET '${at}'`);
+    },
+  );
+
+  test('gh-endpoint-form/AC-33: a read of repositories/9 passes', () => {
+    expect(denies('gh api repositories/9')).toStrictEqual([]);
+  });
+});
+
+describe('gh-endpoint-form/AC-36: the starter guard on an option in front of api', () => {
+  const IN_FRONT = 'gh api: an option in front of api is refused, write it behind api (#8)';
+
+  test.each([
+    'gh -XDELETE api repos/o/r',
+    'gh --method=DELETE api repositories/9',
+    'gh -XPATCH api repositories/9 -f description=x',
+    'gh -q api api -X DELETE repos/o/r',
+    'gh -q pr api -X DELETE repos/o/r',
+    'gh -i api repositories/9',
+  ])('gh-endpoint-form/AC-36: %s is refused', (command) => {
+    refusedBeside(command, IN_FRONT, 'gh api -XGET repos/o/r');
+  });
+});
+
+describe('gh-endpoint-form/AC-34: the starter guard on gh repo delete', () => {
+  test.each([
+    'gh repo delete',
+    'gh repo delete o/r',
+    'gh repo delete --yes o/r',
+    'gh repo delete o/r --yes',
+    'gh -R o/r repo delete',
+    'gh repo --yes=true delete o/r',
+    'gh repo --yes o/r delete',
+    'gh repo -d -R delete o/r',
+    // Only today's plain reading finds this one, and only gh's reading the two below.
+    'gh repo --yes delete o/r',
+    'gh repo --a=b --yes o/r delete',
+    'gh repo --yes o/r "" delete',
+  ])('gh-endpoint-form/AC-34: %s is refused', (command) => {
+    refusedBeside(command, 'gh repo delete changes the repository itself', 'gh repo clone o/r delete');
+  });
+
+  test('gh-endpoint-form/AC-34: gh release -Ro/r --yes v1 delete is refused as gh release delete', () => {
+    refusedBeside(
+      'gh release -Ro/r --yes v1 delete',
+      'gh release delete changes the repository itself',
+      'gh release -Ro/r view v1',
+    );
+  });
+
+  test.each(['gh repo view o/delete', 'gh repo clone o/r delete', 'gh repo autolink delete 1'])(
+    'gh-endpoint-form/AC-34: %s passes',
+    (command) => {
+      expect(denies(command)).toStrictEqual([]);
+    },
+  );
+});

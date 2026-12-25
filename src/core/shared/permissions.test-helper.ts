@@ -5,6 +5,10 @@ import type { KitPermission } from './can.ts';
 export const kitExpected: Readonly<Record<KitPermission, readonly string[]>> = {
   'app.use': ['user', 'admin'],
   'design-system:read': ['admin'],
+  'me:read': ['user', 'admin'],
+  'accounts:read': ['admin'],
+  'accounts:invite': ['admin'],
+  'accounts:manage': ['admin'],
 };
 
 type Expected = Readonly<Record<string, readonly string[]>>;

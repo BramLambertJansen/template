@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef } from 'react';
 import { useController, type UseFormReturn } from 'react-hook-form';
+import { useSameUser } from '#core/web/account/queries.ts';
 import { format } from '#core/web/lib/format.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
 import { copy, fileTypeLabels } from '#web/copy/ui.ts';
 import { Button, Dialog, Field, Form, Input, useErrorText, useToast, useZodForm } from '#web/ui/index.ts';
-import { useCurrentUserId, useUploadFile } from './queries.ts';
+import { useUploadFile } from './queries.ts';
 import { uploadSchema, type UploadValues } from './upload-schema.ts';
 
 const texts = copy.files.uploadDialog;
@@ -58,22 +59,20 @@ function UploadFormBody({ onDone }: { readonly onDone: () => void }) {
   const toast = useToast();
   const errorText = useErrorText();
   const mounted = useMounted();
-  const currentUserId = useCurrentUserId();
   const form = useZodForm(uploadSchema, {});
+  const sameUser = useSameUser();
   const submit = async ({ file }: UploadValues) => {
-    const uploader = currentUserId();
+    // The toasts below are only for the user who started the upload (another tab may sign in meanwhile).
+    const stillSignedIn = sameUser();
     try {
       await upload.mutateAsync(file);
     } catch (error) {
       // The form shows the error; once it is closed, only a toast can.
       if (mounted.current) throw error;
-      // Another tab may have signed in as someone else: the file name is not for them.
-      if (currentUserId() !== uploader) return;
-      toast.error(copy.files.uploadFailed(file.name, errorText(error)));
+      if (stillSignedIn()) toast.error(copy.files.uploadFailed(file.name, errorText(error)));
       return;
     }
-    if (currentUserId() !== uploader) return;
-    toast.success(copy.files.uploaded);
+    if (stillSignedIn()) toast.success(copy.files.uploaded);
     // Never close a dialog that was opened again in the meantime.
     if (mounted.current) onDone();
   };

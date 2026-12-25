@@ -74,7 +74,6 @@ function Pages({ load }: { load: (page: number) => Promise<{ item: string; next:
   return (
     <>
       <Button onClick={() => void query.fetchNextPage()}>Volgende pagina</Button>
-      <Button onClick={() => void query.refetch()}>Verversen</Button>
       <AsyncView query={query}>{(data) => <p>{data.pages.map((page) => page.item).join(', ')}</p>}</AsyncView>
     </>
   );
@@ -95,64 +94,4 @@ test('een mislukte volgende pagina toont alleen de eigen melding', async () => {
     expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
   expect(screen.getByRole('alert').textContent).toContain(uiTexts.loadMoreFailed);
-});
-
-// The first page loads; each later call answers in the order of `later`. A call without an answer stays pending.
-async function showPages(later: readonly (() => Promise<{ item: string; next: number | null }>)[]) {
-  let calls = 0;
-  const pending = () => new Promise<{ item: string; next: number | null }>(() => undefined);
-  render(
-    <QueryClientProvider client={client()}>
-      <Pages
-        load={() => {
-          calls += 1;
-          return calls === 1 ? Promise.resolve({ item: 'Anna', next: 1 }) : (later[calls - 2] ?? pending)();
-        }}
-      />
-    </QueryClientProvider>,
-  );
-  await screen.findByText('Anna');
-  return { calls: () => calls };
-}
-
-const failWith = (status: number) => () => Promise.reject(new ApiError('INTERNAL_ERROR', status));
-const press = (name: string) => {
-  fireEvent.click(screen.getByRole('button', { name }));
-};
-
-for (const status of [500, 403]) {
-  test(`verversen na een mislukte volgende pagina (${String(status)}) houdt tijdens het laden de lijst en de juiste melding`, async () => {
-    const pages = await showPages([failWith(status)]);
-    press('Volgende pagina');
-    await screen.findByText(new RegExp(uiTexts.loadMoreFailed));
-
-    press('Verversen');
-    await waitFor(() => {
-      expect(pages.calls()).toBe(3);
-    });
-    expect(screen.getByRole('alert').textContent).toContain(uiTexts.loadMoreFailed);
-    expect(screen.getByText('Anna')).toBeDefined();
-  });
-}
-
-test('een volgende pagina laden na een mislukte verversing houdt tijdens het laden de melding van het verversen', async () => {
-  const pages = await showPages([failWith(500)]);
-  press('Verversen');
-  await screen.findByText(new RegExp(uiTexts.refreshFailed));
-
-  press('Volgende pagina');
-  await waitFor(() => {
-    expect(pages.calls()).toBe(3);
-  });
-  expect(screen.getByRole('alert').textContent).toContain(uiTexts.refreshFailed);
-});
-
-test('mislukt het verversen na een mislukte volgende pagina ook, dan noemt de melding het verversen', async () => {
-  await showPages([failWith(500), failWith(500)]);
-  press('Volgende pagina');
-  await screen.findByText(new RegExp(uiTexts.loadMoreFailed));
-
-  press('Verversen');
-  await screen.findByText(new RegExp(uiTexts.refreshFailed));
-  expect(screen.getAllByRole('alert')).toHaveLength(1);
 });

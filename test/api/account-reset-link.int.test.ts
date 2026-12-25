@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import * as limits from '../../src/core/shared/limits.ts';
-import { inviteContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { APP_ORIGIN, Browser, freshTotp, uniqueEmail } from '../auth/harness.ts';
 import { closeMailWorkerHarness, deliverQueued } from '../jobs/mail-worker-harness.ts';
 import {
@@ -13,6 +13,8 @@ import {
   NEW_PASSWORD,
   PASSWORD,
 } from './account-harness.ts';
+
+const { inviteContract } = accountContracts;
 
 // Sending a reset link (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-16 and the reset-link part of
 // accounts/AC-19, the status mapping, the TTL, the race of two requests, the session and TOTP rules after the reset

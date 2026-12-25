@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, under?: boolean, pathspec?: boolean }} Word */
@@ -1151,41 +1151,55 @@ const GH_GROUPS = new Set([
 ]);
 // `--label`, `-l`, and the short forms with the value attached or bundled (`-lbug`, `-dl bug`).
 const LABEL_FLAG = /^(--add-label|--remove-label|--label)(=|$)|^-[a-zA-Z]*l/;
-const API_VALUE_FLAGS = new Set([
-  '-X',
-  '--method',
-  '-H',
-  '--header',
-  '-f',
-  '-F',
-  '--field',
-  '--raw-field',
-  '--input',
-  '-q',
-  '--jq',
-  '-t',
-  '--template',
-  '--hostname',
-  '--cache',
-  '-p',
-  '--preview',
+// `gh api`: the short options with their long name, and the long names that take a value.
+const API_SHORT = new Map(
+  Object.entries({
+    X: 'method',
+    H: 'header',
+    f: 'raw-field',
+    F: 'field',
+    q: 'jq',
+    t: 'template',
+    p: 'preview',
+    i: 'include',
+  }),
+);
+const API_VALUES = new Set([
+  'method',
+  'header',
+  'raw-field',
+  'field',
+  'input',
+  'jq',
+  'template',
+  'preview',
+  'hostname',
+  'cache',
 ]);
-// `-f x=y`, `-fx=y`, `-F`, `--field=x=y`, `--raw-field`, `--input`: an attached short value is a body too.
-const BODY_FLAG = /^(-[fF]|--field|--raw-field|--input)/;
+const NAMED_FIELDS = new Set(['field', 'raw-field']);
+const BODY_FIELDS = new Set([...NAMED_FIELDS, 'input']);
+// gh fills in the branch after the check, in the endpoint and in the value of `-F`.
+const FILLED_BRANCH = /\{branch\}|:branch\b/;
+// In the typed endpoint: a `$`, `\` or backtick anywhere; in the path a `..` segment or a closing `.`.
+const UNREADABLE = /[$\\`]/;
+const UNREADABLE_SEGMENT = /(?:^|\/)\.\.(?:\/|$)|(?:^|\/)\.\/*$/;
+// The issue or pull request itself: a number anywhere, or any text behind the repository.
+const ONE_ISSUE =
+  /(?:^|\/)(?:issues|pulls)\/\d+$|^(?:repos\/[^/]+\/[^/]+|repositories\/[^/]+)\/(?:issues|pulls)\/[^/]+$/;
 /** @type {[RegExp, string][]} */
 const API_WRITES = [
-  [/\/pulls\/\d+\/merge\b|\/merges\b|\/merge-upstream\b/, 'merge through the API (#8)'],
+  [/\/pulls\/[^/]+\/merge\b|\/merges\b|\/merge-upstream\b/, 'merge through the API (#8)'],
   [
     /\/git\/(refs|commits|trees|tags)\b|\/branches\/|\/contents\//,
     'writes to refs, branches or contents through the API (#7)',
   ],
   [
-    /\/pulls\/\d+\/(reviews|comments)|\/statuses\/|\/check-(runs|suites)|\/dismissals/,
+    /\/pulls\/[^/]+\/(reviews|comments)|\/requested_reviewers\b|\/pulls\/comments\/[^/]+$|\/statuses\/|\/check-(runs|suites)|\/dismissals/,
     'reviews, review comments and statuses are not set by the agent (#9)',
   ],
   [/\/labels\b/, 'labels are not set by the agent (#10)'],
   [
-    /\/pulls\/(comments\/\d+|\d+\/comments\/\d+)\/replies\b/,
+    /\/pulls\/(comments\/\d+|[^/]+\/comments\/\d+)\/replies\b/,
     'replies to review comments are not set by the agent (#9)',
   ],
   [
@@ -1193,23 +1207,63 @@ const API_WRITES = [
     'repository settings through the API',
   ],
   [
-    /^\/?repos\/[^/]+\/[^/]+\/?$|\/(topics|pages|autolinks|transfer)\b|\/actions\/(permissions|workflows\/[^/]+\/(enable|disable))/,
+    /^\/?(?:repos\/[^/]+\/[^/]+|repositories\/[^/]+)\/?$|\/(topics|pages|autolinks|transfer)\b|\/actions\/(permissions|workflows\/[^/]+\/(enable|disable))/,
     'repository settings through the API',
   ],
 ];
 
-/** The HTTP method of `gh api`: `-X M`, `-XM`, `--method M`, `--method=M`. @param {string[]} a */
-function apiMethod(a) {
-  for (const [i, x] of a.entries()) {
-    if (x === '-X' || x === '--method') return (a[i + 1] ?? '').toUpperCase();
-    if (/^-X./.test(x)) return x.slice(2).toUpperCase();
-    if (x.startsWith('--method=')) return x.slice(9).toUpperCase();
+/** The options of one word of `gh api`; `value` null when the next word is it. @param {string} a */
+function apiOptionWord(a) {
+  if (a.startsWith('--')) {
+    const [name = '', ...rest] = a.slice(2).split('=');
+    return [{ name, value: rest.length > 0 ? rest.join('=') : null }];
   }
-  return '';
+  /** @type {{ name: string, value: string | null }[]} */
+  const found = [];
+  for (let i = 1; i < a.length; i += 1) {
+    const name = API_SHORT.get(a.charAt(i)) ?? a.charAt(i);
+    const rest = a.slice(i + 1);
+    // As gh, one `=` before an attached value drops out.
+    const value = rest.replace(/^=(?=.)/s, '');
+    if (API_VALUES.has(name)) return [...found, { name, value: rest === '' ? null : value }];
+    found.push({ name, value: '' });
+    // `-i=t`: the text behind the `=` belongs to this option, so the word ends here.
+    if (value !== rest) break;
+  }
+  return found;
 }
 
-/** GraphQL: queries only, written in the command itself. @param {string[]} a @param {Out} out */
-function ghGraphql(a, out) {
+/** The words after `gh api`, read once: the options with their values and the endpoint. @param {Word[]} words */
+function apiRead(words) {
+  /** @type {{ name: string, value: string }[]} */
+  const options = [];
+  /** @type {Word | undefined} */
+  let endpoint;
+  for (let i = 0; i < words.length; i += 1) {
+    const a = words[i]?.t ?? '';
+    // Behind `--` nothing is an option any more, whatever it starts with.
+    if (a === '--') return { options, endpoint: endpoint ?? words[i + 1] };
+    if (!/^-./s.test(a)) {
+      endpoint ??= words[i];
+      continue;
+    }
+    for (const { name, value } of apiOptionWord(a)) {
+      const takes = value === null && API_VALUES.has(name);
+      if (takes) i += 1;
+      options.push({ name, value: takes ? (words[i]?.t ?? '') : (value ?? '') });
+    }
+  }
+  return { options, endpoint };
+}
+
+/** Whether a field name (up to the first `=`) is a plain word, with `[…]` parts at most, and not `reserved`. @param {string} value @param {string} reserved */
+function plainName(value, reserved) {
+  const [, first] = /^(\w+)(?:\[[\w-]*\])*$/.exec(value.split('=')[0] ?? '') ?? [];
+  return first !== undefined && first.toLowerCase() !== reserved;
+}
+
+/** GraphQL: queries only, written in the command itself. @param {string[]} a @param {{ name: string, value: string }[]} options @param {Out} out */
+function ghGraphql(a, options, out) {
   const queries = a.filter((x) => /^query=/.test(x)).map((x) => x.slice(6));
   if (a.some((x) => /^--input(=|$)/.test(x) || x.startsWith('@') || /=@/.test(x)))
     out.deny.push('gh api graphql reads its query from a file: write it in the command (#8)');
@@ -1217,45 +1271,94 @@ function ghGraphql(a, out) {
     out.deny.push('gh api graphql mutations are refused (merge, review, label, ref changes: #8, #9, #10)');
   if (a.some((x) => x.includes('$')) && !queries.some((q) => /^\s*query\b/.test(q)))
     out.deny.push('gh api graphql with a non-literal query is refused (#8)');
+  if (options.some((o) => o.name === 'field' && !plainName(o.value, 'query') && FILLED_BRANCH.test(o.value)))
+    out.deny.push('gh api graphql with a branch name in the query is refused (#8)');
 }
 
-/** An endpoint without scheme, host, leading slash and query, in lower case. @param {string} raw */
+/** Every `%XX` decoded until nothing changes, except `%3F` and `%23`: those are characters in a name. @param {string} text @returns {string} */
+function decodeEscapes(text) {
+  const next = text.replace(/%(?!3f|23)([0-9a-f]{2})/gi, (_, hex) =>
+    String.fromCharCode(Number.parseInt(String(hex), 16)),
+  );
+  return next === text ? text : decodeEscapes(next);
+}
+
+/** The path of an endpoint without scheme, host, escapes, dot segments, extra slashes and query, in lower case. @param {string} raw */
 function apiEndpoint(raw) {
+  const [path = ''] = raw.split(/[?#]/, 1);
+  const decoded = decodeEscapes(path.replace(/^https?:\/\/[^/]*/i, ''));
+  return posix
+    .normalize(`/${decoded}`)
+    .replace(/^\/|\/$/g, '')
+    .replace(/^api\/(?:v3\/)?/i, '')
+    .toLowerCase();
+}
+
+/** A write to an endpoint that the guard cannot know. @param {Word} word */
+function nonLiteral(word) {
+  const [path = ''] = word.t.split(/[?#]/, 1);
   return (
-    raw
-      .replace(/^https?:\/\/[^/]+\//i, '')
-      .replace(/^\/+/, '')
-      .split('?')[0] ?? ''
-  ).toLowerCase();
+    word.dollar ||
+    word.glob ||
+    UNREADABLE.test(word.t) ||
+    FILLED_BRANCH.test(word.t) ||
+    UNREADABLE_SEGMENT.test(decodeEscapes(path))
+  );
+}
+
+/** A write to one issue or pull request that can set labels. @param {string} raw @param {{ name: string, value: string }[]} options */
+function setsLabels(raw, options) {
+  if (!ONE_ISSUE.test(apiEndpoint(raw))) return false;
+  return (
+    /^[^#]*\?/.test(raw) ||
+    options.some((o) => o.name === 'input' || (NAMED_FIELDS.has(o.name) && !plainName(o.value, 'labels')))
+  );
 }
 
 /** @param {Word[]} words the words after `gh`, `api` first @param {Out} out */
 function ghApi(words, out) {
-  const a = words.map((w) => w.t);
-  const word = words.slice(1).find((w, i) => !w.t.startsWith('-') && !API_VALUE_FLAGS.has(a[i] ?? ''));
+  const { options, endpoint: word } = apiRead(words.slice(1));
   const endpoint = apiEndpoint(word?.t ?? '');
-  const named = apiMethod(a);
-  if (endpoint === 'graphql') return ghGraphql(a, out);
-  if (!(named !== '' ? named !== 'GET' : a.some((x) => BODY_FLAG.test(x)))) return;
-  if (word !== undefined && (word.dollar || word.glob || endpoint.includes('$')))
+  const method = options.findLast((o) => o.name === 'method')?.value;
+  if (endpoint === 'graphql')
+    return ghGraphql(
+      words.map((w) => w.t),
+      options,
+      out,
+    );
+  if (!(method === undefined ? options.some((o) => BODY_FIELDS.has(o.name)) : method.toUpperCase() !== 'GET')) return;
+  if (word !== undefined && nonLiteral(word))
     return void out.deny.push('gh api: a write to a non-literal endpoint is refused (#7, #8)');
   for (const [re, why] of API_WRITES) if (re.test(endpoint)) out.deny.push(`gh api: ${why}`);
-  const labelled = apiFieldNames(a).some((f) => /^labels(\[\])?$/.test(f));
-  if (/(^|\/)(issues|pulls)\/\d+\/?$/.test(endpoint) && (labelled || a.some((x) => /^--input(=|$)/.test(x))))
+  if (setsLabels(word?.t ?? '', options))
     out.deny.push('gh api: a write to an issue or pull request with --input or a labels field can set labels (#10)');
-}
-
-/** The names of the `-f`, `-F`, `--field` and `--raw-field` fields of `gh api`, also with the value attached. @param {string[]} a */
-function apiFieldNames(a) {
-  return a.flatMap((x, i) => {
-    const attached = /^(?:-[fF]|--field=|--raw-field=)(.+)$/.exec(x)?.[1];
-    const value = /^(-[fF]|--field|--raw-field)$/.test(x) ? a[i + 1] : attached;
-    return value === undefined ? [] : [value.split('=')[0] ?? ''];
-  });
 }
 
 const GH_ADMIN =
   /^(repo:(edit|delete|rename|archive|unarchive|deploy-key)|workflow:(disable|enable)|release:(delete|delete-asset))$/;
+
+// gh flags without a value; with every other flag without `=` cobra takes the next word as its value.
+const GH_BOOL_FLAGS = new Set(['--help', '-h', '--version']);
+
+/** The command words as cobra finds them; a small copy of `ghCommandWords` in the role gate. @param {string[]} args */
+function ghCommandWords(args) {
+  /** @type {string[]} */
+  const words = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i] ?? '';
+    if (arg === '--') break;
+    if (arg === '' || arg === '-') continue;
+    if (!arg.startsWith('-')) words.push(arg);
+    else if (!arg.includes('=') && !GH_BOOL_FLAGS.has(arg) && !/^-[^-]./.test(arg)) i += 1;
+  }
+  return words;
+}
+
+/** Both readings of group and action count: the plain words and those cobra finds. @param {string[]} a @param {string} typed @param {Out} out */
+function ghAdminRule(a, typed, out) {
+  const found = [typed, ghCommandWords(a).slice(0, 2).join(':')].find((x) => GH_ADMIN.test(x));
+  if (found !== undefined) out.deny.push(`gh ${found.replace(':', ' ')} changes the repository itself`);
+}
 
 /** Merge, review and label rules of the pr and issue groups (#8, #9, #10). @param {{ group: string, action: string, a: string[] }} g @param {Out} out */
 function ghPrRules({ group, action, a }, out) {
@@ -1289,13 +1392,16 @@ export function ghRules(words, out) {
   if (!GH_GROUPS.has(group))
     return void out.deny.push(`gh ${group}: only the groups ${[...GH_GROUPS].join(', ')} are allowed (#11)`);
   if (plainWords.slice(0, 2).some((w) => w.dollar || w.glob)) out.deny.push('gh group or action is not literal (#11)');
-  if (GH_ADMIN.test(`${group}:${action}`)) out.deny.push(`gh ${group} ${action} changes the repository itself`);
+  ghAdminRule(a, `${group}:${action}`, out);
   if (a.some((x) => x === '--auto' || x === '--admin')) out.deny.push('auto-merge is refused (#8)');
   ghPrRules({ group, action, a }, out);
   ghRepoRules({ group, action, a, plain }, out);
   if (group === 'auth' && !(action === 'status' && !a.some((x) => /^(-t|--show-token)$/.test(x))))
     out.deny.push('gh auth releases or changes tokens (#1)');
-  if (group === 'api') ghApi(words.slice(words.findIndex((w) => w.t === 'api')), out);
+  if (group !== 'api' && ghCommandWords(a)[0] !== 'api') return;
+  // gh passes an option in front of `api` on to it, so the reader below would miss a method given there.
+  if (a[0] !== 'api') out.deny.push('gh api: an option in front of api is refused, write it behind api (#8)');
+  ghApi(words.slice(a.indexOf('api')), out);
 }
 
 /** The word `gh` next to `merge` anywhere in the text, whatever the quoting (#8). @param {string} command @param {Out} out */

@@ -2,8 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './api-client.ts';
 
 export interface QueryClientConfig {
-  // A 401 from a query or mutation (framework §5: 401 → to sign-in), or MFA_REQUIRED from a query: the session is not
-  // (fully) signed in, as in the guard. The app hooks up the navigation to /login here.
+  // A 401 from a query or mutation (framework §5: 401 → to sign-in). The app hooks up the navigation to /login here.
   readonly onUnauthenticated?: () => void;
 }
 
@@ -23,14 +22,8 @@ export function createQueryClient(config: QueryClientConfig = {}): QueryClient {
   const onError = (error: unknown) => {
     if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') config.onUnauthenticated?.();
   };
-  // Only can() gives MFA_REQUIRED on a query: an admin role without the second step, who may see no screen. A mutation can
-  // also get it from Better Auth, for a user who stays signed in; that one shows the error where it happened.
-  const onQueryError = (error: unknown) => {
-    if (error instanceof ApiError && error.code === 'MFA_REQUIRED') config.onUnauthenticated?.();
-    else onError(error);
-  };
   return new QueryClient({
-    queryCache: new QueryCache({ onError: onQueryError }),
+    queryCache: new QueryCache({ onError }),
     mutationCache: new MutationCache({ onError }),
     defaultOptions: { queries: { retry: shouldRetry, staleTime: 30_000 }, mutations: { retry: false } },
   });

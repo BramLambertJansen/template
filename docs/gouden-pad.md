@@ -6,8 +6,8 @@ For other functional UI changes to existing components in the template, the brie
 code, tests and user documentation go in one PR (ADR 0056, ADR 0128). The brief shortens the
 document, not the roles: they stay as framework §8 requires them. The
 [agent procedure](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
-The existing toast API is `useToast().success/error`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
-`/login` and `/uitnodiging` and across a shell switch (spec schillen). A separate `<Toaster />` no longer exists.
+The existing toast API is `useToast().success/error/clear`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
+`/login` and `/uitnodiging` and across a shell switch (spec schillen), except when the signed-in layout goes away: it then calls `clear`, as when another user turns out to be signed in, so a message shown just before or on leaving it does not stay. A separate `<Toaster />` no longer exists.
 A success message disappears after five seconds of active time, even when a screen creates it from a mount effect.
 Hover and focus pause the countdowns; a new message does not restart existing countdowns. Error messages stay until they
 are closed or pushed out by the existing maximum. Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.
@@ -125,6 +125,7 @@ partner and a spec with the section "Integration". The template itself names no 
 uitgaande-client. The building blocks:
 
 - Registry and switch: [koppelingsregister](template/specs/koppelingsregister.md); on and off with `pnpm integration:switch`.
+  Without `write` its client only reads (a `POST` with `onlyReads: true`); `path` is a literal type, `appEnv` that of the process.
 - Outbound client with timeout, retries and schema check: [uitgaande-client](template/specs/uitgaande-client.md).
 - Secrets in env with `secret()`: [geheimen-in-env](template/specs/geheimen-in-env.md).
 - Lint rules against network access and secrets outside the client: [netwerk-en-geheim-rails](template/specs/netwerk-en-geheim-rails.md).
@@ -193,7 +194,7 @@ A periodic job of the app (for example sending reminders) runs in the core runne
 3. **Data**: `run({ withJob, signal, log })` gets a `tx` as `app_jobs` per batch. That role has no rights on
    tables, only `execute` on functions of class `job` (R-DB-01, R-DB-11). So read or write through a
    `security definer` function in a new migration (R-DB-09), with `grant execute … to app_jobs` and a line with class
-   `job` in `db/tests/functies.sql`, plus a pgTAP test. A `select` directly on an app table gives `42501`
+   `job` in `db/tests/functies.sql` (own function of an app: a row in `db/tests/app/functions.psql`), plus a pgTAP test. A `select` directly on an app table gives `42501`
    (runbook, `errorClass`).
 4. **Behavior**: one batch per `withJob` call, idempotent (an aborted batch rolls back and comes back the next
    round); stop starting new batches once `signal.aborted` is set (`drainBatches(batch, { signal, batchSize })` from
@@ -220,7 +221,7 @@ Adding, in one PR:
    (`src/core/shared/permissions.ts`) goes through `kitGrants` in the same file, for example `{ auditor: ['design-system:read'] }`.
    A kit permission that only `beheer` roles have goes only to an own role with `beheer`. Never switch `beheer` on just for
    such a permission: that flag opens every admin check in the database.
-   Every role has `app.use` automatically. Also give `me:read` to a role that signs in through the web app.
+   Every role has `app.use` automatically. Also grant `me:read` (a kit permission) to a role that signs in through the web app.
    `definePermissions` rejects a name outside the registry and a grant it does not allow when it loads.
 4. **Seed account and name**: a line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`); without
    them it is a type error. The dev role switcher, the role filter and the invite form then show the role automatically.
@@ -277,6 +278,10 @@ layout component is invisible to it and it reports that as an error; give the ro
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
 2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
    pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
+   An app does not edit the kit files in `db/tests`: its own rows go in `db/tests/app/` (spec kit-and-app-parts), with
+   literal values only: functions in `functions.psql`, security exceptions in `security.psql`, insert registrations and
+   delete probes in `writability.psql` with their sample rows in `writability-rows.psql`, tables with a period in
+   `purge.psql`.
    `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by
    `app_definer`. A trigger as an insert source or a newly detected delete table needs an executed probe
    in that file; a registration or an existing policy alone proves no successful operation. For protected
@@ -284,7 +289,9 @@ layout component is invisible to it and it reports that as an error; give the ro
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
    Without a database here: [the three files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
-5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, included in `src/shared/contracts/index.ts`.
+   The permissions of accounts are in the kit table (`src/core/shared/permissions.ts`).
+5. **Contract** (zod, `.strict()`): in the app `src/shared/contracts/files.ts`, included in `src/shared/contracts/index.ts`; the account
+   contracts are in `src/core/shared/account/contracts.ts`, registered by `src/shared/account.ts`.
    GET and DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`
    (also behind optional/default, in a union or as the input of a pipe), and the first path segment is never `health`,
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
@@ -293,20 +300,23 @@ layout component is invisible to it and it reports that as an error; give the ro
    permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
-7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts`, registered in `src/api/app.ts`).
+7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts` for the actions, `src/core/api/account/accounts.ts` for the
+   list; both registered in `src/api/app.ts`).
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
-8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/accounts/queries.ts`.
-9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`: `src/web/features/accounts/accounts-page.tsx`,
-   `invite-dialog.tsx`. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
+8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/core/web/account/accounts/queries.ts`.
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`. The list and dialog example is the
+   account module in core: `src/core/web/account/accounts/accounts-page.tsx`, `invite-dialog.tsx` (it imports `src/core/web/ui`
+   and reads its texts with `useAccount()`; an app screen does not). A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order
    names in `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long, and the route
-   builds the cursor with `search.encodeCursor` (`src/shared/contracts/accounts.ts`).
+   builds the cursor with `search.encodeCursor` (`src/core/api/account/accounts.ts`).
    A list with "Meer laden" is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
    page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain
    `Table` only for a fixed table without pagination or load button. The accounts page still builds its table by hand and is no example for this.
-10. **Route** with guard: `src/web/routes/_app/admin/accounts.tsx`; menu item per role in `src/web/lib/nav.ts`;
+10. **Route** with guard: `src/web/routes/_app/bestanden.tsx` (a screen of the account module has a thin route file instead:
+    `src/web/routes/_app/admin/accounts.tsx`, spec [account-module](template/specs/account-module.md)); menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
 11. **E2E** per AC with axe at 375 and 1280 px: `e2e/accounts.spec.ts`. After an action that a test repeats, wait for its
     unique result (the new row, for example), not for a toast: toasts stack, so a strict `getByRole('status')` locator

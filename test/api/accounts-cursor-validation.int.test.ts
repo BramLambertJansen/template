@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, expect, test } from 'vitest';
 import { encodeCursor } from '../../src/core/shared/cursor.ts';
-import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { createAccountTestApp } from './account-harness.ts';
+
+const { accountsListContract } = accountContracts;
 
 const t = createAccountTestApp();
 afterAll(() => t.close());

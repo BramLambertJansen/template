@@ -4,13 +4,13 @@ import { defineRoles } from './roles.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
 // Spec rollenregister (ST-16): can() with its own registry, without changing core. Test registry of the spec: planner
-// (no admin), eigenaar (admin) and toezicht (admin). Test table: eigenaar has accounts:read and accounts:manage,
-// toezicht me:read, planner me:read. Admin role: every allowed permission requires an MFA session (framework §6, ADR 0040).
+// (no admin), eigenaar (admin) and toezicht (admin). Test table: eigenaar has reports:read and reports:manage,
+// toezicht plans:read, planner plans:read. Admin role: every allowed permission requires an MFA session (framework §6, ADR 0040).
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
 const permissions = definePermissions(roles, {
-  'me:read': { roles: ['planner', 'toezicht'] },
-  'accounts:read': { roles: ['eigenaar'] },
-  'accounts:manage': { roles: ['eigenaar'] },
+  'plans:read': { roles: ['planner', 'toezicht'] },
+  'reports:read': { roles: ['eigenaar'] },
+  'reports:manage': { roles: ['eigenaar'] },
 });
 
 const actor = (role: (typeof roles.names)[number], sessionStrength: SessionStrength): CanActor => ({
@@ -26,9 +26,13 @@ const allowed: Record<string, readonly string[]> = {
   'app.use': ['user', 'admin', 'planner', 'eigenaar', 'toezicht'],
   // The kit part of the table (spec kit-and-app-parts); no grant here, so no own role has it.
   'design-system:read': ['admin'],
-  'me:read': ['planner', 'toezicht'],
-  'accounts:read': ['eigenaar'],
-  'accounts:manage': ['eigenaar'],
+  'me:read': ['user', 'admin'],
+  'accounts:read': ['admin'],
+  'accounts:invite': ['admin'],
+  'accounts:manage': ['admin'],
+  'plans:read': ['planner', 'toezicht'],
+  'reports:read': ['eigenaar'],
+  'reports:manage': ['eigenaar'],
 };
 const BEHEER = ['admin', 'eigenaar', 'toezicht'];
 
@@ -38,11 +42,11 @@ describe('definePermissions(roles, tabel)', () => {
     expect([...permissions.names].sort()).toStrictEqual(Object.keys(allowed).sort());
   });
 
-  test('rollenregister/AC-2: planner (geen beheer): app.use en me:read slagen met een password-sessie, de rest FORBIDDEN', () => {
+  test('rollenregister/AC-2: planner (geen beheer): app.use en plans:read slagen met een password-sessie, de rest FORBIDDEN', () => {
     expect(permissions.check(actor('planner', 'password'), 'app.use')).toStrictEqual(OK);
-    expect(permissions.check(actor('planner', 'password'), 'me:read')).toStrictEqual(OK);
-    expect(permissions.check(actor('planner', 'password'), 'accounts:read')).toStrictEqual(FORBIDDEN);
-    expect(permissions.check(actor('planner', 'password'), 'accounts:manage')).toStrictEqual(FORBIDDEN);
+    expect(permissions.check(actor('planner', 'password'), 'plans:read')).toStrictEqual(OK);
+    expect(permissions.check(actor('planner', 'password'), 'reports:read')).toStrictEqual(FORBIDDEN);
+    expect(permissions.check(actor('planner', 'password'), 'reports:manage')).toStrictEqual(FORBIDDEN);
   });
 
   test.each(
@@ -73,22 +77,22 @@ describe('definePermissions(roles, tabel)', () => {
   test('rollenregister/AC-3: eigenaar met een password-sessie: elke toegestane permissie is MFA_REQUIRED, ook app.use', () => {
     const password = actor('eigenaar', 'password');
 
-    expect(permissions.check(password, 'accounts:read')).toStrictEqual(MFA_REQUIRED);
-    expect(permissions.check(password, 'accounts:manage')).toStrictEqual(MFA_REQUIRED);
+    expect(permissions.check(password, 'reports:read')).toStrictEqual(MFA_REQUIRED);
+    expect(permissions.check(password, 'reports:manage')).toStrictEqual(MFA_REQUIRED);
     expect(permissions.check(password, 'app.use')).toStrictEqual(MFA_REQUIRED);
     // Not allowed stays FORBIDDEN, also for an admin role without MFA (the role comes before the session strength).
-    expect(permissions.check(password, 'me:read')).toStrictEqual(FORBIDDEN);
+    expect(permissions.check(password, 'plans:read')).toStrictEqual(FORBIDDEN);
   });
 
-  test('rollenregister/AC-3: eigenaar met een mfa-sessie mag accounts:read en accounts:manage', () => {
-    expect(permissions.check(actor('eigenaar', 'mfa'), 'accounts:read')).toStrictEqual(OK);
-    expect(permissions.check(actor('eigenaar', 'mfa'), 'accounts:manage')).toStrictEqual(OK);
+  test('rollenregister/AC-3: eigenaar met een mfa-sessie mag reports:read en reports:manage', () => {
+    expect(permissions.check(actor('eigenaar', 'mfa'), 'reports:read')).toStrictEqual(OK);
+    expect(permissions.check(actor('eigenaar', 'mfa'), 'reports:manage')).toStrictEqual(OK);
   });
 
-  test('rollenregister/AC-6: toezicht (beheer, zonder accounts:read): me:read met MFA, accounts:read FORBIDDEN', () => {
-    expect(permissions.check(actor('toezicht', 'mfa'), 'me:read')).toStrictEqual(OK);
-    expect(permissions.check(actor('toezicht', 'password'), 'me:read')).toStrictEqual(MFA_REQUIRED);
-    expect(permissions.check(actor('toezicht', 'mfa'), 'accounts:read')).toStrictEqual(FORBIDDEN);
+  test('rollenregister/AC-6: toezicht (beheer, zonder reports:read): plans:read met MFA, reports:read FORBIDDEN', () => {
+    expect(permissions.check(actor('toezicht', 'mfa'), 'plans:read')).toStrictEqual(OK);
+    expect(permissions.check(actor('toezicht', 'password'), 'plans:read')).toStrictEqual(MFA_REQUIRED);
+    expect(permissions.check(actor('toezicht', 'mfa'), 'reports:read')).toStrictEqual(FORBIDDEN);
   });
 
   test('rollenregister/AC-12: een rol buiten het register is FORBIDDEN op elke permissie, ook app.use', () => {

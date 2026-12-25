@@ -15,6 +15,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { assemble, globToRegExp, manifestFiles, overlayTarget } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Repo split step 3: scripts/kit/starter-assemble.mjs builds the starter from .kit/starter.json plus starter/.
 
@@ -174,6 +175,8 @@ describe('assemble (fake repo)', () => {
 
 describe('the real repo', () => {
   test('every manifest file lands in the assembled starter, and only manifest and starter/ files do', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     const result = assemble(target, { repo: REAL_REPO });
@@ -182,11 +185,15 @@ describe('the real repo', () => {
     const manifest = manifestFiles(REAL_REPO);
     for (const rel of manifest) expect(landed.has(rel), rel).toBe(true);
     const starterFiles = listAll(path.join(REAL_REPO, 'starter')).map((rel) => overlayTarget(rel));
-    expect([...landed].sort()).toEqual([...new Set([...manifest, ...starterFiles])].sort());
+    // Spec starter-release: the assembly derives the release notes.
+    const derived = ['.kit/release-notes.md'];
+    expect([...landed].sort()).toEqual([...new Set([...manifest, ...starterFiles, ...derived])].sort());
     expect(result.total).toBe(landed.size);
   });
 
   test('the starter versions win: the starter gouden-pad, settings.json and CODEOWNERS', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     assemble(target, { repo: REAL_REPO });
@@ -204,6 +211,8 @@ describe('the real repo', () => {
   });
 
   test('the assembled spec skeleton and snapshot scripts carry no kit wording or kit-only route', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     assemble(target, { repo: REAL_REPO });
@@ -239,6 +248,8 @@ describe('the real repo', () => {
   });
 
   test('the assembled snapshot scripts stay executable and the kit scripts keep their route', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
 
     assemble(target, { repo: REAL_REPO });
@@ -249,6 +260,8 @@ describe('the real repo', () => {
   });
 
   test('the CLI prints a summary and refuses a missing target', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
     const target = path.join(tmp(), 'out');
     const script = path.join(REAL_REPO, 'scripts/kit/starter-assemble.mjs');
 

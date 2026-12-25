@@ -26,7 +26,7 @@ n/a — existing components and screens, no new API, permission or error code.
 
 - `src/core/web/ui/shell-frame.tsx` — `InsideFrameContext` already exists; `useInsideFrame()` reads it.
 - `src/core/web/ui/async-view.tsx` — the error view with `ErrorReference` and "Opnieuw proberen".
-- `src/web/features/accounts/account-status-dialog.tsx` — the only caller that did it right (error in the dialog).
+- `src/core/web/account/accounts/account-status-dialog.tsx` — the only caller that did it right (error in the dialog).
 
 ## Acceptance criteria
 
@@ -73,12 +73,11 @@ n/a — existing components and screens, no new API, permission or error code.
   block or deactivate); the parent does not need to reset the mutation. `children` stays available for other content. Callers migrated:
   `files-page.tsx`, `sessions-section.tsx` (the error was behind the modal), `account-status-dialog.tsx`,
   `reset-link-dialog.tsx`, `revoke-invitation-dialog.tsx`.
-- **AsyncView.** On `isFetchNextPageError` of an infinite query with data: the children stay, below them an alert
+- **AsyncView.** On `isFetchNextPageError` of an infinite query with data (remembered while a new fetch runs, `async-view-running.test.tsx`): the children stay, below them an alert
   with `uiTexts.loadMoreFailed`, the error text, `ErrorReference` and "Opnieuw proberen" (`fetchNextPage`, busy while
   fetching). With `refresh` the stale message shows the error (as resource-generator/AC-6 records) and its "Opnieuw proberen" then calls `fetchNextPage` instead of `refetch`. The list's own "Meer laden" stays; both fetch the same next page. A failed background refresh keeps the data too, with and without `refresh`: on a server or network error
   and on a 429 (`async-view-retain.test.tsx`); any other 4xx replaces the data with the error view (`async-view-refresh.test.tsx`).
   Without `refresh` an alert with `uiTexts.refreshFailed` and "Opnieuw proberen" is above the children.
-  While a new fetch runs after a failure, the notice keeps naming the action that failed, and a list whose next page failed stays (`async-view-retain.test.tsx`).
 - **Texts.** New in `src/core/web/copy/ui.ts`: `noResults` ("Geen resultaten."), `clearFilters` ("Filters wissen"),
   `loadMoreFailed` ("Meer laden is niet gelukt."). `close` already existed. Used in `data-table.tsx`, `dialog.tsx`,
   `gallery.tsx` (two places) and `list-toolbar.tsx`.

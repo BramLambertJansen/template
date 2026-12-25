@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // The app's file routes (routeTree.gen.ts) with the same router as main.tsx; the API is mocked here (the real flows are
 // in e2e/accounts.spec.ts). Spec accountbeheer: AC-1, AC-2, AC-3 (partly), AC-7; spec design-system: AC-1, AC-2, AC-4,
@@ -87,7 +88,7 @@ describe('routes van de app', () => {
     show('/admin', admin);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Dashboard');
-    expect(screen.getByRole('link', { name: 'Accounts' }).getAttribute('href')).toBe('/admin/accounts');
+    expect(screen.getByRole('link', { name: 'Accounts' }).getAttribute('href')).toBe(accountPaths.accounts);
     const nav = screen.getAllByRole('navigation', { name: 'Hoofdmenu' })[0];
     expect(
       within(nav ?? document.body)

@@ -9,6 +9,7 @@ import {
   type TestAccount,
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Account management on the real stack (spec accountbeheer, AC-1 through AC-8 and AC-10): CSP on, axe at 375/1280 px.
 // An invite goes via the mail outbox (spec mail-outbox, outbox/AC-27): the worker runs every 5 s, plus sending itself.
@@ -201,7 +202,7 @@ test('uitnodigen van een bestaand adres: veldfout uit de spec', async ({ page })
   const admin = await createAccount('admin', { totp: true });
   const existing = await createAccount('user');
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByRole('button', { name: 'Account uitnodigen' }).click();
   const dialog = page.getByRole('dialog', { name: 'Account uitnodigen' });
   await dialog.getByLabel('Naam').fill('Dubbel');

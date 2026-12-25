@@ -1,6 +1,8 @@
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
+import { AccountProvider } from '#core/web/account/provider.tsx';
 import { isDev } from '#core/web/lib/env.ts';
+import { account } from '#web/lib/account.ts';
 import type { RouterContext } from '#web/lib/session.ts';
 
 // Root of the file routes (framework §5). ErrorBoundary and "not found" per route through the router (main.tsx).
@@ -12,7 +14,9 @@ const DevRoleSwitcher = isDev
 function Root() {
   return (
     <>
-      <Outlet />
+      <AccountProvider account={account}>
+        <Outlet />
+      </AccountProvider>
       {DevRoleSwitcher === null ? null : (
         <Suspense fallback={null}>
           <DevRoleSwitcher />

@@ -69,6 +69,7 @@
     "pr:preflight": "node scripts/kit/pr-preflight.mjs",
     "pr:reply": "node scripts/kit/pr-reply.mjs",
     "issue:leerpunt": "node scripts/kit/issue-leerpunt.mjs",
+    "starter:release": "node scripts/kit/starter-release.mjs",
     "pr:log": "node scripts/kit/pr-log.mjs",
     "pr:snapshot": "node scripts/kit/pr-snapshot.mjs",
     "app:init": "node scripts/kit/app-init.mjs",

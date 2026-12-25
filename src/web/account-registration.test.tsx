@@ -1,0 +1,126 @@
+import { createMemoryHistory } from '@tanstack/react-router';
+import { describe, expect, test } from 'vitest';
+import { AccountsPage } from '#core/web/account/accounts/accounts-page.tsx';
+import type { AccountScreen } from '#core/web/account/create-account-web.ts';
+import { createQueryClient } from '#core/web/lib/query.ts';
+import { account } from '#web/lib/account.ts';
+import { createAppRouter } from '#web/lib/router.ts';
+
+// Spec account-module, "Wrong path" (class kit): every module screen has a thin route file at the path in force.
+interface RouteOptions {
+  readonly beforeLoad?: unknown;
+  readonly validateSearch?: unknown;
+  readonly component?: unknown;
+}
+interface Registered {
+  readonly path: string;
+  readonly options: RouteOptions;
+}
+interface Screen {
+  readonly name: string;
+  readonly path: string;
+  readonly options: { readonly beforeLoad?: unknown; readonly validateSearch?: unknown };
+  readonly component: unknown;
+}
+
+// Every message starts with the screen name.
+function problems(screens: readonly Screen[], routes: readonly Registered[]): string[] {
+  return screens.flatMap(({ name, path, options, component }) => {
+    const found: string[] = [];
+    const route = routes.find((candidate) => candidate.path === path);
+    if (route === undefined) found.push(`${name}: no route at ${path}`);
+    else {
+      if (route.options.beforeLoad !== options.beforeLoad) found.push(`${name}: not the beforeLoad of account.routes`);
+      if (route.options.validateSearch !== options.validateSearch) {
+        found.push(`${name}: not the validateSearch of account.routes`);
+      }
+      if (route.options.component !== component) found.push(`${name}: not the screen of core`);
+    }
+    for (const other of routes) {
+      if (other.path !== path && other.options.component === component) {
+        found.push(`${name}: the screen is also at ${other.path}`);
+      }
+    }
+    return found;
+  });
+}
+
+// A new module screen is a compile error here.
+const COMPONENTS: Readonly<Record<AccountScreen, unknown>> = { accounts: AccountsPage };
+
+const NAMES: readonly AccountScreen[] = ['accounts'];
+
+function screens(): Screen[] {
+  return NAMES.map((name) => ({
+    name,
+    path: account.paths[name],
+    options: account.routes[name],
+    component: COMPONENTS[name],
+  }));
+}
+
+const appRouter = () => createAppRouter(createQueryClient(), createMemoryHistory({ initialEntries: ['/'] }));
+
+function appRoutes(): Registered[] {
+  return Object.values(appRouter().routesById).map(
+    (route: { readonly fullPath: string; readonly options: RouteOptions }) => ({
+      path: route.fullPath,
+      options: route.options,
+    }),
+  );
+}
+
+// The names of the paths without a page. `pages`: the keys of routesByPath, without the root and the pathless layouts,
+// because those have the path '/' too.
+function withoutPage(paths: Readonly<Record<string, string>>, pages: readonly string[]): string[] {
+  return Object.keys(paths).filter((name) => !pages.includes(paths[name] ?? ''));
+}
+
+describe('registration of the module screens', () => {
+  test('account-module/AC-10: every screen of the module has its route, and no other route has one', () => {
+    expect(Object.keys(account.routes).sort()).toStrictEqual([...NAMES].sort());
+    expect(problems(screens(), appRoutes())).toStrictEqual([]);
+  });
+
+  // The module sends the user to login, home and adminHome by href, so the compiler does not see a path without a route.
+  test('account-module/AC-10: every path in force has a route, also of the screens of the app', () => {
+    const pages = Object.keys(appRouter().routesByPath);
+
+    expect(withoutPage({ ...account.paths }, pages)).toStrictEqual([]);
+    expect(
+      withoutPage(
+        { ...account.paths },
+        pages.filter((page) => page !== '/'),
+      ),
+    ).toStrictEqual(['home']);
+  });
+
+  const OPTIONS = { beforeLoad: () => undefined, validateSearch: () => ({}) };
+  const PAGE = () => null;
+  const SCREEN: Screen = { name: 'accounts', path: '/admin/accounts', options: OPTIONS, component: PAGE };
+  const GOOD: Registered = { path: '/admin/accounts', options: { ...OPTIONS, component: PAGE } };
+
+  test('account-module/AC-10: a complete registration has no problem (control)', () => {
+    expect(problems([SCREEN], [GOOD])).toStrictEqual([]);
+  });
+
+  test('account-module/AC-10: a route without the spread is named with the screen (control)', () => {
+    expect(problems([SCREEN], [{ path: '/admin/accounts', options: { component: PAGE } }])).toStrictEqual([
+      'accounts: not the beforeLoad of account.routes',
+      'accounts: not the validateSearch of account.routes',
+    ]);
+  });
+
+  test('account-module/AC-10: another screen at the path is named with the screen (control)', () => {
+    expect(problems([SCREEN], [{ ...GOOD, options: { ...OPTIONS, component: () => null } }])).toStrictEqual([
+      'accounts: not the screen of core',
+    ]);
+  });
+
+  test('account-module/AC-10: a path without a route is named with the screen (control)', () => {
+    expect(problems([{ ...SCREEN, path: '/beheer/accounts' }], [GOOD])).toStrictEqual([
+      'accounts: no route at /beheer/accounts',
+      'accounts: the screen is also at /admin/accounts',
+    ]);
+  });
+});

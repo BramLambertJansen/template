@@ -19,29 +19,30 @@ interface AsyncViewProps<Data> {
 // An infinite list where only the next page failed: the loaded pages are still in data (TanStack v5), so the list
 // stays, with a notice below it that refetches only that page (fetchNextPage, not refetch). With refresh the stale
 // notice shows the error (resource-generator/AC-6); its "Opnieuw proberen" then also fetches only that page.
-function nextPageFailed<Data>(query: AsyncViewProps<Data>['query']): query is UseInfiniteQueryResult<Data> {
-  return 'isFetchNextPageError' in query && query.isFetchNextPageError && query.data !== undefined;
+// Which kind of fetch failed is read once per error: TanStack derives isFetchNextPageError from the fetch that runs now,
+// so during a new fetch it would change the notice, its retry and whether the list stays.
+function useNextPageFailed<Data>(query: AsyncViewProps<Data>['query']): boolean {
+  const current = {
+    count: query.errorUpdateCount,
+    error: query.error,
+    nextPage: 'isFetchNextPageError' in query && query.isFetchNextPageError,
+  };
+  const [seen, setSeen] = useState(current);
+  const isNew = seen.count !== current.count || seen.error !== current.error;
+  if (isNew) setSeen(current);
+  return (isNew ? current : seen).nextPage && query.isError && query.data !== undefined;
 }
 
-// While a new fetch runs, TanStack keeps the old error but already gives the direction of the new fetch. The notice must
-// name the action that failed, so the answer of the last settled state holds until the fetch settles.
-function useFailedNextPage<Data>(query: AsyncViewProps<Data>['query']): UseInfiniteQueryResult<Data> | null {
-  const current = nextPageFailed(query);
-  const [settled, setSettled] = useState(current);
-  if (!query.isFetching && settled !== current) setSettled(current);
-  const failed = query.isFetching ? settled && query.isError && query.data !== undefined : current;
-  return failed && 'fetchNextPage' in query ? query : null;
-}
-
-function NextPageError<Data>({ query }: { readonly query: UseInfiniteQueryResult<Data> }) {
+function NextPageError<Data>({ query }: { readonly query: AsyncViewProps<Data>['query'] }) {
   const errorText = useErrorText();
+  if (!('fetchNextPage' in query)) return null;
   return (
     <div role="alert" className="flex flex-col items-start gap-2">
       <p className="text-sm text-destructive">
         {uiTexts.loadMoreFailed} {errorText(query.error)}
       </p>
       <ErrorReference error={query.error} />
-      <Button variant="outline" busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+      <Button variant="outline" busy={query.isFetching} onClick={() => void query.fetchNextPage()}>
         {uiTexts.retry}
       </Button>
     </div>
@@ -118,8 +119,7 @@ export function AsyncView<Data>({
   children,
 }: AsyncViewProps<Data>) {
   const errorText = useErrorText();
-  const failedPage = useFailedNextPage(query);
-  const nextPage = failedPage !== null;
+  const nextPage = useNextPageFailed(query);
   if (query.isPending) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
@@ -150,7 +150,7 @@ export function AsyncView<Data>({
       {isEmpty?.(query.data) === true
         ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText}</p>)
         : children(query.data)}
-      {failedPage !== null && refresh === undefined ? <NextPageError query={failedPage} /> : null}
+      {nextPage && refresh === undefined ? <NextPageError query={query} /> : null}
     </>
   );
 }

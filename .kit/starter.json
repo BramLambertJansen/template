@@ -66,6 +66,7 @@
     "test/rails/new-resource-parts.test.ts",
     "test/rails/new-resource-security.test.ts",
     "test/rails/new-resource.test.ts",
+    "test/rails/pgtap-repo.test.ts",
     "test/scripts/check-image-inputs.test.ts",
     "test/scripts/check-image-versie.test.ts",
     "test/scripts/code-map.test.ts",
@@ -305,6 +306,7 @@
     "kit": [
       ".claude/**",
       ".kit/adopted-extensions.json",
+      ".kit/release-notes.md",
       ".github/workflows/ci.yml",
       ".github/workflows/osv.yml",
       ".dependency-cruiser.mjs",
@@ -333,7 +335,10 @@
       "db/init/**",
       "db/migrations/**",
       "db/test.env",
-      "db/tests/**",
+      {
+        "path": "db/tests/**",
+        "except": ["db/tests/app/**"]
+      },
       "docs/adr/_*.md",
       "docs/app-skills/_*.md",
       "docs/gouden-pad.md",
@@ -346,6 +351,7 @@
         "path": "src/core/**",
         "except": ["src/core/api/db/schema.ts"]
       },
+      "src/web/account-registration.test.tsx",
       "src/web/features/design-system/**",
       "src/web/routes/_app/design-system.tsx",
       "src/web/ui/component-metadata.ts",
@@ -411,6 +417,7 @@
       ".github/CODEOWNERS",
       ".github/workflows/codeql.yml",
       "db/ids.json",
+      "db/tests/app/**",
       "CLAUDE.app.md",
       "deploy/**",
       "designs/**",
@@ -432,7 +439,10 @@
       "src/api/mail/**",
       "src/api/routes/**",
       "src/shared/**",
-      "src/web/*.test.tsx",
+      {
+        "path": "src/web/*.test.tsx",
+        "except": ["src/web/account-registration.test.tsx"]
+      },
       "src/web/bundle-budget.ts",
       "src/web/copy/**",
       "src/web/dev/**",

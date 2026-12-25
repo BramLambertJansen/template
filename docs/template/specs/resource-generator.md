@@ -134,7 +134,7 @@ n/a — no external service.
 ## Out of scope
 
 - AsyncView itself (`isFetchNextPageError`, retry with `fetchNextPage` next to the button, 4xx on the next page): WP14, core.
-- Rebuilding `src/web/features/accounts/accounts-page.tsx` to DataTable: it stays a working example with selection. The golden path
+- Rebuilding `src/core/web/account/accounts/accounts-page.tsx` to DataTable: it stays a working example with selection. The golden path
   points to DataTable for a new list.
 - TextLink (the second half of B6), and `busy` or native `disabled` on the DataTable button "Meer laden"
   (`src/core/web/ui/data-table.tsx:167`, finding `busy-pattern-inconsistent`): WP15.

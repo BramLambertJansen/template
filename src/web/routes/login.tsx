@@ -16,7 +16,7 @@ export const Route = createFileRoute('/login')({
   validateSearch: search,
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.query(meQuery).catch(() => null);
-    if (me !== null) redirect({ to: homeFor(actorFromMe(me)), throw: true });
+    if (me !== null) redirect({ href: homeFor(actorFromMe(me)), throw: true });
   },
   component: LoginRoute,
 });

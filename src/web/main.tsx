@@ -16,7 +16,7 @@ import './styles/app.css';
 
 // Composition root of the frontend (ADR 0040): query client, router, error texts, notices (ToastProvider renders them).
 const queryClient = createQueryClient({
-  // 401 from a query or mutation, or an admin without the second step → log in with the return path (framework §5). Only if there was a session in this tab:
+  // 401 from a query or mutation → log in with the return path (framework §5). Only if there was a session in this tab:
   // then it has expired (spec: "Je sessie is verlopen."); on a first visit the guard already redirects.
   onUnauthenticated: () => {
     if (!expireSession(queryClient)) return;
