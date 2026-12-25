@@ -373,9 +373,10 @@ function takeVariables(name, words, assigns) {
   return words.slice(count);
 }
 
-/** Without the first `count` words of a wrapper; each of them has to be literal. @param {Word[]} words @param {number} count @returns {Word[]} */
+/** Without the first `count` words, the wrapper itself or what belongs to it; each of them has to be literal. @param {Word[]} words @param {number} count @returns {Word[]} */
 function dropWords(words, count) {
-  if (words.slice(0, count).some(expands)) throw new Unparsable('option, duration or lock file is not literal');
+  if (words.slice(0, count).some(expands))
+    throw new Unparsable('a launcher, its option, duration or lock file is not literal');
   return words.slice(count);
 }
 
@@ -436,7 +437,8 @@ export function commandOf(seg) {
   while (words[0] !== undefined && WRAPPERS.has(basename(words[0].t))) {
     const name = basename(words[0].t);
     wrappers.push(name);
-    words = name === 'command' && /^-[vV]$/.test(words[1]?.t ?? '') ? [] : unwrap(name, words.slice(1), assigns);
+    const rest = dropWords(words, 1);
+    words = name === 'command' && /^-[vV]$/.test(rest[0]?.t ?? '') ? [] : unwrap(name, rest, assigns);
     take();
   }
   const base = { assigns, wrappers, keywords, outs: seg.outs, ins: seg.ins, sep: seg.sep ?? '', depth: seg.depth ?? 0 };

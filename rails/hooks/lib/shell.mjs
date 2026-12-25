@@ -885,8 +885,8 @@ function namesVariable(launcher, word) {
  * `pathWrappers`: removed launchers with a path (`/usr/bin/env`, `./env`); that can be any program.
  * `closed`: removed launchers behind which nothing is released, in removal order. `chdir`: the directory a launcher
  * starts the command in. `locks`: lock files of `flock`, already joined with the directory where that `flock` stands.
- * `unknown`: the first option outside the launcher table, or a word with `-` where the command is expected after a
- * launcher (spec gate-launchers).
+ * `unknown`: the first option outside the launcher table, a word with `-` where the command is expected after a
+ * launcher, or a word with `=` after `sudo --` (spec gate-launchers).
  * @param {readonly string[]} words
  * @returns {Split}
  */

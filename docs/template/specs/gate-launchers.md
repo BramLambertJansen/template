@@ -216,8 +216,8 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   `env a.b=1 git status` gets the question of `env A=1 git status`. A word with an unusual name that is not literal (a glob, a brace
   list, a `$`) is refused, and so is a word with `=` after `sudo --`: there `sudo` runs it as the program.
   Test: `test/starter/guard-assignments.test.ts`
-- **gate-launchers/AC-25** — The starter guard refuses a word that bash still expands where a launcher takes an option, its value, a
-  duration or a lock file, as AC-19 does in the role gate. `timeout 5 git status` keeps the verdict of `git status`.
+- **gate-launchers/AC-25** — The starter guard refuses a word that bash still expands as a launcher, or where one takes an option, its
+  value, a duration or a lock file, as AC-19 does in the role gate. `timeout 5 git status` keeps the verdict of `git status`.
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.

@@ -121,6 +121,13 @@ describe('gate-launchers/AC-25 the starter guard drops no word it cannot read li
     expect(passed).toStrictEqual([]);
   });
 
+  test.each(['$TZ/nice ls', '$TZ/env git status', 'nice $TZ/nice ls', '{git,push,origin,main,/nice} ls', '*/nice ls'])(
+    'gate-launchers/AC-25 the launcher itself: %s',
+    (command) => {
+      expect(ROLES.filter((role) => verdict(command, role) !== 'deny')).toStrictEqual([]);
+    },
+  );
+
   test('gate-launchers/AC-25 a literal value keeps the verdict of the command', () => {
     const allowed = [
       'timeout 5 git status',
