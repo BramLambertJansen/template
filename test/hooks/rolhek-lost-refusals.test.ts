@@ -114,9 +114,12 @@ const DENIED: Row[] = [
   { name: 'the reviewer opens a file on another descriptor', role: 'reviewer', commands: ['ls 5<.env'] },
 ];
 
+// At least a question: a stricter verdict is not a loss.
 const ASKED: Row[] = [
   {
-    name: 'a delete of everything behind a word that starts another command',
+    // A known gap, not the wanted verdict: without the option behind the first word these are refused, and the starter guard
+    // refuses them. The shared engine must refuse them too (stage G).
+    name: 'a delete of everything behind a word that starts another command and has an option',
     commands: [
       'sudo -E rm -rf /',
       'sudo --user x rm -rf /',
@@ -150,12 +153,10 @@ const ASKED: Row[] = [
 
 describe('refusals that could disappear unseen', () => {
   test.each(DENIED)('refused: $name', ({ commands, role }) => {
-    for (const command of commands)
-      expect({ command, verdict: bash(command, role) }).toEqual({ command, verdict: 'deny' });
+    expect(commands.filter((command) => bash(command, role) !== 'deny')).toEqual([]);
   });
-  test.each(ASKED)('asks: $name', ({ commands, role }) => {
-    for (const command of commands)
-      expect({ command, verdict: bash(command, role) }).toEqual({ command, verdict: 'ask' });
+  test.each(ASKED)('asks or refuses: $name', ({ commands, role }) => {
+    expect(commands.filter((command) => bash(command, role) === 'allow')).toEqual([]);
   });
   test('asks: several edits at once in a protected file', () => {
     const edits = [{ old_string: 'x', new_string: 'y' }];

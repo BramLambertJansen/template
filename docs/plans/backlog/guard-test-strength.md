@@ -20,12 +20,19 @@ looser verdict without it (refuse, then ask, then allow) and no test turns red. 
 | Now noticed by the new tests | all 256 | all 46, and the 44 |
 
 The tests are `test/starter/guard-lost-refusals.test.ts` and `test/hooks/rolhek-lost-refusals.test.ts`. They take the place of
-no other test. No command was found that a guard should refuse and lets through; the guards do not change here.
+no other test. The guards do not change here.
 
-**For stage G.** A row states a command and its verdict, never how a guard is built, so both lists also hold for the new
-engine. A row is no reason to keep a refusal: D23 keeps the hard core and judges every other refusal on what it proved to catch.
-When stage G drops one on purpose, its row goes in the same PR, with the reason. A row that turns red without such a reason is a
-protection that got lost.
+**A gap in the role gate itself.** It only asks about `rm -rf /` behind a launcher with an option of its own, such as
+`sudo -E rm -rf /` or `nice -5 rm -rf /`. Without that option it refuses, and the starter guard refuses both. The six rows
+accept a question or a refusal. This is hard core (D23): the engine of stage G has to refuse them.
+
+**For stage G.** A row states a command and its verdict, never how a guard is built, so each list also holds for the new
+engine, for its own profile: the starter list for the app profile, the role gate list for the kit profile. A row that turns red
+is a protection that got lost, or one that goes on purpose. A stricter verdict is not a loss.
+
+A row is no reason to keep a refusal: D23 keeps the hard core and judges every other refusal on what it proved to catch. A
+refusal and its row go only as `framework-refactor.md` §3 says: with a test that the protection holds and the owner's approval
+per rule. No check watches these two files for a row that disappears, so the review has to.
 
 **What this does not say.**
 
