@@ -372,13 +372,14 @@ describe('the kit tests (spec kit-and-app-parts, PR 4b)', () => {
     expect(plan(REPO).classes.get('e2e/kit-shell.spec.ts')).toBe('kit');
   });
 
-  test('kit-app-parts/AC-93: the spec of the template theme and its three fixtures are not in it', () => {
+  test('kit-app-parts/AC-93: the spec of the template theme with its three fixtures and the role gate test are not in it', () => {
     if (!inTemplate(REPO)) return;
     const staying = [
       'e2e/app-thema-template.spec.ts',
       'e2e/fixtures/app-thema-baseline.json',
       'e2e/fixtures/app-thema/semantisch.css',
       'e2e/fixtures/app-thema/button-radius.css',
+      'test/setup/metrics-watch-template.test.ts',
     ];
     // They exist in the template, so their absence from the starter is not a file that is simply missing.
     expect(staying.filter((rel) => !existsSync(path.join(REPO, rel)))).toEqual([]);

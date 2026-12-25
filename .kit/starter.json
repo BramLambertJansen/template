@@ -245,7 +245,7 @@
     },
     {
       "path": "test/setup",
-      "exclude": []
+      "exclude": ["test/setup/metrics-watch-template.test.ts"]
     },
     {
       "path": "test/support",
