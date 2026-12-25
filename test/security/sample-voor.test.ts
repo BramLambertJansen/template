@@ -122,7 +122,7 @@ describe('suitecontract/AC-12: sampleVoor with a samples map', () => {
   });
 
   test('suitecontract/AC-12: without an entry a non-derivable route still throws with the sample message', () => {
-    expect(() => voor(onafleidbaar(), {})).toThrow('add a sample to test/security/resources.ts');
+    expect(() => voor(onafleidbaar(), {})).toThrow('add a sample to test/security/app/resources.ts');
   });
 
   test('suitecontract/AC-12: without a samples map routeSamples applies (the default): same outcome as with routeSamples itself', () => {

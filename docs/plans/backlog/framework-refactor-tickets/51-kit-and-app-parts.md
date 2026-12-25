@@ -6,7 +6,7 @@
 
 **Lands:** the owner (tests, `starter/**`). Risk work (R-WORK-04): spec first, a separate tester
 
-**Status:** in progress, four PRs; the first (rights, error codes, limits, texts) is on main (#1733), the second (database lists) is built and the owner lands it
+**Status:** in progress, four PRs; the first (rights, error codes, limits, texts) is on main (#1733), the second (database lists) too (#1737), the third (security suite) is built and the owner lands it
 
 **Source:** `../app-updates.md` §4; spec `account-module` ("Kit part of the registers") for where the kit part lives in core. It needs `overrideTexts`, the kit
 table with grants in `definePermissions` and the two-part error codes and limits from this ticket

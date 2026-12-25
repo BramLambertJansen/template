@@ -102,7 +102,7 @@ No new route, no new permission, no new error code. The suite uses `UNAUTHENTICA
 - **Routes:** `routes` from `src/api/app.ts` (the only way, because `createApp` refuses everything outside `defineRoute`, `create-app.ts`). Per route
   `method`, `path`, `input` (zod), `permission` and `rateLimit` come from `route.contract`. The suite counts along: `iteraties === routes.length`.
 - **Tables:** `pg_class`/`pg_attribute`/`pg_policy` of the migrated database, like `invarianten.sql`.
-- **Expected outcome per route and actor:** from its own handwritten oracle in `test/security/fixtures.ts` (per permission the
+- **Expected outcome per route and actor:** from its own handwritten oracle in `test/security/fixtures.ts` and `test/security/app/oracle.ts` (per permission the
   allowed roles, literally from the specs) plus the MFA rule from framework §6 (`admin` ⇒ `mfa`), **not** by calling `check()`:
   otherwise the suite tests the implementation against itself. `Permissions` exposes only `names`, `check` and `can` (`src/core/shared/can.ts:25-29`),
   so the roles cannot be read from the implementation; the table in `permissions.test.ts:7-15` is local and stays unchanged. The suite
@@ -114,12 +114,13 @@ No new route, no new permission, no new error code. The suite uses `UNAUTHENTICA
   cannot be proven without a handler (`VALIDATION` comes before it); only `200` or `404 NOT_FOUND` is correct (spec
   `suite-volgt-contract`).
 - **Valid sample input** (needed, because `VALIDATION` comes before `FORBIDDEN`): derived from the zod schema (string with `min`, enum first value,
-  uuid, number within bounds, optional fields left out). If that fails, the test is red with the message `add a sample to test/security/resources.ts` (never skip silently).
+  uuid, number within bounds, optional fields left out). If that fails, the test is red with the message `add a sample to test/security/app/resources.ts` (never skip silently).
 
 ### Wat niet generiek kan, en hoe een resource het declareert
 
 Two things only the spec knows: **which routes belong to which table, and who the owner is**. Every resource declares that in
-**one file** with one line per resource and per route: `test/security/resources.ts` (test path, so protected and not widenable by the developer).
+**one file** with one line per resource and per route: `test/security/app/resources.ts` for the app, `test/security/resources.ts` for the kit (spec `kit-and-app-parts`; test
+paths, so protected and not widenable by the developer).
 
 ```ts
 // Alleen gegevens, geen asserties. Eén regel per route in het register; ontbreekt er een, dan is de suite rood.
@@ -161,7 +162,7 @@ n/a — no screen, no component and no text for users. Reuse elsewhere:
 
 - Existing components: none.
 - States per screen: n/a.
-- All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `add a sample to test/security/resources.ts`) are English like the rest of the test code.
+- All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `add a sample to test/security/app/resources.ts`) are English like the rest of the test code.
 - Focus order and keyboard: n/a.
 - Technique we reuse: `test/api/account-harness.ts` (fixtures, `ageSession`, `enableTotp`), `test/auth/harness.ts` (`Browser`, CSRF headers),
   `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalog functions from `db/tests/invarianten.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.
@@ -202,7 +203,7 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 | AC-5 with `<rol>Mfa` (in the template `adminMfa`) | Only on routes with `GET` (read-only transaction); only `200` or `404 NOT_FOUND` is correct, any other response (also `400` or `429`, which come before the MFA check) is red; the positive flow of write routes is the acceptance test of the resource | n/a |
 | Sample cannot be derived from the zod schema | Suite red with a hint; no silent skip | n/a |
 | Route that exists outside `routes` (Better Auth `/api/auth/*`, `/api/health`, `/api/ready`, `/api/dev/login-as`) | Outside this suite: Better Auth has its own tests (`test/auth/`); the public exceptions are a closed list (framework §3) | n/a |
-| New role (`roles` from `src/shared/roles.ts`) | The actor kinds come from `roles.names` (`actorSoorten` in `test/security/fixtures.ts`); by hand the role goes into `PERMISSIE_ORACLE` at `app.use` and at every permission it gets, and an admin role into `MFA_ROLLEN`; `appUseVerschil` and `beheerVerschil` are red with the role name until that holds (spec `suite-volgt-contract`, design 7) | n/a |
+| New role (`roles` from `src/shared/roles.ts`) | The actor kinds come from `roles.names` (`actorSoorten` in `test/security/fixtures.ts`); by hand the role goes into `test/security/app/oracle.ts` (`APP_ORACLE`, `APP_ROLE_GRANTS` with `app.use`, and an admin role into `APP_MFA_ROLES`); `appUseVerschil` and `beheerVerschil` are red with the role name until that holds (spec `suite-volgt-contract`, design 7) | n/a |
 | A table without an owner column (`app.rate_limits`, `app.retention`) | Does not fall under C1; does fall under C2 and C3 and the existing invariants | n/a |
 | Deliberate exception (e.g. `app.audit_log` has its own policies) | On the exception list in `db/tests/security.sql` with a reason; a missing reason is red | n/a |
 
@@ -241,7 +242,7 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 ## Beslissing voor de eigenaar: wie maakt de resource-specifieke tests?
 
 **Owner decision (2026-10-20): option (a).** The tester writes the resource-specific tests; `pnpm new:resource` only prints the
-declaration lines for `test/security/resources.ts` and writes no test file.
+declaration lines for `test/security/app/resources.ts` and writes no test file.
 
 `new:resource` now deliberately writes no tests (ADR 0047 point 1; framework §8 step 3 gives them to the tester).
 
@@ -259,7 +260,7 @@ or table takes part without anyone doing anything, and what cannot be derived tu
 
 - Adding is allowed and touches no existing file: `docs/template/specs/security-suite.md`, `test/security/**`, `db/tests/security.sql`.
 - Does touch (owner approval, `voorReview` or gate): `docs/framework.md`, `docs/dod.md`, `AGENTS.md` (one line), `scripts/kit/new-resource.mjs` with templates (`scripts/**`, `voorReview`), possibly `package.json` only if the owner wants a separate `test:security` script (proposal: not needed; the suite runs in `pnpm test:db`).
-- No change in: `src/core/**`, `vitest.config.ts`, `db/migrations/**`, `.github/**`, `.claude/**` (except the decision record in `.claude/decisions.json` in PR 1). The permission oracle is in `test/security/fixtures.ts`; `permissions.test.ts` and `test/api/account-harness.ts` stay unchanged (see Routes and Roles).
+- No change in: `src/core/**`, `vitest.config.ts`, `db/migrations/**`, `.github/**`, `.claude/**` (except the decision record in `.claude/decisions.json` in PR 1). The permission oracle is in `test/security/fixtures.ts` and `test/security/app/oracle.ts`; `permissions.test.ts` and `test/api/account-harness.ts` stay unchanged (see Routes and Roles).
 - No existing test is changed.
 
 **New dependencies:** none. Existing and sufficient: `vitest`, `pg`, `zod` (v4 introspection like `contract.ts:40`), `drizzle-orm` (probe handlers with `sql`).
