@@ -4,10 +4,23 @@ import type { KitPermission, PermissionCheck } from '../../shared/can.ts';
 import type { Contract } from '../../shared/contract.ts';
 import { createRouteKit, type RouteDef } from '../route/kit.ts';
 import { createAccountsListRoute } from './accounts.ts';
+import {
+  createActivateRoute,
+  createBlockRoute,
+  createDeactivateRoute,
+  createDeleteAccountRoute,
+  createInviteRoute,
+  createReinviteRoute,
+  createResetLinkRoute,
+  createRevokeInvitationRoute,
+  createUnblockRoute,
+} from './actions.ts';
 import { createMeRoute } from './me.ts';
 import type { AccountServices } from './services.ts';
 
-// The API side of the account module (ADR 0124): GET /me and GET /accounts, as routes the app puts next to its own.
+// The API side of the account module (ADR 0124): GET /me, GET /accounts and the actions on accounts, as routes the app
+// puts next to its own. Import only the type of the services: a value import would load Better Auth and pg for a list of
+// routes (feiten.mjs routes).
 export function createAccountApi(config: {
   readonly permissions: PermissionCheck<KitPermission>;
   readonly contracts: AccountContracts;
@@ -16,10 +29,22 @@ export function createAccountApi(config: {
   if (contracts.roles !== permissions.roles) {
     throw new Error('createAccountApi: contracts and permissions are made with different role registries');
   }
-  // These routes only read, so the module has no audit actions.
+  // The module has no audit actions of its own: the audit rows come from the database functions that the handlers call.
   const { defineRoute } = createRouteKit<KitPermission, AccountServices>({
     permissions,
     audit: defineAuditActions({}),
   });
-  return [createMeRoute(defineRoute, contracts), createAccountsListRoute(defineRoute, contracts)];
+  return [
+    createMeRoute(defineRoute, contracts),
+    createAccountsListRoute(defineRoute, contracts),
+    createInviteRoute(defineRoute, contracts),
+    createReinviteRoute(defineRoute),
+    createRevokeInvitationRoute(defineRoute),
+    createResetLinkRoute(defineRoute),
+    createBlockRoute(defineRoute),
+    createUnblockRoute(defineRoute),
+    createDeactivateRoute(defineRoute),
+    createActivateRoute(defineRoute),
+    createDeleteAccountRoute(defineRoute),
+  ];
 }

@@ -282,9 +282,9 @@ async function routes() {
  *   handled: ReadonlySet<object>,
  * }} module
  */
-export function bronVan(contract, { account }) {
+export function bronVan(contract, { account, handled }) {
   if (!account.all.some((moved) => moved === contract)) return 'src/shared/contracts/ (handler: src/api/routes/)';
-  const inCore = contract === account.meContract || contract === account.accountsListContract;
+  const inCore = handled.has(contract);
   return `src/core/shared/account/ (handler: ${inCore ? 'src/core/api/account/' : 'src/api/routes/'})`;
 }
 

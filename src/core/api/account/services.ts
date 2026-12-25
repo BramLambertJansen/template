@@ -1,4 +1,15 @@
-import type { Auth, InvitationLifecycle } from '../auth/index.ts';
+import {
+  AccountAlreadyActiveError,
+  AccountExistsError,
+  AccountNotFoundError,
+  inviteUser,
+  reinviteUser,
+  revokeInvitation,
+  sendResetLink,
+  type Auth,
+  type InvitationLifecycle,
+} from '../auth/index.ts';
+import { AppError } from '../errors.ts';
 
 // The services of the account module (ADR 0124). `AppServices extends AccountServices`, and the app spreads
 // createAccountServices(auth) into its own object.
@@ -25,11 +36,38 @@ export interface AccountServices {
   };
 }
 
+function translate(error: unknown): unknown {
+  if (error instanceof AccountExistsError) return new AppError('ALREADY_EXISTS', { cause: error });
+  if (error instanceof AccountNotFoundError) return new AppError('NOT_FOUND', { cause: error });
+  if (error instanceof AccountAlreadyActiveError) return new AppError('ALREADY_ACTIVE', { cause: error });
+  return error;
+}
+
+// Turns an error of core into an error code from the registry; the handler catches nothing.
+function translated<T>(work: Promise<T>): Promise<T> {
+  return work.catch((error: unknown) => {
+    throw translate(error);
+  });
+}
+
 export function createAccountServices(auth: Auth): AccountServices {
-  // The stub names `auth` so that the final signature passes lint before the build uses it.
-  const notBuilt = (): Promise<never> => Promise.reject(new Error(`not built (auth: ${typeof auth})`));
   return {
-    invitations: { invite: notBuilt, reinvite: notBuilt, revoke: notBuilt, sendResetLink: notBuilt },
-    sessions: { revokeAll: notBuilt },
+    invitations: {
+      invite: (input, beforeMail, lifecycle) =>
+        inviteUser(auth, input, { beforeMail, ...lifecycle }).catch((error: unknown) => {
+          throw translate(error);
+        }),
+      reinvite: (userId) =>
+        reinviteUser(auth, userId).catch((error: unknown) => {
+          throw translate(error);
+        }),
+      revoke: (userId) => translated(revokeInvitation(auth, userId)),
+      sendResetLink: (userId) => translated(sendResetLink(auth, userId)),
+    },
+    sessions: {
+      revokeAll: async (userId) => {
+        await (await auth.$context).internalAdapter.deleteUserSessions(userId);
+      },
+    },
   };
 }
