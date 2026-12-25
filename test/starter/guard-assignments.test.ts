@@ -245,6 +245,18 @@ describe('gate-launchers/AC-27 a variable hides no file and no option from the r
     'cat .e$1nv',
     'rg --p${X}re sh x',
     'rg $X--pre sh x',
+    'cat $".env"',
+    'cat .e$""nv',
+    'rg $"--pre" sh x',
+    'echo ${X[0]:=.en}; cat ${X}v',
+    'echo ${!X:=.en}',
+    'cat .env$X{a,b}',
+    'cat .e{$X,a}nv',
+    'cat .env{$,a}X',
+    `cat .e\${${'X'.repeat(300)}}nv`,
+    'cat .e${X\\\n}nv',
+    'cat .e$\\\nX"nv"',
+    'echo ${X:-a .env} | xargs cat',
   ])('gate-launchers/AC-27 %s is refused', (command) => {
     expect(ROLES.filter((role) => verdict(command, role) !== 'deny')).toStrictEqual([]);
   });
@@ -273,6 +285,11 @@ describe('gate-launchers/AC-27 a variable hides no file and no option from the r
       "rg '${X:-a}' src",
       'rg \\$X src',
       'cat $TMPDIR/x',
+      'grep "x$" a',
+      'grep x$ a',
+      'cat $X/{a,b} ${X}{a,b} "$X"{a,b}',
+      'echo "${X:-${Y:-none}}"',
+      'echo "a $X \\\n b"',
     ];
     expect(allowed.map((command) => [command, verdict(command, undefined)])).toStrictEqual(
       allowed.map((command) => [command, 'allow']),

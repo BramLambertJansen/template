@@ -62,15 +62,37 @@ const PARAMETER = /^\$(\{[^{}'"`$\\\s();|&<>]*\}|[A-Za-z_]\w*|[0-9@*#?!$-])/;
 // The same inside double quotes, where `\$X` is already without its backslash.
 const PARAMETERS = /\$(\{[^{}]*\}|[A-Za-z_]\w*|[0-9@*#?!$-])/g;
 
-/** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean, bare?: string }} Part */
+/** The text between double quotes when every variable in it is empty, a nested one first. @param {string} text */
+function withoutParameters(text) {
+  let bare = text;
+  for (let before = ''; before !== bare;) {
+    before = bare;
+    bare = bare.replace(PARAMETERS, '');
+  }
+  if (bare.includes('${')) throw new Unparsable('a variable the guard cannot read');
+  return bare;
+}
+
+/** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean, bare?: string, open?: boolean }} Part */
 
 /**
- * A variable. `${X}` is one part: bash makes no list of its braces. One with quotes or more in it is read letter by letter.
+ * A variable. `${X}` is one part: bash makes no list of its braces. One with quotes, a space or
+ * a line continuation in it is refused.
  * @param {string} s @param {number} i
  */
 function readParameter(s, i) {
   const add = PARAMETER.exec(s.slice(i, i + 256))?.[0] ?? '$';
-  return { add, next: i + add.length, glob: /\{.*[*?[]/.test(add), dollar: true, bare: add === '$' ? add : '' };
+  const rest = s.slice(i + add.length, i + add.length + 2);
+  if ((add === '$' && rest.startsWith('{')) || rest === '\\\n')
+    throw new Unparsable('a variable the guard cannot read');
+  return {
+    add,
+    next: i + add.length,
+    glob: /\{.*[*?[]/.test(add),
+    dollar: true,
+    bare: add === '$' ? add : '',
+    open: !add.endsWith('}'),
+  };
 }
 
 /** @param {string} s @param {number} i @returns {Part} */
@@ -85,16 +107,19 @@ function readPart(s, i) {
   }
   if (c === '"') {
     const d = readDouble(s, i);
-    return { ...plain, add: d.text, next: d.end, dollar: d.dollar, cont: d.cont, bare: d.text.replace(PARAMETERS, '') };
+    return { ...plain, add: d.text, next: d.end, dollar: d.dollar, cont: d.cont, bare: withoutParameters(d.text) };
   }
-  if (c === '`' || (c === '$' && (n === '(' || n === "'"))) throw new Unparsable('command substitution');
+  if (c === '`' || (c === '$' && ['(', "'", '"'].includes(n))) throw new Unparsable('command substitution');
   if (c === '\\') return { ...plain, add: n === '\n' ? '' : n, next: i + 2, cont: n === '\n' };
   if (c === '$') return { ...plain, ...readParameter(s, i) };
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
 }
 
-/** The text of a part, blanked out when it was quoted, escaped or a variable. @param {Part} part @param {string} text */
-const masked = (part, text) => (part.lit ? text : '\0'.repeat(text.length));
+/** The text of a part, blanked out when it was quoted, escaped or a variable; `\uE000` ends a `$X` without braces. @param {Part} part @param {string} text */
+function masked(part, text) {
+  if (part.lit) return text;
+  return part.open === true && text !== '' ? `${'\0'.repeat(text.length - 1)}\uE000` : '\0'.repeat(text.length);
+}
 
 /**
  * @param {string} s @param {number} start
@@ -262,6 +287,9 @@ function listWords(word, mask, bareMask) {
   if (words === null || braceWords(mask)?.some(hasSequence))
     throw new Unparsable('braces that the guard does not read: write the words out');
   if (words.length === 1) return [word];
+  // Bash makes the lists before it reads a variable: `$X{a,b}` is `$Xa` and `$Xb`.
+  if (braceWords(mask)?.some((made) => /\uE000[\w{@*#?!-]/.test(made)))
+    throw new Unparsable('a variable against a brace list: write `${X}`');
   const bares = word.bare === undefined ? null : braceWords(word.bare, bareMask);
   return words
     .map((t, i) => (bares === null ? { ...word, t } : { ...word, t, bare: bares[i] ?? t }))
@@ -2723,8 +2751,8 @@ const COMPUTED = /\$\{(?!#?(\w+|[@*#?!$-])\})/;
 
 /** `${X:=a}` also sets X, and the text behind an operator can name a secret file. @param {string} t */
 function printsUnsafe(t) {
-  if (/\$\{\w+:?=/.test(t)) return true;
-  const inside = [...t.matchAll(/\$\{([^}]*)/g)].flatMap((m) => (m[1] ?? '').split(/[-+?:\s]/));
+  if (/\$\{!?\w+(\[[^\]]*\])?:?=/.test(t)) return true;
+  const inside = [...t.matchAll(/\$\{([^}]*)/g)].flatMap((m) => (m[1] ?? '').split(/[-+?:=\s{$]/));
   return inside.some((part) => secretWord(part, true));
 }
 
@@ -2883,9 +2911,10 @@ function realEnv(cwd) {
 
 /** @param {Out} out @returns {{ code: number, stdout: string, stderr: string }} */
 export function render(out) {
-  if (out.deny.length > 0) return { code: 2, stdout: '', stderr: `guard: ${out.deny.join('\nguard: ')}\n` };
+  if (out.deny.length > 0)
+    return { code: 2, stdout: '', stderr: `guard: ${[...new Set(out.deny)].join('\nguard: ')}\n` };
   if (out.ask.length === 0) return { code: 0, stdout: '', stderr: '' };
-  const reason = out.ask.join('; ');
+  const reason = [...new Set(out.ask)].join('; ');
   return {
     code: 0,
     stdout: JSON.stringify({
