@@ -70,7 +70,7 @@ function assertQueryInput(contract: Pick<Contract, 'method' | 'path' | 'input'>)
     const kind = queryKind(schema);
     if (kind === null) continue;
     throw new Error(
-      `${contract.method} ${contract.path}: queryveld '${field}' kan niet als querystring (${kind}); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`,
+      `${contract.method} ${contract.path}: query field '${field}' cannot be a query string (${kind}); use z.string(), z.enum(), z.coerce.number() or z.stringbool()`,
     );
   }
 }
@@ -83,11 +83,11 @@ export function createContracts<Permission extends string>(permissions: Pick<Per
     defineContract: <const M extends Method, const P extends `/${string}`, I extends z.ZodObject, O extends z.ZodType>(
       contract: Contract<M, P, I, O, Permission>,
     ): Contract<M, P, I, O, Permission> => {
-      if (!isStrict(contract.input)) throw new Error(`${contract.method} ${contract.path}: input moet .strict() zijn`);
+      if (!isStrict(contract.input)) throw new Error(`${contract.method} ${contract.path}: input must be .strict()`);
       if (contract.path.startsWith('/api'))
-        throw new Error(`${contract.path}: pad zonder /api (createApp zet dat ervoor)`);
+        throw new Error(`${contract.path}: path without /api (createApp puts that in front)`);
       if (!permissions.names.includes(contract.permission)) {
-        throw new Error(`${contract.method} ${contract.path}: onbekende permissie '${contract.permission}'`);
+        throw new Error(`${contract.method} ${contract.path}: unknown permission '${contract.permission}'`);
       }
       assertQueryInput(contract);
       return Object.freeze({ ...contract });

@@ -11,6 +11,6 @@ export type ThemeRegister = Readonly<Record<string, ThemeDefinition>>;
 const THEME_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 export function defineThemes<const T extends ThemeRegister>(themes: T): T {
-  for (const name of Object.keys(themes)) assert(THEME_NAME.test(name), `Themanaam niet in kebab-case: ${name}`);
+  for (const name of Object.keys(themes)) assert(THEME_NAME.test(name), `Theme name not in kebab-case: ${name}`);
   return themes;
 }

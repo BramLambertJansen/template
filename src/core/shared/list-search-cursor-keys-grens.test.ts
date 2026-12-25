@@ -18,15 +18,15 @@ function exactDeclaration(sort: string): number | undefined {
   return undefined;
 }
 
-describe('precies op de grens (lijstpagina/AC-13)', () => {
+describe('exactly on the limit (lijstpagina/AC-13)', () => {
   const sort = 'nieuwste';
   const exact = exactDeclaration(sort);
 
-  test('er is een declaratie die precies op MAX_CURSOR_LENGTH uitkomt', () => {
+  test('there is a declaration that comes to exactly MAX_CURSOR_LENGTH', () => {
     expect(exact).toBeDefined();
   });
 
-  test('precies gelijk aan MAX_CURSOR_LENGTH gooit niet; één eenheid meer wel', () => {
+  test('exactly equal to MAX_CURSOR_LENGTH does not throw; one unit more does', () => {
     const length = exact ?? 0;
 
     expect(maxCursorLength([sort.length, length + 1])).toBeGreaterThan(MAX_CURSOR_LENGTH);
