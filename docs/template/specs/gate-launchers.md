@@ -224,6 +224,11 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   name of `mise exec` and where it can be an option of `find`. A `$` in a word of `find` (except `$TMPDIR/…`) or in a name behind `export`
   gets the question.
   Test: `test/starter/guard-assignments.test.ts`
+- **gate-launchers/AC-27** — In the starter guard a variable hides no file and no option, also for a program that only reads. A value that
+  bash computes (`${X:-a}`, `${X/a/b}`, `${!X}`) is refused; `echo`, `printf` and `test` may use one that names no secret file and sets
+  nothing. A variable that the same command sets, and `$_`, get the question. A word with a variable also gets the verdict of the word
+  without it. A plain `$X` or `${X}` keeps its verdict.
+  Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
   Test: `test/hooks/rolhek-lost-refusals.test.ts`
@@ -301,7 +306,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   reader than `splitCommand`, with its own false positives; none is trivial.
 - Programs that take a command but are not in the table. They keep the treatment they have now.
 - `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
-- Any other change in `starter/hooks/guard.mjs` than AC-24 to AC-26, and one engine for both guards (stage G, D23).
+- Any other change in `starter/hooks/guard.mjs` than AC-24 to AC-27, and one engine for both guards (stage G, D23).
 
 ## Test plan
 

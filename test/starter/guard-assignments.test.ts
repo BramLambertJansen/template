@@ -218,3 +218,64 @@ describe('gate-launchers/AC-26 a word that is not literal hides no command and n
     );
   });
 });
+
+// AC-27: what bash puts in place of a variable is read or refused, also for a program that only reads.
+describe('gate-launchers/AC-27 a variable hides no file and no option from the rules for readers', () => {
+  test.each([
+    'cat ${X:-.env}',
+    'cat "${X:-.env}"',
+    'cat ${X-.env}',
+    'cat ${X:=notes.txt}',
+    'cat ${X:+.env}',
+    'cat ${!X}',
+    'cat ${X/a/b}',
+    'cat ${X:0:4}',
+    'cat < ${X:-.env}',
+    'rg ${X:---pre} sh x',
+    'timeout 5 cat ${X:-.env}',
+    'find . -name x -exec cat ${X:-.env} {} +',
+    'echo ${X:-.env} | xargs cat',
+    'echo ${X:-config/.env.local}',
+    'echo ${X:=notes.txt}; cat $X',
+    'cat .env$X',
+    'cat .e${X}nv',
+    `cat .e$X"nv"`,
+    `cat ".e$X"nv`,
+    'cat {.e$X"nv",a}',
+    'cat .e$1nv',
+    'rg --p${X}re sh x',
+    'rg $X--pre sh x',
+  ])('gate-launchers/AC-27 %s is refused', (command) => {
+    expect(ROLES.filter((role) => verdict(command, role) !== 'deny')).toStrictEqual([]);
+  });
+
+  test.each([
+    'TZ=.env; cat $TZ',
+    'TZ=.env && cat "${TZ}"',
+    'TZ=--pre; rg $TZ sh x',
+    'export TZ=x; cat $TZ',
+    'cat $TZ/x; TZ=y',
+    'echo a; cat $_',
+    'find $TMPDIR/* -delete',
+  ])('gate-launchers/AC-27 %s asks', (command) => {
+    expect(verdict(command, undefined)).toBe('ask');
+  });
+
+  test('gate-launchers/AC-27 an ordinary variable keeps its verdict', () => {
+    const allowed = [
+      'cat $X',
+      'cat "${X}/a.txt"',
+      'echo "$X" ${#X} $? $1',
+      'echo "${X:-none}"',
+      '[ -n "${X:-}" ]',
+      'test -z "${X-}"',
+      'TZ=UTC pnpm test',
+      "rg '${X:-a}' src",
+      'rg \\$X src',
+      'cat $TMPDIR/x',
+    ];
+    expect(allowed.map((command) => [command, verdict(command, undefined)])).toStrictEqual(
+      allowed.map((command) => [command, 'allow']),
+    );
+  });
+});
