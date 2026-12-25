@@ -331,3 +331,11 @@ describe('a git call that fails', () => {
     expect(result.output).not.toContain('text-of-git');
   });
 });
+
+// A Node that does not know `import.meta.main` would skip a guarded block and leave the required check green.
+test('check-kit/AC-46: the check itself has no condition around its run', () => {
+  const lines = readFileSync(path.join(import.meta.dirname, '../../scripts/kit/check-kit.mjs'), 'utf8').split('\n');
+  const code = lines.filter((line) => !line.startsWith('//'));
+  expect(code).toContain('const { status, text } = outcome();');
+  expect(code.filter((line) => line.includes('import.meta.main'))).toEqual([]);
+});
