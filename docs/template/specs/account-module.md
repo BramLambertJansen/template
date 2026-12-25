@@ -33,7 +33,7 @@ Schemas, error codes (each with its text) and shared parts move with the first P
 
 | PR | Schemas | Error codes | Shared parts |
 |---|---|---|---|
-| 2 | `inviteInput`, list search, `GET /me` | — | `useMe`, `useLogout`, `focusAfterDialog` |
+| 2 | `inviteInput`, list search, `GET /me` | — | `useMe`, `useLogout`, `useSameUser` (from #1747), `focusAfterDialog` |
 | 3 | — | `ALREADY_ACTIVE`, `LAST_ADMIN`, `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED` | — |
 | 4 | `newPasswordInput` | `INVITATION_INVALID`, `RESET_LINK_INVALID`, `AUTH_BUSY` | — |
 | 5 | `renameInput`, `changePasswordInput`, `changeEmailInput`, `generateBackupCodesInput` | `WRONG_PASSWORD`, `SESSION_NOT_FRESH`, `EMAIL_LINK_INVALID` | `Section`; `BackupCodesList` with its texts, which the login page imports from core until PR 6 |
@@ -194,6 +194,7 @@ export const meQuery: …; // queryOptions on GET /me; needs no configuration
 export function expireSession(queryClient: QueryClient): boolean;
 export function useMe(): UseQueryResult<Me>;
 export function useLogout(): UseMutationResult; // to the login path in force
+export function useSameUser(): () => () => boolean; // call at the start of long work; the answer: still the same user?
 export function AccountProvider(props: { readonly account: AccountWeb; readonly children: ReactNode }): ReactNode;
 export function useAccount(): AccountWeb; // throws without a provider
 ```
