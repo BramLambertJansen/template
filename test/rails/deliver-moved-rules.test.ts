@@ -107,7 +107,7 @@ describe('deliver: the rules of the old skill', () => {
     expect(absent.sort()).toStrictEqual(['docs/operations/token-baseline.md', 'gate:fast', 'pnpm gate:push']);
   });
 
-  // CHANGED (pr-text/AC-14): the two bullets on the PR layout are 65 words and pull-request.md had 1 word left of 1,350;
+  // CHANGED (pr-text/AC-14): the two bullets on the PR layout are 68 words and pull-request.md had 1 word left of 1,350;
   // its limit goes to 1,420 and the sum with the core from 2,100 to 2,150 (spec deliver, table of files).
   test('deliver/AC-11: no file is longer than its limit, and a delivery up to the hand-over reads at most 2,150', () => {
     const limits: [string, number][] = [

@@ -27,8 +27,8 @@ const HEADINGS = [
 const DELIVERY = '.claude/skills/deliver/pull-request.md';
 /** The two bullets of spec pr-text for step 4 of the delivery instruction, as the spec gives them. */
 const BULLETS = `
-   - \`## Tested\`, one to three sentences, names every circumvention, dropped protection and changed existing test. It ends the part to read:
-     together under about 250 words, a plan card not counted.
+   - \`## Tested\`, one to three sentences, names the main thing not checked and every circumvention, dropped protection and changed
+     existing test. Up to here: under about 250 words, a plan card not counted.
    - Anything the PR template or a skill does not place higher goes in the fold, before its closing \`</details>\`: also the preflight output, the
      key-figures table, the retro and the two items below.
 `;

@@ -89,8 +89,8 @@ The blank line after `</summary>` is needed: without it GitHub does not read the
 the other lines of the file stay as they are:
 
 ```markdown
-   - `## Tested`, one to three sentences, names every circumvention, dropped protection and changed existing test. It ends the part to read:
-     together under about 250 words, a plan card not counted.
+   - `## Tested`, one to three sentences, names the main thing not checked and every circumvention, dropped protection and changed
+     existing test. Up to here: under about 250 words, a plan card not counted.
    - Anything the PR template or a skill does not place higher goes in the fold, before its closing `</details>`: also the preflight output, the
      key-figures table, the retro and the two items below.
 ```
@@ -171,7 +171,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | `test/rails/guard-shrink-docs.test.ts`, guard-shrink/AC-17 | The brief is inserted before `\n## Behaviour`, was `\n## What and why`; every assertion stays | Behaviour is now the heading after Spec |
 | `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14 | Title, and `slice(0, 4)` equal to In plain words, What and why, Tested, Spec; was the first two | The new order |
 | `test/scripts/fixtures/english-conversion/strings/p.json`, the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
-| `test/rails/deliver-moved-rules.test.ts`, deliver/AC-11 | Limits 1350 to 1420 and 2100 to 2150, the second also in the title | The two bullets are 65 words and the file has 1 word left |
+| `test/rails/deliver-moved-rules.test.ts`, deliver/AC-11 | Limits 1350 to 1420 and 2100 to 2150, the second also in the title | The two bullets are 68 words and the file has 1 word left |
 
 **Read and unchanged**, in `test/rails/` unless named: `deliver-skill`, `intake-skill`, `minimum-route-docs`, `signal-answers-docs`, `opleveren-skill`, `opleveren-lesson-step`, `gedragsbaseline`,
 `leerlus-herzien`, `leerpunt-bewijs-weg`, `budget`, `brief-gate`, `floor-gate`; `test/scripts/english-strings-z.test.ts` with `z.json`;
