@@ -53,10 +53,16 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, floor files', () => {
     'test/hooks/rolhek-aanvalscorpus.ts',
     'test/hooks/rolhek-padcorpus.ts',
     'test/security/resources.ts',
+    'db/tests/app/security.psql',
+    'db/tests/kit/tables.psql',
   ])('the landing script, the attack corpora and the security registry are floor files: %s', (eigen) => {
     expect(hard([wijzig(eigen)]), 'filename').toEqual([vloerReden(eigen)]);
     const hernoemd = { filename: 'src/web/elsewhere.ts', previous_filename: eigen, status: 'renamed' };
     expect(hard([hernoemd]), 'previous_filename only').toEqual([vloerReden(eigen)]);
+  });
+
+  test('kit-app-parts/AC-59: a change to the kit table list is refused as a floor file', () => {
+    expect(hard([wijzig('db/tests/kit/tables.psql')])).toEqual([vloerReden('db/tests/kit/tables.psql')]);
   });
 
   test('a file listed in the floor list on main is a floor file', () => {
@@ -95,6 +101,8 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
     'e2e/x.spec.ts',
     'test/a/b.int.test.ts',
     'db/tests/policy_x.sql',
+    'db/tests/app/functions.psql',
+    'db/tests/kit/other.psql',
   ])('removed test file %s', (naam) => {
     expect(hard([{ filename: naam, status: 'removed' }])).toEqual([testReden(naam)]);
   });
@@ -102,6 +110,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
   test('a removed file that is no test gives no reason', () => {
     expect(hard([{ filename: 'src/web/x.ts', status: 'removed' }])).toEqual([]);
     expect(hard([{ filename: 'db/other/x.sql', status: 'removed' }])).toEqual([]);
+    expect(hard([{ filename: 'db/other/x.psql', status: 'removed' }])).toEqual([]);
   });
 
   test('a modified test gives no reason', () => {
@@ -111,6 +120,28 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
   test('a test renamed to a non-test counts as deleted; the reason names the old path', () => {
     const reden = hard([{ filename: 'src/web/x.ts', previous_filename: 'src/web/x.test.ts', status: 'renamed' }]);
     expect(reden).toEqual([testReden('src/web/x.test.ts')]);
+  });
+
+  // Spec kit-app-parts: pg_prove runs only `.sql`, so a rename out of `.sql`, or of any test to `.psql`, switches the test off.
+  test.each([
+    ['db/tests/schrijfbaarheid.sql', 'db/tests/schrijfbaarheid.psql'],
+    ['db/tests/app/own.sql', 'db/tests/app/own.psql'],
+    ['db/tests/policy_x.sql', 'db/other/policy_x.sql'],
+    ['db/tests/policy_x.sql', 'src/web/x.test.ts'],
+    ['src/web/x.test.ts', 'db/tests/x.psql'],
+    ['e2e/x.spec.ts', 'db/tests/app/x.psql'],
+  ])('kit-app-parts/AC-58: %s renamed to %s is a deleted test', (vorige, naam) => {
+    expect(hard([{ filename: naam, previous_filename: vorige, status: 'renamed' }])).toEqual([testReden(vorige)]);
+  });
+
+  test('kit-app-parts/AC-58: a rename to another .sql name under db/tests is not a deleted test', () => {
+    const naar = { filename: 'db/tests/app/policy_y.sql', previous_filename: 'db/tests/policy_x.sql' };
+    expect(hard([{ ...naar, status: 'renamed' }])).toEqual([]);
+  });
+
+  test('kit-app-parts/AC-58: a row file renamed to another .psql name under db/tests is not a deleted test', () => {
+    const naar = { filename: 'db/tests/app/b.psql', previous_filename: 'db/tests/app/a.psql' };
+    expect(hard([{ ...naar, status: 'renamed' }])).toEqual([]);
   });
 
   test('a test renamed to another test file is not a deleted test', () => {

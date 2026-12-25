@@ -194,7 +194,7 @@ A periodic job of the app (for example sending reminders) runs in the core runne
 3. **Data**: `run({ withJob, signal, log })` gets a `tx` as `app_jobs` per batch. That role has no rights on
    tables, only `execute` on functions of class `job` (R-DB-01, R-DB-11). So read or write through a
    `security definer` function in a new migration (R-DB-09), with `grant execute … to app_jobs` and a line with class
-   `job` in `db/tests/functies.sql`, plus a pgTAP test. A `select` directly on an app table gives `42501`
+   `job` in `db/tests/functies.sql` (own function of an app: a row in `db/tests/app/functions.psql`), plus a pgTAP test. A `select` directly on an app table gives `42501`
    (runbook, `errorClass`).
 4. **Behavior**: one batch per `withJob` call, idempotent (an aborted batch rolls back and comes back the next
    round); stop starting new batches once `signal.aborted` is set (`drainBatches(batch, { signal, batchSize })` from
@@ -278,6 +278,10 @@ layout component is invisible to it and it reports that as an error; give the ro
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
 2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
    pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
+   An app does not edit the kit files in `db/tests`: its own rows go in `db/tests/app/` (spec kit-and-app-parts), with
+   literal values only: functions in `functions.psql`, security exceptions in `security.psql`, insert registrations and
+   delete probes in `writability.psql` with their sample rows in `writability-rows.psql`, tables with a period in
+   `purge.psql`.
    `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by
    `app_definer`. A trigger as an insert source or a newly detected delete table needs an executed probe
    in that file; a registration or an existing policy alone proves no successful operation. For protected

@@ -1,0 +1,6 @@
+-- Own probes of the app for db/tests/schrijfbaarheid.sql. Only rows, with literal values:
+--   insert into app_i_registratie (tabel, rol, kolom, invoer, reden) values (...);
+--   insert into app_d_probe (tabel, filterkolommen) values ('public.t', array['id']);
+--   insert into app_d_probe_rij (tabel, rij, waarden, verwacht, reden) values (...);
+-- tabel is a plain '...' as format('%I.%I') gives it; a row for a kit table is refused. The deletes run in the order of
+-- the rows in app_d_probe. The sample rows themselves go in writability-rows.psql.

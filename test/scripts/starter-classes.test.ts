@@ -137,6 +137,10 @@ describe('the classes of the real starter', () => {
     ['src/web/features/files/files-page.tsx', 'seed'],
     ['test/api/files.int.test.ts', 'seed'],
     ['db/tests/files.sql', 'kit'],
+    // kit-app-parts/AC-62
+    ['db/tests/app/security.psql', 'seed'],
+    ['db/tests/kit/tables.psql', 'kit'],
+    ['test/rails/pgtap-repo.test.ts', 'kit'],
     ['eslint.config.js', 'kit'],
     // These two need the home page or an account page, which an app may replace.
     ['e2e/shell.spec.ts', 'seed'],

@@ -10,6 +10,8 @@ first; the owner lands the PR. The owner approved the plan on 24 December 2026.
 
 Extended on 24 December 2026 (same route, own PR, owner's yes): "Labels and branch names in a write", AC-19 to AC-30, OV-3 revised and OV-5 to OV-7. It also covers the starter guard (`starter/hooks/guard.mjs`).
 
+Extended again on 24 December 2026 (same route, own PR): "Deleting a repository", AC-31 to AC-36, in both gates.
+
 ## Goal
 
 The role gate brings each `gh api` endpoint into one normal form before any check looks at it, so that two spellings of the same
@@ -56,7 +58,7 @@ n/a — no database.
 
 ## Routes and error codes
 
-n/a — no HTTP route of the app. Two new refusal texts, one per gate, under "Labels and branch names in a write".
+n/a — no HTTP route of the app. Two new refusal texts, one per gate, under "Labels and branch names in a write", and one for the role gate under "Deleting a repository".
 
 ## Integration
 
@@ -168,6 +170,28 @@ looked like a method or a field (`-t -f`, `-q -XPOST`).
 
 No ADR and no change to R-ROLE-08: the rule already covers labelling through `gh api`. R-ROLE-10: no rule per program.
 
+**Deleting a repository** (extension). It cannot be undone, so an agent does not do it, in any role. No normal flow does (searched: `docs/`, `scripts/`, `.claude/`, `starter/`).
+
+*Role gate*, for every role, with one reason for both forms:
+
+> `deleting a repository cannot be undone, so no role does it; the owner does it in the settings on GitHub (R-ROLE-08)`
+
+- `apiForbidden`: the method that `gh` sends is `DELETE` (the last one given, any letter case) and the normal form, before the first `?` or `#`, is exactly `repos/<o>/<r>` or
+  `repositories/<id>`. Owner, name and id are any text, so placeholders count too; the fixed word is matched in any letter case, because no other address has this form. An address below the repository is not
+  this check's concern. `apiMutates` and `apiWrites` do not fit: they count every write.
+- `ghForbidden`: the first two words of `ghCommandWords(rawArgs)` are `repo` and `delete`. Both come from there, so an option with its value in front of either word changes nothing, and a
+  `delete` further on (`gh repo autolink delete`, a repository with that name) does not count.
+
+*Starter guard*, both with the reason that exists there:
+
+- the pattern for the repository itself in `API_WRITES` also takes `repositories/<id>`; as for `repos/<o>/<r>`, that holds for every write;
+- `GH_ADMIN` is tested on the group and action as today and also on the first two words that `gh` finds, by the same rules as `ghCommandWords` in the role gate (a small copy). Both readings count,
+  so nothing that is refused today passes.
+- `gh` passes an option in front of `api` on to it, so the reader of `gh api` must see it. `api`, in today's reading or as `gh` finds it, that is not the first word behind `gh` is refused, for a read too:
+  "gh api: an option in front of api is refused, write it behind api (#8)". The role gate already refuses that form.
+
+No ADR: no right is widened. R-ROLE-10: no rule per program; both gates already read `gh`. R-ROLE-08 gets the words, see "Also affects".
+
 ## Acceptance criteria
 
 "The targets" are writing calls on merge, labels, reviews, requested reviewers, statuses, check runs, one review comment, the ref `main` and the
@@ -239,6 +263,21 @@ shell reader of the starter stops there; for AC-27 the one for mutations.
 - **gh-endpoint-form/AC-30** — The endpoints of AC-23, the queries of AC-25 and AC-26 and the calls of AC-27 are refused; for a field name with `$` in GraphQL any refusal is enough. These pass: the reads of
   AC-24, `-F 'head={branch}'` on `POST …/pulls`, `{branch}` in a query through `-f`, and a query without a mutation with `labels[]=bug`. Test: `test/starter/guard.test.ts`
 
+AC-31, AC-32 and AC-35 are about the role gate: refused is for the main session, the developer and the reviewer, by the exact reason under "Deleting a repository"; passes are "no refusal for the main
+session". AC-33, AC-34 and AC-36 are about the starter guard, read as AC-28 to AC-30.
+
+- **gh-endpoint-form/AC-31** — DELETE on `repos/o/r` and on `repositories/9` is refused: as `-X DELETE`, `-X=DELETE`, `-XDELETE`, `-iX DELETE`, `--method delete`, `--method=DELETE`, `-X GET -X DELETE` and behind `-t -R`; and with
+  `-X DELETE` for the address with a letter or `/` as escape, a leading, doubled or closing `/`, a `.` in the middle, `REPOS/O/R`, a full URL, `?x=1`, `#x`, `{owner}/{repo}` and `:owner/:repo`. These pass: a read of both addresses, also with
+  `-X DELETE -X GET` and `-t -XDELETE`; PATCH with `-f description=x` on both; DELETE on `git/refs/heads/x` below both. Test: `test/hooks/gh-write-target.test.ts`
+- **gh-endpoint-form/AC-32** — `gh repo delete` is refused: bare, with `o/r`, with `--yes` before or behind `o/r`, as `gh -R o/r repo delete`, `gh repo --yes=true delete o/r`, `gh repo -d -R delete o/r` and `gh repo --yes o/r delete`. These pass: `gh repo clone o/delete`, `gh repo clone o/r delete`, `gh repo create o/r --private`, `gh repo edit o/r --template`, `gh repo autolink delete 1` and `gh help repo delete`. Test: `test/hooks/gh-write-target.test.ts`
+- **gh-endpoint-form/AC-33** — In the starter guard DELETE and PATCH on `repositories/9` are refused with `gh api: repository settings through the API`: plain, and in the method and address spellings of AC-31 that fit it (for PATCH
+  read PATCH in place of DELETE; the placeholder forms are for `repos/` only). A read of `repositories/9` passes. Test: `test/starter/guard.test.ts`
+- **gh-endpoint-form/AC-34** — In the starter guard every refused form of AC-32 and `gh repo --yes delete o/r` (today's reading) are refused with `gh repo delete changes the repository itself`, and `gh release -Ro/r --yes v1 delete` with the reason of `gh release delete`. These
+  pass: `gh repo view o/delete`, `gh repo clone o/r delete` and `gh repo autolink delete 1`. Test: `test/starter/guard.test.ts`
+- **gh-endpoint-form/AC-35** — `gh repo delete --help` is refused in the role gate: an accepted false positive (R-ROLE-11). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **gh-endpoint-form/AC-36** — In the starter guard an option in front of `api` is refused, whatever it is: `gh -XDELETE api repos/o/r`, `gh --method=DELETE api repositories/9`, `gh -q api api -X DELETE repos/o/r`,
+  `gh -q pr api -X DELETE repos/o/r` and `gh -i api repositories/9`. The same option behind `api` gets the answer of the other criteria. Test: `test/starter/guard.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -261,6 +300,8 @@ shell reader of the starter stops there; for AC-27 the one for mutations.
   `starter/hooks/guard.mjs`. The starter has no changelog or README of its own.
   No flow in `recepten.md`, `.claude/skills` or `AGENTS.md` is refused, and the kit scripts are not affected. Steps 9 to 11 of
   `docs/operations/github-rest-meting.md` close an issue or PR with `--input`; that is a finished measurement and stays as the record. Again, it would need `-f state=closed`.
+- **Extension "Deleting a repository"**: no existing test changes; the three test files only gain rows. Attack corpus: no new member, for the same reason as above. By the main session in that PR: a changelog fragment that also names
+  `starter/hooks/guard.mjs`, and in R-ROLE-08 of `docs/framework.md`, behind "changing, deleting or hiding a review comment through `gh api` (0098),", the words "deleting a repository,". No recipe, skill or script is refused.
 
 ## Out of scope
 
@@ -276,6 +317,8 @@ shell reader of the starter stops there; for AC-27 the one for mutations.
   `-t -XGET` behind the method, guard that.
 - AC-28 to AC-30 run `decide` of the guard with the fake environment of its test file and compare the reasons in `deny`: `verdict()` there returns only "deny", and the nets on the word
   `merge` and on `$` would hide a missing rule.
+- AC-31 to AC-36: red before the build are the refusals of AC-31, AC-32, AC-33, AC-35 and AC-36, and in AC-34 the forms with a value of an option before the action; the other refusals of AC-34 and every passing row guard what
+  works today. Each refusal has a passing form beside it and compares the exact reason. The tests only call `decide` with text: no row is ever run as a command.
 - Step in the PR: pass `args[0]` to `isGraphql` for a moment and show that `pnpm typecheck` fails.
 
 ## Open questions

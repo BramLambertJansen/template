@@ -1433,3 +1433,14 @@ describe('gh-endpoint-form/AC-22: the label rule on one issue or pull request re
     for (const role of [undefined, 'developer', 'reviewer']) expect(run(command, role).deny).toContain(LABEL);
   });
 });
+
+// gh-endpoint-form/AC-35: accepted false positive (R-ROLE-11). The gate reads the command words, not what `--help` does.
+describe('gh-endpoint-form/AC-35: the help of gh repo delete', () => {
+  const REPO_DELETE =
+    'deleting a repository cannot be undone, so no role does it; the owner does it in the settings on GitHub (R-ROLE-08)';
+  test('gh-endpoint-form/AC-35: accepted false positive: gh repo delete --help is refused', () => {
+    expect(run('gh help repo delete').deny).toStrictEqual([]);
+    for (const role of [undefined, 'developer', 'reviewer'])
+      expect(run('gh repo delete --help', role).deny, role ?? 'main session').toContain(REPO_DELETE);
+  });
+});
