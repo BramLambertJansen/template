@@ -325,7 +325,7 @@ A job log is read from the file the Bash tool saves (2026-12-25, found by ticket
 
 - **github-route/AC-25** (risk) — Given the `excludedCommands` of the real `.claude/settings.json`, when the main session runs the job-log call as the card row "Log of a job"
   has it, then the role gate does not refuse it; the same call with a redirect to a file under `$TMPDIR` is refused with the network-form reason. The card row and the `pr:log`
-  message of the branch-fallback list name neither `$TMPDIR` nor a redirect as the way to save the log. Test: `test/hooks/job-log-advice.test.ts`
+  message of the branch-fallback list name the file the Bash tool saves, and neither `$TMPDIR` nor a redirect as the way to save the log. Test: `test/hooks/job-log-advice.test.ts`
 
 ## Edge cases
 

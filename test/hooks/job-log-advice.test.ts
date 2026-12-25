@@ -122,6 +122,11 @@ describe('job log advice: the texts', () => {
     expectNoTmpdir(cardRow());
   });
 
+  test('github-route/AC-25: the card row and the message name the file of the Bash tool', () => {
+    expect(cardRow()).toMatch(/saved by the Bash tool itself, which names the file/);
+    expect(logFallback()).toContain('in the file the Bash tool names');
+  });
+
   test('github-route/AC-25: the card row names no redirect', () => {
     expectNoRedirect(cardRow());
   });
