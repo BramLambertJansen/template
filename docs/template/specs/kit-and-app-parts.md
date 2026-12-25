@@ -692,6 +692,7 @@ PR 4b, kit tests:
 | `test/rails/new-resource*.test.ts` | 4b | only the resource names (AC-92), in the nine files that ship; in `new-resource-anker.test.ts` the absence of `notities` becomes that of both written forms of the new name |
 | `test/setup/metrics-watch.test.ts` | 4b | found by the end proof: the test on a refusal of the role gate moves unchanged to `test/setup/metrics-watch-template.test.ts`, which does not ship, because an app has no `rails/hooks/` |
 | `src/web/lib/session-roles.test.ts`, `src/web/dev/role-switcher-roles.test.tsx` | 4b | found by the end proof: with a role of its own the app had to change them. They build the test registry themselves, and the second also mocks the permissions; every expectation stays |
+| `e2e/compound-input-controls.spec.ts` | 4b | found by the end proof: height and width of 44 px become at least 44 px, and the gap of 8 px becomes the gap of the row, because an app sets its own density; field and button stay equally high and on one line. The 44 px of the template stay measured in `app-thema-template.spec.ts` |
 | `test/scripts/fixtures/english-conversion/comments/u.json`, `strings/p.json` | 4b | the moved AC ids on the new spec file; six kept texts with the new names |
 | the files in `e2e/` of the table under "PR 4: kit tests per file" | 4b | as that table says; moved tests keep title and expectation. `e2e/shell.spec.ts` and `e2e/offline-en-print.spec.ts` stay as they are, seed |
 
