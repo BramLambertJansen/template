@@ -23,7 +23,7 @@ Cut approved by the owner on 24 December 2026. Each PR is ultra, starts from the
 |---|---|---|
 | **1 — registers** | permissions, roles, error codes, limits, ids, audit, contracts, the route, job and service lists, menu, texts; this spec. Frees ticket 53 | AC-1 to AC-21, AC-45 |
 | **2 — pgTAP lists** | `db/tests/app/`, `scripts/kit/check-policies.mjs` | AC-22 to AC-30, AC-46, AC-47, AC-49 to AC-62 |
-| **3 — security suite** | oracle, MFA roles, routes and resources in two parts. After PR 1 | AC-31 to AC-35, AC-48 |
+| **3 — security suite** | oracle, MFA roles, routes and resources in two parts. After PR 1 | AC-31 to AC-35, AC-48, AC-63 to AC-78 |
 | **4 — web and end proof** | `/design-system`, `src/web/ui/index.ts`, `check:catalogus`, kit tests that lean on home page or theme, `eslint-suppressions.json` in the starter, the proof in an assembled app. After PR 1 to 3 | AC-36 to AC-44 |
 
 The generator, the golden path (both versions) and the skills that write to a register change in the PR that splits that register.
@@ -199,11 +199,106 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 
 ### PR 3: mechanism
 
-- App part in `test/security/app/` (new, seed): `oracle.ts` with `APP_ORACLE` (own permissions), `APP_ROLE_GRANTS` (kit permission → own roles, `app.use` included) and `APP_MFA_ROLES`; `resources.ts` with
-  the own routes, resources and route samples. All by hand, never derived from `check()`, `permissions` or `isBeheer`.
-- `fixtures.ts` and `resources.ts` keep their exports, now the join of both parts. The join throws on a duplicate key and when `APP_MFA_ROLES` names a base role.
+Starts after PR 1 and after PR #1753 (ticket 53). That PR moves `me:read` and `accounts:*` to the kit permission table and changes the first list of AC-48, but nothing in `test/security/`.
+
+- App part in `test/security/app/` (new, seed), two files, all by hand, never derived from `check()`, `permissions` or `isBeheer`: `oracle.ts` with `APP_ORACLE` (own permissions), `APP_ROLE_GRANTS` (kit permission → own roles, `app.use` included)
+  and `APP_MFA_ROLES`; `resources.ts` with `APP_ROUTES`, `APP_RESOURCES` and `APP_SAMPLES`.
+- `fixtures.ts` and `resources.ts` keep their exports, now the join of both parts by `test/security/join.ts` (new) (kit). A refusal is a throw while the module loads, so the whole suite is red with the name.
+- **What moves.** The rows of the files feature go to the app part: `files:read` and `files:write`, the five `/files` routes, the resource `files` with `bestandAfronden` and its helpers, and the sample of `POST /files`. Everything else stays: the account rows,
+  `design-system:read`, `app.use`, `security_probes` and all probe lists. `me:update` stays too, although it is still an own permission of the app: here "kit permission" means a row of the kit oracle, so an own role that has `me:update` stands in `APP_ROLE_GRANTS`.
 - The kit oracle stays written out in `fixtures.ts` and does not import `kitExpected`: the two expectations stay independent.
-- The rows of the files feature move to the app part; those of the account code and the probe resource stay.
+- **Imports.** The types stay in `fixtures.ts` and `resources.ts`; the app files and `join.ts` take them with `import type`, which is gone at run time. dependency-cruiser would count that as a cycle (`tsPreCompilationDeps`), but it reads only `src` (`scripts/kit/depcruise.mjs:8`,
+  `starter/package.json:33`), so no check sees `test/`: AC-74 guards that nothing goes back at run time.
+- **Messages.** A message that says where to add or repair a row names the file of the app part, because the kit rows are complete in an app:
+
+| Where | Becomes |
+|---|---|
+| `oracleRollen` in `fixtures.ts` | `permission '<name>' is not in APP_ORACLE (test/security/app/oracle.ts)` |
+| `routes.int.test.ts`, `app.use` | `add '<role>' to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)` |
+| `routes.int.test.ts`, MFA | `put '<role>' in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)` |
+| `SAMPLE_BOODSCHAP` in `fixtures.ts`, and every message in `controles.ts` that names `test/security/resources.ts` | the same text with `test/security/app/resources.ts` (new) |
+
+  The message of `A` and `B` for a role outside the registry keeps `test/security/fixtures.ts`: it says where `A` and `B` are.
+- **Generator.** `oracleInhoud` and `declaratieInhoud` add their rows with `voegInConstante` to `APP_ORACLE`, `APP_ROUTES` and `APP_RESOURCES`, so the text anchors go, with the comment on the anchor at `ActorSoort`. If an app file is missing, nothing is printed for it, as now.
+  `bestandsplan(…).declaratie` is `['test/security/app/resources.ts', 'test/security/app/oracle.ts']`.
+- **Kit tests with an empty app part.** An app may empty the constants, so no kit test that ships demands a row in `test/security/app/`. Only AC-31 pins the rows of the template, in a test of its own that stays out of the starter.
+
+**What stays unguarded**
+
+- The class, resource and sample of an **own** route: `admin` or `eigen-account` on a route with rows per owner skips the A-against-B tests, as now. The owner's review of the two app files is the boundary; that is why they are floor files.
+- The files rows, although `public.files` is a kit table: they are app rows, so an app can weaken them. A missing resource row for the table is still red.
+- A role too many in `APP_ORACLE` or `APP_ROLE_GRANTS`: the suite then has no refusal case for that pair. Only `src/shared/permissions.test.ts` compares the table exactly.
+- An expectation derived through a helper outside `test/security/app/`: AC-34 reads only the files there.
+- An edit in the kit files themselves: that is `check:kit` (ticket 55). `join.ts` is no floor file, just as `fixtures.ts` is none today.
+
+### PR 3: public surface
+
+Function bodies are left out. `join.ts` has only type imports, so a test calls it with fake parts, without `APP_ORIGIN` or a database.
+
+```ts
+// test/security/join.ts
+type Lists = Readonly<Record<string, readonly string[]>>;
+export interface OracleParts {
+  readonly kit: { readonly oracle: Lists; readonly mfaRoles: readonly string[] };
+  readonly app: { readonly oracle: Lists; readonly roleGrants: Lists; readonly mfaRoles: readonly string[] };
+}
+// Together with `register` the result is a `Bron`.
+export function joinOracle(register: Roles, parts: OracleParts): Pick<Bron, 'oracle' | 'mfaRollen'>;
+
+export interface SuitePart {
+  readonly routes: Readonly<Record<string, RouteKlasse>>;
+  readonly resources: Readonly<Record<string, ResourceRegel>>;
+  readonly samples: Readonly<Record<string, RouteSample>>;
+}
+export function joinSuite(kit: SuitePart, app: SuitePart): SuitePart;
+
+// test/security/fixtures.ts: KIT_ORACLE and KIT_MFA_ROLES are not exported
+export const PERMISSIE_ORACLE: Lists; // no literal type any more; Lists written out here
+export const MFA_ROLLEN: readonly string[];
+
+// test/security/resources.ts: KIT_ROUTES, KIT_RESOURCES and KIT_SAMPLES (empty after the move) are not exported
+export const routeClassificatie: SuitePart['routes'];
+export const resources: SuitePart['resources'];
+export const routeSamples: SuitePart['samples'];
+```
+
+The app files have this fixed form, because the generator finds the constants by name:
+
+```ts
+// test/security/app/oracle.ts
+type OwnRole = Exclude<Role, BaseRole>;
+export const APP_ORACLE = {
+  'files:read': ['user', 'admin'],
+  'files:write': ['user', 'admin'],
+} as const satisfies Readonly<Record<string, readonly Role[]>>;
+// Kit permission → own roles that have it, for example { 'app.use': ['auditor'], 'design-system:read': ['auditor'] }.
+export const APP_ROLE_GRANTS = {} as const satisfies Readonly<Record<string, readonly OwnRole[]>>;
+// Every own role with `beheer`.
+export const APP_MFA_ROLES = [] as const satisfies readonly OwnRole[];
+
+// test/security/app/resources.ts
+export const APP_ROUTES: Readonly<Record<string, RouteKlasse>> = { /* the five /files routes */ };
+export const APP_RESOURCES: Readonly<Record<string, ResourceRegel>> = { /* files */ };
+export const APP_SAMPLES: Readonly<Record<string, RouteSample>> = { /* POST /files */ };
+```
+
+- **`joinOracle`** gives the kit rows, each with the own roles of its grant behind it, then the own rows, and the kit MFA roles followed by the own ones. **`joinSuite`** gives the kit rows followed by the own rows, per list. Neither changes its arguments.
+- **Refusals**, checked in this order. A message names every offender of its check, comma-separated, in the order of the app part. Base roles are the literal `user` and `admin`, as in `definePermissions`:
+
+| Function | Refused | Message |
+|---|---|---|
+| `joinOracle` | own permission that the kit oracle has | `joinOracle: APP_ORACLE names a kit permission: me:read` |
+| | grant for a permission outside the kit oracle, also one of `APP_ORACLE` | `joinOracle: APP_ROLE_GRANTS names a permission outside the kit: files:read` |
+| | base role in a grant | `joinOracle: APP_ROLE_GRANTS names a base role: accounts:read (user)` |
+| | base role as own MFA role | `joinOracle: APP_MFA_ROLES names a base role: admin` |
+| | role outside the registry, in one of the three | `joinOracle: APP_ORACLE names a role outside the registry: files:read (ghost)`; the same with `APP_ROLE_GRANTS`; `joinOracle: APP_MFA_ROLES names a role outside the registry: ghost` |
+| `joinSuite` | own class for a kit route | `joinSuite: APP_ROUTES names a kit route: GET /me` |
+| | own row with the key of a kit resource | `joinSuite: APP_RESOURCES names a kit resource: security_probes` |
+| | own row, under another key, for the table of a kit resource | `joinSuite: APP_RESOURCES names the table of a kit resource: probes (public.security_probes)` |
+| | own sample for a route in the kit classes or the kit samples | `joinSuite: APP_SAMPLES names a kit route: PATCH /me` |
+
+- Own keys only (`Object.hasOwn`, never `in` or a bare lookup), so a name such as `constructor` is an ordinary name.
+- A role twice in one list is accepted and changes nothing, as in `definePermissions`. Two own resources for one own table stay allowed, as now.
 
 ### PR 4: mechanism
 
@@ -226,6 +321,7 @@ n/a — no external service.
 - `src/core/shared/limits.ts` — `invalidRateLimits`: a pure function that names what is wrong.
 - `src/core/web/ui/error-texts.tsx` — texts in force that come from the app.
 - `src/core/api/route/fixture.test-helper.ts` — a helper for tests inside core.
+- `src/core/shared/permissions.test-helper.ts` — `joinExpected`: a join of two hand-written parts with a refusal by name (PR 3).
 - `test/scripts/starter-classes.test.ts` — the class of a path in the assembled starter.
 
 ## Reuse and UX
@@ -298,12 +394,28 @@ Criteria:
 
 PR 3:
 
-- **kit-app-parts/AC-31** — The joined oracle, MFA roles, route classes, resources and samples equal those of before the split, written out in the test. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-31** — The joined oracle, MFA roles, route classes, resources and samples equal those of before the split, written out in the test. A guard: it can be green before the build; it stays in the template. Test: `test/security/app-parts-template.test.ts` (new)
 - **kit-app-parts/AC-32** — An own permission, route, resource or sample with a kit key, and a base role in `APP_MFA_ROLES`, each throw with the key. Test: `test/security/app-parts.test.ts` (new)
 - **kit-app-parts/AC-33** — With an own role with `beheer` that has `design-system:read` in the app part, the expected outcome is `MFA_REQUIRED` without and allowed with MFA; an own role that is missing there is reported by name. Test: `test/security/app-parts.test.ts` (new)
 - **kit-app-parts/AC-34** — No file in `test/security/app/` imports `permissions.ts` or `can.ts` or calls `check` or `isBeheer`. Test: `test/security/app-parts.test.ts` (new)
 - **kit-app-parts/AC-48** — The kit imports exactly the first list of app files, unchanged, and a second list with the two files of `test/security/app/`; AC-44 takes its place in PR 4. Test: `test/scripts/starter-classes.test.ts`
-- **kit-app-parts/AC-35** — The security changes that the generator prints are only in `test/security/app/`, and AC-19 holds without its exception. Test: `test/scripts/starter-generator.test.ts` (new)
+- **kit-app-parts/AC-35** — The security changes that the generator prints are only in `test/security/app/`, and AC-19 holds without its exception. Test: `test/scripts/starter-generator.test.ts`
+- **kit-app-parts/AC-63** — A grant for a permission that the kit oracle does not have, also one from `APP_ORACLE`, throws with the permission name; a grant that names the same own role twice passes and gives the same outcomes as naming it once. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-64** — A grant that names `user` or `admin` throws with permission and role, `accounts:read (user)`, so an app cannot widen a kit row for a base role. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-65** — A role outside the registry in `APP_ORACLE`, in `APP_ROLE_GRANTS` and in `APP_MFA_ROLES` each throws with the name of that constant and the role. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-66** — An own resource under a free key with the `tabel` of a kit resource throws with key and table; one for another table passes. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-67** — An own sample for a kit route that has no kit sample throws with the route; one for an own route passes. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-68** — An own permission, route, resource and sample named `constructor` are joined, not refused, and a grant for `constructor` throws as a permission outside the kit. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-69** — With an empty app part `joinOracle` and `joinSuite` give exactly the kit part, and with a filled one the arguments are unchanged. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-70** — Without the files routes but with the resource row for `public.files`, `classificatieProblemen` gives an empty list; without that row too it names `public.files`. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-71** — `verwachteUitkomst` for a permission outside the oracle throws the text of the table under "Messages", with `test/security/app/oracle.ts` (new). Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-72** — `classificatieProblemen` for an unclassified route, an undeclared resource and an owner table without a row, and `sampleFor` for a field it cannot derive, each name `test/security/app/resources.ts` (new). Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-73** — No string in `controles.ts`, `fixtures.ts` or `routes.int.test.ts` names `test/security/resources.ts`, and none names `test/security/fixtures.ts`, except the message of `A` and `B` for a role outside the registry; the two role messages in `routes.int.test.ts` are those of the table. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-74** — In `test/security/app/`, `oracle.ts` has only type imports, and no file imports a file of `test/security/` at run time. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-75** — The initial value of `PERMISSIE_ORACLE` and `MFA_ROLLEN` comes from a call of `joinOracle`, and that of `routeClassificatie`, `resources` and `routeSamples` from a call of `joinSuite`, read from the source, so a refused row stops the suite. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-76** — The generator adds its rows to `APP_ORACLE`, `APP_ROUTES` and `APP_RESOURCES` when each is filled, empty on one line, or empty with a comment over several lines, also with filled `APP_ROLE_GRANTS` and `APP_SAMPLES`: the rows land only in those three constants, and the two changes to `resources.ts` apply in either order. Test: `test/rails/new-resource-parts.test.ts`
+- **kit-app-parts/AC-77** — A PR that changes `test/security/app/oracle.ts` (new) or `test/security/app/resources.ts` (new) is refused as one that touches a floor file, with the path. Test: `test/scripts/pr-merge-vloer.test.ts`
+- **kit-app-parts/AC-78** — In the assembled starter the two files of `test/security/app/` have class seed, `test/security/join.ts` (new) and `test/security/app-parts.test.ts` (new) have class kit, and `test/security/app-parts-template.test.ts` (new) is not in it. Test: `test/scripts/starter-classes.test.ts`
 
 PR 4:
 
@@ -322,24 +434,29 @@ PR 4:
 | Situation | Behaviour | Error code |
 |---|---|---|
 | The kit later adds a permission, code, limit or id column that an app already has | the app stops at startup or its test is red, with the name; the app renames its own | — |
+| The kit later adds a route or resource that an app already has in its security part, or removes a permission that `APP_ROLE_GRANTS` names | the security suite stops at load with the name (AC-32, AC-63, AC-66) | — |
+| An app deletes a file of `test/security/app/` | the suite does not load; an app without own rows keeps the empty constants | — |
 | The kit renames or removes a text that an app overrides | type error, and `overrideTexts` throws with the path | — |
 | An own role loses `beheer` while it has a grant for a `beheer` permission | `definePermissions` throws | — |
 | An app needs more access to the login tables (`better_auth_allowlist` in `db/tests/invarianten.sql`) | no app part: a lesson to the kit | — |
-| An app removes the files feature | its rows in the app parts go too; the tables stay, so the suite still wants the resource row for `public.files` | — |
+| An app removes the files feature | its rows in the app parts go too; the tables stay, so the suite still wants the resource row for `public.files` (AC-70) | — |
 | An empty app part | allowed everywhere: a file with a comment or an empty constant | — |
 
 ## Also affects
 
-- **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/` that ships, file by file; `check-policies-app.test.ts` stays in the template, because AC-56 reads the ratchet. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern; `src/web/ui/kit.ts` (new) becomes kit (PR 4). Everything else falls under an existing pattern.
+- **`.kit/starter.json`:** `scripts/db/kit-ids.json` in `files` (PR 1), and there too each new test in `test/rails/` that ships, file by file; `check-policies-app.test.ts` stays in the template, because AC-56 reads the ratchet. `db/tests/app/**` (PR 2) and `test/security/app/**` (PR 3) become seed with an `except` on the kit pattern. PR 3 also adds `test/security/app-parts-template.test.ts` (new) to the `exclude` of the tree `test/security`; `src/web/ui/kit.ts` (new) becomes kit (PR 4). Everything else falls under an existing pattern.
 - **Floor:** `.kit/floor.json` names `src/core/shared/can.test.ts`, `src/shared/permissions.test.ts`, `db/tests/security.sql`, `db/tests/invarianten.sql` and two files in `test/security/`: file and titles stay. PR 2 adds `db/tests/app/security.psql` and `db/tests/kit/tables.psql`, which `security.sql` runs, and PR 3 the two files of
-  `test/security/app/` to `VLOER_EIGEN` in `scripts/kit/floor.mjs`, next to `test/security/resources.ts`. `scripts/kit/pr-merge.mjs` sees only `.sql` under `db/tests/` as a test file: add `.psql` (PR 2).
+  `test/security/app/` to `VLOER_EIGEN` in `scripts/kit/floor.mjs`, next to `test/security/resources.ts`, which stays. The titles that `.kit/floor.json` names in `test/security/` stay too. `scripts/kit/pr-merge.mjs` sees only `.sql` under `db/tests/` as a test file: add `.psql` (PR 2).
 - **English conversion:** the part lists under `test/scripts/fixtures/english-conversion/` name most of these files (`comments/b`, `d`, `s`, `u`; `strings/d`, `p`, `q`, `s`, `w`). No listed file moves, so no `removed` row; run their part tests in every PR. The frozen generator
-  input in `expand/deel-j/new-resource/` gets the new form of `permissions.ts` and its test (PR 1).
-- **Generator:** `scripts/kit/new-resource.mjs` with `bestandsplan`, and `pnpm check:new-resource` (PR 1, PR 3).
+  input in `expand/deel-j/new-resource/` gets the new form of `permissions.ts` and its test (PR 1). In PR 3 the `kept` texts with an old path change along, in `strings/s.json` (messages of the suite and their tests) and `strings/p.json` (titles of `new-resource-security.test.ts`);
+  `comments/s.json` stays, because `fixtures.ts` keeps naming security/AC-4 and AC-5, and `resources.ts` security/AC-16.
+- **Generator:** `scripts/kit/new-resource.mjs` with `bestandsplan`, and `pnpm check:new-resource` (PR 1, PR 3). In PR 3 also its head comment and the line "Security suite: …" of the printed report, which name the old files. PR #1753 changes only `kitNamen` there.
 - **Scripts that read a register:** `scripts/db-introspect.mjs`, `scripts/kit/code-map.mjs` and the message in `scripts/db/schema-source.mjs` (PR 1); `scripts/kit/catalogus-graph.ts` and `catalogus-source.ts` (PR 4). `scripts/kit/feiten-secties.mjs` imports the joined
   table: no change.
 - **Docs and skills:** `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` (role step 3 and 5: grants, `ownRoles`, `mfaRoles` in PR 1, the security part in PR 3; function and probe rows in PR 2; examples in PR 4), the skills `migration` (PR 2), `new-screen` and `new-component` (PR 4),
   `.claude/rules/` where they mirror the rulebook and, in PR 2, the sentence in `.claude/rules/database.md:48` that sends every new function to `db/tests/functies.sql`; a changelog fragment per PR.
+  PR 3 by place: `docs/gouden-pad.md` "New resource" step 2 and 3 and "Adding or removing a role" step 5 (`APP_ORACLE`, `APP_ROLE_GRANTS` with `app.use`, `APP_MFA_ROLES`); the same places in `starter/docs/gouden-pad.md`; `docs/dod.md:24`, `AGENTS.md:47` (that file is at its limit of 9216 bytes: save the four extra bytes in the same line),
+  `.claude/skills/spec/SKILL.md:100` (with the owner's approval); the paths in the specs `suite-volgt-contract` (design 2 and 7, suitecontract/AC-4, OV-5) and `security-suite`. `.claude/rules/`, `.claude/agents/` and `starter/AGENTS.md` do not name the files.
 - **Spec account-module:** its PR 2 finds the kit table, grants, `overrideTexts` and `invalidAppLimits` in place; account-module/AC-32 then only adds the two account limits. Its services are spread into the app's own, where an own key wins silently: ticket 53 or 54 must add a refusal there.
   Its PR 1 makes `scripts/db/kit-tables.mjs`; whichever lands second makes AC-27 compare both lists.
 - **Ticket 56:** the landing floor of an app names `src/shared/permissions.ts`, `db/tests/app/security.psql` (new), `db/tests/app/functions.psql` (new) and `test/security/app/`.
@@ -355,13 +472,17 @@ PR 4:
 | `test/rails/new-resource-oracle.test.ts` | 1, 3 | its parser reads `ownPermissions` instead of the argument (PR 1) and the oracle from the app part (PR 3) |
 | `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json` | 1 | the frozen hash of a generated resource, because the generator writes into the new form of `src/shared/permissions.ts`; no other generated file differs |
 | `src/web/features/design-system/toolbox.test.tsx` | 1 | reads the page title in force instead of a literal |
-| `test/rails/new-resource-security.test.ts` | 3 | the printed changes name the files of the app part |
-| `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the path in the two messages that say where to add a role |
+| `test/rails/new-resource-security.test.ts` | 3 | the printed changes name the files of the app part, in `APP_ROUTES` and `APP_RESOURCES`; `security_probes` and the probe lists are no longer in the changed file |
+| `test/rails/new-resource-oracle.test.ts`, `new-resource-security.test.ts` | 3 | they ship, so they no longer demand an existing row in the app part (`voor.size` above 0) |
+| `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the text of the two role messages and, in the first, of the message for a permission outside the oracle |
+| `test/security/ownership.int.test.ts`, `self.int.test.ts`, `sample-for.test.ts`, `sample-voor.test.ts` | 3 | the path in the expected messages; titles stay |
+| `test/scripts/starter-generator.test.ts` | 3 | `SECURITY_FILES` becomes the two app files, and their changes are applied too (AC-35) |
+| `test/scripts/fixtures/english-conversion/strings/s.json`, `strings/p.json` | 3 | the kept texts with the old paths |
 | `db/tests/functies.sql`, `security.sql`, `schrijfbaarheid.sql`, `purge_expired.sql` | 2 | exact lists become the kit rows plus the registered app rows; new asserts on kit names and table names; the plan number; in `functies.sql` a blank reason no longer counts as a reason, also in a kit row |
 | `test/scripts/pr-merge-vloer.test.ts`, `test/scripts/floor-files.test.ts` | 2, 3 | extra rows for the new floor files and the rename out of `.sql`; the second compares `VLOER_EIGEN` exactly |
 | `test/scripts/starter-classes.test.ts` | 2 | rows for the new classes |
 | `test/scripts/fixtures/english-conversion/strings/h.json` | 2 | one entry for the column name `tabel` that `check-policies.mjs` reads |
-| `test/scripts/starter-classes.test.ts` | 3, 4 | the second list (PR 3), one more entry there and the first list shrinks (PR 4) |
+| `test/scripts/starter-classes.test.ts` | 3, 4 | the second list and the classes of AC-78 (PR 3), one more entry there and the first list shrinks (PR 4) |
 | `test/ui/barrel.test.ts` | 4 | reads the names from `src/web/ui/kit.ts` (new) too, because the app barrel passes them on with `export *` |
 | `test/ui/` and `e2e/`: the files that ticket 51 names, and each kit file there with the heading `Design system` as a literal | 4 | read core or the values in force; `e2e/shell.spec.ts` and `e2e/offline-en-print.spec.ts` stay as they are, seed |
 
@@ -375,7 +496,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 - **PR 1, R-CODE-05:** after `db/ids.json` add "(kit columns: `scripts/db/kit-ids.json` (new))"
 - **PR 1, R-WEB-05:** the base error texts and the texts of kit screens are in `src/core/web/copy`; an app overrides them through `overrideTexts` in `src/web/copy`
 - **PR 2, R-DB-11:** after `db/tests/functies.sql` add ", own functions of an app in `db/tests/app/functions.psql` (new)"
-- **PR 3, R-TEST-04:** "a new resource is in `test/security/resources.ts`" becomes "a new resource is in `test/security/app/resources.ts` (new)"
+- **PR 3, R-TEST-04:** "a new resource is in `test/security/resources.ts`" becomes "a new resource is in `test/security/app/resources.ts` (new)"; the same words in the mirrors `AGENTS.md` and `docs/dod.md`
 - **PR 4, R-UI-02:** add "kit components through `src/web/ui/kit.ts` (new), own ones in `src/web/ui/index.ts`"
 
 ## Out of scope
@@ -400,6 +521,9 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 
   Run 3 is done with `psql` on a local Postgres: the text check of AC-46 refuses such a row in `pnpm test:unit` and `pnpm ratchet`, so it cannot be pushed. The second table references an account without being an owner table, so in run 1 it also has a row in `security.psql`; every temporary table follows
   the table pattern and has a row in `app.retention`, otherwise `invarianten.sql` is red for another reason.
+- PR 3: stubs are `join.ts` with functions that throw "not built" and the two app files with empty constants; `fixtures.ts` and `resources.ts` stay as they are until the build. AC-31 is a guard that is green from the start; the tester reports it as such. `fixtures.ts` reads `APP_ORIGIN` at load, so a test that needs it stubs
+  the variable and imports dynamically, as `sample-voor.test.ts` does; `vi.mock` is forbidden in `test/security/` (security/AC-14), so AC-75 reads the source. The CI job of `test:db` shows the suite green with the same number of cases in `routes.int.test.ts` and `ownership.int.test.ts` as on `main`; both numbers go in the PR.
+  `test/scripts/ci-cause.test.ts`, `early-tests-forms.ts` and `guard-shrink.test.ts` name the old path in frozen or fake input: they stay.
 - **End proof, a step in PR 4** with the output in the PR. Assemble the starter, commit it, and add the way the golden path says: a resource with the generator, a job function, a table with a purge period, a role with
   `beheer` and a grant for `design-system:read`, an own title for `/design-system`, an own error text and an own component with its example. Then `pnpm test:unit`, `test:db`, `ui:check` and `check:catalogus` are green, and a hash of every file of class
   kit equals the one from the assembly.
