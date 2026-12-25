@@ -181,8 +181,8 @@ grep -q '"code":"NOT_FOUND"' <<<"$body" || fail "unknown API route does not give
 echo "✓ API error as { code, requestId }"
 [[ "$(docker inspect -f '{{.Config.Env}}' "$image")" != *AUTH_SECRET* ]] || fail "AUTH_SECRET in the image"
 
-# Browser smoke: the same Playwright image as ui:check (one source in compose.yaml; a test keeps it equal to
-# @playwright/test, the image is set by hand). An internal network (no internet) between smoke and app; the smoke
+# Browser smoke: the same Playwright image as ui:check (one source in compose.yaml; in the template a
+# test keeps it equal to @playwright/test, the image is set by hand). An internal network (no internet) between smoke and app; the smoke
 # reaches the app via the container name.
 if [[ "${SMOKE_BROWSER:-}" == "1" ]]; then
   prepare_smoke_input

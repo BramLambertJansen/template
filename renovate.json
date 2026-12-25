@@ -123,7 +123,7 @@
       "allowedVersions": "!/^2\\.2\\.2$/"
     },
     {
-      "description": "@playwright/test and the Playwright image in one PR (compose.yaml, framework §11). A test keeps them equal; the image may stay behind, because mcr.microsoft.com gives no release date: then set tag and digest in compose.yaml by hand",
+      "description": "@playwright/test and the Playwright image in one PR (compose.yaml, framework §11). In the template a test keeps them equal; the image may stay behind, because mcr.microsoft.com gives no release date: then set tag and digest in compose.yaml by hand",
       "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
     }

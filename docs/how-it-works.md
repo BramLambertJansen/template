@@ -69,7 +69,7 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (also after a yes on the card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
-lite; the owner still lands it. The same holds, on every path, for a PR that only moves pinned versions (no major, each at least 7 days old,
+lite; the owner still lands it. The same holds, on every path, for a PR that only moves pinned versions (newer, no major, each at least 7 days old,
 nothing else changed; R-WORK-03): the reviewer agrees, in doubt not, and the owner lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
 reason in the PR.
 

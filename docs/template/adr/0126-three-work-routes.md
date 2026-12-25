@@ -41,7 +41,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
    which the owner decides. There and in rules and agent instructions, only a small text change that alters no rule, decision, right or
    instruction may be lite. A change to what guards the work is ultra, also when it is only text;
    a typo or link there that changes no meaning falls under the exception before it. The second exception, on every path: a PR that only moves
-   pinned versions with their digests, SHAs and lockfile, each at least 7 days old, no major and nothing else, may be lite; the reviewer agrees, in doubt not, and the owner lands it.
+   pinned versions of what is already there to a newer one, with their digests, SHAs and lockfile, each at least 7 days old (a security update too), no major and nothing else, may be lite; the reviewer agrees, in doubt not, and the owner lands it.
 4. **On lite the main session builds.** The role gate refuses the developer existing tests and specs and allows them to the main
    session (R-ROLE-01), so one protection is lost. In its place the reviewer treats every changed existing test or spec without a
    reason in the PR as blocking, next to the `Signals` lines. The reviewer stays fresh and separate (R-ROLE-05).
@@ -62,6 +62,6 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 - Accepted risk: on lite one session writes the test and the code, and may change an existing test. The review is the only
   independent check there.
 - Accepted risk: a pins-only PR gets no tester, extra readers or security review. The waiting time of 7 days, digests and SHAs, CI, the reviewer and
-  the owner remain.
+  the owner remain; outside npm only Renovate or evidence in the PR shows that age.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.
 - Accepted risk: no script sees whether a card was shown or got a yes; the trial runs of spec intake are the proof.

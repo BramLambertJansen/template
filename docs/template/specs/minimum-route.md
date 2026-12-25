@@ -112,17 +112,23 @@ Paths in input order, each once; every path above lite has a line with its own l
 
 A PR may be lite whatever the minimum when its whole diff only moves pins:
 
-- **A pin** is the exact version of a dependency, tool, image or GitHub Action that is already there, with its digest or SHA and the version
-  comment beside it. The lockfile may only follow: what pnpm resolved for that version, also a new transitive package, without a change in
-  `pnpm-workspace.yaml`. A version locked within an unchanged range counts as a pin.
-- **Not:** a major (as Renovate names it), another name, registry or source, a range, a version younger than 7 days, security update or not (OV-4), or any other
-  changed line: code, configuration, test, text.
-- **Who:** the main session says `pins only` in the route line; the reviewer agrees on the real diff, in doubt not. For a version,
-  digest or SHA that Renovate did not write, and in every PR with the label `security`, the main session compares it with its source, with the release date, and puts command and output in the PR;
-  the reviewer checks that evidence. Without it the minimum holds. The owner lands it, also during the temporary exception of R-REPO-01.
+- **A pin** is the exact version of a dependency, tool, image or GitHub Action that is already there, also as a workflow input (`version:` under an
+  Action), with its digest or SHA and the version comment beside it. It moves to a newer version. The lockfile may only follow: what pnpm resolved for
+  that version, also a new transitive package, without a change in `pnpm-workspace.yaml`. A version locked within an unchanged range counts as a pin.
+- **Not:** a major (as Renovate names it), an older version, another digest or SHA under an unchanged version, another name, registry or source, a
+  range, or any other changed line: code, configuration, test, text.
+- **Age:** at least 7 days, security update or not (OV-4), of what runs: the release of the package or tool, the build of the image behind the
+  digest, the release of the Action behind the SHA. The age of the same version elsewhere is no proof.
+- **Evidence in the PR:** the main session compares version, digest or SHA with its source and shows the date, with command and output, for every PR with
+  the label `security`, for whatever Renovate gives no date, and for the whole diff, lockfile sources included, when a commit on the branch is not
+  from Renovate. It names every new package in the lockfile. The note of AC-17 is no evidence.
+- **Who:** the main session says `pins only` in the route line; the reviewer checks the evidence on the real diff, in doubt or without it the minimum
+  holds. The owner lands it, also during the temporary exception of R-REPO-01 (until 2027-01-01 `pr:merge` does not refuse a PR with only `compose.yaml`,
+  `Dockerfile` or `mise.toml`: there the main session leaves it to the owner).
 
-This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. A malicious or broken version is still held back by the
-7 days (Renovate, and pnpm at install), `trustPolicy`, digests and SHAs, the full CI with osv-scanner, the reviewer and the owner. None of these reads
+This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. What still holds back a malicious or broken version: for npm the
+age and `trustPolicy` of pnpm at install and osv-scanner; for Actions, images and tools only the age in Renovate or in the evidence and the digest or
+SHA (a tool in `mise.toml` has no checksum); for all of them the CI, which does not run every workflow, the reviewer and the owner. None of these reads
 the code of the new version; the route of today did not ask for that either.
 
 ## Acceptance criteria
@@ -202,7 +208,7 @@ PR 3:
 
 - **minimum-route/AC-14** — For `.github/workflows/ci.yml` the CLI prints `minimum route: ultra` and the `way down` line above, verbatim: the script names
   both cases and applies neither. Test: `test/scripts/feiten-route.test.ts`
-- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: same name and source, no range, no major, at least 7 days old, no code,
+- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: a newer version, same name and source, no range, no major, at least 7 days old, no code,
   configuration or test change, the owner lands it. R-WORK-04 excepts a pins-only PR from its whole ultra list, not from one word. Test: `test/rails/minimum-route-docs.test.ts`
 - **minimum-route/AC-16** — `compose.yaml` has exactly one image `mcr.microsoft.com/playwright`, pinned by digest, and its tag is `v<version>-<distribution>` with the
   exact version of `@playwright/test` in `package.json`. Test: `test/scripts/renovate-config.test.ts`
@@ -225,7 +231,7 @@ PR 3:
 | Typo in `README.md` (no row) | full; the way down applies | n/a |
 | The branch lowers a row in `.claude/gates.json` | that file itself is ultra, also when its own row is gone (`VLOER`) | n/a |
 | An update needs a code, settings or test change, also as a commit by hand on the Renovate branch | no longer pins only: the minimum holds | n/a |
-| The Playwright or dbmate image stays behind, because its registry gives no release date | the PR is red until someone sets tag and digest by hand; still pins only, its age is that of the same version in `package.json` or `mise.toml` | n/a |
+| The Playwright or dbmate image stays behind, because its registry gives no release date | the PR is red until someone sets tag and digest by hand; still pins only, when the build date of that image is in the PR and at least 7 days ago; else the minimum holds | n/a |
 | A commit by hand grows the factory on a branch with the note of AC-17 | `check:budget` stays green, because the line counts for the whole PR; it still prints the files that grew, and the reviewer blocks a reason that is no longer true | n/a |
 | A major that grows a counted file | no note: whoever finishes it writes the line | n/a |
 
@@ -245,7 +251,7 @@ PR 3:
   `docs/glossary.md` (critical work); ADR 0126 point 3. The skill `intake` is shared with the starter, so its line adds only "or another case that "Routes" in
   the repo file names"; `.claude/repo.md` already points to R-WORK-03. Spec intake: the row `## Plan card`; its AC-5 stays true.
 - PR 3, no change: R-WORK-02, `reviewer.md`, `review-checklists.md` and the skill `deliver` say only "the way down".
-- PR 3, Playwright: the rule in `renovate.json` and the comment in `scripts/check-image.sh` no longer say that Renovate keeps the two equal, but that a test does and
+- PR 3, Playwright: the rule in `renovate.json` and the comment in `scripts/check-image.sh` no longer say that Renovate keeps the two equal, but that a test in the template does and
   that the image is set by hand.
 - PR 3, existing tests (R-TEST-02): the constant `WAY_DOWN` in `test/scripts/feiten-route.test.ts` and `test/scripts/reviewpakket-route.test.ts`, because the sentence changes.
 - PR 3, budget: of the files with pins only `.github/workflows/` and `package.json` count; `compose.yaml`, `Dockerfile` and `mise.toml` are in `.kit/starter.json`,
