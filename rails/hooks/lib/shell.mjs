@@ -811,7 +811,13 @@ function joinDir(base, dir) {
 }
 
 /**
- * The options of the launcher from `start` on: `index` is the word after them, or the unknown option.
+ * After `--` sudo runs a word with `=` as the program; `env` still reads an assignment there. That word, or null.
+ * @param {string} name @param {string} word
+ */
+const programWithEquals = (name, word) => (name === 'sudo' && /^[^/].*=|^=/s.test(word) ? word : null);
+
+/**
+ * The options of the launcher from `start` on: `index` is the word after them, or the unknown one.
  * @param {readonly string[]} words @param {number} start @param {string} name
  * @returns {{ index: number, dir: string | null, unknown: string | null }}
  */
@@ -821,7 +827,7 @@ function readOptions(words, start, name) {
   let dir = null;
   while (index < words.length) {
     const word = words[index] ?? '';
-    if (word === '--') return { index: index + 1, dir, unknown: null };
+    if (word === '--') return { index: index + 1, dir, unknown: programWithEquals(name, words[index + 1] ?? '') };
     if (!word.startsWith('-')) break;
     const option = readOption(name, word, words[index + 1]);
     if (option === null) return { index, dir, unknown: word };
@@ -879,8 +885,8 @@ function namesVariable(launcher, word) {
  * `pathWrappers`: removed launchers with a path (`/usr/bin/env`, `./env`); that can be any program.
  * `closed`: removed launchers behind which nothing is released, in removal order. `chdir`: the directory a launcher
  * starts the command in. `locks`: lock files of `flock`, already joined with the directory where that `flock` stands.
- * `unknown`: the first option outside the launcher table, or a word with `-` where the command is expected after a
- * launcher (spec gate-launchers).
+ * `unknown`: the first option outside the launcher table, a word with `-` where the command is expected after a
+ * launcher, or a word with `=` after `sudo --` (spec gate-launchers).
  * @param {readonly string[]} words
  * @returns {Split}
  */
