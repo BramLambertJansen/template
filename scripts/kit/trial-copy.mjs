@@ -5,7 +5,7 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ZONDER_BIN } from './github-evidence.mjs';
-import { Refusal, run } from './github-rest.mjs';
+import { Refusal } from './github-rest.mjs';
 import { veld } from './veld.mjs';
 
 const SCRIPT = 'trial-copy';
@@ -61,7 +61,9 @@ function git(dir, args, env = {}) {
 
 /** The first line of stderr that says what is wrong, otherwise the first line there is. @param {unknown} error */
 function errorLine(error) {
-  const lines = String(veld(error, 'stderr') || veld(error, 'message'))
+  // `message` is not an enumerable key, so `veld` does not see it.
+  const message = error instanceof Error ? error.message : '';
+  const lines = String(veld(error, 'stderr') || message)
     .trim()
     .split('\n');
   return lines.find((line) => /^(fatal|error):/.test(line)) ?? lines[0] ?? '';
@@ -98,7 +100,9 @@ function commitOf(root, name) {
 
 /** Refuses a folder that is there, or that lies in a git repository. @param {string} copy */
 function checkNew(copy) {
-  if (lstatSync(copy, { throwIfNoEntry: false })) throw refusal(`${copy} already exists`);
+  // A parent that is a file makes this throw, before the folder is made.
+  const found = attempt('making the folder', () => lstatSync(copy, { throwIfNoEntry: false }));
+  if (found) throw refusal(`${copy} already exists`);
   let parent = path.dirname(copy);
   while (!existsSync(parent)) parent = path.dirname(parent);
   try {
@@ -147,7 +151,11 @@ function unpack({ root, sha, copy }, roots, keep) {
   try {
     for (const selection of selections) {
       git(root, ['archive', '-o', archive, sha, '--', ...selection]);
-      execFileSync('tar', ['-xf', archive, '-C', copy], { env: ZONDER_BIN, stdio: ['ignore', 'ignore', 'pipe'] });
+      execFileSync('tar', ['-xf', archive, '-C', copy], {
+        env: ZONDER_BIN,
+        encoding: 'utf8',
+        stdio: ['ignore', 'ignore', 'pipe'],
+      });
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
@@ -165,21 +173,38 @@ function firstCommit(copy) {
   rmSync(attributes);
 }
 
-/** @param {readonly string[]} args @returns {string} the output line */
+/** One line per name below its heading. @param {string} heading @param {readonly string[]} names */
+const listed = (heading, names) => [heading, ...names.map((name) => `  ${name}`)];
+
+/** @param {readonly string[]} args @returns {string[]} the output lines */
 function trialCopy(args) {
   const { copy, commit, keep } = parse(args);
   const root = attempt('reading the repository', () => git(process.cwd(), ['rev-parse', '--show-toplevel'])).trim();
   const sha = commitOf(root, commit);
   checkNew(copy);
-  const left = leftOut(root, sha);
+  const left = attempt('listing the left-out files', () => leftOut(root, sha));
   const stray = keep.find((name) => !left.files.includes(name));
   if (stray !== undefined) throw refusal(`--keep ${stray} is not a left-out file`);
-  mkdirSync(copy, { recursive: true });
+  attempt('making the folder', () => mkdirSync(copy, { recursive: true }));
   const unfinished = `; the unfinished copy is in ${copy}`;
   attempt('unpacking', () => unpack({ root, sha, copy }, left.roots, keep), unfinished);
   attempt('committing', () => firstCommit(copy), unfinished);
-  const kept = keep.length > 0 ? `; kept: ${keep.join(', ')}` : '';
-  return `${SCRIPT}: ${copy} holds ${sha}; left out: ${left.roots.join(', ') || 'nothing'}${kept}`;
+  const leftLines = left.roots.length > 0 ? listed('left out:', left.roots) : ['left out: nothing'];
+  return [`${SCRIPT}: ${copy} holds ${sha}`, ...leftLines, ...(keep.length > 0 ? listed('kept:', keep) : [])];
 }
 
-if (import.meta.main) run(SCRIPT, () => trialCopy(process.argv.slice(2)));
+/** A line without control characters. Never cut, unlike `run()` of the GitHub scripts: paths are long. */
+const printable = (/** @type {string} */ line) => `${line.replace(/\p{Cc}/gu, '?')}\n`;
+
+/** Exit 0 with the lines, 1 on a refusal, 2 on an unexpected error. */
+function main() {
+  try {
+    process.stdout.write(trialCopy(process.argv.slice(2)).map(printable).join(''));
+  } catch (error) {
+    const unexpected = `${SCRIPT}: failed (${error instanceof Error ? error.name : 'unknown'})`;
+    process.stderr.write(printable(error instanceof Refusal ? error.message : unexpected));
+    process.exitCode = error instanceof Refusal ? 1 : 2;
+  }
+}
+
+if (import.meta.main) main();

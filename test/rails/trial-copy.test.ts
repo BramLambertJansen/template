@@ -132,6 +132,9 @@ function withProgram(name: string, body: string): string {
   return `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`;
 }
 
+/** A new folder name longer than the 512 bytes of one output line of the kit scripts. */
+const longFolder = () => path.join(temporary(), 'a'.repeat(200), 'b'.repeat(200), 'c'.repeat(200));
+
 /** The "How a run goes" section of the recipe; '' when the heading is gone. */
 function section(): string {
   const text = read('docs/operations/gedragsbaseline.md').split('\n## How a run goes\n')[1] ?? '';
@@ -265,7 +268,7 @@ describe('trial copy', () => {
 
     const left = ['plugins/evals/y/tasks.md', 'docs/plans/p.md', 'docs/template/specs/intake.md'];
     expect(tree(folder)).toStrictEqual(tree(repository).filter((entry) => !left.includes(file(entry))));
-    expect(printed).toContain(`kept: ${TASKS}, ${TRIAL_SPEC}`);
+    expect(printed).toContain(`\nkept:\n  ${TASKS}\n  ${TRIAL_SPEC}\n`);
   });
 
   test('a --keep name that is not left out is refused with exit code 1', () => {
@@ -339,6 +342,68 @@ describe('trial copy', () => {
 
     const line = `trial-copy: committing failed: fatal: no commit today; the unfinished copy is in ${folder}\n`;
     expect([result.status, result.stderr]).toStrictEqual([1, line]);
+  });
+
+  test('with a long folder name every left-out and kept name is still printed', () => {
+    if (!inTemplate(ROOT)) return;
+    const repository = fixture();
+    const folder = longFolder();
+
+    const result = script(repository, [folder, 'HEAD', '--keep', TASKS]);
+
+    expect([result.status, result.stderr]).toStrictEqual([0, '']);
+    const left = ['plugins/evals', 'docs/plans', TRIAL_SPEC, 'docs/template/specs/intake.md'];
+    const lines = [`trial-copy: ${folder} holds ${git(repository, 'rev-parse', 'HEAD').trim()}`, 'left out:'];
+    expect(result.stdout).toBe([...lines, ...left.map((name) => `  ${name}`), 'kept:', `  ${TASKS}`, ''].join('\n'));
+  });
+
+  test('a failure with a long folder name still names the whole folder', () => {
+    if (!inTemplate(ROOT)) return;
+    const folder = longFolder();
+
+    const result = script(fixture(), [folder, 'HEAD'], {
+      PATH: withProgram('tar', 'echo "tar: broken" >&2\nexit 2\n'),
+    });
+
+    const line = `trial-copy: unpacking failed: tar: broken; the unfinished copy is in ${folder}\n`;
+    expect([result.status, result.stderr]).toStrictEqual([1, line]);
+  });
+
+  test('a tar that fails without a word is named by the failed command', () => {
+    if (!inTemplate(ROOT)) return;
+    const folder = path.join(temporary(), 'copy');
+
+    const result = script(fixture(), [folder, 'HEAD'], { PATH: withProgram('tar', 'exit 2\n') });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(
+      /^trial-copy: unpacking failed: Command failed: tar -xf \S+ -C \S+; the unfinished copy is in /,
+    );
+  });
+
+  test('a folder that cannot be made is named as a failed step', () => {
+    if (!inTemplate(ROOT)) return;
+    const taken = path.join(temporary(), 'file');
+    writeFileSync(taken, 'x');
+
+    const result = script(fixture(), [path.join(taken, 'copy'), 'HEAD']);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/^trial-copy: making the folder failed: ENOTDIR: /);
+  });
+
+  test('a commit that cannot be listed is named as a failed step and leaves no folder', () => {
+    if (!inTemplate(ROOT)) return;
+    const repository = fixture();
+    const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    const fails = 'case " $* " in *" ls-tree "*) echo "fatal: no list today" >&2; exit 128;; esac\n';
+    const folder = path.join(temporary(), 'copy');
+
+    const result = script(repository, [folder, 'HEAD'], { PATH: withProgram('git', `${fails}exec ${real} "$@"\n`) });
+
+    const line = 'trial-copy: listing the left-out files failed: fatal: no list today\n';
+    expect([result.status, result.stderr]).toStrictEqual([1, line]);
+    expect(existsSync(folder)).toBe(false);
   });
 
   test('outside a repository the script names the step and the error of git', () => {
