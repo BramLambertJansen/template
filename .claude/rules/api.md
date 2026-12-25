@@ -10,7 +10,7 @@ paths:
 Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
 - **R-ARCH-01** App extends by registering, never by changing core; if something does not fit: propose an extension point in the template; fix a core error in the template (0040)
-- **R-WORK-09** Route only through `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, one file per resource, contract with `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts`, pure logic without I/O in `src/api/domain`; new error code text in `src/web/copy/errors.ts` (AGENTS, rules)
+- **R-WORK-09** Route only through `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, one file per resource, contract with `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts` (account module: `src/core/shared/account/`), pure logic without I/O in `src/api/domain`; new error code text in `src/web/copy/errors.ts` (AGENTS, rules)
 - **R-CODE-03** Parse at every boundary with zod through `defineRoute()` or `definePartnerRoute()` (`.strict()`); env schema only in `src/core/api/env.ts` (fw)
 - **R-DB-03** `withUser(actor, tx => …)` the only entry: one transaction per request (GET read only), checks `current_user = session_user`, sets role, `app.user_id`, `app.session_strength`, `app.request_id` (server `requestId`) with `set_config(…, true)` (0042, 0051)
 - **R-DB-04** Only `withUser()` translates database errors (23505 `ALREADY_EXISTS`, 23503 `NOT_FOUND`, 42501 `FORBIDDEN`); a route does not catch them, uses `ctx.actor`, no query outside `tx`, no second connection (0042)
@@ -33,7 +33,7 @@ How (not a norm):
 
 - Extend through `src/api/app.ts`, `src/api/kit.ts`, `src/shared/permissions.ts`, `src/shared/errors.ts` (new error code), `src/shared/limits.ts`; handlers in `src/api/routes/<resource>.ts` are thin; `input`/`output` are zod schemas from `src/shared`.
 - Rate limit by default GET `lezen`, otherwise `schrijven`; `duur` in the contract (R-SEC-03).
-- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/api/routes/accounts.ts`). Details: R-DB-15.
+- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
 - Race test: exactly one of the two requests succeeds.
 
 ## Built: where everything is
@@ -45,17 +45,17 @@ in `src/shared/contracts/<resource>.ts`, then the handler in `src/api/routes/<re
 (`src/shared/contracts/index.ts`, `src/api/app.ts`). Route tests against the real database: the testkit from `src/core/api/db/testing.ts` (`beginTestDb`, `asUser(rol)` with an
 `auth` gateway for `buildApp`). Tables and views for `tx`: `src/api/db/schema.ts` (in core `src/core/api/db/schema.ts`; generated, `pnpm db:generate`); queries with `drizzle-orm`
 (`eq`, `desc`, `sql`), never a driver (R-LAYER-05). Something outside the database (e.g. inviting through Better Auth): through `ctx.services`
-(`src/api/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/accounts.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
+(`src/api/services.ts`, for inviting `src/core/api/account/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/files.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
 Two phases (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` runs `prepare` without a transaction between two
 `withUser()` calls; the handler gets `ctx.prepared()` (`src/core/api/http/prepare-route.ts`). Files: `createApp({ files })`
 with `createFileService` from `src/core/api/storage`; only that one throws `STORAGE_UNAVAILABLE`; the dev route `/api/dev/files/:token` only with `APP_ENV=local`/`test`.
 Background jobs (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; an app registers jobs with `jobs` in the
 `runServer` call, as a list or as a function that gets `{ files }`) and the mail outbox (R-JOB-05): inviting, re-inviting and the reset link of an admin put in the transaction of the route
-only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); the job `core.mail`
+only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/core/api/account/actions.ts`); the job `core.mail`
 sends with `sendCoreMail` (`src/core/api/auth/core-mail.ts`); the route sends no mail itself (runbook
 `docs/operations/mail-outbox.md`). Privacy (R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) with
 `app.export_me()` and the exporters from `createApp({ privacy })` (template: exporter `bestanden`). Deletion (R-PRIV-02):
-`DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
+`DELETE /api/accounts/:id` (`src/core/api/account/actions.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
 erasers from `createApp({ privacy })`, in the same tx.
 
 ## Decided, not yet built

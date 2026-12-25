@@ -3,7 +3,7 @@
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { coverage } from './catalogus-graph.ts';
-import { barrelExports, isUiFile, relativeFile, uiSource } from './catalogus-source.ts';
+import { barrelExports, hiddenKitNames, isUiFile, kitExports, relativeFile, uiSource } from './catalogus-source.ts';
 
 /** @param {string} [root] */
 export function componenten(root = '.', source = uiSource(root)) {
@@ -20,11 +20,9 @@ export function componenten(root = '.', source = uiSource(root)) {
 /** @param {string} [root] @returns {string[]} */
 export function catalogusFouten(root = '.', source = uiSource(root)) {
   const shown = coverage(source);
-  const exports = barrelExports(source);
+  const barrels = { app: barrelExports(source), kit: kitExports(source), hidden: hiddenKitNames(source) };
   const errors = source.components.flatMap((component) => {
-    const missing = [];
-    if (component.publiek && !exports.has(component.symbol))
-      missing.push(`${component.naam}: missing from src/web/ui/index.ts (${component.bron})`);
+    const missing = barrelErrors(component, barrels);
     if (!shown.rendered.has(component.symbol))
       missing.push(`${component.naam}: no reachable example on /design-system (${component.bron})`);
     for (const [property, values] of Object.entries(component.varianten)) {
@@ -35,7 +33,24 @@ export function catalogusFouten(root = '.', source = uiSource(root)) {
     }
     return missing;
   });
-  return [...source.errors, ...errors, ...hookErrors(source, shown)];
+  const hidden = barrels.hidden.map(
+    (name) => `${name}: src/web/ui/index.ts hides the export of src/web/ui/kit.ts, give the own one another name`,
+  );
+  return [...source.errors, ...hidden, ...errors, ...hookErrors(source, shown)];
+}
+
+/**
+ * A core component belongs in kit.ts (when that file exists), every public component in index.ts. A hidden kit name has
+ * its own message and gets no "missing" one.
+ * @param {import('./catalogus-source.ts').UiComponent} component
+ * @param {{ app: Map<ts.Symbol, string[]>, kit: Map<ts.Symbol, string[]> | undefined, hidden: string[] }} barrels
+ * @returns {string[]}
+ */
+function barrelErrors({ naam, bron, publiek, symbol }, { app, kit, hidden }) {
+  if (!publiek || kit?.get(symbol)?.some((name) => hidden.includes(name))) return [];
+  if (kit !== undefined && bron.startsWith('src/core/web/ui/') && !kit.has(symbol))
+    return [`${naam}: missing from src/web/ui/kit.ts (${bron})`];
+  return app.has(symbol) ? [] : [`${naam}: missing from src/web/ui/index.ts (${bron})`];
 }
 
 /** @param {import('./catalogus-source.ts').UiSource} source @param {import('./catalogus-graph.ts').Coverage} shown */

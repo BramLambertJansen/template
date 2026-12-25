@@ -11,6 +11,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Follow the framework refactor | [Refactor plan](plans/backlog/framework-refactor.md), the only living plan |
 | Start the local environment | [Running locally](../README.md#running-locally) |
 | Set up or repair a cloud environment for Claude Code | [Cloud environment](ENVIRONMENT.md) |
+| Report a bug or an idea, or read the AI policy | [Contributing](../CONTRIBUTING.md) |
 | Have a new app created | [Start instruction for coding agents](../START-NIEUWE-APP.md) → [setup playbook](nieuwe-app.md); the start instruction describes the order, the playbook the execution |
 | Try out the template with a real app | [ST-09 field trial](operations/st-09-praktijkproef.md): a generic protocol; the choice of app, the app data and the results stay in the separate app repo |
 | Build a feature | Full: a brief of at most 20 lines, ultra: a spec from the [spec template](specs/_template.md); the skill `spec` holds both. Look for a fitting [app spec](specs/) or [template spec](template/specs/) first. The [workflow](framework.md#8-workflow) gives the order of review, tests and implementation. The golden path gives [example files per layer](gouden-pad.md#steps). |

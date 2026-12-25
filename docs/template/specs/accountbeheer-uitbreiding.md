@@ -70,11 +70,11 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   that read waits for an open revocation and then does not find the user → `APIError` `BAD_REQUEST` `INVALID_TOKEN`, also when the revoking began
   during the hashing). Only a revocation that locks and commits between the end of that read and the insert still gives a 23503 (500); accepted.
   Build: the pool is in the closure of `createAuth`; `createAuth` hangs `revokeInvitation` on `Auth`, like `claimOnce`
-  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/api/services.ts` call it. The guard uses a dedicated pool of two connections per process
+  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/core/api/account/services.ts` call it. The guard uses a dedicated pool of two connections per process
   with a 1 s acquisition timeout and 2 s statement timeout. Either timeout rolls back acceptance and returns
   HTTP 503 `AUTH_BUSY`. The user can retry with the same link.
   `:id` via `accountIdInput` (contract, min 1, max `MAX_ID_LENGTH`), validated by `defineRoute` before the handler; invalid → `VALIDATION`.
-  Order in the route, like `reinviteRoute`: first the audit row `core.account.revoke` in the route transaction, then the service. If the
+  Order in the route, like the reinvite route: first the audit row `core.account.revoke` in the route transaction, then the service. If the
   route commit fails after the service, the account is gone without an audit row (known gap, as with inviting; ADR 0051, R-DB-15).
 - **Reset link** through `ctx.services.invitations.sendResetLink`: old `reset-password:*` tokens gone (like `reinviteUser`), then
   `auth.api.requestPasswordReset` server-side (`/request-password-reset` stays closed, ADR 0043). Better Auth creates the row with 7 days and waits for
@@ -91,7 +91,7 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   password through an invitation; the raise there follows from the shared mechanism (eigen-account OV-12). The token
   counts only in the body (eigen-account/AC-22). A reset changes only the
   password: TOTP and recovery codes stay, and logging in still asks for the second step afterwards.
-  Order in the route like `reinviteRoute`: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then
+  Order in the route like the reinvite route: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then
   `services.invitations.sendResetLink(id)`: tokens gone before the commit; then `app.enqueue_mail('core.password_reset', id)` and the worker creates the link and sends it (mail-outbox, part D). `:id` via `accountIdInput`.
 - **RLS safety net:** revoking and reset link run as `auth_service`, outside RLS. The route first reads in its transaction the row from `app.accounts`
   (only for an admin with MFA): no row → `NOT_FOUND`. Revoking: `invited` → the service (which tests again for a credential with `for update`);
@@ -171,12 +171,12 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
 - **accounts/AC-15** — Given an invitation, when the admin confirms "Intrekken", then the account disappears from the list, the link gives
   `INVITATION_INVALID` and the same address can be invited again. Test: `test/api/account-revoke.int.test.ts`,
-  `e2e/account-revoke.spec.ts`, `src/web/features/accounts/account-revoke.test.tsx`
+  `e2e/account-revoke.spec.ts`, `src/core/web/account/accounts/account-revoke.test.tsx`
 - **accounts/AC-16** — Given an active `user`, when the admin sends a reset link, then there is a `core.password_reset` row in `app.mail_outbox` and after a
   round of the worker the reset mail in Mailpit (an earlier link no longer works; mail-outbox/AC-39); after setting a new password the old sessions are gone and only the new password works; the token row expires
   at the latest after `RESET_LINK_TTL_SECONDS`, also right after the mail has arrived; a login attempt that began with the old password before the reset
   gives no session after the reset. Test: `test/api/account-reset-link.int.test.ts`, `e2e/account-reset-link.spec.ts`,
-  `src/web/features/accounts/account-reset-link.test.tsx`
+  `src/core/web/account/accounts/account-reset-link.test.tsx`
 - **accounts/AC-17** — Given an admin who sets up TOTP, when the code is correct, then he sees 10 recovery codes; with one of them (instead of TOTP)
   he gets an MFA session, and the same code no longer works after that (`INVALID_BACKUP_CODE`). Test: `e2e/backup-codes.spec.ts`,
   `test/auth/backup-codes.int.test.ts`
@@ -234,7 +234,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - `src/shared/permissions.ts`: `accounts:manage` (OV-2); error codes `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `RESET_LINK_INVALID`,
   `INVALID_BACKUP_CODE` with texts; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` gets `twoFactor` (AC-27); contract `accountItem.status` gets `geblokkeerd`
   (affects spec [lijstpagina](lijstpagina.md), filter "Status").
-- `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/api/services.ts`
+- `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/core/api/account/services.ts`
   (translation of the new errors), reset mail in `src/core/api/mail/` (snapshot of the layout test), search schema of `/uitnodiging` (`soort`) and
   of `/login` (`gewijzigd`), the after hook on `/reset-password` that ends what was open.
   `src/core/web/lib/auth.ts`: `authErrorCode` now turns every 4xx at login into `INVALID_CREDENTIALS`; that stays (OV-5), added are the recovery code and
@@ -242,9 +242,9 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `RESET_LINK_INVALID`; `setPassword` stays `INVITATION_INVALID`. The new mutations (`useRevokeInvitation`, later the one of the reset link)
   invalidate `accounts` in `onSettled` (like `useInvite` and `useBlock`): also after an error the actual list. The existing hooks stay as they are.
   The dialog of an action stays open until the user closes it, also when the status of the row changes after the refetch (otherwise the error disappears).
-- The separate button "Opnieuw uitnodigen" of an invited row (`src/web/features/accounts/row-actions.tsx`) becomes an item in the menu
+- The separate button "Opnieuw uitnodigen" of an invited row (`src/core/web/account/accounts/row-actions.tsx`) becomes an item in the menu
   "Acties voor {naam}". Behaviour change in existing tests (reason in the PR, R-TEST-02): `e2e/rate-limit.spec.ts` opens the menu per attempt and
-  chooses the item "Opnieuw uitnodigen"; `src/web/features/accounts/account-lifecycle.test.tsx` expects for `uitgenodigd` the items
+  chooses the item "Opnieuw uitnodigen"; `src/core/web/account/accounts/account-lifecycle.test.tsx` expects for `uitgenodigd` the items
   "Opnieuw uitnodigen" and "Uitnodiging intrekken". An error on re-inviting (without a dialog) stays in the `Notice` above the table (`role=alert`).
 - **Protected paths** (new ADR through `feiten.mjs`): ADR 0043 (backup codes closed, revised by ADR 0113; admin plugin rejected); ADR 0043 (allowlist; "no sessions"
   stays); framework §6 and ADR 0041 (`better_auth` closed except `auth_service`, now `update (blocked_at)` for `app_definer`); `db/tests/invarianten.sql`.

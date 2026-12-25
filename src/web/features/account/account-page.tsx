@@ -1,6 +1,6 @@
+import { useMe } from '#core/web/account/queries.ts';
 import { copy } from '#web/copy/ui.ts';
 import { AsyncView, PageHeader } from '#web/ui/index.ts';
-import { useMe } from '../session/queries.ts';
 import { EmailSection } from './email-section.tsx';
 import { ExportSection } from './export-section.tsx';
 import { NameSection } from './name-section.tsx';

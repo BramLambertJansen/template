@@ -21,7 +21,7 @@ The reviewer first determines which phase from `docs/roadmap.md` the work belong
 
 - [ ] New routes use `defineRoute` with a permission and have a test per forbidden role. New error codes have a text in `src/web/copy/errors.ts`.
 - [ ] New tables have RLS enabled and forced, explicit grants and a pgTAP test per policy.
-- [ ] The security suite (`test/security/`, `db/tests/security.sql`) is green in `pnpm test:db`; a new resource is in `test/security/resources.ts` with filled-in samples.
+- [ ] The security suite (`test/security/`, `db/tests/security.sql`) is green in `pnpm test:db`; a new resource is in `test/security/app/resources.ts` with filled-in samples.
 - [ ] New `unsafeCast` calls have a reason.
 - [ ] A change to the CSRF middleware has the test matrix from ADR 0041 as tests (R-TEST-05) (`src/core/api/http/csrf.test.ts`).
 

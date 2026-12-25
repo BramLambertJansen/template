@@ -14,6 +14,11 @@ export function ErrorTextsProvider({
   return <ErrorTexts.Provider value={texts}>{children}</ErrorTexts.Provider>;
 }
 
+// The whole map, for a screen that replaces one text for its own form.
+export function useErrorTexts(): Readonly<Record<string, string>> {
+  return useContext(ErrorTexts);
+}
+
 // Unknown code (or no ApiError): the generic text, never the code or a stack trace.
 export function useErrorText(): (error: unknown) => string {
   const texts = useContext(ErrorTexts);

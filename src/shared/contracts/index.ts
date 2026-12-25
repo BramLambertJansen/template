@@ -1,15 +1,4 @@
-import {
-  accountsListContract,
-  activateContract,
-  blockContract,
-  deactivateContract,
-  deleteAccountContract,
-  inviteContract,
-  reinviteContract,
-  resetLinkContract,
-  revokeInvitationContract,
-  unblockContract,
-} from './accounts.ts';
+import { accountContracts } from '../account.ts';
 import {
   completeFileContract,
   deleteFileContract,
@@ -20,7 +9,6 @@ import {
 import {
   confirmEmailContract,
   exportContract,
-  meContract,
   renameContract,
   revokeOtherSessionsContract,
   revokeSessionContract,
@@ -29,23 +17,13 @@ import {
 
 // All route contracts of the app; the web client is typed on them (src/web/lib/api.ts).
 export const contracts = [
-  meContract,
+  ...accountContracts.all,
   renameContract,
   sessionsListContract,
   revokeSessionContract,
   revokeOtherSessionsContract,
   confirmEmailContract,
   exportContract,
-  accountsListContract,
-  inviteContract,
-  reinviteContract,
-  revokeInvitationContract,
-  resetLinkContract,
-  blockContract,
-  unblockContract,
-  deactivateContract,
-  activateContract,
-  deleteAccountContract,
   startFileContract,
   completeFileContract,
   filesListContract,

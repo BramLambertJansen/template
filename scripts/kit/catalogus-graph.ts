@@ -17,6 +17,8 @@ function isCatalogusFile(file: string): boolean {
   return (
     isUiFile(file) ||
     file.startsWith('src/web/features/design-system/') ||
+    // Following the array does not prove the tab shows it; kit-app-parts/AC-39 guards that.
+    file.startsWith('src/web/features/app-examples/') ||
     file === 'src/web/features/layout/app-layout.tsx' ||
     file === 'src/web/main.tsx'
   );

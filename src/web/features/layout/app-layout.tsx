@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLogout, useMe } from '#core/web/account/queries.ts';
 import { ApiError } from '#core/web/lib/api-client.ts';
 import { can } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
@@ -15,7 +16,6 @@ import {
   visibleNavItems,
   type MenuItem,
 } from '#web/ui/index.ts';
-import { useLogout, useMe } from '../session/queries.ts';
 import { useBuildInfo } from './queries.ts';
 import { schilKeuze, toontBuildInfo, voorbeeldNav } from './schil-voorbeeld.ts';
 

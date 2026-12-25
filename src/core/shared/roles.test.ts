@@ -10,34 +10,34 @@ type Extra = Parameters<typeof defineRoles>[0];
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } });
 
 function withExtra(name: string, beheer: boolean): Extra {
-  return unsafeCast<Extra>({ [name]: { beheer } }, 'test: een rol die het type zelf al zou weigeren');
+  return unsafeCast<Extra>({ [name]: { beheer } }, 'test: a role that the type itself would already refuse');
 }
 
-describe('defineRoles: het register', () => {
-  test('rollenregister/AC-14: user en admin zitten er altijd in, naast de rollen van de app', () => {
+describe('defineRoles: the registry', () => {
+  test('rollenregister/AC-14: user and admin are always in it, next to the roles of the app', () => {
     expect([...roles.names].sort()).toStrictEqual(['admin', 'eigenaar', 'planner', 'user']);
     expect([...defineRoles({}).names].sort()).toStrictEqual(['admin', 'user']);
   });
 
-  test('rollenregister/AC-14: admin is beheer en user niet; de app kiest het voor haar eigen rollen', () => {
+  test('rollenregister/AC-14: admin is beheer and user is not; the app chooses it for its own roles', () => {
     expect(roles.names.filter((name) => roles.isBeheer(name)).sort()).toStrictEqual(['admin', 'eigenaar']);
   });
 
-  test('rollenregister/AC-14: user of admin als extra rol gooit, met elke beheervlag', () => {
+  test('rollenregister/AC-14: user or admin as an extra role throws, with either beheer flag', () => {
     for (const name of ['user', 'admin']) {
       expect(() => defineRoles(withExtra(name, true))).toThrow();
       expect(() => defineRoles(withExtra(name, false))).toThrow();
     }
   });
 
-  test('rollenregister/AC-14: een naam buiten ^[a-z][a-z0-9_]*$ gooit', () => {
+  test('rollenregister/AC-14: a name outside ^[a-z][a-z0-9_]*$ throws', () => {
     expect(defineRoles(withExtra('a_1', false)).names).toContain('a_1');
     for (const name of ['Baas', '1baas', 'baas-2', 'baas 2', 'baas.2', '_baas', '', 'bàas', 'baas\n']) {
       expect(() => defineRoles(withExtra(name, false)), JSON.stringify(name)).toThrow();
     }
   });
 
-  test('rollenregister/AC-14: precies ROLE_NAME_MAX_LENGTH tekens mag, één meer gooit', () => {
+  test('rollenregister/AC-14: exactly ROLE_NAME_MAX_LENGTH characters is allowed, one more throws', () => {
     const atLimit = 'a'.repeat(ROLE_NAME_MAX_LENGTH);
     const overLimit = 'a'.repeat(ROLE_NAME_MAX_LENGTH + 1);
 
@@ -51,7 +51,7 @@ describe('defineRoles: het register', () => {
 
   // No global registration or singleton (R-LAYER-02): two registries do not affect each other. The migration text and
   // ROLE_NAME_MAX_LENGTH are kept equal by test/auth/role-name-limit.test.ts (it reads files, so in a Node project).
-  test('rollenregister/AC-14: twee registers zijn onafhankelijk van elkaar (geen globale registratie, R-LAAG-02)', () => {
+  test('rollenregister/AC-14: two registries are independent of each other (no global registration, R-LAYER-02)', () => {
     const first = defineRoles({ planner: { beheer: true } });
     const second = defineRoles({ planner: { beheer: false } });
 
@@ -60,7 +60,7 @@ describe('defineRoles: het register', () => {
   });
 });
 
-describe('het register kent geen onbekende rol', () => {
+describe('the registry knows no unknown role', () => {
   const unknown = [
     'baas',
     '',
@@ -75,17 +75,17 @@ describe('het register kent geen onbekende rol', () => {
     {},
   ];
 
-  test('rollenregister/AC-6: een onbekende naam is geen beheerder', () => {
+  test('rollenregister/AC-6: an unknown name is not an admin', () => {
     expect(roles.isBeheer('eigenaar')).toBe(true);
     expect(unknown.filter((value) => roles.isBeheer(value))).toStrictEqual([]);
   });
 
-  test('rollenregister/AC-6: parse geeft null voor een onbekende naam', () => {
+  test('rollenregister/AC-6: parse gives null for an unknown name', () => {
     expect(roles.parse('planner')).toBe('planner');
     expect(unknown.filter((value) => roles.parse(value) !== null)).toStrictEqual([]);
   });
 
-  test('rollenregister/AC-6: parse geeft elke bekende rol onveranderd terug', () => {
+  test('rollenregister/AC-6: parse returns every known role unchanged', () => {
     expect(roles.names.map((name) => roles.parse(name))).toStrictEqual([...roles.names]);
   });
 });

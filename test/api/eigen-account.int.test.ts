@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { Browser, inviteAndSend, latestMailTo, uniqueEmail } from '../auth/harness.ts';
-import { MAX_NAME_LENGTH } from '../../src/shared/limits.ts';
+import { MAX_NAME_LENGTH } from '../../src/core/shared/limits.ts';
 import { createAccountTestApp, json, NEW_PASSWORD, PASSWORD } from './account-harness.ts';
 
 // Spec eigen-account: name and password through the whole pipeline, against the real database (`pnpm test:db`).

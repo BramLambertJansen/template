@@ -6,9 +6,9 @@
 // It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
 // applies it with Edit and names it with a reason in the PR (OV-4). It does write permissions.ts and app.ts: they are
 // no gate any more (ADR 0046 point 32); the reviewer checks a new permission or route (R-WORK-09, ADR 0089 point 8). When a target already exists, it writes nothing (OV-5).
-// Neither does it write test/security/resources.ts (spec security-suite, PR 4): it prints the declaration (routeClassificatie and
-// resources, samples as INVULLEN) and the tester takes it over and fills in the samples. The same holds for the lines of
-// PERMISSIE_ORACLE in test/security/fixtures.ts (spec suite-volgt-contract): printed, not written.
+// Neither does it write test/security/app/resources.ts (spec security-suite, PR 4): it prints the declaration (APP_ROUTES
+// and APP_RESOURCES, samples as INVULLEN) and the tester takes it over and fills in the samples. The same holds for the
+// lines of APP_ORACLE in test/security/app/oracle.ts (spec suite-volgt-contract): printed, not written.
 // Templates in scripts/kit/templates/; check:new-resource proves that the output passes gate:fast (OV-7).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -122,10 +122,11 @@ function leesAls(root, pad) {
 }
 
 const KIT_PERMISSIONS = 'src/core/shared/permissions.ts';
-const KIT_TEXTS = 'src/core/web/copy/design-system.ts';
+const KIT_COPY = 'src/core/web/copy';
 
 /**
- * The names the kit has for this resource: its permissions and its text group. A missing kit file means none.
+ * The names the kit has for this resource: its permissions and its text groups, in every file of src/core/web/copy
+ * (tests not counted). A missing kit file or folder means none.
  * @param {string} root
  * @param {Namen} n
  * @returns {string[]}
@@ -135,8 +136,22 @@ function kitNamen(root, n) {
   const permissies = [...(leesAls(root, KIT_PERMISSIONS) ?? '').matchAll(sleutel)].map(
     (match) => `kit permission ${String(match[1])} (${KIT_PERMISSIONS})`,
   );
-  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm').test(leesAls(root, KIT_TEXTS) ?? '');
-  return [...permissies, ...(groep ? [`kit text group copy.${n.naamCamel} (${KIT_TEXTS})`] : [])];
+  return [...permissies, ...kitTeksten(root, n)];
+}
+
+/**
+ * @param {string} root
+ * @param {Namen} n
+ * @returns {string[]}
+ */
+function kitTeksten(root, n) {
+  if (!existsSync(path.join(root, KIT_COPY))) return [];
+  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm');
+  return readdirSync(path.join(root, KIT_COPY))
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .sort()
+    .filter((file) => groep.test(lees(root, `${KIT_COPY}/${file}`)))
+    .map((file) => `kit text group copy.${n.naamCamel} (${KIT_COPY}/${file})`);
 }
 
 /**
@@ -423,7 +438,7 @@ function menuTest(root, n, rollen) {
   return nieuw === tekst ? {} : { [pad]: nieuw };
 }
 
-const RESOURCES = 'test/security/resources.ts';
+const RESOURCES = 'test/security/app/resources.ts';
 // The routes from scripts/kit/templates/contract.ts.tmpl, with the action the suite expects with them.
 const ACTIES = [
   { methode: 'GET', achter: '', actie: 'list' },
@@ -434,7 +449,7 @@ const ACTIES = [
 
 /**
  * The declaration for the security suite (spec security-suite, "Wat niet generiek kan"): one line per route in
- * routeClassificatie and one line in resources. Every structure is a separate content against the original, so that every
+ * APP_ROUTES and one line in APP_RESOURCES. Every structure is a separate content against the original, so that every
  * change fits the current file on its own. Empty when the file is not there.
  * @param {string} root
  * @param {Namen} n
@@ -467,28 +482,27 @@ function declaratieInhoud(root, n, rollen) {
   ].join('');
   const bron = bestand(tekst, RESOURCES);
   return [
-    { [RESOURCES]: voegIn(bron, { anker: '\n};', tot: 'export const resources' }, routes) },
-    { [RESOURCES]: voegIn(bron, { anker: '\n};', tot: 'export const probeRouteClassificatie' }, regel) },
+    { [RESOURCES]: voegInConstante(bron, 'APP_ROUTES', routes) },
+    { [RESOURCES]: voegInConstante(bron, 'APP_RESOURCES', regel) },
   ];
 }
 
-const FIXTURES = 'test/security/fixtures.ts';
+const ORACLE = 'test/security/app/oracle.ts';
 
 /**
- * The lines for PERMISSIE_ORACLE (spec suite-volgt-contract, design 2): without `<naam>:read` and `<naam>:write` in the oracle
- * security/AC-4 is red as soon as permissions.ts has them. Separate from resources.ts; empty when fixtures.ts is not there.
+ * The lines for APP_ORACLE (spec suite-volgt-contract, design 2): without `<naam>:read` and `<naam>:write` in the oracle
+ * security/AC-4 is red as soon as permissions.ts has them. Separate from resources.ts; empty when oracle.ts is not there.
  * @param {string} root
  * @param {Namen} n
  * @param {readonly string[]} rollen
  * @returns {Record<string, string>[]} per change: path → new content
  */
 function oracleInhoud(root, n, rollen) {
-  const tekst = leesAls(root, FIXTURES);
+  const tekst = leesAls(root, ORACLE);
   if (tekst === null) return [];
   const lijst = rollen.map((rol) => `'${rol}'`).join(', ');
   const regels = `\n  '${n.naam}:read': [${lijst}],\n  '${n.naam}:write': [${lijst}],`;
-  const plek = { anker: '\n} as const satisfies', tot: 'export type ActorSoort' };
-  return [{ [FIXTURES]: voegIn(bestand(tekst, FIXTURES), plek, regels) }];
+  return [{ [ORACLE]: voegInConstante(bestand(tekst, ORACLE), 'APP_ORACLE', regels) }];
 }
 
 /**
@@ -560,7 +574,7 @@ export function bestandsplan(n, versie) {
       'docs/operations/privacyregister.md',
     ],
     gates: ['src/shared/permissions.test.ts', 'src/web/routes.test.tsx'],
-    declaratie: [RESOURCES, FIXTURES],
+    declaratie: [RESOURCES, ORACLE],
   };
 }
 
@@ -706,7 +720,7 @@ function verslag(p, proef) {
       ? []
       : [
           '',
-          'Security suite: the tester sets this declaration with Edit and fills in the samples (INVULLEN); the lines for PERMISSIE_ORACLE (test/security/fixtures.ts) go along unchanged:',
+          'Security suite: the tester sets this declaration with Edit and fills in the samples (INVULLEN); the lines for APP_ORACLE (test/security/app/oracle.ts) go along unchanged:',
           ...p.declaratie.flatMap(blok),
         ];
   return [

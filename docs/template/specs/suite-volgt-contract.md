@@ -74,17 +74,17 @@ n/a — the shape this spec takes over is under Reuse and UX, "Technique we reus
 - `pageSize` is an integer from 1 to `MAX_PAGE_SIZE`; otherwise `defineListSearch` throws on load, as with `cursorKeys`.
   `limit` becomes a reserved name: a filter with that name throws, like `q`, `sort` and `cursor`.
 - `ListSearch` returns `pageSize` (or `undefined`), so that the handler and tests read the same value.
-- The accounts list passes no `pageSize` and does not change (`src/shared/contracts/accounts.ts`).
+- The accounts list passes no `pageSize` and does not change (`src/core/shared/account/contracts.ts`).
 
 ### 2. Generator (#656, oracle)
 
 - `scripts/kit/templates/contract.ts.tmpl` passes `pageSize: <NAAM>_PAGE_SIZE` (the constant the generator already writes into
   `src/shared/limits.ts`). `route.ts.tmpl` says in the comment that the list gives `input.limit` rows (plus one to
   see whether there are more), not the constant itself.
-- `new:resource` prints, next to the two declarations for `test/security/resources.ts`, a third: the lines
-  `'<naam>:read'` and `'<naam>:write'` with the roles from `--rollen` in `PERMISSIE_ORACLE` (`test/security/fixtures.ts`). Like
+- `new:resource` prints, next to the two declarations for `test/security/app/resources.ts`, a third: the lines
+  `'<naam>:read'` and `'<naam>:write'` with the roles from `--rollen` in `APP_ORACLE` (`test/security/app/oracle.ts`). Like
   the other printed changes, an exact, uniquely applicable Edit in `plan().declaratie`; the script does not write the file
-  (spec `security-suite`, option a). If `test/security/fixtures.ts` is missing, it prints nothing for that file, as
+  (spec `security-suite`, option a). If `test/security/app/oracle.ts` is missing, it prints nothing for that file, as
   now for `resources.ts` (`new-resource.mjs:347-348`).
 - The printed `update` sample gets the comment that it is only needed with an update route or an update grant.
 - The spec template (`spec.md.tmpl`) states, in the sentence about the fixed page size, that the list accepts `limit` up to that limit.
@@ -168,11 +168,11 @@ The roles of the actors come from the registry (`roles.names`), not from the nam
 is written by hand in the suite (no derivation from `permissions.ts`, `check()` or `roles.isBeheer`). Everything in
 `test/security/fixtures.ts`, unless stated otherwise.
 
-- **Management roles by hand.** `MFA_ROLLEN` next to `PERMISSIE_ORACLE` (in `test/security/fixtures.ts`, with
-  `satisfies readonly Role[]`) names the management roles; `actorSoorten`, `verwachteUitkomst`, `beheerrollenMet` and `A`/`B` read the MFA requirement from it.
+- **Management roles by hand.** `MFA_ROLLEN` next to `PERMISSIE_ORACLE` (in `test/security/fixtures.ts`: the kit rows,
+  joined with the app part `test/security/app/oracle.ts`, spec `kit-and-app-parts`) names the management roles; `actorSoorten`, `verwachteUitkomst`, `beheerrollenMet` and `A`/`B` read the MFA requirement from it.
   `beheerVerschil(bron)` returns the roles where `register.isBeheer` and `MFA_ROLLEN` differ (in the order of
   `register.names`); a test next to the `appUseVerschil` test demands `[]`, with in the message
-  `put '<rol>' in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)`.
+  `put '<rol>' in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)`.
 - **Source.** `bron` is `{ register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRollen: readonly string[] }`,
   by default `{ register: roles, oracle: PERMISSIE_ORACLE, mfaRollen: MFA_ROLLEN }`; every function below takes it as an
   optional last argument.
@@ -184,8 +184,8 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   capital letter (`geenSessie`, `zonderRol`, `…Mfa`, `…ZonderMfa`) can collide with a role name. `geenSessie` has no account.
 - **Type.** `ActorSoort` becomes `string` (the registry is broadly typed). A kind that is not in `actorSoorten(bron)`
   makes `verwachteUitkomst`, `stuurAls` and `actor` throw with
-  `unknown actor kind '<soort>' (not in actorSoorten of the role registry)`. The line `export type ActorSoort` stays directly after
-  `PERMISSIE_ORACLE`: `new:resource` uses it as an anchor (`scripts/kit/new-resource.mjs`, `oracleInhoud`).
+  `unknown actor kind '<soort>' (not in actorSoorten of the role registry)`. `new:resource` adds its oracle lines to
+  `APP_ORACLE` by name (`scripts/kit/new-resource.mjs`, `oracleInhoud`).
 - **Verdict.** `verwachteUitkomst(soort, permissie, bron)` follows `can()`:
   an unknown permission throws (as now); `geenSessie` → `401 UNAUTHENTICATED`; `zonderRol` → `403 FORBIDDEN`; role not in
   `oracle[permissie]` → `403 FORBIDDEN`; role in `mfaRollen` and the kind has no MFA → `403 MFA_REQUIRED`; otherwise allowed.
@@ -212,10 +212,11 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **Oracle complete for `app.use`.** Core gives `app.use` to every role (`src/core/shared/can.ts`). A new, exported
   `appUseVerschil(bron)` returns the roles from `register.names` that are not in `oracle['app.use']`; the replacing test of
   `routes.int.test.ts:121-123` demands an empty list, with in the message
-  `add '<rol>' to PERMISSIE_ORACLE['app.use'] and to every permission the role gets (test/security/fixtures.ts)`. That way
+  `add '<rol>' to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)`. That way
   a forgotten oracle line fails before AC-4 reaches the handler of an `app.use` route.
 - **What an app still does by hand.** The role in the oracle at `app.use` and at every permission it gets, and a management role
-  in `MFA_ROLLEN`. The golden path (`docs/gouden-pad.md`, "Adding or removing a role", step 5) says that instead of "een
+  in the MFA roles: `APP_ORACLE` or `APP_ROLE_GRANTS`, and `APP_MFA_ROLES`, in `test/security/app/oracle.ts` (spec
+  kit-and-app-parts, PR 3); `PERMISSIE_ORACLE` and `MFA_ROLLEN` are the join. The golden path (`docs/gouden-pad.md`, "Adding or removing a role", step 5) says that instead of "een
   actorsoort".
 
 ## Reuse and UX
@@ -242,11 +243,11 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **suitecontract/AC-3** — Given `pnpm new:resource <naam>`, when the generated contract is loaded, then the
   list route accepts `limit` up to and including `<NAAM>_PAGE_SIZE` and refuses `<NAAM>_PAGE_SIZE + 1`, and the generated route names
   `input.limit`. Test: `test/rails/new-resource-contract-limit.test.ts`
-- **suitecontract/AC-4** — Given `pnpm new:resource <naam> --rollen <rollen>` in a copy with `test/security/fixtures.ts`,
-  when the plan is made, then `plan().declaratie` contains a uniquely applicable change for `test/security/fixtures.ts` that
-  adds `'<naam>:read'` and `'<naam>:write'` with those roles to `PERMISSIE_ORACLE`, and after applying it and
+- **suitecontract/AC-4** — Given `pnpm new:resource <naam> --rollen <rollen>` in a copy with `test/security/app/oracle.ts`,
+  when the plan is made, then `plan().declaratie` contains a uniquely applicable change for `test/security/app/oracle.ts` that
+  adds `'<naam>:read'` and `'<naam>:write'` with those roles to `APP_ORACLE`, and after applying it and
   writing `permissions.ts` the keys of the oracle equal those of the permission table. The script does not write
-  `fixtures.ts`; without `fixtures.ts` in the copy the plan contains no change for it. Test: `test/rails/new-resource-oracle.test.ts`
+  `oracle.ts`; without `oracle.ts` in the copy the plan contains no change for it. Test: `test/rails/new-resource-oracle.test.ts`
 - **suitecontract/AC-5** — Given a resource whose list contract accepts `limit`, when the suite checks the list of B,
   then it sends `limit: 1` and it is a problem if B with more than one row gets no second page. Given a
   list contract without `limit` (also if it has another mandatory field), then the suite sends no `limit` and the report contains
@@ -341,10 +342,10 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 | `404 NOT_FOUND` from the router instead of the handler | Indistinguishable, but the suite only sends paths from the registry | n/a |
 | Generated admin GET, handler not yet built | `501` is red for AC-5, just as the rest of the suite is red until the resource is built | `NOT_IMPLEMENTED` |
 | `adminMfa` over its rate budget, or an invalid sample | `429` or `400` is red for AC-5: the MFA check was not reached | `RATE_LIMITED`, `VALIDATION` |
-| Second management role of an app (flag `beheer`) | Ontwerp 7: after the line in `MFA_ROLLEN`, kinds `<rol>Mfa` and `<rol>ZonderMfa`; AC-5 runs for every management role the oracle names at the permission | `MFA_REQUIRED` |
+| Second management role of an app (flag `beheer`) | Ontwerp 7: after the line in `APP_MFA_ROLES`, kinds `<rol>Mfa` and `<rol>ZonderMfa`; AC-5 runs for every management role the oracle names at the permission | `MFA_REQUIRED` |
 | `beheer` in the registry and `MFA_ROLLEN` diverge | `beheerVerschil` is red with the role name | n/a |
 | New role in the registry, not in the oracle | `appUseVerschil` is red with the role name; on the other permissions AC-4 expects `FORBIDDEN`, so if `permissions.ts` gives the role more than the oracle, AC-4 is red | `FORBIDDEN` |
-| Oracle or `MFA_ROLLEN` names a role that is not in the registry | Type error (`satisfies … Role[]`), as now for the oracle | n/a |
+| Oracle or `MFA_ROLLEN` names a role that is not in the registry | Type error (`satisfies … Role[]`), as now for the oracle; for the rows of the app part the join also throws at load, with the role name | n/a |
 | Role without any permission except `app.use` | One kind; AC-4 expects `FORBIDDEN` on every other route | `FORBIDDEN` |
 | Management role without MFA on a permission the role does not have | `FORBIDDEN`, not `MFA_REQUIRED` (order of `can()`); falls under AC-4, not AC-5 | `FORBIDDEN` |
 | `resources.ts` with `rol: '<beheerrol>'` | `A`/`B` with MFA, as now for `admin` | n/a |
@@ -382,8 +383,8 @@ Risk work (security suite): tester first, developer, reviewer before the push (f
 
 Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer, reviewer before the push.
 
-- `test/security/fixtures.ts`: `actorSoorten`, `ActorSoort` as `string` (the line `export type ActorSoort` stays the anchor of
-  `new:resource`), `MFA_ROLLEN`, `verwachteUitkomst` with `bron`, `beheerrollenMet` instead of `adminHeeftPermissie`,
+- `test/security/fixtures.ts`: `actorSoorten`, `ActorSoort` as `string` (the line `export type ActorSoort` was the anchor of
+  `new:resource` until spec kit-and-app-parts, PR 3), `MFA_ROLLEN`, `verwachteUitkomst` with `bron`, `beheerrollenMet` instead of `adminHeeftPermissie`,
   `ac4Gevallen`, `ac5Gevallen`, `appUseVerschil`, `beheerVerschil`, `maak`/`A`/`B` from the source, `createSecurityFixtures(bron)`.
 - `test/api/account-harness.ts`: `account()` takes any role name (no other behavior for `user` and `admin`).
 - Affected but unchanged: `test/security/controles.ts` (`echteZender` keeps `rol: Role`) and `test/security/resources.ts`
@@ -401,9 +402,10 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
   `cleanupTestRoles` (Reuse). No new permission, so no permission test per forbidden role.
 - Docs: spec `security-suite` (the fixture table under "Roles and who sees what" names the kinds from the registry; AC-4 and AC-5
   say "a management role" instead of `admin`; the row `docs/template/specs/security-suite.md:188` ("the role matrix iterates over
-  `ROLES` … without change") is rewritten: kinds from `roles.names`, the role by hand in `PERMISSIE_ORACLE` and, as a
-  management role, in `MFA_ROLLEN`), `docs/gouden-pad.md` ("Adding or removing a role", step 5: the role in `PERMISSIE_ORACLE` at
-  `app.use` and at every permission it gets, a management role also in `MFA_ROLLEN`; no actor kind any more),
+  `ROLES` … without change") is rewritten: kinds from `roles.names`, the role by hand in the oracle and, as a
+  management role, in the MFA roles), `docs/gouden-pad.md` ("Adding or removing a role", step 5: the role in the oracle at
+  `app.use` and at every permission it gets, a management role also in the MFA roles; no actor kind any more; since spec
+  kit-and-app-parts, PR 3, in `test/security/app/oracle.ts`),
   `docs/template-changelog.md` under `[Unreleased]` (by the main session).
 
 ## Out of scope
@@ -458,7 +460,8 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
   (for example `test/security/oracle.ts` (example), like `resources.ts`), so that an app only changes data for a new role or resource
   and a template update of `fixtures.ts` does not clash with the oracle lines of the app? Moving also affects `new:resource`
   (`oracleInhoud`), suitecontract/AC-4 and the golden path. Recommendation: leave it in this step (smallest step from #719) and
-  record the move as a separate lesson if an app actually clashes on it.
+  record the move as a separate lesson if an app actually clashes on it. Since spec `kit-and-app-parts` the app's oracle
+  lines are in `test/security/app/oracle.ts`.
 - **OV-6** — Does AC-17 do a real third role (committed in the shared test database), or does the unit evidence of AC-13 to
   AC-16 suffice? Without AC-17 nothing proves that `maak`, `A` and `B` make the account with the right role and session strength. Recommendation:
   keep AC-17, with `cleanupTestRoles` from `test/auth/role-register-harness.ts`.

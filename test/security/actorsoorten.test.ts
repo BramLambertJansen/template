@@ -151,7 +151,7 @@ const nepBron = (extra: Partial<Bron> = {}): Bron => ({
 
 // The FROZEN template source: a copy of what the template supplies (registry `user` without and `admin` with the
 // counts-as-admin flag, MFA for admin, the oracle from test/security/fixtures.ts), apart from the live configuration.
-// An app that adds a role and updates PERMISSIE_ORACLE and MFA_ROLLEN therefore does not have to change a test here.
+// An app that adds a role and updates test/security/app/oracle.ts therefore does not have to change a test here.
 // The live source tests AC-16.
 const BEVROREN_BRON: Bron = {
   register: defineRoles({}),
@@ -313,7 +313,7 @@ describe('suitecontract/AC-14: verwachteUitkomst follows can() with the source',
     const functie = nodig('verwachteUitkomst', uitkomstSchema);
 
     expect(() => functie('user', 'missing:perm', bron)).toThrow(
-      "permission 'missing:perm' is not in PERMISSIE_ORACLE (test/security/fixtures.ts)",
+      "permission 'missing:perm' is not in APP_ORACLE (test/security/app/oracle.ts)",
     );
   });
 
@@ -629,9 +629,9 @@ describe('suitecontract/AC-16: routes.int.test.ts iterates over the kinds from t
     expect(aanroepen('appUseVerschil')).toBeGreaterThanOrEqual(1);
     expect(aanroepen('beheerVerschil')).toBeGreaterThanOrEqual(1);
     expect(tekst).toContain(
-      "to PERMISSIE_ORACLE['app.use'] and to every permission the role gets (test/security/fixtures.ts)",
+      "to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)",
     );
-    expect(tekst).toContain('in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)');
+    expect(tekst).toContain('in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)');
   });
 
   test('suitecontract/AC-16: adminHeeftPermissie is replaced by beheerrollenMet (AC-1 and AC-7 count with it)', () => {

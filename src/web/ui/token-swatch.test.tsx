@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import { TokenSwatch, type TokenColor } from './index.ts';
+import { TokenSwatch, type TokenColor } from './kit.ts';
 import * as sourceModule from './token-swatch.tsx';
 
 // semantische-tokens/AC-21 (3c). Static import from the barrel, so the real props types are checked; the glob only
@@ -10,13 +10,13 @@ const source = import.meta.glob('./token-swatch.tsx');
 afterEach(cleanup);
 
 function swatch(color: TokenColor) {
-  expect(TokenSwatch, 'TokenSwatch in src/web/ui/index.ts').toBeTypeOf('function');
+  expect(TokenSwatch, 'TokenSwatch in src/web/ui/kit.ts').toBeTypeOf('function');
   return render(<TokenSwatch color={color} />);
 }
 
-test('semantische-tokens/AC-21: TokenSwatch staat in src/web/ui/token-swatch.tsx en in src/web/ui/index.ts', () => {
+test('semantische-tokens/AC-21: TokenSwatch staat in src/web/ui/token-swatch.tsx en in src/web/ui/kit.ts', () => {
   expect(Object.keys(source)).toStrictEqual(['./token-swatch.tsx']);
-  expect(TokenSwatch, 'export uit index.ts').toBeTypeOf('function');
+  expect(TokenSwatch, 'export uit kit.ts').toBeTypeOf('function');
   expect(TokenSwatch).toBe(sourceModule.TokenSwatch);
 });
 

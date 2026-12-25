@@ -1,3 +1,4 @@
+import { createAccountApi } from '#core/api/account/index.ts';
 import type { AuthGateway } from '#core/api/auth/index.ts';
 import type { WithUser } from '#core/api/db/types.ts';
 import { createApp, type DevLogin, type FilesConfig } from '#core/api/http/create-app.ts';
@@ -5,27 +6,16 @@ import type { Readiness } from '#core/api/http/readiness.ts';
 import type { RequestLog } from '#core/api/obs/request-log.ts';
 import type { PrivacyConfig } from '#core/api/privacy/index.ts';
 import type { RateLimits } from '#core/shared/limits.ts';
+import { accountContracts } from '#shared/account.ts';
 import { errors } from '#shared/errors.ts';
+import { permissions } from '#shared/permissions.ts';
 import { RATE_LIMITS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
 import { integrations } from './integrations/index.ts';
 import { privacy } from './privacy.ts';
 import {
-  accountsListRoute,
-  activateRoute,
-  blockRoute,
-  deactivateRoute,
-  deleteAccountRoute,
-  inviteRoute,
-  reinviteRoute,
-  resetLinkRoute,
-  revokeInvitationRoute,
-  unblockRoute,
-} from './routes/accounts.ts';
-import {
   confirmEmailRoute,
   exportRoute,
-  meRoute,
   renameRoute,
   revokeOtherSessionsRoute,
   revokeSessionRoute,
@@ -43,23 +33,13 @@ import type { AppServices } from './services.ts';
 // Composition root of the app (ADR 0040): routes, role registry, error codes and what server.ts supplies (auth,
 // withUser, services, devLogin).
 export const routes = [
-  meRoute,
+  ...createAccountApi({ permissions, contracts: accountContracts }),
   renameRoute,
   sessionsListRoute,
   revokeSessionRoute,
   revokeOtherSessionsRoute,
   confirmEmailRoute,
   exportRoute,
-  accountsListRoute,
-  inviteRoute,
-  reinviteRoute,
-  revokeInvitationRoute,
-  resetLinkRoute,
-  blockRoute,
-  unblockRoute,
-  deactivateRoute,
-  activateRoute,
-  deleteAccountRoute,
   startFileRoute,
   completeFileRoute,
   filesListRoute,

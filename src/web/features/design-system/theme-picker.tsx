@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { uiTexts } from '#core/web/copy/ui.ts';
 import { themeOptions, type ThemeRegister } from '#core/web/lib/theme.ts';
-import { Field, Select } from '#web/ui/index.ts';
+import { Field, Select } from '#web/ui/kit.ts';
 
 // Spec app-thema (AC-16, AC-17): chooses the theme in which the examples on /design-system are. This page only and not
 // stored; <html> does not change. Without themes in the registry there is no picker.

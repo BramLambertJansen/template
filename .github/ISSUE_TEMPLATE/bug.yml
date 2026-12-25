@@ -1,0 +1,45 @@
+name: Bug
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Is it a security weakness? Then do not open an issue.** Open the **Security** tab of this repository and choose **Report a vulnerability**.
+
+        Everyone who can see this repository can read your issue. Leave out passwords, keys and personal data.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Number the steps, from the start to the error. Report only what you have reproduced yourself.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: false
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Use of AI
+      description: Did AI help with this report? Then name the tool in your text above.
+      options:
+        - No AI used
+        - AI helped, I checked it myself
+    validations:
+      required: true

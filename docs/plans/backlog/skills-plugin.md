@@ -82,9 +82,8 @@ outside the migration) become a check in `scripts/kit/`, not a hook (P15).
 it), `setup-pre-commit` (lefthook covers it); supermatt `refactor` (built-in `/simplify` covers it), `commit`,
 `orchestrate`, `implement-spec`; backend-design's Python hooks. Pocock and supermatt: only supermatt is tracked
 upstream, since it covers every Pocock engineering skill. The rest of the 16 December sweep was decided in ticket 90
-(`docs/ENVIRONMENT.md`, "Plugins from others"). Mutation testing: not now;
-reconsider when three retros name a review finding about weak tests, first as a one-off
-run under D20.
+(`docs/ENVIRONMENT.md`, "Plugins from others"). Mutation testing: no tool; since
+25 December 2026 a step by hand in `tdd` (D39).
 
 ## 4. Dependencies and setup
 
@@ -161,7 +160,7 @@ because until a second project uses the skills one source file per skill does th
 
 ## 9. Licences
 
-The template is MIT (D41); the repository is public and has no licence today. `sources.json` records each source's
+The template is MIT (D41); the repository is public and has a `LICENSE` file. `sources.json` records each source's
 licence; `plugins/THIRD-PARTY-NOTICES.md` carries the MIT texts (superpowers, mattpocock-skills, supermatt,
 prompt-design, prompt-master, backend-design) and the Apache-2.0 NOTICE and change marks (agentic-council, skill-creator,
 pr-review-toolkit). Transitive sources count too (supermatt `code-review` credits Every). claude-security is proprietary

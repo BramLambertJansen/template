@@ -1,5 +1,8 @@
 # New app from `BramLambertJansen/template` — automated setup
 
+**Do not start a real app yet.** Three parts of the [refactor](plans/backlog/framework-refactor.md) come first: the way of working (F1),
+the updates from the template to an app (F2) and one trial build (ticket 42). Stop and tell the user. Go on only when the user says that this is a trial.
+
 You are a coding agent. This file is your instruction, not documentation for the user. Follow it from top to bottom.
 
 ## Step 0 — do this first
@@ -563,6 +566,7 @@ Later in the app the same thing is called `pnpm app:init`. The script (`scripts/
 | `README.md` | Heading `# App-template` → `# <App-naam>`; first paragraph → origin sentence `Built on [<repo>](https://github.com/<repo>).`, with `<repo>` = `template.repository` from `.claude/gates.json`; remove the section **Starting a new app** (applies only to the template); the rest stays |
 | `docs/nieuwe-app.md` | Nothing — leave it in place. Removing it gives a conflict on every template update |
 | `CHANGELOG.md` | Rewritten: the file belongs to the app. Heading, `## [Unreleased]` and one line: `- Started from template v<versie> (<sha>).` The version comes from `src/core/shared/template-version.ts`; if that file is missing, the script stops |
+| `LICENSE` | Removed: the MIT licence covers the template. The owner of the app chooses a licence for the app, or none. A `LICENSE` with another text stays. Someone other than the copyright holder of the template keeps the MIT notice for the template part, as the licence asks |
 | `docs/template-changelog.md` | Nothing — leave it in place. It holds the changes of the template; a template update keeps it up to date |
 | `docs/app.md` | Rewritten: the file belongs to the app. The stub of the template becomes the skeleton with the heading `# <App-naam>` and the headings "What the app is", "Provider and host", "Roles", "Terms" and "Own commands and pitfalls" (`scripts/kit/app-init.mjs`, `appAgentregels()`); see "The app's own agent instructions" under the reference |
 | `.claude/gates.json` | Remove the line `"onderhoud": { "repository": "<template.repository>" },`: maintenance mode (ADR 0045) belongs to the template repo; the script refuses if that line can no longer be found. The line `"template": { "repository": … }` stays: from it the role gate (lesson target), `check-core` and `check:migrations` read which repo the template is (spec template-repo); without that key the script stops. Only if the owner is not `bramlambertjansen` (`--owner`): `goedkeurders` becomes `["<login>"]` or `["<org>/<team>"]` |
@@ -907,7 +911,7 @@ do not take secrets from `.env.local`. For the local smoke test, use the existin
 
 Check that the logged-in start page and the admin screen open for the matching role and that logging out goes back to
 the login page. The role switcher proves no password/MFA login. Check that separately with the existing local
-accounts following the README, or let the owner do it without sharing a password or TOTP secret. For an own
+accounts following the [reference](app-naslag.md#local-accounts), or let the owner do it without sharing a password or TOTP secret. For an own
 admin the owner follows the [admin runbook](operations/eerste-admin.md), not a new recovery path.
 
 If you have no browser access, make only this step an owner step, with the app URL, the flow and the expected screens:

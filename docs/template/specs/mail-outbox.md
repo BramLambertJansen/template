@@ -28,7 +28,7 @@ the latest invitation is queued, sent or failed.
 | **A — database** | migration `app.mail_outbox`, `app.enqueue_mail` (client), claim/mark functions (class `job`), row in `app.retention`, column `invitation` in `app.accounts`; pgTAP | — (achtergrondtaken A to D are on `main`) | AC-1 to AC-14, AC-35, AC-36, AC-45 |
 | **B — worker and switching invitations over** | mail job in `coreJobs`, sending via `src/core/api/auth` with a visible SMTP error, `inviteUser`/`reinviteUser` and the routes enqueue; existing mail tests wait for the worker; recovery runbook | A | AC-15 to AC-28, AC-34, AC-37, AC-38, AC-46, AC-47 |
 | **C — status for the admin** | field `uitnodiging` in the list contract, text in the account list, new notice text | B | AC-29 to AC-33 |
-| **D — reset link by an admin via the outbox** | `resetLinkRoute` enqueues `core.password_reset`, `sendResetLink` deletes the tokens before the commit, the worker sends only for an active account; new notice text; accounts/AC-16 adjusted | C | AC-39 to AC-44 |
+| **D — reset link by an admin via the outbox** | the reset link route enqueues `core.password_reset`, `sendResetLink` deletes the tokens before the commit, the worker sends only for an active account; new notice text; accounts/AC-16 adjusted | C | AC-39 to AC-44 |
 
 Part D follows from decision OV-14 (2026-11-29); the error code (OV-15) and the notice text (OV-16) were decided on 2026-12-01: `NOT_FOUND` and "Resetlink voor {email} staat klaar om te versturen."
 
@@ -169,10 +169,10 @@ to `src/core/api/db/schema.ts`.
   (`src/core/api/auth/core-mail.ts` (new), next to the existing `mailing.ts` for the email change) for the worker: look up the account
   (gone → `NOT_FOUND`; active for `core.invitation` → `ALREADY_ACTIVE`, OV-7; in both cases no mail), old reset tokens gone,
   `auth.api.requestPasswordReset` within `runWithMailOutcome`, `MailSendError` → `SMTP_ERROR`.
-- **`src/api/routes/accounts.ts`**: `inviteRoute` (`:125`) also calls `select app.enqueue_mail('core.invitation', id)` in the callback
-  and passes only `afterRollback`; `reinviteRoute` (`:138`) calls `app.enqueue_mail('core.invitation', id)` after the service and no longer
-  passes `afterCommit`. `src/api/services.ts` (`invite` `:80`, `reinvite` `:84`, the type `AppServices.invitations`) follows the new
-  shape. `revokeInvitationRoute` stays unchanged; `resetLinkRoute` changes only in part D.
+- **`src/core/api/account/actions.ts`**: the invite route also calls `select app.enqueue_mail('core.invitation', id)` in the callback
+  and passes only `afterRollback`; the reinvite route calls `app.enqueue_mail('core.invitation', id)` after the service and no longer
+  passes `afterCommit`. `src/core/api/account/services.ts` (`invite`, `reinvite`, the type `AccountServices`) follows the new
+  shape. The revoke route stays unchanged; the reset link route changes only in part D.
 - **Mail job** `core.mail` in `coreJobs` (`src/core/api/jobs/core-jobs.ts:13`), key `CORE_JOB_KEYS.mail = 3`
   (`src/core/api/jobs/lock.ts:10`, next to `purgeAuth: 1` and `purge: 2`), `intervalSeconds: MAIL_JOBS_INTERVAL_SECONDS` (field of
   `JobDefinition`, `runner.ts:18`; code in `src/core/api/jobs/mail-job.ts` (new)), per round at most `MAIL_CLAIM_BATCH` times the loop
@@ -199,11 +199,11 @@ to `src/core/api/db/schema.ts`.
 
 ### Part C — no migration
 
-- `accountItem` (`src/shared/contracts/accounts.ts:26`) gets `uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable()`
-  (OV-9); `accountsListRoute` (`src/api/routes/accounts.ts:64`) reads `invitation` in the select and in `accountRow`.
-- Status column (`accountStatusText`, `src/web/features/accounts/account-row.tsx:10`, shown in `:34`; text `copy.accounts` in
+- `accountItem` (`src/core/shared/account/contracts.ts`) gets `uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable()`
+  (OV-9); the list route (`src/core/api/account/accounts.ts`) reads `invitation` in the select and in `accountRow`.
+- Status column (`accountStatusText`, `src/core/web/account/accounts/account-row.tsx:11`, shown in `:44`; text `copy.accounts` in
   `src/web/copy/ui.ts:107`) and notice text (`copy.inviteDialog.sent`, `src/web/copy/ui.ts:179`, used after inviting
-  `src/web/features/accounts/accounts-page.tsx:228` and re-inviting `src/web/features/accounts/row-actions.tsx:112`) according to
+  `src/core/web/account/accounts/accounts-page.tsx:322` and re-inviting `src/core/web/account/accounts/row-actions.tsx:133`) according to
   "Reuse and UX".
 
 ### Part D — reset link via the outbox (decision OV-14, 2026-11-29)
@@ -213,10 +213,10 @@ No migration (OV-15 (a): no new error code).
 - **`src/core/api/auth/invitations.ts`**: `sendResetLink(auth, userId)` (`:95`) checks existence (`:101`–`:102`) and then deletes the old
   reset tokens **directly, before the route's commit** (the same `deleteMany` as `reinviteUser`), without `requestPasswordReset` and without
   `afterCommit`; same reason as for `reinviteUser` (part B): a token delete after the commit can wipe the token the worker just created.
-- **`src/api/routes/accounts.ts`**: `resetLinkRoute` (`:170`) keeps the status check on `app.accounts` and the audit entry
-  `core.account.reset_link` (`:171`–`:179`), calls the service without `afterCommit` and then `select app.enqueue_mail('core.password_reset', id)`
+- **`src/core/api/account/actions.ts`**: the reset link route keeps the status check on `app.accounts` and the audit entry
+  `core.account.reset_link`, calls the service without `afterCommit` and then `select app.enqueue_mail('core.password_reset', id)`
   (already in the allowlist, OV-5; the admin with MFA who has `accounts:manage` passes step 3). Rate limit `duur` and error codes stay.
-  `src/api/services.ts` (`sendResetLink` `:88`, type `AppServices.invitations.sendResetLink`) follows the new shape.
+  `src/core/api/account/services.ts` (`sendResetLink`) follows the new shape.
 - **`sendCoreMail`** (`src/core/api/auth/core-mail.ts` (new), part B) for `core.password_reset`: sends only for an active account, equal to
   `status = 'active'` in `app.accounts`: the user exists, has a credential account, and `blocked_at` and `deactivated_at` are null
   (read as `auth_service`, like `hasCredential` in `reset-password.ts`). Otherwise no mail and no token, and a final error:
@@ -256,13 +256,13 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 - `db/migrations/20261126130000_purge_expired.sql` — a function of class `job`: security definer of `app_definer`,
   `set search_path = ''`, `revoke all … from public`, `execute` only to `app_jobs`, 22023 for invalid parameters; for `app.claim_mail`,
   `app.mark_mail_sent` and `app.mark_mail_failed`.
-- `src/api/routes/accounts.ts` — `inviteRoute` and `reinviteRoute`: role, audit entry and now the enqueue in the admin's transaction.
+- `src/core/api/account/actions.ts` — the invite and reinvite routes: role, audit entry and now the enqueue in the admin's transaction.
 
 ## Reuse and UX
 
-- **Existing components:** `Table`/`TableCell` and `AsyncView` (account list; status cell in `src/web/features/accounts/account-row.tsx:34`),
-  the menu item "Opnieuw uitnodigen" in the action menu (`src/web/features/accounts/row-actions.tsx`) as recovery, `Notice` for the notice
-  after (re-)inviting (`src/web/features/accounts/accounts-page.tsx:157`, as now). No badge, no new component (decision OV-8).
+- **Existing components:** `Table`/`TableCell` and `AsyncView` (account list; status cell in `src/core/web/account/accounts/account-row.tsx:44`),
+  the menu item "Opnieuw uitnodigen" in the action menu (`src/core/web/account/accounts/row-actions.tsx`) as recovery, `Notice` for the notice
+  after (re-)inviting (`src/core/web/account/accounts/accounts-page.tsx:322`, as now). No badge, no new component (decision OV-8).
 - **Reuse API/database:** the route's `withUser` transaction, `withJob` (both variants) and `coreJobs`/`startJobs` (spec
   achtergrondtaken), the token deletion from `replaceResetToken`, the policy pattern `to app_definer` of `app.audit_log`, the view
   `app.accounts`, `app.retention`/`app.purge_expired` for cleanup, the test harnesses with Mailpit (`waitForMail` in
@@ -401,7 +401,7 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 - **outbox/AC-43** — With SMTP unreachable the route succeeds (200); the row gets `last_error = 'SMTP_ERROR'` and backoff, without address,
   link or text of the SMTP server in row or log; after SMTP recovers the reset mail is sent. Test: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-44** — After "Link sturen" the `Notice` shows the text from OV-16; the text "Resetlink verstuurd naar" no longer appears; e2e:
-  send reset link → mail arrives within a few seconds → setting a new password works. Test: `src/web/features/accounts/account-reset-link.test.tsx`,
+  send reset link → mail arrives within a few seconds → setting a new password works. Test: `src/core/web/account/accounts/account-reset-link.test.tsx`,
   `e2e/account-reset-link.spec.ts`
 
 ## Edge cases
@@ -469,7 +469,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
 - **Part D:** `src/core/api/auth/invitations.ts` (`sendResetLink`) and `core-mail.ts` (branch `core.password_reset`); OV-15 (a) chose no
   new code, so no migration. Existing tests with changed behavior (with a reason
   in the PR): `test/api/account-reset-link.int.test.ts` and `e2e/account-reset-link.spec.ts` (the reset mail arrives only after a round of the
-  worker: `runJobsOnce()` or waiting), `src/web/features/accounts/account-reset-link.test.tsx:134`–`:146` (notice text, OV-16). No new
+  worker: `runJobsOnce()` or waiting), `src/core/web/account/accounts/account-reset-link.test.tsx:137`–`:155` (notice text, OV-16). No new
   route, permission or resource, so no change in `test/security/resources.ts`; the permission test per forbidden role for the route stays
   as it is (AC-40).
   **Change of accounts/AC-16** (`docs/template/specs/accountbeheer-uitbreiding.md`, accounts/AC-16 and the edge case "Resetmail kan niet
@@ -480,7 +480,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behavior that no longer exists. The change goes
   into the PR of part D, with the Test paths of accounts/AC-16 unchanged.
 
-Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/shared/contracts/accounts.ts`, `src/web/features/accounts/`
+Also included (the paths under `src/core/` are owner paths): `src/core/api/account/actions.ts`, `src/core/api/account/services.ts`, `src/core/shared/account/contracts.ts`, `src/core/web/account/accounts/`
 (`account-row.tsx`, `accounts-page.tsx`, `row-actions.tsx`), `src/web/copy/ui.ts`, `db/ids.json`, generated `db/schema.snapshot.sql` and
 `src/api/db/schema.ts`, `docs/operations/mail-outbox.md`, `docs/template/specs/audit-log.md` (edge cases about the mail in the table
 Randgevallen, "mail versturen faalt na `beforeMail`" and "service slaagt, commit faalt", dropped), `CHANGELOG.md`, `docs/roadmap.md` ST-03.
@@ -553,12 +553,12 @@ Both questions belonged to part D and were decided by the owner on 2026-12-01: O
 ### Origin of the choices
 
 - **OV-14 — Reset link by an admin via the outbox?** Asked on 2026-11-29, decided on 2026-11-29: (b). `POST /api/accounts/:id/reset-link` (`resetLinkRoute`,
-  `src/api/routes/accounts.ts:170`) now sends synchronously after commit: `sendResetLink` (`src/core/api/auth/invitations.ts:95`) deletes the
+  `src/api/routes/accounts.ts` (withdrawn)) now sends synchronously after commit: `sendResetLink` (`src/core/api/auth/invitations.ts:95`) deletes the
   tokens via `afterCommit` and calls `requestPasswordReset`; an SMTP error stays invisible (route 200, notice "Resetlink verstuurd naar
   {email}.", accepted in accountbeheer-uitbreiding, edge case "Resetmail kan niet uit"). Roadmap ST-02 says "do not copy a synchronous mail path
   once the outbox becomes the valid route"; no ADR or spec decides whether this path falls under this spec (the previous version of this spec
   passed it on to accountbeheer-uitbreiding, which built it synchronously). Revoking sends no mail and does not fall under it.
-  - (a) In this spec, part B: `resetLinkRoute` calls `app.enqueue_mail('core.password_reset', id)` (already in the allowlist, OV-5);
+  - (a) In this spec, part B: the reset link route calls `app.enqueue_mail('core.password_reset', id)` (already in the allowlist, OV-5);
     `sendResetLink` deletes the tokens before the commit, like `reinviteUser`; `sendCoreMail` sends for `core.password_reset` only for an
     active account. Still needs: an error code for "account no longer active" in `last_error` (or reuse of `NOT_FOUND`), a new
     `Notice` text instead of "Resetlink verstuurd naar {email}.", and new ACs (from AC-39) with a change of accounts/AC-16.
@@ -633,7 +633,7 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 | runbook: headings finding, recovering, at-least-once | unit (reads the file) + review | `test/docs/mail-outbox-runbook.test.ts` (new) | AC-28 |
 | contract, screen with three states, notice, axe | integration + e2e | `test/api/accounts.int.test.ts`, `e2e/mail-outbox.spec.ts` (new) | AC-29 to AC-33 |
 | reset link via the outbox: row, tokens before the commit, refusals, non-active account, TTL from sending, duplicate, SMTP outage | integration (real stack, Mailpit, unreachable SMTP URL) | `test/api/mail-outbox-reset.int.test.ts` (new) | AC-39 to AC-43 |
-| notice text and e2e reset link to new password | unit + e2e | `src/web/features/accounts/account-reset-link.test.tsx`, `e2e/account-reset-link.spec.ts` | AC-44 |
+| notice text and e2e reset link to new password | unit + e2e | `src/core/web/account/accounts/account-reset-link.test.tsx`, `e2e/account-reset-link.spec.ts` | AC-44 |
 
 Gates per part: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet`, `pnpm test:unit`, `pnpm check:migrations` and
 `pnpm check:secdef` (A), `pnpm test:db` and `pnpm check:snapshot` (all parts), `pnpm ui:check` (B, C, D); part D has no migration (OV-15 (a)).

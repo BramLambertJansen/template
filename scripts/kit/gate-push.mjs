@@ -8,7 +8,8 @@
 // Known limit (owner decision 16 December 2026, ADR 0118): other tests that read a file by path, and a type-aware lint
 // error in an unchanged importer, show up only in CI.
 // As the pre-push hook (lefthook.yml sets GATE_PUSH_REFS) it also refuses a push whose checkout or outgoing ref is not,
-// or no longer, the commit it checks (scripts/kit/push-drift.mjs, lesson #1517).
+// or no longer, the commit it checks (scripts/kit/push-drift.mjs, lesson #1517), and a push with skill, agent or hook
+// files that differ from that commit (scripts/kit/push-old-files.mjs).
 import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
@@ -46,6 +47,7 @@ const ALLES_RAAKT = [
   /^scripts\/kit\/(gate-fast|gate-push|format-check|basis)\.mjs$/,
   /^scripts\/kit\/gates\.mjs$/,
   /^scripts\/kit\/push-drift\.mjs$/,
+  /^scripts\/kit\/push-old-files\.mjs$/,
   /^scripts\/kit\/push-by-path\.mjs$/,
 ];
 

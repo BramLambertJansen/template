@@ -14,11 +14,11 @@ vi.mock('#shared/roles.ts', async () => {
 vi.mock('#shared/permissions.ts', async () => {
   const { definePermissions } = await import('#core/shared/can.ts');
   const { roles } = await import('#shared/roles.ts');
-  const permissions = definePermissions(roles, {
-    'me:read': { roles: ['planner', 'toezicht'] },
-    'accounts:read': { roles: ['eigenaar'] },
-    'accounts:manage': { roles: ['eigenaar'] },
-  });
+  const permissions = definePermissions(
+    roles,
+    {},
+    { planner: ['me:read'], eigenaar: ['accounts:read', 'accounts:manage'], toezicht: ['me:read'] },
+  );
   return { permissions, can: permissions.can, check: permissions.check };
 });
 

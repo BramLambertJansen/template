@@ -19,48 +19,48 @@ function define(method: 'GET' | 'DELETE' | 'POST', field: z.ZodType) {
 
 function melding(method: string, soort: string, veld = 'q') {
   return new Error(
-    `${method} /x: queryveld '${veld}' kan niet als querystring (${soort}); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`,
+    `${method} /x: query field '${veld}' cannot be a query string (${soort}); use z.string(), z.enum(), z.coerce.number() or z.stringbool()`,
   );
 }
 
 const methods = ['GET', 'DELETE'] as const;
 
-describe('route-valkuilen/AC-6: GET en DELETE weigeren een veld dat niet als querystring kan', () => {
+describe('route-valkuilen/AC-6: GET and DELETE refuse a field that cannot be a query string', () => {
   describe.each(methods)('%s', (method) => {
-    test('route-valkuilen/AC-6: z.number() geeft soort number', () => {
+    test('route-valkuilen/AC-6: z.number() gives kind number', () => {
       expect(define(method, z.number())).toThrow(melding(method, 'number'));
     });
 
-    test('route-valkuilen/AC-6: z.boolean() geeft soort boolean', () => {
+    test('route-valkuilen/AC-6: z.boolean() gives kind boolean', () => {
       expect(define(method, z.boolean())).toThrow(melding(method, 'boolean'));
     });
 
-    test('route-valkuilen/AC-6: z.coerce.boolean() geeft soort coerce.boolean (maakt van "false" true)', () => {
+    test('route-valkuilen/AC-6: z.coerce.boolean() gives kind coerce.boolean (turns "false" into true)', () => {
       expect(define(method, z.coerce.boolean())).toThrow(melding(method, 'coerce.boolean'));
     });
 
-    test('route-valkuilen/AC-6: z.array(z.string()) geeft soort array', () => {
+    test('route-valkuilen/AC-6: z.array(z.string()) gives kind array', () => {
       expect(define(method, z.array(z.string()))).toThrow(melding(method, 'array'));
     });
 
-    test('route-valkuilen/AC-6: z.object({}) geeft soort object', () => {
+    test('route-valkuilen/AC-6: z.object({}) gives kind object', () => {
       expect(define(method, z.object({}))).toThrow(melding(method, 'object'));
     });
 
-    test('route-valkuilen/AC-6: z.string().nullable() geeft soort nullable', () => {
+    test('route-valkuilen/AC-6: z.string().nullable() gives kind nullable', () => {
       expect(define(method, z.string().nullable())).toThrow(melding(method, 'nullable'));
     });
 
-    test('route-valkuilen/AC-6: z.literal(1) geeft soort literal', () => {
+    test('route-valkuilen/AC-6: z.literal(1) gives kind literal', () => {
       expect(define(method, z.literal(1))).toThrow(melding(method, 'literal'));
     });
 
-    test('route-valkuilen/AC-6: z.union([z.string(), z.number()]) geeft de soort van de eerste geweigerde optie: number', () => {
+    test('route-valkuilen/AC-6: z.union([z.string(), z.number()]) gives the kind of the first refused option: number', () => {
       expect(define(method, z.union([z.string(), z.number()]))).toThrow(melding(method, 'number'));
     });
   });
 
-  test('route-valkuilen/AC-6: de melding noemt de naam van het veld dat faalt', () => {
+  test('route-valkuilen/AC-6: the message names the field that fails', () => {
     const input = z.object({ ok: z.string(), pagina: z.number() }).strict();
 
     expect(() => defineContract({ method: 'GET', path: '/x', input, output, permission: 'x:read' })).toThrow(
@@ -78,13 +78,13 @@ describe('route-valkuilen/AC-6: GET en DELETE weigeren een veld dat niet als que
     ["z.string().catch('')", z.string().catch(''), 'catch'],
     ['z.string().readonly()', z.string().readonly(), 'readonly'],
     ['z.number().transform(String)', z.number().transform(String), 'number'],
-    ['z.enum met nummerwaarde via z.literal([1, 2])', z.literal([1, 2]), 'literal'],
-  ])('route-valkuilen/AC-6: %s (ook achter optional, default en prefault)', (_naam, field, soort) => {
+    ['z.enum with a number value via z.literal([1, 2])', z.literal([1, 2]), 'literal'],
+  ])('route-valkuilen/AC-6: %s (also behind optional, default and prefault)', (_naam, field, soort) => {
     expect(define('GET', field)).toThrow(melding('GET', soort));
   });
 });
 
-describe('route-valkuilen/AC-7: toegestane velden', () => {
+describe('route-valkuilen/AC-7: allowed fields', () => {
   test.each([
     ['z.string().trim().max(5)', z.string().trim().max(5)],
     ['z.uuid()', z.uuid()],
@@ -98,11 +98,11 @@ describe('route-valkuilen/AC-7: toegestane velden', () => {
     ['z.string().transform((v) => v)', z.string().transform((v) => v)],
     ["z.union([z.literal('a'), z.literal('b')])", z.union([z.literal('a'), z.literal('b')])],
     ["z.string().prefault('x')", z.string().prefault('x')],
-  ])('route-valkuilen/AC-7: %s is toegestaan bij GET en DELETE', (_naam, field) => {
+  ])('route-valkuilen/AC-7: %s is allowed on GET and DELETE', (_naam, field) => {
     for (const method of methods) expect(define(method, field)).not.toThrow();
   });
 
-  test('route-valkuilen/AC-7: één GET-contract met alle toegestane velden komt terug als contract', () => {
+  test('route-valkuilen/AC-7: one GET contract with all allowed fields comes back as a contract', () => {
     const input = z
       .object({
         a: z.string().trim().max(5),
@@ -122,14 +122,14 @@ describe('route-valkuilen/AC-7: toegestane velden', () => {
     expect(contract.input).toBe(input);
   });
 
-  test('route-valkuilen/AC-7: een lege input z.object({}).strict() bij GET is toegestaan', () => {
+  test('route-valkuilen/AC-7: an empty input z.object({}).strict() on GET is allowed', () => {
     const input = z.object({}).strict();
 
     expect(() => defineContract({ method: 'GET', path: '/x', input, output, permission: 'x:read' })).not.toThrow();
   });
 
   test.each(['POST', 'PUT', 'PATCH'] as const)(
-    'route-valkuilen/AC-7: %s met z.boolean() en z.array(z.string()) blijft toegestaan',
+    'route-valkuilen/AC-7: %s with z.boolean() and z.array(z.string()) stays allowed',
     (method) => {
       const input = z.object({ flag: z.boolean(), lijst: z.array(z.string()), n: z.number() }).strict();
 

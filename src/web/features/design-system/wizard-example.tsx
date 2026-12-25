@@ -13,7 +13,7 @@ import {
   useZodForm,
   Wizard,
   wizardStep,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 
 const personal = z
   .object({ name: z.string().min(1, 'Vul een naam in.'), email: z.email('Vul een geldig e-mailadres in.') })

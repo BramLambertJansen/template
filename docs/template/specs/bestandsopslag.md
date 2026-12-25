@@ -21,7 +21,7 @@ this spec follows through a spec change (decision route). All three parts are bu
 its own adapter (ADR 0060 Gevolgen).
 
 Part B does not use `pnpm new:resource`: the table (generated key, status), the routes (no `PATCH`, but `complete` and `download`) and the
-path `/bestanden` differ from what the generator makes. Part B follows the golden path by hand; the tester writes the declaration in `test/security/resources.ts`
+path `/bestanden` differ from what the generator makes. Part B follows the golden path by hand; the tester writes the declaration in `test/security/app/resources.ts`
 themselves (see "Also affects").
 
 ## Goal
@@ -230,16 +230,16 @@ the provider in an app ADR (`docs/operations/opslag-adapter.md`).
 
 Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the path.
 
-- `src/api/routes/accounts.ts` — `defineRoute`, `tx`, cursor list, `NOT_FOUND` for a row that RLS hides.
-- `src/shared/contracts/accounts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
+- `src/core/api/account/accounts.ts` — `defineRoute`, `tx`, cursor list; `src/core/api/account/actions.ts` — `NOT_FOUND` for a row that RLS hides.
+- `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
 - `src/api/services.ts` — connect `ctx.services.files`; the error translation already sits in `createFileService`.
 - `db/migrations/20261009194039_user_roles.sql` — RLS enabled and forced, grants and policies in the same migration.
 - `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
 - `db/tests/user_roles.sql` — pgTAP per policy by name; `db/tests/functies.sql` for the new functions.
 - `test/api/accounts.int.test.ts` — integration with `beginTestDb` and `asUser`, per forbidden role and admin without MFA.
-- `src/web/features/accounts/queries.ts` — key factory, mutations that invalidate the list.
-- `src/web/features/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
-- `src/web/features/accounts/invite-dialog.tsx` — form in a `Dialog` through `<Form>` with server errors.
+- `src/core/web/account/accounts/queries.ts` — key factory, mutations that invalidate the list.
+- `src/core/web/account/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
+- `src/core/web/account/accounts/invite-dialog.tsx` — form in a `Dialog` through `<Form>` with server errors.
 - `src/web/routes/_app/admin/accounts.tsx` — screen route with `can()` guard and ErrorBoundary; menu item in `src/web/lib/nav.ts`.
 - `e2e/accounts.spec.ts` — e2e per AC with axe at 375 and 1280 px.
 
@@ -407,8 +407,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `app.claim_file_deletions`, `app.finish_file_deletion`), `pnpm test:db` with pgTAP on every policy (`files_select_own`, `files_insert_own`,
   `files_update_own`, `files_delete_own`, `files_definer_select`, `files_definer_delete_expired`, `file_deletions_definer_all`),
   `db/tests/functies.sql` (all three functions), the invariant on `app.retention` and the table pattern (`db/tests/invarianten.sql`).
-- **Security suite** (tester): `test/security/resources.ts` with `routeClassificatie` `POST /files` → `create`, `GET /files` → `list`,
-  `GET /files/:id/download` → `read`, `POST /files/:id/complete` → `update`, `DELETE /files/:id` → `delete` (scope `eigenaar`); samples with
+- **Security suite** (tester): `test/security/app/resources.ts` with `APP_ROUTES` `POST /files` → `create`, `GET /files` → `list`,
+  `GET /files/:id/download` → `read`, `POST /files/:id/complete` → `update`, `DELETE /files/:id` → `delete` (scope `eigenaar`); samples in `APP_SAMPLES` with
   `status = 'ready'` (otherwise list and download hide them), `createTweede` with two `ready` files per user. The suite runs with
   the local adapter connected: `test/security/fixtures.ts` and `test/api/account-harness.ts` (which build `buildApp` with services) get
   `files` passed in.
@@ -458,7 +458,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Integration** (`test/api/files.int.test.ts`, real local stack, local adapter): AC-2, AC-8 to AC-21 and AC-31, with race tests for AC-12 and
   AC-16 (two simultaneous requests); AC-10 by writing directly into `FILES_LOCAL_DIR`; per forbidden role and admin without MFA; a test that
   the advisory-lock namespace of files differs from that of the jobs.
-- **Security suite**: `files` in `test/security/resources.ts` (see "Also affects").
+- **Security suite**: `files` in `test/security/app/resources.ts` (see "Also affects").
 - **E2E** (`e2e/files.spec.ts`, axe at 375 and 1280 px): AC-7, AC-17, AC-22, plus the error messages of AC-8 and AC-9 in the UI.
 - **Part C**: integration with `runJobsOnce` (AC-24 to AC-26, AC-28, AC-29, AC-32), with an adapter that can give an error; AC-27 and the
   limits of the claim functions in pgTAP (`db/tests/file_deletions.sql`).

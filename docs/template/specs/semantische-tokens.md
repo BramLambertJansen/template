@@ -218,7 +218,7 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 - `src/web/features/design-system/typography-examples.tsx` — examples with `Section`, `Heading`, `Stack` and `Text`.
 - `scripts/kit/feiten.mjs` — section `componenten` (lazy import, own text form, `--json`).
 - `test/scripts/feiten.test.ts` — shape of a test on a facts section.
-- `src/web/features/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen). Here only as a reference
+- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen). Here only as a reference
   that features use no token classes: unchanged.
 
 ## Reuse and UX
@@ -336,7 +336,7 @@ Every AC id is in the test name.
     `ease-standard` and `ease-out`. Test: `test/ui/tokens-catalogus.test.ts`
 
   `pnpm check:catalogus` is green.
-- **semantische-tokens/AC-21** — `TokenSwatch` and `TypeSample` are in `src/web/ui/index.ts`. The swatch of `TokenSwatch`
+- **semantische-tokens/AC-21** — `TokenSwatch` and `TypeSample` are in `src/web/ui/kit.ts`. The swatch of `TokenSwatch`
   has `aria-hidden="true"` and the token name is visible text. `TypeSample` with `family="mono"` has `font-mono`, and
   with `size`/`weight` exactly the classes `text-{size}` and `font-{weight}`. `pnpm ui:check` (axe, light and dark) is
   green. Test: `src/web/ui/token-swatch.test.tsx`

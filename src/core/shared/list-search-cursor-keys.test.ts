@@ -13,7 +13,7 @@ import { unsafeCast } from './unsafe-cast.ts';
 type AnyConfig = Parameters<typeof defineListSearch>[0];
 
 function untyped(config: unknown): AnyConfig {
-  return unsafeCast(config, 'runtimetest: deze config omzeilt bewust het type van defineListSearch');
+  return unsafeCast(config, 'runtime test: this config bypasses the type of defineListSearch on purpose');
 }
 
 // Largest length L for the second part at which [sorteernaam, L] still falls within MAX_CURSOR_LENGTH.
@@ -28,16 +28,16 @@ describe('MAX_TIMESTAMP_LENGTH (lijstpagina/AC-13)', () => {
     expect(MAX_TIMESTAMP_LENGTH).toBe(48);
   });
 
-  test('past het langste ISO-tijdstip dat Postgres voor een timestamptz geeft', () => {
+  test('fits the longest ISO time that Postgres gives for a timestamptz', () => {
     expect('294276-12-31T23:59:59.999999+14:59:59 BC'.length).toBeLessThanOrEqual(MAX_TIMESTAMP_LENGTH);
   });
 });
 
-describe('te lange sleutel gooit bij definitie (lijstpagina/AC-13)', () => {
+describe('a key that is too long throws at definition (lijstpagina/AC-13)', () => {
   const sort = 'naam-az';
   const fitting = largestFitting(sort);
 
-  test('de grootste declaratie die past, gooit niet', () => {
+  test('the largest declaration that fits does not throw', () => {
     expect(maxCursorLength([sort.length, fitting])).toBeLessThanOrEqual(MAX_CURSOR_LENGTH);
 
     expect(() =>
@@ -45,7 +45,7 @@ describe('te lange sleutel gooit bij definitie (lijstpagina/AC-13)', () => {
     ).not.toThrow();
   });
 
-  test('één eenheid meer gaat over de grens en gooit, met de sorteernaam in de melding', () => {
+  test('one unit more goes over the limit and throws, with the sort name in the message', () => {
     expect(maxCursorLength([sort.length, fitting + 1])).toBeGreaterThan(MAX_CURSOR_LENGTH);
 
     expect(() =>
@@ -53,7 +53,7 @@ describe('te lange sleutel gooit bij definitie (lijstpagina/AC-13)', () => {
     ).toThrow(/naam-az/);
   });
 
-  test('alleen de te lange sortering wordt genoemd; een korte sortering ernaast gooit niet', () => {
+  test('only the sort order that is too long is named; a short sort order next to it does not throw', () => {
     const define = () =>
       defineListSearch({
         sorts: ['nieuwste', 'naam-az'],
@@ -66,7 +66,7 @@ describe('te lange sleutel gooit bij definitie (lijstpagina/AC-13)', () => {
     expect(define).not.toThrow(/nieuwste/);
   });
 
-  test('de som van meerdere delen telt, niet elk deel apart', () => {
+  test('the sum of several parts counts, not each part on its own', () => {
     const half = Math.ceil(fitting / 2) + 1;
 
     expect(maxCursorLength([sort.length, half, half])).toBeGreaterThan(MAX_CURSOR_LENGTH);
@@ -76,44 +76,44 @@ describe('te lange sleutel gooit bij definitie (lijstpagina/AC-13)', () => {
   });
 });
 
-describe('cursorKeys buiten het type om (lijstpagina/AC-14)', () => {
-  test('een ontbrekende entry voor een sortering gooit', () => {
+describe('cursorKeys bypassing the type (lijstpagina/AC-14)', () => {
+  test('a missing entry for a sort order throws', () => {
     const config = untyped({ sorts: ['nieuwste', 'oudste'], filters: {}, cursorKeys: { nieuwste: [48] } });
 
     expect(() => defineListSearch(config)).toThrow(Error);
   });
 
-  test('een extra entry die geen sortering is, gooit', () => {
+  test('an extra entry that is not a sort order throws', () => {
     const config = untyped({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [48], onzin: [1] } });
 
     expect(() => defineListSearch(config)).toThrow(Error);
   });
 
-  test('zonder cursorKeys gooit', () => {
+  test('without cursorKeys it throws', () => {
     const config = untyped({ sorts: ['nieuwste'], filters: {} });
 
     expect(() => defineListSearch(config)).toThrow(Error);
   });
 
   test.each([
-    ['negatief', -1],
-    ['geen geheel getal', 1.5],
+    ['negative', -1],
+    ['not an integer', 1.5],
     ['NaN', Number.NaN],
-    ['oneindig', Number.POSITIVE_INFINITY],
-    ['tekst', '10'],
-  ])('een lengte die geen geheel getal >= 0 is (%s) gooit', (_, length) => {
+    ['infinite', Number.POSITIVE_INFINITY],
+    ['text', '10'],
+  ])('a length that is not an integer >= 0 (%s) throws', (_, length) => {
     const config = untyped({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [MAX_ID_LENGTH, length] } });
 
     expect(() => defineListSearch(config)).toThrow(Error);
   });
 
-  test('lengte 0 is toegestaan', () => {
+  test('length 0 is allowed', () => {
     expect(() => defineListSearch({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [0] } })).not.toThrow();
   });
 });
 
-describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
-  test('een ontbrekende entry is een typefout', () => {
+describe('cursorKeys in the type (lijstpagina/AC-14)', () => {
+  test('a missing entry is a type error', () => {
     const define = () =>
       defineListSearch({
         sorts: ['nieuwste', 'oudste'],
@@ -125,7 +125,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
     expect(define).toThrow(Error);
   });
 
-  test('een extra entry is een typefout', () => {
+  test('an extra entry is a type error', () => {
     const define = () =>
       defineListSearch({
         sorts: ['nieuwste'],
@@ -137,7 +137,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
     expect(define).toThrow(Error);
   });
 
-  test('een lege tuple is een typefout', () => {
+  test('an empty tuple is a type error', () => {
     const define = () =>
       defineListSearch({
         sorts: ['nieuwste'],
@@ -149,7 +149,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
     expect(typeof define).toBe('function');
   });
 
-  test('zonder cursorKeys is een typefout', () => {
+  test('leaving out cursorKeys is a type error', () => {
     // @ts-expect-error -- lijstpagina/AC-14: cursorKeys is required
     const define = () => defineListSearch({ sorts: ['nieuwste'], filters: {} });
 
@@ -157,7 +157,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
   });
 });
 
-describe('encodeCursor van de lijst (lijstpagina/AC-15)', () => {
+describe('encodeCursor of the list (lijstpagina/AC-15)', () => {
   const search = defineListSearch({
     sorts: ['nieuwste', 'naam-az'],
     filters: {},
@@ -165,18 +165,18 @@ describe('encodeCursor van de lijst (lijstpagina/AC-15)', () => {
   });
 
   test.each([
-    ['te weinig delen', 'nieuwste', ['2026-01-01T00:00:00.000Z']],
-    ['te veel delen', 'nieuwste', ['2026-01-01T00:00:00.000Z', 'id-1', 'extra']],
-    ['geen delen', 'naam-az', []],
-    ['te veel delen bij één gedeclareerd deel', 'naam-az', ['ada', 'id-1']],
-  ] as const)('%s geeft een AssertionError', (_, sort, parts) => {
+    ['too few parts', 'nieuwste', ['2026-01-01T00:00:00.000Z']],
+    ['too many parts', 'nieuwste', ['2026-01-01T00:00:00.000Z', 'id-1', 'extra']],
+    ['no parts', 'naam-az', []],
+    ['too many parts with one declared part', 'naam-az', ['ada', 'id-1']],
+  ] as const)('%s gives an AssertionError', (_, sort, parts) => {
     expect(() => search.encodeCursor(sort, parts)).toThrow(AssertionError);
   });
 
   test.each([
     ['nieuwste', ['2026-01-01T00:00:00.000Z', 'id-1']],
     ['naam-az', ['id-1']],
-  ] as const)('%s met het juiste aantal delen is gelijk aan core encodeCursor', (sort, parts) => {
+  ] as const)('%s with the right number of parts equals core encodeCursor', (sort, parts) => {
     expect(search.encodeCursor(sort, parts)).toBe(encodeCursor([sort, ...parts]));
   });
 });

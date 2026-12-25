@@ -24,7 +24,7 @@ export function encodeCursor(key: unknown): string {
   const cursor = btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
   assert(
     cursor.length <= MAX_CURSOR_LENGTH,
-    `cursor van ${String(cursor.length)} tekens is langer dan MAX_CURSOR_LENGTH`,
+    `cursor of ${String(cursor.length)} characters is longer than MAX_CURSOR_LENGTH`,
   );
   return cursor;
 }
@@ -48,7 +48,7 @@ export function decodeCursor<Key extends z.ZodType>(cursor: string, key: Key): z
   try {
     parsed = JSON.parse(decodeBase64Url(cursor));
   } catch {
-    throw new z.ZodError([{ code: 'custom', path: ['cursor'], message: 'ongeldige cursor', input: cursor }]);
+    throw new z.ZodError([{ code: 'custom', path: ['cursor'], message: 'invalid cursor', input: cursor }]);
   }
   return key.parse(parsed);
 }

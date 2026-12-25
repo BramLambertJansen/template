@@ -1,22 +1,6 @@
 import { z } from 'zod';
-import { MAX_ID_LENGTH } from '#core/shared/limits.ts';
-import { MAX_NAME_LENGTH } from '../limits.ts';
-import { roles } from '../roles.ts';
+import { MAX_ID_LENGTH, MAX_NAME_LENGTH } from '#core/shared/limits.ts';
 import { defineContract } from './kit.ts';
-
-// GET /api/me (spec accountbeheer): who am I, with the role from the database (`role`). `twoFactor`: TOTP set up (spec
-// accountbeheer-uitbreiding, AC-27). English field names without an alias for the old ones (spec eigen-account, AC-15).
-export const meOutput = z
-  .object({ id: z.string(), name: z.string(), email: z.string(), role: z.enum(roles.names), twoFactor: z.boolean() })
-  .strict();
-
-export const meContract = defineContract({
-  method: 'GET',
-  path: '/me',
-  input: z.object({}).strict(),
-  output: meOutput,
-  permission: 'me:read',
-});
 
 // Spec eigen-account: change the own name. The account comes from the session, never from the input.
 export const renameInput = z

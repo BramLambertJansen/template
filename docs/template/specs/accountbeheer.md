@@ -23,7 +23,7 @@ and there is always a way in (locally seed accounts and a dev role switcher, els
 - Every account has exactly one role (`user_roles`, primary key `user_id`). The role comes from the database per request, never from the session.
 - Every admin permission requires an MFA session (framework §6). An admin without TOTP first gets the enrolment screen after the password.
 - **Always someone inside:** locally `scripts/seed` creates fixed accounts (`admin@template.test`, `gebruiker@template.test`, demo password,
-  fixed TOTP secret for the admin; the README gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
+  fixed TOTP secret for the admin; `docs/app-naslag.md` gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
   Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/eerste-admin.md`);
   on a database that is not local or test only a person in their own terminal (spec production-database-guard).
   What it does with an existing account: "Emergency recovery with `admin:create`" below.

@@ -44,7 +44,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 
 **Tests**
 - Add tests; change an existing one only when a spec or task changes the behavior, with the reason in the PR; delete or skip only with owner approval; if it seems wrong: put it to the owner (R-TEST-02).
-- Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e against the real local stack, never mocked (R-TEST-01). New resource in `test/security/resources.ts` (`pnpm new:resource`, samples: tester) (R-TEST-04).
+- Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e on the real local stack, never mocked (R-TEST-01). New resource in `test/security/app/resources.ts` (`pnpm new:resource`, samples: tester) (R-TEST-04).
 
 **Repo and boundaries**
 - Do not edit generated files or `.env*`; `.env.example` is protected (R-REPO-03, R-SEC-05).

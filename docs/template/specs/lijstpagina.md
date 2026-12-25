@@ -72,14 +72,14 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 - **Accounts `cursorKeys`:** `newest`/`oldest` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; `name-asc`/`name-desc` `[2 * MAX_NAME_LENGTH, MAX_ID_LENGTH]`,
   because the key is `lower(naam)` and lowercasing can lengthen a character (İ → i + U+0307). Budget at most 3286 characters (`maxCursorLength([9, 200, 200])`,
   9 is the length of `name-desc`).
-  `src/api/routes/accounts.ts` uses `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` for `nieuwste` and `oudste` with
+  `src/core/api/account/accounts.ts` uses `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` for `nieuwste` and `oudste` with
   `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; the route uses `__naamCamel__Search.encodeCursor`.
 - **Deduplication:** keyset pagination guarantees nothing if a row changes sort key between two pages (e.g. renamed): it can
   then come back on a later page or be skipped. `useInfiniteQuery` therefore merges the pages with deduplication on `id`
   (first occurrence wins); a skipped row only appears after reloading. Also applies to the generator.
 - **Cursor not in the URL** (OV-1): "Meer laden" stays (`useInfiniteQuery`); the URL keeps search, filters and sorting. Framework §5 ("cursor in the
   URL") is adjusted accordingly.
-- **List query helpers** (lesson #662): the cursor decoder and the `ilike` escape now exist only locally in `src/api/routes/accounts.ts`
+- **List query helpers** (lesson #662): the cursor decoder and the `ilike` escape now exist only locally in `src/api/routes/accounts.ts` (withdrawn)
   (`after()`, `containsPattern()`), and every resource copies them. They come into core once, in `src/core/api/route/list-query.ts`. There and not in
   `src/core/shared/list-search.ts`, because the decoder throws `AppError` (`src/core/api/errors.ts`) and core/shared imports nothing from core/api. The escape
   belongs with SQL and not in the browser bundle, and the route gets one import location. No new extension point and no new error code, only
@@ -93,12 +93,12 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     `Parts extends readonly [z.ZodType, ...z.ZodType[]]`. TypeScript does not infer that type from the spread tuple. Therefore the helper may use
     `unsafeCast(waarde, reden)` at `z.tuple([z.literal(sort), ...parts])` and when cutting off the sort name, never `as` (R-CODE-04).
     A `ZodError` (odd base64, no JSON, different sorting, wrong type or number of parts) becomes `new AppError('VALIDATION')` without `cause`.
-    The error is thereby equal to what `src/api/routes/accounts-cursor.test.ts` now requires (`rejects.toEqual(new AppError('VALIDATION'))`). Every
+    The error is thereby equal to what `src/core/api/account/accounts-cursor.test.ts` now requires (`rejects.toEqual(new AppError('VALIDATION'))`). Every
     other error passes through unchanged, so a bug becomes `INTERNAL_ERROR` and not `VALIDATION`; the current `catch {}` catches everything. Before
     decoding, `assert()` requires that `parts.length` equals `search.cursorKeys[sort].length` (otherwise `AssertionError` → `INTERNAL_ERROR`). So
     decoding and `search.encodeCursor` follow the same declaration.
-  - `src/api/routes/accounts.ts` uses both and loses `after()`, `containsPattern()` and the import of `decodeCursor`. Behaviour and error codes of
-    `GET /api/accounts` stay the same, and `src/api/routes/accounts-cursor.test.ts` stays green unchanged.
+  - `src/core/api/account/accounts.ts` uses both and loses `after()`, `containsPattern()` and the import of `decodeCursor`. Behaviour and error codes of
+    `GET /api/accounts` stay the same, and `src/core/api/account/accounts-cursor.test.ts` stays green unchanged.
   - **Rail `lijstquery`** (ESLint, `eslint.config.js`, fixtures in `test/rails/eslint.test.ts`; R-DOC-02) applies in `src/api/**/*.ts` outside tests
     (`TESTS` in `eslint.config.js`). Each of these forms gives an error:
     1. An import, re-export (`export { … } from`, `export * from`) or `import()` of a source that matches
@@ -123,12 +123,12 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     - an escape in another file or with other characters;
     - a function under another name.
 
-    State before the build PR: outside `src/api/routes/accounts.ts` there was in `src/api` (without tests) no `.replace` or `.replaceAll` and no regex
+    State before the build PR: outside `src/api/routes/accounts.ts` (withdrawn) there was in `src/api` (without tests) no `.replace` or `.replaceAll` and no regex
     with `%` and `_`, and outside tests only `accounts.ts` imported from `#core/shared/cursor.ts`. After the build PR no file
     in `src/api` does that any more.
     Also not covered: a template literal as the second argument of `.replace` with a `\` in a third or later fixed part, and an import with a
     string name (`import { 'decodeCursor' as d } from …`).
-    `src/api/routes/accounts-cursor.test.ts` imports `encodeCursor` from that file, but as a test falls outside the rail.
+    `src/core/api/account/accounts-cursor.test.ts` imports `encodeCursor` from that file, but as a test falls outside the rail.
   - **Generator:** in `scripts/kit/templates/route.ts.tmpl` the comment sentence "escape `%`, `_` en `\` in `q` voordat je zoekt met ilike"
     (lines 14–15) is replaced by a reference to `decodeListCursor` and `containsPattern` from `#core/api/route/list-query.ts`. The routes stay
     `notImplemented` (R-ROLE-06, step 2 of the workflow). An import that is not used yet would fail on lint; the rail stops a copy
@@ -257,12 +257,12 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   - `import { pageQuery } from '#core/shared/cursor.ts'`;
   - an import of `decodeListCursor` and `containsPattern` from `#core/api/route/list-query.ts`;
   - the same wrong fixtures in `src/core/` or in a `*.test.ts`.
-- **lijstpagina/AC-22** — Given the build PR, then `src/api/routes/accounts.ts` imports `decodeListCursor` and `containsPattern`
+- **lijstpagina/AC-22** — Given the build PR, then `src/core/api/account/accounts.ts` imports `decodeListCursor` and `containsPattern`
   from `#core/api/route/list-query.ts` and `pnpm lint` passes with the rail on. These existing tests stay green without changing:
   - the integration tests of `GET /api/accounts` (`test/api/accounts.int.test.ts`, `test/api/accounts-sort.int.test.ts`,
     `test/api/accounts-cursor-validation.int.test.ts`);
-  - the unit test `src/api/routes/accounts-cursor.test.ts`, which requires `rejects.toEqual(new AppError('VALIDATION'))`.
-  Test: `src/api/routes/accounts-list-query.test.ts`
+  - the unit test `src/core/api/account/accounts-cursor.test.ts`, which requires `rejects.toEqual(new AppError('VALIDATION'))`.
+  Test: `src/core/api/account/accounts-list-query.test.ts`
 - **lijstpagina/AC-23** — Given `pnpm new:resource notities`:
   - the generated `src/api/routes/notities.ts` names `decodeListCursor`, `containsPattern` and `#core/api/route/list-query.ts`, and no longer contains the sentence
     "escape `%`, `_` en `\` in `q`" (the form from `scripts/kit/templates/route.ts.tmpl`, line 14);
@@ -304,14 +304,14 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 ## Also affects
 
 - `src/core/shared/list-search.ts`, `src/core/web/lib/list-search.ts`, `src/core/web/ui/list-toolbar.tsx` (core, gate path), `MAX_SEARCH_LENGTH` in
-  `src/core/shared/limits.ts`; `src/shared/contracts/accounts.ts`, `src/api/routes/accounts.ts`, `src/web/features/accounts/*`, route `/_app/admin/accounts` (`validateSearch`).
+  `src/core/shared/limits.ts`; `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`, `src/core/web/account/accounts/*`, route `/_app/admin/accounts` (`validateSearch`).
 - Generator: `scripts/kit/templates/` (`contract.ts.tmpl`, `route.ts.tmpl`, `queries.ts.tmpl`, `page.tsx.tmpl`, `web-route.tsx.tmpl`, `spec.md.tmpl`) and
   `scripts/kit/check-new-resource.mjs`: gate paths (ADR 0016), so a gate change by the owner.
 - Framework §5 (Pagination, Routing) and `docs/gouden-pad.md` point to this pattern; `/design-system` gets an example of `ListToolbar`.
 - Cursor budget (#411): `src/core/shared/cursor.ts` (`maxCursorLength`, assert in `encodeCursor`), `src/core/shared/limits.ts` (`MAX_CURSOR_LENGTH`,
-  `MAX_ID_LENGTH`), `src/core/shared/ids.ts`, `src/core/shared/list-search.ts` (core, gate path); `src/shared/contracts/accounts.ts` (test on the budget).
+  `MAX_ID_LENGTH`), `src/core/shared/ids.ts`, `src/core/shared/list-search.ts` (core, gate path); `src/core/shared/account/contracts.ts` (test on the budget).
 - Key budget (#444): `src/core/shared/list-search.ts` (`cursorKeys`, `encodeCursor`), `src/core/shared/limits.ts` (`MAX_TIMESTAMP_LENGTH`; core,
-  gate path); `src/shared/contracts/accounts.ts`, `src/api/routes/accounts.ts`; generator `contract.ts.tmpl`, `route.ts.tmpl`, `spec.md.tmpl` (gate paths)
+  gate path); `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`; generator `contract.ts.tmpl`, `route.ts.tmpl`, `spec.md.tmpl` (gate paths)
   with `check:new-resource`; `docs/gouden-pad.md`, `CHANGELOG.md`. No migration, route or permission.
 - `src/core/shared/cursor.ts`: the comment says "cursor in the URL"; that becomes "cursor only in the TanStack Query query" (OV-1).
 - List query helpers (#662), per path with the level from `feiten.mjs pad`:
@@ -323,19 +323,19 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     main session writes this; then `check:new-resource` runs.
   - `test/rails/eslint.test.ts` and `test/rails/new-resource-lijst.test.ts`: add tests, change nothing. New
     `test/api/accounts-search-escape.int.test.ts` (AC-18). All three `gate`, R-TEST-02; the tester writes them. Existing tests that
-    stay green unchanged: `src/api/routes/accounts-cursor.test.ts` (requires `new AppError('VALIDATION')` without `cause`), the three
+    stay green unchanged: `src/core/api/account/accounts-cursor.test.ts` (requires `new AppError('VALIDATION')` without `cause`), the three
     integration tests from AC-22, and the test "escapen van %, _ en \\ bij zoeken" in `test/rails/new-resource-lijst.test.ts` (requires the escape sentence
     in `spec.md.tmpl`). No test reads the text of `route.ts.tmpl` literally.
-  - `src/api/routes/accounts.ts`: write free. `docs/gouden-pad.md` (step 6 Route: the list uses the helpers): owner decides.
+  - `src/api/routes/accounts.ts` (withdrawn): write free. `docs/gouden-pad.md` (step 6 Route: the list uses the helpers): owner decides.
     `CHANGELOG.md`: free.
   - No migration, route, permission, error code or resource. `check:migrations`, `check:secdef`, `test:db` policies,
     `test/security/resources.ts` and permission tests per forbidden role are therefore not affected. `pnpm test:db` does run, for AC-18 and AC-22.
   - No ADR. A helper function in core that the app imports falls under the existing zone boundary (ADR 0040): no new extension point, and none of
     A1 to A4 (the rail makes a check stricter, not looser).
-- **English sort values (ADR 0116, OV-10):** `src/shared/contracts/accounts.ts` (`ACCOUNT_SORTS`, `cursorKeys`), `src/api/routes/accounts.ts`
+- **English sort values (ADR 0116, OV-10):** `src/core/shared/account/contracts.ts` (`ACCOUNT_SORTS`, `cursorKeys`), `src/core/api/account/accounts.ts`
   (the comparisons with `sort`), the keys of `copy.accounts.sorts` in `src/web/copy/ui.ts` (only the keys; the label text stays, UI text is
   a separate track), the values in `src/web/features/design-system/page-examples.tsx`, the existing tests that name a sort value
-  (`src/shared/contracts/accounts*.test.ts`, `src/api/routes/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
+  (`src/shared/contracts/accounts*.test.ts`, `src/core/api/account/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
   `test/api/accounts-sort.int.test.ts`, `e2e/lijstpagina.spec.ts`, `e2e/lijstpagina-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
   A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change: `FILE_SORTS` in
   `src/shared/contracts/files.ts`, the sortings of the generator (`scripts/kit/templates/`), of spec beheeroverzichten and of the security suite,

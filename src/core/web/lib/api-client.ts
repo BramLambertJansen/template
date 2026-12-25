@@ -117,7 +117,7 @@ export function createApiClient<Contracts extends readonly AnyContract[]>() {
     });
     if (!response.ok) throw await apiError(response);
     const body: unknown = await response.json();
-    return unsafeCast(body, 'de server valideert de output tegen hetzelfde contract (createApp)');
+    return unsafeCast(body, 'the server validates the output against the same contract (createApp)');
   }
 
   async function health(): Promise<boolean> {

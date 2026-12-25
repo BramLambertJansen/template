@@ -12,14 +12,9 @@
     "src/api/mail/invitation.test.ts",
     "src/api/mail/invitation.ts",
     "src/api/privacy.ts",
-    "src/api/routes/accounts-cursor.test.ts",
-    "src/api/routes/accounts-list-query.test.ts",
     "src/api/services-files.test.ts",
     "src/api/services.ts",
-    "src/shared/contracts/accounts-cursor-keys.test.ts",
     "src/shared/contracts/accounts-cursor.test.ts",
-    "src/shared/contracts/accounts.test.ts",
-    "src/shared/contracts/accounts.ts",
     "src/shared/contracts/me-sessions.test.ts",
     "src/shared/contracts/me.test.ts",
     "src/shared/contracts/me.ts",
@@ -47,18 +42,8 @@
     ],
     "src/api/jobs/index.test.ts": [{ "ns": "files", "ac": 32 }],
     "src/api/login-policy.test.ts": [{ "ns": "rollenregister", "ac": 6 }],
-    "src/api/routes/accounts-list-query.test.ts": [{ "ns": "lijstpagina", "ac": 22 }],
     "src/api/services-files.test.ts": [{ "ns": "create-server", "ac": 13 }],
-    "src/shared/contracts/accounts-cursor-keys.test.ts": [
-      { "ns": "lijstpagina", "ac": 13 },
-      { "ns": "lijstpagina", "ac": 15 }
-    ],
     "src/shared/contracts/accounts-cursor.test.ts": [{ "ns": "lijstpagina", "ac": 9 }],
-    "src/shared/contracts/accounts.test.ts": [{ "ns": "outbox", "ac": 29 }],
-    "src/shared/contracts/accounts.ts": [
-      { "ns": "accounts", "ac": 15 },
-      { "ns": "accounts", "ac": 16 }
-    ],
     "src/shared/email-length.test.ts": [{ "ns": "e-maillengte", "ac": 5 }],
     "src/shared/file-limits.test.ts": [{ "ns": "files", "ac": 6 }],
     "src/shared/limits.test.ts": [{ "ns": "rate-limit", "ac": 7 }],
@@ -97,8 +82,6 @@
     { "file": "src/api/privacy.ts", "text": "bestanden", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/api/services.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/api/services.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
-    { "file": "src/shared/contracts/accounts.ts", "text": "Vul een naam in.", "class": "ui-text" },
-    { "file": "src/shared/contracts/accounts.ts", "text": "Vul een geldig e-mailadres in.", "class": "ui-text" },
     {
       "file": "src/shared/contracts/me-sessions.test.ts",
       "text": "oud",
@@ -166,5 +149,27 @@
       "class": "ui-text"
     }
   ],
-  "deferred": []
+  "deferred": [],
+  "removed": [
+    {
+      "file": "src/api/routes/accounts-list-query.test.ts",
+      "reason": "moved to src/core/api/account/ (spec account-module)"
+    },
+    {
+      "file": "src/api/routes/accounts-cursor.test.ts",
+      "reason": "moved to src/core/api/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/accounts-cursor-keys.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/accounts.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/accounts.ts",
+      "reason": "moved to src/core/shared/account/contracts.ts (spec account-module)"
+    }
+  ]
 }

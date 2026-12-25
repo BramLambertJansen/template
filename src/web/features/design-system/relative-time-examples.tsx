@@ -1,4 +1,4 @@
-import { DescriptionList, RelativeTime, Section, type DescriptionItem } from '#web/ui/index.ts';
+import { DescriptionList, RelativeTime, Section, type DescriptionItem } from '#web/ui/kit.ts';
 
 // Fixed reference time, so the catalogue always shows the same texts (spec relatieve-tijd).
 const NOW = new Date('2026-11-13T10:00:00Z');

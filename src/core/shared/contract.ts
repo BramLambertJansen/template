@@ -70,23 +70,24 @@ function assertQueryInput(contract: Pick<Contract, 'method' | 'path' | 'input'>)
     const kind = queryKind(schema);
     if (kind === null) continue;
     throw new Error(
-      `${contract.method} ${contract.path}: queryveld '${field}' kan niet als querystring (${kind}); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`,
+      `${contract.method} ${contract.path}: query field '${field}' cannot be a query string (${kind}); use z.string(), z.enum(), z.coerce.number() or z.stringbool()`,
     );
   }
 }
 
 // Input is always .strict() (AGENTS.md: unknown fields are an error); the path starts with / and contains no /api; GET and
 // DELETE fields fit in a query string (spec route-valkuilen, point 3).
-export function createContracts<Permission extends string>(permissions: Permissions<Permission>) {
+// Only `names` is read, so a constant contract of a core module needs no table of the app (ADR 0124).
+export function createContracts<Permission extends string>(permissions: Pick<Permissions<Permission>, 'names'>) {
   return {
     defineContract: <const M extends Method, const P extends `/${string}`, I extends z.ZodObject, O extends z.ZodType>(
       contract: Contract<M, P, I, O, Permission>,
     ): Contract<M, P, I, O, Permission> => {
-      if (!isStrict(contract.input)) throw new Error(`${contract.method} ${contract.path}: input moet .strict() zijn`);
+      if (!isStrict(contract.input)) throw new Error(`${contract.method} ${contract.path}: input must be .strict()`);
       if (contract.path.startsWith('/api'))
-        throw new Error(`${contract.path}: pad zonder /api (createApp zet dat ervoor)`);
+        throw new Error(`${contract.path}: path without /api (createApp puts that in front)`);
       if (!permissions.names.includes(contract.permission)) {
-        throw new Error(`${contract.method} ${contract.path}: onbekende permissie '${contract.permission}'`);
+        throw new Error(`${contract.method} ${contract.path}: unknown permission '${contract.permission}'`);
       }
       assertQueryInput(contract);
       return Object.freeze({ ...contract });

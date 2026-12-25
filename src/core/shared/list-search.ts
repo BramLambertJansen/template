@@ -67,7 +67,7 @@ const RESERVED_KEYS = ['q', 'sort', 'cursor', 'limit'];
 function withoutUndefined<Values extends Record<string, unknown>>(values: Values): Values {
   return unsafeCast(
     Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)),
-    'alleen sleutels met de waarde undefined vallen weg',
+    'only keys with the value undefined are dropped',
   );
 }
 
@@ -88,23 +88,23 @@ const webQuery = z.preprocess(webValue, query);
 // Refuses, when the contract loads, a sort order whose cursor can grow longer than MAX_CURSOR_LENGTH, so that this does
 // not first surface in production as an INTERNAL_ERROR from `encodeCursor` (spec lijstpagina/AC-13, AC-14).
 function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<string, number> {
-  if (typeof cursorKeys !== 'object' || cursorKeys === null) throw new Error('defineListSearch: cursorKeys ontbreekt');
+  if (typeof cursorKeys !== 'object' || cursorKeys === null) throw new Error('defineListSearch: cursorKeys is missing');
   const entries = new Map<string, unknown>(Object.entries(cursorKeys));
   const extra = [...entries.keys()].find((key) => !sorts.includes(key));
-  if (extra !== undefined) throw new Error(`defineListSearch: cursorKeys.${extra} is geen sortering`);
+  if (extra !== undefined) throw new Error(`defineListSearch: cursorKeys.${extra} is not a sort order`);
   const parts = new Map<string, number>();
   for (const sort of sorts) {
     const lengths = entries.get(sort);
     if (!Array.isArray(lengths) || lengths.length === 0) {
-      throw new Error(`defineListSearch: cursorKeys.${sort} ontbreekt of is leeg`);
+      throw new Error(`defineListSearch: cursorKeys.${sort} is missing or empty`);
     }
     if (!lengths.every((length) => Number.isInteger(length) && Number(length) >= 0)) {
-      throw new Error(`defineListSearch: cursorKeys.${sort} bevat een lengte die geen geheel getal ≥ 0 is`);
+      throw new Error(`defineListSearch: cursorKeys.${sort} holds a length that is not an integer ≥ 0`);
     }
     const budget = maxCursorLength([sort.length, ...lengths.map(Number)]);
     if (budget > MAX_CURSOR_LENGTH) {
       throw new Error(
-        `defineListSearch: de cursor van sortering '${sort}' kan ${String(budget)} tekens worden, meer dan MAX_CURSOR_LENGTH (${String(MAX_CURSOR_LENGTH)})`,
+        `defineListSearch: the cursor of sort order '${sort}' can become ${String(budget)} characters, more than MAX_CURSOR_LENGTH (${String(MAX_CURSOR_LENGTH)})`,
       );
     }
     parts.set(sort, lengths.length);
@@ -116,9 +116,9 @@ function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<strin
 function limitShape(pageSize: unknown): { limit?: z.ZodDefault<z.ZodCoercedNumber> } {
   if (pageSize === undefined) return {};
   if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
-    const kreeg = typeof pageSize === 'number' ? String(pageSize) : `een ${typeof pageSize}`;
+    const kreeg = typeof pageSize === 'number' ? String(pageSize) : `a ${typeof pageSize}`;
     throw new Error(
-      `defineListSearch: pageSize moet een geheel getal van 1 t/m MAX_PAGE_SIZE (${String(MAX_PAGE_SIZE)}) zijn, kreeg ${kreeg}`,
+      `defineListSearch: pageSize must be an integer from 1 to MAX_PAGE_SIZE (${String(MAX_PAGE_SIZE)}), got ${kreeg}`,
     );
   }
   return { limit: z.coerce.number().int().min(1).max(pageSize).default(pageSize) };
@@ -130,7 +130,7 @@ export function defineListSearch<const Config extends ListSearchConfig>(
   const defaultSort = config.sorts[0];
   const filterEntries = Object.entries(config.filters);
   const reserved = filterEntries.find(([key]) => RESERVED_KEYS.includes(key));
-  if (reserved) throw new Error(`defineListSearch: filter '${reserved[0]}' botst met een vast veld`);
+  if (reserved) throw new Error(`defineListSearch: filter '${reserved[0]}' clashes with a fixed field`);
   const keyParts = checkCursorKeys(config.sorts, config.cursorKeys);
   const apiShape = {
     q: query.optional(),
@@ -154,8 +154,8 @@ export function defineListSearch<const Config extends ListSearchConfig>(
       withoutUndefined({ ...values, sort: values.sort === defaultSort ? undefined : values.sort }),
     );
   return {
-    api: unsafeCast(api, 'het schema is uit de config opgebouwd; het type beschrijft hetzelfde schema'),
-    web: unsafeCast(web, 'het schema is uit de config opgebouwd; de types volgen die config'),
+    api: unsafeCast(api, 'the schema is built from the config; the type describes the same schema'),
+    web: unsafeCast(web, 'the schema is built from the config; the types follow that config'),
     defaultSort,
     cursorKeys: config.cursorKeys,
     pageSize: config.pageSize,
@@ -163,7 +163,7 @@ export function defineListSearch<const Config extends ListSearchConfig>(
       const expected = keyParts.get(sort);
       assert(
         parts.length === expected,
-        `cursor voor sortering '${sort}' heeft ${String(parts.length)} sleuteldelen, cursorKeys geeft er ${String(expected)}`,
+        `cursor for sort order '${sort}' has ${String(parts.length)} key parts, cursorKeys gives ${String(expected)}`,
       );
       return encodeCursor([sort, ...parts]);
     },

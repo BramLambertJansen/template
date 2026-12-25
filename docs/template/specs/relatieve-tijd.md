@@ -37,7 +37,7 @@ n/a — no external service; `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`
 
 - `src/core/web/lib/format.ts` — one formatter per kind of value, shared `LOCALE`, `parse()` that fails hard on an invalid ISO time.
 - `src/core/web/lib/format.test.ts` — compare Dutch output literally; the new test goes into a new file next to it.
-- `src/web/features/accounts/account-row.tsx` — how a screen shows an ISO time from the API via `format`.
+- `src/core/web/account/accounts/account-row.tsx` — how a screen shows an ISO time from the API via `format`.
 - `src/core/web/ui/copy-button.tsx` — shape of a small public kit component with a `readonly` props interface.
 - `src/web/features/design-system/input-utilities-examples.tsx` — catalog section with `Section` (id, title, usage sentence, `framed`).
 - `src/web/features/design-system/example-targets.ts` — location of the example per component and tab.
@@ -158,7 +158,7 @@ exact date gets it from the screen via `format.dateTime` (a choice of the featur
 - **relatieve-tijd/AC-8** — Given `<RelativeTime>` without `now` and a system clock at `2026-11-13T10:00:00Z` (`vi.setSystemTime`),
   when `iso` is `2026-11-12T09:00:00Z`, then the visible text is `gisteren`; after `vi.advanceTimersByTime` of one hour without
   a new render the text is unchanged and no timer is open (`vi.getTimerCount() === 0`). Test: `src/core/web/ui/relative-time.test.tsx`
-- **relatieve-tijd/AC-9** — The `time` element has no `tabIndex` and no `role`; `RelativeTime` and `RelativeTimeProps` are exported from `src/web/ui/index.ts`. Test: `src/core/web/ui/relative-time.test.tsx`
+- **relatieve-tijd/AC-9** — The `time` element has no `tabIndex` and no `role`; `RelativeTime` and `RelativeTimeProps` are exported from `src/web/ui/kit.ts`. Test: `src/core/web/ui/relative-time.test.tsx`
 - **relatieve-tijd/AC-10** — On `/design-system?vak=gegevens` there is the section `RelativeTime` with the usage sentence from this spec and
   the nine example terms with their texts (`nu`, `3 minuten geleden`, `3 uur geleden`, `gisteren`, `vorige week`, `3 maanden geleden`,
   `3 jaar geleden`, `morgen`, `over 2 weken`); `pnpm check:catalogus` passes without an exception. Test: `src/web/features/design-system/relative-time-examples.test.tsx`

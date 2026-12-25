@@ -171,7 +171,6 @@ function formLines(green, skills) {
     'Need, with evidence (a number, `file:line` or a PR), or "nothing":',
     '',
     '- Was this ticket needed: [fill in]',
-    '- Read but not used: [fill in]',
     '',
     'What to do better, one line each. No evidence, no finding: write "nothing".',
     '',

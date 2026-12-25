@@ -36,7 +36,7 @@ export function __Naam__Page() {
   // The router leaves invalid keys from the URL in place: clean again before use.
   const route = __naamCamel__Search.web.parse(useSearch({ from: '/_app/__naam__' }));
   const query = use__Naam__(route);
-  // When the app adds filters, extend this condition, like `filtered` in src/web/features/accounts/accounts-page.tsx.
+  // When the app adds filters, extend this condition, like `filtered` in src/core/web/account/accounts/accounts-page.tsx.
   const filtered = route.q !== undefined;
   return (
     <div className="flex flex-col gap-6">

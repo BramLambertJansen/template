@@ -31,20 +31,19 @@ export function defineAuditActions<const Map extends AuditActions>(map: Map): Ma
     checkAction(action, def);
     return [action, { ...def, details: def.details.strict() }];
   });
-  return unsafeCast<Map>(
-    Object.fromEntries(strict),
-    'dezelfde sleutels en doeltypen; alleen details is strict gemaakt',
-  );
+  return unsafeCast<Map>(Object.fromEntries(strict), 'the same keys and target types; only details is made strict');
 }
 
 function checkAction(action: string, def: AuditActionDef): void {
   if (!ACTION_PATTERN.test(action)) {
-    throw new Error(`defineAuditActions: actie '${action}' valt buiten ${String(ACTION_PATTERN)}`);
+    throw new Error(`defineAuditActions: action '${action}' does not match ${String(ACTION_PATTERN)}`);
   }
   if (action.startsWith('core.')) {
-    throw new Error(`defineAuditActions: actie '${action}': het voorvoegsel core. is van core`);
+    throw new Error(`defineAuditActions: action '${action}': the prefix core. belongs to core`);
   }
   if (!TARGET_PATTERN.test(def.target) || def.target === 'account') {
-    throw new Error(`defineAuditActions: doeltype '${def.target}' van '${action}' is ongeldig (account is van core)`);
+    throw new Error(
+      `defineAuditActions: target type '${def.target}' of '${action}' is invalid (account belongs to core)`,
+    );
   }
 }

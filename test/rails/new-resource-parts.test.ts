@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
 // kit-app-parts/AC-20 and AC-45: pnpm new:resource on a repo with a kit part and an app part. The permission files, their
@@ -289,4 +290,131 @@ describe('the generator refuses a name the kit has (kit-app-parts/AC-45)', () =>
     for (const pattern of says) expect(run.stderr).toMatch(pattern);
     expect(contents(root)).toStrictEqual(before);
   });
+});
+
+const SECURITY_ORACLE = 'test/security/app/oracle.ts';
+const SECURITY_RESOURCES = 'test/security/app/resources.ts';
+const EMPTY_WITH_COMMENT = '{\n  // none yet\n}';
+
+interface SecurityConstants {
+  readonly APP_ORACLE: string;
+  readonly APP_ROUTES: string;
+  readonly APP_RESOURCES: string;
+}
+
+const oracleFile = ({ APP_ORACLE }: SecurityConstants) => `import type { Role } from '../../../src/shared/roles.ts';
+
+export const APP_ORACLE = ${APP_ORACLE} as const satisfies Readonly<Record<string, readonly Role[]>>;
+// Kit permission → own roles that have it.
+export const APP_ROLE_GRANTS = {
+  'app.use': ['auditor'],
+  'design-system:read': ['auditor'],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+export const APP_MFA_ROLES = ['auditor'] as const satisfies readonly string[];
+`;
+
+const resourcesFile = ({
+  APP_ROUTES,
+  APP_RESOURCES,
+}: SecurityConstants) => `import type { RouteSample } from '../fixtures.ts';
+import type { ResourceRegel, RouteKlasse } from '../resources.ts';
+
+export const APP_ROUTES: Readonly<Record<string, RouteKlasse>> = ${APP_ROUTES};
+
+export const APP_RESOURCES: Readonly<Record<string, ResourceRegel>> = ${APP_RESOURCES};
+
+export const APP_SAMPLES: Readonly<Record<string, RouteSample>> = {
+  'POST /files': { params: {}, invoer: { filename: 'a.pdf' } },
+};
+`;
+
+const SECURITY_LAYOUTS = [
+  {
+    layout: 'the three constants filled',
+    constants: {
+      APP_ORACLE: "{\n  'files:read': ['user', 'admin'],\n}",
+      APP_ROUTES: "{\n  'GET /files': { scope: 'admin' },\n}",
+      APP_RESOURCES:
+        "{\n  files: { tabel: 'public.files', sample: { create: {}, createTweede: {} }, lijst: 'GET /files' },\n}",
+    },
+  },
+  {
+    layout: 'the three constants empty on one line',
+    constants: { APP_ORACLE: '{}', APP_ROUTES: '{}', APP_RESOURCES: '{}' },
+  },
+  {
+    layout: 'the three constants empty with a comment over several lines',
+    constants: { APP_ORACLE: EMPTY_WITH_COMMENT, APP_ROUTES: EMPTY_WITH_COMMENT, APP_RESOURCES: EMPTY_WITH_COMMENT },
+  },
+];
+
+/** Every top-level statement as text, without the constants named in `except`. */
+function otherStatements(text: string, except: readonly string[]): string[] {
+  const source = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  return source.statements
+    .filter(
+      (statement) =>
+        !ts.isVariableStatement(statement) ||
+        !statement.declarationList.declarations.some(({ name }) => except.includes(name.getText())),
+    )
+    .map((statement) => statement.getText());
+}
+
+const rowsOf = (text: string, name: string) => z.record(z.string(), z.unknown()).parse(constant(text, name));
+
+const route = (actie: string) => ({ scope: 'eigenaar', resource: 'notes', actie });
+const NOTES_ROUTES = {
+  'GET /notes': route('list'),
+  'POST /notes': route('create'),
+  'PATCH /notes/:id': route('update'),
+  'DELETE /notes/:id': route('delete'),
+};
+const NOTES_RESOURCE = {
+  tabel: 'public.notes',
+  rol: 'user',
+  sample: { create: {}, createTweede: {}, spoof: {}, update: {} },
+  lijst: 'GET /notes',
+};
+
+async function securityPlan(constants: SecurityConstants) {
+  const root = copyRepo('notes', { ownPermissions: '{}', kitGrants: '{}', own: '{}', ownRoles: '{}' });
+  write(root, SECURITY_ORACLE, oracleFile(constants));
+  write(root, SECURITY_RESOURCES, resourcesFile(constants));
+  const result = await planned(root);
+  expect(result.error).toBeNull();
+  const changes = result.plan?.declaratie ?? [];
+  expect(changes.map(({ pad }) => pad)).toStrictEqual([SECURITY_RESOURCES, SECURITY_RESOURCES, SECURITY_ORACLE]);
+  return changes;
+}
+
+describe('the generator adds the security rows to the app part (kit-app-parts/AC-76)', () => {
+  test.each(SECURITY_LAYOUTS)('kit-app-parts/AC-76: APP_ORACLE gets its rows with $layout', async ({ constants }) => {
+    const changes = await securityPlan(constants);
+    const before = oracleFile(constants);
+
+    const after = changes.filter(({ pad }) => pad === SECURITY_ORACLE).reduce(pasToe, before);
+
+    expect(constant(after, 'APP_ORACLE')).toStrictEqual({ ...rowsOf(before, 'APP_ORACLE'), ...NEW_ROWS });
+    expect(otherStatements(after, ['APP_ORACLE'])).toStrictEqual(otherStatements(before, ['APP_ORACLE']));
+  });
+
+  test.each(SECURITY_LAYOUTS)(
+    'kit-app-parts/AC-76: APP_ROUTES and APP_RESOURCES get their rows, in either order, with $layout',
+    async ({ constants }) => {
+      const changes = (await securityPlan(constants)).filter(({ pad }) => pad === SECURITY_RESOURCES);
+      const before = resourcesFile(constants);
+
+      const after = changes.reduce(pasToe, before);
+      const reversed = [...changes].reverse().reduce(pasToe, before);
+
+      expect(reversed).toBe(after);
+      expect(constant(after, 'APP_ROUTES')).toStrictEqual({ ...rowsOf(before, 'APP_ROUTES'), ...NOTES_ROUTES });
+      expect(constant(after, 'APP_RESOURCES')).toStrictEqual({
+        ...rowsOf(before, 'APP_RESOURCES'),
+        notes: NOTES_RESOURCE,
+      });
+      const added = ['APP_ROUTES', 'APP_RESOURCES'];
+      expect(otherStatements(after, added)).toStrictEqual(otherStatements(before, added));
+    },
+  );
 });

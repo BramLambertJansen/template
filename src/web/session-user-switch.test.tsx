@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // Another tab signs in as someone else (shared cookie): nothing of the previous user may stay in this tab.
 afterEach(() => {
@@ -93,7 +94,7 @@ test('hetzelfde id (naam gewijzigd) wist niets', async () => {
 });
 
 test('een beheerder die door een gewone gebruiker wordt vervangen, krijgt op /admin/accounts geen toegang', async () => {
-  const tab = await show('/admin/accounts', { ...ANNA, role: 'admin', twoFactor: true });
+  const tab = await show(accountPaths.accounts, { ...ANNA, role: 'admin', twoFactor: true });
   await screen.findByRole('button', { name: 'Account uitnodigen' });
 
   await tab.become({ ...ANNA, id: 'u2', name: 'Bert' });

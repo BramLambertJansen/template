@@ -244,15 +244,15 @@ n/a — no external service; the overviews read own tables and send nothing (the
 
 ## Copy the shape of
 
-- `src/api/routes/accounts.ts` — list route with cursor, `q` and filters (`accountsListRoute`), and an action that calls a definer function in
-  `ctx.tx` and lets the database error be translated (`blockRoute`).
-- `src/shared/contracts/accounts.ts` — `defineListSearch` with `cursorKeys`, `defineContract` with `rateLimit: 'duur'`.
+- `src/core/api/account/accounts.ts` — list route with cursor, `q` and filters (`createAccountsListRoute`).
+- `src/core/api/account/actions.ts` — an action that calls a definer function in `ctx.tx` and lets the database error be translated (`createBlockRoute`).
+- `src/core/shared/account/contracts.ts` — `defineListSearch` with `cursorKeys`, `defineContract` with `rateLimit: 'duur'`.
 - `db/migrations/20261009214212_accounts_view.sql` — view of `app_definer` with `security_barrier` and `app.is_mfa_admin()`.
 - `db/migrations/20261129120000_mail_outbox.sql` — table with column grants, policies `to app_definer`, row in `app.retention`, functions
   of class `job`.
 - `db/tests/accounts.sql` — pgTAP on the view per role.
 - `test/api/accounts.int.test.ts` — integration tests with a forbidden role, an admin role without MFA and invalid input.
-- `src/web/features/accounts/accounts-page.tsx` — list screen with `ListToolbar`, filters in the search params and "Meer laden".
+- `src/core/web/account/accounts/accounts-page.tsx` — list screen with `ListToolbar`, filters in the search params and "Meer laden".
 - `src/web/routes/_app/admin/accounts.tsx` — route with guard.
 - `e2e/accounts.spec.ts` — e2e with axe at 375 and 1280 px.
 
@@ -386,7 +386,7 @@ n/a — no external service; the overviews read own tables and send nothing (the
   axe errors at 375 and 1280 px. Test: `e2e/beheer-mail.spec.ts` (new)
 - **beheer/AC-45** — `NOT_RETRYABLE` has a text in `src/web/copy/errors.ts` and status 409. Test: `src/shared/errors.test.ts`
 - **beheer/AC-46** — The security suite knows the five new routes (class `beheer`, admin with MFA) and the five permissions in
-  `PERMISSIE_ORACLE`. Test: `test/security/routes.int.test.ts`
+  `APP_ORACLE`. Test: `test/security/routes.int.test.ts`
 
 ## Edge cases
 
@@ -407,8 +407,8 @@ n/a — no external service; the overviews read own tables and send nothing (the
 
 - **Checks:** `check:migrations`, `check:secdef` (new definer functions and views), `pnpm test:db` with policies, `db/tests/functies.sql`,
   `db/tests/invarianten.sql` (retention row), `db/tests/schrijfbaarheid.sql` (insert and delete path of `app.job_runs` by `app_definer`).
-- **Security:** `test/security/resources.ts` (five routes in `routeClassificatie`; no resource with an owner per row) and
-  `test/security/fixtures.ts` (`PERMISSIE_ORACLE`); test per forbidden role in `src/shared/permissions.test.ts` (R-TEST-03).
+- **Security:** `test/security/app/resources.ts` (five routes in `APP_ROUTES`; no resource with an owner per row) and
+  `test/security/app/oracle.ts` (`APP_ORACLE`); test per forbidden role in `src/shared/permissions.test.ts` (R-TEST-03).
 - **Core (protected, approval of the owner in the PR of part B):** `src/core/api/jobs/{runner,lock,core-jobs}.ts`,
   `src/core/shared/limits.ts` (`JOB_RUN_STUCK_SECONDS`, `JOB_RUN_RECORD_AFTER_SECONDS`, `JOB_RETRY_POLL_SECONDS`),
   `src/core/shared/audit.ts` (`CORE_AUDIT_ACTIONS`, part A); `core.purge` takes its count from the existing return value of `purgeAppTables` (`src/core/api/db/purge-app.ts:16`).

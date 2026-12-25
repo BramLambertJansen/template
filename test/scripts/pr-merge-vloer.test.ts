@@ -94,6 +94,17 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, floor files', () => {
   });
 });
 
+describe('the app part of the security suite is a floor file', () => {
+  test.each(['test/security/app/oracle.ts', 'test/security/app/resources.ts'])(
+    'kit-app-parts/AC-77: a change to %s, or a rename of it, is refused with the path',
+    (file) => {
+      expect(hard([wijzig(file)]), 'filename').toEqual([vloerReden(file)]);
+      const renamed = { filename: 'src/web/elsewhere.ts', previous_filename: file, status: 'renamed' };
+      expect(hard([renamed]), 'previous_filename only').toEqual([vloerReden(file)]);
+    },
+  );
+});
+
 describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
   test.each([
     'src/web/x.test.ts',

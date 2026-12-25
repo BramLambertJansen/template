@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
 
 // Source requirements of spec typografie-en-layout that the DOM cannot prove: which classes are in features, that Section
-// uses Heading and that the four components are reachable through the app barrel.
+// uses Heading and that the four components are in the kit barrel.
 const root = new URL('../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
@@ -16,7 +17,7 @@ function classNames(source: string): string[] {
 
 function barrelNames(): Set<string> {
   const names = new Set<string>();
-  for (const match of read('src/web/ui/index.ts').matchAll(/^export \{([^}]*)\}/gm))
+  for (const match of read('src/web/ui/kit.ts').matchAll(/^export \{([^}]*)\}/gm))
     for (const part of (match[1] ?? '').split(',')) names.add(part.trim().replace(/^type\s+/, ''));
   names.delete('');
   return names;
@@ -25,7 +26,7 @@ function barrelNames(): Set<string> {
 test('typografie-en-layout/AC-7: Section renders the title with <Heading level={2} id={id}>', () => {
   const source = read('src/web/ui/section.tsx');
   expect(source).toMatch(/<Heading level=\{2\} id=\{id\}>/);
-  expect(source).not.toMatch(/<h2\b/);
+  expectAbsent(source, /<h2\b/, { recognizes: ['<h2>', '<h2 id={id}>'], allows: ['<Heading level={2} id={id}>'] });
 });
 
 test('typografie-en-layout/AC-8: sessions-section.tsx no longer has a font-*, text-* or ml-* class and uses Inline and Text', () => {
@@ -37,14 +38,17 @@ test('typografie-en-layout/AC-8: sessions-section.tsx no longer has a font-*, te
 });
 
 test('typografie-en-layout/AC-9: accounts-page.tsx no longer has text-sm or text-muted-foreground and uses Text', () => {
-  const source = read('src/web/features/accounts/accounts-page.tsx');
-  expect(source).not.toMatch(/text-sm|text-muted-foreground/);
+  const source = read('src/core/web/account/accounts/accounts-page.tsx');
+  expectAbsent(source, /text-sm|text-muted-foreground/, {
+    recognizes: ['text-sm', 'text-muted-foreground'],
+    allows: ['size="sm" tone="muted"'],
+  });
   expect(source).toMatch(/<Text size="sm" tone="muted" aria-live="polite">/);
 });
 
-test('typografie-en-layout/AC-10: Text, Heading, Stack and Inline are in the app barrel', () => {
+test('typografie-en-layout/AC-10: Text, Heading, Stack and Inline are in the kit barrel', () => {
   const barrel = barrelNames();
   expect(['Text', 'Heading', 'Stack', 'Inline'].filter((name) => !barrel.has(name))).toStrictEqual([]);
   for (const file of ['text', 'heading', 'stack', 'inline'])
-    expect(read('src/web/ui/index.ts')).toContain(`'#core/web/ui/${file}.tsx'`);
+    expect(read('src/web/ui/kit.ts')).toContain(`'#core/web/ui/${file}.tsx'`);
 });

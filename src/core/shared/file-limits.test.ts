@@ -22,17 +22,17 @@ const GOED: FileLimits = {
 };
 
 describe('files/AC-6: invalidFileLimits', () => {
-  test('files/AC-6: de harde grenzen hebben de waarden uit de spec', () => {
+  test('files/AC-6: the hard limits have the values from the spec', () => {
     expect([MAX_FILE_BYTES, MAX_FILE_URL_TTL_SECONDS, MAX_FILENAME_LENGTH, STORAGE_CALL_TIMEOUT_MS]).toStrictEqual([
       26_214_400, 900, 255, 5000,
     ]);
   });
 
-  test.each([true, false])('files/AC-6: geldige waarden geven [] (hasStorage %s)', (hasStorage) => {
+  test.each([true, false])('files/AC-6: valid values give [] (hasStorage %s)', (hasStorage) => {
     expect(invalidFileLimits(GOED, { hasStorage })).toStrictEqual([]);
   });
 
-  test('files/AC-6: elke waarde boven een harde grens wordt bij naam genoemd', () => {
+  test('files/AC-6: every value above a hard limit is named', () => {
     const limits = {
       ...GOED,
       maxBytes: MAX_FILE_BYTES + 1,
@@ -45,13 +45,13 @@ describe('files/AC-6: invalidFileLimits', () => {
     );
   });
 
-  test('files/AC-6: pendingTtlSeconds gelijk aan uploadUrlTtlSeconds noemt pendingTtlSeconds', () => {
+  test('files/AC-6: pendingTtlSeconds equal to uploadUrlTtlSeconds names pendingTtlSeconds', () => {
     expect(invalidFileLimits({ ...GOED, pendingTtlSeconds: GOED.uploadUrlTtlSeconds }, { hasStorage: true })).toContain(
       'pendingTtlSeconds',
     );
   });
 
-  test('files/AC-6: een lege allowedTypes noemt allowedTypes alleen met een adapter', () => {
+  test('files/AC-6: an empty allowedTypes names allowedTypes only with an adapter', () => {
     expect(invalidFileLimits({ ...GOED, allowedTypes: [] }, { hasStorage: true })).toStrictEqual(['allowedTypes']);
     expect(invalidFileLimits({ ...GOED, allowedTypes: [] }, { hasStorage: false })).toStrictEqual([]);
   });
