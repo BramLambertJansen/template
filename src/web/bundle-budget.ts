@@ -1,13 +1,14 @@
 // Bundle budget of this app, in kB gzip (test/ui/bundle-budget.test.ts in gate:fast). It applies per screen: what a
 // browser loads for one route (the entry plus the chunks of that route), not the sum of all screens. A new screen gets
 // its own chunk and so does not make the others grow. This file belongs to the app: raising a budget is allowed, with
-// the reason in the PR. Measurement at introduction (2026-10-22, template with sideEffects): entry 151,1, heaviest
-// route 225,3 (/admin/accounts), /design-system 248,9, /login above the entry 36,8, largest chunk 95,2, CSS 6,0. The
-// budgets are that measurement plus about 25%; largest chunk and CSS are the budgets of the first introduction
-// (2026-10-10).
+// the reason in the PR. Measurement of 2026-12-25 (template, sign-out loads the sign-in client on demand, spec
+// account-module): entry 169,0, heaviest route 245,0 (/account), /design-system 271,5, /login above the entry 38,9,
+// largest chunk 65,8, CSS 7,8. The entry budget is lowered from 190 to 175 with that move (the entry was 180,7 while it
+// held the client), so the client does not slip back in unnoticed. The other budgets are those of the first
+// introductions (2026-10-10 and 2026-10-22).
 export const bundleBudgetKb = {
   // What every screen loads, the login screen included.
-  entry: 190,
+  entry: 175,
   // The heaviest ordinary screen: entry plus layout plus route.
   zwaarsteRoute: 285,
   // /design-system (admins only): the catalogue with all components, separate so it does not set the size.

@@ -154,8 +154,6 @@ export function createAuthApi(baseURL: string) {
   };
 }
 
-export type AuthApi = ReturnType<typeof createAuthApi>;
-
 function serverErrorCode(step: Step, failure: AuthFailure): string {
   if (failure.status === 503 && failure.code === 'AUTH_BUSY' && (step === 'setPassword' || step === 'resetPassword'))
     return 'AUTH_BUSY';
