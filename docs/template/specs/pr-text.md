@@ -88,8 +88,10 @@ The blank line after `</summary>` is needed: without it GitHub does not read the
 ## Acceptance criteria
 
 "Filled body" below is the real template with: `Route: full: a reason` and a line `Factory-growth: a reason` under What and why;
-under Spec a brief with one criterion and a label after it; under Evidence one `Floor-drop:` line and one `Trials:` line; an answer
+under Spec a brief with one criterion and a label after it; under Evidence the lines `Floor-drop: secrets test/a.test.ts -- a reason`
+and `Trials: tdd 1: all passed` (read with skill `tdd`); an answer
 under Signals; two lesson lines under Lesson. Each test on it first asserts that it holds the fold, so it is red before the build.
+Where a criterion names more than one reader, each reader has its own test title with that id.
 
 - **pr-text/AC-1** — Given the template, then its level-2 headings are exactly, in order: In plain words, What and why, Tested, Spec,
   Behaviour, Evidence, Signals, Major checklist, Lesson, Retro, Checklist. Test: `test/rails/pr-text.test.ts` (new)
@@ -115,6 +117,9 @@ under Signals; two lesson lines under Lesson. Each test on it first asserts that
 - **pr-text/AC-12** — Filled body with CRLF line ends, then AC-4, AC-5, AC-8 and AC-9 give the same values and the answer
   under Signals is still read. Test: `test/rails/pr-text.test.ts` (new)
 
+- **pr-text/AC-13** — Filled body whose brief ends with its criterion and without the sections after Spec, so that `</details>` follows
+  "Done when", then `briefGate` gives an error: loud, no silent pass. Test: `test/rails/pr-text.test.ts` (new)
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -122,6 +127,7 @@ under Signals; two lesson lines under Lesson. Each test on it first asserts that
 | The short part is longer than 250 words | Nothing refuses it; it is a guideline | n/a |
 | Sections that are left out | The fold stays; the readers go by heading (AC-10, AC-11) | n/a |
 | Text that a skill adds: small findings, preflight output, key figures | In the folded part, before `</details>` | n/a |
+| `Sharpened:` and `Effect:` of the skill `skill-sharpen` | Stay under What and why, and count | n/a |
 | Pasted output holds `</details>` | GitHub closes the fold early, the scripts read on; use a code block | n/a |
 
 ## Also affects
@@ -134,15 +140,17 @@ under Signals; two lesson lines under Lesson. Each test on it first asserts that
 | `signalsSection` (`rails/hooks/lib/signal-answers.mjs:35`) | Ends at the next `## `; as last section it also holds `</details>`, which answers no label |
 | `briefItems`, `briefGate` (`scripts/kit/brief-gate.mjs`) | Ends at the next heading. Without one, `</details>` after "Done when" is refused: red, no silent pass |
 | `leesLeerpuntSectie` (`scripts/kit/leerpunt.mjs:207`) | Skips a line of another form |
+| `hasSignal` (`scripts/kit/signal-search.mjs:43`), the retro filters in the skill `skill-sharpen` | Line by line, and from Retro to Checklist, an order that stays |
 | `declaredDrops` (`scripts/kit/floor-gate.mjs:69`), `declaresGrowth` (`scripts/kit/budget.mjs:174`) | Line by line, anywhere |
 
 `scripts/kit/retro-skills.mjs` reads transcripts, no PR text.
 
-**Existing tests that change** (R-TEST-02). Neither is in `.kit/floor.json`, so the three opening lines are not needed.
+**Existing tests that change** (R-TEST-02). None is in `.kit/floor.json`, so the three opening lines are not needed.
 
 | Test | Change | Reason |
 |---|---|---|
 | `test/rails/guard-shrink-docs.test.ts`, guard-shrink/AC-17 | The brief is inserted before `\n## Behaviour`, was `\n## What and why`; every assertion stays | Behaviour is now the heading after Spec |
+| `test/scripts/fixtures/english-conversion/strings/p.json`, the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
 | `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14 | Title, and `slice(0, 4)` equal to In plain words, What and why, Tested, Spec; was the first two | The new order |
 
 **Read and unchanged**, in `test/rails/` unless named: `deliver-skill`, `intake-skill`, `minimum-route-docs`, `signal-answers-docs`, `opleveren-skill`, `opleveren-lesson-step`, `gedragsbaseline`,
@@ -163,12 +171,14 @@ package, not the PR text.
 ## Out of scope
 
 - Changing old PRs, and a check that refuses a long text.
-- `.claude/`, `scripts/`, `rails/` and the starter, which has no PR template.
+- `scripts/`, `rails/` and the starter, which has no PR template.
+- `.claude/`: nothing there becomes untrue. A follow-up, with the owner's approval: `deliver/pull-request.md` names Tested, the fold and the
+  guideline. Until then only the comments of the template carry them.
 
 ## Test plan
 
-- The tester writes `test/rails/pr-text.test.ts` and changes the two tests above first; the developer then changes the template.
-- Then `pnpm exec vitest run test/rails`, `test/scripts/english-strings-z.test.ts` and `test/docs/github-front.test.ts`, and `pnpm ratchet`.
+- The tester writes `test/rails/pr-text.test.ts` and changes the tests and the fixture above first; the developer then changes the template.
+- Then `pnpm exec vitest run test/rails`, `test/scripts/english-strings-z.test.ts`, `english-strings-p.test.ts` and `test/docs/github-front.test.ts`, and `pnpm ratchet`.
 - In the PR, not as a criterion: `git diff origin/main -- .github/pull_request_template.md` shows only a moved What and why
   and added lines.
 - The fold itself is seen on the PR of this work, which uses the new layout: closed at first, and opened with its headings, table and
