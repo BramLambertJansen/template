@@ -304,8 +304,8 @@ PR 2:
 PR 2b:
 
 - **account-module/AC-35** — Given the production build, then neither the entry nor the layout `src/web/routes/_app.tsx`, each with everything it imports statically, holds `src/core/web/lib/auth.ts` or a module of the packages `better-auth` and `@better-auth/*`; the entry does hold `src/core/web/account/queries.ts`, and a chunk outside both holds the client and `better-auth`, so the check sees them. Test: `test/ui/bundle.test.ts`
-- **account-module/AC-36** — When the import of the client fails at sign-out, then the text `signOut.notLoaded` in force shows (the kit text, or that of an app that overrides it), no sign-out request goes out, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx` (new)
-- **account-module/AC-37** — When the client loads and the server refuses the sign-out with a 500, then the text of `INTERNAL_ERROR` shows and not that of AC-36, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx` (new)
+- **account-module/AC-36** — When the import of the client fails at sign-out, then the text `signOut.notLoaded` in force shows (the kit text, or that of an app that overrides it), no sign-out request goes out, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx`
+- **account-module/AC-37** — When the client loads and the server refuses the sign-out with a 500, then the text of `INTERNAL_ERROR` shows and not that of AC-36, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx`
 - **account-module/AC-38** — Given a signed-in user who loads `/` afresh while the request for the client is blocked, when he chooses "Uitloggen", then that request was made, the text of AC-36 shows, the address stays and `GET /api/me` gives 200; after a reload without the block "Uitloggen" leads to `/login` and `GET /api/me` gives 401. Test: `e2e/accounts.spec.ts`
 
 PR 3 to PR 7:
