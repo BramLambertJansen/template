@@ -5,6 +5,10 @@ with demo passwords on the first start of an empty container. In every other env
 provider) the administrator creates the same roles by hand, **before the first migration**, with real secrets from the secret manager
 of the host. Migrations never create roles (R-DB-07); a migration that needs a role (such as `…_app_jobs.sql`) fails without it.
 
+First check the server: `show server_version;` gives the same major as the tag in `db/docker/Dockerfile` and at least that patch (R-PROV-05).
+A lower patch misses security fixes: upgrade before you create the roles, or choose a provider that offers the patch. After a new patch in
+the template the same check holds for the environments that already run.
+
 `test/docs/rollen-runbook.test.ts` keeps this table equal to `db/init/01-roles.sql`.
 
 ## Overview
