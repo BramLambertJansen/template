@@ -240,7 +240,7 @@ The link to `LICENSE` stands only here, because `app:init` removes this section 
 It already holds the port and `doctor.sh` steps. In `## Reference: daily work`:
 
 - After step 1's sentence that ends in `nieuwe-app.mjs poorten`: "With `--env` it picks a free set and writes a missing `.env.local`
-  with the matching ports in the database URLs, `SMTP_URL` and the origin."
+  with the matching ports in the database URLs, `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs."
 - After the first sentence of step 2: "The script checks the toolchain, sandbox packages, Docker, git hooks, the ports in
   `.env.local` and whether the local stack can be reached, with a repair step per problem."
 
@@ -260,7 +260,8 @@ history merge and updates in `docs/nieuwe-app.md` (4.2, 5.1, "Een template-updat
   by the main session).
 - `docs/template-changelog.d/claude-project-thread-j4rj9z.md` (new), `soort: toegevoegd`:
   - Item: "`CONTRIBUTING.md` with an AI policy, and issue forms for a bug and an idea (spec github-front)."
-  - Under `### Bij een update`: "Read `CONTRIBUTING.md` and the forms in `.github/ISSUE_TEMPLATE/`, and change or delete what is not true for your app."
+  - Under `### Bij een update`: "Read `CONTRIBUTING.md` and the forms in `.github/ISSUE_TEMPLATE/`, and change or delete what is not true for your app." and
+    "Switch on private vulnerability reporting (Settings, Advanced Security): the forms point to it."
 
 ## Acceptance criteria
 

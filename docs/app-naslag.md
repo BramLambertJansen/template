@@ -16,7 +16,7 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
    `pnpm dev` stops with `✗ port <poort> (API_PORT|WEB_PORT) is in use` if another `pnpm dev` holds that port
    (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/nieuwe-app.mjs poorten`.
    With `--env` it picks a free set and writes a missing `.env.local` with the matching ports in the database URLs,
-   `SMTP_URL` and the origin.
+   `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs.
 
 2. When in doubt, check from a second terminal. Expect: everything ✓. The result is also in
    `.template/doctor-full.json` (`scripts/doctor.sh`). The script checks the toolchain, sandbox packages, Docker, git hooks,
