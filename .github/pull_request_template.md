@@ -24,8 +24,8 @@ Route: <lite|full|ultra>: <reason>
 
 ## Tested
 
-<!-- One to three sentences: what was run and seen, and the most important thing nobody has checked yet. The full list stands
-under Evidence. -->
+<!-- One to three sentences: what was run and seen, and the most important thing nobody has checked yet. Name here every
+circumvention, dropped protection and changed existing test: they may not stand only in the fold. The full list stands under Evidence. -->
 
 <details>
 <summary>Proof and process</summary>

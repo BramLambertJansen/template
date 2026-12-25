@@ -91,7 +91,11 @@ function filled(spec: readonly string[] = BRIEF): string {
 }
 
 const crlf = (): string => filled().replaceAll('\n', '\r\n');
-const lastLine = (body: string): string | undefined => body.trimEnd().split('\n').at(-1);
+/** The last heading of `body` and its last line that is not empty. */
+function tail(body: string): (string | undefined)[] {
+  const lines = body.trimEnd().split('\n');
+  return [lines.findLast((line) => line.startsWith('## ')), lines.at(-1)];
+}
 const gate = (body: string): ReturnType<typeof briefGate> =>
   briefGate({ body, read: (file) => (file === 'test/a.test.ts' ? TEST_FILE : null) });
 
@@ -132,6 +136,7 @@ describe('pr-text: the template', () => {
 
     expect(plain).toContainEqual(expect.stringMatching(/under about 250 words[\s\S]*how the PR came about/));
     expect(commentsOf(tested).join(' ')).toContain('nobody has checked yet');
+    expect(commentsOf(tested).join(' ')).toContain('every circumvention, dropped protection and changed existing test');
     expect(commentsOf(tested).join(' ')).toContain('Evidence');
     expect(count(flat(template()), '250 words')).toBe(1);
     const visible = tested.replace(/<!--[\s\S]*?-->/g, '').split('\n');
@@ -188,21 +193,21 @@ describe('pr-text: the readers on a filled body', () => {
   test('pr-text/AC-10: with Signals as the last section the answer is read and no other label counts', () => {
     const body = endingAfter(filled(), '## Signals');
 
-    expect(lastLine(body)).toBe('</details>');
+    expect(tail(body)).toStrictEqual(['## Signals', '</details>']);
     expectAnswerRead(body);
   });
 
   test('pr-text/AC-11: with Lesson as the last section leesLeerpuntSectie gives the same', () => {
     const body = endingAfter(filled(), '## Lesson');
 
-    expect(lastLine(body)).toBe('</details>');
+    expect(tail(body)).toStrictEqual(['## Lesson', '</details>']);
     expect(leesLeerpuntSectie(body)).toStrictEqual(ISSUES);
   });
 
   test('pr-text/AC-13: a brief cut off right before </details> is refused by briefGate', () => {
     const body = endingAfter(filled(BRIEF.slice(0, 3)), '## Spec');
 
-    expect(lastLine(body)).toBe('</details>');
+    expect(tail(body)).toStrictEqual(['## Spec', '</details>']);
     expect(gate(body).errors).toStrictEqual(['"</details>": write it as - <criterion> — <test file in backticks>']);
   });
 });

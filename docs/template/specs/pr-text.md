@@ -65,8 +65,8 @@ Route: <lite|full|ultra>: <reason>
 
 ## Tested
 
-<!-- One to three sentences: what was run and seen, and the most important thing nobody has checked yet. The full list stands
-under Evidence. -->
+<!-- One to three sentences: what was run and seen, and the most important thing nobody has checked yet. Name here every
+circumvention, dropped protection and changed existing test: they may not stand only in the fold. The full list stands under Evidence. -->
 
 <details>
 <summary>Proof and process</summary>
@@ -99,7 +99,8 @@ Where a criterion names more than one reader, each reader has its own test title
   `## Tested` and `## Spec`, followed by exactly `<summary>Proof and process</summary>`, a blank line and `## Spec`; `</details>` is
   the last line that is not empty, with a blank line before it. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-3** — Given the comments of the template, then one under In plain words holds "under about 250 words" and "how the PR
-  came about", and the one under Tested holds "nobody has checked yet" and "Evidence"; "250 words" stands once in the template, and
+  came about", and the one under Tested holds "nobody has checked yet",
+  "every circumvention, dropped protection and changed existing test" and "Evidence"; "250 words" stands once in the template, and
   outside comments Tested holds only the opening of the fold. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-4** — Filled body: `routeLine` gives `{ route: 'full', reason: 'a reason' }` and `declaresGrowth` gives
   true. Test: `test/rails/pr-text.test.ts`
@@ -128,6 +129,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | Sections that are left out | The fold stays; the readers go by heading (AC-10, AC-11) | n/a |
 | Text that a skill adds: small findings, preflight output, key figures | In the folded part, before `</details>` | n/a |
 | `Sharpened:` and `Effect:` of the skill `skill-sharpen` | Stay under What and why, and count | n/a |
+| A comment above Spec that nothing closes | Hides the brief; on full `check:brief` is red, without a Route line landing is refused | n/a |
 | Pasted output holds `</details>` | GitHub closes the fold early, the scripts read on; use a code block | n/a |
 
 ## Also affects
