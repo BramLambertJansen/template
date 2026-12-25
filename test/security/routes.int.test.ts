@@ -130,7 +130,7 @@ describe('security/AC-4: rights per permission and role', { timeout: LANG }, () 
       ontbreekt
         .map(
           (rol) =>
-            `add '${rol}' to PERMISSIE_ORACLE['app.use'] and to every permission the role gets (test/security/fixtures.ts)`,
+            `add '${rol}' to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)`,
         )
         .join('; '),
     ).toStrictEqual([]);
@@ -142,7 +142,9 @@ describe('security/AC-4: rights per permission and role', { timeout: LANG }, () 
     expect(
       verschil,
       verschil
-        .map((rol) => `put '${rol}' in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)`)
+        .map(
+          (rol) => `put '${rol}' in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)`,
+        )
         .join('; '),
     ).toStrictEqual([]);
   });

@@ -82,9 +82,8 @@ outside the migration) become a check in `scripts/kit/`, not a hook (P15).
 it), `setup-pre-commit` (lefthook covers it); supermatt `refactor` (built-in `/simplify` covers it), `commit`,
 `orchestrate`, `implement-spec`; backend-design's Python hooks. Pocock and supermatt: only supermatt is tracked
 upstream, since it covers every Pocock engineering skill. The rest of the 16 December sweep was decided in ticket 90
-(`docs/ENVIRONMENT.md`, "Plugins from others"). Mutation testing: not now;
-reconsider when three retros name a review finding about weak tests, first as a one-off
-run under D20.
+(`docs/ENVIRONMENT.md`, "Plugins from others"). Mutation testing: no tool; since
+25 December 2026 a step by hand in `tdd` (D39).
 
 ## 4. Dependencies and setup
 

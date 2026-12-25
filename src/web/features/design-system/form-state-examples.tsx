@@ -12,7 +12,7 @@ import {
   Section,
   Select,
   useZodForm,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 
 const roles = [
   { value: 'user', label: 'Gebruiker' },

@@ -5,9 +5,11 @@
 // does not see which process moved the branch. A checkout that moved away and back between the two looks is not seen
 // either. Without outgoing refs (git has nothing to push, or a terminal on stdin) only HEAD is guarded. The head check of
 // `pnpm pr:merge` (agent-samenvoegen/AC-15) stays.
+// Before the gates it also refuses old skill, agent or hook files (scripts/kit/push-old-files.mjs).
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isatty } from 'node:tty';
+import { stoptOpOudeBestanden } from './push-old-files.mjs';
 
 /** @typedef {{ lokaal: string, sha: string, remote: string }} Uitgaand one ref that git is about to push */
 /** @typedef {{ branch: string, head: string, refs: string[] }} Stand `refs`: the object per outgoing ref, in order */
@@ -93,12 +95,16 @@ function leesStdin() {
  * @returns {Promise<number>}
  */
 export async function bewaakPush(root, poort) {
-  const uitgaand = uitgaandeRefs(leesStdin() ?? '?');
+  const invoer = leesStdin() ?? '?';
+  const uitgaand = uitgaandeRefs(invoer);
   if (uitgaand === null) return weiger('the outgoing refs from git cannot be read');
   const voor = leesStand(root, uitgaand);
   if (voor === null) return weiger('HEAD or an outgoing ref cannot be read');
   const vooraf = afwijking(root, uitgaand, voor);
   if (vooraf !== null) return weiger(vooraf);
+  // Lines on stdin but no outgoing ref: the push only deletes, so no file of this checkout goes along.
+  const alleenVerwijderen = invoer !== '' && uitgaand.length === 0;
+  if (!alleenVerwijderen && stoptOpOudeBestanden(root)) return 1;
   const code = await poort();
   const na = leesStand(root, uitgaand);
   if (na === null) return weiger('HEAD or an outgoing ref cannot be read any more after the check');

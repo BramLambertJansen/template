@@ -13,7 +13,7 @@ import {
   type CsvColumn,
   type DataTableColumn,
   type DataTableSort,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 
 const rows = [
   { id: 'anna', name: 'Anna de Vries', role: 'user', roleLabel: 'Gebruiker' },

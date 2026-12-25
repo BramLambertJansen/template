@@ -100,4 +100,7 @@ export const accountTexts = {
     sent: (email: string) => `Uitnodiging voor ${email} staat klaar om te versturen.`,
     exists: 'Er bestaat al een account met dit e-mailadres.',
   },
+  signOut: {
+    notLoaded: 'Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.',
+  },
 } as const;

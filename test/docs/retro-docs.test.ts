@@ -47,7 +47,8 @@ describe('retro/AC-16 the docs', () => {
 
   test('retro/AC-16: the Retro row of how-it-works names the four questions in order', () => {
     const retro = flat(row(how, '**Retro**'));
-    expect(retro).toContain('First: was the ticket needed, and what was read but not used.');
+    // CHANGED (owner decision 25 December 2026): the question about what was read but not used is gone.
+    expect(retro).toContain('First: was the ticket needed. Then four questions');
     expect(inOrder(retro)).toBe(true);
     expect(flat(row(how, '**Lesson**'))).toContain('what went wrong twice, or once when it is serious (ADR 0127)');
     expect(row(how, '**Learning loop**')).toContain('leerpunten-voorsorteren.md#learning-loop');

@@ -97,7 +97,7 @@ Steps:
    - an AC with a prohibition or absence ("no", "without", "never") about the same output as another AC names the exception with the id of that AC, for example "no row of B, except A's own rows from AC-5" (lesson #1081);
    - verify claims about scripts, cages, hooks and checks against code and cite `bestand:regel`. Before review, run
      each AC's text or search pattern on the repo. Cite actual hits (`bestand:regel`) in the AC as recognized or allowed examples (lesson #1005);
-   - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, a permission test per forbidden role;
+   - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/app/resources.ts`, a permission test per forbidden role;
    - after spec review, the developer stubs new modules with final signatures before tests so assertions can fail (`.claude/agents/tester.md` point 4, lesson #677);
    - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
    - for an integration (skill `new-integration`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Integration", only the app ADR names the partner;
