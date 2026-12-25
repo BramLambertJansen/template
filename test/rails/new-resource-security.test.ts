@@ -156,7 +156,7 @@ const ACTIE_VAN_METHODE: Readonly<Record<string, string>> = {
 let invoices: Uitkomst;
 
 beforeAll(async () => {
-  invoices = await bereken('invoices');
+  invoices = await bereken('kit-probe-invoices');
 });
 
 describe('the print list (security-suite PR 4, option a)', () => {
@@ -171,7 +171,7 @@ describe('the print list (security-suite PR 4, option a)', () => {
   });
 
   test('the file plan names resources.ts as a declaration to print, next to the gates', () => {
-    const verwacht = bestandsplan(namen('invoices'), '20000101000000');
+    const verwacht = bestandsplan(namen('kit-probe-invoices'), '20000101000000');
     const geparsed = z.object({ declaratie: z.array(z.string()) }).safeParse(verwacht);
 
     expect(geparsed.data?.declaratie).toStrictEqual([RESOURCES, ORACLE]);
@@ -227,24 +227,24 @@ describe('routeClassificatie: one line per route of the new resource', () => {
     const nieuw = sleutels(letterlijkVan(invoices.na, 'APP_ROUTES')).filter((s) => !voor.includes(s));
 
     expect(labels.sort()).toStrictEqual([
-      'DELETE /invoices/:id',
-      'GET /invoices',
-      'PATCH /invoices/:id',
-      'POST /invoices',
+      'DELETE /kit-probe-invoices/:id',
+      'GET /kit-probe-invoices',
+      'PATCH /kit-probe-invoices/:id',
+      'POST /kit-probe-invoices',
     ]);
     expect(nieuw.sort()).toStrictEqual(labels);
   });
 
   test.each([
-    ['GET /invoices', 'list'],
-    ['POST /invoices', 'create'],
-    ['PATCH /invoices/:id', 'update'],
-    ['DELETE /invoices/:id', 'delete'],
+    ['GET /kit-probe-invoices', 'list'],
+    ['POST /kit-probe-invoices', 'create'],
+    ['PATCH /kit-probe-invoices/:id', 'update'],
+    ['DELETE /kit-probe-invoices/:id', 'delete'],
   ])("%s is { scope: 'eigenaar', resource: 'invoices', actie: '%s' }", (label, actie) => {
     const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), label));
 
     expect(tekstVan(eigenschap(klasse, 'scope'))).toBe('eigenaar');
-    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('invoices');
+    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('kit_probe_invoices');
     expect(tekstVan(eigenschap(klasse, 'actie'))).toBe(actie);
     expect(sleutels(klasse).sort()).toStrictEqual(['actie', 'resource', 'scope']);
   });
@@ -261,25 +261,30 @@ describe('routeClassificatie: one line per route of the new resource', () => {
 
 describe('resources: one line for the table', () => {
   test("key is the table name; tabel 'public.invoices'; lijst points to the list route in routeClassificatie", () => {
-    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'invoices'));
+    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
     const lijst = tekstVan(eigenschap(regel, 'lijst'));
     const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), lijst ?? ''));
 
-    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.invoices');
-    expect(lijst).toBe('GET /invoices');
+    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.kit_probe_invoices');
+    expect(lijst).toBe('GET /kit-probe-invoices');
     expect(tekstVan(eigenschap(klasse, 'actie'))).toBe('list');
-    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('invoices');
+    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('kit_probe_invoices');
   });
 
   test('the key and tabel follow the derived table name (work-items becomes work_items, route /work-items)', async () => {
-    const uit = await bereken('work-items');
-    const regel = objectVan(eigenschap(letterlijkVan(uit.na, 'APP_RESOURCES'), 'work_items'));
+    const uit = await bereken('kit-probe-work-items');
+    const regel = objectVan(eigenschap(letterlijkVan(uit.na, 'APP_RESOURCES'), 'kit_probe_work_items'));
 
-    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.work_items');
-    expect(tekstVan(eigenschap(regel, 'lijst'))).toBe('GET /work-items');
+    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.kit_probe_work_items');
+    expect(tekstVan(eigenschap(regel, 'lijst'))).toBe('GET /kit-probe-work-items');
     expect(
-      tekstVan(eigenschap(objectVan(eigenschap(letterlijkVan(uit.na, 'APP_ROUTES'), 'POST /work-items')), 'resource')),
-    ).toBe('work_items');
+      tekstVan(
+        eigenschap(
+          objectVan(eigenschap(letterlijkVan(uit.na, 'APP_ROUTES'), 'POST /kit-probe-work-items')),
+          'resource',
+        ),
+      ),
+    ).toBe('kit_probe_work_items');
   });
 
   test('every eigenaar route points to a key that is in resources (otherwise the suite is red)', () => {
@@ -291,7 +296,7 @@ describe('resources: one line for the table', () => {
       )
       .filter((r): r is string => r !== undefined);
 
-    expect(gedeclareerd).toContain('invoices');
+    expect(gedeclareerd).toContain('kit_probe_invoices');
     for (const resource of gedeclareerd) expect(resources).toContain(resource);
   });
 });
@@ -300,7 +305,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   test.each(['create', 'createTweede', 'spoof', 'update'])(
     'sample.%s is an empty object with the marker INVULLEN',
     (soort) => {
-      const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'invoices'));
+      const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
       const sample = objectVan(eigenschap(objectVan(eigenschap(regel, 'sample')), soort));
 
       expect(sample).toBeDefined();
@@ -310,7 +315,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   );
 
   test('all mandatory samples and the allowed test role; no invented resource fields', () => {
-    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'invoices'));
+    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
 
     expect(sleutels(objectVan(eigenschap(regel, 'sample'))).sort()).toStrictEqual([
       'create',
@@ -322,8 +327,8 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   });
 
   test.each([
-    { naam: 'admin-notes', rollen: ['admin'], rol: 'admin', tabel: 'admin_notes' },
-    { naam: 'mixed-notes', rollen: ['admin', 'user'], rol: 'user', tabel: 'mixed_notes' },
+    { naam: 'kit-probe-admin-notes', rollen: ['admin'], rol: 'admin', tabel: 'kit_probe_admin_notes' },
+    { naam: 'kit-probe-mixed-notes', rollen: ['admin', 'user'], rol: 'user', tabel: 'kit_probe_mixed_notes' },
   ])('the declaration picks an allowed test role for $naam', async ({ naam, rollen, rol, tabel }) => {
     const result = await bereken(naam, rollen);
     const rule = objectVan(eigenschap(letterlijkVan(result.na, 'APP_RESOURCES'), tabel));
@@ -341,8 +346,8 @@ describe('the output of pnpm new:resource --dry-run', () => {
   let root = '';
 
   beforeAll(() => {
-    root = kopie('invoices');
-    uitvoer = execFileSync(process.execPath, [script, 'invoices', '--rollen', 'user', '--dry-run'], {
+    root = kopie('kit-probe-invoices');
+    uitvoer = execFileSync(process.execPath, [script, 'kit-probe-invoices', '--rollen', 'user', '--dry-run'], {
       cwd: root,
       encoding: 'utf8',
     });
@@ -350,9 +355,9 @@ describe('the output of pnpm new:resource --dry-run', () => {
 
   test('names test/security/app/resources.ts and prints both changes (search and replace)', () => {
     expect(uitvoer).toContain(`--- ${RESOURCES}`);
-    expect(uitvoer).toContain("'GET /invoices'");
-    expect(uitvoer).toContain("'DELETE /invoices/:id'");
-    expect(uitvoer).toContain("tabel: 'public.invoices'");
+    expect(uitvoer).toContain("'GET /kit-probe-invoices'");
+    expect(uitvoer).toContain("'DELETE /kit-probe-invoices/:id'");
+    expect(uitvoer).toContain("tabel: 'public.kit_probe_invoices'");
     expect(uitvoer).toContain(MARKERING);
   });
 
@@ -370,6 +375,6 @@ describe('the output of pnpm new:resource --dry-run', () => {
 
   test('writes nothing: resources.ts in the directory is unchanged', () => {
     expect(readFileSync(path.join(root, RESOURCES), 'utf8')).toBe(RESOURCES_TEKST);
-    expect(existsSync(path.join(root, 'src/shared/contracts/invoices.ts'))).toBe(false);
+    expect(existsSync(path.join(root, 'src/shared/contracts/kit-probe-invoices.ts'))).toBe(false);
   });
 });

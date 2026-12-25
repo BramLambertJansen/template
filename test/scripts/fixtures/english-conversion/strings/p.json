@@ -6738,7 +6738,7 @@
     },
     {
       "file": "test/rails/new-resource-anker.test.ts",
-      "text": "---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n",
+      "text": "---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n",
       "class": "parsed-dutch"
     },
     {
@@ -6754,12 +6754,12 @@
     },
     {
       "file": "test/rails/new-resource-id.test.ts",
-      "text": "---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n",
+      "text": "---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/new-resource-lijst.test.ts",
-      "text": "---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n",
+      "text": "---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n",
       "class": "parsed-dutch"
     },
     {
@@ -6821,7 +6821,7 @@
     },
     {
       "file": "test/rails/new-resource-lijstvorm.test.ts",
-      "text": "---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n",
+      "text": "---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n",
       "class": "parsed-dutch"
     },
     {
@@ -6975,7 +6975,7 @@
     },
     {
       "file": "test/rails/new-resource-security.test.ts",
-      "text": "tabel: 'public.invoices'",
+      "text": "tabel: 'public.kit_probe_invoices'",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -7011,7 +7011,7 @@
     },
     {
       "file": "test/rails/new-resource.test.ts",
-      "text": "---\nstatus: goedgekeurd\nnamespace: invoices\n---\n\n# invoices\n",
+      "text": "---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n",
       "class": "parsed-dutch"
     },
     {

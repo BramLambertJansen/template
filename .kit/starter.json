@@ -199,7 +199,13 @@
     },
     {
       "path": "e2e",
-      "exclude": ["e2e/ontwerp-meten.spec.ts"]
+      "exclude": [
+        "e2e/ontwerp-meten.spec.ts",
+        "e2e/app-thema-template.spec.ts",
+        "e2e/fixtures/app-thema-baseline.json",
+        "e2e/fixtures/app-thema/semantisch.css",
+        "e2e/fixtures/app-thema/button-radius.css"
+      ]
     },
     {
       "path": "test/api",
@@ -268,7 +274,7 @@
     },
     {
       "file": "test/rails/new-resource.test.ts",
-      "import": "test/rails/routes/invoices.ts",
+      "import": "test/rails/routes/kit-probe-invoices.ts",
       "reason": "Not an import: an assertion on the text the generator writes into src/api/app.ts."
     },
     {
@@ -366,6 +372,7 @@
       "e2e/fixtures/**",
       "e2e/buiten-de-map.png",
       "e2e/input-utilities.spec.ts",
+      "e2e/kit-shell.spec.ts",
       "e2e/ontwerp-ux.spec.ts",
       "e2e/prod-spa.smoke.spec.ts",
       "e2e/relative-time.spec.ts",

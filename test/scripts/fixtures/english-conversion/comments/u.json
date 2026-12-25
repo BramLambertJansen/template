@@ -31,6 +31,7 @@
     "e2e/account-reset-link.spec.ts",
     "e2e/account-revoke.spec.ts",
     "e2e/accounts.spec.ts",
+    "e2e/app-thema-template.spec.ts",
     "e2e/app-thema.spec.ts",
     "e2e/backup-codes.spec.ts",
     "e2e/csv-export.spec.ts",
@@ -656,7 +657,7 @@
         "ac": 27
       }
     ],
-    "e2e/app-thema.spec.ts": [
+    "e2e/app-thema-template.spec.ts": [
       {
         "ns": "app-thema",
         "ac": 1
@@ -676,6 +677,16 @@
       {
         "ns": "app-thema",
         "ac": 18
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 6
+      }
+    ],
+    "e2e/app-thema.spec.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 2
       }
     ],
     "e2e/backup-codes.spec.ts": [
@@ -953,10 +964,6 @@
       }
     ],
     "e2e/semantische-tokens.spec.ts": [
-      {
-        "ns": "semantische-tokens",
-        "ac": 6
-      },
       {
         "ns": "semantische-tokens",
         "ac": 8
