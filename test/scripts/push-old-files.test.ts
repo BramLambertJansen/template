@@ -25,7 +25,8 @@ const HEADER = '✗ gate:push: push refused: skill, agent or hook files differ f
 const LAST =
   'See "Branch switches in a sandbox" in docs/operations/agent-doorloop.md; without the owner: stop and report.';
 const restore = (pad: string) => `  ${pad}: restore it (owner approval), or commit your change`;
-const remove = (pad: string) => `  ${pad}: gone from the commit, delete it (in a sandbox: the owner)`;
+const remove = (pad: string) =>
+  `  ${pad}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
 const SKILL = '.claude/skills/a/SKILL.md';
 const AGENT = '.claude/agents/een agent é.md';
 const HOOK = '.claude/hooks/guard.mjs';
@@ -182,6 +183,20 @@ describe('push-old-files: skill, agent and hook files that differ from the pushe
     const { status, uit } = hook();
     expect({ status, uit }).toMatchObject({ status: 1 });
     expect(uit).toContain('push refused: git status cannot be read. Nothing was pushed.');
+    expect(poortLiep()).toBe(false);
+  });
+
+  test('a history that cannot be read stops the push and is named as the cause', () => {
+    const { werk, git, schrijf, hook, poortLiep } = opzet();
+    const oud = git('rev-parse', 'HEAD');
+    git('commit', '-q', '--allow-empty', '-m', 'second');
+    schrijf('.claude/skills/new/SKILL.md', 'new\n');
+    unlinkSync(path.join(werk, '.git/objects', oud.slice(0, 2), oud.slice(2)));
+    const { status, uit } = hook();
+    expect({ status, uit }).toMatchObject({ status: 1 });
+    expect(uit).toContain(
+      'push refused: git history cannot be read for .claude/skills/new/SKILL.md. Nothing was pushed.',
+    );
     expect(poortLiep()).toBe(false);
   });
 });

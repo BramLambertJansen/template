@@ -43,7 +43,15 @@ function regel(root, pad, nietGevolgd) {
   if (!nietGevolgd) return `  ${pad}: restore it (owner approval), or commit your change`;
   const eerder = git(root, ['--literal-pathspecs', 'log', '-1', '--full-history', '--format=%H', 'HEAD', '--', pad]);
   if (eerder === null) return null;
-  return eerder === '' ? '' : `  ${pad}: gone from the commit, delete it (in a sandbox: the owner)`;
+  return eerder === ''
+    ? ''
+    : `  ${pad}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
+}
+
+/** Reports that git could not read `wat`; the push stops. @param {string} wat @returns {true} */
+function onleesbaar(wat) {
+  console.error(`✗ gate:push: push refused: ${wat}. Nothing was pushed.`);
+  return true;
 }
 
 /**
@@ -53,17 +61,13 @@ function regel(root, pad, nietGevolgd) {
  */
 export function stoptOpOudeBestanden(root) {
   const paden = afwijkend(root);
-  const onleesbaar = () => {
-    console.error('✗ gate:push: push refused: git status cannot be read. Nothing was pushed.');
-    return true;
-  };
-  if (paden === null) return onleesbaar();
+  if (paden === null) return onleesbaar('git status cannot be read');
   const regels = [];
   for (const [pad, nietGevolgd] of paden) {
     const beschermd = BESCHERMDE_MAPPEN.some((map) => pad.startsWith(map));
     if (!beschermd && !BESCHERMDE_BESTANDEN.includes(pad)) continue;
     const tekst = regel(root, pad, nietGevolgd);
-    if (tekst === null) return onleesbaar();
+    if (tekst === null) return onleesbaar(`git history cannot be read for ${pad}`);
     if (tekst === '') continue;
     if (beschermd) regels.push(tekst);
     else console.warn(`⚠ gate:push: ${pad} differs from the commit; the checks go on.`);

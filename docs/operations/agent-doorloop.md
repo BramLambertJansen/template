@@ -637,7 +637,8 @@ A clean worktree does not prove that a branch switch can be carried out. The Cla
 `.claude/skills/` ([sandbox boundary](../ENVIRONMENT.md#grens-van-de-sandbox)). A `git switch` or
 fast-forward can break off on that halfway, after other files or the index have already changed (lesson #338). Or
 git reports `unable to unlink old '.claude/agents/…': Read-only file system`, switches anyway and leaves the file at the old
-version; the pre-push gate then turns red on a test of `main` that demands the new text (lesson #895).
+version; the pre-push then refuses the push before the checks and names the file (`scripts/kit/push-old-files.mjs`, lesson #895).
+After that refusal: with owner approval restore or delete each named file (in a sandbox the owner deletes), or commit your own change; without the owner stop and report.
 This also applies when starting a new branch; check the runtime in use and claim no sandbox setting you have not read.
 
 First fetch the intended refs with `git fetch origin`. Before every separate branch switch or fast-forward, record
