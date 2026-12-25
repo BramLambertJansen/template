@@ -7953,7 +7953,7 @@
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer\u002fAC-14 .github/pull_request_template.md opens with \"## In plain words\", then \"## Spec\"",
+      "text": "gebouwd-zonder-nummer\u002fAC-14 .github/pull_request_template.md opens with \"## In plain words\", \"## What and why\", \"## Tested\", then \"## Spec\"",
       "class": "other-track",
       "owner": "phase-8"
     },

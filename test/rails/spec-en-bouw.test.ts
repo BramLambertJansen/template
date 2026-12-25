@@ -69,13 +69,14 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer and PR template', () => {
     expect(sectie(reviewer, '## Spec review mode')).toContain('R-WORK-05');
   });
 
-  test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opens with "## In plain words", then "## Spec"', () => {
+  test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opens with "## In plain words", "## What and why", "## Tested", then "## Spec"', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
     // CHANGED (spec guard-shrink): the three opening lines stand above the first heading; was the first non-empty line.
     const eerste = sjabloon.split('\n').find((regel) => regel.startsWith('## '));
     // CHANGED (gebouwd-zonder-nummer/AC-14): the first heading is English (spec english-conversion-strings, part Z); was '## In gewone taal'.
     expect(eerste).toBe('## In plain words');
     const koppen = sjabloon.split('\n').filter((regel) => regel.startsWith('## '));
-    expect(koppen.slice(0, 2)).toStrictEqual(['## In plain words', '## Spec']);
+    // CHANGED (spec pr-text, R-TEST-02): a short part to read stands above Spec; was only In plain words and Spec.
+    expect(koppen.slice(0, 4)).toStrictEqual(['## In plain words', '## What and why', '## Tested', '## Spec']);
   });
 });
