@@ -21,7 +21,7 @@ The starter is made from [template](https://github.com/BramLambertJansen/templat
    pnpm dev
    ```
 
-   The web app is at `http://localhost:5173`, unless that port is taken: the command says so. To log in, use the small role switcher on the screen: it logs you in as a local user or admin and exists only on your own machine.
+   The web app is at `http://localhost:5173`. If a port is taken, the command stops and says what to change. To log in, use the small role switcher on the screen: it logs you in as a local user or admin and exists only on your own machine.
 
 4. Make it yours: describe your app in [docs/app.md](docs/app.md) and put your GitHub name in place of `@OWNER` in `.github/CODEOWNERS`. Put this on `main` before the next step.
 5. Protect `main` on GitHub, with your own `gh` login. For a private repository this needs a paid GitHub plan:
@@ -43,4 +43,4 @@ The starter is made from [template](https://github.com/BramLambertJansen/templat
 
 ## Licence
 
-The code of the starter has the [MIT licence](https://github.com/BramLambertJansen/template/blob/main/LICENSE). The licence asks you to keep its text with the code, and the starter holds no copy: put it in your app, for example as `LICENSE-starter`. For your own code you choose a licence yourself, or none.
+The code of the starter has the [MIT licence](https://github.com/BramLambertJansen/template/blob/main/LICENSE). The licence asks you to keep its text with the code, and the starter holds no copy: put it in your app, for example as `LICENSE-starter`. Some skills for agents build on work of others: their licences are in `plugins/THIRD-PARTY-NOTICES.md`, which stays too. For your own code you choose a licence yourself, or none.

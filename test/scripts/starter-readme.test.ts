@@ -9,8 +9,11 @@ import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 const REPO = path.join(import.meta.dirname, '../..');
 const LICENCE_URL = 'https://github.com/BramLambertJansen/template/blob/main/LICENSE';
 const FENCE = /^[ \t]*```\w*\n([\s\S]*?)^[ \t]*```/gm;
-const FILE_NAME =
-  /^\.?[\w@-]+(?:[./][\w.@-]+)*(?:\/|\.(?:md|sh|mjs|json|ts|tsx|yml|toml|example))$|^[\w.@-]+\/[\w./@-]*$/;
+const FILE_ENDINGS = ['.md', '.sh', '.mjs', '.json', '.ts', '.tsx', '.yml', '.toml', '.example'];
+
+/** A code word that names a file or folder of the app: no address and no `<placeholder>`. */
+const isFileName = (word: string): boolean =>
+  !word.includes(':') && !word.includes('<') && (word.includes('/') || FILE_ENDINGS.includes(path.extname(word)));
 
 function read(file: string): string {
   const full = path.join(REPO, file);
@@ -39,7 +42,7 @@ function paths(text: string): string[] {
     .filter((target) => !URL.canParse(target));
   const words = [...spans(text), ...commands(text)]
     .flatMap((code) => code.split(/\s+/))
-    .filter((word) => FILE_NAME.test(word));
+    .filter((word) => isFileName(word));
   return [...links, ...words];
 }
 
@@ -87,6 +90,8 @@ describe('the README of the starter', () => {
     if (!inTemplate(REPO)) return;
     expect(readme()).toContain(`[MIT licence](${LICENCE_URL})`);
     expect(readme()).toContain('keep its text');
+    expect(readme()).toContain('the starter holds no copy');
+    expect(assembled()).not.toContain('LICENSE');
     expect(read('LICENSE').startsWith('MIT License\n')).toBe(true);
   });
 
@@ -97,7 +102,7 @@ describe('the README of the starter', () => {
     expect(readme()).toContain(`http://localhost:${String(port)}`);
   });
 
-  test('the role switcher the starter README names ships and logs in a user and an admin', () => {
+  test('the role switcher the starter README names ships, with a user and an admin account', () => {
     if (!inTemplate(REPO)) return;
     expect(readme()).toContain('role switcher');
     expect(assembled()).toEqual(
