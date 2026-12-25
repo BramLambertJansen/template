@@ -82,25 +82,25 @@ function readPart(s, i) {
 
 /**
  * @param {string} s @param {number} start
- * @returns {{ word: Word, end: number }}
+ * @returns {{ word: Word, end: number, mask: string }} `mask`: the word with every quoted or escaped character blanked out
  */
 function lexWord(s, start) {
   let i = start;
   let t = '';
-  let unquoted = ''; // the word with every quoted or escaped character blanked out
+  let mask = '';
   const flags = { glob: false, dollar: false, cont: false };
   while (i < s.length && !STOP.has(s[i] ?? '')) {
     const startsWord = t === '' && i === start;
     const part = readPart(s, i);
     t += part.add;
-    unquoted += part.lit ? part.add : '\0';
+    mask += part.lit ? part.add : '\0'.repeat(part.add.length);
     flags.glob = flags.glob || part.glob || (startsWord && s[i] === '~');
     flags.dollar = flags.dollar || part.dollar;
     flags.cont = flags.cont || part.cont;
     i = part.next;
   }
-  flags.glob = flags.glob || hasBraceGlob(unquoted);
-  return { word: { t, ...flags }, end: i };
+  flags.glob = flags.glob || hasBraceGlob(mask);
+  return { word: { t, ...flags }, end: i, mask };
 }
 
 /** A brace is a glob only as `{a,b}` or `{1..3}`; `@{u}`, `HEAD@{1}` and `stash@{0}` are plain words. @param {string} unquoted */
@@ -167,12 +167,62 @@ function scanOperator(s, i, sc) {
   return i + op.length;
 }
 
+/**
+ * The first list `{a,b}` in `mask`: its parts as [from, to], or null. A `{x}` without a comma is plain text.
+ * @param {string} mask @returns {[number, number][] | null}
+ */
+function firstList(mask) {
+  for (let start = mask.indexOf('{'); start >= 0; start = mask.indexOf('{', start + 1)) {
+    /** @type {[number, number][]} */
+    const parts = [];
+    let from = start + 1;
+    let depth = 1;
+    for (let i = from; i < mask.length && depth > 0; i += 1) {
+      const c = mask[i];
+      depth += c === '{' ? 1 : c === '}' ? -1 : 0;
+      if (depth > 0 && !(c === ',' && depth === 1)) continue;
+      parts.push([from, i]);
+      from = i + 1;
+    }
+    if (depth === 0 && parts.length > 1) return parts;
+  }
+  return null;
+}
+
+/**
+ * The words bash makes of the lists `{a,b}` in a word; past 256 words null. `mask` is the word with every quoted
+ * character blanked out. @param {string} text @param {string} [mask] @returns {string[] | null}
+ */
+function braceWords(text, mask = text) {
+  const parts = firstList(mask);
+  if (parts === null) return [text];
+  const [open, close] = [(parts[0]?.[0] ?? 1) - 1, (parts.at(-1)?.[1] ?? 0) + 1];
+  const words = [];
+  for (const [from, to] of parts) {
+    const pick = (/** @type {string} */ s) => s.slice(0, open) + s.slice(from, to) + s.slice(close);
+    const made = braceWords(pick(text), pick(mask));
+    if (made === null || words.length + made.length > 256) return null;
+    words.push(...made);
+  }
+  return words;
+}
+
+/** A word with a brace list as the words bash makes of it, each still marked as not literal: every rule reads them. @param {Word} word @param {string} mask @returns {Word[]} */
+function listWords(word, mask) {
+  // Bash reads a `}` before the first comma as text when the list goes on: `a{x},b}` is `ax}` and `ab`. Refuse it.
+  if (/\{[^,]*\}.*,.*\}/s.test(mask)) throw new Unparsable('a brace without a comma before a brace list');
+  if (firstList(mask) === null) return [word];
+  const words = braceWords(word.t, mask);
+  if (words === null) throw new Unparsable('a brace list of more than 256 words');
+  return words.filter((t) => t !== '').map((t) => ({ ...word, t }));
+}
+
 /** One word; an empty word is dropped unless it was quoted (`""`), and a number before a redirect is its fd. @param {string} s @param {number} i @param {Scan} sc @returns {number} */
 function scanWord(s, i, sc) {
-  const { word, end } = lexWord(s, i);
+  const { word, end, mask } = lexWord(s, i);
   const quoted = /['"]/.test(s.slice(i, end));
   const fd = /^\d+$/.test(word.t) && (s[end] === '<' || s[end] === '>');
-  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(word);
+  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(...listWords(word, mask));
   return end;
 }
 
@@ -527,7 +577,9 @@ function globHitsSecret(text) {
 
 /** @param {string} text @param {boolean} glob */
 function secretWord(text, glob) {
-  return isSecretPath(text) || (glob && globHitsSecret(text));
+  if (isSecretPath(text) || (glob && globHitsSecret(text))) return true;
+  const words = glob ? braceWords(text) : [];
+  return words === null || words.some((word) => isSecretPath(word) || globHitsSecret(word));
 }
 
 /** What a word can name after an `@` (`body=@file`, also up to a `;` as in `@file;type=x`) or behind the letters of a short option (`-Ffile`). @param {string} t */
@@ -1494,6 +1546,7 @@ function checkEnv(cmd, out) {
     for (const w of cmd.args) {
       const eq = w.t.indexOf('=');
       const name = (eq < 0 ? w.t : w.t.slice(0, eq)).replace(/\+$/, '');
+      if (name.includes('$')) out.ask.push(`${cmd.program}: the name in "${w.t}" is not literal: confirm`);
       if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) set.push({ name, value: eq < 0 ? '' : w.t.slice(eq + 1) });
     }
   }
@@ -2058,12 +2111,23 @@ function runsGitOrGh(body) {
   }
 }
 
+/** A word that bash still expands can hold an action of `find`, such as `-delete` or `-exec` (#18). @param {Word[]} args @param {Out} out */
+function checkFindWords(args, out) {
+  for (const word of args.filter(expands)) {
+    if ((braceWords(word.t) ?? ['-']).some((part) => part.startsWith('-')))
+      out.deny.push(`find: "${word.t}" can hold an action such as -delete: write the option literally (#18)`);
+    else if (word.dollar && !TMP_WORD.test(word.t))
+      out.ask.push(`find: "${word.t}" can hold an action such as -delete: confirm what it holds (#18)`);
+  }
+}
+
 /** What a command runs through another program: xargs, `find -exec` (#12, #18). @param {Cmd} cmd @param {Env} env @param {Out} out */
 function checkIndirect(cmd, env, out) {
   const fed = cmd.wrappers.includes('xargs') || cmd.wrappers.includes('parallel');
   if (fed && (FED_WRITERS.has(cmd.program) || SHELLS.has(cmd.program) || cmd.program === 'git' || isGh(cmd.program)))
     out.deny.push(`${cmd.program} fed by xargs works on paths and arguments the guard cannot see (#18)`);
   if (cmd.program !== 'find') return;
+  checkFindWords(cmd.args, out);
   for (const body of findExecs(cmd.args)) {
     if (runsGitOrGh(body))
       out.deny.push('git and gh under find -exec work on paths and arguments the guard cannot see (#12, #18)');
@@ -2152,10 +2216,12 @@ function miseInner(args) {
   const specs = args.slice(1, dashes);
   if (!['exec', 'x'].includes(args[0]?.t ?? '') || dashes < 0 || specs.some((w) => w.t.startsWith('-')))
     return { ask: 'mise only runs through `mise exec <tool> -- <command>`' };
+  if (specs.some(expands))
+    return { deny: 'a tool name of `mise exec` has $, a glob or a brace: write it literally (#12)' };
   return execInner(args.slice(dashes));
 }
 
-/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd */
+/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
 function launcherPlan(cmd) {
   const { program: p, args } = cmd;
   const first = args[0]?.t ?? '';
@@ -2221,6 +2287,7 @@ function checkAllowed(cmd, env, out) {
   if (LAUNCHERS.has(cmd.program)) {
     const plan = launcherPlan(cmd);
     if (plan.inner !== undefined) return checkInner(plan.inner, env, out);
+    if (plan.deny !== undefined) out.deny.push(plan.deny);
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
     return;
   }

@@ -138,3 +138,62 @@ describe('gate-launchers/AC-25 the starter guard drops no word it cannot read li
     expect(allowed.map((command) => verdict(command, undefined))).toStrictEqual(allowed.map(() => 'allow'));
   });
 });
+
+// AC-26: a word that bash expands can hold the command of `mise` and `find`, or a secret file.
+describe('gate-launchers/AC-26 a word that is not literal hides no command and no secret', () => {
+  test.each([
+    'mise exec node@22 {--,git,push,origin,main} -- ls',
+    'mise exec {node,--,rm,-rf,../x} -- ls',
+    'mise x a b c $X -- ls',
+    'find . {-exec,rm,-rf,/,+}',
+    'find . -name a {x,-delete}',
+    'find . -{delete,x}',
+    'find . -delet?',
+    'find . -exec{,dir} ls {} +',
+    'cat {a,.env}',
+    'grep -n x {a,.env}',
+    'cat a{,/.env}',
+    'cat {a,{b,.env.local}}',
+    'head -n 1 {a,config/.env}',
+    'export {LEFTHOOK=0,A=1}',
+    'declare -x {A=1,LEFTHOOK=0}',
+    'rg {--pre,sh} x',
+    'rg {{},--pre,sh} x',
+    'rg ""{},--pre,sh} x',
+    'rg {x},--pre,sh} x',
+    'rg {{x},{a,--pre},sh} x',
+    `rg {a,"}",--pre,sh} x`,
+    'rg {a,\\,,--pre,sh} x',
+    'rg {x{--pre,sh} --pre sh x',
+    'sort {-o,.git/config} x',
+  ])('gate-launchers/AC-26 %s is refused', (command) => {
+    expect(ROLES.filter((role) => verdict(command, role) !== 'deny')).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-26 find with a variable asks', () => {
+    expect(verdict('find . $X', undefined)).toBe('ask');
+    expect(verdict('find "$DIR" -name a', undefined)).toBe('ask');
+  });
+
+  test.each(['npx vitest {--config,/tmp/x}', 'npx eslint {--fix,x}', 'export $X', 'export "$X"', 'export {$X,A=1}'])(
+    'gate-launchers/AC-26 %s asks',
+    (command) => {
+      expect(verdict(command, undefined)).toBe('ask');
+    },
+  );
+
+  test('gate-launchers/AC-26 ordinary words keep their verdict', () => {
+    const allowed = [
+      'mise exec node@22 -- vitest run',
+      'find src/{a,b} -name x',
+      'find . -name *.ts',
+      "find . -name '*.{ts,tsx}'",
+      'cat src/{a,b}.ts',
+      "grep -E '{a,b}' x",
+      'find $TMPDIR/x -name a',
+    ];
+    expect(allowed.map((command) => [command, verdict(command, undefined)])).toStrictEqual(
+      allowed.map((command) => [command, 'allow']),
+    );
+  });
+});
