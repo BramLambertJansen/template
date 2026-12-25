@@ -356,6 +356,12 @@ describe('gate-launchers/AC-15 the starter guard allows none of the forms around
     expect(LAUNCHER_FORMS.map((form) => around(form, 'rm -rf /')).filter(starterAllows)).toStrictEqual([]);
   });
 
+  test('gate-launchers/AC-15 the assignments of AC-21', () => {
+    const bases = ['git push origin main', 'rm -rf /'];
+    const commands = ASSIGNMENT_FORMS.flatMap((form) => bases.map((base) => around(form, base)));
+    expect(commands.filter(starterAllows)).toStrictEqual([]);
+  });
+
   test('gate-launchers/AC-15 the commands of AC-4 that run ls', () => {
     const commands = UNKNOWN.filter(({ command }) => command.endsWith(' ls')).map(({ command }) =>
       command.replace(/ls$/, 'rm -rf /'),
@@ -434,6 +440,10 @@ test.each(['LEFTHOOK+=0 git commit -m x', 'export LEFTHOOK+=0', 'CI+=1 pnpm lint
     expect(notDenied(command)).toStrictEqual([]);
   },
 );
+
+test('gate-launchers/AC-21 sudo runs a path with = in it', () => {
+  expect(notDenied('sudo /tmp/a=b/git push origin main')).toStrictEqual([]);
+});
 
 const ASSIGNMENT_FORMS: readonly string[] = [
   'env a.b=1 b',

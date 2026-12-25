@@ -863,8 +863,14 @@ function removeLauncher(words, at, found) {
 
 // A word before the command that sets a variable: `A=1` or `A+=1`.
 export const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
-// Behind these every word with `=` before the command is an assignment, whatever the name.
-const ENV_LIKE = new Set(['env', 'sudo']);
+
+/**
+ * Behind `env` and `sudo` every word with `=` before the command is an assignment, whatever the name; `sudo` runs a
+ * word that starts with `/`. @param {string} launcher @param {string} word
+ */
+function namesVariable(launcher, word) {
+  return word.includes('=') && (launcher === 'env' || (launcher === 'sudo' && !word.startsWith('/')));
+}
 
 /**
  * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAAM`), variables
@@ -889,7 +895,7 @@ export function splitCommand(words) {
     if (launcher !== '' && word.startsWith('-')) found.unknown = { launcher, option: word };
     else if (SLEUTELWOORDEN.has(word)) index += 1;
     else if (word === 'function') index += 2;
-    else if (ASSIGNMENT.test(word) || (ENV_LIKE.has(launcher) && word.includes('='))) {
+    else if (ASSIGNMENT.test(word) || namesVariable(launcher, word)) {
       found.assignments.push(word);
       index += 1;
     } else if (LAUNCHERS.has(programName(word))) {

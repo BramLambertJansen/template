@@ -268,7 +268,7 @@ Neither `;` nor `||` qualifies. The gate runs offline. Failed fetches stop the s
 branches from other bases. SessionStart still reports lag.
 The gate reads past the launchers in the table of
 `rails/hooks/lib/shell.mjs` (`env -i`, `nice -n 1`, `timeout 9`, `setsid`, `flock`, …; spec gate-launchers) and refuses an
-option outside that table; a fetch behind a launcher that changes the directory (`env -C ../x`) does not count. Known limits
+option outside that table; a fetch behind a launcher that changes the directory (`env -C ../x`) or behind `setsid` does not count. Known limits
 include mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
 and `git update-ref refs/heads/<x>`. The gate treats `git worktree add <pad>` without `--detach` as branching
 from HEAD. Name an existing branch explicitly with `git worktree add <pad> <branch>`.

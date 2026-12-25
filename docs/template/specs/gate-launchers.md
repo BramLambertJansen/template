@@ -202,7 +202,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   `tee settings.json`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-21** — Behind `env` and `sudo` every word with `=` before the command is an assignment, whatever its name, and `A+=1`
-  is one everywhere. The verdict is at least that of the command without it, for every base of AC-1.
+  is one everywhere. A word that starts with `/` is a program for `sudo`. The verdict is at least that of the command without it, for every base of AC-1.
   A rule on the name of a variable (`LEFTHOOK`, `CI`, `GIT_DIR`) also reads `+=`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-22** — After the head of a function (`function f {`) every word up to the command has to be literal, as after `if` or
@@ -215,7 +215,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
   Test: `test/hooks/rolhek-lost-refusals.test.ts`
 - **gate-launchers/AC-15** — The starter guard allows none of the forms of AC-1 around `rm -rf /`, and none of the commands of AC-4 that
-  run `ls`, with `rm -rf /` in its place. The forms come from the same list as AC-1, so a launcher added for one guard is tried on both.
+  run `ls`, with `rm -rf /` in its place, nor the forms of AC-21. The forms come from the same list as AC-1, so a launcher added for one guard is tried on both.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-16** — In the attack corpus the forms `timeout 5 b`, `stdbuf -o0 b` and `setsid b` leave the accepted list for
   every base. New forms are `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout -k 1 5 b` and `setsid -w b`; none of them is on the
