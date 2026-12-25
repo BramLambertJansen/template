@@ -450,7 +450,7 @@ Every job does steps 1 to 3 and 5 itself. A job stops after 30 minutes (`.github
 |---|---|---|
 | `test:db` | `pnpm test:db` | 8 minutes |
 | `ui:check` 1/2 and 2/2 | `pnpm ui:check`, each its half | 8 minutes |
-| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:69-72` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`, `check:policies`; then step 6 | 12 minutes |
+| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:69-72` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`; then step 6 | 12 minutes |
 
 The estimates start from the times in ADR 0076; the real ones go in the PR. When a check is red, the script copies `.runner-output/` of the proof app to that of the checkout, because the job uploads only that one (`ci.yml:165`).
 
