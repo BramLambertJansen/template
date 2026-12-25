@@ -84,4 +84,4 @@ Check the [supported operating systems](START-NIEUWE-APP.md#supported-operating-
 
 A first app must still prove that starting goes smoothly; open work is on the [roadmap](docs/roadmap.md).
 
-The template has the [MIT licence](LICENSE). `pnpm app:init` removes that file from a new app, which chooses its own licence or none.
+The template has the [MIT licence](LICENSE). An app keeps that text for the code of the starter, and chooses its own licence for its own code, or none.

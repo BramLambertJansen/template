@@ -53,9 +53,9 @@ agent's own check from the playbook, not instead of it.
    so that the file also works on its own (OV-3); only `repo-instellingen --controleer` loads a repo module (How it works
    item 7, build step 2).
    Node version (R-WORK-25, OV-3): before the clone the agent runs the script only with the pinned version from `mise.toml`
-   of `template.repository`@`main`: `~/.local/bin/mise exec node@<versie uit mise.toml> -- node ~/setup/nieuwe-app.mjs …`,
+   of the starter: `~/.local/bin/mise exec node@<versie uit mise.toml> -- node ~/setup/nieuwe-app.mjs …`,
    never `mise exec node --` without a version. In an app from the starter, which does not hold the script, the copy in `~/setup` stays in use, from
-   the app folder: `~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs …`; before the clone the version comes from `mise.toml` of the starter. In an app made
+   the app folder: `~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs …`. In an app made
    from the template (old route) only the copy in the repo is used after the clone. The exception in the hard rule "You install no
    toolchain" of `docs/nieuwe-app.md` names `~/setup/nieuwe-app.mjs`: only Node, only the pinned version.
    **Windows mode** (playbook "Recognizing the environment"): the agent invokes the same line through

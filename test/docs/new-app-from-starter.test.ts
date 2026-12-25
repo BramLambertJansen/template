@@ -75,6 +75,20 @@ test('every app file and every pnpm command that the playbook names exists in th
   expect([...commands].filter((name) => !known.includes(name))).toStrictEqual([]);
 });
 
+// The agent follows a copy in ~/setup, next to two other files: a relative link in a step leads nowhere.
+test('a step of the playbook needs no file that only the template holds', () => {
+  const steps = playbook.slice(playbook.indexOf('\n## Phase 1 '), playbook.indexOf('\n## After the setup'));
+  expect(steps.length).toBeGreaterThan(10_000);
+  const targets = [...steps.matchAll(/\]\(([^)\s]+)\)/g)].map(([, target = '']) => target);
+  expect(targets.length).toBeGreaterThan(0);
+  expect(targets.filter((target) => !/^(?:https:|#)/.test(target))).toStrictEqual([]);
+  for (const file of ['LICENSE', 'docs/app-naslag.md']) {
+    expect(steps).toContain(`https://raw.githubusercontent.com/BramLambertJansen/template/main/${file}`);
+    expect(read(file)).not.toBe('');
+  }
+  expect(read('docs/app-naslag.md')).toContain('\n## Local accounts\n');
+});
+
 test('every text that the playbook lets the agent replace stands in the assembled starter', () => {
   if (!inTemplate(ROOT)) return;
   const phase = section('## Phase 5 — Making the app yours (local, no push yet)');

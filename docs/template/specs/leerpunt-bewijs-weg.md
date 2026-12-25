@@ -87,7 +87,7 @@ running for one more round.
   of them exists, and no file in `.github/workflows/` has a job `leerpunt-bewijs`. Test:
   `test/rails/leerpunt-bewijs-weg.test.ts`
 - **leerpunt-bewijs-weg/AC-2** — Given `requiredChecks` in `.claude/decisions.json`, `vereisteChecks` in
-  `scripts/kit/gates.mjs`, the payload of `scripts/github-ruleset.sh` and the list in `docs/nieuwe-app.md`, when you read
+  `scripts/kit/gates.mjs`, the payload of `scripts/github-ruleset.sh` and the list in `docs/operations/template-app.md`, when you read
   them, then each holds the same nine checks, without `leerpunt-bewijs`. Test: `test/rails/leerpunt-bewijs-weg.test.ts`,
   `test/rails/vereiste-checks.test.ts`, `test/scripts/github-ruleset.test.ts`
 - **leerpunt-bewijs-weg/AC-3** — Given the module `scripts/kit/leerpunt.mjs`, when you import it, then it has no export

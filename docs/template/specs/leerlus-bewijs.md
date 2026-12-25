@@ -187,8 +187,8 @@ of AC-12 are gone.
   to an app issue), the outcome is `deels` or a comment (ADR 0101 point 6, Revised). Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
 - **leerlus-bewijs/AC-15** — Changed by ADR 0109 (AC-21): `AGENTS.md` says "sluiten" instead of "sluiten als
   duplicaat"; the reference to 0101 stays. Otherwise unchanged: `docs/framework.md` R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09 and `AGENTS.md` (rule on external
-  services) name updating and closing as duplicate with ADR 0101; `docs/nieuwe-app.md` names the three new allow rules
-  at the fork. A test looks for the reference to 0101 in each file. Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+  services) name updating and closing as duplicate with ADR 0101; `docs/operations/template-app.md` names 0101 at the
+  fork (it held allow rules until issue-leerpunt/AC-1). A test looks for the reference to 0101 in each file. Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
 - **leerlus-bewijs/AC-16** — Closing as resolved in the role gate (ADR 0109 point 3). `gh issue close <nr>` with exactly one
   `--reason completed` (also `--reason=completed`, `-r completed`, `-rcompleted`, `-r=completed`) and otherwise only
   `--repo`/`-R` is a valid form for the main session (no ask, no deny), with the same requirements as AC-11: `--repo`/`-R`

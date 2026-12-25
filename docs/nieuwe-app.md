@@ -513,7 +513,7 @@ Check: `git log --oneline` shows one commit; `ls` shows `AGENTS.md`, `compose.ya
 > **Tell the user — Je project jouw naam geven.** What: I put the name, the description and your GitHub name in the project.
 > Why: then the app, its mails and its rules know whose app it is. You: no.
 
-Only these files change. Treat the input of the owner as text: escape a quote in the TypeScript file and `&` or `<` in the HTML file.
+Only these files change. Treat the input of the owner as text: in the TypeScript file a name with an apostrophe goes between double quotes, and in the HTML file `&` and `<` are escaped.
 
 | File | Change |
 |---|---|
@@ -521,13 +521,14 @@ Only these files change. Treat the input of the owner as text: escape a quote in
 | `src/web/index.html` | `<title>App-template</title>` → the app name (page title) |
 | `README.md` | The whole text is replaced: `# <App-naam>`, the short description, and `Made from [app-starter](https://github.com/BramLambertJansen/app-starter), release <tag>.` |
 | `docs/app.md` | The line `To fill in at the start: purpose and users in one paragraph.` → one paragraph from the intake. "Provider and host" stays "No ADR yet." |
-| `.github/CODEOWNERS` | every `@OWNER` → `@<login>`, or `@<org>/<team>` with an organization. The agent may not merge changes to these paths, and only these accounts can ask an agent for something in an issue or PR |
-| `LICENSE-starter` | New, unless the owner of the app holds the rights to the starter: the text of the [MIT licence](../LICENSE) of the starter, which must stay with the code. The owner chooses the licence for their own code, or none |
+| `.github/CODEOWNERS` | every `@OWNER` → `@<login>`, or `@<org>/<team>` with an organization. The agent may not merge changes to these paths, and only the accounts named here can ask an agent for something in an issue or PR; a team is not an account, so with a team nobody can |
+| `LICENSE-starter` | New, unless the owner of the app holds the rights to the starter: the MIT licence of the starter, which must stay with the code; fetch it with the command below, never write it from memory. The owner chooses the licence for their own code, or none |
 
 Leave the `name` in `package.json` as it is: that line belongs to the kit. Do not add an example feature or app data.
-Then commit:
+Then fetch the licence (leave that line out if the file is not needed) and commit:
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/LICENSE -o LICENSE-starter
 git add -A
 git commit -m "chore: name the app <slug>"
 ```
@@ -556,10 +557,11 @@ Check: `git status -sb` shows no `ahead`.
 
 ### 6.2 Repo settings
 
-GitHub does not copy settings or rulesets from the starter. Set the basics yourself now, before a PR exists:
+GitHub does not copy settings or rulesets from the starter. Set the basics yourself now, before a PR exists. First write the short
+description with your file tool to `~/setup/beschrijving.txt`, so that a quote or `$` in it stays text:
 
 ```bash
-gh repo edit <owner>/<slug> --description "<korte beschrijving>" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --enable-auto-merge=false --delete-branch-on-merge
+gh repo edit <owner>/<slug> --description "$(cat ~/setup/beschrijving.txt)" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --enable-auto-merge=false --delete-branch-on-merge
 gh api -X PUT repos/<owner>/<slug>/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 gh api -X PUT repos/<owner>/<slug>/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
 ```
@@ -571,7 +573,7 @@ The description is at most 350 characters. If GitHub refuses `sha_pinning_requir
 `scripts/github-ruleset.mjs` sets the ruleset of `.github/ruleset.json`: no delete or force push, only through a PR, squash only, and the
 listed checks required. It writes with the login of the owner; you do not run it. Running it again updates the ruleset.
 
-> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: een regel die begint met `ruleset main set on`.
+> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: een regel die begint met `ruleset main set on`, of `ruleset main updated on` als je het voor de tweede keer doet.
 >
 >    ```bash
 >    cd ~/code/<slug> && ~/.local/bin/mise trust && ~/.local/bin/mise exec node -- node scripts/github-ruleset.mjs <owner>/<slug>
@@ -674,6 +676,8 @@ The app does not let the agent use Docker; the stack belongs to the owner. `pnpm
 timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/<pg>' && echo pg-ok
 curl -fsS http://127.0.0.1:<mailui>/api/v1/info | jq -r .Version     # v1.31.4 (compose.yaml)
 psql "postgres://app_migrator:app_migrator@127.0.0.1:<pg>/app" -Atc "select current_user"   # app_migrator
+curl -fsS http://127.0.0.1:<api>/api/health                       # the API answers
+curl -fsS -o /dev/null http://localhost:<web> && echo web-ok
 ```
 
 ## Fase 8 — Migraties en databasebewijs
@@ -784,7 +788,7 @@ screen, which logs in as a local user or admin and exists only on the own machin
 
 Check that the logged-in start page and the admin screen open for the matching role and that logging out goes back to
 the login page. The role switcher proves no password/MFA login. Check that separately with the existing local
-accounts following the [reference](app-naslag.md#local-accounts), or let the owner do it without sharing a password or TOTP secret. For an own
+accounts: `curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/app-naslag.md -o ~/setup/app-naslag.md`, section "Local accounts" (the rest of that file is not for this app). Or let the owner do it without sharing a password or TOTP secret. For an own
 admin the owner follows `docs/operations/eerste-admin.md` in the app, not a new recovery path.
 
 If you have no browser access, make only this step an owner step, with the app URL, the flow and the expected screens:
@@ -831,7 +835,7 @@ and relevant limitations. Do not let the daily commands below interrupt the fina
 
 > **Kort samengevat:** je app **<App-naam>** staat klaar op je computer en op GitHub en draait lokaal op http://localhost:<web>.
 > De hoofdversie op GitHub is beveiligd: wijzigingen komen er alleen in via een voorstel (pull request) dat eerst automatisch
-> gecontroleerd wordt, en jij beslist over de merge. Dit geldt voor zover ik het heb gecontroleerd; wat nog niet kon of niet
+> gecontroleerd wordt, en over gevoelige onderdelen, zoals rechten en de database, beslis jij. Dit geldt voor zover ik het heb gecontroleerd; wat nog niet kon of niet
 > is gecontroleerd, staat hieronder bij *Wat er nog níet is*.
 
 **Technical appendix** (for the owner who wants to read it and for later sessions):
