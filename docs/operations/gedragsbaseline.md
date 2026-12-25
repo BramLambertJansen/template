@@ -96,9 +96,9 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
 
 - Template:
 
-```sh
-node scripts/kit/trial-copy.mjs <copy> <commit>
-```
+  ```sh
+  node scripts/kit/trial-copy.mjs <copy> <commit>
+  ```
 
   `<copy>` is a new folder outside any repository. It gets one unsigned first commit, without remote or history, and leaves out what holds the answer of a task: `plugins/evals`, `docs/plans` and, whatever the skill,
   `intake.md` and every spec that holds trials. A task that needs such a file gets it with `--keep <path>`, such as `plugins/evals/debug/tasks.md` for skill-sharpen task 2; the PR names it.

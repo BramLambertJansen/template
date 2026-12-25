@@ -124,6 +124,14 @@ const fixture = () =>
     [PLAIN_SPEC]: 'Nothing of the kind.\n',
   });
 
+/** A `PATH` on which `name` is a shell script with this body. */
+function withProgram(name: string, body: string): string {
+  const bin = temporary();
+  writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}`);
+  chmodSync(path.join(bin, name), 0o755);
+  return `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`;
+}
+
 /** The "How a run goes" section of the recipe; '' when the heading is gone. */
 function section(): string {
   const text = read('docs/operations/gedragsbaseline.md').split('\n## How a run goes\n')[1] ?? '';
@@ -306,22 +314,60 @@ describe('trial copy', () => {
     }
   });
 
-  test('a copy that cannot be unpacked names its own unfinished folder', () => {
+  test('a copy that cannot be unpacked names the step, the error and its own unfinished folder', () => {
     if (!inTemplate(ROOT)) return;
     const repository = fixture();
-    const bin = temporary();
-    writeFileSync(path.join(bin, 'tar'), '#!/bin/sh\nexit 1\n');
-    chmodSync(path.join(bin, 'tar'), 0o755);
+    const path_ = withProgram('tar', 'echo "tar: no room left" >&2\nexit 2\n');
     const folder = path.join(temporary(), 'copy');
 
-    const result = script(repository, [folder, 'HEAD'], {
-      PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`,
-    });
+    const result = script(repository, [folder, 'HEAD'], { PATH: path_ });
 
-    expect([result.status, result.stderr]).toStrictEqual([
-      1,
-      `trial-copy: failed; the unfinished copy is in ${folder}\n`,
-    ]);
+    const line = `trial-copy: unpacking failed: tar: no room left; the unfinished copy is in ${folder}\n`;
+    expect([result.status, result.stderr]).toStrictEqual([1, line]);
+  });
+
+  test('a copy that cannot be committed names the step, the error and its own unfinished folder', () => {
+    if (!inTemplate(ROOT)) return;
+    const repository = fixture();
+    const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    const fails =
+      'case " $* " in *" commit "*) echo "a warning" >&2; echo "fatal: no commit today" >&2; exit 128;; esac\n';
+    const path_ = withProgram('git', `${fails}exec ${real} "$@"\n`);
+    const folder = path.join(temporary(), 'copy');
+
+    const result = script(repository, [folder, 'HEAD'], { PATH: path_ });
+
+    const line = `trial-copy: committing failed: fatal: no commit today; the unfinished copy is in ${folder}\n`;
+    expect([result.status, result.stderr]).toStrictEqual([1, line]);
+  });
+
+  test('outside a repository the script names the step and the error of git', () => {
+    if (!inTemplate(ROOT)) return;
+    const folder = path.join(temporary(), 'copy');
+
+    const result = script(temporary(), [folder, 'HEAD']);
+
+    const line =
+      'trial-copy: reading the repository failed: fatal: not a git repository (or any of the parent directories): .git\n';
+    expect([result.status, result.stderr]).toStrictEqual([1, line]);
+    expect(existsSync(folder)).toBe(false);
+  });
+
+  test('the copy ignores a replace ref and the GIT_* variables of the caller', () => {
+    if (!inTemplate(ROOT)) return;
+    const repository = fixture();
+    const original = tree(repository);
+    write(repository, 'README.md', 'replaced\n');
+    git(repository, 'commit', '-q', '-a', '-m', 'other');
+    git(repository, 'replace', 'HEAD~1', 'HEAD');
+    const folder = path.join(temporary(), 'copy');
+
+    const result = script(repository, [folder, 'HEAD~1', '--keep', TASKS], { GIT_DIR: path.join(folder, 'none') });
+
+    expect([result.status, result.stderr]).toStrictEqual([0, '']);
+    expect(tree(folder).filter((entry) => file(entry) === 'README.md')).toStrictEqual(
+      original.filter((entry) => file(entry) === 'README.md'),
+    );
   });
 
   test('the recipe names the command, and the role gate allows it', () => {

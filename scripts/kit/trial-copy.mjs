@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ZONDER_BIN } from './github-evidence.mjs';
 import { Refusal, run } from './github-rest.mjs';
-import { git } from './starter-release.mjs';
 import { veld } from './veld.mjs';
 
 const SCRIPT = 'trial-copy';
@@ -20,10 +19,65 @@ const AUTHOR = {
   GIT_COMMITTER_EMAIL: 'trial-copy@example.invalid',
 };
 
+// No hooks, fsmonitor, line-end conversion, attributes file or signing.
+const CONFIG = [
+  'core.hooksPath=/dev/null',
+  'core.fsmonitor=false',
+  'core.autocrlf=false',
+  'core.attributesFile=/dev/null',
+  'commit.gpgSign=false',
+].flatMap((setting) => ['-c', setting]);
+
 /** @typedef {{ copy: string, commit: string, keep: string[] }} Request */
 
 const refusal = (/** @type {string} */ line) => new Refusal(`${SCRIPT}: ${line}`);
 const nulSeparated = (/** @type {string} */ output) => output.split('\0').filter((part) => part !== '');
+
+/**
+ * `git` in `dir` without the `GIT_*` variables, global or system config of the caller, and blind to `refs/replace`.
+ * Its stderr is kept on the error.
+ * @param {string} dir @param {readonly string[]} args
+ */
+function git(dir, args, env = {}) {
+  const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !name.startsWith('GIT_'));
+  return execFileSync('git', [...CONFIG, ...args], {
+    cwd: dir,
+    env: {
+      ...Object.fromEntries(inherited),
+      LC_ALL: 'C',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_SYSTEM: '/dev/null',
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_ATTR_NOSYSTEM: '1',
+      GIT_NO_REPLACE_OBJECTS: '1',
+      GIT_GRAFT_FILE: '/dev/null',
+      ...env,
+    },
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+}
+
+/** The first line of stderr that says what is wrong, otherwise the first line there is. @param {unknown} error */
+function errorLine(error) {
+  const lines = String(veld(error, 'stderr') || veld(error, 'message'))
+    .trim()
+    .split('\n');
+  return lines.find((line) => /^(fatal|error):/.test(line)) ?? lines[0] ?? '';
+}
+
+/**
+ * Runs one step; a failure is a refusal that names the step and its error.
+ * @template T @param {string} step @param {() => T} action @returns {T}
+ */
+function attempt(step, action, after = '') {
+  try {
+    return action();
+  } catch (error) {
+    throw refusal(`${step} failed: ${errorLine(error)}${after}`);
+  }
+}
 
 /** @param {readonly string[]} args @returns {Request} */
 function parse(args) {
@@ -93,7 +147,7 @@ function unpack({ root, sha, copy }, roots, keep) {
   try {
     for (const selection of selections) {
       git(root, ['archive', '-o', archive, sha, '--', ...selection]);
-      execFileSync('tar', ['-xf', archive, '-C', copy], { env: ZONDER_BIN, stdio: 'ignore' });
+      execFileSync('tar', ['-xf', archive, '-C', copy], { env: ZONDER_BIN, stdio: ['ignore', 'ignore', 'pipe'] });
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
@@ -114,19 +168,16 @@ function firstCommit(copy) {
 /** @param {readonly string[]} args @returns {string} the output line */
 function trialCopy(args) {
   const { copy, commit, keep } = parse(args);
-  const root = git(process.cwd(), ['rev-parse', '--show-toplevel']).trim();
+  const root = attempt('reading the repository', () => git(process.cwd(), ['rev-parse', '--show-toplevel'])).trim();
   const sha = commitOf(root, commit);
   checkNew(copy);
   const left = leftOut(root, sha);
   const stray = keep.find((name) => !left.files.includes(name));
   if (stray !== undefined) throw refusal(`--keep ${stray} is not a left-out file`);
   mkdirSync(copy, { recursive: true });
-  try {
-    unpack({ root, sha, copy }, left.roots, keep);
-    firstCommit(copy);
-  } catch {
-    throw refusal(`failed; the unfinished copy is in ${copy}`);
-  }
+  const unfinished = `; the unfinished copy is in ${copy}`;
+  attempt('unpacking', () => unpack({ root, sha, copy }, left.roots, keep), unfinished);
+  attempt('committing', () => firstCommit(copy), unfinished);
   const kept = keep.length > 0 ? `; kept: ${keep.join(', ')}` : '';
   return `${SCRIPT}: ${copy} holds ${sha}; left out: ${left.roots.join(', ') || 'nothing'}${kept}`;
 }
