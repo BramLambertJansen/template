@@ -113,11 +113,13 @@ Paths in input order, each once; every path above lite has a line with its own l
 A PR may be lite whatever the minimum when its whole diff only moves pins:
 
 - **A pin** is the exact version of a dependency, tool, image or GitHub Action that is already there, with its digest or SHA and the version
-  comment beside it. The lockfile may only follow; a version locked within an unchanged range counts as a pin.
-- **Not:** a major (as Renovate names it), another name, registry or source, a range, a version younger than 7 days (OV-4), or any other changed
-  line: code, configuration, test, text.
-- **Who:** the main session says `pins only` in the route line; the reviewer agrees on the real diff, in doubt not. A digest or SHA that Renovate did
-  not write is compared with its source; when that cannot be done, the minimum holds. The owner lands it.
+  comment beside it. The lockfile may only follow: what pnpm resolved for that version, also a new transitive package, without a change in
+  `pnpm-workspace.yaml`. A version locked within an unchanged range counts as a pin.
+- **Not:** a major (as Renovate names it), another name, registry or source, a range, a version younger than 7 days, security update or not (OV-4), or any other
+  changed line: code, configuration, test, text.
+- **Who:** the main session says `pins only` in the route line; the reviewer agrees on the real diff, in doubt not. For a version,
+  digest or SHA that Renovate did not write the main session compares it with its source, with the release date, and puts command and output in the PR;
+  the reviewer checks that evidence. Without it the minimum holds. The owner lands it, also during the temporary exception of R-REPO-01.
 
 This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. A malicious or broken version is still held back by the
 7 days (Renovate, and pnpm at install), `trustPolicy`, digests and SHAs, the full CI with osv-scanner, the reviewer and the owner. None of these reads
@@ -200,8 +202,8 @@ PR 3:
 
 - **minimum-route/AC-14** — For `.github/workflows/ci.yml` the CLI prints `minimum route: ultra` and the `way down` line above, verbatim: the script names
   both cases and applies neither. Test: `test/scripts/feiten-route.test.ts`
-- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: no major, no code, configuration or test change, the owner lands it. In R-WORK-04 the
-  word "dependency" points to that exception. Test: `test/rails/minimum-route-docs.test.ts`
+- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: same name and source, no range, no major, at least 7 days old, no code,
+  configuration or test change, the owner lands it. R-WORK-04 excepts a pins-only PR from its whole ultra list, not from one word. Test: `test/rails/minimum-route-docs.test.ts`
 - **minimum-route/AC-16** — `compose.yaml` has exactly one image `mcr.microsoft.com/playwright`, pinned by digest, and its tag is `v<version>-<distribution>` with the
   exact version of `@playwright/test` in `package.json`. Test: `test/scripts/renovate-config.test.ts`
 - **minimum-route/AC-17** — One rule in `renovate.json` matches the managers `github-actions` and `npm`, only for `minor`, `patch`, `pin` and `digest`, and its one
@@ -239,7 +241,7 @@ PR 3:
   `reviewer.md` (3886 of 3900 bytes) and `review-checklists.md` (4595 of 4600) are full (`test/rails/review-checklists.test.ts:35`, `:64`): cut text there.
 - Both: a changelog fragment, a `Factory-growth:` line, `.kit/parser-keywords.json`. The main session edits `.claude/` with the
   owner's approval. Checks: `check-docs`, `check:budget`, `pnpm ratchet`.
-- PR 3, texts: `WAY_DOWN` in `scripts/kit/route.mjs`; R-WORK-03 and R-WORK-04; `docs/how-it-works.md` (step 2 and the paragraph on protected files);
+- PR 3, texts: `WAY_DOWN` in `scripts/kit/route.mjs`; R-WORK-03 and R-WORK-04; `docs/how-it-works.md` (step 2, the row "When" and the paragraph on protected files);
   `docs/glossary.md` (critical work); ADR 0126 point 3. The skill `intake` is shared with the starter, so its line adds only "or another case that "Routes" in
   the repo file names"; `.claude/repo.md` already points to R-WORK-03. Spec intake: the row `## Plan card`; its AC-5 stays true.
 - PR 3, no change: R-WORK-02, `reviewer.md`, `review-checklists.md` and the skill `deliver` say only "the way down".
@@ -247,7 +249,7 @@ PR 3:
   that the image is set by hand.
 - PR 3, existing tests (R-TEST-02): the constant `WAY_DOWN` in `test/scripts/feiten-route.test.ts` and `test/scripts/reviewpakket-route.test.ts`, because the sentence changes.
 - PR 3, budget: of the files with pins only `.github/workflows/` and `package.json` count; `compose.yaml`, `Dockerfile` and `mise.toml` are in `.kit/starter.json`,
-  so the groups dbmate and node need no note. `renovate.json` goes to the starter: the line also appears in an app, where the check only reports.
+  so the groups dbmate and node need no note. Spec budget-per-pr: Renovate may write the line too. `renovate.json` goes to the starter: the line also appears in an app, where the check only reports.
 - The role gate (`rails/hooks/lib/rolhek.mjs`) allows the new argument forms: no settings or `allowed-tools` change.
 
 ## Out of scope
@@ -258,6 +260,8 @@ PR 3:
 
 ## Test plan
 
+- PR 3: AC-16 is already true, so its proof is a change on one side that turns it red. By hand, after landing: the first grouped Renovate PR shows the line of
+  AC-17 and `check:budget` is green.
 - Tests first by the tester, per PR. AC-3, AC-8, AC-9, AC-11 on a real temporary repository; AC-2 on a fake API.
 - PR 1 carries its own route line, PR 2 its own `## Route`.
 
@@ -269,4 +273,5 @@ PR 3:
 - **OV-2 ✅ decided** — `pr:merge` compares the route line with the reviewed route (AC-13); else a PR reviewed as ultra can land as lite.
 - **OV-3 ✅ decided** — files under `starter/` weigh as the place they get in an app; no new row in `.claude/gates.json`, so no write right changes.
 - **OV-4** — A security update skips the 7 days of Renovate. May it still be lite as pins only?
-  Recommendation: no, it keeps the minimum: the waiting time is the main guard against a malicious release.
+  Recommendation, and what this spec says: not before the version is 7 days old; until then the minimum holds, because the waiting time is the main
+  guard against a malicious release. The owner decides by landing.
