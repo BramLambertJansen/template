@@ -70,6 +70,23 @@ loads it at every session start; a runtime that does not follow imports reads it
 - `check-docs` reports `docs:app-md:<…>` if `CLAUDE.md` imports the file and it is missing
   (`scripts/kit/check-docs.mjs`, `appMdViolations`).
 
+## Automatic sign-out
+
+Whoever gives no input for the idle time of the app is signed out, in every role (spec
+[idle-sign-out](template/specs/idle-sign-out.md)).
+
+- Pick the time in `src/shared/limits.ts` (`IDLE_SIGN_OUT_SECONDS`), from 5 minutes to 12 hours; 12 hours is the default. The
+  server and the browser both read it, and the server does not start on another value
+  (`src/core/api/server/compose.ts`).
+- The user sees a warning 2 minutes before, with "Ingelogd blijven" and "Uitloggen". Without an answer the sign-in screen
+  says the session has expired, and unsaved text is gone.
+- Typing, clicking, tapping and scrolling count, in any tab of the browser; moving the mouse, a running upload and
+  background requests do not (`src/core/web/account/idle-sign-out.tsx`).
+- Lowering the time also shortens the sessions that already exist, within the next rounds of the cleanup job
+  (`src/core/api/auth/purge.ts`). A tab that is open keeps the old time until it reloads.
+- An app with an own way of signing in removes the key `app-last-input` after it succeeds (`clearIdleKey` in
+  `src/core/web/lib/idle-clock.ts`), or the browser can keep refusing until twice the idle time has passed.
+
 ## A protected path of your own
 
 An app protects its own paths (for example a payment module) in `.claude/gates.app.json`, not in `.claude/gates.json`: that
