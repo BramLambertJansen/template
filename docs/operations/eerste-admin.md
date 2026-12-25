@@ -88,7 +88,8 @@ After that the mailbox alone opens the account, so the check of the person comes
 The attacker then reads the mailbox, so a new link alone lets them in again.
 
 1. Block the account on `/admin/accounts`; its sessions end at once. Then compare its address with the one you know. Did it change? Then a new link
-   goes to the attacker: do not run the command, the account stays blocked.
+   goes to the attacker: do not run the command, the account stays blocked. Is it the only administrator? The app does not block that one: first make another
+   administrator with `admin:create`, on an address you trust, and let them block this one.
 2. Reach the real person through the contact detail you know. Run `account:recover` again only once they confirm that the mailbox is theirs alone again.
    Can they not get it back? Then the account stays blocked.
 3. Unblock only after they confirm, through that same contact detail, that they set the new password themselves. Link expired? Run

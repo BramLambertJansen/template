@@ -195,7 +195,8 @@ a new password through the mail. If the request turns out to be false, the
 attacker reads that mailbox, so a new link alone lets them in again:
 
 1. Block the account on `/admin/accounts`; that ends its sessions. Then compare its address with the known one: with a session the attacker can have
-   changed it, and a new link would go to them. Changed? Then the account stays blocked.
+   changed it, and a new link would go to them. Changed? Then the account stays blocked. The only administrator cannot be blocked
+   (LAST_ADMIN): first make another one with `admin:create`, on a trusted address, who then blocks this one.
 2. Reach the real person through the known contact detail. Run the command again only once they confirm that the mailbox is theirs alone again. Cannot
    they get it back? Then the account stays blocked: changing its address is out of scope.
 3. Unblock only after the person confirms, through that same contact detail, that they set the new password themselves. Link expired? Run again,

@@ -56,7 +56,7 @@ insert into catalogus values
   -- File storage (spec bestandsopslag, deel C): the job files.delete-blobs claims and finishes keys as app_jobs.
   ('app.claim_file_deletions(integer, integer)', 'job', 'only app_jobs: claims keys from app.file_deletions for the job files.delete-blobs'),
   ('app.finish_file_deletion(text)', 'job', 'only app_jobs: deletes the row after a successful delete of the object'),
-  -- Emergency recovery (spec accountbeheer, accounts/AC-37): the audit row of admin:create --reset-mfa.
+  -- Emergency recovery (spec accountbeheer, accounts/AC-37): the audit row of admin:create --reset-mfa and account:recover.
   ('app.audit_second_factor_reset(text)', 'intern', 'only app_migrator without an actor: scripts/db/recovery-steps.mjs');
 
 -- Rows of the app. A row for a kit function is refused; the other rows join the catalogue after the assert on the job
