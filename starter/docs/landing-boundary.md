@@ -89,6 +89,7 @@ Compared:
 
 Not compared yet: the merged files (`package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json`), the generated files except `src/core/api/db/schema.ts`, and an own tool config that hides one of the kit, such as an
 `eslint.config.js` in a folder. Every comparison says so.
+So the owner looks at one thing in a PR on `package.json`: `packageManager` is a plain version of pnpm, never a `path:`. With a path, mise puts a folder of the app first among the tools that this check runs with.
 
 When it is red, the log names each file. Put a kit file back as the release has it, and put your own change beside it, in a file of the app or in an extension (`docs/app-skills/`). When the kit lacks something, report it as a kit lesson; do not patch it here.
 A red one that says it could not fetch or could not finish proves nothing: run it again.
