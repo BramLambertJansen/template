@@ -35,7 +35,7 @@ No change for users: no route, permission, role or screen changes. It concerns d
    - a pipe or transform whose input side is allowed, such as `z.string().transform(...)` and `z.stringbool()`;
    - a `z.union()` of allowed options only.
    Everything else gives, when the contract loads,
-   `<METHODE> <pad>: queryveld '<veld>' kan niet als querystring (<soort>); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`.
+   `<METHODE> <pad>: query field '<veld>' cannot be a query string (<soort>); use z.string(), z.enum(), z.coerce.number() or z.stringbool()`.
    `<soort>` is the `def.type` of the first refused node, after unwrapping `optional`, `default` and `prefault` and through the options of a union (in order) and the input side of a pipe. Exceptions: `coerce.boolean` for `z.coerce.boolean()`; `literal` for a literal with a value that is not a string. Examples: `z.number()` → `number`, `z.literal(1)` → `literal`, `z.union([z.string(), z.number()])` → `number`, `z.string().nullish()` → `nullable`, `z.preprocess(f, z.string())` → `transform`, `z.string().catch('')` → `catch`, `z.string().readonly()` → `readonly`. POST, PUT and PATCH stay unchanged.
 4. **No `ctx.audit` in GET.** For a contract with method `GET` the handler gets a context without `audit`, in both overloads of `defineRoute` (with and without `prepare`) and in `definePartnerRoute`. `ctx.audit` in such a handler is a type error. At run time too the context of a GET handler has no key `audit`, in all three paths of `createApp` (plain, `prepare`, partner step), so that the type and the value are equal. If a read must be audited, it is a POST route. DELETE, POST, PUT and PATCH keep `ctx.audit`.
 
