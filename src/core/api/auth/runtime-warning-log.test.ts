@@ -3,6 +3,7 @@ import pg from 'pg';
 import { afterEach, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { SendMail } from '../mail/smtp.ts';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { createAuth, type Auth } from './auth.ts';
 import { createMailing } from './mailing.ts';
 import { confirmEmail } from './profile.ts';
@@ -52,6 +53,7 @@ async function withIdleConnection(verify: (emit: (error: Error) => void) => Prom
     databaseUrl: 'postgres://localhost/auth-unit-test',
     secret: 'abcdefghijklmnop0123456789qrstuvwxyz',
     sendInvitation: () => Promise.resolve(),
+    paths: defineAccountPaths({}),
   });
   try {
     const index = on.mock.calls.findIndex(([event]) => event === 'error');

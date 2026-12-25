@@ -1,13 +1,15 @@
 import { betterAuth } from 'better-auth';
 import pg from 'pg';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
-import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { createInviteePool } from '../../src/core/api/auth/auth.ts';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { type AuthConfig, createAuthOptions } from '../../src/core/api/auth/options.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { APP_ORIGIN, inviteAndSend, latestMailTo, required, tokenFrom } from './harness.ts';
+import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
+import { APP_NAME } from '../../src/shared/app.ts';
 
 // CHANGED (accounts/AC-28): hold the real guard queries until all three auth connections are in use.
 // A fourth request can join only once one transaction completes. The independent pool must make progress
@@ -23,11 +25,13 @@ const PASSWORD = 'ab-'.repeat(6);
 const origin = APP_ORIGIN;
 const clientIpHeader = required('CLIENT_IP_HEADER');
 const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test', { requireTls: false });
+const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
 // No passwordHashing override: production scrypt, as in production.
 const authConfig: AuthConfig = {
   origin,
   secret: required('AUTH_SECRET'),
   clientIpHeader,
+  paths: accountPaths,
   sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
 };
 const auth = createAuth({ ...authConfig, databaseUrl: required('AUTH_DATABASE_URL') });

@@ -17,6 +17,7 @@ import {
   STEP_4,
   TEST_TIMEOUT,
 } from './admin-create-recovery-harness.ts';
+import { accountPaths } from '../../src/shared/account.ts';
 
 // Emergency recovery with `admin:create` (spec accountbeheer, accounts/AC-29 to AC-36, AC-41 and AC-43): real database,
 // real script, Better Auth and Mailpit (`pnpm test:db`). AC-37 is db/tests/second_factor_reset.sql.
@@ -30,7 +31,7 @@ afterAll(async () => {
 async function resetToken(email: string): Promise<string> {
   const mail = await latestMailTo(email);
   expect(mail.subject).toBe(RESET_SUBJECT);
-  const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(mail.text);
+  const match = new RegExp(`${accountPaths.invitation}\\?token=([^&\\s]+)&soort=reset`).exec(mail.text);
   return decodeURIComponent(match?.[1] ?? '');
 }
 

@@ -75,11 +75,11 @@ No new component and no visual change. Design of the sets:
 2. **One file per language.** Every text module becomes a pair `<name>.en.ts` and `<name>.nl.ts` next to a small
    `<name>.ts` that keeps today's import path:
    - core: `src/core/web/copy/ui.{en,nl}.ts` (`uiTexts`), `src/core/web/copy/errors.{en,nl}.ts` (`coreErrorTexts`),
-     `src/core/api/mail/texts.{en,nl}.ts` (password reset, the four e-mail change mails, the layout line);
+     `src/core/api/mail/texts.{en,nl}.ts` (password reset, the four e-mail change mails, the layout line),
+     `src/core/shared/account/mail-texts.{en,nl}.ts` (invitation; the app keeps only its own wording, in `src/shared/account.ts`);
    - app: `src/web/copy/ui.{en,nl}.ts` (`copy`, `roleLabels`, `fileTypeLabels`, theme labels, dev role switcher),
      `src/web/copy/errors.{en,nl}.ts`, `src/shared/copy/validation.{en,nl}.ts` (nieuw; the zod messages of
-     `src/shared/schemas/auth.ts`, `src/core/shared/account/contracts.ts`, `src/shared/contracts/me.ts:27-28`),
-     `src/api/mail/texts.{en,nl}.ts` (invitation).
+     `src/shared/schemas/auth.ts`, `src/core/shared/account/contracts.ts` and `schemas.ts` there, `src/shared/contracts/me.ts:27-28`).
 3. **Equal keys by type.** The English file is the source: `export const en = { … } as const`. A shared helper type
    `Texts<T>` (`src/core/shared/language.ts`) widens every string literal to `string`, keeps nested objects and keeps
    function parameter types (as property types, not method syntax, so `strictFunctionTypes` applies), readonly arrays

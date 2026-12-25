@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { z } from 'zod';
+import { accountPaths } from '../../src/shared/account.ts';
 import { createAuth, inviteUser } from '../../src/core/api/auth/index.ts';
 
 // Helper for e2e/rate-limit.spec.ts (spec rate-limit/AC-6), only in the runner (ADR 0044).
@@ -17,6 +18,7 @@ const auth = createAuth({
   secret: required('AUTH_SECRET'),
   databaseUrl: required('AUTH_DATABASE_URL'),
   sendInvitation: () => Promise.resolve(),
+  paths: accountPaths,
 });
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 

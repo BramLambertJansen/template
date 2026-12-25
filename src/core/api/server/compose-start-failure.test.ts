@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { baseRoles } from '../../shared/roles.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Auth } from '../auth/index.ts';
@@ -50,7 +51,7 @@ function harness() {
           admin: { email: 'admin@example.test', name: 'Admin' },
         },
       },
-      invitationMail: ({ email, url }) => ({ to: email, subject: 'Invitation', text: url }),
+      account: { paths: defineAccountPaths({}), mailTexts: {} },
       loginRequiresMfa: () => () => Promise.resolve(false),
       createServices: () => undefined,
       buildApp: createApp,

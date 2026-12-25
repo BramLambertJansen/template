@@ -10,6 +10,7 @@ import { createResetOwner, createSendResetPassword } from './reset-password.ts';
 import { createEndOpenAccess } from './end-open-access.ts';
 import type { TestPasswordHashing } from './password-hashing.ts';
 import { createInviteeGuard } from './revoke-invitation.ts';
+import type { AccountPaths } from '../../shared/account/paths.ts';
 import {
   AUTH_RATE_LIMIT_WINDOW_SECONDS,
   EMAIL_CHANGE_TTL_SECONDS,
@@ -32,6 +33,8 @@ export interface AuthConfig {
   // Exactly APP_ORIGIN (framework §6: AUTH_BASE_URL = APP_ORIGIN); Better Auth sits under /api/auth.
   readonly origin: string;
   readonly secret: string;
+  // The screen paths of the account module, for the links in the mails.
+  readonly paths: AccountPaths;
   readonly sendInvitation: (invitation: Invitation) => Promise<void>;
   // Without it: no header at all is trusted (no spoofable x-forwarded-for); locally Better Auth falls back to
   // 127.0.0.1.
@@ -49,12 +52,11 @@ export interface AuthConfig {
 const NO_TRUSTED_IP_HEADER = 'x-template-no-ip-header';
 
 export const AUTH_BASE_PATH = '/api/auth';
-export const INVITATION_PATH = '/uitnodiging';
 
-// Link to /uitnodiging; a reset link gets `&soort=reset` (spec accountbeheer-uitbreiding: title and error code follow
-// soort).
-function invitationLink(origin: string, token: string, soort: 'uitnodiging' | 'reset'): string {
-  const base = `${origin}${INVITATION_PATH}?token=${encodeURIComponent(token)}`;
+// Link to the invitation screen; a reset link gets `&soort=reset` (spec accountbeheer-uitbreiding: title and error code
+// follow soort).
+function invitationLink({ origin, paths }: AuthConfig, token: string, soort: 'uitnodiging' | 'reset'): string {
+  const base = `${origin}${paths.invitation}?token=${encodeURIComponent(token)}`;
   return soort === 'reset' ? `${base}&soort=reset` : base;
 }
 
@@ -191,7 +193,7 @@ function emailAndPasswordOptions(config: AuthConfig, database: Pool, mailing: Ma
     sendResetPassword: createSendResetPassword({
       database,
       mailing,
-      linkFor: (token, soort) => invitationLink(config.origin, token, soort),
+      linkFor: (token, soort) => invitationLink(config, token, soort),
       sendInvitation: config.sendInvitation,
     }),
   } satisfies BetterAuthOptions['emailAndPassword'];

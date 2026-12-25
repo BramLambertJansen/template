@@ -216,6 +216,7 @@ const SESSIE_GUARD =
 // `accountRoutes.<screen>` from '#web/lib/account.ts' and then `component`, the screen of core that belongs to it.
 const ACCOUNT_SCREENS = [
   { screen: 'accounts', component: 'AccountsPage', source: '#core/web/account/accounts/accounts-page.tsx' },
+  { screen: 'invitation', component: 'InvitationPage', source: '#core/web/account/invitation/invitation-page.tsx' },
 ];
 const named = (source, name) =>
   `ImportDeclaration[importKind!='type'][source.value='${source}'] > ImportSpecifier[importKind!='type'][imported.name='${name}'][local.name='${name}']`;
@@ -271,9 +272,9 @@ const railConfigs = [
   restrict(
     'route-guard',
     ['src/web/routes/**/*.{ts,tsx}'],
-    ['src/web/routes/login.tsx', 'src/web/routes/uitnodiging.tsx'],
+    ['src/web/routes/login.tsx'],
     "Every screen route in src/web/routes sets `beforeLoad: guard('<permissie>')` in createFileRoute(…)({ … }), with guard from " +
-      "'#web/lib/session.ts' (R-WEB-01, R-EXC-03); exception only login.tsx and uitnodiging.tsx.",
+      "'#web/lib/session.ts' (R-WEB-01, R-EXC-03); exception only login.tsx.",
     ROUTE_GUARD_SELECTORS,
   ),
   restrict(

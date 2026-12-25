@@ -26,6 +26,11 @@ export const coreErrorCodes = [
   'ACCOUNT_INVITED',
   'ACCOUNT_BLOCKED',
   'ACCOUNT_DEACTIVATED',
+  // Invitation screen (spec account-module, PR 4): made by the web from the answers of Better Auth.
+  'INVITATION_INVALID',
+  // Reset link from an administrator: expired or already used (web, step resetPassword of authErrorCode).
+  'RESET_LINK_INVALID',
+  'AUTH_BUSY',
 ] as const;
 
 export type CoreErrorCode = (typeof coreErrorCodes)[number];

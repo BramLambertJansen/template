@@ -190,7 +190,6 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/api/integrations/index.ts',
   'src/api/kit.ts',
   'src/api/login-policy.ts',
-  'src/api/mail/invitation.ts',
   'src/api/services.ts',
   'src/shared/account.ts',
   'src/shared/app.ts',

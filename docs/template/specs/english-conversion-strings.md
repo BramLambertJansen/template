@@ -45,9 +45,9 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json`; `rails/hooks/lib/bilingual.mjs:109-110` says the
   generators keep writing Dutch until phase 6. `.github/CODEOWNERS:1-5` is generated from `KOP` in
   `scripts/kit/codeowners.mjs:24-30`.
-- Snapshots: only `src/api/mail/__snapshots__/invitation.test.ts.snap` and
+- Snapshots: only `src/api/mail/__snapshots__/invitation.test.ts.snap` (withdrawn), in `src/core/api/account/` since account-module PR 4, and
   `src/core/api/mail/__snapshots__/layout.test.ts.snap`; their keys are test names. The mail tests of
-  `src/core/api/mail` and `src/api/mail` render mail text (spec `ui-language` deel C), so their test names and
+  `src/core/api/mail` and of the invitation mail render mail text (spec `ui-language` deel C), so their test names and
   snapshot keys are kept as `ui-text` in parts G and D and move with deel C.
 - Templates: `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` are read by
   `scripts/kit/spec-koppen.mjs:21-37` through the shared word table (concept `specHeading`, both languages since phase 2)
@@ -149,7 +149,7 @@ confirms D1 to D18 with the merge of this spec):
     `src/core/api/env.ts`, `ongeldige cursor` in `src/core/shared/cursor.ts:51`): translated; a doc that quotes the old
     text changes in the same PR (D12).
 - D9 UI boundary: UI text is what spec `ui-language` owns: the text modules (`src/web/copy/**`, `src/core/web/copy/**`,
-  the future `src/shared/copy/validation`, the mail texts of `src/core/api/mail` and `src/api/mail`), the
+  the future `src/shared/copy/validation`, the mail texts of `src/core/api/mail` and `src/core/shared/account`), the
   design-system catalogue `src/web/features/design-system/**`, the literals it names (`list-toolbar.tsx:164`, `:169`,
   `:188`, the dev role switcher, the sample theme labels), the zod messages of `src/shared/schemas/**` and
   `src/shared/contracts/**`, and every test literal that equals or selects such a text (its deel D). Phase 6 changes

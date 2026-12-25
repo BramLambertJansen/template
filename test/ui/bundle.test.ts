@@ -140,6 +140,19 @@ describe('production bundle', () => {
     expect(outside.some(isBetterAuth)).toBe(true);
   }, 30_000);
 
+  // The entry runs after the chunks it imports. So the setting in the entry comes too late for a schema in a shared chunk:
+  // zod then tries `new Function`, which the CSP reports. test/ui/zod-csp-bundle.test.ts proves what the setting does.
+  test('account-module/AC-56: the setting of zod is in the chunk of zod itself, after it', async () => {
+    const chunks = await productionChunks();
+    const isZod = (id: string) => /\/node_modules\/zod\//.test(id);
+    const withZod = chunks.filter((chunk) => chunk.moduleIds.some(isZod));
+
+    expect(withZod).toHaveLength(1);
+    const [chunk] = withZod;
+    expect(chunk?.moduleIds.at(-1)).toBe(path.join(root, 'src/core/web/lib/zod-config.ts'));
+    expect(chunk?.moduleIds.slice(0, -1).filter((id) => !isZod(id))).toStrictEqual([]);
+  }, 30_000);
+
   test('account-module/AC-20: the check names server code and drizzle-orm (control)', () => {
     const server = [
       '/repo/src/core/api/account/index.ts',
