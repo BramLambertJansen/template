@@ -185,6 +185,9 @@ function skipHeredocs(s, start, pending) {
   return i;
 }
 
+// `EOF`, `\EOF`, `'EOF'` or `"EOF"`: where another form ends its body, bash and the guard can read it differently.
+const DELIMITER = /^(\\?[\w.-]+|'[\w .-]+'|"[\w .-]+")$/;
+
 /**
  * One redirect at `i`: records its target on the segment and returns the next position.
  * @param {string} s
@@ -194,9 +197,13 @@ function readRedirect(s, { i, seg, pending }) {
   const op = REDIRECT.exec(s.slice(i))?.[1] ?? '';
   let at = i + op.length;
   while (s[at] === ' ' || s[at] === '\t') at += 1;
+  // bash joins the lines before it reads the operator: `<`, a continuation and `<` are a here-document
+  if (s.startsWith('\\\n', at)) throw new Unparsable('a line continuation after a redirect');
   const { word, end } = lexWord(s, at);
   if (op === '<<' || op === '<<-') {
-    pending.push({ delim: word.t, strip: op === '<<-', quoted: /['"\\]/.test(s.slice(at, end)) });
+    const raw = s.slice(at, end);
+    if (!DELIMITER.test(raw)) throw new Unparsable('a heredoc delimiter that is no plain name');
+    pending.push({ delim: word.t, strip: op === '<<-', quoted: /['"\\]/.test(raw) });
   } else if (!(op.endsWith('&') && /^(\d+|-)$/.test(word.t))) {
     (op === '<' || op === '<<<' || op === '<&' ? seg.ins : seg.outs).push(word);
   }
@@ -216,6 +223,8 @@ function closeSegment(sc, sep) {
 /** @param {string} s @param {number} i @param {Scan} sc @returns {number} */
 function scanOperator(s, i, sc) {
   const op = OPERATOR.exec(s.slice(i))?.[1] ?? ';';
+  // bash joins the lines first: `&`, a continuation and `&` are one operator
+  if (/^(\\\n)+[&|;()<>]/.test(s.slice(i + op.length))) throw new Unparsable('a line continuation in an operator');
   if (op === '(' && s[i - 1] === '(') sc.opaque.push('((');
   closeSegment(sc, op);
   sc.depth = Math.max(0, sc.depth + (op === '(' ? 1 : op === ')' ? -1 : 0));
@@ -338,6 +347,7 @@ function scanAt(s, i, sc) {
     return skipHeredocs(s, i + 1, sc.pending);
   }
   if ((c === '<' || c === '>') && s[i + 1] === '(') throw new Unparsable('process substitution');
+  if (sc.opaque.length > 0 && rest.startsWith('<<')) throw new Unparsable('`<<` next to `((`: a shift or a heredoc');
   if (REDIRECT.test(rest)) return readRedirect(s, { i, seg: sc.seg, pending: sc.pending });
   return OPERATOR.test(rest) ? scanOperator(s, i, sc) : scanWord(s, i, sc);
 }

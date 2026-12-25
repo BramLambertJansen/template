@@ -262,6 +262,13 @@ describe('gate-launchers/AC-27 a variable hides no file and no option from the r
     'echo "$\\\n(git push origin main)"',
     'cat <<EOF\n$\\\n(git push origin main)\nEOF',
     "cat <<EOF\nfoo\\\nEOF\necho '\nEOF\ngit push origin main\necho '",
+    'cat <<E\\\nOF\n$(git push origin main)\nEOF',
+    'cat <<\\\nEOF\n$(git push origin main)\nEOF',
+    "cat <\\\n<EOF\necho '\nEOF\ngit push origin main\necho '",
+    'cat <<"\\E"\nE\necho \'\n\\E\ngit push origin main\necho \'',
+    'cat <\\\n(git push origin main)',
+    '(\\\n(1<<2))\ngit push origin main\n2',
+    '((1<<2))\ngit push origin main\n2',
     'echo $[X=25519]; cat id_ed$X',
     'echo "$[X=25519]"; cat id_ed$X',
     'echo ${X:-${Y:=.en}}; cat ${Y}v',
@@ -292,6 +299,8 @@ describe('gate-launchers/AC-27 a variable hides no file and no option from the r
   test('gate-launchers/AC-27 an ordinary variable keeps its verdict', () => {
     const allowed = [
       'cat $X',
+      'cat a |\\\n  head -3 \\\n  -q',
+      'cat <<\\EOF\n$(x)\nEOF',
       'cat <<EOF\n$X ${X} ${X:-a}\nEOF',
       "cat <<'EOF'\n${X:=a} \\\n$[1]\nEOF",
       'cat "${X}/a.txt"',
