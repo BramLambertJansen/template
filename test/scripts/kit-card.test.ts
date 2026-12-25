@@ -2,7 +2,7 @@ import { chmodSync, readFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { assemble } from '../../scripts/kit/starter-assemble.mjs';
-import { KIT, releaseHash } from '../../scripts/kit/kit-card.mjs';
+import { kitRepository, releaseHash } from '../../scripts/kit/kit-card.mjs';
 import * as fx from './kit-card-fixture.ts';
 
 // Spec app-knows-its-kit: the birth card `.kit/owned.json` and `.kit/classes.json` of an assembly.
@@ -207,7 +207,7 @@ describe('a trial', () => {
 test('app-knows-its-kit/AC-18: the kit that the card names is the template repository of the gates', () => {
   const gates: unknown = JSON.parse(readFileSync(path.join(fx.ROOT, '.claude/gates.json'), 'utf8'));
 
-  expect(gates).toHaveProperty('template.repository', KIT);
+  expect(gates).toHaveProperty('template.repository', kitRepository());
 });
 
 test('app-knows-its-kit/AC-22: with --force a file of the target stays and is in neither file, and the older card is replaced', () => {

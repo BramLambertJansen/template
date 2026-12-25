@@ -55,7 +55,7 @@ n/a — no external service and no new network call; `starter:release` keeps the
 
 ## Reuse and UX
 
-n/a as UI — command line. New module `scripts/kit/kit-card.mjs`: the names of the two repositories, the forms of tag and commit, the hash of a file, the release hash and the text of the card. It imports only `node:` modules, so PR 2 can
+n/a as UI — command line. New module `scripts/kit/kit-card.mjs`: the name of the starter, the name of the kit as `.claude/gates.json` of the code that runs gives it (`template.repository`; template-repo/AC-10 allows no literal), the forms of tag and commit, the hash of a file, the release hash and the text of the card. It imports only `node:` modules, so PR 2 can
 ship it to the app. It joins `ASSEMBLER_FILES`.
 
 ### Who names the release
@@ -168,7 +168,7 @@ The kit's own job `secrets` scans every commit of the PR, so a test file holds a
 - **app-knows-its-kit/AC-15** — Given the card and the classes of the real assembly, then Prettier, with the `.prettierrc.json` and `.prettierignore` of the assembly, does not ignore them and finds nothing to change. Test: `test/scripts/kit-card-real.test.ts`
 - **app-knows-its-kit/AC-16** (risk) — Given the pattern of the betterleaks rule `generic-api-key` as a frozen copy in the test, then it matches a sample line with the key `db/tests/auth.sql` (example) and a bare hash, and no line of the real card or classes. The test builds that sample at run time from parts, never as a literal. Test: `test/scripts/kit-card-real.test.ts`
 - **app-knows-its-kit/AC-17** (risk) — Given the kit itself, then neither `.kit/owned.json` nor `.kit/classes.json` exists there, and no pattern of `.kit/starter.json` matches `.kit/owned.json`. Test: `test/scripts/kit-card-real.test.ts`
-- **app-knows-its-kit/AC-18** — Given the name of the kit in `kit-card.mjs`, then it equals `template.repository` in `.claude/gates.json`. Test: `test/scripts/kit-card.test.ts`
+- **app-knows-its-kit/AC-18** — Given the name of the kit that `kit-card.mjs` puts in the card, then it equals `template.repository` in `.claude/gates.json`, and the module does not hold it as a literal (template-repo/AC-10). Test: `test/scripts/kit-card.test.ts`
 - **app-knows-its-kit/AC-19** — Given the scan of starter-release/AC-25, then it also finds a call of `assemble` whose options name no `repo`, such as `assemble(root, { trial: true })`, and does not find `assemble(out, { repo, trial: true })` on a fixture. Test: `test/scripts/starter-tests-in-app.test.ts`
 - **app-knows-its-kit/AC-20** — Given `docs/how-it-works.md` and `docs/operations/gedragsbaseline.md`, then the command `node scripts/kit/starter-assemble.mjs` stands there with `--trial`; and `docs/operations/kit-release.md` says that the card of a trial has no tag and that an app never starts from it. Test: `test/docs/starter-release-docs.test.ts`
 - **app-knows-its-kit/AC-21** (risk) — Given `--force` and a target in which `.kit/owned.json` is a symlink, then the assembly refuses with `.kit/owned.json is a symlink`; given one in which it is a directory, with `.kit/owned.json exists in the target as a directory`. Nothing is written, also not behind the link; one named test per case. Test: `test/scripts/kit-card-refusals.test.ts`
@@ -199,7 +199,7 @@ The messages are those of `AssembleError`. The command line puts `starter-assemb
 | `.kit/owned.json` in the target is a symlink or a directory, with `--force` | the existing messages: `.kit/owned.json is a symlink`, `.kit/owned.json exists in the target as a directory` (AC-21) | exit 1 |
 | No target directory, or two | the usage line with the two forms, as today | exit 2 |
 | `--force` into a directory with other files | those files stay and are in neither file; an older card there is replaced (AC-22) | — |
-| The assembly breaks off halfway | the target has no card, also with `--force` over an older one: that one is removed before the first write (AC-23, AC-24) | the error as it comes, as today |
+| The assembly breaks off halfway | the target has no card, also with `--force` over an older one: that one is removed before the first write (AC-23, AC-24). Only when the write of the card itself fails, such as on a full disk, a cut-off card can stay; the command fails then | the error as it comes, as today |
 | A check refuses, with `--force` over an older card | that card stays as it was (AC-27) | exit 1 |
 | Release `0.5.0` goes out before this PR | it has no card. Its tree is still reproduced by its own assembler, since `starter:release` refuses another one; the first release with a card is the next. An app from `0.5.0` has no birth hashes | — |
 | The kit tag moves after its release, to a commit with the same files | the card names another commit, so the tree differs and `starter:release` refuses it as another tree (AC-25, AC-26). **Behaviour change:** today the same files give "is released", exit 0 | exit 1 |
@@ -263,6 +263,7 @@ No ACs yet; only what they need from the card and the classes, so that PR 1 does
 
 - **PR 2** reads from the card on `main` which starter and tag to fetch, and compares the release hash of the fetched files with the one on `main` before it runs any code from the tag. So that hash is computed from git data alone. It compares `kitFiles` with the
   app, `src/core/api/db/schema.ts` included, and `seedFiles` with the card on `main` or in the tag. A card without a tag names no release.
+  It proves once that the `+x` of the card equals the mode in the git tree of a release: the assembler reads it from the disk, and a temporary directory without mode bits would differ unseen.
   It also takes the message part of box 5: `starter/scripts/check-snapshot.sh:24` and `starter/scripts/db-generate.sh:22` tell an app to commit the generated files, which is wrong for `src/core/api/db/schema.ts` there.
 - **PR 3** reads from `.kit/classes.json` of the tag which files are merged and which lists an app may add to; the content of the kit comes from the tag, not from the card.
 - **PR 4** runs the command line of the assembler with the tag and the commit, and wants an equal tree, card included.

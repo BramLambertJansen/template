@@ -1,8 +1,9 @@
 // The birth card of an app, `.kit/owned.json` (spec app-knows-its-kit): which kit release it is made from and the hash of every
 // file it got. The assembler writes it. Only `node:` modules, so the check in an app can use it too.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
-export const KIT = 'BramLambertJansen/template';
 export const STARTER = 'BramLambertJansen/app-starter';
 export const CARD = '.kit/owned.json';
 export const CLASSES_FILE = '.kit/classes.json';
@@ -17,6 +18,24 @@ const CLASSES_COMMENT =
 
 /** @typedef {'kit' | 'seed' | 'merged' | 'generated'} FileClass */
 /** Who names the release: a tag with its commit, or a trial. @typedef {{ tag: string | null, commit: string | null }} Release */
+
+/**
+ * The repository of the kit: `template.repository` in the gates of the code that runs. Read at the call, so an app can
+ * import this module without that file.
+ * @returns {string}
+ */
+export function kitRepository() {
+  const file = path.join(import.meta.dirname, '../../.claude/gates.json');
+  /** @type {unknown} */
+  const gates = JSON.parse(readFileSync(file, 'utf8'));
+  const template = typeof gates === 'object' && gates !== null && 'template' in gates ? gates.template : null;
+  const repository =
+    typeof template === 'object' && template !== null && 'repository' in template ? template.repository : null;
+  if (typeof repository !== 'string' || repository === '') {
+    throw new Error(`${file}: "template.repository" must be a non-empty text`);
+  }
+  return repository;
+}
 
 /** A release that is not named as it should be; the assembler passes its message on. */
 export class ReleaseError extends Error {}
@@ -100,7 +119,7 @@ export function cardText(release, values, classes) {
   return jsonText({
     $comment: CARD_COMMENT,
     starter: STARTER,
-    kit: KIT,
+    kit: kitRepository(),
     tag: release.tag,
     commit: release.commit,
     releaseHash: releaseHash(values),

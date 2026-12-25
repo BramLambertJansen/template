@@ -115,6 +115,8 @@ export function goldenRepo({ reversed = false } = {}): string {
 export function commandRepo(): string {
   const repo = goldenRepo();
   cpSync(path.join(ROOT, 'scripts/kit'), path.join(repo, 'scripts/kit'), { recursive: true });
+  // The assembler reads the name of the kit there.
+  cpSync(path.join(ROOT, '.claude/gates.json'), path.join(repo, '.claude/gates.json'));
   return repo;
 }
 
