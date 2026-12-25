@@ -257,6 +257,8 @@ describe('gate-launchers/AC-27 a variable hides no file and no option from the r
     'echo ${X[Y[0]]:=.en}; cat ${X}v',
     'echo ${X[Y=1]}',
     'echo ${X:Y=1}',
+    'echo $[X=25519]; cat id_ed$X',
+    'echo "$[X=25519]"; cat id_ed$X',
     'echo ${X:-${Y:=.en}}; cat ${Y}v',
     `cat .e$${'X'.repeat(300)}"nv"`,
     'cat .e$X\\\nY"nv"',

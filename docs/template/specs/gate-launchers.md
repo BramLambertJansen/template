@@ -227,7 +227,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-27** — In the starter guard a variable hides no file and no option, also for a program that only reads. A value that
   bash computes (`${X:-a}`, `${X/a/b}`, `${!X}`) is refused; `echo`, `printf` and `test` may use one that names no secret file and sets
   nothing. A variable that the same command sets, and `$_`, get the question. A word with a variable also gets the verdict of the word
-  without it. A plain `$X` or `${X}` keeps its verdict; one that the guard cannot delimit (`$"a"`, an unclosed `${`, `$X{a,b}`) is refused.
+  without it. A plain `$X`, `${X}`, `${A[0]}` or `${A[@]}` keeps its verdict; one that the guard cannot delimit (`$"a"`, an unclosed `${`, `$X{a,b}`) is refused.
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.

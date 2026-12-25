@@ -43,7 +43,8 @@ function readDouble(s, start) {
   let cont = false;
   while (i < s.length && s[i] !== '"') {
     const c = s[i] ?? '';
-    if (c === '`' || (c === '$' && s[i + 1] === '(')) throw new Unparsable('command substitution');
+    if (c === '`' || (c === '$' && (s[i + 1] === '(' || s[i + 1] === '[')))
+      throw new Unparsable('command substitution');
     if (c === '$') dollar = true;
     if (c === '\\' && s[i + 1] === '\n') {
       cont = true; // bash joins the lines inside the quotes: `"ma\<NL>in"` is `main`
@@ -110,7 +111,7 @@ function readPart(s, i) {
     const d = readDouble(s, i);
     return { ...plain, add: d.text, next: d.end, dollar: d.dollar, cont: d.cont, bare: withoutParameters(d.text) };
   }
-  if (c === '`' || (c === '$' && ['(', "'", '"'].includes(n))) throw new Unparsable('command substitution');
+  if (c === '`' || (c === '$' && ['(', '[', "'", '"'].includes(n))) throw new Unparsable('command substitution');
   if (c === '\\') return { ...plain, add: n === '\n' ? '' : n, next: i + 2, cont: n === '\n' };
   if (c === '$') return { ...plain, ...readParameter(s, i) };
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
