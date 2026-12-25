@@ -2692,6 +2692,12 @@
     },
     {
       "file": "test/hooks/rolhek.test.ts",
+      "text": "./rolhek-aanvalscorpus.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek.test.ts",
       "text": "cp to a protected directory in voorReview",
       "class": "other-track",
       "owner": "phase-7"
@@ -2759,6 +2765,18 @@
       "text": "redirect to a protected path outside voorReview",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-6: the merge queue mutation through gh → deny, role \"%s\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-6: the same gh call with addStar passes for the main session",
+      "class": "other-track",
+      "owner": "phase-8"
     },
     {
       "file": "test/hooks/rolhek.test.ts",

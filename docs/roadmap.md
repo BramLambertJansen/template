@@ -254,7 +254,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   trigger: `docs/template/specs/cloud-werkmap-herstel.md` (OV-4, #944)
 - [ ] **Known gaps in the role gate (R-ROLE-10: a backstop, not a boundary).** The role gate does not see: scripts in the repo, `node -e` and other
   interpreters; for the main session `curl -K`, a request body from a file (`curl -d @file`), a GraphQL mutation right behind or with a JSON escape in a
-  `curl` body (`\n`, `\t`, `\u000a`, `\u006d` for a letter; `test/hooks/refused-word-forms.test.ts`) or split by a line continuation (`\` and a newline between double quotes), a copy of `gh` under another name and `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` with the `w` or
+  `curl` body (`\n`, `\t`, `\u000a`, `\u006d` for a letter; `test/hooks/refused-word-forms.test.ts`) or split by a line continuation (`\` and a newline, in double quotes or between two quoted parts), a copy of `gh` under another name and `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` with the `w` or
   `e` command for every role except the reviewer (spec rolhek-lezen, OV-5);
   `SHELL_TRICKS` reads no quotes and refuses, for every subagent, a quoted jq filter with ` . `
   (`select(. != null)` with `gh api`, spec rolhek-lezen/AC-21, false positive);
