@@ -1,12 +1,13 @@
 // Visible safeguards (lesson #462, spec bewaking-zichtbaar): reports in a Claude Code session that the project hooks of
 // .claude/settings.json do not run or the Bash sandbox does not shield, so a session does not claim them (R-WORK-23).
 // Only built-in Node modules: feiten.mjs calls this before the toolchain check, also without node_modules.
-import { accessSync, constants, readdirSync, statSync } from 'node:fs';
+import { accessSync, constants, statSync } from 'node:fs';
 import path from 'node:path';
 import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { bestand, opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { sessionFiles } from './metrics-files.mjs';
 
-/** Window for the own metrics file; without a session id every file counts, with a tight window (AC-2). */
+/** Window for the own metrics file; without a session id every session file counts, with a tight window (AC-2). */
 const VENSTER_SESSIE_MS = 120_000;
 const VENSTER_ELK_MS = 10_000;
 
@@ -53,7 +54,7 @@ function recenteMetingIn(map, eigen, nu) {
   if (map === null) return false;
   if (eigen !== null) return recent(eigen, nu, VENSTER_SESSIE_MS);
   try {
-    return readdirSync(map).some((naam) => naam.endsWith('.jsonl') && recent(path.join(map, naam), nu, VENSTER_ELK_MS));
+    return sessionFiles(map).some((naam) => recent(path.join(map, naam), nu, VENSTER_ELK_MS));
   } catch {
     return false;
   }
