@@ -51,7 +51,7 @@ describe('defineRoles: the registry', () => {
 
   // No global registration or singleton (R-LAYER-02): two registries do not affect each other. The migration text and
   // ROLE_NAME_MAX_LENGTH are kept equal by test/auth/role-name-limit.test.ts (it reads files, so in a Node project).
-  test('rollenregister/AC-14: two registries are independent of each other (no global registration, R-LAAG-02)', () => {
+  test('rollenregister/AC-14: two registries are independent of each other (no global registration, R-LAYER-02)', () => {
     const first = defineRoles({ planner: { beheer: true } });
     const second = defineRoles({ planner: { beheer: false } });
 

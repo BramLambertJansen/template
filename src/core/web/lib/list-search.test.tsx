@@ -23,14 +23,14 @@ function Probe() {
           setQuery('ada');
         }}
       >
-        zoek
+        search
       </Button>
       <Button
         onClick={() => {
           setQuery('');
         }}
       >
-        zoek leeg
+        search empty
       </Button>
       <Button
         onClick={() => {
@@ -44,23 +44,23 @@ function Probe() {
           setFilter('rol', undefined);
         }}
       >
-        filter weg
+        filter off
       </Button>
       <Button
         onClick={() => {
           setSort('naam-az');
         }}
       >
-        sorteer
+        sort
       </Button>
       <Button
         onClick={() => {
           setQuery('  ada  ');
         }}
       >
-        zoek spaties
+        search spaces
       </Button>
-      <Button onClick={clear}>wis</Button>
+      <Button onClick={clear}>clear</Button>
     </div>
   );
 }
@@ -77,7 +77,7 @@ async function show(initial: string) {
   const history = createMemoryHistory({ initialEntries: [initial] });
   const router = createRouter({ routeTree: root.addChildren([route]), history });
   render(<RouterProvider router={router} />);
-  await screen.findByRole('button', { name: 'zoek' });
+  await screen.findByRole('button', { name: 'search' });
   return { router, history };
 }
 
@@ -93,17 +93,17 @@ async function click(name: string) {
 }
 
 describe('useListSearch', () => {
-  test('leest de search params van de route', async () => {
+  test('reads the search params of the route', async () => {
     await show('/lijst?q=ada&rol=admin');
 
     expect(shown()).toStrictEqual({ q: 'ada', rol: 'admin' });
   });
 
-  test('zoeken vervangt de history-stap (replace)', async () => {
+  test('searching replaces the history step (replace)', async () => {
     const { history, router } = await show('/lijst');
     const before = history.length;
 
-    await click('zoek');
+    await click('search');
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ q: 'ada' });
@@ -111,10 +111,10 @@ describe('useListSearch', () => {
     expect(history.length).toBe(before);
   });
 
-  test('een leeg zoekveld haalt q uit de URL', async () => {
+  test('an empty search field removes q from the URL', async () => {
     const { router } = await show('/lijst?q=ada&sort=naam-az');
 
-    await click('zoek leeg');
+    await click('search empty');
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ sort: 'naam-az' });
@@ -123,8 +123,8 @@ describe('useListSearch', () => {
 
   test.each([
     ['filter admin', { rol: 'admin' }],
-    ['sorteer', { sort: 'naam-az' }],
-  ])('%s maakt een nieuwe history-stap (AC-4)', async (name, expected) => {
+    ['sort', { sort: 'naam-az' }],
+  ])('%s makes a new history step (AC-4)', async (name, expected) => {
     const { history, router } = await show('/lijst');
     const before = history.length;
 
@@ -144,20 +144,20 @@ describe('useListSearch', () => {
     });
   });
 
-  test('een filter op undefined haalt de sleutel uit de URL', async () => {
+  test('a filter set to undefined removes the key from the URL', async () => {
     const { router } = await show('/lijst?rol=admin&q=ada');
 
-    await click('filter weg');
+    await click('filter off');
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ q: 'ada' });
     });
   });
 
-  test('clear wist q en filters, de sortering blijft staan (AC-5)', async () => {
+  test('clear wipes q and filters, the sort order stays (AC-5)', async () => {
     const { router } = await show('/lijst?q=niets&rol=admin&status=actief&sort=naam-az');
 
-    await click('wis');
+    await click('clear');
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ sort: 'naam-az' });
@@ -166,18 +166,18 @@ describe('useListSearch', () => {
 });
 
 describe('useListSearch: review PR 1', () => {
-  test('setQuery trimt: q=ada', async () => {
+  test('setQuery trims: q=ada', async () => {
     const { router } = await show('/lijst');
 
-    await click('zoek spaties');
+    await click('search spaces');
 
     await waitFor(() => {
       expect(router.state.location.searchStr).toBe('?q=ada');
     });
   });
 
-  test.each(['zoek', 'filter admin', 'filter weg', 'sorteer', 'wis'])(
-    '%s haalt een bestaande cursor uit de URL',
+  test.each(['search', 'filter admin', 'filter off', 'sort', 'clear'])(
+    '%s removes an existing cursor from the URL',
     async (name) => {
       const { router } = await show('/lijst?cursor=abc&q=x&rol=user');
 
@@ -191,7 +191,7 @@ describe('useListSearch: review PR 1', () => {
 });
 
 describe('uniqueById', () => {
-  test('houdt het eerste voorkomen en de volgorde', () => {
+  test('keeps the first occurrence and the order', () => {
     const rows = [
       { id: 'a', n: 1 },
       { id: 'b', n: 2 },
@@ -204,7 +204,7 @@ describe('uniqueById', () => {
     ]);
   });
 
-  test('geeft een lege lijst terug voor lege invoer', () => {
+  test('returns an empty list for empty input', () => {
     expect(uniqueById([])).toEqual([]);
   });
 });
