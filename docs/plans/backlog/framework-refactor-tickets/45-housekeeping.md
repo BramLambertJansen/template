@@ -48,5 +48,5 @@ refuses. Not run: `test:db`.
 | `mise.toml` | the pin 1.10.1 | the new pin |
 
 With those changes version 2 refused the same planted secrets as 1.10.1 (a GitHub token, one behind an inline `betterleaks:allow`, and a password), staged and in a commit range, also after a
-later commit removed them. It let the local demo values through, found nothing in the history of `main`, and ended red on a range that does not exist. The staged form ran in bash, not through lefthook. Version 1 still gets maintenance
+later commit removed them. It let the local demo values through, found nothing in the history of `main`, and ended red on a range that does not exist. The staged form ran in bash, not through lefthook; a plain `sh` such as dash can refuse `set -o pipefail`, so the hook has to call bash itself. Version 1 still gets maintenance
 releases, so this can wait.
