@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import setup, { realMetricsDir, watchMetrics } from './tmp-root.ts';
 
 // Spec retro, AC-8 (lesson #1622): a test run writes no metrics into the real directory, and fails when a test does.
@@ -16,6 +17,8 @@ test('retro/AC-8 the run has a metrics directory of its own, under one name', ()
 });
 
 test('retro/AC-8 a refusal of the role gate in a test lands in that directory', () => {
+  // An app has no role gate (rails/hooks/ does not ship), so there is no refusal to follow there.
+  if (!inTemplate(process.cwd())) return;
   const session = 'metrics-watch-test';
   const result = spawnSync('node', ['rails/hooks/rolhek.mjs'], {
     input: JSON.stringify({

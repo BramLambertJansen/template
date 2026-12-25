@@ -690,6 +690,8 @@ PR 4b, kit tests:
 | `src/web/copy/errors.test.ts`, `test/ui/public.test.ts`, `test/ui/typografie-en-layout.test.ts` | 4a | `expectAbsent` instead of a bare absence check, so the suppression goes (AC-87) |
 | `src/web/copy/errors.test.ts` | 4b | an addition: `errorTexts.ALREADY_EXISTS` is `Dit bestaat al.` and `errorTexts.FORBIDDEN` is `Je hebt geen toegang tot deze pagina.`, because the e2e specs stop writing those texts |
 | `test/rails/new-resource*.test.ts` | 4b | only the resource names (AC-92), in the nine files that ship; in `new-resource-anker.test.ts` the absence of `notities` becomes that of both written forms of the new name |
+| `test/setup/metrics-watch.test.ts` | 4b | found by the end proof: the test on a refusal of the role gate returns at once in an app, which has no `rails/hooks/`; in the template nothing changes |
+| `src/web/lib/session-roles.test.ts`, `src/web/dev/role-switcher-roles.test.tsx` | 4b | found by the end proof: with a role of its own the app had to change them. They build the test registry themselves, and the second also mocks the permissions; every expectation stays |
 | `test/scripts/fixtures/english-conversion/comments/u.json`, `strings/p.json` | 4b | the moved AC ids on the new spec file; six kept texts with the new names |
 | the files in `e2e/` of the table under "PR 4: kit tests per file" | 4b | as that table says; moved tests keep title and expectation. `e2e/shell.spec.ts` and `e2e/offline-en-print.spec.ts` stay as they are, seed |
 
