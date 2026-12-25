@@ -147,6 +147,9 @@ describe('the classes of the real starter', () => {
     ['e2e/rate-limit.spec.ts', 'seed'],
     ['.github/CODEOWNERS', 'seed'],
     ['.kit/release-notes.md', 'kit'],
+    ['docs/operations/auth-secret.md', 'kit'],
+    // The app fills in its first table.
+    ['docs/operations/incidents.md', 'seed'],
   ])('%s is %s', (rel, cls) => {
     if (!inTemplate(REPO)) return;
 

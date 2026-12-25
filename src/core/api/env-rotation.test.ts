@@ -108,6 +108,8 @@ describe('geheimen-in-env: BETTER_AUTH_SECRETS', () => {
   test.each(STRICT)('geheimen-in-env/AC-15: %s refuses a weak entry 1', (appEnv) => {
     expectRefused(appEnv, `1:${WEAK}`, SHORT);
     expectRefused(appEnv, `1:${DEMO}`, DEMO_RULE);
+    // The library trims the secret, so spaces do not make it longer.
+    expectRefused(appEnv, `1:${' '.repeat(10)}${WEAK}`, SHORT);
   });
 
   // Guard: holds before the build too.

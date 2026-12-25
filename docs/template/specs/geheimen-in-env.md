@@ -161,7 +161,7 @@ bytes. "Refuses with" means: exactly these lines, each after `- BETTER_AUTH_SECR
 - **geheimen-in-env/AC-14** — Given `1:S1,2:S2,1:S2`, then `parseEnv` refuses everywhere with
   `entry 3: version already used by an earlier entry`. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-15** — Given `1:weak`, then `staging` and `production` refuse with `entry 1: shorter than 32 bytes`; given `1:` and
-  `S1` followed by `-Demo`, with `entry 1: contains a demo value`. `local` and `test` accept both.
+  `S1` followed by `-Demo`, with `entry 1: contains a demo value`. Spaces between the colon and `weak` do not count towards the bytes. `local` and `test` accept both.
   Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-16** — Given `2:S2,1:weak`, or a later entry with a demo value, then `parseEnv` succeeds everywhere: the way out for
   an environment that AC-15 refuses. Test: `src/core/api/env-rotation.test.ts`
