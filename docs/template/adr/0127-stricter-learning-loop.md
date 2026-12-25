@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Revised: 2026-12-25: point 8, the retro no longer asks what was read but not used: no answer in the retros of 24 and 25 December led to a change (owner decision)
+Revised: 2026-12-25: point 8, the retro no longer asks what was read but not used: no answer in the retros of 24 and 25 December led to a change (owner decision); in force once the form and its docs follow
 
 Changes [0059](0059-leerlus-van-app-naar-template.md) points 1 to 3 and 5, [0078](0078-leerlus-met-bewijs.md) points 1 and 7,
 [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) point 4 and [0101](0101-leerpunt-bijwerken-en-sluiten.md) point 6 (the timing).
