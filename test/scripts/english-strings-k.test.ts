@@ -204,7 +204,7 @@ const newRefusal = ({ geval, base, head }: Compared): boolean =>
   head.message.includes('All GitHub forms: docs/operations/recepten.md.') &&
   REPLACED_FORM.test(geval.command.replace(/["'\\]/g, ''));
 
-// CHANGED (rolhek-starters, R-TEST-02): the head reads past the options of a launcher, which the base gate did not, so
+// CHANGED (gate-launchers, R-TEST-02): the head reads past the options of a launcher, which the base gate did not, so
 // a case behind such a launcher may differ from the base, but only as a decision that is at least as strict.
 const STRICTNESS: Readonly<Record<Verdict['kind'], number>> = { allow: 0, ask: 1, deny: 2 };
 const behindLauncher = (command: string): boolean =>

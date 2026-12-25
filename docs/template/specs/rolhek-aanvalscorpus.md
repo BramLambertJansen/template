@@ -83,7 +83,7 @@ The roles are `''` (main session), `architect`, `developer`, `tester`, `docs`, `
   the self-loading test refuses every write target, and a target with `.git` for every role (own test in AC-2);
 - assignment in the same segment: `X=1 b`;
 - launchers that `splitCommand` peels off: `env b`, `command b`, `nice b`, `nohup b`, `time b`, `exec b`, and with options
-  (spec rolhek-starters): `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout 5 b`, `timeout -k 1 5 b`, `stdbuf -o0 b`,
+  (spec gate-launchers): `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout 5 b`, `timeout -k 1 5 b`, `stdbuf -o0 b`,
   `setsid b`, `setsid -w b`;
 - interpreters that the per-segment test does not know (owner decision 2026-11-19): `eval 'b'`, `bash -c 'b'`,
   `bash <<<'b'`, `echo "$(b)"`, `cat <(b)`.

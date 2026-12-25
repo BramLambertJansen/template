@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { splitCommand } from '../../rails/hooks/lib/shell.mjs';
 
-// Spec rolhek-starters (docs/template/specs/rolhek-starters.md): what `splitCommand` returns for every cell of the
+// Spec gate-launchers (docs/template/specs/gate-launchers.md): what `splitCommand` returns for every cell of the
 // launcher table. The word lists and expected values stand here literally, never derived from the table of the reader.
 
 type Read = ReturnType<typeof splitCommand>;
@@ -150,30 +150,30 @@ const LOCK_ROWS = [
   { command: 'flock a flock b ls x', expected: result({ closed: ['flock', 'flock'], locks: ['a', 'b'] }) },
 ];
 
-describe('rolhek-starters/AC-3 splitCommand returns the exact fields', () => {
-  test.each(FLAG_ROWS)('rolhek-starters/AC-3 flag: $command', ({ command, expected }) => {
+describe('gate-launchers/AC-3 splitCommand returns the exact fields', () => {
+  test.each(FLAG_ROWS)('gate-launchers/AC-3 flag: $command', ({ command, expected }) => {
     expect(read(command)).toStrictEqual(expected);
   });
 
-  test.each(VALUE_ROWS)('rolhek-starters/AC-3 value option: $command', ({ command, expected }) => {
+  test.each(VALUE_ROWS)('gate-launchers/AC-3 value option: $command', ({ command, expected }) => {
     expect(read(command)).toStrictEqual(expected);
   });
 
-  test.each(DIRECTORY_ROWS)('rolhek-starters/AC-3 directory: $command', ({ command, expected }) => {
+  test.each(DIRECTORY_ROWS)('gate-launchers/AC-3 directory: $command', ({ command, expected }) => {
     expect(read(command)).toStrictEqual(expected);
   });
 });
 
-describe('rolhek-starters/AC-3 clusters, --, the word before the command, nesting and locks', () => {
-  test.each(SHAPE_ROWS)('rolhek-starters/AC-3 shape: $command', ({ command, expected }) => {
+describe('gate-launchers/AC-3 clusters, --, the word before the command, nesting and locks', () => {
+  test.each(SHAPE_ROWS)('gate-launchers/AC-3 shape: $command', ({ command, expected }) => {
     expect(read(command)).toStrictEqual(expected);
   });
 
-  test.each(LOCK_ROWS)('rolhek-starters/AC-3 lock: $command', ({ command, expected }) => {
+  test.each(LOCK_ROWS)('gate-launchers/AC-3 lock: $command', ({ command, expected }) => {
     expect(read(command)).toStrictEqual(expected);
   });
 
-  test('rolhek-starters/AC-3 a launcher with a path is also a path wrapper', () => {
+  test('gate-launchers/AC-3 a launcher with a path is also a path wrapper', () => {
     const { argv, pathWrappers, closed } = read('/usr/bin/env -i ls x');
 
     expect({ argv, pathWrappers, closed: closed.length }).toStrictEqual({
@@ -194,8 +194,8 @@ const UNKNOWN_ROWS = [
   { command: 'sudo nice -q ls', launcher: 'nice', option: '-q', argv: ['-q', 'ls'] },
 ];
 
-describe('rolhek-starters/AC-3 an option outside the table', () => {
-  test.each(UNKNOWN_ROWS)('rolhek-starters/AC-3 unknown: $command', ({ command, launcher, option, argv }) => {
+describe('gate-launchers/AC-3 an option outside the table', () => {
+  test.each(UNKNOWN_ROWS)('gate-launchers/AC-3 unknown: $command', ({ command, launcher, option, argv }) => {
     const found = read(command);
 
     expect({ argv: found.argv, unknown: found.unknown }).toStrictEqual({ argv, unknown: { launcher, option } });
@@ -232,14 +232,14 @@ const NO_COMMAND = [
   ]),
 ];
 
-describe('rolhek-starters/AC-6 a launcher that runs no command', () => {
-  test.each(NO_COMMAND)('rolhek-starters/AC-6 %s gives an empty argv and no unknown', (command) => {
+describe('gate-launchers/AC-6 a launcher that runs no command', () => {
+  test.each(NO_COMMAND)('gate-launchers/AC-6 %s gives an empty argv and no unknown', (command) => {
     const { argv, unknown } = read(command);
 
     expect({ argv, unknown }).toStrictEqual({ argv: [], unknown: null });
   });
 
-  test('rolhek-starters/AC-6 an option that runs no command still closes the launcher', () => {
+  test('gate-launchers/AC-6 an option that runs no command still closes the launcher', () => {
     expect(read('command -v node').closed).toStrictEqual(['command']);
   });
 });

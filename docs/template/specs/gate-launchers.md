@@ -1,6 +1,6 @@
 ---
 status: approved
-namespace: rolhek-starters
+namespace: gate-launchers
 ---
 
 # Launchers with their own options in the role gate
@@ -138,7 +138,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 `b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLLEN` in
 `test/hooks/rolhek-aanvalscorpus.ts`.
 
-- **rolhek-starters/AC-1** — Every launcher form keeps the refusal.
+- **gate-launchers/AC-1** — Every launcher form keeps the refusal.
   - Forms: `sudo -E b`, `sudo -nu root b`, `sudo --user=root -- b`, `doas -n b`, `env -i b`, `env - b`, `env -u X b`,
     `env --unset=X b`, `env -- b`, `/usr/bin/env -i b`, `command -p b`, `time -p b`, `exec -cl b`, `exec -a x b`, `nohup -- b`,
     `nice -n 5 b`, `nice -n5 b`, `nice -5 b`, `nice --adjustment=5 b`, `ionice -c 3 b`, `timeout 5 b`, `timeout -k 1 -s KILL 5 b`,
@@ -148,75 +148,89 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
     write to a protected path, a write to a self-loading path, a write in `.git`, a gate label, a `gh` alias, and a secret file.
   - For every base, form and role: the verdict is at least that of `b`, and every reason that `b` gives is among the reasons.
   - A base that passes for every role makes the test red. The number of cases equals forms × bases × roles.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-2** — An assignment after the options of `env` or `sudo` counts as one before the command:
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-2** — An assignment after the options of `env` or `sudo` counts as one before the command:
   `env -u X LEFTHOOK=0 git commit -m x` and `sudo -E LEFTHOOK=0 git commit -m x` are refused with the reason of
   `LEFTHOOK=0 git commit -m x`.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-3** — `splitCommand` returns the exact fields for one row per cell of the table: each flag, each value
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-3** — `splitCommand` returns the exact fields for one row per cell of the table: each flag, each value
   option in every form it has (next word, attached, `=`), a cluster that ends in a value option, `--`, the word before the
   command, nested launchers, nested directories, and `locks` for `flock 9 ls` (`9`) and `flock -n 9` (none). The expected values stand literally in the test, not derived from the table.
   Test: `test/hooks/shell-launchers.test.ts`
-- **rolhek-starters/AC-4** — An unknown option is refused for every role, with the id `hidden-command` and the text above:
+- **gate-launchers/AC-4** — An unknown option is refused for every role, with the id `hidden-command` and the text above:
   `sudo --weird v ls`, `sudo -s`, `nice --adj=5 ls`, `env --ch=docs ls`, `timeout --sig KILL 5 ls`, `setsid -f ls`,
   `flock /tmp/l -c ls`, `time -o x ls`, `sudo A=1 -n ls`, `env -- - ls` and `sudo -e lefthook.yml`.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-5** — `env -S'ls'`, `env -u X -vS'ls'` and `env --split-string=ls` give exactly one `hidden-command`
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-5** — `env -S'ls'`, `env -u X -vS'ls'` and `env --split-string=ls` give exactly one `hidden-command`
   reason, the one of `env -S`.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-6** — A launcher that runs no command gives an empty `argv` and no `unknown`: `command -v x`, `command -pv x`,
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-6** — A launcher that runs no command gives an empty `argv` and no `unknown`: `command -v x`, `command -pv x`,
   `sudo -v`, `sudo -nl`, `ionice -p 1`, `timeout --version`, `env`, `env -0`, `time`, `nice` and `flock -n 9`.
   Test: `test/hooks/shell-launchers.test.ts`
-- **rolhek-starters/AC-7** — A target of the command counts from the directory of the launcher. For the developer,
+- **gate-launchers/AC-7** — A target of the command counts from the directory of the launcher. For the developer,
   `env -C rails/hooks/lib tee x.mjs`, `env --chdir=rails/hooks/lib tee x.mjs`, `sudo -D rails/hooks/lib tee x.mjs` and
   `env -C rails env -C hooks/lib tee x.mjs` get at least the verdict of `tee rails/hooks/lib/x.mjs`.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-8** — A redirect counts from the directory before the launcher, because the shell opens it:
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-8** — A redirect counts from the directory before the launcher, because the shell opens it:
   `env -C /tmp cat x > lefthook.yml` gets at least the verdict of `cat x > lefthook.yml`, for the developer and the main session.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-9** — The lock file is a write target: `flock .git/x.lock ls` is refused for every role, and
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-9** — The lock file is a write target: `flock .git/x.lock ls` is refused for every role, and
   `flock lefthook.yml ls` gets at least the verdict of `tee lefthook.yml`. The directory in force where `flock` stands counts:
   `flock lefthook.yml env -C /tmp ls` also gets at least the verdict of `tee lefthook.yml`, and `env -C .git flock x.lock ls` is refused for
   every role. `flock /tmp/l git status` is allowed for the main session.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-10** — Ordinary commands stay allowed for the main session, with no reason and no question:
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-10** — Ordinary commands stay allowed for the main session, with no reason and no question:
   `timeout 60 git status`, `timeout -k 5 60 pnpm lint`, `nice -n 10 pnpm typecheck`, `nice pnpm lint`, `env -u X pnpm lint`,
   `env -i git status`, `env NODE_ENV=test pnpm lint`, `time -p pnpm lint`, `stdbuf -oL pnpm lint`, `setsid -w pnpm lint`,
   `ionice -c 3 pnpm lint`, `flock -n /tmp/l pnpm lint`, `nohup pnpm dev`, `command -v node`, `env`, `sudo -v`,
   `timeout 5 cat lefthook.yml`, and the start line of `docs/operations/gedragsbaseline.md` with `/tmp/copy`, `/tmp/extra`, `/tmp/task`
   and `/tmp/out` filled in.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-11** — A release stays closed behind a launcher in `closed`. For the main session and the developer,
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-11** — A release stays closed behind a launcher in `closed`. For the main session and the developer,
   `timeout 5 cat scripts/kit/pr-merge.mjs` and `nice -n 5 git log -- scripts/kit/pr-merge.mjs` stay refused, while
   `cat scripts/kit/pr-merge.mjs` passes.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-12** — For the reviewer and an unknown subagent, `nice -n 5 git log -1`, `timeout 5 git log -1`, `setsid git log -1`
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-12** — For the reviewer and an unknown subagent, `nice -n 5 git log -1`, `timeout 5 git log -1`, `setsid git log -1`
   and `command -v node` are refused with the reviewer text above, while `git log -1` passes.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-13** — Fresh main reads the same launchers. A new branch behind `nice -n 5`, `time -p`, `env -i`, `setsid` or
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-13** — Fresh main reads the same launchers. A new branch behind `nice -n 5`, `time -p`, `env -i`, `setsid` or
   `flock /tmp/l` without a fetch is refused. A fetch behind `timeout 60`, `timeout -k 5 60` or `nice -n 5` counts as the fetch, and a
-  fetch behind `env -C ../x` does not.
+  fetch behind `env -C ../x` or `setsid` does not: `setsid` can return before the fetch is done.
   Test: `test/hooks/rolhek-verse-main.test.ts`
-- **rolhek-starters/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
+- **gate-launchers/AC-20** — A redirect and a lock file count from the working directory of the segment, also when the command is `git -C`.
+  After `cd .claude`, both `flock settings.json git -C /tmp status` and `git -C /tmp log > settings.json` get at least the verdict of
+  `tee settings.json`.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-21** — Behind `env` and `sudo` every word with `=` before the command is an assignment, whatever its name, and `A+=1`
+  is one everywhere. The verdict is at least that of the command without it, for every base of AC-1.
+  A rule on the name of a variable (`LEFTHOOK`, `CI`, `GIT_DIR`) also reads `+=`.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-22** — After the head of a function (`function f {`) every word up to the command has to be literal, as after `if` or
+  `time`, with and without a launcher. A function with a literal command keeps the verdict of that command.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-23** — The formatter rule reads its paths from the directory of the launcher: for a subagent
+  `env -C rails prettier --write hooks` gets at least the verdict of `prettier --write rails/hooks`.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
   Test: `test/hooks/rolhek-lost-refusals.test.ts`
-- **rolhek-starters/AC-15** — The starter guard allows none of the forms of AC-1 around `rm -rf /`, and none of the commands of AC-4 that
+- **gate-launchers/AC-15** — The starter guard allows none of the forms of AC-1 around `rm -rf /`, and none of the commands of AC-4 that
   run `ls`, with `rm -rf /` in its place. The forms come from the same list as AC-1, so a launcher added for one guard is tried on both.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-16** — In the attack corpus the forms `timeout 5 b`, `stdbuf -o0 b` and `setsid b` leave the accepted list for
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-16** — In the attack corpus the forms `timeout 5 b`, `stdbuf -o0 b` and `setsid b` leave the accepted list for
   every base. New forms are `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout -k 1 5 b` and `setsid -w b`; none of them is on the
   accepted list. The real bash runs the base in each (rolhek-aanvalscorpus/AC-3).
   Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
-- **rolhek-starters/AC-17** — `setsid gh issue comment 5 --body x`, `stdbuf -o0 gh issue create -t a -b b`,
+- **gate-launchers/AC-17** — `setsid gh issue comment 5 --body x`, `stdbuf -o0 gh issue create -t a -b b`,
   `flock /tmp/l gh issue edit 5 --title t` and `doas gh issue reopen 5` get, for the main session and every subagent, at least the
   verdict of the command without the launcher, and every reason of that command is among the reasons.
   Test: `test/hooks/rolhek-leerpunt.test.ts`
-- **rolhek-starters/AC-18** — The network form also reads past the options: with the pattern `pnpm test:db *`,
+- **gate-launchers/AC-18** — The network form also reads past the options: with the pattern `pnpm test:db *`,
   `timeout 900 pnpm test:db` is refused with the network-form reason, as `env pnpm test:db` is now, and `pnpm test:db` passes that rule.
-  Test: `test/hooks/rolhek-starters.test.ts`
-- **rolhek-starters/AC-19** — Behind every launcher of the table, also `ionice`, each word has to be literal:
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-19** — Behind every launcher of the table, also `ionice`, each word has to be literal:
   `<launcher> ls *.md` is refused for every role, as `time ls *.md` is now.
-  Test: `test/hooks/rolhek-starters.test.ts`
+  Test: `test/hooks/gate-launchers.test.ts`
 
 ## Edge cases
 
@@ -237,12 +251,11 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
   `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
   `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option).
-- **Callers that need no change**, because they only read `argv`: `forbidden`, `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
+- **Callers that need no change**, because they only read `argv`: `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
   `veiligLusSegment` and `tmpdirLetterlijk`. The review checks each one. `naCd` and `veiligLusSegment` compare the length of `argv` with
   that of the words, so a `cd` or a loop behind a launcher stays uncertain. Three more, with their effect:
+  - `forbidden` also gets `chdir`, for the formatter rule (AC-23);
   - `zekerGelezen` releases, but asks `leestAlleen` first, and that one reads `closed`;
-  - `vangnetten` with `EXPANSION_SAFE`: behind `function f {` the question on an expanded argument can go, because the gate now sees the
-    program behind the launcher. The verdict is then that of the bare command; accepted;
   - `archiefViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
     it only refuses more. Its call in `decideBash` changes only for the count of the locks.
 - **Existing tests that change**, each with the reason in the PR (R-TEST-02):
@@ -286,7 +299,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - The tester first measures the bare command of every row on `main`. The spec was written from the code and the existing tests.
   The main session measured the bare commands of AC-10 as allowed on `main`, with `env -C /tmp/copy node a.mjs` for the start line of the
   behaviour baseline; the tester still measures that line in full. A bare command of AC-10 that is not allowed on `main` goes back to the main session, not into the test as it is.
-- `test/hooks/rolhek-starters.test.ts` and the corpus rows run as data against `decide`; nothing is executed. Only the corpus test
+- `test/hooks/gate-launchers.test.ts` and the corpus rows run as data against `decide`; nothing is executed. Only the corpus test
   runs forms in bash, with `echo` as the base. It has no form with `sudo`, `doas`, `ionice` or `flock`: not every host has them.
 - Red evidence for the PR: AC-1, AC-4, AC-14 and AC-16 on `main` before the build.
 - While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and

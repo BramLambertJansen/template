@@ -262,7 +262,8 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   `git checkout <ref> <pad>` without `--`; `git -c core.pager=<cmd>` and other `-c` settings that start a program; `git -C <map>` and `cd x && …` within one command (paths count from the cwd of the payload); awk with `-f`, a variable target, `system()` or
   `| "cmd"`, abbreviated long gawk options (`--sour=`, `--fi=`, `--incl=`; one helper for abbreviations of long options in `shell.mjs`) and
   awk output via options (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`); `git restore <map>` and `git checkout -- <map>` for a
-  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); interpreters
+  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); a program outside the launcher
+  table that starts another command hides that command from the main-session `gh` rules; interpreters
   that the per-segment test does not know (`eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
   the accepted list of spec rolhek-aanvalscorpus, AC-5). The write side of these gaps (interpreters,
   scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) fell for subagents under the effect test; that has been withdrawn (ADR 0091:

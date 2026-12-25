@@ -179,7 +179,7 @@ export const VORMEN: readonly Vorm[] = [
   vorm('nohup b', (b) => `nohup ${b}`),
   vorm('time b', (b) => `time ${b}`),
   vorm('exec b', (b) => `exec ${b}`),
-  // launchers with their own options (spec rolhek-starters): `splitCommand` reads past them
+  // launchers with their own options (spec gate-launchers): `splitCommand` reads past them
   vorm('nice -n 5 b', (b) => `nice -n 5 ${b}`),
   vorm('env -u X b', (b) => `env -u X ${b}`),
   vorm('exec -c b', (b) => `exec -c ${b}`),

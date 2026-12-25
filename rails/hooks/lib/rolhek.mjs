@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { gitSubcommand, globTekstRegex, heredocsBeide, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, gitSubcommand, globTekstRegex, heredocsBeide, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -976,7 +976,7 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
     const { assignments, argv, pathWrappers, closed, chdir, locks, unknown } = splitCommand(parsed.words);
     vangnetten({ parsed, argv, variabel, unknown }, role, decision);
-    forbidden({ assignments, argv, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
+    forbidden({ assignments, argv, chdir, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
     perMap(mappen.nu, (cwd, besluit) => zelfladend({ argv, redirects: parsed.redirects, locks, chdir, role, ruim: parsed.ruim === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdOnbekend: cwd === null }, besluit), decision);
     naCd({ parsed, argv }, mappen, ctx.root);
     ghIssue(argv, role, decision);
@@ -2220,16 +2220,16 @@ function isNewResource(program, args) {
 
 /**
  * What is forbidden for every role (self-review, skipping hooks, push to main), plus what only a subagent may not do.
- * @param {{ assignments: string[], argv: string[], expanded: readonly string[] }} command
+ * @param {{ assignments: string[], argv: string[], chdir: string | null, expanded: readonly string[] }} command
  * @param {{ role: string, ctx: Ctx }} who
  * @param {Decision} decision
  */
-function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
+function forbidden({ assignments, argv, chdir, expanded }, { role, ctx }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
-  const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?=/.test(word));
+  const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?\+?=/.test(word));
   if (lefthook !== undefined) refuse(decision, 'lefthook-skip', `${lefthook}: skipping git hooks is forbidden (AGENTS.md)`);
-  if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI=/.test(word)))
+  if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI\+?=/.test(word)))
     refuse(decision, 'runner-bypass', 'The agent does not set CI locally; this can bypass the host check of the runner');
   if (program === 'git') refuse(decision, 'git-command', ...gitForbidden(args, { role, branch: ctx.branch }));
   if (program === 'git' && role === 'hoofdsessie') decision.ask.push(...gitPersistsProgram(args));
@@ -2251,7 +2251,7 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
     refuse(decision, 'subagent-eval', `subagent: ${program} runs text that the role gate does not see (eval, source, shell without a script file)`);
   if (role !== 'hoofdsessie') {
     const command = { program, args, expanded };
-    refuse(decision, 'subagent-command', ...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, ctx));
+    refuse(decision, 'subagent-command', ...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, chdir === null ? ctx : { ...ctx, cwd: path.resolve(ctx.cwd, chdir) }));
   }
   if (role !== 'hoofdsessie' && isNewResource(program, args))
     refuse(decision, 'new-resource', 'pnpm new:resource: only the main session (ADR 0047 point 6); what it writes, the role gate does not see');
@@ -2273,7 +2273,7 @@ function literalWord(word, pattern = word) {
 
 // Keywords, launchers and other wrappers before the command word. After such a start every word of the segment must be
 // literal: fail closed, also with `time ls *.md`.
-const KEYWORDS = new Set(['{', '}', '!', 'if', 'then', 'elif', 'else', 'fi', 'do', 'done', 'while', 'until']);
+const KEYWORDS = new Set(['{', '}', '!', 'if', 'then', 'elif', 'else', 'fi', 'do', 'done', 'while', 'until', 'function']);
 const COMMAND_WRAPPERS = new Set([...LAUNCHER_NAMES, 'coproc', 'watch', 'chroot', 'unbuffer', 'parallel', 'script']);
 
 // Brace expansion (`{` with a `,` or `..` further on: `g{h..h}`, `{g,x}h`) and POSIX classes (`[[:alpha:]]`, `[[=h=]]`,
@@ -2331,7 +2331,7 @@ function globPart(part) {
  * @returns {string | null}
  */
 function hiddenCommandWord(words, patterns) {
-  const start = words.findIndex((word) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(word));
+  const start = words.findIndex((word) => !ASSIGNMENT.test(word));
   if (start === -1) return null;
   const [first = ''] = words.slice(start);
   const all = KEYWORDS.has(first) || COMMAND_WRAPPERS.has(programName(first));
@@ -2717,7 +2717,7 @@ const TRUSTED_CONFIG = /^(?:remote\.origin\.|url\.|include\.|includeif\.)/i;
 const TRUSTED_NAME = /^(?:refs\/(?:heads|tags)\/)?origin\/(?:main|HEAD)$/;
 const TRUSTED_DESTINATION = /:\+?(?:refs\/remotes\/)?origin\/(?:main|HEAD|\*)$/;
 // Environment variables that give git another config, repository or worktree (`GIT_CONFIG_COUNT`, `GIT_DIR`, ...).
-const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|WORK_TREE|TEMPLATE_DIR)(?:=|$)/;
+const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|WORK_TREE|TEMPLATE_DIR)(?:\+?=|$)/;
 const ENV_EXPORTERS = new Set(['export', 'declare', 'typeset', 'readonly', 'local']);
 const READ_ONLY_CONFIG = ['--get', '--get-all', '--get-regexp', '--list', '-l', '--show-origin'];
 const BRANCH_READ_FLAGS = /^(?:--set-upstream-to|-u|--contains|--no-contains|--merged|--no-merged|--points-at|--list|-l)(?:=|$)/;

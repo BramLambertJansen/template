@@ -267,7 +267,7 @@ For all roles, `rails/hooks/lib/verse-main.mjs` requires the pair above. This is
 Neither `;` nor `||` qualifies. The gate runs offline. Failed fetches stop the switch. Only the owner creates
 branches from other bases. SessionStart still reports lag.
 The gate reads past the launchers in the table of
-`rails/hooks/lib/shell.mjs` (`env -i`, `nice -n 1`, `timeout 9`, `setsid`, `flock`, …; spec rolhek-starters) and refuses an
+`rails/hooks/lib/shell.mjs` (`env -i`, `nice -n 1`, `timeout 9`, `setsid`, `flock`, …; spec gate-launchers) and refuses an
 option outside that table; a fetch behind a launcher that changes the directory (`env -C ../x`) does not count. Known limits
 include mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
 and `git update-ref refs/heads/<x>`. The gate treats `git worktree add <pad>` without `--detach` as branching
@@ -570,7 +570,7 @@ formatting. The same rule covers `node scripts/kit/format-check.mjs --write` (al
 `pnpm format:check --write` (also `run … -- --write`; `wholeRepoFormat` in `rails/hooks/lib/rolhek.mjs`). `pnpm format` runs `scripts/kit/format-check.mjs --write`: the same selection as `pnpm format:check`, so an
 unreadable untracked overlay is skipped and named on stderr while an unreadable tracked file still fails. For cp/mv/ln/install the path check also follows `-t` and `--target-directory`.
 `git update-ref --stdin` (also abbreviated) is refused because the refs to change are not in the command.
-This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a program outside the launcher table before gh, such as `unbuffer` (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (b) and (c) are in `docs/roadmap.md`. A boundary that stops these detours does not
+This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a program outside the launcher table before gh (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (a), (b) and (c) are in `docs/roadmap.md`. A boundary that stops these detours does not
 exist: the agent has the owner's login, so GitHub only stops a mistake (ruleset: a PR with green checks;
 ADR 0093, R-ROLE-10). Sandbox and CI stay necessary for unclassified programs.
 

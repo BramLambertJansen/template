@@ -23,7 +23,7 @@ The tests are `test/starter/guard-lost-refusals.test.ts` and `test/hooks/rolhek-
 no other test. The guards do not change here.
 
 **A gap in the role gate itself.** It only asked about `rm -rf /` behind a launcher with an option of its own, such as
-`sudo -E rm -rf /` or `nice -5 rm -rf /`. Spec rolhek-starters closes it: `splitCommand` reads past the options, and the six
+`sudo -E rm -rf /` or `nice -5 rm -rf /`. Spec gate-launchers closes it: `splitCommand` reads past the options, and the six
 rows expect a refusal. This is hard core (D23): the engine of stage G has to read past those options for every rule, not only
 refuse these six.
 

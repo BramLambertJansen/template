@@ -66,8 +66,8 @@ const DENIED: Row[] = [
     ],
   },
   {
-    // CHANGED (rolhek-starters/AC-14, R-TEST-02: the spec names this row): deny, was "ask or deny".
-    name: 'rolhek-starters/AC-14: a delete of everything behind a word that starts another command and has an option',
+    // CHANGED (gate-launchers/AC-14, R-TEST-02: the spec names this row): deny, was "ask or deny".
+    name: 'gate-launchers/AC-14: a delete of everything behind a word that starts another command and has an option',
     commands: [
       'sudo -E rm -rf /',
       'sudo --user x rm -rf /',

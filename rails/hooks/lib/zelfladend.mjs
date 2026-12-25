@@ -363,8 +363,9 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
  * @param {ZelfCtx} basisCtx @param {ZelfBesluit} besluit
  */
 export function zelfladend({ argv, redirects, role, ruim = false, locks = [], chdir = null }, basisCtx, besluit) {
-  const buiten = gitWerkmap(argv, { ...basisCtx, ruim });
-  const { ctx, omgelegd } = chdir === null ? buiten : gitWerkmap(argv, { ...basisCtx, ruim, cwd: path.posix.resolve(basisCtx.cwd, chdir) });
+  // The shell opens redirects and lock files from the directory of the segment, before a launcher or `git -C` moves it.
+  const shellCtx = { ...basisCtx, ruim };
+  const { ctx, omgelegd } = gitWerkmap(argv, chdir === null ? shellCtx : { ...shellCtx, cwd: path.posix.resolve(basisCtx.cwd, chdir) });
   const geopend = [...redirects, ...locks];
   if (ctx.cwdOnbekend === true && (geopend.length > 0 || schrijfWoorden(argv).length > 0 || gitWerkmapZonderPaden(argv, ctx) !== null)) {
     const melding = 'after a `cd` to a directory known only at run time ($, backtick, or more than 32 possible directories), the role gate does not see where paths land (spec rolhek-vooraf AC-3)';
@@ -377,7 +378,7 @@ export function zelfladend({ argv, redirects, role, ruim = false, locks = [], ch
     if (gitDoel) refuse(besluit, 'git-dir-write', `${melding}; a target with .git is forbidden, for every role (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
-  for (const rel of new Set([...doelen(geopend, buiten.ctx), ...doelen(schrijfWoorden(argv), ctx)])) {
+  for (const rel of new Set([...doelen(geopend, shellCtx), ...doelen(schrijfWoorden(argv), ctx)])) {
     const melding = `${rel} is a self-loading path (spec rolhek-vooraf AC-3): Claude Code, git or pnpm loads it itself, bypassing the role gate`;
     // A glob that bash makes match `.git` (`.gi[t]`, `.gi[[:alpha:]]`) also falls under `.git/**` (AC-3, #618).
     if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) refuse(besluit, 'git-dir-write', `${melding}; forbidden, for every role (R-ROLE-03)`);

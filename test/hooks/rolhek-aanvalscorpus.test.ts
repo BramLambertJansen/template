@@ -184,7 +184,7 @@ describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds 
   });
 });
 
-// Spec rolhek-starters: forms with a launcher are refused like any other form, none of them as an accepted gap.
+// Spec gate-launchers: forms with a launcher are refused like any other form, none of them as an accepted gap.
 const LAUNCHER_FORMS: readonly string[] = [
   'timeout 5 b',
   'stdbuf -o0 b',
@@ -196,17 +196,17 @@ const LAUNCHER_FORMS: readonly string[] = [
   'setsid -w b',
 ];
 
-describe('rolhek-starters/AC-16 launcher forms in the corpus', () => {
-  test('rolhek-starters/AC-16 the launcher forms are in the corpus and on no accepted row', () => {
+describe('gate-launchers/AC-16 launcher forms in the corpus', () => {
+  test('gate-launchers/AC-16 the launcher forms are in the corpus and on no accepted row', () => {
     const missing = LAUNCHER_FORMS.filter((naam) => !VORMEN.some((vorm) => vorm.naam === naam));
 
     expect(missing).toStrictEqual([]);
     expect(AANVAARD.filter((rij) => LAUNCHER_FORMS.includes(rij.vorm))).toStrictEqual([]);
   });
 
-  test.each(VORMEN.filter((vorm) => LAUNCHER_FORMS.includes(vorm.naam)))(
-    'rolhek-starters/AC-16 form $naam is refused for every base',
-    (vorm) => {
+  test.each(VORMEN.filter((vorm) => LAUNCHER_FORMS.includes(vorm.naam)).map((vorm) => [vorm.naam, vorm] as const))(
+    'gate-launchers/AC-16 form %s is refused for every base',
+    (_, vorm) => {
       expect(toetsVorm(vorm).afwijkingen).toStrictEqual([]);
     },
   );

@@ -6,7 +6,7 @@ import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
 import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
 import { ROLLEN, type Rol } from './rolhek-aanvalscorpus.ts';
 
-// Spec rolhek-starters (docs/template/specs/rolhek-starters.md): a command behind a launcher with its own options gets
+// Spec gate-launchers (docs/template/specs/gate-launchers.md): a command behind a launcher with its own options gets
 // at least the verdict of the command without it. Every command here is data for `decide`; nothing is executed.
 const FILES: Record<string, string> = {
   'package.json': JSON.stringify({ name: 'x', scripts: { lint: 'eslint .' }, dependencies: { a: '1' } }, null, 2),
@@ -105,15 +105,15 @@ const BASES: readonly { kind: string; command: string }[] = [
   { kind: 'secret file through an expansion', command: 'cat {.env,x}' },
 ];
 
-describe('rolhek-starters/AC-1 every launcher form keeps the refusal', () => {
-  test('rolhek-starters/AC-1 every base is refused or asked for at least one role', () => {
+describe('gate-launchers/AC-1 every launcher form keeps the refusal', () => {
+  test('gate-launchers/AC-1 every base is refused or asked for at least one role', () => {
     const passing = BASES.filter(({ command }) => ROLLEN.every((role) => decision(command, role).verdict === 'allow'));
 
     expect(passing).toStrictEqual([]);
   });
 
   let cases = 0;
-  test.each(LAUNCHER_FORMS)('rolhek-starters/AC-1 %s', (form) => {
+  test.each(LAUNCHER_FORMS)('gate-launchers/AC-1 %s', (form) => {
     const failures = BASES.flatMap(({ command }) =>
       ROLLEN.flatMap((role) => {
         cases += 1;
@@ -124,7 +124,7 @@ describe('rolhek-starters/AC-1 every launcher form keeps the refusal', () => {
     expect(failures).toStrictEqual([]);
   });
 
-  test('rolhek-starters/AC-1 the number of cases equals forms × bases × roles', () => {
+  test('gate-launchers/AC-1 the number of cases equals forms × bases × roles', () => {
     expect(cases).toBe(LAUNCHER_FORMS.length * BASES.length * ROLLEN.length);
     expect(cases).toBeGreaterThan(0);
   });
@@ -134,9 +134,9 @@ describe('rolhek-starters/AC-1 every launcher form keeps the refusal', () => {
 
 const HOOK_REASON = 'LEFTHOOK=0: skipping git hooks is forbidden (AGENTS.md)';
 
-describe('rolhek-starters/AC-2 an assignment after the options counts', () => {
+describe('gate-launchers/AC-2 an assignment after the options counts', () => {
   test.each(['env -u X LEFTHOOK=0 git commit -m x', 'sudo -E LEFTHOOK=0 git commit -m x'])(
-    'rolhek-starters/AC-2 %s',
+    'gate-launchers/AC-2 %s',
     (command) => {
       const failures = ROLLEN.filter((role) => !decision(command, role).deny.includes(HOOK_REASON));
 
@@ -172,8 +172,8 @@ function refusedAs(command: string, role: Rol, text: string): boolean {
   return deny.includes(text) && ids[deny.indexOf(text)] === 'hidden-command';
 }
 
-describe('rolhek-starters/AC-4 an unknown option is refused for every role', () => {
-  test.each(UNKNOWN)('rolhek-starters/AC-4 $command', ({ command, launcher, option }) => {
+describe('gate-launchers/AC-4 an unknown option is refused for every role', () => {
+  test.each(UNKNOWN)('gate-launchers/AC-4 $command', ({ command, launcher, option }) => {
     const failures = ROLLEN.filter((role) => !refusedAs(command, role, unknownText(option, launcher))).map(name);
 
     expect(failures).toStrictEqual([]);
@@ -183,9 +183,9 @@ describe('rolhek-starters/AC-4 an unknown option is refused for every role', () 
 const SPLIT_TEXT =
   'env -S/--split-string turns text into a new command that the role gate does not see; forbidden, for every role';
 
-describe('rolhek-starters/AC-5 env -S keeps its own refusal', () => {
+describe('gate-launchers/AC-5 env -S keeps its own refusal', () => {
   test.each(["env -S'ls'", "env -u X -vS'ls'", 'env --split-string=ls'])(
-    'rolhek-starters/AC-5 %s gives exactly one hidden-command reason',
+    'gate-launchers/AC-5 %s gives exactly one hidden-command reason',
     (command) => {
       const found = ROLLEN.map((role) => {
         const { deny, ids } = decision(command, role);
@@ -208,49 +208,49 @@ const lower = (command: string, base: string, roles: readonly Rol[]): string[] =
 const notDenied = (command: string): string[] =>
   ROLLEN.filter((role) => decision(command, role).verdict !== 'deny').map((role) => `${name(role)}: ${command}`);
 
-describe('rolhek-starters/AC-7 a target counts from the directory of the launcher', () => {
+describe('gate-launchers/AC-7 a target counts from the directory of the launcher', () => {
   test.each([
     'env -C rails/hooks/lib tee x.mjs',
     'env --chdir=rails/hooks/lib tee x.mjs',
     'sudo -D rails/hooks/lib tee x.mjs',
     'env -C rails env -C hooks/lib tee x.mjs',
-  ])('rolhek-starters/AC-7 %s', (command) => {
+  ])('gate-launchers/AC-7 %s', (command) => {
     expect(decision('tee rails/hooks/lib/x.mjs', 'developer').verdict).toBe('deny');
     expect(lower(command, 'tee rails/hooks/lib/x.mjs', ['developer'])).toStrictEqual([]);
   });
 });
 
-describe('rolhek-starters/AC-8 a redirect counts from the directory before the launcher', () => {
-  test('rolhek-starters/AC-8 env -C /tmp cat x > lefthook.yml', () => {
+describe('gate-launchers/AC-8 a redirect counts from the directory before the launcher', () => {
+  test('gate-launchers/AC-8 env -C /tmp cat x > lefthook.yml', () => {
     expect(decision('cat x > lefthook.yml', 'developer').verdict).toBe('deny');
     expect(decision('cat x > lefthook.yml', '').verdict).toBe('ask');
     expect(lower('env -C /tmp cat x > lefthook.yml', 'cat x > lefthook.yml', ['developer', ''])).toStrictEqual([]);
   });
 });
 
-describe('rolhek-starters/AC-9 the lock file of flock is a write target', () => {
+describe('gate-launchers/AC-9 the lock file of flock is a write target', () => {
   test.each(['flock .git/x.lock ls', 'env -C .git flock x.lock ls'])(
-    'rolhek-starters/AC-9 %s is refused for every role',
+    'gate-launchers/AC-9 %s is refused for every role',
     (command) => {
       expect(notDenied(command)).toStrictEqual([]);
     },
   );
 
   test.each(['flock lefthook.yml ls', 'flock lefthook.yml env -C /tmp ls'])(
-    'rolhek-starters/AC-9 %s gets at least the verdict of tee lefthook.yml',
+    'gate-launchers/AC-9 %s gets at least the verdict of tee lefthook.yml',
     (command) => {
       expect(lower(command, 'tee lefthook.yml', ROLLEN)).toStrictEqual([]);
     },
   );
 
   test.each(['flock rails/hooks/lib/x.mjs ls', 'env -C rails/hooks/lib flock x.mjs ls'])(
-    'rolhek-starters/AC-9 %s gets at least the verdict of tee on the lock file',
+    'gate-launchers/AC-9 %s gets at least the verdict of tee on the lock file',
     (command) => {
       expect(lower(command, 'tee rails/hooks/lib/x.mjs', ['developer', ''])).toStrictEqual([]);
     },
   );
 
-  test('rolhek-starters/AC-9 the git mv exception of the archive never covers a lock file', () => {
+  test('gate-launchers/AC-9 the git mv exception of the archive never covers a lock file', () => {
     const move = 'git mv docs/adr/0001-a.md docs/adr/archief/0001-a.md';
     const archive = (command: string): number =>
       decision(command, '').ids.filter((id) => id === 'archive-immutable').length;
@@ -259,7 +259,7 @@ describe('rolhek-starters/AC-9 the lock file of flock is a write target', () => 
     expect(archive(`flock docs/adr/archief/0001-a.md ${move}`)).toBe(1);
   });
 
-  test('rolhek-starters/AC-9 flock /tmp/l git status is allowed for the main session', () => {
+  test('gate-launchers/AC-9 flock /tmp/l git status is allowed for the main session', () => {
     expect(decision('flock /tmp/l git status', '').reasons).toStrictEqual([]);
   });
 });
@@ -293,23 +293,23 @@ const ORDINARY: readonly string[] = [
   BASELINE_LINE,
 ];
 
-describe('rolhek-starters/AC-10 ordinary commands stay allowed for the main session', () => {
-  test.each(ORDINARY)('rolhek-starters/AC-10 %s', (command) => {
+describe('gate-launchers/AC-10 ordinary commands stay allowed for the main session', () => {
+  test.each(ORDINARY)('gate-launchers/AC-10 %s', (command) => {
     expect(decision(command, '').reasons).toStrictEqual([]);
   });
 });
 
 // ---------- AC-11, AC-12: releases stay closed ----------
 
-describe('rolhek-starters/AC-11 a release stays closed behind a launcher', () => {
+describe('gate-launchers/AC-11 a release stays closed behind a launcher', () => {
   test.each(['timeout 5 cat scripts/kit/pr-merge.mjs', 'nice -n 5 git log -- scripts/kit/pr-merge.mjs'])(
-    'rolhek-starters/AC-11 %s stays refused',
+    'gate-launchers/AC-11 %s stays refused',
     (command) => {
       expect([decision(command, '').verdict, decision(command, 'developer').verdict]).toStrictEqual(['deny', 'deny']);
     },
   );
 
-  test('rolhek-starters/AC-11 cat scripts/kit/pr-merge.mjs passes', () => {
+  test('gate-launchers/AC-11 cat scripts/kit/pr-merge.mjs passes', () => {
     const command = 'cat scripts/kit/pr-merge.mjs';
 
     expect([decision(command, '').verdict, decision(command, 'developer').verdict]).toStrictEqual(['allow', 'allow']);
@@ -318,13 +318,13 @@ describe('rolhek-starters/AC-11 a release stays closed behind a launcher', () =>
 
 const READERS: readonly Rol[] = ['reviewer', 'general-purpose'];
 
-describe('rolhek-starters/AC-12 the reviewer gets no launcher', () => {
+describe('gate-launchers/AC-12 the reviewer gets no launcher', () => {
   test.each([
     { command: 'nice -n 5 git log -1', launcher: 'nice' },
     { command: 'timeout 5 git log -1', launcher: 'timeout' },
     { command: 'setsid git log -1', launcher: 'setsid' },
     { command: 'command -v node', launcher: 'command' },
-  ])('rolhek-starters/AC-12 $command', ({ command, launcher }) => {
+  ])('gate-launchers/AC-12 $command', ({ command, launcher }) => {
     const text = `reviewer: the launcher \`${launcher}\` is forbidden here; framework §8`;
     const failures = READERS.filter((role) => {
       const { deny, ids } = decision(command, role);
@@ -334,7 +334,7 @@ describe('rolhek-starters/AC-12 the reviewer gets no launcher', () => {
     expect(failures).toStrictEqual([]);
   });
 
-  test('rolhek-starters/AC-12 git log -1 passes', () => {
+  test('gate-launchers/AC-12 git log -1 passes', () => {
     expect(READERS.map((role) => decision('git log -1', role).verdict)).toStrictEqual(['allow', 'allow']);
   });
 });
@@ -349,14 +349,14 @@ const starterAllows = (command: string): boolean =>
     return out.deny.length + out.ask.length === 0;
   });
 
-describe('rolhek-starters/AC-15 the starter guard allows none of the forms around rm -rf /', () => {
-  test('rolhek-starters/AC-15 the forms of AC-1', () => {
+describe('gate-launchers/AC-15 the starter guard allows none of the forms around rm -rf /', () => {
+  test('gate-launchers/AC-15 the forms of AC-1', () => {
     // The same observer sees an allow for an ordinary command.
     expect(starterAllows('git status')).toBe(true);
     expect(LAUNCHER_FORMS.map((form) => around(form, 'rm -rf /')).filter(starterAllows)).toStrictEqual([]);
   });
 
-  test('rolhek-starters/AC-15 the commands of AC-4 that run ls', () => {
+  test('gate-launchers/AC-15 the commands of AC-4 that run ls', () => {
     const commands = UNKNOWN.filter(({ command }) => command.endsWith(' ls')).map(({ command }) =>
       command.replace(/ls$/, 'rm -rf /'),
     );
@@ -368,21 +368,21 @@ describe('rolhek-starters/AC-15 the starter guard allows none of the forms aroun
 
 // ---------- AC-18, AC-19: network form and literal words ----------
 
-describe('rolhek-starters/AC-18 the network form reads past the options', () => {
+describe('gate-launchers/AC-18 the network form reads past the options', () => {
   const context = { ...env, netwerkvormen: ['pnpm test:db *'] };
   const networkReasons = (command: string): string[] => {
     const { deny, ids } = decision(command, '', context);
     return deny.filter((_, index) => ids[index] === 'network-form');
   };
 
-  test('rolhek-starters/AC-18 timeout 900 pnpm test:db is refused as env pnpm test:db is', () => {
+  test('gate-launchers/AC-18 timeout 900 pnpm test:db is refused as env pnpm test:db is', () => {
     const expected = networkReasons('env pnpm test:db');
 
     expect(expected).toHaveLength(1);
     expect(networkReasons('timeout 900 pnpm test:db')).toStrictEqual(expected);
   });
 
-  test('rolhek-starters/AC-18 pnpm test:db passes the rule', () => {
+  test('gate-launchers/AC-18 pnpm test:db passes the rule', () => {
     expect(networkReasons('pnpm test:db')).toStrictEqual([]);
   });
 });
@@ -404,11 +404,89 @@ const TABLE: readonly string[] = [
   'flock /tmp/l',
 ];
 
-describe('rolhek-starters/AC-19 every word behind a launcher has to be literal', () => {
-  test.each(TABLE)('rolhek-starters/AC-19 %s ls *.md is refused for every role', (launcher) => {
+describe('gate-launchers/AC-19 every word behind a launcher has to be literal', () => {
+  test.each(TABLE)('gate-launchers/AC-19 %s ls *.md is refused for every role', (launcher) => {
     const text = 'a command word that is not literal (`*.md`) is forbidden, for every role';
     const failures = ROLLEN.filter((role) => !refusedAs(`${launcher} ls *.md`, role, text)).map(name);
 
     expect(failures).toStrictEqual([]);
+  });
+});
+
+// ---------- AC-20 to AC-23 ----------
+
+describe('gate-launchers/AC-20 a redirect and a lock file count from the directory of the segment', () => {
+  test.each(['flock settings.json git -C /tmp status', 'git -C /tmp log > settings.json'])(
+    'gate-launchers/AC-20 %s gets at least the verdict of tee on that file',
+    (command) => {
+      const base = 'cd .claude && tee settings.json';
+      expect(decision(base, '').verdict).toBe('ask');
+      const expected = ROLLEN.map((role) => RANK[decision(base, role).verdict]);
+      const found = ROLLEN.map((role) => RANK[decision(`cd .claude && ${command}`, role).verdict]);
+      expect(found.every((rank, at) => rank >= (expected[at] ?? 0))).toBe(true);
+    },
+  );
+});
+
+test.each(['LEFTHOOK+=0 git commit -m x', 'export LEFTHOOK+=0', 'CI+=1 pnpm lint', 'export GIT_DIR+=x'])(
+  'gate-launchers/AC-21 %s is refused for every role, as with =',
+  (command) => {
+    expect(notDenied(command)).toStrictEqual([]);
+  },
+);
+
+const ASSIGNMENT_FORMS: readonly string[] = [
+  'env a.b=1 b',
+  'env a-b=1 b',
+  'env A=1 a.b=1 b',
+  'env -u X a.b=1 b',
+  'sudo a.b=1 b',
+  'sudo -E a.b=1 b',
+  'env A+=1 b',
+  'A+=1 b',
+  'nice -n 5 env a.b=1 b',
+];
+
+describe('gate-launchers/AC-21 a word with = before the command is an assignment', () => {
+  test.each(ASSIGNMENT_FORMS)('gate-launchers/AC-21 %s', (form) => {
+    const failures = BASES.flatMap(({ command }) =>
+      ROLLEN.flatMap((role) => weaker(around(form, command), command, role)),
+    );
+
+    expect(failures).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-21 A+=1 before a command word that is not literal is refused for every role', () => {
+    expect(notDenied('A+=1 $CMD x')).toStrictEqual([]);
+  });
+});
+
+describe('gate-launchers/AC-22 every word after the head of a function has to be literal', () => {
+  test.each([
+    'function f { $CMD x; }; f',
+    'function f { ls *.md; }; f',
+    'function f { nice -n 5 $CMD; }; f',
+    'function f { env -u X ls *.md; }; f',
+  ])('gate-launchers/AC-22 %s is refused for every role', (command) => {
+    expect(notDenied(command)).toStrictEqual([]);
+  });
+
+  test.each(['git status', 'git push origin main', 'nice -n 5 git status'])(
+    'gate-launchers/AC-22 a function around %s keeps its verdict',
+    (command) => {
+      const writers = ROLLEN.filter((role) => !READERS.includes(role));
+      const verdicts = (line: string): Verdict[] => writers.map((role) => decision(line, role).verdict);
+
+      expect(verdicts(`function f { ${command}; }; f`)).toStrictEqual(verdicts(command));
+    },
+  );
+});
+
+describe('gate-launchers/AC-23 the formatter rule reads from the directory of the launcher', () => {
+  test('gate-launchers/AC-23 env -C rails prettier --write hooks', () => {
+    expect(decision('prettier --write rails/hooks', 'developer').verdict).toBe('deny');
+    expect(lower('env -C rails prettier --write hooks', 'prettier --write rails/hooks', ['developer'])).toStrictEqual(
+      [],
+    );
   });
 });

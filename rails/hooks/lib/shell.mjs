@@ -718,7 +718,7 @@ const SLEUTELWOORDEN = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'w
  * @typedef {{ flags?: string, values?: string, dirs?: string, none?: string, number?: true, word?: true, lock?: true }} Launcher
  */
 /**
- * Programs and shell words that start the command after them (spec rolhek-starters). An option outside this table is
+ * Programs and shell words that start the command after them (spec gate-launchers). An option outside this table is
  * unknown: the role gate then does not see what runs.
  * @type {ReadonlyMap<string, Launcher>}
  */
@@ -861,6 +861,11 @@ function removeLauncher(words, at, found) {
  *   locks: string[], unknown: { launcher: string, option: string } | null }} Split
  */
 
+// A word before the command that sets a variable: `A=1` or `A+=1`.
+export const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
+// Behind these every word with `=` before the command is an assignment, whatever the name.
+const ENV_LIKE = new Set(['env', 'sudo']);
+
 /**
  * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAAM`), variables
  * (`A=1 cmd`) and launchers with their options (`env -i`, `timeout 5`). A keyword also drops out after an assignment or launcher, where bash does not
@@ -869,7 +874,7 @@ function removeLauncher(words, at, found) {
  * `closed`: removed launchers behind which nothing is released, in removal order. `chdir`: the directory a launcher
  * starts the command in. `locks`: lock files of `flock`, already joined with the directory where that `flock` stands.
  * `unknown`: the first option outside the launcher table, or a word with `-` where the command is expected after a
- * launcher (spec rolhek-starters).
+ * launcher (spec gate-launchers).
  * @param {readonly string[]} words
  * @returns {Split}
  */
@@ -884,7 +889,7 @@ export function splitCommand(words) {
     if (launcher !== '' && word.startsWith('-')) found.unknown = { launcher, option: word };
     else if (SLEUTELWOORDEN.has(word)) index += 1;
     else if (word === 'function') index += 2;
-    else if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(word)) {
+    else if (ASSIGNMENT.test(word) || (ENV_LIKE.has(launcher) && word.includes('='))) {
       found.assignments.push(word);
       index += 1;
     } else if (LAUNCHERS.has(programName(word))) {

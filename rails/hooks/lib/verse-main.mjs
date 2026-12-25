@@ -123,16 +123,16 @@ function fetchesMain(subcommand, rest) {
 }
 
 /**
- * `elders`: a launcher runs git in another directory (`env -C ../x git fetch`).
+ * `los`: a launcher runs git in another directory (`env -C ../x git fetch`) or can return before git is done (`setsid`).
  * @param {Segment} segment
- * @returns {{ subcommand: string, rest: string[], elders: boolean } | null}
+ * @returns {{ subcommand: string, rest: string[], los: boolean } | null}
  */
 function gitCall(segment) {
   const words = segment.words.slice(segment.words.findIndex((word) => !SHELL_KEYWORDS.has(word)));
-  const { argv, chdir } = splitCommand(words);
+  const { argv, chdir, closed } = splitCommand(words);
   if (programName(argv[0] ?? '') !== 'git') return null;
   const { subcommand, rest } = gitSubcommand(argv.slice(1));
-  return { subcommand, rest, elders: chdir !== null };
+  return { subcommand, rest, los: chdir !== null || closed.includes('setsid') };
 }
 
 /**
@@ -157,7 +157,7 @@ function staleIn(parts) {
     const start = newBranchStart(git.subcommand, git.rest);
     if (start !== null && !(fetched && ORIGIN_MAIN.has(start))) found.push(VERSE_MAIN_MELDING);
     // After `||` bash skips the fetch when the previous command succeeded; so it does not count.
-    if (!git.elders && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
+    if (!git.los && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
   }
   return found;
 }

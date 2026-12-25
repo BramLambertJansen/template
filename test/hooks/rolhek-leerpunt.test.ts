@@ -405,7 +405,7 @@ describe('the script name in a document name', () => {
 
 // Review of the build: the wrappers of the role gate run another command too, like the command runners.
 describe('gh issue behind a command wrapper', () => {
-  // CHANGED (rolhek-starters/AC-17, R-TEST-02: the spec names these rows): `setsid`, `stdbuf`, `flock` and `doas` are
+  // CHANGED (gate-launchers/AC-17, R-TEST-02: the spec names these rows): `setsid`, `stdbuf`, `flock` and `doas` are
   // read past now, so they moved to the block below.
   test.each(['unbuffer gh issue delete 5', 'chroot / gh issue lock 5'])(
     'leerlus/AC-6: %s → ask for the main session, deny for a subagent',
@@ -421,7 +421,7 @@ describe('gh issue behind a command wrapper', () => {
   });
 });
 
-describe('rolhek-starters/AC-17 gh issue behind a launcher', () => {
+describe('gate-launchers/AC-17 gh issue behind a launcher', () => {
   const reasons = (command: string, agent?: string): string[] => {
     const decision = decide(bash(command, agent), ctx());
     return [...decision.deny, ...decision.ask];
@@ -434,7 +434,7 @@ describe('rolhek-starters/AC-17 gh issue behind a launcher', () => {
     { launcher: 'stdbuf -o0', bare: 'gh issue create -t a -b b' },
     { launcher: 'flock /tmp/l', bare: 'gh issue edit 5 --title t' },
     { launcher: 'doas', bare: 'gh issue reopen 5' },
-  ])('rolhek-starters/AC-17: $launcher $bare', ({ launcher, bare }) => {
+  ])('gate-launchers/AC-17: $launcher $bare', ({ launcher, bare }) => {
     const command = `${launcher} ${bare}`;
     const failures = [undefined, ...SUBAGENTS].flatMap((agent) => {
       const missing = reasons(bare, agent).filter((reason) => !reasons(command, agent).includes(reason));
