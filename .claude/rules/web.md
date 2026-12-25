@@ -45,7 +45,8 @@ Button, Input, Field, Card, Dialog (native `<dialog>`, no Radix: CSP), DropdownM
 SidebarShell (also as AppShell), TopbarShell, Sidebar (`visibleNavItems` per role), Topbar and CenteredCard (spec schillen); all through `src/web/ui/index.ts`. `/design-system` in the app behind `guard('design-system:read')`, only sample data (R-WEB-08);
 `src/web/dev/` is empty in the production bundle (only import dynamically). Contrast test `test/ui/contrast.test.ts` (a new
 Button variant = a new row), `scanAxe` in `e2e/support/axe.ts`.
-Built (account management): the auth client `src/core/web/lib/auth.ts` (through `src/web/lib/auth.ts`), the
+Built (account management): the auth client `src/core/web/lib/auth.ts` (through `src/web/lib/auth.ts`; sign-out loads it
+on demand, so never import it statically in the layout or entry), the
 account list in `src/core/web/account` (thin route file, texts and paths through `src/web/lib/account.ts`), the other screens in
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
 QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.

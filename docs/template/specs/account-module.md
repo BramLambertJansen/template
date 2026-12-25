@@ -6,14 +6,14 @@ namespace: account-module
 # Account module in core
 
 Elaboration of [ADR 0124](../adr/0124-account-module-in-core.md) (leading); roadmap ST-17, tickets 51, 53 and 54, design record `docs/plans/backlog/app-updates.md`
-§3 to §5. Risk work (auth, permissions, core): a separate tester. Behaviour stays in the existing specs, except the return path (AC-39, AC-39a), and is not
+§3 to §5. Risk work (auth, permissions, core): a separate tester. Behaviour stays in the existing specs, except PR 2b (AC-35 to AC-38) and the return path (AC-39, AC-39a), and is not
 repeated here: [accountbeheer](accountbeheer.md), [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md), [eigen-account](eigen-account.md),
 [privacy](privacy.md), [lijstpagina](lijstpagina.md), [rollenregister](rollenregister.md) and [beheeroverzichten](beheeroverzichten.md).
 
 ## Goal
 
 Login, invitation, own account and account management run from `src/core` as one module that the app registers, so a fix reaches every app
-through an update. The moves change no behaviour.
+through an update. The moves change no behaviour. PR 2b is no move: it changes when the browser loads the sign-in client.
 
 ### Part PRs
 
@@ -23,6 +23,7 @@ Each PR is green on its own, starts from the `main` of that moment and never mix
 |---|---|---|---|
 | **1 — core schema and rails** | 53 | core schema from the generator; all rails of "Also affects" cover the module folders, each with a failing fixture. No account code moves | AC-1 to AC-9 |
 | **2 — session base and account list** | 53 | paths (`login`, `accounts`, `home`, `adminHome`), session and guard configuration, `GET /me` with its route, the ten account contracts, the list route, the whole account list screen with its dialogs, the permissions `me:read` and `accounts:*`, the limits, the texts of these screens | AC-10 to AC-20, AC-30, AC-32, AC-34 |
+| **2b — sign-in client on demand** | 54 | no move: sign-out loads the Better Auth client when it is used, so the entry no longer holds it; entry budget from 190 to 175 kB | AC-35 to AC-38 |
 | **3 — account actions** | 54 | the nine other routes on accounts, their services (`invitations`, `sessions.revokeAll`) and error translation | AC-21, AC-22, AC-33 |
 | **4 — invitation and mail** | 54 | invitation and reset screen, invitation mail, path `invitation` in the mail links | AC-23, AC-24 |
 | **5 — own account** | 54 | the other `/me` routes with sessions and export, permission `me:update`, their services, the screens account (with the backup codes section) and email confirmation, `Section` to the base kit, paths `account` and `emailConfirm` | AC-25 |
@@ -202,7 +203,6 @@ export interface AccountWeb {
   readonly paths: AccountPaths;
   readonly contracts: AccountContracts; // roles for the filter and the invite form, inviteInput, accountsSearch
   readonly roleLabel: (role: string) => string; // a role without a name shows its own name, as now
-  readonly auth: () => AuthApi; // made on first use
   readonly loginHref: (search: LoginSearch) => string;
   readonly safeRedirect: (target: string | undefined) => string | null;
   readonly homeFor: (actor: CanActor) => string;
@@ -223,8 +223,12 @@ How this stays free of app types:
 - **Roles.** `Roles.names` is typed as text, so `z.enum(roles.names)` gives `string`. The contract types therefore do not depend on the registry, only
   the accepted values do. Contracts without a role field are constants; `createAccountContracts` makes only the role-dependent ones.
 - **API client.** The module calls `createApiClient<AccountContracts['all']>()` itself. The factory takes no argument and keeps no state.
-- **Auth client.** `account.auth()` calls `createAuthApi(window.location.origin)` from `src/core/web/lib/auth.ts` on first use. `createAccountWeb` itself does not touch `window`: `src/web/lib/session.ts` loads it, and
-  the session tests run in the node project. The app file for the client disappears in PR 6.
+- **Auth client.** `src/core/web/lib/auth.ts` stays out of the entry and is no part of `AccountWeb`. The screens that need it (login, invitation, own account) import it statically in their own chunk: through
+  `src/web/lib/auth.ts` while they are in the app, directly after their move; that app file disappears in PR 6. `useLogout` is in the entry and loads it with `await import('../lib/auth.ts')` inside its `mutationFn`, then calls
+  `createAuthApi(window.location.origin).signOut()`. Only a failure of that import becomes an error class of its own inside `src/core/web/account/queries.ts`, and `onError` shows `texts.signOut.notLoaded` for it; every other error keeps
+  `useErrorText()`. No new error code, no preloading, and no automatic reload. The app keeps no failed
+  promise; whether the browser asks again for a module that failed differs, so the text says to reload.
+- **No `window` at load.** `createAccountWeb` does not touch `window`: `src/web/lib/session.ts` loads it, and the session tests run in the node project.
 - **Paths.** The router types `to` with the routes of the app, also inside core. Core uses `href`, like `src/core/web/lib/guard.ts` does, and reads
   search with `useSearch({ strict: false })` followed by its own schema.
 - **Constants from texts or roles.** What a screen computes at load today, such as the filter options, moves into the component.
@@ -334,6 +338,7 @@ n/a — no external service. Mail keeps going through the outbox and SMTP as now
   `Section` moves in PR 5 with its two tests from `src/web/ui` to `src/core/web/ui`, because six own account sections use it; the barrel of the app exports it from there, so nothing else changes. No new component.
 - States per screen: unchanged; loading, empty, error, busy, success and stale as in the specs named at the top.
 - All visible text verbatim: unchanged; the texts move word for word to `src/core/web/copy/account.ts` (new). Validation messages move with their schema.
+  One new text, PR 2b, in that file as `signOut.notLoaded`, shown as an error toast like a sign-out that the server refuses: "Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw."
 - Focus order and keyboard: unchanged.
 
 ## Acceptance criteria
@@ -366,6 +371,13 @@ PR 2:
 - **account-module/AC-30** — `createAccountApi` throws when `contracts` and `permissions` come from different registries. Test: `src/core/api/account/registry.test.ts`
 - **account-module/AC-34** — `createAccountWeb` throws in the same case. Test: `src/core/web/account/registry.test.tsx`
 - **account-module/AC-32** — An own limit above `MAX_PAGE_SIZE`, or with the name of a kit limit, is reported by name; the empty `APP_LIMITS` passes. Test: `src/shared/limits.test.ts`
+
+PR 2b:
+
+- **account-module/AC-35** — Given the production build, then neither the entry nor the layout `src/web/routes/_app.tsx`, each with everything it imports statically, holds `src/core/web/lib/auth.ts` or a module of the packages `better-auth` and `@better-auth/*`; the entry does hold `src/core/web/account/queries.ts`, and a chunk outside both holds the client and `better-auth`, so the check sees them. Test: `test/ui/bundle.test.ts`
+- **account-module/AC-36** — When the import of the client fails at sign-out, then the text `signOut.notLoaded` in force shows (the kit text, or that of an app that overrides it), no sign-out request goes out, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx`
+- **account-module/AC-37** — When the client loads and the server refuses the sign-out with a 500, then the text of `INTERNAL_ERROR` shows and not that of AC-36, and the page and the query cache stay. Test: `src/core/web/account/logout.test.tsx`
+- **account-module/AC-38** — Given a signed-in user who loads `/` afresh while the request for the client is blocked, when he chooses "Uitloggen", then that request was made, the text of AC-36 shows, the address stays and `GET /api/me` gives 200; after a reload without the block "Uitloggen" leads to `/login` and `GET /api/me` gives 401. Test: `e2e/accounts.spec.ts`
 
 Return path (its own PR):
 
@@ -403,6 +415,8 @@ PR 3 to PR 7:
 | Own role without `beheer` with a kit permission that only `beheer` roles have | `definePermissions` throws, so API and web do not start | — |
 | App table with the name of a kit table | the migration fails in Postgres; ticket 58 adds the check on names | — |
 | App adds a column to a `core` table | `check:snapshot` red; a lesson | — |
+| Sign-out in a tab from before a deploy, whose chunk is gone | the error of AC-36; the user reloads. The router reloads by itself only for the chunk of a route (`lazyRouteComponent`) | — |
+| Sign-out while the browser reports no connection | as now: TanStack Query holds the mutation and runs it once there is a connection; no message until then | — |
 | Route file moved to a path outside `_app` | the guard still works; the screen has no menu, by choice of the app | — |
 
 ## Also affects
@@ -450,6 +464,9 @@ PR 3 to PR 7:
 - **Changelog fragment, PR 3**, "When updating": delete the old route file with its import and nine names in `src/api/app.ts`; let `AppServices` extend `AccountServices` and spread `createAccountServices(auth)`; remove the six codes from `src/shared/errors.ts` and their texts from `src/web/copy/errors.ts`, with own wording
   as second argument of `overrideTexts`, because an old text below the spread wins without an error.
 - `docs/ui-kit-basics.md`, PR 5: the path of `Section`.
+- `src/web/bundle-budget.ts`, PR 2b: `entry` 175, `loginBovenEntry` stays 45, and its comment gets the new measurement. The file is seed, so an existing app keeps its own number; the changelog fragment names the new one and the removed `AccountWeb.auth`, plus two ways an app turns red on update:
+  its own layout or entry imports `src/web/lib/auth.ts` statically (AC-35; use `useLogout` or a dynamic import), and `/login` above the entry grows by about 13 kB (measure `loginBovenEntry` again).
+  `.claude/rules/web.md`, PR 2b: the line on the auth client says that sign-out loads it on demand.
 - `eslint-suppressions.json`: the entries for the moved files move along; no new entry.
 - `test/security/resources.ts` and `test/security/fixtures.ts`: the same routes and oracle rows; only imports change. Checks: `test:db`, `check:snapshot`, `pnpm ratchet`, `test/ui/bundle-budget.test.ts`, the permission test per forbidden role.
 - Docs per PR: `.claude/rules/api.md`, `web.md` and `core.md` there, `AGENTS.md` within its budget, `docs/gouden-pad.md` and its starter version (the files feature becomes the example in PR 7), dead paths in the specs named at
@@ -471,6 +488,8 @@ PR 3 to PR 7:
 | `src/api/routes/accounts-list-query.test.ts` (withdrawn) | 2 | reads the route file next to it and pins its import line: moves along, with the import path of core |
 | `test/scripts/starter-classes.test.ts` | 2 | the fixed list of app files that a kit test may import gets `src/shared/account.ts`, `src/web/lib/account.ts` and `src/web/lib/router.ts` (for `account-registration`) and loses the old contract file |
 | `test/scripts/expand-kit.test.ts` | 2 | its golden hash of a generated page follows one comment that names the moved list screen |
+| `test/ui/bundle-budget.test.ts`, `test/ui/bundle.test.ts` | 2b | no assertion changes; both read the lower entry budget, and the second one's chunk helper also keeps file name and imports, for AC-35 |
+| `src/core/web/account/session.test.tsx` | 2b | loads `../lib/auth.ts` up front, so the first load of the client does not run inside the `waitFor` of AC-19; no assertion changes |
 | `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
 | `src/web/copy/woordenlijst.test.ts` | 2 | does not see the kit screen texts: they are added, otherwise the word list loses them |
 | `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
@@ -515,7 +534,8 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 
 ## Out of scope
 
-- Any other change in behaviour, text, contract or database than AC-39 and AC-39a, also when a mistake turns up during the move: separate PR.
+- Any other change in behaviour, text, contract or database than PR 2b, AC-39 and AC-39a, also when a mistake turns up during the move: separate PR.
+- A lighter login screen: it needs the client at once, so PR 2b moves that weight from the entry to its own chunk.
 - Other mails of core (password reset, email change): their texts are fixed today and stay fixed.
 - The dashboard on `/admin`, layout, menu and dev role switcher: app code.
 - File classes and the starter repository themselves (tickets 40 to 49, D46); this spec only names classes.
@@ -529,6 +549,9 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 - Unit tests move with their code. Integration tests in `test/`, pgTAP and `e2e/` stay where they are and swap written-out paths for `accountPaths`.
 - **Floor.** On 22 December 2026 `.kit/floor.json` names no test file of the account screens, routes or contracts. It does name `src/shared/permissions.test.ts`, `test/security/routes.int.test.ts` and
   `test/security/ownership.int.test.ts`: file and titles stay. If a listed test moves after all, its path in the floor changes in the same PR; a title never.
+- **PR 2b.** e2e runs against the Vite dev server (`playwright.config.ts`), where the client is not a chunk but the module request that ends in `/src/core/web/lib/auth.ts`; block that one. The login screen has already loaded it in the same tab, so
+  the test loads `/` afresh after signing in and checks that the blocked request was made. That the built app has a separate chunk is proven by AC-35. `src/web/logout-failure.test.tsx` and AC-19
+  cover the ordinary sign-out. The tests of AC-19 and AC-37 load the client up front, so its first load does not eat the time of a `waitFor`.
 - Existing evidence that must stay green in every PR: `test:db`, e2e including axe, `test/security/`, `test/rails/`; an assertion changes only where that list says so.
 - Each PR of the table runs the assembled starter once with one overridden text and one changed path, as a step in the PR.
 - Tester first for PR 2 to PR 7: stubs with the signatures above, then tests, then the move.
