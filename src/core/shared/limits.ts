@@ -1,4 +1,6 @@
 // Hard limits of the template (framework §6). App limits live in src/shared/limits.ts (ADR 0040).
+import { notBuilt } from './not-built.ts';
+
 export const MAX_BODY_BYTES = 100 * 1024;
 
 // Accounts and sessions (ADR 0041, ADR 0043, spec accountbeheer).
@@ -16,6 +18,22 @@ export const SESSION_IDLE_SECONDS = 12 * 60 * 60;
 export const SESSION_REFRESH_SECONDS = 60 * 60;
 export const SESSION_ABSOLUTE_SECONDS = 7 * 24 * 60 * 60;
 export const SESSION_FRESH_SECONDS = 10 * 60;
+// Automatic sign-out on inactivity (spec idle-sign-out): the shortest idle time an app may pick (the longest is
+// SESSION_IDLE_SECONDS) and how long before the end the warning comes.
+export const SESSION_IDLE_MIN_SECONDS = 300;
+export const SESSION_IDLE_WARNING_SECONDS = 120;
+
+// Stub (spec idle-sign-out, test plan): not built yet.
+export function isValidSessionIdle(seconds: number): boolean {
+  notBuilt(seconds);
+  return false;
+}
+
+// Stub (spec idle-sign-out, test plan): not built yet.
+export function sessionRefreshSeconds(idleSeconds: number): number {
+  notBuilt(idleSeconds);
+  return 0;
+}
 // Validity of the two links of an email change (spec eigen-account, OV-5): stateless JWTs, so short.
 export const EMAIL_CHANGE_TTL_SECONDS = 60 * 60;
 // How long a used TOTP code stays refused (ADR 0075): Better Auth accepts a code in a window of ±1 step of

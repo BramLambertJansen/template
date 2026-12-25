@@ -1,10 +1,13 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { Me } from '../../shared/account/contracts.ts';
+import { notBuilt } from '../../shared/not-built.ts';
 import { useErrorText } from '../ui/error-texts.tsx';
 import { useToast } from '../ui/toast.tsx';
+import type { IdleClock } from '../lib/idle-clock.ts';
 import { api } from './api.ts';
 import { useAccount } from './provider.tsx';
+import { SignInClientNotLoadedError } from './sign-out.ts';
 
 // The logged-in user (GET /api/me) and logging out (spec accounts/AC-10).
 
@@ -27,8 +30,11 @@ export const meQuery = queryOptions({
   refetchOnWindowFocus: 'always',
 });
 
-// Apart from the errors of the sign-out itself: nothing was sent, and the text tells the user to reload.
-class SignInClientNotLoadedError extends Error {}
+// The activity report of the idle clock (spec idle-sign-out); never rejects. Stub: sends nothing yet.
+export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void> {
+  notBuilt(client, clock);
+  return Promise.resolve();
+}
 
 // The guard has already loaded the user.
 export function useMe() {

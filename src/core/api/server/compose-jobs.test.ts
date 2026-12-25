@@ -82,6 +82,7 @@ function harness(appJobs?: ServerConfig<Services, RoleOf<typeof roles>>['jobs'],
   };
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: {
       roles,
       seedAccounts: {

@@ -27,6 +27,8 @@ export interface TestAppOptions {
   // File storage (spec bestandsopslag, part B): the service, the limits and the dev route of an adapter (test/support/files.ts).
   // Without a value the app gets no files config: all five /api/files routes then return STORAGE_UNAVAILABLE (files/AC-21).
   readonly files?: FilesConfig;
+  // Idle time of a session (spec idle-sign-out); without it the default of createAuth.
+  readonly sessionIdleSeconds?: number;
 }
 
 // Sets lock_timeout as a session parameter in the connection URL (pg passes `options` on in the startup packet).
@@ -53,6 +55,7 @@ export function createTestApp(options: TestAppOptions = {}) {
     loginRequiresMfa: createLoginPolicy(withUser),
     // Spec test-password-hashing: cheap scrypt in the int tests; the real cost is covered by test/auth/password-hashing.int.test.ts.
     passwordHashing: testPasswordHashing,
+    ...(options.sessionIdleSeconds === undefined ? {} : { sessionIdleSeconds: options.sessionIdleSeconds }),
   });
   // ctx.services.files is the FileService of the adapter (spec bestandsopslag), as runServer passes it via createServices
   // (spec create-server, AC-13). Without an adapter the app itself shows a service without an adapter.

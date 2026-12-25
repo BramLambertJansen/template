@@ -41,6 +41,8 @@ export interface AuthConfig {
   // Name in those mails; without it the host name of the origin (core does not know the name of the app).
   readonly appName?: string | undefined;
   readonly loginRequiresMfa?: ((userId: string) => Promise<boolean>) | undefined;
+  // Idle time of a session in seconds (spec idle-sign-out); without it SESSION_IDLE_SECONDS. Not read yet.
+  readonly sessionIdleSeconds?: number;
   // Spec test-password-hashing: only tests pass this (the test module of this folder); without it Better Auth's default
   // scrypt applies.
   readonly passwordHashing?: TestPasswordHashing | undefined;

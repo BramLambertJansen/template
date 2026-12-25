@@ -138,6 +138,7 @@ function harness(env: Env = ENV) {
   const policy = vi.fn<(userId: string) => Promise<boolean>>(() => Promise.resolve(true));
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
     invitationMail: vi.fn<(invitation: Invitation) => Mail>(() => INVITATION_MAIL),
     loginRequiresMfa: vi.fn<(withUser: WithUser) => typeof policy>(() => policy),

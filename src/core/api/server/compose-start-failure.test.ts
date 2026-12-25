@@ -43,6 +43,7 @@ function harness() {
   const server = composeServer(
     {
       appName: 'Test app',
+      sessionIdleSeconds: 43_200,
       devLogin: {
         roles: baseRoles,
         seedAccounts: {

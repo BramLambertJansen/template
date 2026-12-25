@@ -1,5 +1,11 @@
 import type { Pool } from 'pg';
-import { AUTH_RATE_LIMIT_KEEP_SECONDS, MAX_PURGE_BATCH, SESSION_ABSOLUTE_SECONDS } from '../../shared/limits.ts';
+import { notBuilt } from '../../shared/not-built.ts';
+import {
+  AUTH_RATE_LIMIT_KEEP_SECONDS,
+  MAX_PURGE_BATCH,
+  SESSION_ABSOLUTE_SECONDS,
+  SESSION_IDLE_SECONDS,
+} from '../../shared/limits.ts';
 import { drainBatches } from '../jobs/drain.ts';
 import { CORE_JOB_KEYS, JOB_LOCK_NAMESPACE } from '../jobs/lock.ts';
 
@@ -69,7 +75,12 @@ async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
 // Cleanup of better_auth (ADR 0050 point 3): sessions, verifications and rate-limit rows, per table in batches of
 // MAX_PURGE_BATCH, at most MAX_PURGE_BATCHES_PER_ROUND per table. Only here: rows of better_auth belong to Better Auth
 // and only src/core/api/auth touches them as auth_service (R-DB-13). signal: the process stops, no new batch.
-export function createPurgeExpired(pool: Pool): (signal?: AbortSignal) => Promise<PurgeReport> {
+export function createPurgeExpired(
+  pool: Pool,
+  idleSeconds: number = SESSION_IDLE_SECONDS,
+): (signal?: AbortSignal) => Promise<PurgeReport> {
+  // Stub (spec idle-sign-out, test plan): sessions that end too late are not shortened yet.
+  notBuilt(idleSeconds);
   const purge = async (target: Target, signal: AbortSignal | undefined) =>
     (await drainBatches(() => purgeBatch(pool, target), signal === undefined ? {} : { signal })).deleted;
   return async (signal) => ({

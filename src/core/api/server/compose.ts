@@ -81,6 +81,9 @@ export interface ServerJobsDeps {
 // What is the app's own (R-LAYER-02: as an argument, core imports nothing from the app).
 export interface ServerConfig<Services, Name extends string> {
   readonly appName: string;
+  // Idle time of a session in seconds (spec idle-sign-out). Required: an app that forgets it would run the server at
+  // another time than the browser.
+  readonly sessionIdleSeconds: number;
   // One field, so TypeScript enforces that every role of the registry has a seed account.
   readonly devLogin: DevLoginConfig<Name>;
   readonly invitationMail: (invitation: Invitation) => Mail;

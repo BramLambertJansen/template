@@ -93,6 +93,7 @@ function harness(appEnv: Env['appEnv']): Fetchable {
   };
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
     invitationMail: (): Mail => ({ to: 'x@files.test', subject: 'x', text: 'x' }),
     loginRequiresMfa: () => () => Promise.resolve(true),
@@ -172,6 +173,7 @@ function composeSpies(withFiles: boolean) {
   const buildApp = vi.fn((deps: ServerAppDeps<object>): App => createApp<object>({ ...deps, roles }));
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
     invitationMail: (): Mail => ({ to: 'x@files.test', subject: 'x', text: 'x' }),
     loginRequiresMfa: () => () => Promise.resolve(true),

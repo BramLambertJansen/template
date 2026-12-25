@@ -103,4 +103,13 @@ export const accountTexts = {
   signOut: {
     notLoaded: 'Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.',
   },
+  // Spec idle-sign-out: the warning before the automatic sign-out and the text while leaving.
+  idleSignOut: {
+    title: 'Ben je er nog?',
+    description: (time: string) =>
+      `Je wordt om ${time} automatisch uitgelogd, omdat je een tijd niets hebt gedaan. Wat je nog niet hebt opgeslagen, gaat dan verloren.`,
+    stay: 'Ingelogd blijven',
+    signOut: 'Uitloggen',
+    ended: 'Je sessie is verlopen. Log opnieuw in.',
+  },
 } as const;
