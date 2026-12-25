@@ -44,7 +44,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 28 | Efficiency from real work | 69, and stages F and G | 8 (H), near the end | waits |
 | 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
-| 31 | First external sweep | none | 7, alongside F3 | open |
+| 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
@@ -131,7 +131,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
-| Mutation testing | D39 | three retros name weak tests |
+| Mutation testing | D39 | three retros name weak tests: reached on 25 December 2026; the sweep advises a step in `tdd` and no tool, the owner decides |
 | Design track; ready-made modules for apps | D14, O6 | the owner starts it |
 
 What lapsed instead of waiting (Ponytail as a working mode, Sonnet as consultant, a smaller helper model, folding a role) stands in D52 and ticket 28.
