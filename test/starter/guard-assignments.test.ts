@@ -91,3 +91,43 @@ describe('gate-launchers/AC-24 the starter guard reads past every assignment of 
     expect(commands.map((command) => verdict(command, undefined))).toStrictEqual(['deny', 'deny', 'deny']);
   });
 });
+
+// AC-25: bash makes a command of a word that the guard drops as an option, its value, a duration or a lock file.
+describe('gate-launchers/AC-25 the starter guard drops no word it cannot read literally', () => {
+  const LISTS = ['{5,git,push,origin,main}', '{5,cat,.env}', '{5,rm,-rf,/}', '$X', '$X git status', '* git status'];
+  const PLACES = [
+    'timeout',
+    'timeout -k',
+    'timeout -k 1',
+    'flock',
+    'flock -n',
+    'nice -n',
+    'xargs -n',
+    'stdbuf -o',
+    'exec -a',
+    'env -u',
+    'sudo -u',
+    'ionice -c',
+    'env timeout',
+  ];
+
+  test.each(PLACES)('gate-launchers/AC-25 %s', (place) => {
+    const passed = LISTS.flatMap((list) =>
+      ROLES.filter((role) => verdict(`${place} ${list}`, role) !== 'deny').map(
+        (role) => `${role ?? 'main session'}: ${place} ${list}`,
+      ),
+    );
+
+    expect(passed).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-25 a literal value keeps the verdict of the command', () => {
+    const allowed = [
+      'timeout 5 git status',
+      'timeout -k 1 5 git status',
+      'nice -n 5 git status',
+      'flock /tmp/t/l git status',
+    ];
+    expect(allowed.map((command) => verdict(command, undefined))).toStrictEqual(allowed.map(() => 'allow'));
+  });
+});

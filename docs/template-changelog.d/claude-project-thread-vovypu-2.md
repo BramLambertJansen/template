@@ -2,5 +2,5 @@
 soort: opgelost
 ---
 
-- The starter guard reads every word with `=` behind `env` and `sudo` as an assignment, so the command behind it gets its own
-  verdict (spec `docs/template/specs/gate-launchers.md`, AC-24).
+- The starter guard reads the assignments of `env` and `sudo` with any name, and refuses a word around a launcher that it cannot
+  read literally. Both guards refuse a word with `=` after `sudo --` (spec `docs/template/specs/gate-launchers.md`, AC-21, AC-24 and AC-25).

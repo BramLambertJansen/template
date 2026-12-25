@@ -445,6 +445,13 @@ test('gate-launchers/AC-21 sudo runs a path with = in it', () => {
   expect(notDenied('sudo /tmp/a=b/git push origin main')).toStrictEqual([]);
 });
 
+test.each(['sudo -- a.b=/x/git push origin main', 'sudo -E -- x=/git push origin main', 'sudo -- A=1 git status'])(
+  'gate-launchers/AC-21 after -- sudo runs a word with = as the program: %s is refused for every role',
+  (command) => {
+    expect(notDenied(command)).toStrictEqual([]);
+  },
+);
+
 const ASSIGNMENT_FORMS: readonly string[] = [
   'env a.b=1 b',
   'env a-b=1 b',

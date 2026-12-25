@@ -811,7 +811,13 @@ function joinDir(base, dir) {
 }
 
 /**
- * The options of the launcher from `start` on: `index` is the word after them, or the unknown option.
+ * After `--` sudo runs a word with `=` as the program; `env` still reads an assignment there. That word, or null.
+ * @param {string} name @param {string} word
+ */
+const programWithEquals = (name, word) => (name === 'sudo' && /^[^/].*=|^=/s.test(word) ? word : null);
+
+/**
+ * The options of the launcher from `start` on: `index` is the word after them, or the unknown one.
  * @param {readonly string[]} words @param {number} start @param {string} name
  * @returns {{ index: number, dir: string | null, unknown: string | null }}
  */
@@ -821,7 +827,7 @@ function readOptions(words, start, name) {
   let dir = null;
   while (index < words.length) {
     const word = words[index] ?? '';
-    if (word === '--') return { index: index + 1, dir, unknown: null };
+    if (word === '--') return { index: index + 1, dir, unknown: programWithEquals(name, words[index + 1] ?? '') };
     if (!word.startsWith('-')) break;
     const option = readOption(name, word, words[index + 1]);
     if (option === null) return { index, dir, unknown: word };

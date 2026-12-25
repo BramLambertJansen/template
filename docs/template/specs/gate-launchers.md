@@ -202,7 +202,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   `tee settings.json`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-21** — Behind `env` and `sudo` every word with `=` before the command is an assignment, whatever its name, and `A+=1`
-  is one everywhere. A word that starts with `/` is a program for `sudo`. The verdict is at least that of the command without it, for every base of AC-1.
+  is one everywhere. For `sudo` a word that starts with `/` is a program, and a word with `=` after `--` is refused. The verdict is at least that of the command without it, for every base of AC-1.
   A rule on the name of a variable (`LEFTHOOK`, `CI`, `GIT_DIR`) also reads `+=`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-22** — After the head of a function (`function f {`) every word up to the command has to be literal, as after `if` or
@@ -215,6 +215,9 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   with a path as the value. The verdict is at least that of the command without them, for every base in the test and every role.
   `env a.b=1 git status` gets the question of `env A=1 git status`. A word with an unusual name that is not literal (a glob, a brace
   list, a `$`) is refused, and so is a word with `=` after `sudo --`: there `sudo` runs it as the program.
+  Test: `test/starter/guard-assignments.test.ts`
+- **gate-launchers/AC-25** — The starter guard refuses a word that bash still expands where a launcher takes an option, its value, a
+  duration or a lock file, as AC-19 does in the role gate. `timeout 5 git status` keeps the verdict of `git status`.
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
@@ -293,7 +296,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   reader than `splitCommand`, with its own false positives; none is trivial.
 - Programs that take a command but are not in the table. They keep the treatment they have now.
 - `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
-- Any other change in `starter/hooks/guard.mjs` than AC-24, and one engine for both guards (stage G, D23).
+- Any other change in `starter/hooks/guard.mjs` than AC-24 and AC-25, and one engine for both guards (stage G, D23).
 
 ## Test plan
 

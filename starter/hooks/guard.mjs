@@ -352,13 +352,12 @@ function rejectOption(name, a) {
  */
 const namesVariable = (name, a) => a.includes('=') && (name === 'env' || (name === 'sudo' && !a.startsWith('/')));
 
-/**
- * One assignment word. An unusual name in a word that bash still expands can become several words, so the command
- * itself: refuse. @param {Word} word @returns {{ name: string, value: string }}
- */
+/** Bash still expands this word, so it can become several words: the command itself. @param {Word} word */
+const expands = (word) => word.glob || word.dollar || word.cont;
+
+/** One assignment word; an unusual name has to be literal. @param {Word} word @returns {{ name: string, value: string }} */
 function readVariable(word) {
-  if ((word.glob || word.dollar || word.cont) && !ASSIGN.test(word.t))
-    throw new Unparsable('assignment is not literal');
+  if (expands(word) && !ASSIGN.test(word.t)) throw new Unparsable('assignment is not literal');
   const at = word.t.indexOf('=');
   return { name: word.t.slice(0, at).replace(/\+$/, ''), value: word.t.slice(at + 1) };
 }
@@ -371,6 +370,12 @@ function takeVariables(name, words, assigns) {
   const end = words.findIndex((word) => !namesVariable(name, word.t));
   const count = end < 0 ? words.length : end;
   assigns.push(...words.slice(0, count).map(readVariable));
+  return words.slice(count);
+}
+
+/** Without the first `count` words of a wrapper; each of them has to be literal. @param {Word[]} words @param {number} count @returns {Word[]} */
+function dropWords(words, count) {
+  if (words.slice(0, count).some(expands)) throw new Unparsable('option, duration or lock file is not literal');
   return words.slice(count);
 }
 
@@ -395,9 +400,9 @@ function unwrap(name, rest, assigns) {
       words = takeVariables(name, words.slice(1), assigns);
       break;
     }
-    words = words.slice(optionWidth(name, a));
+    words = dropWords(words, optionWidth(name, a));
   }
-  return name === 'timeout' || name === 'flock' ? words.slice(1) : words;
+  return name === 'timeout' || name === 'flock' ? dropWords(words, 1) : words;
 }
 
 /** @param {Segment} seg @returns {Cmd} */
