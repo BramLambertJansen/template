@@ -425,8 +425,8 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
 - [ ] **R-CODE-10 consequent: English conversion** (phase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
   Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
   evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Paused by the
-  owner (framework refactor plan D4); the freeze of other work no longer applies, and stage D removes the conversion
-  tooling (plan §9 item 1), so what remains is planned again in stage H. ST-09 and ST-14 stay parked until phase 9.
+  owner (framework refactor plan D4); the freeze of other work no longer applies, and the conversion tooling stays
+  until stage H (ticket 25), where what remains is planned again. ST-14 stays parked until phase 9; ST-09 waits for the starter instead.
   trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
   back when: stage H of the framework refactor starts (`docs/plans/backlog/framework-refactor.md`, D15, D52)
 
@@ -589,7 +589,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   trigger: #327 (path parameters, pre-steps and combined error cases explicit in specs and spec review)
   trigger: #320 (measurement definitions for permission requests, modes and provisional refusal counts)
   trigger: #534 ("opgepakt" in the final report is closed with closing evidence or as obsolete, ADR 0078 point 6)
-  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+  back when: stage F of the framework refactor (F1 and F2) and the trial build in the starter (ticket 42) are done
 - [ ] **ST-14 (P1) — clean up documentation and build remnants** (assignment step 5). Goal: a repo with which people and agents build apps without
   reconstructing the framework's build process; clear Dutch about how things work now; building with agents stays the starting point.
   **Done:** README, changelog, reading guide and the first inventory (docs and roadmap, the removed review `2026-10-15-principes-inventaris` (git history)).
