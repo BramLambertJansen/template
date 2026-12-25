@@ -78,7 +78,7 @@ No new route, contract or error code.
 
 `GET /api/me` is the activity report, sent by the browser as its own request. It extends the session on the server, renews the cookie, notices another user
 in this browser, and a 401 already leads to the sign-in screen. It counts in the category `lezen` (300 per minute); the report is at most one
-per `R` per tab, so at most 2.4 per minute per tab at the minimum of 5 minutes. No path parameters.
+per `R` per tab, so at most 2.4 per minute per tab at the minimum of 5 minutes; only after an answer to the warning failed reports repeat every 5 s, for at most 2 minutes (AC-62). No path parameters.
 
 ## Integration
 
@@ -272,6 +272,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-54** — An answer to "Uitloggen" that arrives after the tab started leaving causes no second page load and no other address. Test: `src/core/web/account/idle-sign-out.test.tsx`
 - **idle-sign-out/AC-63** — "Uitloggen" in the warning succeeds: one sign-out, and after its answer one page load of the sign-in screen without a return path or `sessie`; until then and after it "Bezig…" shows, both buttons are off and Escape does nothing. Test: `src/core/web/account/idle-sign-out.test.tsx`
 - **idle-sign-out/AC-64** — After that success `navigator.onLine` is false: only the text of leaving is in the document and the caches are empty; the page load of AC-63 follows once at `online`. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-67** — "Uitloggen" in the warning while the browser is already offline: the error text shows in the warning at once, and no sign-out goes out later, at `online`. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
+- **idle-sign-out/AC-68** — "Ingelogd blijven" whose report gets a 500: the next `GET /api/me` goes out within 10 s, and after its answer no more until `R` has passed. Test: `src/core/web/account/idle-report.test.tsx` (new)
 - **idle-sign-out/AC-26** — At the end the tab sends one sign-out, and after its answer does one page load, with `replace`, of the sign-in screen with the return path and `sessie=verlopen`. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-46** — The page load does not happen (the function does nothing): the only text in the document is "Je sessie is verlopen. Log opnieuw in.", the query and mutation caches are empty, and after a `focus` event no request has gone out except the sign-out of AC-26. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-60** — While leaving, the focus is on the heading with that text, also when it was in the warning before. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
@@ -339,6 +341,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
   (`src/core/api/server/compose.test.ts`) names exactly what `createAuth` gets, so its text and expected object gain `sessionIdleSeconds`. Unchanged stays `test/jobs/purge-auth.int.test.ts`
   (`createPurgeExpired(pool)`, four commits). The harness in
   `test/auth/harness.ts` gets an option to pass the idle time.
+- **`Dialog`:** a new option `closeLast` in `src/core/web/ui/dialog.tsx`: the close button comes last in the Tab order, for the focus order above. Default off, so other dialogs do not change; no new variant.
 - **Comment:** `src/core/api/auth/auth.ts:94` says "idle 12 hours"; that becomes the idle time of the app.
 - **Starter:** new files in `src/core/**`, `test/auth/**` and `test/jobs/purge*.ts` are class `kit`, `e2e/login-*.spec.ts` is `seed`, so `.kit/starter.json` does not change.
   `src/shared/limits.ts`, `src/api/server.ts`, `src/web/routes/_app.tsx` and `src/web/routes/login.tsx` are `seed`: an existing app makes those four edits itself.
