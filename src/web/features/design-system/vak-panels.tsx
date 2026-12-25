@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { appExamples } from '../app-examples/examples.tsx';
 import { AsyncAndErrorSections, CenteredCardSection } from './additional-examples.tsx';
 import { BulkActionsExample } from './bulk-actions-example.tsx';
 import { CollectionExamples } from './collection-examples.tsx';
@@ -109,6 +110,13 @@ export const vakPanels: Readonly<Record<VakId, ReactNode>> = {
       <RefreshExample />
       <RefreshErrorExample />
       <NextPageExample />
+    </Panel>
+  ),
+  eigen: (
+    <Panel>
+      {appExamples.map((example) => (
+        <Fragment key={example.id}>{example.content}</Fragment>
+      ))}
     </Panel>
   ),
 };

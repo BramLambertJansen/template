@@ -93,7 +93,7 @@ Catalog (`/design-system?vak=patronen`):
 
 - **stappenformulier/AC-14** — The example "Stappenformulier" shows three steps with the literal texts from
   "Reuse and UX", is reachable via the search function and the source index (`check:catalogus` and
-  `component-index.test.tsx` stay green without exceptions) and imports exclusively from `src/web/ui/index.ts`. Test: `src/web/features/design-system/wizard-example.test.tsx`
+  `component-index.test.tsx` stay green without exceptions) and imports exclusively from `src/web/ui/kit.ts`. Test: `src/web/features/design-system/wizard-example.test.tsx`
 - **stappenformulier/AC-15** — Given changed input in the example, when the user activates "Terug naar accounts",
   then `UnsavedChangesGuard` opens with the texts "Pagina verlaten?" / "Je hebt onopgeslagen wijzigingen. Bij
   verlaten gaan deze verloren." / "Wijzigingen verwerpen en verlaten"; without a change, or after a successful submit,

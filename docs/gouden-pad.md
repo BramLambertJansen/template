@@ -305,7 +305,9 @@ layout component is invisible to it and it reports that as an error; give the ro
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/core/web/account/accounts/queries.ts`.
-9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`. The list and dialog example is the
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`. An own component of an app is
+   exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`; a new kit component
+   is exported in `src/web/ui/kit.ts`, with its example in `src/web/features/design-system/`. The list and dialog example is the
    account module in core: `src/core/web/account/accounts/accounts-page.tsx`, `invite-dialog.tsx` (it imports `src/core/web/ui`
    and reads its texts with `useAccount()`; an app screen does not). A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order

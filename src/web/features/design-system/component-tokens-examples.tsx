@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { uiTexts } from '#core/web/copy/ui.ts';
-import { Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#web/ui/index.ts';
+import { Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#web/ui/kit.ts';
 import { COMPONENT_TOKENS } from './component-tokens.ts';
 
 // Spec app-thema (AC-7): the section "Componenttokens" with token, component, default and the computed value.

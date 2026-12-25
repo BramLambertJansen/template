@@ -1,4 +1,4 @@
-import { AsyncView, Button, Section } from '#web/ui/index.ts';
+import { AsyncView, Button, Section } from '#web/ui/kit.ts';
 import { useRefreshExampleQuery } from './queries.ts';
 
 interface RefreshDemoProps {

@@ -12,7 +12,7 @@ import {
   PasswordInput,
   Section,
   useZodForm,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 
 const schema = z
   .object({ password: z.string().min(1, 'Vul een wachtwoord in.'), date: z.iso.date('Vul een geldige datum in.') })

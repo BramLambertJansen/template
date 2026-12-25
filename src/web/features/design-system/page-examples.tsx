@@ -30,7 +30,7 @@ import {
   TableRow,
   useToast,
   useZodForm,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 
 // Example sections that have no file of their own; the tab where they are is chosen by vak-panels.tsx (spec
 // designsystem-toolbox). Sample data only and no API calls (spec design-system/AC-10).

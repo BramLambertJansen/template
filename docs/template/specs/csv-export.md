@@ -75,7 +75,7 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 - **csv-export/AC-10** — With `disabled` the button is natively disabled and a click creates no Blob and no download.
   Enter and Space on the focused button start the export; after the export the focus stays on the button. Test: `src/core/web/ui/export-csv-button.test.tsx` and `e2e/csv-export.spec.ts` (Enter and Space, which jsdom does not activate natively)
 - **csv-export/AC-11** — `ExportCsvButton`, `ExportCsvButtonProps`, `toCsv` and `CsvColumn` can be imported from
-  `src/web/ui/index.ts`; the catalogue example is inside `#example-data-table`. Test: `src/web/features/design-system/csv-export-example.test.tsx`
+  `src/web/ui/kit.ts`; the catalogue example is inside `#example-data-table`. Test: `src/web/features/design-system/csv-export-example.test.tsx`
 - **csv-export/AC-12** — On the real local stack the button in the DataTable example gives a download named
   `voorbeeldgegevens.csv` whose bytes start with `EF BB BF` and whose first line after the BOM is `Naam;Rol`; `scanAxe`
   at 375 and 1280 px reports no violations, light and dark, without page overflow. Test: `e2e/csv-export.spec.ts`
