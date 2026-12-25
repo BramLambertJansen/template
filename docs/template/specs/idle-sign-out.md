@@ -127,7 +127,8 @@ about once a minute, or stops them; there the check at `visibilitychange` counts
 tab is active changes nothing there: the tab goes on with its own `A`, and the next input writes the key again.
 
 **The report.** Due while the last successful report was sent before `A + R`, and at least `R` after the previous attempt. "Ingelogd blijven"
-sends one at once, and at `online` a due report does not wait for `R`. All reports use the shared `A`, so a tab that closes does not take its report with it
+sends one at once, and at `online` a due report does not wait for `R`. If the report of that answer fails, the tab tries again at a check at least 5 s after the
+last attempt, for at most 2 minutes after the answer and until one gets through: the server session can be about to end, and waiting `R` could lose the text of someone who just chose to stay. All reports use the shared `A`, so a tab that closes does not take its report with it
 when another tab is open.
 
 A report is its own `GET /api/me` through the API client, outside the query machinery. `meQuery` does not fit: `queryClient.query` answers from the cache within the
@@ -163,6 +164,8 @@ it has already started. The start is synchronous:
 6. When the sign-out has answered or failed, and at the latest 5 s after step 5 began, a **full page load** of the sign-in screen with the return path and `sessie=verlopen`:
    `navigate({ href, reloadDocument: true, replace: true, ignoreBlocker: true })`. The router then skips the unsaved-changes guard and its `beforeunload`. If the network is
    gone by then, this waits for `online` too.
+
+Whatever goes wrong in steps 4 and 5, step 6 follows: nobody is left with only the text. The code uses nothing that the oldest browser of `browserslist` in `package.json` lacks.
 
 Steps 4 to 6 do not belong to the component: they go on when `IdleSignOut` unmounts, for example through a guard that was still running.
 
@@ -207,7 +210,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **States:** closed; open; busy (after "Uitloggen": both buttons and closing are off); error (the text above, or the text of the error code, as
   a `Notice` inside the warning, no toast behind it). Loading, empty and stale do not occur.
 - **"Uitloggen"** sends the same sign-out as the menu (accounts/AC-10). After success: the same full page load, to the sign-in screen without a return path or message (the
-  warning shows "Bezig…" until then), and
+  warning shows "Bezig…" until then). Without network at that moment the screens make way for the text of leaving, and the page loads at `online`. Then
   unsaved text is lost without a second question. On an error the warning stays, and the clock goes on: at `I` the tab leaves anyway.
 - **Focus and keyboard:** on opening the focus is on "Ingelogd blijven", then "Uitloggen", then "Sluiten"; the focus stays inside. Enter and
   space press the button. Escape and "Sluiten" mean staying signed in: someone is there. `Dialog` calls
@@ -244,6 +247,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-17** — Against a model of the server that extends only when `R` has passed, with generated input times and extra fetches at `I` = 300, 1800 and 43200, the server session never ends before `A + I`. A variant with a single trailing report fails the same check. Every report gets an answer here. Test: `src/core/web/lib/idle-clock-report.test.ts`
 - **idle-sign-out/AC-18** — During continuous input reports are at least `R` apart. Test: `src/core/web/lib/idle-clock-report.test.ts`
 - **idle-sign-out/AC-19** — A failed report is tried again after `R`, until one succeeds that was sent at or after `A + R`. Test: `src/core/web/lib/idle-clock-report.test.ts`
+- **idle-sign-out/AC-62** — After an answer to the warning, a failed report is due again 5 s after the attempt and not sooner, until one gets through; from 2 minutes after the answer AC-19 holds again. Test: `src/core/web/lib/idle-clock-report.test.ts` (new)
 - **idle-sign-out/AC-55** — A key that disappears during the phase active does not change `A` or the phase; the next input writes the key again. Test: `src/core/web/lib/idle-clock.test.ts`
 - **idle-sign-out/AC-49** — With a `localStorage` that throws on every call, a clock that ended and is mounted again after signing in starts active with a full idle time. Test: `src/core/web/lib/idle-clock.test.ts`
 
@@ -253,7 +257,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-43** — `/me` was fetched 1 s earlier: "Ingelogd blijven" still sends its own `GET /api/me`. Test: `src/core/web/account/idle-report.test.tsx`
 - **idle-sign-out/AC-44** — A `meQuery` fetch is still running: a due report sends a second request and does not wait for the first. Test: `src/core/web/account/idle-report.test.tsx`
 - **idle-sign-out/AC-45** — A report while offline does not count; at `online` one goes out at once, although `R` has not passed since the attempt. Test: `src/core/web/account/idle-report.test.tsx`
-- **idle-sign-out/AC-57** — A report is still waiting when the user signs out from the menu; its answer comes after that: `me` is not in the cache. Test: `src/core/web/account/idle-report.test.tsx`
+- **idle-sign-out/AC-57** — A report is still waiting when the user signs out from the menu; its answer comes after that, once while the screens are still there and once after they are gone: `me` is not in the cache. Test: `src/core/web/account/idle-report.test.tsx`
 
 **The warning and leaving**
 
@@ -266,6 +270,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-25** — "Uitloggen" with a refusal of the server keeps the warning open with the error text inside it. Test: `src/core/web/account/idle-sign-out.test.tsx`
 - **idle-sign-out/AC-38** — After that refusal the tab leaves at `I` like any other. Test: `src/core/web/account/idle-sign-out.test.tsx`
 - **idle-sign-out/AC-54** — An answer to "Uitloggen" that arrives after the tab started leaving causes no second page load and no other address. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-63** — "Uitloggen" in the warning succeeds: one sign-out, and after its answer one page load of the sign-in screen without a return path or `sessie`; until then and after it "Bezig…" shows, both buttons are off and Escape does nothing. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
+- **idle-sign-out/AC-64** — After that success `navigator.onLine` is false: only the text of leaving is in the document and the caches are empty; the page load of AC-63 follows once at `online`. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
 - **idle-sign-out/AC-26** — At the end the tab sends one sign-out, and after its answer does one page load, with `replace`, of the sign-in screen with the return path and `sessie=verlopen`. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-46** — The page load does not happen (the function does nothing): the only text in the document is "Je sessie is verlopen. Log opnieuw in.", the query and mutation caches are empty, and after a `focus` event no request has gone out except the sign-out of AC-26. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-60** — While leaving, the focus is on the heading with that text, also when it was in the warning before. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
@@ -274,10 +280,12 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-27** — The sign-in client does not load: the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-39** — The server refuses the sign-out with a 500: the page load of AC-26 still happens, and no second sign-out goes out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-40** — The sign-out gets no answer: the page load of AC-26 happens after 5 s. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-65** — In a browser without `Promise.withResolvers` the tab leaves as in AC-26, with one sign-out and one page load. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
+- **idle-sign-out/AC-66** — The sign-out step throws at once instead of rejecting: the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-61** — `navigator.onLine` is false at the end: no sign-out and no page load; after `online` one of each. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-58** — `IdleSignOut` unmounts while the sign-out is waiting: the page load of AC-26 still happens, once. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-59** — The key is removed while the sign-in client is loading: no sign-out goes out, and the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
-- **idle-sign-out/AC-56** — `pageshow` with `persisted` in a tab that had left: the page loads itself again. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-56** — `pageshow` with `persisted` in a tab that had left: the page loads itself again, also after AC-63, and then only the text shows. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-28** — The key was removed by a new sign-in in another tab: a tab that ends late leaves without sending a sign-out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
 - **idle-sign-out/AC-29** — Without a mounted clock, `meQuery` with a key between `I` and `2I` old throws `UNAUTHENTICATED` without a request; with no key, a fresh key, or one older than `2I` it sends the request. Test: `src/core/web/account/me-query-idle.test.ts`
 - **idle-sign-out/AC-30** — `signIn`, `verifyTotp`, `verifyBackupCode` and `devLoginAs` remove the key on success and leave it on an error; the answer `'totp'` leaves it. Test: `src/core/web/lib/sign-in-idle-key.test.ts`
@@ -306,6 +314,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 | An upload or a change runs longer than the idle time | It is no input and does not hold off the end (OV-2). The page load stops it: a change the server already has is carried out, an upload stays unfinished and is cleaned up after `pendingTtlSeconds` | none shown |
 | Input while the warning is open | Only an answer counts (AC-13). In a background tab that opens late, the warning is shown before the input counts | none |
 | `localStorage` refuses (private window) and the sign-out fails | The user stays on the sign-in screen (AC-50). Whoever opens another address of the app gets in until the server ends the session: there is nothing to remember the end in | none shown |
+| `localStorage` refuses and two tabs are open | The tabs do not know of each other's input: the tab without input signs out at its own end, and with it the tab in use, whose next request leads to the sign-in screen. Accepted: it needs a browser that blocks storage | `UNAUTHENTICATED` |
+| "Uitloggen" is still on its way when input in another tab closes the warning, and the sign-out then fails | The user stays signed in and sees the app, without an error text. Accepted: it needs both within the seconds of one request | none shown |
 | A device wakes up in the last 2 minutes | The warning opens with the time that is left. If the device fell asleep right after the last input, the reports that follow that input are missing: the server may have ended the session up to `R` before `A + I`, and the first request leads to the sign-in screen | `UNAUTHENTICATED` |
 | Another user signed in from another tab | The key is new, so this tab does not sign that user out (AC-28); a tab that ends late shows the sign-in form. Data of the previous user goes as today: `meQuery` on return to the tab | none |
 | A sign-out is still on its way when the user signs in again, in another tab or after the 5 s | Its answer can remove the new cookie; the next request then leads to the sign-in screen once more. Accepted: it needs a sign-out that takes longer than signing in | `UNAUTHENTICATED` |
