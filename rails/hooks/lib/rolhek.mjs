@@ -3046,7 +3046,7 @@ const MERGE_API = /\/(?:auto-)?merges?\/?(?:[?#]|$)/;
 const MERGE_MUTATION = /\b(?:mergePullRequest|enablePullRequestAutoMerge|mergeBranch|enqueuePullRequest)\b/;
 
 /**
- * `gh api` to …/merge or …/auto-merge (every method) or a GraphQL mutation that merges.
+ * `gh api` to …/merge or …/auto-merge (every method) or a GraphQL mutation that merges or queues a PR for it.
  * @param {ApiCall} api
  */
 function apiMerges({ endpoint, args }) {

@@ -235,8 +235,9 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - `docs/framework.md` R-ROLE-11: the name of a landing mutation in any command as an accepted false positive.
   - `docs/operations/agent-doorloop.md`: "a GraphQL merge" also names the merge queue.
   - A new fragment in `docs/template-changelog.d/`.
-  - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recepten.md`, the roadmap item (its text
-    covers every GraphQL mutation) and `starter/`.
+  - `docs/roadmap.md`, the same item: it already covers every GraphQL mutation; the review added one form that was open for all
+    four names, a name split by a line continuation (`\` and a newline between double quotes).
+  - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recepten.md` and `starter/`.
 - Not affected: no database, route or permission is added, so no `check:migrations`, `check:secdef`, `test:db`,
   policies, `test/security/resources.ts` or permission tests per forbidden role.
 
@@ -249,7 +250,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 - Replaying the corpus in the cage.
 - Forms that only work in zsh or another shell.
 - Refusal rules that are not in the table of How it works. A later PR can add them with a member and a base row.
-- Merge queue: closing the gap of AC-9 or `curl -d @file` (owner decision, lesson #1754), other GraphQL mutations, and the hook of an app.
+- Merge queue: closing the gap of AC-9, a line continuation in the name or `curl -d @file` (owner decision, lesson #1754), other GraphQL mutations, and the hook of an app.
 
 ## Test plan
 
