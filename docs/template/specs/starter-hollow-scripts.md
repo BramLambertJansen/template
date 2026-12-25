@@ -59,7 +59,8 @@ Proof in the PR description: AC-1 run before the line is removed fails and names
 n/a — no UI. Reuse the existing test file and `typescript`; no new script, check or dependency.
 
 The build also corrects the name in `docs/template/specs/afbeeldingen.md` ("Also affects"): `check:policies` becomes `check-policies`, as in
-`.claude/rules/database.md`; the main session does this. The changelog fragment says: the command is gone, it never checked anything, the proof
+`.claude/rules/database.md`, and takes the command out of the end proof in `docs/template/specs/kit-and-app-parts.md`, whose job `test:db` runs
+the real check; the main session does this. The changelog fragment says: the command is gone, it never checked anything, the proof
 is in `pnpm test:db`, and an existing app has nothing to do.
 
 ## Data changes (with grants)
