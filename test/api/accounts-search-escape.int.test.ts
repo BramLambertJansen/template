@@ -1,9 +1,11 @@
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
-import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
+
+const { accountsListContract } = accountContracts;
 
 // lijstpagina/AC-18 (spec lijstpagina, List query helpers, lesson #662): `%`, `_` and `\` in `q` search literally, no
 // wildcard. Against the real database, like accounts-sort.int.test.ts. The test creates the accounts itself and counts

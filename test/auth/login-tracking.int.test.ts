@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { SESSION_IDLE_SECONDS, SESSION_REFRESH_SECONDS } from '../../src/core/shared/limits.ts';
-import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { createAccountTestApp, NEW_PASSWORD, PASSWORD } from '../api/account-harness.ts';
 import {
   Browser,
@@ -12,6 +12,8 @@ import {
   totp,
   uniqueEmail,
 } from './harness.ts';
+
+const { accountsListContract } = accountContracts;
 
 const setup = createAccountTestApp();
 const HISTORICAL = new Date('2000-01-01T00:00:00.000Z');

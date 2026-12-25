@@ -74,7 +74,7 @@ n/a — the shape this spec takes over is under Reuse and UX, "Technique we reus
 - `pageSize` is an integer from 1 to `MAX_PAGE_SIZE`; otherwise `defineListSearch` throws on load, as with `cursorKeys`.
   `limit` becomes a reserved name: a filter with that name throws, like `q`, `sort` and `cursor`.
 - `ListSearch` returns `pageSize` (or `undefined`), so that the handler and tests read the same value.
-- The accounts list passes no `pageSize` and does not change (`src/shared/contracts/accounts.ts`).
+- The accounts list passes no `pageSize` and does not change (`src/core/shared/account/contracts.ts`).
 
 ### 2. Generator (#656, oracle)
 

@@ -11,7 +11,8 @@ const DATABASE =
 
 // The test modules in core (spec koppelingsvorm, spec schillen): only from tests, and the factory may use the fake
 // partner.
-const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\.ts|web/ui/testing\\.tsx)$';
+// web/account/testing.tsx: the account module registered for a component test.
+const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\.ts|web/(ui|account)/testing\\.tsx)$';
 const TESTING_VAN = `\\.test\\.tsx?$|${TESTING}`;
 
 /** @satisfies {import('dependency-cruiser').IConfiguration} */

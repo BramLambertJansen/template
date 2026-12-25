@@ -202,6 +202,22 @@ function calledNames(ts, expression) {
 }
 
 /**
+ * The contracts that a factory makes (src/core/shared/account/contracts.ts): every `defineContract` inside a function.
+ * @param {Ts} ts @param {import('typescript').Node} node
+ * @returns {Found[]}
+ */
+function factoryContracts(ts, node) {
+  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'defineContract')
+    return calledNames(ts, node);
+  /** @type {Found[]} */
+  const found = [];
+  ts.forEachChild(node, (child) => {
+    found.push(...factoryContracts(ts, child));
+  });
+  return found;
+}
+
+/**
  * Contracts, permission keys and error codes of one top-level statement.
  * @param {Ts} ts @param {import('typescript').Statement} statement
  * @returns {Found[]}
@@ -209,6 +225,7 @@ function calledNames(ts, expression) {
 function registered(ts, statement) {
   if (ts.isExpressionStatement(statement) || ts.isExportAssignment(statement))
     return calledNames(ts, statement.expression);
+  if (ts.isFunctionDeclaration(statement)) return factoryContracts(ts, statement);
   if (!ts.isVariableStatement(statement)) return [];
   return statement.declarationList.declarations.flatMap(
     /** @returns {Found[]} */ ({ name, initializer }) => {

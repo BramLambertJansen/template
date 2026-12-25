@@ -4,6 +4,8 @@ export const MAX_BODY_BYTES = 100 * 1024;
 // Accounts and sessions (ADR 0041, ADR 0043, spec accountbeheer).
 export const MIN_PASSWORD_LENGTH = 12;
 export const MAX_PASSWORD_LENGTH = 128;
+// Name of an account (spec accountbeheer): on inviting and on changing the own name.
+export const MAX_NAME_LENGTH = 100;
 // Email address (RFC 5321); also the limit of /change-email in the before hook (spec e-maillengte).
 export const MAX_EMAIL_LENGTH = 254;
 export const INVITATION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -27,6 +29,8 @@ export const MAX_AUDIT_TARGET_ID_LENGTH = 128;
 // Pagination (framework §5): an app may go smaller, never larger than MAX_PAGE_SIZE.
 export const DEFAULT_PAGE_SIZE = 25;
 export const MAX_PAGE_SIZE = 100;
+// Page size of the account list (spec accountbeheer).
+export const ACCOUNTS_PAGE_SIZE = 25;
 // A cursor is never longer (spec lijstpagina, cursor budget, lesson #411): the input refuses a longer one and `encodeCursor`
 // enforces it on emission. Well above any key of the template, far below Node's header limit (16 KiB).
 export const MAX_CURSOR_LENGTH = 4096;

@@ -8,11 +8,7 @@ import { roles } from './roles.ts';
 // first test fail until it is listed here; that way every permission automatically gets a test per forbidden role and
 // for an admin role without MFA. The kit part is in the test helper of core.
 const own: Record<string, readonly string[]> = {
-  'me:read': ['user', 'admin'],
   'me:update': ['user', 'admin'],
-  'accounts:read': ['admin'],
-  'accounts:invite': ['admin'],
-  'accounts:manage': ['admin'],
   // Spec bestandsopslag (part B): the own files; user and admin (the admin with MFA, like every admin role).
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],

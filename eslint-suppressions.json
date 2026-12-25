@@ -32,11 +32,6 @@
       "count": 1
     }
   },
-  "src/api/routes/accounts.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/core/api/db/pool-privacy.test.ts": {
     "rails/afwezigheid": {
       "count": 1
@@ -49,6 +44,11 @@
   },
   "src/core/api/route/route.test.ts": {
     "max-params": {
+      "count": 1
+    }
+  },
+  "src/core/shared/account/accounts.test.ts": {
+    "rails/negatieve-tabel": {
       "count": 1
     }
   },
@@ -118,11 +118,6 @@
     }
   },
   "src/core/web/ui/status-badge.test.tsx": {
-    "rails/negatieve-tabel": {
-      "count": 1
-    }
-  },
-  "src/shared/contracts/accounts.test.ts": {
     "rails/negatieve-tabel": {
       "count": 1
     }

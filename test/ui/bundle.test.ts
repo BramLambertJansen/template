@@ -8,7 +8,7 @@ import { bundleBudgetKb } from '../../src/web/bundle-budget.ts';
 // (framework §6; devOnlyModules in vite.config.ts). Builds in memory, writes nothing.
 const root = path.join(import.meta.dirname, '../..');
 
-type Chunk = { code: string; isEntry: boolean };
+type Chunk = { code: string; isEntry: boolean; moduleIds: readonly string[] };
 
 // One production build for all tests in this file.
 let built: Promise<Chunk[]> | undefined;
@@ -24,8 +24,8 @@ async function buildChunks(): Promise<Chunk[]> {
   return outputs.flatMap((output) =>
     output.output.map((chunk) =>
       chunk.type === 'chunk'
-        ? { code: chunk.code, isEntry: chunk.isEntry }
-        : { code: String(chunk.source), isEntry: false },
+        ? { code: chunk.code, isEntry: chunk.isEntry, moduleIds: chunk.moduleIds }
+        : { code: String(chunk.source), isEntry: false, moduleIds: [] },
     ),
   );
 }
@@ -33,6 +33,11 @@ async function buildChunks(): Promise<Chunk[]> {
 function productionChunks(): Promise<Chunk[]> {
   built ??= buildChunks();
   return built;
+}
+
+// Spec account-module: the module has code in src/core/api and in src/core/web; only the web part may reach the browser.
+function serverModules(moduleIds: readonly string[]): string[] {
+  return moduleIds.filter((id) => /\/(src\/core\/api|src\/api)\/|\/node_modules\/drizzle-orm\//.test(id));
 }
 
 describe('production bundle', () => {
@@ -63,4 +68,24 @@ describe('production bundle', () => {
     const entryKb = entries.reduce((sum, entry) => sum + gzipSync(entry.code).length, 0) / 1024;
     expect(entryKb).toBeLessThanOrEqual(bundleBudgetKb.entry);
   }, 30_000);
+
+  test('account-module/AC-20: holds the account module without code from src/core/api, src/api or drizzle-orm', async () => {
+    const moduleIds = (await productionChunks()).flatMap((chunk) => chunk.moduleIds);
+
+    // Proof that the build holds the module and that the ids are readable.
+    expect(moduleIds).toContain(path.join(root, 'src/core/web/account/accounts/accounts-page.tsx'));
+    expect(moduleIds).toContain(path.join(root, 'src/core/shared/account/contracts.ts'));
+    expect(serverModules(moduleIds)).toStrictEqual([]);
+  }, 30_000);
+
+  test('account-module/AC-20: the check names server code and drizzle-orm (control)', () => {
+    const server = [
+      '/repo/src/core/api/account/index.ts',
+      '/repo/src/api/app.ts',
+      '/repo/node_modules/.pnpm/drizzle-orm@1.0.0/node_modules/drizzle-orm/index.js',
+    ];
+    const browser = ['/repo/src/core/web/lib/api-client.ts', '/repo/src/core/shared/account/paths.ts'];
+
+    expect(serverModules([...browser, ...server])).toStrictEqual(server);
+  });
 });

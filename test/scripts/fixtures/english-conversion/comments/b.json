@@ -28,20 +28,6 @@
     "src/web/features/account/queries.ts",
     "src/web/features/account/sessions-section.tsx",
     "src/web/features/account/sessions-typografie.test.tsx",
-    "src/web/features/accounts/account-delete.test.tsx",
-    "src/web/features/accounts/account-lifecycle.test.tsx",
-    "src/web/features/accounts/account-reset-link.test.tsx",
-    "src/web/features/accounts/account-revoke-focus.test.tsx",
-    "src/web/features/accounts/account-revoke.test.tsx",
-    "src/web/features/accounts/accounts-page.tsx",
-    "src/web/features/accounts/accounts-status-line.test.tsx",
-    "src/web/features/accounts/delete-account-dialog.tsx",
-    "src/web/features/accounts/focus-after-dialog.ts",
-    "src/web/features/accounts/invite-dialog.tsx",
-    "src/web/features/accounts/queries.ts",
-    "src/web/features/accounts/reset-link-dialog.tsx",
-    "src/web/features/accounts/revoke-invitation-dialog.tsx",
-    "src/web/features/accounts/row-actions.tsx",
     "src/web/features/dashboard/dashboard-page.tsx",
     "src/web/features/design-system/account-links.test.tsx",
     "src/web/features/design-system/additional-examples.tsx",
@@ -90,7 +76,6 @@
     "src/web/features/layout/twee-schillen.test.tsx",
     "src/web/features/login/login-page.tsx",
     "src/web/features/login/queries.ts",
-    "src/web/features/session/queries.ts",
     "src/web/index.html",
     "src/web/lib/api.ts",
     "src/web/lib/nav-guard.test.tsx",
@@ -174,88 +159,6 @@
       {
         "ns": "typografie-en-layout",
         "ac": 8
-      }
-    ],
-    "src/web/features/accounts/account-delete.test.tsx": [
-      {
-        "ns": "privacy",
-        "ac": 18
-      }
-    ],
-    "src/web/features/accounts/account-lifecycle.test.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 16
-      }
-    ],
-    "src/web/features/accounts/account-reset-link.test.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 16
-      },
-      {
-        "ns": "accounts",
-        "ac": 19
-      },
-      {
-        "ns": "outbox",
-        "ac": 44
-      }
-    ],
-    "src/web/features/accounts/account-revoke-focus.test.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 15
-      }
-    ],
-    "src/web/features/accounts/account-revoke.test.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 15
-      },
-      {
-        "ns": "accounts",
-        "ac": 19
-      }
-    ],
-    "src/web/features/accounts/accounts-status-line.test.tsx": [
-      {
-        "ns": "typografie-en-layout",
-        "ac": 9
-      }
-    ],
-    "src/web/features/accounts/delete-account-dialog.tsx": [
-      {
-        "ns": "privacy",
-        "ac": 18
-      }
-    ],
-    "src/web/features/accounts/invite-dialog.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 5
-      }
-    ],
-    "src/web/features/accounts/reset-link-dialog.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 16
-      }
-    ],
-    "src/web/features/accounts/revoke-invitation-dialog.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 15
-      }
-    ],
-    "src/web/features/accounts/row-actions.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 16
-      },
-      {
-        "ns": "privacy",
-        "ac": 18
       }
     ],
     "src/web/features/dashboard/dashboard-page.tsx": [
@@ -488,12 +391,6 @@
         "ac": 4
       }
     ],
-    "src/web/features/session/queries.ts": [
-      {
-        "ns": "accounts",
-        "ac": 10
-      }
-    ],
     "src/web/lib/session-roles.test.ts": [
       {
         "ns": "rollenregister",
@@ -566,6 +463,68 @@
       "file": "src/web/copy/ui.ts",
       "text": " Spec eigen-account: /account, verbatim from the table \"Alle zichtbare tekst\".",
       "class": "quote"
+    }
+  ],
+  "removed": [
+    {
+      "file": "src/web/features/accounts/account-delete.test.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/account-lifecycle.test.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/account-reset-link.test.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/account-revoke-focus.test.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/account-revoke.test.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/accounts-page.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/accounts-status-line.test.tsx",
+      "reason": "moved to src/web/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/delete-account-dialog.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/focus-after-dialog.ts",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/invite-dialog.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/queries.ts",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/reset-link-dialog.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/revoke-invitation-dialog.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/accounts/row-actions.tsx",
+      "reason": "moved to src/core/web/account/accounts/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/session/queries.ts",
+      "reason": "moved to src/core/web/account/queries.ts (spec account-module)"
     }
   ]
 }

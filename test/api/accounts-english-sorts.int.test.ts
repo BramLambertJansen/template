@@ -3,9 +3,11 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { encodeCursor } from '../../src/core/shared/cursor.ts';
-import { accountsListContract, accountsSearch } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
+
+const { accountsListContract, accountsSearch } = accountContracts;
 
 // Spec lijstpagina: English sort values (AC-24) and a cursor that belongs to one sort (AC-7). Against the real database.
 const { auth, pool: apiPool } = createTestApp();

@@ -1,9 +1,11 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { accountsListContract, inviteContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { Browser, latestMailTo, tokenFrom, uniqueEmail } from '../auth/harness.ts';
 import { deliverQueued } from '../jobs/mail-worker-harness.ts';
 import { createAccountTestApp, json, mailCountNow, NEW_PASSWORD } from './account-harness.ts';
+
+const { accountsListContract, inviteContract } = accountContracts;
 
 // Revoking an invitation (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-15 and the revoke part of
 // accounts/AC-19, the RLS safety nets, the audit row core.account.revoke and the races (a) to (d) from the Test plan,

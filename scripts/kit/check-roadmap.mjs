@@ -14,7 +14,7 @@ import { acDekking } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { globMatch } from '../../rails/hooks/lib/rolhek.mjs';
 import { boomOpBasis, boomWerkmap, hernoemingen } from './ac-dekking.mjs';
-import { vergelijkingsbasis } from './basis.mjs';
+import { bestandOpBasis, vergelijkingsbasis } from './basis.mjs';
 import { doelPad, looksLikePath, packageScripts, pathExists } from './check-docs.mjs';
 import { gates } from './gates.mjs';
 import { herijkingMeldingen } from './roadmap-herijking.mjs';
@@ -393,14 +393,17 @@ export function roadmapVanRepo(root = '.', base = BASE) {
   if (afsplitsing === null) return [];
   /** @param {string} pad */
   const leesHead = (pad) => (existsSync(path.join(root, pad)) ? readFileSync(path.join(root, pad), 'utf8') : null);
-  /** @param {string} pad */
-  const leesBasis = (pad) => {
-    try {
-      return git(root, ['show', `${afsplitsing}:${pad}`]);
-    } catch {
-      return null;
-    }
-  };
+  // The two files the core reads on the base. A failed read is not "missing" (lesson #1171): then nothing is compared.
+  const opBasis = new Map([ROADMAP, ARCHIEF].map((pad) => [pad, bestandOpBasis(root, afsplitsing, pad)]));
+  const leesfout = [...opBasis.values()].find((gelezen) => gelezen.fout !== null)?.fout;
+  if (leesfout !== undefined)
+    return [
+      {
+        key: 'roadmap:unreadable-base',
+        message: `the base cannot be read; roadmap checkmarks not checked: ${leesfout}`,
+      },
+    ];
+  const leesBasis = (/** @type {string} */ pad) => opBasis.get(pad)?.tekst ?? null;
   const bestanden = (/** @type {string[]} */ args) => git(root, args).split('\0').filter(Boolean);
   const head = {
     lees: leesHead,

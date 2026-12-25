@@ -1,5 +1,5 @@
 import { redirect } from '@tanstack/react-router';
-import type { CanActor, Permissions } from '../../shared/can.ts';
+import type { CanActor, PermissionCheck } from '../../shared/can.ts';
 import { ApiError } from './api-client.ts';
 
 // The can() guard for every screen route (framework §5): `beforeLoad: guard('accounts:read')`. The same can() as the API;
@@ -14,7 +14,7 @@ export class ForbiddenError extends Error {
 }
 
 export interface GuardConfig<Permission extends string, Context> {
-  readonly permissions: Permissions<Permission>;
+  readonly permissions: PermissionCheck<Permission>;
   // The actor of the current session; null or an ApiError UNAUTHENTICATED/MFA_REQUIRED = not (fully) signed in.
   readonly loadActor: (context: Context) => Promise<CanActor | null>;
   readonly loginPath: string;

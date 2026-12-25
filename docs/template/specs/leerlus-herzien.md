@@ -38,7 +38,7 @@ n/a — no HTTP route.
 
 ## Integration
 
-n/a — no external service; the routine reads GitHub Actions via the existing GitHub MCP, read-only.
+n/a — no external service; the routine reads GitHub Actions with `gh api`, read-only (ADR 0120).
 
 ## Copy the shape of
 

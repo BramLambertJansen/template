@@ -8,6 +8,7 @@ import {
   type TestAccount,
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Sending a reset link in the UI (spec accountbeheer-uitbreiding, accounts/AC-16): menu, ConfirmDialog, the mail from
 // Mailpit, /uitnodiging?soort=reset and signing in with the new password, against the real stack with CSP on and axe at
@@ -45,7 +46,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   const user = await createAccount('user', { name: 'Rita Reset' });
   await signInAsAdmin(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(user.email);
   const row = page.getByRole('row').filter({ hasText: user.email });
   await expect(row).toContainText('Actief');
@@ -94,7 +95,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
 test('accounts/AC-16: de eigen rij heeft geen "Resetlink sturen"', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true, name: 'Eva Eigen' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(admin.email);
   const row = page.getByRole('row').filter({ hasText: admin.email });
   await expect(row).toHaveCount(1);
@@ -108,7 +109,7 @@ test('accounts/AC-16: annuleren in de dialoog stuurt niets; de focus keert terug
   const admin = await createAccount('admin', { totp: true });
   const user = await createAccount('user', { name: 'Anke Annuleer' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(user.email);
   const row = page.getByRole('row').filter({ hasText: user.email });
   const menuButton = row.getByRole('button', { name: 'Acties voor Anke Annuleer' });
@@ -125,7 +126,7 @@ test('accounts/AC-16: een gedeactiveerd account: de dialoog toont de eigen tekst
   const admin = await createAccount('admin', { totp: true });
   const user = await createAccount('user', { name: 'Dirk Dicht' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(user.email);
   const row = page.getByRole('row').filter({ hasText: user.email });
   await row.getByRole('button', { name: 'Acties voor Dirk Dicht' }).click();
@@ -136,7 +137,7 @@ test('accounts/AC-16: een gedeactiveerd account: de dialoog toont de eigen tekst
   const other = await (await page.context().browser()?.newContext({ extraHTTPHeaders: clientIpHeaders() }))?.newPage();
   if (other === undefined) throw new Error('geen tweede pagina');
   await signInAsAdmin(other, admin);
-  await other.goto('/admin/accounts');
+  await other.goto(accountPaths.accounts);
   await other.getByLabel('Zoeken').fill(user.email);
   await other
     .getByRole('row')

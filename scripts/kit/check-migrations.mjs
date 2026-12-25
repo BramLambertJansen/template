@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
-import { downRegel, statements, upDeel } from './check-secdef.mjs';
+import { downDeel, statements, upDeel } from './check-secdef.mjs';
 import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
 import { migrationSafetyLines } from './migration-safety.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
@@ -57,6 +57,8 @@ export function migratieRegels(wijzigingen, bestanden) {
 // `db/migrations/<bestand>:<regel>: <wat>; allowed: <vorm> (<R-id>)`.
 const DOWN_SQL =
   'SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)';
+const DOWN_LIKE =
+  'looks like -- migrate:down, but dbmate does not take it for the marker and runs what follows as up; allowed: exactly `-- migrate:down` on its own line (R-DB-07)';
 const RLS_UIT =
   'disable row level security is not allowed; allowed: RLS stays enabled and forced, do not turn it off (R-DB-05)';
 const NO_FORCE =
@@ -318,20 +320,19 @@ function rlsFouten(sql) {
 }
 
 /**
- * The first statement after the down marker, or none.
+ * The lines before the down marker that look like it but are none for dbmate, and the first statement after the marker.
  * @param {string} sql
  * @returns {{ regel: number, melding: string }[]}
  */
 function downFouten(sql) {
-  const index = downRegel(sql);
-  if (index === -1) return [];
-  const eerste = statements(
-    sql
-      .split('\n')
-      .slice(index + 1)
-      .join('\n'),
-  )[0];
-  return eerste === undefined ? [] : [{ regel: index + 1 + eerste.regel, melding: DOWN_SQL }];
+  // Wider than the marker on purpose: \s and ^ of JavaScript also know the no-break space, \r and U+2028.
+  const up = upDeel(sql);
+  const lijkt = [...up.matchAll(/^[^\S\n]*--+\s*migrate(?:\s*:\s*down|\s+down[^\S\n]*$)/gim)].map(({ index }) => ({
+    regel: up.slice(0, index).split('\n').length,
+    melding: DOWN_LIKE,
+  }));
+  const eerste = statements(downDeel(sql))[0];
+  return eerste === undefined ? lijkt : [...lijkt, { regel: eerste.regel, melding: DOWN_SQL }];
 }
 
 /**

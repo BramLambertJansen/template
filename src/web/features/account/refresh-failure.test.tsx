@@ -8,6 +8,7 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // A failed background refresh keeps the screen, the typed input, new recovery codes and the list rows.
 afterEach(() => {
@@ -94,7 +95,7 @@ for (const [status, code] of failures) {
   });
 
   test(`de accountlijst houdt haar rijen bij een mislukte verversing (${String(status)})`, async () => {
-    const fail = await show('/admin/accounts');
+    const fail = await show(accountPaths.accounts);
     await screen.findByText('bert@x.test');
     await fail(status, code, ['accounts']);
     expect(await screen.findByText(/Verversen is niet gelukt\./)).toBeDefined();

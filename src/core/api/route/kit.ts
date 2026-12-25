@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { CanActor, Decision, Permissions } from '../../shared/can.ts';
+import type { CanActor, Decision, PermissionCheck } from '../../shared/can.ts';
 import type { AuditActions, AuditFn } from '../../shared/audit.ts';
 import type { Contract, Method } from '../../shared/contract.ts';
 import { handlerContext, type HandlerContext, type PrepareContext, type RouteContext } from './context.ts';
@@ -104,7 +104,7 @@ export function isRouteDef(value: unknown): value is RouteDef {
 }
 
 interface KitConfig<Permission extends string, Audit extends AuditActions> {
-  readonly permissions: Permissions<Permission>;
+  readonly permissions: PermissionCheck<Permission>;
   readonly audit: Audit;
 }
 

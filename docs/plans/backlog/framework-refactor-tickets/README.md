@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
-need the owner: 51 and 63, then the rest of F2. Alongside: 29, 31, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner: 51 and 63, then the rest of F2. Alongside: 29, 31 and 45; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -66,7 +66,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, part 1 of 4 on main (#1733) |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
-| 53 | Account list to core | 51, 52 | 7 (F2) | PR 1 built, the owner lands it |
+| 53 | Account list to core | 51, 52 | 7 (F2) | PR 1 on main (#1739), PR 2 built, the owner lands it |
 | 54 | The other account flows to core | 49, 53 | 7 (F2) | waits |
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
@@ -85,7 +85,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | done (#1702) |
 | 70 | The three briefs on the new routes | n/a | n/a | lapsed (D52) |
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
-| 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |
+| 72 | Failed commands in the friction table | none | n/a | stopped: the counts do not show what to fix |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
 | 74 | How we make and try a skill | none | 7 (F3) | done |
 | 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | done (#1706); one check by hand left |

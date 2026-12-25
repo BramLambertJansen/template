@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, openAccount, secondDevice, signIn } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Spec eigen-account: name and password against the real stack (CSP on, axe at 375 and 1280 px). /change-password has a
 // rate limit per IP and path (3 per 10 s): each test has its own IP (clientIpHeaders).
@@ -77,7 +78,7 @@ test('eigen-account/AC-4: een admin met MFA wijzigt zijn wachtwoord en houdt /ad
   await page.getByRole('button', { name: 'Wachtwoord wijzigen' }).click();
   await expect(page.getByRole('status')).toHaveText('Je wachtwoord is gewijzigd. Je andere sessies zijn beëindigd.');
 
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accounts');
   expect((await page.request.get('/api/accounts')).status()).toBe(200);
 });
