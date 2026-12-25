@@ -43,6 +43,16 @@ export function barrelExports(source: UiSource): Map<ts.Symbol, string[]> {
   return names;
 }
 
+/** The names that an own export of index.ts hides from kit.ts; empty without kit.ts. */
+export function hiddenKitNames(source: UiSource): string[] {
+  throw new Error('not built', { cause: source });
+}
+
+/** The exports of kit.ts, as barrelExports gives those of index.ts; undefined without kit.ts. */
+export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefined {
+  throw new Error('not built', { cause: source });
+}
+
 export function walk(node: ts.Node, visit: (child: ts.Node) => void): void {
   visit(node);
   ts.forEachChild(node, (child) => {
