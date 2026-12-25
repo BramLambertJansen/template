@@ -68,6 +68,14 @@
       "groupName": "ci-images"
     },
     {
+      "description": "Non-major Actions and npm updates grow counted files (.github/workflows, package.json) only by longer version numbers and digests: the line check:budget asks for",
+      "matchManagers": ["github-actions", "npm"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "prBodyNotes": [
+        "Factory-growth: only longer version numbers and digests; a commit by hand that adds more changes this line"
+      ]
+    },
+    {
       "description": "Group dbmate: the dbmate from mise.toml and the image in compose.yaml together, also a major, because test/scripts/renovate-config.test.ts requires them to be equal. On matchDepNames: the two sources have different names. ghcr.io gives no release date, so with minimumReleaseAge Renovate never moves the image: the PR stays red until someone sets the new tag and digest in compose.yaml by hand",
       "matchManagers": ["mise", "docker-compose"],
       "matchDepNames": ["dbmate", "ghcr.io/amacneil/dbmate"],
@@ -115,7 +123,7 @@
       "allowedVersions": "!/^2\\.2\\.2$/"
     },
     {
-      "description": "@playwright/test and the Playwright image always together (compose.yaml, framework §11)",
+      "description": "@playwright/test and the Playwright image in one PR (compose.yaml, framework §11). A test keeps them equal; the image may stay behind, because mcr.microsoft.com gives no release date: then set tag and digest in compose.yaml by hand",
       "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
     }
