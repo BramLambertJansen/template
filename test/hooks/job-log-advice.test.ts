@@ -75,10 +75,11 @@ function expectNoTmpdir(text: string): void {
 
 // A redirect operator, not the `>` that closes a placeholder such as `<job-id>`.
 function expectNoRedirect(text: string): void {
-  expectAbsent(text, /(?:^|[\s`"'])(?:\d|&)?>{1,2}[|&]?\s*[\w$."'~/{-]/, {
+  expectAbsent(text, /(?:^|[\s`"'])(?:\d|&)?>{1,2}[|&]?\s*[\w$."'~/{<-]/, {
     recognizes: [
       'gh api x > job.log',
       'gh api x >job.log',
+      'gh api x > <file>',
       'gh api x >> "$log"',
       'gh api x 2> err',
       'x &> all',
@@ -122,9 +123,10 @@ describe('job log advice: the texts', () => {
     expectNoTmpdir(cardRow());
   });
 
-  test('github-route/AC-25: the card row and the message name the file of the Bash tool', () => {
+  test('github-route/AC-25: the card row and the message name the file of the Bash tool and forbid a redirect', () => {
     expect(cardRow()).toMatch(/saved by the Bash tool itself, which names the file/);
-    expect(logFallback()).toContain('in the file the Bash tool names');
+    expect(cardRow()).toContain('no redirect (refused)');
+    expect(logFallback()).toContain('in the file the Bash tool names; no redirect)');
   });
 
   test('github-route/AC-25: the card row names no redirect', () => {
