@@ -60,7 +60,7 @@ n/a — no route, contract or error code is added or changed.
 | ids | `src/core/shared/ids.ts` | `src/shared/ids.ts` | nothing | an own `UserId` is the same brand, so harmless |
 | id columns | `scripts/db/kit-ids.json` (new) | `db/ids.json` | the six `app.*` rows; `public.files.id` stays, its brand is app code | `pnpm db:generate` throws |
 | audit actions | the database, prefix `core.` | `src/shared/audit.ts` | nothing | `defineAuditActions` throws, as now |
-| contracts, routes | none until 53 | `src/shared/contracts/index.ts`, `src/api/app.ts` | nothing | `createApp` refuses a double route, as now |
+| contracts, routes | `src/core/shared/account/contracts.ts`, `createAccountApi` in `src/core/api/account/index.ts` | `src/shared/contracts/index.ts`, `src/api/app.ts` | nothing | `createApp` refuses a double route, as now |
 | jobs | the core jobs, numbers 1 to 99 | `src/api/jobs/index.ts`, from 100 | nothing | the runner refuses a double number, as now |
 | services | `src/core/api/account/services.ts`, since account-module PR 3 | `src/api/services.ts` | nothing | the refusal comes with account-module PR 5 (OV-5 there), see "Also affects" |
 | menu | none: the kit has no menu item | `src/web/lib/nav.ts` | nothing | n/a |

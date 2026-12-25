@@ -51,7 +51,7 @@ export function createReinviteRoute(defineRoute: DefineAccountRoute) {
 // Revoke an invitation (spec accountbeheer-uitbreiding, RLS safety net): the service runs as auth_service outside RLS,
 // so first the row from app.accounts in the transaction of the admin with MFA (no row: NOT_FOUND). Only 'invited' goes
 // to the service, which checks again for a credential under lock. The audit row comes before the service, as in
-// reinviteRoute: an error rolls it back. If the route commit fails after the service, the account is gone without a row
+// the reinvite route: an error rolls it back. If the route commit fails after the service, the account is gone without a row
 // (known gap, ADR 0051, R-DB-15).
 export function createRevokeInvitationRoute(defineRoute: DefineAccountRoute) {
   return defineRoute(revokeInvitationContract, async ({ input, tx, services }) => {
@@ -70,7 +70,7 @@ export function createRevokeInvitationRoute(defineRoute: DefineAccountRoute) {
 
 // Send a reset link (spec accountbeheer-uitbreiding, RLS safety net): the service runs as auth_service outside RLS, so
 // first the row from app.accounts in the transaction of the admin with MFA. Only 'active' goes through; the audit row
-// comes before the service, as in reinviteRoute. The service erases the old tokens right away; the row in the mail
+// comes before the service, as in the reinvite route. The service erases the old tokens right away; the row in the mail
 // outbox (core.password_reset) follows in the same transaction, the worker makes the link and sends
 // (spec mail-outbox, part D).
 const RESET_REFUSAL = {

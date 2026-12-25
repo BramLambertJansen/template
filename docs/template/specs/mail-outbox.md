@@ -28,7 +28,7 @@ the latest invitation is queued, sent or failed.
 | **A — database** | migration `app.mail_outbox`, `app.enqueue_mail` (client), claim/mark functions (class `job`), row in `app.retention`, column `invitation` in `app.accounts`; pgTAP | — (achtergrondtaken A to D are on `main`) | AC-1 to AC-14, AC-35, AC-36, AC-45 |
 | **B — worker and switching invitations over** | mail job in `coreJobs`, sending via `src/core/api/auth` with a visible SMTP error, `inviteUser`/`reinviteUser` and the routes enqueue; existing mail tests wait for the worker; recovery runbook | A | AC-15 to AC-28, AC-34, AC-37, AC-38, AC-46, AC-47 |
 | **C — status for the admin** | field `uitnodiging` in the list contract, text in the account list, new notice text | B | AC-29 to AC-33 |
-| **D — reset link by an admin via the outbox** | `resetLinkRoute` enqueues `core.password_reset`, `sendResetLink` deletes the tokens before the commit, the worker sends only for an active account; new notice text; accounts/AC-16 adjusted | C | AC-39 to AC-44 |
+| **D — reset link by an admin via the outbox** | the reset link route enqueues `core.password_reset`, `sendResetLink` deletes the tokens before the commit, the worker sends only for an active account; new notice text; accounts/AC-16 adjusted | C | AC-39 to AC-44 |
 
 Part D follows from decision OV-14 (2026-11-29); the error code (OV-15) and the notice text (OV-16) were decided on 2026-12-01: `NOT_FOUND` and "Resetlink voor {email} staat klaar om te versturen."
 
@@ -558,7 +558,7 @@ Both questions belonged to part D and were decided by the owner on 2026-12-01: O
   {email}.", accepted in accountbeheer-uitbreiding, edge case "Resetmail kan niet uit"). Roadmap ST-02 says "do not copy a synchronous mail path
   once the outbox becomes the valid route"; no ADR or spec decides whether this path falls under this spec (the previous version of this spec
   passed it on to accountbeheer-uitbreiding, which built it synchronously). Revoking sends no mail and does not fall under it.
-  - (a) In this spec, part B: `resetLinkRoute` calls `app.enqueue_mail('core.password_reset', id)` (already in the allowlist, OV-5);
+  - (a) In this spec, part B: the reset link route calls `app.enqueue_mail('core.password_reset', id)` (already in the allowlist, OV-5);
     `sendResetLink` deletes the tokens before the commit, like `reinviteUser`; `sendCoreMail` sends for `core.password_reset` only for an
     active account. Still needs: an error code for "account no longer active" in `last_error` (or reuse of `NOT_FOUND`), a new
     `Notice` text instead of "Resetlink verstuurd naar {email}.", and new ACs (from AC-39) with a change of accounts/AC-16.
