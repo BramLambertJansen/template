@@ -139,7 +139,7 @@ describe('pr-text: the template', () => {
     expect(commentsOf(tested).join(' ')).toContain('every circumvention, dropped protection and changed existing test');
     expect(commentsOf(tested).join(' ')).toContain('Evidence');
     expect(count(flat(template()), '250 words')).toBe(1);
-    const visible = tested.replace(/<!--[\s\S]*?-->/g, '').split('\n');
+    const visible = tested.split('-->').flatMap((part) => (part.split('<!--')[0] ?? '').split('\n'));
     expect(visible.filter((line) => line !== '')).toStrictEqual(['<details>', SUMMARY]);
   });
 });
