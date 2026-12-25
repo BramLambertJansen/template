@@ -194,7 +194,7 @@ do not change. What changes:
 the two existing paragraphs ("Shared parts live in…", "Agents work with…"), and a new last paragraph:
 
 ```markdown
-The foundation is still in development; open work is on the [roadmap]( docs/roadmap.md ). A first app must still prove that starting and template updates go smoothly. You choose hosting and a database provider per app.
+The foundation is still in development. You choose hosting and a database provider per app.
 ```
 
 ```markdown
@@ -202,12 +202,12 @@ To report a bug or an idea, or to read our AI policy, see [CONTRIBUTING.md]( CON
 ```
 
 The status paragraph no longer lists what is built: the old one still called background jobs future work, while ST-03 is done
-(`docs/roadmap.md:72`).
+(`docs/roadmap.md:72`). What is true only of the template goes to `## Starting a new app`, which `app:init` removes.
 
 **`## Running locally`**: the paragraphs "Ports are in `.env.local`…" and "If the local environment does not start properly…" become:
 
 ```markdown
-If a port is taken or something does not start, run `scripts/doctor.sh`: it gives a repair step per problem. How to choose other ports is in the [reference]( docs/app-naslag.md#reference-daily-work ).
+If something does not start, run `scripts/doctor.sh`: it gives a repair step per problem. `pnpm dev` says when a port is taken; how to choose other ports is in the [reference]( docs/app-naslag.md#reference-daily-work ).
 ```
 
 **`### Local accounts`**, the whole section:
@@ -226,6 +226,8 @@ You can also give tasks from a phone or browser, through a cloud session of Clau
 
 ```markdown
 Check the [supported operating systems]( START-NIEUWE-APP.md#supported-operating-systems ) first. Then start through [START-NIEUWE-APP.md]( START-NIEUWE-APP.md ), the only start route. The [setup playbook]( docs/nieuwe-app.md ) has the steps after that, and how an app takes over a template update.
+
+A first app must still prove that starting and template updates go smoothly; open work is on the [roadmap]( docs/roadmap.md ).
 
 The template has the [MIT licence]( LICENSE ). `pnpm app:init` removes that file from a new app, which chooses its own licence or none.
 ```
@@ -252,7 +254,8 @@ history merge and updates in `docs/nieuwe-app.md` (4.2, 5.1, "Een template-updat
 ### Small texts that follow
 
 - `docs/README.md`, new row under "Where do you start?": `| Report a bug or an idea, or read the AI policy | [Contributing]( ../CONTRIBUTING.md ) |`
-- "The URI is in the README" is no longer true in three places, and becomes `docs/app-naslag.md`: the comment in
+- "The URI is in the README" is no longer true in four places, and becomes `docs/app-naslag.md`: `docs/nieuwe-app.md:913` ("accounts
+  following the README"), the comment in
   `src/core/api/dev/seed-accounts.ts:7-8`, `docs/operations/eerste-admin.md:4` and `docs/template/specs/accountbeheer.md:26` (the last
   by the main session).
 - `docs/template-changelog.d/claude-project-thread-j4rj9z.md` (new), `soort: toegevoegd`:
@@ -287,7 +290,7 @@ new app gets.
   `security@example.com`. Test: `test/docs/github-front.test.ts` (new)
 - **github-front/AC-8** — Given `bug.yml` and `idea.yml`, then the first item of `body` is a `markdown` block that contains
   "do not open an issue", "**Security**" and "**Report a vulnerability**". Test: `test/docs/github-front.test.ts` (new)
-- **github-front/AC-9** — Given `README.md`, then line 5 starts with "The foundation is still in development", and the text before
+- **github-front/AC-9** — Given `README.md`, then line 5 starts with "The foundation is still in development.", and the text before
   the first `## ` links `CONTRIBUTING.md` and `SECURITY.md`. Test: `test/docs/github-front.test.ts` (new)
 - **github-front/AC-10** — Given `README.md`, then it holds a link to `LICENSE`; given the README that `planAppInit` plans for a new app,
   then it holds the link to `CONTRIBUTING.md` and none to `LICENSE`: `expectAbsent` with `/\]\(LICENSE\)/`, which recognizes
@@ -296,7 +299,7 @@ new app gets.
   `/otpauth:|lokaal-demo-wachtwoord|poorten --env/`, which recognizes each of the three. Test: `test/docs/github-front.test.ts` (new)
 - **github-front/AC-12** — Given the section `## Local accounts` of `docs/app-naslag.md`, then it holds both account addresses,
   `SEED_DEMO_WACHTWOORD` and a URI whose `secret`, decoded from base32, equals `SEED_ADMIN_TOTP_SLEUTEL` (both from
-  `src/core/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts` (new)
+  `src/core/api/dev/seed-accounts.ts`; the addresses are those of `src/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts` (new)
 - **github-front/AC-13** — Given the README links with an anchor into `docs/app-naslag.md` and `docs/ENVIRONMENT.md`, then the
   headings `## Reference: daily work`, `## Local accounts` and `## Opzetten` exist there. Test: `test/docs/github-front.test.ts` (new)
 
