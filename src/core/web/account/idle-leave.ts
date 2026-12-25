@@ -62,14 +62,20 @@ async function loadWhenOnline(exit: IdleExit, href: string): Promise<void> {
   exit.loadPage(href);
 }
 
-// One attempt, and not longer than SIGN_OUT_WAIT_MS. A failure changes nothing: the browser refuses by itself and the
-// server ends the session.
+// One attempt, and not longer than SIGN_OUT_WAIT_MS. A failure changes nothing and never keeps the page load back: the
+// browser refuses by itself and the server ends the session.
 async function signOutBriefly(clock: IdleClock): Promise<void> {
-  const waiting = Promise.withResolvers<undefined>();
-  const timer = setTimeout(waiting.resolve, SIGN_OUT_WAIT_MS);
-  const sent = sendSignOut(clock.mustSignOut).catch(() => undefined);
-  await Promise.race([sent, waiting.promise]);
-  clearTimeout(timer);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const waited = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, SIGN_OUT_WAIT_MS);
+  });
+  try {
+    await Promise.race([sendSignOut(clock.mustSignOut), waited]);
+  } catch {
+    // See above.
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function finish(exit: IdleExit, href: string): Promise<void> {
@@ -104,12 +110,14 @@ export function leaveIfEnded(client: QueryClient): boolean {
   return true;
 }
 
-// After "Uitloggen": the same full page load, without the text; the warning shows that it is busy until then.
+// After "Uitloggen": the same full page load. The warning shows that it is busy until then; without network the load has
+// to wait, so the text takes the place of the screens.
 export function leaveSignedOut(client: QueryClient, href: string): void {
   const state = stateOf(client);
   const { exit } = state;
   if (state.leaving || exit === undefined) return;
   markLeaving(state, exit, href);
+  if (!navigator.onLine) exit.onLeaving();
   void loadWhenOnline(exit, href);
 }
 

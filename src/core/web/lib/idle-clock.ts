@@ -24,6 +24,8 @@ export interface IdleClock {
 // The one localStorage key: `<A in epoch ms>:<I in seconds>`, no token and no user (R-AUTH-02).
 const STORAGE_KEY = 'app-last-input';
 const WRITE_EVERY_MS = 1000;
+// After an answer to the warning a failed report does not wait for R: the server session can be about to end.
+const RETRY_ANSWER_MS = 5000;
 
 interface Stored {
   readonly at: number;
@@ -113,18 +115,29 @@ function createLastInput(idleSeconds: number, { wallNow, monotonicNow }: Clocks)
   };
 }
 
-// Due while the last successful report was sent before A + R, and at least R after the previous attempt.
+// Due while the last successful report was sent before A + R, and at least R after the previous attempt. After an answer
+// to the warning that is 5 s, until a report sent since then gets through and at most as long as a warning lasts.
 function createReports(refreshMs: number, lastInput: () => number, { wallNow, monotonicNow }: Clocks) {
-  let attempt: { wall: number; mono: number } | undefined;
+  const moment = () => ({ wall: wallNow(), mono: monotonicNow() });
+  const since = ({ wall, mono }: ReturnType<typeof moment>) => Math.max(wallNow() - wall, monotonicNow() - mono);
+  let attempt: ReturnType<typeof moment> | undefined;
+  let answer: ReturnType<typeof moment> | undefined; // to the warning
   let answered = Number.NEGATIVE_INFINITY;
-  const waited = () =>
-    attempt === undefined || Math.max(wallNow() - attempt.wall, monotonicNow() - attempt.mono) >= refreshMs;
+  const gap = () => {
+    const retrying =
+      answer !== undefined && answered < answer.wall && since(answer) < SESSION_IDLE_WARNING_SECONDS * 1000;
+    return retrying ? RETRY_ANSWER_MS : refreshMs;
+  };
   return {
     // `answered > wallNow()`: the clock of the device went back, so that moment says nothing anymore.
     due: (backOnline = false) =>
-      (answered > wallNow() || answered < lastInput() + refreshMs) && (backOnline || waited()),
+      (answered > wallNow() || answered < lastInput() + refreshMs) &&
+      (backOnline || attempt === undefined || since(attempt) >= gap()),
+    stayed: () => {
+      answer = moment();
+    },
     sent: () => {
-      attempt = { wall: wallNow(), mono: monotonicNow() };
+      attempt = moment();
       return attempt.wall;
     },
     answered: (sentAt: number) => {
@@ -151,7 +164,9 @@ export function createIdleClock(options: IdleClockOptions): IdleClock {
       if (phase() === 'active') lastInput.set(false);
     },
     stay: () => {
-      if (phase() === 'warning') lastInput.set(true);
+      if (phase() !== 'warning') return;
+      lastInput.set(true);
+      reports.stayed();
     },
     mustSignOut: () => {
       const stored = lastInput.read();
