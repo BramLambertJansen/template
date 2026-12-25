@@ -99,8 +99,10 @@ n/a — no external service.
 | File | What |
 |---|---|
 | `src/core/web/lib/idle-clock.ts` | The clock without React: phase, the stored key, when a report is due. Small, because `meQuery` pulls it into the entry |
-| `src/core/web/account/idle-sign-out.tsx` | `<IdleSignOut idleSeconds={IDLE_SIGN_OUT_SECONDS}>`: listeners, warning, leaving. It wraps `AppLayout` in `src/web/routes/_app.tsx`, so everything of the signed-in screens is inside it |
-| `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report; the sign-out request of `useLogout` becomes a function that the warning and the end share. `useLogout` itself does not change |
+| `src/core/web/account/idle-leave.ts` | The one way out and its state per `QueryClient`, in a `WeakMap`: `meQuery` and `expireSession` both get the client, so no module singleton is needed and every test starts clean with its own client |
+| `src/core/web/account/sign-out.ts` | The sign-out request, taken out of `useLogout`. Its own file, because `queries.ts` imports `idle-leave.ts` and a cycle would follow |
+| `src/core/web/account/idle-sign-out.tsx` | `<IdleSignOut idleSeconds={IDLE_SIGN_OUT_SECONDS}>`: listeners, warning, the text while leaving. It wraps `AppLayout` in `src/web/routes/_app.tsx`, so everything of the signed-in screens is inside it. The route gets a named component in that file: `check:schillen` follows only a name in `component:`, not an inline function |
+| `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report. `useLogout` behaves as it does now |
 | `src/core/web/account/session.ts` | `expireSession` returns false while the tab is leaving, so `leaveExpiredSession` of the app does nothing then |
 | `src/web/routes/login.tsx` | `beforeLoad` does not look for a session with `sessie=verlopen` in the address: that address always shows the sign-in form |
 
@@ -131,7 +133,8 @@ when another tab is open.
 A report is its own `GET /api/me` through the API client, outside the query machinery. `meQuery` does not fit: `queryClient.query` answers from the cache within the
 30 s `staleTime` of `src/core/web/lib/query.ts`, a fetch can join one that already runs, and `refetchQueries` resolves without an error while the fetch is paused
 offline. A report counts only when its answer has arrived, with the moment of **sending** as its time. The answer goes into the cache of `meQuery` through the
-same step as an ordinary answer, so another user is noticed (`forgetPreviousUser`). After a 401 or 403 `meQuery` is invalidated, and the existing ways out
+same step as an ordinary answer, so another user is noticed (`forgetPreviousUser`). That happens only while the clock that sent the report is still mounted, the tab is not leaving and `me` is
+still in the cache; otherwise the answer is dropped, or it would put the user back into the cache after a sign-out from the menu. After a 401 or 403 `meQuery` is invalidated, and the existing ways out
 do the rest; any other failure only means that the report did not count.
 
 Why until `A + R` and not one trailing report: at a report at time `t` the server either extends (`E = t`) or it did so less than `R` ago
@@ -152,21 +155,29 @@ it has already started. The start is synchronous:
 
 1. Read the key again. Newer input from another tab: back to active, nothing happens.
 2. Take the return path from the router, before anything navigates, and mark the tab as leaving.
-3. `IdleSignOut` renders nothing. All signed-in screens, their dialogs and their queries unmount; the messages go through the existing `useCleanUpOnLeave`.
-4. Send the sign-out, only if the key still says ended (or storage does not work). A removed key means a new sign-in in another tab: then no
-   sign-out, or it would end the session of that user.
-5. When the sign-out has answered or failed, and after 5 s at the latest, a **full page load** of the sign-in screen with the return path and `sessie=verlopen`:
-   `navigate({ href, reloadDocument: true, replace: true, ignoreBlocker: true })`. The router then skips the unsaved-changes guard and its `beforeunload`.
+3. `IdleSignOut` renders only the text "Je sessie is verlopen. Log opnieuw in." All signed-in screens, their dialogs and their queries unmount; the messages go
+   through the existing `useCleanUpOnLeave`. Right after that, when nothing reads it any more, `queryClient.clear()`.
+4. If `navigator.onLine` is false: wait for `online`. The text stays.
+5. Load the sign-in client, then read the key **again**, right before sending. Send the sign-out only if the key still says ended (or storage does not
+   work). A removed or newer key means a new sign-in or new input in another tab: then no sign-out, or it would end that session.
+6. When the sign-out has answered or failed, and at the latest 5 s after step 5 began, a **full page load** of the sign-in screen with the return path and `sessie=verlopen`:
+   `navigate({ href, reloadDocument: true, replace: true, ignoreBlocker: true })`. The router then skips the unsaved-changes guard and its `beforeunload`. If the network is
+   gone by then, this waits for `online` too.
+
+Steps 4 to 6 do not belong to the component: they go on when `IdleSignOut` unmounts, for example through a guard that was still running.
 
 While leaving, `meQuery` refuses without a request, `expireSession` returns false, and a late answer to a report, to "Ingelogd blijven" or to "Uitloggen" does
-nothing. A page that the browser brings back from its memory after leaving (`pageshow` with `persisted`) is still empty and loads itself again.
+nothing. A page that the browser brings back from its memory after leaving (`pageshow` with `persisted`) still shows only the text and loads itself again.
 
-Why a full page load and not `queryClient.clear()` with a navigation inside the app: the load empties all memory at once, running uploads, changes and late
+**The text while leaving** is the `PageTitle` (the h1) in a `main`, and nothing else. It also replaces the title of the tab, which can hold a name from the old
+screen. The focus moves to that heading as soon as it is there (`tabIndex` -1, as the shell does after a change of screen), so it does not fall back to the page when the
+field or the warning disappears, and a screen reader reads the text once. No live region next to it, or it would be read twice.
+
+Why a full page load and not only `queryClient.clear()` with a navigation inside the app: the load empties all memory at once, running uploads, changes and late
 answers included; `clear()` lets running changes go on. A navigation inside the app would also need `networkMode: 'always'` on `meQuery` (the sign-in route waits for `/me`,
 and offline that fetch is paused), `refetchOnReconnect` next to it, and the chunk of the sign-in screen loaded beforehand, which fails after a sleep. That network mode
-also changes every guard: moving to another screen offline would give an error screen instead of waiting. The price of the full load: offline the
-user sees the error page of the browser instead of the sign-in screen. Nothing of the app is on it, its address is the sign-in screen, and
-loading it again with a network gives that screen.
+also changes every guard: moving to another screen offline would give an error screen instead of waiting. What is left: when the browser says it is
+online and the load still fails, the user sees the error page of the browser. Nothing of the app is on it, and its address is the sign-in screen.
 
 **After the end the browser refuses by itself.** Without a mounted clock (a fresh page) the `queryFn` of `meQuery` throws `ApiError('UNAUTHENTICATED', 401)` without a request
 while the key is between `I` and `2I` old. So a guard sends every address to the sign-in screen while the server session still lives, and a reload
@@ -187,6 +198,7 @@ All visible text verbatim (kit texts in `src/core/web/copy/account.ts`, group `i
 | While signing out | `Bezig…` (exists, `uiTexts.busy`) |
 | Close button, for a screen reader | `Sluiten` (exists) |
 | Sign-out failed, client not loaded | `Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.` (exists) |
+| While leaving, the only text on the screen | `Je sessie is verlopen. Log opnieuw in.` (a kit text with the same words) |
 | Sign-in screen after the end | `Je sessie is verlopen. Log opnieuw in.` (exists) |
 
 The time is `A + I` in hours and minutes, through a new `format.time` in `src/core/web/lib/format.ts` (same time zone as the other formats). A fixed
@@ -194,7 +206,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 
 - **States:** closed; open; busy (after "Uitloggen": both buttons and closing are off); error (the text above, or the text of the error code, as
   a `Notice` inside the warning, no toast behind it). Loading, empty and stale do not occur.
-- **"Uitloggen"** sends the same sign-out as the menu (accounts/AC-10). After success: the same full page load, to the sign-in screen without a return path or message, and
+- **"Uitloggen"** sends the same sign-out as the menu (accounts/AC-10). After success: the same full page load, to the sign-in screen without a return path or message (the
+  warning shows "Bezig…" until then), and
   unsaved text is lost without a second question. On an error the warning stays, and the clock goes on: at `I` the tab leaves anyway.
 - **Focus and keyboard:** on opening the focus is on "Ingelogd blijven", then "Uitloggen", then "Sluiten"; the focus stays inside. Enter and
   space press the button. Escape and "Sluiten" mean staying signed in: someone is there. `Dialog` calls
@@ -240,6 +253,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-43** — `/me` was fetched 1 s earlier: "Ingelogd blijven" still sends its own `GET /api/me`. Test: `src/core/web/account/idle-report.test.tsx` (new)
 - **idle-sign-out/AC-44** — A `meQuery` fetch is still running: a due report sends a second request and does not wait for the first. Test: `src/core/web/account/idle-report.test.tsx` (new)
 - **idle-sign-out/AC-45** — A report while offline does not count; at `online` one goes out at once, although `R` has not passed since the attempt. Test: `src/core/web/account/idle-report.test.tsx` (new)
+- **idle-sign-out/AC-57** — A report is still waiting when the user signs out from the menu; its answer comes after that: `me` is not in the cache. Test: `src/core/web/account/idle-report.test.tsx` (new)
 
 **The warning and leaving**
 
@@ -253,12 +267,16 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-38** — After that refusal the tab leaves at `I` like any other. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
 - **idle-sign-out/AC-54** — An answer to "Uitloggen" that arrives after the tab started leaving causes no second page load and no other address. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
 - **idle-sign-out/AC-26** — At the end the tab sends one sign-out, and after its answer does one page load, with `replace`, of the sign-in screen with the return path and `sessie=verlopen`. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-46** — The page load does not happen (the function does nothing): nothing of the old screen, its dialogs or its messages is in the document, and after a `focus` event no request has gone out except the sign-out of AC-26. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
+- **idle-sign-out/AC-46** — The page load does not happen (the function does nothing): the only text in the document is "Je sessie is verlopen. Log opnieuw in.", the query and mutation caches are empty, and after a `focus` event no request has gone out except the sign-out of AC-26. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
+- **idle-sign-out/AC-60** — While leaving, the focus is on the heading with that text, also when it was in the warning before. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-47** — On waking the refetch of `meQuery` at `focus` comes before the check of the clock: exactly one sign-out, one page load, and the return path is the screen the user was on. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-48** — A 401 of another query arrives while the tab is leaving: no navigation by `leaveExpiredSession`, and the counts and the return path of AC-47. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-27** — The sign-in client does not load: the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-39** — The server refuses the sign-out with a 500: the page load of AC-26 still happens, and no second sign-out goes out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-40** — The sign-out gets no answer: the page load of AC-26 happens after 5 s. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
+- **idle-sign-out/AC-61** — `navigator.onLine` is false at the end: no sign-out and no page load; after `online` one of each. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
+- **idle-sign-out/AC-58** — `IdleSignOut` unmounts while the sign-out is waiting: the page load of AC-26 still happens, once. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
+- **idle-sign-out/AC-59** — The key is removed while the sign-in client is loading: no sign-out goes out, and the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-56** — `pageshow` with `persisted` in a tab that had left: the page loads itself again. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-28** — The key was removed by a new sign-in in another tab: a tab that ends late leaves without sending a sign-out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
 - **idle-sign-out/AC-29** — Without a mounted clock, `meQuery` with a key between `I` and `2I` old throws `UNAUTHENTICATED` without a request; with no key, a fresh key, or one older than `2I` it sends the request. Test: `src/core/web/account/me-query-idle.test.ts` (new)
@@ -273,7 +291,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-41** — An answer to the warning in one tab closes it in the other. Test: `e2e/login-idle-sign-out.spec.ts` (new)
 - **idle-sign-out/AC-35** — After "Ingelogd blijven" the focus and the typed text are back in the field. Test: `e2e/login-idle-sign-out.spec.ts` (new)
 - **idle-sign-out/AC-36** — In the open warning Tab stays inside, and axe finds no violation. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-53** — Offline at the end, after a reload on another screen than the one after signing in: nothing of the old screen is left. Back online, the address of that screen gives the sign-in screen. Test: `e2e/login-idle-sign-out.spec.ts` (new)
+- **idle-sign-out/AC-53** — Offline at the end, after a reload on another screen than the one after signing in: only "Je sessie is verlopen. Log opnieuw in." is on the screen. Back online, the sign-in screen loads by itself. Test: `e2e/login-idle-sign-out.spec.ts` (new)
 - **idle-sign-out/AC-50** — `localStorage` throws and the sign-out is blocked: the user stays on the sign-in screen, and can sign in there and use the app. Test: `e2e/login-idle-sign-out.spec.ts` (new)
 
 ## Edge cases
@@ -282,7 +300,9 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 |---|---|---|
 | Sign-out fails, or the sign-in client does not load, and the server session lives | The browser refuses by itself (AC-27, AC-29, AC-32, AC-39). There is no second try: the server ends the session itself. Left over: until the server ends the session, someone with developer tools on this device can still use the cookie | none shown |
 | Offline | The clock and the warning go on. "Ingelogd blijven" keeps the screen; the report goes out when the network is back (AC-45). If the server ended the session meanwhile, the 401 leads to the sign-in screen | `UNAUTHENTICATED` |
-| Offline at the end | The screen is empty at once; then the error page of the browser, with the address of the sign-in screen (AC-53). The sign-out does not arrive; the browser refuses by itself | that of the browser |
+| Offline at the end | Only the text stays on the screen; the sign-out and the sign-in screen follow when the network is back (AC-53, AC-61). Closing or reloading the page meanwhile changes nothing: the key refuses | none shown |
+| The browser says it is online, and the page load fails | The error page of the browser, with the address of the sign-in screen and nothing of the app | that of the browser |
+| The user goes back to an address with `sessie=verlopen` after signing in again | The sign-in form shows, although the user is signed in. Accepted: signing in again works, and so does any other address of the app | none |
 | An upload or a change runs longer than the idle time | It is no input and does not hold off the end (OV-2). The page load stops it: a change the server already has is carried out, an upload stays unfinished and is cleaned up after `pendingTtlSeconds` | none shown |
 | Input while the warning is open | Only an answer counts (AC-13). In a background tab that opens late, the warning is shown before the input counts | none |
 | `localStorage` refuses (private window) and the sign-out fails | The user stays on the sign-in screen (AC-50). Whoever opens another address of the app gets in until the server ends the session: there is nothing to remember the end in | none shown |
@@ -315,7 +335,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
   remove the key `app-last-input`.
 - **Docs:** `docs/app-naslag.md`, a short part on picking the idle time and what a user sees. The plan `docs/plans/backlog/idle-sign-out.md`: piece 1 done.
 - **Bundle:** the entry is 169.0 kB of 175. Only `idle-clock.ts` and the texts join it; the warning goes into the chunk of the signed-in screens. The budget is not raised.
-- **Checks:** `pnpm typecheck`, `lint`, `ratchet`, `test:db`, `ui:check`, `test/ui/bundle-budget.test.ts`. No migration, `security definer`, policy or permission, so
+- **Checks:** `pnpm typecheck`, `lint`, `ratchet`, `check:schillen`, `test:db`, `ui:check`, `test/ui/bundle-budget.test.ts`. No migration, `security definer`, policy or permission, so
   `check:migrations`, `check:secdef`, `test/security/app/resources.ts` and a test per forbidden role are not touched.
 
 ## Out of scope
@@ -327,11 +347,81 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 
 ## Test plan
 
-- **Order:** after the spec review the developer stubs `idle-clock.ts`, `idle-sign-out.tsx` and the new limits with final signatures; the tester writes
-  the tests; then the build.
-- **Clock and warning (unit):** both clocks and the storage go in as arguments, or through the fake timers of vitest. No real waiting.
-- **Leaving (unit):** the full page load is one function that a test replaces, since jsdom cannot load a page; the marking as leaving belongs to the document, so
-  a test can reset it.
+- **Order:** after the spec review the developer makes the stubs below with these signatures; the tester writes the tests; then the build.
+
+  ```ts
+  // src/core/shared/limits.ts
+  export const SESSION_IDLE_MIN_SECONDS: number;
+  export const SESSION_IDLE_WARNING_SECONDS: number;
+  export function isValidSessionIdle(seconds: number): boolean;
+  export function sessionRefreshSeconds(idleSeconds: number): number;
+  // src/shared/limits.ts
+  export const IDLE_SIGN_OUT_SECONDS: number;
+  // src/core/api/server/compose.ts: field of ServerConfig
+  readonly sessionIdleSeconds: number;
+  // src/core/api/auth/options.ts: field of AuthConfig, also an option of the harness in test/auth/harness.ts
+  readonly sessionIdleSeconds?: number;
+  // src/core/api/auth/purge.ts
+  export function createPurgeExpired(pool: Pool, idleSeconds?: number): (signal?: AbortSignal) => Promise<PurgeReport>;
+
+  // src/core/web/lib/idle-clock.ts
+  export type IdlePhase = 'active' | 'warning' | 'ended';
+  export interface IdleClockOptions {
+    readonly idleSeconds: number;
+    readonly wallNow?: () => number; // Date.now
+    readonly monotonicNow?: () => number; // performance.now
+  }
+  export interface IdleClock {
+    readonly phase: () => IdlePhase; // reads the key first
+    readonly endsAt: () => number; // A + I in epoch ms
+    readonly input: () => void; // counts only in the phase active
+    readonly stay: () => void; // the answer; counts only in the phase warning
+    readonly mustSignOut: () => boolean; // the key still says ended, or storage does not work
+    readonly reportDue: (backOnline?: boolean) => boolean; // backOnline: without waiting for R
+    readonly reportSent: () => number; // notes the attempt; gives the moment of sending
+    readonly reportAnswered: (sentAt: number) => void;
+  }
+  export function createIdleClock(options: IdleClockOptions): IdleClock;
+  export function idleKeyRefuses(now?: number): boolean; // the key is between I and 2I old
+  export function clearIdleKey(): void;
+
+  // src/core/web/account/sign-out.ts
+  export class SignInClientNotLoadedError extends Error {}
+  export function sendSignOut(stillNeeded?: () => boolean): Promise<void>; // asked after the client has loaded
+
+  // src/core/web/account/idle-leave.ts
+  export interface IdleExit {
+    readonly clock: IdleClock;
+    readonly signInHref: () => string; // with the return path of this moment
+    readonly loadPage: (href: string) => void;
+    readonly onLeaving: () => void; // the component shows the text
+  }
+  export function mountIdleExit(client: QueryClient, exit: IdleExit): () => void; // undo; does nothing while leaving
+  export function isMountedClock(client: QueryClient, clock: IdleClock): boolean; // false while leaving
+  export function isLeaving(client: QueryClient): boolean;
+  export function leaveIfEnded(client: QueryClient): boolean; // starts the way out; true if it has started
+  export function leaveSignedOut(client: QueryClient, href: string): void; // after "Uitloggen"
+  export function refusesMe(client: QueryClient): boolean; // for meQuery, with or without a mounted clock
+
+  // src/core/web/account/queries.ts
+  export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void>; // never rejects
+  // src/core/web/account/idle-sign-out.tsx
+  export interface IdleSignOutProps {
+    readonly idleSeconds: number;
+    readonly children: ReactNode;
+    readonly loadPage?: (href: string) => void; // a test replaces the full page load
+  }
+  export function IdleSignOut(props: IdleSignOutProps): ReactNode;
+  // src/core/web/lib/format.ts: format.time
+  time: (iso: string) => string;
+  // src/core/web/copy/account.ts: accountTexts.idleSignOut
+  { title: string; description: (time: string) => string; stay: string; signOut: string; ended: string }
+  ```
+
+- **Clock and warning (unit):** both clocks go in as arguments, or through the fake timers of vitest; the storage is the `localStorage` of jsdom, made to throw for AC-49. No real waiting.
+- **Leaving (unit):** `loadPage` replaces the full page load, since jsdom cannot load a page. The state of leaving hangs on the `QueryClient`, so a new client is a clean start.
+- **Cleanup (integration), AC-52:** first run the cleanup with 1800 until no session has `expiresAt > now() + 1860 s`, and only then make the 1001 rows. Otherwise sessions of
+  other tests with 12 hours count in the batch.
 - **Server (integration):** set `"updatedAt"` and `"expiresAt"` through `authDb`, as `makeDue` in `test/api/second-factor-strength.int.test.ts` does; `ageSession` alone does
   not change `expiresAt`.
 - **e2e without waiting:** `context.clock.install()` before the first page, then `fastForward` to just before the warning, into it, and past the end, computed from
