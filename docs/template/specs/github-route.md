@@ -105,8 +105,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --repo <owner>/<repo>
       --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'; it prints the PR URL. The owner command
       skips the file rules.` With `--draft` the command has ` --draft` after `'<body-file>'`.
-    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log in the file the Bash tool saves (no
-      redirect), read around ##[error].`
+    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, then its log (a long log is in the file the Bash
+      tool names; no redirect), read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
     - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
@@ -216,9 +216,8 @@ Build PR a:
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message, verbatim
   with values filled in: the message of that script in the branch-fallback list (for `pr:create`: the cloud or the local message by
-  `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. The call that the
-  `pr:log` message points to (the row "Log of a job" on the card) passes the role gate for the main session, and the same call with a redirect to a file
-  under `$TMPDIR` is refused, so the message never advises a refused form. Test: `test/hooks/rolhek-github-route.test.ts`
+  `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. Test:
+  `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs without `--draft`, then it posts one non-draft PR with that head and base
   `main` and prints only `PR #<n> <url>`. Test: `test/scripts/pr-create.test.ts`
@@ -321,6 +320,12 @@ Drafts and text files (2026-12-23, after the measured run #1668; one PR of its o
   `.pr-text/`, a `.pr-text` that is itself a link, or an ignored file elsewhere, then no call is made and the file-rule line is printed; `.gitignore` of this
   repository ignores `.pr-text/`, so `verifyWorktree` of `pr:verify` passes with the files in place. Test:
   `test/scripts/pr-text-files.test.ts`
+
+A job log is read from the file the Bash tool saves (2026-12-25, found by ticket 72; one PR of its own, tester first):
+
+- **github-route/AC-25** (risk) — Given the `excludedCommands` of the real `.claude/settings.json`, when the main session runs the job-log call as the card row "Log of a job"
+  has it, then the role gate does not refuse it; the same call with a redirect to a file under `$TMPDIR` is refused with the network-form reason. The card row and the `pr:log`
+  message of the branch-fallback list name neither `$TMPDIR` nor a redirect as the way to save the log. Test: `test/hooks/job-log-advice.test.ts`
 
 ## Edge cases
 
