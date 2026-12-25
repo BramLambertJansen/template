@@ -8,7 +8,13 @@ import { bundleBudgetKb } from '../../src/web/bundle-budget.ts';
 // (framework §6; devOnlyModules in vite.config.ts). Builds in memory, writes nothing.
 const root = path.join(import.meta.dirname, '../..');
 
-type Chunk = { code: string; isEntry: boolean; moduleIds: readonly string[] };
+type Chunk = {
+  code: string;
+  isEntry: boolean;
+  moduleIds: readonly string[];
+  fileName: string;
+  imports: readonly string[];
+};
 
 // One production build for all tests in this file.
 let built: Promise<Chunk[]> | undefined;
@@ -24,8 +30,14 @@ async function buildChunks(): Promise<Chunk[]> {
   return outputs.flatMap((output) =>
     output.output.map((chunk) =>
       chunk.type === 'chunk'
-        ? { code: chunk.code, isEntry: chunk.isEntry, moduleIds: chunk.moduleIds }
-        : { code: String(chunk.source), isEntry: false, moduleIds: [] },
+        ? {
+            code: chunk.code,
+            isEntry: chunk.isEntry,
+            moduleIds: chunk.moduleIds,
+            fileName: chunk.fileName,
+            imports: chunk.imports,
+          }
+        : { code: String(chunk.source), isEntry: false, moduleIds: [], fileName: chunk.fileName, imports: [] },
     ),
   );
 }
@@ -39,6 +51,30 @@ function productionChunks(): Promise<Chunk[]> {
 function serverModules(moduleIds: readonly string[]): string[] {
   return moduleIds.filter((id) => /\/(src\/core\/api|src\/api)\/|\/node_modules\/drizzle-orm\//.test(id));
 }
+
+/** The start chunks plus everything they import statically (a browser loads dynamic imports later). */
+function staticClosure(start: readonly Chunk[], chunks: readonly Chunk[]): ReadonlySet<Chunk> {
+  const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+  const seen = new Set<Chunk>();
+  const visit = (chunk: Chunk) => {
+    if (seen.has(chunk)) return;
+    seen.add(chunk);
+    for (const name of chunk.imports) {
+      const next = byName.get(name);
+      if (next) visit(next);
+    }
+  };
+  start.forEach(visit);
+  return seen;
+}
+
+const modulesOf = (chunks: Iterable<Chunk>) => [...chunks].flatMap((chunk) => chunk.moduleIds);
+
+// Spec account-module PR 2b: the sign-in client and the packages it stands on.
+const AUTH_CLIENT = path.join(root, 'src/core/web/lib/auth.ts');
+const isBetterAuth = (id: string) => /\/node_modules\/(better-auth|@better-auth\/[^/]+)\//.test(id);
+const signInModules = (moduleIds: readonly string[]) =>
+  moduleIds.filter((id) => id === AUTH_CLIENT || isBetterAuth(id)).map((id) => path.relative(root, id));
 
 describe('production bundle', () => {
   test('does not contain the role switcher from src/web/dev (spec accounts/AC-8)', async () => {
@@ -76,6 +112,28 @@ describe('production bundle', () => {
     expect(moduleIds).toContain(path.join(root, 'src/core/web/account/accounts/accounts-page.tsx'));
     expect(moduleIds).toContain(path.join(root, 'src/core/shared/account/contracts.ts'));
     expect(serverModules(moduleIds)).toStrictEqual([]);
+  }, 30_000);
+
+  test('account-module/AC-35: neither the entry nor the layout _app.tsx holds the sign-in client or better-auth', async () => {
+    const chunks = await productionChunks();
+    const entries = chunks.filter((chunk) => chunk.isEntry);
+    const layoutModule = `${path.join(root, 'src/web/routes/_app.tsx')}?tsr-split=component`;
+    const layouts = chunks.filter((chunk) => chunk.moduleIds.includes(layoutModule));
+    const entry = staticClosure(entries, chunks);
+    const layout = staticClosure(layouts, chunks);
+    const outside = modulesOf(chunks.filter((chunk) => !entry.has(chunk) && !layout.has(chunk)));
+
+    // Proof that both starts are found and that the ids are readable.
+    expect(entries.length).toBeGreaterThan(0);
+    expect(layouts).toHaveLength(1);
+    expect(modulesOf(entry)).toContain(path.join(root, 'src/core/web/account/queries.ts'));
+
+    expect(signInModules(modulesOf(entry)), 'entry').toStrictEqual([]);
+    expect(signInModules(modulesOf(layout)), 'layout _app.tsx').toStrictEqual([]);
+
+    // Proof that the check sees the client and the package where they are.
+    expect(outside).toContain(AUTH_CLIENT);
+    expect(outside.some(isBetterAuth)).toBe(true);
   }, 30_000);
 
   test('account-module/AC-20: the check names server code and drizzle-orm (control)', () => {

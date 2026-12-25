@@ -92,6 +92,44 @@ test('accounts/AC-2 en accounts/AC-10: een user logt in, ziet Home en logt uit; 
   expect(csp).toStrictEqual([]);
 });
 
+test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft de sessie; na herladen lukt het wel', async ({
+  page,
+}) => {
+  const user = await createAccount('user');
+  await page.goto('/login');
+  await signIn(page, user);
+  await expect(heading(page)).toHaveText('Home');
+
+  // The Vite dev server serves the client as one module request.
+  const client = (url: URL) => url.pathname.endsWith('/src/core/web/lib/auth.ts');
+  const blocked: string[] = [];
+  await page.route(client, (route) => {
+    blocked.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/');
+  await expect(heading(page)).toHaveText('Home');
+  await page.getByRole('button', { name: 'Profielmenu' }).click();
+  await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
+
+  await expect(page.getByRole('alert')).toHaveText(
+    'Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.',
+  );
+  expect(blocked.length, 'het geblokkeerde verzoek om de client').toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/$/);
+  expect((await page.request.get('/api/me')).status()).toBe(200);
+  await axeAtBothWidths(page);
+
+  await page.unroute(client);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.reload();
+  await page.getByRole('button', { name: 'Profielmenu' }).click();
+  await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
+  await expect(heading(page)).toHaveText('Inloggen');
+  await expect(page).toHaveURL(/\/login$/);
+  expect((await page.request.get('/api/me')).status()).toBe(401);
+});
+
 test('accounts/AC-3: een admin met TOTP komt na wachtwoord en code op het dashboard met de link Accounts', async ({
   page,
 }) => {

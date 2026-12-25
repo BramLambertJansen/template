@@ -14,6 +14,8 @@ import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { definePermissions } from '../../shared/can.ts';
 import { defineRoles } from '../../shared/roles.ts';
 import { accountTexts } from '../copy/account.ts';
+// Loaded up front, so the first load of the client does not run inside the `waitFor` of AC-19.
+import '../lib/auth.ts';
 import { createGuard } from '../lib/guard.ts';
 import { createQueryClient } from '../lib/query.ts';
 import { Button } from '../ui/button.tsx';
