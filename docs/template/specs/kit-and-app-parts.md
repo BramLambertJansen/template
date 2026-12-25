@@ -390,8 +390,9 @@ export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefin
 | `invalidAppExamples` | Message |
 |---|---|
 | id twice in the list | `meter: id is used twice` |
-| id of a kit example | `buttons: id is taken by the kit` |
+| id that the kit already uses on the page, of an example, a field or anything else | `buttons: id is taken by the kit` |
 | name of a component with a kit example | `Button: has a kit example` |
+| the same component in two own entries | `Meter: has two own examples` |
 | name that is not in the index | `Metre: no such component` |
 
 ### PR 4: kit tests per file
@@ -581,12 +582,12 @@ PR 4a, web:
 - **kit-app-parts/AC-81** — An own type with the name of a kit type gives the same error; an own `export { Button } from './kit.ts'` gives none, and neither does a default export in both files. Test: `test/rails/catalogus-app-part.test.ts`
 - **kit-app-parts/AC-82** — A core component that only `index.ts` exports is an error that names `src/web/ui/kit.ts` (new); in a source without `kit.ts` the messages are those of today. Test: `test/rails/catalogus-app-part.test.ts`
 - **kit-app-parts/AC-83** — In the template `index.ts` exports exactly the names of `kit.ts`: it passes on every one, and a new kit component cannot land in the app file. Test: `test/rails/catalogus-app-part.test.ts`
-- **kit-app-parts/AC-39** — With an example the page has the last tab `Eigen onderdelen` with that example; with an empty list the tabs are those of today. Test: `src/web/features/design-system/app-examples.test.tsx`
+- **kit-app-parts/AC-39** — With an example the page has the last tab `Eigen onderdelen` with that example, and two examples stand there in the order of the list; with an empty list the tabs are those of today. Test: `src/web/features/design-system/app-examples.test.tsx`
 - **kit-app-parts/AC-84** — "Toon" for an own component opens the tab `eigen` and puts the focus on its section; `?vak=eigen` with an empty list opens the first tab. Test: `src/web/features/design-system/app-examples.test.tsx`
-- **kit-app-parts/AC-85** — `invalidAppExamples` gives the message of the table for each of the four wrong entries, and an empty list for a right entry and for no entries. Test: `src/web/features/design-system/app-examples.test.tsx`
-- **kit-app-parts/AC-86** — The list of the repo itself, so also of an app, gives no wrong entries. A guard: green once the list exists. Test: `src/web/features/design-system/app-examples.test.tsx`
+- **kit-app-parts/AC-85** — `invalidAppExamples` gives the message of the table for each of the five wrong entries, and an empty list for a right entry and for no entries. Test: `src/web/features/design-system/app-examples.test.tsx`
+- **kit-app-parts/AC-86** — The list of the repo itself, so also of an app, gives no wrong entries; the kit ids it compares with are all ids in the rendered page without the own tab, and an entry with `example-refresh` or `component-search` is refused. A guard: green once the list exists. Test: `src/web/features/design-system/app-examples.test.tsx`
 - **kit-app-parts/AC-40** — `eslint-suppressions.json` in the assembled starter has exactly the entries of the template whose file is in the starter, with the same counts; a repo whose manifest does not name the file assembles as before. Test: `test/scripts/starter-assemble.test.ts`
-- **kit-app-parts/AC-87** — The entries in the assembled starter for files of class seed are exactly the three of the account code. Test: `test/scripts/starter-assemble.test.ts`
+- **kit-app-parts/AC-87** — The entries in the assembled starter for files of class seed are exactly the three of the account code, and no entry names a file outside the starter. Test: `test/scripts/starter-assemble.test.ts`
 - **kit-app-parts/AC-44** — The kit imports exactly the two lists of app files: the old list without `src/web/ui/index.ts`, and a second list with `examples.tsx` and the two security files. Test: `test/scripts/starter-classes.test.ts`
 - **kit-app-parts/AC-88** — In the assembled starter `src/web/ui/kit.ts` (new), `app-example.ts` and `app-examples.test.tsx` have class kit, and `src/web/ui/index.ts` and `examples.tsx` class seed. Test: `test/scripts/starter-classes.test.ts`
 

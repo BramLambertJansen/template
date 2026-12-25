@@ -73,7 +73,8 @@ For a new UI part, the source index, barrel export and a reachable example remai
 An **own component of an app** goes in `src/web/ui/`, with its export in [index.ts](../src/web/ui/index.ts) and one entry
 in [examples.tsx](../src/web/features/app-examples/examples.tsx): the component names, the `id` of its Section, one
 sentence and the content ([app-example.ts](../src/web/features/design-system/app-example.ts)). It shows in the last tab,
-`Eigen onderdelen`, which exists only with at least one entry. No kit file changes. A test names a wrong entry, and
+`Eigen onderdelen`, which exists only with at least one entry. The code of the examples can be downloaded without signing
+in and every example is mounted on each visit, so only invented data, and no requests or effects. No kit file changes. A test names a wrong entry, and
 `check:catalogus` refuses an own export with the name of a kit export. Own examples count in `bundleBudgetKb.catalogus`
 ([bundle-budget.ts](../src/web/bundle-budget.ts)).
 

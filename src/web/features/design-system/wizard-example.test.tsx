@@ -104,7 +104,7 @@ test('stappenformulier/AC-14 voorbeeld toont de letterlijke teksten van alle dri
   await scope.findAllByText('Bevestig de gegevens om te versturen.');
 });
 
-test('stappenformulier/AC-14 voorbeeld importeert alleen uit de app-barrel en is vindbaar in de bronindex', () => {
+test('stappenformulier/AC-14 voorbeeld importeert alleen uit de kit-barrel en is vindbaar in de bronindex', () => {
   const source = Object.values(sources)[0] ?? '';
   const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
   expect(imports.length).toBeGreaterThan(0);

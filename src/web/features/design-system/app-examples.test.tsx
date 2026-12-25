@@ -32,6 +32,17 @@ const METER: AppExample = {
   ),
 };
 
+const GAUGE: AppExample = {
+  names: ['Gauge'],
+  id: 'own-gauge',
+  text: 'Een eigen wijzer.',
+  content: (
+    <Section id="own-gauge" title="Eigen wijzer">
+      <p>Wijzerstand</p>
+    </Section>
+  ),
+};
+
 const KIT_TABS = [
   'Basis',
   'Acties',
@@ -87,11 +98,12 @@ function selectedTab(): string | undefined {
 }
 
 test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an empty list the tabs of today', async () => {
-  await openPage('/?vak=eigen', [METER]);
+  await openPage('/?vak=eigen', [METER, GAUGE]);
 
   expect(tabNames()).toStrictEqual([...KIT_TABS, 'Eigen onderdelen']);
   expect(selectedTab()).toBe('Eigen onderdelen');
-  expect(within(screen.getByRole('tabpanel')).getByText('Meterstand')).toBeTruthy();
+  const headings = within(screen.getByRole('tabpanel')).getAllByRole('heading', { level: 2 });
+  expect(headings.map((heading) => heading.textContent)).toStrictEqual(['Eigen meter', 'Eigen wijzer']);
 
   cleanup();
   await openPage('/?vak=layout', []);
@@ -128,6 +140,9 @@ test('kit-app-parts/AC-85: each wrong entry gets its message; a right entry and 
   expect(invalidAppExamples([entry('buttons', 'Meter')], KNOWN)).toStrictEqual(['buttons: id is taken by the kit']);
   expect(invalidAppExamples([entry('meter', 'Button')], KNOWN)).toStrictEqual(['Button: has a kit example']);
   expect(invalidAppExamples([entry('meter', 'Metre')], KNOWN)).toStrictEqual(['Metre: no such component']);
+  expect(invalidAppExamples([entry('meter', 'Meter'), entry('dial', 'Meter')], KNOWN)).toStrictEqual([
+    'Meter: has two own examples',
+  ]);
   expect(invalidAppExamples([entry('meter', 'Meter')], KNOWN)).toStrictEqual([]);
   expect(invalidAppExamples([], KNOWN)).toStrictEqual([]);
 });
@@ -135,17 +150,19 @@ test('kit-app-parts/AC-85: each wrong entry gets its message; a right entry and 
 test('kit-app-parts/AC-86: the list of the repo itself has no wrong entries', async () => {
   const own = await vi.importActual<typeof ownList>('../app-examples/examples.tsx');
   const { components } = await vi.importActual<typeof metadata>('#web/ui/component-metadata.ts');
-  // With an empty own list, exampleTarget knows only the kit groups.
-  state.examples = [];
-  vi.resetModules();
+  // With an empty own list the page has no own tab and exampleTarget knows only the kit groups.
+  await openPage('/', []);
+  const ids = [...document.querySelectorAll('[id]')].map((element) => element.id);
   const { exampleTarget } = await import('./example-targets.ts');
   const names = components.map(({ naam }) => naam);
-  const groups = names.flatMap((name) => {
-    const target = exampleTarget(name);
-    return target === undefined ? [] : [{ name, id: target.id }];
-  });
-  const kit = { ids: groups.map(({ id }) => id), names: groups.map(({ name }) => name) };
+  const kit = { ids, names: names.filter((name) => exampleTarget(name) !== undefined) };
 
   expect(kit.names).toContain('Button');
+  for (const id of ['example-refresh', 'component-search']) {
+    expect(ids).toContain(id);
+    expect(invalidAppExamples([{ names: [], id, text: 'x', content: null }], { kit, components: names })).toStrictEqual(
+      [`${id}: id is taken by the kit`],
+    );
+  }
   expect(invalidAppExamples(own.appExamples, { kit, components: names })).toStrictEqual([]);
 }, 60_000);

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
 // Source requirements of spec typografie-en-layout that the DOM cannot prove: which classes are in features, that Section
-// uses Heading and that the four components are reachable through the app barrel.
+// uses Heading and that the four components are in the kit barrel.
 const root = new URL('../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
@@ -46,7 +46,7 @@ test('typografie-en-layout/AC-9: accounts-page.tsx no longer has text-sm or text
   expect(source).toMatch(/<Text size="sm" tone="muted" aria-live="polite">/);
 });
 
-test('typografie-en-layout/AC-10: Text, Heading, Stack and Inline are in the app barrel', () => {
+test('typografie-en-layout/AC-10: Text, Heading, Stack and Inline are in the kit barrel', () => {
   const barrel = barrelNames();
   expect(['Text', 'Heading', 'Stack', 'Inline'].filter((name) => !barrel.has(name))).toStrictEqual([]);
   for (const file of ['text', 'heading', 'stack', 'inline'])

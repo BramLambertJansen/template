@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// The app barrel src/web/ui/index.ts is the only import source for features (framework §7); it passes every name of
-// src/web/ui/kit.ts on. Every public export of the
-// components from the specs ui-kit-basics (AC-9) and ui-collections (AC-1) must be reachable through it, values and types.
+// The app barrel src/web/ui/index.ts is the only import source for features (framework §7); it passes every name of the
+// kit barrel src/web/ui/kit.ts on. Every public export of the components from the specs ui-kit-basics (AC-9) and
+// ui-collections (AC-1) must be in the kit barrel, values and types.
 const root = new URL('../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
@@ -36,7 +36,7 @@ function publicNames(component: string): string[] {
 test.each([
   ['ui-kit-basics/AC-9', BASICS],
   ['ui-collections/AC-1', COLLECTIONS],
-])('%s: every public export of the new components is in the app barrel', (_ac, components) => {
+])('%s: every public export of the new components is in the kit barrel', (_ac, components) => {
   const barrel = barrelNames();
   const missing = components.flatMap((component) => {
     const names = publicNames(component);
@@ -47,7 +47,7 @@ test.each([
   expect(missing).toStrictEqual([]);
 });
 
-test('ui-collections/AC-1: existing import names stay in the app barrel', () => {
+test('ui-collections/AC-1: existing import names stay in the kit barrel', () => {
   const barrel = barrelNames();
 
   expect(EXISTING.filter((name) => !barrel.has(name))).toStrictEqual([]);

@@ -279,8 +279,8 @@ const APP_PARTS_THE_KIT_IMPORTS = [
   'test/security/app/resources.ts',
 ];
 
-describe('kit files import the app parts of the security suite', () => {
-  test('kit-app-parts/AC-48: the kit imports exactly the first list, unchanged, and the app files', () => {
+describe('kit files import the app parts', () => {
+  test('kit-app-parts/AC-48: the kit imports exactly the first list and the app parts', () => {
     if (!inTemplate(REPO)) return;
 
     const { copy, overlay, classes } = plan(REPO);

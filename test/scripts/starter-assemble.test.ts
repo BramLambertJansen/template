@@ -520,7 +520,7 @@ describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a
     expect(result.total).toBe(3);
   });
 
-  test('kit-app-parts/AC-87: the entries for seed files are exactly the three of the account code', () => {
+  test('kit-app-parts/AC-87: seed entries are the three of the account code, and every entry is in the starter', () => {
     if (!inTemplate(REAL_REPO)) return;
 
     const target = path.join(tmp(), 'out');
@@ -530,6 +530,7 @@ describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a
     const landed: unknown = JSON.parse(readFileSync(path.join(target, FILE), 'utf8'));
     const { classes } = plan(REAL_REPO);
     const files = typeof landed === 'object' && landed !== null ? Object.keys(landed) : [];
+    expect(files.filter((rel) => !classes.has(rel))).toEqual([]);
     const seed = files.filter((rel) => classes.get(rel) === 'seed');
     expect(seed.sort()).toEqual([
       'src/shared/schemas/account-length-messages.test.ts',

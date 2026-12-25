@@ -16,10 +16,11 @@ interface KnownExamples {
   readonly components: readonly string[];
 }
 
-// The entries that are wrong, empty = fine. `kit`: the ids and names of the kit groups; `components`: every name in the
-// index.
+// The entries that are wrong, empty = fine. `kit`: every id the kit uses on the page and the names of the kit groups;
+// `components`: every name in the index.
 export function invalidAppExamples(own: readonly AppExample[], known: KnownExamples): string[] {
   const seen = new Set<string>();
+  const shown = new Set<string>();
   return own.flatMap(({ id, names }) => {
     const wrong: string[] = [];
     if (seen.has(id)) wrong.push(`${id}: id is used twice`);
@@ -28,7 +29,10 @@ export function invalidAppExamples(own: readonly AppExample[], known: KnownExamp
     for (const name of names) {
       if (known.kit.names.includes(name)) wrong.push(`${name}: has a kit example`);
       else if (!known.components.includes(name)) wrong.push(`${name}: no such component`);
+      else if (shown.has(name)) wrong.push(`${name}: has two own examples`);
     }
+    // Added after the entry, so a name twice in one entry is not two examples.
+    for (const name of names) shown.add(name);
     return wrong;
   });
 }
