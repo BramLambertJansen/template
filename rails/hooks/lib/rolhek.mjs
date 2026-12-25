@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { gitSubcommand, globTekstRegex, heredocsBeide, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, gitSubcommand, globTekstRegex, heredocsBeide, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -311,14 +311,14 @@ const PR_MERGE_GIT = new Set(['log', 'show', 'diff', 'blame', 'ls-files', 'grep'
 /**
  * A segment that only reads, for every role (spec rolhek-lezen/AC-17): a read program, `sed` in the form from AC-11, or
  * `git log|show|diff|blame|ls-files|grep` and `git worktree|branch|tag|ls-tree|cat-file|rev-parse` in the form from AC-13
- * and AC-14 (the same check as for the reviewer), without `-c`, path wrapper or variable before the command. The path
- * does not count here.
+ * and AC-14 (the same check as for the reviewer), without `-c`, path wrapper, variable or closed launcher before the command. The
+ * path does not count here.
  * @param {Command} segment
  */
 function leestAlleen(segment) {
-  const { assignments, argv, pathWrappers } = splitCommand(segment.words);
+  const { assignments, argv, pathWrappers, closed } = splitCommand(segment.words);
   const [woord = '', ...args] = argv;
-  if (assignments.length + pathWrappers.length > 0) return false;
+  if (assignments.length + pathWrappers.length + closed.length > 0) return false;
   const programma = programName(woord);
   // A reader counts only as a bare word or under /usr/bin/ or /bin/; `./sed` or `./git` is another program (AC-17).
   if (![programma, `/usr/bin/${programma}`, `/bin/${programma}`].includes(woord)) return false;
@@ -349,9 +349,9 @@ function uitvoerRedirect({ words, redirects }) {
 function startNiets(segment) {
   if (uitvoerRedirect(segment)) return false;
   if (leestAlleen(segment)) return true;
-  const { assignments, argv, pathWrappers } = splitCommand(segment.words);
+  const { assignments, argv, pathWrappers, closed } = splitCommand(segment.words);
   const [woord = '', ...args] = argv;
-  if (assignments.length + pathWrappers.length > 0 || woord !== 'git') return false;
+  if (assignments.length + pathWrappers.length + closed.length > 0 || woord !== 'git') return false;
   const { subcommand, config } = gitSubcommand(args);
   return config.length === 0 && GIT_TEKST.has(subcommand);
 }
@@ -974,20 +974,21 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
   // `cd .git && …` in the same command: the self-loading check (spec rolhek-vooraf AC-3) reads the words after it from that directory.
   const mappen = mapStand(command, ctx.cwd);
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
-    const { assignments, argv, pathWrappers } = splitCommand(parsed.words);
-    vangnetten({ parsed, argv, variabel }, role, decision);
-    forbidden({ assignments, argv, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
-    perMap(mappen.nu, (cwd, besluit) => zelfladend({ argv, redirects: parsed.redirects, role, ruim: parsed.ruim === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdOnbekend: cwd === null }, besluit), decision);
+    const { assignments, argv, pathWrappers, closed, chdir, locks, unknown } = splitCommand(parsed.words);
+    vangnetten({ parsed, argv, variabel, unknown }, role, decision);
+    forbidden({ assignments, argv, chdir, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
+    perMap(mappen.nu, (cwd, besluit) => zelfladend({ argv, redirects: parsed.redirects, locks, chdir, role, ruim: parsed.ruim === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdOnbekend: cwd === null }, besluit), decision);
     naCd({ parsed, argv }, mappen, ctx.root);
     ghIssue(argv, role, decision);
     if (role === 'reviewer')
-      perMap(mappen.nu, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root: ctx.root, feiten, template: ctx.config.template?.repository }, besluit), decision);
+      perMap(mappen.nu, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root: ctx.root, feiten, template: ctx.config.template?.repository }, besluit), decision);
     naScheiding(parsed.scheiding ?? '', mappen);
     const targets = writeTargets(parsed);
     for (const target of targets.writes) bashTarget({ file: target, kind: 'write', role }, ctx, decision);
     for (const target of targets.deletes) bashTarget({ file: target, kind: 'delete', role }, ctx, decision);
-    const eigenDoelen = targets.indexOnly === true ? parsed.redirects : targets.writes;
-    refuse(decision, 'archive-immutable', ...archiefViaBash(argv, { writes: eigenDoelen, redirects: parsed.redirects.length }, ctx));
+    const geopend = [...parsed.redirects, ...locks];
+    const eigenDoelen = targets.indexOnly === true ? geopend : targets.writes;
+    refuse(decision, 'archive-immutable', ...archiefViaBash(argv, { writes: eigenDoelen, redirects: geopend.length }, ctx));
     for (const target of targets.trees ?? []) treeTarget({ file: target, kind: 'write', role }, ctx, decision);
     for (const target of targets.deletes) treeTarget({ file: target, kind: 'delete', role }, ctx, decision);
   }
@@ -999,13 +1000,15 @@ const GLOB_ROUTE = "Route: put a pattern that is text between single quotes ('di
 
 /**
  * The up-front safety nets, per segment (spec rolhek-vooraf AC-2): a command word that is not literal, a word that can
- * point to gh, a variable word next to a gh subcommand or with a program outside `EXPANSION_SAFE`, and `env -S`.
+ * point to gh, a variable word next to a gh subcommand or with a program outside `EXPANSION_SAFE`, `env -S` and an
+ * unknown launcher option.
  * `variabel`: the expanded words that count for these safety nets (`vangnetSegmenten`).
- * @param {{ parsed: Command, argv: readonly string[], variabel: readonly string[] }} segment
+ * @param {{ parsed: Command, argv: readonly string[], variabel: readonly string[],
+ *   unknown: import('./shell.mjs').Split['unknown'] }} segment
  * @param {string} role
  * @param {Decision} decision
  */
-function vangnetten({ parsed, argv, variabel }, role, decision) {
+function vangnetten({ parsed, argv, variabel, unknown }, role, decision) {
   const patterns = parsed.patterns ?? parsed.words;
   // `$G pr merge`, `${x}h …`, `$(echo gh) …`: which program runs is only known at run time.
   const hidden = hiddenCommandWord(parsed.words, patterns);
@@ -1029,8 +1032,13 @@ function vangnetten({ parsed, argv, variabel }, role, decision) {
   if (ghGlob !== undefined) refuse(decision, 'gh-glob', `\`${ghGlob}\` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. ${GLOB_ROUTE}`);
   if (hidden !== null)
     refuse(decision, 'hidden-command', `a command word that is not literal (\`${hidden}\`) is forbidden, for every role`);
-  if (envSplitsString(parsed.words))
+  const splits = envSplitsString(parsed.words);
+  if (splits)
     refuse(decision, 'hidden-command', 'env -S/--split-string turns text into a new command that the role gate does not see; forbidden, for every role');
+  // `env -S` is outside the table too; its own refusal says enough.
+  if (unknown !== null && !(splits && unknown.launcher === 'env'))
+    refuse(decision, 'hidden-command', `\`${unknown.option}\` of \`${unknown.launcher}\` is not known to the role gate, so it does not see what runs; ` +
+      'forbidden, for every role. Route: run the command without the launcher, or write the option in full');
 }
 
 /**
@@ -1317,7 +1325,7 @@ const RAW_GITHUB = new RegExp(`${GH_WORD.source}|\\/pulls\\/|api\\.github\\.com|
 const RAW_MERGE = /(?<![,a-zA-Z])merge(?=[\s/,}]|$)/m;
 // Apart from gh detection: `pr merge`, `pr review … --approve` and a GraphQL merge are forbidden in every form. With
 // recognizable gh, `pr review` as single words is forbidden for every role, also without approve: so
-// `env -i gh pr review …` (a wrapper with options that `splitCommand` does not peel off) falls like a direct
+// `unbuffer gh pr review …` (a program that `splitCommand` does not read past) falls like a direct
 // `gh pr review` (`ghForbidden`). `-a` also counts at the front of a cluster (`-ab`, `-aF`).
 const RAW_PR_MERGE = /(?:^|[^\w.-])pr\s+merge(?=$|[^\w.-])/m;
 const RAW_PR_REVIEW = /(?:^|[^\w.-])pr\s+review(?=$|[^\w.-])/m;
@@ -2145,17 +2153,20 @@ function werkmapInRepo(cwd, root) {
 }
 
 /**
- * Path wrapper, variable before the command (`X=… cmd`, `env X=… cmd`) or a command outside the read list (rolhek-lezen/AC-4).
- * @param {{ assignments: readonly string[], argv: readonly string[], pathWrappers: readonly string[], parsed: Command }} command
+ * Path wrapper, variable before the command (`X=… cmd`, `env X=… cmd`), closed launcher or a command outside the read
+ * list (rolhek-lezen/AC-4).
+ * @param {{ assignments: readonly string[], argv: readonly string[], pathWrappers: readonly string[],
+ *   closed: readonly string[], parsed: Command }} command
  * @param {{ cwd: string | null, root: string, feiten: LeesFeiten, template: string | undefined }} plek the working
  *   directory of the segment (null: unknown), the root of the repo, the lazy facts from `ctx.gevolgd` and
  *   `ctx.werkmappen` and `template.repository`
  * @param {Decision} decision
  */
-function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten, template }, decision) {
+function reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root, feiten, template }, decision) {
   if (pathWrappers.length > 0) refuse(decision, 'reviewer-read-list', `reviewer: a path wrapper (\`${pathWrappers[0] ?? ''}\`) is forbidden; framework §8`);
   if (assignments.length > 0)
     refuse(decision, 'reviewer-read-list', `reviewer: no variable before the command (\`${(assignments[0] ?? '').split('=')[0] ?? ''}\`); framework §8`);
+  if (closed.length > 0) refuse(decision, 'reviewer-read-list', `reviewer: the launcher \`${closed[0] ?? ''}\` is forbidden here; framework §8`);
   const refusal = reviewerRefusal(argv, { parsed, cwd, root, feiten, template });
   if (refusal !== null) refuse(decision, 'reviewer-read-list', refusal);
 }
@@ -2209,16 +2220,16 @@ function isNewResource(program, args) {
 
 /**
  * What is forbidden for every role (self-review, skipping hooks, push to main), plus what only a subagent may not do.
- * @param {{ assignments: string[], argv: string[], expanded: readonly string[] }} command
+ * @param {{ assignments: string[], argv: string[], chdir: string | null, expanded: readonly string[] }} command
  * @param {{ role: string, ctx: Ctx }} who
  * @param {Decision} decision
  */
-function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
+function forbidden({ assignments, argv, chdir, expanded }, { role, ctx }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
-  const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?=/.test(word));
+  const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?\+?=/.test(word));
   if (lefthook !== undefined) refuse(decision, 'lefthook-skip', `${lefthook}: skipping git hooks is forbidden (AGENTS.md)`);
-  if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI=/.test(word)))
+  if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI\+?=/.test(word)))
     refuse(decision, 'runner-bypass', 'The agent does not set CI locally; this can bypass the host check of the runner');
   if (program === 'git') refuse(decision, 'git-command', ...gitForbidden(args, { role, branch: ctx.branch }));
   if (program === 'git' && role === 'hoofdsessie') decision.ask.push(...gitPersistsProgram(args));
@@ -2240,7 +2251,7 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
     refuse(decision, 'subagent-eval', `subagent: ${program} runs text that the role gate does not see (eval, source, shell without a script file)`);
   if (role !== 'hoofdsessie') {
     const command = { program, args, expanded };
-    refuse(decision, 'subagent-command', ...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, ctx));
+    refuse(decision, 'subagent-command', ...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, chdir === null ? ctx : { ...ctx, cwd: path.resolve(ctx.cwd, chdir) }));
   }
   if (role !== 'hoofdsessie' && isNewResource(program, args))
     refuse(decision, 'new-resource', 'pnpm new:resource: only the main session (ADR 0047 point 6); what it writes, the role gate does not see');
@@ -2260,11 +2271,10 @@ function literalWord(word, pattern = word) {
   return SHELL_WORDS.has(word) || (!/[$`]/.test(word) && !/[*?[{]/.test(pattern) && !pattern.startsWith('~'));
 }
 
-// Keywords and wrappers before the command word. Their options cannot be overseen (`sudo --weird v`), so after such a
-// start every word of the segment must be literal: fail closed, also with `time ls *.md`.
-const KEYWORDS = new Set(['{', '}', '!', 'if', 'then', 'elif', 'else', 'fi', 'do', 'done', 'while', 'until']);
-const COMMAND_WRAPPERS = new Set(['time', 'env', 'nice', 'command', 'nohup', 'exec', 'stdbuf', 'timeout', 'sudo', 'coproc',
-  'setsid', 'flock', 'watch', 'chroot', 'doas', 'unbuffer', 'parallel', 'script']);
+// Keywords, launchers and other wrappers before the command word. After such a start every word of the segment must be
+// literal: fail closed, also with `time ls *.md`.
+const KEYWORDS = new Set(['{', '}', '!', 'if', 'then', 'elif', 'else', 'fi', 'do', 'done', 'while', 'until', 'function']);
+const COMMAND_WRAPPERS = new Set([...LAUNCHER_NAMES, 'coproc', 'watch', 'chroot', 'unbuffer', 'parallel', 'script']);
 
 // Brace expansion (`{` with a `,` or `..` further on: `g{h..h}`, `{g,x}h`) and POSIX classes (`[[:alpha:]]`, `[[=h=]]`,
 // `[[.h.]]`, also `[![:digit:]]`) can yield any name; a safety net needs no expander, so closed, also an unquoted
@@ -2321,7 +2331,7 @@ function globPart(part) {
  * @returns {string | null}
  */
 function hiddenCommandWord(words, patterns) {
-  const start = words.findIndex((word) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(word));
+  const start = words.findIndex((word) => !ASSIGNMENT.test(word));
   if (start === -1) return null;
   const [first = ''] = words.slice(start);
   const all = KEYWORDS.has(first) || COMMAND_WRAPPERS.has(programName(first));
@@ -2707,7 +2717,7 @@ const TRUSTED_CONFIG = /^(?:remote\.origin\.|url\.|include\.|includeif\.)/i;
 const TRUSTED_NAME = /^(?:refs\/(?:heads|tags)\/)?origin\/(?:main|HEAD)$/;
 const TRUSTED_DESTINATION = /:\+?(?:refs\/remotes\/)?origin\/(?:main|HEAD|\*)$/;
 // Environment variables that give git another config, repository or worktree (`GIT_CONFIG_COUNT`, `GIT_DIR`, ...).
-const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|WORK_TREE|TEMPLATE_DIR)(?:=|$)/;
+const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|WORK_TREE|TEMPLATE_DIR)(?:\+?=|$)/;
 const ENV_EXPORTERS = new Set(['export', 'declare', 'typeset', 'readonly', 'local']);
 const READ_ONLY_CONFIG = ['--get', '--get-all', '--get-regexp', '--list', '-l', '--show-origin'];
 const BRANCH_READ_FLAGS = /^(?:--set-upstream-to|-u|--contains|--no-contains|--merged|--no-merged|--points-at|--list|-l)(?:=|$)/;
@@ -2851,7 +2861,7 @@ const GH_ISSUE_READS = new Set(['list', 'ls', 'view', 'status']);
 const GH_BOOL_FLAGS = new Set(['--help', '-h', '--version']);
 const GH_ISSUE_WRITE_TEXT = new RegExp(`\\bgh\\b.*\\bissue\\b.*\\b(?:${[...GH_ISSUE_WRITES].join('|')})\\b`);
 // Programs that run another command; the role gate does not see that command as a segment of its own.
-const COMMAND_RUNNERS = new Set(['xargs', 'eval', 'exec', 'command', 'time', 'timeout', 'nohup', 'nice', 'parallel', 'watch', 'find']);
+const COMMAND_RUNNERS = new Set(['xargs', 'eval', 'find']);
 // The built-in gh groups; another first word is an alias (`gh alias set ic 'issue create'`) or extension.
 const GH_GROUPS = new Set(['agent-task', 'alias', 'api', 'attestation', 'auth', 'browse', 'cache', 'codespace', 'completion', 'config', 'copilot', 'extension', 'gist', 'gpg-key', 'help', 'issue', 'label', 'licenses', 'org', 'pr', 'preview', 'project', 'release', 'repo', 'ruleset', 'run', 'search', 'secret', 'ssh-key', 'status', 'variable', 'version', 'workflow', '--help', '-h', '--version']);
 

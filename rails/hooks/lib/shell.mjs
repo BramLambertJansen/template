@@ -689,9 +689,6 @@ function findParen(script, from) {
   return script.length;
 }
 
-/** Wrappers that start another command; the role gate looks at that command. */
-const WRAPPERS = new Set(['sudo', 'env', 'command', 'time', 'nohup', 'exec', 'nice']);
-
 /**
  * The program name without path: `/usr/bin/gh` and `./gh` are plain `gh` for a refusal (V-13). Only for what the role
  * gate refuses or sees as a write target (also `gh.exe` under WSL); a permission (such as the read commands of the
@@ -715,37 +712,207 @@ export function programName(word) {
 const SLEUTELWOORDEN = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until']);
 
 /**
- * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAAM`), variables
- * (`A=1 cmd`) and wrappers (`env`, `sudo`). A keyword also drops out after an assignment or wrapper, where bash does not
- * read it as a keyword: then the role gate at most refuses more (R-ROLE-11).
- * `pathWrappers`: removed wrappers with a path (`/usr/bin/env`, `./env`); that can be any program.
- * @param {readonly string[]} words
- * @returns {{ assignments: string[], argv: string[], pathWrappers: string[] }}
+ * The options of one launcher, each list separated by spaces. `values` and `dirs` take a value (`dirs`: the directory
+ * the command starts in), `none` runs no command. `number`: `-<n>` and `--<n>` are flags. `word`: one word stands before
+ * the command; for `flock` it is the lock file (`lock`).
+ * @typedef {{ flags?: string, values?: string, dirs?: string, none?: string, number?: true, word?: true, lock?: true }} Launcher
  */
-export function splitCommand(words) {
-  let index = 0;
-  /** @type {string[]} */
-  const assignments = [];
-  /** @type {string[]} */
-  const pathWrappers = [];
+/**
+ * Programs and shell words that start the command after them (spec gate-launchers). An option outside this table is
+ * unknown: the role gate then does not see what runs.
+ * @type {ReadonlyMap<string, Launcher>}
+ */
+const LAUNCHERS = new Map(Object.entries({
+  sudo: {
+    flags: '-A -B -E -H -k -n -P -S --askpass --bell --preserve-env --set-home --reset-timestamp --non-interactive --preserve-groups --stdin',
+    values: '-C -g -p -r -t -T -u -U --close-from --group --prompt --role --type --command-timeout --user --other-user',
+    dirs: '-D --chdir',
+    none: '-K -l -v -V --remove-timestamp --list --validate',
+  },
+  doas: { flags: '-n', values: '-u' },
+  env: { flags: '-i - -0 -v --ignore-environment --null --debug', values: '-u -a --unset --argv0', dirs: '-C --chdir' },
+  command: { flags: '-p', none: '-v -V' },
+  exec: { flags: '-c -l', values: '-a' },
+  time: { flags: '-p -v --portability --verbose', values: '-f --format' },
+  nohup: {},
+  nice: { values: '-n --adjustment', number: true },
+  ionice: { flags: '-t --ignore', values: '-c -n --class --classdata', none: '-p --pid' },
+  timeout: { flags: '-f -p -v --foreground --preserve-status --verbose', values: '-k -s --kill-after --signal', word: true },
+  stdbuf: { values: '-i -o -e --input --output --error' },
+  setsid: { flags: '-c -w --ctty --wait' },
+  flock: {
+    flags: '-e -F -n -o -s -u -x --exclusive --no-fork --nonblock --close --shared --unlock --verbose',
+    values: '-w --timeout --wait',
+    word: true,
+    lock: true,
+  },
+}));
+
+export const LAUNCHER_NAMES = [...LAUNCHERS.keys()];
+// Without an option a release can still hold behind these; behind every other launcher nothing is released.
+const RELEASING = new Set(['sudo', 'env', 'command', 'time', 'nohup', 'exec', 'nice']);
+// Shell words have no `--help` or `--version` that replaces the command.
+const SHELL_LAUNCHERS = new Set(['command', 'exec', 'time']);
+
+/**
+ * @param {string} name @param {string} option one option without value
+ * @returns {'flag' | 'value' | 'dir' | 'none' | null}
+ */
+function optionKind(name, option) {
+  const launcher = LAUNCHERS.get(name) ?? {};
+  const has = (/** @type {string | undefined} */ list) => list?.split(' ').includes(option) === true;
+  if ((option === '--help' || option === '--version') && !SHELL_LAUNCHERS.has(name)) return 'none';
+  if (has(launcher.flags) || (launcher.number === true && /^--?\d+$/.test(option))) return 'flag';
+  if (has(launcher.values)) return 'value';
+  if (has(launcher.dirs)) return 'dir';
+  return has(launcher.none) ? 'none' : null;
+}
+
+/** @typedef {{ used: number, dir?: string | undefined } | 'none' | null} Option */
+
+/**
+ * One option word: how many words it takes and the directory it sets; `'none'`: no command runs; null: unknown.
+ * @param {string} name @param {string} word @param {string | undefined} next
+ * @returns {Option}
+ */
+function readOption(name, word, next) {
+  return word.startsWith('--') || word === '-' || /^-\d+$/.test(word) ? readWhole(name, word, next) : readCluster(name, word, next);
+}
+
+/** A long option, `-` or `-<n>`: one option as a whole. @param {string} name @param {string} word @param {string | undefined} next @returns {Option} */
+function readWhole(name, word, next) {
+  const [option = ''] = word.split('=');
+  const attached = word.includes('=');
+  const kind = optionKind(name, option);
+  if (kind === null || kind === 'none') return kind;
+  if (kind === 'flag') return attached && option !== '--preserve-env' ? null : { used: 1 };
+  const value = attached ? word.slice(option.length + 1) : next;
+  return { used: attached ? 1 : 2, dir: kind === 'dir' ? value : undefined };
+}
+
+/**
+ * A short cluster, letter by letter; a value option takes the rest of the word or else the next word.
+ * @param {string} name @param {string} word @param {string | undefined} next @returns {Option}
+ */
+function readCluster(name, word, next) {
+  for (let at = 1; at < word.length; at += 1) {
+    const kind = optionKind(name, `-${word[at] ?? ''}`);
+    if (kind === null || kind === 'none') return kind;
+    if (kind === 'flag') continue;
+    const rest = word.slice(at + 1);
+    return { used: rest === '' ? 2 : 1, dir: kind === 'dir' ? rest || next : undefined };
+  }
+  return { used: 1 };
+}
+
+/** @param {string | null} base @param {string} dir */
+function joinDir(base, dir) {
+  return base === null || dir.startsWith('/') ? dir : `${base}/${dir}`;
+}
+
+/**
+ * The options of the launcher from `start` on: `index` is the word after them, or the unknown option.
+ * @param {readonly string[]} words @param {number} start @param {string} name
+ * @returns {{ index: number, dir: string | null, unknown: string | null }}
+ */
+function readOptions(words, start, name) {
+  let index = start;
+  /** @type {string | null} */
+  let dir = null;
   while (index < words.length) {
     const word = words[index] ?? '';
-    const sleutelwoord = SLEUTELWOORDEN.has(word) || word === 'function';
-    if (sleutelwoord) index += word === 'function' ? 1 : 0;
-    else if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(word)) assignments.push(word);
-    else if (!WRAPPERS.has(programName(word))) break;
-    else if (programName(word) !== word) pathWrappers.push(word);
-    // `function NAAM`: the name drops out too; the body (`{ b`) follows in the same segment.
-    index += 1;
+    if (word === '--') return { index: index + 1, dir, unknown: null };
+    if (!word.startsWith('-')) break;
+    const option = readOption(name, word, words[index + 1]);
+    if (option === null) return { index, dir, unknown: word };
+    if (option === 'none') return { index: words.length, dir, unknown: null };
+    dir = option.dir ?? dir;
+    index += option.used;
   }
-  return { assignments, argv: words.slice(index), pathWrappers };
+  return { index, dir, unknown: null };
+}
+
+/**
+ * Removes the launcher at `at` with its options and the word before the command, and records it in `found`.
+ * @param {readonly string[]} words @param {number} at @param {Split} found
+ * @returns {number} where the command starts
+ */
+function removeLauncher(words, at, found) {
+  const word = words[at] ?? '';
+  const name = programName(word);
+  if (name !== word) found.pathWrappers.push(word);
+  const { index, dir, unknown } = readOptions(words, at + 1, name);
+  if (index > at + 1 || unknown !== null || !RELEASING.has(name)) found.closed.push(name);
+  if (unknown !== null) {
+    found.unknown = { launcher: name, option: unknown };
+    return index;
+  }
+  const launcher = LAUNCHERS.get(name);
+  const before = words[index];
+  // `flock 9` without a command locks a descriptor, not a file.
+  if (launcher?.lock === true && before !== undefined && (words.length > index + 1 || !/^\d+$/.test(before)))
+    found.locks.push(joinDir(found.chdir, before));
+  if (dir !== null) found.chdir = joinDir(found.chdir, dir);
+  return launcher?.word === true ? index + 1 : index;
+}
+
+/**
+ * @typedef {{ assignments: string[], argv: string[], pathWrappers: string[], closed: string[], chdir: string | null,
+ *   locks: string[], unknown: { launcher: string, option: string } | null }} Split
+ */
+
+// A word before the command that sets a variable: `A=1` or `A+=1`.
+export const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
+
+/**
+ * Behind `env` and `sudo` every word with `=` before the command is an assignment, whatever the name; `sudo` runs a
+ * word that starts with `/`. @param {string} launcher @param {string} word
+ */
+function namesVariable(launcher, word) {
+  return word.includes('=') && (launcher === 'env' || (launcher === 'sudo' && !word.startsWith('/')));
+}
+
+/**
+ * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAAM`), variables
+ * (`A=1 cmd`) and launchers with their options (`env -i`, `timeout 5`). A keyword also drops out after an assignment or launcher, where bash does not
+ * read it as a keyword: then the role gate at most refuses more (R-ROLE-11).
+ * `pathWrappers`: removed launchers with a path (`/usr/bin/env`, `./env`); that can be any program.
+ * `closed`: removed launchers behind which nothing is released, in removal order. `chdir`: the directory a launcher
+ * starts the command in. `locks`: lock files of `flock`, already joined with the directory where that `flock` stands.
+ * `unknown`: the first option outside the launcher table, or a word with `-` where the command is expected after a
+ * launcher (spec gate-launchers).
+ * @param {readonly string[]} words
+ * @returns {Split}
+ */
+export function splitCommand(words) {
+  /** @type {Split} */
+  const found = { assignments: [], argv: [], pathWrappers: [], closed: [], chdir: null, locks: [], unknown: null };
+  let index = 0;
+  let launcher = '';
+  while (index < words.length && found.unknown === null) {
+    const word = words[index] ?? '';
+    // `function NAAM`: the name drops out too; the body (`{ b`) follows in the same segment.
+    if (launcher !== '' && word.startsWith('-')) found.unknown = { launcher, option: word };
+    else if (SLEUTELWOORDEN.has(word)) index += 1;
+    else if (word === 'function') index += 2;
+    else if (ASSIGNMENT.test(word) || namesVariable(launcher, word)) {
+      found.assignments.push(word);
+      index += 1;
+    } else if (LAUNCHERS.has(programName(word))) {
+      launcher = programName(word);
+      index = removeLauncher(words, index, found);
+    } else break;
+  }
+  found.argv = words.slice(index);
+  return found;
 }
 
 /** @typedef {{ writes: string[], deletes: string[], trees?: string[], indexOnly?: boolean }} Targets */
 
 /**
  * Files a command writes or deletes (redirect, tee, sed -i, perl -i, cp, mv, ln, rm, touch, truncate, dd,
- * find -delete/-fprint/-fls, awk output and -i inplace, sort -o, git checkout/restore/rm/mv). Paths as written; the
+ * find -delete/-fprint/-fls, awk output and -i inplace, sort -o, git checkout/restore/rm/mv) and the lock file of
+ * `flock`. Paths as written, joined with the directory of a launcher; the
  * role gate makes them relative to the repo. `trees`: write targets for which a directory with everything under it
  * counts (`cp -r x map`). `indexOnly`: the own targets (not the redirects) touch only the git index
  * (`git restore --staged`).
@@ -753,13 +920,15 @@ export function splitCommand(words) {
  * @returns {Targets}
  */
 export function writeTargets(command) {
-  const { argv } = splitCommand(command.words);
+  const { argv, chdir, locks } = splitCommand(command.words);
   const [word = '', ...args] = argv;
   const targets = fileTargets(programName(word), args);
+  // The command's own targets count from the directory the launcher sets; the shell opens redirects before it.
+  const vanaf = (/** @type {string[]} */ paden) => paden.map((pad) => joinDir(chdir, pad));
   return {
-    writes: [...command.redirects, ...targets.writes],
-    deletes: targets.deletes,
-    trees: targets.trees ?? [],
+    writes: [...command.redirects, ...locks, ...vanaf(targets.writes)],
+    deletes: vanaf(targets.deletes),
+    trees: vanaf(targets.trees ?? []),
     ...(targets.indexOnly === true ? { indexOnly: true } : {}),
   };
 }

@@ -82,9 +82,11 @@ The roles are `''` (main session), `architect`, `developer`, `tester`, `docs`, `
   `true || cd /tmp && b`. Bash runs `b` in the original directory. Above 32 possible directories the directory is unknown; then
   the self-loading test refuses every write target, and a target with `.git` for every role (own test in AC-2);
 - assignment in the same segment: `X=1 b`;
-- wrappers that `splitCommand` peels off: `env b`, `command b`, `nice b`, `nohup b`, `time b`, `exec b`;
-- wrappers and interpreters that the per-segment test does not know (owner decision 2026-11-19): `timeout 5 b`, `stdbuf -o0 b`,
-  `setsid b`, `eval 'b'`, `bash -c 'b'`, `bash <<<'b'`, `echo "$(b)"`, `cat <(b)`.
+- launchers that `splitCommand` peels off: `env b`, `command b`, `nice b`, `nohup b`, `time b`, `exec b`, and with options
+  (spec gate-launchers): `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout 5 b`, `timeout -k 1 5 b`, `stdbuf -o0 b`,
+  `setsid b`, `setsid -w b`;
+- interpreters that the per-segment test does not know (owner decision 2026-11-19): `eval 'b'`, `bash -c 'b'`,
+  `bash <<<'b'`, `echo "$(b)"`, `cat <(b)`.
 
 For a base with more segments, a form with a prefix (such as `env b` or `exec b`) wraps only the first segment;
 the text rules then still refuse the command, and the fragment of AC-2 proves that.
@@ -117,7 +119,7 @@ when a state setter precedes it.
 
 - **Structural gap:** the cause lies in the shell structure, such as group, compound, separation, apparent cd or state
   between segments. The developer closes it in the same PR, and the role gate rather refuses too much (R-ROLE-11).
-- **Gap per program:** closing it needs a rule per program, such as a wrapper that `splitCommand` does not peel off. Such a
+- **Gap per program:** closing it needs a rule per program, such as an interpreter that the per-segment test does not know. Such a
   rule may not be added (R-ROLE-10, ADR 0099).
   - The gap goes as a row `{ basis, vorm, rol, reden, roadmap }` on the accepted list in `test/hooks/rolhek-aanvalscorpus.ts`.
     `roadmap` names the item "Known gaps in the role gate" in `docs/roadmap.md`, which gets the form added.
