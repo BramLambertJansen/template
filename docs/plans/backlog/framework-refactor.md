@@ -10,6 +10,7 @@ Decisions are in §3, terms in `docs/how-it-works.md`, measurements in `docs/ope
 - `split-inventory.md`: the starter split, decisions S1–S4;
 - `starter-design.md`: the starter as built, decisions 1–12;
 - `claude-code-plugins-sweep.md`: the plugin survey;
+- `external-sweep-2026-12-25.md`: the first sweep of external sources, five ideas with their reason (ticket 31);
 - `skills-plugin.md`: the own skills plugin, design behind D31–D43 and D53 (F3);
 - `app-updates.md`: how an app is built on the kit and gets its updates, design behind D26, D27, D30, D35 and D46 (F2).
 
