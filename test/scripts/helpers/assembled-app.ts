@@ -7,7 +7,8 @@ import path from 'node:path';
 import { assemble } from '../../../scripts/kit/starter-assemble.mjs';
 
 const REPO = path.join(import.meta.dirname, '../../..');
-// Below the 120 s of a test, so a hanging run is reported with its output.
+// Per run. Below the 120 s of a test with one run, so a hanging run is reported with its output; a test that does more
+// work gives itself more room.
 const RUN_TIMEOUT_MS = 110_000;
 const apps: string[] = [];
 
@@ -25,9 +26,14 @@ export function assembleApp(): string {
   return app;
 }
 
+/** Refuses a path outside the app, or through the link to the packages of the repo. */
 export function writeInApp(app: string, file: string, content: string): void {
-  mkdirSync(path.dirname(path.join(app, file)), { recursive: true });
-  writeFileSync(path.join(app, file), content);
+  const target = path.resolve(app, file);
+  const segments = path.relative(app, target).split(path.sep);
+  if (segments[0] === '' || segments[0] === '..' || segments.includes('node_modules'))
+    throw new Error(`writeInApp: ${file} is not a file of the app`);
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, content);
 }
 
 /** The link goes first, so that removing the directory can never reach the packages of the repo. */
@@ -51,14 +57,23 @@ export function runInApp(app: string, args: readonly string[]): Promise<AppRun> 
   const options = { cwd: app, env: appEnv(app), timeout: RUN_TIMEOUT_MS, maxBuffer: 32 * 1024 * 1024 };
   return new Promise((resolve) => {
     execFile(process.execPath, [...args], options, (error, stdout, stderr) => {
-      const failed = typeof error?.code === 'number' ? error.code : 1;
-      resolve({ status: error === null ? 0 : failed, output: `${stdout}${stderr}` });
+      const output = `${stdout}${stderr}`;
+      if (error === null) resolve({ status: 0, output });
+      else if (error.killed !== true && typeof error.code === 'number') resolve({ status: error.code, output });
+      // A timeout, a signal, too much output or a failed start: without this the output just stops.
+      else {
+        const why = `signal ${String(error.signal)}, limit ${String(RUN_TIMEOUT_MS)} ms`;
+        resolve({ status: 1, output: `${output}\nthe run did not finish (${why}): ${error.message}` });
+      }
     });
   });
 }
 
-/** The named test files of the app, run by the app's own vitest.config.ts. */
+/**
+ * The named test files of the app, run by the app's own vitest.config.ts. The `native` config loader writes no
+ * temporary config file, which would go into node_modules through the link.
+ */
 export function runAppTests(app: string, files: readonly string[]): Promise<AppRun> {
   const vitest = path.join(app, 'node_modules/vitest/vitest.mjs');
-  return runInApp(app, [vitest, 'run', '--maxWorkers=2', ...files]);
+  return runInApp(app, [vitest, 'run', '--configLoader', 'native', '--maxWorkers=2', ...files]);
 }

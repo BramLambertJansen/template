@@ -201,7 +201,9 @@ test.describe('schillen op 1280 px', () => {
 
     await open(page, `${accountPaths.accounts}?schil=topbalk&items=9`);
     await expect(topNav(page)).toHaveCount(0);
+    // The real menu: it has links and none opens the example, so an example menu that leaks to this page is red.
     await expect(sideNav(page).getByRole('link').first()).toBeVisible();
+    await expect(sideNav(page).locator('a[href*="schil="]')).toHaveCount(0);
   });
 
   test('schillen/AC-9: na een klik op een voorbeelditem blijven schil en items staan en is precies dat item actief', async ({

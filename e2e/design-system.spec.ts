@@ -201,6 +201,8 @@ test('design-system/AC-2: een user ziet "Je hebt geen toegang tot deze pagina." 
   await signIn(page, user);
 
   await page.goto('/design-system');
+  // An app can give the text its own words, but not those of the general failure: a crash would then pass here.
+  expect(errorTexts.FORBIDDEN).not.toBe(errorTexts.INTERNAL_ERROR);
   await expect(page.getByRole('alert')).toHaveText(errorTexts.FORBIDDEN);
   await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toHaveCount(0);
 });

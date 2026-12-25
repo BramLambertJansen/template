@@ -1,6 +1,7 @@
 // The scans of spec kit-and-app-parts, AC-42 and AC-91, on the syntax tree of an e2e source. A kit spec ships to every
 // app, so it may not name what an app can replace: its headings, its own texts and its menu.
-// Limit (spec): a text of the app that other kit code or core's ui.ts also writes is not seen.
+// Limit (spec): a text of the app that other kit code or core's ui.ts also writes is only seen in a heading or link
+// locator; a template with `${}` and a part of a text are not seen.
 import path from 'node:path';
 import ts from 'typescript';
 
@@ -58,23 +59,44 @@ function property(object: ts.ObjectLiteralExpression, name: string): ts.Expressi
   return found?.initializer;
 }
 
-/** `'h1'` or `'link'` when the literal is the name of a `getByRole` locator of that kind. */
-function locatorOf(literal: ts.StringLiteralLike): 'h1' | 'link' | null {
+/** A regular expression counts as its plain text: without flags, anchors and escapes of punctuation. */
+function plainText(literal: Literal): string {
+  if (!ts.isRegularExpressionLiteral(literal)) return literal.text;
+  const body = literal.text.slice(1, literal.text.lastIndexOf('/'));
+  return body.replace(/^\^|\$$/g, '').replace(/\\(\W)/g, '$1');
+}
+
+type Literal = ts.StringLiteralLike | ts.RegularExpressionLiteral;
+
+const isLiteral = (node: ts.Node): node is Literal =>
+  ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node);
+
+// A lookup on the whole page or in `main` can find the title of the page; one inside a section finds an example.
+const PAGE_WIDE = /(?:^|\.)\w*[pP]age$|getByRole\('main'\)$/;
+
+/**
+ * `'heading'`: the title of a page, by level 1 or by a page-wide lookup without a level. `'example'`: a heading without a
+ * level inside a part of the page, where kit code may write the text itself. `'link'`: a link locator.
+ */
+function locatorOf(literal: Literal): 'heading' | 'example' | 'link' | null {
   const assignment = literal.parent;
   if (!ts.isPropertyAssignment(assignment) || assignment.name.getText() !== 'name') return null;
   const options = assignment.parent;
   const call = options.parent;
-  if (!ts.isCallExpression(call) || !call.expression.getText().endsWith('getByRole')) return null;
+  if (!ts.isCallExpression(call) || !ts.isPropertyAccessExpression(call.expression)) return null;
   const [role] = call.arguments;
-  if (role === undefined || !ts.isStringLiteralLike(role)) return null;
+  if (call.expression.name.text !== 'getByRole' || role === undefined || !ts.isStringLiteralLike(role)) return null;
   if (role.text === 'link') return 'link';
-  return role.text === 'heading' && property(options, 'level')?.getText() === '1' ? 'h1' : null;
+  if (role.text !== 'heading') return null;
+  const level = property(options, 'level')?.getText();
+  if (level !== undefined) return level === '1' ? 'heading' : null;
+  return PAGE_WIDE.test(call.expression.expression.getText()) ? 'heading' : 'example';
 }
 
-function finding(literal: ts.StringLiteralLike, texts: AppTexts): string | null {
-  const { text } = literal;
+function finding(literal: Literal, texts: AppTexts): string | null {
+  const text = plainText(literal);
   const locator = locatorOf(literal);
-  if (locator === 'h1' && texts.copy.has(text)) return `h1 locator with the app text '${text}'`;
+  if (locator === 'heading' && texts.copy.has(text)) return `heading locator with the app text '${text}'`;
   if (locator === 'link' && texts.nav.has(text)) return `link locator with the menu text '${text}'`;
   const appText = texts.copy.has(text) || texts.errors.has(text);
   return appText && !texts.kitWritten.has(text) ? `literal that only the app writes: '${text}'` : null;
@@ -84,7 +106,7 @@ function finding(literal: ts.StringLiteralLike, texts: AppTexts): string | null 
 export function appContent(file: string, text: string, texts: AppTexts): string[] {
   const source = parse(file, text);
   return nodesOf(source).flatMap((node) => {
-    if (!ts.isStringLiteralLike(node)) return [];
+    if (!isLiteral(node)) return [];
     const found = finding(node, texts);
     const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
     return found === null ? [] : [`${file}:${String(line)}: ${found}`];
