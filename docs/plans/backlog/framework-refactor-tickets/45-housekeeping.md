@@ -35,16 +35,18 @@ addresses in one field), and it still refuses a server without TLS under `requir
 refuses. Not run: `test:db`.
 
 **Betterleaks 2.0.3** is not a pin bump. It refuses the current command and the current config, so with only the pin every commit and the required check
-`secrets` are red (nothing gets through unseen). These changes belong in one PR, on the route for a safeguard:
+`secrets` are red (nothing gets through unseen). At least these changes belong in one PR, on the route for a safeguard:
 
 | Where | Now | Version 2 |
 | --- | --- | --- |
 | `lefthook.yml`, `starter/lefthook.yml` | `betterleaks git --pre-commit --staged` | `git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/`, piped into `betterleaks stdin --git-diff`, with `pipefail` |
-| `ci.yml`, `starter/github/workflows/ci.yml` | `--log-opts "origin/main..HEAD"` | `--revision origin/main..HEAD` |
+| `ci.yml`, `starter/github/workflows/ci.yml` | `--log-opts "origin/main..HEAD"` and `--log-opts "HEAD"` | `--revision origin/main..HEAD` and `--revision HEAD` |
 | all four | `--ignore-gitleaks-allow` | `--no-allow-signatures` |
-| `scripts/kit/betterleaks.toml` | `[[allowlists]]` with `regexTarget = "match"` | a global `filter` with `matchesAny(finding.match, [...])` and the same two patterns |
-| `test/rails/ci-scan.test.ts`, `.kit/floor.json` | AC-4 asks for `--log-opts` on every line | asks for `--revision` |
+| `scripts/kit/betterleaks.toml` | `[[allowlists]]` with `regexTarget = "match"` | a global `filter` with `matchesAny(finding.match, [...])` and the same two patterns; its comment on line 3 names the old flag |
+| `docs/template/specs/ci-bewijs.md`, `test/rails/ci-scan.test.ts` | ask for `--log-opts` on every line and `--ignore-gitleaks-allow` | ask for the new flags |
+| `.kit/floor.json`, `test/scripts/fixtures/english-conversion/strings/o.json` | hold the title of the AC-4 test | the new title, with a `Floor-drop:` line in the PR |
+| `mise.toml` | the pin 1.10.1 | the new pin |
 
 With those changes version 2 refused the same planted secrets as 1.10.1 (a GitHub token, one behind an inline `betterleaks:allow`, and a password), staged and in a commit range, also after a
-later commit removed them. It let the local demo values through, found nothing in the history of `main`, and ended red on a range that does not exist. Version 1 still gets maintenance
+later commit removed them. It let the local demo values through, found nothing in the history of `main`, and ended red on a range that does not exist. The staged form ran in bash, not through lefthook. Version 1 still gets maintenance
 releases, so this can wait.

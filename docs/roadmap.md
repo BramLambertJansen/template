@@ -426,7 +426,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
   evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Paused by the
   owner (framework refactor plan D4); the freeze of other work no longer applies, and the conversion tooling stays
-  until stage H (ticket 25), where what remains is planned again. ST-14 stays parked until phase 9; ST-09 waits for the starter instead.
+  until stage H (ticket 25), where what remains is planned again. ST-14 stays parked until phase 9; ST-09 waits for F1, F2 and the trial build (ticket 42).
   trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
   back when: stage H of the framework refactor starts (`docs/plans/backlog/framework-refactor.md`, D15, D52)
 
