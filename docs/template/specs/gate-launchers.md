@@ -249,6 +249,10 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-19** — Behind every launcher of the table, also `ionice`, each word has to be literal:
   `<launcher> ls *.md` is refused for every role, as `time ls *.md` is now.
   Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-28** — The role gate refuses, for every role and with the id `hidden-command`, a text that bash can end elsewhere than
+  the reader does: a line continuation inside an operator, a here-document delimiter that is no plain name (`EOF`, `\EOF`, `'EOF'`,
+  `"EOF"`), a line continuation in a here-document without quotes around its delimiter, and `<<` inside `((`. A here-document with a quoted
+  delimiter and an ordinary command over several lines keep their verdict. Test: `test/hooks/gate-launchers.test.ts`
 
 ## Edge cases
 

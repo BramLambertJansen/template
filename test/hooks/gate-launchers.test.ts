@@ -514,3 +514,37 @@ describe('gate-launchers/AC-23 the formatter rule reads from the directory of th
     );
   });
 });
+
+describe('gate-launchers/AC-28 a text that bash ends elsewhere is refused', () => {
+  const push = 'git push origin main';
+
+  test.each([
+    `echo "$\\\n(${push})"`,
+    `cat <<EOF\n$\\\n(${push})\nEOF`,
+    `cat <<EOF\na\\\nEOF\necho '\nEOF\n${push}\necho '`,
+    `cat <<E\\\nOF\n$(${push})\nEOF`,
+    `cat << \\\nEOF\n$(${push})\nEOF`,
+    `cat <\\\n<EOF\necho '\nEOF\n${push}\necho '`,
+    `cat <<"\\E"\nE\necho '\n\\E\n${push}\necho '`,
+    `((1<<2))\n${push}\n2`,
+    `(\\\n(1<<2))\n${push}\n2`,
+    `(( (1)<<2))\n${push}\n2`,
+    `echo ')'; ((1<<2))\n${push}\n2`,
+    `(((1)<<2))\n${push}\n2`,
+    `(( ((1))<<2))\n${push}\n2`,
+  ])('gate-launchers/AC-28 %s is refused for every role', (command) => {
+    expect(notDenied(command)).toStrictEqual([]);
+    expect(decision(command, '').ids).toContain('hidden-command');
+  });
+
+  test.each([
+    "cat <<'EOF'\nfix: a \\\nb ((1<<2)) $(x)\nEOF",
+    'cat <<EOF\n$X and text\nEOF',
+    'cat <<-"END"\n\ta\n\tEND',
+    'cat a |\\\n  head -3 \\\n  -q &&\\\n  ls',
+    '[[ -f a ]] && cat <<\\EOF\na\nEOF',
+    'echo $((1<<2))',
+  ])('gate-launchers/AC-28 %s keeps its verdict', (command) => {
+    expect(decision(command, '').verdict).toBe('allow');
+  });
+});
