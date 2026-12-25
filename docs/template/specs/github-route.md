@@ -105,8 +105,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --repo <owner>/<repo>
       --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'; it prints the PR URL. The owner command
       skips the file rules.` With `--draft` the command has ` --draft` after `'<body-file>'`.
-    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, the log saved under $TMPDIR, read around
-      ##[error].`
+    - `pr:log`: `… Read the failed job as on the card: job ids from check-runs, then its log (a long log is in the file the Bash
+      tool names; no redirect), read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
     - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
@@ -129,8 +129,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   (an Actions check-run id is its job id); `gh api "repos/{owner}/{repo}/actions/jobs/<id>/logs"`, and only when `gh` refuses
   that log for its terminal escape sequences the same call with `--allow-escape-sequences` (owner decision, 2026-12-22: `gh`
   2.89 in the cloud does not know the flag and prints the log without it, a newer local `gh` asks for it; `jobLog` in
-  `scripts/kit/github-evidence.mjs` works the same way), saved under `$TMPDIR`, then read only around
-  `##[error]` (as `docs/operations/recepten.md` advises today).
+  `scripts/kit/github-evidence.mjs` works the same way). A long log is saved by the Bash tool itself, which names the file; read
+  that only around `##[error]`. No redirect to a file: the role gate refuses it (`gh api` runs only as a command of its own), and `gh api` has no output option.
 - Unknown-task row on the card, verbatim: `Task not on this card: find the REST endpoint and read with gh api "<endpoint>"
   --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked:
   add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise write a signal
@@ -320,6 +320,12 @@ Drafts and text files (2026-12-23, after the measured run #1668; one PR of its o
   `.pr-text/`, a `.pr-text` that is itself a link, or an ignored file elsewhere, then no call is made and the file-rule line is printed; `.gitignore` of this
   repository ignores `.pr-text/`, so `verifyWorktree` of `pr:verify` passes with the files in place. Test:
   `test/scripts/pr-text-files.test.ts`
+
+A job log is read from the file the Bash tool saves (2026-12-25, found by ticket 72; one PR of its own, tester first):
+
+- **github-route/AC-25** (risk) — Given the `excludedCommands` of the real `.claude/settings.json`, when the main session runs the job-log call as the card row "Log of a job"
+  has it, then the role gate does not refuse it; the same call with a redirect to a file under `$TMPDIR` is refused with the network-form reason. The card row and the `pr:log`
+  message of the branch-fallback list name the file the Bash tool saves, and neither `$TMPDIR` nor a redirect as the way to save the log. Test: `test/hooks/job-log-advice.test.ts`
 
 ## Edge cases
 

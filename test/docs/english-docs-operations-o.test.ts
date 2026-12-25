@@ -161,6 +161,7 @@ const TASKS: readonly Expected[] = [
   ['exact', 'Runs of a commit'],
   ['exact', 'Red jobs of a run'],
   ['exact', 'Summary of the red jobs (main session only)'],
+  // CHANGED (github-route/AC-25, R-TEST-02): the row no longer saves the log under `$TMPDIR`; the fixture row follows.
   ['exact', 'Log of a job'],
   ['prefix', 'Generated schema files after a migration'],
   ['prefix', 'State and head of a PR'],
