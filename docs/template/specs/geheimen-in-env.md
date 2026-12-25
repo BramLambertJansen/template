@@ -212,7 +212,8 @@ For `BETTER_AUTH_SECRETS` (ultra: secrets of sign-in; owner path, so the owner m
     the weak one behind it. No second factor is lost; everyone signs in again.
   - Odd version, in any entry, that an instance ran with: keep the digits before the first other character, without leading zeros. Another
     number makes the rows of that version unreadable. In doubt, use the number the stored rows carry: `$ba$<number>$`.
-  - A wrong correction can be undone as long as the old value is known.
+  - A wrong correction can be undone as long as the old secret is known, but not by putting the old value back: `env()` refuses that. The
+    secret comes back through the right case above.
 - `docs/operations/incidents.md`, row "`health` fails": `env()` now names this variable too, so the part about `BetterAuthError` goes; the
   link to the runbook stays.
 - `docs/plans/backlog/framework-refactor-tickets/44-before-production-data.md`, row about the runbooks: only the second factor stays open.

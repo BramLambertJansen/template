@@ -67,10 +67,24 @@ How to correct it depends on whether an instance ever ran with that entry:
 | Situation | Correction |
 |---|---|
 | No instance ran with this entry | Correct or drop that entry freely. Remove the whole variable only if no instance ever ran with it |
-| It ran, and entry 1 is too short or a demo value | Never replace that secret under its own version. Put a new secret with a **new version** in front and keep the weak one behind it. Everyone signs in again |
-| It ran, and a version is refused (in any entry) | Keep only the digits before the first other character, without leading zeros: `01` and `1e3` become `1`, `2026-12-25` becomes `2026`. In doubt, use the number the rows carry: `$ba$<number>$` (query under "Retiring the old secret") |
+| It ran, and entry 1 is too short or a demo value | Never replace that secret under its own version. Put a new secret with a **new version** in front and keep the weak one behind it: `1:<weak>` becomes `2:<new>,1:<weak>`. Everyone signs in again |
+| It ran, and a version is refused (in any entry) | Write the number the stored rows carry (query below), without changing the secret: `01:<secret>` becomes `1:<secret>` |
 
-With another correction the app starts, but whoever set up TOTP in the meantime gets a 500. Put the old value back to undo that.
+The versions in the stored rows, as `app_migrator` in your own terminal:
+
+```sql
+select distinct split_part(value, '$', 3) as version
+from better_auth."twoFactor", unnest(array[secret, "backupCodes"]) as value
+where value like '$ba$%';
+```
+
+No rows: any number will do. More than one number: match them to the entries by the order of your rotations; the library reads only the
+leading digits of a version (`1x` and `01` are 1, `2026-12-25` is 2026).
+
+With another correction the app starts, but whoever set up TOTP under the refused entry gets a 500. The old value is still refused, so
+do not put it back; bring its **secret** back through the right row of the table. After a wrong `1:<new>` that is
+`2:<new>,1:<weak>`: TOTP set up during the wrong correction is lost, see "The old secret is gone". After a wrong `2:<secret>` it is
+`1:<secret>,2:<secret>`, and nothing is lost.
 
 ## Check
 
