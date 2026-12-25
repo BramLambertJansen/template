@@ -6,13 +6,13 @@
 
 **Lands:** the owner (owner paths and GitHub settings)
 
-**Status:** part done (#1744: `LICENSE`, `SECURITY.md`, the start line, `dbmate`); the rest ready-for-agent; what follows "owner:" is a click
+**Status:** part done; open are the updates of #710, betterleaks 2 and the question in #1120
 
 **Source:** review of 22 December 2026; D41; dashboard #710
 
 - [x] `LICENSE` (MIT, D41), and the roadmap line that said proprietary is gone (#1744). Owner decision, 25 December 2026: the licence covers
       the template, not an app. `app:init` removes the file and the starter does not ship it
-- [ ] `SECURITY.md` that points to GitHub's private vulnerability reporting: the file is there (#1744) and the reporting is on (25 December 2026); owner: Dependabot alerts
+- [x] `SECURITY.md` that points to GitHub's private vulnerability reporting: the file is there (#1744); the reporting and Dependabot alerts are on (25 December 2026)
 - [x] `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` open with one line: no real app before F1, F2 and the trial build (42) are done (#1744)
 - [x] Roadmap: the conversion tooling stays until stage H (D4); ST-09 waits for F1, F2 and the trial build (42) instead of the English conversion; the Now item no longer names a
       measurement round (D52). The ST-09 protocol moves to `kit:update` in ticket 59, because that command does not exist yet
@@ -22,7 +22,7 @@
 - [ ] #710: land the grouped minor updates; nodemailer 11 apart, with `test:db`; betterleaks 2 only together with
       the changes under "Betterleaks 2" below. TypeScript 7 and Postgres 18 wait
 - [ ] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
-      owner: close it as outdated. #1120
+      the owner removed it. #1120
       stays open: look for a form that tells a cancelled run on an old SHA apart without letting it pass a required check
 
 ## Tried beforehand (25 December 2026)
