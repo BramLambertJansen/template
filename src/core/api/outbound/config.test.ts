@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { createOutboundClient } from './create.ts';
 import { OutboundConfigError, type OutboundConfig } from './index.ts';
 
@@ -94,5 +95,58 @@ describe('uitgaande-client/AC-8: startup errors give an OutboundConfigError', ()
 
   test('uitgaande-client/AC-8: limits at the hard limit itself are allowed', () => {
     expect(create({ timeoutMs: 10_000, budgetMs: 20_000, maxAttempts: 5 })).not.toThrow();
+  });
+});
+
+describe('uitgaande-client/AC-17: headers that name another method give an OutboundConfigError', () => {
+  const value = 'override-value-7f3a9c';
+
+  test.each([
+    ['X-HTTP-Method-Override'],
+    ['x-http-method-override'],
+    ['X-HTTP-METHOD-OVERRIDE'],
+    ['X_HTTP_Method_Override'],
+    ['X-HTTP-Method'],
+    ['x-http-method'],
+    ['X-HTTP-METHOD'],
+    ['X_HTTP_Method'],
+    ['X-Method-Override'],
+    ['x-method-override'],
+    ['X-METHOD-OVERRIDE'],
+    ['X_Method_Override'],
+  ])('uitgaande-client/AC-17: header %s in headers', (header) => {
+    const make = create({ headers: { [header]: value } });
+
+    expect(make).toThrow(OutboundConfigError);
+    expect(make).not.toThrow(value);
+  });
+});
+
+describe('uitgaande-client/AC-18: an ordinary header is allowed', () => {
+  test.each([['X-Api-Version'], ['X-Payment-Method'], ['X_Api_Version']])(
+    'uitgaande-client/AC-18: %s in headers makes a client',
+    (header) => {
+      expect(createOutboundClient({ ...valid, headers: { [header]: '2' } })).toHaveProperty('call');
+    },
+  );
+});
+
+describe('uitgaande-client/AC-19: a refused header written with _ gives an OutboundConfigError', () => {
+  test.each([['Content_Type'], ['Proxy_Authorization']])('uitgaande-client/AC-19: header %s in headers', (header) => {
+    expect(create({ headers: { [header]: 'x' } })).toThrow(OutboundConfigError);
+  });
+});
+
+describe('uitgaande-client/AC-20: headers that are not a plain object are checked too', () => {
+  const asHeaders = (value: unknown) =>
+    unsafeCast<NonNullable<OutboundConfig['headers']>>(value, 'AC-20 passes a shape that the type rules out');
+
+  test.each([
+    ['a Headers object', 'Host', new Headers({ Host: 'x' })],
+    ['a Headers object', 'X-HTTP-Method-Override', new Headers({ 'X-HTTP-Method-Override': 'x' })],
+    ['a list of pairs', 'Host', [['Host', 'x']]],
+    ['a list of pairs', 'X-HTTP-Method-Override', [['X-HTTP-Method-Override', 'x']]],
+  ])('uitgaande-client/AC-20: %s with %s', (_shape, _header, headers) => {
+    expect(create({ headers: asHeaders(headers) })).toThrow(OutboundConfigError);
   });
 });
