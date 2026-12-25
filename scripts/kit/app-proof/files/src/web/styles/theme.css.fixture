@@ -1,0 +1,24 @@
+:root {
+  --primary: oklch(0.42 0.17 310);
+  --radius: 0.25rem;
+  --density-control: 3rem;
+  --density-space: 0.275rem;
+  --font-family-sans: Georgia, serif;
+}
+
+[data-theme='dark'] {
+  --primary: oklch(0.82 0.1 310);
+}
+
+[data-app-theme='oceaan'] {
+  --primary: oklch(0.42 0.17 310);
+  --radius: 0.25rem;
+  --density-control: 3rem;
+  --density-space: 0.275rem;
+  --font-family-sans: Georgia, serif;
+}
+
+[data-app-theme='oceaan'][data-theme='dark'],
+[data-theme='dark'] [data-app-theme='oceaan'] {
+  --primary: oklch(0.82 0.1 310);
+}

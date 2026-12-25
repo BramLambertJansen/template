@@ -1,0 +1,3 @@
+import { defineThemes } from '#core/web/lib/theme-register.ts';
+
+export const themes = defineThemes({ oceaan: { label: 'Oceaan' } });

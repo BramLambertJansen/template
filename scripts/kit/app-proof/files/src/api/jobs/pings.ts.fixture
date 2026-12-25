@@ -1,0 +1,11 @@
+import { sql } from 'drizzle-orm';
+import type { JobDefinition } from '#core/api/jobs/index.ts';
+
+const JOB = { name: 'pings.record', key: 101 } as const;
+
+export const pingsRecordJob: JobDefinition = {
+  ...JOB,
+  run: async ({ withJob }) => {
+    await withJob(JOB, (tx) => tx.execute(sql`select app.record_ping()`));
+  },
+};
