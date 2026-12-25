@@ -100,6 +100,30 @@ describe('the activity report', () => {
     expect(server.calls()).toStrictEqual([GET_ME]);
   });
 
+  test('idle-sign-out/AC-68: after a 500 on the report of "Ingelogd blijven" the next goes out within 10 s, then none until R', async () => {
+    const server = createServer();
+    await renderIdle();
+    await advance(IDLE - 115);
+    server.clear();
+    server.on(GET_ME, () => json(500, { code: 'INTERNAL_ERROR', requestId: 'r1' }));
+
+    await press(accountTexts.idleSignOut.stay);
+    expect(server.calls()).toStrictEqual([GET_ME]);
+    const firstAt = server.lastAt(GET_ME) ?? 0;
+    server.on(GET_ME, () => json(200, ME));
+    await advanceUntil(() => server.count(GET_ME) > 1, 10);
+
+    expect(server.count(GET_ME)).toBe(2);
+    const secondAt = server.lastAt(GET_ME) ?? 0;
+    expect(secondAt - firstAt).toBeLessThanOrEqual(10_000);
+    // R at 1800 s is 150 s.
+    await advance(149 - (Date.now() - secondAt) / 1000);
+    expect(server.count(GET_ME)).toBe(2);
+    // Control: the report that is still due (sent before A + R) does come once R has passed.
+    await advance(10);
+    expect(server.count(GET_ME)).toBe(3);
+  });
+
   // A report is waiting and the user signs out from the menu; from then on the server refuses /me, so a fetch of the
   // screen itself cannot put me back either.
   async function signOutWithReportWaiting() {

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { uiTexts } from '../copy/ui.ts';
@@ -15,6 +16,7 @@ import {
   IDLE,
   json,
   KEY,
+  ME,
   parsedHref,
   press,
   renderIdle,
@@ -299,5 +301,35 @@ describe('"Uitloggen" in the warning that succeeds', () => {
 
     expect(loadPage).toHaveBeenCalledTimes(1);
     expect(parsedHref(loadPage.mock.calls[0]?.[0])).toStrictEqual({ path: '/login', search: {} });
+  });
+});
+
+describe('"Uitloggen" in the warning while offline', () => {
+  test('idle-sign-out/AC-67: the error text shows in the warning at once, and no sign-out goes out at online', async () => {
+    const { server, loadPage } = await openWarning();
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const offline = () => Promise.reject(new TypeError('Failed to fetch'));
+    server.on(SIGN_OUT, offline);
+    server.on(GET_ME, offline);
+    await emit(window, new Event('offline'));
+    expect(onlineManager.isOnline()).toBe(false);
+
+    await press(texts.signOut);
+    await advance(1);
+
+    // Soft, so that the part about `online` is checked as well.
+    const dialog = screen.getByRole('alertdialog', { name: texts.title });
+    expect.soft(within(dialog).queryByText(coreErrorTexts.INTERNAL_ERROR), 'the error text at once').not.toBeNull();
+
+    server.on(SIGN_OUT, () => json(200, { success: true }));
+    server.on(GET_ME, () => json(200, ME));
+    server.clear();
+    onLine.mockReturnValue(true);
+    await emit(window, new Event('online'));
+    await advance(10);
+
+    expect(onlineManager.isOnline()).toBe(true);
+    expect(server.count(SIGN_OUT), 'sign-outs sent at online').toBe(0);
+    expect(loadPage).not.toHaveBeenCalled();
   });
 });
