@@ -73,7 +73,8 @@ describe('jq names that show the environment or other input', () => {
         cases: [name, harmless].map((word) => ({ name: word, change: () => jq(`. |\n${word}`) })),
       });
     }
-  });
+    // About 200 decisions, each with its own git calls: 80 s alone where git runs through a wrapper (a cloud session).
+  }, 300_000);
 });
 
 const GRAPHQL = 'https://api.github.com/graphql';

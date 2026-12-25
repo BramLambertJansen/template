@@ -8,7 +8,8 @@ import { relativeFile, uiSource } from '../../scripts/kit/catalogus-source.ts';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec kit-and-app-parts, PR 4a: check:catalogus over a kit barrel (kit.ts), an app barrel (index.ts) and the examples
-// of the app. Every case writes its own small source tree, so own components of an app cannot change the outcome.
+// of the app. This file does not ship to an app. Every case but AC-83 writes its own small source tree, so the components
+// of this repo cannot change the outcome.
 const REPO = path.join(import.meta.dirname, '../..');
 const PAGE = 'src/web/features/design-system/design-system-page.tsx';
 const KIT = 'src/web/ui/kit.ts';

@@ -364,7 +364,7 @@ export interface AppExample {
   readonly text: string; // one sentence for the index, as in the kit groups
   readonly content: ReactNode;
 }
-// The entries that are wrong, empty = fine. `kit`: the ids and names of the kit groups; `components`: every name in the index.
+// The entries that are wrong, empty = fine. `kit.ids`: every id the kit uses on the page; `kit.names`: the names of the kit groups; `components`: every name in the index.
 export function invalidAppExamples(
   own: readonly AppExample[],
   known: { readonly kit: { readonly ids: readonly string[]; readonly names: readonly string[] }; readonly components: readonly string[] },
@@ -553,7 +553,7 @@ PR 3:
 - **kit-app-parts/AC-32** — An own permission, route, resource or sample with a kit key, and a base role in `APP_MFA_ROLES`, each throw with the key. Test: `test/security/app-parts.test.ts`
 - **kit-app-parts/AC-33** — With an own role with `beheer` that has `design-system:read` in the app part, the expected outcome is `MFA_REQUIRED` without and allowed with MFA; an own role that is missing there is reported by name. Test: `test/security/app-parts.test.ts`
 - **kit-app-parts/AC-34** — No file in `test/security/app/` imports `permissions.ts` or `can.ts`, or calls or refers to `check` or `isBeheer`; an own variable named `check` is allowed. Test: `test/security/app-parts.test.ts`
-- **kit-app-parts/AC-48** — The kit imports exactly the first list of app files, unchanged, and a second list with the two files of `test/security/app/`; AC-44 takes its place in PR 4. Test: `test/scripts/starter-classes.test.ts`
+- **kit-app-parts/AC-48** — The kit imports exactly the first list of app files, and next to it only app parts; since PR 4a those are the two files of `test/security/app/` and `examples.tsx`. AC-44 checks the content of both lists; both tests stay. Test: `test/scripts/starter-classes.test.ts`
 - **kit-app-parts/AC-35** — The security changes that the generator prints are only in `test/security/app/`, and AC-19 holds without its exception. Test: `test/scripts/starter-generator.test.ts`
 - **kit-app-parts/AC-63** — A grant for a permission that the kit oracle does not have, also one from `APP_ORACLE`, throws with the permission name; a grant that names the same own role twice passes and gives the same outcomes as naming it once. Test: `test/security/app-parts.test.ts`
 - **kit-app-parts/AC-64** — A grant that names `user` or `admin` throws with permission and role, `accounts:read (user)`, so an app cannot widen a kit row for a base role. Test: `test/security/app-parts.test.ts`
