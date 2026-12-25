@@ -528,8 +528,8 @@ Leave the `name` in `package.json` as it is: that line belongs to the kit. Do no
 Then fetch the licence (leave that line out if the file is not needed) and commit:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/LICENSE -o LICENSE-starter
-git add -A
+curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/LICENSE -o LICENSE-starter &&
+git add -A &&
 git commit -m "chore: name the app <slug>"
 ```
 
