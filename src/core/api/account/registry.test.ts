@@ -12,10 +12,10 @@ describe('createAccountApi', () => {
   test('account-module/AC-30: with one registry it gives GET /me and GET /accounts', () => {
     const routes = createAccountApi({ permissions, contracts: createAccountContracts(roles) });
 
-    expect(routes.map(({ contract }) => `${contract.method} ${contract.path}`).sort()).toStrictEqual([
-      'GET /accounts',
-      'GET /me',
-    ]);
+    // CHANGED (account-module, PR 3): the actions came in, so AC-43 below holds the exact list.
+    expect(routes.map(({ contract }) => `${contract.method} ${contract.path}`)).toStrictEqual(
+      expect.arrayContaining(['GET /accounts', 'GET /me']),
+    );
   });
 
   test.each([
