@@ -308,7 +308,7 @@ export const Route = createFileRoute('/_app/admin/accounts')({ ...accountRoutes.
 ```
 
 `login` and `invitation` have no guard; that they are public is in core. Changing a path takes two steps in the app: rename the route file and set the key in
-`defineAccountPaths`. App code keeps its typed literals (`to: '/account'` in the profile menu, `/admin/accounts` on the dashboard, `/login` in `src/web/main.tsx`):
+`defineAccountPaths`. App code keeps its typed literals (`to: '/account'` in the profile menu, `/admin/accounts` on the dashboard, `/login` in `src/web/lib/router.ts`):
 after a rename the compiler names every one that is left. Only a value that comes from the module goes through `href`.
 
 **Wrong path.** `defineAccountPaths` throws unless every value starts with `/`, has segments of `a-z`, `0-9` and `-`, is not `/api` or below `/api/`, has no trailing slash
