@@ -260,8 +260,8 @@ function outcome() {
   }
 }
 
-if (import.meta.main) {
-  const { status, text } = outcome();
-  process.stdout.write(text);
-  process.exitCode = status;
-}
+// No `import.meta.main` around this: a Node that does not know it would do nothing and leave the required check green.
+// Nothing imports this file.
+const { status, text } = outcome();
+process.stdout.write(text);
+process.exitCode = status;

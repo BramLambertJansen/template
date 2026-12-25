@@ -395,9 +395,10 @@ function releaseOf(options) {
 function kitName() {
   try {
     return kitRepository();
-  } catch {
+  } catch (error) {
     throw new AssembleError(
       '.claude/gates.json: "template.repository" must be a non-empty text, so the card cannot name the kit',
+      { cause: error },
     );
   }
 }

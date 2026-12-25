@@ -150,7 +150,8 @@ export function objectIn(text) {
   }
 }
 
-// Git that only reads and writes objects: no hook, configuration, attribute file or `GIT_*` variable of the caller.
+// Git that only reads and writes objects: no hook, configuration or `GIT_*` variable of the caller, and no attribute file of
+// the machine. merge-tree still reads `.gitattributes` of the working directory, which in the check is the checkout of `main`.
 const LOCAL_CONFIG = ['core.hooksPath=/dev/null', 'core.fsmonitor=false', 'core.attributesFile=/dev/null'].flatMap(
   (setting) => ['-c', setting],
 );

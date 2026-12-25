@@ -6,6 +6,10 @@ import { isFile, objectIn, releasedValues, treeEntries } from './kit-card.mjs';
 
 // Every file that ships in these folders is the kit's, so another one in them is not from the kit.
 const KIT_FOLDERS = ['src/core/', 'scripts/kit/', 'rails/', '.claude/hooks/'];
+// The places in the root where mise reads its configuration: an own file there can change the tools that this check runs
+// with. The same places as MISE_FILES in rails/hooks/lib/runner-authority.mjs, which does not ship.
+const MISE_PLACES =
+  /^(?:\.?mise[^/]*\.toml|\.tool-versions|\.config\/mise[^/]*\.toml|(?:mise|\.mise|\.config\/mise)(?:\/.*)?|\.config)$/s;
 const PATH_LIMIT = 200;
 const ANNOTATED = 20;
 const PUT_BACK =
@@ -33,6 +37,13 @@ function cardEntries(text) {
   return card;
 }
 
+/** The seed files of a card. @param {Map<string, unknown>} card */
+function seedFiles(card) {
+  const seed = entriesOf(card.get('seedFiles'));
+  if (seed === null) throw new Error('a birth card has no map of seed files');
+  return seed;
+}
+
 /**
  * The card that an app on a release must have: the card of the release, where a seed file that the app already had keeps
  * its birth hash.
@@ -40,13 +51,12 @@ function cardEntries(text) {
  * @returns {string}
  */
 export function expectedCard(releaseCard, mainCard) {
-  const born = entriesOf(cardEntries(mainCard).get('seedFiles'));
-  const card = [...cardEntries(releaseCard)].map(([field, value]) => {
-    if (field !== 'seedFiles') return [field, value];
-    const seed = [...(entriesOf(value) ?? [])].map(([file, hash]) => [file, born?.get(file) ?? hash]);
-    return [field, Object.fromEntries(seed)];
-  });
-  return `${JSON.stringify(Object.fromEntries(card), null, 2)}\n`;
+  const born = seedFiles(cardEntries(mainCard));
+  const release = cardEntries(releaseCard);
+  const seed = [...seedFiles(release)].map(([file, hash]) => [file, born.get(file) ?? hash]);
+  // Set keeps the place of the field, so the text stays that of the release.
+  release.set('seedFiles', Object.fromEntries(seed));
+  return `${JSON.stringify(Object.fromEntries(release), null, 2)}\n`;
 }
 
 /** The lines for one field of the card. @param {string} field @param {unknown} wanted @param {unknown} found */
@@ -87,7 +97,8 @@ function kitFileProblem(file, released, found) {
 }
 
 /**
- * The lines of the files, in the order of their paths: kit files that differ, and extra files in a folder of the kit.
+ * The lines of the files, in the order of their paths: kit files that differ, and extra files in a folder of the kit or
+ * where mise reads.
  * @param {{ kit: string[], named: ReadonlyMap<string, unknown> }} lists
  * @param {Map<string, TreeEntry>} released @param {Map<string, TreeEntry>} found
  */
@@ -100,8 +111,10 @@ function fileLines({ kit, named }, released, found) {
   }
   for (const file of found.keys()) {
     const folder = KIT_FOLDERS.find((one) => file.startsWith(one));
-    if (folder !== undefined && !named.has(file)) {
-      problems.set(file, `is not from the kit, and ${folder} holds only kit files`);
+    if (named.has(file)) continue;
+    if (folder !== undefined) problems.set(file, `is not from the kit, and ${folder} holds only kit files`);
+    else if (MISE_PLACES.test(file)) {
+      problems.set(file, 'is not from the kit, and mise reads it: it can change the tools that this check runs with');
     }
   }
   return [...problems.keys()].sort().map((file) => `${shown(file)}: ${problems.get(file) ?? ''}`);
@@ -121,7 +134,12 @@ const isClass = (value) => value === 'kit' || value === 'seed' || value === 'mer
 function classesIn(text) {
   const entries = entriesOf(cardEntries(text).get('classes'));
   if (entries === null) throw new Error(`${CLASSES_FILE} has no classes`);
-  return new Map([...entries].flatMap(([file, cls]) => (isClass(cls) ? [[file, cls]] : [])));
+  return new Map(
+    [...entries].map(([file, cls]) => {
+      if (!isClass(cls)) throw new Error(`${CLASSES_FILE} has an unknown class`);
+      return [file, cls];
+    }),
+  );
 }
 
 /**
@@ -132,6 +150,10 @@ function readRelease(gitDir, commit) {
   const files = treeEntries(gitDir, commit);
   const card = textOf(gitDir, files, CARD);
   const classes = classesIn(textOf(gitDir, files, CLASSES_FILE));
+  // A file without a class could be one that nothing here compares.
+  if ([...files.keys()].some((file) => file !== CARD && !classes.has(file))) {
+    throw new Error(`${CLASSES_FILE} does not name every file of the release`);
+  }
   const values = releasedValues(gitDir, files);
   const fields = cardEntries(card);
   const word = (/** @type {string} */ field) => String(fields.get(field));
