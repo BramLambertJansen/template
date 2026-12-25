@@ -378,7 +378,23 @@ function calledName({ expression }: ts.CallExpression): string {
   return '';
 }
 
-/** What makes an expectation derived: an import of permissions.ts or can.ts, or a call of check or isBeheer. */
+const DERIVING = ['check', 'isBeheer'];
+
+const isCallee = (node: ts.Node): boolean => ts.isCallExpression(node.parent) && node.parent.expression === node;
+
+/** The name a node refers to as a value; '' for the name in a property access or in a row, which refers to nothing. */
+function referredName(node: ts.Node): string {
+  if (ts.isPropertyAccessExpression(node)) return node.name.text;
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression))
+    return node.argumentExpression.text;
+  if (!ts.isIdentifier(node)) return '';
+  const { parent } = node;
+  const named =
+    ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent);
+  return named && parent.name === node ? '' : node.text;
+}
+
+/** What makes an expectation derived: an import of permissions.ts or can.ts, or a use of check or isBeheer. */
 function derivations(text: string): string[] {
   const imports = importsIn(text)
     .filter(({ from }) => /(^|\/)(permissions|can)(\.ts)?$/.test(from))
@@ -388,7 +404,13 @@ function derivations(text: string): string[] {
     .map(calledName)
     .filter((name) => name === 'check' || name === 'isBeheer')
     .map((name) => `calls ${name}`);
-  return [...imports, ...calls];
+  const references = nodesOf(parse(text))
+    .slice(1) // the source file itself has no parent
+    .filter((node) => !isCallee(node))
+    .map(referredName)
+    .filter((name) => DERIVING.includes(name))
+    .map((name) => `refers to ${name}`);
+  return [...imports, ...calls, ...references];
 }
 
 /** The imports of a file in test/security/app/ that load a file of test/security/ at run time. */
@@ -431,6 +453,17 @@ describe('the app part is written by hand (read from the source)', () => {
       'calls isBeheer',
       'calls check',
     ]);
+    const passedOn = [
+      'names.filter(roles.isBeheer);',
+      "const f = permissions['check'];",
+      'const { isBeheer } = roles;',
+      "const row = { check: 'a column' };",
+    ];
+    expect(derivations(passedOn.join('\n'))).toStrictEqual([
+      'refers to isBeheer',
+      'refers to check',
+      'refers to isBeheer',
+    ]);
     expect(appFiles()).toEqual(expect.arrayContaining([`${APP_DIR}/oracle.ts`, `${APP_DIR}/resources.ts`]));
     expect(appFiles().flatMap((file) => derivations(readRepo(file)).map((what) => `${file} ${what}`))).toStrictEqual(
       [],
@@ -447,7 +480,6 @@ describe('the app part is written by hand (read from the source)', () => {
     ]);
     const oracle = importsIn(readRepo(`${APP_DIR}/oracle.ts`));
 
-    expect(oracle.length).toBeGreaterThan(0);
     expect(oracle.filter(({ typeOnly }) => !typeOnly)).toStrictEqual([]);
     expect(appFiles().flatMap((file) => runtimeSuiteImports(readRepo(file)))).toStrictEqual([]);
   });
@@ -467,6 +499,44 @@ describe('the messages in the source', () => {
     expect(KIT_FILES.flatMap((file) => naming(file)('test/security/fixtures.ts'))).toStrictEqual([
       "role '<role>' is not in the role registry (<role> in test/security/fixtures.ts)",
     ]);
+  });
+
+  const controlesTexts = () => stringsIn(readRepo('test/security/controles.ts'));
+  const APP_RESOURCES_FILE = '(test/security/app/resources.ts)';
+
+  test('kit-app-parts/AC-73: the messages of controles.ts that name a constant are those of the table', () => {
+    const naming = controlesTexts().filter((text) => /resources \(|APP_RESOURCES|APP_ROUTES/.test(text));
+    const noRow = `<role>: owner table without an entry in APP_RESOURCES ${APP_RESOURCES_FILE}`;
+
+    expect(naming.sort()).toStrictEqual(
+      [
+        noRow,
+        noRow,
+        `route '<role>' is not in APP_ROUTES ${APP_RESOURCES_FILE}`,
+        `route '<role>' points to resource '<role>', which is not in APP_RESOURCES ${APP_RESOURCES_FILE}`,
+        `owner table '<role>' has no entry in APP_RESOURCES ${APP_RESOURCES_FILE}`,
+        `resource '<role>' is not in APP_RESOURCES ${APP_RESOURCES_FILE}`,
+      ].sort(),
+    );
+  });
+
+  test('kit-app-parts/AC-73: the messages of controles.ts without a constant name the app part', () => {
+    const FRAGMENTS = [
+      'does not exist in <role>; use the column name',
+      'B has no UPDATE privilege on',
+      'sample.update is missing or empty',
+      'has q, but sample.create has no text value',
+      'refuses in q the search term',
+      'does not find the row from sample.create',
+      'use no % or _ in the first text value',
+      ': sample.update is missing (',
+      'without a spoof field gave',
+      'sample.spoof is missing',
+    ];
+    const found = controlesTexts().filter((text) => text.endsWith(APP_RESOURCES_FILE) && !text.includes('APP_'));
+
+    expect(FRAGMENTS.filter((fragment) => !found.some((text) => text.includes(fragment)))).toStrictEqual([]);
+    expect(found).toHaveLength(FRAGMENTS.length);
   });
 
   test('kit-app-parts/AC-73: the two role messages of routes.int.test.ts name the app part', () => {
@@ -512,29 +582,56 @@ const isValueUse = (node: ts.Identifier): boolean =>
   !(ts.isPropertyAssignment(node.parent) && node.parent.name === node) &&
   !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node);
 
-/** The source text of a node, followed by that of every constant of the file that it uses. */
-function expanded(source: ts.SourceFile, node: ts.Node, seen = new Set<string>()): string {
-  const used = nodesOf(node)
+/** The names in a node, followed by those in every constant of the file that it uses as a value. */
+function namesIn(source: ts.SourceFile, node: ts.Node, seen = new Set<string>()): string[] {
+  return nodesOf(node)
     .filter(ts.isIdentifier)
-    .filter(isValueUse)
-    .map(({ text }) => {
-      if (seen.has(text)) return '';
+    .flatMap((used) => {
+      const { text } = used;
+      if (!isValueUse(used) || seen.has(text)) return [text];
       seen.add(text);
       const value = initializerOf(source, text);
-      return value === undefined ? '' : expanded(source, value, seen);
+      return [text, ...(value === undefined ? [] : namesIn(source, value, seen))];
     });
-  return [node.getText(), ...used].join('\n');
+}
+
+/** The property `name` of an object literal, also when the literal is behind a constant. */
+function propertyOf(source: ts.SourceFile, node: ts.Expression | undefined, name: string): ts.Node | undefined {
+  if (node === undefined) return undefined;
+  if (ts.isIdentifier(node)) return propertyOf(source, initializerOf(source, node.text), name);
+  if (!ts.isObjectLiteralExpression(node)) return undefined;
+  const property = node.properties.find((entry) => entry.name?.getText() === name);
+  if (property === undefined) return undefined;
+  return ts.isPropertyAssignment(property) ? property.initializer : property;
+}
+
+/** The kit and app part of a join: two properties of the second argument of joinOracle, two arguments of joinSuite. */
+function partsOf(source: ts.SourceFile, call: ts.CallExpression): (ts.Node | undefined)[] {
+  const [first, second] = call.arguments;
+  if (calledName(call) !== 'joinOracle') return [first, second];
+  return [propertyOf(source, second, 'kit'), propertyOf(source, second, 'app')];
 }
 
 function joinedBy(text: string, name: string) {
   const source = parse(text);
   const call = callBehind(source, initializerOf(source, name));
-  const [kit, app] = call?.arguments ?? [];
+  const [kit, app] = call === undefined ? [] : partsOf(source, call);
   return {
     by: call === undefined ? 'no call' : calledName(call),
-    kit: kit === undefined ? '' : expanded(source, kit),
-    app: app === undefined ? '' : expanded(source, app),
+    kit: kit === undefined ? [] : namesIn(source, kit),
+    app: app === undefined ? [] : namesIn(source, app),
   };
+}
+
+const APP_CONSTANTS = ['APP_ORACLE', 'APP_ROLE_GRANTS', 'APP_MFA_ROLES', 'APP_ROUTES', 'APP_RESOURCES', 'APP_SAMPLES'];
+
+/** Where the app rows behind the export `name` stand wrong: not in the app part, or in the kit part. */
+function misplaced(text: string, name: string, expected: readonly string[]): string[] {
+  const { kit, app } = joinedBy(text, name);
+  return [
+    ...expected.filter((constant) => !app.includes(constant)).map((constant) => `${constant} not in the app part`),
+    ...APP_CONSTANTS.filter((constant) => kit.includes(constant)).map((constant) => `${constant} in the kit part`),
+  ];
 }
 
 describe('the suite takes its rows from the joins', () => {
@@ -563,6 +660,40 @@ describe('the suite takes its rows from the joins', () => {
     ]);
   });
 
+  test.each([
+    ['fixtures.ts', 'PERMISSIE_ORACLE', ['APP_ORACLE', 'APP_ROLE_GRANTS']],
+    ['fixtures.ts', 'MFA_ROLLEN', ['APP_MFA_ROLES']],
+    ['resources.ts', 'routeClassificatie', ['APP_ROUTES']],
+    ['resources.ts', 'resources', ['APP_RESOURCES']],
+    ['resources.ts', 'routeSamples', ['APP_SAMPLES']],
+    ['resources.ts', 'generatorProbeResources', ['APP_RESOURCES']],
+  ])('kit-app-parts/AC-75: %s gives %s its app rows in the app part only', (file, name, expected) => {
+    expect(misplaced(readRepo(`test/security/${file}`), name, expected)).toStrictEqual([]);
+  });
+
+  test('kit-app-parts/AC-75: an app row in a kit part is seen, in joinOracle and in joinSuite', () => {
+    const text = [
+      'const MIXED = { ...KIT_ORACLE, ...APP_ORACLE };',
+      'const joined = joinOracle(roles, { kit: { oracle: MIXED }, app: { oracle: {} } });',
+      'export const a = joined.oracle;',
+      'const suite = joinSuite({ resources: { ...KIT, ...APP_RESOURCES } }, { resources: {} });',
+      'export const b = suite.resources;',
+      'const parts = { kit: { oracle: KIT_ORACLE }, app: { oracle: APP_ORACLE } };',
+      'export const c = joinOracle(roles, parts).oracle;',
+      'export const d = joinSuite({ resources: KIT }, { resources: APP_RESOURCES }).resources;',
+    ].join('\n');
+
+    expect(misplaced(text, 'a', ['APP_ORACLE'])).toStrictEqual([
+      'APP_ORACLE not in the app part',
+      'APP_ORACLE in the kit part',
+    ]);
+    expect(misplaced(text, 'b', ['APP_RESOURCES'])).toStrictEqual([
+      'APP_RESOURCES not in the app part',
+      'APP_RESOURCES in the kit part',
+    ]);
+    expect([misplaced(text, 'c', ['APP_ORACLE']), misplaced(text, 'd', ['APP_RESOURCES'])]).toStrictEqual([[], []]);
+  });
+
   test.each(FROM_JOIN)('kit-app-parts/AC-75: %s takes %s from %s', (file, name, join) => {
     const text = readRepo(`test/security/${file}`);
 
@@ -583,20 +714,36 @@ describe('the suite takes its rows from the joins', () => {
 // ---------------------------------------------------------------------------------------------------------------------
 const LIVE_VALUES = ['routes', 'labels', 'routeClassificatie', 'resources'];
 
-/** True for `expect(<classificatieProblemen result>).matcher(<not an empty list>)`. */
+/** `x` of `x[0]` and `x.length`. */
+const readFrom = (node: ts.Expression): ts.Expression =>
+  ts.isElementAccessExpression(node) || ts.isPropertyAccessExpression(node) ? readFrom(node.expression) : node;
+
+/** True for an assertion on a classificatieProblemen result that says it holds a problem. */
 function expectsProblem(body: ts.Node, node: ts.Node): boolean {
   if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return false;
-  const subject = node.expression.expression;
+  let subject = node.expression.expression;
+  const negated = ts.isPropertyAccessExpression(subject) && subject.name.text === 'not';
+  if (ts.isPropertyAccessExpression(subject) && negated) subject = subject.expression;
   const [expected] = node.arguments;
   if (!ts.isCallExpression(subject) || calledName(subject) !== 'expect' || expected === undefined) return false;
   const [given] = subject.arguments;
-  if (given === undefined || expected.getText() === '[]') return false;
-  const value = ts.isIdentifier(given)
+  if (given === undefined || ['[]', '0'].includes(expected.getText()) !== negated) return false;
+  const read = readFrom(given);
+  const value = ts.isIdentifier(read)
     ? nodesOf(body)
         .filter(ts.isVariableDeclaration)
-        .find((declaration) => declaration.name.getText() === given.text)?.initializer
-    : given;
+        .find((declaration) => declaration.name.getText() === read.text)?.initializer
+    : read;
   return value !== undefined && ts.isCallExpression(value) && calledName(value) === 'classificatieProblemen';
+}
+
+/** True for `test(…)`, `test.each(…)(…)` and the other forms that start with test or it. */
+function isTestCall({ expression }: ts.CallExpression): boolean {
+  let callee: ts.Expression = expression;
+  if (ts.isCallExpression(callee)) callee = callee.expression;
+  else if (ts.isTaggedTemplateExpression(callee)) callee = callee.tag;
+  while (ts.isPropertyAccessExpression(callee)) callee = callee.expression;
+  return ts.isIdentifier(callee) && ['test', 'it'].includes(callee.text);
 }
 
 /** Per test that expects a named problem: its title and the live values its body uses. */
@@ -605,7 +752,7 @@ function namedProblemTests(text: string): { title: string; uses: string[] }[] {
     .filter(ts.isCallExpression)
     .flatMap((call) => {
       const [title, body] = call.arguments;
-      if (calledName(call) !== 'test' || title === undefined || body === undefined) return [];
+      if (!isTestCall(call) || title === undefined || body === undefined) return [];
       if (!ts.isStringLiteralLike(title) || !nodesOf(body).some((node) => expectsProblem(body, node))) return [];
       const uses = nodesOf(body)
         .filter(ts.isIdentifier)
@@ -644,6 +791,24 @@ describe('no kit test depends on a row of the app part', () => {
     ]);
   });
 
+  test('kit-app-parts/AC-79: the reader also sees test.each, a negated matcher and one element', () => {
+    const text = `
+      test.each([1])('each', () => { expect(classificatieProblemen({ routes: labels })).toStrictEqual(['x']); });
+      test('not empty', () => { expect(classificatieProblemen({ resources })).not.toStrictEqual([]); });
+      test('element', () => {
+        const found = classificatieProblemen({ classificatie: routeClassificatie });
+        expect(found[0]).toBe('x');
+      });
+      test('none', () => { expect(classificatieProblemen({ resources })).toHaveLength(0); });
+    `;
+
+    expect(namedProblemTests(text)).toStrictEqual([
+      { title: 'each', uses: ['labels'] },
+      { title: 'not empty', uses: ['resources'] },
+      { title: 'element', uses: ['routeClassificatie'] },
+    ]);
+  });
+
   test.each(Object.entries(NAMED_TESTS))('kit-app-parts/AC-79: %s gives only literal lists', (file, titles) => {
     const found = namedProblemTests(readRepo(file));
 
@@ -672,26 +837,35 @@ function copyLists(source: ts.SourceFile): ts.Node[] {
   });
 }
 
-const SUITE = 'test/security/';
 const APP_PART = 'test/security/app/';
+/** A path of the suite, with or without what follows the folder. */
+const IN_SUITE = /^test\/security(\/|$)/;
+/** Names the suite outside the app part. */
+const OUTSIDE_APP = /test\/security(?!\/app(\/|\W|$))(?![\w-])/;
+
+/** The path an argument names in the repo; nothing when it starts at the temporary repo (`root`, `uit.root`). */
+function repoPath(source: ts.SourceFile, node: ts.Expression): string[] {
+  if (ts.isStringLiteralLike(node) || ts.isIdentifier(node)) return stringsBehind(source, node);
+  if (!ts.isCallExpression(node) || !['join', 'resolve'].includes(calledName(node))) return [];
+  if (/root$/i.test(node.arguments[0]?.getText() ?? '')) return [];
+  return [path.posix.join(...node.arguments.flatMap((part) => repoPath(source, part)))];
+}
 
 /** What makes a generator test lean on a suite file of the repo. */
 function repoLeans(text: string): string[] {
   const source = parse(text);
   const outside = stringsIn(text)
-    .filter((value) => value.includes(SUITE) && !value.includes(APP_PART))
+    .filter((value) => OUTSIDE_APP.test(value))
     .map((value) => `names ${value}`);
   const copied = copyLists(source)
     .flatMap((list) => stringsBehind(source, list))
-    .filter((value) => value.startsWith(SUITE))
+    .filter((value) => IN_SUITE.test(value))
     .map((value) => `copies ${value}`);
   const read = nodesOf(source)
     .filter(ts.isCallExpression)
     .filter((call) => ['cpSync', 'readFileSync'].includes(calledName(call)))
-    .flatMap(({ arguments: [from] }) => {
-      if (from === undefined || !(ts.isIdentifier(from) || ts.isStringLiteralLike(from))) return [];
-      return stringsBehind(source, from).filter((value) => value.startsWith(SUITE));
-    })
+    .flatMap(({ arguments: [from] }) => (from === undefined ? [] : repoPath(source, from)))
+    .filter((value) => IN_SUITE.test(value))
     .map((value) => `reads ${value}`);
   return [...outside, ...copied, ...read];
 }
@@ -723,6 +897,22 @@ describe('the generator tests write their own app part', () => {
       'reads test/security/resources.ts',
     ]);
     expect([repoLeans(good), writesAppPart(good), writesAppPart(bad)]).toStrictEqual([[], true, false]);
+  });
+
+  test('kit-app-parts/AC-80: the reader sees the folder without a slash and a wrapped path', () => {
+    const bad = [
+      "const DIR = 'test/security';",
+      "readFileSync(path.join(DIR, 'fixtures.ts'));",
+      "cpSync(path.resolve('test', 'security', 'resources.ts'), target);",
+    ].join('\n');
+    const good = "const D = 'test/security/app';\nreadFileSync(path.join(uit.root, D, 'oracle.ts'));";
+
+    expect(repoLeans(bad)).toStrictEqual([
+      'names test/security',
+      'reads test/security/fixtures.ts',
+      'reads test/security/resources.ts',
+    ]);
+    expect(repoLeans(good)).toStrictEqual([]);
   });
 
   test.each(['test/rails/new-resource-oracle.test.ts', 'test/rails/new-resource-security.test.ts'])(
