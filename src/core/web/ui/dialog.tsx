@@ -81,6 +81,7 @@ function keyDownHandler(dismissible: boolean, closeLast: boolean) {
   };
 }
 
+// The two helpers below are pieces of Dialog, not components of their own: lower case, so the catalogue does not list them.
 interface CloseButtonProps {
   readonly label: string;
   readonly disabled: boolean;
@@ -88,7 +89,7 @@ interface CloseButtonProps {
   readonly className?: string | undefined;
 }
 
-function CloseButton({ label, disabled, onClose, className }: CloseButtonProps) {
+function closeButton({ label, disabled, onClose, className }: CloseButtonProps) {
   return (
     <Button variant="ghost" size="icon" aria-label={label} disabled={disabled} onClick={onClose} className={className}>
       <X aria-hidden="true" />
@@ -96,7 +97,7 @@ function CloseButton({ label, disabled, onClose, className }: CloseButtonProps) 
   );
 }
 
-interface DialogHeaderProps {
+interface HeaderProps {
   readonly id: string;
   readonly title: string;
   readonly description: string | undefined;
@@ -106,7 +107,7 @@ interface DialogHeaderProps {
   readonly children: ReactNode;
 }
 
-function DialogHeader({ id, title, description, sheet, closeLast, children }: DialogHeaderProps) {
+function header({ id, title, description, sheet, closeLast, children }: HeaderProps) {
   return (
     <div className={cn('flex items-start justify-between gap-4', sheet && 'items-center border-b px-4 py-2')}>
       <div className={cn('flex flex-col gap-1.5', closeLast && 'pe-12')}>
@@ -156,16 +157,15 @@ export function Dialog({
   const { ref, closing } = useModal(open);
   const id = useId();
   const sheet = variant === 'sheet';
-  const close = (className?: string) => (
-    <CloseButton
-      label={closeLabel}
-      disabled={!dismissible}
-      onClose={() => {
+  const close = (className?: string) =>
+    closeButton({
+      label: closeLabel,
+      disabled: !dismissible,
+      onClose: () => {
         onOpenChange(false);
-      }}
-      className={className}
-    />
-  );
+      },
+      className,
+    });
 
   return (
     <dialog
@@ -196,9 +196,7 @@ export function Dialog({
       {/* A modal starts empty every time (forms); a sheet stays mounted, so it can also slide closed. */}
       {open || sheet ? (
         <div className={sheet ? 'flex h-full flex-col' : 'flex flex-col gap-4 p-6'}>
-          <DialogHeader id={id} title={title} description={description} sheet={sheet} closeLast={closeLast}>
-            {closeLast ? null : close()}
-          </DialogHeader>
+          {header({ id, title, description, sheet, closeLast, children: closeLast ? null : close() })}
           <div className={sheet ? 'min-h-0 flex-1 overflow-y-auto' : 'contents'}>{children}</div>
           {footer === undefined ? null : (
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>
