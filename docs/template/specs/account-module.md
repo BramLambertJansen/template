@@ -6,7 +6,7 @@ namespace: account-module
 # Account module in core
 
 Elaboration of [ADR 0124](../adr/0124-account-module-in-core.md) (leading); roadmap ST-17, tickets 51, 53 and 54, design record `docs/plans/backlog/app-updates.md`
-§3 to §5. Risk work (auth, permissions, core): a separate tester. Behaviour stays in the existing specs, except the return path (AC-39, AC-39a), and is not
+§3 to §5. Risk work (auth, permissions, core): a separate tester. Behaviour stays in the existing specs, except PR 2b (AC-35 to AC-38) and the return path (AC-39, AC-39a), and is not
 repeated here: [accountbeheer](accountbeheer.md), [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md), [eigen-account](eigen-account.md),
 [privacy](privacy.md), [lijstpagina](lijstpagina.md), [rollenregister](rollenregister.md) and [beheeroverzichten](beheeroverzichten.md).
 
