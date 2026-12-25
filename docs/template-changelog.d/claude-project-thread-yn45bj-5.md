@@ -7,5 +7,5 @@ kind: changed
 ### When updating
 
 - `e2e/fixtures/app-thema-baseline.json`, `e2e/fixtures/app-thema/semantisch.css` and `e2e/fixtures/app-thema/button-radius.css` are no longer part of the kit and no kit spec reads them: delete them if the update left them.
-- Keep `copy.designSystem`, `copy.schillen`, `copy.login`, `copy.totp`, `copy.menu.account`, `copy.account.title`, `errorTexts.FORBIDDEN` and `errorTexts.ALREADY_EXISTS`: the kit specs expect the text in force.
+- Keep `copy.designSystem`, `copy.schillen`, `copy.login`, `copy.totp`, `copy.menu.account`, `copy.account.title`, `errorTexts.FORBIDDEN` and `errorTexts.ALREADY_EXISTS`: the kit specs expect the text in force. Give `FORBIDDEN` other words than `INTERNAL_ERROR`.
 - Do not name a resource of your own with the prefix `kit-probe-`: the generator tests of the kit use it.

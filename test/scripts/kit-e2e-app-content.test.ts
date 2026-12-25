@@ -23,7 +23,7 @@ interface KitSources {
 }
 
 /** The kit files of e2e/ and the texts in force, by the place of every file in the assembled app. */
-function kitSources(): KitSources {
+function readKitSources(): KitSources {
   const { copy: files, overlay, classes } = plan(REPO);
   const sources = new Map([
     ...files.map((rel) => [rel, rel] as const),
@@ -44,6 +44,14 @@ function kitSources(): KitSources {
       kitWritten: new Set(written),
     },
   };
+}
+
+let known: KitSources | undefined;
+
+/** Read once: it plans the starter and parses all kit code in src/. */
+function kitSources(): KitSources {
+  known ??= readKitSources();
+  return known;
 }
 
 describe('the kit specs in e2e/', () => {

@@ -36,7 +36,9 @@ describe('the generator tests in an app with its own resources', () => {
 
       const run = await runAppTests(app, files);
 
-      const failed = run.output.split('\n').filter((line) => /(?:FAIL|Test Files|Tests\s+\d)/.test(line));
+      const failed = run.output
+        .split('\n')
+        .filter((line) => /(?:FAIL|Test Files|Tests\s+\d|did not finish)/.test(line));
       const summary = failed.some((line) => line.includes('FAIL')) ? failed.join('\n') : run.output;
       expect(run.status, summary).toBe(0);
       expect(run.output).toMatch(new RegExp(`Test Files\\s+${String(files.length)} passed`));
