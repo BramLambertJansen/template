@@ -231,7 +231,7 @@ async function linksFor(invitation?: string): Promise<readonly [string | undefin
   const reset = fixture(own);
   await invited.send('tok en/1');
   await reset.send('tok en/1');
-  const link = reset.sendMail.mock.calls[0]?.[0].text.split('\n').find((line) => line.startsWith(ORIGIN));
+  const link = reset.sendMail.mock.calls[0]?.[0].text.split('\n').find((line) => line.startsWith(`${ORIGIN}/`));
   return [invited.sendInvitation.mock.calls[0]?.[0].url, link];
 }
 
