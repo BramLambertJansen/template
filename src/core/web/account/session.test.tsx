@@ -115,7 +115,7 @@ describe('paths in force in the session', () => {
     ['/login', '/login%2Fx'],
     ['/auth/in', '/auth/instellingen'],
     ['/auth/in', '/auth'],
-  ])('account-module/AC-35: with login path %s the return path %s is kept unchanged', (login, target) => {
+  ])('account-module/AC-39: with login path %s the return path %s is kept unchanged', (login, target) => {
     expect(changed(login).safeRedirect(target)).toBe(target);
   });
 
@@ -128,7 +128,7 @@ describe('paths in force in the session', () => {
     ['/in', '/x/../in'],
     ['/auth/in', '/auth/in'],
     ['/auth/in', '/auth/in/stap'],
-  ])('account-module/AC-35a: with login path %s the return path %s is refused', (login, target) => {
+  ])('account-module/AC-39a: with login path %s the return path %s is refused', (login, target) => {
     expect(changed(login).safeRedirect(target)).toBeNull();
   });
 
