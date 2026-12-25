@@ -5,7 +5,7 @@ namespace: pr-text
 
 # A PR text with a short part to read
 
-Route: ultra, because every file under `.github/` is on the ultra list. The tester writes the tests first; the owner lands the PR.
+Route: ultra, because every file under `.github/` and every skill is on the ultra list. The tester writes the tests first; the owner lands the PR.
 The owner said yes to the plan on 25 December 2026, and the same day to the follow-up: the delivery instruction (AC-14, AC-15), with the edit under `.claude/`.
 
 ## Goal
@@ -92,7 +92,7 @@ the other lines of the file stay as they are:
    - `## Tested`, one to three sentences, names every circumvention, dropped protection and changed existing test. It ends the part to read:
      together under about 250 words, a plan card not counted.
    - Anything the PR template or a skill does not place higher goes in the fold, before its closing `</details>`: also the preflight output, the
-     table, the retro and the two items below.
+     key-figures table, the retro and the two items below.
 ```
 
 "The two items below" are the bullets on the "let op" lines and on `## Kleine bevindingen`.
@@ -146,6 +146,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | Text that a skill adds: small findings, preflight output, key figures | In the folded part, before `</details>` | n/a |
 | `Sharpened:` and `Effect:` of the skill `skill-sharpen`, `Factory-growth:`, the drawing of the skill `deliver` ("under what changed") | Have a place higher: stay under What and why, and count | n/a |
 | A comment above Spec that nothing closes | Hides the brief; on full `check:brief` is red, without a Route line landing is refused | n/a |
+| Attribution lines at the very end | Stay after `</details>`; the scripts skip them | n/a |
 | Pasted output holds `</details>` | GitHub closes the fold early, the scripts read on; use a code block | n/a |
 
 ## Also affects
@@ -205,9 +206,10 @@ ends the part to read, the rest goes in the fold (spec pr-text)." Only an app th
 - The tester writes `test/rails/pr-text.test.ts` and changes the tests and the fixture above first; the main session then changes the template.
 - The instruction is a PR of its own, after the one of the template: the tester adds AC-14 and AC-15 and changes the limits first, and sees both criteria fail;
   the main session then changes the file with Edit.
-- Then `pnpm exec vitest run test/rails`, `test/scripts/english-strings-z.test.ts`, `english-strings-p.test.ts` and `test/docs/github-front.test.ts`, and `pnpm ratchet`.
+- Then `pnpm exec vitest run test/rails`, `test/scripts/english-strings-z.test.ts`, `english-strings-p.test.ts` and `test/docs/github-front.test.ts`, and `pnpm ratchet`;
+  for the instruction `test/rails`, `test/docs` and `test/scripts/retro.test.ts`.
 - In the PR, not as a criterion: `git diff origin/main -- .github/pull_request_template.md` shows only a moved What and why
-  and added lines.
+  and added lines; for the instruction the same diff of `.claude/skills/deliver/pull-request.md` shows only the two bullets.
 - The fold itself is seen on the PR of this work, which uses the new layout: closed at first, and opened with its headings, table and
   checkboxes shown as Markdown. Until then it stands under "Not checked".
 
