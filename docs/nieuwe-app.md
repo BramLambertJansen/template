@@ -584,7 +584,7 @@ The second command in the block makes squash the only way to land a PR and delet
 > 2. Typ *klaar*, of plak de melding als er een fout staat.
 
 Check, read-only. Expected: the rules and the same check names as in `.github/ruleset.json` (this list holds only rules that are active), no errors in
-`CODEOWNERS`, only squash allowed, and the settings of 6.2:
+`CODEOWNERS`, `allow_squash_merge` and `delete_branch_on_merge` true, `allow_merge_commit`, `allow_rebase_merge` and `allow_auto_merge` false, and the Actions rights of 6.2:
 
 ```bash
 gh api repos/<owner>/<slug>/rules/branches/main --jq '.[] | .type, (.parameters.required_status_checks[]?.context)'
