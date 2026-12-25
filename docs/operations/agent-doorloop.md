@@ -338,6 +338,8 @@ node node_modules/typescript/bin/tsc -b
 The build mode follows the project references and so also checks `rails/`. On a type error the compiler gives a diagnostic
 and a non-zero exit code. Restore pnpm for the pre-push check.
 
+While building, `node scripts/kit/touched-tests.mjs` runs the unit tests that a change touches, also uncommitted, and names the integration and e2e tests it does not run (`scripts/kit/touched-tests.mjs:1`).
+
 Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #1087): the fast gates scoped to the
 branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
 often turned CI red: a new file without a class in `.kit/starter.json`, a text that an English-conversion fixture keeps, and a kit
