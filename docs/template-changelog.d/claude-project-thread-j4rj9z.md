@@ -6,5 +6,5 @@ soort: toegevoegd
 
 ### Bij een update
 
-- Read `CONTRIBUTING.md` and the forms in `.github/ISSUE_TEMPLATE/`, and change or delete what is not true for your app.
-- Switch on private vulnerability reporting (Settings, Advanced Security): the forms point to it.
+- Read `CONTRIBUTING.md` and the forms in `.github/ISSUE_TEMPLATE/`, and change or delete what is not true for your app. People without write access can no longer open a blank issue.
+- If your repository is public, switch on private vulnerability reporting (Settings, Advanced Security): the forms point to it.

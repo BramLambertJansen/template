@@ -260,8 +260,8 @@ history merge and updates in `docs/nieuwe-app.md` (4.2, 5.1, "Een template-updat
   by the main session).
 - `docs/template-changelog.d/claude-project-thread-j4rj9z.md` (new), `soort: toegevoegd`:
   - Item: "`CONTRIBUTING.md` with an AI policy, and issue forms for a bug and an idea (spec github-front)."
-  - Under `### Bij een update`: "Read `CONTRIBUTING.md` and the forms in `.github/ISSUE_TEMPLATE/`, and change or delete what is not true for your app." and
-    "Switch on private vulnerability reporting (Settings, Advanced Security): the forms point to it."
+  - Under `### Bij een update`: "Read `CONTRIBUTING.md` and the forms in `.github/ISSUE_TEMPLATE/`, and change or delete what is not true for your app. People without write access can no longer open a blank issue." and
+    "If your repository is public, switch on private vulnerability reporting (Settings, Advanced Security): the forms point to it."
 
 ## Acceptance criteria
 
