@@ -345,10 +345,10 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **Comment:** `src/core/api/auth/auth.ts:94` says "idle 12 hours"; that becomes the idle time of the app.
 - **Starter:** new files in `src/core/**`, `test/auth/**` and `test/jobs/purge*.ts` are class `kit`, `e2e/login-*.spec.ts` is `seed`, so `.kit/starter.json` does not change.
   `src/shared/limits.ts`, `src/api/server.ts`, `src/web/routes/_app.tsx` and `src/web/routes/login.tsx` are `seed`: an existing app makes those four edits itself.
-- **Changelog:** a file in `docs/template-changelog.d/` with "Bij een update": those four edits, the choice of a time, and that an own way of signing in must
+- **Changelog:** a file in `docs/template-changelog.d/` with "When updating": those four edits, the choice of a time, and that an own way of signing in must
   remove the key `app-last-input`.
 - **Docs:** `docs/app-naslag.md`, a short part on picking the idle time and what a user sees. The plan `docs/plans/backlog/idle-sign-out.md`: piece 1 done.
-- **Bundle:** the entry is 169.0 kB of 175. Only `idle-clock.ts` and the texts join it; the warning goes into the chunk of the signed-in screens. The budget is not raised.
+- **Bundle:** only `idle-clock.ts` and the texts join it; the warning goes into the chunk of the signed-in screens. The budget is not raised.
 - **Checks:** `pnpm typecheck`, `lint`, `ratchet`, `check:schillen`, `test:db`, `ui:check`, `test/ui/bundle-budget.test.ts`. No migration, `security definer`, policy or permission, so
   `check:migrations`, `check:secdef`, `test/security/app/resources.ts` and a test per forbidden role are not touched.
 
