@@ -18,7 +18,15 @@ import type { WithJob } from '../../src/core/api/db/types.ts';
 import { startJobs, type JobLog } from '../../src/core/api/jobs/index.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import { MAIL_BACKOFF_SECONDS, MAIL_MAX_ATTEMPTS } from '../../src/core/shared/limits.ts';
-import { APP_ORIGIN, Browser, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import {
+  APP_ORIGIN,
+  Browser,
+  latestMailTo,
+  required,
+  tokenFrom,
+  uniqueEmail,
+  invitationGreeting,
+} from '../auth/harness.ts';
 import { rejection, actorOf, outboxRows, seedRow, setLease, setSendAfter } from '../jobs/mail-harness.ts';
 import {
   closeMailWorkerHarness,
@@ -188,7 +196,7 @@ describe('inviting via the outbox (outbox/AC-15)', () => {
 
     expect(await mailCountNow(email)).toBe(1);
     const mail = await latestMailTo(email);
-    expect(mail.text).toContain('Hallo Nieuwe Collega,');
+    expect(mail.text).toContain(invitationGreeting('Nieuwe Collega'));
     const row = await singleRow(id);
     expect(row.sent_at).not.toBeNull();
     expect(row.recipient).toBeNull();

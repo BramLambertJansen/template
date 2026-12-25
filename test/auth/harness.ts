@@ -206,6 +206,14 @@ export async function latestMailTo(email: string): Promise<{ subject: string; te
   throw new Error(`no mail to ${email}`);
 }
 
+// The greeting of the invitation mail in force (the app may have its own wording).
+export function invitationGreeting(name: string): string {
+  const [greeting = ''] = invitationMail({ email: 'x@template.test', name, url: 'http://localhost/x' }).text.split(
+    '\n',
+  );
+  return greeting;
+}
+
 export function tokenFrom(text: string): string {
   const match = new RegExp(`${accountPaths.invitation}\\?token=([^\\s]+)`).exec(text);
   if (match?.[1] === undefined) throw new Error('no invitation link in the mail');

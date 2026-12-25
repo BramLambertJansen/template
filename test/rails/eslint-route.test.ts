@@ -513,6 +513,9 @@ const invitationThin = (options: string, imports: readonly string[] = [INVITATIO
     '',
   ].join('\n');
 
+// Both screens imported, so only the pairing of options and screen can refuse.
+const BOTH_IMPORTS = [PAGE_IMPORT, INVITATION_IMPORT, ROUTES_IMPORT];
+
 test.each([INVITATION_ROUTE, 'src/web/routes/welkom.tsx'])(
   'account-module/AC-11: route-guard accepts the thin form of the invitation in %s',
   async (file) => {
@@ -525,11 +528,11 @@ test.each([INVITATION_ROUTE, 'src/web/routes/welkom.tsx'])(
 test.each([
   [
     'the public options of the invitation with AccountsPage',
-    invitationThin('{ ...accountRoutes.invitation, component: AccountsPage }', [PAGE_IMPORT, ROUTES_IMPORT]),
+    invitationThin('{ ...accountRoutes.invitation, component: AccountsPage }', BOTH_IMPORTS),
   ],
   [
     'the options of the list with InvitationPage',
-    invitationThin('{ ...accountRoutes.accounts, component: InvitationPage }'),
+    invitationThin('{ ...accountRoutes.accounts, component: InvitationPage }', BOTH_IMPORTS),
   ],
 ])('account-module/AC-11: route-guard refuses %s', async (_, code) => {
   expect(await railsIn(INVITATION_ROUTE, code)).toStrictEqual(['rails/route-guard']);

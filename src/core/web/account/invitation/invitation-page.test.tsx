@@ -42,15 +42,16 @@ const PASSWORD = 'ab-'.repeat(5);
 interface Options {
   readonly paths?: Partial<AccountPaths>;
   readonly texts?: TextOverrides<typeof accountTexts>;
+  // What the server answers; success without it.
+  readonly reply?: () => Promise<Response>;
 }
 
+const answer = (status: number, body: object) => () =>
+  Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
+
 // `search` is the query string of the invitation address, as in the link of the mail.
-function show(search: string, { paths: own = {}, texts = {} }: Options = {}) {
-  const server = vi.fn<(input: unknown, init?: RequestInit) => Promise<Response>>(() =>
-    Promise.resolve(
-      new Response(JSON.stringify({ status: true }), { headers: { 'content-type': 'application/json' } }),
-    ),
-  );
+function show(search: string, { paths: own = {}, texts = {}, reply = answer(200, { status: true }) }: Options = {}) {
+  const server = vi.fn<(input: unknown, init?: RequestInit) => Promise<Response>>(reply);
   vi.stubGlobal('fetch', server);
   const roles = defineRoles({});
   const paths = defineAccountPaths(own);
@@ -197,7 +198,7 @@ describe('invitation screen', () => {
     await acceptAndLand('&soort=reset', '?gewijzigd=true');
   });
 
-  test('account-module/AC-53: an overridden title shows, with the kit text everywhere else', async () => {
+  test('account-module/AC-53: an overridden title and an own password button label show, with the kit text everywhere else', async () => {
     const read = () => ({
       text: document.body.textContent,
       buttons: screen.getAllByRole('button').map((button) => button.textContent),
@@ -208,17 +209,35 @@ describe('invitation screen', () => {
     const kit = read();
     cleanup();
 
-    show('?token=abc', { texts: { invitation: { title: 'Welkom bij het team' } } });
+    const label = 'Toon wat je typt';
+    show('?token=abc', {
+      texts: { invitation: { title: 'Welkom bij het team' }, login: { visibilityLabel: label } },
+    });
 
     await titled('Welkom bij het team');
     const own = read();
     expect(screen.getByLabelText('Wachtwoord')).toBeDefined();
     expect(screen.getByLabelText('Wachtwoord herhalen')).toBeDefined();
     expect(screen.getByText('Minstens 12 tekens.')).toBeDefined();
-    expect(own.buttons).toStrictEqual(['Wachtwoord tonen', 'Wachtwoord tonen', 'Wachtwoord instellen']);
-    expect(own.titles).toStrictEqual(['Wachtwoord tonen', 'Wachtwoord tonen', null]);
-    // Nothing else differs from the screen with the kit texts: the first match is the heading.
-    expect(own.buttons).toStrictEqual(kit.buttons);
-    expect(own.text).toBe(kit.text.replace('Wachtwoord instellen', 'Welkom bij het team'));
+    expect(own.buttons).toStrictEqual([label, label, 'Wachtwoord instellen']);
+    expect(own.titles).toStrictEqual([label, label, null]);
+    expect(kit.buttons).toStrictEqual(['Wachtwoord tonen', 'Wachtwoord tonen', 'Wachtwoord instellen']);
+    // Nothing else differs from the screen with the kit texts: the first match of the title is the heading.
+    expect(own.text).toBe(
+      kit.text.replace('Wachtwoord instellen', 'Welkom bij het team').replaceAll('Wachtwoord tonen', label),
+    );
+  });
+
+  test('account-module/AC-55: a refused token of a reset link shows RESET_LINK_INVALID in force, not the invitation text', async () => {
+    const { server } = show('?token=abc&soort=reset', { reply: answer(400, { code: 'INVALID_TOKEN' }) });
+    await titled('Nieuw wachtwoord instellen');
+
+    await setPassword();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')?.textContent).toBe('Deze resetlink doet het hier niet meer.');
+    });
+    expect(screen.queryByText('Deze uitnodiging doet het hier niet meer.')).toBeNull();
+    expect(server).toHaveBeenCalledTimes(1);
   });
 });

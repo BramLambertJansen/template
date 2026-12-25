@@ -312,6 +312,22 @@ describe('create-server/AC-4: what createAuth gets', () => {
   });
 });
 
+describe('account-module: a wrong key in the own mail texts', () => {
+  test('account-module/AC-54: composeServer throws with that key and does not call createAuth', () => {
+    const { config } = harness();
+    const withTexts = (mailTexts: AccountMailTexts) => ({ ...config, account: { ...config.account, mailTexts } });
+    // Through a variable: the compiler refuses the unknown key in a literal.
+    const wrong = { action: 'Open', ondertitel: 'Soon' };
+    const refused = fakeParts(fakeAuth()).parts;
+    const accepted = fakeParts(fakeAuth()).parts;
+
+    expect(() => composeServer(withTexts(wrong), ENV, refused)).toThrow('ondertitel');
+    expect(refused.createAuth).not.toHaveBeenCalled();
+    composeServer(withTexts({ action: 'Open' }), ENV, accepted);
+    expect(accepted.createAuth).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('create-server/AC-5: the mailer', () => {
   test.each([
     ['https://app.example.test:8443', 'no-reply@app.example.test'],

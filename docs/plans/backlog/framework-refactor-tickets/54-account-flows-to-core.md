@@ -6,7 +6,7 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772) and 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779) are on main; piece 4 is built (AC-23, AC-24 and AC-45 to AC-53), the owner lands it. Piece 5 waits for it
+**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772) and 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779) are on main; piece 4 is built (AC-23, AC-24 and AC-45 to AC-55), the owner lands it. Piece 5 waits for it
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
@@ -30,7 +30,7 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 | 1 | The browser loads the sign-in client (`src/core/web/lib/auth.ts`) only where it is needed: the screens that use it import it in their own chunk, sign-out loads it on demand (spec PR 2b) | nothing | AC-35 to AC-38; the entry stays within 175 kB and `/login` above the entry within 45; sign-out works; a failed sign-out, also when the chunk does not load, shows an error and keeps the session |
 | 2 | `safeRedirect` compares whole path segments. Today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe, not an open redirect) | nothing | such a path opens after sign-in; another origin and the login page itself, also with a query or a deeper segment, are still refused |
 | 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22, AC-33 and AC-40 to AC-43; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
-| 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24 and AC-45 to AC-53; AC-22 and AC-33 for its error codes |
+| 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24 and AC-45 to AC-55; AC-22 and AC-33 for its error codes |
 | 5 | Own account (spec PR 5) | 4 | AC-25; AC-22 and AC-33 for its error codes |
 | 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31; AC-22 and AC-33 for its error codes |
 | 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29 and what is left of the boxes above |

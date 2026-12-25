@@ -19,6 +19,7 @@ import {
   freshTotp,
   totp,
   uniqueEmail,
+  invitationGreeting,
 } from './harness.ts';
 
 // Better Auth in the API (ADR 0041, 0043; spec accountbeheer). Runs via `pnpm test:db` against the real database
@@ -146,7 +147,7 @@ describe('inviting (spec accounts/AC-5, AC-6)', () => {
 
     const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
     expect(mail.subject).toBe(invitationMail({ email, name: 'x', url: 'http://localhost/x' }).subject);
-    expect(mail.text).toContain('Hallo Nieuwe Gebruiker,');
+    expect(mail.text).toContain(invitationGreeting('Nieuwe Gebruiker'));
     expect(mail.text).toContain(`${APP_ORIGIN}${accountPaths.invitation}?token=`);
 
     const reset = await new Browser(app).post('/api/auth/reset-password', {
