@@ -70,3 +70,32 @@ describe('pnpm new:resource in an assembled starter', () => {
     expect([...new Set(planned.declaratie.map((change) => change.pad))].sort()).toStrictEqual(SECURITY_FILES);
   });
 });
+
+// kit-app-parts/AC-35: the security rows of a new resource go to the app part, so AC-19 needs no exception.
+const APP_SECURITY_FILES = ['test/security/app/oracle.ts', 'test/security/app/resources.ts'];
+
+describe('pnpm new:resource and the security suite in an assembled starter', () => {
+  test('kit-app-parts/AC-35: the printed security changes are only in the app part and touch no kit file', async () => {
+    if (!inTemplate(REPO)) return;
+
+    const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
+    dirs.push(root);
+    assemble(root);
+    mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
+    writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
+    const before = hashes(root);
+
+    const planned = await resourcePlan(root, 'invoices', { rollen: ['user'] });
+    expect([...new Set(planned.declaratie.map((change) => change.pad))].sort()).toStrictEqual(APP_SECURITY_FILES);
+    await schrijf(root, planned);
+    for (const change of [...planned.gates, ...planned.declaratie]) {
+      const file = path.join(root, change.pad);
+      writeFileSync(file, pasToe(readFileSync(file, 'utf8'), change));
+    }
+
+    const after = hashes(root);
+    const changed = [...before].filter(([file, hash]) => after.get(file) !== hash).map(([file]) => file);
+    expect(changed).toEqual(expect.arrayContaining(APP_SECURITY_FILES));
+    expect(changed.filter(isKit)).toStrictEqual([]);
+  });
+});
