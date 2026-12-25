@@ -51,13 +51,13 @@ account routes in the entry; an estimate, so each piece measures again:
 Each lands in the spec with the piece that needs it.
 
 - Piece 1: `AccountWeb.auth` in "Public surface" and the line "Auth client" describe a client that is made in the entry.
-- Piece 3: every live text that names `src/api/routes/accounts.ts` as the example (`git grep`: skills, rules, golden path, spec templates, `docs/operations/`, `starter/`) goes to `src/api/routes/files.ts` here and
-  not in PR 7, otherwise it points to a file that is gone. Piece 7 keeps the examples of the web part.
+- Piece 3: no live text may name `src/api/routes/accounts.ts` after it (`git grep`: skills, rules, golden path, spec templates, `docs/operations/`, `starter/`), so this change moves here from PR 7. A text that uses
+  it as the example goes to `src/api/routes/files.ts`; a text that says where account code lives gets the new path in `src/core/api/account/`. Piece 7 keeps the examples of the web part.
 - Every piece: "Existing tests that change" is a sweep of 22 December 2026. Sweep again; for example `refresh-failure.test.tsx` came later, and stays in `src/web/` because it renders the router of the app.
 - Piece 7: the overviews of ST-22 do not exist yet, so nothing moves there.
 
 ### Open decisions
 
-- **Piece 1, sign-out after a deploy.** An open tab can ask for a chunk that is gone, and no code handles a failed chunk load. Recommendation: the error then says to reload the page. Settle it on the plan card.
-- **Piece 1, the budget.** Nothing keeps the gain while the budget stays 190. Recommendation: lower `entry` in `src/web/bundle-budget.ts` in that PR.
+- **Piece 1, sign-out after a deploy.** An open tab can ask for a chunk that is gone, and the router reloads the page only for the chunk of a route, not for this import. Recommendation: the error then says to reload the page. Settle it on the plan card.
+- **Piece 1, the budget.** Nothing keeps the gain while the budget stays 190. Recommendation: lower `entry` in `src/web/bundle-budget.ts` to 172 in that PR. Settle it on the plan card.
 - **Pieces 4 and 6.** A claude-security scan at pieces 4 and 6? The owner chose none for ticket 53. Recommendation: yes, because passwords and links from outside come in there. Ask it on the plan card of those pieces.
