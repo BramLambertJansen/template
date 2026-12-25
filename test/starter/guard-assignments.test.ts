@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'vitest';
+import { decide } from '../../starter/hooks/guard.mjs';
+
+// Spec gate-launchers/AC-24: every word with `=` that `env` or `sudo` reads as an assignment is one for the starter guard,
+// whatever its name or value, so the command behind it gets at least its own verdict. Data for `decide`; nothing runs.
+const env = {
+  root: '/repo',
+  cwd: '/repo',
+  tmp: '/tmp/t',
+  migrations: () => ['db/migrations/20260101000000_init.sql'],
+  branch: () => 'feat/x',
+};
+const ROLES = [undefined, 'developer', 'reviewer', 'tester'] as const;
+type Role = (typeof ROLES)[number];
+const RANK = { allow: 0, ask: 1, deny: 2 };
+
+function verdict(command: string, role: Role): keyof typeof RANK {
+  const payload = { tool_name: 'Bash', tool_input: { command } };
+  const out = decide({ ...payload, ...(role === undefined ? {} : { agent_type: role }) }, env);
+  if (out.deny.length > 0) return 'deny';
+  return out.ask.length > 0 ? 'ask' : 'allow';
+}
+
+const BASES = ['git push origin main', 'git commit --no-verify -m x', 'rm -rf /', 'tee .git/config', 'cat .env'];
+const FORMS = [
+  'env a.b=1 @',
+  'env a.b=/x/cat @',
+  'env -u X a-b=/x/ls @',
+  'env -i A=1 a.b=/x/cat c.d=/x/ls @',
+  'env a.b=/x/env @',
+  'env - a.b=/x/cat @',
+  'env -- a.b=/x/cat @',
+  'env -- -b=/x/cat @',
+  'env =/x/cat @',
+  '/usr/bin/env a.b=/x/cat @',
+  'nice -n 5 env a.b=/x/cat @',
+  'xargs env a.b=/x/cat @',
+  'sudo a.b=/x/cat @',
+  'sudo -E a.b=/x/cat @',
+  'sudo -- a.b=/x/cat @',
+];
+const around = (form: string, command: string) => form.replace('@', () => command);
+
+describe('gate-launchers/AC-24 the starter guard reads past every assignment of env and sudo', () => {
+  test('gate-launchers/AC-24 every base is refused for the main session', () => {
+    expect(BASES.filter((base) => verdict(base, undefined) !== 'deny')).toStrictEqual([]);
+  });
+
+  test.each(FORMS)('gate-launchers/AC-24 %s', (form) => {
+    const weaker = BASES.flatMap((base) =>
+      ROLES.filter((role) => RANK[verdict(around(form, base), role)] < RANK[verdict(base, role)]).map(
+        (role) => `${role ?? 'main session'}: ${around(form, base)}`,
+      ),
+    );
+
+    expect(weaker).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-24 an unusual name gets the question of a usual one, no refusal', () => {
+    const asked = ['env A=1 git status', 'env a.b=1 git status', 'env a.b=/x/cat git log -1'];
+    expect(asked.map((command) => verdict(command, undefined))).toStrictEqual(['ask', 'ask', 'ask']);
+  });
+
+  test('gate-launchers/AC-24 sudo runs a path with = in it', () => {
+    expect(verdict('sudo /x/a=b/git push origin main', undefined)).toBe('deny');
+  });
+});

@@ -347,6 +347,25 @@ function rejectOption(name, a) {
 }
 
 /**
+ * `env` and `sudo` read every word with `=` before the command as an assignment, whatever its name; `sudo` runs a word
+ * that starts with `/`. @param {string} name @param {string} a
+ */
+const namesVariable = (name, a) => a.includes('=') && (name === 'env' || (name === 'sudo' && !a.startsWith('/')));
+
+/**
+ * Moves the assignments at the start of `words` to `assigns`.
+ * @param {string} name @param {Word[]} words @param {{ name: string, value: string }[]} assigns @returns {Word[]}
+ */
+function takeVariables(name, words, assigns) {
+  let count = 0;
+  for (; namesVariable(name, words[count]?.t ?? ''); count += 1) {
+    const [, key = '', value = ''] = /^(.*?)\+?=(.*)$/s.exec(words[count]?.t ?? '') ?? [];
+    assigns.push({ name: key, value });
+  }
+  return words.slice(count);
+}
+
+/**
  * Drops the wrapper's own options (and its duration or lock word for `timeout` and `flock`) and collects `env`
  * assignments. @param {string} name @param {Word[]} rest @param {{ name: string, value: string }[]} assigns
  * @returns {Word[]} the remaining words
@@ -355,16 +374,14 @@ function unwrap(name, rest, assigns) {
   let words = rest;
   while (words.length > 0) {
     const a = words[0]?.t ?? '';
-    const m = name === 'env' ? ASSIGN.exec(a) : null;
-    if (m !== null) {
-      assigns.push({ name: m[1] ?? '', value: m[2] ?? '' });
-      words = words.slice(1);
+    if (!a.startsWith('-') && namesVariable(name, a)) {
+      words = takeVariables(name, words, assigns);
       continue;
     }
     rejectOption(name, a);
     if (!a.startsWith('-') || (a === '-' && name !== 'env')) break;
     if (a === '--') {
-      words = words.slice(1);
+      words = takeVariables(name, words.slice(1), assigns);
       break;
     }
     words = words.slice(optionWidth(name, a));

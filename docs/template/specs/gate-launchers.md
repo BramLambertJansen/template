@@ -211,6 +211,10 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-23** — The formatter rule reads its paths from the directory of the launcher: for a subagent
   `env -C rails prettier --write hooks` gets at least the verdict of `prettier --write rails/hooks`.
   Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-24** — The starter guard reads the assignments of `env` and `sudo` as AC-21 does, also after `--` and with a path as the
+  value. The verdict is at least that of the command without them, for a push to `main`, skipping hooks, a delete outside the
+  worktree, a write in `.git` and a secret file, for every role. `env a.b=1 git status` gets the question of `env A=1 git status`.
+  Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
   Test: `test/hooks/rolhek-lost-refusals.test.ts`
@@ -288,7 +292,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   reader than `splitCommand`, with its own false positives; none is trivial.
 - Programs that take a command but are not in the table. They keep the treatment they have now.
 - `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
-- A change in `starter/hooks/guard.mjs`, and one engine for both guards (stage G, D23).
+- Any other change in `starter/hooks/guard.mjs` than AC-24, and one engine for both guards (stage G, D23).
 
 ## Test plan
 
