@@ -15,9 +15,12 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
 
    `pnpm dev` stops with `✗ port <poort> (API_PORT|WEB_PORT) is in use` if another `pnpm dev` holds that port
    (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/nieuwe-app.mjs poorten`.
+   With `--env` it picks a free set and writes a missing `.env.local` with the matching ports in the database URLs,
+   `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs.
 
 2. When in doubt, check from a second terminal. Expect: everything ✓. The result is also in
-   `.template/doctor-full.json` (`scripts/doctor.sh`).
+   `.template/doctor-full.json` (`scripts/doctor.sh`). The script checks the toolchain, sandbox packages, Docker, git hooks,
+   the ports in `.env.local` and whether the local stack can be reached, with a repair step per problem.
 
    ```bash
    cd ~/code/<slug> && scripts/doctor.sh
@@ -30,6 +33,23 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
    ```
 
 Do not remove volumes unless you want to lose the database.
+
+## Local accounts
+
+`pnpm dev` creates the demo accounts below. The password is `lokaal-demo-wachtwoord`.
+
+| Account | Role |
+|---|---|
+| `admin@template.test` | Admin, with TOTP |
+| `gebruiker@template.test` | User |
+
+Add the local admin to your authenticator app with this URI:
+
+```text
+otpauth://totp/localhost:admin%40template.test?secret=NRXWWYLBNQWWIZLNN4WXI33UOAWXG3DFOV2GK3BNGAYDAMBQGAYA&issuer=localhost&digits=6&period=30
+```
+
+These accounts and values are for local use only. For a first admin or account recovery in another environment, follow the [admin runbook](operations/eerste-admin.md).
 
 ## The app's own agent instructions
 
