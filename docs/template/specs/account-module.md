@@ -207,7 +207,8 @@ How this stays free of app types:
 - **Auth client.** `src/core/web/lib/auth.ts` stays out of the entry and is no part of `AccountWeb`. The screens that need it (login, invitation, own account) import it statically in their own chunk: through
   `src/web/lib/auth.ts` while they are in the app, directly after their move; that app file disappears in PR 6. `useLogout` is in the entry and loads it with `await import('../lib/auth.ts')` inside its `mutationFn`, then calls
   `createAuthApi(window.location.origin).signOut()`. Only a failure of that import becomes an error class of its own inside `src/core/web/account/queries.ts`, and `onError` shows `texts.signOut.notLoaded` for it; every other error keeps
-  `useErrorText()`. No new error code, no preloading, no automatic reload, and a failed load is not kept: a next click asks again.
+  `useErrorText()`. No new error code, no preloading, and no automatic reload. The app keeps no failed
+  promise; whether the browser asks again for a module that failed differs, so the text says to reload.
 - **No `window` at load.** `createAccountWeb` does not touch `window`: `src/web/lib/session.ts` loads it, and the session tests run in the node project.
 - **Paths.** The router types `to` with the routes of the app, also inside core. Core uses `href`, like `src/core/web/lib/guard.ts` does, and reads
   search with `useSearch({ strict: false })` followed by its own schema.
@@ -367,7 +368,8 @@ PR 3 to PR 7:
 - `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs`, `scripts/seed.mjs` and `scripts/auth-schema.mjs`, PR 4: invitation mail and paths come from core and `src/shared/account.ts` (new).
 - `scripts/kit/mapindeling.mjs` checks R-ARCH-10, so that rule changes in the PR that adds or empties a folder.
 - `docs/ui-kit-basics.md`, PR 5: the path of `Section`.
-- `src/web/bundle-budget.ts`, PR 2b: `entry` 175, `loginBovenEntry` stays 45, and its comment gets the new measurement. The file is seed, so an existing app keeps its own number; the changelog fragment names the new one and the removed `AccountWeb.auth`.
+- `src/web/bundle-budget.ts`, PR 2b: `entry` 175, `loginBovenEntry` stays 45, and its comment gets the new measurement. The file is seed, so an existing app keeps its own number; the changelog fragment names the new one and the removed `AccountWeb.auth`, plus two ways an app turns red on update:
+  its own layout or entry imports `src/web/lib/auth.ts` statically (AC-35; use `useLogout` or a dynamic import), and `/login` above the entry grows by about 13 kB (measure `loginBovenEntry` again).
   `.claude/rules/web.md`, PR 2b: the line on the auth client says that sign-out loads it on demand.
 - `eslint-suppressions.json`: the entries for the moved files move along; no new entry.
 - `test/security/resources.ts` and `test/security/fixtures.ts`: the same routes and oracle rows; only imports change. Checks: `test:db`, `check:snapshot`, `pnpm ratchet`, `test/ui/bundle-budget.test.ts`, the permission test per forbidden role.
@@ -391,6 +393,7 @@ PR 3 to PR 7:
 | `test/scripts/starter-classes.test.ts` | 2 | the fixed list of app files that a kit test may import gets `src/shared/account.ts`, `src/web/lib/account.ts` and `src/web/lib/router.ts` (for `account-registration`) and loses the old contract file |
 | `test/scripts/expand-kit.test.ts` | 2 | its golden hash of a generated page follows one comment that names the moved list screen |
 | `test/ui/bundle-budget.test.ts`, `test/ui/bundle.test.ts` | 2b | no assertion changes; both read the lower entry budget, and the second one's chunk helper also keeps file name and imports, for AC-35 |
+| `src/core/web/account/session.test.tsx` | 2b | loads `../lib/auth.ts` up front, so the first load of the client does not run inside the `waitFor` of AC-19; no assertion changes |
 | `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
 | `src/web/copy/woordenlijst.test.ts` | 2 | does not see the kit screen texts: they are added, otherwise the word list loses them |
 | `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
@@ -447,7 +450,8 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 - **Floor.** On 22 December 2026 `.kit/floor.json` names no test file of the account screens, routes or contracts. It does name `src/shared/permissions.test.ts`, `test/security/routes.int.test.ts` and
   `test/security/ownership.int.test.ts`: file and titles stay. If a listed test moves after all, its path in the floor changes in the same PR; a title never.
 - **PR 2b.** e2e runs against the Vite dev server (`playwright.config.ts`), where the client is not a chunk but the module request that ends in `/src/core/web/lib/auth.ts`; block that one. The login screen has already loaded it in the same tab, so
-  the test loads `/` afresh after signing in and checks that the blocked request was made. That the built app has a separate chunk is proven by AC-35. `src/web/logout-failure.test.tsx` and AC-19 stay as they are and cover the ordinary sign-out.
+  the test loads `/` afresh after signing in and checks that the blocked request was made. That the built app has a separate chunk is proven by AC-35. `src/web/logout-failure.test.tsx` and AC-19
+  cover the ordinary sign-out. The tests of AC-19 and AC-37 load the client up front, so its first load does not eat the time of a `waitFor`.
 - Existing evidence that must stay green in every PR: `test:db`, e2e including axe, `test/security/`, `test/rails/`; an assertion changes only where that list says so.
 - Each PR runs the assembled starter once with one overridden text and one changed path, as a step in the PR.
 - Tester first for PR 2 to PR 7: stubs with the signatures above, then tests, then the move.
