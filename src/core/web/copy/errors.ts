@@ -24,4 +24,7 @@ export const coreErrorTexts = {
   ACCOUNT_INVITED: 'Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in.',
   ACCOUNT_BLOCKED: 'Dit account is geblokkeerd. Deblokkeer het eerst.',
   ACCOUNT_DEACTIVATED: 'E-mailadres of wachtwoord klopt niet.',
+  INVITATION_INVALID: 'Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan.',
+  RESET_LINK_INVALID: 'Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe.',
+  AUTH_BUSY: 'Het lukt nu even niet. Probeer het over een minuut opnieuw.',
 } as const satisfies Record<CoreErrorCode, string>;

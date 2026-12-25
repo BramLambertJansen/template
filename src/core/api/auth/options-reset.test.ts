@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import { describe, expect, test, vi } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import * as limits from '../../shared/limits.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Mail } from '../mail/smtp.ts';
@@ -27,8 +28,16 @@ interface Fixture {
   readonly sendInvitation: ReturnType<typeof vi.fn<(invitation: { url: string }) => Promise<void>>>;
 }
 
-function fixture(options: { credential?: boolean; updated?: boolean; mail?: boolean } = {}): Fixture {
-  const { credential = true, updated = true, mail = true } = options;
+interface FixtureOptions {
+  readonly credential?: boolean;
+  readonly updated?: boolean;
+  readonly mail?: boolean;
+  // Another path of the invitation screen than the default.
+  readonly invitation?: string;
+}
+
+function fixture(options: FixtureOptions = {}): Fixture {
+  const { credential = true, updated = true, mail = true, invitation } = options;
   const events: string[] = [];
   const queries: Fixture['queries'] = [];
   const query = (sql: string, params: readonly unknown[] = []) => {
@@ -58,6 +67,7 @@ function fixture(options: { credential?: boolean; updated?: boolean; mail?: bool
     secret: 'x'.repeat(32),
     sendInvitation,
     appName: 'Voorbeeld',
+    paths: defineAccountPaths(invitation === undefined ? {} : { invitation }),
     ...(mail ? { sendMail } : {}),
   };
   const sendResetPassword = createAuthOptions(config, pool, pool).emailAndPassword.sendResetPassword;
@@ -211,5 +221,32 @@ describe('sendResetPassword inside a mail-outcome context (spec mail-outbox, OV-
     expect([first.skipped, second.skipped]).toStrictEqual([false, false]);
     expect(invitation.sendInvitation).toHaveBeenCalledOnce();
     expect(reset.sendMail).toHaveBeenCalledOnce();
+  });
+});
+
+// Spec account-module, "Invitation and mail (PR 4)": both links follow the path of the invitation screen.
+async function linksFor(invitation?: string): Promise<readonly [string | undefined, string | undefined]> {
+  const own = invitation === undefined ? {} : { invitation };
+  const invited = fixture({ ...own, credential: false });
+  const reset = fixture(own);
+  await invited.send('tok en/1');
+  await reset.send('tok en/1');
+  const link = reset.sendMail.mock.calls[0]?.[0].text.split('\n').find((line) => line.startsWith(`${ORIGIN}/`));
+  return [invited.sendInvitation.mock.calls[0]?.[0].url, link];
+}
+
+describe('account-module: the path in the links', () => {
+  test('account-module/AC-23: with another invitation path the invitation link and the reset link point to it', async () => {
+    expect(await linksFor('/hello/there')).toStrictEqual([
+      `${ORIGIN}/hello/there?token=tok%20en%2F1`,
+      `${ORIGIN}/hello/there?token=${encodeURIComponent('tok en/1')}&soort=reset`,
+    ]);
+  });
+
+  test('account-module/AC-23: with the default path both links equal the links of before', async () => {
+    expect(await linksFor()).toStrictEqual([
+      `${ORIGIN}/uitnodiging?token=tok%20en%2F1`,
+      `${ORIGIN}/uitnodiging?token=${encodeURIComponent('tok en/1')}&soort=reset`,
+    ]);
   });
 });

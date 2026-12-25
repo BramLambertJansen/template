@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import * as limits from '../../src/core/shared/limits.ts';
-import { accountContracts } from '../../src/shared/account.ts';
+import { accountContracts, accountPaths } from '../../src/shared/account.ts';
 import { APP_ORIGIN, Browser, freshTotp, uniqueEmail } from '../auth/harness.ts';
 import { closeMailWorkerHarness, deliverQueued } from '../jobs/mail-worker-harness.ts';
 import {
@@ -50,7 +50,8 @@ async function mfaAdmin(name = 'Admin') {
 
 // The reset mail has the link `/uitnodiging?token=…&soort=reset`; the harness's tokenFrom would include `&soort=reset`.
 function resetTokenFrom(text: string): string {
-  const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(text);
+  const afterPath = text.split(`${APP_ORIGIN}${accountPaths.invitation}`)[1] ?? '';
+  const match = /^\?token=([^&\s]+)&soort=reset/.exec(afterPath);
   if (match?.[1] === undefined) throw new Error('no reset link (soort=reset) in the mail');
   return decodeURIComponent(match[1]);
 }
@@ -227,7 +228,7 @@ describe('sending a reset link (accounts/AC-16)', () => {
       'Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen.',
     );
     expect(mail?.text).toContain('De link is 1 uur geldig.');
-    expect(mail?.text).toContain(`${APP_ORIGIN}/uitnodiging?token=`);
+    expect(mail?.text).toContain(`${APP_ORIGIN}${accountPaths.invitation}?token=`);
     expect(mail?.text).toContain('&soort=reset');
   });
 

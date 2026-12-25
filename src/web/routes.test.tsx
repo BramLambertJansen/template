@@ -149,7 +149,7 @@ describe('routes van de app', () => {
   });
 
   test('/uitnodiging zonder token: één melding, geen formulier', async () => {
-    show('/uitnodiging', null);
+    show(accountPaths.invitation, null);
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.INVITATION_INVALID);
     expect(screen.queryByLabelText('Wachtwoord')).toBeNull();
