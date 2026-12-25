@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { extensionReaders } from '../../scripts/kit/starter-extensions.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec app-extensions: an app adds rules and extends a kit skill or agent without editing a kit file.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -234,6 +235,8 @@ const headings = (text: string) =>
 
 describe('the files of an app', () => {
   test('app-extensions/AC-1: CLAUDE.md is the four imports and each new file has its class', () => {
+    if (!inTemplate(ROOT)) return;
+
     const classes = app().classes;
     const wanted = {
       'CLAUDE.md': 'kit',
@@ -249,10 +252,14 @@ describe('the files of an app', () => {
   });
 
   test('app-extensions/AC-1: the first sentence of docs/app.md names CLAUDE.app.md', () => {
+    if (!inTemplate(ROOT)) return;
+
     expect(paragraphs(appText('docs/app.md'))[0]?.replace(/\s+/g, ' ')).toContain(APP_FACTS);
   });
 
   test('app-extensions/AC-2: CLAUDE.kit.md has "App rules" before "Agents" and keeps the other headings', () => {
+    if (!inTemplate(ROOT)) return;
+
     const text = appText('CLAUDE.kit.md');
 
     expect(text).toContain(`\n${APP_RULES}\n\n## Agents`);
@@ -267,10 +274,14 @@ describe('the files of an app', () => {
   });
 
   test('app-extensions/AC-3: CLAUDE.app.md is the outline', () => {
+    if (!inTemplate(ROOT)) return;
+
     expect(appText('CLAUDE.app.md')).toBe(OUTLINE);
   });
 
   test('app-extensions/AC-4: the loaded files stay within 10,900 bytes and none of the imports imports another', () => {
+    if (!inTemplate(ROOT)) return;
+
     expect(imports('See @docs/more.md for more.')).toStrictEqual(['@docs/more.md']);
     expect(imports('Write `@docs/more.md`, mail a@b.com, ask @OWNER.\n```\n@docs/more.md\n```')).toStrictEqual([]);
 
@@ -289,6 +300,8 @@ describe('the files of an app', () => {
 
 describe('the reading line', () => {
   test('app-extensions/AC-9: reviewer.md has the sentence on changed text for agents directly below its own line', () => {
+    if (!inTemplate(ROOT)) return;
+
     const lines = appText('.claude/agents/reviewer.md')
       .split('\n')
       .filter((line) => line.trim() !== '');
@@ -299,6 +312,8 @@ describe('the reading line', () => {
   });
 
   test('app-extensions/AC-18: the line stands in its place in the repo file, in spec and in every agent', () => {
+    if (!inTemplate(ROOT)) return;
+
     const intro = paragraphs(appText('.claude/repo.md').split(/^## /m)[0] ?? '');
     const agents = appPaths().filter((file) => isAgent(file) && file.endsWith('.md'));
     const misplaced = agents.filter((file) => {
@@ -315,6 +330,8 @@ describe('the reading line', () => {
   });
 
   test('app-extensions/AC-10: no pointer to a heading names CLAUDE.md, and each one to CLAUDE.kit.md exists', () => {
+    if (!inTemplate(ROOT)) return;
+
     expect(claudePointers('"A" in `CLAUDE.md`; "B" and "C" in CLAUDE.kit.md. Load `CLAUDE.md`.')).toStrictEqual([
       { heading: 'A', file: 'CLAUDE.md' },
       { heading: 'B', file: 'CLAUDE.kit.md' },
@@ -333,6 +350,8 @@ describe('the reading line', () => {
   });
 
   test('app-extensions/AC-11: every heading and every step in a reader can be named', () => {
+    if (!inTemplate(ROOT)) return;
+
     expect(doublePlaces('## A\n\n### B\n\n## A\n')).toStrictEqual(['"A"']);
     expect(doublePlaces('## A\n1. x\n\n1. y\n')).toStrictEqual(['step 1 of "A"']);
     expect(doublePlaces('## A\n1. x\n## B\n1. y\n````text\n## A\n```\n## B\n```\n````\n')).toStrictEqual([]);
@@ -346,6 +365,8 @@ describe('the reading line', () => {
   });
 
   test('app-extensions/AC-12: the form is the literal text and each place of its examples matches once', () => {
+    if (!inTemplate(ROOT)) return;
+
     expect(matchCount('## Cut\n## Other\n1. x\n', '"Cut"')).toBe(1);
     expect(matchCount('## A\n3. x\n## B\n3. y\n', 'step 3')).toBe(2);
     expect(matchCount('## A\n3. x\n## B\n3. y\n', 'step 3 of "B"')).toBe(1);

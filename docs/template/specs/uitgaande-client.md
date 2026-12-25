@@ -87,7 +87,9 @@ last two go without a network call.
 - **Startup** (`OutboundConfigError`): `name` invalid; `hosts` empty, with scheme, port or `*`; host of `baseUrl` not in `hosts`
   (both normalized with `new URL('https://' + h).hostname`); `http:`, an IP literal or `localhost` outside `local` and `test`;
   in `headers` one of `Idempotency-Key`, `Content-Type`, `Content-Length`, `Host` or a hop-by-hop header (RFC 9110
-  §7.6.1, plus `Transfer-Encoding` and `Proxy-*`); a limit < 1 or above
+  §7.6.1, plus `Transfer-Encoding` and `Proxy-*`), or `X-HTTP-Method-Override`, `X-HTTP-Method` or `X-Method-Override`, for
+  every client: a partner may read the request as that other method, past "Direction" in spec
+  [koppelingsregister](koppelingsregister.md) (OV-6 below); names as they are sent, in any casing and with `_` read as `-`; a limit < 1 or above
   the hard limit; `timeoutMs > budgetMs`.
 - **Call** (`OutboundUsageError`): template outside the rules above (also `?` or `#`); `:naam` and `params` do not match exactly;
   parameter empty, `.` or `..`; body on `GET`, `HEAD`, `DELETE`; `expect` outside 400–499 or with 429; invalid key; URL check fails.
@@ -184,6 +186,15 @@ Against the fake partner; "no call" means that its counter stays 0.
   Test: `test/outbound/route-guard.int.test.ts`
 - **uitgaande-client/AC-16** — `statusFor` returns 502, 503 and 504 according to the table, `coreErrorTexts` the texts above;
   `statusFor('LAST_ADMIN')` stays 409. Test: `src/core/api/errors.test.ts`
+- **uitgaande-client/AC-17** — Given `X-HTTP-Method-Override`, `X-HTTP-Method` or `X-Method-Override` in `headers`, each as written here,
+  in lower case, in upper case and with `_` for `-`, then an `OutboundConfigError` whose message does not contain the value of the header.
+  Test: `src/core/api/outbound/config.test.ts`
+- **uitgaande-client/AC-18** — Given an ordinary header in `headers` (`X-Api-Version`, `X-Payment-Method`, `X_Api_Version`), then
+  `createOutboundClient` makes a client. Test: `src/core/api/outbound/config.test.ts`
+- **uitgaande-client/AC-19** — Given `Content_Type` or `Proxy_Authorization` in `headers`, then an `OutboundConfigError`.
+  Test: `src/core/api/outbound/config.test.ts`
+- **uitgaande-client/AC-20** — Given `headers` that is not a plain object (a `Headers` or a list of pairs, through `unsafeCast`) and holds
+  `Host` or `X-HTTP-Method-Override`, then an `OutboundConfigError`. Test: `src/core/api/outbound/config.test.ts`
 
 ## Edge cases
 
@@ -214,6 +225,7 @@ Against the fake partner; "no call" means that its counter stays 0.
 - `docs/roadmap.md` ST-15: do not tick off; from "Rulebook requirements" go error codes, fake partner and the ban for `withUser`
   and `afterCommit` (R-DOC-10); the lint rules against network outside the client and `withJob` stay.
 - ST-03: the runner wraps `withJob` the same way and passes its run ID as `requestId`.
+- AC-17 to AC-20 change `src/core/api/outbound/config.ts` (list and its comment) and add a changelog fragment.
 - Not affected: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permission tests.
 
 ## Out of scope
@@ -237,3 +249,6 @@ binary responses, outbound proxy, circuit breaker.
 - **OV-4 ✅ decided** — Limits as above; `appEnv` as config, not `env()` in the client.
 - **OV-5 ✅ decided** — `shouldRetry` retries a 5xx on a query up to 2 times, so up to 9 partner calls: do not change now;
   the spec of the partner step decides, with `rateLimit: 'duur'`.
+- **OV-6** — Refuse the headers of AC-17 for every client, or only without `write`? Recommendation: every client, one rule in one place;
+  nothing that exists uses them. Cost: a partner that takes a long query only as a `POST` with `X-HTTP-Method-Override: GET` does not
+  fit; the client then does not start, which is visible. Decided with the landing of the PR of AC-17 to AC-20.

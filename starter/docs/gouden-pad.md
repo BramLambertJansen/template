@@ -31,10 +31,12 @@ writing; if a target already exists, nothing is written.
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/specs/<name>.md` from `docs/specs/_template.md` (routes, error codes, texts, ACs,
    test plan).
 2. **Migration** with RLS (enabled and forced), explicit grants and policies using `(select app.current_user_id())`, or a
-   view owned by `app_definer`. pgTAP per policy by name: `db/tests/`. A new function gets a line in
-   `db/tests/functies.sql`. `db/tests/schrijfbaarheid.sql` guards mandatory insert fields and read visibility for deletes
-   by `app_definer`: a trigger as an insert source or a newly detected delete table needs an executed probe there. A new
-   table also registers in `app.retention`.
+   view owned by `app_definer`. pgTAP per policy by name: `db/tests/`. A new function gets a row in
+   `db/tests/app/functions.psql`. `db/tests/schrijfbaarheid.sql` guards mandatory insert fields and read visibility for
+   deletes by `app_definer`: a trigger as an insert source or a newly detected delete table needs an executed probe, in
+   `db/tests/app/writability.psql` with its sample rows in `db/tests/app/writability-rows.psql`. A table with a period
+   goes in `db/tests/app/purge.psql`, a security exception in `db/tests/app/security.psql`. These files hold only rows
+   with literal values; the kit files in `db/tests` are not edited. A new table also registers in `app.retention`.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
    Without a local database: stop after the migration and say so; never write the three files by hand.
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
@@ -105,6 +107,7 @@ Follow the skill `new-integration`: classify the integration on six properties, 
 and a spec with the section "Integration". Building blocks: registry and switch (`pnpm integration:switch`), the outbound
 client with timeout, retries and schema check (`src/core/api/outbound`), secrets in env with `secret()`, and
 `definePartnerRoute` with `rateLimit: 'duur'`. Add a contract test (`describeContract`) per integration.
+Without `write` the client only reads (a `POST` with `onlyReads: true`); `path` is a literal type, `appEnv` that of the process.
 
 ## Files
 
@@ -139,7 +142,7 @@ A periodic job runs in the core runner without changing `src/core`. Define a `Jo
 (`src/core/api/jobs/runner.ts`) with a `name`, a `key` from 100 up (1 to 99 is core) and optionally `intervalSeconds`; add
 it to `appJobs` in `src/api/jobs/index.ts`. `run({ withJob, signal, log })` gets a `tx` as `app_jobs` per batch. That role
 has no table rights, only `execute` on functions of class `job`: read and write through a `security definer` function in a
-new migration, `grant execute … to app_jobs`, and a line with class `job` in `db/tests/functies.sql`. One batch per
+new migration, `grant execute … to app_jobs`, and a row with class `job` in `db/tests/app/functions.psql`. One batch per
 `withJob` call, idempotent; stop starting batches once `signal.aborted` is set (`drainBatches` does that); log only through
 `log`. Mail from an app job does not exist yet: ask the owner. Tests: a unit test of `run` with a fake `withJob` and an
 integration test as `app_jobs` (example: `src/api/jobs/files.ts` with `test/jobs/files-delete-blobs.int.test.ts`).

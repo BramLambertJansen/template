@@ -190,6 +190,28 @@
         "cloud": []
       },
       {
+        "task": "Release naar de starter-repo",
+        "local": [
+          "pnpm starter:release template-v0.5.0",
+          "PR #<n> <url>"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "Proef tegen de starter-repo",
+        "local": [
+          "pnpm starter:release --trial 0000000000000000000000000000000000000000"
+        ],
+        "cloud": []
+      },
+      {
+        "task": "`starter:release` geweigerd",
+        "local": [
+          "main"
+        ],
+        "cloud": []
+      },
+      {
         "task": "Open PR's",
         "local": [
           "gh api --paginate \"repos/{owner}/{repo}/pulls?state=open\" --jq '.[] | {number, title, ref: .head.ref}'"

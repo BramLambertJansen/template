@@ -23,7 +23,7 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
+import { gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { packageHash, readVerdicts, verdictsDir } from '../../rails/hooks/lib/review-verdict.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import {
@@ -36,12 +36,13 @@ import {
 } from '../../rails/hooks/lib/signal-answers.mjs';
 import { eersteGoedkeurder } from './codeowners.mjs';
 import { isDocument } from './docs-lane.mjs';
-import { KERN_BESTANDEN, vloerBestanden } from './floor.mjs';
+import { KERN_BESTANDEN, vloerBestanden, VLOER_EIGEN } from './floor.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { alle, bestandOp, ownSkillsOutcome } from './own-skills.mjs';
 import { branchVan, pakketNamen } from './reviewpakket.mjs';
 import { isLower, packagedRoute, routeLine } from './route.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
+import { repository } from './github-rest.mjs';
 import { checkProgress } from './pr-verify.mjs';
 import { veld } from './veld.mjs';
 
@@ -213,11 +214,21 @@ function padOordeel(api, { repo, nummer, mainSha, gates, excused = new Set() }) 
 const ONLEESBAAR_VLOER = 'the files of the PR or the floor list on main cannot be read: the owner lands it';
 const KERN_MAPPEN = ['.claude/', '.github/', 'rails/hooks/'];
 
-/** A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL under db/tests/. @param {string} bestand */
+/**
+ * A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL (`.sql`, `.psql`) under db/tests/. A file of
+ * `VLOER_EIGEN` is no test file: the floor reason names it. @param {string} bestand
+ */
 function isTestbestand(bestand) {
+  if (VLOER_EIGEN.includes(bestand)) return false;
   const laatste = bestand.split('/').at(-1) ?? '';
-  return /\.(test|spec)\./.test(laatste) || (bestand.startsWith('db/tests/') && laatste.endsWith('.sql'));
+  return /\.(test|spec)\./.test(laatste) || (bestand.startsWith('db/tests/') && /\.p?sql$/.test(laatste));
 }
+
+/** pg_prove runs only the `.sql` files below db/tests (spec kit-and-app-parts AC-58). @param {string} bestand */
+const runsInPgProve = (bestand) => bestand.startsWith('db/tests/') && bestand.endsWith('.sql');
+
+/** A row file is read by a test and is none itself. @param {string} bestand */
+const isRowFile = (bestand) => bestand.startsWith('db/tests/') && bestand.endsWith('.psql');
 
 /** Settings, hooks or workflows (AC-14 c). @param {string} bestand */
 const kernPad = (bestand) => KERN_BESTANDEN.has(bestand) || KERN_MAPPEN.some((map) => bestand.startsWith(map));
@@ -227,8 +238,10 @@ function verwijderdeTest(item) {
   const [naam = '', vorige = ''] = padenVanBestand(item);
   const status = veld(item, 'status');
   if (status === 'removed') return isTestbestand(naam) ? naam : null;
-  if (status === 'renamed' && isTestbestand(vorige) && !isTestbestand(naam)) return vorige;
-  return null;
+  if (status !== 'renamed' || !isTestbestand(vorige)) return null;
+  const switchedOff =
+    !isTestbestand(naam) || (runsInPgProve(vorige) && !runsInPgProve(naam)) || (isRowFile(naam) && !isRowFile(vorige));
+  return switchedOff ? vorige : null;
 }
 
 /**
@@ -731,11 +744,9 @@ export function nummerUit(args, script = 'pr:merge') {
 function main() {
   const root = process.cwd();
   const nummer = nummerUit(process.argv.slice(2));
-  const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
-  const authority = base === undefined ? null : readAuthority({ root, base });
+  // Refuses an origin that is not the repository the anchor names, before anything is read or written.
+  const repo = repository(root, 'pr:merge');
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
-  if (authority === null) throw new Error('No readable trusted base');
-  const repo = authority.repository;
   const branch = branchVan(root);
   const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
   const packageText = found === undefined ? undefined : (found?.text ?? null);

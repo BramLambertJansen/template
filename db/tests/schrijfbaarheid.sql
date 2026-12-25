@@ -6,6 +6,9 @@
 -- structure check and the insert or delete actually run. Registrations are input for those operations,
 -- not an exemption from the checks; the observations also record the unchanged protected rows.
 --
+-- The registrations and sample rows below are the kit part. Those of own tables of an app are in
+-- db/tests/app/writability.psql and db/tests/app/writability-rows.psql (spec kit-and-app-parts).
+--
 -- HELPER CONTRACTS (all in pg_temp; call with prefix pg_temp.):
 --   eff_recht(p_rel regclass, p_rol text, p_recht text, p_kolom text default null) returns boolean
 --     Effective privilege (table grant, column grant, PUBLIC, really inherited via INHERIT; a SET-only membership does
@@ -63,7 +66,7 @@
 \set ON_ERROR_ROLLBACK off
 begin;
 set search_path = tap, public;
-select plan(126);
+select plan(127);
 
 -- =====================================================================================================================
 -- 0. Registration and evidence tables
@@ -74,6 +77,17 @@ create temp table d_probe (tabel text, filterkolommen text[]);
 create temp table d_probe_rij (tabel text, rij text, waarden jsonb, verwacht text, reden text);
 create temp table d_uitvoering (tabel text, rijen integer, foutcode text, melding text, stmt text);
 create temp table d_observatie (moment text, tabel text, rijen jsonb);
+
+-- Rows of the app; checked after the helpers (section 2) and only then added to the tables above.
+\ir kit/tables.psql
+create temp table app_i_registratie (
+  tabel text not null, rol text not null, kolom text not null, invoer jsonb not null, reden text not null
+);
+create temp table app_d_probe (tabel text not null, filterkolommen text[] not null);
+create temp table app_d_probe_rij (
+  tabel text not null, rij text not null, waarden jsonb not null, verwacht text not null, reden text not null
+);
+\ir app/writability.psql
 
 -- =====================================================================================================================
 -- 1. Catalog helpers and probe executors
@@ -396,6 +410,22 @@ begin
     select p_tabel, p.rijen, p.foutcode, p.melding, p.stmt from pg_temp.d_delete_probe(p_tabel) p;
 end $$;
 
+-- True for a table of the app: written as format('%I.%I') gives it, in public or app, and not a kit table.
+create function pg_temp.own_table(p_name text) returns boolean language sql stable as $$
+  select p_name not in (select table_name from kit_tables) and p_name in (
+    select pg_temp.qn(c.oid) from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+    where n.nspname in ('public', 'app') and c.relkind in ('r', 'p'))
+$$;
+
+-- Turns FORCE row level security on or off for the given tables.
+create function pg_temp.set_force(p_rels regclass[], p_on boolean) returns void language plpgsql as $$
+declare v_rel regclass;
+begin
+  foreach v_rel in array p_rels loop
+    execute format('alter table %s %s row level security', v_rel, case when p_on then 'force' else 'no force' end);
+  end loop;
+end $$;
+
 -- Snapshot of the COMPLETE stored rows (including ids) of all registered sample rows, per table; reads as the
 -- caller (owner app_migrator with NO FORCE), identifies rows by the registered values.
 create function pg_temp.snap_alle() returns jsonb language plpgsql as $$
@@ -405,7 +435,7 @@ begin
     execute format(
       $f$select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text), '[]'::jsonb) from %s t
          where exists (select 1 from pg_temp.d_probe_rij x where x.tabel = %L and to_jsonb(t) @> x.waarden)$f$,
-      r.tabel, r.tabel) into v_rows;
+      r.tabel::regclass, r.tabel) into v_rows;
     v_res := v_res || jsonb_build_object(r.tabel, v_rows);
   end loop;
   return v_res;
@@ -509,6 +539,37 @@ create function pg_temp.catalogus_stempel() returns text language sql stable as 
        from pg_catalog.pg_auth_members m) q)))
 $$;
 
+-- The account of the sample rows (section 9) and of the insert registrations of an app.
+insert into better_auth."user" (id, name, email, "emailVerified")
+  values ('sbf-files', 'Writability', 'sbf-files@test.local', true);
+
+-- Rows of the app: a row for a kit table, or for a name that is no own table, is refused and not added. The insert
+-- registrations run here, because the first I gate below already demands zero violations.
+select is(
+  array(
+    select v.regel from (
+      select format('app_i_registratie: %s', tabel) from app_i_registratie where not pg_temp.own_table(tabel)
+      union select format('app_d_probe: %s', tabel) from app_d_probe where not pg_temp.own_table(tabel)
+      union select format('app_d_probe_rij: %s', tabel) from app_d_probe_rij where not pg_temp.own_table(tabel)
+      union select format('app_d_probe_rij without a row in app_d_probe: %s', tabel) from app_d_probe_rij
+        where pg_temp.own_table(tabel) and tabel not in (select tabel from app_d_probe)
+    ) v (regel) order by 1
+  ),
+  '{}'::text[],
+  'db/tests/app/writability.psql names only own tables, written as format(''%I.%I'') gives them, each sample row with a probe'
+);
+delete from app_i_registratie where not pg_temp.own_table(tabel);
+delete from app_d_probe where not pg_temp.own_table(tabel);
+delete from app_d_probe_rij where not pg_temp.own_table(tabel);
+insert into pg_temp.i_registratie select * from app_i_registratie;
+insert into pg_temp.d_probe select * from app_d_probe;
+insert into pg_temp.d_probe_rij select * from app_d_probe_rij;
+do $$ begin perform pg_temp.i_voer_uit(); end $$;
+-- Deferred constraints of own tables are checked now, because ALTER TABLE in section 9 refuses pending trigger events.
+-- Then deferred again, so sample rows that refer to each other can still be inserted there.
+set constraints all immediate;
+set constraints all deferred;
+
 -- =====================================================================================================================
 -- 3. The real gate before the fixtures (AC-8: real gate, before and after cleanup)
 -- =====================================================================================================================
@@ -524,8 +585,10 @@ select is(
 );
 select is(
   array(select x from pg_temp.d_kandidaten() x order by x),
-  array['app.audit_log|app_definer', 'app.file_deletions|app_definer', 'app.mail_outbox|app_definer', 'app.one_time_use|app_definer',
-        'app.rate_limits|app_definer', 'app.roles|app_definer', 'public.files|app_definer'],
+  array(select v.x from (
+    select unnest(array['app.audit_log|app_definer', 'app.file_deletions|app_definer', 'app.mail_outbox|app_definer',
+      'app.one_time_use|app_definer', 'app.rate_limits|app_definer', 'app.roles|app_definer', 'public.files|app_definer'])
+    union all select tabel || '|app_definer' from app_d_probe) v (x) order by x),
   'database-checks/AC-6: D discovers exactly app.audit_log, app.file_deletions, app.mail_outbox, app.one_time_use, app.rate_limits, app.roles and public.files (FORCE RLS, DELETE, permissive DELETE/ALL policy)'
 );
 select is(
@@ -851,6 +914,17 @@ select is(array(select x from pg_temp.d_kandidaten('sbf_fx.d_erf_delset'::regcla
 -- =====================================================================================================================
 -- 9. D behaviour probes: real deletes as app_definer, observation as owner (AC-6, AC-7, AC-9)
 -- =====================================================================================================================
+-- Sample rows of the app, first: FORCE off for every own table that has it, so a parent table without a probe of its
+-- own can get a row too; deferred constraints are checked now, because ALTER TABLE refuses pending trigger events.
+create temp table forced_tables as
+  select c.oid::regclass as rel from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname in ('public', 'app') and c.relkind in ('r', 'p') and c.relforcerowsecurity
+    and pg_temp.qn(c.oid) not in (select table_name from kit_tables);
+do $$ begin perform pg_temp.set_force(array(select rel from forced_tables), false); end $$;
+\ir app/writability-rows.psql
+set constraints all immediate;
+do $$ begin perform pg_temp.set_force(array(select rel from forced_tables), true); end $$;
+
 -- Sample rows for the real tables. app.audit_log: an expired row and a row still to keep that both match the WHERE
 -- (id and at); app.rate_limits: an expired window and a running window, both on key.
 with oud as (
@@ -893,8 +967,6 @@ insert into pg_temp.d_probe_rij values
 -- with FORCE off for a while (app_definer has no insert policy on public.files); then FORCE is on again. The delete
 -- as app_definer fires the trigger files_enqueue_deletion, which puts a key files/<id> in app.file_deletions; that
 -- extra row falls outside the registered sample rows (other key). app.file_deletions is a deliberately open queue.
-insert into better_auth."user" (id, name, email, "emailVerified")
-  values ('sbf-files', 'Writability', 'sbf-files@test.local', true);
 alter table public.files no force row level security;
 with oud as (
   insert into public.files (owner_id, filename, content_type, size_bytes, status, upload_expires_at)
@@ -1012,6 +1084,7 @@ alter table sbf_fx.d_all_restr no force row level security;
 alter table sbf_fx.d_geen_pos no force row level security;
 alter table sbf_fx.d_notrun no force row level security;
 alter table sbf_fx.d_kolrecht no force row level security;
+do $$ begin perform pg_temp.set_force(array(select tabel::regclass from app_d_probe), false); end $$;
 select pg_temp.snap_alle() as snap_voor \gset
 rollback to savepoint obs_voor;
 release savepoint obs_voor;
@@ -1047,7 +1120,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['app.audit_log', 'app.rate_limits', 'app.one_time_use', 'app.roles', 'public.files', 'app.file_deletions', 'app.mail_outbox', 'sbf_fx.d_vis_false', 'sbf_fx.d_restr_false',
-                           'sbf_fx.d_all_true', 'sbf_fx.d_all_restr', 'sbf_fx.d_geen_pos'] loop
+                           'sbf_fx.d_all_true', 'sbf_fx.d_all_restr', 'sbf_fx.d_geen_pos']
+    || array(select tabel from app_d_probe order by ctid) loop
     perform pg_temp.d_voer_uit(t);
   end loop;
 end $$;
@@ -1070,6 +1144,7 @@ alter table sbf_fx.d_all_restr no force row level security;
 alter table sbf_fx.d_geen_pos no force row level security;
 alter table sbf_fx.d_notrun no force row level security;
 alter table sbf_fx.d_kolrecht no force row level security;
+do $$ begin perform pg_temp.set_force(array(select tabel::regclass from app_d_probe), false); end $$;
 select pg_temp.snap_alle() as snap_na \gset
 rollback to savepoint obs_na;
 release savepoint obs_na;
@@ -1219,8 +1294,8 @@ select ok(
 -- =====================================================================================================================
 -- Cleanup without rollback (no TAP in a savepoint rolled back later): the fixtures are removed explicitly.
 drop schema sbf_fx cascade;
-delete from pg_temp.i_registratie;
-delete from pg_temp.i_uitvoering;
+delete from pg_temp.i_registratie where tabel like 'sbf_fx.%';
+delete from pg_temp.i_uitvoering where tabel like 'sbf_fx.%';
 delete from pg_temp.d_observatie where tabel like 'sbf_fx.%';
 delete from pg_temp.d_uitvoering where tabel like 'sbf_fx.%';
 delete from pg_temp.d_probe_rij where tabel like 'sbf_fx.%';
@@ -1241,11 +1316,14 @@ select is(array(select x from pg_temp.d_structuur() x order by x), '{}'::text[],
   'database-checks/AC-8: after cleanup the real D structure gate is green');
 select is(
   array(select x from pg_temp.d_kandidaten() x order by x),
-  array(select tabel || '|app_definer' from pg_temp.d_probe order by tabel),
+  array(select tabel || '|app_definer' from pg_temp.d_probe order by 1),
   'database-checks/AC-7: every discovered D table (audit_log, file_deletions, mail_outbox, one_time_use, rate_limits, roles and files) has a registered probe');
 select is(
   array(select tabel from pg_temp.d_uitvoering where rijen >= 1 order by tabel),
-  array['app.audit_log', 'app.file_deletions', 'app.mail_outbox', 'app.one_time_use', 'app.rate_limits', 'app.roles', 'public.files'],
+  array(select v.x from (
+    select unnest(array['app.audit_log', 'app.file_deletions', 'app.mail_outbox', 'app.one_time_use', 'app.rate_limits',
+      'app.roles', 'public.files'])
+    union all select tabel from app_d_probe) v (x) order by x),
   'database-checks/AC-7: every discovered D table really ran with a positive rowcount');
 select is(array(select x from pg_temp.d_gedrag() x order by x), '{}'::text[],
   'database-checks/AC-8: after cleanup the real D behaviour gate is green (registration, privileges, rowcount and per-row outcome)');

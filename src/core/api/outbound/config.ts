@@ -31,7 +31,8 @@ export interface Target {
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 
-// Headers the client sets itself or that apply per connection (RFC 9110 §7.6.1, plus Transfer-Encoding and Proxy-*).
+// Refused headers: set by the client itself, per connection (RFC 9110 §7.6.1, plus Transfer-Encoding and Proxy-*) or
+// naming another method (X-HTTP-Method-Override, X-HTTP-Method, X-Method-Override). Compared with `_` read as `-`.
 const FORBIDDEN_HEADERS = new Set([
   'idempotency-key',
   'content-type',
@@ -44,6 +45,9 @@ const FORBIDDEN_HEADERS = new Set([
   'trailer',
   'transfer-encoding',
   'upgrade',
+  'x-http-method-override',
+  'x-http-method',
+  'x-method-override',
 ]);
 
 const fail = (message: string): never => {
@@ -103,17 +107,20 @@ function checkTarget(config: OutboundConfig, url: URL): void {
   if (isLocalHost(url.hostname)) fail('outside local and test no IP address or localhost');
 }
 
+// The names are checked on the built object, so the check sees exactly what is sent; it gives them in lower case.
 function fixedHeaders(headers: Readonly<Record<string, string>>): Headers {
-  for (const name of Object.keys(headers)) {
-    const lower = name.toLowerCase();
-    if (FORBIDDEN_HEADERS.has(lower) || lower.startsWith('proxy-'))
-      fail('headers contains a header that is not allowed');
-  }
+  let built: Headers;
   try {
-    return new Headers(headers);
+    built = new Headers(headers);
   } catch {
     return fail('headers contains an invalid name or value');
   }
+  for (const name of built.keys()) {
+    const compared = name.replaceAll('_', '-');
+    if (FORBIDDEN_HEADERS.has(compared) || compared.startsWith('proxy-'))
+      fail('headers contains a header that is not allowed');
+  }
+  return built;
 }
 
 // A limit is an integer from 1 up to and including the hard limit; without a value the default.

@@ -1,0 +1,5 @@
+-- Own exceptions of the app for db/tests/security.sql. Only rows, with literal values:
+--   insert into app_owner_uitzonderingen (tabel, reden) values (...);
+--   insert into app_predicaat_uitzonderingen (tabel, policy, reden) values (...);
+--   insert into app_grant_allowlist (tabel, rol, recht, reden) values (...);
+-- A row for a kit table is refused.

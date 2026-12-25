@@ -47,7 +47,7 @@ function AccordionItem({
           ref={trigger}
           id={`${base}-trigger`}
           variant="ghost"
-          className="w-full justify-between whitespace-normal text-start break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className="w-full justify-between whitespace-normal text-start break-words aria-disabled:cursor-not-allowed"
           aria-expanded={state.open}
           aria-controls={`${base}-panel`}
           aria-disabled={item.disabled || undefined}

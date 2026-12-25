@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AssembleError } from './starter-error.mjs';
 import { checkReadingLines, extensionReaders, REPO_FILE } from './starter-extensions.mjs';
+import { releaseFiles } from './starter-release-notes.mjs';
 import { isWorkflow, templateVersions, withTemplateVersions } from './starter-versions.mjs';
 
 export { AssembleError };
@@ -290,7 +291,7 @@ export function plan(repo) {
   const copy = manifestFiles(repo);
   const root = path.join(repo, STARTER);
   const files = lstatNoSymlink(repo, STARTER) === null ? [] : walk(root);
-  const overlay = overlays(repo, files);
+  const overlay = [...overlays(repo, files), ...releaseFiles(repo)];
   const paths = [...new Set([...copy, ...overlay.map(({ to }) => to)])].sort();
   const rules = classRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
   const classes = classify(paths, rules);

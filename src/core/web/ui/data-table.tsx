@@ -167,7 +167,6 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           variant="outline"
           // busy, not disabled: a disabled button loses the focus.
           busy={props.busy === true || props.loadMore.loading}
-          className="aria-disabled:opacity-50"
           onClick={() => {
             if (props.busy !== true && props.loadMore?.loading === false) props.loadMore.onLoadMore();
           }}

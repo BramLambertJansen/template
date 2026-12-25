@@ -25,7 +25,7 @@ Load the skill before the step: `intake` (every request to build or change somet
 
 ## Merging
 
-The main session lands a PR with `scripts/kit/pr-merge.mjs` only if it is not ultra, is not full with new or changed behaviour, and touches none of the owner paths: migrations, permissions, auth, integrations, `partner-route.ts`, money paths, the merge script, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, `.claude/**` and `.github/**`. Every other PR goes to the owner; `.github/CODEOWNERS` marks those paths. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
+The main session lands a PR with `scripts/kit/pr-merge.mjs` only if it is not ultra, not full with new or changed behaviour, and touches no owner path: migrations, permissions, auth, integrations, `partner-route.ts`, money paths, the merge script, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, `.claude/**` and `.github/**`. Other PRs and `release/template-v*` go to the owner; `.github/CODEOWNERS` marks the paths. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
 
 ## Stop and ask
 

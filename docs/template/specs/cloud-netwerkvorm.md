@@ -147,7 +147,7 @@ string `"false"`, which a session with the old schema probably sends for another
    OV-12):
    - **N-1** (AC-14): the main rule decodes every percent escape except `%3F` and `%23` and also refuses `…/branches/main/rename`. GraphQL
      `deleteRef`/`updateRef` is **accepted**: those mutations take a ref ID, not a name, so the role gate does not see which ref
-     it is; the ruleset on GitHub stays the boundary (OV-9). Also accepted (review): the gh placeholder `{branch}`. Dot segments
+     it is; the ruleset on GitHub stays the boundary (OV-9). A writing call with the gh placeholder `{branch}` or `:branch` is refused as unreadable (gh-endpoint-form/AC-23). Dot segments
      (`heads/x/../main`) are read since spec gh-endpoint-form. Query and fragment are dropped before decoding, because a
      `%3F` or `%23` is a character in the path for GitHub.
    - **N-3** (AC-15): point 3 applies under every server name: `mcp__<server>__push_files`, `…__create_or_update_file` and

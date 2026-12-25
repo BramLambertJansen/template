@@ -230,6 +230,14 @@ function ToastExample() {
       >
         Toon fout-toast
       </Button>
+      <Button
+        variant="outline"
+        onClick={() => {
+          toast.clear();
+        }}
+      >
+        Wis meldingen
+      </Button>
     </div>
   );
 }

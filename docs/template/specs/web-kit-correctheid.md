@@ -73,7 +73,7 @@ n/a — existing components and screens, no new API, permission or error code.
   block or deactivate); the parent does not need to reset the mutation. `children` stays available for other content. Callers migrated:
   `files-page.tsx`, `sessions-section.tsx` (the error was behind the modal), `account-status-dialog.tsx`,
   `reset-link-dialog.tsx`, `revoke-invitation-dialog.tsx`.
-- **AsyncView.** On `isFetchNextPageError` of an infinite query with data: the children stay, below them an alert
+- **AsyncView.** On `isFetchNextPageError` of an infinite query with data (remembered while a new fetch runs, `async-view-running.test.tsx`): the children stay, below them an alert
   with `uiTexts.loadMoreFailed`, the error text, `ErrorReference` and "Opnieuw proberen" (`fetchNextPage`, busy while
   fetching). With `refresh` the stale message shows the error (as resource-generator/AC-6 records) and its "Opnieuw proberen" then calls `fetchNextPage` instead of `refetch`. The list's own "Meer laden" stays; both fetch the same next page. A failed background refresh keeps the data too, with and without `refresh`: on a server or network error
   and on a 429 (`async-view-retain.test.tsx`); any other 4xx replaces the data with the error view (`async-view-refresh.test.tsx`).

@@ -53,7 +53,8 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   tool call, so with PreToolUse also before the Bash call that starts `feiten.mjs`). With
   `env.CLAUDE_CODE_SESSION_ID`, `recenteMeting` is true if the file of that session (`bestand({ session_id, cwd: root },
   env)` from the same module) has a modification time of at most 120 s before `nu`; another session that fills the same (shared)
-  folder then does not count. Without a session id every `*.jsonl` in the folder counts, with a window of at most 10 s. `ouder` is the folder
+  folder then does not count. Without a session id every `*.jsonl` in the folder counts, except the file of events without a session id
+  (`onbekend.jsonl`: a test or a call by hand), with a window of at most 10 s. `ouder` is the folder
   above `root` and `buitenWerkmapSchrijfbaar` is true if `access(ouder, W_OK)` succeeds. Test: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-3** — Missing or unreadable input fails closed, so with a message: no storage folder (`opslagmap` returns
   `null`), a folder that does not exist, an empty folder, a folder that cannot be read, a `*.jsonl` whose `stat` fails, or only

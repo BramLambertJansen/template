@@ -5,6 +5,7 @@ import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 import { CODESPAN, HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { decide } from '../../starter/hooks/guard.mjs';
 
 // Spec deliver/AC-12 to AC-17 and AC-19 to AC-21: the app gets the shared core and its own four detail files, and what
@@ -111,6 +112,8 @@ function unknownInApp(text: string, { paths, scripts, templateSkills }: Assemble
 
 describe('deliver: the assembly of the app', () => {
   test('deliver/AC-12: the app gets the core unchanged and its own four detail files, all of class kit', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, overlay, classes } = plan(ROOT);
     const overlaysTo = (to: string) => overlay.filter((file) => file.to === to).map(({ from }) => from);
 
@@ -126,6 +129,8 @@ describe('deliver: the assembly of the app', () => {
 
 describe('deliver: the files of the app', () => {
   test('deliver/AC-13: everything the four files of the app name exists in the assembled app', () => {
+    if (!inTemplate(ROOT)) return;
+
     const made: Assembled = { paths: ['docs/a.md'], scripts: ['pr:merge'], templateSkills: ['intake'] };
     const bad = 'See `docs/b.md`, skill `nope`, `intake`, `pnpm meting`, `node scripts/x.mjs` (R-WORK-1, feiten.mjs).';
     const good = 'See `docs/a.md`, `origin/main`, `docs/<name>.md`, `pnpm pr:merge <nr>`.';

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence';
 
 // Ticket 80: one skill for writing tests. The titles are the criteria of the brief in the PR.
@@ -24,6 +25,8 @@ describe('skill tdd', () => {
   });
 
   test('the starter gets the skill tdd unchanged and its CLAUDE.md lists it', () => {
+    if (!inTemplate(ROOT)) return;
+
     const { copy, overlay, classes } = plan(ROOT);
 
     expect(copy).toContain(SKILL);

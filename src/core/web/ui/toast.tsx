@@ -5,7 +5,7 @@ import { Button } from './button.tsx';
 
 // Toast: short feedback after an action ("gelukt" or "fout"). Context without a global store: ToastProvider sits in the
 // app root and renders the toasts itself, once for the whole app and after its children, so a toast survives a shell
-// change (spec schillen). Toaster is internal: a separate <Toaster /> would give duplicate toasts. The list has
+// change (spec schillen), except when the signed-in layout goes away: it then calls clear(), as on another user. Toaster is internal: a separate <Toaster /> would give duplicate toasts. The list has
 // data-toaster for tests, no role or aria-live (see below). Toasts follow the theme of the document. Success is a
 // polite status message (role=status, polite), an error is announced right away (role=alert, assertive). The role sits
 // on the card and there is no aria-live container around it: a role inside an aria-live region makes NVDA announce the
@@ -23,6 +23,8 @@ interface ToastItem {
 interface ToastApi {
   readonly success: (message: string) => void;
   readonly error: (message: string) => void;
+  // Removes every message, e.g. because another user is signed in.
+  readonly clear: () => void;
 }
 
 type HoldKind = 'hover' | 'focus';
@@ -166,6 +168,10 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
     setToasts((current) => [...current, { id, tone, message }].slice(-MAX_TOASTS));
   }, []);
 
+  const clear = useCallback(() => {
+    setToasts((current) => (current.length === 0 ? current : []));
+  }, []);
+
   const api = useMemo<ToastApi>(
     () => ({
       success: (message) => {
@@ -174,8 +180,9 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
       error: (message) => {
         add('error', message);
       },
+      clear,
     }),
-    [add],
+    [add, clear],
   );
   const state = useMemo<ToastState>(() => ({ toasts, dismiss, hold, release }), [toasts, dismiss, hold, release]);
 

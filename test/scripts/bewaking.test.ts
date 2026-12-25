@@ -179,6 +179,17 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
     ).not.toContain('project hooks');
   });
 
+  // The file of events without a session is `onbekend.jsonl`: test runs and calls by hand (lesson #1649).
+  test('without a session id a recent file of events without a session does not hide the message about hooks, and a session file beside it does', () => {
+    const map = tijdelijk();
+    meting(map, 'onbekend.jsonl', 0);
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: undefined, METING_DIR: map };
+
+    expect(bewakingMeldingIn(REPO, env, NU) ?? '').toContain('project hooks');
+    meting(map, 'other.jsonl', 0);
+    expect(bewakingMeldingIn(REPO, env, NU) ?? '').not.toContain('project hooks');
+  });
+
   test('without METING_DIR and outside a repo: no storage directory', () => {
     const regel =
       bewakingMeldingIn(tijdelijk(), { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'x', METING_DIR: undefined }, NU) ?? '';

@@ -1,9 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { INTEGRATION_NAME_MAX_LENGTH, INTEGRATION_SWITCH_MAX_AGE_MS } from '../../shared/limits.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
-import { IntegrationConfigError, integrationTraitCatalog, registerIntegrations, type IntegrationDef } from './index.ts';
+import {
+  IntegrationConfigError,
+  integrationTraitCatalog,
+  registerIntegrations,
+  type IntegrationDef,
+  type Integrations,
+} from './index.ts';
 
 // Spec koppelingsregister, Startup (AC-1): registerIntegrations throws IntegrationConfigError for a registry that is
 // not correct; the message names the name and the rule. Also client() with an unknown name. No network and no database.
@@ -354,5 +360,99 @@ describe('koppeling-agentlaag/AC-4: integrations.defs is a frozen copy in regist
     // The host that was added to the input object later does not apply to the client.
     expect(() => integrations.client('first', { baseUrl: 'http://ander.example', appEnv: 'test' })).toThrow();
     expect(() => integrations.client('other', CLIENT_CONFIG)).toThrow(IntegrationConfigError);
+  });
+});
+
+// Spec koppelingsregister, Environment (AC-11 to AC-15): client() compares config.appEnv with APP_ENV of the process.
+
+const appConfig = (appEnv: 'local' | 'test' | 'production', baseUrl = 'https://partner.example') => ({
+  baseUrl,
+  appEnv,
+});
+
+// The error of client(); null if it gives a client.
+function clientError(integrations: Integrations, appEnv: 'local' | 'test', baseUrl?: string): unknown {
+  try {
+    integrations.client('env-partner', appConfig(appEnv, baseUrl));
+    return null;
+  } catch (error) {
+    return error;
+  }
+}
+
+describe('koppelingsregister: APP_ENV of the process and config.appEnv', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test.each([
+    ['staging', 'local'],
+    ['staging', 'test'],
+    ['production', 'local'],
+    ['production', 'test'],
+  ] as const)(
+    'koppelingsregister/AC-11: APP_ENV %s with appEnv %s gives IntegrationConfigError with the name, also with a baseUrl that is not valid',
+    (processEnv, appEnv) => {
+      const integrations = registerIntegrations([def('env-partner')]);
+      vi.stubEnv('APP_ENV', processEnv);
+
+      for (const baseUrl of ['https://partner.example', 'not a url']) {
+        const error = clientError(integrations, appEnv, baseUrl);
+        expect(error).toBeInstanceOf(IntegrationConfigError);
+        expect(error).toHaveProperty('message', expect.stringContaining('env-partner'));
+      }
+    },
+  );
+
+  test.each([
+    ['zz-unknown', 'local'],
+    ['zz-unknown', 'test'],
+    ['Test', 'local'],
+    ['Test', 'test'],
+  ] as const)(
+    'koppelingsregister/AC-12: unknown APP_ENV %s with appEnv %s gives IntegrationConfigError without that value',
+    (processEnv, appEnv) => {
+      const integrations = registerIntegrations([def('env-partner')]);
+      vi.stubEnv('APP_ENV', processEnv);
+
+      const error = clientError(integrations, appEnv);
+
+      expect(error).toBeInstanceOf(IntegrationConfigError);
+      expect(error).toHaveProperty('message', expect.not.stringContaining(processEnv));
+    },
+  );
+
+  test.each(['local', 'test', '', undefined])(
+    'koppelingsregister/AC-13: APP_ENV %j gives a client with appEnv local and test',
+    (processEnv) => {
+      const integrations = registerIntegrations([def('env-partner')]);
+      vi.stubEnv('APP_ENV', processEnv);
+
+      expect(integrations.client('env-partner', appConfig('local')).name).toBe('env-partner');
+      expect(integrations.client('env-partner', appConfig('test')).name).toBe('env-partner');
+    },
+  );
+
+  test('koppelingsregister/AC-14: APP_ENV production with appEnv production gives a client', () => {
+    const integrations = registerIntegrations([def('env-partner')]);
+    vi.stubEnv('APP_ENV', 'production');
+
+    expect(integrations.client('env-partner', appConfig('production')).name).toBe('env-partner');
+  });
+
+  test('koppelingsregister/AC-15: with an unknown APP_ENV, registerIntegrations gives a registry', () => {
+    vi.stubEnv('APP_ENV', 'zz-unknown');
+
+    expect(registerIntegrations([def('env-partner')]).names).toStrictEqual(['env-partner']);
+  });
+
+  test('koppelingsregister/AC-15: a change of APP_ENV after registerIntegrations counts for the next client', () => {
+    vi.stubEnv('APP_ENV', 'zz-unknown');
+    const integrations = registerIntegrations([def('env-partner')]);
+
+    vi.stubEnv('APP_ENV', 'test');
+    expect(clientError(integrations, 'test')).toBeNull();
+    vi.stubEnv('APP_ENV', 'production');
+    expect(clientError(integrations, 'test')).toBeInstanceOf(IntegrationConfigError);
   });
 });

@@ -1,0 +1,3 @@
+-- Sample rows in own tables for the delete probes of db/tests/schrijfbaarheid.sql. Only inserts with literal values,
+-- into public.<table> or app.<table> (no quotes, no kit table). FORCE RLS is off for own tables while this file is read.
+-- The account 'sbf-files' exists: a row with an owner_id uses it.
