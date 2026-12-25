@@ -176,7 +176,7 @@ describe('retro/AC-2 CI rounds', () => {
 // CHANGED (signal-answers/AC-8): both blocks gain the Signals line after the CI rounds line.
 // CHANGED (retro/AC-9, ticket 69): the form follows the numbers.
 // CHANGED (ticket 87, retro/AC-9): the form gains the `Skills loaded:` line, a second value the script knows.
-// CHANGED (retro/AC-9, owner decision 25 December 2026): the form loses the line about what was read but not used.
+// CHANGED (retro/AC-9, owner decision 25 December 2026): the form loses the line about what was read but not used; AC-tekst klopt.
 const form = (
   green: string,
   skills = '[fill in]',
