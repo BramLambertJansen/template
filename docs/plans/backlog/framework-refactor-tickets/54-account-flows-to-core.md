@@ -6,7 +6,7 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** plan agreed (owner, 25 December 2026). Piece 2 is on main (AC-39 and AC-39a, #1772); piece 1 is built (AC-35 to AC-38), the owner lands it. Piece 3 can start: PR 3 of ticket 51 is on main
+**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773) and 2 (AC-39 and AC-39a, #1772) are on main; piece 3 is built (AC-21, AC-22, AC-33 and AC-40 to AC-43), the owner lands it. Piece 4 waits for it
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
@@ -19,7 +19,7 @@
       proves it
 - [ ] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
 - [ ] The roadmap line of ST-17 is ticked with its proof
-- [ ] `scripts/kit/feiten-secties.mjs` finds the handler file of a moved account route without a list by hand (`inCore`)
+- [x] `scripts/kit/feiten-secties.mjs` finds the handler file of a moved account route without a list by hand (`inCore`)
 
 ## Pieces
 
@@ -29,7 +29,7 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 |---|---|---|---|
 | 1 | The browser loads the sign-in client (`src/core/web/lib/auth.ts`) only where it is needed: the screens that use it import it in their own chunk, sign-out loads it on demand (spec PR 2b) | nothing | AC-35 to AC-38; the entry stays within 175 kB and `/login` above the entry within 45; sign-out works; a failed sign-out, also when the chunk does not load, shows an error and keeps the session |
 | 2 | `safeRedirect` compares whole path segments. Today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe, not an open redirect) | nothing | such a path opens after sign-in; another origin and the login page itself, also with a query or a deeper segment, are still refused |
-| 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22 and AC-33; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
+| 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22, AC-33 and AC-40 to AC-43; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
 | 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24; AC-22 and AC-33 for its error codes |
 | 5 | Own account (spec PR 5) | 4 | AC-25; AC-22 and AC-33 for its error codes |
 | 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31; AC-22 and AC-33 for its error codes |

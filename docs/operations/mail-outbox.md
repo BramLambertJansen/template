@@ -1,7 +1,7 @@
 # Mail outbox: finding and repairing invitations
 
 Runbook for ADR 0050 point 4 and the spec mail-outbox. Inviting and inviting again put, in
-the admin's transaction, only `{kind, user_id}` into `app.mail_outbox` (`app.enqueue_mail`, `src/api/routes/accounts.ts`). The
+the admin's transaction, only `{kind, user_id}` into `app.mail_outbox` (`app.enqueue_mail`, `src/core/api/account/actions.ts`). The
 job `core.mail` (number 3, `src/core/api/jobs/mail-job.ts`) runs every 5 s (`MAIL_JOBS_INTERVAL_SECONDS`), claims per round
 at most 10 rows, each with its own lease of 5 min, creates the link only when sending (`sendCoreMail`,
 `src/core/api/auth/core-mail.ts`) and marks the outcome. The row never holds an address, link, token or text of the
@@ -68,7 +68,7 @@ mail, or invite again. At most 5 sends go out per row.
 ## Reset links
 
 "Link sturen" for an active account also goes through the outbox (`core.password_reset`, spec mail-outbox, part D;
-`src/api/routes/accounts.ts`, `src/core/api/auth/core-mail.ts`). A reset link that does not arrive is not shown in the account list
+`src/core/api/account/actions.ts`, `src/core/api/auth/core-mail.ts`). A reset link that does not arrive is not shown in the account list
 (the column `invitation` reads only `core.invitation`); find the row with `kind = 'core.password_reset'` in `app.mail_outbox`.
 `NOT_FOUND` here also means that the account is no longer active by now (blocked, deactivated or invited again).
 Repair: send a reset link again (action menu, "Link sturen"); that invalidates the previous link.

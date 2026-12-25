@@ -18,4 +18,10 @@ export const coreErrorTexts = {
   UPSTREAM_UNAVAILABLE: 'Een externe dienst is nu niet bereikbaar. Probeer het later opnieuw.',
   UPSTREAM_TIMEOUT: 'Een externe dienst reageerde niet op tijd. Probeer het later opnieuw.',
   STORAGE_UNAVAILABLE: 'Bestanden zijn nu niet beschikbaar. Probeer het later opnieuw.',
+  ALREADY_ACTIVE: 'Dit account is al actief. Een nieuwe uitnodiging is niet nodig.',
+  LAST_ADMIN: 'Er moet minstens één beheerder overblijven.',
+  OWN_ACCOUNT: 'Dit kan niet bij je eigen account.',
+  ACCOUNT_INVITED: 'Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in.',
+  ACCOUNT_BLOCKED: 'Dit account is geblokkeerd. Deblokkeer het eerst.',
+  ACCOUNT_DEACTIVATED: 'E-mailadres of wachtwoord klopt niet.',
 } as const satisfies Record<CoreErrorCode, string>;

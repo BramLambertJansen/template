@@ -15,8 +15,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('setAppTheme en applyStoredTheme', () => {
-  test('app-thema/AC-13: setAppTheme zet data-app-theme en de keuze is na herladen terug', () => {
+describe('setAppTheme and applyStoredTheme', () => {
+  test('app-thema/AC-13: setAppTheme sets data-app-theme and the choice is back after a reload', () => {
     setAppTheme('a', themes);
     expect(html.getAttribute('data-app-theme')).toBe('a');
     expect(localStorage.getItem('app-thema')).toBe('a');
@@ -27,15 +27,15 @@ describe('setAppTheme en applyStoredTheme', () => {
     expect(html.getAttribute('data-app-theme')).toBe('a');
   });
 
-  test('app-thema/AC-13: setAppTheme(null) haalt het attribuut weg en wist de keuze', () => {
+  test('app-thema/AC-13: setAppTheme(null) removes the attribute and clears the choice', () => {
     setAppTheme('b-twee', themes);
     setAppTheme(null, themes);
     expect(html.hasAttribute('data-app-theme')).toBe(false);
     expect(localStorage.getItem('app-thema')).toBeNull();
   });
 
-  test('app-thema/AC-13: een bewaarde naam buiten het register wordt genegeerd en gewist', () => {
-    localStorage.setItem('app-thema', 'verwijderd');
+  test('app-thema/AC-13: a stored name outside the registry is ignored and cleared', () => {
+    localStorage.setItem('app-thema', 'removed');
     applyStoredTheme(themes);
     expect(html.hasAttribute('data-app-theme')).toBe(false);
     expect(localStorage.getItem('app-thema')).toBeNull();
@@ -45,12 +45,12 @@ describe('setAppTheme en applyStoredTheme', () => {
     expect(html.hasAttribute('data-app-theme')).toBe(false);
   });
 
-  test('app-thema/AC-13: zonder localStorage geldt het thema tot herladen', () => {
+  test('app-thema/AC-13: without localStorage the theme holds until a reload', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('geweigerd');
+      throw new Error('refused');
     });
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('geweigerd');
+      throw new Error('refused');
     });
     setAppTheme('a', themes);
     expect(html.getAttribute('data-app-theme')).toBe('a');
@@ -58,14 +58,14 @@ describe('setAppTheme en applyStoredTheme', () => {
     expect([html.hasAttribute('data-app-theme'), html.getAttribute('data-theme')]).toStrictEqual([false, 'light']);
   });
 
-  test('app-thema/AC-13: defineThemes weigert een naam die geen kebab-case is', () => {
+  test('app-thema/AC-13: defineThemes refuses a name that is not kebab-case', () => {
     expect(() => defineThemes({ Strak: { label: 'Strak' } })).toThrow('Strak');
-    expect(() => defineThemes({ 'twee woorden': { label: 'x' } })).toThrow('twee woorden');
+    expect(() => defineThemes({ 'two words': { label: 'x' } })).toThrow('two words');
   });
 });
 
-describe('licht/donker naast het app-thema', () => {
-  test('app-thema/AC-15: setTheme wisselt licht/donker zonder het app-thema te raken, met eigen sleutels', () => {
+describe('light/dark next to the app theme', () => {
+  test('app-thema/AC-15: setTheme switches light/dark without touching the app theme, with their own keys', () => {
     setAppTheme('a', themes);
     setTheme('dark');
     expect([currentTheme(), html.getAttribute('data-app-theme')]).toStrictEqual(['dark', 'a']);
@@ -78,7 +78,7 @@ describe('licht/donker naast het app-thema', () => {
     expect([html.getAttribute('data-theme'), html.hasAttribute('data-app-theme')]).toStrictEqual(['light', false]);
   });
 
-  test('app-thema/AC-15: applyStoredTheme zet beide assen terug uit hun eigen sleutel', () => {
+  test('app-thema/AC-15: applyStoredTheme restores both axes from their own key', () => {
     localStorage.setItem('thema', 'dark');
     localStorage.setItem('app-thema', 'b-twee');
     applyStoredTheme(themes);
@@ -86,8 +86,8 @@ describe('licht/donker naast het app-thema', () => {
   });
 });
 
-describe('leeg register', () => {
-  test('app-thema/AC-17: met defineThemes({}) zet applyStoredTheme geen data-app-theme', () => {
+describe('empty registry', () => {
+  test('app-thema/AC-17: with defineThemes({}) applyStoredTheme sets no data-app-theme', () => {
     localStorage.setItem('app-thema', 'a');
     applyStoredTheme(defineThemes({}));
     expect(html.hasAttribute('data-app-theme')).toBe(false);
@@ -95,7 +95,7 @@ describe('leeg register', () => {
     expect(html.hasAttribute('data-app-theme')).toBe(false);
   });
 
-  test("app-thema/AC-17: zonder thema's zijn er geen kiezeropties (de catalogus rendert dan geen kiezer)", () => {
+  test('app-thema/AC-17: without themes there are no picker options (the catalog then renders no picker)', () => {
     expect(themeOptions(defineThemes({}))).toStrictEqual([]);
     expect(themeOptions(themes)).toStrictEqual([
       { value: '', label: 'Standaard' },

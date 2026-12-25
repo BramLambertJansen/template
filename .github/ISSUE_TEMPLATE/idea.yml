@@ -1,0 +1,39 @@
+name: Idea
+description: Something that could be better, or that is missing.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Is it a security weakness? Then do not open an issue.** Open the **Security** tab of this repository and choose **Report a vulnerability**.
+
+        Everyone who can see this repository can read your issue. Leave out passwords, keys and personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What does not work well now, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do now instead
+    validations:
+      required: false
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Use of AI
+      description: Did AI help with this report? Then name the tool in your text above.
+      options:
+        - No AI used
+        - AI helped, I checked it myself
+    validations:
+      required: true

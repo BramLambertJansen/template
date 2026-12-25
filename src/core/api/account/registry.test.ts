@@ -12,10 +12,10 @@ describe('createAccountApi', () => {
   test('account-module/AC-30: with one registry it gives GET /me and GET /accounts', () => {
     const routes = createAccountApi({ permissions, contracts: createAccountContracts(roles) });
 
-    expect(routes.map(({ contract }) => `${contract.method} ${contract.path}`).sort()).toStrictEqual([
-      'GET /accounts',
-      'GET /me',
-    ]);
+    // CHANGED (account-module, PR 3): the actions came in, so AC-43 below holds the exact list.
+    expect(routes.map(({ contract }) => `${contract.method} ${contract.path}`)).toStrictEqual(
+      expect.arrayContaining(['GET /accounts', 'GET /me']),
+    );
   });
 
   test.each([
@@ -25,5 +25,31 @@ describe('createAccountApi', () => {
     const contracts = createAccountContracts(other);
 
     expect(() => createAccountApi({ permissions, contracts })).toThrow(/regist/i);
+  });
+});
+
+describe('createAccountApi: the routes of the module', () => {
+  test('account-module/AC-43: it gives exactly one route for each contract, and none besides', () => {
+    const contracts = createAccountContracts(roles);
+
+    const routes = createAccountApi({ permissions, contracts });
+
+    expect(routes.map(({ contract }) => `${contract.method} ${contract.path}`).sort()).toStrictEqual([
+      'DELETE /accounts/:id',
+      'DELETE /accounts/:id/invitation',
+      'GET /accounts',
+      'GET /me',
+      'POST /accounts/:id/activate',
+      'POST /accounts/:id/block',
+      'POST /accounts/:id/deactivate',
+      'POST /accounts/:id/reinvite',
+      'POST /accounts/:id/reset-link',
+      'POST /accounts/:id/unblock',
+      'POST /accounts/invite',
+    ]);
+    // The same object, not a copy with the same method and path.
+    const perContract = contracts.all.map((contract) => routes.filter((route) => route.contract === contract).length);
+    expect(perContract).toStrictEqual(contracts.all.map(() => 1));
+    expect(routes).toHaveLength(contracts.all.length);
   });
 });

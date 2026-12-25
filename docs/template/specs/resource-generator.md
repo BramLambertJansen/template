@@ -125,7 +125,7 @@ n/a — no external service.
   (`scripts/kit/check-new-resource.mjs`).
 - `docs/gouden-pad.md`:
   - step 9 gets the sentence about the list pattern;
-  - the generator part names `src/api/routes/files.ts` for an own row next to `accounts.ts`;
+  - the generator part names `src/api/routes/files.ts` for the shape of a route and for an own row;
   - the sentence that `brandedId` checks only the length stays: it is about core.
 - Existing tests stay unchanged. `test/rails/new-resource-lijst.test.ts` reads the copy block and the page (`uniqueById`), and
   both still hold. No migration, permission or security declaration: `check:migrations`, `test/security/resources.ts` and the

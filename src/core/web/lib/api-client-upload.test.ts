@@ -23,7 +23,7 @@ function stubFetch(response: Response) {
 function callOf(transport: ReturnType<typeof stubFetch>): { url: string; init: RequestInit } {
   expect(transport).toHaveBeenCalledTimes(1);
   const [url, init] = transport.mock.calls[0] ?? [];
-  if (typeof url !== 'string' || init === undefined) throw new Error('fetch is niet aangeroepen met een URL en opties');
+  if (typeof url !== 'string' || init === undefined) throw new Error('fetch was not called with a URL and options');
   return { url, init };
 }
 
@@ -32,9 +32,9 @@ function headerEntries(init: RequestInit): [string, string][] {
 }
 
 describe('uploadFile', () => {
-  const file = new Blob(['%PDF-1.4 inhoud'], { type: 'application/pdf' });
+  const file = new Blob(['%PDF-1.4 content'], { type: 'application/pdf' });
 
-  test('stuurt het bestand naar de URL uit de signed upload, ongewijzigd (geen /api-voorvoegsel)', async () => {
+  test('sends the file to the URL from the signed upload, unchanged (no /api prefix)', async () => {
     const transport = stubFetch(new Response(null, { status: 200 }));
 
     await uploadFile(SIGNED, file);
@@ -44,7 +44,7 @@ describe('uploadFile', () => {
     expect(init.body).toBe(file);
   });
 
-  test('gebruikt precies de methode uit de signed upload', async () => {
+  test('uses exactly the method from the signed upload', async () => {
     const transport = stubFetch(new Response(null, { status: 200 }));
 
     await uploadFile(SIGNED, file);
@@ -52,7 +52,7 @@ describe('uploadFile', () => {
     expect(callOf(transport).init.method).toBe('PUT');
   });
 
-  test('stuurt precies de headers uit de signed upload, niet meer en niet minder', async () => {
+  test('sends exactly the headers from the signed upload, no more and no less', async () => {
     const transport = stubFetch(new Response(null, { status: 200 }));
 
     await uploadFile(SIGNED, file);
@@ -63,7 +63,7 @@ describe('uploadFile', () => {
     ]);
   });
 
-  test("stuurt geen cookies mee: credentials is 'omit', niet 'same-origin'", async () => {
+  test("sends no cookies: credentials is 'omit', not 'same-origin'", async () => {
     const transport = stubFetch(new Response(null, { status: 200 }));
 
     await uploadFile(SIGNED, file);
@@ -71,13 +71,13 @@ describe('uploadFile', () => {
     expect(callOf(transport).init.credentials).toBe('omit');
   });
 
-  test('een ok-antwoord (200 of 204) geeft undefined terug', async () => {
+  test('an ok response (200 or 204) returns undefined', async () => {
     stubFetch(new Response(null, { status: 204 }));
 
     await expect(uploadFile(SIGNED, file)).resolves.toBeUndefined();
   });
 
-  test('een niet-ok antwoord met { code, requestId } gooit ApiError met die code, status en requestId', async () => {
+  test('a non-ok response with { code, requestId } throws ApiError with that code, status and requestId', async () => {
     stubFetch(Response.json({ code: 'ALREADY_EXISTS', requestId: 'req-1' }, { status: 409 }));
 
     const error = await uploadFile(SIGNED, file).catch((caught: unknown) => caught);
@@ -87,14 +87,14 @@ describe('uploadFile', () => {
   });
 
   test.each([
-    ['een antwoord zonder JSON (HTML van een proxy)', () => new Response('<html>mis</html>', { status: 502 }), 502],
-    ['JSON zonder code', () => Response.json({ fout: 'x' }, { status: 500 }), 500],
+    ['a response without JSON (HTML from a proxy)', () => new Response('<html>wrong</html>', { status: 502 }), 502],
+    ['JSON without code', () => Response.json({ fout: 'x' }, { status: 500 }), 500],
     [
-      'een XML-foutbody van een provider',
+      'an XML error body from a provider',
       () => new Response('<Error><Code>AccessDenied</Code></Error>', { status: 403 }),
       403,
     ],
-  ])('%s gooit ApiError met code INTERNAL_ERROR en de HTTP-status', async (_, build, status) => {
+  ])('%s throws ApiError with code INTERNAL_ERROR and the HTTP status', async (_, build, status) => {
     stubFetch(build());
 
     const error = await uploadFile(SIGNED, file).catch((caught: unknown) => caught);

@@ -911,7 +911,7 @@ do not take secrets from `.env.local`. For the local smoke test, use the existin
 
 Check that the logged-in start page and the admin screen open for the matching role and that logging out goes back to
 the login page. The role switcher proves no password/MFA login. Check that separately with the existing local
-accounts following the README, or let the owner do it without sharing a password or TOTP secret. For an own
+accounts following the [reference](app-naslag.md#local-accounts), or let the owner do it without sharing a password or TOTP secret. For an own
 admin the owner follows the [admin runbook](operations/eerste-admin.md), not a new recovery path.
 
 If you have no browser access, make only this step an owner step, with the app URL, the flow and the expected screens:

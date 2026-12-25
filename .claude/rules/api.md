@@ -33,7 +33,7 @@ How (not a norm):
 
 - Extend through `src/api/app.ts`, `src/api/kit.ts`, `src/shared/permissions.ts`, `src/shared/errors.ts` (new error code), `src/shared/limits.ts`; handlers in `src/api/routes/<resource>.ts` are thin; `input`/`output` are zod schemas from `src/shared`.
 - Rate limit by default GET `lezen`, otherwise `schrijven`; `duur` in the contract (R-SEC-03).
-- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/api/routes/accounts.ts`). Details: R-DB-15.
+- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
 - Race test: exactly one of the two requests succeeds.
 
 ## Built: where everything is
@@ -45,17 +45,17 @@ in `src/shared/contracts/<resource>.ts`, then the handler in `src/api/routes/<re
 (`src/shared/contracts/index.ts`, `src/api/app.ts`). Route tests against the real database: the testkit from `src/core/api/db/testing.ts` (`beginTestDb`, `asUser(rol)` with an
 `auth` gateway for `buildApp`). Tables and views for `tx`: `src/api/db/schema.ts` (in core `src/core/api/db/schema.ts`; generated, `pnpm db:generate`); queries with `drizzle-orm`
 (`eq`, `desc`, `sql`), never a driver (R-LAYER-05). Something outside the database (e.g. inviting through Better Auth): through `ctx.services`
-(`src/api/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/accounts.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
+(`src/api/services.ts`, for inviting `src/core/api/account/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/files.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
 Two phases (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` runs `prepare` without a transaction between two
 `withUser()` calls; the handler gets `ctx.prepared()` (`src/core/api/http/prepare-route.ts`). Files: `createApp({ files })`
 with `createFileService` from `src/core/api/storage`; only that one throws `STORAGE_UNAVAILABLE`; the dev route `/api/dev/files/:token` only with `APP_ENV=local`/`test`.
 Background jobs (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; an app registers jobs with `jobs` in the
 `runServer` call, as a list or as a function that gets `{ files }`) and the mail outbox (R-JOB-05): inviting, re-inviting and the reset link of an admin put in the transaction of the route
-only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); the job `core.mail`
+only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/core/api/account/actions.ts`); the job `core.mail`
 sends with `sendCoreMail` (`src/core/api/auth/core-mail.ts`); the route sends no mail itself (runbook
 `docs/operations/mail-outbox.md`). Privacy (R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) with
 `app.export_me()` and the exporters from `createApp({ privacy })` (template: exporter `bestanden`). Deletion (R-PRIV-02):
-`DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
+`DELETE /api/accounts/:id` (`src/core/api/account/actions.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
 erasers from `createApp({ privacy })`, in the same tx.
 
 ## Decided, not yet built

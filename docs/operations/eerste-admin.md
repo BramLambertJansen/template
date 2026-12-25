@@ -1,7 +1,7 @@
 # First admin and emergency exit
 
 There is always a way in, but only for whoever administers the database (spec accountbeheer). There is no fixed
-password in the code; locally there are the seed accounts (README).
+password in the code; locally there are the seed accounts (`docs/app-naslag.md`).
 
 ## When
 

@@ -14,17 +14,6 @@ import { roles } from '#shared/roles.ts';
 import { integrations } from './integrations/index.ts';
 import { privacy } from './privacy.ts';
 import {
-  activateRoute,
-  blockRoute,
-  deactivateRoute,
-  deleteAccountRoute,
-  inviteRoute,
-  reinviteRoute,
-  resetLinkRoute,
-  revokeInvitationRoute,
-  unblockRoute,
-} from './routes/accounts.ts';
-import {
   confirmEmailRoute,
   exportRoute,
   renameRoute,
@@ -51,15 +40,6 @@ export const routes = [
   revokeOtherSessionsRoute,
   confirmEmailRoute,
   exportRoute,
-  inviteRoute,
-  reinviteRoute,
-  revokeInvitationRoute,
-  resetLinkRoute,
-  blockRoute,
-  unblockRoute,
-  deactivateRoute,
-  activateRoute,
-  deleteAccountRoute,
   startFileRoute,
   completeFileRoute,
   filesListRoute,

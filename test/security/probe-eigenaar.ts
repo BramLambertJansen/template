@@ -186,7 +186,7 @@ const genSearch = defineListSearch({
 
 const genRij = z.object({ id: z.string(), label: z.string(), aangemaakt: z.string() }).strict();
 const genId = z.object({ id: z.string() }).strict();
-// ISO 8601 with microseconds: the same value goes back unchanged into the cursor (like src/api/routes/accounts.ts).
+// ISO 8601 with microseconds: the same value goes back unchanged into the cursor (like src/core/api/account/accounts.ts).
 const GEN_SELECTEER = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as aangemaakt
   from public.security_probes_gen p`;
 

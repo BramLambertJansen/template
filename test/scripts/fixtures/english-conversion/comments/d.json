@@ -18,7 +18,6 @@
     "src/api/mail/invitation.test.ts",
     "src/api/mail/invitation.ts",
     "src/api/privacy.ts",
-    "src/api/routes/accounts.ts",
     "src/api/routes/files.ts",
     "src/api/routes/me.ts",
     "src/api/server.ts",
@@ -192,6 +191,10 @@
   "generated": ["src/api/db/schema.ts"],
   "kept": [],
   "removed": [
+    {
+      "file": "src/api/routes/accounts.ts",
+      "reason": "moved to src/core/api/account/ (spec account-module)"
+    },
     {
       "file": "src/api/routes/accounts-list-query.test.ts",
       "reason": "moved to src/core/api/account/ (spec account-module)"
