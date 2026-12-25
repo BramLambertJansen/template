@@ -1,0 +1,44 @@
+-- public.invoices: every policy by name, with two users.
+begin;
+set search_path = tap, public;
+select plan(4);
+
+create function pg_temp.rows_as(p_user text, p_sql text) returns text language plpgsql as $$
+declare v_rows bigint; v_result text;
+begin
+  set local role app_authenticated;
+  perform set_config('app.user_id', p_user, true);
+  begin
+    execute p_sql;
+    get diagnostics v_rows = row_count;
+    v_result := v_rows::text;
+  exception when others then
+    v_result := 'ERROR ' || sqlstate;
+  end;
+  reset role;
+  return v_result;
+end $$;
+
+insert into better_auth."user" (id, name, email, "emailVerified") values
+  ('inv-a', 'A', 'inv-a@test.local', true),
+  ('inv-b', 'B', 'inv-b@test.local', true);
+
+select is(
+  pg_temp.rows_as('inv-a', $q$insert into public.invoices (number) values ('A-1')$q$), '1',
+  'invoices_insert_own: a user inserts an own row'
+);
+select is(
+  pg_temp.rows_as('inv-b', 'select 1 from public.invoices'), '0',
+  'invoices_select_own: another user sees no row'
+);
+select is(
+  pg_temp.rows_as('inv-b', $q$update public.invoices set number = 'B-1'$q$), '0',
+  'invoices_update_own: another user changes no row'
+);
+select is(
+  pg_temp.rows_as('inv-b', 'delete from public.invoices'), '0',
+  'invoices_delete_own: another user deletes no row'
+);
+
+select * from finish();
+rollback;

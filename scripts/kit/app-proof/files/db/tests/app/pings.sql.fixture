@@ -1,0 +1,35 @@
+-- public.pings: every policy by name.
+begin;
+set search_path = tap, public;
+select plan(3);
+
+create function pg_temp.rows_definer(p_sql text) returns text language plpgsql as $$
+declare v_rows bigint; v_result text;
+begin
+  set local role app_definer;
+  begin
+    execute p_sql;
+    get diagnostics v_rows = row_count;
+    v_result := v_rows::text;
+  exception when others then
+    v_result := 'ERROR ' || sqlstate;
+  end;
+  reset role;
+  return v_result;
+end $$;
+
+select is(
+  pg_temp.rows_definer($q$insert into public.pings (at) values (now() - interval '31 days'), (now())$q$), '2',
+  'pings_definer_insert: app_definer inserts rows'
+);
+select is(
+  pg_temp.rows_definer('select 1 from public.pings'), '2',
+  'pings_definer_select: app_definer sees the rows'
+);
+select is(
+  pg_temp.rows_definer('delete from public.pings'), '1',
+  'pings_definer_delete: only the row past its period goes'
+);
+
+select * from finish();
+rollback;

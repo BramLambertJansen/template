@@ -53,9 +53,9 @@
     "check:invariance": "node scripts/kit/invariance.mjs",
     "check:new-resource": "node scripts/kit/check-new-resource.mjs",
     "test:unit": "vitest run --project unit --project web",
-    "test:db": "scripts/runner.sh db",
+    "test:db": "node scripts/kit/app-proof/run.mjs db",
     "test:e2e": "playwright test",
-    "ui:check": "scripts/runner.sh ui",
+    "ui:check": "node scripts/kit/app-proof/run.mjs ui",
     "db:migrate": "scripts/db-migrate.sh .env.local up",
     "db:generate": "scripts/db-generate.sh",
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",
@@ -75,7 +75,7 @@
     "app:init": "node scripts/kit/app-init.mjs",
     "gate:fast": "node scripts/kit/gate-fast.mjs",
     "gate:push": "node scripts/kit/gate-push.mjs",
-    "check:snapshot": "scripts/check-snapshot.sh",
+    "check:snapshot": "node scripts/kit/app-proof/run.mjs rest",
     "gate:slow": "pnpm test:db && pnpm ui:check && pnpm check:snapshot"
   },
   "dependencies": {

@@ -1,0 +1,71 @@
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { AppError } from '#core/api/errors.ts';
+import { containsPattern, decodeListCursor } from '#core/api/route/list-query.ts';
+import {
+  invoicesCreateContract,
+  invoicesDeleteContract,
+  invoicesListContract,
+  invoicesSearch,
+  invoicesUpdateContract,
+} from '#shared/contracts/invoices.ts';
+import { InvoicesId } from '#shared/ids.ts';
+import { invoices } from '../db/schema.ts';
+import { defineRoute } from '../kit.ts';
+
+const invoiceRow = z.object({ id: InvoicesId, number: z.string(), aangemaakt: z.string() });
+
+export const invoicesListRoute = defineRoute(invoicesListContract, async ({ input, actor, tx }) => {
+  const from = decodeListCursor(invoicesSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
+  const oldest = input.sort === 'oudste';
+  const order = oldest ? asc : desc;
+  const after = oldest ? sql`>` : sql`<`;
+  const rows = await tx
+    .select({
+      id: invoices.id,
+      number: invoices.number,
+      aangemaakt: sql<string>`to_json(${invoices.createdAt}) #>> '{}'`,
+    })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.ownerId, actor.userId),
+        input.q === undefined ? undefined : sql`${invoices.number} ilike ${containsPattern(input.q)}`,
+        from === null
+          ? undefined
+          : sql`(${invoices.createdAt}, ${invoices.id}) ${after} (${from[0]}::timestamptz, ${from[1]}::uuid)`,
+      ),
+    )
+    .orderBy(order(invoices.createdAt), order(invoices.id))
+    .limit(input.limit + 1);
+  const items = rows.slice(0, input.limit).map((row) => invoiceRow.parse(row));
+  const last = items.at(-1);
+  return {
+    items,
+    nextCursor:
+      rows.length > input.limit && last !== undefined
+        ? invoicesSearch.encodeCursor(input.sort, [last.aangemaakt, last.id])
+        : null,
+  };
+});
+
+export const invoicesCreateRoute = defineRoute(invoicesCreateContract, async ({ input, tx }) => {
+  const [row] = await tx.insert(invoices).values({ number: input.number }).returning({ id: invoices.id });
+  return invoiceRow.pick({ id: true }).parse(row);
+});
+
+export const invoicesUpdateRoute = defineRoute(invoicesUpdateContract, async ({ input, tx }) => {
+  const rows = await tx
+    .update(invoices)
+    .set({ number: input.number })
+    .where(eq(invoices.id, input.id))
+    .returning({ id: invoices.id });
+  if (rows.length === 0) throw new AppError('NOT_FOUND');
+  return null;
+});
+
+export const invoicesDeleteRoute = defineRoute(invoicesDeleteContract, async ({ input, tx }) => {
+  const rows = await tx.delete(invoices).where(eq(invoices.id, input.id)).returning({ id: invoices.id });
+  if (rows.length === 0) throw new AppError('NOT_FOUND');
+  return null;
+});

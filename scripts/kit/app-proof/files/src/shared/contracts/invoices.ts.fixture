@@ -1,0 +1,56 @@
+import { z } from 'zod';
+import { pageSchema } from '#core/shared/cursor.ts';
+import { MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
+import { defineListSearch } from '#core/shared/list-search.ts';
+import { InvoicesId } from '../ids.ts';
+import { INVOICES_PAGE_SIZE, INVOICE_NUMBER_MAX_LENGTH } from '../limits.ts';
+import { defineContract } from './kit.ts';
+
+export const invoicesSearch = defineListSearch({
+  sorts: ['nieuwste', 'oudste'],
+  filters: {},
+  cursorKeys: { nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH], oudste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
+  pageSize: INVOICES_PAGE_SIZE,
+});
+
+const number = z.string().trim().min(1).max(INVOICE_NUMBER_MAX_LENGTH);
+
+export const invoicesItem = z.object({ id: InvoicesId, number: z.string(), aangemaakt: z.string() }).strict();
+
+export const invoicesListContract = defineContract({
+  method: 'GET',
+  path: '/invoices',
+  input: invoicesSearch.api,
+  output: pageSchema(invoicesItem),
+  permission: 'invoices:read',
+});
+
+export const invoicesIdParam = z.uuid().pipe(InvoicesId);
+
+export const invoicesCreateInput = z.object({ number }).strict();
+
+export const invoicesCreateContract = defineContract({
+  method: 'POST',
+  path: '/invoices',
+  input: invoicesCreateInput,
+  output: z.object({ id: InvoicesId }).strict(),
+  permission: 'invoices:write',
+});
+
+export const invoicesUpdateInput = z.object({ id: invoicesIdParam, number }).strict();
+
+export const invoicesUpdateContract = defineContract({
+  method: 'PATCH',
+  path: '/invoices/:id',
+  input: invoicesUpdateInput,
+  output: z.null(),
+  permission: 'invoices:write',
+});
+
+export const invoicesDeleteContract = defineContract({
+  method: 'DELETE',
+  path: '/invoices/:id',
+  input: z.object({ id: invoicesIdParam }).strict(),
+  output: z.null(),
+  permission: 'invoices:write',
+});
