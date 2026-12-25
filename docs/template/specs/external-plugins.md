@@ -91,7 +91,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
   on ultra the skill `security-review` ran too, for login, permissions, RLS, money or an integration also [`claude-security`](../../../docs/ENVIRONMENT.md#plugins-from-others).
   ```
 
-  These are 10 words more. The page has 1,339 of its 1,350 words (deliver/AC-11), so the rest of the rule stands under the table; the maximum stays.
+  These are 10 words more. The page has 1,339 of its 1,350 words (deliver/AC-11), so the rest of the rule stands under the table; the maximum stays (later raised by pr-text/AC-14).
 
 ## Acceptance criteria
 

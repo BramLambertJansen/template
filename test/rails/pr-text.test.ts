@@ -24,6 +24,23 @@ const HEADINGS = [
   '## Retro',
   '## Checklist',
 ];
+const DELIVERY = '.claude/skills/deliver/pull-request.md';
+/** The two bullets of spec pr-text for step 4 of the delivery instruction, as the spec gives them. */
+const BULLETS = `
+   - \`## Tested\`, one to three sentences, names the main thing not checked and every circumvention, dropped protection and changed
+     existing test. Up to here: under about 250 words, a plan card not counted.
+   - Anything the PR template or a skill does not place higher goes in the fold, before its closing \`</details>\`: also the preflight output, the
+     key-figures table, the retro and the two items below.
+`;
+const IN_ORDER = [
+  'Protection:',
+  '## In plain words',
+  'Route: <',
+  '## Tested',
+  '</details>',
+  '"let op"',
+  '## Kleine bevindingen',
+];
 const SUMMARY = '<summary>Proof and process</summary>';
 const FOLD = ['<details>', SUMMARY, '</details>'];
 
@@ -243,5 +260,28 @@ describe('pr-text: the readers on a filled body with CRLF line ends', () => {
 
   test('pr-text/AC-12: signalsSection still gives the answer', () => {
     expectAnswerRead(crlf());
+  });
+});
+
+/** Step 4 of the delivery instruction, up to step 5, whitespace collapsed. */
+function descriptionStep(): string {
+  const text = flat(readFileSync(DELIVERY, 'utf8'));
+  const start = text.indexOf('4. **The description.**');
+  const end = text.indexOf('5. **Open it.**');
+  expect(start, `${DELIVERY} has step 4`).toBeGreaterThan(-1);
+  expect(end, `${DELIVERY} has step 5 after step 4`).toBeGreaterThan(start);
+  return text.slice(start, end);
+}
+
+describe('pr-text: the delivery instruction', () => {
+  test('pr-text/AC-14: step 4 holds the two bullets on Tested and the fold', () => {
+    expect(descriptionStep()).toContain(flat(BULLETS));
+  });
+
+  test('pr-text/AC-15: step 4 names the parts of the PR text once each, in the order of the layout', () => {
+    const step = descriptionStep();
+
+    expect(IN_ORDER.map((part) => [part, count(step, part)])).toStrictEqual(IN_ORDER.map((part) => [part, 1]));
+    expect(IN_ORDER.toSorted((a, b) => step.indexOf(a) - step.indexOf(b))).toStrictEqual(IN_ORDER);
   });
 });
