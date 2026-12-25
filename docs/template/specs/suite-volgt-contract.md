@@ -215,7 +215,8 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   `add '<rol>' to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)`. That way
   a forgotten oracle line fails before AC-4 reaches the handler of an `app.use` route.
 - **What an app still does by hand.** The role in the oracle at `app.use` and at every permission it gets, and a management role
-  in `MFA_ROLLEN`. The golden path (`docs/gouden-pad.md`, "Adding or removing a role", step 5) says that instead of "een
+  in the MFA roles: `APP_ORACLE` or `APP_ROLE_GRANTS`, and `APP_MFA_ROLES`, in `test/security/app/oracle.ts` (spec
+  kit-and-app-parts, PR 3); `PERMISSIE_ORACLE` and `MFA_ROLLEN` are the join. The golden path (`docs/gouden-pad.md`, "Adding or removing a role", step 5) says that instead of "een
   actorsoort".
 
 ## Reuse and UX
@@ -341,10 +342,10 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 | `404 NOT_FOUND` from the router instead of the handler | Indistinguishable, but the suite only sends paths from the registry | n/a |
 | Generated admin GET, handler not yet built | `501` is red for AC-5, just as the rest of the suite is red until the resource is built | `NOT_IMPLEMENTED` |
 | `adminMfa` over its rate budget, or an invalid sample | `429` or `400` is red for AC-5: the MFA check was not reached | `RATE_LIMITED`, `VALIDATION` |
-| Second management role of an app (flag `beheer`) | Ontwerp 7: after the line in `MFA_ROLLEN`, kinds `<rol>Mfa` and `<rol>ZonderMfa`; AC-5 runs for every management role the oracle names at the permission | `MFA_REQUIRED` |
+| Second management role of an app (flag `beheer`) | Ontwerp 7: after the line in `APP_MFA_ROLES`, kinds `<rol>Mfa` and `<rol>ZonderMfa`; AC-5 runs for every management role the oracle names at the permission | `MFA_REQUIRED` |
 | `beheer` in the registry and `MFA_ROLLEN` diverge | `beheerVerschil` is red with the role name | n/a |
 | New role in the registry, not in the oracle | `appUseVerschil` is red with the role name; on the other permissions AC-4 expects `FORBIDDEN`, so if `permissions.ts` gives the role more than the oracle, AC-4 is red | `FORBIDDEN` |
-| Oracle or `MFA_ROLLEN` names a role that is not in the registry | Type error (`satisfies … Role[]`), as now for the oracle | n/a |
+| Oracle or `MFA_ROLLEN` names a role that is not in the registry | Type error (`satisfies … Role[]`), as now for the oracle; for the rows of the app part the join also throws at load, with the role name | n/a |
 | Role without any permission except `app.use` | One kind; AC-4 expects `FORBIDDEN` on every other route | `FORBIDDEN` |
 | Management role without MFA on a permission the role does not have | `FORBIDDEN`, not `MFA_REQUIRED` (order of `can()`); falls under AC-4, not AC-5 | `FORBIDDEN` |
 | `resources.ts` with `rol: '<beheerrol>'` | `A`/`B` with MFA, as now for `admin` | n/a |
@@ -382,8 +383,8 @@ Risk work (security suite): tester first, developer, reviewer before the push (f
 
 Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer, reviewer before the push.
 
-- `test/security/fixtures.ts`: `actorSoorten`, `ActorSoort` as `string` (the line `export type ActorSoort` stays the anchor of
-  `new:resource`), `MFA_ROLLEN`, `verwachteUitkomst` with `bron`, `beheerrollenMet` instead of `adminHeeftPermissie`,
+- `test/security/fixtures.ts`: `actorSoorten`, `ActorSoort` as `string` (the line `export type ActorSoort` was the anchor of
+  `new:resource` until spec kit-and-app-parts, PR 3), `MFA_ROLLEN`, `verwachteUitkomst` with `bron`, `beheerrollenMet` instead of `adminHeeftPermissie`,
   `ac4Gevallen`, `ac5Gevallen`, `appUseVerschil`, `beheerVerschil`, `maak`/`A`/`B` from the source, `createSecurityFixtures(bron)`.
 - `test/api/account-harness.ts`: `account()` takes any role name (no other behavior for `user` and `admin`).
 - Affected but unchanged: `test/security/controles.ts` (`echteZender` keeps `rol: Role`) and `test/security/resources.ts`
@@ -401,9 +402,10 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
   `cleanupTestRoles` (Reuse). No new permission, so no permission test per forbidden role.
 - Docs: spec `security-suite` (the fixture table under "Roles and who sees what" names the kinds from the registry; AC-4 and AC-5
   say "a management role" instead of `admin`; the row `docs/template/specs/security-suite.md:188` ("the role matrix iterates over
-  `ROLES` … without change") is rewritten: kinds from `roles.names`, the role by hand in `PERMISSIE_ORACLE` and, as a
-  management role, in `MFA_ROLLEN`), `docs/gouden-pad.md` ("Adding or removing a role", step 5: the role in `PERMISSIE_ORACLE` at
-  `app.use` and at every permission it gets, a management role also in `MFA_ROLLEN`; no actor kind any more),
+  `ROLES` … without change") is rewritten: kinds from `roles.names`, the role by hand in the oracle and, as a
+  management role, in the MFA roles), `docs/gouden-pad.md` ("Adding or removing a role", step 5: the role in the oracle at
+  `app.use` and at every permission it gets, a management role also in the MFA roles; no actor kind any more; since spec
+  kit-and-app-parts, PR 3, in `test/security/app/oracle.ts`),
   `docs/template-changelog.md` under `[Unreleased]` (by the main session).
 
 ## Out of scope

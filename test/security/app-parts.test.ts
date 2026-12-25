@@ -382,12 +382,22 @@ const DERIVING = ['check', 'isBeheer'];
 
 const isCallee = (node: ts.Node): boolean => ts.isCallExpression(node.parent) && node.parent.expression === node;
 
-/** The name a node refers to as a value; '' for the name in a property access or in a row, which refers to nothing. */
+/** `const { check } = …` or `const { check: x } = …`: the name is read from an object. */
+function readFromObject(node: ts.Identifier): boolean {
+  const { parent } = node;
+  if (!ts.isBindingElement(parent) || !ts.isObjectBindingPattern(parent.parent)) return false;
+  return (parent.propertyName ?? parent.name) === node;
+}
+
+/**
+ * The name a node refers to as a value; '' for the name in a property access or in a row, which refers to nothing, and
+ * for a variable of the app's own that is named check.
+ */
 function referredName(node: ts.Node): string {
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression))
     return node.argumentExpression.text;
-  if (!ts.isIdentifier(node)) return '';
+  if (!ts.isIdentifier(node) || (node.text === 'check' && !readFromObject(node))) return '';
   const { parent } = node;
   const named =
     ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent);
@@ -457,12 +467,16 @@ describe('the app part is written by hand (read from the source)', () => {
       'names.filter(roles.isBeheer);',
       "const f = permissions['check'];",
       'const { isBeheer } = roles;',
+      'const { check: allowed } = permissions;',
       "const row = { check: 'a column' };",
+      'const check = await send(); if (check.status !== 200) stop(check);',
+      'const { status: check } = answer;',
     ];
     expect(derivations(passedOn.join('\n'))).toStrictEqual([
       'refers to isBeheer',
       'refers to check',
       'refers to isBeheer',
+      'refers to check',
     ]);
     expect(appFiles()).toEqual(expect.arrayContaining([`${APP_DIR}/oracle.ts`, `${APP_DIR}/resources.ts`]));
     expect(appFiles().flatMap((file) => derivations(readRepo(file)).map((what) => `${file} ${what}`))).toStrictEqual(
