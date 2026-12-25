@@ -10,9 +10,8 @@ Undo: <how to undo it>
 why was it needed, and what does it bring (the gain for the user, the owner or the workflow).
 A run without the owner adds its plan card here under `### Plan card`, in a `text` block (skill `intake`). -->
 
-## Spec
-
-<!-- Full: the whole brief (skill `spec`), and what the reviewer said about it before the build. Ultra: which spec(s) get a status or new content in this PR, what is decided (three lines), and the outcome of the spec review. Full with a spec instead of a brief: its path in backticks. No spec: "n/a" with a reason; a path of R-WORK-05 in an app (ADR 0062): the decision PR. -->
+<!-- The part above "Proof and process" is for a reader who did not see the work: together under about 250 words. Anything else
+goes in the folded part, before its closing line. Do not tell here how the PR came about. A plan card stays here and does not count. -->
 
 ## What and why
 
@@ -22,6 +21,18 @@ with Factory-growth: and gives the reason.
 Fill in the Route line below: the route that was followed (framework §8). `pnpm pr:merge` refuses ultra and a missing line. -->
 
 Route: <lite|full|ultra>: <reason>
+
+## Tested
+
+<!-- One to three sentences: what was run and seen, and the most important thing nobody has checked yet. The full list stands
+under Evidence. -->
+
+<details>
+<summary>Proof and process</summary>
+
+## Spec
+
+<!-- Full: the whole brief (skill `spec`), and what the reviewer said about it before the build. Ultra: which spec(s) get a status or new content in this PR, what is decided (three lines), and the outcome of the spec review. Full with a spec instead of a brief: its path in backticks. No spec: "n/a" with a reason; a path of R-WORK-05 in an app (ADR 0062): the decision PR. -->
 
 ## Behaviour
 
@@ -91,3 +102,5 @@ also in template code that apps run, goes to the owner directly, never in this t
 - [ ] No existing migration changed; no test removed or skipped without approval
 - [ ] Runner checks run in isolation or actual CI results collected on the right SHA; no agent override of host checks (ADR 0044)
 - [ ] A new `unsafeCast` has a reason
+
+</details>

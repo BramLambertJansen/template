@@ -94,31 +94,31 @@ under Signals; two lesson lines under Lesson. Each test on it first asserts that
 Where a criterion names more than one reader, each reader has its own test title with that id.
 
 - **pr-text/AC-1** — Given the template, then its level-2 headings are exactly, in order: In plain words, What and why, Tested, Spec,
-  Behaviour, Evidence, Signals, Major checklist, Lesson, Retro, Checklist. Test: `test/rails/pr-text.test.ts` (new)
+  Behaviour, Evidence, Signals, Major checklist, Lesson, Retro, Checklist. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-2** — Given the template, then `<details>` and `</details>` are each one line of it, once; `<details>` stands between
   `## Tested` and `## Spec`, followed by exactly `<summary>Proof and process</summary>`, a blank line and `## Spec`; `</details>` is
-  the last line that is not empty, with a blank line before it. Test: `test/rails/pr-text.test.ts` (new)
+  the last line that is not empty, with a blank line before it. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-3** — Given the comments of the template, then one under In plain words holds "under about 250 words" and "how the PR
   came about", and the one under Tested holds "nobody has checked yet" and "Evidence"; "250 words" stands once in the template, and
-  outside comments Tested holds only the opening of the fold. Test: `test/rails/pr-text.test.ts` (new)
+  outside comments Tested holds only the opening of the fold. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-4** — Filled body: `routeLine` gives `{ route: 'full', reason: 'a reason' }` and `declaresGrowth` gives
-  true. Test: `test/rails/pr-text.test.ts` (new)
+  true. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-5** — Filled body: `briefItems` gives exactly that criterion, and `briefGate`, with a `read` that returns a
-  test file with that title, no errors and `criteria: 1`. Test: `test/rails/pr-text.test.ts` (new)
+  test file with that title, no errors and `criteria: 1`. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-6** — Filled body with an existing spec path in backticks instead of the brief, then `briefGate` gives no
-  errors and that path as `spec`. Test: `test/rails/pr-text.test.ts` (new)
+  errors and that path as `spec`. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-7** — Filled body: `signalsSection` holds the answer, and neither `</details>` nor text of the next
-  section. Test: `test/rails/pr-text.test.ts` (new)
-- **pr-text/AC-8** — Filled body: `leesLeerpuntSectie` gives exactly the two issue numbers. Test: `test/rails/pr-text.test.ts` (new)
-- **pr-text/AC-9** — Filled body: `declaredDrops` gives exactly that drop and `trialsLine` that line. Test: `test/rails/pr-text.test.ts` (new)
+  section. Test: `test/rails/pr-text.test.ts`
+- **pr-text/AC-8** — Filled body: `leesLeerpuntSectie` gives exactly the two issue numbers. Test: `test/rails/pr-text.test.ts`
+- **pr-text/AC-9** — Filled body: `declaredDrops` gives exactly that drop and `trialsLine` that line. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-10** — Filled body without the sections after Signals, so that `</details>` follows it, then the answer is
-  still read, and no other label counts as answered. Test: `test/rails/pr-text.test.ts` (new)
-- **pr-text/AC-11** — Filled body without the sections after Lesson, then AC-8 gives the same. Test: `test/rails/pr-text.test.ts` (new)
+  still read, and no other label counts as answered. Test: `test/rails/pr-text.test.ts`
+- **pr-text/AC-11** — Filled body without the sections after Lesson, then AC-8 gives the same. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-12** — Filled body with CRLF line ends, then AC-4, AC-5, AC-8 and AC-9 give the same values and the answer
-  under Signals is still read. Test: `test/rails/pr-text.test.ts` (new)
+  under Signals is still read. Test: `test/rails/pr-text.test.ts`
 
 - **pr-text/AC-13** — Filled body whose brief ends with its criterion and without the sections after Spec, so that `</details>` follows
-  "Done when", then `briefGate` gives an error: loud, no silent pass. Test: `test/rails/pr-text.test.ts` (new)
+  "Done when", then `briefGate` gives exactly one error, about that line: loud, no silent pass. Test: `test/rails/pr-text.test.ts`
 
 ## Edge cases
 
@@ -150,8 +150,8 @@ Where a criterion names more than one reader, each reader has its own test title
 | Test | Change | Reason |
 |---|---|---|
 | `test/rails/guard-shrink-docs.test.ts`, guard-shrink/AC-17 | The brief is inserted before `\n## Behaviour`, was `\n## What and why`; every assertion stays | Behaviour is now the heading after Spec |
-| `test/scripts/fixtures/english-conversion/strings/p.json`, the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
 | `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14 | Title, and `slice(0, 4)` equal to In plain words, What and why, Tested, Spec; was the first two | The new order |
+| `test/scripts/fixtures/english-conversion/strings/p.json`, the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
 
 **Read and unchanged**, in `test/rails/` unless named: `deliver-skill`, `intake-skill`, `minimum-route-docs`, `signal-answers-docs`, `opleveren-skill`, `opleveren-lesson-step`, `gedragsbaseline`,
 `leerlus-herzien`, `leerpunt-bewijs-weg`, `budget`, `brief-gate`, `floor-gate`; `test/scripts/english-strings-z.test.ts` with `z.json`;
