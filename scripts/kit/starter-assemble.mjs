@@ -15,7 +15,8 @@ import { realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { CARD, CLASSES_FILE, cardText, classesText, fileValue, namedRelease, ReleaseError } from './kit-card.mjs';
+import { CARD, CLASSES_FILE, STARTER as STARTER_REPOSITORY, cardText, classesText } from './kit-card.mjs';
+import { fileValue, kitRepository, namedRelease, ReleaseError } from './kit-card.mjs';
 import { AssembleError } from './starter-error.mjs';
 import { checkReadingLines, extensionReaders, REPO_FILE } from './starter-extensions.mjs';
 import { releaseFiles } from './starter-release-notes.mjs';
@@ -390,9 +391,20 @@ function releaseOf(options) {
   }
 }
 
+/** The name of the kit for the card; without it the assembly refuses before it writes anything. */
+function kitName() {
+  try {
+    return kitRepository();
+  } catch {
+    throw new AssembleError(
+      '.claude/gates.json: "template.repository" must be a non-empty text, so the card cannot name the kit',
+    );
+  }
+}
+
 /**
  * Writes the card over the values of the files as they stand in the target.
- * @param {string} target @param {ReturnType<typeof namedRelease>} release @param {Map<string, FileClass>} classes
+ * @param {string} target @param {Parameters<typeof cardText>[0]} release @param {Map<string, FileClass>} classes
  */
 function writeCard(target, release, classes) {
   const values = new Map(
@@ -411,7 +423,7 @@ function writeCard(target, release, classes) {
  * @returns {{ copied: number, overridden: string[], overlaid: number, total: number }}
  */
 export function assemble(target, options = {}) {
-  const release = releaseOf(options);
+  const release = { ...releaseOf(options), starter: STARTER_REPOSITORY, kit: kitName() };
   const repo = path.resolve(options.repo ?? REPO);
   const dir = path.resolve(target);
   const { copy, overlay, classes } = plan(repo);
