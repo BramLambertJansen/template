@@ -57,7 +57,8 @@ does not work: run the command again.
 ## A user who lost phone and recovery codes
 
 `pnpm account:recover --email <address>` gives an account access again **without** changing its role. It always ends everything: the old
-password, the second factor, sessions, waiting logins and open links. Then it mails a link to set a new password (valid for 1 hour).
+password, the second factor, sessions, waiting logins and open links. Then it mails a link to set a new password (valid for 1 hour;
+an account that never had a password gets the invitation again, valid for 7 days).
 After that the mailbox alone opens the account, so the check of the person comes first.
 
 1. Try a recovery code first ("Gebruik een herstelcode" on the login screen). Is there one? Then you do not need this.
@@ -65,7 +66,7 @@ After that the mailbox alone opens the account, so the check of the person comes
    - Reach them through a contact detail you had before the request. Never by answering the request, or with a number from it.
    - Ask whether the mailbox is still only theirs. In doubt: stop.
    - Compare the address of the account with the one you know. Someone with a session may have changed it.
-3. Note who asked, how you checked it and who ran the command. The audit log only shows that it happened, not by whom.
+3. Note who asked, how you checked it and who ran the command. The audit log has a row only when a second factor was cleared, and never by whom.
 4. Run the command, with the prerequisites above:
 
    ```bash
@@ -77,7 +78,8 @@ After that the mailbox alone opens the account, so the check of the person comes
 
 - `no account with this address`: nothing was changed; check the address.
 - A line that the account is blocked or deactivated: the command ran, but signing in works only after an administrator lifts that.
-- A mail that does not arrive, a link that expired, or `stopped halfway`: fix the cause and run the same command again. That also ends a
+- A mail that does not arrive, a link that expired, or `stopped halfway`: fix the cause and run the same command again. `✓ link … sent` but still
+  no mail, and then `no account with this address`? The address changed or the account is gone: stop and check the person again. A new run also ends a
   password the person set in the meantime.
 - The person no longer has the mailbox: this command cannot help; the link goes only to the address of the account.
 
@@ -85,7 +87,8 @@ After that the mailbox alone opens the account, so the check of the person comes
 
 The attacker then reads the mailbox, so a new link alone lets them in again.
 
-1. Block the account on `/admin/accounts`; its sessions end at once.
+1. Block the account on `/admin/accounts`; its sessions end at once. Then compare its address with the one you know. Did it change? Then a new link
+   goes to the attacker: do not run the command, the account stays blocked.
 2. Reach the real person through the contact detail you know. Run `account:recover` again only once they confirm that the mailbox is theirs alone again.
    Can they not get it back? Then the account stays blocked.
 3. Unblock only after they confirm, through that same contact detail, that they set the new password themselves. Link expired? Run

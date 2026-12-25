@@ -12,8 +12,10 @@ import { openRecovery, recover, required, sendResetOrInvitation, watchMigrator }
 /** @returns {string}  the address, or empty when the arguments are anything else than `--email <address>` */
 function emailArgument() {
   try {
-    const { values } = parseArgs({ options: { email: { type: 'string' } } });
-    return values.email?.trim().toLowerCase() ?? '';
+    const { values } = parseArgs({ options: { email: { type: 'string', multiple: true } } });
+    const [address = '', ...more] = values.email ?? [];
+    // Two addresses: which one is meant is not ours to guess, and there is no way back for the account.
+    return more.length === 0 ? address.trim().toLowerCase() : '';
   } catch {
     // Another option or a loose argument: the usage text says what is allowed.
     return '';

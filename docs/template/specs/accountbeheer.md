@@ -152,7 +152,7 @@ on `admin:create`: a forgotten flag would make someone admin.
   `app.assign_role` and creates no account. There is no option for the second factor alone: whoever knows the old password could then
   set up their own authenticator.
 - **`--email`** is the address the account has now, trimmed and in lower case as in `admin:create`. It is the only option; a missing or empty
-  value, another option (also `--reset-mfa` or `--name`) or a loose argument gives the usage text and exit code 2, before the database guard.
+  value, a second `--email`, another option (also `--reset-mfa` or `--name`) or a loose argument gives the usage text and exit code 2, before the database guard.
 - **Order of the checks:** arguments, database guard (`local-and-test`, person route), mail server check, `MAIL_FROM`, and only then a connection. All
   with `account:recover` as the script name; the other words of those texts stay the same.
 - **Shared, not copied:** the steps, their errors and the set-up of sender, mailer and `createAuth` move from `scripts/admin-create.mjs` to
@@ -188,16 +188,17 @@ Output, verbatim (`<email>` filled in). Step 2, "stopped halfway" with its reaso
 | The attacker already reads the mailbox | The operator asks whether the mailbox is still only theirs; in doubt do not run it. The operator also compares the current address with the known one: someone with a session may have changed it. Left: the command cannot see this |
 | The attacker knows the old password, or has a session or an open link | Steps 2 and 4 end all of them; TOTP goes only after the password. Left: the accepted fraction of a second with `/change-password` above |
 | An agent or a script runs it on a real database | The database guard: only a person in their own terminal, who types the host name |
-| An operator misuses it | Whoever has `MIGRATOR_DATABASE_URL` can already do more. Left as a trace: the row `core.account.reset_mfa` (without a name, OV-5) and the mail to the person |
+| An operator misuses it | Whoever has `MIGRATOR_DATABASE_URL` can already do more. Left as a trace: the mail to the person and, only when a second factor was cleared, the row `core.account.reset_mfa` (without a name, OV-5) |
 
 **Undo.** There is none for the account: the old password, TOTP secret and recovery codes are gone. After a run for the wrong address that person sets
 a new password through the mail. If the request turns out to be false, the
 attacker reads that mailbox, so a new link alone lets them in again:
 
-1. Block the account on `/admin/accounts`; that ends its sessions.
+1. Block the account on `/admin/accounts`; that ends its sessions. Then compare its address with the known one: with a session the attacker can have
+   changed it, and a new link would go to them. Changed? Then the account stays blocked.
 2. Reach the real person through the known contact detail. Run the command again only once they confirm that the mailbox is theirs alone again. Cannot
    they get it back? Then the account stays blocked: changing its address is out of scope.
-3. Unblock only after the person confirms, through that same contact detail, that they set the new password themselves. Link expired (1 hour)? Run again,
+3. Unblock only after the person confirms, through that same contact detail, that they set the new password themselves. Link expired? Run again,
    still blocked.
 
 The feature itself has no migration; reverting the PR removes it.
@@ -363,25 +364,25 @@ Recovery of any account with `account:recover`:
   the `core.account.reset_mfa` of AC-34, and `/api/accounts` gives that person `FORBIDDEN`. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-49** — Given an address without an account, when the command runs, then exit code 1 and stderr is only the "no account" text; there is still no
   account with that address and no mail to it. Test: `test/auth/account-recover.int.test.ts`
-- **accounts/AC-50** — Given the account of AC-47 and a transaction that holds its `twoFactor` row, when the command runs, then exit code 1 and the "stopped
-  halfway" text; the old password gives 401, TOTP is still on, and there is no mail and no row `core.account.reset_mfa`. After the release the same command
+- **accounts/AC-50** — Given the account of AC-47 and a transaction that holds its `twoFactor` row, when the command runs, then exit code 1, the "stopped
+  halfway" text and code `55P03`; the old password gives 401, the session, the open link and the waiting login are dead, TOTP is still on, and there is no mail and no row `core.account.reset_mfa`. After the release the same command
   gives exit code 0, one such row and the reset mail. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-51** — Given a `user` with a password and TOTP, when the command runs with an unreachable mail server, then exit code 1 and the "failed mail" text
   that names `account:recover`; the old password gives 401 and TOTP is off. The same command with a working mail server then gives exit code 0
   and one reset mail, and there is still one row `core.account.reset_mfa`. Test: `test/auth/account-recover.int.test.ts`
-- **accounts/AC-52** — Given an `admin` with a password and TOTP, when the command runs, then exit code 0, TOTP is off, the role is still `admin` and there is no new
+- **accounts/AC-52** — Given an `admin` with a password and TOTP, when the command runs with that address in capitals and with spaces around it, then exit code 0, TOTP is off, the role is still `admin` and there is no new
   audit row about the role. Test: `test/auth/account-recover.int.test.ts`
-- **accounts/AC-53** — Given a blocked `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "blocked" text; `blocked_at` is
+- **accounts/AC-53** — Given a blocked `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "blocked" text; the old password gives 401, TOTP is off, `blocked_at` is
   unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_BLOCKED`. With `deactivated_at` set as well the first line
   is the same. Test: `test/auth/account-recover.int.test.ts`
-- **accounts/AC-54** — Given a deactivated `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "deactivated" text;
+- **accounts/AC-54** — Given a deactivated `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "deactivated" text; the old password gives 401, TOTP is off,
   `deactivated_at` is unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_DEACTIVATED`. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-55** — Given an invited `user` without a password and with an open invitation link, when the command runs, then the old link gives 400 `INVALID_TOKEN`,
   there is one new invitation mail, the role is still `user`, and the account still has no credential account. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-60** — Given a `user` whose TOTP secret was encrypted with another `AUTH_SECRET` than the command gets, when the command runs, then exit code 0, TOTP is
   off and the reset mail is there. Test: `test/auth/account-recover.int.test.ts`
-- **accounts/AC-56** — Given `scripts/account-recover.mjs` without `--email`, with an empty one, with `--reset-mfa`, with `--name x` or with a loose argument next to a valid
-  `--email`, and a refused database URL, then exit code 2 and stderr is only the usage text. Test: `test/scripts/account-recover.test.ts`
+- **accounts/AC-56** — Given `scripts/account-recover.mjs` without `--email`, with an empty one, with `--reset-mfa`, with `--name x`, with a loose argument or with a
+  second `--email` next to a valid one, and a refused database URL, then exit code 2 and stderr is only the usage text. Test: `test/scripts/account-recover.test.ts`
 - **accounts/AC-57** — Given that script without a terminal and database URLs on `db.example.invalid`, then exit code 1 and stderr is only
   the "not local or test" text of the database guard with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts`
 - **accounts/AC-58** — Given that script with local database URLs on a closed port, `APP_ORIGIN=https://app.example.invalid` and a local `SMTP_URL`, then exit code 1 and
@@ -407,6 +408,8 @@ Recovery of any account with `account:recover`:
 | A `user` loses his TOTP phone and has no recovery code | `pnpm account:recover --email …` after the check of the person (runbook); no UI | — |
 | `account:recover`, and the link expires unused or does not work | run the same command again; for an active account an admin can also send a reset link | — |
 | `account:recover` on an account without TOTP | the password is disabled, everything open ended and the link mailed; no audit row | — |
+| The account is removed or its address changes in the moment between the lookup and the mail | accepted, also for `admin:create`: Better Auth sends nothing and reports no error, so step 5 still prints its `✓`; no mail arrives, and running again gives the "no account" text | — |
+| The mail step fails for another reason than SMTP (a database error, or the account got a password just then) | the same "failed mail" text and exit code 1; running again is the way out there too | — |
 | `account:recover` for someone who no longer has the mailbox | not possible: the link goes only to the address of the account | — |
 | Both flags, and the reset link expires unused | the old password stays unusable; run again with `--reset-password`, or another admin sends a reset link | — |
 | `--reset-mfa` alone on an invited account | its open invitation link ends too; `--reset-password` sends a new one | — |

@@ -55,6 +55,7 @@ const BAD_ARGUMENTS = [
   { label: '--reset-mfa', args: [...VALID, '--reset-mfa'] },
   { label: '--name', args: [...VALID, '--name', 'x'] },
   { label: 'a loose argument', args: [...VALID, 'loose'] },
+  { label: 'a second --email', args: [...VALID, '--email', 'other@template.test'] },
 ];
 
 describe('account:recover before any connection', { timeout: 30_000 }, () => {

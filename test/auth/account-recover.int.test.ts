@@ -148,10 +148,18 @@ describe('a user with a password and TOTP', { timeout: TEST_TIMEOUT }, () => {
 
     expect(run.status, run.stdout).toBe(1);
     expect(run.stderr).toContain(halfway(account.email));
+    // The held row is the cause: lock_timeout.
+    expect(run.stderr).toContain('55P03');
     await h.expectRefusedPassword(account.email);
+    expect(await t.sessionsOf(account.userId)).toStrictEqual([]);
+    expect(await s.linkExists(account.link)).toBe(false);
     await h.expectTotpOn(account.userId);
     expect(await h.mailCounts(account.email)).toStrictEqual(before);
     expect(await h.auditRows(account.userId)).toStrictEqual([]);
+    expect(run.stdout).toContain(STEP_2);
+    expect(run.stdout).not.toContain(STEP_4);
+    // TOTP is still on here, so only the ending can stop this login.
+    await h.expectDeadLogin(account.waiting, account.uri);
 
     const again = accountRecover(account.email);
 
@@ -211,7 +219,8 @@ describe('other accounts and addresses', { timeout: TEST_TIMEOUT }, () => {
     const account = await totpAccount('admin');
     const before = await allAuditRows(account.userId);
 
-    const run = accountRecover(account.email);
+    // Typed with spaces and capitals: the command trims and lowers the address.
+    const run = accountRecover(` ${account.email.toUpperCase()} `);
 
     expect(run.status, run.stderr).toBe(0);
     await h.expectTotpOff(account.userId);
@@ -262,6 +271,8 @@ async function expectStillShut(column: Column, state: 'blocked' | 'deactivated',
 
   expect(run.status, run.stderr).toBe(0);
   expect(firstLine(run)).toBe(stays(account.email, state));
+  await h.expectRefusedPassword(account.email);
+  await h.expectTotpOff(account.userId);
   expect(await valueOf(account.userId, column)).toStrictEqual(set);
   await setPasswordFromMail(account.email);
   const { response } = await h.signIn(account.email, NEW_PASSWORD);
