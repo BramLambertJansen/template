@@ -124,7 +124,7 @@ export default defineConfig(({ command, mode }) => {
               // Apart from each other a shared chunk creates its schemas before the entry sets `jitless`, and the CSP reports it.
               {
                 name: 'zod',
-                test: /[\\/]node_modules[\\/]zod[\\/]|[\\/]src[\\/]core[\\/]web[\\/]lib[\\/]zod-config\.ts$/,
+                test: /[\\/](?:node_modules[\\/]zod[\\/]|src[\\/]core[\\/]web[\\/]lib[\\/]zod-config\.ts)/,
               },
             ],
           },
