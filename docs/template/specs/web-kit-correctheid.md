@@ -26,7 +26,7 @@ n/a — existing components and screens, no new API, permission or error code.
 
 - `src/core/web/ui/shell-frame.tsx` — `InsideFrameContext` already exists; `useInsideFrame()` reads it.
 - `src/core/web/ui/async-view.tsx` — the error view with `ErrorReference` and "Opnieuw proberen".
-- `src/web/features/accounts/account-status-dialog.tsx` — the only caller that did it right (error in the dialog).
+- `src/core/web/account/accounts/account-status-dialog.tsx` — the only caller that did it right (error in the dialog).
 
 ## Acceptance criteria
 

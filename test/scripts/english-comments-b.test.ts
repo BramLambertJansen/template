@@ -6,8 +6,8 @@
 // The head checks hold only in the template (`inTemplate`): `src/web` is app code that an app replaces, and the CI job
 // check:new-resource runs this suite in a copy after `pnpm app:init` and `pnpm new:resource`, whose generator writes a
 // Dutch comment into `src/web/copy/ui.ts` (its strings change in phase 6).
-import { expect } from 'vitest';
-import { readPart, registerPartSuite } from './helpers/english-comments-part.ts';
+import { expect, test } from 'vitest';
+import { readPart, registerPartSuite, removedProblems, ROOT } from './helpers/english-comments-part.ts';
 
 const AREA = 'src/web/';
 const part = readPart('b');
@@ -20,5 +20,11 @@ registerPartSuite(part, {
   checkShape: () => {
     for (const file of part.files) expect(file.startsWith(AREA), `${file} is under ${AREA}`).toBe(true);
     expect(part.fixture.awaitingExtractor, 'part B has no awaitingExtractor list').toBeUndefined();
+  },
+  fixtureTests: () => {
+    // ADDED (spec account-module): a file moved after the base leaves the list only through `removed`.
+    test('english-conversion-comments/AC-7: every removed file has a reason, is not listed and is gone at the head', () => {
+      expect(removedProblems(ROOT, part)).toEqual([]);
+    });
   },
 });

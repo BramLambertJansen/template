@@ -351,6 +351,7 @@
         "path": "src/core/**",
         "except": ["src/core/api/db/schema.ts"]
       },
+      "src/web/account-registration.test.tsx",
       "src/web/features/design-system/**",
       "src/web/routes/_app/design-system.tsx",
       "src/web/ui/component-metadata.ts",
@@ -438,7 +439,10 @@
       "src/api/mail/**",
       "src/api/routes/**",
       "src/shared/**",
-      "src/web/*.test.tsx",
+      {
+        "path": "src/web/*.test.tsx",
+        "except": ["src/web/account-registration.test.tsx"]
+      },
       "src/web/bundle-budget.ts",
       "src/web/copy/**",
       "src/web/dev/**",

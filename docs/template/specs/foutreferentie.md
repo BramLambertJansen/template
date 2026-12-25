@@ -35,9 +35,9 @@ n/a — no external service; everything stays within the own API and the browser
 
 ## Copy the shape of
 
-- `src/web/features/accounts/accounts-page.tsx` — kit components via the barrel `src/web/ui` and texts from a copy file,
+- `src/core/web/account/accounts/accounts-page.tsx` — kit components via the barrel `src/web/ui` and texts from a copy file,
   no loose strings in the component.
-- `src/web/features/accounts/invite-dialog.tsx` — error handling via `<Form>` with the form message above the fields and
+- `src/core/web/account/accounts/invite-dialog.tsx` — error handling via `<Form>` with the form message above the fields and
   focus on that message after a server error.
 
 ## Reuse and UX

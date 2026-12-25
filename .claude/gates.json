@@ -63,6 +63,8 @@
     "src/shared/permissions.ts":             { "besluit": "eigenaar" },
     "src/shared/limits.ts":                  { "besluit": "eigenaar" },
     "src/shared/contracts/**":               { "besluit": "eigenaar" },
+    "src/shared/account.ts":                 { "besluit": "eigenaar" },
+    "src/web/lib/account.ts":                { "besluit": "eigenaar" },
     "docs/operations/**":                    { "besluit": "eigenaar" },
     "docs/gouden-pad.md":                    { "besluit": "eigenaar" },
     "docs/ontwerp/**":                       { "besluit": "eigenaar" },

@@ -50,11 +50,11 @@ function kit(plannerBeheer: boolean) {
     eigenaar: { beheer: true },
     toezicht: { beheer: true },
   });
-  const permissions = definePermissions(register, {
-    'me:read': { roles: ['planner', 'toezicht'] },
-    'accounts:read': { roles: ['eigenaar'] },
-    'accounts:manage': { roles: ['eigenaar'] },
-  });
+  const permissions = definePermissions(
+    register,
+    {},
+    { planner: ['me:read'], eigenaar: ['accounts:read', 'accounts:manage'], toezicht: ['me:read'] },
+  );
   const { defineContract } = createContracts(permissions);
   const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });
   const input = z.object({}).strict();

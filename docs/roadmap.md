@@ -164,8 +164,8 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   `src/core/web/ui/shell-build-info.test.tsx`, `src/core/web/lib/api-client-build-info.test.ts`, `src/web/features/layout/build-info-pad.test.ts`, `e2e/shell.spec.ts`). The
   version strategy itself belongs to ST-12 (Parked).
   trigger: the principles inventory of 2026-10-15, B-11 (#158; file removed)
-- [ ] **`/.well-known/security.txt` and `LICENSE`** (proprietary, no open-source licence): both wait for a value from the owner
-  (contact address per app; licence text).
+- [ ] **`/.well-known/security.txt`**: waits for a value from the owner (contact address per app). The licence is settled: the template is
+  MIT (`LICENSE`, D41), an app does not get that file (`app:init` removes it).
   trigger: the principles inventory of 2026-10-15, B-11 (#158; file removed)
 - [ ] **`gate:fast` final** (phase 1, part 4): settle which checks the final `gate:fast` contains (now a growing list in `scripts/kit/gates.mjs`); `gate:slow` is built (#38), squawk is under Parked.
   trigger: `scripts/kit/gates.mjs`

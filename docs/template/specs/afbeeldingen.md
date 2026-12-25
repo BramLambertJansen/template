@@ -100,7 +100,7 @@ itself, with the provider in an app ADR (spec [bestandsopslag](bestandsopslag.md
 - `db/tests/user_roles.sql` — pgTAP per policy by name.
 - `src/core/api/http/security-headers.ts` — one place for the CSP; the optional `img-src` origin is added here.
 - `src/core/web/ui/image.tsx` — existing component with a fixed ratio, mandatory `alt` and a text if the image does not load.
-- `src/web/features/accounts/queries.ts` — key factory and refreshing.
+- `src/core/web/account/accounts/queries.ts` — key factory and refreshing.
 - `e2e/ui-weergave-basis.spec.ts` — e2e of `Image` with axe at 375 and 1280 px.
 
 ## Reuse and UX

@@ -22,7 +22,7 @@ only layout classes appear, as a plain string literal, without colour, typograph
 Trigger (framework §1, principle 5, missed error): framework §7 and `.claude/rules/web.md` describe this rule
 as enforced, but no check existed. Because of that, PR #347 had to clean up three violations in features
 (`src/web/features/account/sessions-section.tsx`: `font-medium` and `ml-2 text-muted-foreground`;
-`src/web/features/accounts/accounts-page.tsx`: `text-sm text-muted-foreground`).
+`src/core/web/account/accounts/accounts-page.tsx`: `text-sm text-muted-foreground`).
 
 ## Roles and who sees what
 

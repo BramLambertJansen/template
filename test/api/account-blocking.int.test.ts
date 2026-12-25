@@ -3,9 +3,11 @@ import { sql } from 'drizzle-orm';
 import { afterAll, describe, expect, test } from 'vitest';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
-import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { Browser, required } from '../auth/harness.ts';
 import { createAccountTestApp, json, PASSWORD } from './account-harness.ts';
+
+const { accountsListContract } = accountContracts;
 
 // Blocking and unblocking an account (spec accountbeheer-uitbreiding, ADR 0043): accounts/AC-11, accounts/AC-12,
 // accounts/AC-14, accounts/AC-22, accounts/AC-23, the permissions per role and the race of two admins, against the real

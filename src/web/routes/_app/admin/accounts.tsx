@@ -1,11 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { accountsSearch } from '#shared/contracts/accounts.ts';
-import { AccountsPage } from '#web/features/accounts/accounts-page.tsx';
-import { guard } from '#web/lib/session.ts';
+import { AccountsPage } from '#core/web/account/accounts/accounts-page.tsx';
+import { accountRoutes } from '#web/lib/account.ts';
 
-export const Route = createFileRoute('/_app/admin/accounts')({
-  // Invalid values become the default value, not an error page (spec lijstpagina); the API validates again.
-  validateSearch: accountsSearch.web,
-  beforeLoad: guard('accounts:read'),
-  component: AccountsPage,
-});
+// Guard and search of the account list come from the account module (spec account-module, thin route file).
+export const Route = createFileRoute('/_app/admin/accounts')({ ...accountRoutes.accounts, component: AccountsPage });

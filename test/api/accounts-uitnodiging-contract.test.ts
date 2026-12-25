@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
-import { accountItem } from '../../src/shared/contracts/accounts.ts';
+import { accountContracts } from '../../src/shared/account.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
+
+const { accountItem } = accountContracts;
 
 // Spec mail-outbox, outbox/AC-29: invalid values of `uitnodiging` and omitting the field are refused. This is in test/
 // and not next to the contract because the helper needs Node types, which the web project of src/shared does not know.

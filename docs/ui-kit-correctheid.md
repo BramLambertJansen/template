@@ -33,7 +33,7 @@ error:
 - No `<Notice>` as children and no `reset()` on close: after closing, the old error no longer counts, also when the
   dialog then opens for another item.
 - An expected code with its own text: `errorMessage={(error) => error instanceof ApiError && error.code === 'X' ?
-  copy.… : undefined}` (`src/web/features/accounts/revoke-invitation-dialog.tsx`).
+  copy.… : undefined}` (`src/core/web/account/accounts/revoke-invitation-dialog.tsx`).
 - Never put an error in a notice on the page while the dialog is open: under `showModal()` that page is inert.
 
 ## A next page that fails
