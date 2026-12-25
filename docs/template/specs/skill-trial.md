@@ -83,8 +83,12 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 
 **The copy.** A folder in `$TMPDIR`, one per run, made from a clean worktree, so a changed skill is committed first. For the old text: `<commit>` is the merge base with `main`.
 
-- Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> <commit>`. Not `git clone`: that leaves a remote that points at the real repository, and
-  the role gate refuses to remove it (`git remote remove origin`).
+- Template: `git archive` of `<commit>` to a tar file, unpacked in `<copy>`, then `git init <copy>` and a first commit, so there is no remote and no history. It leaves out what holds
+  the answer of a task: `plugins/evals`, `docs/plans`, and always the same set of specs, whatever the skill: those that name `plugins/evals/` and a trial, plus `intake.md`. A task that
+  needs the history, such as a merge conflict, uses `git init <copy>` and `git -C <copy> pull <path of the worktree> <commit>` instead; the PR then says that the answer was in the
+  copy. Never `git clone`: that leaves a remote that points at the real repository, and the role gate refuses to remove it (`git remote remove origin`).
+- Before the first run someone checks by hand that the start state shows the problem and that the run can reach what the task needs. In one day eleven runs had no result because of their
+  set-up.
 - App: `node scripts/kit/starter-assemble.mjs <copy>`, for the old text run inside a template copy of that commit, then `git init <copy>` and a first commit.
 - `git -C <copy> remote` prints nothing before the run starts.
 - `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, in an app also `CLAUDE.kit.md` and `CLAUDE.app.md`, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
