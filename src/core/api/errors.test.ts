@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { coreErrorCodes } from '../shared/errors.ts';
+import { coreErrorCodes, defineErrorCodes } from '../shared/errors.ts';
 import { AppError, statusFor, translateDatabaseError } from './errors.ts';
 
 // Database errors in one place (framework §6). Drizzle wraps the pg error as `cause` (DrizzleQueryError).
@@ -59,5 +59,24 @@ describe('translateDatabaseError', () => {
     const core: readonly string[] = coreErrorCodes;
 
     expect(core).toEqual(expect.arrayContaining(['UPSTREAM_INVALID', 'UPSTREAM_UNAVAILABLE', 'UPSTREAM_TIMEOUT']));
+  });
+});
+
+// Spec account-module, "Account actions (PR 3)": the codes that moved into core so far.
+describe('moved error codes', () => {
+  test.each([
+    'ALREADY_ACTIVE',
+    'LAST_ADMIN',
+    'OWN_ACCOUNT',
+    'ACCOUNT_INVITED',
+    'ACCOUNT_BLOCKED',
+    'ACCOUNT_DEACTIVATED',
+  ])('account-module/AC-22: %s is a core code with status 409 and no own code', (code) => {
+    const core: readonly string[] = coreErrorCodes;
+
+    expect(core).toContain(code);
+    expect(statusFor(code)).toBe(409);
+    expect(() => defineErrorCodes([code])).toThrow(/bestaat al in core/);
+    expect(defineErrorCodes([`APP_${code}`]).is(`APP_${code}`)).toBe(true);
   });
 });
