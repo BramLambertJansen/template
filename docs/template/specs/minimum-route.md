@@ -124,7 +124,7 @@ A PR may be lite whatever the minimum when its whole diff only moves pins:
   from Renovate. It names every new package in the lockfile. The note of AC-17 is no evidence.
 - **Who:** the main session says `pins only` in the route line; the reviewer checks the evidence on the real diff, in doubt or without it the minimum
   holds. The owner lands it, also during the temporary exception of R-REPO-01 (until 2027-01-01 `pr:merge` does not refuse a PR with only `compose.yaml`,
-  `Dockerfile` or `mise.toml`: there the main session leaves it to the owner).
+  `mise.toml` or a `Dockerfile`: there the main session leaves it to the owner).
 
 This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. What still holds back a malicious or broken version: for npm the
 age and `trustPolicy` of pnpm at install and osv-scanner; for Actions, images and tools only the age in Renovate or in the evidence and the digest or
@@ -208,7 +208,7 @@ PR 3:
 
 - **minimum-route/AC-14** — For `.github/workflows/ci.yml` the CLI prints `minimum route: ultra` and the `way down` line above, verbatim: the script names
   both cases and applies neither. Test: `test/scripts/feiten-route.test.ts`
-- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: a newer version, same name and source, no range, no major, at least 7 days old, no code,
+- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: a newer version, same name and source, no range, no major, no new digest or SHA under an unchanged version, what runs at least 7 days old, no code,
   configuration or test change, the owner lands it. R-WORK-04 excepts a pins-only PR from its whole ultra list, not from one word. Test: `test/rails/minimum-route-docs.test.ts`
 - **minimum-route/AC-16** — `compose.yaml` has exactly one image `mcr.microsoft.com/playwright`, pinned by digest, and its tag is `v<version>-<distribution>` with the
   exact version of `@playwright/test` in `package.json`. Test: `test/scripts/renovate-config.test.ts`
@@ -248,8 +248,7 @@ PR 3:
 - Both: a changelog fragment, a `Factory-growth:` line, `.kit/parser-keywords.json`. The main session edits `.claude/` with the
   owner's approval. Checks: `check-docs`, `check:budget`, `pnpm ratchet`.
 - PR 3, texts: `WAY_DOWN` in `scripts/kit/route.mjs`; R-WORK-03 and R-WORK-04; `docs/how-it-works.md` (step 2, the row "When" and the paragraph on protected files);
-  `docs/glossary.md` (critical work); ADR 0126 point 3. The skill `intake` is shared with the starter, so its line adds only "or another case that "Routes" in
-  the repo file names"; `.claude/repo.md` already points to R-WORK-03. Spec intake: the row `## Plan card`; its AC-5 stays true.
+  `docs/glossary.md` (critical work); ADR 0126 point 3. The skill `intake` is shared with the starter, so its line adds only `or a case in "Routes"`, of the repo file; `.claude/repo.md` already points to R-WORK-03. Spec intake: the row `## Plan card`; its AC-5 stays true.
 - PR 3, no change: R-WORK-02, `reviewer.md`, `review-checklists.md` and the skill `deliver` say only "the way down".
 - PR 3, Playwright: the rule in `renovate.json` and the comment in `scripts/check-image.sh` no longer say that Renovate keeps the two equal, but that a test in the template does and
   that the image is set by hand.
