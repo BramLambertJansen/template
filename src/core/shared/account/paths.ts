@@ -19,10 +19,12 @@ const DEFAULTS: AccountPaths = {
 
 // Segments of a-z, 0-9 and -, without a trailing slash; only `home` may be the root.
 const SEGMENTS = /^(\/[a-z0-9-]+)+$/;
+// The server answers these itself, so a screen there never opens.
+const RESERVED = /^\/(api|assets)(\/|$)/;
 
 function isScreenPath(key: string, value: string): boolean {
   if (key === 'home' && value === '/') return true;
-  return SEGMENTS.test(value) && value !== '/api' && !value.startsWith('/api/');
+  return SEGMENTS.test(value) && !RESERVED.test(value);
 }
 
 export function defineAccountPaths(own: Partial<AccountPaths>): AccountPaths {

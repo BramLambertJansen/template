@@ -16,6 +16,8 @@ interface RouteOptions {
 interface Registered {
   readonly path: string;
   readonly options: RouteOptions;
+  // The options of the layouts around it, up to the root.
+  readonly parents?: readonly RouteOptions[];
 }
 interface Screen {
   readonly name: string;
@@ -36,6 +38,10 @@ function problems(screens: readonly Screen[], routes: readonly Registered[]): st
         found.push(`${name}: not the validateSearch of account.routes`);
       }
       if (route.options.component !== component) found.push(`${name}: not the screen of core`);
+      // The path does not show a layout such as `_app`, whose guard would send a visitor without a session away.
+      if (options.beforeLoad === undefined && route.parents?.some((parent) => parent.beforeLoad !== undefined)) {
+        found.push(`${name}: public, but inside a layout with a guard`);
+      }
     }
     for (const other of routes) {
       if (other.path !== path && other.options.component === component) {
@@ -62,13 +68,22 @@ function screens(): Screen[] {
 
 const appRouter = () => createAppRouter(createQueryClient(), createMemoryHistory({ initialEntries: ['/'] }));
 
+interface RouteNode {
+  readonly fullPath: string;
+  readonly options: RouteOptions;
+  readonly parentRoute?: RouteNode;
+}
+
+function parentsOf({ parentRoute }: RouteNode): RouteOptions[] {
+  return parentRoute === undefined ? [] : [parentRoute.options, ...parentsOf(parentRoute)];
+}
+
 function appRoutes(): Registered[] {
-  return Object.values(appRouter().routesById).map(
-    (route: { readonly fullPath: string; readonly options: RouteOptions }) => ({
-      path: route.fullPath,
-      options: route.options,
-    }),
-  );
+  return Object.values(appRouter().routesById).map((route: RouteNode) => ({
+    path: route.fullPath,
+    options: route.options,
+    parents: parentsOf(route),
+  }));
 }
 
 // The names of the paths without a page. `pages`: the keys of routesByPath, without the root and the pathless layouts,
@@ -110,6 +125,17 @@ describe('registration of the module screens', () => {
       'accounts: not the beforeLoad of account.routes',
       'accounts: not the validateSearch of account.routes',
     ]);
+  });
+
+  test('account-module/AC-10: a public screen inside a layout with a guard is named with the screen (control)', () => {
+    const open: Screen = { ...SCREEN, name: 'invitation', options: {} };
+    const route: Registered = { path: open.path, options: { component: PAGE }, parents: [{}, OPTIONS] };
+
+    expect(problems([open], [route])).toStrictEqual(['invitation: public, but inside a layout with a guard']);
+    expect(problems([open], [{ ...route, parents: [{}] }])).toStrictEqual([]);
+    // The walk to the parents sees the real layout, otherwise the check above would never find one.
+    const accounts = appRoutes().find((candidate) => candidate.path === account.paths.accounts);
+    expect(accounts?.parents?.some((parent) => parent.beforeLoad !== undefined)).toBe(true);
   });
 
   test('account-module/AC-10: another screen at the path is named with the screen (control)', () => {

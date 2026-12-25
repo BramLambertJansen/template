@@ -390,7 +390,7 @@ export const Route = createFileRoute('/_app/admin/accounts')({ ...accountRoutes.
 `defineAccountPaths`. App code keeps its typed literals (`to: '/account'` in the profile menu, `/admin/accounts` on the dashboard, `/login` in `src/web/lib/router.ts`):
 after a rename the compiler names every one that is left. Only a value that comes from the module goes through `href`.
 
-**Wrong path.** `defineAccountPaths` throws unless every value starts with `/`, has segments of `a-z`, `0-9` and `-`, is not `/api` or below `/api/`, has no trailing slash
+**Wrong path.** `defineAccountPaths` throws unless every value starts with `/`, has segments of `a-z`, `0-9` and `-`, is not `/api` or `/assets` or below one of them (the server answers those itself), has no trailing slash
 (except `home`) and is unique. The API loads it too, so it stops at startup. A path without a route file, or a route file that dropped the options or shows
 another screen, fails `src/web/account-registration.test.tsx` (new) (class kit) in `gate:fast`. The lint rule also ties each set of options to its own screen, so the
 public options of `login` cannot open another screen.
@@ -436,9 +436,9 @@ PR 1:
 
 PR 2:
 
-- **account-module/AC-10** — For every screen that the module has, the router of the app has a route at the path in force, with the `beforeLoad` and `validateSearch` of `account.routes` (the object from `createAccountWeb`, not the exported `accountRoutes`) and the screen of core; no other route has a screen of the module. Removing the spread, or naming a path without a route, makes the test fail with the screen name. Test: `src/web/account-registration.test.tsx`
+- **account-module/AC-10** — For every screen that the module has, the router of the app has a route at the path in force, with the `beforeLoad` and `validateSearch` of `account.routes` (the object from `createAccountWeb`, not the exported `accountRoutes`) and the screen of core; no other route has a screen of the module, and a screen without `beforeLoad` stands in no layout that has one. Removing the spread, or naming a path without a route, makes the test fail with the screen name. Test: `src/web/account-registration.test.tsx`
 - **account-module/AC-11** — `route-guard` accepts the thin route form, and refuses it when `accountRoutes` does not come from `#web/lib/account.ts`, when anything else than one spread and then one `component` is in the object (a second spread, a computed key, an own `beforeLoad` or `validateSearch`), when `component` is not imported from `#core/web/account/`, or when it is the screen of other options. Test: `test/rails/eslint-route.test.ts`
-- **account-module/AC-12** — `defineAccountPaths({})` gives today's paths; a value without a leading slash, with a query, hash, parameter, capital or trailing slash, equal to `/api` or below `/api/`, or used twice, throws with the key name; `/api-uitleg` is accepted. Test: `src/core/shared/account/paths.test.ts`
+- **account-module/AC-12** — `defineAccountPaths({})` gives today's paths; a value without a leading slash, with a query, hash, parameter, capital or trailing slash, equal to `/api` or `/assets` or below one of them, or used twice, throws with the key name; `/api-uitleg` is accepted. Test: `src/core/shared/account/paths.test.ts`
 - **account-module/AC-13** — The moved contracts equal a written-out list of method, path, permission and rate limit category. Test: `src/core/shared/account/contracts.test.ts`
 - **account-module/AC-14** — With an own role `planner` in the registry the role filter and the invitation accept `planner`; without it they refuse `planner`. Test: `src/core/shared/account/contracts.test.ts`
 - **account-module/AC-15** — An own permission with the name of a kit permission, a grant for `user` or `admin`, a grant for a role outside the registry, a grant of an unknown permission, and a grant of `accounts:invite` to a role without `beheer` each throw; the same grant to a role with `beheer` is accepted. Test: `src/core/shared/can.test.ts`

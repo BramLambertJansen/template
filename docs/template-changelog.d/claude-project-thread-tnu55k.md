@@ -16,3 +16,5 @@ kind: changed
 - Remove the three codes from `src/shared/errors.ts`: with them the API does not start. Remove their texts from `src/web/copy/errors.ts`, with an own wording as second argument of `overrideTexts`.
 - Take `newPasswordInput` from `src/core/shared/account/schemas.ts`.
 - Pass `paths` in every own call of `createAuth`.
+- `defineAccountPaths` also refuses `/assets` and every path below it: the server answers those itself.
+- Keep the route file of the invitation outside `_app`: it is public, and the registration test refuses it inside a layout with a guard.

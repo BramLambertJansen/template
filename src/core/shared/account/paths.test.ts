@@ -20,6 +20,8 @@ const WRONG = [
   ['with a trailing slash', '/aanmelden/'],
   ['equal to /api', '/api'],
   ['below /api/', '/api/aanmelden'],
+  ['equal to /assets', '/assets'],
+  ['below /assets/', '/assets/aanmelden'],
 ] as const;
 
 const KEYS = ['login', 'invitation', 'accounts', 'home', 'adminHome'] as const;
