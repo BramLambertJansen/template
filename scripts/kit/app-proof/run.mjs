@@ -106,8 +106,8 @@ export function assembleProof(app) {
   assemble(app, { repo: REPO });
   git(app, ['init', '-q', '-b', 'main']);
   commit(app, 'chore: assembled starter');
-  // The install path of the kit itself, as bootstrap.sh of an app starts it.
-  must(app, 'node', ['scripts/kit/pnpm-installeer.mjs', '--modus', 'setup']);
+  // The one install path of this repository (pnpm-sandbox/AC-5); it does not ship, so it comes from the checkout.
+  must(app, 'node', [path.join(REPO, 'scripts/kit/pnpm-installeer.mjs'), '--modus', 'setup']);
   const { classes } = plan(REPO);
   const hashes = new Map(
     [...classes]
