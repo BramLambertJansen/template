@@ -489,10 +489,10 @@ Note the plan and the choice in the progress file. CodeQL is off in the starter 
 3. The starter must hold a release of the kit. Expected: a tag such as `template-v0.5.0` and a commit; note both in the progress file:
 
    ```bash
-   gh api repos/BramLambertJansen/app-starter/contents/.kit/owned.json -H 'Accept: application/vnd.github.raw' | jq -r '.tag, .commit'
+   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/app-starter/main/.kit/owned.json | jq -r '.tag, .commit'
    ```
 
-   `Not Found` or `null`: the starter holds no release, so stop and tell the owner. Do not fall back to the template.
+   An error 404 or `null`: the starter holds no release, so stop and tell the owner. Do not fall back to the template.
 
 ### 4.3 Creating and cloning the repo
 
@@ -557,11 +557,11 @@ Check: `git status -sb` shows no `ahead`.
 
 ### 6.2 Repo settings
 
-GitHub does not copy settings or rulesets from the starter. Set the basics yourself now, before a PR exists. First write the short
-description with your file tool to `~/setup/beschrijving.txt`, so that a quote or `$` in it stays text:
+GitHub does not copy settings or rulesets from the starter. Set the basics yourself now, before a PR exists. The description
+stands between single quotes, so that `"` and `$` in it stay text; write an apostrophe in it as `’`:
 
 ```bash
-gh repo edit <owner>/<slug> --description "$(cat ~/setup/beschrijving.txt)" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --enable-auto-merge=false --delete-branch-on-merge
+gh repo edit <owner>/<slug> --description '<korte beschrijving>'
 gh api -X PUT repos/<owner>/<slug>/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 gh api -X PUT repos/<owner>/<slug>/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
 ```
@@ -572,22 +572,24 @@ The description is at most 350 characters. If GitHub refuses `sha_pinning_requir
 
 `scripts/github-ruleset.mjs` sets the ruleset of `.github/ruleset.json`: no delete or force push, only through a PR, squash only, and the
 listed checks required. It writes with the login of the owner; you do not run it. Running it again updates the ruleset.
+The second command in the block makes squash the only way to land a PR and deletes a branch after it.
 
-> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: een regel die begint met `ruleset main set on`, of `ruleset main updated on` als je het voor de tweede keer doet.
+> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: een regel die begint met `ruleset main set on`, of `ruleset main updated on` als je het voor de tweede keer doet, en daarna geen fout.
 >
 >    ```bash
->    cd ~/code/<slug> && ~/.local/bin/mise trust && ~/.local/bin/mise exec node -- node scripts/github-ruleset.mjs <owner>/<slug>
+>    cd ~/code/<slug> && ~/.local/bin/mise trust && ~/.local/bin/mise exec node -- node scripts/github-ruleset.mjs <owner>/<slug> &&
+>      gh repo edit <owner>/<slug> --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --enable-auto-merge=false --delete-branch-on-merge
 >    ```
 >
 > 2. Typ *klaar*, of plak de melding als er een fout staat.
 
-Check, read-only. Expected: `active` and the same check names as in `.github/ruleset.json`, no errors in `CODEOWNERS`, and the settings of 6.2:
+Check, read-only. Expected: the rules and the same check names as in `.github/ruleset.json` (this list holds only rules that are active), no errors in
+`CODEOWNERS`, only squash allowed, and the settings of 6.2:
 
 ```bash
-id=$(gh api repos/<owner>/<slug>/rulesets --jq '.[] | select(.name == "main") | .id')
-gh api "repos/<owner>/<slug>/rulesets/$id" --jq '.enforcement, (.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context)'
+gh api repos/<owner>/<slug>/rules/branches/main --jq '.[] | .type, (.parameters.required_status_checks[]?.context)'
 gh api repos/<owner>/<slug>/codeowners/errors --jq '.errors'
-gh api repos/<owner>/<slug> --jq '{allow_squash_merge, allow_merge_commit, allow_rebase_merge, allow_auto_merge, delete_branch_on_merge}'
+gh api repos/<owner>/<slug> --jq 'with_entries(select(.key | test("^(allow|delete)_")))'
 gh api repos/<owner>/<slug>/actions/permissions
 gh api repos/<owner>/<slug>/actions/permissions/workflow
 ```

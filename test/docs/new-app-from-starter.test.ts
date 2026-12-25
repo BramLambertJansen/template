@@ -117,7 +117,7 @@ test('the first push comes before the ruleset and the ruleset before the bootstr
 });
 
 test('the playbook sets the same workflow and Actions rights as the setup script did, and squash as the only merge method', () => {
-  const settings = section('### 6.2 Repo settings');
+  const settings = section('### 6.2 Repo settings') + section('### 6.3 Ruleset on `main` (owner step)');
   for (const text of [
     '--enable-squash-merge ',
     '--enable-merge-commit=false',
@@ -144,7 +144,7 @@ test('a private repo without a paid plan goes to the owner before the repo exist
 test('after the ruleset the playbook checks that it is active, that CODEOWNERS has no errors, and reads the settings back', () => {
   const step = section('### 6.3 Ruleset on `main` (owner step)');
   const script = step.indexOf('node scripts/github-ruleset.mjs');
-  for (const text of ['Expected: `active`', '--jq \'.enforcement', 'repos/<owner>/<slug>/codeowners/errors', 'allow_squash_merge', 'actions/permissions\n', 'actions/permissions/workflow'])
+  for (const text of ['holds only rules that are active', 'rules/branches/main --jq', 'repos/<owner>/<slug>/codeowners/errors', 'only squash allowed', 'actions/permissions\n', 'actions/permissions/workflow'])
     expect(step.indexOf(text), text).toBeGreaterThan(script);
 });
 
