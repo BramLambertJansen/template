@@ -17,6 +17,7 @@ function isCatalogusFile(file: string): boolean {
   return (
     isUiFile(file) ||
     file.startsWith('src/web/features/design-system/') ||
+    file.startsWith('src/web/features/app-examples/') ||
     file === 'src/web/features/layout/app-layout.tsx' ||
     file === 'src/web/main.tsx'
   );

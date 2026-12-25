@@ -108,7 +108,7 @@ test('stappenformulier/AC-14 voorbeeld importeert alleen uit de app-barrel en is
   const source = Object.values(sources)[0] ?? '';
   const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
   expect(imports.length).toBeGreaterThan(0);
-  expect(imports.filter((path) => path !== 'react' && path !== 'zod')).toStrictEqual(['#web/ui/index.ts']);
+  expect(imports.filter((path) => path !== 'react' && path !== 'zod')).toStrictEqual(['#web/ui/kit.ts']);
   expect(exampleTarget('Wizard')).toMatchObject({ id: 'example-wizard', vak: 'patronen' });
 });
 

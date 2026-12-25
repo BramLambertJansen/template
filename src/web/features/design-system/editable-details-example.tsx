@@ -14,7 +14,7 @@ import {
   Section,
   UnsavedChangesGuard,
   useZodForm,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 
 const schema = z
   .object({

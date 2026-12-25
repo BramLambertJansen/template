@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ApiError } from '#core/web/lib/api-client.ts';
 import { ForbiddenError } from '#core/web/lib/guard.ts';
 import { AsyncStatesExample } from './async-states-example.tsx';
-import { CenteredCard, ErrorReference, NotFound, RouteError, Section } from '#web/ui/index.ts';
+import { CenteredCard, ErrorReference, NotFound, RouteError, Section } from '#web/ui/kit.ts';
 
 // Fictional requestId: sample data only (R-WEB-08), as the server gives it (spec foutreferentie).
 const exampleReferenceError = new ApiError('INTERNAL_ERROR', 500, '3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64');

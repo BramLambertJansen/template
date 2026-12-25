@@ -6,6 +6,7 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { components } from '#web/ui/component-metadata.ts';
 import { copy } from '#web/copy/ui.ts';
 import { DesignSystemPage } from './design-system-page.tsx';
+import { appExamples } from '../app-examples/examples.tsx';
 import { exampleTarget } from './example-targets.ts';
 
 // Spec designsystem-toolbox, AC-1 through AC-5: the catalogue as a toolbox with tabs per kind (`vak`), a collapsed
@@ -42,6 +43,8 @@ const TABS = [
   'Navigatie en layout',
   'Schillen',
   'Patronen',
+  // The tab for the examples of the app, last and only when there is one.
+  ...(appExamples.length > 0 ? ['Eigen onderdelen'] : []),
 ];
 
 const INTRO =

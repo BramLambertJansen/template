@@ -200,7 +200,6 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/web/lib/router.ts',
   'src/web/lib/session.ts',
   'src/web/styles/themes.ts',
-  'src/web/ui/index.ts',
 ];
 
 const ALIASES = [
@@ -270,11 +269,18 @@ describe('kit files import app files only from a fixed list', () => {
   });
 });
 
-// kit-app-parts/AC-48: the second list, the app parts of the security suite that kit files read.
-const APP_PARTS_THE_KIT_IMPORTS = ['test/security/app/oracle.ts', 'test/security/app/resources.ts'];
+// kit-app-parts/AC-48 and AC-44: the second list, the app parts that kit files read.
+const APP_PARTS_THE_KIT_IMPORTS = [
+  // The app's own examples: the catalogue shows them in its last tab.
+  'src/web/features/app-examples/examples.tsx',
+  // The app's own permissions and MFA roles in the security suite.
+  'test/security/app/oracle.ts',
+  // The app's own routes, resources and samples in the security suite.
+  'test/security/app/resources.ts',
+];
 
 describe('kit files import the app parts of the security suite', () => {
-  test('kit-app-parts/AC-48: the kit imports exactly the first list, unchanged, and the two app files', () => {
+  test('kit-app-parts/AC-48: the kit imports exactly the first list, unchanged, and the app files', () => {
     if (!inTemplate(REPO)) return;
 
     const { copy, overlay, classes } = plan(REPO);
@@ -288,7 +294,8 @@ describe('kit files import the app parts of the security suite', () => {
         .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
         .filter((target) => classes.get(target) === 'seed'),
     );
-    const isAppPart = (file: string) => file.startsWith('test/security/app/');
+    const isAppPart = (file: string) =>
+      file.startsWith('test/security/app/') || file === 'src/web/features/app-examples/examples.tsx';
 
     expect([...found].filter((file) => !isAppPart(file)).sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
     expect([...found].filter(isAppPart).sort()).toEqual(APP_PARTS_THE_KIT_IMPORTS);

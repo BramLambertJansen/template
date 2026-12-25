@@ -21,6 +21,7 @@ export { AssembleError };
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST = '.kit/starter.json';
 const STARTER = 'starter';
+const SUPPRESSIONS = 'eslint-suppressions.json';
 // Overlay prefixes under starter/: the first matching prefix is replaced by its target.
 const REMAP = /** @type {const} */ ([
   ['github/', '.github/'],
@@ -282,6 +283,19 @@ function checkExtensions(repo, paths, overlay) {
 }
 
 /**
+ * The ESLint suppressions of the starter: only the entries of files that are in it, else ESLint fails in the app on a
+ * file it does not have. Nothing when the manifest does not name the file.
+ * @param {string} repo @param {string[]} copy @param {Map<string, FileClass>} classes
+ * @returns {{ from: string, to: string, text: string }[]}
+ */
+function suppressions(repo, copy, classes) {
+  if (!copy.includes(SUPPRESSIONS)) return [];
+  const all = Object.entries(JSON.parse(readFileSync(path.join(repo, SUPPRESSIONS), 'utf8')));
+  const kept = Object.fromEntries(all.filter(([file]) => classes.has(file)));
+  return [{ from: SUPPRESSIONS, to: SUPPRESSIONS, text: `${JSON.stringify(kept, null, 2)}\n` }];
+}
+
+/**
  * What goes where. `copy` are manifest files; `overlay` are starter/ files with their target path, and with their text
  * when it is not the source as it stands; `classes` gives the class of every path in the app.
  * @param {string} repo
@@ -296,7 +310,7 @@ export function plan(repo) {
   const rules = classRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
   const classes = classify(paths, rules);
   checkExtensions(repo, paths, overlay);
-  return { copy, overlay, classes };
+  return { copy, overlay: [...overlay, ...suppressions(repo, copy, classes)], classes };
 }
 
 /** The real path of `file`, or of its nearest existing parent plus the missing rest. @param {string} file */

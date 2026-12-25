@@ -19,5 +19,16 @@ interface KnownExamples {
 // The entries that are wrong, empty = fine. `kit`: the ids and names of the kit groups; `components`: every name in the
 // index.
 export function invalidAppExamples(own: readonly AppExample[], known: KnownExamples): string[] {
-  throw new Error('not built', { cause: { own, known } });
+  const seen = new Set<string>();
+  return own.flatMap(({ id, names }) => {
+    const wrong: string[] = [];
+    if (seen.has(id)) wrong.push(`${id}: id is used twice`);
+    seen.add(id);
+    if (known.kit.ids.includes(id)) wrong.push(`${id}: id is taken by the kit`);
+    for (const name of names) {
+      if (known.kit.names.includes(name)) wrong.push(`${name}: has a kit example`);
+      else if (!known.components.includes(name)) wrong.push(`${name}: no such component`);
+    }
+    return wrong;
+  });
 }
