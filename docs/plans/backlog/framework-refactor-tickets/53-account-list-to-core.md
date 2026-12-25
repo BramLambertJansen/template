@@ -6,7 +6,7 @@
 
 **Lands:** the owner (core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** done: PR 1 (core schema and rails, #1739); PR 2 (session base and account list) built, the owner lands it
+**Status:** done: PR 1 (core schema and rails, #1739); PR 2 (session base and account list, #1753)
 
 **Spec:** `docs/template/specs/account-module.md`, PR 1 (core schema and rails) and PR 2 (session base and account list). The list screen renders its dialogs, so the whole screen
 folder and all ten contracts move in PR 2; the nine action routes follow in 54

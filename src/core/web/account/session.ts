@@ -23,15 +23,17 @@ export function expireSession(queryClient: QueryClient): boolean {
   return true;
 }
 
-// Only a path within the app as the return path after login; never another origin (//host) or the login page itself.
+// Only a path within the app as the return path after login; never another origin (//host), the login page or a path
+// below it.
 function safeRedirect(target: string | undefined, loginPath: string): string | null {
   if (target === undefined || !target.startsWith('/') || target.startsWith('//')) return null;
   try {
     // URL also normalises backslashes, tabs/line breaks and dot segments, like the browser.
     const normalized = target.replaceAll('\\', '/').replaceAll('\t', '').replaceAll('\r', '').replaceAll('\n', '');
     if (normalized.startsWith('//')) return null;
-    const resolved = new URL(normalized, REDIRECT_ORIGIN);
-    return resolved.origin !== REDIRECT_ORIGIN || resolved.pathname.startsWith(loginPath) ? null : target;
+    const { origin, pathname } = new URL(normalized, REDIRECT_ORIGIN);
+    const onLogin = pathname === loginPath || pathname.startsWith(`${loginPath}/`);
+    return origin !== REDIRECT_ORIGIN || onLogin ? null : target;
   } catch {
     return null;
   }

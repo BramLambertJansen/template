@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AsyncView, Field, Select } from '#web/ui/index.ts';
+import { AsyncView, Field, Select } from '#web/ui/kit.ts';
 import { useStateExampleQuery } from './queries.ts';
 
 export function AsyncStatesExample() {

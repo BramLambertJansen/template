@@ -1,6 +1,6 @@
 import { Bell } from 'lucide-react';
 import { useState } from 'react';
-import { Accordion, Button, DescriptionList, Field, Input, List, ListItem, Section } from '#web/ui/index.ts';
+import { Accordion, Button, DescriptionList, Field, Input, List, ListItem, Section } from '#web/ui/kit.ts';
 
 const items = [
   {

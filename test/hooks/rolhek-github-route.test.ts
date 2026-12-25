@@ -510,9 +510,10 @@ describe('role gate: branch fallback', () => {
   const scripts = [
     {
       command: LOG,
+      // Changed expectation (R-TEST-02): github-route/AC-25 reads a long log from the file the Bash tool names.
       expected: (file: string) =>
-        `${refusedHere('pr:log', file)} Read the failed job as on the card: job ids from check-runs, the log saved under ` +
-        `$TMPDIR, read around ##[error]. ${CARD}`,
+        `${refusedHere('pr:log', file)} Read the failed job as on the card: job ids from check-runs, then its log (a long ` +
+        `log is in the file the Bash tool names; no redirect), read around ##[error]. ${CARD}`,
     },
     {
       command: 'pnpm pr:snapshot 12',

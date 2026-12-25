@@ -11,7 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 import { exampleTarget, type ExampleTarget } from './example-targets.ts';
 import { vakLabel } from './vakken.ts';
 import { components, type ComponentMetadata } from '#web/ui/component-metadata.ts';

@@ -20,6 +20,8 @@ const OWN = [
   'test/hooks/rolhek-aanvalscorpus.ts',
   'test/hooks/rolhek-padcorpus.ts',
   'test/security/resources.ts',
+  'test/security/app/oracle.ts',
+  'test/security/app/resources.ts',
   'db/tests/app/security.psql',
   'db/tests/kit/tables.psql',
 ];
