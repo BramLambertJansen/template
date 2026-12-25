@@ -12,7 +12,7 @@ import type { DefineAccountRoute } from './me.ts';
 // demands the same up front. Search, filter and sort per spec lijstpagina; the cursor is [sort, key, id] of the last
 // row.
 
-// The status as the view gives it; also read by the reset link route of the app.
+// The status as the view gives it; also read by the reset link route.
 export const accountStatus = z.enum(['active', 'invited', 'blocked', 'deactivated']);
 
 // Columns of a view are always nullable for the catalog: parse at the boundary; a null is a bug (INTERNAL_ERROR).

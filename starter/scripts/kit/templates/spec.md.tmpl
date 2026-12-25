@@ -71,10 +71,9 @@ n/a — no external service.
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.
+Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over.
 
-- `src/api/routes/accounts.ts` — the shape of a route with `defineRoute`, permission and error codes
-- `src/api/routes/files.ts` — deleting an own row under RLS, and updating by analogy: `.returning()`, 0 rows is `NOT_FOUND`
+- `src/api/routes/files.ts` — the shape of a route with `defineRoute`, permission and error codes; deleting an own row under RLS, and updating by analogy: `.returning()`, 0 rows is `NOT_FOUND`
 - `src/web/features/files/files-page.tsx` — the list with `DataTable` and `loadMore` inside `AsyncView`
 
 ## Reuse and UX

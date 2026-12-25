@@ -53,12 +53,12 @@ Reused: the shared-skill form, the headings of the repo file (no new one), the o
 | File in `.claude/skills/deliver/` | Read | Template and app | At most (words, `wc -w`) template / app |
 |---|---|---|---|
 | `SKILL.md`, the core | always | one file | 800 |
-| `pull-request.md` | always: push, PR text, waiting, red, conflict | each its own | 1,350 / 500 |
+| `pull-request.md` | always: push, PR text, waiting, red, conflict | each its own | 1,420 (the two bullets of pr-text/AC-14 came in later; was 1,350) / 500 |
 | `landing.md` | when the main session may land, or when in doubt who lands | each its own | 480 / 250 |
 | `cleanup.md` | after the landing | each its own | 640 (one sentence on who may see a lesson came in after the review) / 300 |
 | `lessons.md` | when a signal turned up | each its own | 600 / 150 |
 
-So a green delivery that the owner lands reads at most 2,100 words up to the hand-over: 62 % of today. One that the main session lands and cleans up reads at most 3,220 (95 %). All five together may be
+So a green delivery that the owner lands reads at most 2,150 words up to the hand-over: 63 % of today. One that the main session lands and cleans up reads at most 3,270 (96 %). All five together may be
 slightly more than the old file; what counts is what one delivery reads.
 When a limit and a rule clash, the limit gives way: raise it here with the reason, never drop a rule for it.
 
@@ -226,7 +226,7 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-9** — Given the rule table in this spec, when its rows are read, then there are 49 and every key text stands in the template file that its row names. Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-10** — Given the old skill as it stood at `3a04186e`, frozen as a fixture, when its code spans of four characters or more are read (127 of the 135, from the fixture and not from the table above), then each stands in one of the five
   template files, except exactly `pnpm gate:push`, `gate:fast` and `docs/operations/token-baseline.md`, which stand in none. Test: `test/rails/deliver-moved-rules.test.ts`
-- **deliver/AC-11** — No file has more words than its maximum in the table of files, in the template and in `starter/`; core and `pull-request.md` of the template together have at most 2,100.
+- **deliver/AC-11** — Changed by pr-text/AC-14 (two limits). No file has more words than its maximum in the table of files, in the template and in `starter/`; core and `pull-request.md` of the template together have at most 2,150.
   Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-12** — In `plan()` of the assembly the core is in `copy`, the four detail files are not, and each comes once as an overlay from `starter/.claude/skills/deliver/`; all five have class `kit`.
   Test: `test/rails/deliver-starter.test.ts`

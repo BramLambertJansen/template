@@ -58,6 +58,8 @@ function readDouble(s, start) {
   return { text, end: i + 1, dollar, cont };
 }
 
+const PARAMETER = /^\$\{[^{}'"`$\\\s();|&<>]*\}/;
+
 /** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean }} Part */
 
 /** @param {string} s @param {number} i @returns {Part} */
@@ -76,31 +78,35 @@ function readPart(s, i) {
   }
   if (c === '`' || (c === '$' && (n === '(' || n === "'"))) throw new Unparsable('command substitution');
   if (c === '\\') return { ...plain, add: n === '\n' ? '' : n, next: i + 2, cont: n === '\n' };
-  if (c === '$') return { ...plain, add: c, next: i + 1, dollar: true };
+  if (c === '$') {
+    // `${X}` is one part: bash makes no list of its braces. One with quotes or more in it is read letter by letter.
+    const add = PARAMETER.exec(s.slice(i, i + 256))?.[0] ?? c;
+    return { ...plain, add, next: i + add.length, glob: /[*?[]/.test(add), dollar: true };
+  }
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
 }
 
 /**
  * @param {string} s @param {number} start
- * @returns {{ word: Word, end: number }}
+ * @returns {{ word: Word, end: number, mask: string }} `mask`: the word with every quoted or escaped character blanked out
  */
 function lexWord(s, start) {
   let i = start;
   let t = '';
-  let unquoted = ''; // the word with every quoted or escaped character blanked out
+  let mask = '';
   const flags = { glob: false, dollar: false, cont: false };
   while (i < s.length && !STOP.has(s[i] ?? '')) {
     const startsWord = t === '' && i === start;
     const part = readPart(s, i);
     t += part.add;
-    unquoted += part.lit ? part.add : '\0';
+    mask += part.lit ? part.add : '\0'.repeat(part.add.length);
     flags.glob = flags.glob || part.glob || (startsWord && s[i] === '~');
     flags.dollar = flags.dollar || part.dollar;
     flags.cont = flags.cont || part.cont;
     i = part.next;
   }
-  flags.glob = flags.glob || hasBraceGlob(unquoted);
-  return { word: { t, ...flags }, end: i };
+  flags.glob = flags.glob || hasBraceGlob(mask);
+  return { word: { t, ...flags }, end: i, mask };
 }
 
 /** A brace is a glob only as `{a,b}` or `{1..3}`; `@{u}`, `HEAD@{1}` and `stash@{0}` are plain words. @param {string} unquoted */
@@ -167,12 +173,88 @@ function scanOperator(s, i, sc) {
   return i + op.length;
 }
 
+/**
+ * The first list `{a,b}` in `mask`: its parts as [from, to], or null. A `{x}` without a comma is plain text.
+ * @param {string} mask @returns {[number, number][] | null}
+ */
+function firstList(mask) {
+  for (let start = mask.indexOf('{'); start >= 0; start = mask.indexOf('{', start + 1)) {
+    /** @type {[number, number][]} */
+    const parts = [];
+    let from = start + 1;
+    let depth = 1;
+    for (let i = from; i < mask.length && depth > 0; i += 1) {
+      const c = mask[i];
+      depth += c === '{' ? 1 : c === '}' ? -1 : 0;
+      if (depth > 0 && !(c === ',' && depth === 1)) continue;
+      parts.push([from, i]);
+      from = i + 1;
+    }
+    if (depth === 0 && parts.length > 1) return parts;
+  }
+  return null;
+}
+
+/**
+ * The words bash makes of the lists `{a,b}` in a word; past 256 words null. `mask` is the word with every quoted
+ * character blanked out. @param {string} text @param {string} [mask] @returns {string[] | null}
+ */
+function braceWords(text, mask = text) {
+  const parts = firstList(mask);
+  if (parts === null) return [text];
+  const [open, close] = [(parts[0]?.[0] ?? 1) - 1, (parts.at(-1)?.[1] ?? 0) + 1];
+  const words = [];
+  for (const [from, to] of parts) {
+    const pick = (/** @type {string} */ s) => s.slice(0, open) + s.slice(from, to) + s.slice(close);
+    const made = braceWords(pick(text), pick(mask));
+    if (made === null || words.length + made.length > 256) return null;
+    words.push(...made);
+  }
+  return words;
+}
+
+// A sequence of numbers hides no name.
+const NUMBERS = /\{-?\d+\.\.-?\d+(\.\.-?\d+)?\}/g;
+
+/** `{a..e}`, and every other `..` inside braces: bash also drops the braces of `{..","}`. @param {string} mask */
+function hasSequence(mask) {
+  const rest = mask.replace(NUMBERS, '');
+  const open = rest.indexOf('{');
+  return open >= 0 && rest.slice(open, rest.lastIndexOf('}') + 1).includes('..');
+}
+
+/**
+ * More braces than anyone writes, or a `}` before the first comma while the list goes on (bash makes `ax}` and `ab` of
+ * `a{x},b}`): the guard does not read these.
+ * @param {string} mask
+ */
+function oddBraces(mask) {
+  if (mask.split('{').length > 65) return true;
+  for (let at = mask.indexOf('{'); at >= 0; at = mask.indexOf('{', at + 1)) {
+    const close = mask.indexOf('}', at);
+    const comma = mask.indexOf(',', at);
+    const later = close >= 0 && (comma < 0 || close < comma) ? mask.indexOf(',', close) : -1;
+    if (later >= 0 && mask.includes('}', later)) return true;
+  }
+  return false;
+}
+
+/** A word with a brace list as the words bash makes of it, each still marked as not literal: every rule reads them. @param {Word} word @param {string} mask @returns {Word[]} */
+function listWords(word, mask) {
+  if (!mask.includes('{')) return [word];
+  const words = oddBraces(mask) ? null : braceWords(word.t, mask);
+  // The same lists on the mask itself: what is left there is a sequence, or no list at all.
+  if (words === null || braceWords(mask)?.some(hasSequence))
+    throw new Unparsable('braces that the guard does not read: write the words out');
+  return words.length === 1 ? [word] : words.filter((t) => t !== '').map((t) => ({ ...word, t }));
+}
+
 /** One word; an empty word is dropped unless it was quoted (`""`), and a number before a redirect is its fd. @param {string} s @param {number} i @param {Scan} sc @returns {number} */
 function scanWord(s, i, sc) {
-  const { word, end } = lexWord(s, i);
+  const { word, end, mask } = lexWord(s, i);
   const quoted = /['"]/.test(s.slice(i, end));
   const fd = /^\d+$/.test(word.t) && (s[end] === '<' || s[end] === '>');
-  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(word);
+  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(...listWords(word, mask));
   return end;
 }
 
@@ -347,6 +429,40 @@ function rejectOption(name, a) {
 }
 
 /**
+ * `env` and `sudo` read every word with `=` before the command as an assignment, whatever its name; `sudo` runs a word
+ * that starts with `/`. @param {string} name @param {string} a
+ */
+const namesVariable = (name, a) => a.includes('=') && (name === 'env' || (name === 'sudo' && !a.startsWith('/')));
+
+/** Bash still expands this word, so it can become several words: the command itself. @param {Word} word */
+const expands = (word) => word.glob || word.dollar || word.cont;
+
+/** One assignment word; an unusual name has to be literal. @param {Word} word @returns {{ name: string, value: string }} */
+function readVariable(word) {
+  if (expands(word) && !ASSIGN.test(word.t)) throw new Unparsable('assignment is not literal');
+  const at = word.t.indexOf('=');
+  return { name: word.t.slice(0, at).replace(/\+$/, ''), value: word.t.slice(at + 1) };
+}
+
+/**
+ * Moves the assignments at the start of `words` to `assigns`.
+ * @param {string} name @param {Word[]} words @param {{ name: string, value: string }[]} assigns @returns {Word[]}
+ */
+function takeVariables(name, words, assigns) {
+  const end = words.findIndex((word) => !namesVariable(name, word.t));
+  const count = end < 0 ? words.length : end;
+  assigns.push(...words.slice(0, count).map(readVariable));
+  return words.slice(count);
+}
+
+/** Without the first `count` words, the wrapper itself or what belongs to it; each of them has to be literal. @param {Word[]} words @param {number} count @returns {Word[]} */
+function dropWords(words, count) {
+  if (words.slice(0, count).some(expands))
+    throw new Unparsable('a launcher, its option, duration or lock file is not literal');
+  return words.slice(count);
+}
+
+/**
  * Drops the wrapper's own options (and its duration or lock word for `timeout` and `flock`) and collects `env`
  * assignments. @param {string} name @param {Word[]} rest @param {{ name: string, value: string }[]} assigns
  * @returns {Word[]} the remaining words
@@ -355,21 +471,21 @@ function unwrap(name, rest, assigns) {
   let words = rest;
   while (words.length > 0) {
     const a = words[0]?.t ?? '';
-    const m = name === 'env' ? ASSIGN.exec(a) : null;
-    if (m !== null) {
-      assigns.push({ name: m[1] ?? '', value: m[2] ?? '' });
-      words = words.slice(1);
+    if (!a.startsWith('-') && namesVariable(name, a)) {
+      words = takeVariables(name, words, assigns);
       continue;
     }
     rejectOption(name, a);
     if (!a.startsWith('-') || (a === '-' && name !== 'env')) break;
     if (a === '--') {
-      words = words.slice(1);
+      if (name === 'sudo' && words[1]?.t.includes('='))
+        throw new Unparsable('sudo -- runs a word with = as the program');
+      words = takeVariables(name, words.slice(1), assigns);
       break;
     }
-    words = words.slice(optionWidth(name, a));
+    words = dropWords(words, optionWidth(name, a));
   }
-  return name === 'timeout' || name === 'flock' ? words.slice(1) : words;
+  return name === 'timeout' || name === 'flock' ? dropWords(words, 1) : words;
 }
 
 /** @param {Segment} seg @returns {Cmd} */
@@ -403,7 +519,8 @@ export function commandOf(seg) {
   while (words[0] !== undefined && WRAPPERS.has(basename(words[0].t))) {
     const name = basename(words[0].t);
     wrappers.push(name);
-    words = name === 'command' && /^-[vV]$/.test(words[1]?.t ?? '') ? [] : unwrap(name, words.slice(1), assigns);
+    const rest = dropWords(words, 1);
+    words = name === 'command' && /^-[vV]$/.test(rest[0]?.t ?? '') ? [] : unwrap(name, rest, assigns);
     take();
   }
   const base = { assigns, wrappers, keywords, outs: seg.outs, ins: seg.ins, sep: seg.sep ?? '', depth: seg.depth ?? 0 };
@@ -492,7 +609,9 @@ function globHitsSecret(text) {
 
 /** @param {string} text @param {boolean} glob */
 function secretWord(text, glob) {
-  return isSecretPath(text) || (glob && globHitsSecret(text));
+  if (isSecretPath(text) || (glob && globHitsSecret(text))) return true;
+  const words = glob ? braceWords(text) : [];
+  return words === null || words.some((word) => isSecretPath(word) || globHitsSecret(word));
 }
 
 /** What a word can name after an `@` (`body=@file`, also up to a `;` as in `@file;type=x`) or behind the letters of a short option (`-Ffile`). @param {string} t */
@@ -1459,6 +1578,7 @@ function checkEnv(cmd, out) {
     for (const w of cmd.args) {
       const eq = w.t.indexOf('=');
       const name = (eq < 0 ? w.t : w.t.slice(0, eq)).replace(/\+$/, '');
+      if (/[$*?[{]/.test(name)) out.ask.push(`${cmd.program}: the name in "${w.t}" is not literal: confirm`);
       if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) set.push({ name, value: eq < 0 ? '' : w.t.slice(eq + 1) });
     }
   }
@@ -2023,12 +2143,23 @@ function runsGitOrGh(body) {
   }
 }
 
+/** A word that bash still expands can hold an action of `find`, such as `-delete` or `-exec` (#18). @param {Word[]} args @param {Out} out */
+function checkFindWords(args, out) {
+  for (const word of args.filter(expands)) {
+    if ((braceWords(word.t) ?? ['-']).some((part) => part.startsWith('-')))
+      out.deny.push(`find: "${word.t}" can hold an action such as -delete: write the option literally (#18)`);
+    else if (word.dollar && !TMP_WORD.test(word.t))
+      out.ask.push(`find: "${word.t}" can hold an action such as -delete: confirm what it holds (#18)`);
+  }
+}
+
 /** What a command runs through another program: xargs, `find -exec` (#12, #18). @param {Cmd} cmd @param {Env} env @param {Out} out */
 function checkIndirect(cmd, env, out) {
   const fed = cmd.wrappers.includes('xargs') || cmd.wrappers.includes('parallel');
   if (fed && (FED_WRITERS.has(cmd.program) || SHELLS.has(cmd.program) || cmd.program === 'git' || isGh(cmd.program)))
     out.deny.push(`${cmd.program} fed by xargs works on paths and arguments the guard cannot see (#18)`);
   if (cmd.program !== 'find') return;
+  checkFindWords(cmd.args, out);
   for (const body of findExecs(cmd.args)) {
     if (runsGitOrGh(body))
       out.deny.push('git and gh under find -exec work on paths and arguments the guard cannot see (#12, #18)');
@@ -2117,10 +2248,12 @@ function miseInner(args) {
   const specs = args.slice(1, dashes);
   if (!['exec', 'x'].includes(args[0]?.t ?? '') || dashes < 0 || specs.some((w) => w.t.startsWith('-')))
     return { ask: 'mise only runs through `mise exec <tool> -- <command>`' };
+  if (specs.some(expands))
+    return { deny: 'a tool name of `mise exec` has $, a glob or a brace: write it literally (#12)' };
   return execInner(args.slice(dashes));
 }
 
-/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd */
+/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
 function launcherPlan(cmd) {
   const { program: p, args } = cmd;
   const first = args[0]?.t ?? '';
@@ -2186,6 +2319,7 @@ function checkAllowed(cmd, env, out) {
   if (LAUNCHERS.has(cmd.program)) {
     const plan = launcherPlan(cmd);
     if (plan.inner !== undefined) return checkInner(plan.inner, env, out);
+    if (plan.deny !== undefined) out.deny.push(plan.deny);
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
     return;
   }

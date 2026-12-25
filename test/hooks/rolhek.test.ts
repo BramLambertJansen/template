@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
+import { ROLLEN } from './rolhek-aanvalscorpus.ts';
 
 // Role gate (framework §8, ADR 0045): per rule a real payload with the expected decision, known bypasses included.
 // The disk is simulated: FILES are existing files, COMMITTED is in HEAD.
@@ -396,6 +397,22 @@ describe('WS-04: merge and force-push forbidden for every role', () => {
 
   test.each([...merges, ...forcePushes])('developer: $name → deny', ({ command }) => {
     expect(verdict(bash(command, 'developer'))).toBe('deny');
+  });
+
+  // Lesson #1754: the merge queue lands a PR without the owner. The fragment is checked, as a subagent is also
+  // refused for other reasons.
+  const queue = (mutation: string) =>
+    `gh api graphql -f query='mutation { ${mutation}(input: {pullRequestId: "x"}) { clientMutationId } }'`;
+
+  test.each(ROLLEN)('rolhek-aanvalscorpus/AC-6: the merge queue mutation through gh → deny, role "%s"', (role) => {
+    const { deny } = decide(bash(queue('enqueuePullRequest'), role), ctx());
+    expect(deny).toContainEqual(
+      expect.stringContaining('only the owner merges (also auto-merge), for every role (WS-04)'),
+    );
+  });
+
+  test('rolhek-aanvalscorpus/AC-6: the same gh call with addStar passes for the main session', () => {
+    expect(verdict(bash(queue('addStar')))).toBe('allow');
   });
 
   // Git accepts abbreviated long options (--forc, --force-w, ...) as force-push.

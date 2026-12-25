@@ -3,7 +3,13 @@
   "files": [
     ".kit/adopted-extensions.json",
     "docs/ontwerp/_template.md",
+    "docs/operations/achtergrondtaken.md",
+    "docs/operations/auth-secret.md",
+    "docs/operations/eerste-admin.md",
+    "docs/operations/incidents.md",
+    "docs/operations/mail-outbox.md",
     "docs/operations/privacyregister.md",
+    "docs/operations/rollen.md",
     "eslint.config.js",
     "playwright.config.ts",
     "plugins/THIRD-PARTY-NOTICES.md",
@@ -199,7 +205,13 @@
     },
     {
       "path": "e2e",
-      "exclude": ["e2e/ontwerp-meten.spec.ts"]
+      "exclude": [
+        "e2e/ontwerp-meten.spec.ts",
+        "e2e/app-thema-template.spec.ts",
+        "e2e/fixtures/app-thema-baseline.json",
+        "e2e/fixtures/app-thema/semantisch.css",
+        "e2e/fixtures/app-thema/button-radius.css"
+      ]
     },
     {
       "path": "test/api",
@@ -239,7 +251,7 @@
     },
     {
       "path": "test/setup",
-      "exclude": []
+      "exclude": ["test/setup/metrics-watch-template.test.ts"]
     },
     {
       "path": "test/support",
@@ -268,7 +280,7 @@
     },
     {
       "file": "test/rails/new-resource.test.ts",
-      "import": "test/rails/routes/invoices.ts",
+      "import": "test/rails/routes/kit-probe-invoices.ts",
       "reason": "Not an import: an assertion on the text the generator writes into src/api/app.ts."
     },
     {
@@ -344,6 +356,11 @@
       "docs/gouden-pad.md",
       "docs/landing-boundary.md",
       "docs/ontwerp/_*.md",
+      "docs/operations/achtergrondtaken.md",
+      "docs/operations/auth-secret.md",
+      "docs/operations/eerste-admin.md",
+      "docs/operations/mail-outbox.md",
+      "docs/operations/rollen.md",
       "docs/specs/_*.md",
       "rails/**",
       "scripts/**",
@@ -366,6 +383,7 @@
       "e2e/fixtures/**",
       "e2e/buiten-de-map.png",
       "e2e/input-utilities.spec.ts",
+      "e2e/kit-shell.spec.ts",
       "e2e/ontwerp-ux.spec.ts",
       "e2e/prod-spa.smoke.spec.ts",
       "e2e/relative-time.spec.ts",
@@ -427,6 +445,7 @@
       "deploy/**",
       "designs/**",
       "docs/app.md",
+      "docs/operations/incidents.md",
       "docs/operations/privacyregister.md",
       "e2e/account*.spec.ts",
       "e2e/backup-codes.spec.ts",

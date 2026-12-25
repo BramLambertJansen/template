@@ -8,9 +8,10 @@ import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { AppError } from '../errors.ts';
 import { createRouteKit } from '../route/kit.ts';
 import { createAccountsListRoute } from './accounts.ts';
+import type { AccountServices } from './services.ts';
 
 const permissions = definePermissions(baseRoles, {});
-const { defineRoute } = createRouteKit<KitPermission>({ permissions, audit: defineAuditActions({}) });
+const { defineRoute } = createRouteKit<KitPermission, AccountServices>({ permissions, audit: defineAuditActions({}) });
 const accountsListRoute = createAccountsListRoute(defineRoute, createAccountContracts(baseRoles));
 
 test.each(['newest', 'oldest'] as const)('an invalid date cursor for %s fails before a query', async (sort) => {

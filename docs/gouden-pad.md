@@ -22,7 +22,7 @@ For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, Engli
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
 1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `proposed`) with the derived routes,
-   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
+   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/files.ts`, also for deleting your own row (and, by analogy, changing it: `.returning()`, 0 rows is `NOT_FOUND`), and for the list to `src/web/features/files/files-page.tsx`.
 2. **Spec `approved`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
    - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
@@ -49,7 +49,9 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
    (pgTAP per policy, integration, e2e), puts the declaration in
    `test/security/app/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
    column grants to the generated, not yet committed migration (a PR holds at most one new migration,
-   `docs/operations/agent-doorloop.md`) and builds the handlers. The steps below then apply per file.
+   `docs/operations/agent-doorloop.md`) and builds the handlers. A create on such a table is written as SQL, as in
+   `src/api/routes/files.ts` (`startFileRoute`): `tx.insert()` of Drizzle names every column, also `owner_id`, so the database refuses
+   it and the route answers 403 `FORBIDDEN`. The steps below then apply per file.
 
 `pnpm check:new-resource` proves in a temporary copy that the output passes `pnpm gate:fast`, in the template after `app:init`
 (its own job in CI, not in every `gate:fast`; ADR 0073). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
@@ -300,8 +302,8 @@ layout component is invisible to it and it reports that as an error; give the ro
    permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
-7. **Route**: use `defineRoute` and `tx` (`src/api/routes/accounts.ts` for the actions, `src/core/api/account/accounts.ts` for the
-   list; both registered in `src/api/app.ts`).
+7. **Route**: use `defineRoute` and `tx` (`src/api/routes/files.ts`, registered in `src/api/app.ts`; a list with
+   search and sorting: `src/core/api/account/accounts.ts`).
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/core/web/account/accounts/queries.ts`.

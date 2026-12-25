@@ -8,8 +8,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
-import { createAppRouter } from '#web/lib/router.ts';
-import { expireSession } from '#web/lib/session.ts';
+import { createAppRouter, leaveExpiredSession } from '#web/lib/router.ts';
 
 // An error message stays until it is closed; it must not stay for the next user or on the sign-in screen (#1657).
 afterEach(() => {
@@ -33,8 +32,7 @@ async function showWithMessage() {
   // The wiring of main.tsx for a 401.
   const queryClient = createQueryClient({
     onUnauthenticated: () => {
-      if (!expireSession(queryClient)) return;
-      void router.navigate({ to: '/login', search: { redirect: router.state.location.href, sessie: 'verlopen' } });
+      leaveExpiredSession(router);
     },
   });
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: ['/bestanden'] }));

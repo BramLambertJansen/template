@@ -2,8 +2,8 @@
 
 The build order for the app. The route (lite, full, ultra) is stated in the PR; this path describes full and ultra work. Order:
 first the intake with the plan card (skill `intake`), then the reviewed brief (full) or the approved spec (ultra), and from there from database to screen. Each step points to the file that demonstrates it; copy from the
-account management feature (`src/api/routes/accounts.ts` and friends; its contracts and list route are in core,
-`src/core/shared/account/` and `src/core/api/account/`).
+files feature (`src/api/routes/files.ts` and friends). Account management is in core
+(`src/core/shared/account/`, `src/core/api/account/`): look there for a list with search and sorting.
 
 ## Start with `pnpm new:resource <name>`
 
@@ -24,7 +24,8 @@ writing; if a target already exists, nothing is written.
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
    then. A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed
-   migration. Besides the files above the generator also touches `docs/operations/privacyregister.md`, `src/shared/ids.ts`
+   migration. A create on such a table is written as SQL, as in `src/api/routes/files.ts` (`startFileRoute`): `tx.insert()` of
+   Drizzle names every column, also `owner_id`, so the database refuses it and the route answers 403 `FORBIDDEN`. Besides the files above the generator also touches `docs/operations/privacyregister.md`, `src/shared/ids.ts`
    and `db/ids.json`, `src/shared/limits.ts` and `src/web/copy/ui.ts`; review those changes too.
 
 ## Steps

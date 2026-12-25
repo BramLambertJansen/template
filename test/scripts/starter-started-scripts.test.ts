@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
@@ -94,5 +96,187 @@ describe('the check itself', () => {
   test('it reads only files that start something, not tests or documents', () => {
     expect(startedScripts('docs/gouden-pad.md', 'scripts/a.sh')).toEqual([]);
     expect(startedScripts('test/scripts/a.test.ts', "'scripts/a.sh'")).toEqual([]);
+  });
+});
+
+// Spec starter-hollow-scripts: `check:policies` started a file that only has exports, so it was green whatever it checked.
+// Limit: the check sees that a statement stands there, not that it does the right thing.
+const PACKAGE = z.object({ scripts: z.record(z.string(), z.string()) });
+
+const ACTING = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.IfStatement,
+  ts.SyntaxKind.TryStatement,
+  ts.SyntaxKind.ThrowStatement,
+  ts.SyntaxKind.SwitchStatement,
+  ts.SyntaxKind.ForStatement,
+  ts.SyntaxKind.ForInStatement,
+  ts.SyntaxKind.ForOfStatement,
+  ts.SyntaxKind.WhileStatement,
+  ts.SyntaxKind.DoStatement,
+  ts.SyntaxKind.Block,
+]);
+
+/** The file that a `node` script starts; nothing for another command, a chain or a dependency. */
+function startedFile(command: string): string | undefined {
+  if (/[&;|]/.test(command)) return undefined;
+  const [program, ...words] = command.trim().split(/\s+/);
+  if (program !== 'node') return undefined;
+  const file = words.find((word) => !word.startsWith('-'));
+  return file?.startsWith('node_modules/') ? undefined : file;
+}
+
+/** Whether a top-level statement does something; a declaration does not, also not with a call or `await`. */
+function acts(rel: string, source: string): boolean {
+  const { statements } = ts.createSourceFile(rel, source, ts.ScriptTarget.Latest, true);
+  return statements.some((statement) =>
+    ts.isExpressionStatement(statement) ? !ts.isStringLiteralLike(statement.expression) : ACTING.has(statement.kind),
+  );
+}
+
+/** `name: file` for every script whose file is not there or does nothing. */
+function hollowScripts(scripts: Record<string, string>, read: (rel: string) => string | undefined): string[] {
+  return Object.entries(scripts).flatMap(([name, command]) => {
+    const file = startedFile(command);
+    if (file === undefined) return [];
+    const source = read(file);
+    return source !== undefined && acts(file, source) ? [] : [`${name}: ${file}`];
+  });
+}
+
+/** The scripts of the app's `package.json`, and a reader of the assembled starter. */
+function assembledApp(): { scripts: Record<string, string>; read: (rel: string) => string | undefined } {
+  const files = inTemplate(REPO) ? listFiles() : new Map<string, string>();
+  const read = (rel: string): string | undefined => {
+    const from = files.get(rel);
+    return from === undefined ? undefined : readFileSync(from, 'utf8');
+  };
+  return { scripts: PACKAGE.parse(JSON.parse(read('package.json') ?? '{}')).scripts, read };
+}
+
+describe('the package scripts of the starter', () => {
+  test('starter-hollow-scripts/AC-1: every file a script starts is there and acts', () => {
+    if (!inTemplate(REPO)) return;
+    const { scripts, read } = assembledApp();
+
+    expect(hollowScripts(scripts, read)).toStrictEqual([]);
+  });
+
+  test('starter-hollow-scripts/AC-5: the scripts with a checked file are exactly these, with their whole command', () => {
+    if (!inTemplate(REPO)) return;
+    const checked = Object.entries(assembledApp().scripts).filter(([, command]) => startedFile(command) !== undefined);
+
+    expect(Object.fromEntries(checked)).toStrictEqual({
+      dev: 'node scripts/dev.mjs',
+      start: 'node src/api/server.ts',
+      'check:catalogus': 'node scripts/kit/catalogus.mjs',
+      'check:secdef': 'node scripts/kit/check-secdef.mjs',
+      'check:migrations': 'node scripts/kit/check-migrations.mjs',
+      'db:seed': 'node --env-file=.env.local scripts/seed.mjs',
+      'admin:create': 'node --env-file-if-exists=.env.local scripts/admin-create.mjs',
+      'integration:switch': 'node --env-file-if-exists=.env.local scripts/integration-switch.mjs',
+      'new:resource': 'node scripts/kit/new-resource.mjs',
+      'github:ruleset': 'node scripts/github-ruleset.mjs',
+      'pr:merge': 'node scripts/kit/pr-merge.mjs',
+    });
+  });
+
+  test('starter-hollow-scripts/AC-6: the other scripts are exactly these, with their whole command', () => {
+    if (!inTemplate(REPO)) return;
+    const others = Object.entries(assembledApp().scripts).filter(([, command]) => startedFile(command) === undefined);
+
+    expect(Object.fromEntries(others)).toStrictEqual({
+      build: 'tsc -b && vite build',
+      preview: 'vite preview',
+      lint: 'node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0',
+      'format:check': 'prettier --check .',
+      typecheck: 'tsc -b',
+      'check:layers': 'depcruise src --config .dependency-cruiser.mjs',
+      'check:snapshot': 'scripts/check-snapshot.sh',
+      'test:unit': 'vitest run --project unit --project web',
+      'test:db': 'scripts/runner.sh db',
+      'test:e2e': 'playwright test',
+      'ui:check': 'scripts/runner.sh ui',
+      'db:generate': 'scripts/db-generate.sh',
+    });
+  });
+});
+
+describe('the check of hollow scripts itself', () => {
+  test('starter-hollow-scripts/AC-2: declarations, a directive and an empty file are hollow', () => {
+    const samples = [
+      [
+        "import { readFileSync } from 'node:fs';",
+        'export const RULE = 1;',
+        "const NAME = new RegExp('a');",
+        'const list = readFileSync(NAME);',
+        'const later = await list;',
+        'export function check() { return later; }',
+        'function own() { check(); }',
+        'export default check();',
+      ].join('\n'),
+      'type A = string;\ninterface B { a: A }\nclass C { run() { main(); } }',
+      "'use strict';",
+      '',
+    ];
+
+    for (const sample of samples) expect(acts('a.mjs', sample), sample).toBe(false);
+  });
+
+  test('starter-hollow-scripts/AC-3: each acting statement counts on its own', () => {
+    const forms = [
+      'if (import.meta.main) main();',
+      "if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) { main(); }",
+      'await main();',
+      'main();',
+      'try { main(); } catch {}',
+      'for (let i = 0; i < 1; i++) main();',
+      'for (const a of list) main();',
+      'for (const a in list) main();',
+      'while (more) main();',
+      'do main(); while (more);',
+      'switch (mode) { default: main(); }',
+      "throw new Error('no');",
+      '{ main(); }',
+    ];
+
+    for (const form of forms) {
+      const sample = `import { a } from './a.mjs';\nfunction main() {}\n${form}`;
+      expect(acts('a.mjs', sample), form).toBe(true);
+    }
+  });
+
+  test('starter-hollow-scripts/AC-4: the file is the first word after node that is no flag', () => {
+    const commands: [string, string | undefined][] = [
+      ['node a.mjs', 'a.mjs'],
+      ['node --env-file=.env.local a.mjs', 'a.mjs'],
+      ['node --env-file-if-exists=.env.local a.mjs --flag', 'a.mjs'],
+      ['node src/a.ts', 'src/a.ts'],
+      ['tsc -b', undefined],
+      ['vite preview', undefined],
+      ['scripts/a.sh db', undefined],
+      ['node --max-old-space-size=4096 node_modules/x/bin/x.js .', undefined],
+      ['node a.mjs && node b.mjs', undefined],
+      ['node a.mjs & node b.mjs', undefined],
+      ['node a.mjs || true', undefined],
+      ['node a.mjs; node b.mjs', undefined],
+      ['node a.mjs | tee log', undefined],
+    ];
+
+    for (const [command, file] of commands) expect(startedFile(command), command).toBe(file);
+  });
+
+  test('starter-hollow-scripts/AC-7: a hollow file is reported with script and path', () => {
+    const files = new Map([['scripts/a.mjs', 'export function a() {}']]);
+
+    expect(hollowScripts({ 'check:a': 'node scripts/a.mjs' }, (rel) => files.get(rel))).toStrictEqual([
+      'check:a: scripts/a.mjs',
+    ]);
+  });
+
+  test('starter-hollow-scripts/AC-8: a missing file is reported, an acting one is not', () => {
+    const files = new Map([['scripts/b.mjs', 'main();']]);
+    const scripts = { gone: 'node scripts/a.mjs', works: 'node scripts/b.mjs' };
+
+    expect(hollowScripts(scripts, (rel) => files.get(rel))).toStrictEqual(['gone: scripts/a.mjs']);
   });
 });
