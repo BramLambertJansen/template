@@ -137,8 +137,8 @@ function constant(text: string, name: string): unknown {
   return `constant ${name} not found`;
 }
 
-const NEW_ROWS = { 'notes:read': ['user'], 'notes:write': ['user'] };
-const NEW_PERMISSIONS = { 'notes:read': { roles: ['user'] }, 'notes:write': { roles: ['user'] } };
+const NEW_ROWS = { 'kit-probe-notes:read': ['user'], 'kit-probe-notes:write': ['user'] };
+const NEW_PERMISSIONS = { 'kit-probe-notes:read': { roles: ['user'] }, 'kit-probe-notes:write': { roles: ['user'] } };
 const ME = { 'me:read': { roles: ['user', 'admin'] } };
 
 const LAYOUTS = [
@@ -207,7 +207,7 @@ const LAYOUTS = [
 /** The plan, with a refusal as a value, so that it fails on the assertion on `error`. */
 async function planned(root: string) {
   try {
-    return { error: null, plan: await plan(root, 'notes', { rollen: ['user'] }) };
+    return { error: null, plan: await plan(root, 'kit-probe-notes', { rollen: ['user'] }) };
   } catch (error) {
     return { error: String(error), plan: null };
   }
@@ -218,7 +218,7 @@ const written = (result: Awaited<ReturnType<typeof planned>>, file: string) =>
 
 describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
   test.each(LAYOUTS)('kit-app-parts/AC-20: the rows land in ownPermissions and own with $layout', async (fixture) => {
-    const root = copyRepo('notes', fixture.constants);
+    const root = copyRepo('kit-probe-notes', fixture.constants);
 
     const result = await planned(root);
 
@@ -236,7 +236,7 @@ describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
   });
 
   test('kit-app-parts/AC-20: adds to lists that start with a spread and to an empty APP_LIMITS', async () => {
-    const root = copyRepo('notes', {
+    const root = copyRepo('kit-probe-notes', {
       ownPermissions: '{}',
       kitGrants: '{}',
       own: '{}',
@@ -256,14 +256,16 @@ describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
     expect(result.error).toBeNull();
     const contracts = constant(written(result, CONTRACTS), 'contracts');
     expect(contracts).toContain('...kitContracts');
-    expect(contracts).toContain('notesListContract');
+    expect(contracts).toContain('kitProbeNotesListContract');
     const routes = constant(written(result, APP), 'routes');
     expect(routes).toContain('...kitRoutes');
-    expect(routes).toContain('notesListRoute');
-    expect(constant(written(result, LIMITS), 'APP_LIMITS')).toStrictEqual({ NOTES_PAGE_SIZE: 'NOTES_PAGE_SIZE' });
+    expect(routes).toContain('kitProbeNotesListRoute');
+    expect(constant(written(result, LIMITS), 'APP_LIMITS')).toStrictEqual({
+      KIT_PROBE_NOTES_PAGE_SIZE: 'KIT_PROBE_NOTES_PAGE_SIZE',
+    });
     const ui = written(result, UI);
     expect(ui).toContain('...overrideTexts(designSystemTexts, {})');
-    expect(ui).toMatch(/^ {2}notes: \{$/m);
+    expect(ui).toMatch(/^ {2}kitProbeNotes: \{$/m);
   });
 });
 
@@ -362,22 +364,22 @@ function otherStatements(text: string, except: readonly string[]): string[] {
 
 const rowsOf = (text: string, name: string) => z.record(z.string(), z.unknown()).parse(constant(text, name));
 
-const route = (actie: string) => ({ scope: 'eigenaar', resource: 'notes', actie });
+const route = (actie: string) => ({ scope: 'eigenaar', resource: 'kit_probe_notes', actie });
 const NOTES_ROUTES = {
-  'GET /notes': route('list'),
-  'POST /notes': route('create'),
-  'PATCH /notes/:id': route('update'),
-  'DELETE /notes/:id': route('delete'),
+  'GET /kit-probe-notes': route('list'),
+  'POST /kit-probe-notes': route('create'),
+  'PATCH /kit-probe-notes/:id': route('update'),
+  'DELETE /kit-probe-notes/:id': route('delete'),
 };
 const NOTES_RESOURCE = {
-  tabel: 'public.notes',
+  tabel: 'public.kit_probe_notes',
   rol: 'user',
   sample: { create: {}, createTweede: {}, spoof: {}, update: {} },
-  lijst: 'GET /notes',
+  lijst: 'GET /kit-probe-notes',
 };
 
 async function securityPlan(constants: SecurityConstants) {
-  const root = copyRepo('notes', { ownPermissions: '{}', kitGrants: '{}', own: '{}', ownRoles: '{}' });
+  const root = copyRepo('kit-probe-notes', { ownPermissions: '{}', kitGrants: '{}', own: '{}', ownRoles: '{}' });
   write(root, SECURITY_ORACLE, oracleFile(constants));
   write(root, SECURITY_RESOURCES, resourcesFile(constants));
   const result = await planned(root);
@@ -411,7 +413,7 @@ describe('the generator adds the security rows to the app part (kit-app-parts/AC
       expect(constant(after, 'APP_ROUTES')).toStrictEqual({ ...rowsOf(before, 'APP_ROUTES'), ...NOTES_ROUTES });
       expect(constant(after, 'APP_RESOURCES')).toStrictEqual({
         ...rowsOf(before, 'APP_RESOURCES'),
-        notes: NOTES_RESOURCE,
+        kit_probe_notes: NOTES_RESOURCE,
       });
       const added = ['APP_ROUTES', 'APP_RESOURCES'];
       expect(otherStatements(after, added)).toStrictEqual(otherStatements(before, added));

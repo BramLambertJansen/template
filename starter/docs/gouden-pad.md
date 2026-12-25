@@ -24,7 +24,8 @@ writing; if a target already exists, nothing is written.
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
    then. A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed
-   migration. Besides the files above the generator also touches `docs/operations/privacyregister.md`, `src/shared/ids.ts`
+   migration. A create on such a table is written as SQL, as in `src/api/routes/files.ts` (`startFileRoute`): `tx.insert()` of
+   Drizzle names every column, also `owner_id`, so the database refuses it and the route answers 403 `FORBIDDEN`. Besides the files above the generator also touches `docs/operations/privacyregister.md`, `src/shared/ids.ts`
    and `db/ids.json`, `src/shared/limits.ts` and `src/web/copy/ui.ts`; review those changes too.
 
 ## Steps
