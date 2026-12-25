@@ -420,7 +420,7 @@ export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefin
   - in print the skip link, side menu, header, notice and toasts are hidden and `main` is as wide as `body`, within 1 px.
   The version footer is not on this page; its check stays in the seed spec.
 - **Scan** (AC-42), on the syntax tree of every `e2e/**/*.ts` that has class kit in `plan(REPO)`. It names file and line of: an h1 locator with a literal that is a text in `copy`; a literal that is a text of `copy` or `errorTexts` and that kit code in `src/` does not write itself; a link locator with a literal from `copy.nav`.
-  Not counted as kit code that writes a text: tests, and the three files with texts an app can override (`account.ts`, `design-system.ts` and `errors.ts` in `src/core/web/copy/`). `ui.ts` there does count: its texts are fixed, so `Wachtwoord tonen` may stay a literal.
+  Not counted as kit code that writes a text: tests, test helpers (`testing.tsx`, `*.test-helper.*`), and the three files with texts an app can override (`account.ts`, `design-system.ts` and `errors.ts` in `src/core/web/copy/`). `ui.ts` there does count: its texts are fixed, so `Wachtwoord tonen` may stay a literal.
   **Limit:** a text of the app that other kit code or `ui.ts` also writes, such as `E-mailadres`, is not seen; the table above covers the places of today.
 - **Runs in an assembled app** (AC-41, AC-89, AC-92) go through `test/scripts/helpers/assembled-app.ts` (new): assemble into a temporary directory, link `node_modules` to that of the repo, and start vitest there.
   - It starts `process.execPath` with `node_modules/vitest/vitest.mjs`, as `test/scripts/catalogus-index.test.ts` does, without the `VITEST*` variables. Never `pnpm` in that directory: it could change the `node_modules` of the repo through the link.
@@ -449,7 +449,7 @@ Every job does steps 1 to 3 and 5 itself. A job stops after 30 minutes (`.github
 |---|---|---|
 | `test:db` | `pnpm test:db` | 8 minutes |
 | `ui:check` 1/2 and 2/2 | `pnpm ui:check`, each its half | 8 minutes |
-| `check:snapshot` | `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`, `check:policies`; then step 6 | 12 minutes |
+| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:69-72` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`, `check:policies`; then step 6 | 12 minutes |
 
 The estimates start from the times in ADR 0076; the real ones go in the PR. When a check is red, the script copies `.runner-output/` of the proof app to that of the checkout, because the job uploads only that one (`ci.yml:165`).
 
@@ -646,7 +646,7 @@ PR 4b, kit tests:
 - **PR 4a, `.kit/starter.json`:** a kit pattern for `src/web/ui/kit.ts` (new). `examples.tsx` falls under the seed pattern of `src/web/features/**`.
 - **PR 4b, `.kit/starter.json`:** a kit pattern for `e2e/kit-shell.spec.ts` (new); in the `exclude` of the tree `e2e` the new template spec, `e2e/fixtures/app-thema-baseline.json`, `e2e/fixtures/app-thema/semantisch.css` and `button-radius.css`. In both PRs the new tests in `test/scripts/` and `test/rails/` stay in the template.
 - **PR 4a, docs by place:** `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` step 9 and `docs/design-system-catalogue.md` (own component: `index.ts` and `examples.tsx`; kit component: `kit.ts`); the skills `new-component` (steps 2 and 4) and `new-screen` (step 2). The changelog fragment gives an app the steps: `index.ts` becomes the `export *` line plus its own exports, and add the empty `examples.tsx`. PR 4b: the result of the proof in `docs/plans/backlog/split-inventory.md`, and a changelog fragment.
-- **Skills wait for the owner's approval:** `.claude/skills/spec` (the line of PR 3), `new-component` and `new-screen`. Until then no PR changes them, and the PR says which text is still old.
+- **Skills**, approved by the owner on 25 December 2026, in 4a: `.claude/skills/spec` (the line of PR 3), `new-component` and `new-screen`; only file names and the place of an example change.
 - **PR 4a, `index.ts` in other specs:** `src/web/ui/index.ts` becomes `src/web/ui/kit.ts` (new) in `stappenformulier.md:96` (AC-14), `csv-export.md:78` (AC-11), `relatieve-tijd.md:161` (AC-9), `text-link.md:45` (AC-5) and `semantische-tokens.md:339` (AC-21). Other specs that name `index.ts` stay true, because it passes every name on (AC-83).
 - **PR 4b, moved tests in other specs:** `app-thema.md` AC-1, AC-14, AC-16 and AC-18 and `semantische-tokens.md` AC-6 get `e2e/app-thema-template.spec.ts` (new) as `Test:`; app-thema/AC-2 gets both files.
 - **PR 4a, the security file in other specs:** four specs still send a new row to the old security file:
