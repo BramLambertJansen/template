@@ -64,4 +64,30 @@ describe('gate-launchers/AC-24 the starter guard reads past every assignment of 
   test('gate-launchers/AC-24 sudo runs a path with = in it', () => {
     expect(verdict('sudo /x/a=b/git push origin main', undefined)).toBe('deny');
   });
+
+  // Bash makes several words of these, or a name nobody can read here: the `=` does not make them an assignment.
+  test.each([
+    '{git,push,origin,main,-ox=1}',
+    '{cat,.env,a=b}',
+    '{A=1,git,push,origin,main}',
+    '$X=1 ls',
+    'a.b=$X ls',
+    'a.b=* ls',
+    'A[0]=1 ls',
+    'a.b={x,y} ls',
+  ])('gate-launchers/AC-24 a word that is not literal stays refused: %s', (words) => {
+    const heads = ['env', 'env --', 'env -u X', 'env A=1', 'sudo', 'sudo -E', 'nice env'];
+    const passed = heads.flatMap((head) =>
+      ROLES.filter((role) => verdict(`${head} ${words}`, role) !== 'deny').map(
+        (role) => `${role ?? 'main session'}: ${head}`,
+      ),
+    );
+
+    expect(passed).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-24 after -- sudo runs a word with = as the program, so it is refused', () => {
+    const commands = ['sudo -- a.b=/x/git push origin main', 'sudo -- x=/git push origin main', 'sudo -- A=1 ls'];
+    expect(commands.map((command) => verdict(command, undefined))).toStrictEqual(['deny', 'deny', 'deny']);
+  });
 });

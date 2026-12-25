@@ -211,9 +211,10 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-23** — The formatter rule reads its paths from the directory of the launcher: for a subagent
   `env -C rails prettier --write hooks` gets at least the verdict of `prettier --write rails/hooks`.
   Test: `test/hooks/gate-launchers.test.ts`
-- **gate-launchers/AC-24** — The starter guard reads the assignments of `env` and `sudo` as AC-21 does, also after `--` and with a path as the
-  value. The verdict is at least that of the command without them, for a push to `main`, skipping hooks, a delete outside the
-  worktree, a write in `.git` and a secret file, for every role. `env a.b=1 git status` gets the question of `env A=1 git status`.
+- **gate-launchers/AC-24** — The starter guard reads the assignments of `env` and `sudo` as AC-21 does, for `env` also after `--`, and
+  with a path as the value. The verdict is at least that of the command without them, for every base in the test and every role.
+  `env a.b=1 git status` gets the question of `env A=1 git status`. A word with an unusual name that is not literal (a glob, a brace
+  list, a `$`) is refused, and so is a word with `=` after `sudo --`: there `sudo` runs it as the program.
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.

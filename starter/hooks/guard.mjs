@@ -353,15 +353,24 @@ function rejectOption(name, a) {
 const namesVariable = (name, a) => a.includes('=') && (name === 'env' || (name === 'sudo' && !a.startsWith('/')));
 
 /**
+ * One assignment word. An unusual name in a word that bash still expands can become several words, so the command
+ * itself: refuse. @param {Word} word @returns {{ name: string, value: string }}
+ */
+function readVariable(word) {
+  if ((word.glob || word.dollar || word.cont) && !ASSIGN.test(word.t))
+    throw new Unparsable('assignment is not literal');
+  const at = word.t.indexOf('=');
+  return { name: word.t.slice(0, at).replace(/\+$/, ''), value: word.t.slice(at + 1) };
+}
+
+/**
  * Moves the assignments at the start of `words` to `assigns`.
  * @param {string} name @param {Word[]} words @param {{ name: string, value: string }[]} assigns @returns {Word[]}
  */
 function takeVariables(name, words, assigns) {
-  let count = 0;
-  for (; namesVariable(name, words[count]?.t ?? ''); count += 1) {
-    const [, key = '', value = ''] = /^(.*?)\+?=(.*)$/s.exec(words[count]?.t ?? '') ?? [];
-    assigns.push({ name: key, value });
-  }
+  const end = words.findIndex((word) => !namesVariable(name, word.t));
+  const count = end < 0 ? words.length : end;
+  assigns.push(...words.slice(0, count).map(readVariable));
   return words.slice(count);
 }
 
@@ -381,6 +390,8 @@ function unwrap(name, rest, assigns) {
     rejectOption(name, a);
     if (!a.startsWith('-') || (a === '-' && name !== 'env')) break;
     if (a === '--') {
+      if (name === 'sudo' && words[1]?.t.includes('='))
+        throw new Unparsable('sudo -- runs a word with = as the program');
       words = takeVariables(name, words.slice(1), assigns);
       break;
     }
