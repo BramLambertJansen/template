@@ -12,11 +12,11 @@
 
 - [x] `LICENSE` (MIT, D41), and the roadmap line that said proprietary is gone (#1744). Owner decision, 25 December 2026: the licence covers
       the template, not an app. `app:init` removes the file and the starter does not ship it
-- [ ] `SECURITY.md` that points to GitHub's private vulnerability reporting: the file is there (#1744); owner: switch that on, before #1744 lands, and Dependabot alerts
+- [ ] `SECURITY.md` that points to GitHub's private vulnerability reporting: the file is there (#1744) and the reporting is on (25 December 2026); owner: Dependabot alerts
 - [x] `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` open with one line: no real app before F1, F2 and the trial build (42) are done (#1744)
 - [x] Roadmap: the conversion tooling stays until stage H (D4); ST-09 waits for F1, F2 and the trial build (42) instead of the English conversion; the Now item no longer names a
       measurement round (D52). The ST-09 protocol moves to `kit:update` in ticket 59, because that command does not exist yet
-- [ ] Roadmap: the known gaps of the role gate become input for P9. Waits for #1755 and #1756, which change the same item
+- [x] Roadmap: the known gaps of the role gate are input for P9
 - [x] `dbmate`: one version in `mise.toml` and `compose.yaml`, one Renovate group and an equality test (#1744). Renovate cannot move the image itself, because ghcr.io gives no release
       date: that stays a step by hand
 - [ ] #710: land the grouped minor updates; nodemailer 11 apart, with `test:db`; betterleaks 2 only together with
