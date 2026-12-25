@@ -27,7 +27,7 @@ harm, keep the evidence, repair, learn. An app fills in the first table before i
 | What you see | First step |
 |---|---|
 | Broken since a release | Roll the code back at the host. The database only goes forward, with a new migration (R-REL-02) |
-| `health` fails | Read the start-up log: `env()` names every wrong variable at once, never its value; a `BetterAuthError` is about [`BETTER_AUTH_SECRETS`](auth-secret.md#steps). Then restart or roll back |
+| `health` fails | Read the start-up log: `env()` names every wrong variable at once, never its value. For [`BETTER_AUTH_SECRETS`](auth-secret.md#the-api-refuses-the-value) read there first how to correct it. Then restart or roll back |
 | `health` works, `ready` gives 503 | The database is unreachable, slow or refuses the login: look at its console, then [rotating a database password](rollen.md#rotating-a-secret) |
 | One account is abused | An administrator blocks it on `/admin/accounts`; its sessions end at once |
 | An administrator account is abused | Another administrator blocks it. None left: `pnpm admin:create --email <address> --reset-mfa --reset-password` ([runbook](eerste-admin.md)). Always both flags: with one of them the attacker can still get in |

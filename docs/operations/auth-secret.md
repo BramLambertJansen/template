@@ -56,13 +56,21 @@ Try it in staging first. For a leak in production: go straight on.
 4. Check the result (next section).
 5. Store both secrets wherever the app keeps its secrets for a restore: a backup from before the rotation needs the old one.
 
-`env()` does not know `BETTER_AUTH_SECRETS`: the rules for `AUTH_SECRET` (at least 32 bytes, no demo value) are not enforced
-on it, and a typing error in the **name** changes nothing without any message. For a
-short secret Better Auth only logs a warning. So the check below is not optional.
+A typing error in the **name** of the variable changes nothing and gives no message, so the check below is not optional.
 
-With a wrong shape, a double version or an empty value the API stops right at the start, with a `BetterAuthError` that names
-`BETTER_AUTH_SECRETS` or `secrets`. Correct the value and start again. Did no instance start with the variable yet? Then you may
-still remove it to get the app back first.
+### The API refuses the value
+
+`env()` stops the start with a line like `BETTER_AUTH_SECRETS: entry 1: shorter than 32 bytes`, never with the value. It checks the
+shape of every entry, and in staging and production also the strength of the first one (at least 32 bytes, no demo value).
+How to correct it depends on whether an instance ever ran with that entry:
+
+| Situation | Correction |
+|---|---|
+| No instance ran with this entry | Correct or drop that entry freely. Remove the whole variable only if no instance ever ran with it |
+| It ran, and entry 1 is too short or a demo value | Never replace that secret under its own version. Put a new secret with a **new version** in front and keep the weak one behind it. Everyone signs in again |
+| It ran, and a version is refused (in any entry) | Keep only the digits before the first other character, without leading zeros: `01` and `1e3` become `1`, `2026-12-25` becomes `2026`. In doubt, use the number the rows carry: `$ba$<number>$` (query under "Retiring the old secret") |
+
+With another correction the app starts, but whoever set up TOTP in the meantime gets a 500. Put the old value back to undo that.
 
 ## Check
 
@@ -120,6 +128,6 @@ factor only sign in again; for an ordinary user with one there is no way yet ("N
 
 - No command re-encrypts the stored TOTP secrets, so the old secret stays until everyone has set up TOTP again.
 - No screen or command clears the second factor of an ordinary user without making them admin.
-- `env()` does not check `BETTER_AUTH_SECRETS`.
 
-Each is a change in sign-in and so needs its own spec and decision (R-WORK-04).
+Each is a change in sign-in and so needs its own spec and decision (R-WORK-04); in the template the proposal is in
+`docs/plans/backlog/second-factor-reencryption.md`.

@@ -206,11 +206,12 @@ For `BETTER_AUTH_SECRETS` (ultra: secrets of sign-in; owner path, so the owner m
   `src/core/api/env-rotation.test.ts` (new). `env-schema.test.ts` and `test/auth/secret-rotation.int.test.ts` stay unchanged.
 - `docs/operations/auth-secret.md`: the last item of "Not there yet" goes, and the two paragraphs after the steps say what `env()` checks,
   what the message looks like, that a wrong **name** still goes unnoticed (so the check stays), and the safe correction per case:
-  - No instance ran with the value yet: correct or remove it freely.
+  - No instance ran with this **entry** yet: correct or drop that entry freely. Remove the whole variable only if no instance ever ran
+    with it: rows of an earlier version need it.
   - Weak entry 1 that an instance ran with: never replace it under its own version. Put a new secret with a new version in front and keep
     the weak one behind it. No second factor is lost; everyone signs in again.
   - Odd version, in any entry, that an instance ran with: keep the digits before the first other character, without leading zeros. Another
-    number makes the rows of that version unreadable.
+    number makes the rows of that version unreadable. In doubt, use the number the stored rows carry: `$ba$<number>$`.
   - A wrong correction can be undone as long as the old value is known.
 - `docs/operations/incidents.md`, row "`health` fails": `env()` now names this variable too, so the part about `BetterAuthError` goes; the
   link to the runbook stays.
