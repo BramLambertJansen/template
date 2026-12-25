@@ -10,10 +10,10 @@ Most of the rest is already in our skills, or answers a problem we have not had.
 
 | # | Idea | Problem here | Lowest form | Who lands it | When |
 |---|---|---|---|---|---|
-| 1 | Break the new code once and see a test go red | Tests that stay green on broken code: six PRs | a step in `tdd` | main session (`ownSkills`) | first |
-| 2 | Prove that a trial task can be passed, and take its answer out of the copy | Eight trial runs lost in four PRs, about $5 | two lines in `gedragsbaseline.md` | owner | with 1, whose trial uses it |
+| 1 | Break the new code once and see a test go red | Tests that stay green on broken code: five PRs | a step in `tdd` | main session (`ownSkills`) | after the owner's answer below, and after 2 |
+| 2 | Prove that a trial task can be passed, and take its answer out of the copy | Eleven trial runs without a usable result in six PRs, about $6.60 | two lines in `gedragsbaseline.md` | owner | first, in its own PR: the trial of 1 uses it |
 | 3 | List the rules of a text before you shorten or move it | A rule or a piece of text lost: two PRs | one line in `skill-sharpen` | owner | next change of that skill |
-| 4 | Run the old and the new guard on the same commands and compare | Gaps between guards that green tests did not show: three places | a one-off script | with its ticket | stage G |
+| 4 | Run the old and the new guard on the same commands and compare | Ways past a guard that green tests did not show: two PRs | a one-off script | with its ticket | stage G |
 | 5 | List every test that reads a file before you change it | A forgotten existing test: three PRs and lesson #1318 | a script or an existing command, no more text | owner | first a find run of `skill-sharpen` |
 
 Ideas 1, 2, 3 and 5 go through `skill-sharpen`, with a lesson and a trial. This report is not the yes for them.
@@ -26,13 +26,14 @@ idea 1 and no tool: see below.
 ### 1. Break the new code once and see a test go red
 
 - **Source.** supermatt `tdd`, "Mutate before you finish"; Pocock `diagnosing-bugs`, which adds: check that the break really landed. Both MIT.
-- **Problem.** Tests that stayed green while the code was broken or the rule turned around: #1714, #1715, #1720, #1724, #1730, #1753. In #1730 a reader broke the
+- **Problem.** Tests that stayed green while the code was broken, or proved less than they said: #1715, #1720, #1724, #1730, #1753. In #1730 a reader broke the
   code in 23 ways and found six that no test saw.
-- **Today.** `tdd` asks for red before the code, and for a deliberate break only when a test is green at once. A branch that was written later, without a
-  failing test of its own, slips through. The reader `hollow-tests.md` looks for this, on ultra only and after the build.
+- **Today.** `tdd` asks for red before the code, and for a deliberate break only when a test is green at once. For a safety rule in
+  agent text it already says to turn the rule around and see red (#1734, after four such tests in #1714). Code has no such step: a branch that was
+  written later, without a failing test of its own, slips through. The reader `hollow-tests.md` looks for this, on ultra only and after the build.
 - **Change.** After green: break each new condition or refusal once, see a test fail on its assertion, put it back. A break that only fails to compile proves
   nothing. One that stays green needs a test, or the code can go.
-- **Limits.** All six PRs were ultra, where a review found the gaps. So the gain there is finding them earlier; that lite and full have the same
+- **Limits.** All five PRs were ultra, where a review found the gaps. So the gain there is finding them earlier; that lite and full have the same
   problem is likely, not shown. On ultra the `tester` may not touch code, so this step belongs to whoever builds.
 - **No tool.** A mutation tool is a dependency and a long run on every change. supermatt ships a shell script for it; for a few breaks per change it is not needed.
   Property-based tests stay where they are (#1653, after G).
@@ -42,10 +43,12 @@ idea 1 and no tool: see below.
 - **Source.** Anthropic, "Demystifying evals for AI agents" (January 2026): give each task a known answer that passes, suspect the task first when every run
   fails, and start each run clean, because agents found answers in what earlier runs left behind. Idea only.
 - **Problem.** Runs without a usable result: three in #1708 (the network blocked the pages it needed), two in #1712 and one in #1714 (wrong start state), two in
-  #1734 (the agent found its own task in the copy). Together about $5.
+  #1734 (the agent found its own task in the copy), two in #1709 (an empty copy, a start state that did not fit) and one in #1722 (it stopped at the intake).
+  Together about $6.60.
 - **Today.** `docs/operations/gedragsbaseline.md` keeps the task file outside the copy, but the copy still holds `plugins/evals/` and the spec.
-- **Change.** Two lines: remove `plugins/evals/`, the spec and the ticket of the skill from the copy; and before the first run check by hand that the start state shows the
-  problem and that the run can reach what it needs.
+- **Change.** Two lines: remove `plugins/evals/`, the spec and the ticket of the skill, then start the copy with a new `git init`, because pulled history
+  still holds them; and before the first run check by hand that the start state shows the problem and that the
+  run can reach what it needs.
 
 ### 3. List the rules of a text before you shorten or move it
 
@@ -59,7 +62,8 @@ idea 1 and no tool: see below.
 ### 4. Run the old and the new guard on the same commands and compare
 
 - **Source.** Anthropic, "Migrating our Messages API to Rust" (November 2026): old and new ran on the same requests and only the differences were looked at. Idea only.
-- **Problem.** Stage G replaces two guards by one engine. `guard-test-strength.md` found 256 and 46 refusals that could vanish unseen; the reviews of #1742 and #1751 each
+- **Problem.** Stage G replaces two guards by one engine. `guard-test-strength.md` found 256 and 46 refusals that could vanish
+  unseen; tests now cover those, but it lists parts it could not show. The reviews of #1742 and #1751 each
   found a way past a guard that more than 11,000 green tests did not show.
 - **Change.** In the ticket for that engine: a throwaway script gives both guards the same commands, from the attack tests and made-up variants, and prints every
   different verdict. We store no real commands, and that stays so.
@@ -70,7 +74,8 @@ idea 1 and no tool: see below.
 
 - **Source.** Ponytail, "Before you write": list every place the change must reach, callers, tests and fixtures included (MIT).
 - **Problem.** The list of existing tests that change was not complete in #1705, #1739 and #1753; lesson #1318 describes the same.
-- **Today.** The skill `spec` already asks for this search, twice. It still goes wrong, so one more sentence will not help.
+- **Today.** The skill `spec` already asks for this search, twice. The reader `hollow-tests.md` looks for a forgotten test, on ultra only and after the build.
+  It still goes wrong, so one more sentence will not help.
 - **Change.** Something that makes the list. `CLAUDE.md` has a `git grep` for it, and `feiten.mjs where` shows who uses a file. First find out why those did not
   catch the three cases; that is work for a find run of `skill-sharpen`.
 
@@ -84,7 +89,7 @@ idea 1 and no tool: see below.
 | Never remove uncommitted files while cleaning up | Superpowers 7.1.0 | `deliver`, "Stop and ask" |
 | Look up every fact before the questions end | Pocock `grilling` (new) | `intake`, "Facts and questions" |
 | Old form next to the new one for a wide change | supermatt `to-tickets` | `plan`, "Cut" |
-| Repeats and interruptions of jobs and writes | supermatt `STATE-CONTRACTS.md` (new) | `new-route`, `new-integration` |
+| A write or a call that is sent twice | supermatt `STATE-CONTRACTS.md` (new) | `new-route`, `new-integration` |
 | A finding needs a concrete case; doubt becomes a question | Ponytail `ponytail-review` | `reviewer`, "Finding or question" |
 | A lesson in its cheapest form: test, rule, then text | Compound Engineering `ce-compound` | `skill-sharpen` step 4 |
 | Agree on what "done" means before the build | Anthropic, "Harness design" (March 2026) | the brief, reviewed before the build |
