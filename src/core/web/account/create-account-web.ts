@@ -1,7 +1,6 @@
 import type { AccountContracts } from '../../shared/account/contracts.ts';
 import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { KitPermission, PermissionCheck } from '../../shared/can.ts';
-import { createAuthApi, type AuthApi } from '../lib/auth.ts';
 import { createGuard } from '../lib/guard.ts';
 import { createSession } from './session.ts';
 import type { AccountRouterContext, AccountTexts, AccountWeb } from './types.ts';
@@ -30,7 +29,6 @@ export function createAccountWeb(config: {
   }
   const session = createSession(permissions, paths);
   const guard = createGuard<KitPermission, AccountRouterContext>({ permissions, ...session.guardConfig });
-  let auth: AuthApi | undefined;
   return {
     ...session,
     routes: {
@@ -40,6 +38,5 @@ export function createAccountWeb(config: {
     paths,
     contracts,
     roleLabel: (role) => roleLabels[role] ?? role,
-    auth: () => (auth ??= createAuthApi(window.location.origin)),
   };
 }
