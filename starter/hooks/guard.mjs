@@ -32,6 +32,9 @@ const STOP = new Set([' ', '\t', '\n', ';', '&', '|', '(', ')', '<', '>']);
 const REDIRECT = /^(&>>|&>|>>|>\||>&|<<<|<<-|<<|<&|<>|>|<)/;
 const OPERATOR = /^(&&|\|\||\|&|;|&|\||\(|\))/;
 
+// Also `$` before a line continuation: bash joins the lines first, so `(` can follow.
+const SUBSTITUTES = /^(`|\$([([]|\\\n))/;
+
 /**
  * @param {string} s @param {number} start
  * @returns {{ text: string, end: number, dollar: boolean, cont: boolean }}
@@ -43,8 +46,7 @@ function readDouble(s, start) {
   let cont = false;
   while (i < s.length && s[i] !== '"') {
     const c = s[i] ?? '';
-    if (c === '`' || (c === '$' && (s[i + 1] === '(' || s[i + 1] === '[')))
-      throw new Unparsable('command substitution');
+    if (SUBSTITUTES.test(s.slice(i, i + 3))) throw new Unparsable('command substitution');
     if (c === '$') dollar = true;
     if (c === '\\' && s[i + 1] === '\n') {
       cont = true; // bash joins the lines inside the quotes: `"ma\<NL>in"` is `main`
@@ -175,7 +177,10 @@ function skipHeredocs(s, start, pending) {
       if ((h.strip ? line.replace(/^\t+/, '') : line) === h.delim) break;
       body += `${line}\n`;
     }
-    if (!h.quoted && /\$\(|`/.test(body)) throw new Unparsable('command substitution in a heredoc body');
+    if (!h.quoted && /\$[([]|`/.test(body)) throw new Unparsable('command substitution in a heredoc body');
+    // bash joins the lines first: that hides a substitution, and a delimiter after it does not end the body
+    if (!h.quoted && body.includes('\\\n')) throw new Unparsable('a line continuation in a heredoc body');
+    if (!h.quoted && SETS.test(body)) throw new Unparsable('a computed variable in a heredoc body');
   }
   return i;
 }
