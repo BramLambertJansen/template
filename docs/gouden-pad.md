@@ -6,8 +6,8 @@ For other functional UI changes to existing components in the template, the brie
 code, tests and user documentation go in one PR (ADR 0056, ADR 0128). The brief shortens the
 document, not the roles: they stay as framework §8 requires them. The
 [agent procedure](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
-The existing toast API is `useToast().success/error`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
-`/login` and `/uitnodiging` and across a shell switch (spec schillen). A separate `<Toaster />` no longer exists.
+The existing toast API is `useToast().success/error/clear`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
+`/login` and `/uitnodiging` and across a shell switch (spec schillen), except when the signed-in layout goes away: it then calls `clear`, as when another user turns out to be signed in, so a message shown just before or on leaving it does not stay. A separate `<Toaster />` no longer exists.
 A success message disappears after five seconds of active time, even when a screen creates it from a mount effect.
 Hover and focus pause the countdowns; a new message does not restart existing countdowns. Error messages stay until they
 are closed or pushed out by the existing maximum. Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.

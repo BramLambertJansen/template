@@ -6,7 +6,7 @@ export const buttonBase =
   'inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-sm font-button case-button ' +
   'shadow-button whitespace-nowrap ' +
   'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ' +
-  'focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0';
+  'focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0';
 
 export const buttonVariantMap = {
   variant: {
